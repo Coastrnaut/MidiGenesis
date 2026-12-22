@@ -30,7 +30,7 @@ description: "Task list for MG-2563 Extends MG-545 Interaction latency"
 
 **Independent test**: `perf.interaction_latency_smoke` report has zoom rows; PF-1 fixture refused.
 
-- [ ] T004 [US1] Add the `zoom` interaction to tests/tools/interaction_latency_bench.cpp: real Ctrl+wheel QWheelEvent (angle delta +120 / -120 alternating) at the roll centre via QCoreApplication::sendEvent, sample ends at the roll's paintEvent (render into image, paint counter +1), effect = viewport zoom changed; a sample at the zoom limit counts in `no_effect` and is excluded from percentiles; same cases and count as click_select
+- [ ] T004 [US1] Add the `zoom` interaction to tests/tools/interaction_latency_bench.cpp: real Ctrl+wheel QWheelEvent (angle delta +120 / -120 alternating) at the roll centre via QCoreApplication::sendEvent, sample ends at the roll's paintEvent (render into image, paint counter +1), effect = viewport zoom changed; a sample at the zoom limit counts in `no_effect` and is excluded from percentiles; same cases and count as click_select; a sample over 60 s stops the row with reason "sample over 60 s"
 - [ ] T005 [US1] Register `backlog.r8_290.ac01` in tests/performance.cmake running the smoke driver and the checker on the v3 report plus the PF-1/PF-2 fixtures (refusal expected), RUN_SERIAL, offscreen environment as `perf.interaction_latency_smoke`
 
 ## Phase 4: User Story 2 - Feedback apart from durable (P1, 2563a)
@@ -47,7 +47,7 @@ description: "Task list for MG-2563 Extends MG-545 Interaction latency"
 - [ ] T008 [US3] In tests/tools/interaction_latency_bench.cpp build `backends[]` from `decideBackend()` (include/midigenesis/pianoroll/backend_select.h) for software and accelerated; an unavailable path is `measured: false` with `BackendDecision.reason`, never a number
 - [ ] T009 [US3] Add `undock` / `redock` rows per measured backend: build the studio2 MainWindow offscreen (options as in tests/gui/test_menu_letters_free.cpp), trigger `actionOpenEditorWindow` (src/gui/studio_shell.cpp:1718) and time until the AuxWindow roll's first paint; close the AuxWindow and time until the docked roll's next paint; effects: AuxWindow visible / gone; a sample over 60 s stops the row with reason "sample over 60 s"
 - [ ] T010 [US3] Add the `parity` block: probes = visible note centres (at most 500) plus a fixed 20 x 10 grid; deliver press/release on each measured backend's roll and compare selections (note id or none); with one backend, `compared: false` and the reason; add the test-only `--plant-parity-offset` flag (PF-4)
-- [ ] T011 [US3] Extend the checker v3 rules in tools/repo_check/checks/interaction_latency.cpp: each measured backend has undock and redock rows; unmeasured backends have a reason and no rows; `parity.matches == parity.probes` when compared
+- [ ] T011 [US3] Extend the checker v3 rules in tools/repo_check/checks/interaction_latency.cpp: both software and accelerated appear in `backends[]`; each measured backend has undock and redock rows; unmeasured backends have a reason and no rows; `parity.matches == parity.probes` when compared
 - [ ] T012 [US3] Register `backlog.r8_290.ac02` in tests/performance.cmake: smoke with backends and parity, then the bench with `--plant-parity-offset` must exit 1 or its report be refused, plus PF-3/PF-4 fixtures refused; RUN_SERIAL, offscreen
 
 ## Phase 6: Polish
