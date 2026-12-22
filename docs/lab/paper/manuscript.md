@@ -2272,7 +2272,7 @@ independent reproduction. The programs were built for Linux from the frozen comm
 **Planned reproduction order.** The RC1 build is not byte-reproducible: a rebuild of the same commit gave different bytes for 7 of 8 tool binaries (the T017 rebuild,
 `paper/v2/reproduction-rules.md:76`).
 The frozen bin-root bytes (manifest cddd8b152, 46 files) are the only exact identity of what ran. The owner first fixed the order Windows, then Linux, then macOS. On 2026-12-12 at about 14:25 EST the owner put the Linux step first (deviation item 70; rulings §185). The Linux step
-has been completed and reviewed; its outcome is below. Windows and macOS have not started, and this report predicts no outcome for them. On 2026-12-12 the owner chose to
+has been completed and reviewed; its outcome is above. Windows and macOS have not started, and this report predicts no outcome for them. On 2026-12-12 the owner chose to
 sign off the evidence before reproduction, so no step is needed for that sign-off; the Linux step now comes first (rulings §179, §185). A mismatch
 found later will be reported beside the result it concerns. Step W is a same-host recomputation (Windows, same
 frozen binaries; deviation item 40). It would recompute every reported RC1 number from the stored outputs with the
