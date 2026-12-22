@@ -10,6 +10,14 @@
   `backlog.cap_0025.ac02_show_draft_holding_erased_prompt`. Planted fault: the history screen skips the listing step.
 - Ledger note: "Corrected AC text pending; full review: split".
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Where is the list of drafts kept, so the history screen can show it after reopening? → A: In one new append-only record written in the same change as the erase. It names the entry and the drafts (id, time, reason) and holds no words. The history table and its schema are unchanged.
+- Q: What counts as a draft "holding" the words? → A: A saved draft whose stored text contains the request's description as an exact byte match. The description is the field MG-450 search matches first. It is checked across every saved draft of the song, on every branch.
+- Q: Which label does a kept part show? → A: The recorded provider profile's label when that profile is still registered, otherwise its recorded id, with "(mock)" added when the part was made by a mock. The recorded model name is shown after it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - After "Continue offline", the musician sees which parts the model made and which are new (Priority: P1)
@@ -76,12 +84,14 @@ that hold the words. The list holds checkpoint times and reasons, never the word
 ### Functional Requirements
 
 - **FR-001** (AC-1): For a task whose assignment history contains a "continue offline" change, every candidate of that
-  task MUST be marked "kept" (with the recorded provider label) when its recorded origin is a provider other than
+  task MUST be marked "kept" (with the provider label of Clarifications Q3) when its recorded origin is a provider other than
   offline, and "new (offline)" when its recorded origin is offline.
 - **FR-002**: Tasks without such a change MUST show no mark. A candidate whose origin cannot be read MUST be marked
   "origin unknown".
 - **FR-003** (AC-2): Deleting a request's words MUST first find every saved draft of the song that holds them, then
-  erase the words, and return and store the list of those drafts (checkpoint id, time, reason), without the words.
+  erase the words, and return the list of those drafts (checkpoint id, time, reason) and store it in one append-only
+  record in the same change as the erase, without the words. A draft holds the words when its text contains the
+  request's description byte for byte; every saved draft of the song is checked, on every branch.
 - **FR-004**: The history screen MUST show that stored list for a deleted entry, also after reopening. Entries deleted
   before this feature show no list.
 - **FR-005**: Stored songs replay unchanged. Entries and candidates stored before this feature give the old views.
