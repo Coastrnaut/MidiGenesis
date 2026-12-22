@@ -7,3 +7,8 @@
 - Finding: gmProgramName(int) (export/production_midi.h) is in mg_core and gives "Choir Aahs" for program 52.
 - Finding: the CLI generate path plans through planFromConstraints, so the planner change reaches the song.
 - Finding: no golden prompt holds a name of FR-001.
+
+## Implementation finding (2026-12-22)
+
+- Decision: the composer's preset roles path kept the preset's instrument for a role the preset already has, so a planned instrument name was not played. A plan flag `instruments_applied` (written only when true) makes requestFromPlan pass the names as a per-role instrument override; stored plans, which never carry the flag, keep their programs.
+- Alternatives: always pass plan instrument names (rejected: AI plans already store names that were never played, so their replay would change).

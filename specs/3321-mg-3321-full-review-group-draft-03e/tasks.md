@@ -39,3 +39,4 @@ T001-T003 first; T004-T006 before T007-T011; T009 before T010; T012 last.
 ## Phase 6: Replay unchanged (lead brief rule)
 
 - [X] T013 Gate the planner on ConstraintSet::newBrief (set only by generate --prompt) in include/midigenesis/ai/ai.h, src/ai/ai.cpp, src/cli/main.cpp; check that three stored briefs with names replay byte-identical and plan differently as new briefs in tests/core_standalone/instrument_request_check.cpp
+- [X] T014 Play the planned instrument: SongPlan::instrumentsApplied (JSON "instruments_applied", written only when true; absent = stored plans keep their programs) set by the planner for a new brief; requestFromPlan passes the tracks' instruments as ComposeRequest::instrumentOverride (empty = as before), used by the preset roles path in include/midigenesis/ai/ai.h, src/ai/ai.cpp, include/midigenesis/generators/song.h, src/generators/song.cpp (found by the ac01 check: the preset's bass and lead programs were kept)

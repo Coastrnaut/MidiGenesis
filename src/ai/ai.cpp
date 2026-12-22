@@ -84,6 +84,7 @@ Json planToJson(const SongPlan& p) {
         b["written"] = p.tempoBeat->written;
         j["tempo_beat"] = b;
     }
+    if (p.instrumentsApplied) j["instruments_applied"] = true;  // MG-3321
     Json key = Json::object(); key["tonic"] = p.key.tonic; key["scale"] = p.key.scale; j["key"] = key;
     j["meter"] = Json(JsonArray{Json(p.meterNumerator), Json(p.meterDenominator)});
     j["mood"] = p.mood;
@@ -135,6 +136,10 @@ Result<SongPlan> planFromJson(const Json& j) {
                 return R::fail("plan.sources", "source of " + control + " must be explicit, inherited or default");
             p.sources[control] = v;
         }
+    }
+    if (j.contains("instruments_applied")) {  // MG-3321: absent = the tracks' instrument names are not played
+        if (!j["instruments_applied"].isBool()) return R::fail("plan.instruments_applied", "instruments_applied must be true or false");
+        p.instrumentsApplied = j["instruments_applied"].asBool();
     }
     if (j.contains("tempo_beat")) {  // MG-3384: absent = no beat unit (every plan before MG-3384)
         const Json& b = j["tempo_beat"];
@@ -934,6 +939,7 @@ Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed)
             t = p.tracks.end() - 1;
         }
         t->instrument = r.instrument;
+        p.instrumentsApplied = true;
     }
     p.themes = {"main theme: seed-derived 6-note motif recurring in high-energy sections (seed " + std::to_string(seed) + ")"};
     if (c.creativity > 0.7) p.themes.push_back("adventurous variation: wider transformations");
@@ -979,6 +985,7 @@ gen::ComposeRequest requestFromPlan(const SongPlan& p, std::uint64_t seed) {
         // MG-621 amendment 2026-12-03 (second): an AI- or planner-written lead runs with the chord snap when its engine
         // declares it (composeSong ignores the value otherwise); the engine default stays 0.
         if (t.role == TrackRole::Lead) r.roleParams[TrackRole::Lead]["chord_snap"] = 1.0;
+        if (p.instrumentsApplied && !t.instrument.empty()) r.instrumentOverride[t.role] = t.instrument;  // MG-3321
     }
     r.seed = seed;
     return r;

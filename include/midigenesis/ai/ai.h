@@ -38,6 +38,9 @@ struct SongPlan {
     // ("explicit" stated, "inherited" from the genre word or the preset, "default"). JSON "sources", written only when
     // set; on load every key must be a control and every value a source, else plan.sources. Absent = as before.
     std::map<std::string, std::string> sources;
+    // MG-3321: the tracks' instrument names are played (a new brief's prompt named them). JSON "instruments_applied",
+    // written only when true; absent = as before (the instrument names of stored plans are not played).
+    bool instrumentsApplied = false;
     KeySignature key;
     int meterNumerator = 4, meterDenominator = 4;
     std::vector<PlanSection> sections;
