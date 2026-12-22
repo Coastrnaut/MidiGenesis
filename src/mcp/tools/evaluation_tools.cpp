@@ -486,14 +486,43 @@ ToolOutcome diagnose(const Json& a, ToolContext& ctx) {
         }
     }
     opt.flagThreshold = a["threshold"].asDouble(opt.flagThreshold);
+    // MG-2363: an optional exemption of one region, 1-based inclusive bars or one section, never both.
+    const bool exempting = a.contains("exempt");
+    std::int64_t exFrom = 0, exTo = 0;
+    std::string exSection;
+    if (exempting) {
+        const Json& x = a["exempt"];
+        const bool hasSection = x.contains("section"), hasBars = x.contains("from_bar") || x.contains("to_bar");
+        if (hasSection == hasBars) return fail("mcp.evaluate.exempt", "exempt needs either from_bar and to_bar or section, not both", "/exempt");
+        if (hasSection) {
+            exSection = x["section"].asString();
+            const Section* found = nullptr;
+            for (const auto& sec : c.sections)
+                if (sec.label == exSection) { found = &sec; break; }
+            if (!found) return fail("mcp.evaluate.exempt", "the score has no section '" + exSection + "'; see score.sections", "/exempt/section");
+            exFrom = found->startBar + 1;
+            exTo = found->startBar + found->bars;
+        } else {
+            if (!x.contains("from_bar") || !x.contains("to_bar")) return fail("mcp.evaluate.exempt", "exempt needs both from_bar and to_bar", "/exempt");
+            exFrom = x["from_bar"].asInt();
+            exTo = x["to_bar"].asInt();
+            if (exFrom < 1 || exFrom > exTo) return fail("mcp.evaluate.exempt", "exempt needs 1 <= from_bar <= to_bar", "/exempt");
+        }
+    }
     auto loc = analysis::localizeMetric(c, a["metric"].asString(), opt);
     if (!loc.ok()) return errorOutcome(loc.error().code + ": " + loc.error().message, "/metric");
     const auto& L = loc.value();
     const std::size_t maxFlagged = static_cast<std::size_t>(a["max_flagged"].asInt(10));
     JsonArray fl;
-    for (std::size_t i = 0; i < L.flagged.size() && i < maxFlagged; ++i) {
+    std::int64_t exempted = 0;
+    for (std::size_t i = 0; i < L.flagged.size(); ++i) {
         const auto& f = L.flagged[i];
         const auto& s = L.slices[f.slice];
+        if (exempting && s.startBar + 1 >= exFrom && s.endBar <= exTo) {  // wholly inside, in the printed bar numbers
+            ++exempted;
+            continue;
+        }
+        if (fl.size() >= maxFlagged) continue;
         Json e = Json::object();
         e["kind"] = Json(analysis::sliceKindName(s.kind));
         e["label"] = Json(clip(s.label, 128));
@@ -528,6 +557,14 @@ ToolOutcome diagnose(const Json& a, ToolContext& ctx) {
     r["slices"] = Json(static_cast<std::int64_t>(L.slices.size()));
     r["flagged_total"] = Json(static_cast<std::int64_t>(L.flagged.size()));
     r["flagged"] = Json(std::move(fl));
+    if (exempting) {
+        Json ex = Json::object();
+        ex["from_bar"] = Json(exFrom);
+        ex["to_bar"] = Json(exTo);
+        ex["section"] = Json(clip(exSection));
+        ex["count"] = Json(exempted);
+        r["exempted"] = std::move(ex);
+    }
     r["note"] = Json("suggestions are advisory and never applied");
     r["assessment"] = assessment();
     return ok(std::move(r));
@@ -816,11 +853,17 @@ void registerEvaluationTools(ToolRegistry& r) {
     din["properties"]["kinds"] = std::move(kinds);
     din["properties"]["threshold"] = numberSchema(0.01, 1, "flag slices whose |deviation| from the typical value reaches this (default 0.15)");
     din["properties"]["max_flagged"] = intSchema(1, 50, "flagged slices returned (default 10)");
+    din["properties"]["exempt"] = objectSchema({{"from_bar", intSchema(1, 100000, "first exempted bar, 1-based")},
+                                                {"to_bar", intSchema(1, 100000, "last exempted bar, inclusive")},
+                                                {"section", stringSchema(1, 64, "exempted section label as in score.sections")}},
+                                               {});
     din["required"].push(Json("metric"));
     addTool(r, "evaluate.diagnose", "Localize a metric",
             std::string("Recomputes one symbolic metric on bar, part and phrase slices and returns the slices that deviate from the typical "
                         "value of their kind, ranked, with note ids (at most 64 per slice), confidence and an advisory suggestion that is "
-                        "never applied. track is the 0-based index of score.summary (-1 for bar and phrase slices) and track_name its name.") + measuring,
+                        "never applied. track is the 0-based index of score.summary (-1 for bar and phrase slices) and track_name its name. "
+                        "exempt (bars or one section) leaves out flagged slices wholly inside that region; exempted then counts them "
+                        "and flagged_total still counts every flagged slice.") + measuring,
             std::move(din),
             parse(R"({"type":"object","required":["revision","metric","global","typical","slices","flagged_total","flagged","assessment"],"properties":{
               "revision":{"type":"string"},"metric":{"type":"string"},"global":{"type":"object"},"typical":{"type":"object"},
@@ -829,6 +872,8 @@ void registerEvaluationTools(ToolRegistry& r) {
                 "kind":{"type":"string"},"label":{"type":"string"},"start_bar":{"type":"integer"},"end_bar":{"type":"integer"},"track":{"type":"integer"},"track_name":{"type":"string"},
                 "value":{"type":"number"},"deviation":{"type":"number"},"confidence":{"type":"number"},"suggestion":{"type":"string"},
                 "note_ids":{"type":"array","items":{"type":"integer"}},"note_count":{"type":"integer"}}}},
+              "exempted":{"type":"object","required":["from_bar","to_bar","section","count"],"properties":{
+                "from_bar":{"type":"integer"},"to_bar":{"type":"integer"},"section":{"type":"string"},"count":{"type":"integer","minimum":0}}},
               "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}}}})"),
             {"score.read"}, SideEffect::ReadOnly, diagnose);
 
