@@ -715,11 +715,11 @@
     {
       "kind": "cli",
       "name": "mgl inspect",
-      "owner": "MG-161",
+      "owner": "MG-2339",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/161-mg-161-mgl-cli",
+      "spec_path": "specs/2339-mg-2339-extends-mg-152-harmony-language",
       "support": "supported"
     },
     {
