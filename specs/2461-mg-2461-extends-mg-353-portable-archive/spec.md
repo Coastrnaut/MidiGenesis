@@ -15,6 +15,24 @@ versions and an open-formats list are specified and tested; AC-5 hardened import
 **Builds on**: MG-353 (portable archive, pass), MG-354 (hardened import, pass), MG-676 (data-only renders, pass),
 MG-2645 (writer and take records in the manifest). Rule 8: MG-353 is not reopened.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: recommended documented defaults under the owner's standing instruction (decisions 311 and
+323). No owner blocker.
+
+- Q: Where are the table and column lists taken from? → A: From the snapshot being archived (its actual tables and
+  columns), each with a one-line meaning from a fixed list kept with the product; a table or column not on that list is
+  still listed, marked "no description yet", so the description never omits what the file holds.
+- Q: Where does the "missing render" information appear? → A: In the archive-open report the product already gives
+  after opening an archive (a new render section beside the transcript section); the studio's display of it is a split
+  for the studio window slot; the command line prints it as today's report does.
+- Q: Does adding the description change older parts of the archive? → A: No: the snapshot, its manifest and the renders
+  keep their bytes; only new entries are added and listed in the archive's integrity list.
+- Q: Is a reader required to trust the description? → A: No: it is covered by the archive's integrity list like every
+  entry, so an altered description makes the archive refused on import (MG-354).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Someone without MidiGenesis can understand an archive (Priority: P1)
@@ -97,7 +115,8 @@ refused like any other altered entry.
 - **FR-003**: The description MUST list the open formats used and state for each where its public definition is
   (MIDI file format 1, JSON text, SQLite 3 database file format, UTF-8 plain text).
 - **FR-004**: The description MUST name the writing tool and version and the stored database schema version, and
-  describe every stored table with its column names and meaning in one line each.
+  describe every table and column of the archived snapshot with a one-line meaning; any not on the product's list is
+  listed as "no description yet".
 - **FR-005**: The description MUST include a plain-text reading guide telling a reader without MidiGenesis how to get
   the notes (renders) and what each folder holds.
 - **FR-006**: The archive-open report MUST list, per branch head, whether its renders are present, and name the heads
