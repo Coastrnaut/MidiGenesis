@@ -443,6 +443,8 @@ backlog.r8_104.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_104.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.r8_107.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_107.ac02	same test, same sources, runs in test-release	yes
+backlog.r8_111.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_111.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_121.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_175.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_175.ac01_planted	same test, same sources, runs in test-release	yes
