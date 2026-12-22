@@ -15,6 +15,16 @@ Grammar v3 is research's `grammar-v3.md` (H1 staging), sha256
 `6ae567c4efb322a88501e477e8ad2abf241af090e38b4fba807fdd59ad0feafb`, readable at revision 7986c1190 and kept on
 research/paper. Its fields, plans, lists, seed rule and test vector are the source of this feature.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead decision.
+
+- Q: What is the exact text of each field line? → A: Grammar v3 section 6's template: `meter: 4/4`, `length: 32 bars`, the four F3 role lines, `plan: P<n>`, `section <L>: bars <a>-<b>; required roles: drums, bass, piano, lead`, `tempo: <bpm> BPM`, `key: <tonic> <mode>`, `character: <word>`, `initial notes: none`, then `description: <text>` (written by the writer).
+- Q: How is a sentence counted for V8? → A: A sentence is a run of text ending in `.`, `!` or `?` that is followed by a space or the end of the line; text after the last end mark counts as one more sentence; words are runs of characters between spaces (grammar section 4).
+- Q: Where does the checker get k and the seed for V7? → A: From `--seed HEX --k N` on the check command; without them V7 is reported as not applicable (evaluation-stream briefs have no seed).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Generate a dev brief's fields from the seed (Priority: P1)
