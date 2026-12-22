@@ -127,8 +127,8 @@ started again.
 
 ### Functional Requirements
 
-- **FR-001**: A resumed no-send campaign MUST never start a cell again once its output was accepted or its finish line
-  was written.
+- **FR-001**: A resumed no-send campaign MUST never start a cell again once its output was accepted or it finished for
+  its own reason (any finish line other than the interrupted record written by a resume).
 - **FR-002**: On request (an explicit resume option), a resumed no-send campaign MUST rerun each interrupted cell once,
   as the second attempt of the same cell (same brief, seed, arm and plan position), recorded as a rerun of the
   interrupted attempt; without the option the resume MUST behave exactly as before this feature.
