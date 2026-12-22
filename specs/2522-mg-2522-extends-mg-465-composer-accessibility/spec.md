@@ -31,9 +31,10 @@ Autonomous run: documented reversible defaults under the owner's standing instru
   another track with Alt+Down."; note locked (note or region lock): "Unlock it first, or choose another note with
   Ctrl+Right."; out of the edit scope: "Choose an editable track with Alt+Down."; any other refusal: "Choose another note
   with Ctrl+Right, or press Esc to clear the selection."
-- Q: Which edit key triggers the refused roll edit in the check? → A: Up (raise the selected note's pitch by one
-  semitone) on a selected note-locked note, focus on the roll (a locked track's notes are context and cannot be
-  selected, so no edit of them can be refused).
+- Q: Which edit key triggers the refused roll edit in the check? → A: Alt+Shift+Left (shorten the end edge, MG-421) on a
+  selected one-tick note, focus on the roll; the roll refuses it because a note cannot be shorter than one tick. Locked
+  notes (note or track lock) cannot be selected on the roll, so no edit of them reaches a refusal (found at implement,
+  lead decision under the standing autonomy rule).
 - Q: How are the checks registered? → A: backlog.r8_249.ac01..ac03 with ac01_planted, ac02_planted and ac03_planted, each
   a slot of one Qt test, offscreen with a 600 s timeout. The planted variants apply the same oracle to a reproduction of
   MG-465's passed behaviour (names without region-lock words; a roll and an inbox wired to their status lines only), so
@@ -75,18 +76,18 @@ a time-only region lock; read each note's item in the roll's accessibility tree.
 
 ### User Story 2 - A refused roll edit is announced with a next step, without moving focus (Priority: P1)
 
-The person has a note selected on the roll and presses a key that edits it (for example Up to raise its pitch), but the
-note is locked. The studio announces the refusal, names the selected note and says what to do next; keyboard focus stays
+The person has a note selected on the roll and presses a key that edits it (for example Alt+Shift+Left to shorten it), but the
+roll refuses the edit. The studio announces the refusal, names the selected note and says what to do next; keyboard focus stays
 on the roll, the same note stays selected and the note cursor does not move.
 
-**Independent Test**: In the Studio 2.0 window, focus the roll, select a locked note, press Up; read the alert history,
+**Independent Test**: In the Studio 2.0 window, focus the roll, select a one-tick note, press Alt+Shift+Left; read the alert history,
 the focus widget, the roll's selection and its cursor note.
 
 **Acceptance Scenarios**:
 
-1. **Given** a selected note-locked note and focus on the roll, **When** an edit key is pressed, **Then** one
+1. **Given** a selected one-tick note and focus on the roll, **When** Alt+Shift+Left is pressed, **Then** one
    assertive announcement is posted whose text contains the refusal reason, the selected note's words and a next step
-   (for a note lock: unlock it first or choose another note with Ctrl+Right).
+   (for this general refusal: choose another note with Ctrl+Right or press Esc to clear the selection).
 2. **Given** the same, **Then** the focus widget is the roll, the selection holds the same one note and the cursor note is
    unchanged, before and after the announcement.
 3. **Given** the same refusal twice, **Then** it is announced twice (each refusal is an outcome the person caused).

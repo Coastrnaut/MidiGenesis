@@ -18,7 +18,7 @@
 - [ ] T005 [US2] Add AlertKind::Edit (every refusal announced, like AiChange) and `QString rollRefusalNextStep(const QString& code, const QString& message)` to src/gui/accessible_alerts.h/.cpp
 - [ ] T006 [US2] Add `QString describeRollNote(const LayeredRollWidget&, StableId)` to src/gui/pianoroll_accessible.h/.cpp (describeNote with the note's wording and states)
 - [ ] T007 [US2] In src/gui/mainwindow.cpp connect the layered roll's editRefused to the alert center: "<message> Selected: <note words>. <next step>" (no Selected part when nothing is selected), assertive
-- [ ] T008 [US2] Slots refusalAnnounced and refusalAnnouncedPlanted (Up on a selected note-locked note; focus, selection and cursor unchanged; refused twice gives two alerts)
+- [ ] T008 [US2] Slots refusalAnnounced and refusalAnnouncedPlanted (Alt+Shift+Left on a selected one-tick note; focus, selection and cursor unchanged; refused twice gives two alerts)
 
 ## Phase 4: User Story 3 - approval refusal and narrow tab strip (P2)
 

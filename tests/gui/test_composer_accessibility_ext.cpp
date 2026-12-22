@@ -67,7 +67,7 @@ MainWindow::Options opts(QTemporaryDir& d, bool workspace) {
 struct LockSong {
     Composition c;
     StableId piano = 0, bass = 0, strings = 0;
-    StableId c4 = 0, e4 = 0, g4 = 0, c3 = 0, a3 = 0, d5 = 0;
+    StableId c4 = 0, e4 = 0, g4 = 0, c3 = 0, a3 = 0, d5 = 0, e5 = 0;
     LockSong() {
         c.title = "Locks";
         auto track = [&](const char* name) -> Track& {
@@ -97,6 +97,8 @@ struct LockSong {
         Track& s = track("Strings");
         strings = s.id;
         a3 = note(s, 1920, 57);  // bar 2 but rl1 covers the Piano only
+        e5 = note(s, 7680, 76);  // bar 5: one tick long, so shortening it is refused
+        s.notes.back().duration = 1;
         RegionLock full;
         full.id = "rl1";
         full.start = 1920;
@@ -192,8 +194,9 @@ QStringList refusalFindings(const RefusalRun& r, int presses) {
     QStringList f;
     if (r.alerts.size() != presses) f << QStringLiteral("%1 announcement(s) for %2 refused edit(s)").arg(r.alerts.size()).arg(presses);
     for (const QString& a : r.alerts) {
-        if (!a.contains(QStringLiteral("Selected: C4 (60)"))) f << "selected note not named: " + a;
-        if (!a.contains(QStringLiteral("Unlock it first, or choose another note with Ctrl+Right.")))
+        if (!a.contains(QStringLiteral("Selected: E5 (76)"))) f << "selected note not named: " + a;
+        if (!a.contains(QStringLiteral("Choose another note with Ctrl+Right, or press Esc to clear the selection.")) ||
+            !a.contains(QStringLiteral("shorter than one tick")))
             f << "no next step for code " + r.code + ": " + a;
     }
     if (!r.focusKept) f << "keyboard focus moved";
@@ -265,7 +268,9 @@ void TestComposerAccessibilityExt::lockStateNamesPlanted() {
 }
 
 namespace {
-// Selects C4 under the full region lock "Chorus is final" on the studio's roll with focus on the roll, presses Up `presses` times.
+// Selects the one-tick E5 (Strings), focus on the roll, presses Alt+Shift+Left (shorten) `presses` times; the roll
+// refuses each (a note cannot be shorter than one tick). Locked notes cannot be selected, so they are never refused.
+// on the studio's roll with focus on the roll, presses Up `presses` times.
 RefusalRun runRefusal(MainWindow& w, LayeredRollWidget* roll, StableId target, int presses) {
     RefusalRun out;
     roll->adoptSelection({target});
@@ -276,7 +281,7 @@ RefusalRun runRefusal(MainWindow& w, LayeredRollWidget* roll, StableId target, i
     QSignalSpy refused(roll, &LayeredRollWidget::editRefused);
     const std::size_t from = w.alertCenter()->history().size();
     for (int i = 0; i < presses; ++i) {
-        QTest::keyClick(roll, Qt::Key_Up);
+        QTest::keyClick(roll, Qt::Key_Left, Qt::AltModifier | Qt::ShiftModifier);
         settle();
     }
     if (!refused.isEmpty()) out.code = refused.first().at(0).toString();
@@ -304,12 +309,12 @@ void TestComposerAccessibilityExt::refusalAnnounced() {
     settle();
     LayeredRollWidget* roll = w.studioShell()->layeredRoll();
     QVERIFY(roll && roll->isVisible() && w.alertCenter());
-    const RefusalRun run = runRefusal(w, roll, s.c4, 2);
+    const RefusalRun run = runRefusal(w, roll, s.e5, 2);
     const QStringList f = refusalFindings(run, 2);
     for (const auto& x : f) qWarning().noquote() << x;
     QVERIFY2(f.isEmpty(), qPrintable(f.join('\n')));
     bool kept = false;  // nothing changed
-    for (const auto& n : w.document()->comp().tracks[0].notes) kept = kept || (n.id == s.c4 && n.pitch == 60);
+    for (const auto& n : w.document()->comp().tracks[2].notes) kept = kept || (n.id == s.e5 && n.duration == 1);
     QVERIFY(kept);
 }
 
@@ -327,11 +332,11 @@ void TestComposerAccessibilityExt::refusalAnnouncedPlanted() {
     host.resize(900, 500);
     host.show();
     QVERIFY(QTest::qWaitForWindowExposed(&host, 5000));
-    roll->adoptSelection({s.c4});
+    roll->adoptSelection({s.e5});
     roll->setFocus(Qt::ShortcutFocusReason);
     settle();
     QSignalSpy refused(roll, &LayeredRollWidget::editRefused);
-    QTest::keyClick(roll, Qt::Key_Up);
+    QTest::keyClick(roll, Qt::Key_Left, Qt::AltModifier | Qt::ShiftModifier);
     settle();
     QVERIFY2(!refused.isEmpty(), "the roll did not refuse the edit");
     RefusalRun run;
