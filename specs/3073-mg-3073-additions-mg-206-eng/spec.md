@@ -10,6 +10,18 @@
 candidates, keeping repeat-group and harmony-locked (vs chord-locked) bars, and the pivot chord of a modulation are
 not asserted [research_a R-IDEA-6578]. Tests only, no behaviour change; offline only."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: How many candidates should the tests ask for? → A: The specialist's maximum of 8, so every strategy that yields
+  a distinct progression is checked; the test also requires at least one candidate so it cannot pass empty.
+- Q: Does "never revises a kept bar" cover the whole transaction or only its chord revisions? → A: Its chord
+  revisions (ReviseChord operations); regeneration of tracks is allowed by MG-206 and kept chords stay the same in a
+  dry run of the transaction on a private copy.
+- Q: When the pivot bar is locked, must the dominant and tonic edits still apply? → A: Yes; only the locked bar is
+  kept, so bar 3 still becomes the dominant of D (A) as in the passed MG-206 case.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Candidates close on the tonic unless the last bar is kept (Priority: P1)
