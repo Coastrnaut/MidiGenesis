@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-2441 (R8-168, CX013-0206), rule-8 addition to the passed MG-328 MGL bridge. AC-1: update section duration after detaching plan @ plan-screen. Test backlog.r8_168.ac01 [fail: MG-328 behaviour reverted to its passed state]."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Should reading the plan view ever store the updated plan or re-attach it? → A: No (recommended; autonomous run, lead default). It is shown only; the person compiles it explicitly through the existing previewed compile (MG-328 rule: no recompile over hand edits).
+- Q: Which plan screens get the new fields in this feature? → A: The core plan view (every caller reads it) and `midigenesis studio plan show`. The MCP workspace status and the Qt studio's plan status read the same core view and keep their current fields; showing the list there is a proposed follow-up (other slots own src/mcp and the Qt panels in this wave).
+- Q: How is a song section matched to a plan section? → A: By name (song section label = plan section name, as the compiler writes it); the first song section with that label counts.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The plan screen shows the song's section lengths after a detach (Priority: P1)
@@ -63,8 +71,8 @@ updated plan text has the song's lengths, the stored reference plan is unchanged
 - **FR-004**: The plan view of attached plans, of songs without a plan, and of detached plans whose section lengths all
   match MUST be unchanged; `studio plan show` prints its new fields (`section_lengths`, `updated_plan_text`) only when
   the list is not empty.
-- **FR-005**: The MCP song workspace plan view and the studio's plan status MUST carry the same list and updated text
-  when present, so every plan screen shows them.
+- **FR-005**: The core plan view MUST carry the list and the updated text, so every plan screen that reads it can show
+  them; in this feature `studio plan show` prints them (MCP and Qt follow-up, see Clarifications).
 - **FR-006**: The ctest `backlog.r8_168.ac01` MUST cover scenarios 1-4 and MUST fail when the plan view is reverted to
   the passed MG-328 behaviour (no section lengths).
 - **FR-007**: No new diagnostic code, no network or provider access; the logic stays in the Qt-free core.
@@ -89,6 +97,5 @@ updated plan text has the song's lengths, the stored reference plan is unchanged
 
 - Sections are matched by name: the compiler gives each song section the label of its plan section, and the section
   edit operations keep labels.
-- The "plan screen" is every place that shows the plan view: `studio plan show`, the MCP song workspace plan view and
-  the studio's plan status; the Qt views show the new fields through the studio's plan status without a new panel.
+- The "plan screen" of the acceptance is `studio plan show` over the core plan view; other screens read the same view.
 - Offline only: zero outbound connections, 0 USD.
