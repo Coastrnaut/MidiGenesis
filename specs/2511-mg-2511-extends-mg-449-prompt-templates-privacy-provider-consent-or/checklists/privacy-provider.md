@@ -8,38 +8,38 @@ Ownership: `[x]` means the reviewer judged the requirement quality met; it does 
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all explanation parts (code, field, position, found, why, writing systems, fix) listed? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is the list of characters with a writing-system note fixed? [Completeness, Spec §FR-003]
-- [ ] CHK003 Are phrase and artist hits covered, not only hidden characters? [Coverage, Spec §US1/AC5]
-- [ ] CHK004 Is the clean-text case defined (no explanation)? [Completeness, Spec §US1/AC6]
+- [x] CHK001 Are all explanation parts (code, field, position, found, why, writing systems, fix) listed? [Completeness, Spec §FR-002]
+- [x] CHK002 Is the list of characters with a writing-system note fixed? [Completeness, Spec §FR-003]
+- [x] CHK003 Are phrase and artist hits covered, not only hidden characters? [Coverage, Spec §US1/AC5]
+- [x] CHK004 Is the clean-text case defined (no explanation)? [Completeness, Spec §US1/AC6]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "position" defined (code points from 1; 0 for the whole text)? [Clarity, Spec §Clarifications, §Edge Cases]
-- [ ] CHK006 Is the order of explanations defined for a text and for a template? [Clarity, Spec §FR-004, §Clarifications]
-- [ ] CHK007 Is the cap (8 per field plus a count line) stated? [Clarity, Spec §FR-004, §Edge Cases]
+- [x] CHK005 Is "position" defined (code points from 1; 0 for the whole text)? [Clarity, Spec §Clarifications, §Edge Cases]
+- [x] CHK006 Is the order of explanations defined for a text and for a template? [Clarity, Spec §FR-004, §Clarifications]
+- [x] CHK007 Is the cap (8 per field plus a count line) stated? [Clarity, Spec §FR-004, §Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is FR-001 (unchanged screening) consistent with SC-002 (0 changes over built-in templates)? [Consistency]
-- [ ] CHK009 Does the "never echo the hidden character" rule agree with "found names the code point"? [Consistency, Spec §Edge Cases]
+- [x] CHK008 Is FR-001 (unchanged screening) consistent with SC-002 (0 changes over built-in templates)? [Consistency]
+- [x] CHK009 Does the "never echo the hidden character" rule agree with "found names the code point"? [Consistency, Spec §Edge Cases]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Are SC-001..003 countable? [Measurability, Spec §SC]
-- [ ] CHK011 Is the planted fault defined with its expected outcome? [Measurability, Spec §FR-005]
+- [x] CHK010 Are SC-001..003 countable? [Measurability, Spec §SC]
+- [x] CHK011 Is the planted fault defined with its expected outcome? [Measurability, Spec §FR-005]
 
 ## Privacy and Non-Functional
 
-- [ ] CHK012 Is it stated that the screening is not widened (hidden text still refused)? [Constitution, Spec §FR-001, §Assumptions]
-- [ ] CHK013 Is it stated that no provider or network is involved? [Privacy, Spec §FR-005]
-- [ ] CHK014 Is the explanation language stated (English) and the writing-system names? [Clarity, Spec §Assumptions]
-- [ ] CHK015 Do the fixes avoid steering toward artist imitation (artist fix uses genre and arrangement terms)? [Constitution, research.md]
+- [x] CHK012 Is it stated that the screening is not widened (hidden text still refused)? [Constitution, Spec §FR-001, §Assumptions]
+- [x] CHK013 Is it stated that no provider or network is involved? [Privacy, Spec §FR-005]
+- [x] CHK014 Is the explanation language stated (English) and the writing-system names? [Clarity, Spec §Assumptions]
+- [x] CHK015 Do the fixes avoid steering toward artist imitation (artist fix uses genre and arrangement terms)? [Constitution, research.md]
 
 ## Dependencies and Scope
 
-- [ ] CHK016 Is the template panel display named as a split? [Scope, Spec §Assumptions]
-- [ ] CHK017 Is the source of the writing-system facts named? [Traceability, research.md]
+- [x] CHK016 Is the template panel display named as a split? [Scope, Spec §Assumptions]
+- [x] CHK017 Is the source of the writing-system facts named? [Traceability, research.md]
 
 ## Notes
 
