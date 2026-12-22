@@ -19,7 +19,7 @@
 
 ## Phase 4: Polish
 
-- [ ] T005 Build, run the quickstart regex plus `^governance\.(interface_index|r6_test_honesty)$`, fill plan Results, delete RESUME.md
+- [X] T005 Build, run the quickstart regex plus `^governance\.(interface_index|r6_test_honesty)$`, fill plan Results, delete RESUME.md
 
 ## Dependencies
 

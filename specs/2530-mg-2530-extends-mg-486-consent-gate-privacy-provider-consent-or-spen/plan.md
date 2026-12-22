@@ -48,3 +48,13 @@ tests/privacy_provider.cmake, tests/governance/gate_core_step/core-step-dropped-
 ## Complexity Tracking
 
 None.
+
+## Results
+
+- Built mg_core_tests and mg_qt_tests (Release, agent Ninja). Targeted run after `git merge main` (19/19 passed):
+  backlog.r8_257.ac01, test_consent_gate (new slot importedMaterialNeedsRightsConfirmedGrant), test_consent,
+  test_send_rights, core.send_rights, governance.interface_index (986 rows, 0 defects), governance.r6_test_honesty,
+  governance.gate_core_step_dropped_list.
+- Planted fault caught: the MG-486 rule (every grant covers imported material) fails ruleChecks.
+- Goldens: none changed; a plain grant's consent file is byte-identical to the pre-change file (checked).
+- Split proposed: AC-2..AC-4 and the consent-dialog confirmation control (GUI with ia-catalogue entries).

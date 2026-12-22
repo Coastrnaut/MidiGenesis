@@ -41,3 +41,10 @@ tests/privacy_provider.cmake                              # registration
 ## Complexity Tracking
 
 None.
+
+## Results
+
+- Built mg_core_tests. Targeted run after `git merge main` (19/19 passed): backlog.r8_247.ac01, backlog.r8_247.ac02,
+  core.cost_token_view, governance checks.
+- Planted fault caught: the MG-463 two-bucket fold fails the bucket assertions. Analysis I1 and C1 folded into the checks.
+- Goldens: none changed. Split proposed: quality alignment and the cost panel line (GUI; studio audit export untouched).

@@ -14,16 +14,16 @@
 
 **Independent test**: backlog.r8_297.ac01
 
-- [ ] T003 [US1] Core check: 6 failure kinds through planWithModelFallback with a scripted counting ModelProvider (1 send each, 3-attempt limit, fallback note naming the kind and "not resent"), planted pre-change loop refused, in tests/core_standalone/mg2570_no_resend_check.cpp
-- [ ] T004 [US1] Register backlog.r8_297.ac01 in tests/privacy_provider.cmake; dropped-list row if the core filter drops it
+- [X] T003 [US1] Core check: 6 failure kinds through planWithModelFallback with a scripted counting ModelProvider (1 send each, 3-attempt limit, fallback note naming the kind and "not resent"), planted pre-change loop refused, in tests/core_standalone/mg2570_no_resend_check.cpp
+- [X] T004 [US1] Register backlog.r8_297.ac01 in tests/privacy_provider.cmake; dropped-list row if the core filter drops it
 
 ## Phase 4: User Story 2 - repair stays (P2)
 
-- [ ] T005 [US2] In the same check: invalid then valid reply = 2 calls and a provider plan; invalid then provider error = 2 calls and fallback, in tests/core_standalone/mg2570_no_resend_check.cpp
+- [X] T005 [US2] In the same check: invalid then valid reply = 2 calls and a provider plan; invalid then provider error = 2 calls and fallback, in tests/core_standalone/mg2570_no_resend_check.cpp
 
 ## Phase 5: Polish
 
-- [ ] T006 Build, run the quickstart regex plus `^governance\.(interface_index|r6_test_honesty)$`, fill plan Results, delete RESUME.md
+- [X] T006 Build, run the quickstart regex plus `^governance\.(interface_index|r6_test_honesty)$`, fill plan Results, delete RESUME.md
 
 ## Dependencies
 

@@ -41,3 +41,11 @@ tests/privacy_provider.cmake, tests/governance/gate_core_step/core-step-dropped-
 ## Complexity Tracking
 
 None.
+
+## Results
+
+- Built mg_core_tests and mg_qt_tests. Targeted run after `git merge main` (19/19 passed): backlog.r8_080.ac01,
+  test_budget (all existing MG-176 cases unchanged; they send positive max_tokens), test_llm_client, governance checks.
+- Planted fault caught: the MG-176 admission (1 send) fails the refusal checks. Analysis C1 folded: an input-token cap
+  alone admits a request without an output limit.
+- Goldens: none changed. AC-2 split: restart and reporting scope of the missing-price refusal.

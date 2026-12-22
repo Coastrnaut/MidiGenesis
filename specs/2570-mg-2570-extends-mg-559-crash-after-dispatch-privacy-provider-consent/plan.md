@@ -42,3 +42,11 @@ tests/privacy_provider.cmake, tests/governance/gate_core_step/core-step-dropped-
 ## Complexity Tracking
 
 None.
+
+## Results
+
+- Built mg_core_tests. Targeted run after `git merge main` (19/19 passed): backlog.r8_297.ac01, test_ai,
+  test_llm_client, test_budget (analysis C1: the existing budget retry tests, e.g. rateLimitRetriesAreBoundedAndRecorded,
+  still pass unchanged), governance checks as for the group.
+- Planted fault caught: the pre-change loop (re-request after a provider error) is refused by the same assertions.
+- Goldens: none changed.

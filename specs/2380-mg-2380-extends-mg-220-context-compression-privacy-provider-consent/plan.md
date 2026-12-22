@@ -40,3 +40,11 @@ tests/privacy_provider.cmake                                # registration
 ## Complexity Tracking
 
 None.
+
+## Results
+
+- Built mg_core_tests. Targeted run after `git merge main` (19/19 passed): backlog.r8_107.ac01, backlog.r8_107.ac02,
+  test_orch_context, governance checks.
+- Planted fault caught: the MG-220 preview (input estimate only) fails the headroom assertions.
+- Goldens: none changed; the summary text is byte-identical with and without a headroom statement.
+- Split proposed: showing the line in the studio request preview window (GUI, ia-catalogue entries).
