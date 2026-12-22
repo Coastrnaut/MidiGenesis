@@ -9,6 +9,21 @@
 **Input**: "C sharp minor" holds the letters "arp", so a request for jazz in that key gets an arpeggio part that nobody asked for, and the
 preset's own parts can drop out. Source: research ledger review of 2026-12-22 (RP-733), handoff row 1.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Nobody was asked; each answer is the recommended default and can be changed later.
+
+- Q: Are joined words such as "bassline" still read, although they are not whole words of the list? → A: Yes, from a short published list
+  (FR-002). Any other joined word is not read.
+- Q: Are other forms of mood and creativity words read ("darker", "sadly", "simpler")? → A: No. They need the exact word. They are listed as
+  unused, so the person sees it.
+- Q: What does a brief without the mark mean? → A: It was stored before the change and keeps the earlier reading, also when a person wrote the
+  file by hand. A note says so when the readings differ (FR-007).
+- Q: When does the studio mark a brief? → A: When its text is new or changed and the two readings differ. All other briefs keep their bytes.
+- Q: Is the plan request to a model changed? → A: No. The list of engines offered to a model depends on the genre only, which is read as before.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A key does not ask for an instrument (Priority: P1)
@@ -73,6 +88,7 @@ A request or brief stored before this change is read as it was then.
 - A hyphen, an apostrophe, a slash or punctuation ends a word: "piano-led" and "guitar's" name the instrument.
 - A letter outside plain English counts as a letter: "arpège" is not "arp".
 - "very complex" is read before "complex"; two words apart in the text are not a phrase.
+- "darker", "sadly" and "simpler" are not the words "dark", "sad" and "simple", and are listed as unused.
 - The same instrument named twice counts once; the order of the parts stays the order of the word list.
 - An empty request asks for nothing.
 - A word that was read only inside another word is now unused, so the list of unused words may name it.
