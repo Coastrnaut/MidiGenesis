@@ -33,10 +33,11 @@ report); 2 usage; 3 io; 1 internal error only.
 billed            = ceil(batch_factor * sum_c ceil(count_c * rate_c / 1e6)) + fees      c in input, cache_read,
                                                                                          cache_write_5m, cache_write_1h, output
 uncached_equiv    = sum_{c in input side} ceil(count_c * rate_input / 1e6) + ceil(output * rate_output / 1e6) + fees
-expected_booking  = billed            (cached: billed_rates, batch: discounted)
-                  | uncached_equiv    (cached: uncached, no batch)
-                  | billed / batch_factor, rounded up   (batch: undiscounted)
-                  | worst_micros      (unanswered)
+base              = billed classes before the batch factor   (cached: billed_rates)
+                  | uncached_equiv classes                   (cached: uncached)
+expected_booking  = ceil(batch_factor * base) + fees         (batch tier priced as discounted and batch: discounted)
+                  | base + fees                              (no batch tier, or batch: undiscounted)
+                  | worst_micros                             (unanswered)
 difference        = booked - expected_booking
 lane difference   = provider_total - round_half_up(billed_total, unit_micros)
 ```

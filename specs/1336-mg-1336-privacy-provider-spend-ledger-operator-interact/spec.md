@@ -174,15 +174,20 @@ subtotals.
   report; it MUST NOT write any other file, change any input, contact any provider or open a network connection.
 - **FR-002**: For every dispatched request with reported usage, the billed amount MUST be computed in integer micro-USD
   from the tariff's separate rates for input, cache read, cache write (5-minute and 1-hour) and output, the batch
-  discount when the request's batch tier is priced as discounted, and priced fees, rounding each class up to the next
-  micro-USD.
+  discount when the request's batch tier is priced as discounted, and priced fees: each class is rounded up to the next
+  micro-USD, the batch discount factor is applied once to the sum of the classes and rounded up, and fees are added
+  after the discount.
 - **FR-003**: For the same request the uncached-equivalent MUST count every input-side token at the plain input rate
-  and output at the output rate, with no discount; it MUST be reported apart from the billed amount.
+  and output at the output rate, plus priced fees, with no discount (the B_ue of MG-1153); it MUST be reported apart
+  from the billed amount.
 - **FR-004**: The expected booking of a request MUST follow the registered accounting policy (cached requests booked at
   the billed cache rates or at the uncached-equivalent; batch requests booked discounted or undiscounted; unanswered
-  requests held at their worst case); a booked amount that differs from the expected booking MUST be reported as
-  `spend.policy_mismatch` naming the request.
-- **FR-005**: Each request MUST be classified into exactly one state: `billed` (usage reported), `unanswered`
+  requests held at their worst case). For a request that is both cached and batched, the cached choice picks the base
+  (billed cache rates or uncached-equivalent) and the batch choice then applies or omits the batch factor to that base.
+  A booked amount that differs from the expected booking MUST be reported as `spend.policy_mismatch` naming the
+  request.
+- **FR-005**: Each request MUST be classified into exactly one state: `billed` (settled charged; when its usage row is
+  absent its billed amount stays absent and the lane is a mismatch with `spend.usage_missing`), `unanswered`
   (dispatched, no usage, unresolved or settled uncertain), `refused` (refused before billing, booked 0), `released`
   (reserved, never dispatched), `replayed` (listed as replayed in the manifest) or `not_dispatched` (usage without a
   dispatch).
@@ -202,8 +207,9 @@ subtotals.
 - **FR-012**: Each input file's SHA-256, the tariff date and the policy hash MUST be recorded in the report.
 - **FR-013**: The report MUST hold request ids, lane names, counts, amounts and codes only: no prompt, answer, key,
   credential, account e-mail or path.
-- **FR-014**: A spend ledger written before this feature MUST be read unchanged (the journal format is not changed);
-  a request without a name in the ledger is counted only in lane sums and reported as `unnamed`.
+- **FR-014**: A spend ledger written before this feature MUST be read unchanged (the journal format is not changed),
+  and the existing journal read-out used by lanes and the preflight MUST keep its results and behaviour; a request
+  without a name in the ledger is counted only in lane sums and reported as `unnamed`.
 - **FR-016**: The command MUST refuse an accounting policy whose SHA-256 differs from `--policy-sha256`
   (`spend.policy_unregistered`); allowed policy values are `billed_rates`/`uncached` for cached requests and
   `discounted`/`undiscounted` for batch requests; unanswered requests are always held at their worst case.
