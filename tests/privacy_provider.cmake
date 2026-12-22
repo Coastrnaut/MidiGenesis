@@ -155,3 +155,12 @@ add_test(NAME backlog.r8_107.ac01 COMMAND mg_core_tests mg2380_output_headroom_c
 set_tests_properties(backlog.r8_107.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2380_output_headroom_check: OK \\(headroom" TIMEOUT 300)
 add_test(NAME backlog.r8_107.ac02 COMMAND mg_core_tests mg2380_output_headroom_check schema)
 set_tests_properties(backlog.r8_107.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2380_output_headroom_check: OK \\(schema" TIMEOUT 300)
+
+# MG-2520 (R8-247, extends MG-463): three-way cost attribution and the cost per completed attempt.
+mg_test_program(mg_core_tests mg2520_cost_attribution_check core_standalone/mg2520_cost_attribution_check.cpp)
+target_link_libraries(mg2520_cost_attribution_check PRIVATE mg_core)
+mg_apply_flags(mg2520_cost_attribution_check)
+add_test(NAME backlog.r8_247.ac01 COMMAND mg_core_tests mg2520_cost_attribution_check attribution)
+set_tests_properties(backlog.r8_247.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2520_cost_attribution_check: OK \\(attribution" TIMEOUT 300)
+add_test(NAME backlog.r8_247.ac02 COMMAND mg_core_tests mg2520_cost_attribution_check denominator)
+set_tests_properties(backlog.r8_247.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2520_cost_attribution_check: OK \\(denominator" TIMEOUT 300)
