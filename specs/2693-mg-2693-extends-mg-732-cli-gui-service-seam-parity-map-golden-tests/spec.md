@@ -67,6 +67,20 @@ exactly that command.
 - A dry-run case naming a command that is not a seam command: printed, census fails.
 - A test name registered twice: census fails.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How are the command names read from the two generated references? → A: the CLI reference's `### studio <name>`
+  headings under `## Commands` and the command catalog's `## studio <name>` headings; nothing else in the files counts.
+- Q: Which audit rows must name a live command? → A: every legacy, MCP and experiment row whose coverage is `studio`; its
+  `value` is the command name (FR-003).
+- Q: Where does the census read the dry-run cases from? → A: a static scan of the repeat check's source for its
+  `dry.push_back({"<command>"` lines, like the parity map's own static scan; the census prints each name it found
+  (FR-005).
+- Q: What input does the planted per-command divergence change? → A: the plan-apply direct call compiles with seed + 1;
+  the CLI side is unchanged, so exactly plan apply must be DIFFERENT (FR-006).
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
