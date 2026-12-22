@@ -8,6 +8,16 @@
 
 **Input**: Ledger MG-2438 (rule-8 addition to the passed MG-325; source R8-165, unit CX013-0122). AC-1: a read-only second instance follows the writer's versions (the read-only screen), test backlog.r8_165.ac01, failing on a planted copy where MG-325 behaviour is reverted. AC-2: the studio window text and reopen-as-writable after the first window closes are not tested (RR03-0003). AC-3: a live lock cannot be claimed despite a stale "released" description; an unreadable description alone is a weaker case (codex-wave-009:248).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: What does "follow" mean for the read-only opener: a pushed notice or a re-read? → A: A re-read: every branch read by the opener returns the stored head at that moment; push notices and the studio's refresh are part of the split MG-2438-gui (FR-001).
+- Q: How is the stale "released" description planted? → A: The test rewrites the description text in the lock file while the holder process keeps the operating-system lock (the lock file is opened shared for writing and the lock covers a separate byte far past the text), so no product hook is needed; the holder gains only a "commit" command for User Story 1 (Assumptions).
+- Q: Which planted copy stands for "MG-325 behaviour reverted"? → A: For AC-1, a read-only view that keeps the snapshot it opened with; for AC-3, an acquisition that treats a "released" description as free. Both are test-local copies; the product is never changed to plant them (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The read-only window follows the writer (Priority: P1)
@@ -39,7 +49,7 @@ open read-only, a takeover must still be refused, and the explanation must not c
 
 **Why this priority**: AC-3; the ownership decision must rest on the operating-system lock only, never on the text.
 
-**Independent Test**: The holder process marks its own description "released" while keeping the lock. A second open is
+**Independent Test**: The test rewrites the holder's description to say "released" while the holder keeps the lock. A second open is
 read-only with the holder's process number in the diagnosis; `tryUpgrade` returns false; the probe says held. A planted
 acquisition that trusts the description claims the lock and is rejected by the check.
 
@@ -94,4 +104,4 @@ writable succeeds. This is studio window work: proposed split **MG-2438-gui** (A
 ## Assumptions
 
 - MG-325's lock and its tests stay as they are; this feature adds tests and, only if a test finds the follower stuck on an old head, a product fix in the read path.
-- The holder process used by the MG-325 tests gains two test commands (commit a version; mark its description released while keeping the lock).
+- The holder process used by the MG-325 tests gains one test command (commit a version); the stale description is written by the test itself while the holder keeps the lock.
