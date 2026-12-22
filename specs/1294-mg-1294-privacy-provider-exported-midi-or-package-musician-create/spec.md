@@ -51,6 +51,16 @@ approvals.
   counter that moved.
 - Q: Ledger name versus acceptance text? → A: They agree (test name, input and failure mode); no mismatch.
 
+### Session 2026-12-22 (clarify pass)
+
+- Q: Are the album and package exports ("exported MIDI or package") covered too? → A: No; only the single-song realise
+  (`studio snapshot`). Album export and portable packages are other operations; each would need its own id. Reversible.
+- Q: Could the realise operation start a child process that contacts a provider outside the counted process? → A: Not
+  today: the studio command host has no process-start hook and the snapshot path starts no process. The check stays
+  in-process; a planted child-process route is out of scope (it would need a process-start counter, a separate id).
+- Q: Does the egress probe also guard the MCP route? → A: No; the MCP host links only the Qt-free MCP library, which the
+  configure-time architecture guard keeps network-free.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Realise a score to MIDI with a provider set up, and nothing is sent (Priority: P1)
@@ -97,6 +107,8 @@ server during the same operation.
 - A score that fails validation: the command refuses with its existing code, writes no file, and contacts nothing.
 - A workspace written before this feature: realised exactly as before (no stored field is added).
 - Counters are process-wide; the check runs no other provider work at the same time (the test is serial).
+- Child processes: none are started by realising; counting them is out of scope (see Clarifications).
+- Album export and portable packages are out of scope (separate ids).
 
 ## Requirements *(mandatory)*
 
