@@ -9,27 +9,27 @@
 **Marker Semantics**: `[x]` means the criterion has been reviewed and satisfied for requirements quality. It does not mean implementation work is complete.
 
 ## Compatibility
-- [ ] CHK001 - Is it stated that plans without phrases keep the same preview output? [Completeness, Spec Â§FR-003]
-- [ ] CHK002 - Is the way that unchanged output is measured named (which plans, which comparison)? [Measurability, Spec Â§SC-002]
-- [ ] CHK003 - Is the preview stated to stay generator-free and input-preserving? [Completeness, Spec Â§FR-004]
-- [ ] CHK004 - Are other readers of the preview (MCP tool, editor) stated as unchanged? [Coverage, Spec Â§Notes]
-- [ ] CHK005 - Is the MGL grammar stated as unchanged? [Clarity, Spec Â§Notes]
+- [x] CHK001 - Is it stated that plans without phrases keep the same preview output? [Completeness, Spec Â§FR-003] (Met: FR-003.)
+- [x] CHK002 - Is the way that unchanged output is measured named (which plans, which comparison)? [Measurability, Spec Â§SC-002] (Met: SC-002 now names the corpus and the comparison; Plan Tests describe the walk.)
+- [x] CHK003 - Is the preview stated to stay generator-free and input-preserving? [Completeness, Spec Â§FR-004] (Met: FR-004.)
+- [x] CHK004 - Are other readers of the preview (MCP tool, editor) stated as unchanged? [Coverage, Spec Â§Notes] (Met: Notes (MCP tool) and Plan Real code (editor, lint and other callers unchanged).)
+- [x] CHK005 - Is the MGL grammar stated as unchanged? [Clarity, Spec Â§Notes] (Met: Notes: no MGL grammar change.)
 
 ## Content of the list
-- [ ] CHK006 - Is every listed field of an item defined (reference or rest, transforms, start, depth)? [Clarity, Spec Â§FR-001]
-- [ ] CHK007 - Is the unit of an item's start defined? [Clarity, Spec Â§Clarifications]
-- [ ] CHK008 - Is the treatment of transformed nested phrases defined? [Edge Case, Spec Â§Clarifications]
-- [ ] CHK009 - Are both caps given as numbers, with what is reported beyond them? [Clarity, Spec Â§FR-002]
-- [ ] CHK010 - Is the order of lists and items defined? [Clarity, Plan Â§Design 2]
-- [ ] CHK011 - Is the case of a phrase that does not resolve defined? [Edge Case, Spec Â§Edge Cases]
+- [x] CHK006 - Is every listed field of an item defined (reference or rest, transforms, start, depth)? [Clarity, Spec Â§FR-001] (Met: FR-001 and data-model.md.)
+- [x] CHK007 - Is the unit of an item's start defined? [Clarity, Spec Â§Clarifications] (Met: Clarifications: whole notes as a fraction.)
+- [x] CHK008 - Is the treatment of transformed nested phrases defined? [Edge Case, Spec Â§Clarifications] (Met: Clarifications: one item with its transforms.)
+- [x] CHK009 - Are both caps given as numbers, with what is reported beyond them? [Clarity, Spec Â§FR-002] (Met: FR-002: 32 items with total, 64 lists with count.)
+- [x] CHK010 - Is the order of lists and items defined? [Clarity, Plan Â§Design 2] (Met: Plan Design 2: section then track order; items in phrase order (FR-001).)
+- [x] CHK011 - Is the case of a phrase that does not resolve defined? [Edge Case, Spec Â§Edge Cases] (Met: Edge Cases: not listed, diagnostic as today.)
 
 ## AC-2
-- [ ] CHK012 - Is AC-2 named as already implemented, with the file and tests? [Completeness, Spec Â§Context, Notes]
-- [ ] CHK013 - Is the failure condition of the AC-2 test defined? [Measurability, Spec Â§SC-003]
+- [x] CHK012 - Is AC-2 named as already implemented, with the file and tests? [Completeness, Spec Â§Context, Notes] (Met: Context and Notes name fix_preview.cpp and both tests.)
+- [x] CHK013 - Is the failure condition of the AC-2 test defined? [Measurability, Spec Â§SC-003] (Met: SC-003: fails when the engine fix is removed.)
 
 ## Scope
-- [ ] CHK014 - Is it stated that no diagnostic code is added or changed? [Gap]
-- [ ] CHK015 - Is it stated that no prompt, metric row, CHART or GUI change is involved? [Completeness, Spec Â§Notes]
+- [x] CHK014 - Is it stated that no diagnostic code is added or changed? [Gap] (Met: Notes now state no diagnostic code is added or changed.)
+- [x] CHK015 - Is it stated that no prompt, metric row, CHART or GUI change is involved? [Completeness, Spec Â§Notes] (Met: Notes.)
 
 ## Notes
 

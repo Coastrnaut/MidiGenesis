@@ -92,7 +92,8 @@ see, for the chorus and its lead track, the list "A; A invert(D5); rest 1/4; B" 
 
 - **SC-001**: For 5 planted plans (flat phrase, nested phrase, over-long phrase, phrase in two sections, no phrase) the
   listed items equal the expected lists exactly.
-- **SC-002**: The preview of every plan in the MGL version corpus without phrases is unchanged.
+- **SC-002**: For every plan of the MGL version corpus (tests/r6/mgl/versions) without phrase cells, the preview has no
+  phrase list and every other preview field equals the preview computed without this feature's list step.
 - **SC-003**: `backlog.r8_072.ac02` passes on main and fails when the engine fix is removed from the offered fixes.
 
 ## Assumptions
@@ -106,5 +107,6 @@ see, for the chorus and its lead track, the list "A; A invert(D5); rest 1/4; B" 
 - AC-2 already implemented: `src/orchestration/fix_preview.cpp` (`previewFix`), `midigenesis mgl fix-preview`
   (src/cli/mgl_cli.cpp), tests `mgl.fix_preview` and `cli.mgl_fix_preview`.
 - The MCP tool reading the preview (src/mcp/tools/mgl_tools.cpp) reads only the estimate and is unchanged.
+- No diagnostic code is added or changed.
 - No MGL grammar change, no stored project change, no prompt change, no metric registry row, no GUI part.
 - Size about 2 h; no split.
