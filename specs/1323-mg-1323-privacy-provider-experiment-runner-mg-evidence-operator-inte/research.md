@@ -25,7 +25,7 @@
 
 ## R3 Agreement check (exit 5, `evidence.outage.disagree`)
 - status_incident verdict: its incident must be the attribution of the latest counted row.
-- consecutive_failures verdict: the last three counted rows must not be separated by an answered request.
+- consecutive_failures verdict: no answered request (by position in the full sent sequence) lies between the last three counted rows.
 - no outage verdict: the latest counted row must not be attributed `incident`, and no three counted rows in a row.
 - Rationale: US3; never fires with a correct rule, but catches drift if MG-1351's rule or this view changes.
 

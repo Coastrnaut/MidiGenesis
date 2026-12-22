@@ -34,7 +34,7 @@
 
 **Goal**: exit 5 on a disagreement. **Independent test**: re-checked inside both tests.
 
-- [ ] T009 [US3] In tools/evidence/outage_explain.cpp add the agreement check of research R3 (status_incident: the latest counted row is attributed that incident; consecutive_failures: the last three counted rows have no answered request between them; no outage: the latest counted row is not `incident` and no three counted rows in a row) → exit 5 `evidence.outage.disagree`; in explain.cmake assert every planted lane's `verdict` equals `mg_evidence provider-outage --json` on the same inputs (SC-003)
+- [ ] T009 [US3] In tools/evidence/outage_explain.cpp add the agreement check of research R3 (status_incident: the latest counted row is attributed that incident; consecutive_failures: no answered request (kept by position from the read sequence, not only the failure rows) lies between the positions of the last three counted rows; no outage: the latest counted row is not `incident` and no three counted rows in a row) → exit 5 `evidence.outage.disagree`; in explain.cmake assert every planted lane's `verdict` equals `mg_evidence provider-outage --json` on the same inputs (SC-003)
 
 ## Phase 6: Polish
 

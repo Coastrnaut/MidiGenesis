@@ -67,7 +67,7 @@ shared outage rule.
    runs, **Then** both are attributed incident with the incident id, and the verdict is outage, reason status incident.
 2. **Given** a server-error failure inside the span of an incident that is not confirmed, **When** the view runs,
    **Then** it is attributed ambiguous (unconfirmed incident) and the verdict is no outage with the incident as a note.
-3. **Given** a timeout failure at a time after the feed was saved, **When** the view runs, **Then** it is attributed
+3. **Given** a timeout failure at a time after the feed was saved and no open confirmed incident, **When** the view runs, **Then** it is attributed
    ambiguous (feed older than the failure).
 4. **Given** a rate-limit failure, a client error and a content refusal, **When** the view runs, **Then** each is
    attributed unrelated with its kind as the reason.
