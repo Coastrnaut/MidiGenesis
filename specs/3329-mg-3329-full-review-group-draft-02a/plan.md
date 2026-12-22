@@ -30,6 +30,7 @@ and writes nothing. The tempo grammar gains number words before a tempo unit.
 include/midigenesis/ai/brief_readback.h   ReadBackField, BriefReadBack, ReadBackEdits, briefReadBack, readBackJson, readBackText
 src/ai/brief_readback.cpp                 the read-back
 src/ai/ai.cpp                             number-word tempo values (unit after only); ai.h grammar comment
+include/midigenesis/composer/brief.h      numberWordsAt exported (MG-886 body unchanged, src/composer/brief.cpp)
 src/cli/main.cpp                          generate --read-back [--json] (before the --out check); usage line
 tests/core_standalone/brief_readback_check.cpp   draft AC-1..AC-5 cases, planted faults
 tests/core/CMakeLists.txt                 backlog.mg3329.ac01..ac05 rows

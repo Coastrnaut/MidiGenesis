@@ -12,7 +12,7 @@
 
 ### Session 2026-12-21
 
-- Q: Are short spoken forms such as "one-twenty bpm" read as a tempo? → A: No. Only standard English number words are read ("one hundred twenty", "a hundred and twenty", "ninety-two"); "one-twenty" stays unread and the tempo stays the preset default (recommended default, avoids guessing).
+- Q: Are short spoken forms such as "one-twenty bpm" read as a tempo? → A: No. Only the English number words the MG-886 brief reader already reads are read ("ninety", "ninety-two", "one hundred twenty", "two hundred and ten"); "one-twenty" stays unread and the tempo stays the preset default (recommended default, avoids guessing).
 - Q: Where do the edits come from, and what does a length edit change? → A: The existing `generate` flags `--tempo`, `--key`, `--meter` and `--bars` are the edits; `--bars` is the length edit and also sets the sections (they are counted from the length). Other flags (`--form`, `--instruments`) are not edits of this read-back (recommended default).
 - Q: How is "no provider contact" shown? → A: The CLI route never builds a provider (documented in requestFrom); the core check runs the read-back with no provider object at all and counts sends on a counting mock that is never handed to it; 0 sends (recommended default).
 
@@ -66,7 +66,7 @@ The musician corrects the key (D minor to E minor) and reads back again. Only th
 
 ### Edge Cases
 
-- Compound number words "one hundred twenty bpm", "a hundred and twenty bpm" and "ninety-two bpm" are read; "one-twenty bpm" is not (only standard English number words 10..999).
+- Compound number words "one hundred twenty bpm", "two hundred and ten bpm" and "ninety-two bpm" are read; "one-twenty bpm" and "a hundred and twenty bpm" are not (the MG-886 number-word forms, values 10..999).
 - A number word above 200 or below 40 is read and then clamped by the planner, which says so (existing rule).
 - Words the compiler does not use are listed as unresolved (MG-2207 list).
 - A brief with no recognised field: every field source default with the fallback preset named.
@@ -78,7 +78,7 @@ The musician corrects the key (D minor to E minor) and reads back again. Only th
 
 - **FR-001**: The read-back MUST list exactly six fields in this order: tempo, key, metre, length, sections, instruments; each with its value, a source (stated, inferred, default, edited), the brief's text span when stated or inferred, and the preset id when default.
 - **FR-002**: Fields the brief omits MUST be source default with the preset id named; a field is never shown stated without a span.
-- **FR-003**: Number words (ten to nine hundred ninety-nine, written as standard English words with optional "and" and hyphens) followed by a tempo unit ("bpm", "beats per minute", "beats a minute") MUST state a tempo, with the words and unit as its span.
+- **FR-003**: Number words (values 10 to 999, in the forms the MG-886 brief reader reads: "ninety", "fifty-four", "one hundred fifty-four", "two hundred and ten") followed by a tempo unit ("bpm", "beats per minute", "beats a minute") MUST state a tempo, with the words and unit as its span.
 - **FR-004**: An edit of one field (tempo, key, metre or length) MUST change only that field to source edited, and the length edit also its sections; generation with the same edit MUST use the edited value.
 - **FR-005**: Equivalent phrasings MUST give identical values and sources.
 - **FR-006**: The read-back MUST write no file and contact no provider; it is offered on `midigenesis generate --prompt TEXT --read-back` (text) and with `--json` (schema `mg.brief_readback/1`); `--out` is not needed with `--read-back`.
