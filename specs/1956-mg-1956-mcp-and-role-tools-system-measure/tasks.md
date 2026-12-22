@@ -34,8 +34,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Reconfigure, build mg_core_tests through the token, run `^mcp\.role_tools_domain_screen$` and the mcp/core role tool tests
-- [ ] T011 Converge; remove RESUME.md in the last commit
+- [x] T010 Reconfigure, build mg_core_tests through the token, run `^mcp\.role_tools_domain_screen$` and the mcp/core role tool tests
+- [x] T011 Converge; remove RESUME.md in the last commit
 
 ## Dependencies
 
