@@ -7,6 +7,13 @@
 the provider alternate when the route kept a native fallback, and the person can cross-check which candidate was
 merged. Acceptance: the provider alternate is retained and auditionable; a planted run where it is not is rejected.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How does the journal know the main result came from the native fallback: from a mark on the landing itself, or from a key the caller puts in its provenance? → A: From a mark on the landing (a native-fallback flag); the journal itself writes the `source` keys, and a caller-written `source`, `alternate` or `alternate_of` key is refused.
+- Q: Where is the link between the pair stored: in each candidate's provenance, or in a new stored column? → A: In each candidate's provenance (existing field, no stored schema change), plus the landing event names the alternate.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Both answers wait in the inbox (Priority: P1)
@@ -60,7 +67,8 @@ is stored; the attempt is still waiting for its result.
 ### Functional Requirements
 
 - **FR-001**: A landing MAY carry one provider alternate (a complete proposed version and its provenance) only when the
-  main result is marked as a native fallback; otherwise it MUST be refused.
+  landing is marked as a native fallback (a flag on the landing); otherwise it MUST be refused. A caller-written
+  `source`, `alternate` or `alternate_of` provenance key MUST be refused.
 - **FR-002**: With an alternate, the journal MUST store, in one transaction, two candidates and two pending proposals of
   the same attempt; the main candidate's provenance gets `source: native_fallback` and `alternate: <alternate id>`,
   the alternate's gets `source: provider` and `alternate_of: <main id>`.
