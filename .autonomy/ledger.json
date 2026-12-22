@@ -104237,7 +104237,7 @@
       "slug": "mg-1105-weight-composite-smf-no-renormalisation",
       "spec_path": "specs/1105-mg-1105-weight-composite-smf-no-renormalisation",
       "scope": "on SMF input the weight-profile composite reports its unknown weight units (8 of 18 on the rev12 fixtures) instead of renormalising silently; flat planned energy no longer yields energy_arc_fit 0.5 at weight 2, and a single-track song no longer yields role_separation 1.0: both are undefined with a reason. Planted cases W-chord, W-arp (section 3.4), RS-3 (3.11) and EA-2/EA-4 (3.12). Lands only at X06; RC1 reports keep the values as run. Handle REV12 3.4/3.11/3.12; group G13 (Wave 3). Start: X06. Files: src/analysis/analysis.cpp (weight loop, energy_arc_fit, role_separation), their tests. Shared files: none (after MG-1104 in the same file). Draft predecessors: MG-1104. Effort about 6-8 h",
-      "acceptance": "`docs/lab/research-review-audit/rev12-construct-checks.md` (research/paper at 51932a979) sections 3.4, 3.11, 3.12 and 5 (risk 3): unknown weight units reported, energy_arc_fit and role_separation undefined with a reason on those inputs; the feature's spec names the tests for each | planned and observed shown; constant series handled explicitly | two-section piece gets value marked 4-bar windows; others unchanged | A single-track SMF reports role_separation undefined (single pitched track) and the composite lists its unknown weight units.; oracle: Result must explicitly mark undefined and preserve denominator/unknown-weight accounting | Inspect exact unknown mass and undefined reason in component report; no paired fixture assertion verified. -- covered by a test assertion that fails when the behaviour is planted out | whole promise: nothing on main does it; src/analysis/analysis.cpp:466-469 still computes energy_arc_fit when sections exist -- covered by a test assertion that fails when the behaviour is planted out",
+      "acceptance": "`docs/lab/research-review-audit/rev12-construct-checks.md` (research/paper at 51932a979) sections 3.4, 3.11, 3.12 and 5 (risk 3): unknown weight units reported beside the composite, longform.energy_arc_fit@2 and arrangement.role_separation@2 undefined with a reason on those inputs, as new metrics beside the old ones; the feature's spec names the tests for each | planned and observed shown; constant series handled explicitly | two-section piece gets value marked 4-bar windows; others unchanged | A single-track SMF reports arrangement.role_separation@2 undefined (single pitched track) and the composite lists its unknown weight units.; oracle: Result must explicitly mark undefined and preserve denominator/unknown-weight accounting | Inspect exact unknown mass and undefined reason in component report; no paired fixture assertion verified. -- covered by a test assertion that fails when the behaviour is planted out | whole promise: nothing on main does it; src/analysis/analysis.cpp still computes energy_arc_fit when sections exist, and the old metric goes on doing so -- covered by a test assertion that fails when the behaviour is planted out | longform.energy_arc_fit and arrangement.role_separation keep their id, version and value, no weight profile, CHART rule, guard or optimiser reads an @2 metric, and the recorded scores of the locked fixtures are byte-identical. Test analysis.weight_composite_locked_scores [planted: one weight moved to an @2 id; the new meaning put into the old id] | The weight-profile composite keeps its value on the old metrics; the unknown weight units are an added field. Same test [planted: the composite divided by another sum of weights]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -104253,7 +104253,8 @@
         "full review a RR14-0016: residual on pending MG-1105 (no new id)",
         "full review a RR22-0024: residual on pending MG-1105 (no new id)",
         "full review research_a R-IDEA-11255: residual on pending MG-1105 (no new id)",
-        "full review 2026-12-12: full review pending_amend CX012-0194 (full-review-b:719): amend_ac; added AC: planned and observed shown; constant series handled explicitly || full review pending_amend RR16-0016 (full-review-b:952): amend_ac; added AC: two-section piece gets value marked 4-bar windows; others unchanged"
+        "full review 2026-12-12: full review pending_amend CX012-0194 (full-review-b:719): amend_ac; added AC: planned and observed shown; constant series handled explicitly || full review pending_amend RR16-0016 (full-review-b:952): amend_ac; added AC: two-section piece gets value marked 4-bar windows; others unchanged",
+        "Lead ruling of 2026-12-22: a changed meaning is a new @2 metric beside the old one, because locked scores read the old one. Every other clause is kept. The other five placeholder metrics are a feature of their own (metric-placeholders-v2)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -106049,7 +106050,7 @@
       "slug": "mg-1140-listening-packet-b5-rev3",
       "spec_path": "specs/1140-mg-1140-listening-packet-b5-rev3",
       "scope": "`studio listen packet` and `studio listen unblind`; `mg_evidence listening-check`; ITU-R BS.1770-5 integrated loudness through libebur128 (MIT); the O8 details: 15 ms fade-in, LUFS per excerpt, the section at the 30% start, a time stamp per trial, a pause between A and B; the draw details: the partial Fisher-Yates variant, the list and call order, and a redraw on a code collision, with `mapping_sha256` printed; built on MG-1045's packet and the existing render path (MG-294 FluidSynth, MG-284 oscillator), with no second renderer; MG-1102 is the lock and edit-cost oracle, not the renderer (research ruling section 67 correction). Source: research rulings sections 66 and 67, agents-1210b/b64 runbook section 6, b5 Rev 3 (research/paper). Research accepts a hash-pinned round8 build labelled \"exploratory listening; round8 build, not main\". Group G10 (Wave 2). Start: after research's T6 verdict. Files: the studio listen commands, mg_evidence listening-check, the loudness wrapper, their tests. Shared files: none",
-      "acceptance": "draw_codes.py reproduces the key and `mapping_sha256` on planted pairs; BS.1770 integrated loudness is within 0.1 LU of the reference values; the packet uses the single render path (no second renderer); the O8 details are checked by `mg_evidence listening-check`; the feature's spec names the tests for each | Candidate: short excerpt plus section-seam or full-song audition for form judgments. Compare same first excerpt on two songs differing later; identical early clip cannot expose whole-song difference | Personal audition workflow could compare same intended section or alternate sections with stated start and levels and optionally expose render silence vs no-note vs clipping diagnosis after choice. A | MG-1140 FR-010/FR-013 (spec.md:277-298) use RMS gain plus a 1.0 LU flag, never re-gain; a 0.5 dB match with gain display is a different AC | original-gain and level-matched playback both labelled | original-gain and level-matched playback both labelled | BS.1770 loudness per excerpt in the key not asserted end to end (algorithm tested in listen.loudness_bs1770, fade-in and start section at library level) | LUFS logged per excerpt in the key not asserted end to end; draw, codes with whole redraw, timer, key folder and unblind checked | loudness of each excerpt logged in the key not asserted; fade-in and start section asserted at library level only | custody by a non-rater and revealing the seed afterwards are procedure, not checked; listen.draw_oracle skips while research's golden is absent | equal integrated loudness in playback; oracle: unmatched playback loudness",
+      "acceptance": "draw_codes.py reproduces the key and `mapping_sha256` on planted pairs; BS.1770 integrated loudness is within 0.1 LU of the reference values; the packet uses the single render path (no second renderer); the O8 details are checked by `mg_evidence listening-check`; the feature's spec names the tests for each | Candidate: short excerpt plus section-seam or full-song audition for form judgments. Compare same first excerpt on two songs differing later; identical early clip cannot expose whole-song difference | Personal audition workflow could compare same intended section or alternate sections with stated start and levels and optionally expose render silence vs no-note vs clipping diagnosis after choice. A | New listening packets match their excerpts by ITU-R BS.1770-5 integrated loudness and also log the RMS level of each excerpt; the packet names its matching rule. Test: the two excerpts of a pair with equal RMS and different loudness are within 0.1 LU after matching, unless the peak ceiling holds one back, which is flagged [planted: the RMS gain of today; no RMS level in the key] | original-gain and level-matched playback both labelled | original-gain and level-matched playback both labelled | BS.1770 loudness per excerpt in the key not asserted end to end (algorithm tested in listen.loudness_bs1770, fade-in and start section at library level) | LUFS logged per excerpt in the key not asserted end to end; draw, codes with whole redraw, timer, key folder and unblind checked | loudness of each excerpt logged in the key not asserted; fade-in and start section asserted at library level only | custody by a non-rater and revealing the seed afterwards are procedure, not checked; listen.draw_oracle skips while research's golden is absent | equal integrated loudness in playback; oracle: unmatched playback loudness | Packets made before the change stay: they are not drawn again, their files and keys are byte-identical, and they are read and unblinded with the RMS matching they record. Test: an old packet is read and unblinded with the same result [planted: an old packet reported as matched by loudness]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -106072,7 +106073,8 @@
         "full review research_a R-IDEA-11944 (research-a-review-12:114): narrow or add acceptance for the residual",
         "full review a RR22-0022: residual on pending MG-1140 (no new id)",
         "full review 2026-12-12: full review b_id RR16-0003 (full-review-b-verify:329; full-review-b:47): fits; covered by MG-1140 tests/cli/studio/listen/listen_cli.cmake:116 (key inside packet refused), :421-436 (sheet changed/packet id/sheet rule refusals) ; caller tests/cli/studio/listen/listen.cmake:13 || full review b_id RR20-0003 (full-review-b-verify:330; full-review-b:55): fits; covered by MG-1140 tests/cli/studio/listen/listen_cli.cmake:221 (blind code names), :237-240 and :475-476 (planted leaks), :423 (wrong packet id refused) ; caller listen.cmake:13 || full review b_id CX007-0050 (full-review-b:74): amend_ac; added AC: Candidate: short excerpt plus section-seam or full-song audition for form judgments. Compare same first excerpt on two songs differing later; identical early clip cannot expose whole-song difference. || full review b_id CX015-0282 (full-review-b:177): amend_ac; added AC: Personal audition workflow could compare same intended section or alternate sections with stated start and levels and optionally expose render silence vs no-note vs clipping diagnosis after choice. A || full review pending_amend CX013-0312 (full-review-b-verify:331; full-review-b:233): fits; covered by MG-1140 tests/cli/studio/listen/listen_cli.cmake:381 (part_a no_preference counted) ; caller listen.cmake:13 || full review pending_amend CX007-0263 (full-review-b-verify:332; full-review-b:237): fits; covered by MG-1140 partial: listen_cli.cmake:161 (mixed renderer refused) ; caller listen.cmake:13 ; SC-004 45 s length || full review pending_amend CX008-0142 (full-review-b-verify:333; full-review-b:238): fits; covered by MG-1140 proposed: key records pad_seconds and silent/no_notes flags for planted short and silent songs || full review pending_amend RR16-0012 (full-review-b-verify:334; full-review-b:248): amend_ac; added AC: MG-1140 FR-010/FR-013 (spec.md:277-298) use RMS gain plus a 1.0 LU flag, never re-gain; a 0.5 dB match with gain display is a different AC. || full review pending_amend CX012-0140 (full-review-b:249): amend_ac; added AC: original-gain and level-matched playback both labelled || full review pending_amend CX014-0004 (full-review-b:250): amend_ac; added AC: original-gain and level-matched playback both labelled || full review pending_amend CX016-0296 (full-review-b-verify:336; full-review-b:807): fits; covered by MG-1140 proposed: key records rate, weighting, filter constants, calibration; tone+silence and tail cases give -23.0 +-0.1 LUFS || full review research_a R-IDEA-10613 (research-a-review-12:58): partial; residual to cover: BS.1770 loudness per excerpt in the key not asserted end to end (algorithm tested in listen.loudness_bs1770, fade-in and start section at library level) || full review research_a R-IDEA-10813 (research-a-review-12:60): partial; residual to cover: LUFS logged per excerpt in the key not asserted end to end; draw, codes with whole redraw, timer, key folder and unblind checked || full review research_a R-IDEA-11271 (research-a-review-12:80): partial; residual to cover: loudness of each excerpt logged in the key not asserted; fade-in and start section asserted at library level only || full review research_a R-IDEA-11944 (research-a-review-12:114): partial; residual to cover: custody by a non-rater and revealing the seed afterwards are procedure, not checked; listen.draw_oracle skips while research's golden is absent",
-        "The spec folder is specs/1140-mg-1140-listening-packet; the spec_path of this record names a folder that does not exist (specs/1140-mg-1140-listening-packet-b5-rev3)."
+        "The spec folder is specs/1140-mg-1140-listening-packet; the spec_path of this record names a folder that does not exist (specs/1140-mg-1140-listening-packet-b5-rev3).",
+        "Lead ruling of 2026-12-22: new listening packets match by BS.1770-5 loudness and also log RMS; old packets stay. Replaces the clause that named the RMS gain of FR-010 and FR-013; every other clause is kept. The spec folder on main is specs/1140-mg-1140-listening-packet and its FR-010, FR-013 and SC-002 need an amendment to match"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -141338,7 +141340,7 @@
       "slug": "mg-2015-critique-report-system-create",
       "spec_path": "specs/2015-mg-2015-critique-report-system-create",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor system; artifact critique report; class product; drafted by research. Source CAP-0440; source units: R-IDEA-10818; R-IDEA-10931; R-IDEA-22719; R-IDEA-30715; R-IDEA-10427:res1; R-IDEA-41022:res1; R-IDEA-41410:res1; NA-0660. Nearest: MG-735. Start: owner-start",
-      "acceptance": "AC-1: add native repair hard violation: violations repaired lock-safely or refused, reported apart from model repair. Test backlog.cap_0440.ac01_add_native_repair_hard_violation [fail: Repair runs by default without the option.] | AC-2: drive repair hidden check only: reviser cannot see checks and no same-model judge. Test backlog.cap_0440.ac02_drive_repair_hidden_check_only [fail: Check thresholds included in the reviser prompt.] | AC-3: drive repair loop only sound check: loop uses validation and locks only and no same-model judge. Test backlog.cap_0440.ac03_drive_repair_loop_only_sound_check [fail: same-model critique score triggers a repair turn] | AC-4: feed lint finding repair turn: repair turn includes duplicate-name and channel-budget findings. Test backlog.cap_0440.ac04_feed_lint_finding_repair_turn [fail: Lint findings logged but not sent in the repair turn.] | AC-5: make metric guard advisory reviser: accept or reject depends only on validation and lock checks. Test backlog.cap_0440.ac05_make_metric_guard_advisory_reviser [fail: Metric drop rejects a valid revision.] | AC-6: send full diagnostics product repair turn: request has diagnostics, hints and the rejected plan. Test backlog.cap_0440.ac06_send_full_diagnostics_product_repair [fail: Request omits the hints.] | AC-7: revise only on detected failures with a bounded loop: Revise only on detected failures with a bounded loop. Test backlog.cap_0440.ac07_revise_only_on_detected_failures_wit [fail: planted: studio window where the revise only on detected failures with a bounded loop step is skipped, so \"Revise only on detected failures with a bounded loop\" does not hold]",
+      "acceptance": "AC-1: add native repair hard violation: violations repaired lock-safely or refused, reported apart from model repair. Test backlog.cap_0440.ac01_add_native_repair_hard_violation [fail: Repair runs by default without the option.] | AC-2: drive repair hidden check only: reviser cannot see checks and no same-model judge. Test backlog.cap_0440.ac02_drive_repair_hidden_check_only [fail: Check thresholds included in the reviser prompt.] | AC-3: drive repair loop only sound check: loop uses validation and locks only and no same-model judge. Test backlog.cap_0440.ac03_drive_repair_loop_only_sound_check [fail: same-model critique score triggers a repair turn] | AC-4: feed lint finding repair turn: repair turn includes duplicate-name and channel-budget findings. Test backlog.cap_0440.ac04_feed_lint_finding_repair_turn [fail: Lint findings logged but not sent in the repair turn.] | AC-5: make metric guard advisory reviser: a broken locked or stated fact refuses a revision, a drop in another metric is only reported. A plan that does not validate is refused as before. Test backlog.cap_0440.ac05_make_metric_guard_advisory_reviser [fail: Metric drop rejects a valid revision.; a revision that breaks a stated key is accepted; a metric drop is not reported] | AC-6: send full diagnostics product repair turn: request has diagnostics, hints and the rejected plan. Test backlog.cap_0440.ac06_send_full_diagnostics_product_repair [fail: Request omits the hints.] | AC-7: revise only on detected failures with a bounded loop: Revise only on detected failures with a bounded loop. Test backlog.cap_0440.ac07_revise_only_on_detected_failures_wit [fail: planted: studio window where the revise only on detected failures with a bounded loop step is skipped, so \"Revise only on detected failures with a bounded loop\" does not hold]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -141349,7 +141351,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0440 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-735. Full review: split (full-review-cap2:125; research-check-R5:209; research-check-R5:211; research-rulings-R5b:21). Corrected AC text pending. Dropped ACs: AC-1 merge_with: Duplicate.; AC-3 merge_with: Draft AC4 and AC6 duplicate CAP-0409 AC3"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0440 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-735. Full review: split (full-review-cap2:125; research-check-R5:209; research-check-R5:211; research-rulings-R5b:21). Corrected AC text pending. Dropped ACs: AC-1 merge_with: Duplicate.; AC-3 merge_with: Draft AC4 and AC6 duplicate CAP-0409 AC3",
+        "Lead ruling of 2026-12-22: a broken locked or stated fact refuses a revision, a drop in another metric is only reported. The same rule is in MG-2016 AC-1. Every other clause is kept"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -141364,7 +141367,7 @@
       "slug": "mg-2016-critique-report-system-guard-part-1-of-2",
       "spec_path": "specs/2016-mg-2016-critique-report-system-guard-part-1-of-2",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor system; artifact critique report; class product; drafted by joint. Source CAP-0441; source units: R-IDEA-31345; R-IDEA-22710; R-IDEA-41337:res1; P-E-0195; R-IDEA-7748:res2. Nearest: MG-775; MG-816; MG-381; MG-340; MG-697. Start: owner-start",
-      "acceptance": "AC-1: Accept a revision only when a failing fact improves and no other fact (step share, entropy, range, note count, checked together) leaves its band. Stop after 3 rounds or when nothing improves, and keep the best revision. Bands are advisory engine-calibrated bands, not quality targets. | AC-2: A seeded random sample of passing repairs, with size and seed written in the run protocol before the run, is checked against the brief by a check the reviser never sees (the brief adherence instrument, not a same-model judge). The report lists the sampled repairs and the counts. No power claim. | AC-3: Metrics that failed the gaming check are absent from the critique fitness. Test critique.no_gamed_metrics [fail: A gamed metric is in the fitness.] | AC-4: The critique findings path reports a fifth moving to a twelfth by contrary motion as info, not a parallel fifths finding. Test critique.contrary_fifth_twelfth [fail: It is reported as parallel fifths.] | AC-5: Only critic findings confirmed by a deterministic verifier are passed on. Test critique.verified_findings_only [fail: An unconfirmed finding is passed on.]",
+      "acceptance": "AC-1: Accept a revision only when a failing fact improves and no locked or stated fact is broken. A broken locked or stated fact refuses the revision; another metric (step share, entropy, range, note count) that drops or leaves its band is only reported, unless the brief states it. Test critique.revision_facts [fail: A revision that leaves the entropy band is refused.; a revision that breaks a locked or stated fact is accepted; a band left is not reported]. Stop after 3 rounds or when nothing improves, and keep the best revision. Bands are advisory engine-calibrated bands, not quality targets. | AC-2: A seeded random sample of passing repairs, with size and seed written in the run protocol before the run, is checked against the brief by a check the reviser never sees (the brief adherence instrument, not a same-model judge). The report lists the sampled repairs and the counts. No power claim. | AC-3: Metrics that failed the gaming check are absent from the critique fitness. Test critique.no_gamed_metrics [fail: A gamed metric is in the fitness.] | AC-4: The critique findings path reports a fifth moving to a twelfth by contrary motion as info, not a parallel fifths finding. Test critique.contrary_fifth_twelfth [fail: It is reported as parallel fifths.] | AC-5: Only critic findings confirmed by a deterministic verifier are passed on. Test critique.verified_findings_only [fail: An unconfirmed finding is passed on.]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -141376,7 +141379,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0441 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-775; MG-816; MG-381; MG-340; MG-697. Full review: fix_ac (full-review-cap2:126; research-rulings-R5b:22; research-rulings-R5b:23)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G075 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G075 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead ruling of 2026-12-22: a broken locked or stated fact refuses a revision, a drop in another metric is only reported. The same rule is in MG-2015 AC-5. Every other clause is kept"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -191700,7 +191704,7 @@
       "slug": "mg-3496-rhythm-guide-clauses",
       "spec_path": "specs/3496-mg-3496-rhythm-guide-clauses",
       "scope": "Clauses of MG-1063 that its work did not cover",
-      "acceptance": "AC-1: In the exported MIDI file only the lead's downbeat notes move by 30 ms; other lead notes and the drums are unchanged. | AC-2: When a kick from the source would be dropped to keep the note budget, the report names it. | AC-3: After a scoped merge the part keeps its stated pitch range. | AC-4: A delay on beat 2 and the swing of the small beats are set apart. | AC-5: Regions with their own swing are each marked done or not done. | AC-6: A bass that is late by a constant amount is reported with that amount",
+      "acceptance": "AC-1: In the exported MIDI file only the lead's downbeat notes move by 30 ms; other lead notes and the drums are unchanged. | AC-2: When a kick from the source would be dropped to keep the note budget, the report names it. | AC-4: A delay on beat 2 and the swing of the small beats are set apart. | AC-5: Regions with their own swing are each marked done or not done. | AC-6: A bass that is late by a constant amount is reported with that amount",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -191711,7 +191715,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Source: RR12-0015, CX012-0107, CX012-0153, CX012-0146, CX011-0074, codex-wave-010:227 (from MG-1063). Allocated from the lead's list of 2026-12-12 (ledger-owed.md)."
+        "Source: RR12-0015, CX012-0107, CX012-0153, CX012-0146, CX011-0074, codex-wave-010:227 (from MG-1063). Allocated from the lead's list of 2026-12-12 (ledger-owed.md).",
+        "Lead ruling of 2026-12-22: AC-3 (after a scoped merge the part keeps its stated pitch range) moves with task T008 to the feature rhythm-guide-scoped-merge-route, because no product route calls the merge yet. The other clauses and their numbers are kept"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -214022,7 +214027,7 @@
       "slug": "mg-3932-composer-refused-approval-waits",
       "spec_path": "specs/3932-mg-3932-composer-refused-approval-waits",
       "scope": "ComposerSessionService::approve (src/gui/composer_session.cpp:527-545) first commits the change to the session (state_->approve) and only then asks the document (doc_->approve). When the document refuses it, for a lock or a full disk, the session already counts it as approved: it cannot be approved again, the stored session record says approved, and every later change is built on the refused one, so it is refused too. Paid AI changes become unusable. This holds in song folders today and in classic songs once their lock check exists. Ask the document first, with the pending result (state_->pendingResult), and commit to the session only after the document accepted it; or put the session back exactly. The change, its number and its record stay as they were on a refusal",
-      "acceptance": "AC-1: song folder with a locked Lead track, a session with two staged changes: approving the first, which touches the lock, is refused naming the lock; its row is still waiting, the stored session record says staged, and the head version is unchanged [fail: planted: the session commits first] | AC-2: after that refusal a second change that leaves the lock alone is approved and holds nothing of the refused change | AC-3: after the person unlocks the track the refusal is stale as today and says to review again; no change is lost from the list | AC-4: a planted failed store on approval leaves the row waiting and a second try stores exactly one version | AC-5: the same cases in a classic song with a planted refusal; an accepted approval behaves as before in both song kinds",
+      "acceptance": "AC-1: classic song and song folder with a locked Lead track, a session with two staged changes that do not keep the lock: approving one is refused naming the lock; its row is still waiting, the session record stored with a folder says staged, and the song, its undo steps and the head version are unchanged; a refused lead composer plan also stays waiting and no further role runs [fail: planted: the session commits first] | AC-2: a refusal leaves nothing behind in the session: after a lock refusal the other prepared change is the same as before; after a refused save another change is approved and the song equals exactly what that change was prepared to be [fail: planted: the session commits first] | AC-3: after the person unlocks the track the refusal is stale as today and says to review again; no change is lost from the list and each can still be rejected | AC-4: a planted failed store on approval leaves the row waiting and a second try stores exactly one version (song folder; approving in a classic song stores nothing) | AC-5: an accepted approval behaves as before in both song kinds; what the session itself would refuse is known before the song is asked and changes nothing",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -214033,7 +214038,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "independent lock and save audit of 39b9708eaf (code reading, nothing run), 2026-12-22; lead brief 2026-12-22; split from the composer approval of finding 1 because it is a different file and also hits song folders; test gap: test_composer_session has no locked and no folder case; extends MG-330, MG-1590"
+        "independent lock and save audit of 39b9708eaf (code reading, nothing run), 2026-12-22; lead brief 2026-12-22; split from the composer approval of finding 1 because it is a different file and also hits song folders; test gap: test_composer_session has no locked and no folder case; extends MG-330, MG-1590",
+        "lead ruling 2026-12-22: AC-2 amended, because every prepared result of a session carries the locks of the session's own plan, so a lock of the open song refuses all changes and not one (specs/3932-mg-3932-composer-refused-approval-waits/amendments/001.md); the original wording is covered by AC-3 of composer-session-song-locks"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -214245,9 +214251,2047 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3940",
+      "name": "Studio: resume choice shows the thumbnail and legend that match the screen",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2788"
+      ],
+      "slug": "mg-3940-studio-resume-thumbnail",
+      "spec_path": "specs/3940-mg-3940-studio-resume-thumbnail",
+      "scope": "The studio window part of MG-2788 AC-2: the resume choice shows a thumbnail and a legend that match the screen available. Core resume without resend is done (feat/r7-g009-privacy df571c84cd)",
+      "acceptance": "AC-1: the resume dialog shows one thumbnail per resumable item, matching the current screen size class | AC-2: the legend names every mark shown | AC-3: choosing resume sends nothing again (no resend), offscreen test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T17:55:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2788 AC-2 split from passed core work; lead brief 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3941",
+      "name": "Studio: payload inspector lists the excluded bars",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2531"
+      ],
+      "slug": "mg-3941-studio-payload-excluded-bars",
+      "spec_path": "specs/3941-mg-3941-studio-payload-excluded-bars",
+      "scope": "The payload inspector dialog lists the bars left out of the outbound context (core: include/midigenesis/ai/excluded_bars.h, context_scope.h)",
+      "acceptance": "AC-1: the inspector lists each excluded bar range with its reason | AC-2: the list matches the core excluded-bar result for the same request | AC-3: with no excluded bars the dialog says so; offscreen test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T17:55:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2531 split from passed core work (df571c84cd); lead brief 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3942",
+      "name": "Studio: notice screens refresh with the staleness check",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2356"
+      ],
+      "slug": "mg-3942-studio-notice-refresh",
+      "spec_path": "specs/3942-mg-3942-studio-notice-refresh",
+      "scope": "The privacy notice screens re-read the summary and show when it is stale (core: include/midigenesis/ai/privacy_summary.h)",
+      "acceptance": "AC-1: a stale summary is marked stale on screen | AC-2: refresh re-reads it and clears the mark | AC-3: no outbound connection is made by a refresh; offscreen test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T17:55:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2356 split from passed core work (df571c84cd); lead brief 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3943",
+      "name": "Studio: the audit verdict is shown in the studio window",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2596"
+      ],
+      "slug": "mg-3943-studio-verdict-display",
+      "spec_path": "specs/3943-mg-3943-studio-verdict-display",
+      "scope": "The studio window shows the audit verdict produced by the core (include/midigenesis/ai/audit.h)",
+      "acceptance": "AC-1: the verdict and its reasons are shown for the open song | AC-2: no verdict shows 'not audited', never a pass | AC-3: the text matches the core verdict; offscreen test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T17:55:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2596 split from passed core work (df571c84cd); lead brief 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3944",
+      "name": "Studio: template panel shows the screening explanation",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2511"
+      ],
+      "slug": "mg-3944-studio-template-screening",
+      "spec_path": "specs/3944-mg-3944-studio-template-screening",
+      "scope": "The template panel shows why a template was screened in or out (core: include/midigenesis/composer/templates.h)",
+      "acceptance": "AC-1: each template row shows its screening result and explanation | AC-2: the explanation matches the core result | AC-3: a template without an explanation shows none rather than a guess; offscreen test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T17:55:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2511 split from passed core work (df571c84cd); lead brief 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3945",
+      "name": "Studio: role model change announcement screen",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2515"
+      ],
+      "slug": "mg-3945-studio-role-model-announcement",
+      "spec_path": "specs/3945-mg-3945-studio-role-model-announcement",
+      "scope": "The studio shows the announcement when a role's model changes (core: src/orchestration/role_model_change.cpp); never a silent switch",
+      "acceptance": "AC-1: a role model change shows the announcement before the next send of that role | AC-2: the announcement names the role, the old and the new model | AC-3: no send happens until it is shown; offscreen test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T17:55:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2515 split from passed core work (df571c84cd); lead brief 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3946",
+      "name": "Studio: album panel plays the selected boundary range",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1422"
+      ],
+      "slug": "mg-3946-album-range-playback",
+      "spec_path": "specs/3946-mg-3946-album-range-playback",
+      "scope": "The album panel plays the boundary range the person selects (core: analysis/boundary_report.h, cli studio album boundaries; feat/r7-g147-album 7ba42a2184)",
+      "acceptance": "AC-1: selecting a boundary row plays from its start to its end only | AC-2: the range matches the core boundary report | AC-3: playback with no audio device is refused with a message; offscreen test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T17:55:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-1422 split from passed core work (7ba42a2184); lead brief 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3947",
+      "name": "Composer session starts with the locks of the open song, or refuses before any request",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-330",
+        "MG-3931",
+        "MG-3932"
+      ],
+      "slug": "mg-3947-composer-session-song-locks",
+      "spec_path": "specs/3947-mg-3947-composer-session-song-locks",
+      "scope": "A composer session compiles its own plan and never sees the locks of the open song. If the song has a lock that the plan lacks, every change of the session is refused at approval, after the requests were paid for. This is so in song folders today, and MG-3931 brings the same rule to classic songs, so both must reach main in one batch. The session starts with the locks of the open song (tracks, sections, regions, chords, notes) in its starting score, by compiling its plan over the open song (MG-3558), and its roles are told what is locked. Where the session's plan cannot be compiled over a lock (for example a session from a brief, whose seed plan lacks the person's tracks), the session refuses to start, before any request, and names the lock and what the person can do",
+      "acceptance": "AC-1: with a locked track, a locked section and a locked region in the open song, classic and song folder, a mock session starts with these locks, its changes leave the locked music unchanged, and at least one change to unlocked music can be approved; a planted session without the song's locks is caught | AC-2: a lock that the session's plan cannot be compiled over stops the start with zero requests (counted at the fake provider); the message names the lock and a way on (unlock it, or start from a plan of the open song) | AC-3: a lock set by the person while the session runs refuses only the changes that touch it, and a later change to other music is still accepted | AC-4: a session over a song without locks sends the same request bytes as before",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "lead decision 2026-12-22 on the finding of the MG-3931/3932 build (agent-locks, 13b161b7ec)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3948",
+      "name": "Request words are read as whole words: \"C sharp minor\" no longer asks for an arpeggio",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3321"
+      ],
+      "slug": "mg-3948-request-words-whole-words",
+      "spec_path": "specs/3948-mg-3948-request-words-whole-words",
+      "scope": "compilePrompt (src/ai/ai.cpp:762-767) and the read-back (src/ai/brief_readback.cpp:116-120) find instrument, mood and creativity words with a plain substring search. \"jazz in C sharp minor\" holds \"arp\": an arpeggio part nobody asked for is added, partsForInstruments (ai.cpp:887) drops the preset piano, chords, strings and guitar, and the read-back calls \"arp\" stated. Same cause: leading gives lead, turkeys gives keys, thorn gives horn, intense gives tense. New briefs match whole words with their plurals; a stored or replayed brief keeps the old reading, through the existing PromptKeyGrammar switch or a new value beside it. Files: src/ai/ai.cpp, src/ai/brief_readback.cpp, their tests. MG-1405 (branch feat/r7-g051-mgl) edits the same file: build after it is merged",
+      "acceptance": "AC-1: for a new brief, \"jazz in C sharp minor\" and \"jazz in D minor\" give the same list of parts, and the read-back lists no stated instrument for either. Test ai.prompt_whole_words [planted: the substring search restored in compilePrompt; the first case gets an arpeggio and the test fails] | AC-2: whole words and plurals still count: \"arp in C sharp minor\" gives an arpeggio, \"guitars\" a guitar, \"two horns\" brass; \"leading\", \"turkeys\", \"thorn\", \"intense\" and \"wilderness\" give no part, mood or creativity value. Same test [planted: plurals dropped, or the mood search left as a substring search] | AC-3: the read-back and compilePrompt give the same instruments for every line of a fixed list of 30 made-up briefs. Test ai.prompt_readback_same_words [planted: only compilePrompt corrected] | AC-4: a brief stored before this change replays with the old reading: recorded plan and MIDI hashes of the existing prompt fixtures do not move. Test ai.prompt_whole_words_replay [planted: the new reading used for a stored brief]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-e.md T3 (RP-733) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3949",
+      "name": "A key or length written only in the request text is kept, and a different one in the AI plan is reported",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1966"
+      ],
+      "slug": "mg-3949-prose-key-and-length-kept",
+      "spec_path": "specs/3949-mg-3949-prose-key-and-length-kept",
+      "scope": "composer::toPlanBrief (src/composer/brief.cpp:635-651) reads tempo and metre from the request text, but not key and length. LlmSongPlanService then takes the plan key without a note when the key field is empty (src/orchestration/llm_song_plan.cpp:716), and planTranslation shows no key row for an empty field. \"in D minor, 90 seconds, jazz\" with a plan in C major becomes a song in C major and the person is told nothing. MG-1966 (branch feat/r7-g051-mgl) adds the key difference only for a filled key field, and says that a brief without one takes the plan key as before; this row fills the field from the text, with the parsers the offline route already uses (ai::statedKeysInPrompt, the compilePrompt durations). Files: src/composer/brief.cpp, src/orchestration/llm_song_plan.cpp, src/orchestration/plan_report.cpp. Extends MG-674; pending MG-2642 AC-1 and AC-7 ask the same in general words",
+      "acceptance": "AC-1: with the key and length fields empty and the text \"in D minor, 90 seconds, jazz\", a mock plan in C major and 180 seconds keeps D minor and 90 seconds in the brief and gives one named difference for the key and one for the length. Test composer.prose_key_length_kept [planted: the line that adopts the plan key when the field is empty; the test fails] | AC-2: a brief that states no key in field or text still takes the plan key, and the report says that the plan chose it. Same test [planted: the silent adoption of today] | AC-3: a filled key field wins over the text, and two different values are both shown. Same test [planted: the text overwrites the field] | AC-4: the brief stored before the request holds the key and length that were read, and a stored session replays as before. Test composer.prose_key_length_replay [planted: a stored brief is read again with the new rule]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-e.md T2 (RP-663, RP-678) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3950",
+      "name": "New plan prompt versions that no longer say FOLLOW, VARIATION, DEVELOPMENT and ENERGY ... TO have no effect",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-637",
+        "MG-3829"
+      ],
+      "slug": "mg-3950-plan-prompt-directives-text",
+      "spec_path": "specs/3950-mg-3950-plan-prompt-directives-text",
+      "scope": "plan.system v2 to v5 (src/orchestration/prompt_kit.cpp:55-58), plan.from_spec.system v1 (:206-220), the songwriting rules (:418) and the form role text (:437) tell the AI that these statements are recorded but not realised. The compiler realises VARIATION (src/mgl/compiler.cpp:812), DEVELOPMENT (:914), FOLLOW HARMONY (:987) and ENERGY ... TO (:1033) since MG-620 and MG-637. The plan check repeats it: plan.kit.unrealised (src/orchestration/llm_song_plan.cpp:224, 239) advises against them. MG-3829 corrected VOICING only. Add new versions of each text; old versions keep their text and hash; the default version stays until a measured comparison. The check follows the prompt version of the request",
+      "acceptance": "AC-1: the new version of each of the four texts names none of FOLLOW HARMONY, VARIATION, DEVELOPMENT and ENERGY ... TO as without effect, and names the cases that truly have none. Test core.prompt_directives_text, built like core.prompt_voicing_text [planted: the version 2 text] | AC-2: for each of the four statements a small plan with and without it compiles to different notes or velocities, in the same test, so that the text and the compiler cannot drift apart [planted: a compiler option that ignores VARIATION] | AC-3: the sha256 of every older prompt version is unchanged and the planner default stays version 2. Test core.prompt_kit [planted: version 2 edited in place] | AC-4: with a new version the check gives no plan.kit.unrealised for VARIATION, FOLLOW HARMONY or ENERGY ... TO; with version 2 the finding text is as before. Test core.prompt_kit_plan [planted: the finding left on for the new version]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-i.md E4 (beside RP-436) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3951",
+      "name": "Swing moves a grace note together with its main note",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3951-swing-keeps-grace-pairs",
+      "spec_path": "specs/3951-mg-3951-swing-keeps-grace-pairs",
+      "scope": "applyGroove (src/generators/rhythm_arrangement.cpp:56-75) moves only notes that start on the grid step. The ornament of melody.cpp:454-463 puts the grace on the step and the main note up to an eighth of a beat later. At 480 ticks per beat, swing_8th at amount 1.0 moves the grace from 240 to 320 while its main note stays at 300: the grace sounds after the note it decorates. The order flips above amount 0.75 for swing_8th and above 0.5 for shuffle. No stock preset does this today; it is reached by a swung preset with the lead strategy ornamented_phrase, by MCP rhythm.groove, by a pipeline step and by restyle. At smaller amounts the gap changes. Move the pair as one unit by the shift of the step, behind a version switch. Files: src/generators/rhythm_arrangement.cpp, melody.cpp, restyle.cpp, the version field of the stored song",
+      "acceptance": "AC-1: a grace at 240 and its main note at 300 under swing_8th 1.0 end at 320 and 380: the order and the 60 ticks are kept. The same for shuffle 1.0 and laid_back 0.25. Test engines.groove_grace_pair [planted: the rule of today, starts 320 and 300] | AC-2: an off-grid note without a partner keeps its start, and a locked note never moves. Same test [planted: every off-grid note is moved] | AC-3: songs stored without the new version replay to the same MIDI bytes, and the golden fixtures do not move. Test engines.groove_grace_replay [planted: the new rule used for an old song] | AC-4: restyle and MCP rhythm.groove use the new rule for new work. Same test, one case per route [planted: one route left on the old rule]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-g.md E1 (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3952",
+      "name": "\"1/16 hats\" is not read as a metre, and a metre 0/4 is refused",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3321"
+      ],
+      "slug": "mg-3952-request-metre-against-note-values",
+      "spec_path": "specs/3952-mg-3952-request-metre-against-note-values",
+      "scope": "src/ai/ai.cpp:743 takes any N/2, N/4, N/8 or N/16 as the metre: \"techno with 1/16 hats\" becomes a song in 1/16, and \"0/4\" passes the pattern. A fraction followed by a note word (note, notes, hat, hats, bass line, arp, roll, triplet) is a note value; an upper number of 0 is refused with a note. Stored briefs keep the old reading. The prose reader meterFromText (src/composer/brief.cpp) must agree. Same lines as the row request-words-whole-words, so build after it",
+      "acceptance": "AC-1: \"techno with 1/16 hats\" stays in 4/4; \"in 6/8\" is 6/8; \"7/8 with 1/8 notes in the bass\" is 7/8. Test ai.prompt_meter_note_words [planted: the present pattern] | AC-2: \"0/4\" gives no metre and one note that names it. Same test [planted: 0/4 accepted] | AC-3: the offline route and meterFromText give the same metre for a fixed list of 20 made-up briefs. Same test [planted: only one of them corrected] | AC-4: a stored brief with 1/16 replays as before. Same test [planted: the new rule used for a stored brief]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-e.md T3 (RP-733) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3953",
+      "name": "A song refined over MCP can be proposed by its candidate id",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3561"
+      ],
+      "slug": "mg-3953-mcp-propose-session-candidate",
+      "spec_path": "specs/3953-mg-3953-mcp-propose-session-candidate",
+      "scope": "evolve.refine_keep stores its best song only as a candidate in session memory (src/mcp/tools/evolution_tools.cpp:925-955). song.propose takes only score text (src/mcp/tools/song_workspace_tools.cpp:120) and workspace.revise_song only a transaction (src/mcp/tools/workspace_tools.cpp:387). An assistant must send the whole score back as text or lose the refined song when the session ends. Let song.propose take candidate_id instead of score. The candidate keeps the revision it started from; stale, lock and approval rules are those of a normal proposal. workspace.revise_song is a second step and only if it needs no new schema version",
+      "acceptance": "AC-1: refine, keep, song.propose with candidate_id, then approval: the committed notes equal the candidate notes. Test mcp.propose_candidate [planted: the base song is proposed instead of the candidate] | AC-2: a candidate whose starting revision is no longer the head is refused as stale, and one that changes a locked note is refused with the lock named; in both cases nothing is stored. Same test [planted: the start revision taken from the head at proposal time; the lock check skipped] | AC-3: an unknown candidate id, a discarded one, one of another session, and a call with both score and candidate_id are each refused with their own code. Same test [planted: both given and the score silently used] | AC-4: calls with score text give the same replies as before. Existing MCP contract tests [planted: score made optional without a check, so that an empty call is accepted]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-h.md Task 1 (RP-448) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3954",
+      "name": "Compose reports the clashes between parts that were written in parallel",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2181"
+      ],
+      "slug": "mg-3954-parallel-part-clashes-reported",
+      "spec_path": "specs/3954-mg-3954-parallel-part-clashes-reported",
+      "scope": "BatchReport::crossRoleClashes (include/midigenesis/orchestration/parallel_roles.h:197, filled at src/orchestration/parallel_roles.cpp:577) is read by tests only. The full-song compose copies the job outcomes and drops the list (src/orchestration/full_song_workflow.cpp:717-722), so a bass and a lead a minor ninth apart in bars 1-2 reach the person without a word. Carry bars, both parts and interval into the stage report, the JSON of the command, the MCP compose result and the studio report. It is a report: nothing is refused or changed. Files: full_song_workflow.cpp and .h, its JSON, src/cli/studio/studio_compose, the compose report view",
+      "acceptance": "AC-1: a mock compose with bass and lead a minor ninth apart in bars 1-2 lists that clash in the stage report and in the command JSON, with bars, both parts and the interval. Test workspace.compose_clash_report [planted: the list dropped after the batch, as today] | AC-2: a consonant pair gives an empty list, and a stage without parallel parts says not checked, never none. Same test [planted: the empty list written for an unchecked stage] | AC-3: the studio report shows one line per clash and the text for not checked. Test gui.compose_clash_report, offscreen [planted: the view reads job outcomes only] | AC-4: the finished song, its hashes and the number of model calls are the same as without the report. First test [planted: a clash that marks its job as failed]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-d.md E1 (RP-631) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3955",
+      "name": "Locks protect release velocity, and comparisons show a change of it",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-443",
+        "MG-655",
+        "MG-3556"
+      ],
+      "slug": "mg-3955-release-velocity-locks-and-diff",
+      "spec_path": "specs/3955-mg-3955-release-velocity-locks-and-diff",
+      "scope": "MG-3556 keeps the release velocity of an imported note, but no comparison reads it: NoteKey and Content in src/core/region_locks.cpp:87-98 and 116-122, NoteKey in src/orchestration/lock_check.cpp:61-64, and noteFields in src/workspace/version_diff.cpp:49-60. A change of this value alone passes a full region lock and a locked section, and the version comparison shows no difference. A time lock should still allow it. Stored locks need no new format. MG-3931 (one central lock check for classic songs) must read the same comparison",
+      "acceptance": "AC-1: with a region lock and with a locked section, a change that alters only the release velocity of one covered note is refused with the lock named, and the head is unchanged. Test workspace.release_velocity_locks [planted: the present keys] | AC-2: a time lock allows that change; a content lock refuses it. Same test [planted: the value added to the timing key] | AC-3: the version comparison lists release_velocity for that note, and none when nothing changed. Test workspace.release_velocity_diff [planted: the present field list, which says no differences] | AC-4: a song without kept release velocities gives the same lock decisions and difference reports as before. Same tests [planted: 0 and 64 treated as different after an export and import]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-d.md E2 (RP-618) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3956",
+      "name": "A campaign candidate that loses its melody is flagged, not rewarded",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-671"
+      ],
+      "slug": "mg-3956-campaign-guard-lost-melody",
+      "spec_path": "specs/3956-mg-3956-campaign-guard-lost-melody",
+      "scope": "campaignGuardVerdict (src/evolution/campaign_guards.cpp:81-93) gives no finding for an unknown metric, and compositeScore (src/analysis/analysis.cpp:911-923) divides by the known weight only. A candidate thinned to four melody notes loses all melody metrics and can outscore its parent: melody terms at 0 and the others at 0.7 give 0.56, without a melody 0.70. Compare with the seed candidate: melody metrics known there and unknown here, or fewer than half its melody notes, is a finding with its own code. kCampaignGuardsVersion rises; metric values and the composite do not change. Extends MG-671; pending MG-2636 AC-5 and AC-7 are wider. analysis::anchoredComposite already credits lost terms with 0, but only the chart analysis uses it",
+      "acceptance": "AC-1: a made-up song and its copy thinned to four melody notes: the copy scores higher on the composite and is rejected with the new code. Test evolution.guard_lost_melody [planted: the rule off; the copy wins] | AC-2: a seed without a melody does not make its candidates fail, and a candidate with 60 percent of the melody notes passes. Same test [planted: unknown is always a finding] | AC-3: a campaign record written with the old guard version is replayed with the old rule and gives the same selection. Test evolution.guard_version_replay [planted: the version left unchanged] | AC-4: recorded metric and composite values of the fixtures are byte-identical. Existing composite and campaign tests [planted: the composite formula changed]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-b.md T2 (RP-459) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3957",
+      "name": "The stored revision loop remembers resolved findings between steps",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2379"
+      ],
+      "slug": "mg-3957-durable-critique-keeps-obligations",
+      "spec_path": "specs/3957-mg-3957-durable-critique-keeps-obligations",
+      "scope": "src/orchestration/durable_critique.cpp:337-341 runs iterateCritique with one round per step, and the list of resolved findings lives in one call (src/orchestration/critique_iteration.cpp), so every step starts with an empty list. The compose review (src/orchestration/full_song_workflow.cpp:770-786) does not turn the policy on. A fault fixed in step 1 may come back in step 2 unseen. MG-2379 (branches feat/r7-g059 to g061) has the policy for one call only. Pass the findings resolved by kept steps into the next step, store them with the step, rebuild them on reopen, and turn the policy on for the compose review of new runs",
+      "acceptance": "AC-1: a two-step loop with a planted second candidate that lowers the total but brings back the finding of step 1 is refused with breaks prior obligation. Test workspace.durable_critique_obligations [planted: the empty list of today] | AC-2: the same after the loop is closed and reopened between the steps. Same test [planted: the list kept in memory only] | AC-3: a loop recorded before this change reopens and ends with the same decisions and bytes. Same test [planted: the policy turned on for an old record] | AC-4: the compose review of a new run uses the policy and its report lists the resolved findings with their steps. Test workspace.compose_review_obligations [planted: the option left off in full_song_workflow.cpp]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-c.md T1 (RP-512) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3958",
+      "name": "The finished song is compared with the requested form, section names included",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-678"
+      ],
+      "slug": "mg-3958-requested-form-label-verdict",
+      "spec_path": "specs/3958-mg-3958-requested-form-label-verdict",
+      "scope": "checkRequestedForm (src/analysis/adherence/adherence_instrument.cpp:596) and checkBriefForm (src/analysis/adherence/brief_form.cpp:110) are called by tests only. The first judges the number of sections, length and tempo, so VERSE VERSE VERSE passes for VERSE CHORUS VERSE. Add a versioned verdict that also compares section names in order, metre, key and roles, with one state per field (delivered, missing, not stated, not checked) and one joint verdict. Library part only; the row requested-form-shown-after-create shows it. Recorded reports keep the old verdict. Pending MG-2648 AC-2, MG-2649 AC-4 and AC-6, MG-2001 and MG-1882 ask parts of this in general words",
+      "acceptance": "AC-1: VERSE CHORUS VERSE delivered as three verses of the same lengths is incomplete and names the missing chorus with its place. Test analysis.requested_form_labels [planted: the present rule, count and bars only] | AC-2: metre, key and required roles each turn a complete song into an incomplete one when only that field is wrong, and the other fields stay delivered. Same test [planted: metre read from the brief instead of the song] | AC-3: a stopped run is not checked, and three of four stated fields right is not a joint pass. Same test [planted: a joint verdict by majority] | AC-4: the old verdict is still available under its version and gives the same JSON for recorded cases. Same test [planted: the old version changed in place]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-e.md T1 (RP-514, RP-636, RP-678) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3959",
+      "name": "studio song create and compose show whether the finished song has the requested form",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-678"
+      ],
+      "slug": "mg-3959-requested-form-shown-after-create",
+      "spec_path": "specs/3959-mg-3959-requested-form-shown-after-create",
+      "scope": "Build after the row requested-form-label-verdict. No product route calls the finished-song check. After studio song create, compose and the studio create flow, run it on the committed song, store the result with the run record and print it. It informs; it never refuses or sends anything. Files: src/cli/studio/studio_song.cpp, studio_compose, src/orchestration/full_song_workflow.cpp and the studio result view",
+      "acceptance": "AC-1: a mock run whose plan replaces the chorus by a verse commits the song, prints incomplete with the chorus named, and stores the same in the record. Test cli.studio_requested_form [planted: the check run on the plan instead of the committed song] | AC-2: a complete song prints complete, and a run stopped by the time limit prints not checked with the reason. Same test [planted: a stopped run printed as complete] | AC-3: the exit code, the song and the number of model calls are the same as before. Same test [planted: incomplete returned as a failure code] | AC-4: the studio view shows the same verdict and the missing field. Test gui.requested_form_result, offscreen [planted: the view reads the plan]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-e.md T1 (RP-514, RP-636, RP-678) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3960",
+      "name": "The plan report shows a different genre and the tracks the plan added",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-674"
+      ],
+      "slug": "mg-3960-plan-report-genre-and-added-tracks",
+      "spec_path": "specs/3960-mg-3960-plan-report-genre-and-added-tracks",
+      "scope": "planTranslation (src/orchestration/plan_report.cpp:208-225) always marks the genre as not checked, although a plan may state GENRE, and gives no row for a track that no request explains. Compare the genre when the plan states one, and list extra tracks as added by the plan. Report only: a default accompaniment is normal and is not an error. Extends MG-674",
+      "acceptance": "AC-1: a brief with genre jazz and a plan with GENRE techno gives a changed genre row; a plan without GENRE stays not checked. Test workspace.plan_report_extras [planted: the fixed not checked text] | AC-2: a brief that asks for piano and bass and a plan with piano, bass and brass lists brass as added by the plan. Same test [planted: extra tracks left out] | AC-3: a brief that names no instrument lists the tracks as chosen by the plan, not as added. Same test [planted: every track listed as added] | AC-4: the rows of recorded reports without these cases are byte-identical. Existing plan report tests [planted: the row order changed]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-e.md T2 (RP-663) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3961",
+      "name": "Both analyze commands print the metrics version of their composite, and the help no longer calls them equal",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-895",
+        "MG-3527"
+      ],
+      "slug": "mg-3961-composite-metrics-version-shown",
+      "spec_path": "specs/3961-mg-3961-composite-metrics-version-shown",
+      "scope": "studio analyze --composite uses computeMetrics (src/cli/studio/studio_album_export.cpp:600), legacy midigenesis analyze uses computeMetricsLegacyV1 (src/cli/main.cpp:985, 996, 1096). Since MG-3527 they differ in four metrics when the input is missing, for example in a song with one track and no leaps, while two help texts (studio_album_export.cpp:1407 and 1443) say the scores are equal. Print the version beside each composite and correct the texts. No value changes: the Music lane reads the legacy ones. Pending MG-2978 (parity test) must use songs where both versions agree, or name the version",
+      "acceptance": "AC-1: for a made-up song with one track and no leaps, both outputs carry their metrics version and the two versions differ. Test cli.composite_version_shown [planted: the field removed from one output] | AC-2: the help of studio analyze says when the two scores can differ and no longer claims equality. Same test [planted: the present sentence] | AC-3: the composite values of both commands for the existing fixtures are unchanged. Existing test cli.r6_studio_analyze_composite [planted: the legacy command moved to computeMetrics]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-a.md task 1 (RP-474) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3962",
+      "name": "Second versions of five metrics say unknown when there is nothing to measure",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3527"
+      ],
+      "slug": "mg-3962-metric-placeholders-second-version",
+      "spec_path": "specs/3962-mg-3962-metric-placeholders-second-version",
+      "scope": "src/analysis/analysis.cpp gives normal-looking values without evidence: harmony.harmonic_rhythm_regularity 1 with one chord (:351), melody.stepwise_ratio 0 when no interval moves (:372), arrangement.register_collisions 0 (:470) and arrangement.density_balance 1 (:477) with one pitched track, expression.dynamic_arc_fit 0.5 for flat energy or velocity (:509, pearson returns 0). Add the five as @2 metrics that are unknown with a reason in these cases; the old ids keep value and version because the CHART and other scores read them. The sixth, longform.energy_arc_fit (:504), stays with pending MG-1105, which should also use an @2 metric",
+      "acceptance": "AC-1: one fixture per case gives unknown with its reason for the @2 metric, and the value of today for the old one. Test analysis.placeholder_metrics_v2 [planted: the old fallback put back in one @2 metric] | AC-2: an ordinary song gives equal values for each @2 metric and its old one. Same test [planted: a changed formula] | AC-3: no weight profile, CHART rule, guard or optimiser reads an @2 metric, and the recorded scores of the locked fixtures are byte-identical. Test analysis.placeholder_metrics_locked_scores [planted: one weight moved to an @2 id] | AC-4: the metric catalog lists both versions and names the difference. Existing catalog check [planted: an @2 metric without a card]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-a.md task 2 (RP-713) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3963",
+      "name": "The hook report tells a return from a loop",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3323"
+      ],
+      "slug": "mg-3963-hook-return-against-repeat",
+      "spec_path": "specs/3963-mg-3963-hook-return-against-repeat",
+      "scope": "src/analysis/hook_recurrence.cpp:517-526 counts every place after the first as a return: a hook in bars 1-2 and again in 3-4 is found in bars 3-4. Add to each place a kind: repeat (directly after the last one), after rest (only silence in between), or return (at least one full bar of other notes of the same part in between). The present fields stay as they are; the kind is a new field and the text names it",
+      "acceptance": "AC-1: hook, contrast, hook gives a return; hook, hook, hook gives two repeats; hook, silence, hook gives after rest. Test analysis.hook_return_kind [planted: the present rule, which calls the loop a return] | AC-2: half a bar of other notes is not a return, and other notes in another part do not count. Same test [planted: any note of the song counts as contrast] | AC-3: every existing field of the report is byte-identical for the fixtures. Existing hook tests [planted: the count of returns redefined in place]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-f.md ENG-2 (RP-535) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3964",
+      "name": "The motif finder can also find returns moved along the scale",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-680"
+      ],
+      "slug": "mg-3964-scale-shifted-motif-returns",
+      "spec_path": "specs/3964-mg-3964-scale-shifted-motif-returns",
+      "scope": "src/analysis/metric_development.cpp:315 and :365 need one constant shift in semitones. C D E F moved up two scale steps is E F G A (4, 3, 3, 4), which our own TRANSFORM DIATONIC writes, and is reported as a fragment at most, while studio melody recurrence finds it. Add an option, off by default, that also compares scale steps in the key of the song and names the kind scale_shifted. Metrics that use the finder keep it off; a metric that turns it on is a new @2 metric in a later row",
+      "acceptance": "AC-1: with the option, a theme and its DIATONIC 2 return are found as scale_shifted with the number of steps. Test analysis.scale_shifted_returns [planted: the option ignored; the return is a fragment] | AC-2: a return with one wrong step, and one with another rhythm, are not scale_shifted. Same test [planted: contour compared instead of steps] | AC-3: without the option, reports and every metric value are byte-identical. Same test and the existing development tests [planted: the option on by default] | AC-4: the report gives the share of false finds with the option on and off on 50 seeded songs without a theme. Same test [planted: a count from one song]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-f.md ENG-1 (RP-534, RP-571, RP-610, RP-728) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3965",
+      "name": "Recurrence reports show the rate expected by chance",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-703"
+      ],
+      "slug": "mg-3965-recurrence-chance-rate-shown",
+      "spec_path": "specs/3965-mg-3965-recurrence-chance-rate-shown",
+      "scope": "Build after the row hook-return-against-repeat (same file). The hook report (src/analysis/hook_recurrence.cpp), the theme check and studio lab detect give a rate without saying how often such a match happens by chance; studio album motif-map does (src/analysis/album/album_motif_map.cpp, MG-703). Reuse its seeded draw and show rate, chance rate, number of draws and seed in the three reports. New fields only. Pending MG-1234 covers albums",
+      "acceptance": "AC-1: a made-up song with a planted theme is above its chance rate and one without stays inside the band, in each of the three reports. Test analysis.recurrence_chance_rate [planted: the chance rate fixed at 0] | AC-2: the same seed gives the same bytes, and the report names draws and seed. Same test [planted: an unseeded draw] | AC-3: too little music for a draw gives not measured with the reason, never 0. Same test [planted: 0 written] | AC-4: all existing fields are byte-identical. Existing tests of the three reports [planted: the rate itself corrected by chance]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-f.md ENG-3 (RP-571) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3966",
+      "name": "The model comparison reads a plan inside a code fence and counts the wrapping",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1255"
+      ],
+      "slug": "mg-3966-benchmark-plan-wrapping",
+      "spec_path": "specs/3966-mg-3966-benchmark-plan-wrapping",
+      "scope": "extractMgl (src/evolution/comparative_benchmark.cpp:527-543) reads JSON only when the reply starts with a brace. A correct JSON plan inside a code fence gives an empty plan, is recorded as a failed turn and costs a repair call; wrapping is never recorded. Return the plan and what was removed (none, fence, prose, both), store it in TurnRecord and count it per model, apart from plan errors. New runs only; recorded cells are not re-read",
+      "acceptance": "AC-1: one valid JSON plan sent bare, inside a fence, and with prose gives the same plan and the values none, fence and prose, with no repair call. The same for a plan as MGL text. Test evolution.bench_plan_wrapping [planted: the present reader; the fenced JSON plan fails] | AC-2: a broken plan inside a fence is still a failed plan and also records fence. Same test [planted: wrapped replies counted as failed or as valid without a check] | AC-3: the report shows the wrapping counts per model beside, not inside, the plan errors. Same test [planted: both added together] | AC-4: records without the field are read as unknown and recorded results do not change. Same test [planted: unknown read as none]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-h.md Task 2 (RP-553) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3967",
+      "name": "Stored MIDI hashes carry the version of the MIDI writer",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-286"
+      ],
+      "slug": "mg-3967-midi-hash-writer-version",
+      "spec_path": "specs/3967-mg-3967-midi-hash-writer-version",
+      "scope": "The benchmark cell (src/evolution/comparative_benchmark.cpp:860, export version 1), the chart preflight report (src/cli/main.cpp:2852) and the factory record (src/orchestration/factory_post.cpp:496-506) store midi_sha256 without the writer that made the bytes, so a later writer looks like a changed song. Write midi_writer beside every new hash: the song export version, or for charts the chart compiler and its timing rules. A comparison of two different writers says different_export_version, not drift. Pending MG-813 sorts drift by cause; this gives it the field",
+      "acceptance": "AC-1: one made-up song written with versions 1 and 3 compares as different_export_version. Test evolution.midi_hash_version [planted: the version not read; the result is drift] | AC-2: the same version with different notes is still drift, and equal hashes are a match. Same test [planted: every difference reported as a version difference] | AC-3: a record without the field compares as unknown when the hashes differ. Same test [planted: missing read as the current version] | AC-4: each of the three records holds the field after a mock run, and the MIDI bytes are unchanged. Same test, and the factory post test [planted: the field left out of the chart preflight]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-h.md Task 3 (RP-665) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3968",
+      "name": "The autonomy loop does not repair a song only because of the uncalibrated chord-fit line",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-758"
+      ],
+      "slug": "mg-3968-autonomy-chord-fit-advice",
+      "spec_path": "specs/3968-mg-3968-autonomy-chord-fit-advice",
+      "scope": "evaluateLoopSong (src/orchestration/autonomy/autonomy_loop.cpp:256-262) makes a repairable hard check of chord_fit below 0.5, while the adherence report calls the same line uncalibrated and keeps it out of the outcome (adherence_instrument.cpp:550). A melody with many passing notes at 0.45 is therefore rewritten although the brief is met. Until research calibrates the line (RP-354), new runs report chord fit as advice and start no repair from it alone. Loops recorded before keep their rule",
+      "acceptance": "AC-1: a made-up song with one track at 0.45 and every brief field met ends without a repair and lists the advice with track and value. Test workspace.autonomy_chord_fit_advice [planted: the present hard check] | AC-2: when another check starts a repair, the advice may be shown to it but does not count as satisfied or failed. Same test [planted: the advice counted in satisfiedHard] | AC-3: a loop recorded before this change replays with the same decisions. Same test [planted: the new rule used for an old record]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-a.md task 3 (RP-704, waits for RP-354) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3969",
+      "name": "Rhythm guide: a scoped merge can be used and keeps the stated pitch range",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1063"
+      ],
+      "slug": "mg-3969-rhythm-guide-scoped-merge-route",
+      "spec_path": "specs/3969-mg-3969-rhythm-guide-scoped-merge-route",
+      "scope": "mergeScoped (src/generators/textures/rhythm_guide.cpp:506) does what MG-3496 AC-3 asks, but only its test calls it; task T008 of that spec (a route in the window or over MCP) is open. Take this clause out of MG-3496 so that the rest of MG-3496 can be recorded, and give the merge a route: one command with a bar range (its name is fixed in the spec) and an MCP tool that proposes the same change. The MG-3496 clause itself needs an amend-acceptance row",
+      "acceptance": "AC-1: a guide applied to bars 5-8 of a stored song through the command changes only those bars, and every new note lies in the stated pitch range of the part. Test cli.rhythm_guide_scoped_merge [planted: the range not passed on; one note lies outside] | AC-2: the MCP route gives the same notes as the command for the same seed. Same test [planted: the MCP route writes the whole part] | AC-3: a locked note in the range is kept and named, and a stale start is refused. Same test [planted: the merge writes past the lock]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-handoff.md (ledger lag) and MG-3496 AC-3 (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3970",
+      "name": "Form reading and theme search get a command and a read-only MCP tool",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1480",
+        "MG-2029"
+      ],
+      "slug": "mg-3970-form-and-theme-search-routes",
+      "spec_path": "specs/3970-mg-3970-form-and-theme-search-routes",
+      "scope": "inferForm (src/analysis/form_inference.cpp:43, MG-2029) and searchTheme (src/analysis/theme_search.cpp:56, MG-1480) have no caller outside their tests, so nobody can use them. Add studio analyze form and studio analyze theme (final names in the spec) and one read-only MCP tool for each, with the JSON the library already writes. The theme report also names what was not searched (retrograde at least; MG-1885 tests augmentation). Pending MG-3875 and MG-3874 use the form reading elsewhere",
+      "acceptance": "AC-1: on a fixed made-up A B A song whose last A is a tone higher, command and MCP tool give the letters A B A and +2, equal to the library. Test cli.studio_form_theme_routes [planted: the route reads the section names; renaming a section changes the letters] | AC-2: a theme and its inversion are found with bars and voices, equal to the library. Same test [planted: only the top voice searched] | AC-3: a song whose only return is a retrograde gives no hit, and the report names retrograde as not searched. Same test [planted: the field missing] | AC-4: both tools leave the song and its head unchanged and are listed as read-only. Same test and the MCP tool census [planted: the tool registered as writing]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-f.md ENG-4 (RP-609, RP-749), rp-loop-g.md E3 (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3971",
+      "name": "A generation engine shows its hard and soft rules and how often a result broke them",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2128"
+      ],
+      "slug": "mg-3971-engine-rule-report-routes",
+      "spec_path": "specs/3971-mg-3971-engine-rule-report-routes",
+      "scope": "renderRuleReport (src/generators/engine_rules.cpp:87, MG-2128) is called by its test only. Show it in midigenesis catalog ID and in the MCP tool generator.describe: each rule, hard or soft, guaranteed or not, with checked notes, violations and rate for one stated input and seed",
+      "acceptance": "AC-1: the command lists every rule of one engine with the counts of the library for the same input and seed. Test cli.engine_rule_report [planted: a rule without a label, and a rule without a count; each must fail] | AC-2: the MCP description gives the same rules and counts. Same test [planted: the rule list without measured counts] | AC-3: an engine that refuses the input shows the refusal, not zero violations. Same test [planted: 0 of 0 shown as a pass]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-h.md Task 4 (RP-577), rp-guides-limits.tsv (RP-658) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3972",
+      "name": "Each version from studio part alternatives shows how it joins the bars around it",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1061",
+        "MG-1663"
+      ],
+      "slug": "mg-3972-part-alternatives-joins",
+      "spec_path": "specs/3972-mg-3972-part-alternatives-joins",
+      "scope": "joinDiagnostic (src/generators/region_context.cpp:170, MG-1061) has no caller in the product. Show it for each version of studio part alternatives, and add what it lacks: the step in note density and the shared chord tones at both edges. Pending MG-2062 AC-1 asks for the seam jump only",
+      "acceptance": "AC-1: a version with a planted leap of 11 semitones at its end shows 11 there and the right value at its start. Test cli.part_alternatives_joins [planted: only the entry edge measured] | AC-2: a region at the start or the end of the song shows unknown at that edge, never 0. Same test [planted: 0 written] | AC-3: density step and shared chord tones are given for both edges and match a hand count on the fixture. Same test [planted: both computed from the first edge] | AC-4: the versions themselves, their order and their seeds are byte-identical. Existing part alternatives test [planted: versions sorted by the join]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-f.md ENG-5 (RP-622, RP-216) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3973",
+      "name": "The comparison of two versions can be read as notes, notation and expression",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3485"
+      ],
+      "slug": "mg-3973-three-list-comparison-route",
+      "spec_path": "specs/3973-mg-3973-three-list-comparison-route",
+      "scope": "The three-list comparison (src/workspace/three_list_diff.cpp, MG-3485 pass) has no caller in src. Show it as an option of the studio comparison command and in the MCP difference tool; branch feat/r7-g092-export carries the MG-3485 spec folder, so check it first. The default output stays",
+      "acceptance": "AC-1: a pair that differs in one pitch, one spelling and one velocity gives one entry in each of the three lists, equal to the library. Test cli.three_list_comparison [planted: the velocity change listed under notes] | AC-2: the MCP tool gives the same three lists. Same test [planted: two lists merged] | AC-3: without the option the output is byte-identical. Same test [planted: the option on by default]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-d.md (smaller gaps) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3974",
+      "name": "Import says which track roles were guessed",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1532"
+      ],
+      "slug": "mg-3974-import-names-guessed-roles",
+      "spec_path": "specs/3974-mg-3974-import-names-guessed-roles",
+      "scope": "smfToComposition takes the role mark of a file or guesses the role from channel and program (src/midi/smf.cpp:667-681 and :968), without saying which. A strings program on a lead line becomes Strings and the analysis of the song changes. In the E64 cause check the lost roles explain the moved metrics in 22 of 24 songs. Report per track whether the role was marked or guessed, in the import report, the command line, MCP and the import preview. Roles and bytes do not change. Turning --song-marks on by default is an owner decision and is not part of this row; MG-3923 stays opt-in",
+      "acceptance": "AC-1: a file without marks lists each track with its guessed role; the same song exported with --song-marks lists marked roles and no guess. Test cli.import_roles_guessed [planted: the marked and the guessed branch reported alike] | AC-2: a file with marks on some tracks only lists just the others as guessed. Same test [planted: one flag for the whole file] | AC-3: the import preview shows the same line. Test gui.import_roles_guessed, offscreen [planted: the preview without the line] | AC-4: the imported song and its hash are unchanged. First test [planted: a note written into the song]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-handoff.md (track roles, E64) and e64-cause-check.md (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3975",
+      "name": "evolve.rank shows when two objectives pull against each other",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-647"
+      ],
+      "slug": "mg-3975-mcp-rank-conflict-block",
+      "spec_path": "specs/3975-mg-3975-mcp-rank-conflict-block",
+      "scope": "studio lab rank prints the MG-647 diagnostic (pairs, front size, missing rates); the MCP tool evolve.rank (src/mcp/tools/evolution_tools.cpp:719-729) returns fronts and policy without it. Add the block to the reply and its schema. Pending MG-2611 and MG-2612 are wider and do not name this tool",
+      "acceptance": "AC-1: two reversed objectives over ten candidates give tau -1, conflicting true and front size 10, equal to studio lab rank on the same values. Test mcp.rank_conflict_block [planted: the block removed] | AC-2: an objective unknown for three of ten candidates shows a missing rate of 0.3. Same test [planted: candidates with unknown values left out before the count] | AC-3: ranking, fronts and archive are unchanged. Existing evolve.rank tests [planted: the order changed by the diagnostic]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-b.md T1 (RP-459) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3976",
+      "name": "Every metric card says what the value rests on and what it is compared with",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-646"
+      ],
+      "slug": "mg-3976-metric-card-basis-and-baseline",
+      "spec_path": "specs/3976-mg-3976-metric-card-basis-and-baseline",
+      "scope": "MetricCard (include/midigenesis/analysis/metric_registry.h:59-66) does not say whether a metric reads the notes, the declared plan or an estimated key or chords, nor against what a value is judged. Add depends_on (surface, declared plan, estimated), estimator_error (a recorded result or not measured) and baseline (chance, shuffle, style band, fixed target, or none with a reason). Descriptions only: no value changes. Pending MG-2610 extends the same card",
+      "acceptance": "AC-1: every registered metric has the three fields filled. Test analysis.metric_card_basis [planted: a metric with an empty field] | AC-2: a metric that calls the key or chord estimate is marked estimated, checked against a fixed list. Same test [planted: one of them marked surface] | AC-3: the cards are shown with the fields wherever they are printed (catalog command, MCP metrics.catalog). Same test [planted: one route without them] | AC-4: metric values, ids and versions are unchanged. Existing registry digest test, with the digest of the cards kept apart [planted: a version raised]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-a.md task 4 (RP-602), rp-loop-b.md T3 (RP-655) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3977",
+      "name": "The style band table names the metrics that exist since MG-1248",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1253"
+      ],
+      "slug": "mg-3977-style-band-table-second-version",
+      "spec_path": "specs/3977-mg-3977-style-band-table-second-version",
+      "scope": "src/analysis/metric_style.cpp:208-219 says no registry metric computes melodic anchoring, structureness, beat synchronisation, swing ratio or repeated sections; src/analysis/metric_literature.cpp:356-390 registers one for each. The table is frozen and compared with a file (core.r6_style_bands), so write a second version beside it that names the metric and says whether its definition matches the source. No band is loaded (that is MG-2625). MG-1253 is still pending although its code is on main: record or check it first",
+      "acceptance": "AC-1: a check fails when a row says that no metric exists while a registered metric cites the same source. Test analysis.style_band_table_v2 [planted: the present swing-ratio row] | AC-2: each renamed row says same definition or different definition with the difference. Same test [planted: an empty reason] | AC-3: the first version and its file are byte-identical, and no score reads the second. Existing test core.r6_style_bands [planted: version 1 edited in place]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-g.md E2 (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3978",
+      "name": "One-change tests also cover length, genre and a required instrument",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-748"
+      ],
+      "slug": "mg-3978-brief-check-one-change-cases",
+      "spec_path": "specs/3978-mg-3978-brief-check-one-change-cases",
+      "scope": "briefCheckerMutations (src/orchestration/critique_counterfactual_checks.cpp:145) changes tempo, key and metre only, so nobody knows whether the length, genre and instrument checks react to their own fault alone. Add one harmful and one harmless change for each, and count wrong passes and wrong refusals per check. The frozen expectation text of the present cases stays; the new cases get their own. Branches feat/r7-g059 to g061 carry MG-2706 on the same harness: build after it",
+      "acceptance": "AC-1: each harmful change flips only its own check, and each harmless one (a length just inside the limit, for example) flips none. Test workspace.brief_check_one_change [planted: a length check that also reads the tempo] | AC-2: the length case changes the number of bars, not the tempo. Same test [planted: the length changed through the tempo; two checks flip] | AC-3: the report gives wrong passes and wrong refusals per check, and the present cases keep their frozen hash. Same test [planted: the frozen text changed]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-c.md T2 (RP-515) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3979",
+      "name": "The listening draw records what happened to every pool row",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3979-listening-draw-row-states",
+      "spec_path": "specs/3979-mg-3979-listening-draw-row-states",
+      "scope": "src/analysis/listening/listening_draw.cpp:229-246 skips a pool row that part A already used without a record, and unselected rows are not listed. Record each row with its lane and one state: drawn, unselected, ineligible or omitted, with the reason, and mark a brief with one usable take. The draw itself, its seed and packets already made do not change. The loudness ruling of 2026-12-22 (BS.1770-5 with the RMS level logged, old packets stay) belongs to pending MG-1140",
+      "acceptance": "AC-1: on the draw fixtures the states of each lane add up to its pool rows. Test analysis.listening_draw_states [planted: a row used in part A that leaves no record] | AC-2: each ineligible or omitted row has a reason, and a brief with one usable take is marked. Same test [planted: an empty reason] | AC-3: the picks and their order are byte-identical for the recorded seeds. Existing draw tests [planted: one more random draw]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-i.md E1 (RP-377, RP-753) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3980",
+      "name": "The listening result lists weak excerpts as well as garbage ones",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3980-listening-weak-excerpts-listed",
+      "spec_path": "specs/3980-mg-3980-listening-weak-excerpts-listed",
+      "scope": "studio_listen_sheet.cpp:298 lists only excerpts rated garbage as defects; a sheet with one weak rating gives an empty list. List weak ones apart with brief and seed, and add the number of skipped and not rated items. A sheet field for replays and play order needs a new sheet version and is left to MG-1140",
+      "acceptance": "AC-1: a synthetic sheet with one weak and one garbage rating lists both, each under its rating, with item, lane, source and hash. Test cli.listen_weak_list [planted: the present rule; the weak one is missing] | AC-2: skipped and not rated items are counted apart. Same test [planted: both added to weak] | AC-3: the existing counts and process_defects are byte-identical for old sheets. Existing sheet tests [planted: weak items added to process_defects]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-i.md E1 (RP-378) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3981",
+      "name": "The lab cycle report names the target that blocks success",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1272"
+      ],
+      "slug": "mg-3981-lab-cycle-blocking-target",
+      "spec_path": "specs/3981-mg-3981-lab-cycle-blocking-target",
+      "scope": "labReportMarkdown (src/generators/discovery_lab.cpp:757-785) says not successful without saying why. Add the number of candidates inside each target, the target or pair of targets that no candidate meets, the nearest miss and a verdict on the hypothesis. Stored reports of old cycles are compared byte for byte by catalog.discovery_lab, so the new lines need a report version. Low priority: the lab runs from a test tool only. Pending MG-2401 covers identical outputs",
+      "acceptance": "AC-1: a made-up brief with one unreachable target names it as blocking; one where two targets are met only apart names the pair. Test catalog.lab_blocking_target [planted: the blocking line removed] | AC-2: the nearest miss and the counts per target match a hand count. Same test [planted: counts over valid candidates only, without saying so] | AC-3: reports of the first version are byte-identical. Existing test catalog.discovery_lab [planted: the new lines written for an old cycle]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-i.md E2 (RP-407, RP-770, RP-771) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3982",
+      "name": "The region lock panel shows which notes a lock will cover",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-443"
+      ],
+      "slug": "mg-3982-region-lock-coverage-preview",
+      "spec_path": "specs/3982-mg-3982-region-lock-coverage-preview",
+      "scope": "src/gui/region_lock_panel.cpp shows bars, tracks and kinds before a lock is set, not the notes. A note held into the first locked bar is protected too, which surprises. Show the number of covered notes per track, and list the notes that cross an edge, with the overlap rule of src/core/region_locks.cpp. Low priority",
+      "acceptance": "AC-1: a note held into the first locked bar is counted and listed; one that ends at the start of the lock is not. Test gui.region_lock_coverage, offscreen [planted: a count by start time only] | AC-2: the counts per track equal the notes the lock check protects, for a full, a time and a content lock. Same test [planted: a second rule in the panel] | AC-3: showing the preview changes nothing in the song. Same test [planted: the lock set by the preview]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-d.md E4 (RP-618) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3983",
+      "name": "Chart reader warns when a PAT's BAR numbers repeat or step back",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3570"
+      ],
+      "slug": "mg-3983-chart-bar-order-warning",
+      "spec_path": "specs/3983-mg-3983-chart-bar-order-warning",
+      "scope": "src/mgl/chart_reader.cpp patternLine: inside one PAT, a BAR line whose number is not above the previous BAR line of that PAT gets one reader warning (say: 'warning: BAR N repeats or steps back after BAR M in PAT P'); nothing written changes (same events, same MIDI bytes); format reference (MG-3682) gains the rule; one new test",
+      "acceptance": "AC-1: a planted synthetic chart with BAR 2 twice and one with BAR 3 then BAR 2 each give exactly one warning naming the line, the PAT and both numbers | AC-2: a synthetic pattern built on another one that starts at BAR 3 gives no warning, and every existing chart fixture gives no new warning | AC-3: the MIDI bytes of every existing chart fixture are unchanged | AC-4: the format reference states the rule. CTest mgl.chart_bar_order. The 202 real charts are checked by research outside the repository, not by a test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Research tested 'numbers go up, no repeat, no step back' on 202 charts with no false alarm (lead relay); ledger search found no id covering it (MG-3570 reader passed, MG-3682 reference passed, MG-3796 is about bar counts in factory replies)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3984",
+      "name": "Operator check shards reserve 3 test slots instead of 6",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1204"
+      ],
+      "slug": "mg-3984-operator-shards-slots",
+      "spec_path": "specs/3984-mg-3984-operator-shards-slots",
+      "scope": "MG-1204 split the client/CLI parity and authored-replay checks into 8 shards that each reserve PROCESSORS 6 of the gate's 24 slots, because the unsplit checks reached their 900 s limit beside a full suite. Each shard runs its steps one child process after another, so 6 slots are more than its process count needs, and in the gate the shards start late, when few other tests are left. The reservation becomes 3 for all 8 shards (tests/r6/operator/client/client.cmake and tests/operator_shards.cmake); this replaces the PROCESSORS 6 requirement of spec 1204. Names, case split, COST, work and temporary folders, pass patterns and the 900 s limit stay as they are",
+      "acceptance": "AC-1: all 8 shards are registered with PROCESSORS 3; names, labels, COST, TIMEOUT 900, folders, pass patterns and the cases each shard runs are unchanged | AC-2: a measured run of every shard records its process tree's CPU time over its wall time; the average is at most 3 threads, otherwise the reservation of that check is raised to the measured need, rounded up | AC-3: all 8 shards pass three times in a row in a full suite at -j 24 while agent builds are running, with no rerun and none above 600 s, so at least 300 s of the 900 s limit is left; the machine load of each run is recorded | AC-4: if a shard fails or exceeds 600 s in AC-3, the reservation goes back to 6; the 900 s limit is not raised | AC-5: the gate's test step time is reported before and after with the serial plus slot-weighted formula, load stated",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Read at 175e67d60a: client_parity.cmake:36, authored_replay.cmake:48, client_common.cmake:87-108 and studio.py:275 start children only with blocking subprocess.run, no threads or pools in these scripts (threads inside a child are not measured, hence AC-2); 21 gate logs MG-1807/20261221T084856Z to 20261222T180042Z: all 8 shards passed each time, slowest shard 47 to 304 s; formula: about 40 s (quiet) to 104 s (loaded) less per gate; prepared as 281b14d466 on perf/serial-tests, not run; changes MG-1204"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3985",
+      "name": "Approving an AI plan uses the edits that the person saved in the Plan editor",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3985-approve-plan-keeps-saved-edits",
+      "spec_path": "specs/3985-mg-3985-approve-plan-keeps-saved-edits",
+      "scope": "Confirmed in the code. StudioShell's review source (src/gui/studio_shell.cpp:1199-1204) returns nothing as soon as the Plan editor has a stored plan id. PlanEditorPanel::save (src/gui/plan_editor_panel.cpp, about line 347) sets that id, so AiSongFlow::approvePlan (src/gui/ai_song_flow.cpp:393) falls back to the AI's unedited draft. Steps: ask AI for a plan, set a section to 12 bars, press Save, approve: the song gets the AI's bar count and no message appears, although the editor says that changes are not saved until Save is pressed. Fix: the editor remembers which proposal it was filled from, and saving does not end that link; only opening another plan or New plan ends it. The present test (tests/gui/test_ai_song_flow.cpp, about line 188) covers unsaved edits only. Several studio-window branches edit studio_shell.cpp (feat/r7-g114, g115, integ/w1-batch-p): build after they are merged",
+      "acceptance": "AC-1: ask for a plan with the mock, set the second section to 12 bars, press Save, approve: the adopted plan and the song have 12 bars there. Test gui.ai_song_flow_saved_edit [planted: the stored-plan-id condition restored; the AI's bar count comes back] | AC-2: the same with a second edit after Save: the last state of the editor is used. Same test [planted: the saved plan read instead of the editor] | AC-3: when the person opened a different stored plan or pressed New plan, that plan is not taken for the proposal, and the status says before approval that the AI's plan will be used. Same test [planted: any editor content used] | AC-4: unsaved edits and an untouched editor behave as before. Existing test test_ai_song_flow unchanged [planted: the AI's draft always used]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-*.md row 13 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3986",
+      "name": "A plan edit of the key or a section name is used in full or refused with a reason",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3986-plan-edit-key-and-section-details",
+      "spec_path": "specs/3986-mg-3986-plan-edit-key-and-section-details",
+      "scope": "Confirmed in the code. composer::generationPlanText (src/composer/ai_song_flow.cpp:144-183) writes the reviewed plan into the MGL that is generated. (a) keyFromText (about line 130) needs a space, so 'F#m' or 'E' is dropped silently and the AI's key stays. (b) sections are looked up by name, so a renamed section loses its type, energy and harmony. Fix: read the usual short key forms with the key reader the brief already uses, refuse an unreadable key before anything is generated, and carry a section's details by its identity or position when only its name changed. The MGL of an unedited plan stays byte-identical. Files: src/composer/ai_song_flow.cpp and its test",
+      "acceptance": "AC-1: 'F#m', 'F# minor' and 'E' in the key field give those keys in the generated plan; 'H sharp-ish' is refused with a message naming the field, and nothing is generated. Test ai.plan_edit_key [planted: the unreadable key ignored] | AC-2: a renamed section keeps its type, energy and harmony. Test ai.plan_edit_section [planted: lookup by name only] | AC-3: a renamed and moved section, two sections with the same name, and an added section give the documented result; no section gets another section's details unannounced. Same test [planted: position alone used after a move] | AC-4: the generated plan text of every existing unedited fixture is byte-identical. Same test [planted: a changed field order]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 14 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3987",
+      "name": "Before approval the studio names the plan fields that will not change the music",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3987-plan-fields-without-effect-told",
+      "spec_path": "specs/3987-mg-3987-plan-fields-without-effect-told",
+      "scope": "Confirmed in the code. The Plan editor stores instruments, genre, mood, target length, constraints and the prompt, but composer::generationPlanText (src/composer/ai_song_flow.cpp:144-183) reads only name, key, tempo, metre, section names and bars. A person who changes the instruments and approves gets the AI's instruments and no message. This row only tells the person; making the fields act is separate work and is not promised here. The list of acting fields lives beside generationPlanText, so that text and code cannot drift apart. Build after the row for key and section details (same function). Predecessor in this or the last allocation file: plan-edit-key-section-kept",
+      "acceptance": "AC-1: when a field without effect differs from the proposal, the approve step names each one and says that it will not change this song, before anything is generated. Test gui.plan_edit_unused_fields [planted: instruments left out of the list] | AC-2: a plan with only acting fields edited shows no such line. Same test [planted: the line always shown] | AC-3: one test changes each field of PlanDraft in turn and compares the generated text: every field is either acting or listed. Test ai.plan_edit_field_table [planted: a new field in neither list]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 14 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3988",
+      "name": "A tempo or metre typed in the plan is used, also when it differs from both the brief and the AI plan",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1280"
+      ],
+      "slug": "mg-3988-plan-edit-third-value-kept",
+      "spec_path": "specs/3988-mg-3988-plan-edit-third-value-kept",
+      "scope": "Confirmed in the code. AiSongFlow::approvePlan (src/gui/ai_song_flow.cpp:396-409) sets every diverging field back to the brief's value, then to the plan's if its box is ticked. Brief 120, AI plan 100, person types 110: the song is made at 120 and the person is told only afterwards. MG-1280 (pass) covers brief against plan only. Rule: a value the person typed wins over both; where it equals neither, the tick box does not apply and says so. docs/guides/ai-composer.md:1378-1380 tells the person to set the plan's value in the Plan editor, but the code uses a tick box: correct that sentence in the same change",
+      "acceptance": "AC-1: brief 120, plan 100, typed 110 gives 110 in the adopted plan and the song; the same for a third metre. Test gui.plan_edit_third_value [planted: the reset to the brief's value] | AC-2: with nothing typed, box off gives the brief's value and box on the plan's, as MG-1280 says. Existing MG-1280 test unchanged [planted: the plan's value always used] | AC-3: the choice shown before approval names the value that will be used, in all three cases. Same test [planted: 'the brief's value' shown for a typed one] | AC-4: the guide names the tick box and the typed value. Guide check docs.guide_ai_composer or its present equivalent [planted: the old sentence]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 15 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3989",
+      "name": "The album loop goes on to the next fault when one is locked or its repair did not help",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-768"
+      ],
+      "slug": "mg-3989-album-loop-tries-next-fault",
+      "spec_path": "specs/3989-mg-3989-album-loop-tries-next-fault",
+      "scope": "Confirmed in the code. The album loop (src/composer/autonomous_album.cpp:570-612) takes the first repairable fault of each pass. If its song is locked it records reason 'lock' and adds to the count without improvement; with the defaults albumPatience 1 and maxAlbumPasses 3 (include/midigenesis/composer/autonomous_album.h:66-67) the run stops with 'patience' while faults on unlocked songs were never tried. A repair that is not accepted is also tried again on the same fault. Fix: a locked fault is recorded once and skipped without using patience or a pass; a fault whose repair was refused is not taken again until the album changed. New behaviour under a new loop version in the run record; a recorded run replays with its old rule. Locks stay as strict as they are",
+      "acceptance": "AC-1: an album with a fault on a locked song and one on an unlocked song: the second is repaired, the first is listed once with reason 'lock', the locked song's bytes are unchanged. Test r6.auto_album_next_fault [planted: today's first-fault choice] | AC-2: two unlocked faults of which the first repair is refused: the second is tried in the next pass that the patience allows. Same test [planted: the same fault chosen again] | AC-3: when only locked faults remain, the run ends with a reason of its own that says so. Same test [planted: 'patience' reported] | AC-4: a recorded run of the old loop version replays with the same branches and reasons. Same test [planted: the new rule used for an old run]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 16 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3990",
+      "name": "The privacy guide describes only what the product does today: private tracks, saved call records, resends",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3990-privacy-guide-matches-product",
+      "spec_path": "specs/3990-mg-3990-privacy-guide-matches-product",
+      "scope": "Small text change, first of the privacy rows. Confirmed in the code: in each case the guide promises more than the product does. (1) docs/guides/privacy-security.md:75 and :285, threat row T32 (:400) and evidence rows :435-436, and docs/guides/ai-composer.md about 1087-1100, say that tracks and regions marked private are withheld. Nothing in the studio, CLI or MCP can mark one; buildScopedContext is called only from src/ai/bar_diff_request.cpp. (2) :150 and :358 say that every exchange through a project adds an audit row. The studio never sets ProviderOptions::persistentAudit; only spending is recorded (MainWindow::applySpendSafety, src/gui/mainwindow.cpp:260-283). (3) :156 says the requested model name is never shown as the served one, but src/workspace/provider_audit.cpp (about line 92) stores the requested name when the answer names none. (4) :33 and :240 and ai-composer.md:884 and :892 promise an automatic resend after a rate limit; the default is zero retries (src/qt/provider_factory.cpp:282-289), which is the safer behaviour, so only the text changes. Say plainly what is not there yet and name what is really repeated (the report lists a host name that was not found and the next key after a 401 or 403: check both in the code first). The functions are rows of their own. feat/r7-g009-privacy edits this guide: build after it",
+      "acceptance": "AC-1: the guide says that a track or region cannot yet be marked private and names what to do instead (do not send the song, or remove the track first). Test docs.guide_privacy_security with a new fact [planted: the old sentence restored] | AC-2: the guide says which calls leave a saved record and which do not. Same test [planted: 'every exchange'] | AC-3: the guide and the AI composer guide say that a rate limit is not retried by itself, and list each real repeat with its reason. Same test compares the default of maxRateLimitRetries with the text [planted: the default set to 2 with the text unchanged] | AC-4: no evidence row names a function that no product route calls; the guide check looks for a caller outside tests [planted: the buildScopedContext row restored]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md rows 17, 21, 25 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3991",
+      "name": "The settings say that a role with song tools can read exact notes, not only a summary",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3991-role-tools-notes-disclosed",
+      "spec_path": "specs/3991-mg-3991-role-tools-notes-disclosed",
+      "scope": "Small text change. Confirmed in the code: src/ai/consent/privacy_summary.cpp:44-47 tells the person that a musical summary with note count and pitch range is sent. RoleToolSession::clientTools (src/orchestration/roles/role_tool_session.cpp, about lines 31-55) gives a role the whole song snapshot, so the model may ask for the notes of every track and bar. The first consent text (src/qt/consent.cpp:20) does mention notes. The product is wider than the settings text. Correct the summary and the matching sentence in the guide ('adds summaries, never notes'). MG-2356 (feat/r7-g009-privacy) edits the same file: build after it. The limit itself is the row role-tools-task-scope",
+      "acceptance": "AC-1: with role tools on, the privacy summary says that the AI can read the exact notes of the whole song through tools; with tools off it says what is sent without them. Test ai.privacy_summary_role_tools [planted: the present text with tools on] | AC-2: a scripted mock role that calls the note tool gets a note of a track outside its task, and the test requires the summary to have said so: text and behaviour are checked together. Same test [planted: the text narrowed while the tool stays wide] | AC-3: settings, consent and guide name the same content. Guide check docs.guide_privacy_security [planted: 'never notes'] | AC-4: the consent version is raised if the consent text changes, so that the person is asked again. Same test [planted: text changed, version kept]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 22 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3992",
+      "name": "A track or region marked private stays out of role briefs, song tools and registry tools",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1306"
+      ],
+      "slug": "mg-3992-private-marks-applied-to-every-route",
+      "spec_path": "specs/3992-mg-3992-private-marks-applied-to-every-route",
+      "scope": "The missing function behind row 21, confirmed absent in the code. MG-1306 (pending) is the control that marks a track or region private. This row makes every route that sends song content respect the mark: the role context (src/orchestration/roles/role_context.cpp), the song tools (include/midigenesis/orchestration/song_tools.h:52-60), the registry tools of a role session, plan requests, verb requests and the MCP server's reads for an outside model. Withheld parts are answered with a count, never a name. If MG-1306 already promises one of these routes when it is specified, leave that route there. When this is done, the guide's sentence may come back",
+      "acceptance": "AC-1: a song with one private track: over a recording mock, the bytes of every request on every listed route contain neither a note nor the name of that track. Test ai.private_track_routes [planted, one at a time: each route left out] | AC-2: a private region of bars 5 to 8 is missing from every answer while the bars around it are there. Same test [planted: a range that ends one bar early] | AC-3: a tool call that asks for the private track by name or id is refused with a code of its own and a count, without its name. Same test [planted: the name in the refusal] | AC-4: a new route that reads the song without the filter fails the test's list of routes. Same test [planted: a route added to the code only] | AC-5: a song without private marks gives byte-identical requests to today's. Same test [planted: an extra field]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 21 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3993",
+      "name": "A role can read only the tracks and bars of its task through its tools",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3993-role-tools-limited-to-task-scope",
+      "spec_path": "specs/3993-mg-3993-role-tools-limited-to-task-scope",
+      "scope": "The missing function behind row 22, confirmed in the code. A task has a TaskScope with tracks and a region, and the role context keeps to it (src/orchestration/roles/role_context.cpp, about line 50). The tools do not: SongToolTarget (include/midigenesis/orchestration/song_tools.h:52-60) has no tracks or bars, and RoleToolSession::clientTools hands over the whole snapshot. Bind the tools to the scope of the task. Roles that need more (lead composer, critic of the whole song) get a whole-song scope on purpose, shown in the consent text. This changes what a role can hear of the song, so it is a new tool-set version and old sessions replay with theirs. Related and different: MG-1364 (feat/spec-ahead-7) audits request fields, MG-1227 is about statistics",
+      "acceptance": "AC-1: a bass task for bars 9 to 16: reading that track and range works; another track or bar 17 is refused with a code that names the allowed scope. Test ai.role_tools_scope [planted: the snapshot passed on whole] | AC-2: a list or summary tool counts and names only the parts in scope. Same test [planted: a summary over all tracks] | AC-3: a task with the whole song as its scope reads the whole song, and the privacy summary says so. Same test [planted: the text for a limited role] | AC-4: a session recorded before this change replays byte-identically. Same test [planted: the new version used for it]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 22 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3994",
+      "name": "Each AI call made in the studio leaves a saved record in the project",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-833"
+      ],
+      "slug": "mg-3994-studio-saves-provider-call-records",
+      "spec_path": "specs/3994-mg-3994-studio-saves-provider-call-records",
+      "scope": "Confirmed in the code. MainWindow::applySpendSafety (src/gui/mainwindow.cpp:260-283; callers src/gui/ai_connection.cpp:297 and mainwindow.cpp:555) binds the project's spending ledger but not its audit. persistentAudit (src/qt/provider_factory.cpp:422) is set only by tests and tests/tools/real_validation.cpp, and AuditStore::save (src/qt/auditstore.cpp:105) has no caller in the product. So after closing the studio the person can't look up what was sent to whom. MG-833 (pass) covers spending only. Bind the open project's audit store in the same place, with fingerprints and no prompt text, as the guide describes. Inferred, not checked by running: this is also why the studio can't record a plan's origin for MG-1236. MG-2237, MG-3866 and MG-3867 are near and stay as they are. Branches g008, g009, g012, g114, g115 edit mainwindow.cpp: build after them",
+      "acceptance": "AC-1: one mock call from each studio route that uses the shared chain adds exactly one audit row to the open project, still there after closing and opening it. Test gui.studio_call_record [planted: persistentAudit left unset] | AC-2: a refused and a cancelled call are recorded with their outcome. Same test [planted: only answered calls recorded] | AC-3: the row holds fingerprints and counts, no prompt, answer or key. Same test searches the project file for planted words [planted: the prompt text stored] | AC-4: when the record can't be written, the call is not sent and the person is told. Same test [planted: the error ignored] | AC-5: with no project open, no call is made or the person is told that it leaves no record, as the present rule for spending does. Same test [planted: a silent call]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 17 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3995",
+      "name": "A call record keeps the requested and the served model apart and the time the call took",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3867"
+      ],
+      "slug": "mg-3995-call-record-requested-and-served-model",
+      "spec_path": "specs/3995-mg-3995-call-record-requested-and-served-model",
+      "scope": "Confirmed in the code for the model: src/workspace/provider_audit.cpp (about line 92) stores the served model, or the requested one when the answer named none, in one column, so a record can claim a served model that nobody reported. The session record is better already: src/ai/consent/audit.cpp sets modelReported (MG-3798) beside the name; the project's store has no such field. Also confirmed: audit.cpp:332-366 stores the elapsed time for every outcome, so a call refused before it was sent counts as an answer of about 0 ms, also in the totals (:557-559). Store requested model, served model (empty when not reported) and call time (empty when nothing was sent). A store change: plan it together with the migration of MG-3867, so that there is one migration. Old rows keep their value and are marked as not known to be one or the other",
+      "acceptance": "AC-1: an answer without a model name gives a requested name and an empty served name, shown as 'not reported'. Test ws.call_record_models [planted: the fallback to the requested name] | AC-2: an answer with a different model than requested keeps both. Same test [planted: one column] | AC-3: a call refused before sending has no call time; an answered one has a measured time from an injected clock. Same test [planted: 0 ms stored] | AC-4: a project from before the change opens, keeps its rows and marks their model as unknown origin. Test ws.call_record_migration [planted: old names copied into the served column]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 17 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3996",
+      "name": "A cut-off or refused AI reply is not shown as \"Answered\" or \"The AI declined\"",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3939"
+      ],
+      "slug": "mg-3996-verb-reply-stop-reason-told",
+      "spec_path": "specs/3996-mg-3996-verb-reply-stop-reason-told",
+      "scope": "Confirmed in the code for the API route. src/ai/api_verb_route.cpp:279-282 records every reply that arrived as 'ok' and never reads the provider's stop reason. checkVerbReply (src/ai/verb_reply.cpp) then takes any text as an answer to Ask, and a Create, section edit or whole-song edit without a finished chart block as a decline. The panel (src/gui/ai_verb_panel.cpp, about 510 and 537) says 'The AI declined' or 'Answered' for a reply that ran out of tokens. The Claude Code route has the same gap: its reader knows the stop reason (src/ai/provider/claude_cli_stream.cpp:249-257), but VerbSendResult (src/gui/ai_verb_transport.h:22-30), which every route returns to the panel, has no field for it. MG-3939 (pending) keeps the refused text for the person: build on it. Do not resend by itself",
+      "acceptance": "AC-1: a mock API reply with stop reason max_tokens gives a 'cut off' state for each verb, names the length limit, and changes nothing in the song. Test ai.verb_reply_cut_off [planted: the stop reason ignored] | AC-2: a provider refusal is shown as a refusal by the provider; only a reply with the DECLINE line is shown as declined by the AI. Same test [planted: a missing chart counted as a decline] | AC-3: a reply that ended normally but has no chart is shown as 'no usable chart', with the text kept. Same test [planted: 'The AI declined'] | AC-4: the record of the call holds the stop reason on both routes; a CLI result that names none says 'not reported'. Same test [planted: 'ok' recorded alone]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 18 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3997",
+      "name": "One rule decides whether a model took part in a song, and the export mark follows it",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1225"
+      ],
+      "slug": "mg-3997-ai-participation-one-rule",
+      "spec_path": "specs/3997-mg-3997-ai-participation-one-rule",
+      "scope": "Confirmed in the code. src/workspace/ai_provenance.cpp:24-25 looks only at the author type and the provider field of a revision. Missed: charts that Claude wrote and the studio imported as the person (src/gui/ai_verb_panel.cpp:600, src/gui/ai_new_song_window.cpp:117-119, writer kept in the metadata mgchart.writer), and songs compiled from an AI plan (planOrigin is never read). Wrongly marked: approved proposals of the offline engine (approvalProviderRef, src/orchestration/coordinator.cpp about 343) and offline auto_revise commits (src/cli/studio/studio_auto.cpp:784). src/cli/studio/studio_album_export.cpp:478 then writes 'no_model_written_version' for a song a model wrote. Write one function that reads author, provider, planOrigin and chart writer and returns yes, no or unknown, and use it for the MIDI, MusicXML and album export marks. A model means a language model through any route; the offline engine and the mock do not count. MG-2187 and MG-2525 (pending) ask only for labels",
+      "acceptance": "AC-1: a chart by Claude Code imported in the studio, a song compiled from an AI plan, and a direct provider revision are all marked. Test ws.ai_participation_rule [planted, one at a time: each source left out] | AC-2: a song made only by the offline engine, with approved proposals and an auto_revise run, is not marked. Same test [planted: any agent author counted] | AC-3: an older song whose records can't tell gives 'unknown', and an export never says that no model took part for it. Same test [planted: unknown written as no] | AC-4: MIDI, MusicXML and album export give the same answer for each of these songs. Test cli.ai_participation_exports [planted: the album export with its old rule] | AC-5: without the option the exported bytes are unchanged. Same test [planted: the mark written by default]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 23 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3998",
+      "name": "Approving an AI candidate records which model wrote it",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3998-approved-candidate-names-model",
+      "spec_path": "specs/3998-mg-3998-approved-candidate-names-model",
+      "scope": "Confirmed in the code. CandidateFlow::apply (candidate_flow.cpp, about 387-430) commits the approved candidate as the person and sets no provider, so the history shows human work and the export mark misses it. approvalProviderRef (src/orchestration/coordinator.cpp, about 343) stores the engine profile for offline proposals as if it were a provider. Record on the approving revision who approved it and which provider and model wrote the notes; for offline work record the engine as an engine. Revisions already stored are not rewritten. Predecessor in this or the last allocation file: ai-mark-shared-rule",
+      "acceptance": "AC-1: approving a mock-model candidate gives a revision with the person as approver and the model as writer. Test ws.candidate_approval_writer [planted: the provider left empty] | AC-2: approving an offline candidate or proposal names the engine and no model. Same test [planted: the engine profile in the provider field] | AC-3: a candidate changed by the person before approval keeps the model as writer and shows the later edit as the person's. Same test [planted: the model dropped after an edit] | AC-4: existing projects keep their revision ids and hashes. Same test on a stored fixture [planted: a rewritten revision]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 23 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3999",
+      "name": "The piano roll shows AI-written notes by the same rule as the export mark",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3999-piano-roll-authorship-same-rule",
+      "spec_path": "specs/3999-mg-3999-piano-roll-authorship-same-rule",
+      "scope": "Confirmed in the code: src/pianoroll/authorship.cpp (about line 196) has its own copy of the rule 'agent author or provider', with the same misses and false marks as the export. Use the shared function per revision. MG-2187 AC-3 and MG-2525 AC-3, 5 and 7 (pending) add labels and stay as they are. Predecessor in this or the last allocation file: ai-mark-shared-rule, candidate-approval-model",
+      "acceptance": "AC-1: for one song with a person's notes, an imported Claude chart, an offline proposal and an approved AI candidate, the roll marks exactly the notes of the chart and the candidate. Test pianoroll.authorship_shared_rule [planted: the old local rule] | AC-2: a note of unknown origin has its own mark, not the person's. Same test [planted: unknown shown as the person's] | AC-3: the roll and the export agree for every fixture song: a song with a marked note is marked in the export. Same test [planted: one of them on the old rule]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 23 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4000",
+      "name": "An imported AI mark is kept when the song is exported again",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4000-imported-ai-mark-kept",
+      "spec_path": "specs/4000-mg-4000-imported-ai-mark-kept",
+      "scope": "Confirmed in the code: the mark is read on import (src/midi/smf.cpp:887, src/export/musicxml_import.cpp:321) and never written again, so import and export wash it off. The option to write the mark exists on some export paths only. Keep the imported mark as song metadata, let the shared rule count it, and offer the same option, off as today, on every export path of the studio and the CLI. Whether the mark should be on by default is an owner decision and not part of this row. Predecessor in this or the last allocation file: ai-mark-shared-rule",
+      "acceptance": "AC-1: a MIDI and a MusicXML file with the mark, imported and exported with the option on, carry it again. Test cli.ai_mark_round_trip [planted: the metadata not read by the rule] | AC-2: with the option off and an imported mark, the export says in its report that the file came with a mark that is not written. Same test [planted: silence] | AC-3: every export route of the studio and the CLI accepts the option; the test walks the list of routes. Same test [planted: a route without it] | AC-4: a file without a mark exports to the same bytes as before. Same test [planted: an empty mark written]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 23 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4001",
+      "name": "The Claude Code consent says what the provider keeps and that it depends on the account settings",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4001-claude-code-consent-retention",
+      "spec_path": "specs/4001-mg-4001-claude-code-consent-retention",
+      "scope": "Confirmed in the code: CliStudioRoute::consentWording (src/qt/cli_studio_route.cpp:229-240) says nothing about what the provider keeps. The statement in the guide and in retentionDisclosure (src/ai/consent/privacy.cpp:434) is about an API key and does not hold for a subscription. Read on 2026-12-22 at https://code.claude.com/docs/en/data-usage: for Free, Pro, Max and Ultra accounts Anthropic keeps the data 30 days when the account does not allow use for model improvement and 5 years when it does, and may train on it in that case; Team, Enterprise and API: 30 days as standard. The program can't see that setting, so the text must say that it depends on it and where to look. The same page says that Claude Code keeps session files on this computer for 30 days by default; our calls pass --no-session-persistence (src/ai/provider/claude_cli_args.cpp:108), so the text may say that we ask it not to. hasConsent compares version and model only, so raise the version. MG-2539 AC-1 (pending) is near. Read the page again when building",
+      "acceptance": "AC-1: the consent text and the settings name the periods for both account settings, the link and the date they were read, and that MidiGenesis can't see which one applies. Test qt.cli_consent_retention [planted: the API statement used] | AC-2: a consent given for the old text is asked again once; nothing is sent before the answer. Same test with a fake program [planted: the version not raised] | AC-3: the test fails when the text changes and the version does not: the text's sha256 is pinned per version. Same test [planted: one word changed] | AC-4: the guide has the same facts under the Claude Code route, apart from the API key route. Guide check docs.guide_privacy_security [planted: one shared paragraph]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 24 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run; provider terms read at the page named in the scope"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4002",
+      "name": "The composer session says when roles fell back to the offline engine",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2826"
+      ],
+      "slug": "mg-4002-role-fallback-summary-shown",
+      "spec_path": "specs/4002-mg-4002-role-fallback-summary-shown",
+      "scope": "Confirmed in the code: roleRunSummary, made for MG-2826 (pass), is called only by its test and by tests/tools/real_validation.cpp:7667. The studio's closing message (ComposerSessionService::finishRefresh, src/gui/composer_session.cpp, about 660-680) says 'Session completed (provider): N changes await your approval' also when some or all roles were answered by the offline engine. A person may take offline work for the AI's. Show the summary there and in the session's stored record",
+      "acceptance": "AC-1: a session where two of five roles fell back says so in the closing message, with the roles and the reason. Test gui.role_fallback_summary [planted: the present message] | AC-2: a session where every role fell back does not name the provider as the writer. Same test [planted: the provider's name alone] | AC-3: a session without a fallback shows no such line. Same test [planted: the line always shown] | AC-4: the summary is there again after the project is reopened. Same test [planted: kept in memory only]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md 'Also' items (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4003",
+      "name": "Printed notes in MusicXML have the length that sounds: ties and split rests for lengths that no single note has",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4003-musicxml-ties-for-odd-lengths",
+      "spec_path": "specs/4003-mg-4003-musicxml-ties-for-odd-lengths",
+      "scope": "Confirmed in the code: typeFor (src/export/package.cpp:228) picks the largest plain note value that fits, used for notes and rests (about 580 and 593). A note of 1.25 quarters is written as a quarter with a longer duration, so a notation program shows one length and plays another, or reports a wrong bar. Split such a length into tied notes and into several rests. Triplets are the next row. The bytes of scores change: raise the exporter version and add new fixtures; files made before stay as they are. MG-1561 AC-4 is about import",
+      "acceptance": "AC-1: 1.25 quarters is written as a quarter tied to a sixteenth, with durations that match their types; a rest of 1.25 as two rests. Test export.musicxml_note_values [planted: typeFor alone] | AC-2: for every bar of a made-up song with 30 odd lengths, the sum of the values printed (type and dots) equals the sum of the durations and the bar length. Same test [planted: one dot missing] | AC-3: tied notes have start and stop marks, and importing the file gives the same notes as before the export. Same test [planted: ties not joined] | AC-4: a song with only plain values gives the same score as before, apart from the version. Same test [planted: a needless tie]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 19 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4004",
+      "name": "Triplets are written as triplets in MusicXML",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4004-musicxml-triplets",
+      "spec_path": "specs/4004-mg-4004-musicxml-triplets",
+      "scope": "Confirmed in the code: src/export/package.cpp writes no time-modification element anywhere. Note starts and lengths are first moved to a grid of 1/32 (:475-489), so a triplet is printed off its place; the played position is kept only as an attack offset. Recognise groups of three in the time of two for eighths, quarters and sixteenths, write time-modification and the tuplet marks, and keep the exact positions of these notes. Other tuplets are listed as approximated in the export report. Build after the row for note values (same functions, same exporter version). Predecessor in this or the last allocation file: score-note-values",
+      "acceptance": "AC-1: a bar of eighth triplets is written with three notes of type eighth, 3 in the time of 2, and tuplet start and stop; the bar adds up. Test export.musicxml_triplets [planted: no time-modification] | AC-2: importing the file gives back the exact start and length of each triplet note. Same test [planted: the 1/32 grid] | AC-3: a triplet with a rest in the middle and one across two beats (quarter triplets) are right. Same test [planted: only full groups recognised] | AC-4: straight sixteenths and swung eighths written as dotted are not turned into triplets. Same test [planted: a wide tolerance] | AC-5: a quintuplet is listed as approximated in the export report. Same test [planted: silence]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 19 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4005",
+      "name": "The export report lists what a MIDI file cannot carry: roles, section types, energy, motifs, chords",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1534"
+      ],
+      "slug": "mg-4005-midi-export-plan-losses-listed",
+      "spec_path": "specs/4005-mg-4005-midi-export-plan-losses-listed",
+      "scope": "Confirmed in the code: for MIDI, makeExportDropReport (src/export/package.cpp, about 1296-1310) lists only overlapping notes and approximated keys. Track roles, section type, energy and tension, motifs and the chord plan are lost without a word, although MG-1533 (pass) AC-4 says that every dropped element is listed. MG-1534 (feat/r7-g093-export) names this gap but its spec adds only written tracks and rewrite lines, and it edits the same function: build after it",
+      "acceptance": "AC-1: a song with a role, a section type, an energy curve, a motif and chords, exported as MIDI, gives one line per kind with its count. Test export.midi_plan_losses [planted, one at a time: each kind left out] | AC-2: what the file does carry (for example section names as markers, when written) is not listed as lost. Same test imports the file and compares: listed as lost if and only if it is missing [planted: a fixed list] | AC-3: a song without these gives an empty list. Same test [planted: lines with a count of 0] | AC-4: the MIDI bytes are unchanged. Same test [planted: a new marker]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 20 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4006",
+      "name": "A pair of songs that could not be compared is not reported as clear",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-746"
+      ],
+      "slug": "mg-4006-album-duplicate-not-compared",
+      "spec_path": "specs/4006-mg-4006-album-duplicate-not-compared",
+      "scope": "Confirmed in the code: src/analysis/album/album_duplicates.cpp:277 and 282 and src/composer/album_metrics.cpp:746 give 'clear' whenever there are no flags, also when a song has too few notes for any comparison or only drums. Add the verdict not_compared with its reason, and an album outcome that is not 'clear' while such a pair exists. New report schema version; stored reports keep theirs. The album loop must not count not_compared as a passed check (src/composer/autonomous_album.cpp:61 counts everything that is not 'flagged')",
+      "acceptance": "AC-1: a drums-only song beside a melodic one gives not_compared with the reason. Test core.album_pair_not_compared [planted: no flags counted as clear] | AC-2: a pair where only some representations could be compared stays clear and lists the ones left out. Same test [planted: silence] | AC-3: the album outcome and the exit text say how many pairs were not compared. Test cli.album_pair_not_compared [planted: outcome 'clear'] | AC-4: the album loop does not count such a pair as satisfied and does not repair it. Same core test [planted: the present comparison with 'flagged'] | AC-5: pairs that were compared keep their verdicts and numbers. Existing test cli.r6_album_duplicates with the new version only [planted: one changed number]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 26 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4007",
+      "name": "The originality check can search every voice from MCP and in the export bundle, and always names its mode",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4007-originality-mode-on-every-route",
+      "spec_path": "specs/4007-mg-4007-originality-mode-on-every-route",
+      "scope": "Confirmed in the code: the MCP tool score.screen (src/mcp/tools/inspection_tools.cpp:461-500) has no mode and the bundle (src/export/package.cpp, about 1603) always uses Top line. On the project's own error measurement (src/analysis/originality_error_rates.cpp) Top misses 100 of 160 planted copies, Combined 20 of 160 with 9 instead of 10 false hits in 100. Add the mode to both routes. A call without it gives today's bytes. Near and pending: MG-1808, MG-1552, MG-1553, MG-2156; none adds the mode here",
+      "acceptance": "AC-1: score.screen with mode combined finds a copy planted in an inner voice that the call without a mode does not find; unknown modes are refused. Test mcp.screen_mode [planted: the mode accepted and ignored] | AC-2: the bundle takes the mode and writes it in originality_screen.json. Test export.bundle_screen_mode [planted: the mode not passed on] | AC-3: calls without a mode give the same bytes as before on both routes. Both tests against stored output [planted: the default changed]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 27 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4008",
+      "name": "The studio checks all tracks together by default, and a clear result says what was not searched",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4008-originality-studio-default-combined",
+      "spec_path": "specs/4008-mg-4008-originality-studio-default-combined",
+      "scope": "Confirmed in the code: src/gui/originality_panel.cpp:50 says 'Outcome: clear. No shared passage was found in the chosen references.' also when only the top line was searched, and Top line is the first entry of the choice (:150). Start new checks with All tracks together and name what a mode leaves out. The panel's text at :108 says that the bundle is always Top line: correct it with the mode row. A stored result keeps its mode. Predecessor in this or the last allocation file: screen-mode-routes",
+      "acceptance": "AC-1: a new panel starts on All tracks together. Test gui.originality_default_mode [planted: Top line first] | AC-2: a clear result in Top line says that inner voices, bass and other tracks were not searched; every result names its mode and the measured miss count of that mode on the project's own test set. Same test [planted: the present sentence] | AC-3: the result line never calls a song original. Same test [planted: 'original'] | AC-4: a stored Top line result is shown as such after reopening. Same test [planted: shown with the new default]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 27 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4009",
+      "name": "A reference melody given to the originality check can state its time grid, and an assumed grid is named",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4009-originality-reference-ppq",
+      "spec_path": "specs/4009-mg-4009-originality-reference-ppq",
+      "scope": "Confirmed in the code: sourcePpq (src/analysis/originality_screen.cpp, about 131) takes 480 for a reference without a score. The MCP references have no field for it and the text does not say so. A reference in 960 ticks is read at half speed, and rhythm comparison may miss a copy without a word. Add an optional ppq to each reference on every route that takes note lists, and report the grid used and whether it was assumed",
+      "acceptance": "AC-1: the same melody given in 480, 960 and 96 ticks with its ppq gives the same result. Test mcp.screen_reference_ppq [planted: the field ignored] | AC-2: a reference without ppq gives today's result, and the report says that 480 was assumed for it. Same test [planted: silence] | AC-3: ppq 0, negative or above the limit of the song format is refused with the reference's name. Same test [planted: a division by zero caught late] | AC-4: references with a score keep using its own grid; a differing ppq beside it is refused. Same test [planted: the field wins]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 28 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4010",
+      "name": "Metric cards name the metrics that are known to be easy to raise without better music",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4010-metric-card-gaming-note",
+      "spec_path": "specs/4010-mg-4010-metric-card-gaming-note",
+      "scope": "Confirmed in the code: src/analysis/range_profile.cpp:300-312 lists leap_recovery, accent_alignment, phrase_development, gap_fill, stepwise_ratio and role_separation as known gameable metrics, while the card of melody.leap_recovery (src/analysis/metric_registry.cpp:245-247) says 'Checked' and nothing more. MetricCard (include/midigenesis/analysis/metric_registry.h:59-66) has no field for it. Add the note and keep one list that both places read. Descriptions only, no value changes. The row metric-card-basis of the last handoff adds other fields to the same card: build after it. MG-2016 AC-3 and MG-2593 are near and different. Predecessor in this or the last allocation file: metric-card-basis",
+      "acceptance": "AC-1: the card of each metric on the list says that it is easy to raise and by which change; the other cards say 'none known' or 'not checked', not nothing. Test analysis.metric_card_gaming [planted: leap_recovery without the note] | AC-2: the range profile and the cards read the same list. Same test [planted: a metric added in one place] | AC-3: the note is shown in the catalogue command and the MCP metrics catalogue. Same test [planted: one route without it] | AC-4: metric values, ids and versions are unchanged. Existing registry test [planted: a version raised]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 29 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run; the key metric-card-basis is a row of alloc-rp36.tsv"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4011",
+      "name": "`studio album check` reports whether each song carries the album's signature",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-695"
+      ],
+      "slug": "mg-4011-album-check-reports-signature",
+      "spec_path": "specs/4011-mg-4011-album-check-reports-signature",
+      "scope": "Confirmed in the code: cmdAlbumCheck (src/cli/studio/studio_album_export.cpp, about 1054-1098) reports order, palette, links and slot fields. The signature check of MG-695 exists and is not among them, so an album whose signature is missing in a song looks complete. Add the section with the existing function; no new measure. MG-3880 is different",
+      "acceptance": "AC-1: an album with a declared signature that one song lacks names that song. Test cli.album_check_signature [planted: the section left out] | AC-2: an album without a declared signature says 'not declared', not 'pass'. Same test [planted: an empty list shown as a pass] | AC-3: a song without notes is listed as not measured. Same test [planted: counted as lacking] | AC-4: the other sections keep their bytes. Same test against stored output [planted: a changed order]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 30 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4012",
+      "name": "Numbers are read the same on Linux systems that use a decimal comma",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4012-numeric-locale-fixed",
+      "spec_path": "specs/4012-mg-4012-numeric-locale-fixed",
+      "scope": "The cause is confirmed, the wrong result was not run. Qt sets the system's number format on Unix when the application object is made; its documentation recommends to set LC_NUMERIC back to C right after it. src has no setlocale call, and about 50 places read numbers with strtod or stod, for example src/composer/brief.cpp:297 and src/cli_ws/ws_cli.cpp:1990. On a German or French Linux system '92.5' could be read as 92. Application objects: src/cli_ws/main.cpp:44 and :54, src/cli_ws/mcp_main.cpp:86, src/gui/main.cpp:19, src/visualhost/main.cpp:134. One small shared function called after each of them. JSON is safe already (from_chars, to_chars). Windows output stays byte-identical. Run the first clause without the fix before building: if it passes, close this as refuted for the CLI and keep the guard",
+      "acceptance": "AC-1: on Linux with a comma locale, `midigenesis_ws` reads tempo 92.5 from a brief and from an option as 92.5. Test cli.numeric_locale, which skips and says so when the machine has no comma locale; the Linux CI job has one [planted: the call removed] | AC-2: every program that makes a Qt application object calls the function. Test governance.numeric_locale_calls or a row in an existing source check [planted: a new program without it] | AC-3: numbers written to MGL, charts and MusicXML under that locale use a point. Same cli test [planted: the locale set again after the call] | AC-4: the interface language is unchanged: only number reading is set. Same test [planted: LC_ALL set]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 31 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run; Qt behaviour from https://doc.qt.io/qt-6/qcoreapplication.html, Locale Settings"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4013",
+      "name": "The MGL reference says that VARIATION changes the notes",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4013-mgl-reference-variation",
+      "spec_path": "specs/4013-mg-4013-mgl-reference-variation",
+      "scope": "Text only. Confirmed in the code: docs/mgl/README.md:246 says 'VARIATION (recorded only)', while the compiler applies it (src/mgl/compiler.cpp:812). A person or a model that reads the reference leaves it out or expects no change. Correct the line and tie it to a check. Small enough to go with any other change of that file, without an id, if the lead prefers",
+      "acceptance": "AC-1: the reference says that VARIATION is applied and how. Test docs.mgl_reference_directives compiles one short plan with and without the directive and requires the text to agree with the result [planted: 'recorded only'] | AC-2: the same check covers every directive that the reference calls recorded only. Same test [planted: a directive that acts, listed as recorded only]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md 'Also' items (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T17:51:59+00:00",
+  "updated_utc": "2026-12-22T18:59:36+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -214505,7 +216549,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2653,
+    "count": 2727,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
