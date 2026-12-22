@@ -12,6 +12,19 @@ reverted. Today a project file over the project size limit is refused with "file
 named), and a project under that limit whose song is too large to store is read, a new song folder is created, and the
 import then fails at the save with a storage error and is undone.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which exit status does a too-large refusal give on the command line? → A: The input/output status (3), the same as
+  an unreadable source today, so the shared exit table is not changed; the code `ws.import.too_large` tells the two
+  apart.
+- Q: What is measured against the stored-song limit? → A: The song exactly as it would be stored (its canonical stored
+  form), so the check refuses precisely the imports the save would refuse, and nothing that would have saved.
+- Q: Do other source formats (MIDI file, plan, song text) get the stored-song check? → A: Yes, every format read by the
+  import gets it, because they all become a stored song; the file-limit sentence is for project files, which have the
+  project file limit.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A project that is too large is refused before anything is created (Priority: P1)
@@ -65,8 +78,10 @@ songs equal the projects' songs.
 
 - **FR-001**: A project file larger than the project file limit MUST be refused with the code `ws.import.too_large` and
   one sentence naming that limit in MiB.
-- **FR-002**: A project whose song, once stored, is larger than the stored-song limit MUST be refused with the code
-  `ws.import.too_large` and one sentence naming that limit in MiB, before the target folder is created.
+- **FR-002**: A project whose song, in its stored form, is larger than the stored-song limit MUST be refused with the
+  code `ws.import.too_large` and one sentence naming that limit in MiB, before the target folder is created; the same
+  check applies to every import source format.
+- **FR-006**: On the command line both refusals MUST exit with the input/output status (3).
 - **FR-003**: Both refusals MUST leave no target folder (or leave an existing empty one empty), MUST NOT change the
   source, and MUST NOT print a path.
 - **FR-004**: Projects within both limits MUST import exactly as before (song, fingerprints and report unchanged).
