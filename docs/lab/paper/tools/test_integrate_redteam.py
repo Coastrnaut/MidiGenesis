@@ -38,8 +38,27 @@ def test_cited_ids():
                                              ("arxiv", "2402.00001")}
 
 
+def test_two_ids_for_one_work():
+    preprint = ("a", build_sources.identities("arxiv:2401.00001", title="Checking a Score Before Release"))
+    article = ("b", build_sources.identities("doi:10.1/x", title="Checking a score before release."))
+    other = ("c", build_sources.identities("doi:10.1/y", title="Another work about scores"))
+    assert list(build_sources.duplicate_groups([preprint, article]).values()) == [["a", "b"]]
+    assert build_sources.duplicate_groups([preprint, other]) == {}
+
+
+def test_unrelated_locator():
+    pages = ["Title page", "Results: 1,234 of 1,750 files passed (0.705).", "Methods", "Thanks to 12 people and 34 helpers."]
+    finding = "Of 1750 files, 1234 passed."
+    assert build_sources.pages_named("Table 2 (p. 5); Sec 6 (pp. 7-8), p11") == {5, 7, 8, 11}
+    assert build_sources.locator_problem(finding, "Results (p. 2)", pages) == ""
+    assert build_sources.locator_problem(finding, "Thanks (p. 4)", pages) == "none of the 2 numbers of the finding is on the pages named"
+    assert build_sources.locator_problem("61% of 420 pieces", "Results", pages) == "none of the 2 numbers of the finding is in the source"
+
+
 def main():
     test_cited_ids()
+    test_two_ids_for_one_work()
+    test_unrelated_locator()
     test_link_fields()
     test_search_text()
     d = {

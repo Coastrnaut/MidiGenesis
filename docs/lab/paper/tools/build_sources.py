@@ -23,6 +23,7 @@ OPENALEX_KEY_FILE environment variable and sent only as an Authorization bearer 
 usage: python -I tools/build_sources.py [--offline] [--refresh] [--check-arxiv] [--pdf-dir DIR] [--cache-dir DIR]
        python -I tools/build_sources.py --check-duplicates [--jsonl FILE]   (RP-276: one work under two keys, read-only, exit 1 on any)
        python -I tools/build_sources.py --check-release [--pdf-dir DIR]     (RP-462: counts, cached copies and citations agree, read-only)
+       python -I tools/build_sources.py --check-locators C06 [--pdf-dir DIR] (RP-395: is a finding on the pages its record names? read-only)
 Cached copies are looked up in docs/lab/pdf first (a junction to the private MG-doc clone's flat pdf folder, see docs/lab/README.md;
 filled by tools/downloads.py; a missing folder stops the run), then in the
 research-paper worktree's out/paper-cache; cache_file is relative to cache_root.
@@ -36,6 +37,7 @@ import io
 import json
 import os
 import string
+import subprocess
 import sys
 import time
 import urllib.error
@@ -626,6 +628,68 @@ def check_duplicates(jsonl=()):
     return 1 if found else 0
 
 
+def numbers_in(text):
+    """The numbers of two or more digits printed in a text, written one way: 1,234 as 1234 and 0.769 as .769."""
+    words = "".join(c if c.isdigit() or c in ".," else " " for c in text).split()
+    plain = [w.strip(".,").replace(",", "") for w in words]
+    return {w.lstrip("0") for w in plain if sum(c.isdigit() for c in w) >= 2}
+
+
+def pages_named(locator):
+    """The PDF pages a locator names: "p. 5", "p5" and "pp. 7-8" give 5, 5 and 7, 8."""
+    pages, after_mark = set(), False
+    for word in "".join(" " if c in "();,:" else c for c in locator.lower()).split():
+        number = word.removeprefix("pp").removeprefix("p").strip(".")
+        marked = word.startswith("p")
+        first, _, last = number.partition("-")
+        if (marked or after_mark) and first.isdigit():
+            pages |= set(range(int(first), int(last if last.isdigit() else first) + 1))
+            after_mark = True
+        else:
+            after_mark = word in ("p", "p.", "pp", "pp.")
+    return pages
+
+
+def locator_problem(finding, locator, page_texts):
+    """A sentence when no number of the finding is printed where its locator points, else an empty text. The page before
+    and after count too. Without a page number, or with a journal's own page numbers, the whole source is searched.
+    A finding with fewer than two numbers cannot be judged this way."""
+    wanted = numbers_in(finding)
+    named = pages_named(locator)
+    if len(wanted) < 2:
+        return ""
+    if not named or max(named) > len(page_texts):
+        near, place = page_texts, "in the source"
+    else:
+        near = [text for n, text in enumerate(page_texts, 1) if {n - 1, n, n + 1} & named]
+        place = "on the pages named"
+    if wanted & numbers_in(" ".join(near)):
+        return ""
+    return f"none of the {len(wanted)} numbers of the finding is {place}"
+
+
+def check_locators(claim, pdf_dir):
+    """RP-395: a locator must point at its finding. Reads the archived PDFs of one claim record with pdftotext and prints
+    each entry whose numbers are not where the locator points. A hit is a reason to look, not a verdict."""
+    works = {w["work_key"]: w for w in json.load(open("sources.json", encoding="utf-8"))["works"]}
+    record = json.load(open(f"evidence/literature/{claim}.json", encoding="utf-8"))
+    found = checked = 0
+    for reason in record["reasons"]:
+        for entry in reason.get("links", []) + reason.get("contrary", []):
+            work = works.get(integrate.norm_key(entry["work_key"]), {})
+            path = os.path.join(pdf_dir, work.get("cache_file") or "none")
+            if not path.endswith(".pdf") or not os.path.isfile(path):
+                continue
+            text = subprocess.run(["pdftotext", "-raw", path, "-"], capture_output=True).stdout.decode("utf-8", "replace")
+            checked += 1
+            problem = locator_problem(entry.get("finding") or "", entry.get("locator") or "", text.split("\f"))
+            if problem:
+                found += 1
+                print(f"{reason['id']} {entry['work_key']}: {problem} ({entry.get('locator')})")
+    print(f"locator check: {found} to look at, {checked} entries of {claim} read")
+    return 1 if found else 0
+
+
 # Works a paper names although the register does not hold them, each with the reason.
 CITED_OUTSIDE_REGISTER = {
     "10.1002/(sici)1097-0258(19981130)17:22<2635::aid-sim954>3.0.co;2-c": "Newcombe 1998, a statistics method, not evidence",
@@ -741,6 +805,8 @@ def main():
                     help="fetch arXiv vN PDFs (>=3 s apart) to pin the version whose hash equals the cached file")
     ap.add_argument("--check-release", action="store_true",
                     help="check counts, cached copies and citations of the committed register, then exit")
+    ap.add_argument("--check-locators", metavar="CLAIM",
+                    help="check that the findings of one claim record are on the pages they name, then exit")
     ap.add_argument("--check-duplicates", action="store_true",
                     help="only check the register and bibliography for one work under two keys (RP-276); no build")
     ap.add_argument("--jsonl", action="append", default=[],
@@ -751,6 +817,8 @@ def main():
     os.chdir(PAPER)
     if a.check_release:
         sys.exit(check_release(a.pdf_dir))
+    if a.check_locators:
+        sys.exit(check_locators(a.check_locators, a.pdf_dir))
     net = Net(a.offline, a.openalex_key_file)
     cache_dir = os.path.abspath(a.cache_dir)
     roots = [os.path.abspath(a.pdf_dir), cache_dir]
