@@ -7,6 +7,17 @@
 not end by itself (idle limit, wall limit, or Cancel after the last line) is reported as an empty failure; the studio saves
 no reply file and no raw stream, so only a second paid send brings the song back.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Where is a reply kept unused after Cancel saved, and how can a reader tell it was not used? → A: In the same reply file
+  as a used reply (the call's reply file in the provider folder); the call record says `reply_kept: unused_after_cancel`
+  (a complete reply after the limit ended the program says `complete_after_end`).
+- Q: Where is the raw stream of a send without a usable reply saved? → A: Next to the reply files in the provider folder,
+  one file per call (the call's stream file), named in the call record as `stream_path`; it is local and never part of
+  the portable archive.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A complete reply is kept when the program has to be ended (Priority: P1)
@@ -54,13 +65,14 @@ that the program had to be ended; the reply is saved in the song's provider fold
 ### Functional Requirements
 
 - **FR-001**: When the stream holds a complete, successful result and the program was ended by the idle or wall limit, the
-  reply MUST be returned as a success with its text, and the call record MUST name how the run ended and that the reply was
-  complete.
+  reply MUST be returned as a success with its text, and the call record MUST name how the run ended (`run_end`) and say
+  `reply_kept: complete_after_end`.
 - **FR-002**: When the person cancels after a complete, successful result, the send MUST report cancelled, and the reply
-  MUST be saved in the provider folder and named in the call record as kept and unused.
+  MUST be saved in the call's reply file in the provider folder, with the call record saying `reply_kept: unused_after_cancel`.
 - **FR-003**: When the stream has no complete result, the run's failure MUST be returned as today.
 - **FR-004**: For every started send that does not return a usable reply, the raw stream that arrived MUST be saved in the
-  song's provider folder (local, never in the portable archive) and named in the call record.
+  song's provider folder as the call's stream file (local, never in the portable archive) and named in the call record as
+  `stream_path`.
 - **FR-005**: Nothing MUST be sent again by itself; each send starts the program at most once.
 - **FR-006**: The acceptance test MUST go through the studio's Claude Code route with the fake stand-in program (never the
   real program), and a planted fault (the empty failure as before) MUST make it fail.
