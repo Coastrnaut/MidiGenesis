@@ -11,6 +11,14 @@ with mcp.registry.forbidden_capability (and forbidden_name) for shell, process, 
 no shell, network, file or code tools ever. Prove the full-review residual AC-1 (workspace tools without approve or lock
 tools, merge and promote only with --grant-merge, factory as sole provider builder, extension sandbox) with named tests."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: When a tool's name and a capability both contain forbidden words, which refusal code is reported? → A: The name refusal (`mcp.registry.forbidden_name`), because names are checked before capabilities, as today.
+- Q: Does the new word list also apply to every other registration route (extensions, in-app role registry)? → A: Yes: every route registers through the same registry check, so one list covers all; no route gets its own list.
+- Q: Should the shipped-registry scan use the same word list as registration, or its own copy? → A: The same list (one definition), plus the approve/lock/unlock segment rule that is scan-only; the planted case proves the scan does not depend on registration having run.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A code-execution tool can never be registered (Priority: P1)
