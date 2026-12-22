@@ -17,7 +17,7 @@ approvals.
 
 - Q: Which melody line does the report read? → A: The one the phrase-length metric reads: the Lead track, else the pitched track with the highest mean pitch, top note per onset, notes with length only.
 - Q: Which cadence kinds count as a cadence boundary? → A: Every kind the cadence check names (PAC, IAC, HC, PC, DC); "none" and the check's not-applicable reasons are shown as reasons, not as cadences.
-- Q: Which check settings are used? → A: The settings the seam metrics use (the realised-notes check with the onset-only quantisation guard and outer-voice separation), so the report and the seam cadence metric agree at the same section end.
+- Q: Which cadence reading is used? → A: The existing section-boundary cadence labels (closing, open or unknown per section end, from the section-end cadence reading with the key in force), the same reading the studio's boundary cadence panel shows; it has fewer unknowns than the seam cadence and adds no new check. (Revised at plan: the first default named the seam check settings.)
 - Q: Where does the report appear? → A: As a `phrases` part of the normal `midigenesis analyze` output for any song analyze reads (.mgproj, MGL or MIDI); it is left out of `analyze --all`, which stays byte-identical.
 - Q: In what unit are durations and rests shown? → A: Quarter notes (unrounded, as the metric), plus start and end as bar and beat; the rest before a phrase is its first onset minus the latest note end of the phrase before.
 
@@ -64,7 +64,7 @@ A person sees the section ends where the cadence check finds a cadence and the m
 - No melody line or no notes with length: the report says "no melody" and lists nothing.
 - A melody with one phrase: one phrase, no rest before it.
 - Section ends where the cadence check finds no cadence, or cannot decide (its not-applicable reasons): no cadence boundary; the reason is shown.
-- A song without sections: no cadence boundaries (the check reads phrase ends from section ends); the report says so.
+- A song without sections: the section-boundary reading uses its 8-bar windows; the report names them as windows. The last section or window ends the song: it is marked "song end", neither rest nor no rest.
 - A metre change: beats are counted in the beat of the bar where they fall, as the metric does.
 - The full analysis listing (all metrics) is unchanged; the report appears only in the normal analysis view.
 
@@ -75,8 +75,8 @@ A person sees the section ends where the cadence check finds a cadence and the m
 - **FR-001**: The normal analysis view (not the full listing) MUST show a phrase report for any song it reads, listing the phrases of the melody line the phrase-length metric reads (Lead track, else the pitched track with the highest mean pitch) split by the rule the phrase-length metric uses (a rest of at least one beat), in order.
 - **FR-002**: Each phrase MUST show its start and end (bar and beat), its real duration in quarter notes (end of its latest note minus its first onset), and, from the second phrase on, the rest length before it in quarter notes (its first onset minus the latest note end of the phrase before).
 - **FR-003**: The phrase durations MUST equal, value for value, the phrase lengths the phrase-length metric reads.
-- **FR-004**: The report MUST list each section end at which the cadence check (with the settings the seam metrics use) finds a cadence (its kind: PAC, IAC, HC, PC or DC), and mark it "no rest" when the first melody onset at or after that section end does not start a rest-split phrase, or "rest" when it does.
-- **FR-005**: A section end without a cadence, or where the check cannot decide, MUST show the reason and no cadence kind.
+- **FR-004**: The report MUST list each section end at which the section-boundary cadence reading finds a cadence (its kind: PAC, IAC, HC, PC or DC, and its label closing or open), and mark it "no rest" when the first melody onset at or after that section end does not start a rest-split phrase, or "rest" when it does.
+- **FR-005**: A section end whose kind is none, or unknown (reasons no_change, silent, unlabelled, no_key), MUST show the kind or reason and count as no cadence boundary.
 - **FR-006**: No metric value, metric meaning, stored project or song, and no line of the full analysis listing changes; the report is read-only.
 - **FR-007**: The feature's test MUST reject planted wrong reports: a phrase duration that differs from the metric's length; a rest break shown for a gap under one beat; a no-rest cadence boundary missing on the planted song of US2.
 
@@ -98,7 +98,7 @@ A person sees the section ends where the cadence check finds a cadence and the m
 
 - "Inferred breaks" are the breaks of the existing phrase rule; the report does not invent a second rule for the metric.
 - "Cadence without rest handled" means shown as a boundary of its own kind; changing the phrase-length metric to split at cadences would change what a metric means, which needs a new metric version and a registry row: that is marked "needs research or owner ruling" and is not planned here.
-- The cadence check is the existing realised-notes check at section ends (as the seam metrics use it).
+- The cadence reading is the existing section-boundary cadence labels; no new cadence rule.
 - The window part (a phrase lane in the studio) is a later split for the studio window slot.
 
 ## Notes
