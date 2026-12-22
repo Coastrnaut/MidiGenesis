@@ -5,6 +5,16 @@
 **Status**: Draft
 **Input**: Ledger MG-1455 "candidate chooser, musician: guard". AC-1: a failed (quarantined) candidate appears in a diagnostics part of the inbox; each failure is linked to a bar; unusable music cannot be approved. Test `backlog.cap_0134.ac01_quarantine_failed_candidate_diagnost`; planted fault: an inbox where the quarantine step is skipped.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a reversible lead default, not an owner approval.
+
+- Q: Which results count as "failed candidates"? → A: Only results recorded with the quarantined outcome; accepted and summarized results are unchanged.
+- Q: Which bar is shown for a failure about a removed or modified note? → A: The bar of that note's start in the task's base version; for an added note, the bar of its proposed start; bars counted from 1.
+- Q: Is the diagnostics list per session or for the whole song? → A: For the whole song, across the same sessions the inbox already reads, sorted like the inbox (stage, first bar, queue order, time).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See why a candidate failed, at the bar where it failed (Priority: P1)
