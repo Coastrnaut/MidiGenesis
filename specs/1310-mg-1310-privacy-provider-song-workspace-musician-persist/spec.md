@@ -90,7 +90,9 @@ the song lists. B is present in its history entry.
 - **SC-001**: After the delete and close, the copies of A found in the files equal the drafts that hold A, and A's history
   entry holds 0 bytes of A.
 - **SC-002**: B is found at least once, and B's request can be reused.
-- **SC-003**: The planted fault (the entry is only hidden) and a planted store that skips the overwrite both make the test fail.
+- **SC-003**: The planted fault (the entry is only hidden) makes the check fail. A second plant, which clears the text
+  without the zero overwrite and with secure delete off, is reported with its copy count. It shows how sensitive the scan
+  is, but it is not a pass condition, because the engine may reuse that space.
 - **SC-004**: For a request with no draft copy, A is found 0 times.
 
 ## Assumptions
