@@ -135,6 +135,11 @@ stated.
 - **FR-011**: No provider call, no network, no spending; no metric registry row is added (owner decision 325).
 - **FR-012**: AC-1 is met elsewhere: cross-track link figures belong to CAP-0113 AC1 (MG-1413/MG-1234) and the
   bible-motif part to MG-703; this feature adds no link measure.
+- **FR-013**: The tests MUST reject planted faults matching the ledger fail conditions: (a) a copy of the findings
+  report where one finding keeps only a count (no track or seam); (b) a copy where the reprise is relabelled
+  near_duplicate; (c) a rank computed from the enumeration position (input order) instead of the score, which differs
+  between the album order and its identical-track swap. The tests also show the guard is live: the same material,
+  not declared as a bible motif, gives a near-duplicate finding.
 
 ### Key Entities
 
