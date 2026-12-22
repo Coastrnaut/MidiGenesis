@@ -270,6 +270,7 @@ struct Separation {
     std::vector<std::string> holding;  // "property on strategy"
     std::vector<std::string> silent;   // strategies with no run that produced notes
     int strategies = 0, runs = 0, refused = 0, empty = 0;
+    std::map<std::string, int> refusedBy, emptyBy;  // per strategy, only those with refusals / empty runs
 };
 Separation separate(const std::map<std::string, Prop>& props) {
     Separation out;
@@ -282,8 +283,8 @@ Separation separate(const std::map<std::string, Prop>& props) {
                 for (std::uint64_t seed = 1; seed <= 5; ++seed) {
                     ++out.runs;
                     auto r = GeneratorRegistry::builtin().run(id, ni.in, RandomStream(seed));
-                    if (!r) { ++out.refused; continue; }
-                    if (r.value().empty()) { ++out.empty; continue; }
+                    if (!r) { ++out.refused; ++out.refusedBy[id]; continue; }
+                    if (r.value().empty()) { ++out.empty; ++out.emptyBy[id]; continue; }
                     v.emplace_back(ni.in, r.value());
                 }
             if (v.empty()) out.silent.push_back(id);
@@ -464,6 +465,10 @@ void TestBassInteraction::crossFamilyIndependence() {
     for (const auto& h : s.holding) qWarning("MG-234 property also holds for every run: %s", h.c_str());
     QVERIFY2(s.silent.empty(), "a strategy of another family produced no notes on the MG-234 inputs");
     QVERIFY2(s.holding.empty(), "an MG-234 property is not independent of another family");
+    std::string per;
+    for (const auto& [id, n] : s.refusedBy) per += (per.empty() ? "" : ", ") + id + " refused " + std::to_string(n);
+    for (const auto& [id, n] : s.emptyBy) per += (per.empty() ? "" : ", ") + id + " empty " + std::to_string(n);
+    qInfo("cross-family runs not exercised, per strategy (of 25 each): %s", per.empty() ? "none" : per.c_str());
     qInfo("cross-family: %d properties x %d strategies (accompaniment 11, pads 3, arpeggio 14) x 25 runs separated; refused %d, empty %d",
           int(props.size()), s.strategies, s.refused, s.empty);
 }
