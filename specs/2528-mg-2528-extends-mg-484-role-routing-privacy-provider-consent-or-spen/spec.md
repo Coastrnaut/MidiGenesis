@@ -96,7 +96,8 @@ setting is "low"; a request that names its own setting keeps it.
 1. **Given** a plan request with no reasoning setting routed to a local profile, **When** it is dispatched, **Then** the
    mock receives reasoning "low".
 2. **Given** a plan request that names "medium", **When** it is dispatched, **Then** the mock receives "medium".
-3. **Given** the same plan routed to a remote profile, **When** it is dispatched, **Then** the local default is not applied.
+3. **Given** the same plan routed through the role dispatcher to a local profile, **When** the local request body is
+   built, **Then** it carries the low reasoning-effort field (the dispatcher neither drops nor overwrites the setting).
 
 ---
 
@@ -143,8 +144,9 @@ failure code stays `routing.profile_unavailable`, and the hint text matches the 
   the same role, at most once per role per session, and only when a remote profile is configured.
 - **FR-012**: For a standing grant, every remote job MUST still record its outbound summary in the call log.
 - **FR-005**: A suggestion MUST NOT switch the route, send anything or grant consent.
-- **FR-006**: A plan request routed to a local profile with no reasoning setting MUST be sent with reasoning "low"; an
-  explicit setting MUST be kept; remote routes MUST NOT receive the local default.
+- **FR-006**: A plan request routed to a local profile with no reasoning setting MUST be sent with reasoning "low" and
+  the local request body MUST carry the low reasoning-effort field; an explicit valid setting MUST be kept; the role
+  dispatcher MUST NOT drop or overwrite it. What remote routes receive is unchanged by this feature.
 - **FR-007**: A dispatch to an existing but unavailable profile MUST return the unchanged request (same request digest)
   for retry, keep the failure code `routing.profile_unavailable`, and add one next-step hint chosen from the reason.
 - **FR-008**: A missing profile MUST keep MG-484's `routing.profile_missing` code and message without the unavailable hint.
