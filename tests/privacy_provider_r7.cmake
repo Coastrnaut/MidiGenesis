@@ -171,3 +171,12 @@ target_link_libraries(r8_323_reasoning_verdict_check PRIVATE mg_core)
 mg_apply_flags(r8_323_reasoning_verdict_check)
 add_test(NAME backlog.r8_323.ac01 COMMAND mg_core_tests r8_323_reasoning_verdict_check)
 set_tests_properties(backlog.r8_323.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "r8_323_reasoning_verdict_check: OK" TIMEOUT 300)
+
+# MG-2511 (extends MG-449) backlog.r8_238.ac01: a template screening hit on legitimate multilingual wording (Persian,
+# Hindi, Hebrew) is explained with the character, its position, the writing systems that use it and a fix; the refusals
+# are unchanged and a planted generic-only explanation is caught.
+mg_test_program(mg_core_tests r8_238_screening_explanation_check core_standalone/r8_238_screening_explanation_check.cpp)
+target_link_libraries(r8_238_screening_explanation_check PRIVATE mg_core)
+mg_apply_flags(r8_238_screening_explanation_check)
+add_test(NAME backlog.r8_238.ac01 COMMAND mg_core_tests r8_238_screening_explanation_check)
+set_tests_properties(backlog.r8_238.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "r8_238_screening_explanation_check: OK" TIMEOUT 300)

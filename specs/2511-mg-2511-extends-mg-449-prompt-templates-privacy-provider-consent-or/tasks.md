@@ -16,8 +16,8 @@
 
 ## Phase 3: Tests and registration
 
-- [ ] T005 Write tests/core_standalone/r8_238_screening_explanation_check.cpp: Persian U+200C, Hindi U+200D, Hebrew U+200F fixtures; two hidden characters; phrase; artist; clean text; invalid UTF-8; 10 hidden characters; refusals identical to textSafetyIssues and 0 issues on every built-in template; the hidden character never in the notice; planted fault (generic-only explanation) rejected
-- [ ] T006 Register `backlog.r8_238.ac01` in tests/privacy_provider_r7.cmake and add its sorted row to tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [X] T005 Write tests/core_standalone/r8_238_screening_explanation_check.cpp: Persian U+200C, Hindi U+200D, Hebrew U+200F fixtures; two hidden characters; phrase; artist; clean text; invalid UTF-8; 10 hidden characters; refusals identical to textSafetyIssues and 0 issues on every built-in template; the hidden character never in the notice; planted fault (generic-only explanation) rejected
+- [X] T006 Register `backlog.r8_238.ac01` in tests/privacy_provider_r7.cmake and add its sorted row to tests/governance/gate_core_step/core-step-dropped-tests.tsv
 - [ ] T007 Re-configure, build mg_core_tests through the token, run `^backlog\.r8_238\.ac01$` and the composer template tests
 
 ## Dependencies
