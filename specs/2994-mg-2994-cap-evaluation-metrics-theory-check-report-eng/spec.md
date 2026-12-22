@@ -66,7 +66,7 @@ key, input out of scope with its cause, and so on); rules that ran and found not
 
 - A song with no findings: the report lists every selected rule as clean or not applicable; no finding entries.
 - `--rules` selects a subset: only the selected rules are listed.
-- A checker refusal (for example a voice that is not monophonic): the report carries the refusal and lists no rules for that family.
+- A checker refusal (for example a voice that is not monophonic): the report carries the refusal (code and message) and lists that family's rules with outcome refused.
 - Note lists (`--notes`) carry no part names: the voice names of the list are used.
 - A finding whose evidence holds no pitch: one located note per voice at the finding's tick, marked "pitch not recorded".
 
@@ -77,7 +77,7 @@ key, input out of scope with its cause, and so on); rules that ran and found not
 - **FR-001**: The report is opt-in on the theory check (`--report`); without it the check's output is byte-identical to today.
 - **FR-002**: Each finding entry MUST name: rule id, convention (definitions document, version and section, with the section title), scope (sourced | convention | metric | classification), definitions version and hash (metric findings: formula version, no hash), and the located notes.
 - **FR-003**: A located note MUST give part (voice name and track), pitch (number and name), tick, bar and beat, taken from the finding's own evidence; nothing is re-measured.
-- **FR-004**: Each selected rule MUST appear in a rule list with outcome findings, clean or not applicable; not applicable carries the checker's reason and cause.
+- **FR-004**: Each selected rule MUST appear once in a rule list with the check's own rule outcome (findings, classified, clean, not applicable or refused); not applicable carries the checker's reason and cause, and tick-level entries also their bar and beat.
 - **FR-005**: The report changes no checker result, finding, metric value or stored song, and contacts no provider.
 - **FR-006**: No metric registry row, metric value or CHART input changes.
 

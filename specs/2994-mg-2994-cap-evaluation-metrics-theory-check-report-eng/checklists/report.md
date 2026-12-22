@@ -10,30 +10,30 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all per-finding fields listed, including the convention's document, version, section and title? [Completeness, Spec §FR-002]
-- [ ] CHK002 Are the fields of a located note listed? [Completeness, Spec §FR-003]
-- [ ] CHK003 Is every rule outcome a rule line can carry defined, consistent with the check's own rule outcomes? [Completeness, Spec §FR-004]
-- [ ] CHK004 Is the version and hash rule for metric-reading findings stated? [Completeness, Spec §Clarifications]
+- [x] CHK001 Are all per-finding fields listed, including the convention's document, version, section and title? [Completeness, Spec §FR-002]
+- [x] CHK002 Are the fields of a located note listed? [Completeness, Spec §FR-003]
+- [x] CHK003 Is every rule outcome a rule line can carry defined, consistent with the check's own rule outcomes? [Completeness, Spec §FR-004]
+- [x] CHK004 Is the version and hash rule for metric-reading findings stated? [Completeness, Spec §Clarifications]
 
 ## Requirement Clarity and Consistency
 
-- [ ] CHK005 Is the source of located notes defined, including findings whose evidence holds no pitch? [Clarity, Spec §FR-003, §Edge Cases]
-- [ ] CHK006 Is pitch spelling defined? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is the refusal case consistent between the edge cases and the rule-line requirement? [Consistency, Spec §Edge Cases, §FR-004]
-- [ ] CHK008 Are tick-level and rule-level not-applicable entries told apart? [Clarity, Spec §US2]
+- [x] CHK005 Is the source of located notes defined, including findings whose evidence holds no pitch? [Clarity, Spec §FR-003, §Edge Cases]
+- [x] CHK006 Is pitch spelling defined? [Clarity, Spec §Clarifications]
+- [x] CHK007 Is the refusal case consistent between the edge cases and the rule-line requirement? [Consistency, Spec §Edge Cases, §FR-004]
+- [x] CHK008 Are tick-level and rule-level not-applicable entries told apart? [Clarity, Spec §US2]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Is it stated how the six identical acceptance items are covered? [Traceability, Spec §Assumptions]
-- [ ] CHK010 Are the planted faults named one by one? [Measurability, Spec §SC-002]
-- [ ] CHK011 Is byte identity without the option measurable against named existing tests? [Measurability, Spec §SC-003]
+- [x] CHK009 Is it stated how the six identical acceptance items are covered? [Traceability, Spec §Assumptions]
+- [x] CHK010 Are the planted faults named one by one? [Measurability, Spec §SC-002]
+- [x] CHK011 Is byte identity without the option measurable against named existing tests? [Measurability, Spec §SC-003]
 
 ## Scope and Non-Functional
 
-- [ ] CHK012 Is it stated that checker results, metric values and stored songs are unchanged and no provider is called? [Scope, Spec §FR-005]
-- [ ] CHK013 Is the absence of registry or CHART changes stated? [Scope, Spec §FR-006]
-- [ ] CHK014 Is a time bound given? [Non-Functional, Spec §SC-004]
-- [ ] CHK015 Is the GUI part split out? [Scope, Spec §Notes]
+- [x] CHK012 Is it stated that checker results, metric values and stored songs are unchanged and no provider is called? [Scope, Spec §FR-005]
+- [x] CHK013 Is the absence of registry or CHART changes stated? [Scope, Spec §FR-006]
+- [x] CHK014 Is a time bound given? [Non-Functional, Spec §SC-004]
+- [x] CHK015 Is the GUI part split out? [Scope, Spec §Notes]
 
 ## Notes
 
