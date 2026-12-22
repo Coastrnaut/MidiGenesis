@@ -8,7 +8,7 @@
     "mcp-route": 3,
     "schema": 395,
     "sidecar": 1,
-    "studio": 192,
+    "studio": 194,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
