@@ -5,6 +5,7 @@
 #include <QStorageInfo>
 
 #include "document.h"
+#include "status_bar_fit.h"
 #include "midigenesis/workspace/health.h"
 
 namespace mg::gui {
@@ -13,6 +14,7 @@ StorageStatusLabel::StorageStatusLabel(StudioDocument* doc, QWidget* parent, Spa
     : QLabel(parent), doc_(doc), probe_(std::move(probe)) {
     setObjectName("storageStatusLabel");
     setFocusPolicy(Qt::TabFocus);
+    setStatusBarCompactRank(this, -1);  // the widest text on the bar is shortened first
     if (!probe_) {
         probe_ = [](const QString& folder) -> std::optional<std::uint64_t> {
             QStorageInfo info(folder);
@@ -44,8 +46,10 @@ void StorageStatusLabel::refresh() {
     }
     const ws::StorageStatus st = ws::describeStorage(probe_(doc_->workspaceFolder()), ws::kDefaultMinFreeBytes, last);
     const QString text = QString::fromStdString(st.text);
-    setText(text);
-    setToolTip(text);
+    // On a crowded status bar the free space alone (with the warning words when low) shows first; the sentence stays the
+    // tooltip and the accessible description, and the accessible name below keeps every fact.
+    const int cut = text.indexOf(st.low ? QStringLiteral(" (needs") : QStringLiteral(","));
+    setStatusBarTexts(this, text, cut > 0 ? text.left(cut) : text);
     setAccessibleName(QString::fromStdString(st.accessible));
     setVisible(true);
     const bool becameLow = st.low && !low_;
