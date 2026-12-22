@@ -39,9 +39,10 @@ struct Issues {
 std::string idx(std::string_view base, std::size_t i) { return std::string(base) + "/" + std::to_string(i); }
 
 // Keeps only path segments from the result vocabulary (model-chosen property names never reach an issue).
-std::string safePath(const std::string& path) {
+std::string safePath(const std::string& path, bool v2 = false) {
     static const std::set<std::string, std::less<>> vocab = {"schema", "summary", "findings", "patch", "add", "remove", "modify",
                                                               "track", "pitch", "start", "duration", "velocity", "id", "bar", "message"};
+    static const std::set<std::string, std::less<>> claimVocab = {"claims", "text", "evidence"};  // MG-2216: /2 paths only
     if (path.empty()) return {};
     std::string out;
     std::size_t pos = 0;
@@ -50,7 +51,7 @@ std::string safePath(const std::string& path) {
         const std::size_t next = path.find('/', pos + 1);
         const std::string seg = path.substr(pos + 1, next == std::string::npos ? std::string::npos : next - pos - 1);
         const bool digits = !seg.empty() && seg.size() <= 6 && std::all_of(seg.begin(), seg.end(), [](char c) { return c >= '0' && c <= '9'; });
-        out += "/" + ((digits || vocab.count(seg)) ? seg : std::string("*"));
+        out += "/" + ((digits || vocab.count(seg) || (v2 && claimVocab.count(seg))) ? seg : std::string("*"));
         if (next == std::string::npos) break;
         pos = next;
     }
@@ -393,7 +394,9 @@ std::string repairIssueTextSha256() {
     return linesSha256(lines);
 }
 
-Json roleResultSchema() {
+namespace {
+// The role result schema for one id; claims only for /2 (MG-2216). With withClaims false the bytes equal the /1 schema.
+Json roleResultSchemaFor(const char* id, bool withClaims) {
     Json finding = Json::object();
     finding["track"] = schemaString();
     finding["bar"] = schemaInt();
@@ -417,15 +420,27 @@ Json roleResultSchema() {
     Json schemaConst = Json::object();
     schemaConst["type"] = Json("string");
     Json en = Json::array();
-    en.push(Json(kRoleResultSchemaId));
+    en.push(Json(id));
     schemaConst["enum"] = en;
     Json props = Json::object();
     props["schema"] = schemaConst;
     props["summary"] = schemaString();
     props["findings"] = arrayOf(closedObject(finding, {"bar", "message"}));
     props["patch"] = closedObject(patch, {"add", "remove", "modify"});
+    if (withClaims) {
+        Json claim = Json::object();
+        claim["text"] = schemaString();
+        claim["evidence"] = schemaString();
+        claim["bar"] = schemaInt();
+        claim["track"] = schemaString();
+        props["claims"] = arrayOf(closedObject(claim, {"text", "evidence"}));
+    }
     return closedObject(props, {"schema", "summary", "findings", "patch"});
 }
+}  // namespace
+
+Json roleResultSchema() { return roleResultSchemaFor(kRoleResultSchemaId, false); }
+Json roleResultSchemaV2() { return roleResultSchemaFor(kRoleResultSchemaIdV2, true); }
 
 Json notePatchToJson(const NotePatch& p) {
     Json add = Json::array();
@@ -635,8 +650,11 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
 
 IngestResult ingestRoleResultJson(const Composition& base, const IngestScope& scope, const Json& value) {
     Issues is;
-    if (auto v = ai::validateJsonSchema(value, roleResultSchema())) {
-        is.add("ingest.schema", safePath(v->path), kSchemaMsg);
+    // MG-2216: the schema value picks /2; anything else is checked against /1 exactly as before.
+    const bool v2 = value.isObject() && value.contains("schema") && value["schema"].isString() &&
+                    value["schema"].asString() == kRoleResultSchemaIdV2;
+    if (auto v = ai::validateJsonSchema(value, v2 ? roleResultSchemaV2() : roleResultSchema())) {
+        is.add("ingest.schema", safePath(v->path, v2), kSchemaMsg);
         return quarantine(std::move(is));
     }
     const std::string summary = value["summary"].asString();
@@ -663,6 +681,32 @@ IngestResult ingestRoleResultJson(const Composition& base, const IngestScope& sc
         x.track = cleanText(x.track);
         findings.push_back(std::move(x));
     }
+    std::vector<Claim> claims;  // MG-2216
+    if (v2 && value.contains("claims")) {
+        const auto& cs = value["claims"].asArray();
+        if (cs.size() > kMaxClaims) is.add("ingest.oversized", "/claims", "more than 64 claims");
+        for (std::size_t i = 0; i < cs.size() && i < kMaxClaims; ++i) {
+            const auto& c = cs[i];
+            const std::string path = idx("/claims", i);
+            Claim x;
+            x.text = c["text"].asString();
+            x.evidence = c["evidence"].asString();
+            if (c.contains("track")) x.track = c["track"].asString();
+            if (c.contains("bar")) x.bar = static_cast<int>(std::clamp<std::int64_t>(c["bar"].asInt(), -1, 1'000'000));
+            if (x.text.empty() || x.text.size() > kMaxFindingBytes) is.add("ingest.claim", path + "/text", "a claim text has 1..500 bytes");
+            if (x.evidence.empty() || x.evidence.size() > kMaxFindingBytes)
+                is.add("ingest.claim", path + "/evidence", "a claim evidence has 1..500 bytes");
+            if (x.track.size() > kMaxIngestTrackNameBytes) is.add("ingest.claim", path + "/track", "a claim track name has at most 64 bytes");
+            if (x.bar && !sc.barInScope(*x.bar)) is.add("ingest.claim", path + "/bar", "the claim points outside the task scope");
+            const auto found = names.tracksNamed(x.track);
+            if (!x.track.empty() && (found.empty() || !sc.trackInScope(base.tracks[found.front()].name)))
+                is.add("ingest.claim", path + "/track", "the claim names a track outside the task scope");
+            x.text = cleanText(x.text);
+            x.evidence = cleanText(x.evidence);
+            x.track = cleanText(x.track);
+            claims.push_back(std::move(x));
+        }
+    }
     auto patch = notePatchFromJson(value["patch"]);
     if (!patch.ok()) is.add(patch.error().code, "/patch", patch.error().message);
     if (!is.empty()) return quarantine(std::move(is));
@@ -670,6 +714,7 @@ IngestResult ingestRoleResultJson(const Composition& base, const IngestScope& sc
     if (!r.ok()) return r;
     r.summary = cleanText(summary);
     r.findings = std::move(findings);
+    r.claims = std::move(claims);
     return r;
 }
 

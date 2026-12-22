@@ -9,6 +9,7 @@
 #include "midigenesis/shell/palette.h"
 
 class QAction;
+class QWidget;
 
 namespace mg::gui {
 
@@ -21,6 +22,10 @@ QString panelUnavailableReason(MainWindow& w, const mg::shell::IaItem& item);
 
 // Opens the panel the default way (same resolution as panelUnavailableReason); false when nothing was opened.
 bool openPanelDefault(MainWindow& w, const mg::shell::IaItem& item);
+
+// MG-2789: the widget an opened panel shows (Review hub view, dock, current tab page or placed widget of its class), by
+// the same resolution as openPanelDefault; null when there is none.
+QWidget* panelWidget(MainWindow& w, const mg::shell::IaItem& item);
 
 // Opens a settings entry the default way: a command runs as its menu item; a panel opens as above; a dialog runs the
 // catalogue command with the same keyboard path in this shell; otherwise the section's place (ai: AI setup panel,

@@ -9,6 +9,7 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/ai/ai.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/workspace/content_hash.h"
 
@@ -454,6 +455,14 @@ std::string planBriefText(const PlanDraft& d) {
     for (const auto& x : d.sections) secs += (secs.empty() ? "" : ", ") + x.label + " " + std::to_string(x.bars);
     line("Sections (bars)", secs);
     return s;
+}
+
+PlanStatedValues planStatedValues(const PlanDraft& d) {  // MG-2222
+    PlanStatedValues v;
+    v.tempo = !d.defaults.tempo;
+    v.metre = !d.defaults.metre;
+    v.key = !d.brief.key.empty() || !ai::statedKeysInPrompt(d.brief.prompt).empty();
+    return v;
 }
 
 Json planDraftToJson(const PlanDraft& d) {

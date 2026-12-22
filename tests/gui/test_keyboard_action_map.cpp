@@ -101,7 +101,7 @@ void driveKeyboardPath(QMainWindow& w, const QString& actionId) {
     auto* p = w.findChild<mg::gui::CommandPalette*>(QStringLiteral("commandPalette"));
     QVERIFY2(p && p->isVisible(), qPrintable("command palette did not open for " + actionId));
     QTest::keyClicks(p->query(), target->text().remove(QLatin1Char('&')).remove(QStringLiteral("...")));
-    const auto matches = mg::shell::searchPalette(p->entries(), p->query()->text().toStdString());
+    const auto matches = p->matches();
     int row = -1;
     // The command's own entry first; otherwise an available entry that reaches it (a panel entry lists its command).
     const std::string want = actionId.toStdString();

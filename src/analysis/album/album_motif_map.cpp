@@ -39,11 +39,7 @@ std::vector<Note> formOf(const std::vector<Note>& m, MotifForm f) {
         const int p0 = m.front().pitch;
         for (auto& n : out) n.pitch = std::clamp(2 * p0 - n.pitch, 0, 127);
     } else if (f == MotifForm::Retrograde) {
-        Tick end = 0;
-        for (const auto& n : m) end = std::max(end, n.end());
-        const Tick start = m.front().start;
-        for (auto& n : out) n.start = start + (end - n.end());
-        std::sort(out.begin(), out.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+        out = albumMotifRetrograde(m);
     }
     return out;
 }
@@ -127,6 +123,19 @@ std::string fmtShort(double v) {
 }
 
 }  // namespace
+
+// MG-3466: notes that end together start together when reversed; a stable sort keeps them in the prime order (the motif
+// as written), so the reversed form is the same on every platform.
+std::vector<Note> albumMotifRetrograde(const std::vector<Note>& motif) {
+    std::vector<Note> out = motif;
+    if (out.empty()) return out;
+    Tick end = 0;
+    for (const auto& n : motif) end = std::max(end, n.end());
+    const Tick start = motif.front().start;
+    for (auto& n : out) n.start = start + (end - n.end());
+    std::stable_sort(out.begin(), out.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+    return out;
+}
 
 const char* motifFormName(MotifForm f) {
     switch (f) {

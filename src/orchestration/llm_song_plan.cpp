@@ -19,6 +19,7 @@
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/grammar_export.h"
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/lead_composer.h"
@@ -429,6 +430,8 @@ ai::StructuredRequest llmPlanRepairRequest(const PlanDraft& base, const std::str
     if (base.brief.layers != 0) r.system += "\n\n" + songLayersPrompt(base.brief.layers);  // MG-3538
     if (!base.brief.tuning.empty()) r.system += "\n\n" + songTuningPrompt(base.brief.tuning);
     if (options.lessons && version != kPlanPromptVersionMg593) r.system += "\n\n" + render("plan.lessons", 1, {});  // MG-1975
+    if (options.grammar && version != kPlanPromptVersionMg593)  // MG-2709
+        r.system += "\n\n" + render("plan.grammar", 1, {}) + mgl::mglGrammarEbnf();
     r.maxTokens = maxTokens > 0 ? maxTokens : planTokensForLayers(base.brief.layers);
     r.reasoning = ai::validReasoningSetting(options.reasoning) ? options.reasoning : std::string(kDefaultPlanReasoning);
     const std::string names = layerNamesText(base.brief);  // MG-3538

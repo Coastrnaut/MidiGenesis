@@ -10,7 +10,10 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QNetworkAccessManager>
+#include <QSettings>
 #include <QSignalSpy>
+#include <QDockWidget>
+#include <QFile>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -23,6 +26,8 @@
 #include "editors.h"
 #include "keymap.h"
 #include "mainwindow.h"
+#include "review_hub.h"
+#include "studio_shell.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -50,7 +55,7 @@ CommandPalette* openPalette(MainWindow& w) {
 }
 int rowOf(CommandPalette* p, const QString& id) {
     // results are in match order; find the row whose entry id matches
-    const auto matches = mg::shell::searchPalette(p->entries(), p->query()->text().toStdString());
+    const auto matches = p->matches();
     for (int i = 0; i < static_cast<int>(matches.size()); ++i)
         if (QString::fromStdString(p->entries()[matches[static_cast<std::size_t>(i)].index].id) == id) return i;
     return -1;
@@ -78,6 +83,8 @@ private slots:
     void escapeRunsNothing();
     void lockRefusalSameFromKeyAndSearch();
     void musicSynonymsListKeysAndTarget();  // MG-1650 backlog.cap_0234.ac03_palette_music_term_synonyms
+    void historyRanksRecentAndPersists();   // MG-2789 backlog.r8_516.ac01
+    void panelOpenFocusesPanelSongIntact(); // MG-2789 backlog.r8_516.ac02_panel_focus_song_intact
 };
 
 void TestCommandPalette::opensWithCtrlKInBothShells() {
@@ -294,7 +301,7 @@ void TestCommandPalette::musicSynonymsListKeysAndTarget() {
                 continue;
             }
             QTest::keyClicks(p->query(), term);
-            const auto matches = mg::shell::searchPalette(p->entries(), term.toStdString());
+            const auto matches = p->matches();
             int row = -1;
             for (int i = 0; i < static_cast<int>(matches.size()) && i < 3; ++i)
                 if (reaches(p->entries()[matches[static_cast<std::size_t>(i)].index])) row = i;
@@ -319,6 +326,138 @@ void TestCommandPalette::musicSynonymsListKeysAndTarget() {
         }
     }
     for (const auto& [term, want] : synonyms) QVERIFY2(foundSomewhere.count(want), want.c_str());
+}
+
+namespace {
+QByteArray fileBytes(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+QString firstRowId(CommandPalette* p) {
+    return p->matches().empty() ? QString() : QString::fromStdString(p->entries()[p->matches().front().index].id);
+}
+bool runRow(CommandPalette* p, const QString& query, const QString& id) {
+    QTest::keyClicks(p->query(), query);
+    const int row = rowOf(p, id);
+    if (row < 0) return false;
+    while (p->results()->currentRow() < row) QTest::keyClick(p->query(), Qt::Key_Down);
+    QTest::keyClick(p->query(), Qt::Key_Return);
+    return true;
+}
+}  // namespace
+
+// MG-2789 AC-1: the palette remembers what ran and ranks by recency (empty query) and use (ties); stored only on a run,
+// kept across windows sharing the settings file; a corrupt stored value is ignored.
+void TestCommandPalette::historyRanksRecentAndPersists() {
+    QTemporaryDir d;
+    const QString settings = d.filePath("settings.ini");
+    const QString mixer = QStringLiteral("dock:trackMixerDock");
+    const QString dark = QStringLiteral("actionThemeDark");
+    {
+        MainWindow w(opts(d, QString()));
+        w.document()->setComposition(song(), "seed");
+        w.show();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        CommandPalette* p = openPalette(w);
+        QVERIFY(p);
+        const QString fresh = firstRowId(p);
+        QVERIFY(p->history().recent.empty());
+        // with no history the order is the MG-401/MG-598 order
+        const auto base = mg::shell::searchPalette(p->entries(), "");
+        QCOMPARE(p->matches().size(), base.size());
+        for (std::size_t i = 0; i < base.size(); ++i) QCOMPARE(p->matches()[i].index, base[i].index);
+        // opening and Escape store nothing
+        const QByteArray before = fileBytes(settings);
+        QTest::keyClick(p->query(), Qt::Key_Escape);
+        QCOMPARE(fileBytes(settings), before);
+        QVERIFY(!QSettings(settings, QSettings::IniFormat).contains(QStringLiteral("palette/history")));
+
+        p = openPalette(w);
+        QVERIFY(p && runRow(p, QStringLiteral("dark theme"), dark));
+        p = openPalette(w);
+        QVERIFY(p && runRow(p, QStringLiteral("track mixer"), mixer));
+        p = openPalette(w);
+        QVERIFY(p);
+        QCOMPARE(firstRowId(p), mixer);  // most recent first
+        QCOMPARE(QString::fromStdString(p->entries()[p->matches()[1].index].id), dark);
+        QVERIFY(fresh != mixer);
+        QTest::keyClick(p->query(), Qt::Key_Escape);
+        // a second run of the theme command makes it the most used and the most recent
+        p = openPalette(w);
+        QVERIFY(p && runRow(p, QStringLiteral("dark theme"), dark));
+    }
+    const QString stored = QSettings(settings, QSettings::IniFormat).value(QStringLiteral("palette/history")).toString();
+    QCOMPARE(stored, QStringLiteral("v1;r=actionThemeDark,dock:trackMixerDock;u=actionThemeDark:2,dock:trackMixerDock:1"));
+    {
+        MainWindow w(opts(d, QString()));  // same settings file: the history persists
+        w.show();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        CommandPalette* p = openPalette(w);
+        QVERIFY(p);
+        QCOMPARE(firstRowId(p), dark);
+        QCOMPARE(QString::fromStdString(p->entries()[p->matches()[1].index].id), mixer);
+        QTest::keyClick(p->query(), Qt::Key_Escape);
+    }
+    {
+        QSettings s(settings, QSettings::IniFormat);
+        s.setValue(QStringLiteral("palette/history"), QStringLiteral("v1;r=actionThemeDark;u=actionThemeDark:not-a-number"));
+    }
+    {
+        MainWindow w(opts(d, QString()));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        CommandPalette* p = openPalette(w);
+        QVERIFY(p);
+        QVERIFY(p->history().recent.empty() && p->history().uses.empty());
+        const auto base = mg::shell::searchPalette(p->entries(), "");
+        QCOMPARE(p->matches().front().index, base.front().index);
+        QTest::keyClick(p->query(), Qt::Key_Escape);
+    }
+}
+
+// MG-2789 AC-2: a panel opened from the palette gets the keyboard focus, and the song (content and revision) is
+// untouched; the keyboard reference stays on F1 (AC-3).
+void TestCommandPalette::panelOpenFocusesPanelSongIntact() {
+    {
+        QTemporaryDir d;
+        MainWindow w(opts(d, QString()));
+        w.document()->setComposition(song(), "seed");
+        w.show();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        QAction* reference = w.findChild<QAction*>(QStringLiteral("actionKeyboardReference"));
+        QVERIFY(reference);
+        QCOMPARE(reference->shortcut(), QKeySequence(Qt::Key_F1));
+        auto* dock = w.findChild<QDockWidget*>(QStringLiteral("trackMixerDock"));
+        QVERIFY(dock);
+        dock->hide();
+        const std::string song0 = toJson(w.document()->comp()).dump();
+        const QString rev0 = w.document()->revisionToken();
+        CommandPalette* p = openPalette(w);
+        QVERIFY(p && runRow(p, QStringLiteral("track mixer"), QStringLiteral("dock:trackMixerDock")));
+        QTRY_VERIFY(dock->isVisible());
+        QTRY_VERIFY2(QApplication::focusWidget() && dock->isAncestorOf(QApplication::focusWidget()),
+                     qPrintable(QApplication::focusWidget() ? QApplication::focusWidget()->objectName() : QStringLiteral("(none)")));
+        QCOMPARE(toJson(w.document()->comp()).dump(), song0);
+        QCOMPARE(w.document()->revisionToken(), rev0);
+    }
+    {
+        QTemporaryDir d;
+        MainWindow w(opts(d, QStringLiteral("studio2")));
+        w.document()->setComposition(song(), "seed");
+        w.show();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        const std::string song0 = toJson(w.document()->comp()).dump();
+        const QString rev0 = w.document()->revisionToken();
+        CommandPalette* p = openPalette(w);
+        QVERIFY(p && runRow(p, QStringLiteral("approvals"), QStringLiteral("tab:dockComposer/approvals")));
+        ReviewHub* hub = w.studioShell()->reviewHub();
+        QVERIFY(hub);
+        QTRY_COMPARE(hub->currentSection(), QStringLiteral("approvals"));
+        QTRY_VERIFY2(QApplication::focusWidget() && hub->isAncestorOf(QApplication::focusWidget()),
+                     qPrintable(QApplication::focusWidget() ? QApplication::focusWidget()->objectName() : QStringLiteral("(none)")));
+        QCOMPARE(toJson(w.document()->comp()).dump(), song0);
+        QCOMPARE(w.document()->revisionToken(), rev0);
+    }
 }
 
 MG_QTEST_MAIN(test_command_palette, TestCommandPalette)

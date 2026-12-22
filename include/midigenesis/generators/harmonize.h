@@ -105,8 +105,9 @@ Status harmonizeSong(Composition& song, std::size_t melody, const HarmonizeSongO
 // meter change), key, key changes and the key/tempo declared flags, so every bar starts at the same time as in the
 // played song; it holds the played track unchanged, a CHORDS track (chordTrackNotes of the chords) and a BASS track
 // (each chord's root at the chord's start, held for its span, the lowest pitch with that pitch class in the bass register).
-// The chords are harmonizeMelody over the played notes' bars (melodyBarRange), in the key sounding at the first played
-// bar. Refusals: accompany.unknown_track, accompany.unpitched_part (drums or percussion), accompany.empty_part, then the
+// The chords are harmonizeStretches over the played notes' bars (melodyBarRange), one key per keyStretches stretch
+// (MG-3849; specs/3849-mg-3849-accompany-played-part-key-changes): no chord crosses a key change, and a part whose bars
+// hold one key gets exactly the earlier single-key result. Refusals: accompany.unknown_track, accompany.unpitched_part (drums or percussion), accompany.empty_part, then the
 // harmonizer's codes. Deterministic, Qt-free. Tempo estimation from unquantised timing is out of scope.
 struct AccompanyOptions {
     std::string grammar = "pop";
@@ -121,6 +122,7 @@ struct AccompanyReport {
     double strongShare = 0.0;
     double firstBarBpm = 0.0;  // tempo at the first played bar
     int firstBar = 0, lastBar = -1;
+    std::vector<KeyStretch> keys;  // MG-3849: the key stretches used, in bar order
 };
 Result<Composition> accompanyPlayedPart(const Composition& played, StableId track, const AccompanyOptions& options = {},
                                         AccompanyReport* report = nullptr);

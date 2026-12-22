@@ -102,4 +102,8 @@ Json albumMotifMapJson(const AlbumMotifMap& m);
 // Upper end of the band: the smallest c with P(X <= c) >= level for X ~ Poisson-binomial(rates).
 std::size_t poissonBinomialUpper(const std::vector<double>& rates, double level);
 
+// MG-3466: the reversed form of a motif (each note starts where its mirror ended); notes with one new start keep the
+// prime order. Pure.
+std::vector<Note> albumMotifRetrograde(const std::vector<Note>& motif);
+
 }  // namespace mg::analysis

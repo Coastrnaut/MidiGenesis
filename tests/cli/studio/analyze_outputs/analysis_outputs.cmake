@@ -43,6 +43,15 @@ add_test(NAME core.r7_seam_table COMMAND mg_core_tests r7_seam_table_check)
 add_test(NAME core.r7_seam_table_mg766_null COMMAND mg_core_tests r7_seam_table_mg766_null)
 set_tests_properties(core.r7_seam_table PROPERTIES PASS_REGULAR_EXPRESSION "r7_seam_table_check: OK" TIMEOUT 300)
 set_tests_properties(core.r7_seam_table_mg766_null PROPERTIES PASS_REGULAR_EXPRESSION "r7_seam_table_mg766_null: OK" TIMEOUT 300)
+# MG-3356 (DRAFT-01): seam rows name the pitch-jump tracks, the density track and the audition bars; planted runs must fail.
+foreach(_ac ac01_pitch_jump_tracks ac02_density_track ac03_audition_bars)
+    add_test(NAME backlog.mg3356.${_ac} COMMAND mg_core_tests mg3356_seam_attribution attribution)
+    set_tests_properties(backlog.mg3356.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg3356_seam_attribution: OK" TIMEOUT 300)
+endforeach()
+add_test(NAME backlog.mg3356.planted_swap_caught COMMAND mg_core_tests mg3356_seam_attribution planted-swap)
+add_test(NAME backlog.mg3356.planted_guess_caught COMMAND mg_core_tests mg3356_seam_attribution planted-guess)
+set_tests_properties(backlog.mg3356.planted_swap_caught backlog.mg3356.planted_guess_caught PROPERTIES
+                     PASS_REGULAR_EXPRESSION "mg3356_seam_attribution: [0-9]+ failure" TIMEOUT 300)
 
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     add_test(NAME cli.r7_seam_table

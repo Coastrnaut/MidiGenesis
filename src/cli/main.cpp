@@ -37,6 +37,7 @@
 #include <vector>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/brief_readback.h"
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/theory/low_tuning.h"
@@ -143,7 +144,8 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"generate", {{"preset", "prompt", "seed", "tempo", "key", "form", "bars", "meter", "strategy", "out", "project", "title", "one-note-riff", "drum-rules",
                        "bass-budget", "duration", "mood", "instruments", "constraints", "layers", "tuning", "lyrics", "beats",
                        "chords", "fit-parent", "dialect", "section", "lane", "fit-report"},
-                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "no-guard-pad-bass", "drums-follow-bass", "drums-follow-parts", "kick-bass", "boundary-melody"}}},
+                      {"strict", "reuse-theme", "independent-bass", "guard-pad-bass", "no-guard-pad-bass", "drums-follow-bass", "drums-follow-parts", "kick-bass", "boundary-melody",
+                       "read-back", "json"}}},
         {"beat-feel", {{"track", "delay-beats", "delay-ms", "swing", "regions", "out"}, {}}},
         {"bass-lag", {{"bass", "drums", "window"}, {}}},
         {"kick-lock", {{"bass", "drums", "window", "kick-pitches", "dialect", "out"}, {"json"}}},
@@ -174,7 +176,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"reproduce", {{}, {}}},
         {"catalog", {{"control", "values", "declares", "chord-shift"}, {"chord-response", "metadata"}}},
         {"presets", {{"search", "meter"}, {}}},
-        {"aliases", {{"resolve"}, {}}},
+        {"aliases", {{"resolve", "check-page"}, {"scope", "profiles", "page"}}},
         {"strategies", {{"search", "category", "role", "seed-policy", "pins"}, {"include-disabled", "shape-notes"}}},
         {"preview", {{"param", "seed", "pins", "role", "start-bar", "bars", "manifest", "out", "key", "chords", "fit-parent",
                       "dialect", "section", "lane", "fit-report"}, {"strict"}}},
@@ -227,6 +229,7 @@ const char* usageText() {
                  "exit codes: 0 ok, 2 bad argument (unknown option, value or name), 3 file not readable or writable, 4 input not understood, 5 refused by a rule, 6 export or write failed, 7 unknown (chart check)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
                  "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --drums-follow-parts | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--no-guard-pad-bass | --one-note-riff ROLE[,ROLE]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
+                 "  midigenesis generate --prompt TEXT --read-back [--json] [--tempo BPM] [--key NOTE:scale] [--meter N/D] [--bars N] [--seed N]   (MG-3329: how the brief was read; writes no file)\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -281,7 +284,7 @@ const char* usageText() {
                  "  midigenesis catalog --metadata   (versioned catalogue capability metadata, schema midigenesis.catalog-metadata v1)\n"
                  "  midigenesis catalog [ID [--control PARAM [--values A,B,...] [--declares pitch,onset,duration,velocity,count]] [--chord-response [--chord-shift N]]]\n"
                  "  midigenesis presets [--search TEXT] [--meter N/D]   (genre profiles accepted by generate --preset; last line is the total)\n"
-                 "  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)\n"
+                 "  midigenesis aliases [--resolve TEXT | --scope | --profiles | --page | --check-page FILE]   (prompt words that select a preset; last line is the total)\n"
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--shape-notes] [--include-disabled] [--pins FILE]\n"
                  "  midigenesis additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N] [--out FOLDER]\n"
                  "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid] [--key NOTE:scale [--chords PLAN] | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
@@ -660,7 +663,50 @@ int writeFitReport(const Args& a, const FitSetup& f, const std::vector<ChordEven
     return 0;
 }
 
+// MG-3329: `generate --prompt TEXT --read-back [--json]`: the brief's six fields with their sources, before any notes
+// exist; the --tempo, --key, --meter and --bars flags are the edits. Writes no file and builds no provider.
+int cmdReadBack(const Args& a) {
+    if (!a.has("prompt")) return fail(2, "--read-back needs --prompt");
+    if (a.has("out") || a.has("project")) std::cerr << "notice: --read-back writes no file; --out and --project are ignored\n";
+    ai::ReadBackEdits edits;
+    if (a.has("tempo")) {
+        auto t = cli::parseNumber(a.get("tempo"));
+        if (!t) return fail(2, "--tempo needs a complete finite number, got '" + a.get("tempo") + "'");
+        edits.tempo = *t;
+    }
+    if (a.has("key")) {
+        const std::string k = a.get("key");
+        const auto colon = k.find(':');
+        auto tonic = theory::pitchClassFromName(k.substr(0, colon));
+        if (!tonic) return fail(2, tonic.error().message);
+        edits.key = KeySignature{tonic.value(), colon == std::string::npos ? "major" : k.substr(colon + 1)};
+    }
+    if (a.has("meter")) {
+        auto m = parseMeter(a.get("meter"));
+        if (!m) return fail(2, "--meter needs N/D, for example 3/4, got '" + a.get("meter") + "'");
+        edits.meter = *m;
+    }
+    if (a.has("bars")) {
+        auto b = cli::wholeOption("bars", a.get("bars"), a.has("strict"), nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&b)) return fail(f->exitCode, f->message);
+        if (std::get<long long>(b) < 1) return fail(2, "--bars needs a whole number >= 1");
+        edits.bars = static_cast<int>(std::min<long long>(std::get<long long>(b), 100000));
+    }
+    std::uint64_t seed = 1;
+    if (a.has("seed")) {
+        auto v = cli::parseNumber(a.get("seed"));
+        if (!v || *v < 0) return fail(2, "--seed needs a whole number >= 0");
+        seed = static_cast<std::uint64_t>(std::floor(*v));
+    }
+    auto r = ai::briefReadBack(a.get("prompt"), edits, seed);
+    if (!r) return fail(5, r.error().message);
+    if (a.has("json")) std::cout << ai::readBackJson(r.value()).dump() << "\n";
+    else std::cout << ai::readBackText(r.value());
+    return 0;
+}
+
 int cmdGenerate(const Args& a) {
+    if (a.has("read-back")) return cmdReadBack(a);  // MG-3329
     if (!a.has("out")) return fail(2, "--out is required");
     // MG-653: whole-number and numeric options are parsed completely; a fractional --seed warns or (--strict) fails.
     const bool strict = a.has("strict");
@@ -740,8 +786,10 @@ int cmdGenerate(const Args& a) {
     exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);
     // MG-064 fix (research RP-164 X8): the key is the one the prompt states, or an announced default (never silent).
     std::string keyLine, tempoLine;
+    std::vector<std::string> conflictLines;  // MG-2969: the prompt's conflicts, one printed line each (never resolved silently)
     if (a.has("prompt")) {
         auto pc = ai::compilePrompt(a.get("prompt"));
+        for (const auto& conflict : pc.conflicts) conflictLines.push_back("conflict: " + conflict);
         ai::applyTempoWords(pc, a.get("prompt"));  // MG-2603: as requestFrom read it
         // MG-064 tempo fix (research RP-164 X8): likewise the tempo is the stated one or an announced default.
         if (a.has("tempo"))
@@ -760,6 +808,11 @@ int cmdGenerate(const Args& a) {
         withReq.metadata["request"] = exporter::requestToJson(req.value()).dump();
         if (!keyLine.empty()) withReq.metadata["promptKey"] = keyLine;
         if (!tempoLine.empty()) withReq.metadata["promptTempo"] = tempoLine;
+        if (!conflictLines.empty()) {  // MG-2969: the printed conflict lines, joined with a line feed
+            std::string joined;
+            for (const auto& line : conflictLines) joined += (joined.empty() ? "" : "\n") + line;
+            withReq.metadata["promptConflicts"] = joined;
+        }
         if (!brief.unused.empty()) withReq.metadata["brief"] = composer::canonicalBriefText(brief.brief);  // MG-1645
         auto ps = saveProject(a.get("project"), withReq);
         if (!ps) return fail(3, ps.error().message);
@@ -821,6 +874,7 @@ int cmdGenerate(const Args& a) {
             std::cout << "notice: " << res.announcement << "\n";
         else
             std::cout << "prompt preset: " << res.announcement << "\n";
+        for (const auto& line : conflictLines) std::cout << line << "\n";  // MG-2969
     }
     if (!brief.parts.empty()) std::cout << partsLine(req.value(), brief.parts) << "\n";  // MG-1645
     if (brief.brief.durationSeconds) {  // MG-1645: whole bars, so the length made stands beside the length asked for
@@ -1458,9 +1512,85 @@ int cmdPresets(const Args& a) {
     return 0;
 }
 
+// MG-3841: the generated block of the alias reference page (scope statement, alias table, profile basis table).
+std::vector<std::string> aliasPageLines() {
+    std::vector<std::string> l{"<!-- mg:aliases-page begin (generated by midigenesis aliases --page) -->", "",
+                               "**Scope of the prompt words.** " + std::string(gen::promptWordScope()), "",
+                               "| Phrase | Preset | Origin |", "|---|---|---|"};
+    const auto& table = gen::presetAliases();
+    for (const auto& al : table) l.push_back("| " + al.phrase + " | `" + al.preset + "` | " + al.origin + " |");
+    l.insert(l.end(), {"", "Total: " + std::to_string(table.size()) + " aliases.", "", "| Preset | Basis |", "|---|---|"});
+    int authored = 0, derived = 0, neutral = 0;
+    for (const auto& p : analysis::presetWeightProfiles()) {
+        l.push_back("| `" + p.name + "` | `" + p.basis + "` |");
+        if (p.basis == "authored") ++authored;
+        else if (p.basis == "neutral") ++neutral;
+        else ++derived;
+    }
+    l.insert(l.end(), {"", "Profiles: " + std::to_string(authored) + " authored, " + std::to_string(derived) + " derived, " +
+                               std::to_string(neutral) + " neutral.", "", "<!-- mg:aliases-page end -->"});
+    return l;
+}
+
+// MG-3841: compare the block between the markers of a page with the generated block (CR stripped from each line).
+int checkAliasPage(const std::string& file) {
+    auto text = readText(file, 16 * 1024 * 1024);
+    if (!text) return fail(3, text.error().message);
+    std::vector<std::string> lines;
+    std::istringstream in(text.value());
+    for (std::string line; std::getline(in, line);) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        lines.push_back(line);
+    }
+    const auto want = aliasPageLines();
+    const auto begin = std::find(lines.begin(), lines.end(), want.front());
+    const auto end = begin == lines.end() ? lines.end() : std::find(begin, lines.end(), want.back());
+    if (begin == lines.end() || end == lines.end())
+        return fail(6, "[aliases.page_markers] " + file + " has no " + (begin == lines.end() ? "begin" : "end") +
+                           " marker line; paste the output of `midigenesis aliases --page`");
+    const std::vector<std::string> have(begin, end + 1);
+    for (std::size_t k = 0; k < std::max(have.size(), want.size()); ++k) {
+        const std::string h = k < have.size() ? "\"" + have[k] + "\"" : "(no line)";
+        const std::string w = k < want.size() ? "\"" + want[k] + "\"" : "(no line)";
+        if (h != w)
+            return fail(6, "[aliases.page_stale] " + file + " line " + std::to_string(k + 1) + " of the alias block: page " + h +
+                               ", generated " + w + "; rerun `midigenesis aliases --page`");
+    }
+    std::cout << "alias page current: " << file << "\n";
+    return 0;
+}
+
 // MG-634: the prompt alias table (phrase, preset, origin; last line is the total) or one prompt's resolution as JSON.
+// MG-3841: --scope, --profiles, --page and --check-page FILE; every option is exclusive.
 int cmdAliases(const Args& a) {
     if (!a.positional.empty()) return usage();
+    const std::size_t given = a.opts.size();
+    if (given > 1) return usage();
+    if (a.has("scope")) {
+        std::cout << gen::promptWordScope() << "\n";
+        return 0;
+    }
+    if (a.has("profiles")) {
+        const auto& profiles = analysis::presetWeightProfiles();
+        for (const auto& p : profiles) {
+            std::vector<std::pair<std::string, double>> w(p.weights.begin(), p.weights.end());
+            std::stable_sort(w.begin(), w.end(), [](const auto& x, const auto& y) { return x.second > y.second; });
+            std::cout << p.name << "\t" << p.basis << "\t";
+            for (std::size_t i = 0; i < w.size(); ++i) {
+                char buf[32];
+                std::snprintf(buf, sizeof buf, "%.3f", w[i].second);
+                std::cout << (i ? "," : "") << w[i].first << "=" << buf;
+            }
+            std::cout << "\n";
+        }
+        std::cout << profiles.size() << " profiles\n";
+        return 0;
+    }
+    if (a.has("page")) {
+        for (const auto& line : aliasPageLines()) std::cout << line << "\n";
+        return 0;
+    }
+    if (a.has("check-page")) return checkAliasPage(a.get("check-page"));
     if (a.has("resolve")) {
         if (a.opts.size() != 1) return usage();
         const auto r = gen::resolvePromptPreset(a.get("resolve"));
