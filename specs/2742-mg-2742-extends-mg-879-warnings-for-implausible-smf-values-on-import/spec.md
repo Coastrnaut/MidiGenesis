@@ -12,6 +12,15 @@ track lacks End Of Track (workspace import output). AC-3: scraped and performed 
 key; on import, report which were absent so defaults were assumed (120 qpm, 4/4, no key). Tests backlog.r8_469.ac01..ac03.
 Warnings only: notes and replay stay unchanged."
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What exact text does the assumed-defaults warning have? → A: `import.defaults_assumed: the file sets no <list> at tick 0; the import assumed <values>`, where the list is in the fixed order tempo, time signature, key signature, joined by ", " and " and ", and the values are `120 qpm`, `4/4` and `no key` in the same order (text output prints it after `warning: `, `--json` carries the same string).
+- Q: Which inputs of the legacy commands print the new warning lines? → A: only MIDI files; project, song text and score inputs have no SMF import report and print as before.
+- Q: What do the track and tick of `import.missing_eot` say? → A: the 0-based file track becomes the 1-based track in the message `track <N> has no End Of Track; its chunk was read to its end at tick <T>`, T the last event tick of the track; the aggregated workspace line is `import.missing_eot xK`.
+- Q: Does a track without End Of Track change the dangling-note handling? → A: no; notes still sounding at the end of the chunk are closed and counted exactly as in a track with End Of Track at that tick.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Legacy commands say what the import dropped (Priority: P1)
