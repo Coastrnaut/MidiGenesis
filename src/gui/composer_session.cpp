@@ -30,6 +30,7 @@
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/durable_tool_loop.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/shell/ai_change_announcement.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -215,6 +216,14 @@ bool ComposerSessionService::startFromBrief(const StartParams& p) {
     params_ = p;
     origin_ = QStringLiteral("brief");
     return start(std::move(*seed.project), brief);
+}
+
+QString ComposerSessionService::lockInTheWayOf(const QString& planText) const {
+    if (!mgl::compositionHasLocks(doc_->comp())) return {};
+    // Region locks that cannot be read stop every plan, also when there is no text to try yet.
+    if (planText.isEmpty() && regionLocksOf(doc_->comp()).ok()) return {};
+    const auto made = compilePlan(planText.isEmpty() ? QString::fromUtf8(kSessionSeedPlan) : planText, gen::padBassGuardFor(&doc_->comp(), doc_->stepGuard(), {}), doc_->comp());
+    return made.lockInTheWay ? made.why : QString();
 }
 
 bool ComposerSessionService::startFromPlan(const StartParams& p) {
