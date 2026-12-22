@@ -103,7 +103,8 @@ against it; a version-2 leg against a two-column protocol file.
 - **FR-002**: `render_kind` MUST be `reproducible render` for outcomes `exact` and `tolerance`, `fresh take` for
   `failed`, and `missing` for `unavailable`.
 - **FR-003**: `explanation` MUST be one plain sentence chosen by the first matching cause: not run, patched, inputs
-  missing, no compared entry, tolerance not allowed, entries differ, within tolerance, exact.
+  missing, no compared entry, entries differ (failed or not reproduced), tolerance not allowed, within tolerance,
+  exact (the same order as the outcome rule, so the sentence always matches the outcome).
 - **FR-004**: A version-2 input missing `engine_version`, `model_version` or `regeneration_seed`, or (when not run)
   `not_run_reason`, MUST be refused with exit 7 and no record; the three are required whether or not the leg ran.
 - **FR-010**: A version-2 record MUST add a second stdout line `reproduce label: explanation: <sentence>`.

@@ -23,8 +23,8 @@
 | patched | missing | `Patched build (<patch reason>), so its render is not a reproduction of <sha12>.` |
 | inputs missing | missing | `The inputs of <input_set> were missing, so no render or score was compared.` |
 | no entry | missing | `No entry was compared, so this leg shows no reproduced render or score.` |
-| tolerance not allowed | fresh take | `<k> of <n> entries matched only within tolerance and this leg allows none, so this render is a fresh take, not a reproduction of <sha12>.` |
 | entries differ | fresh take | `<k> of <n> entries differ, so this render is a fresh take, not a reproduction of <sha12> (engine <E>, model <M>, seed <S>).` |
+| tolerance not allowed | fresh take | `<k> of <n> entries matched only within tolerance and this leg allows none, so this render is a fresh take, not a reproduction of <sha12>.` |
 | within tolerance | reproducible render | `All <n> entries reproduced, <k> within this leg's tolerance (<tol>): a reproducible render of <sha12> from engine <E>, model <M>, seed <S>.` |
 | exact | reproducible render | `All <n> entries reproduced exactly: a reproducible render of <sha12> from engine <E>, model <M>, seed <S>.` |
 
