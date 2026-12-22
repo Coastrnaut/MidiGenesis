@@ -220,6 +220,12 @@ target_link_libraries(mgl_r6_decompile_overlap_check PRIVATE mg_core)
 mg_apply_flags(mgl_r6_decompile_overlap_check)
 add_test(NAME mgl.r6_decompile_overlap_lossless COMMAND mg_core_tests mgl_r6_decompile_overlap_check "${MG_FIXTURE_DIR}")
 set_tests_properties(mgl.r6_decompile_overlap_lossless PROPERTIES PASS_REGULAR_EXPRESSION "mgl_r6_decompile_overlap_check: OK")
+# MG-1403 (AC-5): DENSITY and section ENERGY that cannot change a note are warned as having no effect (Qt-free).
+mg_test_program(mg_core_tests mgl_density_energy_no_effect_mg1403_check core_standalone/mgl_density_energy_no_effect_mg1403_check.cpp)
+target_link_libraries(mgl_density_energy_no_effect_mg1403_check PRIVATE mg_core)
+mg_apply_flags(mgl_density_energy_no_effect_mg1403_check)
+add_test(NAME mgl.validate.density_drum_energy_no_effect COMMAND mg_core_tests mgl_density_energy_no_effect_mg1403_check)
+set_tests_properties(mgl.validate.density_drum_energy_no_effect PROPERTIES PASS_REGULAR_EXPRESSION "mgl_density_energy_no_effect_mg1403_check: OK" TIMEOUT 300)
 # MG-1963: a bar split unequally by its chords (C 3 beats + G 1 beat) decompiles to `C C C G` and compiles back (Qt-free).
 mg_test_program(mg_core_tests mgl_decompile_two_chords_check core_standalone/mgl_decompile_two_chords_check.cpp)
 target_link_libraries(mgl_decompile_two_chords_check PRIVATE mg_core)

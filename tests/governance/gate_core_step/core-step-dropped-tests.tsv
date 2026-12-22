@@ -1172,6 +1172,7 @@ mgl.tuning_table.no_table_same_bytes	same test, same sources, runs in test-relea
 mgl.tuning_table.realised	same test, same sources, runs in test-release	yes
 mgl.tuning_table.refused	same test, same sources, runs in test-release	yes
 mgl.validate.conflict_repair_validates	same test, same sources, runs in test-release	yes
+mgl.validate.density_drum_energy_no_effect	same test, same sources, runs in test-release	yes
 midi.import_preview_lead	same test, same sources, runs in test-release	yes
 midi.song_text	same test, same sources, runs in test-release	yes
 ne5.independent_multiset	same test, same sources, runs in test-release	yes

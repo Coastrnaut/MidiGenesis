@@ -876,6 +876,63 @@ std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const 
                      op, t.loc, varHint);
         }
     }
+    // MG-1403 (AC-5): DENSITY thins ENGINE material only (compiler: cell.density on the engine run of a cell), and the
+    // track value acts only in cells without their own IN density. Section ENERGY needs something sounding in the section.
+    const char* densityHint = "DENSITY thins ENGINE material only: give the track or IN block an ENGINE, or remove DENSITY";
+    for (std::size_t i = 0; i < doc.tracks.size(); ++i) {
+        const TrackStmt& t = doc.tracks[i];
+        const std::string p = idx("tracks", i);
+        const auto overridesDensity = [&](const std::string& sec) {
+            return std::any_of(t.overrides.begin(), t.overrides.end(), [&](const SectionOverride& o) { return o.section == sec && o.density; });
+        };
+        if (t.density) {
+            bool engine = false, acts = false;
+            for (const auto& c : a.cells) {
+                if (c.track != i || c.muted || c.engine.empty() || c.section >= a.sections.size()) continue;
+                engine = true;
+                if (!overridesDensity(a.sections[c.section].name)) acts = true;
+            }
+            if (!acts)
+                warn(ds, "track " + t.name + ": DENSITY has no effect (" +
+                             (engine ? std::string("every ENGINE section of the track sets its own DENSITY")
+                                     : std::string("no section of the track plays ENGINE material with it")) + ")",
+                     p + "/density", t.loc, engine ? std::string("remove the track DENSITY, or drop one IN DENSITY") : std::string(densityHint));
+        }
+        for (std::size_t k = 0; k < t.overrides.size(); ++k) {
+            const SectionOverride& o = t.overrides[k];
+            if (!o.density) continue;
+            bool played = false, unmuted = false, engine = false;
+            for (const auto& c : a.cells) {
+                if (c.track != i || c.section >= a.sections.size() || a.sections[c.section].name != o.section) continue;
+                played = true;
+                if (c.muted) continue;
+                unmuted = true;
+                if (!c.engine.empty()) engine = true;
+            }
+            if (!engine)
+                warn(ds, "track " + t.name + " in " + o.section + ": DENSITY has no effect (the section " +
+                             (!played ? std::string("is not played by the track") : !unmuted ? std::string("is muted") : std::string("plays a theme, not an ENGINE")) + ")",
+                     p + "/overrides/" + std::to_string(k) + "/density", t.loc, densityHint);
+        }
+    }
+    for (std::size_t i = 0; i < doc.sections.size(); ++i) {
+        const SectionStmt& s = doc.sections[i];
+        if (!s.energy) continue;
+        if (*s.energy == 0.5 && (!s.energyTo || *s.energyTo == 0.5)) continue;  // neutral: changes nothing by definition
+        bool sounds = false, seen = false;
+        for (std::size_t k = 0; k < a.sections.size() && !sounds; ++k) {
+            const ArrangementSection& as = a.sections[k];
+            if (as.name != s.name) continue;
+            seen = true;
+            for (const auto& c : a.cells)
+                if (c.section == k && !c.muted) { sounds = true; break; }
+            for (const auto& pt : doc.patches)
+                if (pt.from <= as.startBar + as.bars - 1 && pt.to >= as.startBar) { sounds = true; break; }
+        }
+        if (seen && !sounds)
+            warn(ds, "section " + s.name + ": ENERGY has no effect (no track plays the section and no PATCH note falls in it)", idx("sections", i) + "/energy", s.loc,
+                 "let a track play the section (SECTIONS, or remove its MUTE), or remove ENERGY");
+    }
     // DEVELOPMENT: realized on every second statement of a tiled theme
     for (std::size_t i = 0; i < doc.themes.size(); ++i) {
         const ThemeStmt& th = doc.themes[i];
