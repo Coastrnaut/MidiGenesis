@@ -105,6 +105,8 @@ are applied as byte-range edits (MG-750) and the studio editor applies them as o
 - **FR-001**: The system MUST decide an input file's kind by content: MIDI when it starts with the MIDI file header; an
   MGL plan when, after an optional byte-order mark, blank lines and comments, it starts with the `MGL` header and parses
   with a COMPOSITION statement, or when it is an MGL JSON plan that parses; otherwise by today's extension rule.
+- **FR-001a**: A reader that takes song text or MIDI and is given an MGL plan MUST refuse it with `input.mgl_plan`
+  ("this is an MGL plan; compile it first") rather than read it another way; it never compiles it silently.
 - **FR-002**: Every diagnostic of a text plan with a known position MUST carry a quote of the source text at that
   position: the token there (word, number, string literal or symbol), at most 40 bytes, terminal-safe; `end of file`
   at the end.
@@ -153,4 +155,5 @@ are applied as byte-range edits (MG-750) and the studio editor applies them as o
   check in the studio editor.
 - Proposed split by size (about 4 h without the GUI parts): AC-3's mechanism as its own id (about 1 h) so AC-1, AC-2 and
   AC-4's core part stay within about 3 h.
-- No metric registry row and no CHART change.
+- No metric registry row and no CHART change. No provider call or spend; tests use planted inputs only.
+- When a role table rule matches, the error replaces the existing `mgl.arr.instrument_role` warning for that track.

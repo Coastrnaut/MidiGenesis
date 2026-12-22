@@ -9,39 +9,41 @@
 **Marker Semantics**: `[x]` means the criterion has been reviewed and satisfied for requirements quality. It does not mean implementation work is complete.
 
 ## Compatibility
-- [ ] CHK001 - Is it stated that stored projects and old .mgl files compile with the same outcome while the role table has no rows? [Completeness, Spec Â§FR-006]
-- [ ] CHK002 - Is it stated that the MGL grammar does not change, so no language version or migration is needed? [Clarity, Plan Â§Technical Context]
-- [ ] CHK003 - Are AI-facing texts (repair prompts, MCP output, studio JSON) explicitly kept unchanged? [Completeness, Spec Â§FR-008]
-- [ ] CHK004 - Is the existing diagnostic message text kept byte-equal, with the quote added beside it only? [Consistency, Spec Â§Clarifications]
-- [ ] CHK005 - Is it stated that song text and MIDI inputs keep today's reading route? [Coverage, Spec Â§US1]
+- [x] CHK001 - Is it stated that stored projects and old .mgl files compile with the same outcome while the role table has no rows? [Completeness, Spec Â§FR-006]
+- [x] CHK002 - Is it stated that the MGL grammar does not change, so no language version or migration is needed? [Clarity, Plan Â§Technical Context]
+- [x] CHK003 - Are AI-facing texts (repair prompts, MCP output, studio JSON) explicitly kept unchanged? [Completeness, Spec Â§FR-008]
+- [x] CHK004 - Is the existing diagnostic message text kept byte-equal, with the quote added beside it only? [Consistency, Spec Â§Clarifications]
+- [x] CHK005 - Is it stated that song text and MIDI inputs keep today's reading route? [Coverage, Spec Â§US1]
 
 ## Diagnostic codes
-- [ ] CHK006 - Does every new diagnostic or refusal have a stable code and a name? [Completeness, Spec Â§FR-005, Contract]
-- [ ] CHK007 - Is the severity of the new role code defined (error, refusing compilation)? [Clarity, Spec Â§FR-005]
-- [ ] CHK008 - Is the relation between the existing instrument_role warning and the new error defined for one track? [Consistency, Plan Â§Design 4]
-- [ ] CHK009 - Is the registry entry of the new code and the regenerated registry export named? [Completeness, Plan Â§Design 4]
+- [x] CHK006 - Does every new diagnostic or refusal have a stable code and a name? [Completeness, Spec Â§FR-005, Contract]
+- [x] CHK007 - Is the severity of the new role code defined (error, refusing compilation)? [Clarity, Spec Â§FR-005]
+- [x] CHK008 - Is the relation between the existing instrument_role warning and the new error defined for one track? [Consistency, Plan Â§Design 4]
+- [x] CHK009 - Is the registry entry of the new code and the regenerated registry export named? [Completeness, Plan Â§Design 4]
 
 ## Quote rules
-- [ ] CHK010 - Is the quoted text defined precisely (token kinds, length limit, clipping marker)? [Clarity, Spec Â§FR-002]
-- [ ] CHK011 - Are JSON-pointer quotes and position-less diagnostics defined? [Coverage, Spec Â§FR-003]
-- [ ] CHK012 - Is terminal safety of the quote specified? [Non-Functional, Spec Â§Edge Cases]
-- [ ] CHK013 - Is the output form of the quote defined for text and JSON output? [Clarity, Spec Â§FR-004, Contract]
+- [x] CHK010 - Is the quoted text defined precisely (token kinds, length limit, clipping marker)? [Clarity, Spec Â§FR-002]
+- [x] CHK011 - Are JSON-pointer quotes and position-less diagnostics defined? [Coverage, Spec Â§FR-003]
+- [x] CHK012 - Is terminal safety of the quote specified? [Non-Functional, Spec Â§Edge Cases]
+- [x] CHK013 - Is the output form of the quote defined for text and JSON output? [Clarity, Spec Â§FR-004, Contract]
 
 ## Recognition
-- [ ] CHK014 - Is the content rule ordered so MIDI headers win over text content? [Clarity, Spec Â§FR-001]
-- [ ] CHK015 - Is the case of an MGL header that does not parse defined? [Edge Case, Spec Â§US1]
-- [ ] CHK016 - Is the behaviour defined when a song-text reader receives an MGL plan (no silent route switch)? [Gap, Plan Â§Design 1]
+- [x] CHK014 - Is the content rule ordered so MIDI headers win over text content? [Clarity, Spec Â§FR-001]
+- [x] CHK015 - Is the case of an MGL header that does not parse defined? [Edge Case, Spec Â§US1]
+- [x] CHK016 - Is the behaviour defined when a song-text reader receives an MGL plan (no silent route switch)? [Gap, Plan Â§Design 1]
 
 ## Acceptance and measurement
-- [ ] CHK017 - Does each acceptance criterion map to a named test? [Traceability, Spec Â§Input]
-- [ ] CHK018 - Are the success criteria countable (cases, planted diagnostics, fix corpus)? [Measurability, Spec Â§SC-001..SC-004]
+- [x] CHK017 - Does each acceptance criterion map to a named test? [Traceability, Spec Â§Input]
+- [x] CHK018 - Are the success criteria countable (cases, planted diagnostics, fix corpus)? [Measurability, Spec Â§SC-001..SC-004]
 
 ## Splits and rulings
-- [ ] CHK019 - Are the GUI parts marked as studio window splits? [Completeness, Spec Â§Notes]
-- [ ] CHK020 - Are the role table rows and AI-facing quotes marked as needing an owner or research ruling? [Completeness, Spec Â§Notes]
-- [ ] CHK021 - Is a size split proposed for work over about 3 hours? [Completeness, Spec Â§Notes]
-- [ ] CHK022 - Is it stated that no provider call, spend or metric registry row is involved? [Completeness, Plan Â§Constitution Check]
+- [x] CHK019 - Are the GUI parts marked as studio window splits? [Completeness, Spec Â§Notes]
+- [x] CHK020 - Are the role table rows and AI-facing quotes marked as needing an owner or research ruling? [Completeness, Spec Â§Notes]
+- [x] CHK021 - Is a size split proposed for work over about 3 hours? [Completeness, Spec Â§Notes]
+- [x] CHK022 - Is it stated that no provider call, spend or metric registry row is involved? [Completeness, Plan Â§Constitution Check]
 
 ## Notes
 
 - `/speckit-implement` reads checklist state but does not change markers.
+
+- Reviewed 2026-12-22 against spec.md, plan.md and contracts/: CHK016 fixed by adding FR-001a; CHK008 and CHK022 fixed in spec Notes; all other items met as written.
