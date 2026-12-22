@@ -22,7 +22,7 @@
 
 ## Phase 4: User Story 2 - Playable with zero sends (P1)
 
-- [ ] T006 [US2] Create tests/qt/start_reopen_open_check.cpp (QtTest): create a song folder through `openWorkspaceDirectory` with one track holding notes, close; assert `kDatabaseFileName` equals the core literal "workspace.sqlite"; `classifyOpenTarget` → SongWorkspace; open again through `openWorkspaceDirectory`; the head score has a track with at least one note; through a separate raw SQLite connection the request_journal and provider_audit row counts are 0; an `ActionJourney` of "choose path", "Enter" reaches composing in at most `kMaxActionsToCompose` (SC-002)
+- [ ] T006 [US2] Create tests/qt/start_reopen_open_check.cpp (QtTest): create a song folder through `openWorkspaceDirectory` with one track holding notes, close; assert `kDatabaseFileName` equals the core literal "workspace.sqlite"; `classifyOpenTarget` → SongWorkspace; open again through `openWorkspaceDirectory`; the head score has a track with at least one note; one note edit committed through the opened `WorkspaceService` succeeds (editable, FR-004); through a separate raw SQLite connection the request_journal and provider_audit row counts are 0; an `ActionJourney` of "choose path", "Enter" reaches composing in at most `kMaxActionsToCompose` (SC-002)
 - [ ] T007 [US2] Register with `mg_add_backlog_qtest(backlog.r8_302.ac02_playable_zero_sends start_reopen_open_check qt/start_reopen_open_check.cpp)` and `target_link_libraries(start_reopen_open_check PRIVATE mg_workspace_qt Qt6::Sql)` in tests/qt/CMakeLists.txt
 
 ## Phase 5: User Story 3 - Order with fallback words (P2)
