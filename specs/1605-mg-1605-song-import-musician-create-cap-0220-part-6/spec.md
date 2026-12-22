@@ -11,6 +11,16 @@ merged both into CAP-0220 AC-3 ("import sections and chord map") and gave them n
 with the test `backlog.cap_0220.ac03_import_sections_and_chord_map`. This feature checks that the merged lines are really held by that test, records
 the coverage, and changes nothing in the product unless the check finds a gap.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: What do AC-7 and AC-8 require beyond AC-3? → A: Nothing; the ledger gives both the fail text "Same as AC3.", so they hold exactly when AC-3 holds
+- Q: Where is the coverage recorded? → A: In this folder's coverage table (data-model.md); the ledger note is written by the lead at record time, never by this feature's agent
+- Q: How is the planted fault applied? → A: As a local, uncommitted edit of the section estimate in mg_core, reverted before any commit
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Sections from an import (Priority: P1)
@@ -50,7 +60,8 @@ An engineer reading the ledger sees which test holds AC-7 and AC-8 and that a br
 
 - **FR-001**: Each merged acceptance line (AC-7, AC-8) MUST be traced to the named checks of `backlog.cap_0220.ac03_import_sections_and_chord_map`
   that hold it.
-- **FR-002**: A planted fault that breaks the section estimate MUST make that test fail, and the test MUST pass again once the fault is removed.
+- **FR-001a**: AC-7 and AC-8 MUST be treated as equal to AC-3 (ledger fail text "Same as AC3."); no new check is added for them.
+- **FR-002**: A planted fault (a local, uncommitted edit, reverted before any commit) that breaks the section estimate MUST make that test fail, and the test MUST pass again once the fault is removed.
 - **FR-003**: The feature MUST NOT change product code, stored formats or the test, unless FR-001 finds a gap; a gap goes to a new id.
 - **FR-004**: Stored projects MUST open and replay unchanged; the import without the estimate MUST give the same song as before.
 
