@@ -1,8 +1,13 @@
-// MG-2382 (R8-109): MG-221's composer session panel extended. Offscreen, never shown, offline only (no provider).
-// - ac01: the same plan run with role tools on and off, the first staged change accepted in each, compared on the events
-//   of the bars it touches (identical events = tool activity is not an improvement).
+// MG-2382 (R8-109): MG-221's composer session panel extended. Offscreen, never shown; nothing is sent over a network
+// (the provider is an in-process mock labelled a protocol test, never a real model).
+// - ac01: the same plan run with role tools on and off through a mock provider that calls a musical tool whenever tools
+//   are offered; the arms must differ in tool use (tools on: tools offered and a tool called; tools off: none), and the
+//   first staged change accepted in each is compared on the events of the bars it touches (identical events = tool
+//   activity is not an improvement); the report names each arm's range and the union.
 // - ac02: the staged plan asserted through six panel contracts together.
-// - ac03: staged changes stay pending after a cancel; no further role runs; a staged change can still be approved.
+// - ac03: staged changes stay pending after a cancel, also when the cancel comes while roles are still to run (a mock
+//   provider holds the second provider request until Cancel is pressed); no further role runs; a staged change can
+//   still be approved.
 // Each has a planted variant that MG-221's passed behaviour (or a contract planted wrong) fails.
 #include "mg_test_main.h"
 #include <QCheckBox>
@@ -11,9 +16,14 @@
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QtTest>
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
 #include <functional>
+#include <mutex>
 
 #include "composer_session.h"
+#include "midigenesis/ai/provider.h"
 #include "midigenesis/orchestration/tool_arm_compare.h"
 #include "midigenesis/workspace/stale_edit.h"
 
@@ -40,19 +50,78 @@ int firstRow(const ComposerSessionPanel& p, orch::ProposalStatus s) {
     return -1;
 }
 
+// A mock provider (a protocol test, not a real model): whenever a request offers tools and the previous answer was not a
+// tool call, it calls the song_summary tool; otherwise it ends its turn with a short commentary. It counts the requests,
+// the requests that offered tools and the tool calls it made. With holdAt > 0, that request waits until release().
+class ToolCallingMock : public ai::ModelProvider {
+public:
+    explicit ToolCallingMock(int holdAt = 0) : holdAt_(holdAt) {}
+    std::string name() const override { return "tool-calling-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        const int n = ++requests;
+        if (!req.tools.empty()) ++offered;
+        if (n == holdAt_) {
+            std::unique_lock<std::mutex> lock(m_);
+            held = true;
+            (void)cv_.wait_for(lock, std::chrono::seconds(30), [this] { return released_; });
+        }
+        ai::StructuredResponse r;
+        r.ok = true;
+        r.usage = {10, 5, 0, 0, true};
+        if (!req.tools.empty() && !lastWasTool_) {
+            lastWasTool_ = true;
+            ++toolCalls;
+            r.toolCalls = {ai::ToolCall{"c" + std::to_string(n), "song_summary", Json::parse("{}").value()}};
+            r.stopReason = ai::StopReason::ToolUse;
+            r.stopReasonRaw = "tool_use";
+            return r;
+        }
+        lastWasTool_ = false;
+        r.text = R"({"commentary":"Checked the song."})";
+        r.stopReason = ai::StopReason::EndTurn;
+        r.stopReasonRaw = "end_turn";
+        return r;
+    }
+    void release() {
+        {
+            std::lock_guard<std::mutex> lock(m_);
+            released_ = true;
+        }
+        cv_.notify_all();
+    }
+    std::atomic<int> requests{0}, offered{0}, toolCalls{0};
+    std::atomic<bool> held{false};
+
+private:
+    int holdAt_;
+    bool lastWasTool_ = false;
+    std::mutex m_;
+    std::condition_variable cv_;
+    bool released_ = false;
+};
+
 struct ArmRun {
     Composition base, accepted;
     QString log;
     QStringList roles;  // staged proposals: role=notes|other
+    int requests = 0, offered = 0, toolCalls = 0;
     bool ok = false;
 };
-// One arm: the plan run offline with the tool switch set, the first staged change approved through the panel.
-ArmRun runArm(bool tools) {
+// One arm: the plan run with the tool switch set through `mock` (null: offline, MG-221's passed arms), the first staged
+// change approved through the panel.
+ArmRun runArm(bool tools, std::shared_ptr<ToolCallingMock> mock) {
     ArmRun a;
     StudioDocument doc;
     ComposerSessionPanel p(&doc);
     p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
     p.toolsCheck()->setChecked(tools);
+    if (mock) {
+        p.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, {}, {}}; });
+        p.providerCheck()->setChecked(true);
+        p.callsBox()->setValue(p.callsBox()->maximum());
+    }
     if (!p.startFromPlan()) return a;
     if (!QTest::qWaitFor([&] { return !p.isRunning(); }, 60000)) return a;
     QCoreApplication::processEvents();
@@ -74,8 +143,21 @@ ArmRun runArm(bool tools) {
     QCoreApplication::processEvents();
     a.accepted = p.state()->current()->project.score;
     a.log = p.logView()->toPlainText();
+    if (mock) a.requests = mock->requests, a.offered = mock->offered, a.toolCalls = mock->toolCalls;
     a.ok = true;
     return a;
+}
+
+// The ac01 tool-use oracle: the two arms must differ in tool use, or the comparison compares one run with itself.
+QString toolUseFindings(const ArmRun& on, const ArmRun& off) {
+    QStringList f;
+    if (on.offered == 0) f << "tools on: no request offered tools";
+    if (on.toolCalls == 0) f << "tools on: no tool was called";
+    if (!on.log.contains("tool loop offered")) f << "tools on: the run log names no tool loop";
+    if (off.offered != 0 || off.toolCalls != 0) f << "tools off: tools were offered or called";
+    if (off.log.contains("tool loop offered")) f << "tools off: the run log names a tool loop";
+    if (on.requests == 0 || off.requests == 0) f << "an arm sent no request (both arms are the same offline run)";
+    return f.join("; ");
 }
 
 // The ac01 oracle: an experiment report must name the range, the counts and the identity verdict.
@@ -83,6 +165,7 @@ QString verdictFindings(const QString& report, bool expectIdentical) {
     QStringList f;
     if (!report.contains("Tool arms compared on ")) f << "no compared range";
     if (!report.contains("tools on +") || !report.contains("tools off +")) f << "no per-arm event counts";
+    if (!report.contains("Tools on changed ") || !report.contains("tools off changed ")) f << "the arms' own ranges not named";
     if (expectIdentical) {
         if (!report.contains("identical: yes")) f << "no identical verdict";
         if (!report.contains("tool activity is not counted as an improvement")) f << "tool activity not discounted";
@@ -168,16 +251,19 @@ private slots:
 };
 
 void TestComposerSessionExt::toolArmsCompared() {
-    const auto on = runArm(true), off = runArm(false);
+    const auto on = runArm(true, std::make_shared<ToolCallingMock>()), off = runArm(false, std::make_shared<ToolCallingMock>());
     qInfo().noquote() << "staged, tools on:" << on.roles.join(", ") << "| tools off:" << off.roles.join(", ");
+    qInfo().noquote() << QStringLiteral("tool use: on %1 requests, %2 offered tools, %3 tool calls | off %4 requests, %5 offered, %6 calls")
+                             .arg(on.requests).arg(on.offered).arg(on.toolCalls).arg(off.requests).arg(off.offered).arg(off.toolCalls);
     QVERIFY2(on.ok && off.ok, "an arm staged no note change");
+    QVERIFY2(toolUseFindings(on, off).isEmpty(), qPrintable(toolUseFindings(on, off)));
     const auto baseBytes = mg::toJson(on.base).dump();
     const auto c = orch::compareToolArms(on.base, on.accepted, off.accepted);
     qInfo("%s", c.report.c_str());
     QCOMPARE(mg::toJson(on.base).dump(), baseBytes);  // read only
     QVERIFY(c.stagedNothing.empty());
     QVERIFY(c.end > c.begin);
-    QVERIFY2(c.identical, c.report.c_str());  // offline, the arms differ only in the tool switch
+    QVERIFY2(c.identical, c.report.c_str());  // the tool call changed no event: tool activity is not an improvement
     const auto report = QString::fromStdString(c.report);
     QVERIFY2(verdictFindings(report, true).isEmpty(), qPrintable(verdictFindings(report, true)));
     QVERIFY(report.contains(QString::fromStdString(c.barText)));
@@ -209,10 +295,17 @@ void TestComposerSessionExt::toolArmsCompared() {
 
 void TestComposerSessionExt::toolArmsComparedPlanted() {
     // MG-221's passed behaviour: the session only shows tool activity in its run log; no event comparison exists.
-    const auto on = runArm(true), off = runArm(false);
+    const auto on = runArm(true, std::make_shared<ToolCallingMock>()), off = runArm(false, std::make_shared<ToolCallingMock>());
     QVERIFY(on.ok && off.ok);
     const QString passedReport = on.log + "\n" + off.log;
     QVERIFY2(!verdictFindings(passedReport, true).isEmpty(), "MG-221's run log passed the comparison oracle");
+    // Both arms offline (no provider, so no tools are ever installed): the arms are one run twice; the tool-use oracle
+    // must refuse the comparison.
+    const auto offOn = runArm(true, nullptr), offOff = runArm(false, nullptr);
+    QVERIFY(offOn.ok && offOff.ok);
+    const QString f = toolUseFindings(offOn, offOff);
+    qInfo().noquote() << "planted (offline arms):" << f;
+    QVERIFY2(f.contains("tools on: no tool was called"), qPrintable("offline arms passed the tool-use oracle: " + f));
 }
 
 void TestComposerSessionExt::stagedPlanContracts() {
@@ -300,6 +393,50 @@ void TestComposerSessionExt::pendingAfterCancel() {
     w.status = p2.statusText();
     w.documentEmpty = doc2.comp().tracks.empty();
     QVERIFY2(pendingFindings(w).isEmpty(), qPrintable(pendingFindings(w)));
+
+    // Cancel while roles are still to run: the mock provider holds the second provider request (tools off: one request
+    // per role) until Cancel is pressed; the roles after it never run and what was staged before stays pending.
+    StudioDocument doc3;
+    ComposerSessionPanel p3(&doc3);
+    auto mock = std::make_shared<ToolCallingMock>(2);
+    p3.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    p3.toolsCheck()->setChecked(false);
+    p3.setProviderSupplier([mock] { return ComposerSessionPanel::ProviderAccess{mock, {}, {}}; });
+    p3.providerCheck()->setChecked(true);
+    p3.callsBox()->setValue(p3.callsBox()->maximum());
+    QVERIFY(p3.startFromPlan());
+    QTRY_VERIFY_WITH_TIMEOUT(mock->held.load(), 30000);
+    p3.cancel();  // the person's Cancel while the second role waits for its answer
+    mock->release();
+    WAIT_IDLE(p3);
+    QCOMPARE(p3.coordinator()->status(), orch::SessionStatus::Cancelled);
+    QCOMPARE(mock->requests.load(), 2);  // nothing was sent after the cancel
+    QStringList ran, notRun;
+    for (const auto& role : p3.coordinator()->roleOrder()) {
+        bool did = false;
+        for (const auto& o : p3.coordinator()->roleOutcomes()) did = did || o.role == role;
+        (did ? ran : notRun) << QString::fromStdString(role);
+    }
+    qInfo().noquote() << "cancelled mid-run: ran" << ran.join(", ") << "| never ran" << notRun.join(", ")
+                      << "| staged" << p3.coordinator()->proposals().size();
+    QVERIFY2(!notRun.isEmpty(), "no role was left to run when Cancel was pressed");
+    QVERIFY(!ran.isEmpty());
+    QVERIFY2(p3.statusText().contains("Staged changes stay pending"), qPrintable(p3.statusText()));
+    QVERIFY(doc3.comp().tracks.empty());
+    QVERIFY(!doc3.canUndo());
+    int staged3 = 0;
+    for (const auto& pr : p3.coordinator()->proposals()) {
+        QVERIFY2(pr.status == orch::ProposalStatus::Staged, "a staged change was applied or dropped by the cancel");
+        ++staged3;
+    }
+    QVERIFY2(staged3 > 0, "nothing was staged before the cancel");
+    const int row3 = firstRow(p3, orch::ProposalStatus::Staged);
+    QVERIFY2(p3.approveRow(row3), qPrintable(p3.statusText()));  // still decidable: one approval, one undo step
+    WAIT_IDLE(p3);
+    QCOMPARE(p3.coordinator()->proposals()[static_cast<std::size_t>(row3)].status, orch::ProposalStatus::Applied);
+    QCOMPARE(mock->requests.load(), 2);  // approving runs no further role
+    doc3.undo();
+    QVERIFY(doc3.comp().tracks.empty());
 }
 
 void TestComposerSessionExt::pendingAfterCancelPlanted() {

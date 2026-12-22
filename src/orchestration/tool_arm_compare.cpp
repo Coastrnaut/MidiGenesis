@@ -34,6 +34,11 @@ std::string line(const char* side, const Event& e) {
            std::to_string(std::get<4>(e));
 }
 
+std::string barsOf(const TimeMap& tm, Tick begin, Tick end) {
+    const int a = tm.tickToBar(begin).bar + 1, b = tm.tickToBar(std::max(begin, end - 1)).bar + 1;
+    return a == b ? "bar " + std::to_string(a) : "bars " + std::to_string(a) + "-" + std::to_string(b);
+}
+
 }  // namespace
 
 ToolArmComparison compareToolArms(const Composition& base, const Composition& toolsOn, const Composition& toolsOff) {
@@ -46,8 +51,9 @@ ToolArmComparison compareToolArms(const Composition& base, const Composition& to
         r.begin = std::min(on ? on->first : off->first, off ? off->first : on->first);
         r.end = std::max(on ? on->second : off->second, off ? off->second : on->second);
         const auto& tm = base.timeMap;
-        const int a = tm.tickToBar(r.begin).bar + 1, b = tm.tickToBar(std::max(r.begin, r.end - 1)).bar + 1;
-        r.barText = a == b ? "bar " + std::to_string(a) : "bars " + std::to_string(a) + "-" + std::to_string(b);
+        r.barText = barsOf(tm, r.begin, r.end);
+        if (on) r.onBarText = barsOf(tm, on->first, on->second);
+        if (off) r.offBarText = barsOf(tm, off->first, off->second);
     }
     const auto eb = eventsIn(base, r.begin, r.end), eOn = eventsIn(toolsOn, r.begin, r.end),
                eOff = eventsIn(toolsOff, r.begin, r.end);
@@ -75,6 +81,9 @@ ToolArmComparison compareToolArms(const Composition& base, const Composition& to
         "): tools on +" + std::to_string(r.addedOn) + " -" + std::to_string(r.removedOn) + " events, tools off +" +
         std::to_string(r.addedOff) + " -" + std::to_string(r.removedOff) + " events; identical: " +
         (r.identical ? "yes" : "no") + ".";
+    // the spec's edge case: each arm's own range is named beside the union
+    t += " Tools on changed " + (r.onBarText.empty() ? std::string("no bar") : r.onBarText) + "; tools off changed " +
+         (r.offBarText.empty() ? std::string("no bar") : r.offBarText) + ".";
     if (!r.stagedNothing.empty()) {
         t += " The " + r.stagedNothing + " arm changed no note; no verdict.";
     } else if (r.identical) {
