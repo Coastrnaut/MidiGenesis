@@ -9,6 +9,16 @@ An operator exports a song with `midigenesis_ws export DIR --out song.json` (the
 new song folder. Today the import reads every `.json` file as an MGL plan, so the score JSON fails as a plan with errors that do not say what it
 is. The operator expects either the same song back or a clear hint.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which title does the imported song get? → A: The score's title; when it is empty, the file name without extension (as every import does); `--title` still overrides
+- Q: Do other importers (studio commands that read a source file) get the score reader too? → A: Yes, every caller of the shared source reader; the acceptance is proven through `midigenesis_ws import`
+- Q: How is the import recorded in the history? → A: As a manual-edit commit with the reason "import score <file name>", like a project import; a lock change when the locks differ
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Round trip (Priority: P1)
@@ -50,6 +60,8 @@ is. The operator expects either the same song back or a clear hint.
 - **FR-003**: A score JSON this build cannot read MUST be refused with `ws.import.score`, exit 2, the reason and the hint, before the target is
   touched.
 - **FR-004**: Every other `.json` file MUST be read as an MGL plan exactly as today.
+- **FR-004a**: The song title MUST be the score's title, else the file name without extension; `--title` overrides it; the commit reason is
+  "import score <file name>".
 - **FR-005**: The import's `migration.from_format` MUST be `score` for this reader; stored projects and existing imports replay unchanged.
 
 ### Key Entities
