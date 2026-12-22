@@ -83,8 +83,8 @@ The OK, Cancel and Close buttons of a standard dialog have text contrast of at l
 
 ### Functional Requirements
 
-- **FR-001**: Every start-screen fallback announcement (failed connection: assertive; Compose offline: polite) MUST be raised to assistive technology with the same text as the visible line, when a client is active, without moving focus.
-- **FR-002**: Return and the number pad's Enter MUST run the current item's activation in the five named views when no cell editor is open, on Windows, Linux and macOS; with an editor open they go to the editor.
+- **FR-001**: Every start-screen announcement (a failed connection, before or after accepting the provider: assertive; Compose offline and the other start-screen hints such as the missing recent song: polite) MUST be raised to assistive technology with the same text as the visible line, when a client is active, without moving focus.
+- **FR-002**: Return and the number pad's Enter MUST run the current item's activation in the five named views (track panel, agent findings table, role task cards, MGL diagnostics list, AI activity tree) when no cell editor is open, on Windows, Linux and macOS; with an editor open they go to the editor.
 - **FR-003**: The scan MUST read a drop-down's name from its accessible name, else its label (access-key mark removed), and report it unnamed when it has neither, on every platform.
 - **FR-004**: Standard dialog buttons (OK, Cancel, Close) MUST measure at least 4.5:1 text contrast in light, dark and high-contrast themes.
 - **FR-005**: Each acceptance item MUST have a test under its ledger name (backlog.r8_314.ac01..ac07); ac05, ac06 and ac07 run the same checks as ac02, ac03 and ac04.
