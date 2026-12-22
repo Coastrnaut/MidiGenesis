@@ -8,6 +8,20 @@ re-read the summary and show when it is stale (core: include/midigenesis/ai/priv
 AC-1: a stale summary is marked stale on screen | AC-2: refresh re-reads it and clears the mark | AC-3: no outbound
 connection is made by a refresh; offscreen test."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (lead's standing rule: recommended option taken, recorded here, reversible).
+
+- Q: Does an out-of-date notice stop anything, such as a send or a key test? → A: No; it is a mark on the notice only.
+  Every request still builds and shows its own consent text when it is made; this page sends nothing.
+- Q: When the page itself changes a setting (saving the local connection, removing the key), is the notice marked out
+  of date? → A: No; the page rebuilds its notice at once after its own changes, as before, so the mark only appears for
+  changes made elsewhere (for example the sharing choices).
+- Q: Is the Refresh notice button shown only while the notice is out of date? → A: No; it is always shown and always
+  available, so it is always in the same place for keyboard users; refreshing a current notice changes nothing.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See that the notice no longer matches the settings (Priority: P1)
@@ -87,7 +101,9 @@ counts stay 0 and no server exists.
   read as spaces.
 - **FR-004**: While out of date the notice text MUST stay as it was shown; the mark is the only change.
 - **FR-005**: "Refresh notice" MUST rebuild the notice from the current choices, show it and clear the mark.
-- **FR-006**: When the check finds no difference the mark MUST NOT be shown.
+- **FR-006**: When the check finds no difference the mark MUST NOT be shown. The page's own setting changes rebuild the
+  notice at once (no mark). "Refresh notice" is always shown and available.
+- **FR-010**: An out-of-date mark MUST NOT block or start any action; it only describes the notice.
 - **FR-007**: The first time the notice becomes out of date (or the set of changed lines changes) the page MUST post one
   polite message to the alert center: "The privacy notice in AI settings is out of date; choose Refresh notice to read it
   again."
