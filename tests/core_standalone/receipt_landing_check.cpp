@@ -172,6 +172,9 @@ int checkLanding(const LandingFn& landing) {
         CHECK(CODE(restoreReceipt(*w.svc, *forged), "ws.landing.base_mismatch"));
     }
     CHECK(CODE(editLanding(*w.svc, w.ids.next<IdKind::Attempt>().take(), "main"), "ws.landing.not_found"));
+    // FR-003a: only the base version's branch is reported on.
+    CHECK(w.svc->createBranch("Other", BranchKind::Draft, "main", Actor::user()).ok());
+    CHECK(CODE(editLanding(*w.svc, *applied, "Other"), "ws.landing.branch"));
     // Nothing is stored by the reports (the edits, undo and forged candidate above added their own events only).
     const std::size_t e1 = events(w.store);
     (void)editLanding(*w.svc, *applied, "main");

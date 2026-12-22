@@ -85,6 +85,7 @@ int build(Fixture& f) {
     n.pitch = 52;
     notes.push_back(n);
     f.added = n.id;
+    c.tracks[0].name = "Bass low";  // one non-note change
     auto saved = saveCandidate(*f.svc, f.base, "candidate/bass", envelopeFromScore(c).take(), "bass", "darker bass", "notes 5-8");
     CHECK(saved.ok());
     f.cand = saved.value();
@@ -142,7 +143,7 @@ int checkPreview(const PreviewFn& preview) {
     const auto* c6 = changeOf(p, f.n6);
     CHECK(c6 && c6->after && c6->after->velocity == 60 && (c6->fields == std::vector<std::string>{"velocity"}));
     CHECK(changeOf(p, f.n7) && changeOf(p, f.n7)->kind == DiffKind::Removed && changeOf(p, f.added)->kind == DiffKind::Added);
-    CHECK(p.text().find("1 added, 1 removed, 2 modified, 0 moved notes") != std::string::npos);
+    CHECK(p.otherChanges == 1 && p.text().find("1 added, 1 removed, 2 modified, 0 moved notes; 1 other changes") != std::string::npos);
     auto r = request(f);
     r.candidateHash = std::string(64, 'a');
     auto stale = preview(s, r, std::nullopt);

@@ -43,3 +43,7 @@ None: one source file and one test file.
 ## Implementation strategy
 
 MVP US1, then US2, one build at the end.
+
+## Phase 6: Convergence
+
+- [ ] T011 Cover the other-branch refusal (ws.landing.branch) in tests/core_standalone/receipt_landing_check.cpp landing mode per FR-003a (partial)
