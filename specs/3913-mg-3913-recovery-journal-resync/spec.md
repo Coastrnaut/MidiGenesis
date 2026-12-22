@@ -13,6 +13,16 @@ but recovery stops at the first damaged record, so every later autosave is unrea
 failed write. Song folders (the default) do not use this journal; MG-2902 covers their status for a read-only journal folder,
 not this timer.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Where does recovery look for the next record after a damaged one? → A: At the next occurrence of the text "MGJ1 " anywhere after the damaged record's header (not only at a line start), so a torn record without its line break followed by a new record is still found.
+- Q: What do the status message and label say? → A: Message: "Autosave failed: <reason>. The song is not saved in the recovery journal; save it with File > Save." Label (object name autosaveStatusLabel): "Autosave failed" while the streak lasts, empty otherwise.
+- Q: Does a failed autosave stop later autosaves? → A: No: the timer keeps trying; only the message is limited to once per streak.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Work saved after a torn write is recovered (Priority: P1)
