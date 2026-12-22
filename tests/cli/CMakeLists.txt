@@ -312,6 +312,11 @@ add_test(NAME cli.exit_codes
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/exit_codes" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/exit_codes.cmake")
 set_tests_properties(cli.exit_codes PROPERTIES PASS_REGULAR_EXPRESSION "exit_codes: OK" TIMEOUT 300)
+# MG-2327 (AC-4): the troubleshooting table's exit 4 and exit 6 examples asserted as exit codes.
+add_test(NAME backlog.r8_054.ac04_documented_exit_examples
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DGUIDE=${PROJECT_SOURCE_DIR}/docs/guides/troubleshooting.md"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/documented_exit_examples" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/documented_exit_examples.cmake")
+set_tests_properties(backlog.r8_054.ac04_documented_exit_examples PROPERTIES PASS_REGULAR_EXPRESSION "documented_exit_examples: OK" TIMEOUT 300)
 # MG-3750: per-command --help, quiet stderr and stdout lines of at most 4096 bytes on the chart commands.
 add_test(NAME cli.help_output
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
