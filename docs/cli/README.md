@@ -3058,7 +3058,9 @@ script hash, start revision and content hash, seed, clock), one record per line 
 error code, revision, content hash) and a summary
 ([studio-script.schema.json](schema/studio-script.schema.json)). `replay --transcript FILE` re-runs a transcript with the
 same `--seed` and `--clock` from the same start (on a project only with `--dry-run`) and reports `result.outcome`
-identical or differs with the differing lines and fields. Provider-backed lines need a mock or replay provider.
+identical or differs with the differing lines and fields. Provider-backed lines need a mock or replay provider. With
+`--require-build` (MG-2669) a transcript recorded by another build is refused with `studio.replay.build` (exit 7)
+before any line runs; without it another build only gives a warning and `build_match: false`.
 
 `song create --brief FILE [--until brief|plan|review|generate|approve] [--approve] [--provider mock:FILE|replay:FILE]
 [--fallback offline] [--resume] [--abandon-uncertain] [--seed N] [--out FILE.mid] [--plan-out FILE.mgl] [--lane offline]

@@ -324,6 +324,7 @@ backlog.cap_0543.ac04_report_cross_role_harmony_clashes	same test, same sources,
 backlog.cap_0566.ac01_name_unsupported_prompt_words	same test, same sources, runs in test-release	yes
 backlog.cap_0593.ac01_infer_bass_role_from_register	same test, same sources, runs in test-release	yes
 backlog.cx016_0216.ac01_stage_progress_and_time	same test, same sources, runs in test-release	yes
+backlog.mg2669.ac01_pinned_build_replay	same test, same sources, runs in test-release	yes
 backlog.mg3066.ac01_max_seconds_incomplete	same test, same sources, runs in test-release	yes
 backlog.mg_1604.release_velocity_is_named	same test, same sources, runs in test-release	yes
 backlog.mg_2599.ac05_energy_inputs	same test, same sources, runs in test-release	yes

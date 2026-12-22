@@ -7,7 +7,8 @@
 // (ws::restoreVersion on the person's DocumentBridge, the R6-068 restore path) after checking the target head is still
 // the one read at the start; otherwise the target is untouched and the draft is kept. The transcript (header with the
 // build identity, one record per line, summary) is written like every studio output. Replay re-executes a transcript's
-// requests from the recorded start and reports per-line identity. Contract:
+// requests from the recorded start and reports per-line identity; with --require-build (MG-2669) it is refused unless
+// the running build recorded the transcript. Contract:
 // specs/697-mg-697-batch-and-script-mode-with-transactional-executi/contracts/studio-script.md. Qt-free, offline.
 #include <cstdint>
 #include <filesystem>
@@ -472,6 +473,13 @@ Result<Json> cmdReplay(Invocation& inv) {
         }
     }
     if (lines.empty()) return fail("studio.parse.transcript", "the transcript has no line record");
+    // MG-2669: --require-build pins the comparison to the build that recorded the transcript; refused before any line.
+    if (inv.params["require_build"].asBool() && !(header["build"] == thisBuild().toJson())) {
+        const Json& rec = header["build"]["compiler"];
+        return fail("studio.replay.build", "the transcript was recorded by another build (recorded compiler " +
+                                               (rec.isString() ? rec.asString() : std::string("none")) + ", this build " +
+                                               thisBuild().toJson()["compiler"].asString() + "); nothing was replayed");
+    }
     if (header["seed"].asString().empty() || header["clock"].asString().empty())
         return fail("studio.usage.replay_pins", "the transcript was recorded without --seed and --clock, so it cannot be replayed identically");
     const std::string seedText = inv.seed ? std::to_string(*inv.seed) : std::string();
@@ -613,6 +621,7 @@ void addScriptCommands(Registry& r) {
         CatalogInfo c;
         c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "required": ["transcript"], "properties": {
             "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "unused: the target branch is the recorded one"},
+            "require_build": {"type": "boolean", "description": "MG-2669: refuse (studio.replay.build) unless the running build is the one that recorded the transcript"},
             "transcript": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "a transcript written by studio run"}}})js");
         c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "lines", "identical", "identity_rate", "differing", "build_match"], "properties": {
             "outcome": {"type": "string", "enum": ["identical", "differs"]}, "lines": {"type": "integer", "minimum": 1},
@@ -624,7 +633,9 @@ void addScriptCommands(Registry& r) {
         c.sideEffect = "read";
         c.baseRevision = "none";
         c.examples = {{{"studio", "replay", "--transcript", "{outdir}/missing.jsonl", "--input", "{song}", "--json"}, 3,
-                       "a missing transcript is an I/O error (studio.io.input)"}};
+                       "a missing transcript is an I/O error (studio.io.input)"},
+                      {{"studio", "replay", "--transcript", "{outdir}/missing.jsonl", "--require-build", "--input", "{song}", "--json"}, 3,
+                       "MG-2669: with --require-build a missing transcript is still an I/O error; another build is refused (studio.replay.build, 7)"}};
         row.catalog = std::move(c);
         r.add(std::move(row));
     }
