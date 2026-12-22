@@ -36,7 +36,7 @@
 
 **Goal**: stored before the next send, found again. **Independent test**: AI activity lists it, also after reopening; one request in all.
 
-- [ ] T013 [US3] In refused_answer.cpp: `RefusedAnswer`, `storeRefusedAnswer` (event `answer.refused`, schema `mg.answer.refused/1`, "the notes in words, at most 64", "or null when none could be read"), `refusedAnswers(store)` newest first
+- [ ] T013 [US3] In refused_answer.cpp: `RefusedAnswer`, `describeRefusedAnswer`, `keepRefusedAnswer` (event `answer.refused`, schema `mg.answer.refused/1`, "the notes in words, at most 64", "or null when none could be read"), `refusedAnswers(store)` newest first
 - [ ] T014 [US3] In contextual_actions.cpp: the judge step stores a refused provider answer before it returns; an answer that the seam reports as malformed or cut off gets a record with its reason and no notes; a store error stops the sending; `refused` count in the result; the state text names the place
 - [ ] T015 [US3] In revision_request.cpp: the same before `revision.result`; `kept` in the result
 - [ ] T016 [US3] In src/orchestration/ai_activity.cpp and .h and src/gui/ai_activity_view.cpp: section "Refused AI answers", newest 20, older counted, notes as child rows; opened rows stay open on refresh
