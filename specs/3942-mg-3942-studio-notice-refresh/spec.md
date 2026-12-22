@@ -43,7 +43,8 @@ and names the title line.
 2. **Given** the song title becomes shared after the notice was shown, **When** the check runs, **Then** the page shows
    "Out of date: 1 line of this notice no longer matches the current settings (song title). Choose Refresh notice to read
    it again." and the notice text itself is unchanged until the person refreshes.
-3. **Given** the provider's destination changes, **When** the check runs, **Then** the mark names the recipient line.
+3. **Given** the context size limit of the sharing choices changes, **When** the check runs, **Then** the mark names
+   exactly the lines the core comparison reports for that change.
 
 ---
 
@@ -121,7 +122,7 @@ counts stay 0 and no server exists.
 
 ### Measurable Outcomes
 
-- **SC-001**: 3 planted changes (title shared, track names shared, destination changed) each mark the notice with the
+- **SC-001**: 3 planted changes (title shared, track names shared, context size limit changed) each mark the notice with the
   right line names; 0 marks with no change.
 - **SC-002**: After Refresh notice the shown text equals the core text for the current choices and no mark is shown, 3 of 3.
 - **SC-003**: 50 checks and 50 refreshes start 0 detections and 0 key tests; the test opens no server.
