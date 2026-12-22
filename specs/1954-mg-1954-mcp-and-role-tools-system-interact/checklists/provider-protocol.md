@@ -10,55 +10,55 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the failure kind, code and message content of `tool.arguments_truncated` all specified? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the failure for a used-up budget (`tool.budget_exhausted`) specified with its kind and the point at which it is raised? [Completeness, Spec §FR-006]
-- [ ] CHK003 Are both provider routes that parse tool arguments (compatible and streamed) named as users of the shared rule? [Completeness, Spec §FR-002]
-- [ ] CHK004 Are the record classifiers that must file the new code named, with the class they file it as? [Completeness, Spec §FR-008]
-- [ ] CHK005 Are the budget settings' units, defaults and the "off" value defined? [Completeness, Spec §FR-004]
+- [x] CHK001 Are the failure kind, code and message content of `tool.arguments_truncated` all specified? [Completeness, Spec §FR-001]
+- [x] CHK002 Is the failure for a used-up budget (`tool.budget_exhausted`) specified with its kind and the point at which it is raised? [Completeness, Spec §FR-006]
+- [x] CHK003 Are both provider routes that parse tool arguments (compatible and streamed) named as users of the shared rule? [Completeness, Spec §FR-002]
+- [x] CHK004 Are the record classifiers that must file the new code named, with the class they file it as? [Completeness, Spec §FR-008]
+- [x] CHK005 Are the budget settings' units, defaults and the "off" value defined? [Completeness, Spec §FR-004]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "output limit" defined in terms of the providers' documented stop reasons? [Clarity, Spec §Assumptions]
-- [ ] CHK007 Is "budget left" defined by a formula over reported output tokens? [Clarity, Spec §FR-004]
-- [ ] CHK008 Is the output limit given to a request under a budget stated precisely (the smaller of its own and the budget left)? [Clarity, Spec §FR-005a]
-- [ ] CHK009 Is the content of the "tools withheld" event specified (iteration, budget left, numbers only)? [Clarity, Spec §FR-005, Key Entities]
+- [x] CHK006 Is "output limit" defined in terms of the providers' documented stop reasons? [Clarity, Spec §Assumptions]
+- [x] CHK007 Is "budget left" defined by a formula over reported output tokens? [Clarity, Spec §FR-004]
+- [x] CHK008 Is the output limit given to a request under a budget stated precisely (the smaller of its own and the budget left)? [Clarity, Spec §FR-005a]
+- [x] CHK009 Is the content of the "tools withheld" event specified (iteration, budget left, numbers only)? [Clarity, Spec §FR-005, Key Entities]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Are the loop rule (limit stop with tool calls) and the route rule (unparseable arguments) consistent about which code each produces? [Consistency, Spec §FR-002, §FR-003]
-- [ ] CHK011 Is the byte-identity promise (no budget set) consistent with the one stated code change for limit stops? [Consistency, Spec §FR-007]
-- [ ] CHK012 Do the Clarifications (sticky withholding after unreported usage) agree with User Story 2 scenario 5 and FR-005? [Consistency, Spec §Clarifications]
+- [x] CHK010 Are the loop rule (limit stop with tool calls) and the route rule (unparseable arguments) consistent about which code each produces? [Consistency, Spec §FR-002, §FR-003]
+- [x] CHK011 Is the byte-identity promise (no budget set) consistent with the one stated code change for limit stops? [Consistency, Spec §FR-007]
+- [x] CHK012 Do the Clarifications (sticky withholding after unreported usage) agree with User Story 2 scenario 5 and FR-005? [Consistency, Spec §Clarifications]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Is every success criterion expressed as a count or percentage that a test can measure? [Measurability, Spec §SC-001..SC-005]
-- [ ] CHK014 Is the named test (`ai.toolloop_truncated_code`) tied to the requirements it must cover? [Traceability, Spec §FR-009]
+- [x] CHK013 Is every success criterion expressed as a count or percentage that a test can measure? [Measurability, Spec §SC-001..SC-005]
+- [x] CHK014 Is the named test (`ai.toolloop_truncated_code`) tied to the requirements it must cover? [Traceability, Spec §FR-009]
 
 ## Scenario Coverage
 
-- [ ] CHK015 Are the non-limit stop cases (unparseable arguments with a normal stop) covered so the old codes stay? [Coverage, Spec §US1 scenario 4]
-- [ ] CHK016 Is the final turn without tools covered by the budget rules? [Coverage, Spec §Edge Cases, §FR-005a]
-- [ ] CHK017 Are saved (replayed) answers covered by the budget count? [Coverage, Spec §Edge Cases]
-- [ ] CHK018 Is a tool call in reply to a request that offered no tools addressed? [Coverage, Spec §FR-005]
+- [x] CHK015 Are the non-limit stop cases (unparseable arguments with a normal stop) covered so the old codes stay? [Coverage, Spec §US1 scenario 4]
+- [x] CHK016 Is the final turn without tools covered by the budget rules? [Coverage, Spec §Edge Cases, §FR-005a]
+- [x] CHK017 Are saved (replayed) answers covered by the budget count? [Coverage, Spec §Edge Cases]
+- [x] CHK018 Is a tool call in reply to a request that offered no tools addressed? [Coverage, Spec §FR-005]
 
 ## Edge Case Coverage
 
-- [ ] CHK019 Is a limit-stopped reply whose arguments still parse addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK020 Is a minimum call size of 0 with a budget set addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK021 Is the context-window stop treated the same as the output limit throughout? [Edge Case, Spec §FR-002, §FR-003]
+- [x] CHK019 Is a limit-stopped reply whose arguments still parse addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK020 Is a minimum call size of 0 with a budget set addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK021 Is the context-window stop treated the same as the output limit throughout? [Edge Case, Spec §FR-002, §FR-003]
 
 ## Non-Functional Requirements (offline, honesty, privacy)
 
-- [ ] CHK022 Does the spec forbid network, provider calls and spend in the test, and name the scripted inputs it uses? [Honesty, Spec §FR-009]
-- [ ] CHK023 Is a planted fault required, with what "caught" means? [Honesty, Spec §FR-009, §SC-005]
-- [ ] CHK024 Is the no-automatic-resend rule stated for the new codes? [Safety, Spec §FR-005b]
-- [ ] CHK025 Is the Qt-free requirement for the shared rule stated? [Constraint, Spec §FR-002]
+- [x] CHK022 Does the spec forbid network, provider calls and spend in the test, and name the scripted inputs it uses? [Honesty, Spec §FR-009]
+- [x] CHK023 Is a planted fault required, with what "caught" means? [Honesty, Spec §FR-009, §SC-005]
+- [x] CHK024 Is the no-automatic-resend rule stated for the new codes? [Safety, Spec §FR-005b]
+- [x] CHK025 Is the Qt-free requirement for the shared rule stated? [Constraint, Spec §FR-002]
 
 ## Dependencies & Assumptions
 
-- [ ] CHK026 Is the assumption that no current caller sets a budget stated, with its consequence for existing routes? [Assumption, Spec §Assumptions]
-- [ ] CHK027 Is it stated that stored records holding old codes are not rewritten? [Assumption, Spec §Edge Cases]
-- [ ] CHK028 Is it stated that no MCP tool, CLI command or schema literal is added? [Scope, Spec §Assumptions]
+- [x] CHK026 Is the assumption that no current caller sets a budget stated, with its consequence for existing routes? [Assumption, Spec §Assumptions]
+- [x] CHK027 Is it stated that stored records holding old codes are not rewritten? [Assumption, Spec §Edge Cases]
+- [x] CHK028 Is it stated that no MCP tool, CLI command or schema literal is added? [Scope, Spec §Assumptions]
 
 ## Notes
 

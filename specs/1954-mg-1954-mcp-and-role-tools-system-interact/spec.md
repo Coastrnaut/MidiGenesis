@@ -145,7 +145,7 @@ as other output-limit cuts, so counts and reports do not grow a new unknown clas
   byte as before, except the code change of FR-002/FR-003 for replies stopped at the output limit with tool calls or cut
   arguments.
 - **FR-008**: The record classifiers that file `tool.truncated` as "truncated" MUST file `tool.arguments_truncated` the
-  same way.
+  same way: the full-song record class ("truncated") and the role task's truncated fallback code.
 - **FR-009**: The test `ai.toolloop_truncated_code` MUST cover FR-001..FR-008 with scripted providers and fixed
   transport bytes only (no network, no provider call, no spend), and MUST include a planted run in which the classifier
   is reverted to the malformed code; the planted run MUST be reported as caught.
@@ -155,7 +155,8 @@ as other output-limit cuts, so counts and reports do not grow a new unknown clas
 - **Failure code `tool.arguments_truncated`**: kind limit exceeded; message names the output limit and the tool when known.
 - **Failure code `tool.budget_exhausted`**: kind limit exceeded; nothing was sent.
 - **Output budget settings**: budget (tokens, 0 = off) and minimum call size (tokens).
-- **Tools-withheld event**: a loop log entry with the iteration and the budget left; and a result flag.
+- **Tools-withheld event**: a loop log entry with the iteration and the budget left (numbers only, no prompt or reply
+  content); and a result flag.
 
 ## Success Criteria *(mandatory)*
 
