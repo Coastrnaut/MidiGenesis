@@ -119,8 +119,9 @@ version with the snapshot's content; the newer edit stays in the history and one
 
 ## Assumptions
 
-- "Only the oldest backup holds it" is expressed through the rotation planner's input, because this feature does not
-  cover discarding branches from the live song.
+- "Only the oldest backup holds it" is expressed through the rotation planner's input: the version is left out of the
+  live versions and out of the newer backups' version lists (every later backup also holds earlier versions). The live
+  song is not edited to remove a version, because this feature does not cover discarding branches.
 - Scheduler times are given by the test; the scheduler has no timer of its own.
 - The tests run offline with no provider.
 - MG-348 (pass) is the only predecessor.
