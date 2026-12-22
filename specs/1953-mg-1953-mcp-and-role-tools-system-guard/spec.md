@@ -101,7 +101,7 @@ model can fix it. As soon as a check reports the plan valid, the loop ends with 
   the default MUST be unchanged byte for byte.
 - **FR-005**: `midigenesis_mcp` MUST exit with code 0, within 15 seconds, when a reply cannot be written because the
   client closed the output pipe, also while its input stays open; it MUST NOT be killed by a broken-pipe signal.
-- **FR-006**: The plan loop MUST offer one read-only plan-check tool that runs the same checks as MGL validation (`midigenesis mgl validate`); a plan is valid exactly when that validation reports ok.
+- **FR-006**: The plan loop MUST offer exactly one read-only plan-check tool (no shell, file, network or code tool; it reads no files and changes nothing) that runs the same checks as MGL validation (`midigenesis mgl validate`); a plan is valid exactly when that validation reports ok.
 - **FR-007**: Every plan-check message MUST name its line number and its rule id, worded `line <n>: <rule>: <message>` (line 0 when unknown).
 - **FR-008**: The plan loop MUST end, without another provider request, after the turn in which a plan check reported
   the plan valid, returning that plan.
