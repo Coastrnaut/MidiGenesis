@@ -86,6 +86,9 @@ already keeps the credit; the whole-candidate promotion does not.
 
 ## Assumptions
 
+- MG-505 is the source of model-made candidates; the test stands one in directly with the same stored form (an
+  assistant version with a provider label), so the result does not depend on the revision-request path.
+
 - "Model credit" is the MG-378 provider label; "revision lineage" is the version history read by MG-3048.
 - The credit is recorded on the promoted version (Clarifications).
 - No metric rows; no GUI part (the studio's history view shows the label it is given).
