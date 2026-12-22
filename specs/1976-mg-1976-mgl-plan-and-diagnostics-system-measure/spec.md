@@ -19,6 +19,19 @@ own chords and section lengths. What is missing for this acceptance criterion:
 
 This feature closes both, without changing which plans are valid and without new default behaviour.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How does the cause appear in the lint JSON without breaking readers? → A: As one new optional key `cause` on
+  `lint.engine.precondition` findings only ("section_length" | "chords" | "other"); existing keys and their values stay,
+  so the lint JSON stays version 1 (readers ignore unknown keys, as the MG-3793 additions did).
+- Q: Does the AI plan flow or the studio start using engine cells? → A: No. Only the surfaces that already ask for engine
+  cells (CLI `--lint`, MCP `mgl.lint`) show the cause; the default lint and the AI flow are unchanged, so recorded runs
+  replay the same.
+- Q: How much extra time may the cause check add? → A: At most one extra engine run per refusing cell, and the whole
+  lint with engine cells on the planted plans stays within 2 seconds of the same lint without the cause check.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A section too short for its engine is flagged before compile (Priority: P1)
@@ -69,6 +82,8 @@ This feature closes both, without changing which plans are valid and without new
 - **FR-004**: Otherwise the cause is "other" and the message is today's.
 - **FR-005**: Lint without engine cells MUST be unchanged; rule names, codes, severities and the set of plans with errors
   MUST be unchanged.
+- **FR-007**: The cause MUST appear in JSON as an optional key `cause` on `lint.engine.precondition` findings only; other keys and the default lint, AI flow and studio stay unchanged.
+- **FR-008**: The cause check MUST add at most one engine run per refusing cell.
 - **FR-006**: The test MUST plant one plan per cause and show each is flagged by the lint alone, before any compile the
   person starts.
 
