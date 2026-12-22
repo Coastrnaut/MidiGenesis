@@ -1074,13 +1074,16 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         if (arm.route != "cli")
             return R::fail("factory.route_unavailable", "the " + arm.route + " route is not in the studio yet; nothing was sent");
         std::optional<qt::CliProgram> program;
+        std::optional<Error> offline;
         auto read = [&] {
             auto* wiring = win ? win->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
             auto route = wiring ? wiring->cliRoute() : nullptr;
+            if (route) offline = qt::offlineRefusal(route->offlineCheck());  // MG-4104
             if (route && route->connected() && route->program()) program = *route->program();
         };
         if (!win || QThread::currentThread() == win->thread()) read();
         else QMetaObject::invokeMethod(win, read, Qt::BlockingQueuedConnection);
+        if (offline) return R::fail(offline->code, offline->message);  // MG-4104: no program starts
         if (!program) return R::fail("factory.cli_missing", "Claude Code is not connected in the studio; connect it first. Nothing was sent");
         if (!ai::sameCliVersion(program->cliVersion, arm.cliVersion))
             return R::fail("factory.cli_version", "the arm names Claude Code " + arm.cliVersion + " but the connected program is " +

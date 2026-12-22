@@ -318,8 +318,17 @@ Status CliStudioRoute::withdrawAllConsent() {
     return save();
 }
 
+std::optional<Error> offlineRefusal(const std::function<bool()>& offline) {
+    if (!offline || !offline()) return std::nullopt;
+    return Error{"net.offline",
+                 "networking is off (offline mode), so Claude Code was not started and nothing was sent; to use it again choose "
+                 "Local only or Approved remote in Models > Network mode (changing a host or LAN server there also stores the "
+                 "mode shown)"};
+}
+
 Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
                                                const std::string& system, const std::string& user) const {
+    if (auto off = offlineRefusal(offline_)) return *off;  // MG-4104: before the preview
     if (!state_.chosen) return Error{"route.not_chosen", "Claude Code is not the chosen AI; nothing was prepared"};
     if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
     // No model id is built into the product (the CLI needs a full id, never an alias): the person enters it once.
@@ -436,6 +445,11 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         std::atomic<bool>& f;
         ~Done() { f = false; }
     } done{sending_};
+    if (auto off = offlineRefusal(offline_)) {  // MG-4104: a preview made before Offline was chosen starts nothing
+        out.decision.code = off->code;
+        out.decision.message = off->message;
+        return out;
+    }
     if (!state_.chosen || !program_) {
         out.decision.code = state_.chosen ? "cli.not_connected" : "route.not_chosen";
         out.decision.message = state_.chosen ? kCliNotConnectedText : "Claude Code is not the chosen AI; nothing was started";

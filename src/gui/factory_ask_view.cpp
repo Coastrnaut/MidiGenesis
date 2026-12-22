@@ -363,6 +363,7 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
         return env;
     }
     env.arm = [route]() -> Result<fac::Arm> {
+        if (auto off = qt::offlineRefusal(route->offlineCheck())) return Result<fac::Arm>::fail(off->code, off->message);  // MG-4104
         if (!route->connected() || !route->program())
             return Result<fac::Arm>::fail("factory.cli_missing", "Claude Code is chosen but not connected; nothing was planned");
         const auto& s = route->state().settings;
@@ -373,6 +374,7 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
     };
     env.resolve = [route](const fac::Arm& arm, const fs::path&) -> Result<std::unique_ptr<fac::Route>> {
         using R = Result<std::unique_ptr<fac::Route>>;
+        if (auto off = qt::offlineRefusal(route->offlineCheck())) return R::fail(off->code, off->message);  // MG-4104: no program starts
         if (arm.route != "cli" || !route->program()) return R::fail("factory.route_unavailable", "Claude Code is not connected");
         if (!ai::sameCliVersion(route->program()->cliVersion, arm.cliVersion))
             return R::fail("factory.cli_version", "Claude Code changed version since the plan; a new version is a new plan. Nothing was sent.");

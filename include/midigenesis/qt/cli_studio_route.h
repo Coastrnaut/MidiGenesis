@@ -119,6 +119,11 @@ public:
     bool ensureProgram();
     const std::optional<CliProgram>& program() const { return program_; }
     bool connected() const { return state_.chosen && program_.has_value(); }
+    // MG-4104: the studio's stored network mode. `offline` answers true while the person's stored mode is Offline; unset
+    // (the command line and tests without a studio) or a studio with no stored mode is not checked: the old route.
+    void setOfflineCheck(std::function<bool()> offline) { offline_ = std::move(offline); }
+    const std::function<bool()>& offlineCheck() const { return offline_; }
+    bool offlineChosen() const { return offline_ && offline_(); }
     // "Claude Code (subscription) <version>" when chosen and connected; the not-connected text when chosen without a
     // program; empty when not chosen.
     QString announcement() const;
@@ -193,7 +198,12 @@ private:
     std::atomic<bool> sending_{false};
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;
+    std::function<bool()> offline_;  // MG-4104
 };
+
+// MG-4104: the refusal while networking is off: net.offline, nothing prepared and no program started; the message says how
+// to go online again. Empty when `offline` is unset or answers false.
+std::optional<Error> offlineRefusal(const std::function<bool()>& offline);
 
 // The call record of one started attempt (schema mg.studio_cli_call/1, data-model.md). Names and hashes only.
 Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const mg::ai::UsageReading& reading,
