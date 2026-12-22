@@ -19,7 +19,7 @@ This feature adds the independent checks the acceptance asks for and records the
 
 - Q: Where is the independent call count taken? → A: a counting loopback provider under the budget layer (test only); the verdict compares it with the loop's providerCalls and the ledger's sent attempts.
 - Q: What is the "arm wait" when the arm does not resend? → A: the retry-after value of the 429, recorded on the attempt; the arm's next send on that provider is held until it has passed, measured on an injected clock.
-- Q: What does "no automatic resend" mean in settings terms? → A: a retry policy with maxRetries 0 (an existing valid setting); the default policy is unchanged.
+- Q: What does "no automatic resend" mean in settings terms? → A: a retry policy with maxRetries 0 (an existing valid setting) plus a new hold option, off by default; the default policy and maxRetries 0 without the option are unchanged.
 - Q: What does the reservation bound cover at the ceiling? → A: limit requests without the final turn, limit + 1 with it; a plan larger than the role's share is refused before sending.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -72,9 +72,9 @@ An arm that runs with "no automatic resend" sends a request and gets 429 with a 
 - **FR-001**: A ceiling verdict MUST compare the loop's reported calls, an independent count of calls that reached the transport, the final-turn outcome and the role's reserved requests, and fail when they disagree or the final turn is not text-only or the declared stop.
 - **FR-002**: The final turn MUST be sent only when the caller authorized it beforehand; otherwise the run ends with the declared stop.
 - **FR-003**: Each attempt MUST record the wait the arm took after a 429, taken from the provider's retry-after value, as a separate field from the pacing wait.
-- **FR-004**: An arm policy with no automatic resend (maxRetries 0) MUST send nothing more after a 429, keep the attempt as sent, and hold its next send on that provider until the recorded wait has passed on the injected clock.
+- **FR-004**: An arm policy with no automatic resend (maxRetries 0) MUST send nothing more after a 429 and keep the attempt as sent. When the arm also sets the hold option (off by default), its next send on that provider MUST wait until the recorded wait has passed on the injected clock; without the option, maxRetries 0 behaves exactly as today.
 - **FR-005**: A 429 MUST never cause a key rollover.
-- **FR-006**: Defaults are unchanged; tests use loopback or scripted providers only.
+- **FR-006**: Defaults are unchanged; tests use loopback or scripted providers only, and their results never count as real-model results.
 
 ### Key Entities
 
@@ -90,4 +90,5 @@ An arm that runs with "no automatic resend" sends a request and gets 429 with a 
 ## Assumptions
 
 - "Rate-header wait" is the retry-after value of the 429 reply; proactive pacing from the rate-limit headers of successful replies is MG-1369 (same group). The no-resend arm policy is an existing setting (a retry policy with no kinds).
+- No new send path: the change only counts, records and delays requests the caller already consented to; consent before the first call and the no-silent-fallback or switch rule are unchanged (a 429 never moves to another key or provider).
 - About 2.5 hours. No metric registry rows; nothing the CHART reads. No GUI part.
