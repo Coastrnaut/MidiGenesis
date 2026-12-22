@@ -65,7 +65,8 @@ with no proposal gives none; a planted reverted announcement (empty) is caught.
 
 - A role configured offline whose latest proposal came from a provider: the line says the role now runs offline and nothing
   will be sent for it.
-- Model labels are shown as recorded; an empty model reads "no model recorded".
+- Model labels are shown as recorded; an empty model reads "no model recorded"; a scripted-mock side reads
+  "<profile> (<model>, scripted mock)"; an offline side reads "offline".
 - No line ever includes request text, keys or provider replies.
 
 ## Requirements *(mandatory)*
@@ -97,5 +98,7 @@ with no proposal gives none; a planted reverted announcement (empty) is caught.
 
 ## Assumptions
 
-- The studio screen showing the announcement (src/gui) is a split for slot 8; this feature delivers the text it shows.
+- The studio screen showing the announcement is a split for the studio window slot; this feature delivers the text it shows.
+- A role's configuration records a provider profile and a model but no scripted-mock flag, so the announcement (FR-003)
+  compares profile and model only; the proposal's side still says "scripted mock" when it was one.
 - The revision request's existing records, payload and consent gate are unchanged.
