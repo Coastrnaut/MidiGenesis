@@ -370,6 +370,7 @@ backlog.mg_3823.ac01_album_stage_command	same test, same sources, runs in test-r
 backlog.mg_3824.ac01_album_stage_planted_cases	same test, same sources, runs in test-release	yes
 backlog.mg_3826.ac01_album_slot_fields	same test, same sources, runs in test-release	yes
 backlog.r8_026.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_029.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_080.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_082.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_094.ac01	same test, same sources, runs in test-release	yes
