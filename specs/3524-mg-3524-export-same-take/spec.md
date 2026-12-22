@@ -10,6 +10,15 @@
 
 **Ledger scope**: After the 1000 features in order. MG-2119 AC-4 protects one file. The resend part is MG-2570. Predecessor MG-2119 (pending; this feature touches the pair, not the single-file write, so it does not wait on it: divergence note). Started under owner decision 323.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Should a failed report save also delete the old report, so the folder holds a new MIDI and no report? → A: No. A kill cannot run any clean-up, so the design must not need one; the take names make the mixed pair findable, and the export's error says the report was not saved (reversible lead decision, autonomous run).
+- Q: Is the reader a new command or part of import? → A: A new read-only command `studio export verify --file F` (needs no song); import is unchanged, so no existing import output moves (FR-005).
+- Q: Which options enter the take hash? → A: Format `mid`, the version's content hash, and the settings that change the MIDI bytes: `--song-marks`, `--exclude-muted`, `--ai-provenance` (and whether a mark was written), `--licence` text; each as `name=value` lines in a fixed order (FR-001).
+- Q: Where in the MIDI does the take text go? → A: One text meta event (type 0x01) at tick 0 at the front of the first track, the same place the AI mark uses; text `MidiGenesis take <64 lowercase hex>` (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each file of the pair names the take (Priority: P1)
