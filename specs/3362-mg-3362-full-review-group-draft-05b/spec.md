@@ -29,6 +29,19 @@ The draft's three rows map as follows:
 - off-target fields stay unchanged, and a planted tempo control fails: US2 scenario 2;
 - the inert control is caught: US2 scenario 1.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous spec-ahead run).
+
+- Q: Which seeds does the default design use? → A: eight consecutive seeds starting at 20261203, the project's experiment seed
+  base, listed in the report.
+- Q: What does the `energy` control set? → A: every section's energy, set to the setting value (0, 0.25, 0.5, 0.75, 1).
+  Complexity is applied through the wizard dial with Creativity held at 0.5.
+- Q: When is a control `weak` rather than `inert`? → A: `weak` means the target moves in at least one cell, but the median rho
+  is below 0.8 (with at least 12 defined cells). `inert` means it never moves.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each steering control moves its target (Priority: P1)
@@ -96,7 +109,8 @@ The sweep fails a control that does nothing, and a control that moves a field it
     or `undetermined`), and for off_target the field and settings that moved.
 
   The default design is 5 x 8 x 3, with the presets named in the plan.
-- **FR-003**: The threshold MUST be rho >= 0.8 on the median over the cells. `inert` means the target is identical at every
+- **FR-003**: The threshold MUST be rho >= 0.8 on the median over the cells. `weak` means the target moves somewhere, but the
+  median is below 0.8. `inert` means the target is identical at every
   setting in every cell. `off_target` means any off-target field differs between settings in any cell. It takes precedence
   over the other verdicts.
 - **FR-004**: The exit code MUST be 0 when every swept control is `responsive`, and 5 (validation) otherwise. The report is
