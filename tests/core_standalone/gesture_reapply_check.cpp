@@ -15,6 +15,8 @@
 
 namespace {
 using namespace mg::ws;
+using mg::Error;
+using mg::Result;
 bool quiet = false;  // planted runs expect failures; keep their messages out of the log
 
 mg::Composition seed() {
@@ -204,10 +206,27 @@ int headMovesAfterPreview(const Reapplier& f) {
     return 0;
 }
 
+int planStaysDetached(const Reapplier& f) {
+    Fixture x;
+    CHECK(x.make());
+    // The base carries an attached plan (as MGL compile writes it).
+    mg::mgl::Project project;
+    project.score = x.me->score();
+    auto attached = attachPlan(x.me->head().envelope, project);
+    CHECK(attached.ok());
+    CHECK(x.me->commitEnvelope(attached.value(), ChangeKind::MglCompile, x.me->token(), "compile").ok());
+    x.base = x.me->head();
+    CHECK(x.other->refresh().ok() && x.other->edit(transposed(x.other->score(), 1, 0), "nudge").ok());
+    auto r = f.reapply(*x.me, x.base, transposed(x.base.envelope.score, 2, 3), "lift");
+    CHECK(r.ok() && r->commit.has_value());
+    CHECK(x.me->head().envelope.planState == PlanState::Detached && x.me->head().envelope.plan.has_value());
+    return 0;
+}
+
 int ac01(const Reapplier& f) {
     int fails = 0;
     for (const auto& part : {listingAndCleanReapply, clashStoresNothing, lockedClash, nothingToReapply, readOnlyAndForeignBase,
-                             headMovesAfterPreview})
+                             headMovesAfterPreview, planStaysDetached})
         fails += part(f);
     return fails;
 }
@@ -257,7 +276,7 @@ MG_TEST_MAIN_ARGS(gesture_reapply_check, int argc, char** argv) {
                          plantedFails);
             return 1;
         }
-        std::printf("backlog.r8_167.ac01: OK (6 groups; planted MG-327 behaviour refused in %d of 6 groups)\n", plantedFails);
+        std::printf("backlog.r8_167.ac01: OK (7 groups; planted MG-327 behaviour refused in %d of 7 groups)\n", plantedFails);
         return 0;
     }
     if (part == "ac02") {

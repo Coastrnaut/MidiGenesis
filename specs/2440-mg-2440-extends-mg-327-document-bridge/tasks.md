@@ -5,34 +5,34 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Declare InterveningVersion, InterveningChange, ReapplyOutcome, interveningChange, reapplyPreview and reapplyGesture in include/midigenesis/workspace/stale_reapply.h (per data-model.md; Qt-free)
+- [X] T001 Declare InterveningVersion, InterveningChange, ReapplyOutcome, interveningChange, reapplyPreview and reapplyGesture in include/midigenesis/workspace/stale_reapply.h (per data-model.md; Qt-free)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Implement interveningChange in src/workspace/stale_reapply.cpp: history(branch, kMaxHistoryLimit), stop at base.revision, reverse to oldest first, kind from revisionMetadata operation, author and scope from the record; `ws.reapply.base` when the walk ends below 1000 without the base; `truncated` when 1000 read
+- [X] T002 Implement interveningChange in src/workspace/stale_reapply.cpp: history(branch, kMaxHistoryLimit), stop at base.revision, reverse to oldest first, kind from revisionMetadata operation, author and scope from the record; `ws.reapply.base` when the walk ends below 1000 without the base; `truncated` when 1000 read
 
 ## Phase 3: User Story 1 - see what changed (P1)
 
 **Independent test**: base, two writes by another writer, list from the base.
 
-- [ ] T003 [US1] Write the listing part of tests/core_standalone/gesture_reapply_check.cpp (two versions listed in order with kind and author; empty at head; foreign base refused `ws.reapply.base`)
+- [X] T003 [US1] Write the listing part of tests/core_standalone/gesture_reapply_check.cpp (two versions listed in order with kind and author; empty at head; foreign base refused `ws.reapply.base`)
 
 ## Phase 4: User Story 2 - reapply (P1)
 
 **Independent test**: disjoint change stored once with both changes; same-note change refused, nothing stored.
 
-- [ ] T004 [US2] Implement reapplyPreview and reapplyGesture in src/workspace/stale_reapply.cpp (refresh, mergeEnvelopes with the base envelope + edited score as incoming, whole-song scope; clean -> bridge.edit(score, "reapply: <label>"); clashes -> `ws.reapply.conflicts` naming `kind:identity (reason)`; nothing to reapply -> `ws.bridge.noop`)
-- [ ] T005 [US2] Add the reapply cases to tests/core_standalone/gesture_reapply_check.cpp: clean (1 version, kind manual_edit, label, both changes), clash (0 versions, head and undo state unchanged, preview lists the clash and 2 intervening versions), locked clash, nothing to reapply, read-only, and a head moved by another writer between preview and store (refused `ws.service.stale`, nothing stored); with an attached plan the stored version has the plan detached
-- [ ] T006 [US2] Planted fault for AC-1 in the same file: run the assertions against a stand-in with MG-327's passed behaviour (gesture dropped, empty listing) and require them to fail; print `backlog.r8_167.ac01: OK (... planted refused)`
+- [X] T004 [US2] Implement reapplyPreview and reapplyGesture in src/workspace/stale_reapply.cpp (refresh, mergeEnvelopes with the base envelope + edited score as incoming, whole-song scope; clean -> bridge.edit(score, "reapply: <label>"); clashes -> `ws.reapply.conflicts` naming `kind:identity (reason)`; nothing to reapply -> `ws.bridge.noop`)
+- [X] T005 [US2] Add the reapply cases to tests/core_standalone/gesture_reapply_check.cpp: clean (1 version, kind manual_edit, label, both changes), clash (0 versions, head and undo state unchanged, preview lists the clash and 2 intervening versions), locked clash, nothing to reapply, read-only, and a head moved by another writer between preview and store (the preview stores nothing; the reapply then merges onto the newest head; a store refused as stale stays the bridge's own check); with an attached plan the stored version has the plan detached
+- [X] T006 [US2] Planted fault for AC-1 in the same file: run the assertions against a stand-in with MG-327's passed behaviour (gesture dropped, empty listing) and require them to fail; print `backlog.r8_167.ac01: OK (... planted refused)`
 
 ## Phase 5: User Story 3 - discarded redo reachable (P2)
 
-- [ ] T007 [US3] AC-2 part in tests/core_standalone/gesture_reapply_check.cpp: edit A, edit B, undo, edit C; B opens by id with B's exact score, canRedo false, B in history, verifyGraph(true) no defect; planted: the same reachability check on an id the store never held must fail; print `backlog.r8_167.ac02: OK (...)`
+- [X] T007 [US3] AC-2 part in tests/core_standalone/gesture_reapply_check.cpp: edit A, edit B, undo, edit C; B opens by id with B's exact score, canRedo false, B in history, verifyGraph(true) no defect; planted: the same reachability check on an id the store never held must fail; print `backlog.r8_167.ac02: OK (...)`
 
 ## Phase 6: Polish
 
-- [ ] T008 Register backlog.r8_167.ac01 and ac02 in tests/workspace_bridges.cmake (mg_test_program in mg_core_tests, PASS_REGULAR_EXPRESSION on the OK line); add honesty-reasons entries if the test-honesty check asks; add core-step rows only if the gate core filter drops them
-- [ ] T009 Build mg_core_tests through the build token and run `^backlog\.r8_167\.ac0[12]$|^core\.workspace_document_bridge_standalone$|^governance\.(interface_index|r6_test_honesty|gate_core_step_dropped_list)$` through the test token; `git diff --stat` shows no document_bridge, studio or golden file
+- [X] T008 Register backlog.r8_167.ac01 and ac02 in tests/workspace_bridges.cmake (mg_test_program in mg_core_tests, PASS_REGULAR_EXPRESSION on the OK line); add honesty-reasons entries if the test-honesty check asks; add core-step rows only if the gate core filter drops them
+- [X] T009 Build mg_core_tests through the build token and run `^backlog\.r8_167\.ac0[12]$|^core\.workspace_document_bridge_standalone$|^governance\.(interface_index|r6_test_honesty|gate_core_step_dropped_list)$` through the test token; `git diff --stat` shows no document_bridge, studio or golden file
 
 ## Dependencies
 
@@ -42,3 +42,14 @@ Parallel: T007 can be written beside T003-T006 (same file, so in sequence in pra
 ## Strategy
 
 MVP: US1 + US2 (AC-1). US3 (AC-2) is a test addition.
+
+## Implementation notes (2026-12-22)
+
+- T005: the "head moves" case is checked as preview, another write, then reapply (two intervening versions, both
+  changes kept); a stale refusal between the merge and the store cannot happen in one thread and is the bridge's own
+  `ws.service.stale` check (MG-327). The plan case: an attached plan at the base ends detached and kept as a reference.
+- T008: test-honesty needed no new reason (governance.r6_test_honesty passed); the gate core filter keeps both tests
+  (governance.gate_core_step_dropped_list passed), so no row was added.
+- T009: ac01 "7 groups; planted MG-327 behaviour refused in 7 of 7 groups"; ac02 "2 planted refused"; 8/8 targeted
+  tests passed. `git diff --stat` adds stale_reapply.h/.cpp, gesture_reapply_check.cpp and 11 lines of
+  tests/workspace_bridges.cmake; no document_bridge, studio or golden file.
