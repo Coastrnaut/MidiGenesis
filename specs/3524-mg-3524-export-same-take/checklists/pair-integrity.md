@@ -8,8 +8,8 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 
 ## Requirement Completeness
 
-- [x] CHK001 - Are the inputs of the take hash listed completely and in a fixed order? [Completeness, Spec §FR-001, Clarifications]
-- [x] CHK002 - Is the exact text and place of the take in the MIDI specified? [Completeness, Spec §FR-002]
+- [x] CHK001 - Is the take hash defined completely (what it is computed from)? [Completeness, Spec §FR-001, Clarifications]
+- [x] CHK002 - Is it specified how the MIDI names its take without changing its bytes? [Completeness, Spec §FR-002, FR-003]
 - [x] CHK003 - Are the report fields that name the take and the MIDI hash specified? [Completeness, Spec §FR-002]
 - [x] CHK004 - Are every verdict of the reader and its exit code defined? [Completeness, Spec §FR-005, contract]
 - [x] CHK005 - Is the test-only report-save fault defined, with the statement that no product host sets it? [Completeness, Spec §FR-007]
@@ -23,13 +23,13 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 ## Requirement Consistency
 
 - [x] CHK009 - Is the byte-identity of exports without --export-report consistent between FR-003, SC-003 and US1 scenario 3? [Consistency]
-- [x] CHK010 - Do the edge cases (unmarked report, two takes) agree with the verdict table of the contract? [Consistency, Spec §Edge Cases]
+- [x] CHK010 - Do the edge cases (unmarked report, not a MIDI file) agree with the verdict table of the contract? [Consistency, Spec §Edge Cases]
 
 ## Acceptance Criteria and Coverage
 
 - [x] CHK011 - Does each cut point have a stated expected folder state (old, refused, new)? [Measurability, Spec §SC-001]
 - [x] CHK012 - Are both planted mismatch kinds (old report, edited MIDI) covered? [Coverage, Spec §US3, SC-002]
-- [x] CHK013 - Are the cases with nothing to compare (no report, unmarked MIDI) covered and stated as not refusals? [Edge Case, Spec §US3 scenario 3]
+- [x] CHK013 - Are the cases with nothing to compare (no report, unmarked report) covered and stated as not refusals? [Edge Case, Spec §US3 scenario 3, Edge Cases]
 - [x] CHK014 - Are parse and I/O failures of the reader given exit classes? [Edge Case, Spec §Edge Cases]
 
 ## Constraints, Dependencies and Scope
@@ -41,5 +41,5 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 
 ## Notes
 
-- Review 2026-12-21: 18/18 met by the spec, clarifications and contract (CHK010: the unmarked-report and two-takes cases are in both the edge cases and the contract table).
+- Review 2026-12-21: 18/18 met by the spec, clarifications and contract (CHK010: the unmarked-report and not-a-MIDI cases are in both the edge cases and the contract table). Re-reviewed after the analyze change (content-hash take): still 18/18.
 - `/speckit-implement` reads this state; it does not change the markers.

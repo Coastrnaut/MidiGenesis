@@ -16,24 +16,25 @@
 
 - Q: Should a failed report save also delete the old report, so the folder holds a new MIDI and no report? → A: No. A kill cannot run any clean-up, so the design must not need one; the take names make the mixed pair findable, and the export's error says the report was not saved (reversible lead decision, autonomous run).
 - Q: Is the reader a new command or part of import? → A: A new read-only command `studio export verify --file F` (needs no song); import is unchanged, so no existing import output moves (FR-005).
-- Q: Which options enter the take hash? → A: Format `mid`, the version's content hash, and the settings that change the MIDI bytes: `--song-marks`, `--exclude-muted`, `--ai-provenance` (and whether a mark was written), `--licence` text; each as `name=value` lines in a fixed order (FR-001).
-- Q: Where in the MIDI does the take text go? → A: One text meta event (type 0x01) at tick 0 at the front of the first track, the same place the AI mark uses; text `MidiGenesis take <64 lowercase hex>` (FR-002).
+- Q: Which options enter the take hash? → A: Superseded by the analyze answer below: the take is the sha256 of the MIDI bytes as written, so every option that changes the bytes is in it by construction (FR-001).
+- Q: Where in the MIDI does the take text go? → A: Superseded by the analyze answer below: nowhere; the MIDI names its take by its own content (FR-002).
+- Q (analyze 2026-12-21): May --export-report add a take text to song.mid? → A: No. MG-1532 (gated) promises the report never changes the MIDI file, and its test compares the bytes; so song.mid is named by its content hash (sha256 of its bytes, which every reader can compute) and the report records that hash as `take_sha256`. Reversible lead decision.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each file of the pair names the take (Priority: P1)
 
-A person exports a song as MIDI with its export report (`studio export --format mid --export-report`). The MIDI file carries one text line naming the take's hash, and the report names the same take hash and the sha256 of the MIDI file it describes. A reader can tell from the two files alone whether they belong together.
+A person exports a song as MIDI with its export report (`studio export --format mid --export-report`). The MIDI file is named by its own content (the sha256 of its bytes, the take hash), and the report names that take hash. A reader can tell from the two files alone whether they belong together.
 
 **Why this priority**: AC-1's second half; without a take name in both files a mixed pair cannot be found.
 
-**Independent Test**: Export twice with different settings into two folders; each MIDI's take text equals its report's take, and the report's MIDI hash equals the file's sha256.
+**Independent Test**: Export twice with different settings into two folders; each report's take equals the sha256 of the MIDI beside it.
 
 **Acceptance Scenarios**:
 
-1. **Given** a project, **When** `studio export --format mid --export-report --out D` runs, **Then** song.mid holds one text event `MidiGenesis take <64 hex>` and song.mid.export_report.json holds `take_sha256` equal to it and `midi_sha256` equal to the sha256 of song.mid.
+1. **Given** a project, **When** `studio export --format mid --export-report --out D` runs, **Then** song.mid.export_report.json holds `take_sha256` equal to the sha256 of song.mid (64 lowercase hex).
 2. **Given** the same version and the same options, **When** the export runs again into another folder, **Then** the take hash is the same; **Given** another version or another option, **Then** it differs.
-3. **Given** an export without `--export-report`, **When** it runs, **Then** song.mid is byte-identical to the file the product wrote before this feature (no take text).
+3. **Given** any export, with or without `--export-report`, **When** it runs, **Then** song.mid is byte-identical to the file the product wrote before this feature.
 
 ---
 
@@ -64,13 +65,12 @@ A person (or a script) copies an older report next to a newer MIDI. Opening the 
 **Acceptance Scenarios**:
 
 1. **Given** song.mid from take B and song.mid.export_report.json from take A, **When** `studio export verify --file song.mid` runs, **Then** it exits 5 with `studio.validation.export_pair_mixed` and the result names `midi_take` B, `report_take` A.
-2. **Given** a report whose `midi_sha256` does not match the MIDI (a MIDI edited after export), **When** the reader runs, **Then** it refuses the pair the same way.
-3. **Given** a MIDI with no take text or no report beside it, **When** the reader runs, **Then** it answers exit 0 with `pair` = `unmarked` or `no_report` (nothing to compare; not a refusal).
+2. **Given** a MIDI edited after export (one byte changed), **When** the reader runs, **Then** it refuses the pair the same way.
+3. **Given** a MIDI with no report beside it, **When** the reader runs, **Then** it answers exit 0 with `pair` = `no_report` (nothing to compare; not a refusal).
 
 ### Edge Cases
 
 - A report from before this feature (no `take_sha256`): `pair` = `unmarked_report`, exit 0 with a warning; it is never reported as matching.
-- Two take texts in one MIDI: refused as mixed (`studio.validation.export_pair_mixed`, reason `two_takes`).
 - A file that is not a MIDI file: exit 4 `studio.parse.midi`. A report that is not JSON: exit 4 `studio.parse.export_report`.
 - A missing `--file`: exit 2. A missing file: exit 3 `studio.io.file`.
 - MusicXML and package exports: unchanged; they are out of scope (the package has its own bundle manifest).
@@ -80,12 +80,12 @@ A person (or a script) copies an older report next to a newer MIDI. Opening the 
 
 ### Functional Requirements
 
-- **FR-001**: The take hash MUST be the sha256 of a fixed text built from the exported version's content hash, the format and every export option that changes the MIDI bytes (song marks, exclude muted, AI provenance, licence), so the same version and options always give the same take.
-- **FR-002**: With `--export-report`, the MIDI export MUST write one text meta event `MidiGenesis take <take hash>` at tick 0 of the first track, and the report MUST hold `take_sha256` (the take hash) and `midi_sha256` (the sha256 of the written MIDI bytes).
-- **FR-003**: Without `--export-report` the MIDI bytes MUST stay byte-identical to the current output.
+- **FR-001**: The take hash MUST be the sha256 of the MIDI bytes as written (64 lowercase hex), so the same version and options always give the same take and any change of version or option that changes the bytes gives another.
+- **FR-002**: With `--export-report`, the report MUST hold `take_sha256` (the take hash of the song.mid written in the same export); the MIDI bytes are not changed.
+- **FR-003**: With and without `--export-report` the MIDI bytes MUST stay byte-identical to the current output (MG-1532's promise).
 - **FR-004**: The export MUST write the MIDI first and the report second, each with the existing atomic save; a planted failure of the report save MUST leave the new MIDI and the old report in place, so the reader refuses the pair.
-- **FR-005**: A new command `studio export verify --file F` MUST read the MIDI F and the report F + `.export_report.json` beside it and answer `pair` = `same_take` (exit 0), `no_report`, `unmarked`, `unmarked_report` (exit 0), or refuse with exit 5 `studio.validation.export_pair_mixed` when the takes differ, the MIDI holds two take texts, or `midi_sha256` differs from the file.
-- **FR-006**: The result MUST name `midi_take`, `report_take`, `midi_sha256` (actual) and `report_midi_sha256` so a person can see why.
+- **FR-005**: A new command `studio export verify --file F` MUST read the MIDI F and the report F + `.export_report.json` beside it and answer `pair` = `same_take`, `no_report` or `unmarked_report` (exit 0), or refuse with exit 5 `studio.validation.export_pair_mixed` (reason `take_differs`) when the report's take is not the sha256 of F.
+- **FR-006**: The result MUST name `midi_take` (the sha256 of F) and `report_take` (or null) so a person can see why.
 - **FR-007**: The test-only export fault switch MUST gain a report-save step; no product host sets it.
 - **FR-008**: Tests MUST plant the cut through the fault switch and the mixed pair by copying files, never by killing processes.
 
@@ -100,11 +100,11 @@ A person (or a script) copies an older report next to a newer MIDI. Opening the 
 
 - **SC-001**: For the 3 cut points (before the MIDI, between the files, after both) the folder is old pair, refused pair, new pair: 3 of 3 cases as stated, 0 accepted mixed pairs.
 - **SC-002**: A planted mixed pair (old report, new MIDI) and a planted edited MIDI are refused: 2 of 2.
-- **SC-003**: Exports without `--export-report` are byte-identical to the previous product (the existing export goldens and tests pass unchanged).
+- **SC-003**: MIDI exports with and without `--export-report` are byte-identical to the previous product (the existing export goldens and tests, MG-1532's byte comparison included, pass unchanged).
 - **SC-004**: The same version and options exported twice give the same take; a changed option gives another (2 of 2).
 
 ## Assumptions
 
 - "Data" of the MIDI is its export report (MG-1532); the export manifest (MG-1282) already names every file's sha256 and is written last.
 - The verify command is offline and read-only; it writes nothing.
-- Exports of a pair made before this feature have no take; the reader reports them as unmarked, never as matching.
+- Reports made before this feature have no take; the reader reports them as unmarked_report, never as matching.

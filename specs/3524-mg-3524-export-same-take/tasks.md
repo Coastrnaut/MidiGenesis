@@ -10,7 +10,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add the core take module: `takeHash(TakeInputs)` (sha256 of the research R2 text, 64 lowercase hex), `addTakeToSmf(SmfFile&, hash)` (one text meta event 0x01 at tick 0 at the front of track 1, bytes `MidiGenesis take <hash>`), `takesInSmf(bytes)` (all take texts) and `judgePair(midiBytes, reportJson)` (verdicts same_take, no_report, unmarked, unmarked_report, mixed with reason take_differs, midi_hash_differs, two_takes) in include/midigenesis/export/export_take.h and src/export/export_take.cpp
+- [ ] T002 Add the core take module: `takeHash(midiBytes)` (sha256, 64 lowercase hex) and `judgePair(midiBytes, report or none)` (verdicts same_take, no_report, unmarked_report, mixed with reason take_differs) in include/midigenesis/export/export_take.h and src/export/export_take.cpp
 - [ ] T003 Add the trailing test-only member `reportSave` to `Host::ExportFaults` in src/cli/studio/studio_core.h (no product host sets it)
 
 ## Phase 3: User Story 1 - each file names the take (P1)
@@ -18,8 +18,8 @@
 Goal: with --export-report both files name the same take; without it the MIDI is unchanged.
 Independent test: export check mode ac01 part 1.
 
-- [ ] T004 [US1] In src/cli/studio/studio_album_export.cpp, when the format is mid and --export-report is given, compute the take from the version's content hash and the MIDI options, add the take text before the bytes are written, and add `take_sha256` and `midi_sha256` to the report; exports without --export-report unchanged
-- [ ] T005 [US1] Write tests/cli/studio/export/export_take_check.cpp mode ac01 part 1: take in MIDI equals report take, midi_sha256 equals file sha256, same inputs give same take in another folder, a changed option (song marks) gives another take, an export without --export-report has no take text and the same bytes as before
+- [ ] T004 [US1] In src/cli/studio/studio_album_export.cpp, when the format is mid and --export-report is given, add `take_sha256` (the take hash of the bytes just written) to the report; the MIDI bytes unchanged
+- [ ] T005 [US1] Write tests/cli/studio/export/export_take_check.cpp mode ac01 part 1: report take equals the file's sha256, same inputs give the same take in another folder, a changed option (song marks) gives another take, the MIDI with --export-report has the same bytes as without
 
 ## Phase 4: User Story 2 - a cut between the files is never a good pair (P1)
 
@@ -35,13 +35,13 @@ Goal: `studio export verify --file F` refuses a mixed pair.
 Independent test: export check mode ac02.
 
 - [ ] T008 [US3] Add the songless read-only command row `export verify` (exits 0,1,2,3,4,5; result fields pair, midi_take, report_take, midi_sha256, report_midi_sha256, report) with params and output schemas and two catalog examples in src/cli/studio/studio_album_export.cpp
-- [ ] T009 [US3] Write mode ac02 in tests/cli/studio/export/export_take_check.cpp: old report copied beside a new MIDI refused (reason take_differs), a MIDI with one byte of a note changed refused (midi_hash_differs), no report gives no_report, an unmarked MIDI gives unmarked, a report without take_sha256 gives unmarked_report, a non-MIDI file exit 4, missing --file exit 2, missing file exit 3
+- [ ] T009 [US3] Write mode ac02 in tests/cli/studio/export/export_take_check.cpp: old report copied beside a new MIDI refused (reason take_differs), a MIDI with one byte of a note changed refused (take_differs), no report gives no_report, a report without take_sha256 gives unmarked_report, a report that is not JSON exit 4, a non-MIDI file exit 4, missing --file exit 2, missing file exit 3
 - [ ] T010 [US3] Register the program and the tests backlog.mg3524.ac01 and backlog.mg3524.ac02 in tests/core/CMakeLists.txt
 
 ## Phase 6: Polish
 
 - [ ] T011 Update shared readers: tests/cli/studio/parity/parity-map.json (`export verify`, cli_only), docs/cli/README.md row, regenerated command catalog, CLI reference and interface index (0 defects)
-- [ ] T012 Build the touched targets, run `^backlog\.mg3524\.` and the export area tests (`r6_studio_album_export|export|cli\.studio`), plant the fault (the check against a build without the take must fail) and record the results in RESUME.md
+- [ ] T012 Build the touched targets, run `^backlog\.mg3524\.` and the export area tests (`r6_studio_album_export|export|cli\.studio`), plant the fault (the check against the gated drop binary, which has no take, must fail) and record the results in RESUME.md
 
 ## Dependencies
 
