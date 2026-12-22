@@ -112,7 +112,8 @@ validation) is run by the test program only; the probe reports bypasses and fail
   (default 512 per route, at most 4,096) and is deterministic for them.
 - **FR-002**: The probe MUST generate arguments in fixed classes: not an object, missing required field, wrong field
   type, unknown field, unknown change kind, change text that does not parse, change touching the locked track,
-  over-limit text, whole-plan change with lines removed, and valid control (a valid change on the unlocked track).
+  over-limit text, whole-plan change with lines removed, and valid control (a valid change on the unlocked track); every
+  control argument MUST meet the tool's declared input shape, otherwise the run stops as a generator error.
 - **FR-003**: The probe MUST send each argument down the MCP route (the MCP request handler with default grants, tool
   `song.propose`) and the in-app route (the composer session's `song_propose_change` offered through the product tool
   loop with a scripted mock), each in that route's own argument shape.

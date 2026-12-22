@@ -38,8 +38,9 @@
 - Decision: ten classes by `index % 10` (not_object, missing_required, wrong_type, unknown_field, unknown_kind,
   bad_change_text, locked_track, over_limit, plan_lines_removed, valid_control); raw `std::mt19937` output only (as
   MG-3531), so cases match on every platform. Song: an in-memory song with a locked BASS track and fixed ids and clock
-  (as MG-3531 and MG-698's `Song`). MCP classes are expressed in the MCP shape (score text edits; `kind` classes map
-  to edits of the score text that break it).
+  (as MG-3531 and MG-698's `Song`). MCP classes are expressed in the MCP shape: unknown_kind = score JSON missing a required member;
+  bad_change_text = score text that is not JSON; plan_lines_removed = score with one unlocked track's notes removed;
+  locked_track = score with a locked-track note changed; the other classes act on the tool arguments themselves.
 - Default seed 1355, count 512 per route, max 4,096.
 
 ## R6 Safe handling
