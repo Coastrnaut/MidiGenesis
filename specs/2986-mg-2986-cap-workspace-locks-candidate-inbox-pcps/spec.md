@@ -60,6 +60,7 @@ is stored; the attempt is still waiting for its result.
 - An alternate without a fallback main result is refused: the alternate exists only beside a native fallback.
 - An alternate identical to the main result is still kept (the person sees both carry the same version).
 - The alternate's own provenance must fit the existing provenance size limit after the link is added; otherwise refused.
+- A landing marked native fallback without an alternate gets only `source: native_fallback` on its candidate.
 - A caller that already sets the link keys in its provenance is refused (the journal writes the links itself).
 
 ## Requirements *(mandatory)*
@@ -72,8 +73,8 @@ is stored; the attempt is still waiting for its result.
 - **FR-002**: With an alternate, the journal MUST store, in one transaction, two candidates and two pending proposals of
   the same attempt; the main candidate's provenance gets `source: native_fallback` and `alternate: <alternate id>`,
   the alternate's gets `source: provider` and `alternate_of: <main id>`.
-- **FR-003**: The alternate MUST pass every check the main result passes (valid version, locked material unchanged,
-  heard-as-before); any failure refuses the whole landing with nothing stored.
+- **FR-003**: The alternate MUST pass every check the main result passes (a valid complete version, the base's locks
+  unchanged, locked material unchanged, heard-as-before); any failure refuses the whole landing with nothing stored.
 - **FR-004**: Both proposals MUST open to their complete proposed version (auditionable), and the landing event MUST name
   the alternate candidate and proposal.
 - **FR-005**: Approving one of the pair MUST NOT apply or change the other.
