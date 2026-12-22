@@ -31,9 +31,9 @@ says nothing else is left; archive carries no note.
 - [ ] T004 [US1] src/cli/studio/studio_commands.cpp `cmdSnapshot` (62-104): with `--out`, after `writeOutput` succeeds set
   `j["output"]["not_kept"] = rescueNoteJson(...)`
 - [ ] T005 [US1] Create tests/core_standalone/rescue_note_check.cpp (header "MG-1624 backlog.cap_0225.ac06_rescue_warns_what_is_lost";
-  MemoryWorkspaceStore): song with 4 versions on main, a draft branch forked from version 2 with 1 own version, 1 pending proposal; for the
-  main head: other_versions == 4 (3 on main plus the draft's own; shared versions once), other_branches == 1, pending_proposals == 1, text
-  contains "only this version" and ".mgarchive"; fresh song with 1 version: all 0, text says nothing else; earlier version exported:
+  MemoryWorkspaceStore): song with 4 versions on main (the creating version included), a draft branch forked from version 2 with no own version, 1
+  pending proposal; for the main head: other_versions == 3 (the draft's 2 versions are shared and counted once), other_branches == 1,
+  pending_proposals == 1, text contains "only this version" and ".mgarchive"; then 1 own version on the draft: other_versions == 4; fresh song with 1 version: all 0, text says nothing else; earlier version exported:
   other_versions counts the later ones; print `rescue_note_check: OK`
 - [ ] T006 [US1] tests/workspace/CMakeLists.txt after line 60: `mg_test_program(mg_core_tests rescue_note_check
   core_standalone/rescue_note_check.cpp)`, `target_link_libraries(... PRIVATE mg_core)`, `mg_apply_flags(...)`, `add_test(NAME
