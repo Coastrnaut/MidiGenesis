@@ -18,5 +18,8 @@
 
 - [x] T006 Register the tests and their rows in `tests/test-audit.tsv`; compile
 - [ ] T007 Run the three tests (quickstart.md). Run deferred to the final test run.
+- [x] T008 Extend `engines.drum_feel`: the feel reads no file, names no data set and has no numbers beyond the table set by hand, with
+  a planted case for each (AC-4, "no Groove MIDI data is copied or shipped"). Written on 2026-12-22, not compiled.
+- [ ] T009 Compile, and run `engines.drum_feel` with T008 in it.
 
 T002 before T003 and T005. MVP: Phases 1 and 2.
