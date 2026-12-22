@@ -76,6 +76,19 @@ add_test(NAME backlog.r8_099.ac02_planted COMMAND mg_core_tests bass_rub_syncopa
 set_tests_properties(backlog.r8_099.ac02_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "bass_rub_syncopation_check: OK planted \\(syncopation-planted caught\\)")
 
+# MG-2377: the MG-215 genre (style) ranking follows an approved style change (test addition,
+# specs/2377-mg-2377-extends-mg-215-genre-specialist); the _planted test shows the pre-change ranking and passes only
+# when the oracle fails.
+mg_test_program(mg_core_tests genre_ranking_change_check core_standalone/genre_ranking_change_check.cpp)
+target_link_libraries(genre_ranking_change_check PRIVATE mg_core)
+mg_apply_flags(genre_ranking_change_check)
+add_test(NAME backlog.r8_104.ac01 COMMAND mg_core_tests genre_ranking_change_check ranking)
+set_tests_properties(backlog.r8_104.ac01 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "genre_ranking_change_check: OK ranking \\(promised score met, order and top five hold, order changes explained, profile request leaves ranking\\)")
+add_test(NAME backlog.r8_104.ac01_planted COMMAND mg_core_tests genre_ranking_change_check ranking-planted)
+set_tests_properties(backlog.r8_104.ac01_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "genre_ranking_change_check: OK planted \\(ranking-planted caught\\)")
+
 # MG-476: stage history - entries equal the stored session events and branch checkpoints in order, stage rows from
 # recorded stage changes only (completed, skipped, current, not reached), no completion from task states, malformed
 # records as notes, reopen byte-identical, read-only, 1000-entry timing smoke.
