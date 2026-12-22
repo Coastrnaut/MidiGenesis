@@ -19,7 +19,7 @@ Autonomous run: each answer is a reversible lead default, not an owner approval.
 - Q: Which read failures become an unreadable-result row rather than failing the load? → A: Any failure to list or read one task's stored candidates (the candidate-store and store-read errors for that task). Failures reading the session record or the attempts of the session still fail the whole load, as in MG-468.
 - Q: What is "the task screen" that groups tasks? → A: The Qt-free task card set's grouped view and its text output, which the studio's task cards panel and the CLI show; drawing the headings in the studio widget is the proposed split.
 - Q: Where do section labels and bar ranges come from? → A: From the song's main-head sections at the time the view is built; a task's stored region (label and bars) is matched by its start bar.
-- Q: Is "done" a stored state? → A: Yes: a task counts as done when its stored state is completed; no new state is added.
+- Q: Is "done" a stored state? → A: Yes: a task counts as done when its stored state is succeeded; no new state is added.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -92,7 +92,7 @@ On the task screen, the person sees the tasks grouped under the song section the
 ## Assumptions
 
 - The grouped view is added to the Qt-free task screen data (the text and data the studio shows); the studio panel change itself is a split for the studio window slot (see Notes).
-- "Done" means the task's stored state is completed.
+- "Done" means the task's stored state is succeeded.
 - No metric registry rows and no change to what the CHART reads.
 
 ## Notes
