@@ -12,6 +12,22 @@ new workspace, validate and history, library resolve) is never run end to end; o
 tested. Add one automated run of the whole procedure on real workspace files through the workspace command line,
 offline, that fails when any step's documented outcome does not hold.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What damage does the run apply to the song folder? → A: One 4 KiB block in the middle of the song's database file
+  is overwritten, the same damage the health tests use; the file still opens, so the check reports problems instead of an
+  unreadable file.
+- Q: Which outcome of the rescue export must the run require? → A: Either documented outcome is accepted (a readable copy
+  whose content equals a stored version, or a refusal with no output file), because the damage decides which versions
+  still read; the run reports which one happened.
+- Q: What must the library show when the original and the restored copy share one identity? → A: The library entry is
+  made for the original before the damage; resolve over both folders must list the restored copy and must not change
+  any folder; it may keep the remembered location or report both, but it never deletes or rewrites a copy.
+- Q: Where do the backup, the rescue copy, the restored folder and the library file live? → A: All in one temporary
+  folder of the run; nothing outside it is read or written except the guide text, which is only read.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A damaged song is rescued by following the written procedure (Priority: P1)
@@ -39,13 +55,13 @@ something else would only be discovered when someone needs it.
 5. **Given** the new workspace, **When** it is validated and its history listed, **Then** validation reports no problems
    and the history lists the versions the backup held, with the newest version's content equal to the backed-up one.
 6. **Given** the song library knows the original song and the restored copy shares its identity, **When** the person
-   asks the library to resolve the song, **Then** both copies are offered and no choice is made for them; **When** the
-   person forgets the library entry, **Then** no song folder changes.
+   asks the library to resolve the song over both folders, **Then** the restored copy is listed and no folder changes;
+   **When** the person forgets the library entry, **Then** the entry is gone and no song folder changes.
 
 ### Edge Cases
 
 - A damaged folder that cannot be opened at all is still reported damaged by the check step (already covered by MG-335;
-  the run uses a damage that leaves the file openable so later steps have something to read).
+  the run overwrites one 4 KiB block so the file still opens and later steps have something to read).
 - The run never repairs anything in place; any write into the damaged folder fails the run.
 - Physical disk faults and studio-only menu entries are out of scope; the studio steps are covered by their own tests.
 
@@ -64,8 +80,8 @@ something else would only be discovered when someone needs it.
   refused and MUST NOT create the target folder.
 - **FR-006**: The restored workspace MUST validate with no problems, and its history MUST list every version the backup
   held, with the newest content equal to the backed-up content.
-- **FR-007**: The library MUST offer both copies of the song and make no choice when both exist; forgetting the entry
-  MUST change no song folder.
+- **FR-007**: Resolving the song in the library over the original and restored folders MUST list the restored copy and
+  MUST change no folder; forgetting the entry MUST remove it and MUST change no song folder.
 - **FR-008**: The run MUST check that the procedure text still names each command it runs, so the guide and the run
   cannot drift apart unnoticed.
 - **FR-009**: The run MUST be offline, with no provider, and MUST change no product behaviour, schema or golden.
@@ -86,7 +102,7 @@ something else would only be discovered when someone needs it.
 - **SC-002**: 0 bytes change in the damaged folder across the whole run.
 - **SC-003**: The restored song lists 100% of the backed-up versions and validates with 0 problems.
 - **SC-004**: A planted fault in any one step (a write into the damaged folder, a restore that accepts an altered backup,
-  a library that picks a copy by itself, or a procedure text that no longer names a command) makes the run fail.
+  a library resolve that does not list the restored copy, or a procedure text that no longer names a command) makes the run fail.
 
 ## Assumptions
 
