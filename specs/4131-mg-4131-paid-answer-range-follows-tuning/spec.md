@@ -35,6 +35,10 @@ the tuning to drop C, runs "Vary with AI" on the guitar, the answer has notes 36
    no repair request is sent.
 5. **Given** a song in standard tuning, **When** any answer is checked, **Then** the outcome and the reason are the same as
    before this feature.
+6. **Given** a candidate with note 36 that waits in the drop C song, **When** it is reviewed or carried to a newer version of
+   the song, **Then** it is not refused for its range there either.
+7. **Given** an album whose drop C song uses note 36, **When** the album check runs, **Then** it does not report that note as
+   outside the part's register.
 
 ---
 
@@ -55,6 +59,9 @@ beat, which note, and the lowest and highest note of the instrument, instead of 
    track, the place and the pitch.
 3. **Given** a revision of a candidate, **When** its answer is refused, **Then** the revision's state and its line in the
    list of requests say the reason in words.
+4. **Given** a variant whose answer is refused, **When** the person looks at its row, **Then** the row says the reason in words.
+5. **Given** two identical notes that the song already has, **When** an answer changes only the loudness of one of them,
+   **Then** the answer is not refused as a doubled note.
 
 ---
 
@@ -80,6 +87,8 @@ window on the same song folder lists it too, and the MOCK provider has received 
    action is sent and the action ends with the store's error.
 5. **Given** an older song without such records, **When** it is opened, **Then** AI activity shows no refused answers and
    everything else is as before.
+6. **Given** a refused answer whose summary text holds a sentence of the model, **When** the kept record is read, **Then** it
+   holds the notes and the program's own reasons, and nothing of that sentence.
 
 ---
 
