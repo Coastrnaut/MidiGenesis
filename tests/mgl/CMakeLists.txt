@@ -862,3 +862,11 @@ target_link_libraries(lint_engine_limits_context_check PRIVATE mg_core)
 mg_apply_flags(lint_engine_limits_context_check)
 add_test(NAME mgl.lint_engine_limits_in_context COMMAND mg_core_tests lint_engine_limits_context_check "${MG_MGL_FX}/mg1976")
 set_tests_properties(mgl.lint_engine_limits_in_context PROPERTIES PASS_REGULAR_EXPRESSION "lint_engine_limits_context_check: OK" TIMEOUT 300)
+# MG-1979 (specs/1979-mg-1979-mgl-plan-and-diagnostics-system-persist-part-2): LF, CRLF, CR and mixed line endings give
+# the same song, canonical text, diagnostics and fixes (the fix helpers follow the lexer's line-break rule).
+mg_test_program(mg_core_tests mgl_crlf_compile_equal_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/mgl_crlf_compile_equal_check.cpp")
+target_link_libraries(mgl_crlf_compile_equal_check PRIVATE mg_core)
+mg_apply_flags(mgl_crlf_compile_equal_check)
+add_test(NAME mgl.crlf_compile_equal COMMAND mg_core_tests mgl_crlf_compile_equal_check "${MG_MGL_FX}/compile" "${MG_MGL_FX}/valid"
+         "${MG_MGL_FX}/mg1979" "${PROJECT_SOURCE_DIR}/tests/r6/mgl/versions/docs")
+set_tests_properties(mgl.crlf_compile_equal PROPERTIES PASS_REGULAR_EXPRESSION "mgl_crlf_compile_equal_check: OK" TIMEOUT 600)

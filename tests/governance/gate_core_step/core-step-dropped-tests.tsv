@@ -1298,6 +1298,7 @@ mgl.chart_zero_length_diagnostic	same test, same sources, runs in test-release	y
 mgl.chord_tone_fit_alarm	same test, same sources, runs in test-release	yes
 mgl.compile.no_silent_recorded_only	same test, same sources, runs in test-release	yes
 mgl.compile.song_level_theme_stream	same test, same sources, runs in test-release	yes
+mgl.crlf_compile_equal	same test, same sources, runs in test-release	yes
 mgl.decompile.plan_level_roundtrip	same test, same sources, runs in test-release	yes
 mgl.decompile_two_chords	same test, same sources, runs in test-release	yes
 mgl.fix_corpus_unharmed	same test, same sources, runs in test-release	yes
