@@ -1,6 +1,8 @@
 // MG-2557: keyboard focus ring (see focus_ring.h).
 #include "focus_ring.h"
 
+#include <memory>
+
 #include <QAbstractScrollArea>
 #include <QApplication>
 #include <QEvent>
@@ -34,7 +36,10 @@ FocusRing::FocusRing(QWidget* target) : QFocusFrame(target) {
 
 void FocusRing::install(QWidget* root) {
     if (!root) return;
-    auto* ring = new QPointer<FocusRing>();
+    // The handle lives as long as the connection: it is released with the slot object when `root`, the context, goes.
+    // A handle deleted on root's destroyed() was still read by focus changes sent while root's children were deleted
+    // (a child dialog that hides moves the focus; macOS crashed in 13 tests). `root` is only compared, never used.
+    auto ring = std::make_shared<QPointer<FocusRing>>();
     QObject::connect(qApp, &QApplication::focusChanged, root, [root, ring](QWidget*, QWidget* now) {
         const bool keyboard = now && now->window()->testAttribute(Qt::WA_KeyboardFocusChange);
         if (!keyboard || !owns(root, now) || !ringable(now)) {
@@ -44,7 +49,6 @@ void FocusRing::install(QWidget* root) {
         if (*ring) (*ring)->follow(now);
         else *ring = new FocusRing(now);
     });
-    QObject::connect(root, &QObject::destroyed, [ring] { delete ring; });
 }
 
 void FocusRing::follow(QWidget* target) {
