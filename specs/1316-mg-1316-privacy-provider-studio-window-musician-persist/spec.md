@@ -94,6 +94,9 @@ limited once, then a valid plan; counted sends; no network).
   today.
 - The connection now points to a different provider or model than the failed request: Retry is refused with a message
   naming both labels (no silent switch); "Ask for a new plan" is the way to ask the new provider.
+- After a reopen, the brief stored in the song no longer gives the same request (it was saved again with other
+  content, or the request settings changed): Retry sends nothing and says the request can no longer be repeated
+  unchanged; "Ask for a new plan" is the way on.
 - Retry pressed twice quickly: the second press is ignored while the first request is in flight (busy rule).
 - The song is read-only: Retry records nothing and sends nothing, with the same message as other plan requests.
 - Cancel step during the retry: as for any plan request.
