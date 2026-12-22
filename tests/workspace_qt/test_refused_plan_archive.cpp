@@ -152,6 +152,48 @@ private slots:
         QVERIFY(verifyBackupFolder(b.value().directory, sqliteStoreOpener()).ok());
     }
 
+    // MG-1980: the rejected repair turn (reply 1) travels as codes and hash; its text stays local (backups keep it).
+    void repairTurnTextStaysLocal() {
+        auto svc = WorkspaceService::open(*store_);
+        QVERIFY(svc.ok());
+        orch::SongSessionPlanner planner(svc.value());
+        auto local = planner.attempt(attempt_);
+        QVERIFY(local.ok() && local.value());
+        QCOMPARE(int(local.value()->rejectedTurns.size()), 2);
+        const auto turn1 = local.value()->rejectedTurns[0];
+        QCOMPARE(turn1.turn, 1);
+        QCOMPARE(QString::fromStdString(turn1.availability), QStringLiteral("present"));
+        QVERIFY(!turn1.codes.empty() && !turn1.textHash.empty());
+        QVERIFY(hasBlob(*store_, turn1.textHash));
+        const QString target = dir_.filePath(QStringLiteral("out/repair-turn.mgarchive"));
+        ArchiveRequest req;
+        req.target = u8(target);
+        auto r = exportArchive(*store_, req, sqliteStoreOpener());
+        QVERIFY2(r.ok(), r.ok() ? "" : (r.error().code + ": " + r.error().message).c_str());
+        auto copy = openArchived(target, dir_.filePath(QStringLiteral("x4")), nullptr);
+        QVERIFY(copy);
+        QVERIFY(!hasBlob(*copy, turn1.textHash));  // no rejected text blob in the archive
+        auto csvc = WorkspaceService::open(*copy);
+        QVERIFY(csvc.ok());
+        orch::SongSessionPlanner cp(csvc.value());
+        auto v = cp.attempt(attempt_);
+        QVERIFY(v.ok() && v.value());
+        QCOMPARE(int(v.value()->rejectedTurns.size()), 2);
+        const auto& t = v.value()->rejectedTurns[0];
+        QCOMPARE(t.turn, 1);
+        QVERIFY(t.codes == turn1.codes);
+        QCOMPARE(QString::fromStdString(t.textHash), QString::fromStdString(turn1.textHash));
+        QCOMPARE(QString::fromStdString(t.availability), QStringLiteral("not_in_copy"));
+        QVERIFY(t.text.empty());
+        BackupRequest br;
+        br.root = u8(dir_.filePath(QStringLiteral("backups-turn")));
+        auto b = createBackup(*store_, br, sqliteStoreOpener());
+        QVERIFY2(b.ok(), b.ok() ? "" : b.error().message.c_str());
+        auto kept = sqliteStoreOpener()(b.value().directory + "/" + kBackupDatabaseFile, true);
+        QVERIFY(kept.ok());
+        QVERIFY(hasBlob(*kept.value(), turn1.textHash));  // a local backup keeps the text
+    }
+
     void acceptedRepairStays() {
         auto svc = WorkspaceService::open(*store_);
         QVERIFY(svc.ok());

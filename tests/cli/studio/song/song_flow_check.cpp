@@ -541,6 +541,28 @@ void lengthFitCase() {
     }
 }
 
+// MG-1980: a mock attempt whose first reply is rejected lists the rejected turn (codes, hash, availability; never the text).
+void rejectedTurnCase() {
+    Json bad = Json::object();
+    bad["mgl"] = "MGL 1\nSECTION\n";
+    Json good = Json::object();
+    good["mgl"] = lengthPlan(8);
+    const std::string script = mockScript("rejected-turn", {bad.dump(), good.dump()}, "");
+    project("rejected-turn");
+    consentAndBudget("rejected-turn");
+    auto r = run(create("rejected-turn", brief("01"), "plan", {"--provider", "mock:" + script}));
+    EXPECT(r.code == 0 && r.result()["plan"]["source"].asString() == "model" && r.result()["calls"].asInt() == 2, "rejected turn: " + describe(r));
+    const Json& turns = r.result()["plan"]["rejected_turns"];
+    EXPECT(turns.isArray() && turns.size() == 1, "rejected turn: one rejected turn listed");
+    if (turns.isArray() && turns.size() == 1) {
+        EXPECT(turns.asArray().at(0)["turn"].asInt() == 1 && turns.asArray().at(0)["codes"].size() >= 1 &&
+                   turns.asArray().at(0)["text"].asString() == "present" && turns.asArray().at(0)["text_sha256"].asString().size() == 64,
+               "rejected turn: turn 1, its codes, its hash, present");
+    }
+    EXPECT(r.out.find("\"MGL 1\\nSECTION\\n\"") == std::string::npos,
+           "rejected turn: the rejected text is never printed");
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_studio_song_flow_check, int argc, char** argv) {
@@ -558,6 +580,7 @@ MG_TEST_MAIN_ARGS(r6_studio_song_flow_check, int argc, char** argv) {
     if (mode == "flow") {
         flowMode();
         lengthFitCase();  // MG-1978
+        rejectedTurnCase();  // MG-1980
     } else if (mode == "fallback") {
         fallbackMode();
     } else {

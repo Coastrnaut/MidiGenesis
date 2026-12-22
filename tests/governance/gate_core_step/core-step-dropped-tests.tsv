@@ -21,6 +21,7 @@ ai.prompt_kit_ranges	same test, same sources, runs in test-release	yes
 ai.refused_plan_fix_staged	same test, same sources, runs in test-release	yes
 ai.repair_dropped_material	same test, same sources, runs in test-release	yes
 ai.repair_turn_payload	same test, same sources, runs in test-release	yes
+ai.repair_turn_record	same test, same sources, runs in test-release	yes
 ai.song_layers	same test, same sources, runs in test-release	yes
 ai.song_specialists_said	same test, same sources, runs in test-release	yes
 ai.subtranslation_fidelity	same test, same sources, runs in test-release	yes
