@@ -115,4 +115,6 @@ version history has the same length as before.
   are not songs and are not reported here.
 - Showing the sentence in the status bar and marking the editor as a draft is the GUI split MG-1638-gui (studio window
   slot); the core report and the reopen proof are this feature.
+- A draft branch (a branch of kind draft, for example one left by an interrupted run) is not a draft in this sense:
+  it holds accepted versions of its own and opens as itself; it is not covered here.
 - Both song kinds: this applies to workspace songs only; a classic `.mgproj` file has no checkpoint draft.
