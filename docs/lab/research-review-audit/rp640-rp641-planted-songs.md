@@ -57,4 +57,14 @@ expected means that the ruling needs that condition in its text. "Same" is exact
 afd8d60d3452c98e, lim3a b40e77c9a55ec7ca, lim3b-base 726462912f48a9af, lim3b 25f5d20d3892b392, lim3d-base
 c71f71ca4ab5b9bf, lim3d 44afa00e0b8b89ef, lim4b-base bfb509989482bd1c, lim4b fa48a158f3e2d1ea.
 
+**First run, 14:30: void.** The planted failure fail4 did not trip the check, so by the pass rule the first run counts for
+nothing. The program was not at fault; the planted song was. Section B (24 notes a bar) lies between A (20) and C (24), and
+there smoothness does not see a small loss. This is the limit of lim2m again. The other 11 lines were as stated, twice.
+
+**Change before the second run.** Two new planted failures: fail5 deletes a lead note in bar 4 (section A); smoothness must
+change, but is entered as "same". fail6 deletes a lead note in bar 8, the last bar of A; thinning must appear, but no device
+is entered. Both must be reported as NOT AS STATED. fail4 stays in the table as an observation. Everything else is
+unchanged. The songs' sha256 values stay, with fail5 ab83d0bfa00bc346 and fail6 bee173621bcea69e; a_songs.py is now
+a610e5814f1a3063 and a_run.py 0934c3a9cd17d18d. The whole part is run again, twice.
+
 Parts B (RP-640) and C (RP-641) get their protocol here before their own first run.
