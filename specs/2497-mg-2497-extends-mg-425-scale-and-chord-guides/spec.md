@@ -43,11 +43,11 @@ A musician turns the scale guide on and scrolls to bar 9 of a song in C major wi
 
 ### User Story 2 - Hear it too (Priority: P2)
 
-A screen-reader user moves the note cursor; the spoken guide text includes the same key source after the key name.
+A screen-reader user moves the note cursor; the spoken guide text ends with one more sentence naming the key and its source, in the same words as the line.
 
 **Acceptance Scenarios**:
 
-1. **Given** the scale guide on and the cursor on a note in bar 5 of the song above, **When** the guide text is read, **Then** it says the key is A minor from the key change at bar 3.
+1. **Given** the scale guide on and the cursor on a note in bar 5 of the song above, **When** the guide text is read, **Then** it ends with "Key A minor, from the key change at bar 3."
 2. **Given** the scale guide off, **When** the text is read, **Then** it is unchanged ("Guides off.").
 
 ### Edge Cases
@@ -65,7 +65,7 @@ A screen-reader user moves the note cursor; the spoken guide text includes the s
 - **FR-001**: With the scale guide on, the roll MUST show one line in its top-left corner, beside the keyboard strip, naming the key in force at the view's left edge (Clarifications Q2) and its source: "the song's key" or "from the key change at bar N" (N 1-based).
 - **FR-002**: The key and source MUST follow the same rule as the scale guide (the latest change at or before the tick; a later change at the same bar wins). The bar number shown is the bar number the studio shows to people (the first bar is bar 1).
 - **FR-003**: The line MUST be drawn as text in the same label style as the existing guide labels (the theme's text colour, on top of the guides and notes); its meaning is in its words, not its colour.
-- **FR-004**: The roll's spoken guide text MUST add the same source after the key name when the scale guide is on; with guides off it is unchanged.
+- **FR-004**: The roll's spoken guide text MUST end with one more sentence in the line's words (key and source) when the scale guide is on; the existing guide sentence before it is unchanged, and with guides off the text is unchanged.
 - **FR-005**: With the scale guide off, the drawing MUST be identical to today's (the same draw list).
 - **FR-006**: Nothing in the song changes; stored songs and projects open and replay unchanged.
 - **FR-007**: The test MUST fail on MG-425 as passed (no line) and on a planted source reading that always says "the song's key".
