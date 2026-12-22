@@ -22,6 +22,7 @@ OPENALEX_KEY_FILE environment variable and sent only as an Authorization bearer 
 
 usage: python -I tools/build_sources.py [--offline] [--refresh] [--check-arxiv] [--pdf-dir DIR] [--cache-dir DIR]
        python -I tools/build_sources.py --check-duplicates [--jsonl FILE]   (RP-276: one work under two keys, read-only, exit 1 on any)
+       python -I tools/build_sources.py --check-release [--pdf-dir DIR]     (RP-462: counts, cached copies and citations agree, read-only)
 Cached copies are looked up in docs/lab/pdf first (a junction to the private MG-doc clone's flat pdf folder, see docs/lab/README.md;
 filled by tools/downloads.py; a missing folder stops the run), then in the
 research-paper worktree's out/paper-cache; cache_file is relative to cache_root.
@@ -625,6 +626,77 @@ def check_duplicates(jsonl=()):
     return 1 if found else 0
 
 
+# Works a paper names although the register does not hold them, each with the reason.
+CITED_OUTSIDE_REGISTER = {
+    "10.1002/(sici)1097-0258(19981130)17:22<2635::aid-sim954>3.0.co;2-c": "Newcombe 1998, a statistics method, not evidence",
+    "10.5281/zenodo.8329765": "the version read of the registered work 10.5281/zenodo.8329764",
+}
+
+
+def cited_ids(text):
+    """Every DOI and arXiv id printed in a text, as ("doi" or "arxiv", value)."""
+    found = {("arxiv", number) for number, _ in arxiv_ids(text)}
+    for mark in ("doi:10.", "doi.org/10."):
+        for rest in words_after(text, mark):
+            for end in ("`", "|", ",", "]", ")", "*"):
+                if end != ")" or "(" not in rest:  # some DOIs hold a pair of brackets
+                    rest = rest.partition(end)[0]
+            doi = norm_doi("10." + rest.rstrip(".:;"))
+            is_arxiv = doi.startswith("10.48550/arxiv.")
+            found.add(("arxiv", norm_arxiv(doi[len("10.48550/arxiv."):])) if is_arxiv else ("doi", doi))
+    return found
+
+
+def check_release(pdf_dir):
+    """RP-462: the release check of the source register. It recounts the links against the summary line of SOURCES.md,
+    hashes again every cached copy marked hash-verified, and looks up every citation key and every DOI or arXiv id
+    printed in the papers. Read-only and offline. Returns 0 (all agree), 1 (a difference) or 2 (no PDF folder here)."""
+    problems = []
+    works = json.load(open("sources.json", encoding="utf-8"))["works"]
+    register_page = open("SOURCES.md", encoding="utf-8").read()
+
+    count = Counter(use["verdict"] for use in load_links())
+    links = sum(count.values()) - count["contrary"]
+    with_counted = sum(1 for w in works if any(u["verdict"] == "counted" for u in w["used_in"]))
+    for expected in (f"- Works: {len(works)} (with a counted link: {with_counted};",
+                     f"- Links: {links} plus {count['contrary']} contrary entries; counted links: {count['counted']} ("):
+        if expected not in register_page:
+            problems.append(f"SOURCES.md does not say: {expected}")
+
+    have_pdfs = os.path.isdir(pdf_dir)
+    copies = [w for w in works if w["cache_status"] == "hash-verified"]
+    for w in copies if have_pdfs else []:
+        path = os.path.join(pdf_dir, w["cache_file"])
+        if not os.path.isfile(path):
+            problems.append(f"{w['work_key']}: cached copy {w['cache_file']} is missing")
+        elif sha256_file(path) != w["cache_sha256"]:
+            problems.append(f"{w['work_key']}: cached copy {w['cache_file']} has other bytes than recorded")
+
+    bib = load_bib()
+    in_bib = {b["key"] for b in bib}
+    in_register = {w["bibkey"] for w in works if w["bibkey"]}
+    problems += [f"key {k} is in sources.json but not in bibliography.bib" for k in sorted(in_register - in_bib)]
+    problems += [f"key {k} is in bibliography.bib but not in sources.json" for k in sorted(in_bib - in_register)]
+    with open("claim-evidence-matrix.csv", encoding="utf-8", newline="") as f:
+        cited = {row["bibkey"] for row in csv.DictReader(f) if row["bibkey"]}
+    problems += [f"key {k} is cited in the claim matrix but not in bibliography.bib" for k in sorted(cited - in_bib)]
+    known = set()
+    for w in works:
+        known |= identities(w["work_key"]) | identities(w["work_key"], w.get("doi"), w.get("arxiv"))
+    for name in ("manuscript.md", "technical-report.md", "mgchart-manuscript.md"):
+        for one in sorted(cited_ids(open(name, encoding="utf-8").read()) - known):
+            if one[1] not in CITED_OUTSIDE_REGISTER:
+                problems.append(f"{name}: {one[0]} {one[1]} is not in sources.json")
+
+    for problem in problems:
+        print(problem)
+    print(f"release check: {len(problems)} problems; {len(works)} works, {links} links, {count['contrary']} contrary entries, "
+          f"{len(copies) if have_pdfs else 0} of {len(copies)} cached copies hashed, {len(bib)} bibliography keys")
+    if problems:
+        return 1
+    return 0 if have_pdfs else 2
+
+
 # ----------------------------------------------------------------------------------------------- main
 def names_a_book(venue):
     """True when the venue has a book word, or "book" as a whole word (so not "notebook")."""
@@ -667,6 +739,8 @@ def main():
                     help="optional file holding an OpenAlex API key (sent only as a bearer header)")
     ap.add_argument("--check-arxiv", action="store_true",
                     help="fetch arXiv vN PDFs (>=3 s apart) to pin the version whose hash equals the cached file")
+    ap.add_argument("--check-release", action="store_true",
+                    help="check counts, cached copies and citations of the committed register, then exit")
     ap.add_argument("--check-duplicates", action="store_true",
                     help="only check the register and bibliography for one work under two keys (RP-276); no build")
     ap.add_argument("--jsonl", action="append", default=[],
@@ -675,6 +749,8 @@ def main():
     if a.check_duplicates:
         sys.exit(check_duplicates(a.jsonl))
     os.chdir(PAPER)
+    if a.check_release:
+        sys.exit(check_release(a.pdf_dir))
     net = Net(a.offline, a.openalex_key_file)
     cache_dir = os.path.abspath(a.cache_dir)
     roots = [os.path.abspath(a.pdf_dir), cache_dir]

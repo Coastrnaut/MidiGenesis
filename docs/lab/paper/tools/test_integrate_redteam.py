@@ -5,6 +5,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_sources  # noqa: E402
 import integrate  # noqa: E402
 
 
@@ -31,7 +32,14 @@ def test_search_text():
         "Conclusion: none found (full record: evidence/literature/C03.json)")
 
 
+def test_cited_ids():
+    text = "See doi:10.1/a.b; arXiv:2401.01234v2. Also (https://doi.org/10.2/c), `doi:10.48550/arXiv.2402.00001`."
+    assert build_sources.cited_ids(text) == {("doi", "10.1/a.b"), ("doi", "10.2/c"), ("arxiv", "2401.01234"),
+                                             ("arxiv", "2402.00001")}
+
+
 def main():
+    test_cited_ids()
     test_link_fields()
     test_search_text()
     d = {
