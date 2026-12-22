@@ -8,6 +8,17 @@ and MG-2577 (limits view). Input: "AC-1 mark model limit assumed unknown family:
 measured. AC-2 show model retirement date provider metadata: changed retirement date shown; songs and revisions
 unchanged."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: How long does the screen say the retirement date changed? → A: Until a later refresh gives the same date again; the previous date is kept with the saved metadata, not in any project (recommended, lead default under the autonomy rule).
+- Q: How is the date shown? → A: As the calendar date of the provider's value in UTC (YYYY-MM-DD), with the model's state next to it (active, deprecated, retired); the time of day is not shown.
+- Q: Is the provider's deprecation time shown too? → A: No; only the state and the scheduled retirement date. The deprecation time is out of scope.
+- Q: Where else does the "assumed" label appear? → A: Only on the parameters screen; run records, audit records and exports keep their current fields (the core limits view of MG-2577 already says unknown with the working assumption).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A limit nobody stated is shown as assumed (Priority: P1)
@@ -82,7 +93,8 @@ and after.
 - **FR-003**: The model's scheduled retirement date MUST be read from the provider's model list when the list gives one,
   kept with the saved model metadata and shown on the parameters screen.
 - **FR-004**: When a refresh gives a retirement date different from the stored one, the screen MUST show the new date and
-  the previous one as changed, until the next refresh with the same date.
+  the previous one as changed, until a later refresh gives the same date again. The date is shown as its UTC calendar
+  date (YYYY-MM-DD) with the model's state; the deprecation time is not shown.
 - **FR-005**: No date MUST be shown when the provider states none, or when the given value cannot be read; the screen
   says it is not stated.
 - **FR-006**: Saving metadata with a retirement date MUST NOT change any song, revision or project; the date lives only
@@ -92,6 +104,8 @@ and after.
 - **FR-008**: Nothing in this feature contacts a provider: the screen reads the saved metadata; the date arrives only with
   the person's own connect or refresh.
 - **FR-009**: Tests MUST use planted model lists and a scripted stand-in only; stand-ins never count as real models.
+- **FR-010**: The "assumed" label appears only on the parameters screen; run records, audit records and exports keep
+  their current fields.
 
 ### Key Entities
 
