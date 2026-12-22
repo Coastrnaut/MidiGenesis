@@ -118,10 +118,14 @@ MG_TEST_MAIN(mgl_density_energy_no_effect_mg1403_check) {
          kHead + "TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3; DENSITY 0.3; IN VERSE { DENSITY 0.6 }; IN CHORUS { DENSITY 0.8 } }\n",
          kHead + "TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3; IN VERSE { DENSITY 0.6 }; IN CHORUS { DENSITY 0.8 } }\n",
          "/tracks/0/density", {"track BASS: DENSITY has no effect", "every ENGINE section of the track sets its own DENSITY"});
-    // US1: IN DENSITY on a section the track does not play
-    dead("IN DENSITY not played", kHead + "TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3; SECTIONS VERSE; IN CHORUS { DENSITY 0.5 } }\n",
-         kHead + "TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3; SECTIONS VERSE }\n", "/tracks/0/overrides/0/density",
-         {"track BASS in CHORUS: DENSITY has no effect", "is not played by the track"});
+    // An IN override on a section the track does not play is already the error mgl.arr.inactive_section (no new rule).
+    {
+        auto d = parse(kHead + "TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3; SECTIONS VERSE; IN CHORUS { DENSITY 0.5 } }\n");
+        bool refused = false;
+        if (d)
+            for (const auto& x : compile(*d).diagnostics) refused = refused || x.code == "mgl.arr.inactive_section";
+        expect(refused, "IN DENSITY on a section the track does not play is refused by mgl.arr.inactive_section");
+    }
     // US1: IN DENSITY on a muted section
     dead("IN DENSITY muted", kHead + "TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3; IN CHORUS { MUTE; DENSITY 0.5 } }\n",
          kHead + "TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C2..C3; IN CHORUS { MUTE } }\n", "/tracks/0/overrides/0/density",

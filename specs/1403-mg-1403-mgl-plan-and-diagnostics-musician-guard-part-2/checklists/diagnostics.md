@@ -9,7 +9,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 ## Requirement Completeness
 
 - [x] CHK001 Are the exact conditions under which a track DENSITY counts as dead stated, including the all-overridden case? [Completeness, Spec §FR-001, Edge Cases]
-- [x] CHK002 Are all three reasons an IN DENSITY can be dead (not played, muted, theme) listed? [Completeness, Spec §FR-002]
+- [x] CHK002 Are the reasons an IN DENSITY can be dead (muted, theme) listed, and is the not-played case tied to the existing error? [Completeness, Spec §FR-002]
 - [x] CHK003 Is "nothing sounds in the section" defined for the ENERGY rule, including PATCH notes and muted tracks? [Completeness, Spec §FR-003, Clarifications]
 - [x] CHK004 Is the drum case of AC-5 mapped to concrete rules rather than left implicit? [Completeness, Spec §Assumptions]
 

@@ -17,6 +17,7 @@ corpus diagnostics and the diagnostic census unchanged (see Scope).
 
 - Q: Are AC-3 (form and recurrence lint) and AC-4 (infeasible phrase, strong-beat thinning warning) built here? → A: No (recommended default, autonomous run): both need a new lint code or turn an existing note into a warning, which changes the diagnostic census and corpus diagnostics; they are recorded for a follow-up id and the feature delivers AC-5 in full.
 - Q: Does a PATCH note inside a section count as something that sounds there for the ENERGY rule? → A: Yes; a section that any PATCH range overlaps is not silent, so its ENERGY is not warned (conservative: no false warning).
+- Q: Can an IN DENSITY sit on a section the track does not play? → A: No; the arrangement already refuses it with the error `mgl.arr.inactive_section` (found in implement), so FR-002 covers muted and theme sections only.
 - Q: When every ENGINE section of a track overrides DENSITY with an IN block, is the track-level DENSITY warned? → A: Yes; the track value then reaches no note, and the warning says every ENGINE section of the track sets its own DENSITY.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -37,7 +38,8 @@ the section (for an IN override) and DENSITY; the compiled notes are identical t
 1. **Given** a track whose every section plays a theme (no ENGINE material) and which sets `DENSITY 0.5`, **When** the
    musician runs `mgl validate`, **Then** one warning says the track's DENSITY has no effect because no section of the
    track plays ENGINE material.
-2. **Given** a track with `IN CHORUS { DENSITY 0.5 }` that does not play CHORUS (or mutes it, or plays a theme there),
+2. **Given** a track with `IN CHORUS { DENSITY 0.5 }` that mutes CHORUS or plays a theme there (an override on a section
+   the track does not play stays the existing error `mgl.arr.inactive_section`),
    **When** the musician validates, **Then** one warning names the track, CHORUS and DENSITY and says why it cannot act.
 3. **Given** the same plans, **When** they are compiled, **Then** the compile report carries the same warnings and the
    notes equal those of the plan without the DENSITY setting.
@@ -97,9 +99,10 @@ before, and every compiled song is byte-identical.
 
 - **FR-001**: Validate, compile and preview MUST warn that a track's `DENSITY` has no effect when no section of the
   track plays unmuted ENGINE material that uses the track value (every section of the track is a theme, muted, or has its own `IN` DENSITY). The message MUST name the track and DENSITY and say why.
-- **FR-002**: They MUST warn that an `IN <section> { DENSITY x }` override has no effect when the track does not play
-  that section, mutes it, or plays a theme there. The message MUST name the track, the section and DENSITY and say
-  which of the three applies.
+- **FR-002**: They MUST warn that an `IN <section> { DENSITY x }` override has no effect when the track mutes that
+  section or plays a theme there. The message MUST name the track, the section and DENSITY and say which applies. An
+  IN override on a section the track does not play is already refused by the error `mgl.arr.inactive_section` and
+  stays so.
 - **FR-003**: They MUST warn that a section's `ENERGY` has no effect when the section's energy is not neutral (a value
   other than 0.5, or an `ENERGY a TO b` ramp) and no unmuted track plays the section and no PATCH range overlaps its bars.
   The message MUST name the section and ENERGY.
@@ -132,7 +135,7 @@ before, and every compiled song is byte-identical.
 
 ### Measurable Outcomes
 
-- **SC-001**: For each of the 6 planted cases (track DENSITY on a theme-only track, track DENSITY with every ENGINE section overridden, IN DENSITY not played, muted, theme on a drum track or
+- **SC-001**: For each of the 5 planted cases (track DENSITY on a theme-only track, track DENSITY with every ENGINE section overridden, IN DENSITY muted, theme on a drum track or
   other track, silent-section ENERGY), validate gives exactly 1 matching warning naming directive and section.
 - **SC-002**: The plan with acting directives gives 0 new warnings, and the compiled notes of every planted plan equal
   those of the same plan without the directive.
