@@ -1,0 +1,91 @@
+# Feature Specification: Proposal decision and change kind shown apart (MG-3014)
+
+**Feature Branch**: `feat/spec-ahead-2`
+
+**Created**: 2026-12-22
+
+**Status**: Draft
+
+**Input**: Ledger MG-3014: "New capability workspace-locks: proposal-status. Staged, accepted, note-changed and sound-changed states shown apart; planted run where it does not hold (test must reject)." The ledger states this sentence seven times (AC-1 to AC-7, source rows CX015-0091, CX015-0107, CX015-0112, CX016-0054, CX016-0099, CX016-0127 and CX016-0148); it is one capability here, and FR-001 to FR-006 cover all seven.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Tell a waiting proposal from an accepted one, and a note change from a sound change (Priority: P1)
+
+An assistant role has proposed several changes to the song. The musician lists the proposals and sees, for each one, two
+separate facts: its decision (still waiting, accepted into the song, or rejected) and what it changes compared with the
+version it was made on (the notes, only the sound of a track such as its instrument, channel, controllers or mute, both,
+or nothing). A proposal that only swaps the bass instrument is never shown as if it rewrote the bass line, and a waiting
+proposal is never shown as if it were already in the song.
+
+**Why this priority**: It is the whole acceptance (AC-1 to AC-7).
+
+**Independent Test**: A song with four proposals: one waiting that changes notes, one waiting that changes only a track's
+instrument, one accepted that changes both, and one rejected that changes nothing. The list shows four different
+combinations, each matching what was planted; a planted report that merges the decision and the change kind into one word,
+or calls the instrument swap a note change, is rejected by the test.
+
+**Acceptance Scenarios**:
+
+1. **Given** a waiting proposal whose candidate changes notes only, **When** the musician lists proposals, **Then** it shows decision "staged" and change "notes".
+2. **Given** a waiting proposal whose candidate changes only a track's instrument, channel, controllers, engine or mute, **When** it is listed, **Then** it shows decision "staged" and change "sound", with the changed sound fields named.
+3. **Given** a proposal that was accepted, **When** it is shown, **Then** its decision is "accepted" with the version it was accepted into, and its change kind is still the one of the candidate against its base, not of anything committed later.
+4. **Given** a rejected proposal, **When** it is shown, **Then** its decision is "rejected" and its change kind is still reported, so the musician can see what was turned down.
+5. **Given** a proposal whose candidate cannot be read (missing or damaged stored version), **When** it is shown, **Then** its decision is shown as recorded and its change kind is "unknown" with the reason; it is never guessed as "notes" or "nothing".
+
+---
+
+### User Story 2 - Same answer on every surface (Priority: P2)
+
+A script reads the proposals through the command line, an assistant through the musical tool server, and the musician in the
+studio window. All three see the same decision and the same change kind for the same proposal.
+
+**Why this priority**: The rule of a single durable workspace: one answer, read from the stored versions, not computed
+differently per surface.
+
+**Independent Test**: Read one song's proposals through the command and through the tool server; the decision and change
+fields are byte-identical.
+
+**Acceptance Scenarios**:
+
+1. **Given** the same song, **When** its proposals are read by the command and by the tool server, **Then** both give the same decision and change kind for each proposal.
+2. **Given** the studio window's proposal list (a split for the studio window slot), **When** it shows a proposal, **Then** it uses the same two fields, as two separate labels.
+
+### Edge Cases
+
+- A song without proposals: an empty list, as before.
+- A proposal record written before this feature (no stored change kind exists in any record; it is always computed) reads with the old fields unchanged and the new fields added.
+- A candidate that only changes chords, sections, song settings or locks and no notes or sound: change "other", with the changed categories named; never "nothing".
+- A note change on a track whose sound also changed: change "both".
+- Reading the report stores nothing: no version, event, decision or refusal record.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001** (AC-1..AC-7): Every proposal report MUST carry its decision (staged, accepted or rejected, from the latest decision record, as today) as one field and its change kind as a separate field; neither is derived from the other.
+- **FR-002** (AC-1..AC-7): The change kind MUST be computed by comparing the stored candidate with the version it was made on, by stable note and track identity: "notes" when any note is added, removed, moved or altered and no track sound field changed; "sound" when only track sound fields changed (instrument, channel, controllers, engine, mute, solo, group); "both" when both changed; "other" when only chords, sections, song settings, rules or locks changed; "nothing" when the two are identical; "unknown" with a reason when either side cannot be read.
+- **FR-003** (AC-1..AC-7): The report MUST give the counts behind the change kind: notes changed, tracks whose sound changed with the changed sound fields named, and the other categories changed.
+- **FR-004**: For an accepted proposal the report MUST also name the version it was accepted into; the change kind still describes the candidate against its base.
+- **FR-005**: The command-line reads (`studio proposals list` and `studio proposals show`) and the musical tool server's reads of the same commands MUST give identical decision and change fields. The studio window's proposal list shows the same two fields as separate labels (a split for the studio window slot).
+- **FR-006**: The report MUST be read-only: it stores nothing, changes no version, no record and no refusal, and every existing field and refusal code of the proposal commands stays as it is. A filter by decision (`--state`) keeps working as before.
+
+### Key Entities
+
+- **Proposal decision**: staged, accepted or rejected, the time and, when accepted, the version it went into.
+- **Proposal change**: the kind (notes, sound, both, other, nothing, unknown), the counts behind it and, when unknown, the reason.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In a planted song with one proposal of each decision and each change kind, 100% of the reported pairs match what was planted (test `backlog.mg_3014.ac01_decision_and_change_apart`).
+- **SC-002**: A planted report that collapses the two fields, or that classes a sound-only proposal as a note change, is rejected by the oracle (test `backlog.mg_3014.ac02_planted_collapse_rejected`).
+- **SC-003**: The command and the tool server give the same decision and change fields for every proposal of the planted song (test `backlog.mg_3014.ac03_surfaces_agree`).
+- **SC-004**: The number of versions and events of the workspace is the same before and after reading the report, and a proposal record written before the feature reads with every old field unchanged.
+
+## Assumptions
+
+- "Sound" means the track fields that change how existing notes sound and not which notes play: instrument (program), channel, controller events, engine, mute, solo and group. Track name changes alone are "other" (cosmetic).
+- The base of a proposal is the version its record names (base revision); the candidate is the stored candidate version.
+- No new stored field: the change kind is computed on every read, so old projects and records replay unchanged.
