@@ -382,6 +382,8 @@
         "r6_studio_analyze.cmake",
         "r6_studio_analyze_composite.cmake",
         "r6_studio_analyze_seeds.cmake",
+        "r8_357_analyze_leaps.cmake",
+        "r8_357_analyze_seeds_compare.cmake",
         "r6_studio_c57_e32_routes.cmake",
         "r6_studio_export_originality.cmake",
         "r6_studio_lab_commands.cmake",
