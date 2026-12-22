@@ -180,6 +180,16 @@ mg_apply_flags(mg2589_theme_recurrence_split_check)
 add_test(NAME backlog.r8_316.ac01 COMMAND mg_core_tests mg2589_theme_recurrence_split_check)
 set_tests_properties(backlog.r8_316.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2589_theme_recurrence_split_check: OK" TIMEOUT 300)
 
+# MG-2379 (backlog.r8_106.ac01/ac02/ac03/ac05, extends MG-219): opt-in critique iteration policies (collateral bound and
+# minimal candidate, new-finding severity, prior obligations and model-text independence, Pareto record; Qt-free).
+mg_test_program(mg_core_tests mg2379_iteration_policies_check core_standalone/mg2379_iteration_policies_check.cpp)
+target_link_libraries(mg2379_iteration_policies_check PRIVATE mg_core)
+mg_apply_flags(mg2379_iteration_policies_check)
+foreach(_mg2379_ac ac01 ac02 ac03 ac05)
+    add_test(NAME backlog.r8_106.${_mg2379_ac} COMMAND mg_core_tests mg2379_iteration_policies_check ${_mg2379_ac})
+    set_tests_properties(backlog.r8_106.${_mg2379_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2379_iteration_policies_check ${_mg2379_ac}: OK" TIMEOUT 600)
+endforeach()
+
 # MG-2706 (backlog.r8_433.ac01..ac04, extends MG-748): the counterfactual checks report: magnitude, overlaps and control
 # (ac01), single-property checker mutations (ac02), metric validation and preservation (ac03), melody audibility (ac04).
 mg_test_program(mg_core_tests mg2706_counterfactual_checks_check core_standalone/mg2706_counterfactual_checks_check.cpp)
