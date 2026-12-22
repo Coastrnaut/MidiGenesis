@@ -337,6 +337,7 @@ void QualityDashboard::refresh() {
     auto p = doc_->comp().metadata.find("preset");
     if (p != doc_->comp().metadata.end()) { auto w = analysis::weightProfileFor(p->second); if (w) profile_ = w.value(); }
     playing_->setText(QString::fromStdString(analysis::playingReportText(analysis::playingReport(doc_->comp()))));
+    capLabelName(playing_, tr("How the parts are played"));  // MG-2787: a long report keeps a short spoken name
     auto m = analysis::computeMetrics(doc_->comp());
     table_->setRowCount(static_cast<int>(m.size()));
     for (int i = 0; i < table_->rowCount(); ++i) {

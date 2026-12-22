@@ -1,0 +1,16 @@
+{
+  "batch": "R8-MG1122",
+  "mg": "MG-1122",
+  "note": "new Round 8 check research-map-readers (F43-D7), no old tool replaced",
+  "checks": [
+    {
+      "check": "research-map-readers",
+      "tests": [
+        "governance.r8_research_map_readers",
+        "governance.r8_research_map_readers_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}

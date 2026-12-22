@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "midigenesis/ai/brief.h"
+#include "midigenesis/ai/brief_personal.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -48,6 +49,8 @@ struct Run {
     std::string outcome = "open";  // open | kept | refused | declined | failed | uncertain | cancelled
     std::string code;              // the refusal or failure code
     std::string mainToken;         // MG-3603: main's head when the result was kept (Apply is stale after it moves)
+    // MG-3450: the sentence sha256 values the person kept after seeing their personal details (this run only).
+    std::vector<std::string> personalKept;
 };
 
 struct PreparedSend {
@@ -57,6 +60,8 @@ struct PreparedSend {
     std::size_t bytes = 0;
     std::string briefHash;  // write: the approved brief's hash (a later edit makes the preview stale)
     std::string cost;       // shown before the send: calls, bytes, backend
+    // MG-3450: the personal-detail scan of the sentence this send carries; a flagged one is sent only after a Keep.
+    ai::personal::Review personal;
 };
 
 // Creates the draft branch from main. Errors: the workspace's (ws.service.*).

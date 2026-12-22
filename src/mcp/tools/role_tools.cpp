@@ -360,34 +360,75 @@ std::vector<RoleToolIssue> validateRoleToolSets(const ToolRegistry& registry, co
     return issues;
 }
 
+Result<BoundSongVersion> boundSongVersion(ws::WorkspaceService& song, std::string_view branch) {
+    auto head = song.snapshot(branch);
+    if (!head.ok()) {
+        if (head.error().code == "ws.service.branch")
+            return Result<BoundSongVersion>::fail("mcp.roletools.branch", "no branch named '" + std::string(branch.substr(0, 128)) + "'; no role tool was built");
+        return head.error();
+    }
+    BoundSongVersion v;
+    v.branch = head.value().branch.name;
+    v.revision = head.value().revision.id.str();
+    v.token = head.value().token.str();
+    // MG-611: the song tools read the head version as a session snapshot (read only; propose_change is session-only).
+    mgl::Project p;
+    p.score = head.value().envelope.score;
+    if (head.value().envelope.plan) p.plan = *head.value().envelope.plan;
+    auto state = orch::CompositionState::create(std::move(p));
+    if (state.ok()) v.snapshot = state.state->current();
+    return v;
+}
+
+ai::ToolOutcome withReadNote(ai::ToolOutcome outcome, const BoundSongVersion& version) {
+    if (!outcome.ok) return outcome;
+    Json note = Json::object();
+    note["branch"] = version.branch;
+    note["revision"] = version.revision;
+    auto parsed = Json::parse(outcome.content);
+    Json out;
+    if (parsed.ok() && parsed.value().isObject()) {
+        out = parsed.value();
+        out["read_from"] = note;
+    } else {
+        out = Json::object();
+        out["read_from"] = note;
+        out["result"] = outcome.content;
+    }
+    return {true, out.dump()};
+}
+
 Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& registry, std::string_view role, ws::WorkspaceService& song,
-                                                         RoleToolRun& run, orch::ContentScope scope) {
+                                                         RoleToolRun& run, orch::ContentScope scope, const RoleToolBinding& binding) {
     const orch::RoleToolSet* set = orch::roleToolSet(role);
     if (!set) return Result<std::vector<ai::ClientTool>>::fail("mcp.roletools.role", "unknown role '" + std::string(role) + "'");
     std::vector<RoleToolIssue> issues;
     validateOne(registry, *set, issues);
     if (!issues.empty())
         return Result<std::vector<ai::ClientTool>>::fail("mcp.roletools.invalid", issues.front().tool + ": " + issues.front().message);
-    auto head = song.snapshot("main");
-    if (!head.ok()) return head.error();
-    run.mainToken = head.value().token.str();
-    // MG-611: the song tools read the head version as a session snapshot (read only; propose_change is session-only).
-    orch::SnapshotPtr snap;
-    {
-        mgl::Project p;
-        p.score = head.value().envelope.score;
-        if (head.value().envelope.plan) p.plan = *head.value().envelope.plan;
-        auto state = orch::CompositionState::create(std::move(p));
-        if (state.ok()) snap = state.state->current();
-    }
-    auto guarded = [&song, &run](const std::string& name, const std::function<ai::ToolOutcome()>& call) -> ai::ToolOutcome {
-        if (run.mainChanged) return {false, "mcp.roletools.main_changed: the main branch changed during this run; no further tool calls"};
+    // MG-1955: one read of the bound head for both routes (main by default).
+    auto boundResult = boundSongVersion(song, binding.branch);
+    if (!boundResult.ok()) return boundResult.error();
+    const BoundSongVersion bound = boundResult.value();
+    const bool draft = bound.branch != "main";
+    const std::string watched = draft ? bound.branch : std::string("main");
+    run.mainToken = bound.token;
+    run.boundBranch = bound.branch;
+    run.readRevision = bound.revision;
+    const orch::SnapshotPtr snap = bound.snapshot;
+    const std::string stopped = draft ? "mcp.roletools.draft_changed: the bound branch '" + bound.branch + "' changed during this run; no further tool calls"
+                                      : std::string("mcp.roletools.main_changed: the main branch changed during this run; no further tool calls");
+    const std::string changed = draft ? "mcp.roletools.draft_changed: the bound branch '" + bound.branch + "' changed during this run"
+                                      : std::string("mcp.roletools.main_changed: the main branch changed during this run");
+    const std::string readsFrom = draft ? "draft_branch" : "base";  // MG-1145 identity; MG-1955 draft binding
+    auto guarded = [&song, &run, watched, stopped, changed](const std::string& name, const std::function<ai::ToolOutcome()>& call) -> ai::ToolOutcome {
+        if (run.mainChanged) return {false, stopped};
         ai::ToolOutcome out = call();
         run.calls.push_back(name);
-        auto after = song.snapshot("main");
+        auto after = song.snapshot(watched);
         if (!after.ok() || after.value().token.str() != run.mainToken) {
             run.mainChanged = true;
-            return {false, "mcp.roletools.main_changed: the main branch changed during this run"};
+            return {false, changed};
         }
         return out;
     };
@@ -406,12 +447,18 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
             const orch::SongToolSpec* songSpec = orch::findSongTool(name);
             ai::ClientTool t = orch::songClientTool(*songSpec, target);
             // MG-1145: core song tools have no registry version; their declared behaviour version is 1.
-            t.identity = {"core_song_tool", name, 1, std::string(orch::toolClassName(songSpec->cls)), "base"};
+            t.identity = {"core_song_tool", name, 1, std::string(orch::toolClassName(songSpec->cls)), readsFrom};
             auto inner = t.handler;
-            t.handler = [guarded, inner, name](const Json& input) { return guarded(name, [&] { return inner(input); }); };
+            const bool note = draft && songSpec->cls != orch::ToolClass::Propose;  // MG-1955: name the revision read
+            t.handler = [guarded, inner, name, note, bound](const Json& input) {
+                auto out = guarded(name, [&] { return inner(input); });
+                return note ? withReadNote(std::move(out), bound) : out;
+            };
             tools.push_back(std::move(t));
             continue;
         }
+        // MG-1955: tools that can read only main are not offered on a draft (song-bound tools; song.propose reads main's head).
+        if (draft && (isSongBoundTool(name) || name == "song.propose")) continue;
         const ToolSpec* spec = registry.find(name);
         ai::ClientTool t = registryClientTool(*spec, e);
         // MG-1145: identity for the GEN census; score readers and proposals read the song's main head, the rest are
@@ -419,11 +466,16 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
         {
             const bool readsSong = std::find(spec->capabilities.begin(), spec->capabilities.end(), "score.read") != spec->capabilities.end() ||
                                    e.cls == orch::ToolClass::Propose;
-            t.identity = {"registry", name, spec->version, std::string(orch::toolClassName(e.cls)), readsSong ? "base" : "stateless"};
+            t.identity = {"registry", name, spec->version, std::string(orch::toolClassName(e.cls)), readsSong ? readsFrom : "stateless"};
         }
         const bool propose = e.cls == orch::ToolClass::Propose;
-        t.handler = [&registry, &song, &run, name, propose, e, scope](const Json& offeredInput) -> ai::ToolOutcome {
-            if (run.mainChanged) return {false, "mcp.roletools.main_changed: the main branch changed during this run; no further tool calls"};
+        // MG-1955: under a draft binding the branch-reading song tools read the bound branch (never the model's choice) and
+        // their results name the revision read.
+        const bool branchInput = draft && (name == "song.read" || name == "song.history");
+        const bool note = draft && !propose &&
+                          std::find(spec->capabilities.begin(), spec->capabilities.end(), "score.read") != spec->capabilities.end();
+        t.handler = [&registry, &song, &run, name, propose, e, scope, watched, stopped, changed, branchInput, note, bound](const Json& offeredInput) -> ai::ToolOutcome {
+            if (run.mainChanged) return {false, stopped};
             ToolContext ctx;  // fresh deadline per call; bound to the song workspace only
             ctx.songWorkspace = &song;
             ctx.aiRole = true;  // MG-3579: host controls are refused in the dispatch
@@ -431,10 +483,10 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
             // loop without schema checks passed it through).
             Json input = offeredInput;
             if (isSongBoundTool(name)) {  // MG-3601: the bound song workspace, never the model's choice
-                auto bound = song.snapshot("main");
-                if (!bound.ok()) return {false, bound.error().code + ": " + bound.error().message};
+                auto head = song.snapshot("main");
+                if (!head.ok()) return {false, head.error().code + ": " + head.error().message};
                 JsonObject copy = offeredInput.isObject() ? offeredInput.asObject() : JsonObject{};
-                copy["project_id"] = Json(bound.value().workspace.str());
+                copy["project_id"] = Json(head.value().workspace.str());
                 input = Json(std::move(copy));
             }
             if (offeredInput.isObject())
@@ -445,13 +497,18 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
                         copy.erase(param);
                         input = Json(std::move(copy));
                     }
+            if (branchInput) {
+                JsonObject copy = input.isObject() ? input.asObject() : JsonObject{};
+                copy["branch"] = Json(bound.branch);
+                input = Json(std::move(copy));
+            }
             auto out = registry.call(name, input, ctx);  // validates the full registry schema
             if (!out) return {false, "unknown tool"};
             run.calls.push_back(name);
-            auto after = song.snapshot("main");
+            auto after = song.snapshot(watched);
             if (!after.ok() || after.value().token.str() != run.mainToken) {
                 run.mainChanged = true;
-                return {false, "mcp.roletools.main_changed: the main branch changed during this run"};
+                return {false, changed};
             }
             if (propose && !out->isError && name == "chart.patch") {
                 // A staged chart patch is one kept candidate on main (MG-3590); a refused patch is a result, not a proposal.
@@ -466,10 +523,13 @@ Result<std::vector<ai::ClientTool>> buildRoleClientTools(const ToolRegistry& reg
             if (isSongBoundTool(name) && name.rfind("chart.", 0) == 0)  // MG-3601: chart text and names as plain lines (MG-3551)
                 return out->isError ? ai::ToolOutcome{false, orch::plainChartName(out->text.empty() ? out->structured.dump() : out->text)}
                                     : ai::ToolOutcome{true, plainChartJson(out->structured).dump()};
-            if (scope == orch::ContentScope::StatisticsOnly && (name == "song.read" || name == "song.history"))
-                return out->isError ? ai::ToolOutcome{false, "the song version could not be read"}
-                                    : ai::ToolOutcome{true, withoutNoteHints(name, out->structured).dump()};
-            return {!out->isError, out->text.empty() ? out->structured.dump() : out->text};
+            if (scope == orch::ContentScope::StatisticsOnly && (name == "song.read" || name == "song.history")) {
+                ai::ToolOutcome hinted = out->isError ? ai::ToolOutcome{false, "the song version could not be read"}
+                                                      : ai::ToolOutcome{true, withoutNoteHints(name, out->structured).dump()};
+                return note ? withReadNote(std::move(hinted), bound) : hinted;
+            }
+            ai::ToolOutcome plain{!out->isError, out->text.empty() ? out->structured.dump() : out->text};
+            return note ? withReadNote(std::move(plain), bound) : plain;
         };
         if (scope == orch::ContentScope::StatisticsOnly && name == "song.history")
             t.definition.description = "Newest-first versions with author and time. This task shares statistics only: the typed reasons are left out. Read only.";
