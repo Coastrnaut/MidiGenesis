@@ -12,9 +12,9 @@
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T002 Write include/midigenesis/workspace/lock_rule.h and src/workspace/lock_rule.cpp: `LockDelta`, `LockStep`, `ListeningAids`, `checkLockRule`, `checkPersonEdit`, `checkPersonApproval`; move `lockKeys` and `withLockMarksOf` there from src/workspace/service.cpp
+- [ ] T002 Write include/midigenesis/workspace/lock_rule.h and src/workspace/lock_rule.cpp: `LockDelta`, `LockStep`, `ListeningAids`, `checkLockRule`, `checkPersonEdit`, `checkPersonApproval`; move `lockKeys` and `withLockMarksOf` there from src/workspace/service.cpp; a song without any lock is answered before notes are compared (research.md D6)
 - [ ] T003 Use it in `prepare` in src/workspace/service.cpp and in `gestureKind` in src/workspace/document_bridge.cpp; codes and texts stay the same
-- [ ] T004 Write tests/core_standalone/lock_rule_check.cpp: each row of the contract's answer table; for each kind of lock the same answer from `checkPersonEdit` and from `WorkspaceService::commit`; listening aids Strict and Allowed
+- [ ] T004 Write tests/core_standalone/lock_rule_check.cpp: each row of the contract's answer table; for each kind of lock the same answer from `checkPersonEdit` and from `WorkspaceService::commit`; listening aids Strict and Allowed; the edge cases of the spec: unreadable region locks, two sections of one name, a controller, tempo and key that sound in locked bars
 
 ## Phase 3: User Story 1 - No edit changes locked music in a classic song (P1) - MVP
 
@@ -34,7 +34,7 @@
 **Independent test**: approve a prepared song that differs in a locked track
 
 - [ ] T009 [US2] Check in the classic branch of `StudioDocument::approve` in src/gui/document.cpp
-- [ ] T010 [US2] Tests in tests/gui/test_classic_lock_rule.cpp: a result that changes a locked track, one that also clears the lock, one that leaves it alone, in both forms
+- [ ] T010 [US2] Tests in tests/gui/test_classic_lock_rule.cpp: a result that changes a locked track, one that also clears the lock, one that leaves it alone, in both forms; and in tests/gui/test_composer_session.cpp a session started from a brief over a classic song with a locked Lead track, whose change is refused
 
 ## Phase 5: User Story 3 - Locks can still be set, cleared and undone (P1)
 
