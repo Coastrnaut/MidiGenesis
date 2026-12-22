@@ -74,3 +74,10 @@ target_link_libraries(workspace_library_locations_check PRIVATE mg_core)
 mg_apply_flags(workspace_library_locations_check)
 add_test(NAME backlog.cap_0573.ac01_library_facts_per_location COMMAND mg_core_tests workspace_library_locations_check)
 set_tests_properties(backlog.cap_0573.ac01_library_facts_per_location PROPERTIES PASS_REGULAR_EXPRESSION "workspace_library_locations_check: OK")
+
+# MG-2808: the studio's storage status sentence (free space against the write guard's margin, last saved version).
+mg_test_program(mg_core_tests workspace_storage_status_check core_standalone/workspace_storage_status_check.cpp)
+target_link_libraries(workspace_storage_status_check PRIVATE mg_core)
+mg_apply_flags(workspace_storage_status_check)
+add_test(NAME core.workspace_storage_status COMMAND mg_core_tests workspace_storage_status_check)
+set_tests_properties(core.workspace_storage_status PROPERTIES PASS_REGULAR_EXPRESSION "workspace_storage_status_check: OK")
