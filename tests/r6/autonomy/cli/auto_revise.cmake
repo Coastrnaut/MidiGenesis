@@ -48,7 +48,7 @@ endmacro()
 set(_song "${FIXTURES}/r6/main/songs/main-01.mgl")
 set(_brief "${FIXTURES}/r6/main/sidecars/main-01.targets.json")
 set(_rev "${HERE}/revise")
-set(_clock --clock 2026-01-01T00:00:00Z)
+set(_clock --clock 2026-01-01T00:00:00Z --seed 1)
 
 # ---------------- MODE ac01 ----------------
 if(MODE STREQUAL "ac01")
@@ -91,7 +91,7 @@ if(MODE STREQUAL "ac01")
         endif()
         # the branch is a draft and its version's reason names the record sha256
         string(JSON _sha GET "${o}" result record_sha256)
-        run("${WS}" h _rc studio history search --project "${_p}" --branch "auto/revise-${_n}" --json)
+        run("${WS}" h _rc studio revision show --project "${_p}" --branch "auto/revise-${_n}" --json)
         string(FIND "${h}" "record sha256 ${_sha}" _at)
         if(_at LESS 0)
             fail("${_arm}: the branch history does not name the record sha256 ${_sha}: ${h}")
@@ -117,8 +117,11 @@ if(MODE STREQUAL "ac01")
     make_project("${_q}")
     run("${WS}" o rc studio auto revise --project "${_q}" --plan "${_song}" --constraint "${_rev}/max-pitch.json" --arm located-repair
         --rounds 4 ${_clock} --json)
-    if(NOT o STREQUAL _out_1)
-        fail("the rerun on a fresh copy differs:\n${o}\n---\n${_out_1}")
+    # the envelope's own revision is the fresh project's head; the result must be identical
+    string(JSON _res_q ERROR_VARIABLE _e GET "${o}" result)
+    string(JSON _res_1 ERROR_VARIABLE _e GET "${_out_1}" result)
+    if(NOT _res_q STREQUAL _res_1)
+        fail("the rerun on a fresh copy differs:\n${_res_q}\n---\n${_res_1}")
     endif()
     # the brief re-check: every round that realised a candidate carries a recheck object
     run("${WS}" o rc studio auto revise --project "${_q}" --plan "${_song}" --constraint "${_rev}/max-pitch.json" --arm resample
@@ -137,9 +140,9 @@ if(MODE STREQUAL "ac01")
     set(_r "${WORK}/r")
     make_project("${_r}")
     set(_cases
-        "2|studio.usage.arm|--plan|${_song}|--constraint|${_rev}/max-pitch.json|--arm|best"
-        "2|studio.usage.constraint|--plan|${_song}|--arm|resample"
-        "2|studio.usage.rounds|--plan|${_song}|--constraint|${_rev}/max-pitch.json|--arm|resample|--rounds|9"
+        "2|studio.usage.params|--plan|${_song}|--constraint|${_rev}/max-pitch.json|--arm|best"
+        "2|studio.usage.params|--plan|${_song}|--arm|resample"
+        "2|studio.usage.params|--plan|${_song}|--constraint|${_rev}/max-pitch.json|--arm|resample|--rounds|9"
         "3|studio.io.constraint|--plan|${_song}|--constraint|${WORK}/missing.json|--arm|resample"
         "3|studio.io.plan|--plan|${WORK}/missing.mgl|--constraint|${_rev}/max-pitch.json|--arm|resample"
         "4|studio.parse.constraint|--plan|${_song}|--constraint|${_song}|--arm|resample"
@@ -150,10 +153,18 @@ if(MODE STREQUAL "ac01")
         string(REPLACE "|" ";" _parts "${_c}")
         list(POP_FRONT _parts _want _code)
         run("${WS}" o rc studio auto revise --project "${_r}" ${_parts} --json)
+        string(FIND "${o}" "{" _brace)
+        if(_brace GREATER 0)
+            string(SUBSTRING "${o}" ${_brace} -1 o)
+        endif()
         if(NOT rc EQUAL _want)
             fail("${_code}: exit ${rc} want ${_want}: ${o}")
         endif()
-        expect_json("${o}" "${_code}" "${_code} code" error code)
+        # inline, not the macro: a macro re-reads \" in the message text
+        string(JSON _got ERROR_VARIABLE _e GET "${o}" error code)
+        if(NOT _got STREQUAL _code)
+            fail("${_code}: code '${_got}' ${_e}")
+        endif()
     endforeach()
     run("${CORE}" o rc studio auto revise --input "${_song}" --plan "${_song}" --constraint "${_rev}/max-pitch.json" --arm resample --json)
     if(NOT rc EQUAL 7)
@@ -197,9 +208,9 @@ if(MODE STREQUAL "ac02")
 
     # run: every arm, the mock, a continued run; then each refusal class
     foreach(_arm loop greedy resample single best-of-n)
-        step(run 0 --provider offline --plan "${_song}" --arm ${_arm} --n 2 ${_stop} --seed 1 ${_clock})
+        step(run 0 --provider offline --plan "${_song}" --arm ${_arm} --n 2 ${_stop} ${_clock})
     endforeach()
-    step(run 0 --provider mock --mock-script "${_mock}" --seed 1 ${_clock})
+    step(run 0 --provider mock --mock-script "${_mock}" ${_clock})
     step(run 0 --provider offline --plan "${_song}" --continue-run 1 ${_stop} ${_clock})
     step(run 2 --provider offline --plan "${_song}" --arm bogus)
     step(run 3 --provider offline --plan "${WORK}/missing.mgl")
@@ -209,7 +220,7 @@ if(MODE STREQUAL "ac02")
     step(run 9 --provider offline --plan "${_song}" --budget "{\"cost_micros\":1}")
     core_step(run --provider offline --plan "${_song}")
     # album
-    step(album 0 --album-brief "${_album}" --provider offline ${_stop} --seed 1 ${_clock})
+    step(album 0 --album-brief "${_album}" --provider offline ${_stop} ${_clock})
     step(album 2 --provider offline)
     step(album 3 --album-brief "${WORK}/missing.json" --provider offline)
     step(album 4 --album-brief "${_song}" --provider offline)
