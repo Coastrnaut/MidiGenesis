@@ -147,8 +147,9 @@ exhausted, the request was dispatched no earlier than the stated refill time.
   `consecutive_failures`), the consecutive provider-side failure count and the failures or incident it rests on.
 - **FR-002**: Provider-side failures are requests that were sent and failed as overloaded, server error, timeout or
   network. Outage by failures MUST need at least 3 consecutive provider-side failures; 1 or 2 MUST never give outage.
-- **FR-003**: Outage by status MUST need a confirmed incident of the same provider whose time span covers at least one
-  of the failures considered; an unconfirmed incident is only reported as a note.
+- **FR-003**: Outage by status MUST need a confirmed incident of the same provider whose time span covers the latest
+  provider-side failure of the sequence; an unconfirmed incident, or one covering only older failures, is only reported
+  as a note.
 - **FR-004**: Rate-limit refusals MUST never count toward an outage.
 - **FR-005**: The evidence tool MUST offer a read-only pacing decision: given remaining requests, remaining tokens,
   refill time, the current time and the request's worst-case input tokens, it returns the wait in milliseconds (0 when
