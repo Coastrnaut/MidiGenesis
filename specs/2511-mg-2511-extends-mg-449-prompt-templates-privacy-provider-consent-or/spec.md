@@ -39,15 +39,16 @@ explanation naming the character, its position and a fix; the original refusal c
 
 1. **Given** Persian text with U+200C (zero width non-joiner) at character 3, **When** screened, **Then** the explanation
    names "U+200C zero width non-joiner", position 3, says it is used in Persian, Arabic-script and Indic writing, and says
-   to retype the word without it (a visible space or no break) because invisible characters cannot be reviewed before
-   sending.
+   to retype the word without the joiner (a visible space or hyphen can stand in) because invisible characters cannot be
+   reviewed before sending.
 2. **Given** Hindi text with U+200D (zero width joiner), **When** screened, **Then** the explanation names it and the Indic
    scripts and emoji sequences that use it.
 3. **Given** Hebrew text with U+200F (right-to-left mark), **When** screened, **Then** the explanation names it, says
    Arabic and Hebrew text use it to set direction, and says the preview shows direction without it.
 4. **Given** a text with two hidden characters, **When** screened, **Then** each has its own explanation, in text order.
 5. **Given** an instruction addressed to a model or an artist reference, **When** screened, **Then** the explanation names
-   the phrase found, its position and the fix (rephrase in musical terms), with no writing-system note.
+   the phrase found and its position, with no writing-system note; the fix is "rephrase in musical terms" for an instruction
+   and "describe the sound in genre and arrangement terms" for an artist reference.
 6. **Given** a text with no hit, **When** screened, **Then** there is no explanation.
 
 ### Edge Cases
@@ -89,6 +90,6 @@ explanation naming the character, its position and a fix; the original refusal c
 ## Assumptions
 
 - The explanation wording is English, like every other product message; the writing-system names are given in English.
-- Showing the explanation in the template panel (src/gui/template_panel.cpp) is a proposed split for the slot that owns src/gui.
+- Showing the explanation in the studio's template panel is a proposed split for the slot that owns the studio window.
 - Widening the screening to accept these characters is out of scope: the constitution's rule against hidden prompt text keeps
   them refused.
