@@ -23,9 +23,10 @@ its reservations and every announced rollover.
 Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
 approvals.
 
-- Q: How does the caller learn which carry-over to use for its second attempt? → A: The credit-refusal answer names the
-  new carry-over's id (in its failure detail, code `keyring.credit_exhausted_carryover`), and the ring view lists it;
-  the caller passes that id with the same request.
+- Q: How does the caller learn which carry-over to use for its second attempt? → A: The credit-refusal answer keeps
+  the provider's own failure kind and code (callers of MG-871 see no change) and its message gains one sentence naming
+  the new carry-over's id; the session also answers "which carry-over is open for this request identity", and the ring
+  view lists it. The caller passes that id with the same request.
 - Q: Does the second attempt need a further approval beyond the announced rollover? → A: No; the announced
   `credit_exhausted` rollover to a live key with a credential is the authorization (the owner's per-lane key rule
   decides which keys are in the ring). The lane operator who does not want a rerun simply does not ask for it.
@@ -150,8 +151,9 @@ second sequence where attempt 2 times out) and compares them with the saved ledg
   `spend_limit`, an HTTP error status of 400 or above, and no reported usage (the MG-871 amendment 001 "release" case).
 - **FR-002**: The carry-over MUST be stored in the same ledger write as the announced `credit_exhausted` rollover, and
   MUST name the request identity, the refusing key, the target key (the rollover's new active key), the released worst
-  case, the time and its state (`open`). The refusal answer returned to the caller MUST carry the carry-over's id
-  (failure code `keyring.credit_exhausted_carryover`, kind `spend_limit`).
+  case, the time and its state (`open`). The refusal answer returned to the caller MUST keep the provider's failure
+  kind and code and MUST name the carry-over's id in its message; the session MUST also return the open carry-over for
+  a given request identity.
 - **FR-003**: The request identity MUST be the existing audit request hash (SHA-256 over model, maximum tokens, schema
   hash, system text and turns), so a reworded or retuned request is a different request.
 - **FR-004**: A carried-over attempt MUST be an explicit call by the caller naming the carry-over; the ring never resends
