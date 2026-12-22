@@ -33,8 +33,8 @@ agent-ninja-product` (tests/ and CMake files change).
 - [ ] T005 [US1] Create tests/workspace_qt/test_ws_cli_header_only.cpp (Qt test, `runCli` as tests/workspace_qt/test_ws_cli.cpp:39), slot
   `refuseHeaderOnlyPlan`: write `h.mgl` = "MGL 1\nCOMPOSITION \"H\"\nKEY A_MINOR\nTEMPO 120\n"; `import h.mgl --into A`: exit 5, stderr
   contains `mgl.compile.no_sections` and `ws.import.plan`, A does not exist; same with an existing empty folder B: B still exists and is
-  empty; same with `--journal` of a valid journal: exit 5; `s.mgl` = the header plus `SECTION A 4 BARS { TYPE INTRO; ENERGY 0.5 }` imports
-  with exit 0
+  empty; same with `--journal` of a valid journal: exit 5; `s.mgl` = a copy of examples/morning_canon.mgl (a full plan with sections) imports with exit 0;
+  `h.mgl` header lines are taken from the top of that example so only the sections differ
 - [ ] T006 [US1] Register in tests/workspace_cli.cmake: `mg_add_qtest(mg_qt_tests test_ws_cli_header_only
   workspace_qt/test_ws_cli_header_only.cpp)`, link `mg_ws_cli`, `add_test(NAME backlog.cap_0326.ac01_refuse_header_only_plan COMMAND
   mg_qt_tests test_ws_cli_header_only refuseHeaderOnlyPlan)` with TIMEOUT 300 and the offscreen ENVIRONMENT of lines 13-15
