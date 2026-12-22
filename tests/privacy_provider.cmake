@@ -189,3 +189,12 @@ add_test(NAME core.provider_reference_import_matrix COMMAND mg_core_tests provid
 set_tests_properties(core.provider_reference_import_matrix PROPERTIES PASS_REGULAR_EXPRESSION "provider_reference_import_check: OK matrix" TIMEOUT 300)
 add_test(NAME core.provider_reference_import_resolve COMMAND mg_core_tests provider_reference_import_check resolve)
 set_tests_properties(core.provider_reference_import_resolve PROPERTIES PASS_REGULAR_EXPRESSION "provider_reference_import_check: OK resolve" TIMEOUT 300)
+
+# MG-2322 (extends MG-106) backlog.r8_049.ac01: the model support record (declared, assumed, observed, conflict,
+# unknown) in the session audit and the reproducibility manifest; mock calls observe nothing; capability fingerprints
+# and manifests without a recorded call unchanged; a planted manifest without the record is rejected.
+mg_test_program(mg_core_tests model_support_check core_standalone/model_support_check.cpp)
+target_link_libraries(model_support_check PRIVATE mg_core)
+mg_apply_flags(model_support_check)
+add_test(NAME backlog.r8_049.ac01 COMMAND mg_core_tests model_support_check "${PROJECT_SOURCE_DIR}/src/ai/provider/model_support.cpp")
+set_tests_properties(backlog.r8_049.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "model_support_check: OK" TIMEOUT 300)
