@@ -149099,7 +149099,7 @@
       "attempts": 1,
       "source_revision": "d19b3d7f37230a4cc129266c5ba2de7923a42c1c",
       "started_utc": null,
-      "updated_utc": "2026-12-22T07:45:22+00:00",
+      "updated_utc": "2026-12-22T12:13:53+00:00",
       "checks": [
         {
           "name": "configure",
@@ -149138,7 +149138,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0598 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: fix_ac (full-review-cap2:283; research-check-R6:251). Dropped ACs: AC-2 merge_with:CAP-0598: Duplicate"
+        "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0598 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: fix_ac (full-review-cap2:283; research-check-R6:251). Dropped ACs: AC-2 merge_with:CAP-0598: Duplicate",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to AC-1 (built); AC-3 moves to MG-3854 and AC-4 to MG-3855, neither part of this pass. Narrowed acceptance in specs/2239-mg-2239-mgl-plan-and-diagnostics-musician-persist-continued-2-of-2-8/amendments/001.md (a passed record's acceptance field is not rewritten, cycle-time rule 8)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -172019,7 +172020,7 @@
       "attempts": 1,
       "source_revision": "d19b3d7f37230a4cc129266c5ba2de7923a42c1c",
       "started_utc": null,
-      "updated_utc": "2026-12-22T07:48:04+00:00",
+      "updated_utc": "2026-12-22T12:13:53+00:00",
       "checks": [
         {
           "name": "configure",
@@ -172059,7 +172060,8 @@
       "divergence": null,
       "notes": [
         "full review bundle: b_id codex-wave-019:55; research_a R-IDEA-42435; research_a R-IDEA-10241",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G056 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G056 (evaluation) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to AC-1 and AC-3 (built); AC-2, the three-track reproduction audit run, moves to MG-3859, not part of this pass. Narrowed acceptance in specs/2940-mg-2940-additions-mg-1162-eng/amendments/001.md (a passed record's acceptance field is not rewritten, cycle-time rule 8)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -183969,7 +183971,7 @@
       "attempts": 1,
       "source_revision": "d19b3d7f37230a4cc129266c5ba2de7923a42c1c",
       "started_utc": null,
-      "updated_utc": "2026-12-22T07:46:35+00:00",
+      "updated_utc": "2026-12-22T12:13:53+00:00",
       "checks": [
         {
           "name": "configure",
@@ -184009,7 +184011,8 @@
       "divergence": null,
       "notes": [
         "full review traces: pg RR12-0010; pg RR13-0001; pg CX002-0035; pg CX007-0014; pg CX007-0139; pg CX007-0229; pg CX007-0237; pg CX011-0001; pg CX012-0014; pg CX012-0230; pg CX014-0241; pg CX015-0158; pg CX016-0030; pg CX016-0230; pg CX016-0262; pg codex-wave-019:44; b_id CX014-0186 (fits)",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G004 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G004 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to the CLI read-back (built); the studio panel, the MCP tool and the studio song create read-back move to MG-3857, not part of this pass. Narrowed acceptance in specs/3329-mg-3329-full-review-group-draft-02a/amendments/001.md (a passed record's acceptance field is not rewritten, cycle-time rule 8)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -184845,7 +184848,7 @@
       "attempts": 1,
       "source_revision": "d19b3d7f37230a4cc129266c5ba2de7923a42c1c",
       "started_utc": null,
-      "updated_utc": "2026-12-22T07:46:44+00:00",
+      "updated_utc": "2026-12-22T12:13:53+00:00",
       "checks": [
         {
           "name": "configure",
@@ -184885,7 +184888,8 @@
       "divergence": null,
       "notes": [
         "full review traces: pg CX007-0103; pg CX007-0105; pg CX007-0106; pg CX007-0107; pg CX007-0108; pg CX007-0109; pg CX007-0110; pg CX007-0111; pg CX007-0112; pg CX007-0113; pg CX007-0114; pg CX007-0115; pg CX007-0116; pg CX007-0117; pg CX007-0118; pg CX007-0119; pg CX007-0120; pg CX007-0121; pg CX007-0122; pg CX007-0123; pg CX007-0124; pg CX007-0125; pg CX007-0126; pg CX007-0127; pg CX007-0128; pg CX013-0044; pg CX015-0185",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G004 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G004 (studio CLI) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to the seam-table track attribution (built); the studio panel and the mute-the-track audition move to MG-3858, not part of this pass. Narrowed acceptance in specs/3356-mg-3356-full-review-group-draft-01/amendments/001.md (a passed record's acceptance field is not rewritten, cycle-time rule 8)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -208792,7 +208796,7 @@
       "attempts": 1,
       "source_revision": "66c305e8e18939dbe03c65083c35e4d66851a039",
       "started_utc": null,
-      "updated_utc": "2026-12-22T05:11:22+00:00",
+      "updated_utc": "2026-12-22T12:13:53+00:00",
       "checks": [
         {
           "name": "configure",
@@ -208831,7 +208835,8 @@
       "blocker": null,
       "divergence": "Split from MG-2199 under owner decision 322 (lead, 2026-12-21). This part has its own tests and needs nothing from MG-2199's other parts. MG-2199 stays pending until all of its parts pass.",
       "notes": [
-        "Lead decision under owner decision 322 (split, 2026-12-21): the parent ran over 3 h; this id carries the remainder."
+        "Lead decision under owner decision 322 (split, 2026-12-21): the parent ran over 3 h; this id carries the remainder.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to rows W7-43, W7-47, W7-54, W7-67 and W7-118 (built); W7-01 moves to MG-3860 and W7-117 (owner-run) to MG-3861, neither part of this pass. Narrowed acceptance in specs/3840-mg-3840-mg-2199-window-user-flows/amendments/001.md (a passed record's acceptance field is not rewritten, cycle-time rule 8)"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -209057,7 +209062,7 @@
       "attempts": 1,
       "source_revision": "d19b3d7f37230a4cc129266c5ba2de7923a42c1c",
       "started_utc": null,
-      "updated_utc": "2026-12-22T07:44:53+00:00",
+      "updated_utc": "2026-12-22T12:13:53+00:00",
       "checks": [
         {
           "name": "configure",
@@ -209096,7 +209101,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Lead decision under owner decision 322 (finding, 2026-12-21): found while building Wave 1 groups; a new id because it changes behaviour of passed features."
+        "Lead decision under owner decision 322 (finding, 2026-12-21): found while building Wave 1 groups; a new id because it changes behaviour of passed features.",
+        "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance unchanged (built in full). The follow-up finding its spec names (the stored request still drops finalChorusLift and roleSpecs) is allocated as MG-3856"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -209523,9 +209529,233 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3854",
+      "name": "MG-2239 part 2: mgl validate keeps a transposed theme's own key",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2239"
+      ],
+      "slug": "mg-3854-mgl-validate-transposed-theme-key",
+      "spec_path": "specs/3854-mg-3854-mgl-validate-transposed-theme-key",
+      "scope": "AC-3 of MG-2239, not built there (its spec, Scope: a proposed split in the MGL validator and theme model): when a theme is used transposed, mgl validate keeps the theme's own key in its output and reports the transposition, instead of reporting the theme as being in the new key",
+      "acceptance": "AC-1: When a theme is used transposed, mgl validate keeps the theme's own key in its output and reports the transposition. Test backlog.cap_0598.ac03_keep_transposed_theme_key [fail: the transposed theme is reported in the new key with no transposition shown]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:12:12+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2239 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3855",
+      "name": "MG-2239 part 3: selected instrument and intentional doubling survive reopen",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2239"
+      ],
+      "slug": "mg-3855-instrument-and-doubling-survive-reopen",
+      "spec_path": "specs/3855-mg-3855-instrument-and-doubling-survive-reopen",
+      "scope": "AC-4 of MG-2239, not built there (its spec, Scope: a proposed split in project persistence and the studio): the instrument the musician selected and an intentional doubling of a line survive saving and reopening the project",
+      "acceptance": "AC-1: The instrument the musician selected and an intentional doubling of a line survive saving and reopening the project. Test backlog.cap_0598.ac04_keep_doubling_and_instrument_on_reopen [fail: after reopen the doubling is removed or the instrument is reset]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:12:12+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2239 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3856",
+      "name": "MG-3846 part 2: stored song request keeps the final-chorus lift and recipe roles",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3846"
+      ],
+      "slug": "mg-3856-stored-request-final-chorus-lift-role-specs",
+      "spec_path": "specs/3856-mg-3856-stored-request-final-chorus-lift-role-specs",
+      "scope": "Finding of MG-3846 (its spec, Assumptions and Edge Cases: out of scope, reported as a follow-up finding): the stored song request still drops the final-chorus lift (finalChorusLift) and the recipe roles (roleSpecs), so a replay from the stored request of a song that uses them differs from the original. Store them and read them back; requests without them store and read exactly as before",
+      "acceptance": "AC-1: a song made with a final-chorus lift and recipe roles replays byte-identically from its stored request; a request that uses neither is stored with the same text as before and reads into the same request; a planted drop of each of the two fields is caught; 0 existing goldens change",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:12:12+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-3846 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3857",
+      "name": "MG-3329 part 2: brief read-back in the studio panel, the MCP tool and studio song create",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3329"
+      ],
+      "slug": "mg-3857-brief-read-back-studio-mcp-song-create",
+      "spec_path": "specs/3857-mg-3857-brief-read-back-studio-mcp-song-create",
+      "scope": "MG-3329 built the brief read-back (each field's value and its source: stated span, implied word, preset default or edit) on the CLI route only. Its spec (Assumptions) proposes the rest as a split: the studio panel, the MCP tool and the studio song create read-back, which need the studio shell entries and the song-create flow",
+      "acceptance": "AC-1: the studio panel, an MCP tool and studio song create each show the same fields, values and sources as the CLI read-back for the MG-3329 fixtures; each writes no file and makes no provider send; a planted dropped span is caught on each surface; the studio panel has a keyboard route and an accessible name",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:12:12+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-3329 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3858",
+      "name": "MG-3356 part 2: studio panel for pitch-jump track attribution and a mute-the-track audition",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3356"
+      ],
+      "slug": "mg-3858-studio-pitch-jump-attribution-panel",
+      "spec_path": "specs/3858-mg-3858-studio-pitch-jump-attribution-panel",
+      "scope": "MG-3356 built the track attribution of pitch-jump and density rows in the seam table (CLI and core). Its spec (Assumptions) proposes the rest as a split: the studio panel showing the attribution and a mute-the-track audition",
+      "acceptance": "AC-1: the studio panel shows, for each seam row with a known jump, the from and to tracks the seam table reports; a mute-the-track audition plays the seam with the named track muted; the panel has a keyboard route and an accessible name; a planted from/to swap is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:12:12+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-3356 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3859",
+      "name": "MG-2940 part 2: run and record the three-track reproduction audit",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2940"
+      ],
+      "slug": "mg-3859-three-track-reproduction-audit-run",
+      "spec_path": "specs/3859-mg-3859-three-track-reproduction-audit-run",
+      "scope": "AC-2 of MG-2940, out of scope there (its spec, Input and Assumptions; converge.md open point): the three-track reproduction audit itself, run on real WSL and macOS legs of one candidate beside the Windows leg and recorded with the leg labeller MG-2940 built; it needs those machines",
+      "acceptance": "AC-1: the three-track reproduction audit is run on the Windows, WSL and macOS legs of one candidate and recorded; every leg record is labelled by mg_evidence reproduce label with its explanation, engine and model version and seed, and a not_run leg carries its reason",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:12:12+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-2940 under owner decision 322 (lead standing authority), 2026-12-22; needs the WSL and macOS legs of a candidate"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3860",
+      "name": "MG-3840 part 2: W7-01 first start through the real studio program",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3840"
+      ],
+      "slug": "mg-3860-w7-01-settings-isolated-first-start",
+      "spec_path": "specs/3860-mg-3860-w7-01-settings-isolated-first-start",
+      "scope": "W7-01 of MG-3840, not covered there (its spec, Scope finding: a proposed split): the first start through the real studio program. The start screen records the person's choice in the platform settings store (the registry on Windows) and the program cannot point that store at a test folder, so a product change is needed first: a settings-isolated smoke start",
+      "acceptance": "AC-1: the studio program can be started with its settings store pointed at a test folder; an offscreen flow test drives row W7-01 through the real program, writes nothing to the person's settings, passes and catches one planted fault; the user-flows table names the test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:12:12+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Split from MG-3840 under owner decision 322 (lead standing authority), 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3861",
+      "name": "MG-3840 part 3: W7-117 visuals render through projectM (owner-run)",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3840"
+      ],
+      "slug": "mg-3861-w7-117-projectm-visuals-owner-run",
+      "spec_path": "specs/3861-mg-3861-w7-117-projectm-visuals-owner-run",
+      "scope": "W7-117 of MG-3840, not covered there (its spec, Scope finding: owner-run, a proposed split): midigenesis_visualhost render needs an OpenGL 3.3 context, which the offscreen platform lacks, and a user-installed libprojectM. Needs a desktop GL session on the owner's machine; the build and tests never download projectM",
+      "acceptance": "AC-1: on a desktop GL session with a user-installed libprojectM, the W7-117 flow renders visuals through midigenesis_visualhost and its result is recorded; the user-flows table names the run; without GL or projectM the flow reports the stated reason and nothing is downloaded",
+      "state": "blocked",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T12:14:13+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": "Owner-run: needs a desktop OpenGL 3.3 session and a libprojectM the owner installs; the build and tests never download it (MG-3840 spec, Scope finding). Parked until the owner runs it.",
+      "divergence": null,
+      "notes": [
+        "Split from MG-3840 under owner decision 322 (lead standing authority), 2026-12-22; owner-run: needs the owner's desktop GL session and libprojectM install, parked until the owner runs it"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T11:59:48+00:00",
+  "updated_utc": "2026-12-22T12:14:22+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -209771,7 +210001,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2567,
+    "count": 2575,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
