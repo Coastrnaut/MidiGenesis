@@ -40,14 +40,14 @@ Test additions on the MG-325 lock (library mg_workspace_qt), with a product fix 
 
 **Performance Goals**: each test under 30 s (holder start, one commit)
 
-**Constraints**: no change to the lock file format, the lock rule or mg_core; GUI parts in the split
+**Constraints**: no change to the lock file format or the lock rule; mg_core changes only on a T006 finding (a store read-path fix, Qt-free); GUI parts in the split
 
 **Scale/Scope**: one new QtTest file, one holder command, one CMake block
 
 ## Constitution Check
 
 - I: Windows primary; POSIX path exercised on Linux/macOS CI. PASS.
-- II: mg_core not touched; Qt stays in mg_workspace_qt. PASS.
+- II: mg_core touched only on a read-path finding and then without Qt; Qt stays in mg_workspace_qt. PASS.
 - Studio 2.0: one writer, read-only refusal unchanged; nothing stored differently. PASS.
 - V/VI: both planted copies must fail their oracles. PASS.
 
