@@ -28,7 +28,7 @@ description: "Task list for MG-2707 reclassified-bar explanation in the critique
 
 - [X] T006 Build mg_core_tests; run backlog.r8_434.ac01, core.durable_critique_standalone, core.r6_critique_consistency, governance.interface_index and governance.r6_test_honesty
 - [X] T007 Plants: the list never written; bars with changed values listed (each fails ac01); restore after each
-- [ ] T008 Remove specs/2707-mg-2707-extends-mg-749-explanation-consistency/RESUME.md in the last commit
+- [X] T008 Remove specs/2707-mg-2707-extends-mg-749-explanation-consistency/RESUME.md in the last commit
 
 ## Dependencies
 
