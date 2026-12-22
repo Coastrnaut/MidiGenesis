@@ -1,0 +1,235 @@
+id	second	reason
+C04-001	X	title read: another subject, does not bear on the reason
+C04-002	R	multi-agent engineering or security, another question
+C04-003	X	title read: another subject, does not bear on the reason
+C04-004	X	title read: another subject, does not bear on the reason
+C04-005	X	title read: another subject, does not bear on the reason
+C04-006	R	multi-agent engineering or security, another question
+C04-007	R	human merge conflicts, not agents that declare their scopes
+C04-008	X	title read: another subject, does not bear on the reason
+C04-009	X	title read: another subject, does not bear on the reason
+C04-010	C	emergent institutions in multi-agent coding: title does not say whether scheduling or conflicts are measured
+C04-011	X	title read: another subject, does not bear on the reason
+C04-012	X	title read: another subject, does not bear on the reason
+C04-013	I	tests or reviews whether an LLM critic finds its own errors
+C04-014	I	tests or reviews whether an LLM critic finds its own errors
+C04-015	X	title read: another subject, does not bear on the reason
+C04-016	X	title read: another subject, does not bear on the reason
+C04-017	X	title read: another subject, does not bear on the reason
+C04-018	X	title read: another subject, does not bear on the reason
+C04-019	X	title read: another subject, does not bear on the reason
+C04-020	X	title read: another subject, does not bear on the reason
+C04-021	I	measures parallel agents on shared state, including conflicts
+C04-022	I	controlled study of whether an LLM judge is independent of its own output
+C04-023	X	title read: another subject, does not bear on the reason
+C04-024	R	judge bias, but not whether a separate critic exposes inconsistency
+C04-025	X	title read: another subject, does not bear on the reason
+C04-026	I	measures how an upstream error spreads to later agents
+C04-027	R	a debate or verification method, not a test of critic independence
+C04-028	X	title read: another subject, does not bear on the reason
+C04-029	X	title read: another subject, does not bear on the reason
+C04-030	X	title read: another subject, does not bear on the reason
+C04-031	R	multi-agent engineering or security, another question
+C04-032	R	coordination or planning ability, no shared upstream plan tested
+C04-033	R	general survey of multi-agent systems, no own test
+C04-034	R	judge bias, but not whether a separate critic exposes inconsistency
+C04-035	R	judge bias, but not whether a separate critic exposes inconsistency
+C04-036	X	title read: another subject, does not bear on the reason
+C04-037	R	a multi-role system, no matched single-agent comparison visible
+C04-038	X	title read: another subject, does not bear on the reason
+C04-039	X	title read: another subject, does not bear on the reason
+C04-040	R	multi-agent engineering or security, another question
+C04-041	R	coordination or planning ability, no shared upstream plan tested
+C04-042	X	title read: another subject, does not bear on the reason
+C04-043	R	general survey of multi-agent systems, no own test
+C04-044	X	title read: another subject, does not bear on the reason
+C04-045	X	title read: another subject, does not bear on the reason
+C04-046	X	title read: another subject, does not bear on the reason
+C04-047	X	title read: another subject, does not bear on the reason
+C04-048	R	human merge conflicts, not agents that declare their scopes
+C04-049	I	compares cooperating agents with one agent on the same work
+C04-050	X	title read: another subject, does not bear on the reason
+C04-051	X	title read: another subject, does not bear on the reason
+C04-052	I	measures whether personas and prompts create real role coordination
+C04-053	R	a debate or verification method, not a test of critic independence
+C04-054	X	title read: another subject, does not bear on the reason
+C04-055	X	title read: another subject, does not bear on the reason
+C04-056	R	self-correction for moral bias only
+C04-057	R	general survey of multi-agent systems, no own test
+C04-058	X	title read: another subject, does not bear on the reason
+C04-059	R	multi-agent engineering or security, another question
+C04-060	R	persona effect on another ability, not on splitting a task
+C04-061	X	title read: another subject, does not bear on the reason
+C04-062	R	general survey of multi-agent systems, no own test
+C04-063	R	a multi-role system, no matched single-agent comparison visible
+C04-064	R	a debate or verification method, not a test of critic independence
+C04-065	R	multi-agent engineering or security, another question
+C04-066	R	a debate or verification method, not a test of critic independence
+C04-067	I	controlled study of what debate between agents adds
+C04-068	R	human merge conflicts, not agents that declare their scopes
+C05-001	R	next to validation, but does not test what a validator rejects or misses
+C05-002	I	studies failure attribution from agent traces
+C05-003	R	fault localisation, step rewards or faithfulness beside agent-trace attribution
+C05-004	R	fault localisation, step rewards or faithfulness beside agent-trace attribution
+C05-005	X	title read: another subject, does not bear on the reason
+C05-006	I	studies failure attribution from agent traces
+C05-007	R	fault localisation, step rewards or faithfulness beside agent-trace attribution
+C05-008	R	next to validation, but does not test what a validator rejects or misses
+C05-009	I	studies failure attribution from agent traces
+C05-010	R	benchmark or review next to edit formats, not a comparison of them
+C05-011	X	title read: another subject, does not bear on the reason
+C05-012	R	next to validation, but does not test what a validator rejects or misses
+C05-013	X	title read: another subject, does not bear on the reason
+C05-014	R	retrieval or distraction in general text, no tool-based diagnosis
+C05-015	R	LLM knowledge of music, no inspection tool tested
+C05-016	R	next to validation, but does not test what a validator rejects or misses
+C05-017	C	the record has no title
+C05-018	X	title read: another subject, does not bear on the reason
+C05-019	X	title read: another subject, does not bear on the reason
+C05-020	I	studies failure attribution from agent traces
+C05-021	R	fault localisation, step rewards or faithfulness beside agent-trace attribution
+C05-022	I	measures the effect of a structured output format
+C05-023	R	benchmark or review next to edit formats, not a comparison of them
+C05-024	I	measures hallucination with and without external tools
+C05-025	I	measures schema-valid but semantically wrong output
+C05-026	X	title read: another subject, does not bear on the reason
+C05-027	R	next to validation, but does not test what a validator rejects or misses
+C05-028	R	retrieval or distraction in general text, no tool-based diagnosis
+C05-029	R	next to validation, but does not test what a validator rejects or misses
+C05-030	R	fault localisation, step rewards or faithfulness beside agent-trace attribution
+C05-031	X	title read: another subject, does not bear on the reason
+C05-032	R	benchmark or review next to edit formats, not a comparison of them
+C05-033	X	title read: another subject, does not bear on the reason
+C05-034	R	retrieval or distraction in general text, no tool-based diagnosis
+C05-035	X	title read: another subject, does not bear on the reason
+C05-036	R	benchmark or review next to edit formats, not a comparison of them
+C05-037	R	retrieval or distraction in general text, no tool-based diagnosis
+C05-038	X	title read: another subject, does not bear on the reason
+C05-039	X	title read: another subject, does not bear on the reason
+C05-040	R	LLM knowledge of music, no inspection tool tested
+C05-041	R	fault localisation, step rewards or faithfulness beside agent-trace attribution
+C05-042	R	fault localisation, step rewards or faithfulness beside agent-trace attribution
+C05-043	X	title read: another subject, does not bear on the reason
+C05-044	R	fault localisation, step rewards or faithfulness beside agent-trace attribution
+C05-045	R	LLM knowledge of music, no inspection tool tested
+C05-046	I	measures where repository edits by LLMs fail
+C05-047	I	studies failure attribution from agent traces
+C05-048	R	fault localisation, step rewards or faithfulness beside agent-trace attribution
+C05-049	R	LLM knowledge of music, no inspection tool tested
+C05-050	I	measures whether a reasoning trace reflects the real cause
+C05-051	I	measures whether a reasoning trace reflects the real cause
+C05-052	I	tests repair driven by tool or execution feedback
+C05-053	R	fault localisation, step rewards or faithfulness beside agent-trace attribution
+C05-054	R	fault localisation, step rewards or faithfulness beside agent-trace attribution
+C05-055	X	title read: another subject, does not bear on the reason
+C05-056	R	next to validation, but does not test what a validator rejects or misses
+C05-057	X	title read: another subject, does not bear on the reason
+C05-058	I	tests repair driven by tool or execution feedback
+C05-059	R	benchmark or review next to edit formats, not a comparison of them
+C05-060	X	title read: another subject, does not bear on the reason
+C05-061	X	title read: another subject, does not bear on the reason
+C05-062	X	title read: another subject, does not bear on the reason
+C05-063	R	fault localisation, step rewards or faithfulness beside agent-trace attribution
+C05-064	I	measures whether a reasoning trace reflects the real cause
+C06-001	R	stopping or scaling in another setting
+C06-002	X	title read: another subject, does not bear on the reason
+C06-003	X	title read: another subject, does not bear on the reason
+C06-004	X	title read: another subject, does not bear on the reason
+C06-005	X	title read: another subject, does not bear on the reason
+C06-006	R	judge bias, verification or gaming, no regression check tested
+C06-007	R	knowledge-editing side effects, a different kind of local change
+C06-008	I	tests or reviews LLM self-correction
+C06-009	X	title read: another subject, does not bear on the reason
+C06-010	X	title read: another subject, does not bear on the reason
+C06-011	X	title read: another subject, does not bear on the reason
+C06-012	X	title read: another subject, does not bear on the reason
+C06-013	X	title read: another subject, does not bear on the reason
+C06-014	I	tests or reviews LLM self-correction
+C06-015	I	measures revision by self-feedback over several iterations
+C06-016	X	title read: another subject, does not bear on the reason
+C06-017	X	title read: another subject, does not bear on the reason
+C06-018	R	a method that uses feedback, not a test of what feedback reveals
+C06-019	X	title read: another subject, does not bear on the reason
+C06-020	X	title read: another subject, does not bear on the reason
+C06-021	X	title read: another subject, does not bear on the reason
+C06-022	X	title read: another subject, does not bear on the reason
+C06-023	X	title read: another subject, does not bear on the reason
+C06-024	X	title read: another subject, does not bear on the reason
+C06-025	X	title read: another subject, does not bear on the reason
+C06-026	X	title read: another subject, does not bear on the reason
+C06-027	X	title read: another subject, does not bear on the reason
+C06-028	R	program repair or localisation, not preservation of accepted content
+C06-029	R	program repair or localisation, not preservation of accepted content
+C06-030	X	title read: another subject, does not bear on the reason
+C06-031	X	title read: another subject, does not bear on the reason
+C06-032	X	title read: another subject, does not bear on the reason
+C06-033	X	title read: another subject, does not bear on the reason
+C06-034	X	title read: another subject, does not bear on the reason
+C06-035	R	stopping or scaling in another setting
+C06-036	X	title read: another subject, does not bear on the reason
+C06-037	R	a method that uses feedback, not a test of what feedback reveals
+C06-038	X	title read: another subject, does not bear on the reason
+C06-039	R	program repair or localisation, not preservation of accepted content
+C06-040	X	title read: another subject, does not bear on the reason
+C06-041	R	judge bias, verification or gaming, no regression check tested
+C06-042	X	title read: another subject, does not bear on the reason
+C06-043	X	title read: another subject, does not bear on the reason
+C06-044	R	stopping or scaling in another setting
+C06-045	R	judge bias, verification or gaming, no regression check tested
+C06-046	X	title read: another subject, does not bear on the reason
+C06-047	R	program repair or localisation, not preservation of accepted content
+C06-048	X	title read: another subject, does not bear on the reason
+C06-049	X	title read: another subject, does not bear on the reason
+C06-050	I	tests or reviews LLM self-correction
+C06-051	X	title read: another subject, does not bear on the reason
+C06-052	X	title read: another subject, does not bear on the reason
+C06-053	X	title read: another subject, does not bear on the reason
+C06-054	X	title read: another subject, does not bear on the reason
+C06-055	R	judge bias, verification or gaming, no regression check tested
+C06-056	X	title read: another subject, does not bear on the reason
+C06-057	R	a method that uses feedback, not a test of what feedback reveals
+C06-058	R	system or output reliability, no bounded-revision test visible
+C06-059	X	title read: another subject, does not bear on the reason
+C06-060	X	title read: another subject, does not bear on the reason
+C06-061	R	knowledge-editing side effects, a different kind of local change
+C06-062	R	a method that uses feedback, not a test of what feedback reveals
+C06-063	R	a method that uses feedback, not a test of what feedback reveals
+C06-064	X	title read: another subject, does not bear on the reason
+C06-065	R	program repair or localisation, not preservation of accepted content
+C06-066	X	title read: another subject, does not bear on the reason
+C06-067	I	measures revision by self-feedback over several iterations
+C06-068	R	judge bias, verification or gaming, no regression check tested
+C06-069	X	title read: another subject, does not bear on the reason
+C06-070	X	title read: another subject, does not bear on the reason
+C06-071	R	judge bias, verification or gaming, no regression check tested
+C06-072	R	judge bias, verification or gaming, no regression check tested
+C06-073	X	title read: another subject, does not bear on the reason
+C06-074	X	title read: another subject, does not bear on the reason
+C06-075	X	title read: another subject, does not bear on the reason
+C06-076	X	title read: another subject, does not bear on the reason
+C06-077	X	title read: another subject, does not bear on the reason
+C06-078	R	system or output reliability, no bounded-revision test visible
+C06-079	I	measures a patch loop with a regression test
+C06-080	I	tests or reviews LLM self-correction
+C06-081	X	title read: another subject, does not bear on the reason
+C06-082	X	title read: another subject, does not bear on the reason
+C06-083	R	a method that uses feedback, not a test of what feedback reveals
+C06-084	X	title read: another subject, does not bear on the reason
+C06-085	R	program repair or localisation, not preservation of accepted content
+C06-086	R	stopping or scaling in another setting
+C06-087	X	title read: another subject, does not bear on the reason
+C06-088	X	title read: another subject, does not bear on the reason
+C06-089	X	title read: another subject, does not bear on the reason
+C06-090	X	title read: another subject, does not bear on the reason
+C06-091	R	judge bias, verification or gaming, no regression check tested
+C06-092	X	title read: another subject, does not bear on the reason
+C06-093	I	measures how gains change with more inference compute
+C06-094	R	program repair or localisation, not preservation of accepted content
+C06-095	R	program repair or localisation, not preservation of accepted content
+C06-096	R	program repair or localisation, not preservation of accepted content
+C06-097	R	general alignment trade-off, only an analogy
+C06-098	R	a method that uses feedback, not a test of what feedback reveals
+C06-099	R	a method that uses feedback, not a test of what feedback reveals
+C06-100	X	title read: another subject, does not bear on the reason
+C06-101	I	tests or reviews LLM self-correction
+C06-102	I	measures gaming of a specified check by models
