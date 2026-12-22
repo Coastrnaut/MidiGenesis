@@ -122,7 +122,7 @@ the two X8 overlap plans listed first.
   P025 seed 7.
 - **FR-009**: Evidence: result.md and result.json under docs/lab/engineering/rounds/round6/results/E-07/ (the frozen
   registry record; never rewritten or split). The data lives in these result.json fields: `coverage` (one row per unit,
-  50 units, with its status), `primary` (method 1, SMF: `n_units`, `notes`, `exact`, `estimate`), `secondary.paths.export`
+  50 units, with its status), `primary` (method 1, SMF: `n_units`, `notes`, `exact`, `estimate`), `secondary.paths.export.r6_songs`
   (method 2 counts over the r6 songs: `items`, `observed`, `onset_pitch_unmatched`, `with_lost_or_added_note`,
   `with_tempo_or_metre_difference`, `duration_or_velocity_only`), `secondary.paths.decompile` (not_estimable with its
   reason), `secondary.paths.x8` and `secondary.drop_report`. Per-unit counts of each method are not in the record: the
