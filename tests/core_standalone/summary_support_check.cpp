@@ -6,6 +6,7 @@
 // mark only the unsupported lines in its text, keep the MG-455 text for a fully supported summary and for no summary,
 // and write nothing. Planted faults (a track-blind check, the marks removed from the text) are caught.
 #include "mg_test_main.h"
+#include <exception>
 #include <cstdio>
 #include <set>
 #include <string>
@@ -25,7 +26,9 @@ std::size_t events(ws::WorkspaceStore& s) { return s.read().value()->events(1000
 bool has(const std::string& t, const std::string& s) { return t.find(s) != std::string::npos; }
 
 Result<StoredCandidate> storePatch(ws::WorkspaceService& song, SessionService& sessions, const ws::SessionId& sid, const NotePatch& p) {
-    const auto* t = sessions.load(sid).value().task("bass@s01");
+    const auto session = sessions.load(sid).take();
+    const auto* t = session.task("bass@s01");
+    if (!t) return Error{"test.missing", "bass@s01"};
     auto base = song.snapshot("main").take();
     auto r = checkNotePatch(base.envelope.score, IngestScope::bars(t->record.role, t->region.fromBar, t->region.toBar, {"Bass"}), p);
     if (r.outcome != IngestOutcome::Accepted) return Error{"test.ingest", "patch refused"};
@@ -83,7 +86,7 @@ std::string judge(const std::vector<Finding>& fs, const std::vector<SummaryCheck
 }
 }  // namespace
 
-MG_TEST_MAIN(summary_support_check) {
+static int run() {
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "support", ids).take();
@@ -178,4 +181,13 @@ MG_TEST_MAIN(summary_support_check) {
     std::printf("summary checks: 4 of 6 findings supported, 2 marked with reasons; reading wrote nothing; planted faults caught 2 of 2\n");
     std::printf("summary_support_check: OK\n");
     return 0;
+}
+
+MG_TEST_MAIN(summary_support_check) {
+    try {
+        return run();
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "exception: %s\n", e.what());
+        return 1;
+    }
 }

@@ -6,6 +6,7 @@
 // unchanged. Refusals (agent, undecided, nothing accepted, a part that fails the checks, a moved branch) write nothing.
 // Accepting every step equals the MG-329 approval of the candidate. A planted walk that applies a rejected step is caught.
 #include "mg_test_main.h"
+#include <exception>
 #include <algorithm>
 #include <cstdio>
 #include <string>
@@ -55,7 +56,9 @@ NotePatch fivePatch(const Composition& base) {
 }
 
 Result<StoredCandidate> store(ws::WorkspaceService& song, SessionService& sessions, const ws::SessionId& sid, const NotePatch& p) {
-    const auto* t = sessions.load(sid).value().task("bass@s01");
+    const auto session = sessions.load(sid).take();
+    const auto* t = session.task("bass@s01");
+    if (!t) return Error{"test.missing", "bass@s01"};
     auto base = song.snapshot("main").take();
     auto r = checkNotePatch(base.envelope.score, IngestScope::bars(t->record.role, t->region.fromBar, t->region.toBar, {"Bass"}), p);
     if (r.outcome != IngestOutcome::Accepted) return Error{"test.ingest", r.issues.empty() ? "refused" : r.issues.front().code};
@@ -73,7 +76,7 @@ Composition oracle(const Composition& base, const NotePatch& whole, std::vector<
 }
 }  // namespace
 
-MG_TEST_MAIN(change_walk_check) {
+static int run() {
     ws::MemoryWorkspaceStore store1;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store1, "walk", ids).take();
@@ -176,4 +179,13 @@ MG_TEST_MAIN(change_walk_check) {
     std::printf("change walk: 5 steps in order, 3 accepted applied as one version, 5 refusals wrote nothing, full walk = approval\n");
     std::printf("change_walk_check: OK\n");
     return 0;
+}
+
+MG_TEST_MAIN(change_walk_check) {
+    try {
+        return run();
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "exception: %s\n", e.what());
+        return 1;
+    }
 }
