@@ -70,6 +70,13 @@ Other goldens re-recorded. Each one changes only through this rule; the other tr
 | same | studio analyze --all report (tests/fixtures/r6_registry_report/analyze_composite_all_report.json) | e202d697bc61c1bb9ee8feedc3fe2cbd45fb604363e8e281f175ea1a3e501fac | 54bc490537ad748afeb4b712923e9c9d81b71e06c32dde3884e702187fd39f2c |
 | same | legacy analyze | 0875593e7561f22de9a37036d4aa2baa547f754d5217e0e70e09ba6df6c9a4f3 | 883935806df7fef1eff7e8caab465894ffc7114974d0ff8e59bf681bbeed27bb |
 | same | legacy analyze --weights jazz | 0ad0c59ec3cf1be09b242f793b1cc29fe5a0e62189e88315aa7a769987df579e | dfd536d563392255cd54a052499153ff22f3cda089edcb0d797bf6be762fdea8 |
+| tests/fixtures/mg1127/defaults-identity.json (+ pins-manifest.json entry) | fullsong mock final song hash (plan_only, tool_use) | fa0fce46ebf1bfb3f6c773acf9aabb9ac2aff020ff0c6bb716d2812d4838ebac | 6334836003dd359ea6feb50da04a2557983777c794f30ed9e186944595a54e50 (request digests unchanged) |
+
+Kept on the earlier route (`themeBelowEntryEnergy = true`) because they are frozen records of one reference song:
+tests/support/metric_reference_fixtures.h `reference_trance`, and the AutoCreator reference fixture in tests/unit/test_song.cpp
+(the same progressive_trance seed 2026 song). With the new default, that song states its theme in 2 sections (verse and
+climax), not the 3 that the AutoCreator fixture asks for. Follow-up proposed to the lead: choose the theme sections among
+those at or above the theme track's entry energy, so that three statements remain.
 
 ## Metric (CHART-read) changes in pinned files
 
