@@ -22,6 +22,8 @@ connection end-to-end program, registered as `backlog.cap_0073.ac01_route_free_t
   local button, then sends the brief prompt and checks the request reached the loopback mock only and
   `models->calls == 0` (Claude never contacted). It does not check the default button, Enter, fresh settings, a local
   failure or a stored Claude choice, and it is not registered under the backlog name.
+- Cancel restores the earlier state with nothing contacted: `gui.r6_connect_cancel_restores_offer`
+  (tests/gui/r6_connect_flow.cpp, MG-828); the new slot does not repeat it.
 
 ## Technical Context
 
