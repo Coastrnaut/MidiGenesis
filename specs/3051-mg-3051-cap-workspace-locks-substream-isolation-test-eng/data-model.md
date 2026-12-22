@@ -12,6 +12,7 @@
 | rename track | equal |
 | rename track and section | equal |
 | rename, context arm on | equal |
+| two tracks swap names (one only in letter case) | equal |
 | seed 7 vs 8 | differ |
 | seed 7 vs 7 | equal |
 | bass alone vs bass+drums (basic arm) | bass equal |

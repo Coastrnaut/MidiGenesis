@@ -66,7 +66,7 @@ and bass with drums gives the same bass notes.
 ### Functional Requirements
 
 - **FR-001** (AC-1): Regenerating the same bars of the same tracks with the same seed MUST give identical fresh notes before and after renaming the tracks and sections.
-- **FR-002** (AC-1): A different explicit seed MUST give different fresh notes for a planted song where the strategy has room to vary; repeating the first seed MUST give the first notes back.
+- **FR-002** (AC-1): A different explicit seed MUST give different fresh notes (at least one fresh note differs) for a planted song whose bass engine draws from its stream; the test fails loudly if the two seeds give equal notes, so the case is never vacuous; repeating the first seed MUST give the first notes back.
 - **FR-003**: In the basic arm (no context, motif or listening options), the fresh notes of one track MUST NOT depend on which other tracks are regenerated in the same request.
 - **FR-004** (AC-1): The test MUST include a planted name-keyed regeneration that the oracle rejects (its notes change on rename).
 - **FR-005**: Any product change made because of a finding MUST leave stored projects and their notes unchanged and keep the existing regeneration tests passing.
@@ -79,7 +79,7 @@ and bass with drums gives the same bass notes.
 
 ### Measurable Outcomes
 
-- **SC-001**: 2 of 2 rename cases (one track renamed; track and section renamed) give identical notes (test `backlog.mg_3051.ac01_renamed_track_same_notes`).
+- **SC-001**: 4 of 4 rename cases (one track renamed; track and section renamed; the same with the context arm on; two tracks swapping names, which also covers a case-only rename of one of them) give identical notes (test `backlog.mg_3051.ac01_renamed_track_same_notes`).
 - **SC-002**: Seeds 7 and 8 differ, seed 7 repeats exactly, and the bass alone equals the bass with drums (test `backlog.mg_3051.ac01_explicit_reseed_changes_notes`).
 - **SC-003**: The planted name-keyed regeneration is rejected by the oracle in 1 of 1 (test `backlog.mg_3051.ac01_planted_name_keyed_stream_rejected`), and the existing regeneration tests still pass.
 
