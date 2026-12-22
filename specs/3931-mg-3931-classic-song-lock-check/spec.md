@@ -122,11 +122,14 @@ anyway" is then refused for locked bars, so the question promises something that
 ### Functional Requirements
 
 - **FR-001**: In a classic song every edit made through the studio's edit path MUST be checked against the locks of the
-  song shown at that moment, before anything changes. Undo in a track or passage is such an edit.
+  song shown at that moment, before anything changes. Undo in a track or passage is such an edit. The ways to edit that have no complete check of
+  their own today are: notes in the layered piano roll, its expression lanes, undo in a track or passage, the generator
+  browser, the harmony lane, the chord editor, the register planner, the older single-track roll, and the inspector.
 - **FR-002**: The check MUST be the rule of a song folder, taken from there unchanged and used by both, so that the two
   forms cannot drift apart: locked tracks, notes, chords, sections and regions keep their content, their locks are changed
   only by a step that changes nothing else in the locked music, and locked bars are heard as before. A step may set a new
-  lock and change music that was not locked before it.
+  lock and change music that was not locked before it. The two forms differ only where FR-005, FR-006 and FR-009 say so,
+  and in that a shared workspace song has no undo in a passage.
 - **FR-003**: A refusal MUST carry the same code in both forms (`ws.service.locked`, or `ws.service.lock_change_content`
   for a step that changes locks and locked music together), name each lock that is touched, with the reason of a region
   lock, and leave the song, its undo steps, its unsaved mark and its files unchanged.
@@ -153,13 +156,14 @@ anyway" is then refused for locked bars, so the question promises something that
 
 ### Measurable Outcomes
 
-- **SC-001**: In a table of every way to edit named in story 1 against every kind of lock it can reach, 100% of the edits
+- **SC-001**: In a table of the nine ways to edit named in FR-001 against every kind of lock it can reach, 100% of the edits
   are refused in both forms, with the same code, and 0 change the song or its file.
 - **SC-002**: 0 of the lock-only steps, undo and redo steps, song loads and comparisons of story 3 are refused.
 - **SC-003**: With the check taken out, the classic half of the table fails; with it taken out of the approval, the approval
   test fails; with the comparison sent through the check, the comparison test fails; with undo in a passage treated as
   plain Undo, its test fails.
-- **SC-004**: For a song without locks, 100% of the edits in the table give the same project file as without the check.
+- **SC-004**: For a song without locks, 100% of the edits in the table give the same project file as
+  the same edit made on a plain copy of the song.
 
 ## Assumptions
 
