@@ -12,6 +12,19 @@ resume; test `backlog.r8_502.ac01`, which must fail with the planted fault "MG-1
 state". Today the per-request log names each request by the run's send number and the clock, so the same request gets
 a different name in a resumed run, and a reader cannot join the lines of one request across the processes of one run.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What are the two new fields called on each log line? → A: `request_key` (the checkpoint key, for example
+  `loop:<window>#1`) and `attempt` (the `--attempt` value); the existing per-process `id` stays beside them.
+- Q: Which log lines carry them? → A: In the run's wire log: `dispatch` and `result` lines, and the checkpoint notes
+  `loop_replayed`, `uncertain_not_resent` and `replay_refused`; a single-turn answer served from the checkpoint gains a
+  `replayed` line with the same two fields, so every request appears in every process that handles it.
+- Q: Do single-turn requests in a CLI run, and API-backend runs with a checkpoint, get the fields too? → A: Yes, wherever
+  a checkpoint is in use: the fields are additive and the API checkpoint keys stay unchanged; a run without a checkpoint
+  writes no `request_key` (there is no stable key to name) and is otherwise unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One request keeps one name across a resume (Priority: P1)
@@ -36,8 +49,8 @@ removed from the checkpoint (as after a crash), using only the fake CLI programs
    checkpoint is named by the same request id and attempt number as in the first run.
 3. **Given** a request whose answer was lost before the resume, **When** the resume refuses to resend it, **Then** the
    refusal line names the same request id and attempt number as the first run's start line.
-4. **Given** the same command run twice without a checkpoint, **When** the logs are compared, **Then** nothing changes
-   for runs without a checkpoint except the added fields (no new files, no other behaviour change).
+4. **Given** a run without a checkpoint, **When** its wire log is read, **Then** its lines carry no `request_key` and
+   nothing else about the run changes.
 
 ### Edge Cases
 
@@ -45,14 +58,16 @@ removed from the checkpoint (as after a crash), using only the fake CLI programs
   the new attempt number; the request ids are the same logical requests.
 - A checkpoint written before this feature has no request ids on its lines; a resume still works and names its requests
   by the same rule (the id is derived from the checkpoint's own request key, not stored separately).
-- The API backend's checkpoint keys are not changed by this feature; only the CLI path's per-request log is in scope.
+- The API backend's checkpoint keys are not changed by this feature; its log lines gain the same two fields when a
+  checkpoint is used.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Every per-request log line of a CLI run with a checkpoint that starts, answers, fails, serves from the
-  checkpoint or refuses a request MUST carry a request id and the run's attempt number.
+- **FR-001**: Every wire-log line of a run with a checkpoint that starts (`dispatch`), answers or fails (`result`),
+  serves from the checkpoint (`loop_replayed`, `replayed`) or refuses (`uncertain_not_resent`, `replay_refused`) a
+  request MUST carry `request_key` and `attempt`.
 - **FR-002**: The request id MUST be the request's checkpoint key (the logical request: its window or role key and its
   ordinal), so it is the same in every process of one run and in every rerun of the same cell.
 - **FR-003**: The attempt number MUST be the run's `--attempt` value, the same on every line of one attempt.
