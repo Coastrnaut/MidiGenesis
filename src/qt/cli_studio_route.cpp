@@ -583,6 +583,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
     const std::int64_t at = now();
     std::vector<std::string> names;
     std::string rawFile;
+    std::optional<int> exitCode;  // MG-3908: logged on the read's line
     lastUsageRawFile_.clear();
     Result<UsageReading> r = Error{"cli.usage.reader_failed", "Claude Code was not found"};
     if (program_) {
@@ -647,10 +648,12 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                         rawFile = name;
                 }
             }
+            // MG-3908: the exit code of a run that ended normally (a time-out kill or no start leaves it null).
+            if (started && p.state() == QProcess::NotRunning && p.exitStatus() == QProcess::NormalExit) exitCode = p.exitCode();
         }
     }
     lastUsageRawFile_ = rawFile;
-    if (!appendLine(usageLogFile(), usageLogEntry(r, at, delivered, names, rawFile).dump())) {
+    if (!appendLine(usageLogFile(), usageLogEntry(r, at, delivered, names, rawFile, exitCode).dump())) {
         return Error{"cli.usage.log_unwritable", "the usage reading could not be recorded; sends pause until it can be"};
     }
     return r;

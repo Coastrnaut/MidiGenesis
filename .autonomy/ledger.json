@@ -211637,9 +211637,38 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3908",
+      "name": "Usage reader never sends a prompt: plain -p /usage, refuse model replies, no retry on them",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3769",
+        "MG-3773"
+      ],
+      "slug": "mg-3908-usage-reader-no-send",
+      "spec_path": "specs/3908-mg-3908-usage-reader-no-send",
+      "scope": "Follow-up of the passed usage reader (MG-3662, MG-3769, MG-3773): on Claude Code CLI 2.1.353 the reader's arguments (-p /usage with --setting-sources, --settings, --tools, --strict-mcp-config, --no-session-persistence) made Claude Code send /usage to the model as a prompt, a hidden model send on the person's account; usageReportArgs() becomes exactly -p /usage, which prints the local report and is not a model send; output with no 'Current week (all models):' line is classified usage.reader_model_reply_suspected when it holds no usage labels (model prose) and reader_failed otherwise; a suspected model reply is never retried, pauses the run with a plain message and writes a possible-send line to the usage log; other reader failures keep MG-3773's retries; API-key refusal, auth-mode logging, never --bare and never reading stored credentials unchanged",
+      "acceptance": "AC-1: the reader's argv is exactly -p /usage, no other argument is a prompt | AC-2: a planted model-prose reply gives usage.reader_model_reply_suspected with exactly one fake claude invocation and a possible-send usage log line | AC-3: planted week-only and session-and-week reports read ok, empty output and a non-zero exit give reader_failed with MG-3773's retries | AC-4: an API-key variable refuses with zero invocations and the reader opens no network connection | AC-5: help, docs, catalogues and goldens show the new arguments",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T14:21:41+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Music report 2026-12-22 (CLI 2.1.353): the reader's flags made /usage a model prompt; change to passed features MG-3769/MG-3773 (cycle-time rule 8). Allocated by the second critical-path agent under decision 322."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T14:16:52+00:00",
+  "updated_utc": "2026-12-22T14:22:04+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -211897,7 +211926,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2621,
+    "count": 2622,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

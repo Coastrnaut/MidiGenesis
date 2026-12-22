@@ -9,6 +9,7 @@
 //   FAKE_CLAUDE_MODE     replay (default) | hang | silent_hang | exit:N (0..255) | slow:D (0..60000 ms) |
 //                        hang_tree (MG-3668: the one mode that starts a program: one silent_hang copy of this fake,
 //                        its pid written to FAKE_CLAUDE_CHILD_PID, then hangs; tests see the whole tree ended)
+//   FAKE_CLAUDE_COUNT    MG-3908: file that gets one appended line per start (its arguments)
 //   FAKE_CLAUDE_MODE=usage  MG-3662: prints FAKE_CLAUDE_FIXTURE as the usage report, exit FAKE_CLAUDE_USAGE_EXIT.
 //                        MG-3773: FAKE_CLAUDE_USAGE_ONCE (first call only), FAKE_CLAUDE_USAGE_BUSY (a clash marker).
 //   MG_FAKE_CLAUDE_CASE  MG-3592 case mode: a captured-case folder (case.json, reply.txt, expected_request.txt). The
@@ -218,6 +219,13 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
         return 0;
     }
 
+    // MG-3908: FAKE_CLAUDE_COUNT names a file that gets one line per start (the arguments joined by spaces), so a test
+    // can count starts (the record file above is overwritten by each start).
+    if (const std::string countPath = envOr("FAKE_CLAUDE_COUNT"); !countPath.empty()) {
+        std::string line;
+        for (const auto& a : args) line += (line.empty() ? "" : " ") + a;
+        std::ofstream(countPath, std::ios::binary | std::ios::app) << line << "\n";
+    }
     const std::string mode = envOr("FAKE_CLAUDE_MODE", "replay");
     const std::string fixture = envOr("FAKE_CLAUDE_FIXTURE");
     const std::string stdinText((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());

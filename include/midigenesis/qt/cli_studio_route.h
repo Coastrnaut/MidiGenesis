@@ -137,10 +137,11 @@ public:
     bool sending() const { return sending_.load(); }
 
     // ---- MG-3662: automatic usage reader ----
-    // Runs Claude Code's own usage report (`-p /usage` with the route's isolation flags, the route's child environment,
+    // Runs Claude Code's own usage report (exactly `-p /usage`, MG-3908; the route's child environment,
     // closed input, stopped at kUsageReadTimeoutSeconds) and returns the two figures as a reading (source
     // "claude /usage"). Refuses cli.usage.api_key_set before starting when an API-key variable is set; any other failure
-    // is cli.usage.reader_failed with a plain reason. Each attempt appends one line to usageLogFile(); a line that cannot
+    // is cli.usage.reader_failed with a plain reason, or cli.usage.reader_model_reply_suspected (MG-3908: model-like text,
+    // logged with possible_send; never retried). Each attempt appends one line to usageLogFile(); a line that cannot
     // be written is cli.usage.log_unwritable. The report text is never kept. Blocking: call it on the person's action.
     Result<mg::ai::UsageReading> readUsage(std::optional<std::int64_t> delivered = std::nullopt);
     QString usageLogFile() const;  // <dataDir>/usage-log.jsonl
