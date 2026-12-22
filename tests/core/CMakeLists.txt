@@ -460,6 +460,9 @@ target_link_libraries(template_tempo_check PRIVATE mg_core)
 mg_apply_flags(template_tempo_check)
 add_test(NAME backlog.cap_0211.ac02_template_keeps_tempo_ramp COMMAND mg_core_tests template_tempo_check)
 set_tests_properties(backlog.cap_0211.ac02_template_keeps_tempo_ramp PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "template_tempo_check: OK")
+# MG-3919 (CAP-0501 AC-5): a bridge moved by a template keeps its tempo changes at the same offset from its start.
+add_test(NAME backlog.cap_0501.ac05_keep_relative_tempo_change_when_appl COMMAND mg_core_tests template_tempo_check bridge)
+set_tests_properties(backlog.cap_0501.ac05_keep_relative_tempo_change_when_appl PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "template_tempo_check bridge: OK")
 # MG-1584 a selected bar range reaches the change request as the same musical range (CAP-0211).
 mg_test_program(mg_core_tests context_range_check core_standalone/context_range_check.cpp)
 target_link_libraries(context_range_check PRIVATE mg_core)

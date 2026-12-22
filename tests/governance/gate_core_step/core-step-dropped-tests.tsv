@@ -296,6 +296,7 @@ backlog.cap_0501.ac01_fix_remaining_midi_export_drop	same test, same sources, ru
 backlog.cap_0501.ac02_keep_dynamics_musicxml_export	same test, same sources, runs in test-release	yes
 backlog.cap_0501.ac03_keep_editable_swell_breakpoint_throu	same test, same sources, runs in test-release	yes
 backlog.cap_0501.ac04_keep_imported_cc_curve_export	same test, same sources, runs in test-release	yes
+backlog.cap_0501.ac05_keep_relative_tempo_change_when_appl	same test, same sources, runs in test-release	yes
 backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac01_mark_ai_involvement_exported_file	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac02_show_losse_midi_export	same test, same sources, runs in test-release	yes
