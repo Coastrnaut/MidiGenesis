@@ -766,3 +766,10 @@ if(TARGET mg_repo_check AND TARGET midigenesis)
                      "-DWORK=${MG_MGL_OUT}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_doc_links_mg1720.cmake")
     set_tests_properties(backlog.cap_0263.ac01_doc_links_exist PROPERTIES PASS_REGULAR_EXPRESSION "backlog.cap_0263.ac01: OK" TIMEOUT 300)
 endif()
+# MG-1719 (CAP-0262 AC-2): the usage text of `midigenesis mgl` equals the ### Commands block of docs/mgl/README.md.
+if(TARGET midigenesis)
+    add_test(NAME backlog.cap_0262.ac02_mgl_usage_equals_readme
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DREADME=${PROJECT_SOURCE_DIR}/docs/mgl/README.md"
+                     -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_usage_readme_mg1719.cmake")
+    set_tests_properties(backlog.cap_0262.ac02_mgl_usage_equals_readme PROPERTIES PASS_REGULAR_EXPRESSION "backlog.cap_0262.ac02: OK" TIMEOUT 120)
+endif()
