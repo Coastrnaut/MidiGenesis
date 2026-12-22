@@ -89,7 +89,7 @@ version; each is refused with a stable code and a message that names the support
   with every written note kept: every PATCH NOTE operation (track, pitch, start, length, velocity) present unchanged
   and in the same order.
 - **FR-003**: A plan whose version is newer than the supported version MUST be refused with a stable code and a
-  message that names the supported version(s); it MUST NOT be read as version 1 or down-converted.
+  message that names the supported version(s); it MUST NOT be read as version 1 or down-converted, and no refused input returns a document.
 - **FR-004**: Version 0 and non-integer versions MUST be refused with their stable codes.
 - **FR-005**: The test `mgl.load.version_migration` MUST fail on two planted faults: a step that drops a note, and a
   version check that accepts version 2 as version 1.
