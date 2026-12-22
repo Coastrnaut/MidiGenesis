@@ -1,3 +1,3 @@
 # RESUME MG-2413
 
-Done: specify, clarify. Next: plan (Skill speckit-plan).
+Done: specify, clarify, plan. Next: checklist (Skill speckit-checklist), then review every item.
