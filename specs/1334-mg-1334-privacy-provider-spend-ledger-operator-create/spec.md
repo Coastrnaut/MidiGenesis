@@ -159,8 +159,6 @@ refused while B's lock is free; two lock names never coincide.
 - **FR-007**: A paid run (single entry or run-all) whose profile names a stream MUST hold that stream's run lock from
   before its first step to its end, and MUST be refused with `stream_busy` when the lock is held by another run, or
   `stream_lock_unavailable` when it cannot be created.
-- **FR-011**: A run started by `run-all` with `--stream-held yes` MUST run only while its stream's lock is held and
-  MUST refuse with `stream_lock_not_held` when the lock is free.
 - **FR-008**: A profile that names no stream MUST take the old route: the existing spend checks unchanged, plus the
   note `stream_unregistered` in the preflight report (never silent, never a refusal).
 - **FR-009**: The tooling MUST never send to a provider, read a key or credential, or authorize spend; reservation
@@ -168,6 +166,8 @@ refused while B's lock is free; two lock names never coincide.
   key to another stream.
 - **FR-010**: Tests MUST use planted streams folders, planted ledgers and stand-in programs only, with zero outbound
   connections; mock or stand-in results never count as real model results.
+- **FR-011**: A run started by `run-all` with `--stream-held yes` MUST run only while its stream's lock is held and
+  MUST refuse with `stream_lock_not_held` when the lock is free.
 
 ### Key Entities
 
