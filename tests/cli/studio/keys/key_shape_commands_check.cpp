@@ -100,7 +100,7 @@ MG_TEST_MAIN_ARGS(key_shape_commands_check, int argc, char** argv) {
         std::ofstream(file, std::ios::binary) << w.value << "\n";
         const auto i = b.run({"studio", "keys", "import", "--file", file.string(), "--json"});
         check(i.env["result"]["imported"].size() == 0 && i.env["result"]["refused"].size() == 1 &&
-                  i.env["result"]["refused"].asArray()[0]["code"].asString() == w.code && i.env["result"]["refused"].asArray()[0]["line"].asInt() == 1,
+                  i.env["result"]["refused"].asArray().at(0)["code"].asString() == w.code && i.env["result"]["refused"].asArray().at(0)["line"].asInt() == 1,
               at + "keys import names line and code, got " + i.text);
         check(!mgtest::holdsPartOf(i.text, w.value), at + "keys import does not repeat the value");
         check(b.vault->writes == 1 && b.vault->keys.size() == 1 && b.vault->keys["k1"] == working, at + "nothing was written");

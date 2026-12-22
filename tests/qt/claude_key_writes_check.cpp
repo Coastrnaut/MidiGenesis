@@ -172,8 +172,9 @@ void ClaudeKeyWritesCheck::oldSettingsAndKeyFile() {
             const auto rep = migrateProviderSettings(s, &store, kTarget);
             QCOMPARE(rep.secretsMoved, 0);
             QCOMPARE(rep.secretsErased, 1);  // the settings file is cleaned, as before
-            QVERIFY(rep.actions.join(' ').contains("did not move"));
-            QVERIFY(!mgtest::holdsPartOf(rep.actions.join(' ').toStdString(), w.value));
+            const QStringList kept = rep.actions.filter("did not move");  // the other line says "settings file", as a value does
+            QCOMPARE(kept.size(), 1);
+            QVERIFY2(!mgtest::holdsPartOf(kept.front().toStdString(), w.value), qPrintable(kept.front()));
         }
         QCOMPARE(store.writes, 0);
         QVERIFY(!bytesOf(ini).contains(value.trimmed().toLatin1()));
