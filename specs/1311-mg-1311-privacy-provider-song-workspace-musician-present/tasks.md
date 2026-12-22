@@ -49,7 +49,7 @@
 
 - [ ] T006 [US2] In `src/composer/prompt_history.cpp` add `erasePromptListing`. Inside the same write transaction, before `tx->erasePrompt`:
   1. Read the entry's brief description.
-  2. For every `checkpoints()` row with a `draftHash`, read the blob and record the row when it contains the description bytes, either raw or JSON-escaped (as `nlohmann::json(description).dump()` without its quotes).
+  2. For every `checkpoints()` row with a `draftHash`, read the blob and record the row when it contains the description bytes, decoding it with `ws::DraftBundle::parse` (plan_bridge.h:65-76) and searching each decoded draft text, so JSON escaping cannot hide a match. A blob that is not a bundle is searched as raw bytes.
      - An empty description scans nothing.
   3. Append an event `composer.prompt_erased` with payload `{"seq":n,"drafts":[{"checkpoint","at","reason"}]}`, newest first, with no text.
   4. Erase and commit.
