@@ -14,7 +14,7 @@ It mirrors the studio startup order of src/gui/studio_shell.cpp ~2086-2096 witho
 2. Nothing is published (serial 0: the pending project).
 3. For each damaged kind (spec Clarifications) x {workspace only, level only, both}: `restoreLevel(savedLevel)`,
    `restoreWorkspace(savedWorkspace)`, `m.setLevel(level)`, `d.dispatch(workspaceActionId(ws), CommandSource::Script)`:
-   ok; `m.model().workspace()` is the fallback or the saved valid one; flags are exactly the damaged ones.
+   ok; `m.workspace()` (and `m.level()`) is the fallback or the saved valid one; flags are exactly the damaged ones.
 4. From each of the five sources, every workspace command is accepted with nothing published; `actionUndo` gives
    shell.command.no_song and its handler count stays 0.
 5. `m.publish("w1-7-abc", &song)`: the workspace is unchanged; the view's revision is "w1-7-abc", the serial is the publish's,
