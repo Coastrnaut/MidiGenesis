@@ -203,7 +203,8 @@ reads it and accepts it.
   as `safety_retried` when the arm allows no continuation, or when model text (thinking is no text) came before the stop;
   with `allow_continuation` and no text before the stop it is an answer marked by the `safety_stop` block (stops, retries,
   category) under the usual join checks, accepted by no person. Every cell with such a block counts once in the status count
-  `safety_stopped` and carries `safety_stop: true` in its bench part, so comparisons of arms report it as its own group.
+  `safety_stopped` and carries `safety_stop: true` in its bench part, so a later comparison of arms can report it as its own group. That reporting (point 5 of the ruling: its own group, main
+  figures with and without it) is MG-4164 and not part of this feature: comparisons don't separate these answers yet; do it by hand.
 - **FR-018**: A second try that ends at the output token maximum (Claude Code's limit error after a retry line) MUST be held,
   class `safety_retry_limit_reached`, code `factory.safety_retry_limit_reached`, naming both reasons; the text that came is
   kept as incomplete, `factory post` refuses it and the rerun refuses it as in FR-008 (lead 2026-12-22, real case w471).

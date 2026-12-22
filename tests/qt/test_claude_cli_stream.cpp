@@ -297,6 +297,34 @@ private slots:
         QVERIFY(both.contains("\"stop_reason\":\"refusal\""));
         QCOMPARE(code(parseCliStream(std::string_view(both.constData(), static_cast<std::size_t>(both.size())), pinned(), true)), QString("cli.usage_limit"));
     }
+    // MG-4047 FR-018: the real shape of a weekly limit (invented words); a 429 with and without a rejected window.
+    void weeklyLimitShape() {
+        const std::string init = R"({"type":"system","subtype":"init","session_id":"s","model":"claude-opus-5-5","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"none"})" "\n";
+        const std::string reply = R"({"type":"assistant","message":{"id":"a","model":"claude-opus-5-5","content":[{"type":"text","text":"SONG \"Invented\"\nTEMPO 96\n"}]}})" "\n";
+        const std::string cont = R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[{"type":"text","text":"invented"}]}})" "\n";
+        auto event = [](const char* status) {
+            return std::string(R"({"type":"rate_limit_event","rate_limit_info":{"status":")") + status +
+                   R"(","resetsAt":1798146000,"rateLimitType":"seven_day","utilization":1,"isUsingOverage":false}})" "\n";
+        };
+        auto end = [](const std::string& words) {
+            const std::string w = Json(words).dump();
+            return R"({"type":"assistant","error":"rate_limit","api_error_status":429,"message":{"id":"e","model":"<synthetic>","stop_reason":"stop_sequence","content":[{"type":"text","text":)" +
+                   w + R"(}]}})" "\n" R"({"type":"result","subtype":"success","is_error":true,"api_error_status":429,"terminal_reason":"api_error","stop_reason":"stop_sequence","num_turns":2,"result":)" +
+                   w + "}\n";
+        };
+        const std::string weekly = "You've hit your weekly limit \xC2\xB7 resets Dec 24, 4pm (America/New_York)";
+        const std::string throttle = "API Error: Server is temporarily limiting requests (not your usage limit)";
+        const auto parse = [](const std::string& s) { return parseCliStream(s, pinned(), true); };
+        const CliStreamRecord w = parse(init + reply + cont + event("rejected") + end(weekly));
+        QCOMPARE(code(w), QString("cli.weekly_limit"));  // never cli.model_swap because of <synthetic>
+        QCOMPARE(QString::fromStdString(w.limit.source), QString("event"));
+        QCOMPARE(w.limit.resetsAt, std::int64_t{1798146000});  // from resetsAt, not from the words
+        QCOMPARE(w.response.failure.kind, FailureKind::SpendLimit);
+        QVERIFY(!w.response.failure.retryable);
+        QCOMPARE(code(parse(init + reply + cont + end(throttle))), QString("cli.rate_limited"));  // 429 without a window
+        QCOMPARE(code(parse(init + reply + cont + event("allowed_warning") + end(throttle))), QString("cli.rate_limited"));
+        QCOMPARE(code(parse(init + reply + cont + event("rejected") + end(throttle))), QString("cli.weekly_limit"));  // 429 with a rejected window
+    }
     void retryLineIsNoContinuation() {
         const std::string retry = R"({"type":"user","isSynthetic":true,"refusal_retry":true,"message":{"role":"user","content":[]}})";
         const std::string cont = R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})";
