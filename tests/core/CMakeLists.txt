@@ -40,6 +40,14 @@ target_link_libraries(mgl_theme_follow_check PRIVATE mg_core)
 mg_apply_flags(mgl_theme_follow_check)
 add_test(NAME core.mgl_theme_follow COMMAND mg_core_tests mgl_theme_follow_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.mgl_theme_follow PROPERTIES PASS_REGULAR_EXPRESSION "mgl_theme_follow_check: OK")
+# MG-2592: chord-beat fit and section-key scale rows (ac01, ac03), FOLLOW HARMONY ... RELATIVE (ac02, ac04).
+mg_test_program(mg_core_tests mg2592_harmony_relative_check core_standalone/mg2592_harmony_relative_check.cpp)
+target_link_libraries(mg2592_harmony_relative_check PRIVATE mg_core)
+mg_apply_flags(mg2592_harmony_relative_check)
+foreach(_mg2592 IN ITEMS ac01 ac03)
+    add_test(NAME backlog.r8_319.${_mg2592} COMMAND mg_core_tests mg2592_harmony_relative_check ${_mg2592})
+    set_tests_properties(backlog.r8_319.${_mg2592} PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg2592_harmony_relative_check: OK")
+endforeach()
 
 # MG-637: Qt-free plan directive realization (ENERGY TO, VARIATION, DEVELOPMENT realized; VOICING/CADENCE and no-effect
 # cases warn in compile, preview and lint; locks; byte identity); every preset including the core-only one.
