@@ -108,8 +108,9 @@ damaged.
 
 - A cap point at the first request (nothing sent under the cap): prefix length 0, the check passes trivially and says so
   (`prefix 0`), so a reader sees there was nothing to compare.
-- A request the capped run dispatched but has no answer for (uncertain, crash) counts as dispatched: its digest is still
-  compared; an uncertain request is never resent by this check or anything it starts.
+- A request the capped run dispatched but has no answer or failed line for (uncertain: the run ended while it was in
+  flight) can only be the run's last line, since the client stops after it; such a run has no cap point after it and
+  is refused with `evidence.cap_prefix.no_cap_point`. Nothing this check does resends or starts anything.
 - A paused or resumed run (a `paused` line, more than one settings line, or one key dispatched twice) is refused with
   `evidence.cap_prefix.resumed`: only single uninterrupted runs are compared.
 - Mock records are labelled mock in the report; a mock pair proves the rule for the code path only and is never counted

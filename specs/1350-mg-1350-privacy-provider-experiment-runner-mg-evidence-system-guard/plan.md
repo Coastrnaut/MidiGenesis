@@ -37,7 +37,7 @@ work folder and runs every case (PASS_REGULAR_EXPRESSION "cap prefix: OK"), regi
 
 **Project Type**: CLI tooling (research evidence tool)
 
-**Performance Goals**: two checkpoints of 1,000 requests each checked in under 2 s
+**Performance Goals**: two checkpoints of 1,000 requests each checked well inside the test TIMEOUT (300 s; a 1,000-dispatch case is in the test)
 
 **Constraints**: reads only the two named files; starts no program, reads no environment variable or credential,
 opens no connection; report carries keys, digests, positions and codes only (FR-007); zero outbound connections in
@@ -54,7 +54,8 @@ records (wire log) but owns its own file and command; nothing here is reused by 
 ## Constitution Check
 
 - I Native toolchains: C++/CMake, no new language. PASS
-- II Local-first, offline, deterministic: no network, no program start, no clock; mg_evidence links no Qt. PASS
+- II Local-first, offline, deterministic: no network, no program start, no clock; mg_evidence links no Qt or network
+  library (guarded by `governance.r7_evidence_no_qt`, in the targeted regex). PASS
 - III Safe optional integrations: no provider involved; nothing is sent, resent or queued. PASS
 - V Proportionate verification: one planted-checkpoint script covering every acceptance scenario, including the
   planted fault of AC-1 (a digest changed before the cap point). PASS
