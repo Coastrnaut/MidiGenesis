@@ -8,6 +8,17 @@
 
 **Input**: MG-3932: "Composer session: a change the song refuses stays waiting for approval, never shown as approved."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented defaults in an autonomous run; each answer is reversible.
+
+- Q: Does a refused change get a state of its own in the list? → A: No. It is "waiting for approval" as before; the reason
+  is in the status text and in the notice for AI changes. A new state would change the stored session record.
+- Q: May a plan that the song refused be approved again? → A: Yes, as often as the person wants, or rejected; the session
+  goes on only after one of the two succeeds.
+
 ## User Scenarios & Testing *(mandatory)*
 
 A composer session prepares changes with AI roles or offline engines. They wait in a list until the person approves or
@@ -88,6 +99,7 @@ As a musician I approve a change while the disk is full. After making room I app
   only after the song took it.
 - **FR-002**: When the song refuses, for whatever reason, the change MUST keep its number, content and state "waiting for
   approval", in the list and in the session record stored with the song.
+  The list MUST NOT get a new state for this.
 - **FR-003**: When the song refuses, the session's own copy of the song MUST stay as it was, so that no other change
   contains the refused one.
 - **FR-004**: Whether the session can take the approval MUST be known before the song is asked. An approval that the
