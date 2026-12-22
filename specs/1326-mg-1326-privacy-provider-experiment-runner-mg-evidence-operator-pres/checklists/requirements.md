@@ -31,6 +31,6 @@
 
 ## Notes
 
-- Product-facing names (refusal reasons, source values, field names) are interface names, not implementation details.
+- Product-facing names (refusal reasons, source values, field names) are interface names, not implementation details
   (CLAUDE.md Spec Kit note).
 - The operator boundary is stated: real run timing is operator-run; agents use an injected clock and planted records.

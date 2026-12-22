@@ -11,6 +11,27 @@ present, class privacy-provider-consent-spend; started under owner decisions 311
 queue, provider and write delays; verify the monotonic job interval contains the provider interval; a distinct source
 field when provider timing is unavailable. Planted fault: copying total wall time into provider time.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: When is a provider time "copied from the job total" if the two differ by rounding? → A: When the provider span or
+  provider_busy_ms is within 1 ms of job_ms while queue_ms or write_ms is above 0; that reason is reported before
+  `parts_exceed_job`, which the same record would also break.
+- Q: Where are the timing records kept? → A: One line per job in a `job-timing.jsonl` file of the run folder, beside the
+  other run records; the check and the presentation read that file.
+- Q: Is a retried job one record or several? → A: One record per attempt, carrying the attempt number; attempts are never
+  merged, so a rerun's time never hides inside the first attempt's.
+- Q: Time inside the job that is neither queue, provider nor write (local preparation, scoring)? → A: It is shown as
+  `other_ms` = job_ms - queue_ms - provider span - write_ms (never negative, else the record is refused), labelled local
+  work.
+- Q: How is the presentation laid out for the operator? → A: A plain text table, one row per job attempt (job id,
+  attempt, job, queue, provider span, provider busy, write, other, source, mock), unknown values shown as `-` with their
+  source, and a totals row that sums only measured values and says how many rows were unknown.
+
 ## Operator boundary
 
 Timing records of real experiment cells come from runs the operator (owner or lead) starts on consented lanes; reading
@@ -90,7 +111,7 @@ its fields, is refused with the reason.
 
 **Acceptance Scenarios**:
 
-1. **Given** a record with provider_ms equal to job_ms while queue_ms or write_ms is above 0, **When** it is checked,
+1. **Given** a record with provider span or provider_busy_ms within 1 ms of job_ms while queue_ms or write_ms is above 0, **When** it is checked,
    **Then** it is refused as `provider_copied`.
 2. **Given** a provider interval that starts before the job start or ends after the job end, **When** it is checked,
    **Then** it is refused as `provider_outside_job`.
@@ -132,6 +153,10 @@ its fields, is refused with the reason.
 - **FR-007**: The timing record MUST carry no prompt, answer, request id, path or credential; only marks, counts and
   durations.
 - **FR-008**: A record missing for an older job MUST be shown as `not_recorded`, never as 0.
+- **FR-010**: Each record MUST carry the job id and attempt number and `other_ms` (FR-004's remainder); one record per
+  attempt, in the run folder's `job-timing.jsonl`.
+- **FR-011**: The presentation MUST show one row per job attempt with unknown values as `-` plus their source, and a
+  totals row summing measured values only, with the count of unknown rows.
 - **FR-009**: Tests MUST use an injected clock and planted records only, with zero outbound connections.
 
 ### Key Entities
