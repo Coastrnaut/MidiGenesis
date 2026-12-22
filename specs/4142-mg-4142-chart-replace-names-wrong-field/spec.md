@@ -60,7 +60,7 @@ the request file, so they can fix it at once.
 **Acceptance Scenarios**:
 
 1. **Given** `{"lane":"NOPE","notes":[...]}` in `lanes` or in `scopes`, **When** it runs, **Then** it exits 2 with
-   `chart.replace.lane`, names `NOPE` and lists the dialect's lane codes.
+   `chart.replace.lane` and names `NOPE`, as today.
 
 ---
 
@@ -96,8 +96,7 @@ the request file, so they can fix it at once.
   with the entry position (`lanes[I]` or `scopes[I]`, plus `.field` for a stray field) so the CLI adds the request line,
   names the field and says what the entry may hold.
 - **FR-003**: Checks MUST run in the order of the Edge Cases, so exactly one refusal is given per request.
-- **FR-004**: A well-formed entry with an unknown lane code MUST keep `chart.replace.lane` and exit 2, naming the code; the
-  CLI lists the dialect's lane codes.
+- **FR-004**: A well-formed entry with an unknown lane code MUST keep `chart.replace.lane` and exit 2, naming the code, as today.
 - **FR-005**: The other refusals of an entry (note shape, note range, section range, section twice, lane twice, lane in
   both lists) MUST keep their codes, exits and messages.
 - **FR-006**: Accepted requests MUST give the same output and the same written bytes as before; no chart export changes.
