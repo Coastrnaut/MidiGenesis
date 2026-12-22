@@ -49,6 +49,9 @@ refused; the person's unlock alone is stored as a lock change by the person; an 
 - A non-interactive command line clearing the lock without the override is refused; with it the version is recorded with the override author
   (existing rule, kept).
 - An agent editing the unlocked note in the second step is allowed: only the lock lift is person-only.
+- A lock change that also edits other material that was never locked: not covered by this rule (the rule protects the material locked
+  before the change, as the service states); out of scope here.
+- An agent sending a combined clear-and-edit: refused as not permitted first, since only the person may lift a lock.
 - A locked section or track follows the same two-step rule (covered by existing tests; this feature proves it on a note).
 
 ## Requirements *(mandatory)*
