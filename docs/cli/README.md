@@ -847,7 +847,7 @@ attempt's `reply.txt` and the studio. They refuse with `factory.joined_unresolve
 version imported from such a cell can hold only the last part: import them again into a new folder.
 
 An answer that ends with Claude Code's output limit error is held as cut off (or as continued). A reply whose text cannot be
-stored is `failed` with `factory.reply_not_saved`, never replied.
+stored is held with `factory.reply_unsaved`, never replied.
 
 A send the runner is still making (MG-3772). While a live runner holds `runner.lock` (the rule above: on this host its
 process with the same start time and a fresh heartbeat; on another host a fresh heartbeat; an unreadable lock counts as

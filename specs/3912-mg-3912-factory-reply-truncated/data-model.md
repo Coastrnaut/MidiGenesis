@@ -29,7 +29,7 @@ Attempt record of a continued answer (every other record has no `continuation` f
 | `continuation.set_aside` | the numbers of the replies whose text is not used; only with `last_alone` |
 | `continuation.kept` | the number of the reply whose text is in `reply.txt`, 1 for the first; null without text |
 
-Record of a cell whose text could not be stored: `state` `failed`, `code` `factory.reply_not_saved`, `next_action` as usual.
+Record of a cell whose text could not be stored: `state` `held`, `code` `factory.reply_unsaved`, `bench.state` `stopped`.
 `output_limit_error`: true when the answer ended with the limit error; otherwise absent.
 
 Song record of a joined or continued cell (other songs have none of these fields):

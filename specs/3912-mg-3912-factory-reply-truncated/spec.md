@@ -148,8 +148,8 @@ complete second reply. It notes in a file when it starts the second reply.
 3. **Given** a cell without a join, **When** it is imported, **Then** the song folder is byte for byte as before.
 4. **Given** an error result that says that the output limit was exceeded, **When** it is recorded, **Then** the cell is held
    as continued or cut off, its text and its number of replies are kept, and it is never replied.
-5. **Given** a reply text that cannot be stored, **When** the cell is recorded, **Then** it is failed with
-   `factory.reply_not_saved`, never replied.
+5. **Given** a reply text that cannot be stored, **When** the cell is recorded, **Then** it is held with
+   `factory.reply_unsaved`, never replied.
 
 ### Edge Cases
 
@@ -221,7 +221,8 @@ complete second reply. It notes in a file when it starts the second reply.
   song record's header and result event MUST name this; those of other songs MUST NOT get new fields.
 - **FR-019**: An error result whose text says that the output token maximum was exceeded MUST get class `continued` without the
   setting when the answer was continued, else `truncated`. The text of the last reply MUST be kept.
-- **FR-020**: When `reply.txt` or `joined.txt` cannot be written, the cell MUST be `failed` with `factory.reply_not_saved`.
+- **FR-020**: When `reply.txt` or `joined.txt` cannot be written, the cell MUST be `held` with `factory.reply_unsaved` and
+  MUST NOT count as finished. (MG-3930 adds the rest: the text in the record and the stop of the run.)
 
 ### Key Entities
 

@@ -731,8 +731,8 @@ MG_TEST_MAIN(factory_run_check) {
         const std::vector<Cell> one{Cell{1, "Song", "a planted song", 1}};
         (void)r.go(mockArm(root), one);
         const Json rec = Json::parse(readFile(r.run / "cells" / "001" / "attempt-1" / "record.json")).value();
-        check(rec["state"].asString() == "failed" && rec["code"].asString() == "factory.reply_not_saved" && rec["bench"]["state"].asString() == "stopped",
-              blocked + " cannot be stored: failed, never replied");
+        check(rec["state"].asString() == "held" && rec["code"].asString() == "factory.reply_unsaved" && rec["bench"]["state"].asString() == "stopped",
+              blocked + " cannot be stored: held, never replied");
     }
 
     // --- MG-3912: an answer that Claude Code continued by itself

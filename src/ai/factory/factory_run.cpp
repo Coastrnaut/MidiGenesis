@@ -834,8 +834,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 }
             }
             if (!textSaved) {
-                state = "failed";
-                code = "factory.reply_not_saved";
+                state = "held";
+                code = "factory.reply_unsaved";
                 rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(FailureKind::None))}, {"code", Json(code)},
                                                  {"message", Json("the reply came, but its text could not be stored in the run folder")}});
             }
@@ -871,7 +871,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 b["settled"] = Json(settled);
                 rec["budget"] = b;
             }
-            rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256, state,
+            rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256, textSaved ? state : "failed",
                                      oc.cls, out.identity,
                                      out.reachedModel.value_or(!resp.model.empty() || resp.usage.reported));  // MG-3526, MG-3719
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
