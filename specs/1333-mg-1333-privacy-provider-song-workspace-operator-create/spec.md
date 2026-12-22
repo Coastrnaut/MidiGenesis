@@ -13,6 +13,26 @@ independently compare registered options, attempts, model IDs and artifact hashe
 count." Planted fault of the source row: checking song contents instead of hashes. Test name from the ledger source:
 `backlog.cap_0047.ac01_automate_paid_block_end_check`.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization (decisions
+311 and 323), not owner approvals.
+
+- Q: Where does the end check put its report? → A: Printed on standard output; with `--out FILE` also written to FILE,
+  which must lie outside the block folder (a path inside it is refused with `factory.endcheck_out`, nothing written).
+- Q: Does the check also cover songs delivered from the block into album folders (factory post and deliver)? → A: No;
+  it covers the block folder only (plan, attempts, replies, joined texts). Delivered song folders keep their own hash
+  check (`factory state`). This is the smallest testable reading of "songs hash".
+- Q: Does a failing check stop the other checks? → A: No; all four checks always run and every failing cell is listed;
+  the exit code is 5 when any fails.
+- Q: How is an interleaved batch (several run folders under one order plan) checked? → A: One run folder per command;
+  an interleaved batch is checked folder by folder, and each report stands alone.
+- Q: Which attempts are compared by the options and model checks: only the last one per cell, or all? → A: Every attempt
+  folder of every cell (earlier attempts of a rerun included), so a rerun with other settings is caught; the tally uses
+  the last attempt only.
+
 ## Who runs what
 
 - **Operator-run, never by an agent**: the paid block itself (a factory batch with real sends, consent and spend). An agent
@@ -146,7 +166,10 @@ still passes the hash check; the report contains no byte of any reply.
   no joined part: only the reply is hashed); a missing field never counts as a pass of a check that needs it when the
   record's own state requires it (a replied record without `reply_sha256` fails).
 - **FR-010**: The exit code MUST be 0 when every check passes, 5 when any check fails (report written first), and 2 for
-  a usage error or a folder that is not a factory run.
+  a usage error or a folder that is not a factory run. All four checks always run; a failure in one never skips another.
+- **FR-011**: The report MUST be printed on standard output and, with `--out FILE`, also written to FILE; a FILE inside
+  the block folder MUST be refused with `factory.endcheck_out` before anything is written.
+- **FR-012**: The check covers one run folder per command; delivered song folders outside it are not read.
 
 ### Key Entities
 
