@@ -62,11 +62,11 @@ When the screen asks on behalf of an agent or the system, the answer is "cannot 
   `candidate.unknown`, `candidate.legacy`, `candidate.orphan`, the chart patch recheck codes, `candidate.altered`,
   `candidate.applied`, `candidate.reserved`, `candidate.sibling_approved`, `candidate.stale`) and a non-empty plain reason.
 - **FR-003**: Asking MUST change nothing: no new song version, no reservation, no approval, no stored event.
-- **FR-006**: The answer MUST give the first failing check only, in Apply's order, after re-reading the saved candidates.
 - **FR-004**: Apply's refusals and their codes MUST be unchanged; Apply and the question MUST use one shared list of checks
   in the same order.
 - **FR-005**: Test `backlog.mg3012.ac01_reason_shown_nothing_applied` MUST pass, and MUST fail under a planted fault (the
   question skips the song-changed check).
+- **FR-006**: The answer MUST give the first failing check only, in Apply's order, after re-reading the saved candidates.
 
 ### Key Entities
 
