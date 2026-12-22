@@ -50,6 +50,7 @@
 
 ## Phase 6: Polish
 
+- [ ] T019 [US3] FR-016: the /3 file gets its own name (`kUsageSharedFileName` "midigenesis-claude-usage-shared-v3.json", `kUsageSharedFileNameV2` the old one, never touched) in include/midigenesis/ai/cli_usage_reader.h; test `olderProgramFileIsNeverTouched` in tests/qt/test_claude_cli_usage_reader.cpp (the old file byte-identical, its 10% never used, the stop kept)
 - [ ] T016 [P] docs/cli/README.md: the four rules, the codes and the clearing command; drop the "do not use --auto-usage before MG-4108" note only as "the folder limit is in place; research decides on turning --auto-usage on"
 - [ ] T017 Regenerate the interface index (new schema /3, codes) with tests/governance/interface_index/interface_index.cmake
 - [ ] T018 Build the needed targets through the build token (not before 17:30 EST) and run the quickstart's targeted tests through the test token; planted faults of quickstart.md step 4, reverted

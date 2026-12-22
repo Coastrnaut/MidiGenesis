@@ -159,7 +159,7 @@ public:
     void setKeepRawUsageReport(bool keep) { keepRawUsage_ = keep; }
     std::string lastUsageRawFile() const { return lastUsageRawFile_; }
     // MG-3929: runs of one login share the newest valid reading (ai::SharedUsage) in <share folder>/
-    // midigenesis-claude-usage-shared.json, beside the turn lock; readUsage() uses it while it is at most 300 s from
+    // midigenesis-claude-usage-shared-v3.json (MG-4108), beside the turn lock; readUsage() uses it while it is at most 300 s from
     // its source time, and holds every run from a new read for 60 s after a report without figures.
     // shareReplyReading() takes a finished reply's rate-limit event as the after-send reading and writes it to the
     // shared file (no /usage read); nullopt when the reply has no usable event. The folder is the temporary folder

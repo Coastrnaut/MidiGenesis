@@ -260,6 +260,46 @@ private slots:
         QCOMPARE(countLines(share.filePath("starts.txt")), 2);
     }
 
+    // MG-4108 (lead): lanes of the /2 drop and of this program in one share folder. The older program reads only the old
+    // file name, so it never sees the /3 file (it would take it for none and overwrite it, erasing the folder stop); this
+    // program never reads or writes the old name, so neither the older program's reading nor its file is touched.
+    void olderProgramFileIsNeverTouched() {
+        QTemporaryDir share;
+        std::int64_t clock = 1'800'000'000;
+        QVERIFY(QString(kUsageSharedFileName) != QString(kUsageSharedFileNameV2));
+        const QString oldPath = share.filePath(kUsageSharedFileNameV2);
+        SharedUsage old;
+        UsageReading u;
+        u.weeklyPercent = 10;
+        u.fiveHourReported = false;
+        u.readAt = clock - 5;
+        u.source = kUsageReaderSource;
+        old.reading = u;
+        std::string oldText = sharedUsageText(old, usageLoginKey(std::string()));
+        oldText.replace(oldText.find(kUsageSharedSchema), std::string(kUsageSharedSchema).size(), kUsageSharedSchemaV2);
+        {
+            QFile f(oldPath);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(oldText.data(), static_cast<qint64>(oldText.size()));
+        }
+        SharedUsage stop;
+        stop.failedReads = 1;
+        stop.modelReplyStop = SharedUsage::Stop{clock - 60, 1};
+        plant(share.filePath(kUsageSharedFileName), stop);
+        auto l = lane(share, clock, "0");
+        auto r = l->route->readUsage();
+        QVERIFY(!r.ok() && r.error().code == kUsageModelReplySuspectedCode);  // the old file's 10% never overrules the stop
+        QVERIFY(l->route->clearSuspectedStop().ok());
+        auto good = lane(share, clock, "0")->route->readUsage();
+        QVERIFY(good.ok() && !good.value().shared && good.value().weeklyPercent == 50.0);  // the old file's 10% is never used
+        QFile f(oldPath);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(f.readAll().toStdString(), oldText);  // byte-identical: never read into, never written
+        QFile v3(share.filePath(kUsageSharedFileName));
+        QVERIFY(v3.open(QIODevice::ReadOnly));
+        QVERIFY(!v3.readAll().contains(kUsageSharedSchemaV2));  // an older program would never take it for its own
+    }
+
     // MG-4108 US3/SC-005: a lane that died in a read left its start record; once the read limit (+30 s) has passed, the
     // next lane counts it as one failure (once), and the usual rules decide: it costs that run one try, then it reads.
     void deadLaneCountsAsAFailure() {

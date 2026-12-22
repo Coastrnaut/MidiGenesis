@@ -33,12 +33,15 @@
   command uses the same file, lock and key as the runs.
 - Alternatives: telling the person to delete the file: it would also clear the failure count and the due time.
 
-## R5. Schema
+## R5. Schema and file name
 
-- Decision: `mg.cli_usage_shared/3`; a /2 file is read for its reading and counters (it has no start record, due time
-  or stop) and is rewritten as /3 at the next write; /1 stays ignored.
-- Rationale: no lane needs a fresh read only because of a schema step; the /2 file of this drop has no field that could
-  end a run wrongly.
+- Decision: `mg.cli_usage_shared/3` in `midigenesis-claude-usage-shared-v3.json`; the /2 drop's file is never read or
+  written; /1 stays ignored.
+- Rationale (lead review): tonight's /2 drop parses only /2 under the old name, takes anything else for none, reads and
+  overwrites the file; sharing the name would let it erase the folder stop and the count. A name of its own is the
+  simplest safe way; a /2 file that makes the older program pause would need a field of the old schema with a wrong
+  reason (extra usage) or a hold refreshed every minute.
+- Alternatives: keep the name and rely on a README rule alone (unsafe if the rule is missed).
 
 ## R6. The untrusted marker
 

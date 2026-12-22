@@ -1,6 +1,8 @@
 # Data Model: MG-4108
 
-## Shared file `midigenesis-claude-usage-shared.json` (schema `mg.cli_usage_shared/3`)
+## Shared file `midigenesis-claude-usage-shared-v3.json` (schema `mg.cli_usage_shared/3`)
+
+Its own name (FR-016): the /2 drop's `midigenesis-claude-usage-shared.json` is never read or written.
 
 MG-3929 fields unchanged: `schema`, `login_sha256`, `reading?`, `failed_at?`, `failure_reason?`, `failed_reads`,
 `failed_reads_at_success`, `extra_usage_at?`. New:
@@ -13,7 +15,8 @@ MG-3929 fields unchanged: `schema`, `login_sha256`, `reading?`, `failed_at?`, `f
 | `model_reply_stop` | object or absent | `{at, lane}`: the first suspected model reply; no expiry |
 
 - Failures in a row = `failed_reads - failed_reads_at_success` (never below 0).
-- A /2 file parses with `start_seq` 0, no `open_start`, no `next_read_due`, no stop.
+- The parser still accepts /2 text (with `start_seq` 0, no `open_start`, no `next_read_due`, no stop); the route reads
+  only the /3 file name, so this matters only for a /2 text placed under the new name.
 
 ## Decision `UsageStep` (input: file, this run's charged count, now, hold, read limit)
 

@@ -76,7 +76,11 @@ std::string usageRawFileName(std::int64_t at);
 inline constexpr const char* kUsageSharedSchema = "mg.cli_usage_shared/3";
 inline constexpr const char* kUsageSharedSchemaV2 = "mg.cli_usage_shared/2";
 inline constexpr std::int64_t kUsageExtraUsageHoldSeconds = 24 * 3600;     // FR-014: extra usage holds the login
-inline constexpr const char* kUsageSharedFileName = "midigenesis-claude-usage-shared.json";
+// MG-4108: /3 has a file name of its own. A program of the /2 drop reads only the old name and would take a /3 file for
+// none, read and overwrite it, erasing the folder stop; with its own name the older program never sees it, and this
+// program never reads or writes the old name (lanes of both versions keep separate counts: README).
+inline constexpr const char* kUsageSharedFileName = "midigenesis-claude-usage-shared-v3.json";
+inline constexpr const char* kUsageSharedFileNameV2 = "midigenesis-claude-usage-shared.json";  // the /2 drop's; never touched
 inline constexpr const char* kUsageStreamSource = "claude stream rate_limit_event";
 inline constexpr std::int64_t kUsageShareMaxAgeSeconds = 300;   // from the source time, also after a send
 struct SharedUsage {

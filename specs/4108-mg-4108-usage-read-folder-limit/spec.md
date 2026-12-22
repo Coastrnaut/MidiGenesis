@@ -130,6 +130,8 @@ without an end, older than the read limit: the count goes up by one and the next
 - The 30-minute wait, the read limit and the hold are compared with the recorded times by the clock of the lane that
   looks; a lane whose clock is earlier than the recorded due time waits until that time.
 - A suspected model reply during the single read after a 30-minute wait: the folder stop, not another 30 minutes.
+- Lanes of the /2 drop and of this program in one share folder: each version uses only its own file, so the older
+  program never overwrites the /3 file and its stop; the older program's reading is never used here (FR-016).
 
 ## Requirements *(mandatory)*
 
@@ -166,6 +168,8 @@ without an end, older than the read limit: the count goes up by one and the next
 - **FR-015**: The feature MUST never send a prompt or resend a song, and MUST never start the usage command except
   under these rules; the studio route and the factory MUST follow the same rules, as both read usage through the
   same route.
+- **FR-016**: The /3 shared file MUST have a file name of its own, and the program MUST never read or write the /2
+  drop's file (`midigenesis-claude-usage-shared.json`), so an older program can never erase the folder stop or the count.
 - **FR-010**: The real program is never run by the tests; all tests use the planted stand-in and a made-up clock.
 
 ### Key Entities
@@ -196,6 +200,8 @@ without an end, older than the read limit: the count goes up by one and the next
 - The clearing command works on the same login the run uses (its Claude Code settings folder) and the same share
   folder; it starts nothing and sends nothing.
 - MG-3929's 60 s hold and four tries per run stay as they are below the eighth failure.
-- The schema of the shared file moves to version 3; files of version 2 are read for their reading and count, and are
-  rewritten as version 3 at the next write (reversible lead decision: no lane needs to wait 300 s for an old file).
+- The schema of the shared file moves to version 3, in a file of its own name (`midigenesis-claude-usage-shared-v3.json`;
+  lead review 2026-12-22): a program of tonight's /2 drop reads only the old name and would take a /3 file for none,
+  then read and overwrite it, erasing the folder stop. This program never reads or writes the old file, so lanes of both
+  versions keep separate counts; the README says lanes of both versions should not share a login.
 - `--auto-usage` stays off until this feature passes; this spec does not turn it on.

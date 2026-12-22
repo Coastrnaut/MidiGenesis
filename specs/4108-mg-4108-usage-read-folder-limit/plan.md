@@ -20,7 +20,8 @@ only reads and writes the file under its locks and runs the stand-in; the cleari
 **Primary Dependencies**: mg_core (Json, Result) for the decision and the file text; Qt 6 Core (QLockFile, QSaveFile,
 QProcess) in src/qt only
 
-**Storage**: the shared file `midigenesis-claude-usage-shared.json` in the share folder (schema mg.cli_usage_shared/3)
+**Storage**: the shared file `midigenesis-claude-usage-shared-v3.json` in the share folder (schema mg.cli_usage_shared/3; the /2
+drop's file is never touched, FR-016)
 
 **Testing**: CTest: `core.cli_usage_reader` (decision table, file text), `test_claude_cli_usage_reader` (route with the
 planted stand-in and a made-up clock), `cli.factory_auto_usage` (pause lines), `governance.interface_index`
