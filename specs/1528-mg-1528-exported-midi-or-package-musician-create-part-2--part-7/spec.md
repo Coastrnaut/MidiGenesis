@@ -94,8 +94,9 @@ dialog's choices, and a planted run of the command that skips one question is re
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: For the planted song, 2 answer sets (all defaults; a changed set) produce identical file lists and bytes
-  from the studio and from the command line (0 differing files).
+- **SC-001**: For the planted song (three tracks, one of them muted), 2 answer sets produce identical file lists and
+  bytes from the studio and from the command line (0 differing files): all defaults; and the changed set per-track MIDI
+  no, no program changes yes, leave out muted tracks yes (every other answer its default).
 - **SC-002**: The command asks 7 of 7 studio questions plus the name, in the studio's order, with the studio's defaults.
 - **SC-003**: The planted transcript with one question removed is reported as different, naming the missing question.
 - **SC-004**: Existing export tests and golden files pass unchanged.
