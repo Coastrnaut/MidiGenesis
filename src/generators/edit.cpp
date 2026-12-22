@@ -19,6 +19,7 @@
 #include "midigenesis/generators/motif_context.h"
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/region_context.h"
+#include "midigenesis/generators/regen_form.h"
 #include "midigenesis/theory/low_tuning.h"
 
 namespace mg::edit {
@@ -613,6 +614,13 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
     Composition next = c;  // FR-005: built on a copy, assigned only after the post-check
     const gen::PadBassGuard guard = gen::padBassGuardFor(&c, spec.guardPadBass, spec.oneNoteRiff);  // MG-1544
     if (spec.guardPadBass) gen::storePadBassGuard(next, guard);
+    RegenFormPosition form;  // MG-2719: read only with spec.formAware
+    if (spec.formAware) {
+        form = regenFormPosition(c, spec.startBar, spec.endBar);
+        rep.formSection = form.section;
+        rep.formNext = form.next;
+        rep.formBoundary = form.reason;
+    }
     for (std::size_t k = 0; k < tracks.size(); ++k) {
         StableId id = tracks[k];
         Track& t = *next.findTrack(id);
@@ -634,6 +642,7 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
         in.low = lo <= hi ? std::max(inst.low, lo - 2) : inst.low;
         in.high = lo <= hi ? std::min(inst.high, std::max(hi + 2, in.low + 12)) : inst.high;
         if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) { in.low = 27; in.high = 87; }
+        if (spec.formAware) in.form = form.cue;  // MG-2719: the position-in-form cue (no cadence cue)
         auto fresh = reg.run(strategy, in, root.substream("regen:" + std::to_string(id)));
         if (!fresh) return fresh.error();
         std::vector<Note> kept, replaced;
@@ -693,7 +702,11 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
             candidates = resolveFreshNotes(kept, std::move(candidates), a, b, rep);
             applySteering(candidates, replaced, spec.steering, {&c, pitched, a, b, inst.low, inst.high, kept});
         }
-        if (spec.contextAware || spec.listen || spec.steering.any()) {  // the same protection after the steps that move notes
+        if (spec.formAware) {  // MG-2719: the MG-766 step on the fresh notes when the span ends on a named boundary
+            std::stable_sort(candidates.begin(), candidates.end(), [](const Note& x, const Note& y) { return std::tie(x.start, x.pitch) < std::tie(y.start, y.pitch); });
+            shapeRegenBoundary(candidates, form, ctx, a, b, t.role, in.low, in.high);
+        }
+        if (spec.contextAware || spec.listen || spec.steering.any() || spec.formAware) {  // the same protection after the steps that move notes
             std::erase_if(candidates, [&](const Note& n) {
                 Note probe = n;
                 probe.duration = std::min(n.duration, b - n.start);
@@ -726,6 +739,7 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
         rep.log.push_back((entry.changed() ? "regenerated " + where + " with " + rep.strategies[k].second.text()
                                            : "unchanged " + where + ": no note was removed or written") +
                           (entry.leftOutForLocks > 0 ? "; " + std::to_string(entry.leftOutForLocks) + " new notes were left out because of locks" : ""));
+        if (spec.formAware) rep.log.back() += "; " + regenFormText(form);  // MG-2719: the report keeps one line for each track
         for (auto& repair : repairs) {
             rep.log.back() += "; " + gen::padBassRepairText(repair);  // the report holds one line for each track
             rep.padBassRepairs.push_back(std::move(repair));

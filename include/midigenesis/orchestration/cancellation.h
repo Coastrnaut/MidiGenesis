@@ -21,6 +21,7 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/stream.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/request_journal.h"
 #include "midigenesis/workspace/service.h"
@@ -73,6 +74,16 @@ struct CancellationRecord {
     bool operator==(const CancellationRecord&) const = default;
 };
 
+// MG-2469: a candidate stored after the cancel for a task the cancel record lists as cancelled (a worker already past
+// the provider). Kept, never applied; ids, hash and time only.
+struct LateCandidate {
+    ws::TaskId task;
+    ws::RevisionId candidateRevision;
+    std::string candidateHash;
+    ws::UtcTime createdAt;
+    bool operator==(const LateCandidate&) const = default;
+};
+
 class SessionCanceller {
 public:
     using Clock = std::function<ws::UtcTime()>;
@@ -84,6 +95,9 @@ public:
     // the stored record. Errors: orch.cancel.actor (agents), orch.cancel.reason, orch.session.*, ws.journal.*, ws.store.*.
     Result<CancellationRecord> cancel(const ws::SessionId& session, CancellationSignal& signal, const TaskActor& actor, std::string reason);
     Result<std::optional<CancellationRecord>> record(const ws::SessionId& session);
+    // MG-2469: the session's late candidates (record task order, then store order; createdAt at or after the record
+    // time); empty without a cancel record. Read-only: never admits, sends or resends anything.
+    Result<std::vector<LateCandidate>> lateCandidates(const ws::SessionId& session);
     // Refused (orch.cancel.cancelled) once a cancellation record exists or the session status is cancelled.
     Status admit(const ws::SessionId& session);
 

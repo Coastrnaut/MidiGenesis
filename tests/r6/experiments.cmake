@@ -287,10 +287,34 @@ mg_r7_converted_test(
     ALLOW_LINKS hb_test_support
     FIXTURES tests/r6/paper/tables/fixtures tests/r6/paper/tables/golden/results-summary.md
     OLD_HARNESS tests/r6/paper/tables/test_tables.py)
-foreach(_mg_r6x IN ITEMS all_outcomes)
+# MG-1120 (F43-D6): render and deterministic registered again (retired by Phase 2 D3 cf1b87619f) for the pending
+# manuscript-readers feature.
+foreach(_mg_r6x IN ITEMS render deterministic all_outcomes)
     add_test(NAME governance.r6_tables_${_mg_r6x} COMMAND mg_core_tests r6_tables ${_mg_r6x} ${_mg_hb_args})
     set_tests_properties(governance.r6_tables_${_mg_r6x} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_tables_${_mg_r6x}: OK" TIMEOUT 300)
+endforeach()
+endif()
+
+# MG-824: manuscript drift check (`mg_evidence tables drift`) on fixture manuscripts built from a read-only copy of
+# docs/lab/paper/manuscript.md plus the synthetic MG-821 fragments of tests/r6/paper/drift/fixtures/tables/; the planted
+# case is the former E27 study (report-golden.json); offline, never of record. MG-1120 (F43-D6): registered again for the
+# pending manuscript-readers feature after Phase 2 D3 (cf1b87619f) retired it.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME governance.r6_drift_*
+    PROGRAM r6_drift RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/drift/drift.cpp"
+    SUBJECT_HEADERS tools/evidence/tables.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h tests/r6/hb/decimal_text.h tests/r6/hb/pyrandom.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/paper/drift/fixtures tests/r6/paper/drift/report-golden.json
+    OLD_HARNESS tests/r6/paper/drift/test_drift.py)
+foreach(_mg_r6x IN ITEMS clean planted unmarked)
+    add_test(NAME governance.r6_drift_${_mg_r6x} COMMAND mg_core_tests r6_drift ${_mg_r6x} ${_mg_hb_args})
+    set_tests_properties(governance.r6_drift_${_mg_r6x} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_drift_${_mg_r6x}: OK" TIMEOUT 300)
 endforeach()
 endif()
 

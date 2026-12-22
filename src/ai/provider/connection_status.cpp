@@ -39,6 +39,7 @@ std::string_view connectionCauseName(ConnectionCause c) {
         case ConnectionCause::Other: return "other";
         case ConnectionCause::LocalUnavailable: return "local_unavailable";
         case ConnectionCause::LocalSlow: return "local_slow";
+        case ConnectionCause::Timeout: return "timeout";
     }
     return "other";
 }
@@ -62,8 +63,9 @@ std::optional<FailureConsequence> connectionConsequence(const ProviderFailure& f
         case FailureKind::LimitExceeded: return FailureConsequence{ConnectionState::Paused, ConnectionCause::BudgetStop};
         case FailureKind::Overloaded:
         case FailureKind::ServerError: return FailureConsequence{ConnectionState::Error, ConnectionCause::Outage};
-        case FailureKind::Network:
-        case FailureKind::Timeout: return FailureConsequence{ConnectionState::Error, ConnectionCause::Network};
+        case FailureKind::Network: return FailureConsequence{ConnectionState::Error, ConnectionCause::Network};
+        // MG-2580: a timeout is not a connection failure: the provider was reached but did not answer in time.
+        case FailureKind::Timeout: return FailureConsequence{ConnectionState::Error, ConnectionCause::Timeout};
         case FailureKind::ConsentRequired: return FailureConsequence{ConnectionState::Offline, ConnectionCause::ConsentMissing};
         case FailureKind::Offline:
         case FailureKind::PolicyRefused:
@@ -95,6 +97,7 @@ std::string causeText(ConnectionCause c) {
         case ConnectionCause::Other: return "provider refused";
         case ConnectionCause::LocalUnavailable: return "local model unavailable";
         case ConnectionCause::LocalSlow: return "local model slow";
+        case ConnectionCause::Timeout: return "no answer in time";
         case ConnectionCause::None:
         case ConnectionCause::NotConnected: return "";
     }
@@ -203,6 +206,7 @@ ConnectionTransition ConnectionStatusMachine::failed(const ProviderFailure& f) {
         case ConnectionCause::BudgetStop: what = label(n) + " stopped at a budget limit"; break;
         case ConnectionCause::Outage: what = label(n) + " is unavailable at the moment"; break;
         case ConnectionCause::Network: what = label(n) + " could not be reached"; break;
+        case ConnectionCause::Timeout: what = label(n) + " did not answer in time"; break;
         case ConnectionCause::LocalUnavailable:
             what = label(n) + " is unavailable: the local model server is not running or refused the connection";
             break;

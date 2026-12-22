@@ -3,6 +3,7 @@
 // paths; it has no persistent project store, so --project exits 7 (studio.host.no_persistent_store). Built by every
 // preset including the core-only ones; links only mg_studio_cli and mg_core. No Qt, no network.
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <iostream>
 #include <string>
@@ -16,6 +17,7 @@
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "studio_core.h"
+#include "studio_request_read.h"
 
 namespace {
 
@@ -34,7 +36,16 @@ int hostMain(const std::vector<std::string>& args) {
     }
     mg::studio::Host host;
     host.program = "midigenesis_studio_core";
-    return mg::studio::run(args, host, std::cout, std::cerr, std::cin);
+    const int code = mg::studio::run(args, host, std::cout, std::cerr, std::cin);
+    // MG-2215: a reader given up on its time limit may still hold the standard-input lock a normal exit takes.
+    if (mg::studio::requestReaderAbandoned()) {
+        std::cout.flush();
+        std::cerr.flush();
+        std::fflush(stdout);
+        std::fflush(stderr);
+        std::_Exit(code);
+    }
+    return code;
 }
 
 }  // namespace

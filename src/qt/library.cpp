@@ -183,6 +183,9 @@ std::vector<BatchOutcome> runBatchExport(const std::vector<BatchItem>& items, co
     std::vector<QString> dirs(items.size());
     for (std::size_t i = 0; i < items.size(); ++i) {
         out[i].name = items[i].name;
+        out[i].takeIndex = static_cast<int>(i);  // MG-2321
+        out[i].originName = items[i].name;
+        out[i].originSeed = static_cast<qint64>(items[i].request.seed);
         if (cancel && cancel->load()) { out[i].error = "cancelled"; continue; }
         auto p = pathInside(outputRoot, items[i].name);
         if (!p) { out[i].error = QString::fromStdString(p.error().message); continue; }
@@ -196,6 +199,7 @@ std::vector<BatchOutcome> runBatchExport(const std::vector<BatchItem>& items, co
         e.seed = static_cast<qint64>(items[i].request.seed);
         e.path = d;
         e.status = "running";
+        e.tags = {QString("take:%1").arg(static_cast<int>(i)), "origin:" + QString(items[i].name).replace(',', '_')};  // MG-2321
         auto id = db.add(e);
         if (!id) { out[i].error = QString::fromStdString(id.error().message); dirs[i].clear(); continue; }
         out[i].id = id.value();

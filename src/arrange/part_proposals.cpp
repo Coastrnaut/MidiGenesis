@@ -184,6 +184,8 @@ Result<Alternatives> composeAlternatives(const Composition& song, const Alternat
     spec.endBar = request.endBar;
     spec.strategy = request.engine;
     spec.guardPadBass = request.guardPadBass;  // MG-1544
+    spec.contextAware = request.contextAware;      // MG-3852
+    spec.contextSection = request.contextSection;  // MG-3852
     Alternatives out;
     std::vector<edit::ScopedProposal> found;
     const std::string now = edit::canonicalEventHash(song, {request.track});

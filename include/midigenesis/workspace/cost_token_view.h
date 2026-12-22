@@ -83,4 +83,18 @@ std::string capText(const CapRow& c, std::string_view currency, int unknownCostA
 // Totals line; says "lower bound" and how many attempts have an unknown cost when any.
 std::string totalsText(const CostTokenView& v);
 
+// MG-2520: three-way attribution of a period's counted cost by each attempt row's cost source: reported usage
+// (`estimate`), the reservation's worst case (`reserved_estimate`), and attempts with an unknown cost (counted, never
+// zero); released rows (`none`) count nowhere. The denominator is the completed attempts (state completed, no failure);
+// the cost per completed attempt is floor((reported + reservation) / completed), a lower bound when any counted row has
+// an unknown cost, and absent with no completed attempt. Pure; reads the view only.
+struct CostAttribution {
+    std::int64_t reportedMicros = 0, reservedMicros = 0;
+    int reportedAttempts = 0, reservedAttempts = 0, unknownAttempts = 0, completed = 0;
+    std::optional<std::int64_t> perCompletedMicros;
+    bool lowerBound = false;
+    std::string line;
+};
+CostAttribution costAttribution(const CostTokenView& v);
+
 }  // namespace mg::ws

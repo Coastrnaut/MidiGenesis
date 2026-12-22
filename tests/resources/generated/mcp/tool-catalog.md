@@ -65,7 +65,7 @@ Counts are reported per kind and never summed.
 | `edit.preview` | Preview a patch | read_only | score.read | patch, project_id, session_id | candidate_id |
 | `edit.undo` | Undo the newest candidate step | candidate_write | candidate.write | candidate_id, expected_revision, session_id | - |
 | `engines.search` | Search generator engines | read_only | catalog.read | - | accepts_shape_notes, category, limit, offset, query, role |
-| `evaluate.adherence` | Check adherence to a brief | read_only | score.read | project_id, session_id | brief, candidate_id, mgl, plan |
+| `evaluate.adherence` | Check adherence to a brief | read_only | score.read | project_id, session_id | baseline, brief, candidate_id, mgl, plan |
 | `evaluate.compare` | Compare two versions | read_only | score.read | candidate_b, project_id, session_id | candidate_a, ids, objectives |
 | `evaluate.critique_support` | Check a critique against measured facts | read_only | score.read | critique | candidate_id, facts, project_id, session_id, sources, tool_results |
 | `evaluate.diagnose` | Localize a metric | read_only | score.read | metric, project_id, session_id | candidate_id, kinds, max_flagged, threshold |
@@ -83,7 +83,7 @@ Counts are reported per kind and never summed.
 | `export.lanes` | Export a Standard MIDI File for a DAW lane layout | export | export.render, score.read | layout, project_id, session_id | assign, candidate_id, exclude_muted, keep_empty, keep_sounds |
 | `export.midi` | Export a Standard MIDI File | export | export.render, score.read | project_id, session_id | candidate_id, keep_source_routes, ports |
 | `export.musicxml` | Export MusicXML | export | export.render, score.read | project_id, session_id | candidate_id |
-| `generator.apply` | Regenerate a track region as a candidate | candidate_write | candidate.write, score.read | base_revision, project_id, seed, session_id, strategy, track | candidate_id, from_bar, guard_pad_bass, one_note_riff, section, to_bar |
+| `generator.apply` | Regenerate a track region as a candidate | candidate_write | candidate.write, score.read | base_revision, project_id, seed, session_id, strategy, track | candidate_id, context, context_section, from_bar, guard_pad_bass, one_note_riff, section, to_bar |
 | `generator.arpeggio` | Generate an arpeggio | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
 | `generator.bass` | Generate a bass line | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |
 | `generator.chords` | Generate a chord part | read_only | catalog.read | seed | bars, bpm, chords, guard_pad_bass, high, key, low, meter, one_note_riff, params, start_bar, strategy |

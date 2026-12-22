@@ -50,7 +50,8 @@ public:
     void resetRoutes();  // back to the default routes (src/gui/palette_routes.h)
     // Rebuilds the entries, clears the query, shows the popup and focuses the query field.
     void open();
-    // Runs the selected entry; false (nothing run) when there is none or it is unavailable.
+    // Runs the selected entry; false (nothing run) when there is none or it is unavailable. MG-2469: refused (nothing
+    // run or sent) when the song changed since the entries were built; the list is then rebuilt and the query kept.
     bool runSelected();
     QLineEdit* query() const { return query_; }
     QListWidget* results() const { return list_; }
@@ -79,6 +80,8 @@ private:
     PanelRoute panelRoute_;
     SettingsRoute settingsRoute_;
     bool catalogueOk_ = true;
+    QString builtAt_;  // MG-2469: the song revision the entries describe (empty: no song)
+    QString currentRevision() const;
     void filter();
     void closePalette(bool restoreFocus = true);
 };

@@ -127,3 +127,10 @@ set_tests_properties(backlog.r8_244.ac01 PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "critique_groups_check: OK ac01 \\(")
 set_tests_properties(backlog.r8_244.ac01_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "critique_groups_check: OK planted ac01 \\(passed state caught")
+
+# MG-3853: the archive view helpers (rows in words, opening a member) over the shared fixture with a not_draft record.
+mg_test_program(mg_core_tests candidate_archive_view_check core_standalone/candidate_archive_view_check.cpp)
+target_link_libraries(candidate_archive_view_check PRIVATE mg_core)
+mg_apply_flags(candidate_archive_view_check)
+add_test(NAME core.candidate_archive_view COMMAND mg_core_tests candidate_archive_view_check)
+set_tests_properties(core.candidate_archive_view PROPERTIES PASS_REGULAR_EXPRESSION "candidate_archive_view_check: OK" TIMEOUT 300)

@@ -184,6 +184,13 @@ void markAccepted(SessionAudit& a, const std::string& scoreHash);
 // summary with "line":"summary", canonical JSON, one per line, each ended by a newline (empty audit: empty text). No
 // text, transcript, tool name or argument, request id or hash is read; every copied string goes through
 // redactTelemetryValue. Deterministic: the same audit and prices give the same bytes.
+// MG-2646: each call also has effort_sent (the effort sent, null when none), requested_model (the asked-for or pinned
+// id; equal to model when the provider served what was asked) and served_matches_requested; each summary also has
+// effort_sent {value: count, calls without effort under "none"} and served_mismatch_calls (configuration unchanged).
+// MG-2647: each call also has capability_fingerprint (mg.capfp/1:<hex>, none or unknown; anything else exports as
+// unknown), app_version (the audit's build, or unknown), selection, pin_held and unavailable: the names of its exported
+// fields whose value is unknown, in the order model, millis, usd, tokens, stop_reason_raw, effort_sent, runtime,
+// weight_format, quantisation, capability_fingerprint, app_version.
 struct AuditExport {
     Json calls = Json::array();
     Json summary = Json::array();

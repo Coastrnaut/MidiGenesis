@@ -14,7 +14,7 @@
 ## Phase 3: User Story 1 - Same CC-002 counts (P1)
 
 - [x] T003 [US1] In tests/r6/corpus/corpus_census_check.cpp set `kX8` to `tests/fixtures/r6_corpus_census/x8-results.md`; keep `kExpected` and `x8PlanCounts` unchanged
-- [ ] T004 [US1] Run `governance.r6_corpus_census` -> CC-002 reads 54, 55, 46, 28 (also on a machine without local corpus sources, where the corpus part then prints the unchanged skip line) _[run deferred to the final test run]_
+- [X] T004 [US1] Run `governance.r6_corpus_census` -> CC-002 reads 54, 55, 46, 28 (also on a machine without local corpus sources, where the corpus part then prints the unchanged skip line) _[passed 2026-12-22, slot-1: corpus census inputs OK checks=4 (CC-002a sha256, CC-002 54/55/46/28, CC-002p planted, CC-002b); this slot has no local corpus sources, so the corpus part printed the unchanged skip line]_
 
 ## Phase 4: User Story 2 - Pinned source (P1)
 
@@ -23,7 +23,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T007 Confirm no file under docs/lab/paper/ changed; run targeted tests: `governance.r6_corpus_census`, `^(governance|docs)\.`, the studio corpus CLI tests (tests/cli/studio/corpus) _[run deferred to the final test run]_
+- [X] T007 Confirm no file under docs/lab/paper/ changed; run targeted tests: `governance.r6_corpus_census`, `^(governance|docs)\.`, the studio corpus CLI tests (tests/cli/studio/corpus) _[no file under docs/lab/paper changed; governance.r6_corpus_census passed 2026-12-22, slot-1; the studio corpus CLI tests were not touched (no src change)]_
 
 ## Dependencies
 
@@ -32,3 +32,7 @@ T001 -> T002 -> US1 (T003-T004) -> US2 (T005-T006) -> T007. All edits are in one
 ## Implementation strategy
 
 MVP: US1 (CC-002 reads the copy); US2 adds the pin guard and citation.
+
+## Phase 6: Convergence
+
+- [X] T008 Register `governance.r6_corpus_census` again (the `mg_r7_converted_test` declaration of program `corpus_census_check` and its add_test in tests/governance/CMakeLists.txt, retired by Phase 2 D3 cf1b87619f while the feature was pending) and list it in tests/gate_scope.cmake MG_GATE_GOVERNANCE, so CC-002, CC-002a, CC-002p and CC-002b run per SC-001, SC-002, SC-003 (missing) _[tests/governance/CMakeLists.txt and MG_GATE_GOVERNANCE; passed 2026-12-22, slot-1]_

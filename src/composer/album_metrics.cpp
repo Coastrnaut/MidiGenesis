@@ -542,8 +542,13 @@ Result<ArcBaseline> arcBaseline(const Album& a, const std::vector<TrackReadings>
     if (n <= kExhaustiveLimit) {
         b.method = "exhaustive";
         if (n > 0) do {
-                ++b.distribution[scoreOf(perm)];
+                const std::size_t s = scoreOf(perm);
+                ++b.distribution[s];
                 ++b.orders;
+                if (b.orders == 1 || s < b.bestScore) {  // MG-2673: the first order reaching the best score
+                    b.bestScore = s;
+                    b.bestOrder = perm;
+                }
             } while (std::next_permutation(perm.begin(), perm.end()));
     } else {
         b.method = "sampled";
@@ -551,8 +556,13 @@ Result<ArcBaseline> arcBaseline(const Album& a, const std::vector<TrackReadings>
         for (std::size_t k = 0; k < kArcBaselineSamples; ++k) {
             std::iota(perm.begin(), perm.end(), std::size_t{0});
             rng.shuffle(perm);
-            ++b.distribution[scoreOf(perm)];
+            const std::size_t s = scoreOf(perm);
+            ++b.distribution[s];
             ++b.orders;
+            if (b.orders == 1 || s < b.bestScore) {  // MG-2673: the first sampled order reaching the best score
+                b.bestScore = s;
+                b.bestOrder = perm;
+            }
         }
     }
     if (b.orders > 0) {
@@ -904,6 +914,113 @@ Json albumLinksToJson(const AlbumLinks& l) {
     for (const auto& s : l.notMeasured) nm.push(Json(s));
     j["not_measured"] = nm;
     j["note"] = "shared figures are measured, not judged; a link may be intended";
+    return j;
+}
+
+// ---------------- MG-2667 graded timbre consistency ----------------
+
+Result<AlbumTimbre> timbreConsistency(const Album& a, const std::vector<const Composition*>& scores) {
+    if (scores.size() != a.tracks.size()) return err("ws.album.metrics", "scores must be given for every album track");
+    AlbumTimbre t;
+    std::set<int> programs, families;
+    for (const auto& p : a.bible.palette) {
+        programs.insert(p.program);
+        families.insert(p.program / 8);
+    }
+    t.palettePrograms.assign(programs.begin(), programs.end());
+    t.paletteFamilies.assign(families.begin(), families.end());
+    double sumExact = 0.0, sumFamily = 0.0;
+    for (std::size_t i = 0; i < a.tracks.size(); ++i) {
+        TrackTimbre tt;
+        tt.track = a.tracks[i].id;
+        const Composition* score = scores[i];
+        if (!score) {
+            t.notMeasured.push_back(tt.track);
+            t.tracks.push_back(tt);
+            continue;
+        }
+        tt.measured = true;
+        std::set<int> used;
+        std::size_t inExact = 0, inFamily = 0;
+        for (const auto& part : score->tracks) {
+            if (!pitchedPart(part) || part.notes.empty()) continue;
+            ++tt.parts;
+            used.insert(part.program);
+            if (programs.count(part.program)) ++inExact;
+            if (families.count(part.program / 8)) ++inFamily;
+        }
+        tt.programs.assign(used.begin(), used.end());
+        if (!programs.empty() && tt.parts > 0) {
+            const double e = double(inExact) / double(tt.parts);
+            const double f = double(inFamily) / double(tt.parts);
+            tt.exact = e;
+            tt.family = f;
+            tt.distance = 1.0 - e;
+            ++t.measured;
+            sumExact += e;
+            sumFamily += f;
+            t.minExact = t.minExact ? std::min(*t.minExact, e) : e;
+            t.maxExact = t.maxExact ? std::max(*t.maxExact, e) : e;
+        }
+        t.tracks.push_back(tt);
+    }
+    if (programs.empty()) {
+        t.status = "not_applicable";
+        t.reason = "the bible palette is empty";
+        t.minExact.reset();
+        t.maxExact.reset();
+        t.measured = 0;
+    } else if (t.measured == 0) {
+        t.status = "not_measured";
+        t.reason = "no track has a song version with a pitched part";
+    } else {
+        t.status = "measured";
+        t.meanExact = sumExact / double(t.measured);
+        t.meanFamily = sumFamily / double(t.measured);
+    }
+    return t;
+}
+
+namespace {
+Json timbreRound6(const std::optional<double>& v) {
+    if (!v) return Json();
+    return Json(std::round(*v * 1e6) / 1e6);
+}
+Json timbreInts(const std::vector<int>& v) {
+    Json a = Json::array();
+    for (int x : v) a.push(Json(x));
+    return a;
+}
+}  // namespace
+
+Json timbreToJson(const AlbumTimbre& t) {
+    Json j = Json::object();
+    j["status"] = t.status;
+    j["reason"] = t.reason;
+    j["palette_programs"] = timbreInts(t.palettePrograms);
+    j["palette_families"] = timbreInts(t.paletteFamilies);
+    Json tracks = Json::array();
+    for (const auto& x : t.tracks) {
+        Json o = Json::object();
+        o["track"] = x.track;
+        o["measured"] = x.measured;
+        o["parts"] = u64(x.parts);
+        o["programs"] = timbreInts(x.programs);
+        o["exact"] = timbreRound6(x.exact);
+        o["family"] = timbreRound6(x.family);
+        o["distance"] = timbreRound6(x.distance);
+        tracks.push(o);
+    }
+    j["tracks"] = tracks;
+    j["measured"] = u64(t.measured);
+    j["mean_exact"] = timbreRound6(t.meanExact);
+    j["mean_family"] = timbreRound6(t.meanFamily);
+    j["min_exact"] = timbreRound6(t.minExact);
+    j["max_exact"] = timbreRound6(t.maxExact);
+    Json nm = Json::array();
+    for (const auto& id : t.notMeasured) nm.push(Json(id));
+    j["not_measured"] = nm;
+    j["statement"] = "a descriptor of the declared palette, not a quality judgement";
     return j;
 }
 
