@@ -109,3 +109,91 @@ the screen), and one or two songs per preset of part 2 were generated for the by
 `e3ee6d14180a7fe4536c79b65ea90a93b8ccbaa38676418c2896c936e5e985be`, `midi.py`
 `7a0994565e488b21634dda13fb5f7b3455ceb4abb043b00c782eb42a5927d3b3`, `common.py`
 `b6970736a617b25d1c416b96f268d7749f4d920e03d6791b89f067aad5cd2950`.
+
+## Results (2026-12-22, 16:28 to 16:56 EST)
+
+The protocol was committed at 16:17 EST (the time above is wrong). All 28 plans compiled, with and without limits. The work was done
+twice: 518 files compared, 0 different. The planted cases tripped on the real songs too: kick copy 1.0 and above 95% in 18 of
+18; bass a sixteenth late below the median in 18 of 18; lead a semitone up below it in 25 of 25 (all four metrics); self-pair equal.
+
+### Part 1, baseline O: only metrics against the chord map separate, plus chords with lead in dissonance
+k/n = songs beyond the median in the named direction (exact 95% interval); then songs beyond 95% of draws; then other side / ties.
+
+| Pair | Metric | k/n (interval) | Beyond 95% | Other / tie | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| KB | chord_tone_ratio | 17/20 (0.62 to 0.97) | 10/20 (0.27 to 0.73) | 2 / 1 | separates |
+| KB | chord_tone_duration | 17/20 (0.62 to 0.97) | 7/20 (0.15 to 0.59) | 2 / 1 | separates |
+| MB | melody_chord_tone_time | 24/25 (0.80 to 1.00) | 12/25 (0.28 to 0.69) | 1 / 0 | separates |
+| MB | melody_strong_beat_chord_tones | 23/25 (0.74 to 0.99) | 10/25 (0.21 to 0.61) | 0 / 2 | separates |
+| MB | melody_onset_chord_tone_ratio | 23/25 (0.74 to 0.99) | 12/25 (0.28 to 0.69) | 1 / 1 | separates |
+| MB | melodic_anchoring_index | 23/25 (0.74 to 0.99) | 11/25 (0.24 to 0.65) | 2 / 0 | separates |
+| MC | dissonance_rate | 25/26 (0.80 to 1.00) | 10/26 (0.20 to 0.59) | 1 / 0 | separates |
+| KB | kick_bass_alignment | 7/18 (0.17 to 0.64) | 0/18 (0.00 to 0.19) | 7 / 4 | cannot |
+| KB | onset_collision_density; complementary_coverage | 7/20; 7/20 (0.15 to 0.59) | 0/20; 0/20 | 7 / 6; 6 / 7 | cannot |
+| KB | cross_track_beat_sync; onset_alignment_excess | 7/20; 3/20 (0.03 to 0.38) | 0/20; 0/20 | 1 / 12; 1 / 16 | cannot |
+| KB | accent_agreement | 8/14 (0.29 to 0.82) | 2/14 (0.02 to 0.43) | 6 / 0 | cannot |
+| MB | onset_collision_density; cross_track_beat_sync | 14/25 (0.35 to 0.76); 10/25 (0.21 to 0.61) | 3/25; 2/25 | 11 / 0; 12 / 3 | cannot |
+| MB | onset_alignment_excess; dissonance_rate | 6/25 (0.09 to 0.45); 17/25 (0.46 to 0.85) | 0/25; 8/25 | 2 / 17; 8 / 0 | cannot |
+| MB | register_collisions; crossing_rate; pitch_range_overlap | 0/25 each (0.00 to 0.14) | 0/25 | 1 / 24; 0 / 25; 1 / 24 | cannot |
+| MB | parallel_perfect_rate_v2; outer_contrary_motion | 3/22 (0.03 to 0.35); 6/22 (0.11 to 0.50) | 0/22; 1/22 | 12 / 7; 15 / 1 | cannot |
+| MC | onset_collision_density; onset_alignment_excess | 12/26 (0.27 to 0.67); 6/26 (0.09 to 0.44) | 4/26; 3/26 | 14 / 0; 6 / 14 | cannot |
+| MC | complementary_coverage; register_collisions | 11/26 (0.23 to 0.63); 14/26 (0.33 to 0.73) | 1/26; 1/26 | 9 / 6; 10 / 2 | cannot |
+| MC | crossing_rate; pitch_range_overlap | 4/26 (0.04 to 0.35); 9/26 (0.17 to 0.56) | 0/26; 2/26 | 9 / 13; 10 / 7 | cannot |
+
+- **Baseline W: 0 of 28 lines separate.** Most songs are ties. For example, a bass from another section gives the same kick alignment in 19 of 19.
+- **Rules alone, rhythm and register:** the bass kept its notes in 27 of 27 songs and the chords in 28 of 28 when drums and lead changed.
+  These engines do not read those parts. What rhythm fit there is comes from the shared grid, the rules and the plan's writer.
+- **Rules alone, chords:** engines take chord tones by rule, and `FOLLOW HARMONY` moves themes to the chord. A swapped part knows the key, not
+  the chords. "Separates" confirms that this rule was kept. It does not show that parts answer each other.
+- "Cannot" is not "equal": n is 14 to 26, so a small effect would be missed. It is for the metric audit, no fault of the music.
+
+### The product's own baseline says the opposite for kick and bass
+`groove_baseline` calls itself "coordination between parts against chance" (`src/analysis/groove_baseline.cpp:169`). The real pair beats 95%
+of its 200 shuffles in **18/19 songs (0.74 to 1.00)**; in my baseline O it is 0/18. The product shuffles bars and also turns each bar by sixteenths
+(lines 50 and 56). **Not planned:** my own copy with the turn gives 18/19; without the turn 5/19 (0.09 to 0.51), with 11 of 19 equal to the
+median. So most of its "above chance" comes from the turn, which moves the bass off the beat. It shows a shared grid more than a fit.
+
+### Part 2: the guide raises alignment in all 4 presets; the planned n of 20 was wrong
+**The seeds are not separate cases.** Not planned, seen after the result: each preset has one kick pattern at all 20 seeds, and the
+unguided, unhumanized bass has one rhythm at all 20. So "20 of 20 (0.83 to 1.00)", which the rule gives for each preset, claims too much. The
+honest count is 4 of 4 presets (0.40 to 1.00). Re-pairing by seed swaps in the same rhythm, or nearly, and tests nothing: void.
+
+| Preset (median of 20 seeds) | Alignment, without to with guide | Kicks with a bass note | Bass notes on a kick | Bass notes |
+| --- | --- | --- | --- | --- |
+| house | 0.371 to 0.772 | 0.429 to 0.858 | 0.326 to 0.701 | 576 to 536 |
+| funk | 0.469 to 0.633 | 0.905 to 0.887 | 0.317 to 0.492 | 480 to 303 |
+| rock | 0.471 to 0.692 | 1.000 to 0.964 | 0.308 to 0.540 | 896 to 493 |
+| progressive_trance | 0.555 to 0.592 | 1.000 to 1.000 | 0.384 to 0.421 | 1152 to 1050 |
+
+- In funk and rock fewer kicks have a bass note with the guide; the value rises because the bass has fewer notes between kicks. A bass
+  planted between the kicks scores 0.0, one planted on them 1.0, in 19 of 19 songs. The metric rewards unison; neither is better.
+- **Humanizing is invisible to this metric:** 0 of 80 values changed without the guide (mean shift 0.9 to 2.6 ticks, window 60). Within 5
+  ticks it lowers 20/20 in rock and trance, 13/20 in funk, 0/20 in house. With the guide nothing moved: the product switches it off there.
+
+### RP-505: by the rule, register limits separate the parts
+| Measure (28 songs) | Higher without limits | Lower / same | p | Median with, without |
+| --- | --- | --- | --- | --- |
+| register_collisions (main) | 24 (0.67 to 0.96) | 0 / 4 | < 0.0001 | 0.095, 0.348 |
+| crossing_rate; pitch_range_overlap | 23; 23 (0.63 to 0.94) | 1 / 4; 2 / 3 | < 0.0001 | 0.000, 0.154; 0.088, 0.255 |
+| role_separation; lead on top | 1; 5 | 24 / 3; 19 / 4 | < 0.0001; 0.007 | 0.775, 0.417; 0.900, 0.468 |
+| lead inside; stretches of 4 or more | 16; 11 | 6 / 6; 3 / 14 | 0.052; 0.057 | 0.000, 0.347; 0, 1 |
+| outside range (product table); blank bars | 0; 0 | 0 / 28; 0 / 28 | - | 0, 0; 0, 0 |
+
+- With limits, the lead still lies inside in over half of its onsets in 9 songs (01_ignition 0.90, main-13 and main-15 1.00).
+- 13 blank bars in 3 songs, all in written themes: main-13 and main-14 (6 each) and 02_long_watch (1). These themes end in a written rest.
+- By the program alone, notes lie outside in main-24 (cello, 38 of 56, down to E1), main-22 (7 of 56) and main-23 (3 of 56).
+
+### Product findings, papers, and what is open
+1. `groove_baseline`: for MG-2068 AC-4, swap whole parts from other songs and drop the turn, or say in the note that the turn breaks the grid.
+2. The range gate passes a cello at E1: `midigenesis analyze main-24.mgproj` prints `"hardGatePassed": true`. A cello with ROLE BASS falls back to the
+   synth bass (`src/theory/voice_counterpoint_instruments.cpp:344-350`). Proposal: name the role default on a pass, or look the program up in any role.
+3. A campaign job's `seed` has no effect: seeds 11 and 12 with `evolutionSeed` 1 give one file, `evolutionSeed` 2 another
+   (`src/evolution/evolution.cpp:33,248`). `docs/guides/build.md:454` shows both without saying so.
+
+- **Papers:** a word search of `manuscript.md` and `technical-report.md` (kick, shuffle, coordination, alignment, range, collision) found no contradicted sentence.
+- **Open:** real-music references for both items (no dataset used); single against several agents (needs a model); guided bass humanized in time;
+  pitched percussion; 6/8 in baseline O; whether the bass follows the chord part. One seed per plan; the 27 basses have only 21 different rhythms.
+- **Departures.** A first scoring try overlapped with itself and shared files; its scores (`run1`) are void and no table was made from them. `songs.py`
+  then got a lock and a check that the scored file is the written one: `70cc21bb90ab440d8ba4a0827de1f20213e4a4db8fe5cecb12591f4da2a62069`. No rule
+  changed. `run2` and `run3` are the two runs. In `run2` two programs once ran side by side for about two minutes. 252 compiles, not 168.
+  Extra looks: `extra.py` `66e09bc35c4f0c5531401df7da6200ebd55ff339e88b5ea9e85496606616860e`; the pattern counts were typed at the prompt.
