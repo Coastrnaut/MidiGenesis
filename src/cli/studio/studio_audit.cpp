@@ -45,8 +45,6 @@ Result<ai::SessionAudit> readAuditFile(const std::string& path) {
     return a;
 }
 
-namespace {
-
 Result<ai::PriceTable> readPrices(const Json& p) {
     using R = Result<ai::PriceTable>;
     ai::PriceTable t;
@@ -69,6 +67,8 @@ Result<ai::PriceTable> readPrices(const Json& p) {
     }
     return t;
 }
+
+namespace {
 
 // MG-3080: the person's reservation ceilings per call seq. Unknown seq, repeated seq, a negative or non-number ceiling,
 // or more than 4096 entries: studio.usage.reservations.

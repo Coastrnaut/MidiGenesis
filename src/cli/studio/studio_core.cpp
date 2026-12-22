@@ -852,6 +852,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (row->name == "auto album" && p.has("guard")) params["guard"] = p.get("guard");  // chore C57
             if (row->name == "auto run" && p.has("novelty-guard")) params["novelty_guard"] = p.get("novelty-guard");  // MG-1256
             if (row->name == "role run" && p.has("content-scope")) params["content_scope"] = p.get("content-scope");  // MG-1227
+            if (row->name == "role run" && p.has("prices")) {  // MG-1319: one JSON array; anything else is refused by the schema
+                if (p.repeated.count("prices")) return fail("studio.usage.repeated_option", cli::repeatedOptionMessage("prices", "studio role run"));
+                auto j = Json::parse(p.get("prices"));
+                params["prices"] = j.ok() ? j.value() : Json(p.get("prices"));
+            }
             if (row->name.rfind("auto ", 0) == 0)
                 for (const auto& [opt, key] : {std::pair<const char*, const char*>{"n", "n"}, {"run", "run"}, {"continue-run", "continue_run"}, {"passes", "passes"},
                                                                                          {"album-patience", "album_patience"},

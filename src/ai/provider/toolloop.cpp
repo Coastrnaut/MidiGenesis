@@ -34,6 +34,12 @@ ProviderFailure toolArgumentsFailure(StopReason stop, const std::string& stopRaw
     return makeFailure(FailureKind::LimitExceeded, "tool.arguments_truncated", msg, httpStatus);
 }
 
+StructuredRequest toolLoopRequest(StructuredRequest req, const std::vector<ClientTool>& tools) {
+    req.tools.clear();
+    for (const auto& t : tools) req.tools.push_back(t.definition);
+    return req;
+}
+
 ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const std::vector<ClientTool>& tools, const ToolLoopOptions& opts) {
     ToolLoopResult out;
     out.correlationId = opts.correlationId.empty() ? nextCorrelationId() : opts.correlationId;
@@ -47,7 +53,6 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
     // Definitions: unique valid names, object schemas, strict tools within the documented subset and limits.
     std::map<std::string, const ClientTool*> byName;
     int strictCount = 0, optional = 0, unions = 0;
-    req.tools.clear();
     for (const auto& t : tools) {
         if (!t.handler) return fail(FailureKind::InvalidRequest, "tool.definition", "tool '" + t.definition.name + "' has no handler");
         if (!byName.emplace(t.definition.name, &t).second) return fail(FailureKind::InvalidRequest, "tool.definition", "duplicate tool name '" + t.definition.name + "'");
@@ -58,8 +63,8 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
             optional += rep.optionalParameters;
             unions += rep.unionParameters;
         }
-        req.tools.push_back(t.definition);
     }
+    req = toolLoopRequest(std::move(req), tools);
     if (req.outputSchema) {
         const auto rep = checkProviderSchema(*req.outputSchema);
         optional += rep.optionalParameters;

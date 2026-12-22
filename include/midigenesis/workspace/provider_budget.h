@@ -76,6 +76,15 @@ struct BudgetUsage {
 };
 BudgetUsage sumUsage(const std::vector<ProviderAttemptRecord>& attempts);
 
+// MG-1319: what a reservation would meet, without making it.
+struct AdmissionCheck {
+    bool admitted = true;
+    std::string code;       // ws.budget.exceeded | ws.budget.cost_unknown; empty when admitted
+    std::string dimension;  // requests | input_tokens | output_tokens | cost; empty when admitted
+    std::string budget;     // which budget refuses: session | role; empty when admitted
+    std::string message;
+};
+
 class ProviderBudgetLedger {
 public:
     using Clock = std::function<UtcTime()>;
@@ -89,6 +98,9 @@ public:
     // Admission in one write transaction. Errors: ws.budget.no_session, ws.budget.exceeded, ws.budget.cost_unknown,
     // ws.budget.text, ws.budget.reservation, ws.store.read_only, ws.store.*.
     Result<ProviderAttemptRecord> reserve(const ReservationRequest& request);
+    // MG-1319: the admission rule of `reserve` (role budget first, then session) from a read transaction; reserves and
+    // writes nothing. Errors: as `reserve`, without ws.budget.exceeded and ws.budget.cost_unknown, which are the answer.
+    Result<AdmissionCheck> check(const ReservationRequest& request);
     // reserved -> dispatched. Errors: ws.budget.attempt, ws.budget.state.
     Result<ProviderAttemptRecord> markDispatched(const ProviderAttemptId& id);
     // Final state. Errors: ws.budget.attempt, ws.budget.state (already settled), ws.budget.usage, ws.budget.text.

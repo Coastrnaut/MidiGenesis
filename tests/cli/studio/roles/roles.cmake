@@ -10,6 +10,11 @@ add_test(NAME core.r6_studio_role_run COMMAND mg_core_tests r6_studio_roles_chec
 set_tests_properties(core.r6_studio_role_run PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK role_run")
 add_test(NAME core.r6_studio_proposal_accept COMMAND mg_core_tests r6_studio_roles_check proposal_accept "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_roles")
 set_tests_properties(core.r6_studio_proposal_accept PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK proposal_accept")
+# MG-1319 (CAP-0033 AC-1): the dry run's price is the real run's first reservation, with 0 requests dispatched.
+add_test(NAME backlog.cap_0033.ac01_price_dry_run_role_call_real_limit
+         COMMAND mg_core_tests r6_studio_roles_check dry_run_price "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_roles_price")
+set_tests_properties(backlog.cap_0033.ac01_price_dry_run_role_call_real_limit PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK dry_run_price" TIMEOUT 600)
 # MG-2169 (CAP-0534 AC-2): an older proposal is merged into the newer song only with --merge-stale; overlaps are refused.
 add_test(NAME backlog.cap_0534.ac02_stale_proposal_merged_when_asked
          COMMAND mg_core_tests r6_studio_roles_check merge_stale "${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0534_merge_stale")
