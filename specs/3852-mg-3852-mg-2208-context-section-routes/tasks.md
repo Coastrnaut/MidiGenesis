@@ -16,15 +16,15 @@
 
 **Goal**: `studio part alternatives --context --context-section N`. **Independent test**: `cli.studio.part_context_section`.
 
-- [ ] T004 [US1] Parse `--context` (boolean flag) and `--context-section` (value) into params `context` and `context_section` in src/cli/studio/studio_core.cpp; map `regen.context_section` and `regen.context_required` to exit 5 in `exitCodeFor`
-- [ ] T005 [US1] In src/cli/studio/studio_part.cpp: read the two params ("a whole number" else `studio.validation.part`), set the request fields, keep the two `regen.context_*` codes in `refusal()`, add `context_section` and `context_window {begin, end}` to each version row only with a section; extend kAlternativesParams/kAlternativesOutput and the summary text
-- [ ] T006 [US1] CLI driver tests/cli/studio/part/context_section_cli.cmake and its registration (test `cli.studio.part_context_section`) in tests/cli/CMakeLists.txt: a 3-section song; with section 1 the rows name section 1 and its window; exit 5 with each code and nothing written; without the flags the output equals the run before (hash of the JSON without the new members)
+- [X] T004 [US1] Parse `--context` (boolean flag) and `--context-section` (value) into params `context` and `context_section` in src/cli/studio/studio_core.cpp; map `regen.context_section` and `regen.context_required` to exit 5 in `exitCodeFor`
+- [X] T005 [US1] In src/cli/studio/studio_part.cpp: read the two params ("a whole number" else `studio.validation.part`), set the request fields, keep the two `regen.context_*` codes in `refusal()`, add `context_section` and `context_window {begin, end}` to each version row only with a section; extend kAlternativesParams/kAlternativesOutput and the summary text
+- [X] T006 [US1] CLI driver tests/cli/studio/part/context_section_cli.cmake and its registration (test `cli.studio.part_context_section`) in tests/cli/CMakeLists.txt: a 3-section song; with section 1 the rows name section 1 and its window; exit 5 with each code and nothing written; without the flags the output equals the run before (hash of the JSON without the new members)
 
 ## Phase 4: User Story 2 - agent tool (P1)
 
 **Goal**: `generator.apply` `context`, `context_section`. **Independent test**: part of `core.context_section_routes`.
 
-- [ ] T007 [US2] In src/mcp/tools/generator_tools.cpp: add the two input properties ("context": boolean; "context_section": integer, minimum 0) and the optional provenance members `context`, `context_section`, `context_window`; with `context: true` or a section run `edit::regenerateRegion` (track id, bars of the section or range, strategy, seed, contextAware, contextSection) on the base score and store it with `storeCandidate(..., "generator.apply", <arguments>)`; return library errors with their code; without them the transaction path as before
+- [X] T007 [US2] In src/mcp/tools/generator_tools.cpp: add the two input properties ("context": boolean; "context_section": integer, minimum 0) and the optional provenance members `context`, `context_section`, `context_window`; with `context: true` or a section run `edit::regenerateRegion` (track id, bars of the section or range, strategy, seed, contextAware, contextSection) on the base score and store it with `storeCandidate(..., "generator.apply", <arguments>)`; return library errors with their code; without them the transaction path as before
 
 ## Phase 5: Core route check (US1, US2 and the studio engine)
 
