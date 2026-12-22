@@ -65,7 +65,7 @@ have no known outcome and that they were not resent. The uncertain request stays
 and must not trigger a resend.
 
 **Independent Test**: drive the connection status through outage, Retry, check and connected with one unknown request:
-the text says connected and "1 request has no known outcome (not resent)"; the transitions never resend; the request is
+the text says connected and "1 request with no known outcome, not resent"; the transitions never resend; the request is
 still unknown afterwards. Compare with the stale path (Retry pressed but the check not yet back): the text says
 connecting and the same note.
 
@@ -93,7 +93,8 @@ in the message; one child exists.
 - Recovery that runs twice changes nothing the second time.
 - The uncertain note counts unknown and response-incomplete requests (both may have been charged); never-sent requests
   are not counted in it.
-- The note uses singular and plural correctly ("1 request has", "2 requests have").
+- The note uses singular and plural correctly ("; 1 request with no known outcome, not resent", "; 2 requests with no
+  known outcome, not resent").
 
 ## Requirements *(mandatory)*
 
