@@ -9,6 +9,18 @@
 **Input**: User description: "MG-2443 (extends passed MG-331 MCP bridge; rule-8, source R8-170). AC-1: keep consent unchanged
 after merge reopen @ consent-record (backlog.r8_170.ac01)." Started under owner decisions 311 and 323 (group R7-G006).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, recorded as a reversible lead
+decision.
+
+- Q: Does "consent unchanged" also cover provider grants in the same store? → A: Yes, through FR-002: the whole store file
+  is byte-identical, so provider grants are covered too; the per-grant comparison covers the song grants.
+- Q: Must the reopened song read its consent through the same entry point the CLI uses? → A: Yes: the grant is looked up
+  by the shared store's song lookup in read-only mode (no legacy import), so the check cannot write while it reads.
+
 ## Context
 
 MG-331 lets a local assistant read an open song and propose changes through the MCP song tools; MG-654 adds merge and
@@ -67,7 +79,9 @@ arguments naming consent on the merge tools are refused with nothing written.
 
 - **FR-001**: An assistant merge or promotion through the MCP song tools, followed by closing and reopening the song, MUST
   leave every recorded song consent unchanged: same project, anchor, scope, actor and recorded time.
-- **FR-002**: The consent store file MUST be byte-identical before and after the merge and the reopen.
+- **FR-002**: The consent store file MUST be byte-identical before and after the merge and the reopen (song and provider
+  grants alike); the reopened song's grants are read through the shared store's song lookup without import, so reading
+  writes nothing.
 - **FR-003**: The MCP song tools MUST offer no tool that records, changes or revokes consent, with or without the merge
   grant, and MUST refuse a "consent" argument on the merge tools with nothing written.
 - **FR-004**: A song without consent MUST not gain any through a merge or reopen.
