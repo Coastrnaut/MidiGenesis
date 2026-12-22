@@ -392,6 +392,8 @@ private:
     void postMemoryNotice(const QString& text);
     QStringList memoryNotices_;
     QStringList fallbackNotices_;
+    // MG-4051: a Compose plan that failed on a provider and fell back offline posts one notice; returns the status suffix.
+    QString announcePlanFallback(const Composition& song);
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;
     std::size_t renderRefused_ = 0;

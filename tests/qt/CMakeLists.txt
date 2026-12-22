@@ -1476,6 +1476,32 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_op_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4067: a complete Claude Code reply is kept when the program does not end by itself (the studio route with the fake
+    # claude only, never the real program).
+    foreach(_kr "backlog.mg4067.ac01_complete_reply_kept;completeReplyKept" "backlog.mg4067.ac02_cancel_keeps_unused;cancelKeepsUnused"
+                "backlog.mg4067.ac03_cut_off_saves_stream;cutOffSavesStream")
+        list(GET _kr 0 _kr_name)
+        list(GET _kr 1 _kr_slot)
+        add_test(NAME ${_kr_name} COMMAND mg_qt_tests test_claude_cli_mg4067_reply_kept ${_kr_slot})
+        set_tests_properties(${_kr_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4048: Vary with AI keeps the answers already paid for (tests/gui/test_mg4048_vary_keeps_paid.cpp, offscreen,
+    # MOCK models list and MOCK Claude adapter behind the real chain; no network).
+    add_test(NAME backlog.mg4048.ac01_vary_keeps_paid_studio COMMAND mg_studio_tests test_mg4048_vary_keeps_paid)
+    set_tests_properties(backlog.mg4048.ac01_vary_keeps_paid_studio PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4051: a failed Compose plan on each route is announced (tests/gui/test_mg4051_compose_fallback_announced.cpp,
+    # offscreen, MOCK adapter behind the real chain; no network).
+    foreach(_fb "backlog.mg4051.ac01_claude_failure_announced;claudeFailureAnnounced"
+                "backlog.mg4051.ac01_local_failure_announced;localFailureAnnounced"
+                "backlog.mg4051.ac02_no_notice_on_success;noNoticeOnSuccess")
+        list(GET _fb 0 _fb_name)
+        list(GET _fb 1 _fb_slot)
+        add_test(NAME ${_fb_name} COMMAND mg_studio_tests test_mg4051_compose_fallback_announced ${_fb_slot})
+        set_tests_properties(${_fb_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2582: steering of a regeneration, and one session for contextual edits.
     foreach(_ctx "backlog.r8_309.ac01;steering" "backlog.r8_309.ac02;oneSelectionEditsSession")
         list(GET _ctx 0 _ctx_name)

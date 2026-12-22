@@ -153,12 +153,21 @@ struct ContextProviderCall {
     std::string payload, payloadHash;  // exact bytes and their SHA-256
     int count = 1;
     std::uint64_t seed = 1;
+    // MG-4048: set by the service. A seam that sends several requests hands each good answer (and the model that served
+    // it) over here before it sends the next one; the answer is then judged and stored at once. A non-ok Status (the
+    // song could not be written) means: send nothing more for this action.
+    std::function<Status(const Json& roleResult, const std::string& servedModel)> onAnswer;
+};
+struct ContextProviderFailure {  // MG-4048: the request that ended the action early
+    std::string code, message;
 };
 struct ContextProviderReply {
-    std::vector<Json> roleResults;  // one mg.role.result/1 per alternative, on the base version
-    std::int64_t requests = 1;
+    std::vector<Json> roleResults;  // answers not handed to onAnswer: one mg.role.result/1 per alternative, on the base version
+    std::int64_t requests = 1;      // requests really sent, a failed one included
     std::optional<std::int64_t> tokens;  // nullopt = unknown
     std::vector<std::string> servedModels;  // MG-3798: the model name of each answer, as roleResults; may be shorter
+    std::size_t delivered = 0;      // MG-4048: answers already handed to onAnswer
+    std::optional<ContextProviderFailure> failure;  // MG-4048: set when a request failed, was cut off or was malformed
 };
 // The host's provider path (provider factory chain and the MG-590 fallback). Empty = no provider available.
 using ContextProviderSeam = std::function<Result<ContextProviderReply>(const ContextProviderCall&)>;
@@ -181,6 +190,7 @@ struct ContextActionView {
     ContextActionState state = ContextActionState::Interrupted;
     std::vector<std::string> candidates;  // stored candidate record hashes
     std::string code;
+    std::string failure;  // MG-4048: the code that ended a stored action early ("" = none, and in older records)
     std::int64_t requests = 0;
     std::optional<std::int64_t> tokens;
     ws::UtcTime at;
