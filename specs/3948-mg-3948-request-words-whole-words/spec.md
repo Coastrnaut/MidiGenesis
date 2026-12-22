@@ -99,15 +99,15 @@ A request or brief stored before this change is read as it was then.
 
 - **FR-001**: A new request MUST match instrument, mood, creativity and complexity words only as whole words.
 - **FR-002**: An instrument word MUST also match with a plural "s", and a published list of joined forms MUST match: arpeggiated,
-  arpeggiator, bassline, basslines, subbass, drumbeat, drumbeats, drumkit, drummer, drumming, guitarist, woodwinds.
+  arpeggiator, bassline, subbass, synthbass, basses, drumbeat, drumkit, drummer, drumming and guitarist, each also with a plural "s".
 - **FR-003**: The read-back and the list of unused words MUST use the reading of the planner for the same request.
-- **FR-004**: New requests are: a typed request on the command line, its read-back and its unused words; the composition wizard; the simple
+- **FR-004**: New requests are: a typed request on the command line (generate, read-back, compose with a text) and its unused words; the composition wizard; the simple
   window; the offline plan made when no model answers; a brief that says it is read by whole words.
 - **FR-005**: A request or brief stored before the change MUST be read as before. A brief without the mark counts as stored before.
 - **FR-006**: The studio MUST mark a newly written or changed brief text only when the two readings differ, so every other brief keeps its
   text and hash. Opening a stored brief without changing its text MUST NOT mark it.
-- **FR-007**: Composing from a brief without the mark whose two readings differ MUST give the earlier result and one note that names the
-  words concerned and how to mark the brief.
+- **FR-007**: The compose command, given a brief file without the mark whose two readings differ, MUST give the earlier result and one note
+  that names the words concerned and how to mark the brief. A mark that this version does not know MUST be refused with a typed error.
 - **FR-008**: Nothing is sent, no provider is contacted, and no other field (genre, tempo, key, metre, length) is read differently.
 
 ### Key Entities
