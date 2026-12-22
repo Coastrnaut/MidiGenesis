@@ -8,6 +8,16 @@
 
 **Input**: Ledger MG-3515 (predecessor MG-1153). AC-1: `mg_evidence token-bound --check` runs over every recorded billed call; the report gives the number of calls, the smallest margin and the share over the bound. AC-2: a call without usage data is counted and named. Scope: reads stored records only; nothing is sent; run by research on recorded runs.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: What are the new options called and how does a count mismatch exit? → A: `--summary-out SUMMARY.json` and `--expect-calls N` (a decimal integer, at least 1); a mismatch is refused with exit 7 and code token_bound.call_count, before any file is written (FR-001, FR-002).
+- Q: Can --expect-calls be used without --summary-out? → A: Yes; it only adds the completeness refusal, and the MG-1153 report is otherwise unchanged (FR-002, FR-004).
+- Q: What schema and form does the summary take? → A: Canonical JSON with schema "mg.token_bound.summary/1", integers only (no fractions), written next to the report, byte-identical across two runs (FR-001, FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One summary for all recorded calls (Priority: P1)
