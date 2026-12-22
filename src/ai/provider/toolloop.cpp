@@ -22,7 +22,17 @@ std::string nextCorrelationId() {
     static std::atomic<unsigned long long> counter{0};
     return "toolloop-" + std::to_string(++counter);
 }
+bool isLimitStop(StopReason s) { return s == StopReason::MaxTokens || s == StopReason::ContextWindowExceeded; }
 }  // namespace
+
+ProviderFailure toolArgumentsFailure(StopReason stop, const std::string& stopRaw, const std::string& malformedCode, const std::string& malformedMessage,
+                                     const std::string& tool, int httpStatus) {
+    if (!isLimitStop(stop)) return makeFailure(FailureKind::MalformedResponse, malformedCode, malformedMessage, httpStatus);
+    std::string msg = "a tool argument was cut off by the output limit (" + (stopRaw.empty() ? std::string("max tokens") : clipUtf8(stopRaw, 64)) + ")";
+    if (!tool.empty()) msg += " in a call to '" + clipUtf8(tool, 64) + "'";
+    msg += "; raise the output limit or shorten the task";
+    return makeFailure(FailureKind::LimitExceeded, "tool.arguments_truncated", msg, httpStatus);
+}
 
 ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const std::vector<ClientTool>& tools, const ToolLoopOptions& opts) {
     ToolLoopResult out;
@@ -104,10 +114,36 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         } else usageComplete = false;
         out.usage.reported = usageComplete;
     };
+    // MG-1954: the output budget (off when 0). Returns false when the budget is used up (nothing is sent); otherwise
+    // fills `send` (a copy only when the budget is on) and says whether tools were offered.
+    auto budgeted = [&](int iteration, const StructuredRequest& base, StructuredRequest& send, bool& offered) {
+        offered = !base.tools.empty();
+        if (opts.outputBudgetTokens <= 0) return true;
+        const long long left = opts.outputBudgetTokens - out.usage.outputTokens;
+        if (left <= 0) return false;
+        send = base;
+        if (send.maxTokens > left) send.maxTokens = static_cast<int>(left);
+        if (!send.tools.empty() && (!usageComplete || left < opts.minToolCallTokens)) {
+            send.tools.clear();
+            offered = false;
+            out.toolsWithheld = true;
+            out.log.push_back({iteration, out.correlationId, "", "", false, false,
+                               usageComplete ? "tools withheld: budget left " + std::to_string(left) + " < minimum call " + std::to_string(opts.minToolCallTokens)
+                                             : "tools withheld: usage not reported (budget left " + std::to_string(left) + ")"});
+        }
+        return true;
+    };
+    auto exhausted = [&]() {
+        return fail(FailureKind::LimitExceeded, "tool.budget_exhausted",
+                    "the output budget of " + std::to_string(opts.outputBudgetTokens) + " tokens is used up; nothing more is sent");
+    };
     for (int iteration = 1; iteration <= maxIterations; ++iteration) {
         out.iterations = iteration;
         StructuredResponse r;
-        if (oneCall(iteration, req, r) != Call::Done) return out;
+        StructuredRequest budgetReq;
+        bool toolsOffered = true;
+        if (!budgeted(iteration, req, budgetReq, toolsOffered)) return exhausted();
+        if (oneCall(iteration, opts.outputBudgetTokens > 0 ? budgetReq : req, r) != Call::Done) return out;
         if (!r.ok) {
             out.failure = r.failure;
             return out;
@@ -134,6 +170,9 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
                 continue;
             case StopReason::MaxTokens:
             case StopReason::ContextWindowExceeded:
+                if (!r.toolCalls.empty())  // MG-1954: a call made at the limit may be incomplete even when it parses
+                    return fail(FailureKind::LimitExceeded, "tool.arguments_truncated",
+                                "the reply was cut off by the output limit (" + r.stopReasonRaw + ") in a tool call; tool calls are not run");
                 return fail(FailureKind::MalformedResponse, "tool.truncated", "the reply was cut off (" + r.stopReasonRaw + "); tool calls are not run");
             case StopReason::Refusal: return fail(FailureKind::Refusal, "tool.refusal", "the model declined the request");
             default: return fail(FailureKind::MalformedResponse, "tool.protocol", "unexpected stop reason '" + r.stopReasonRaw + "'");
@@ -145,7 +184,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
         for (const auto& c : r.toolCalls) {
             if (c.id.empty() || !seenIds.insert(c.id).second)
                 return fail(FailureKind::MalformedResponse, "tool.bad_id", "missing or reused tool_use id");
-            if (!byName.count(c.name)) {
+            if (!toolsOffered || !byName.count(c.name)) {  // MG-1954: nothing is offered while tools are withheld
                 out.log.push_back({iteration, out.correlationId, c.id, clipUtf8(c.name, 64), false, true, "unknown tool refused"});
                 return fail(FailureKind::Unsupported, "tool.unknown", "the model called a tool that was not offered ('" + clipUtf8(c.name, 64) + "'); nothing was run");
             }
@@ -217,6 +256,14 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
     out.iterations = finalIteration;
     StructuredRequest finalReq = req;
     finalReq.tools.clear();
+    StructuredRequest finalBudgeted;
+    bool finalOffered = false;
+    if (!budgeted(finalIteration, finalReq, finalBudgeted, finalOffered)) {
+        out.finalTurn = FinalTurn::NotSent;
+        out.finalTurnReason = "tool.budget_exhausted";
+        return exhausted();
+    }
+    if (opts.outputBudgetTokens > 0) finalReq = std::move(finalBudgeted);
     StructuredResponse r;
     const Call c = oneCall(finalIteration, finalReq, r);
     if (c != Call::Done) {
