@@ -76,7 +76,7 @@ change whose fingerprints equal the fingerprints of independently rendered MIDI 
    the first notes up to the limit in song order and says it was cut, with the full counts kept.
 5. **Given** a loop recorded before this feature (round records without these fields), **When** it is read or resumed,
    **Then** it reads and replays exactly as in MG-374 (old route), and its records are not rewritten.
-6. **Given** a loop cancelled while a round's request is in flight, **When** its records are read, **Then** every round
+6. **Given** a loop cancelled while a round is being evaluated (the loop's cancel signal, as MG-832 trips it on Cancel), **When** its records are read, **Then** every round
    evaluated before the cancel keeps its full record and no record is written for the stopped round.
 
 ---

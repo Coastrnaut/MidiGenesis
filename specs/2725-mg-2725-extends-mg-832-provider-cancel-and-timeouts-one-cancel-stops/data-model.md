@@ -7,7 +7,6 @@
 | kind | `added` \| `removed` \| `modified` | from MG-498 `roll::ChangeKind` |
 | track | string ≤ 64 | shown track name (MG-498) |
 | bar, beat | int ≥ 1 | onset of the shown side (MG-498) |
-| pitchBefore, pitchAfter | optional int 0..127 | absent for added/removed respectively |
 | fields | list of `track` \| `start` \| `pitch` \| `duration` \| `velocity` | modified only, enum order |
 | before, after | optional {start, duration, velocity, pitch} | ticks / 1..127 / 0..127 |
 
@@ -23,7 +22,7 @@
 
 | Field | Type | Rule |
 |---|---|---|
-| beforeHash, afterHash | 64 lowercase hex or "" | SHA-256 of the exported MIDI bytes |
+| beforeHash, afterHash | 64 lowercase hex or "" | SHA-256 of the exported MIDI bytes (JSON `before_sha256`, `after_sha256`) |
 | changed | bool | beforeHash != afterHash |
 | error | string | "" or a code (`orch.critique.render`); when set, hashes are "" and changed is false, shown as "not rendered" |
 
@@ -44,7 +43,8 @@ uncertain --(anything else)--> uncertain   (held for the person)
 ```
 
 Event `budget.attempt_reconciled`, subject = provider attempt id, payload:
-`{"from":"uncertain","to":"completed|failed_unsent","proof":"receipt|never_dispatched","journal_attempt":"<id>","actor":"system|user"}`.
+`{"from":"uncertain","to":"completed|failed_unsent","proof":"receipt|never_dispatched","journal_attempt":"<id>","actor":"system","invoked_by":"user|system"}`. The reconciliation itself is always `system` (it records proof, no
+choice); `invoked_by` names who started the verification.
 
 ## VerifyReport
 

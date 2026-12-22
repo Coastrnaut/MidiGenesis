@@ -33,7 +33,7 @@ Result<VerifyReport> verifyUncertain(std::string_view sessionLabel, const Actor&
 
 One write transaction; sends nothing. For each `uncertain` attempt of the session: linked journal receipt committed →
 `completed` with the journal usage; linked journal attempt at `intent` → `failed_unsent`; else held. One
-`budget.attempt_reconciled` event per change (actor recorded as `system`, invoker in the payload). Idempotent.
+`budget.attempt_reconciled` event per change (payload `actor` = `system`, `invoked_by` = who started it). Idempotent.
 Errors: `ws.budget.no_session`, `ws.store.read_only`, `ws.store.*`. Attempts in any other state are never touched.
 `settle()` keeps refusing settled attempts (`ws.budget.state`).
 
