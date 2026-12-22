@@ -23,8 +23,9 @@ accept/reject) over the MG-218 coordinator; MG-374/MG-375 per-role tools and the
 
 Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
 
-- Q: How are tools switched off for the second arm? → A: Through the session's per-role tool switch (MG-374), with every
-  role's tools disabled; the first arm leaves the defaults. Both arms run offline from the same MGL plan.
+- Q: How are tools switched off for the second arm? → A: Through the session's tool-use switch (the MG-1593 "tools off"
+  arm: no tool definitions, one turn per role); the first arm leaves it on (the default). Both arms run offline from the
+  same MGL plan.
 - Q: Which change is "accepted" in each arm? → A: The first staged proposal in table order, approved through the panel;
   the compared result is the score after that one approval.
 - Q: When are two accepted changes event-identical? → A: When the sorted lists of notes (track name, pitch, start,
