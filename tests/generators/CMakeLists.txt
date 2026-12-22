@@ -513,6 +513,12 @@ target_link_libraries(mcp_gate_draft_branch_check PRIVATE mg_core)
 mg_apply_flags(mcp_gate_draft_branch_check)
 add_test(NAME mcp.gate_draft_branch COMMAND mg_core_tests mcp_gate_draft_branch_check)
 set_tests_properties(mcp.gate_draft_branch PROPERTIES PASS_REGULAR_EXPRESSION "mcp_gate_draft_branch_check: OK" TIMEOUT 300)
+# MG-2239 AC-1: an impossible constrained-melody request names its minimal conflict set (QuickXplain).
+mg_test_program(mg_core_tests melody_conflict_check core_standalone/melody_conflict_check.cpp)
+target_link_libraries(melody_conflict_check PRIVATE mg_core)
+mg_apply_flags(melody_conflict_check)
+add_test(NAME backlog.cap_0598.ac01_minimal_conflict_set COMMAND mg_core_tests melody_conflict_check)
+set_tests_properties(backlog.cap_0598.ac01_minimal_conflict_set PROPERTIES PASS_REGULAR_EXPRESSION "melody_conflict_check: OK" TIMEOUT 300)
 # MG-2128: the engine rule report (labelled rules, per-rule violation counts and rates per render).
 mg_test_program(mg_core_tests engine_rules_check core_standalone/engine_rules_check.cpp)
 target_link_libraries(engine_rules_check PRIVATE mg_core)
