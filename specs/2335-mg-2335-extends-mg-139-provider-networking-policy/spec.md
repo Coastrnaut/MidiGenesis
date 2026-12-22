@@ -189,6 +189,7 @@ loop stops.
 
 - The live source reads the same per-user settings the Models panel writes; the person changes them through the existing
   panel or settings file. Showing "settings changed" in the studio window is a GUI split (studio window slot, new id).
+- The person-started Claude connect check (MG-587) builds its own one-shot settings per action and keeps them.
 - The studio CLI host that pins local-only mode for `studio critique s5a` keeps its fixed settings (no live source).
 - A request already on the wire is not interrupted by a settings change; explicit cancel and consent revocation still
   cancel it as today.
