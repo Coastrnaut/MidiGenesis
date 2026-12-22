@@ -14,6 +14,16 @@ The words used here: the **album token** is the stored album revision that `stud
 a **second command** is a later, separate `midigenesis_ws` process (`studio album duplicates`, `studio album check`,
 `studio album export`); a **reopened project** is a copy of the project folder opened by a new process.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Where does the test take the album token from, the run's printed result or what is stored? → A: From the run's
+  printed result (`result.album.revision`), which is what a person copies; the later commands then prove it is stored,
+  because they run as new processes and on a copy of the folder.
+- Q: Must the copy of the project be made while no command runs? → A: Yes; the copy is made after the first run has
+  exited, so it holds only what was persisted.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The next command reads exactly what the run stored (Priority: P1)
