@@ -80,7 +80,7 @@ the request file, so they can fix it at once.
 ### Edge Cases
 
 - An entry with several mistakes: the first in a fixed order is named (not an object, then a stray field, then a missing
-  field, then the lane code, then the notes).
+  field, then a lane that is not a string, then an unknown lane code, then the notes).
 - `lane` missing, or present but not a string: named as a field mistake of `lane` (exit 5), not an unknown lane.
 - `generated` stays an allowed optional field in both kinds of entry.
 - Top-level field refusals (MG-3751) are unchanged.

@@ -15,7 +15,7 @@
 
 **Independent test**: cases (e)-(i) of cli.replace_errors.
 
-- [ ] T004 [US1] Add cases to tests/cli/replace_errors.cmake (each written with one field per line so the line is known): (e) scopes entry without `section` → exit 5, `e.json line 5: [chart.replace.field] scopes[0]: the field section is missing`; (f) lanes entry with `section` → exit 5, `lanes[0].section: a lanes entry replaces the whole lane and has no section`; (g) stray `velocity` in a lanes entry → exit 5, `lanes[0].velocity: unexpected field`; (h) lanes entry without `notes` → exit 5, `lanes[0]: the field notes is missing`; (i) `lanes: [7]` → exit 5, `lanes[0]: each lanes entry is an object`; planted: each case also asserts the error has no `Unknown lane` and the status is not 2; none writes --out
+- [ ] T004 [US1] Add cases to tests/cli/replace_errors.cmake (each written with one field per line so the line is known): (e) scopes entry without `section` → exit 5, `e.json line N: [chart.replace.field] scopes[0]: the field section is missing` with N the line where the entry starts; (f) lanes entry with `section` → exit 5, `lanes[0].section: a lanes entry replaces the whole lane and has no section`; (g) stray `velocity` in a lanes entry → exit 5, `lanes[0].velocity: unexpected field`; (h) lanes entry without `notes` → exit 5, `lanes[0]: the field notes is missing`; (i) `lanes: [7]` → exit 5, `lanes[0]: each lanes entry is an object`; planted: each case also asserts the error has no `Unknown lane` and the status is not 2; none writes --out
 - [ ] T005 [US1] In src/mgl/chart_writer.cpp `replaceChart`, add a lambda `entryShape(const Json& entry, const std::string& where, bool scope) -> Status` before the lanes loop: not an object → `chart.replace.field` "<where>: each <lanes|scopes> entry is an object {lane, [section, ]notes[, generated]}"; a key outside the allowed set (lanes: lane, notes, generated; scopes: lane, section, notes, generated) → "<where>.<key>: unexpected field (a ... entry holds ...)", with the lanes `section` text of the contract; a missing required key in the order lane, section, notes → "<where>: the field <key> is missing (...)"; `lane` not a string → "<where>.lane: a lane code string"
 - [ ] T006 [US1] Call `entryShape` first in the lanes loop (chart_writer.cpp:1459-1464) and in the scopes loop (1503-1508), then keep `if (li < 0) return R::fail("chart.replace.lane", where + ": Unknown lane: " + code)`; remove the size test from those conditions; leave every other statement unchanged
 
@@ -29,7 +29,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Run the targeted regex through the test token after the one branch build (T018 of the branch order in MG-4115's tasks builds all five ids at once); record per test
+- [ ] T009 Run the targeted regex through the test token after the one build of the branch, made once all five ids are implemented; record per test
 - [ ] T010 Converge table in analysis.md: each FR, SC and AC with the code line and the assertion read
 
 ## Dependencies
