@@ -77,3 +77,14 @@ mg_apply_flags(provider_limits_check)
 add_test(NAME backlog.r8_304.ac01 COMMAND mg_core_tests provider_limits_check ac01)
 add_test(NAME backlog.r8_304.ac02 COMMAND mg_core_tests provider_limits_check ac02)
 set_tests_properties(backlog.r8_304.ac01 backlog.r8_304.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "provider_limits_check: OK" TIMEOUT 300)
+# MG-2641 part 1 (extends MG-674): the brief re-check on the delivered MIDI files read back refuses a moved key whatever
+# the revision asserts, with a planted declared-key rule refused (ac01); the MG-1279 command-line check of
+# `studio song create --accept-plan-value` is the AC-5 proof, run on its own work folder (ac05)
+# (specs/2641-mg-2641-extends-mg-674-brief-constraint-re-check-gate-privacy-provid).
+mg_test_program(mg_core_tests delivered_notes_recheck_check orchestration/recheck/delivered_notes_recheck_check.cpp)
+target_link_libraries(delivered_notes_recheck_check PRIVATE mg_core)
+mg_apply_flags(delivered_notes_recheck_check)
+add_test(NAME backlog.r8_368.ac01 COMMAND mg_core_tests delivered_notes_recheck_check)
+set_tests_properties(backlog.r8_368.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "delivered_notes_recheck_check: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_368.ac05 COMMAND mg_core_tests studio_song_accept_plan_value_check "${CMAKE_CURRENT_BINARY_DIR}/backlog_r8_368_ac05")
+set_tests_properties(backlog.r8_368.ac05 PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_accept_plan_value_check: OK" TIMEOUT 600)
