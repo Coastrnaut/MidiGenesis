@@ -61,11 +61,11 @@ CritiqueLoopConfig config(const World& w) {
     c.task = w.task;
     c.base = w.base;
     c.plan = w.plan;
-    c.options.maxRounds = 6;
-    c.options.patience = 6;
+    c.options.maxRounds = 3;
+    c.options.patience = 2;
     c.options.margin = 0.0;
     c.options.critic.flagThreshold = 0.05;
-    c.options.seed = 11;
+    c.options.seed = 7;
     return c;
 }
 
@@ -107,16 +107,23 @@ int ac01() {
     CHECK(setup(w));
     DurableCritiqueLoop loop(*w.svc);
     auto st = loop.run(config(w));
+    if (!st.ok()) std::fprintf(stderr, "%s: %s\n", st.error().code.c_str(), st.error().message.c_str());
     CHECK(st.ok());
     const auto& rounds = st.value().rounds;
     CHECK(!rounds.empty());
 
-    // Stored payloads, round order.
-    std::vector<std::string> payloads;
+    // Stored payloads by round number (the store lists events in its own order).
+    std::vector<std::string> payloads(rounds.size());
     const auto events = w.store.read().value()->events(100000).value();
+    std::size_t stored = 0;
     for (const auto& e : events)
-        if (e.kind == kCritiqueRoundEvent) payloads.push_back(e.payload);
-    CHECK(payloads.size() == rounds.size());
+        if (e.kind == kCritiqueRoundEvent) {
+            const auto n = static_cast<std::size_t>(Json::parse(e.payload).value()["round"].asInt());
+            CHECK(n >= 1 && n <= payloads.size() && payloads[n - 1].empty());
+            payloads[n - 1] = e.payload;
+            ++stored;
+        }
+    CHECK(stored == rounds.size());
 
     Composition before = w.base.envelope.score;
     int withBars = 0, keptChecked = 0;

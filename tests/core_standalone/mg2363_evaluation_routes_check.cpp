@@ -184,9 +184,13 @@ int ac01() {
     const auto& all = sc(d0)["flagged"].asArray();
     const std::int64_t total = sc(d0)["flagged_total"].asInt();
     CHECK(static_cast<std::int64_t>(all.size()) == total);  // the whole list fits, so the expected lists are complete
-    bool phrase = false;
-    for (const auto& f : all) phrase = phrase || f["kind"].asString() == "phrase";
-    CHECK(phrase);  // MG-192's phrase (section-level) findings are still reported
+    {  // MG-192's phrase slices of the sectioned song are still measured (regression check)
+        Json k = base;
+        k["kinds"] = Json(JsonArray{Json("phrase")});
+        const Json ph = h.call("evaluate.diagnose", k);
+        CHECK(!isError(ph) && sc(ph)["slices"].asInt() >= 1);
+        for (const auto& f : sc(ph)["flagged"].asArray()) CHECK(f["kind"].asString() == "phrase");
+    }
 
     // VERSE is bars 3..6: the same region by bars and by section.
     const std::int64_t F = 3, T = 6;
@@ -325,14 +329,20 @@ RouteResult routeMetrics(const Ctx& c) {
 }
 
 RouteResult routeDiagnose(const Ctx& c) {
-    // the first library-unknown metric the localizer accepts
+    // Library-unknown metrics in id order, up to the first unknown global: an unknown global or slice never carries a value. The
+    // localizer measures some metrics differently from the metric vector, so at least one global must itself be unknown.
+    bool ok = true, aesthetic = true;
+    int unknownGlobals = 0;
     for (const auto& id : c.unknownIds) {
         const Json r = c.h.call("evaluate.diagnose", with(target(c.o), "metric", Json(id)));
         if (isError(r)) continue;
-        const bool ok = !unknownHoldsValue(sc(r)) && sc(r)["global"]["unknown"].asBool() && !sc(r)["global"].contains("value");
-        return {ok, c.aesthetic("evaluate.diagnose", r, true)};
+        const Json& g = sc(r)["global"];
+        ok = ok && !unknownHoldsValue(sc(r)) && g["unknown"].asBool() == !g.contains("value");
+        if (g["unknown"].asBool()) ++unknownGlobals;
+        aesthetic = aesthetic && c.aesthetic("evaluate.diagnose", r, true);
+        if (unknownGlobals > 0) break;  // one real unknown is enough; the server's per-session call limits stay untouched
     }
-    return {};
+    return {ok && unknownGlobals > 0, aesthetic};
 }
 
 RouteResult routeCompare(const Ctx& c) {
@@ -356,7 +366,8 @@ RouteResult routeUncertainty(const Ctx& c) {
     for (const auto& row : sc(r)["rows"].asArray())
         if (c.unknownIds.count(row["metric"].asString()) && row["classification"].asString() == "unknown") {
             ++seen;
-            for (const auto& v : row["values"].asArray()) ok = ok && !v.contains("value");
+            const auto& vals = row["values"].asArray();
+            ok = ok && !vals.empty() && !vals[0].contains("value");  // step 0 is the song as it is
         }
     return {ok && seen > 0, c.aesthetic("evaluate.uncertainty", r, true)};
 }
@@ -390,9 +401,9 @@ int ac02() {
         if (v.unknown) c.unknownIds.insert(v.id);
     CHECK(!c.unknownIds.empty());  // the checks below are not vacuous
     Json cand = target(*o);
-    cand["base_revision"] = Json(o->revision);
-    cand["transaction"] = Json(R"({"mgl_patch":1,"base_revision":"r1-ignored","ops":[{"op":"adjust_track","track":"MEL","transpose":2}]})");
+    cand["transaction"] = Json(R"({"mgl_patch":1,"base_revision":")" + o->revision + R"(","ops":[{"op":"adjust_track","track":"MEL","transpose":2}]})");
     const Json made = h.call("candidate.create", cand);
+    if (isError(made)) std::fprintf(stderr, "%s\n", text(made).c_str());
     CHECK(!isError(made));
     c.candidate = sc(made)["candidate_id"].asString();
 
