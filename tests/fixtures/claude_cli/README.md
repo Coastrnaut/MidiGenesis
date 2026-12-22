@@ -25,3 +25,10 @@ at its top, read 2026-12-22), with the kind the parser must give it. The wording
 one of these wordings as Claude Code's own error result. `login` and `overload` lines: the page's wordings for an ended login and for
 servers without room; `login_ended.jsonl`, `overloaded.jsonl` hold one each. `error_unknown.jsonl`: a planted error that no rule knows.
 `limit_event.jsonl`: a rejected rate-limit event (documented fields of the Agent SDK) with error words that name no limit.
+
+MG-4119 (made up; the real streams of 2026-12-22 were read for their shape only):
+`safety_stop.jsonl` (a reply stopped by Claude's safety check: Claude Code's notice, its retry line with `isSynthetic` and
+`refusal_retry`, the system event `model_refusal_no_fallback` with a category, a `<synthetic>` message with stop reason
+`refusal` and an error result with stop reason `refusal`), `safety_stop_text.jsonl` (the same with song text before the
+stop), `safety_stop_bare.jsonl` (only the error result with stop reason `refusal`) and `safety_stop_retry_ok.jsonl` (the
+first answer stopped, Claude Code's retry line, then a complete answer).
