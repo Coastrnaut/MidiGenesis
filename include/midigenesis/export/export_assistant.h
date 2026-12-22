@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <functional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -87,6 +88,19 @@ Result<AssistantPlan> planAssistantExport(const Composition& c, const std::strin
 // Errors: as planAssistantExport, plus export.target_changed, export.plan_mismatch, export.io and production.*.
 Result<AssistantResult> runAssistantExport(const Composition& c, const std::string& parentDir, const AssistantChoice& choice,
                                            const ConfirmReplace& confirm, const SynthBackend* backend = nullptr, const AssistantPlan* shown = nullptr);
+
+// ---------------- MG-1528 (CAP-0173 AC-7) the guided export questions ----------------
+// The questions of the studio's guided export, in the dialog's order, with the dialog's label text (without the '&'
+// mnemonic) and its default. `midigenesis export-guided` asks exactly these; the studio test checks the dialog against
+// them. Keys: songMidi, trackMidi, stemMetadata, audioPreviews, noProgramChanges, excludeMuted, sectionClips.
+struct AssistantQuestion {
+    std::string key;
+    std::string text;
+    bool defaultYes = false;
+};
+const std::vector<AssistantQuestion>& assistantQuestions();
+// Sets the choice field of `key` (noProgramChanges sets programChanges = !yes). False for an unknown key.
+bool setAssistantAnswer(AssistantChoice& choice, std::string_view key, bool yes);
 
 // ---------------- MG-1530 (CAP-0175 AC-3) track loss preview ----------------
 // What an export will fill in and what it will leave out, per track, before anything is written. Two separate lists:

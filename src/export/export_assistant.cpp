@@ -315,4 +315,30 @@ std::vector<std::string> trackLossPreviewLines(const std::vector<TrackLossPrevie
     return out;
 }
 
+// MG-1528: the texts equal the dialog's labels (src/gui/export_assistant_dialog.cpp) without the '&' mnemonic.
+const std::vector<AssistantQuestion>& assistantQuestions() {
+    static const std::vector<AssistantQuestion> q{
+        {"songMidi", "Full song MIDI", true},
+        {"trackMidi", "One MIDI file per track", true},
+        {"stemMetadata", "Stem metadata and DAW import checklist", true},
+        {"audioPreviews", "Audio previews (song and each track, WAV)", false},
+        {"noProgramChanges", "No program changes (the sounds are chosen in the DAW)", false},
+        {"excludeMuted", "Leave out muted tracks", false},
+        {"sectionClips", "One folder of clips per section", false},
+    };
+    return q;
+}
+
+bool setAssistantAnswer(AssistantChoice& c, std::string_view key, bool yes) {
+    if (key == "songMidi") c.songMidi = yes;
+    else if (key == "trackMidi") c.trackMidi = yes;
+    else if (key == "stemMetadata") c.stemMetadata = yes;
+    else if (key == "audioPreviews") c.audioPreviews = yes;
+    else if (key == "noProgramChanges") c.programChanges = !yes;
+    else if (key == "excludeMuted") c.excludeMuted = yes;
+    else if (key == "sectionClips") c.sectionClips = yes;
+    else return false;
+    return true;
+}
+
 }  // namespace mg::exporter

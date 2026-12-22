@@ -66,6 +66,7 @@
 #include "midigenesis/export/routing.h"
 #include "midigenesis/export/loop_audition.h"
 #include "midigenesis/export/musicxml_import.h"
+#include "midigenesis/export/export_assistant.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/generators/catalog_metadata.h"
@@ -166,6 +167,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name", "out", "ports", "routing"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes", "text-notation", "roundtrip-report", "length-report", "ai-disclosure", "plan-marks"}}},
+        {"export-guided", {{"dir"}, {}}},  // MG-1528
         {"av", {{"dir", "name", "fps"}, {}}},
         {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "plan-marks", "reader-check", "legacy-reader", "strict-warnings", "sound-programs"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
@@ -237,6 +239,7 @@ const char* usageText() {
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks] [--text-notation] [--roundtrip-report] [--length-report] [--ai-disclosure] [--plan-marks]\n"
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes] [--routing R.json]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port; R.json maps each role to an instrument, channel and program, written from the song when missing)\n"
+                 "  midigenesis export-guided FILE.mid|FILE.mgproj --dir DIR   (MG-1528: asks the studio's guided export questions on standard input, then writes DIR/NAME/ as the studio does)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader] [--strict-warnings] [--sound-programs]   (stdout: midi-export: warnings=W unplayed_controls=U programs=N; --strict-warnings: any warning exits 5, nothing written, MG-3742; --sound-programs writes the SOUND programs, one per track, MG-3747)\n"
                  "      [--occurrences FILE.json [--lineage-sidecar PREV.json --lineage-trace TRACE.json]]   (MG-3677 occurrence sidecar)\n"
@@ -3061,6 +3064,77 @@ int cmdOccurrences(const Args& a) {
     return 0;
 }
 
+// MG-1528 (CAP-0173 AC-7): the studio's guided export on the command line. The questions are
+// exporter::assistantQuestions() (the dialog's check boxes, in order); the answers come from standard input only.
+int cmdExportGuided(const Args& a) {
+    if (a.positional.size() != 1 || a.get("dir").empty()) return usage();
+    auto loaded = loadAny(a.positional[0]);
+    if (!loaded) return fail(loaded.error().code.rfind("io.", 0) == 0 ? 3 : 4, loaded.error().message);
+    const Composition& c = loaded.value();
+    // One answer: y/yes/n/no (any case) or empty for the default; end of input is the default. 0 no, 1 yes, -1 refused 3 times.
+    auto ask = [](const std::string& prompt, bool def) -> int {
+        for (int attempt = 0; attempt < 3; ++attempt) {
+            std::cout << prompt << (def ? " [Y/n] " : " [y/N] ") << std::flush;
+            std::string line;
+            if (!std::getline(std::cin, line)) {
+                std::cout << "\n";
+                return def ? 1 : 0;
+            }
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            std::string l;
+            for (char ch : line) l += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+            if (l.empty()) return def ? 1 : 0;
+            if (l == "y" || l == "yes") return 1;
+            if (l == "n" || l == "no") return 0;
+            std::cout << "please answer y or n\n";
+        }
+        return -1;
+    };
+    exporter::AssistantChoice choice;
+    const bool sections = !exporter::sectionClips(c).empty();
+    for (const auto& q : exporter::assistantQuestions()) {
+        const int yes = ask(q.text + "?", q.defaultYes);
+        if (yes < 0) return fail(2, "no valid answer to: " + q.text);
+        bool on = yes == 1;
+        if (q.key == "sectionClips" && !sections) {  // the studio greys this box out
+            std::cout << "The song has no sections.\n";
+            on = false;
+        }
+        exporter::setAssistantAnswer(choice, q.key, on);
+    }
+    const std::string defName = exporter::safeFileName(c.title.empty() ? std::string("Untitled") : c.title);
+    std::cout << "Name [" << defName << "]: " << std::flush;
+    std::string name;
+    if (!std::getline(std::cin, name)) name.clear();
+    if (!name.empty() && name.back() == '\r') name.pop_back();
+    while (!name.empty() && std::isspace(static_cast<unsigned char>(name.front()))) name.erase(name.begin());
+    while (!name.empty() && std::isspace(static_cast<unsigned char>(name.back()))) name.pop_back();
+    choice.name = name;
+    if (!choice.songMidi && !choice.trackMidi && !choice.stemMetadata && !choice.audioPreviews && !choice.sectionClips) {
+        std::cerr << "Nothing is selected to export.\n";
+        return 1;
+    }
+    auto plan = exporter::planAssistantExport(c, a.get("dir"), choice);
+    if (!plan) return fail(1, plan.error().code + ": " + plan.error().message);
+    for (const auto& f : plan.value().files) std::cout << (f.exists ? "will replace " : "will write ") << f.relative << "\n";
+    bool asked = false, declined = false;
+    auto confirm = [&](const std::vector<std::string>& existing) {
+        asked = true;
+        const int yes = ask("Replace " + std::to_string(existing.size()) + " existing files?", false);
+        declined = yes != 1;
+        return yes == 1;
+    };
+    auto r = exporter::runAssistantExport(c, a.get("dir"), choice, confirm, nullptr, &plan.value());
+    if (!r) return fail(1, r.error().code + ": " + r.error().message);
+    if (r.value().cancelled || (asked && declined)) {
+        std::cout << "cancelled: nothing was written\n";
+        return 1;
+    }
+    for (const auto& w : r.value().written) std::cout << "wrote " << w << "\n";
+    if (!r.value().audioError.empty()) std::cout << "audio: " << r.value().audioError << "\n";
+    return 0;
+}
+
 int cmdMidiExport(const Args& a) {
     if (a.has("dialect") || a.has("out") || a.has("credit") || a.has("reader-check") || a.has("occurrences")) return cmdChartMidiExport(a);
     if (a.positional.size() != 1 || (!a.has("dir") && !a.has("preview"))) return usage();
@@ -3702,6 +3776,7 @@ int main(int argc, char** argv) {
         if (cmd == "score-check") return cmdScoreCheck(a);
         if (cmd == "av") return cmdAv(a);
         if (cmd == "midi-export") return cmdMidiExport(a);
+        if (cmd == "export-guided") return cmdExportGuided(a);
         if (cmd == "occurrences") return cmdOccurrences(a);
         if (cmd == "suggest") {
             if (a.has("batch")) return a.positional.empty() ? runSuggest("", a.opts) : usage();

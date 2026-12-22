@@ -227,6 +227,7 @@
     "midigenesis experiment resume": "legacy:legacy_experiment",
     "midigenesis experiment status": "legacy:legacy_experiment",
     "midigenesis export": "studio:export",
+    "midigenesis export-guided": "studio:export",
     "midigenesis generate": "studio:song create",
     "midigenesis harmonize": "legacy:legacy_file",
     "midigenesis judge flip": "legacy:legacy_lab",
