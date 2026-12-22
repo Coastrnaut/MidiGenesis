@@ -10,6 +10,18 @@
 
 **Dependency**: MG-596 (Studio task pages, pass). Reads MG-395 workspace layouts, MG-602 levels, MG-597 Panels tab, MG-584 IA catalogue, MG-534 clip scan. No unpassed predecessor.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended reversible default, not an owner approval.
+
+- Q: How should the Edit toolbar avoid overlap when the window is narrow? → A: Buttons keep their natural width; those that no longer fit move into a "More" overflow menu at the end of the bar (reachable by Tab and Enter, spoken name "More actions"); text is never squeezed.
+- Q: Which window widths and text scales does the overlap check cover? → A: The window's minimum width, 1280 px and 1920 px, each at the default and the largest MG-535 text scale.
+- Q: What does "narrow Tracks panel" mean in the check? → A: The Tracks dock resized to 200 px wide; each header either shows its whole name or is elided with "…" and carries its full name in tooltip and accessible text.
+- Q: Which saved layouts does the restart check use? → A: Edit at Simple and Arrange at Professional, each changed by hiding one default panel, saved through the window's own close, then restored in a new window on the same settings file.
+- Q: Does showing the instrument browser at Simple Arrange change the layout version? → A: No. Only the default table changes; saved layouts keep the current layout version and load unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - At Simple level, Arrange lets me choose an instrument (Priority: P1)
@@ -46,7 +58,7 @@ A musician on a 1280x720 screen (or the smaller Mac window) opens the studio. Th
 
 ### User Story 3 - Labels never overlap and headers stay readable (Priority: P2)
 
-On the Edit page, the toolbar buttons never draw over each other at any window width down to the minimum: they wrap, move into an overflow, or shorten with the full name kept in the tooltip and the spoken name. In a narrow Tracks panel, a column header that cannot fit is shortened with an ellipsis ("Mu…" is not acceptable as a bare cut; the full name stays in the tooltip and the spoken name), or the column keeps a minimum width that fits its header.
+On the Edit page, the toolbar buttons never draw over each other at any window width down to the minimum: buttons that no longer fit move into a "More" overflow menu at the end of the bar. In a narrow Tracks panel, a column header that cannot fit is shortened with an ellipsis ("Mu…" is not acceptable as a bare cut; the full name stays in the tooltip and the spoken name), or the column keeps a minimum width that fits its header.
 
 **Why this priority**: AC-4/AC-5 (backlog.r8_311.ac04, ac05), from the 2026-12-01 screenshots.
 
@@ -87,8 +99,8 @@ Layouts saved per page and level come back after a restart, and "Reset layout" r
 
 - **FR-001**: At the Simple level, the default Arrange layout MUST include the instrument browser alongside Tracks and Instrument preview; a saved layout for that page and level MUST take precedence.
 - **FR-002**: The window's minimum size MUST be set only by the page in front: non-current pages MUST not contribute their size request, and they MUST keep their state while hidden.
-- **FR-003**: The Edit page toolbar buttons MUST NOT overlap at any width from the window minimum to 1280 px or more, at every text scale; any shortened text MUST end in an ellipsis and keep its full text in tooltip and spoken name.
-- **FR-004**: Tracks panel column headers MUST either fit or be elided with an ellipsis, keeping the full name in tooltip and spoken name.
+- **FR-003**: The Edit page toolbar buttons MUST NOT overlap at the window minimum width, 1280 px and 1920 px, at the default and largest text scale; buttons that do not fit MUST move into a "More" overflow menu (spoken name "More actions", reachable by Tab and Enter) and keep their names and keyboard paths there.
+- **FR-004**: Tracks panel column headers MUST, at a dock width of 200 px, either fit or be elided with an ellipsis, keeping the full name in tooltip and spoken name.
 - **FR-005**: Layouts saved per page and level MUST be restored after a restart, and Reset layout MUST restore the page's default for the current level and clear that saved layout.
 - **FR-006**: The layout check MUST name each of the nine Compare-candidates views (browser, diff, side_by_side, ab, metrics, notes, preferences, ranking, revision) and require each to resolve to its catalogued tab.
 - **FR-007**: The layout version MUST NOT change; layouts saved before this feature MUST load unchanged.
@@ -106,7 +118,7 @@ Layouts saved per page and level come back after a restart, and "Reset layout" r
 
 - **SC-001**: At Simple level with no saved layout, Ctrl+3 shows the instrument browser in 100% of runs.
 - **SC-002**: For each of the five pages, the page stack minimum equals that page's own minimum within 1 px.
-- **SC-003**: 0 overlapping Edit-toolbar button pairs at the minimum width and at 1280 px, at default and largest text scale.
+- **SC-003**: 0 overlapping Edit-toolbar button pairs at the minimum width, 1280 px and 1920 px, at default and largest text scale.
 - **SC-004**: 100% of Tracks headers fit or are elided with an ellipsis, with full tooltip text.
 - **SC-005**: 2 of 2 saved layouts restored after restart; Reset restores the default in 100% of cases.
 - **SC-006**: 9 of 9 named Compare views resolve; each planted fault makes its test fail.
