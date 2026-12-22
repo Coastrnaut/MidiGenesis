@@ -57,7 +57,7 @@ each with its seam, and no near-duplicate finding.
 **Acceptance Scenarios**:
 
 1. **Given** an album whose third track restates a bible motif first heard in track 1, **When** the musician lists the
-   findings, **Then** there is one reprise finding for track 3 naming the seam from track 2 into track 3, the part,
+   findings, **Then** there is a reprise finding for each whole use in track 3, naming the seam from track 2 into track 3, the part,
    voice, bar, form, type and transposition of the occurrence, and the statement that it is left to the author.
 2. **Given** the same album, **When** the findings are listed, **Then** no near-duplicate finding names the pair of
    track 1 and track 3 because of the restated motif.
@@ -154,7 +154,8 @@ stated.
 ### Measurable Outcomes
 
 - **SC-001**: On the planted three-track album, 100% of findings name a track, a seam and their subject; the restated
-  motif gives exactly one reprise finding and zero near-duplicate findings.
+  motif gives reprise findings only in track 3 (one per whole use the motif map
+  reports there) and zero near-duplicate findings.
 - **SC-002**: A planted undeclared copy is reported as a near-duplicate finding with both spans; a planted off-palette
   part is reported once with its part and program.
 - **SC-003**: For each of the three order profiles, swapping two identical tracks leaves rank, percentile, tie count and

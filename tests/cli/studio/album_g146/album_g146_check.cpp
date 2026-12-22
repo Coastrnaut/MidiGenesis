@@ -211,14 +211,14 @@ int modeFindings(const fs::path& work) {
                "the reprise is M, prime, +5 semitones, got " + f["occurrence"].dump());
         EXPECT(f["statement"].asString().find("left to the author") != std::string::npos, "the reprise is left to the author");
     }
-    EXPECT(reprises >= 1 && reprises == doc["counts"]["reprise"].asInt(-1), "reprises found and counted: " + std::to_string(reprises));
+    EXPECT(reprises >= 1 && static_cast<long long>(reprises) == doc["counts"]["reprise"].asInt(-1), "reprises found and counted: " + std::to_string(reprises));
     EXPECT(countKind(doc, "near_duplicate") == 0, "a reprise is never a near-duplicate: " + doc.dump());
     // Palette: t2's lead (program 81), seam t1 -> t2.
     EXPECT(countKind(doc, "palette") == 1, "one palette finding");
     for (const auto& f : doc["findings"].asArray())
         if (f["kind"].asString() == "palette")
             EXPECT(f["track"].asString() == "t2" && f["program"].asInt() == 81 && f["seam"]["from"].asString() == "t1" &&
-                       f["rule"]["programs"].size() == 1 && f["rule"]["programs"][0].asInt() == 0,
+                       f["rule"]["programs"].size() == 1 && f["rule"]["programs"].asArray()[0].asInt() == 0,
                    "palette finding names t2, program 81, seam t1 -> t2 and the palette, got " + f.dump());
     // Read-only and deterministic.
     auto r2 = p.run({"album", "findings"});
