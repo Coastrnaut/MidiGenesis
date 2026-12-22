@@ -5,6 +5,14 @@
 **Status**: Draft
 **Input**: MG-2480 (R8-207), extends the passed MG-388 candidate promotion. Sources CX017-0005 and CX017-0013.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Which kinds of data are rows in the preview? → A: tempo, metre, key, title, note events, chords, sections, locks (constraints), the person's constraints, wider-context summaries of the song's sections and of the other tracks, and the withheld counts; each row only when the request carries it.
+- Q: How is the summary-only request compared with the selected-bars one when they are different formats? → A: Each is previewed from its own content with the same row names; the comparison is by row name.
+- Q: Should AC-2 change what a committed merge stores? → A: No; the test proves what is kept (report on refusal, decision lineage on commit). Keeping each answered conflict's reason in the stored decision is not in this feature's acceptance and is reported as an open point.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See exactly which kinds of song data a selected-bars action shares (Priority: P1)
