@@ -454,7 +454,6 @@
 - C14-R1 contrary: Common pitfalls to avoid while using multiobjective optimization in machine learning (Sec 4.2): If objectives have a joint minimizer the Pareto front is a single point and MOO adds nothing. Bearing: Conflict must be checked per objective pair; many MidiGenesis metrics may not conflict.
 - C14-R1 contrary: AI Agents That Matter (Sec 2.2, Fig. 1; footnote 2): Simple baselines dominated costly state-of-the-art agents on accuracy and cost, and the plotted frontier is a convex hull. Bearing: Objectives that look competing often fail to conflict in practice; conflict must be checked on real candidates.
 - C14-R1 contrary: Diversity-Rewarded CFG Distillation (Fig. 1 right (p. 2)): The proposed models improved on CFG in both quality and diversity at some settings. Bearing: Observed conflict depends on the generator; conflict must be measured on the candidates actually ranked.
-- C14-R1 contrary: MidiGenesis X7 (manuscript Sec 5.7) (manuscript Sec 5.7 and Appendix G.7): Within a brief the five objectives were nearly unrelated (median |rho| <= 0.22); only the strongest pair, chord-tone ratio against groove consistency, was weakly negative (median rho -0.22, post hoc 95% -0.29 to -0.13); a median 8 of 10 candidates were nondominated (range 5-10). Bearing: Nearly unrelated objectives, one pair weakly negative: on MidiGenesis candidates the conflict condition of C14 is largely unmet and dominance discriminates little; report as counterevidence, never count as literature.
 - C14-R1 contrary: Mix Data or Merge Models? Balancing the Helpfulness, Honesty, and Harmlessness of Large Language Model via Model Merging (Sec 5.2 first paragraph and Fig. 3 (pp. 7-8)): Objective relations were pair-specific: helpful training raised all three dimensions, while honest and harmless training weakened each other. Bearing: Objective relations are pair-specific: for LLM 3H alignment one objective (helpfulness) improved all three while only honesty and harmlessness traded off, so "objectives can conflict" holds per measured pair, not for an objective set in general.
 - C14-R1 contrary: Consistency-diversity-realism Pareto fronts of conditional image generative models (Abstract (p. 1); Sec 3.1 "Consistency-realism" paragraph and Fig. 1 (pp. 6-7)): Realism and consistency were relatively strongly positively correlated, while both traded off against diversity; no single model was best, so model choice depends on the application. Bearing: In conditional image generators realism and consistency rose together and only diversity traded off against them, so conflict depends on the pair; set-level metrics across knob settings, like Cideron et al.
 - C14-R2 contrary: Common pitfalls to avoid while using multiobjective optimization in machine learning (Sec 2.4 "Brief overview of alternative methods"): Lists scalarizations designed to overcome the weighted sum's non-convex limitation, including the epsilon-constraint, reference point and Chebyshev methods. Bearing: A single score need not be a weighted sum; some scalarizations can reach non-convex Pareto points, so the comparison holds only against weighted sums.
@@ -664,7 +663,7 @@
 | C02 | 22 (0/22/0) | 12 | 2/13/31/0/0 | 0/1/15/0/0 | 0/0/0/0/0 | 89 |
 | C03 | 32 (5/26/1) | 26 | 3/23/62/2/0 | 0/0/0/0/0 | 0/4/14/0/0 | 102 |
 | C04 | 35 (0/35/0) | 22 | 0/20/29/4/0 | 0/9/17/0/0 | 0/1/2/0/0 | 146 |
-| C05 | 33 (0/33/0) | 27 | 3/21/27/1/0 | 1/11/16/0/0 | 0/0/0/0/0 | 190 |
+| C05 | 33 (0/33/0) | 27 | 3/21/27/1/0 | 1/11/16/0/0 | 0/0/0/0/0 | 191 |
 | C06 | 31 (0/31/0) | 18 | 4/22/48/0/0 | 0/0/2/0/0 | 0/3/5/0/0 | 121 |
 | C07 | 32 (0/29/3) | 16 | 2/20/44/4/0 | 0/0/0/0/0 | 0/8/9/1/0 | 104 |
 | C08 | 24 (0/24/0) | 17 | 1/25/22/2/0 | 0/5/3/0/0 | 0/2/1/0/0 | 101 |
@@ -673,7 +672,7 @@
 | C11 | 23 (0/23/0) | 14 | 0/20/31/0/0 | 0/0/0/0/0 | 0/8/7/0/0 | 145 |
 | C12 | 33 (0/33/0) | 25 | 1/12/35/0/0 | 0/0/0/0/0 | 0/2/2/0/0 | 169 |
 | C13 | 22 (0/22/0) | 14 | 7/21/33/0/0 | 0/1/13/0/0 | 0/2/3/0/0 | 129 |
-| C14 | 18 (0/18/0) | 12 | 2/24/22/0/0 | 0/3/5/0/0 | 0/0/0/0/0 | 93 |
+| C14 | 17 (0/17/0) | 11 | 2/24/22/0/0 | 0/3/5/0/0 | 0/0/0/0/0 | 94 |
 | C15 | 20 (0/20/0) | 12 | 5/20/32/2/0 | 0/0/0/0/0 | 1/2/0/0/0 | 108 |
 | C16 | 25 (0/25/0) | 20 | 1/20/61/1/0 | 0/0/0/0/0 | 0/3/4/0/0 | 94 |
 | C17 | 27 (0/27/0) | 16 | 2/23/24/0/0 | 0/4/5/3/0 | 0/2/2/0/0 | 129 |

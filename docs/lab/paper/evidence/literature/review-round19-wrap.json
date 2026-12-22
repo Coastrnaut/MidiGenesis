@@ -1,0 +1,85 @@
+{
+ "reviewer": "independent-review-round19-wrap",
+ "date": "2026-12-22",
+ "scope": "RP-388 (and RP-278): the seven source links that had no review. None is counted before or after.",
+ "method": "Each work was read once more from the public arXiv HTML of the version named in the record, at the cited sections; every number in the finding was compared with the text. The reader did not write the links. Not a human expert review. No PDF was fetched, so page numbers and the published versions were not checked.",
+ "links": [
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.5281/zenodo.14877367",
+   "reviewer": "independent-review-round19-wrap",
+   "identity": "ok (arXiv 2407.14700 v1, title as recorded; the Zenodo proceedings PDF was not read)",
+   "locator_checked": "html only: Sec 5.1 and Table 1; Sec 5.2 and Fig 5",
+   "finding_accurate": "yes (42% against 35.2% for medium rhythmic interest; 77.01/70.74/78.34 against 52.59/31.65/53.74; the author says the models rarely fail to follow the prompted rhythms exactly)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Supports uneven delivery by control. The other side is in the same section: most controls were learned well, and the control against octave copies succeeded 90.5% of the time. Not counted: no copy of this work is in the archive, so there is no hash to check."
+  },
+  {
+   "reason": "C01-R4",
+   "work_key": "doi:10.1609/aaai.v39i2.32138",
+   "reviewer": "independent-review-round19-wrap",
+   "identity": "ok (arXiv 2501.17011 v2, title as recorded; the AAAI page was not read)",
+   "locator_checked": "html only: Sec 7.2, Sec 7.3, Figs 5 and 6",
+   "finding_accurate": "yes (density difference most often 0 and rarely above 1; polyphony medians below 70% in many cases; duration medians at or above 70% except for three ranges)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Supports uneven delivery by control. The paper gives the control results only as figures. Not counted: no copy of this work is in the archive, so there is no hash to check."
+  },
+  {
+   "reason": "C05-R3",
+   "work_key": "arxiv:2505.08203",
+   "reviewer": "independent-review-round19-wrap",
+   "identity": "ok (arXiv 2505.08203 v2, title as recorded)",
+   "locator_checked": "html only: Sec 3.2 and Table 1; Sec 4.2 and Fig 4; Sec 4.3.2",
+   "finding_accurate": "yes after the correction of 2026-12-22 (31 and 1,116 items; 89% and 94%; 68% for the best model; the swing example was a request for fewer notes)",
+   "verdict": "partial",
+   "directness": "indirect",
+   "notes": "Supports only the last part of the reason: passing a check does not show that an edit is right. The tests score finished edits; they reject nothing and return no message. The paper says 'both good and bad' count as positive, which must mean good and ok. Not counted: no copy of this work is in the archive, so there is no hash to check."
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "arxiv:2611.29283",
+   "reviewer": "independent-review-round19-wrap",
+   "identity": "ok (arXiv 2611.29283 v2, title as recorded)",
+   "locator_checked": "html only: Sec 5.1 and Table 2; Sec 6",
+   "finding_accurate": "yes (0.83-0.98, 0.33-0.69 and 0.38-0.73; 19.9 and 22.1 unrelated fields; 11 of 48 invalid; two protected-field changes, both Qwen)",
+   "verdict": "supports",
+   "directness": "direct",
+   "notes": "The edits are to fields of an arrangement plan, not to score bars. The tests are exploratory, the set is small and the composer is the author. Not counted: no copy of this work is in the archive, so there is no hash to check."
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "doi:10.5281/zenodo.14877367",
+   "reviewer": "independent-review-round19-wrap",
+   "identity": "ok (arXiv 2407.14700 v1, title as recorded; the Zenodo proceedings PDF was not read)",
+   "locator_checked": "html only: Fig 2 caption; Sec 4; Sec 5.3 and Table 2",
+   "finding_accurate": "yes (unselected items are in the prompt and remain unchanged; 18 snippets, 28 volunteers, no significant difference in 8 tests)",
+   "verdict": "partial",
+   "directness": "indirect",
+   "notes": "Preservation follows from how the plug-in works in the host program. The paper does not measure it and has no whole-score rewrite to compare with. Not counted: no copy of this work is in the archive, so there is no hash to check."
+  },
+  {
+   "reason": "C13-R1",
+   "work_key": "arxiv:2610.36715",
+   "reviewer": "independent-review-round19-wrap",
+   "identity": "ok (arXiv 2610.36715 v1, title as recorded)",
+   "locator_checked": "html only: Sec 3; Sec 4.1; Sec 4.3 and Table 3; Sec 5",
+   "finding_accurate": "yes (11,160 pairs, six systems, MusicGen 0.350; the ranking changes with the measure in both conditions; 17 people took part in the listening check and 9 of them finished all 20 trials)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Audio systems and learned audio measures. The paper itself says that no single metric captures preservation, edit execution and perceptual quality. Not counted: no copy of this work is in the archive, so there is no hash to check."
+  },
+  {
+   "reason": "C13-R1",
+   "work_key": "arxiv:2512.14629",
+   "reviewer": "independent-review-round19-wrap",
+   "identity": "ok (arXiv 2512.14629 v2, title as recorded)",
+   "locator_checked": "html only: Sec 3.1 and Table 2; Sec 3.2 and Table 3; App B.2, B.3 and C",
+   "finding_accurate": "yes (500 pairs from 50 files and ten edits; ARI 0.30 for +7 semitones where about 1 was expected; 100, 65.9, 65.9 and 45.5%; 33 answers, 11 kept)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Sec 3.1 says eight operations and leaves out the two timbre edits of App B. The authors read the same results more favourably than the record does: they call the metrics effective and largely in line with listeners. Not counted: no copy of this work is in the archive, so there is no hash to check."
+  }
+ ]
+}

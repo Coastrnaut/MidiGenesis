@@ -1965,7 +1965,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 190,
+   "wording_log": 191,
    "unknown_shapes": []
   },
   {
@@ -4614,17 +4614,6 @@
     {
      "level": "reason",
      "scope": "C14-R1",
-     "work_key": "paper x7 (repository experiment, not literature)",
-     "title": "MidiGenesis X7 (manuscript Sec 5.7)",
-     "stance": null,
-     "review_status": null,
-     "reviewed_by": [
-      "review-round3-C14.json"
-     ]
-    },
-    {
-     "level": "reason",
-     "scope": "C14-R1",
      "work_key": "doi:10.52202/085713-3757",
      "title": "Mix Data or Merge Models? Balancing the Helpfulness, Honesty, and Harmlessness of Large Language Model via Model Merging",
      "stance": null,
@@ -4811,7 +4800,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 93,
+   "wording_log": 94,
    "unknown_shapes": []
   },
   {

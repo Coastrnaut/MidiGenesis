@@ -915,10 +915,10 @@ Two cases that were coded differently before (RP-591 finding i22341, from the C1
 - Internal evidence is excluded from literature counts, from `sources.csv`, `sources.json` and `SOURCES.md`, from the
   bibliography, from contrary lists and from red-team contrary tallies. The paper cites it as the project's own
   result, with its exploratory status.
-- Current case (RP-385): "paper x7 (repository experiment, not literature)" is a contrary work for C14-R1 in
-  `C14.json` and so appears in `sources.csv`, `SOURCES.md`, `sources.json` and the red-team register. It should move to
-  `internal_evidence` in `C14.json`, then the registers are rebuilt. This needs the builder to know the new list
-  (engineering ask); until then the entry stays and this section records that it is not literature.
+- Case of record (RP-385): "paper x7 (repository experiment, not literature)" was a contrary work for C14-R1. On
+  2026-12-22 it moved to `internal_evidence` in `C14.json` and the registers were rebuilt. The builder and the
+  integrator do not read that list, so the entry is in no register and no count. A check that refuses such an entry
+  in a contrary list is still an engineering ask (MG-3446).
 
 #### 8. What the builder and the validation report must show
 

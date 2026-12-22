@@ -24,7 +24,8 @@ Identity was checked against the arXiv API (all arXiv items), Crossref and OpenA
 ACL Anthology record (ChatMusician) and the Zenodo API (ComposerX ISMIR version, SeraEdit deposit, Okuda and Jo). Crossref
 has no published record for the other arXiv items (searched by title, 2026-12-03). PDFs and deposits are cached in
 `out/paper-cache/` (gitignored). Code and licence status comes from the GitHub API (2026-12-03); "no licence file" means
-the API reported none. The model licences on Hugging Face were not checked.
+the API reported none. The model licences on Hugging Face were not checked on that date;
+on 2026-12-22 they were checked for ChatMusician and MusicAgent (`../research-review-audit/rp260-novelty-matrix.md` section 2).
 
 | Key | Work | Identity | Read |
 |---|---|---|---|

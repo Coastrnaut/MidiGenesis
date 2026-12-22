@@ -182,7 +182,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (52 items): a 3, b 21, c 27, d 1; no answer_type 0
 - Review-response answers (28 items): a 1, b 11, c 16, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 190
+- wording_log entries: 191
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -525,18 +525,17 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C14
 
-- Contrary entries: 18 (claim 0, reason 18, displaced 0); named in a review file: 12; removed_contrary: 1
+- Contrary entries: 17 (claim 0, reason 17, displaced 0); named in a review file: 11; removed_contrary: 1
 - Red-team answers (48 items): a 2, b 24, c 22, d 0; no answer_type 0
 - Review-response answers (8 items): a 0, b 3, c 5, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 93
+- wording_log entries: 94
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
 | reason | C14-R1 | Common pitfalls to avoid while using multiobjective optimization in machine learning (arxiv:2405.01480) | - | - | none |
 | reason | C14-R1 | AI Agents That Matter (arxiv:2407.01502) | - | - | none |
 | reason | C14-R1 | Diversity-Rewarded CFG Distillation (arxiv:2410.06084) | - | - | review-round2-C10-C11-C12-C14.json, review-round3-C14.json |
-| reason | C14-R1 | MidiGenesis X7 (manuscript Sec 5.7) (paper x7 (repository experiment, not literature)) | - | - | review-round3-C14.json |
 | reason | C14-R1 | Mix Data or Merge Models? Balancing the Helpfulness, Honesty, and Harmlessness of Large Language Model via Model Merging (doi:10.52202/085713-3757) | - | reviewed | review-round4-C14.json, review-round5-C14.json |
 | reason | C14-R1 | Consistency-diversity-realism Pareto fronts of conditional image generative models (arxiv:2406.10429) | - | reviewed | review-round4-C14.json, review-round5-C14.json |
 | reason | C14-R2 | Common pitfalls to avoid while using multiobjective optimization in machine learning (arxiv:2405.01480) | - | - | none |
