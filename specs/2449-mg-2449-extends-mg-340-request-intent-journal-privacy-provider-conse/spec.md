@@ -170,7 +170,8 @@ as tie-break), each retry directly after the attempt it retries in its chain, wi
   session remainder, the optional journal limit remainder, the effective allowance (their minimum over limited bounds)
   and the reason: `none`, `session`, `journal_limit` or `no_role_budget`, per money and token dimension that binds.
 - **FR-002**: A refused intent (journal budget refusal or linked ledger refusal) MUST carry the same reason code and the
-  numbers of every bound in its error message and its stored refusal event; nothing is reserved or sent.
+  numbers of every bound in its error message (and a `reason` field in CLI JSON); codes stay as in MG-340/485;
+  nothing is reserved or sent.
 - **FR-003**: The role budget read-out (the cost and token view's role rows and the CLI budget view) MUST show the
   effective allowance and, when clamped, one plain sentence naming the binding bound.
 - **FR-004**: Recording a receipt MUST record the answer's route in the same transaction: `dispatched` for the MG-339
