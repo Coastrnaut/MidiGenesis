@@ -7,4 +7,4 @@ Decision: a pinned text in the roll's own guide label batch at the top-left. Rat
 `KeyChange::bar` is 0-based (score.h:114-118; `TimeMap::barToTick`; `BarPosition::bar` is 0-based, time.h:42-45). People see bar 1 first, so the text shows `bar + 1`. The MG-425 fixture `{3, A minor}` starts at tick 5760 and is shown as "bar 4".
 
 ## R3 Spoken text
-Decision: extend `describeGuides` rather than add a second accessible string, so the tooltip, the accessible description and the status text stay one sentence. Existing exact-text expectations are updated in the same change.
+Decision: a separate `describeKeySource` appended by `guideText`, leaving `describeGuides` and MG-425's exact-text checks unchanged. Alternative: change `describeGuides` (rejected: it rewrites a passed feature's expectations for no gain).
