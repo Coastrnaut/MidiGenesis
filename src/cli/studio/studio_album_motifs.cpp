@@ -2,6 +2,8 @@
 // voice, section, bar, form, type) and how each coverage figure compares with chance (mg::analysis::albumMotifMap, a
 // query of the one detector library). Read-only, offline, deterministic. Contract:
 // specs/703-mg-703-album-motif-map-with-chance-baseline/contracts/album-motif-map.md.
+// MG-1415: --order-links adds `order_links` (mg.album.motif_order_links/1): the adjacent-pair links of the album order
+// and of one seeded shuffled order (--seed, default 20261203); without it the result is unchanged.
 #include <string>
 #include <vector>
 
@@ -9,6 +11,7 @@
 #include "studio_core.h"
 
 #include "midigenesis/analysis/album_motif_map.h"
+#include "midigenesis/analysis/album_motif_order_links.h"
 #include "midigenesis/composer/album.h"
 #include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/workspace/album_store.h"
@@ -61,6 +64,9 @@ Result<Json> cmdAlbumMotifMap(Invocation& inv) {
     if (!map.ok()) return Result<Json>(map.error());
     j["outcome"] = "mapped";
     j["map"] = analysis::albumMotifMapJson(map.value());
+    if (inv.params["order_links"].isBool() && inv.params["order_links"].asBool())  // MG-1415
+        j["order_links"] = analysis::albumMotifOrderLinksJson(
+            analysis::albumMotifOrderLinks(map.value(), inv.seed.value_or(analysis::kOrderLinksSeed)));
     j["note"] = "measurements against chance, not quality judgements";
     return j;
 }
@@ -68,12 +74,14 @@ Result<Json> cmdAlbumMotifMap(Invocation& inv) {
 CatalogInfo motifMapCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
-        "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"}}})js");
+        "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"},
+        "order_links": {"type": "boolean", "description": "MG-1415: also report the adjacent-pair motif links of the album order and of one seeded shuffled order (--seed)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "order", "note"],
         "description": "map: mg.album.motif_map/1, null when the bible declares no motif", "properties": {
         "outcome": {"type": "string", "enum": ["mapped", "no_motifs"]},
         "album": {"type": "object"}, "order": {"type": "array", "items": {"type": "string"}},
-        "statement": {"type": "string"}, "note": {"type": "string"}}})js");
+        "statement": {"type": "string"}, "note": {"type": "string"},
+        "order_links": {"type": "object", "description": "MG-1415, --order-links only: mg.album.motif_order_links/1"}}})js");
     c.outcomes = {"mapped", "no_motifs"};
     c.sideEffect = "read";
     c.examples = {{{"studio", "album", "motif-map", "--project", "{project}", "--json"}, 7, "without an album there is nothing to map"}};
@@ -87,6 +95,7 @@ void addAlbumMotifMapCommand(Registry& r) {
                    "where each bible motif occurs per song, voice, section and bar, with a chance baseline per coverage figure",
                    nullptr, true, {0, 1, 2, 3, 4, 5, 7}, cmdAlbumMotifMap};
     row.catalog = motifMapCatalog();
+    row.flags = {"order-links"};  // MG-1415
     r.add(std::move(row));
 }
 
