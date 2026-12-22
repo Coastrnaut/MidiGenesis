@@ -16,7 +16,7 @@ Constitution: the shared list is in mg_core (Qt-free); the command is offline. N
 | FR-006 compare, drive both, planted contrast | test :115-136, :115-176 (planted cut per question :164-171) | none |
 | FR-007 offline, writes only into --dir | main.cpp:3069-3135 (no provider call; writes through runAssistantExport into `--dir`) | none |
 | SC-001 2 answer sets, 0 differing files | test :149, :183-184 | none |
-| SC-002 7 of 7 questions plus the name, in order | test :115-136; missingQuestion :78-88 (helper) | none |
+| SC-002 7 of 7 questions plus the name, in order | test :115-136; missingQuestion :76-86 (helper) | none |
 | SC-003 planted transcript names the missing question | test :188-195 | none |
 | SC-004 existing export tests and goldens unchanged | run in the targeted tests of this group (results in the group report) | to be shown by the run |
 | US1/AC1 defaults equal the studio | test :149 set "defaults" | none |
