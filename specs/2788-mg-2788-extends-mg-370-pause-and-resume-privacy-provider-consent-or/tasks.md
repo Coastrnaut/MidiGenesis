@@ -27,7 +27,7 @@
 
 - [X] T008 Register `backlog.r8_515.ac01` (PASS_REGULAR_EXPRESSION `mg2788_resume_no_resend_check: OK`, TIMEOUT 300) in tests/orchestration/CMakeLists.txt
 - [X] T009 Add the sorted row for `backlog.r8_515.ac01` to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the gate's core filter drops it
-- [ ] T010 Build mg_core_tests through the build token and run `^backlog\.r8_515\.ac01$` through the test token (quickstart.md); if a scenario fails because resume sends, fix the smallest product path and re-run
+- [X] T010 Build mg_core_tests through the build token and run `^backlog\.r8_515\.ac01$` through the test token (quickstart.md); if a scenario fails because resume sends, fix the smallest product path and re-run
 
 ## Dependencies
 

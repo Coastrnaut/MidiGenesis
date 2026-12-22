@@ -35,13 +35,13 @@ std::string digest(int n) {
     return s;
 }
 
-struct Snapshot {
+struct RunCounts {
     int senderCalls = 0;
     std::size_t attempts = 0;
     std::size_t sent = 0;  // attempts that left the intent state (a dispatch mark was written)
     std::vector<std::string> pending;  // "<attempt>:<outcome>"
     std::string head;                  // song branch head revision
-    bool operator==(const Snapshot& o) const {
+    bool operator==(const RunCounts& o) const {
         return senderCalls == o.senderCalls && attempts == o.attempts && sent == o.sent && pending == o.pending && head == o.head;
     }
 };
@@ -91,8 +91,8 @@ struct Rig {
         if (auto s = send(in.value().attempt); !s.ok()) return s.error();
         return in.value().attempt;
     }
-    Snapshot snap() {
-        Snapshot s;
+    RunCounts snap() {
+        RunCounts s;
         s.senderCalls = senderCalls;
         const auto atts = store.read().take()->attemptsForSession(sid).take();
         s.attempts = atts.size();
@@ -147,13 +147,13 @@ MG_TEST_MAIN(mg2788_resume_no_resend_check) {
         check(a.ok(), "A dispatched request");
         check(r.journal->recover().ok(), "A recover (stop between send and answer)");
         check(r.pendingWith(a.value(), ws::Outcome::Unknown), "A unknown before resume");
-        const Snapshot before = r.snap();
+        const RunCounts before = r.snap();
         auto p = r.pause->requestPause(r.sid, TaskActor::user(), "break");
         check(p.ok(), "A pause");
         check(r.pause->settle(r.sid).ok(), "A settle");
         auto rep = r.pause->resume(r.sid, TaskActor::user());
         check(rep.ok(), "A resume");
-        const Snapshot after = r.snap();
+        const RunCounts after = r.snap();
         check(before == after, "A snapshot unchanged by pause and resume");
         check(r.pendingWith(a.value(), ws::Outcome::Unknown), "A still a pending decision (unknown, retry/abandon)");
         auto d = r.journal->beginDispatch(a.value());
@@ -164,7 +164,7 @@ MG_TEST_MAIN(mg2788_resume_no_resend_check) {
 
         // Planted fault on the same session: the comparison must flag a resume that re-sends.
         faultyResumeResend(r, a.value(), "form@song");
-        const Snapshot faulty = r.snap();
+        const RunCounts faulty = r.snap();
         const bool caught = !(faulty == after) && faulty.senderCalls > after.senderCalls;
         check(caught, "planted re-send flagged");
         std::printf("planted fault (resume re-sends the single request): %s\n", caught ? "caught" : "MISSED");
@@ -178,11 +178,11 @@ MG_TEST_MAIN(mg2788_resume_no_resend_check) {
         auto a = r.dispatchedRequest("form@song", 2);
         check(a.ok(), "B dispatched request");
         check(r.journal->recordIncomplete(a.value(), "stream.incomplete", ws::Usage{}).ok(), "B incomplete answer");
-        const Snapshot before = r.snap();
+        const RunCounts before = r.snap();
         check(r.controls->pause(r.sid, TaskActor::user()).ok(), "B pause");
         auto res = r.controls->resume(r.sid, TaskActor::user());
         check(res.ok(), "B resume");
-        const Snapshot after = r.snap();
+        const RunCounts after = r.snap();
         check(before == after, "B snapshot unchanged");
         check(r.pendingWith(a.value(), ws::Outcome::ResponseIncomplete), "B still a pending decision (response incomplete)");
         check(!r.journal->beginDispatch(a.value()).ok(), "B dispatch refused after resume");
@@ -202,14 +202,14 @@ MG_TEST_MAIN(mg2788_resume_no_resend_check) {
         check(a.ok(), "C dispatched request (in flight)");
         auto closed = r.controls->saveAndClose(r.sid, TaskActor::user());
         check(closed.ok(), "C save and close");
-        const Snapshot before = r.snap();
+        const RunCounts before = r.snap();
         // Opening the project again: the session restart rule and the journal recovery (no dispatch either way).
         check(r.controls->reopen(r.sid).ok(), "C reopen");
         check(r.journal->recover().ok(), "C journal recovery on open");
         check(r.pendingWith(a.value(), ws::Outcome::Unknown), "C in-flight request reads unknown after reopen");
         auto res = r.controls->resume(r.sid, TaskActor::user());
         check(res.ok(), std::string("C resume") + (res.ok() ? "" : ": " + res.error().code));
-        const Snapshot after = r.snap();
+        const RunCounts after = r.snap();
         check(after.senderCalls == before.senderCalls && after.attempts == before.attempts && after.sent == before.sent &&
                   after.head == before.head,
               "C no send, no new request, no new dispatch mark, song unchanged");
