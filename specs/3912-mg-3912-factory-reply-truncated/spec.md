@@ -280,6 +280,8 @@ complete second reply. It notes in a file when it starts the second reply.
 
 - **SC-006**: 100% of planted joined songs give a chart that equals the joined text; a build that reads `reply.txt` fails the
   test.
+- **SC-007**: 100% of planted joins with a repeated or lost bar at the seam are held; a planted pattern that is copied from another one
+  and starts at a later bar is joined.
 
 ## Assumptions
 

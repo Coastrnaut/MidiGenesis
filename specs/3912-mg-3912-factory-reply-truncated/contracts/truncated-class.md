@@ -23,3 +23,9 @@ Readers of an attempt's text (import, `factory post`, studio) refuse with:
 | `factory.joined_unresolved` | the record says that the replies could not be joined |
 | `factory.joined_missing` | the record says joined, but `joined.txt` cannot be read |
 | `factory.joined_mismatch` | `joined.txt` does not have the sha256 of the record |
+| `factory.reply_mismatch` | `reply.txt` does not have the sha256 of the record |
+
+`factory accept-join --run DIR --cell N` shows the seams and the sha256 of the joined text and writes nothing. With
+`--author NAME --joined-sha256 SHA` it writes `joined.txt` and `acceptance.json`. It refuses with `factory.accept_join` (exit 2) when no
+join waits for a person, the name is missing, the sha256 is another one, the stream does not hold the replies of the record, or the join
+is already accepted.

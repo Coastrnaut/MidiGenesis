@@ -28,7 +28,7 @@ Attempt record of a continued answer (every other record has no `continuation` f
 | `continued` | true, a plain mark; also in `bench.continued` |
 | `continuation.pieces` | how many replies hold text |
 | `joined.seams[].line` | the line of the seam in `joined.txt`, from 1 |
-| `continuation.rule` | `not_allowed`, `one_text`, `last_alone`, `joined`, `undecided`, `last_reply_cut_off` or `failed` |
+| `continuation.rule` | `not_allowed`, `one_text`, `last_alone`, `joined`, `undecided`, `last_reply_cut_off`, `limit_reached` or `failed` |
 | `continuation.set_aside` | the numbers of the replies whose text is not used; only with `last_alone` |
 | `continuation.kept` | the number of the reply whose text is in `reply.txt`, 1 for the first; null without text |
 
@@ -36,7 +36,7 @@ Record of a cell whose text could not be stored: `state` `held`, `code` `factory
 
 Record of an answer that ended with the limit error: `class` `limit_reached`, `state` `failed`, `code`
 `factory.reply_limit_reached`, `bench.state` `stopped`, `continuation.rule` `limit_reached` when it was continued, and
-`limit_reached` with `replies`, `output_tokens` (null when not given) `text` (did any text come) and `message` (Claude Code's own
+`limit_reached` with `replies`, `output_tokens` (null when not given), `text` (did any text come) and `message` (Claude Code's own
 words, never a reply). Other records have no such field.
 
 Song record of a joined or continued cell (other songs have none of these fields):

@@ -38,7 +38,7 @@ streams), the attempt import test
 
 **Constraints**: records of replies with any other stop reason keep their fields and values
 
-**Scale/Scope**: small changes in ten source files, nine planted streams, tests, two docs paragraphs
+**Scale/Scope**: changes in about twenty source files, twelve planted streams, tests, docs
 
 ## Constitution Check
 
@@ -81,12 +81,17 @@ src/gui/factory_ask_view.cpp                 # so does the studio's open
 src/ai/factory/factory_join.cpp              # continuation facts of a stream, the join without a guess
 src/ai/factory/factory_spec.cpp              # the arm setting
 src/qt/claude_cli.cpp, factory_cli_route.cpp # ends the child; the route's facts
-src/cli/factory_batch_cli.cpp                # shows the setting
+src/ai/provider/claude_cli_stream.cpp        # `<synthetic>` is no model
+src/orchestration/factory_provenance.cpp, factory_songs.cpp # the marks
+src/gui/factory_run_page.cpp                 # the warning in the plan view
+src/cli/factory_batch_cli.cpp                # shows the setting and the warning; `factory accept-join`
+src/cli/factory_cli.cpp, factory_post_cli.cpp # print the seam warnings
 tests/tools/fake_claude_cli.cpp              # notes the start of a second reply
 docs/cli/README.md
-tests/fixtures/claude_cli/                   # nine planted streams
+tests/fixtures/claude_cli/                   # the planted streams
 tests/core_standalone/factory_run_check.cpp
 tests/cli/factory/test_factory_cli_route.cpp
+tests/cli/factory_from_cell.cmake, tests/qt/test_claude_cli_stream.cpp, tests/gui/test_factory_panel.cpp
 ```
 
 **Structure Decision**: extend the existing rule; no new source file.
