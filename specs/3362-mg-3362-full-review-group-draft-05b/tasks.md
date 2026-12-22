@@ -2,8 +2,8 @@
 
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/lab-sweep.md
 **Feature regex**: `^(backlog\.mg3362\.|cli\.studio_lab_sweep$)`
-**Touched-area tests**: `^cli\.r6_studio_lab_commands$` (the lab rows), plus the CLI catalog checks that read the regenerated
-command catalog (`ctest -R "catalog"` after the regeneration).
+**Touched-area tests**: `^(cli\.r6_studio_lab_commands|core\.r6_studio_catalog_schema|governance\.r6_studio_catalog_docs)$`
+(the lab rows, and the checks of the regenerated command catalog in tests/cli/studio/catalog/catalog.cmake:12 and 35).
 
 **Planted faults** (each must make its case fail):
 - `inert`: a control whose apply does nothing must be `inert`, not `weak` or `responsive`;
@@ -45,7 +45,8 @@ command catalog (`ctest -R "catalog"` after the regeneration).
   `mg_test_program(mg_core_tests control_sweep_check core_standalone/control_sweep_check.cpp)` pattern (lines 564-568),
   `target_link_libraries(... PRIVATE mg_core)`, `mg_apply_flags`, tests `backlog.mg3362.ac01` and `backlog.mg3362.ac02`, and
   PASS_REGULAR_EXPRESSION "control_sweep_check: OK". Cases:
-  - `ac01_every_control` (P-E-0158): both shipped controls are `responsive` on seeds 20261203..20261206 with all 3 presets;
+  - `ac01_every_control` (P-E-0158): both shipped controls are `responsive` on the default 5 x 8 x 3 design (240 songs; the
+    test gets TIMEOUT 900);
   - `ac02_complexity_design` (RR19-0025): Complexity on the full 5 x 8 x 3 design is `responsive`, with 24 cells reported;
   - `shuffled`: the same with shuffle on gives a median below 0.8;
   - `repeat`: two runs give equal `toJson` bytes.
@@ -59,7 +60,8 @@ command catalog (`ctest -R "catalog"` after the regeneration).
   - `tempo_leak`: an apply that sets energy and `r.tempo = 90 + 40 * s` gives `off_target`, with moved naming tempo and the
     settings;
   - `order`: an apply that only sets the tempo gives `off_target`, not `inert`;
-  - `undefined_as_zero`: an apply that sets an invalid tempo (below 40), so compose fails, gives `unavailable` cells and
+  - `undefined_as_zero`: an apply that sets an invalid tempo (below 40, refused as `song.bad_tempo` at
+    src/generators/song.cpp:799), so compose fails, gives `unavailable` cells and
     `undetermined`;
   - `off_target_clean`: for the shipped controls, key, tempo, metre and section count are equal across settings in every cell.
 
@@ -71,7 +73,7 @@ command catalog (`ctest -R "catalog"` after the regeneration).
   `studio.usage.preset`. Regenerate tests/resources/generated/reference/cli/command-catalog.md and interface-index.json.
 - [ ] T010 Create tests/cli/studio/lab/control_sweep_cli.cmake and register `cli.studio_lab_sweep` in tests/cli/CMakeLists.txt
   next to cli.r6_studio_lab_commands (lines 1081-1090). It runs `--control complexity --seeds 2 --presets techno` twice (same
-  bytes, exit 0 or 5 with a verdict), an unknown control (exit 2) and `--settings 2` (exit 2), and checks no file is written
+  bytes, and exit 0 exactly when the verdict is `responsive`, else 5), an unknown control (exit 2) and `--settings 2` (exit 2), and checks no file is written
   without `--out`.
 
 ## Dependencies
