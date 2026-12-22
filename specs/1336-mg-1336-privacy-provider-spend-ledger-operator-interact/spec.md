@@ -14,6 +14,32 @@ replay changes neither total; planted failure: absent usage displayed as zero. A
 dispatch and refusal sets with an independent manifest and the billed and held subtotals; planted failure: an omitted
 lane with a balanced grand total.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How exact must the provider total and the billed total agree, given that a provider page may show only cents? → A:
+  The provider-total file states its unit (`unit_micros`, 1 or 10000); the lane's billed total is rounded half up to that
+  unit and must then be equal; any other difference is a mismatch. No other tolerance exists.
+- Q: Which accounting-policy choices are allowed, and how is "registered" checked? → A: Cached requests are booked at
+  `billed_rates` or `uncached`; batch requests `discounted` or `undiscounted`; unanswered requests are always held at
+  their worst case. The command takes the policy's SHA-256 from the run registration (`--policy-sha256`) and refuses a
+  policy file with another hash (`spend.policy_unregistered`).
+- Q: How is each planted failure tested when the product reconciler is correct? → A: The check program holds an
+  independent answer key and four planted faulty reconcilers (conflation, unresolved-as-billed, absent-as-zero,
+  omitted-lane) in test code only; each planted output must be caught by the answer-key comparison, and the product
+  report must match the answer key exactly.
+- Q: Which ledger settlements map to which state? → A: `charged` with reported usage → `billed`; dispatched with no
+  settlement, or last settled `uncertain` → `unanswered`; `rate_limited` or `spend_refused` → `refused` (booked 0);
+  reserved, never dispatched, or `not_sent` → `released`. An `uncertain` line followed by a final settlement counts only
+  the final one.
+- Q: Where does the independent manifest come from? → A: The operator or lane driver writes it
+  (`mg.spend_lane_manifest/1`) from its own attempt records; the reconcile command never derives it from the spend
+  ledger, so the two sources stay independent. Tests use synthetic manifests.
+
 ## Who does what
 
 - **Operator-run, never done by an agent**: running a paid lane, and reading the provider's own usage or billing page
@@ -134,8 +160,7 @@ subtotals.
 - A refused request (provider refused before billing, booked at 0): listed as refused, billed absent, booked 0.
 - A request settled uncertain and then finally settled: counted by its final settlement only.
 - Quarantined (damaged) ledger lines: the count is reported and the reconciliation exits as a mismatch.
-- An accounting policy whose recorded hash differs from the hash given for the run: refused (the policy must be the
-  registered one).
+- An accounting policy whose hash differs from `--policy-sha256`: refused with `spend.policy_unregistered`.
 - Any path containing `holdout`, `bin-root`, `freeze` or `reserve-build`: refused before any file is opened.
 - Amount arithmetic overflow: refused, naming the request.
 
@@ -164,7 +189,8 @@ subtotals.
 - **FR-006**: An unanswered request MUST carry an absent billed amount (never 0) and its held worst case; only billed
   requests MUST count in the billed total; held amounts MUST count only in the held total.
 - **FR-007**: Per lane the report MUST give the provider total as typed by the operator, the billed total, their signed
-  difference, the booked total and the held total; a non-zero difference MUST make the lane a mismatch.
+  difference, the booked total and the held total; the billed total MUST be rounded half up to the provider-total
+  file's `unit_micros` before comparing, and any remaining difference MUST make the lane a mismatch.
 - **FR-008**: Per lane the dispatched and refused request sets of the ledger MUST be compared with the manifest's sets;
   any request in one and not the other, and any lane present in one source and not another, MUST make the run a
   mismatch, whatever the grand total.
@@ -178,6 +204,11 @@ subtotals.
   credential, account e-mail or path.
 - **FR-014**: A spend ledger written before this feature MUST be read unchanged (the journal format is not changed);
   a request without a name in the ledger is counted only in lane sums and reported as `unnamed`.
+- **FR-016**: The command MUST refuse an accounting policy whose SHA-256 differs from `--policy-sha256`
+  (`spend.policy_unregistered`); allowed policy values are `billed_rates`/`uncached` for cached requests and
+  `discounted`/`undiscounted` for batch requests; unanswered requests are always held at their worst case.
+- **FR-017**: Ledger settlements MUST map to states as stated in Clarifications (charged → billed; open or last
+  uncertain → unanswered; rate_limited or spend_refused → refused; never dispatched or not_sent → released).
 - **FR-015**: The command MUST never reserve, send, resend, retry or switch provider or key; it only reads records of
   sends that already happened (reservation before send, no resend and no silent switch stay with the lane driver).
 
