@@ -9,33 +9,33 @@
 **Marker Semantics**: `[x]` means the criterion has been reviewed and satisfied for requirements quality. It does not mean implementation work is complete.
 
 ## Compatibility
-- [ ] CHK001 - Is it stated that briefs without a progression read, store and hash as today? [Completeness, Spec Â§FR-001, SC-003]
-- [ ] CHK002 - Are the size limits of the new brief field defined (item count and item length)? [Clarity, Spec Â§FR-001]
-- [ ] CHK003 - Is it stated that no model prompt receives the progression? [Completeness, Spec Â§FR-007]
-- [ ] CHK004 - Is the MGL grammar stated as unchanged? [Clarity, Plan Â§Technical Context]
+- [x] CHK001 - Is it stated that briefs without a progression read, store and hash as today? [Completeness, Spec Â§FR-001, SC-003] (Met: FR-001 and SC-003 (byte-equal), Plan Technical Context (written only when set).)
+- [x] CHK002 - Are the size limits of the new brief field defined (item count and item length)? [Clarity, Spec Â§FR-001] (Met: FR-001: 1..64 items, 1..16 bytes each.)
+- [x] CHK003 - Is it stated that no model prompt receives the progression? [Completeness, Spec Â§FR-007] (Met: FR-007 and Notes.)
+- [x] CHK004 - Is the MGL grammar stated as unchanged? [Clarity, Plan Â§Technical Context] (Met: Plan Technical Context: MGL grammar unchanged.)
 
 ## Advisory rules
-- [ ] CHK005 - Is "advisory" defined as never changing the exit code or plan validity? [Clarity, Spec Â§FR-003]
-- [ ] CHK006 - Are the "not stated" cases (no progression, no key) separately defined? [Coverage, Spec Â§FR-004]
-- [ ] CHK007 - Is triad quality grouping defined for extensions, inversions, suspended and power chords? [Clarity, Spec Â§Clarifications]
-- [ ] CHK008 - Is the bar mapping defined when sections use different harmonies? [Clarity, Spec Â§Clarifications]
-- [ ] CHK009 - Is a bound on the number of findings defined? [Edge Case, Spec Â§Edge Cases]
-- [ ] CHK010 - Is the case of a roman numeral that does not parse defined? [Edge Case, Spec Â§Edge Cases]
+- [x] CHK005 - Is "advisory" defined as never changing the exit code or plan validity? [Clarity, Spec Â§FR-003] (Met: FR-003: never changes exit code or validity.)
+- [x] CHK006 - Are the "not stated" cases (no progression, no key) separately defined? [Coverage, Spec Â§FR-004] (Met: FR-004 and US1 scenarios 3-4.)
+- [x] CHK007 - Is triad quality grouping defined for extensions, inversions, suspended and power chords? [Clarity, Spec Â§Clarifications] (Met: Clarifications, triad-quality answer.)
+- [x] CHK008 - Is the bar mapping defined when sections use different harmonies? [Clarity, Spec Â§Clarifications] (Met: Clarifications, bar-mapping answer.)
+- [x] CHK009 - Is a bound on the number of findings defined? [Edge Case, Spec Â§Edge Cases] (Met: Edge Cases: 32 findings then a count note.)
+- [x] CHK010 - Is the case of a roman numeral that does not parse defined? [Edge Case, Spec Â§Edge Cases] (Met: Edge Cases: unparsable roman numeral gives one finding.)
 
 ## Codes and names
-- [ ] CHK011 - Does every new code have a stable name and severity? [Completeness, Spec Â§FR-003, FR-004, Contract]
-- [ ] CHK012 - Are the declaration codes of AC-2 identical to those MG-1966 specifies? [Consistency, Spec Â§FR-006]
+- [x] CHK011 - Does every new code have a stable name and severity? [Completeness, Spec Â§FR-003, FR-004, Contract] (Met: Contract brief-progression.md: both codes with names; severity note in Plan Design 3.)
+- [x] CHK012 - Are the declaration codes of AC-2 identical to those MG-1966 specifies? [Consistency, Spec Â§FR-006] (Met: FR-006 and Context list MG-1966's codes.)
 
 ## Dependencies
-- [ ] CHK013 - Is the dependency on MG-1966 stated, with what happens if MG-1966 is not built first? [Dependency, Spec Â§Notes]
-- [ ] CHK014 - Are files shared with MG-1966 named? [Completeness, Spec Â§Notes, Plan Â§Project Structure]
-- [ ] CHK015 - Is the source of the brief's key named? [Assumption, Spec Â§Assumptions]
+- [x] CHK013 - Is the dependency on MG-1966 stated, with what happens if MG-1966 is not built first? [Dependency, Spec Â§Notes] (Met: Notes: built under MG-1966's spec text if not built first.)
+- [x] CHK014 - Are files shared with MG-1966 named? [Completeness, Spec Â§Notes, Plan Â§Project Structure] (Met: Notes and Plan Project Structure list the three shared files.)
+- [x] CHK015 - Is the source of the brief's key named? [Assumption, Spec Â§Assumptions] (Met: Assumptions: the key MG-1966 reads from the brief text.)
 
 ## Measurement and scope
-- [ ] CHK016 - Do the success criteria give countable outcomes for both ACs? [Measurability, Spec Â§SC-001, SC-002]
-- [ ] CHK017 - Is AC-2's "before compile" made testable (a plan that fails only at compile)? [Measurability, Spec Â§US2]
-- [ ] CHK018 - Are prompt changes marked as needing a research ruling? [Completeness, Spec Â§Notes]
-- [ ] CHK019 - Is it stated that no metric registry row, CHART change or GUI part is involved? [Completeness, Spec Â§Notes]
+- [x] CHK016 - Do the success criteria give countable outcomes for both ACs? [Measurability, Spec Â§SC-001, SC-002] (Met: SC-001 (6 pairs) and SC-002 (3 of 3).)
+- [x] CHK017 - Is AC-2's "before compile" made testable (a plan that fails only at compile)? [Measurability, Spec Â§US2] (Met: US2 scenario 2 and SC-002.)
+- [x] CHK018 - Are prompt changes marked as needing a research ruling? [Completeness, Spec Â§Notes] (Met: Notes: sending the progression to the planner needs a research ruling.)
+- [x] CHK019 - Is it stated that no metric registry row, CHART change or GUI part is involved? [Completeness, Spec Â§Notes] (Met: Notes: no metric row, no CHART change, no GUI part.)
 
 ## Notes
 
