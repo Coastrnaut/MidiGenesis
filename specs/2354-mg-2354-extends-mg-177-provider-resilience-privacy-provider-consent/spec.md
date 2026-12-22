@@ -150,7 +150,7 @@ text; the durable policy for the same failure asks the person or pauses; the con
   certainly never left this computer, may be repeated automatically; overload, server errors, timeouts, network
   failures after sending and uncertain delivery MUST never be resent by themselves under any policy.
 - **FR-006**: A possibly processed failure (overload, server error, timeout or network after sending, uncertain
-  delivery, cancellation after sending) MUST be marked held in the in-memory pipeline's result, with a message that it
+  delivery, a response cut off mid-stream, cancellation after sending) MUST be marked held in the in-memory pipeline's result, with a message that it
   may have been processed and is repeated only if the person chooses to retry.
 - **FR-007**: The held rule MUST contain the durable retry policy's "ask the person" class and its pauses after
   sending, and MUST NOT hold any kind the durable policy repeats automatically.

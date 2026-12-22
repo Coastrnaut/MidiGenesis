@@ -11,8 +11,9 @@
   music; `!sent && kind == Cancelled` → cancelled; `!sent` or `failedBeforeSending(f)` → refused before sending;
   `sent && possiblyProcessed(f)` → uncertain (held); any other sent failure → answered without music. A unit with no
   outcome → not attempted.
-- `possiblyProcessed(f)`: kinds ServerError, Overloaded, Timeout, Network, `Cancelled` after sending, and code
-  `net.uncertain_delivery` or stream-cut codes (`provider.stream_idle`, `stream.*`) whatever the kind; never RateLimited
+- `possiblyProcessed(f)`: kinds ServerError, Overloaded, Timeout, Network, `Cancelled` after sending, and the
+  stream-cut codes (`provider.stream_idle`, `stream.*`) whatever the kind; uncertain delivery arrives as kind Network
+  (the fault injection uses code `mock.uncertain_delivery`, fault_injection_provider.cpp:264); never RateLimited
   or SpendLimit (refused before processing), never a refusal before sending.
 - Rationale: mirrors `mg::ws::classifyFailure` rules 4-5 (retry_policy.cpp) plus 529, giving the containment of
   Clarification 3.
