@@ -57,7 +57,7 @@ private slots:
         auto plain = exportAudiovisual(c, parent, "plain");
         QVERIFY2(plain.ok(), plain.ok() ? "" : plain.error().message.c_str());
         const double e0 = plain.value().firstOnsetErrorSamples;
-        QVERIFY(e0 <= 1.0);
+        QCOMPARE(e0, 0.0);  // the synthetic renderer starts on the declared sample, so the delays below are literal
 
         // Delay 0 is byte-identical to an export without the option (all four files).
         AvOptions zero;
@@ -71,9 +71,9 @@ private slots:
         QVERIFY(exportAudiovisual(c, parent, "negative", negative).ok());
         QVERIFY(bytesOf(dir.filePath("plain/preview.wav")) == bytesOf(dir.filePath("negative/preview.wav")));
 
-        // The tolerance boundary: the delay that brings the error to exactly 1 sample is written.
+        // The tolerance boundary: a delay of 1 frame is written with an error of exactly 1 sample.
         AvOptions edge;
-        edge.delayFramesForTest = static_cast<int>(1.0 - e0);
+        edge.delayFramesForTest = 1;
         auto atEdge = exportAudiovisual(c, parent, "edge", edge);
         QVERIFY2(atEdge.ok(), atEdge.ok() ? "" : atEdge.error().message.c_str());
         QCOMPARE(atEdge.value().firstOnsetErrorSamples, 1.0);
@@ -81,7 +81,7 @@ private slots:
         // One more frame is refused with av.alignment naming the error (2 samples), and leaves nothing.
         const QStringList before = listing(dir.path());
         AvOptions over;
-        over.delayFramesForTest = static_cast<int>(2.0 - e0);
+        over.delayFramesForTest = 2;
         auto refused = exportAudiovisual(c, parent, "over", over);
         QVERIFY(!refused.ok());
         QCOMPARE(QString::fromStdString(refused.error().code), QString("av.alignment"));

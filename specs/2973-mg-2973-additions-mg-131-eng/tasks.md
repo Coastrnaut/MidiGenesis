@@ -28,3 +28,7 @@
 ## Dependencies
 
 T002 before T003; T004 before T005; T006 after T005; T007 last. US1 and US2 are independent after T002.
+
+## Phase 6: Convergence
+
+- [ ] T008 Make test_mg2973_av_alignment check the literal delays of US2 (1 frame written, 2 refused) instead of delays relative to the measured baseline error, asserting the baseline error is 0, in tests/qt/test_mg2973_av_alignment.cpp per US2/AC1-AC2 (partial)
