@@ -395,7 +395,7 @@ OpResult adjustTrack(Project& p, const TxOp& op) {
     Track* st = scoreTrack(p.score, op.track);
     if (!ti || !st) return err("mgl.tx.unknown_track", "the project has no track '" + op.track + "'");
     if (st->locked) return err("mgl.tx.locked_track", "track '" + op.track + "' is locked", "unlock the track first");
-    if (!op.program && !op.channel && !op.engine && !op.mute && !op.transpose && !op.velocityOffset)
+    if (!op.program && !op.channel && !op.engine && !op.mute && !op.transpose && !op.velocityOffset && !op.params)
         return err("mgl.tx.argument", "adjust_track changes nothing");
     TrackStmt& t = p.plan.tracks[*ti];
     if (op.program) {
@@ -417,6 +417,7 @@ OpResult adjustTrack(Project& p, const TxOp& op) {
         if (bars) setEngineBars(p.plan, p.score, *st, *bars);
     }
     if (op.mute) st->muted = *op.mute;
+    if (op.params) t.params = *op.params;  // MG-4160: set by mgl::planFill only
     if (op.transpose) {
         for (const auto& n : st->notes)
             if (!n.locked && (n.pitch + *op.transpose < 0 || n.pitch + *op.transpose > 127))
