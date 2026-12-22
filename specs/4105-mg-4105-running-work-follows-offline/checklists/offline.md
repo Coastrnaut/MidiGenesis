@@ -8,23 +8,23 @@ Ownership: `[x]` means the reviewer judged the requirement text meets the item; 
 
 ## Completeness
 
-- [ ] CHK001 Are both leaks from MG-4071's inventory, (b) and (d), covered by a requirement? [Completeness, Spec §FR-001, FR-003]
-- [ ] CHK002 Is a send running at the moment of retirement covered? [Coverage, Spec §FR-004]
-- [ ] CHK003 Is "no run going" stated? [Edge Case, Spec §US1 scenario 3]
+- [x] CHK001 Are both leaks from MG-4071's inventory, (b) and (d), covered by a requirement? [Completeness, Spec §FR-001, FR-003] Note: FR-001 covers (b), FR-003 covers (d).
+- [x] CHK002 Is a send running at the moment of retirement covered? [Coverage, Spec §FR-004] Note: FR-004 and US2 scenario 2.
+- [x] CHK003 Is "no run going" stated? [Edge Case, Spec §US1 scenario 3] Note: US1 scenario 3.
 
 ## Clarity and consistency
 
-- [ ] CHK004 Is "built with other settings" defined (stored network settings differ)? [Clarity, Spec §Clarifications]
-- [ ] CHK005 Is the refusal named with a code and a message that says nothing was sent? [Clarity, Spec §FR-003]
-- [ ] CHK006 Is no-resend consistent with the project's rule (a stopped request is uncertain, not resent)? [Consistency, Spec §Clarifications]
+- [x] CHK004 Is "built with other settings" defined (stored network settings differ)? [Clarity, Spec §Clarifications] Note: Clarification 1.
+- [x] CHK005 Is the refusal named with a code and a message that says nothing was sent? [Clarity, Spec §FR-003] Note: FR-003 names route.api.retired and the message.
+- [x] CHK006 Is no-resend consistent with the project's rule (a stopped request is uncertain, not resent)? [Consistency, Spec §Clarifications] Note: Clarification 3 and FR-001.
 
 ## Scope and measurability
 
-- [ ] CHK007 Are the parts not fixed named (another window's write, running factory batches)? [Scope, Spec §Edge Cases]
-- [ ] CHK008 Are the success criteria counted (10 seconds, 0 requests, 1 of 1)? [Measurability, Spec §SC-001..SC-003]
-- [ ] CHK009 Are planted faults named for both parts? [Measurability, Spec §FR-005, SC-004]
-- [ ] CHK010 Is the no-network, no-key test rule stated? [Security, Spec §FR-005]
+- [x] CHK007 Are the parts not fixed named (another window's write, running factory batches)? [Scope, Spec §Edge Cases] Note: Edge Cases name both.
+- [x] CHK008 Are the success criteria counted (10 seconds, 0 requests, 1 of 1)? [Measurability, Spec §SC-001..SC-003] Note: SC-001..SC-003.
+- [x] CHK009 Are planted faults named for both parts? [Measurability, Spec §FR-005, SC-004] Note: FR-005 and SC-004: the retire not honoured; the run not ended.
+- [x] CHK010 Is the no-network, no-key test rule stated? [Security, Spec §FR-005] Note: FR-005: scripted mocks only, no key, no network.
 
 ## Notes
 
-- Reviewed item by item before tasks.
+- Reviewed item by item before tasks: 10/10 met, no spec change needed.
