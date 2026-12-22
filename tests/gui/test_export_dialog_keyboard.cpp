@@ -103,14 +103,15 @@ private slots:
         dlg->show();
         dlg->activateWindow();
         QVERIFY(QTest::qWaitForWindowActive(dlg));
-        const QStringList problems = tabWalk(dlg->findChild<QCheckBox*>("exportSongMidi"));
-        QVERIFY2(problems.isEmpty(), qPrintable(problems.join("; ")));
-        // Type the folder and press Alt+E (the Export button's mnemonic): keys only.
+        // Type the folder (keys only); Export is enabled once a folder is given, so the walk follows.
         auto* folder = dlg->findChild<QLineEdit*>("exportFolder");
         folder->setFocus(Qt::TabFocusReason);
         QTest::keyClick(folder, Qt::Key_A, Qt::ControlModifier);
         QTest::keyClicks(folder, QDir::toNativeSeparators(out.path()));
         QCOMPARE(QDir::fromNativeSeparators(folder->text()), QDir::fromNativeSeparators(out.path()));
+        const QStringList problems = tabWalk(dlg->findChild<QCheckBox*>("exportSongMidi"));
+        QVERIFY2(problems.isEmpty(), qPrintable(problems.join("; ")));
+        // Press Alt+E (the Export button's mnemonic).
         const QString name = dlg->findChild<QLineEdit*>("exportName")->text();
         QCOMPARE(name, QString("Keyboard"));
         QTest::keyClick(QApplication::focusWidget(), Qt::Key_E, Qt::AltModifier);

@@ -53,6 +53,8 @@ A screen-reader user hears a name for every control of the dialog.
 
 - The status line is not a focus stop (it is read out when it changes); it is not counted as a control the Tab walk must
   reach.
+- Export is disabled until a folder is given ("Choose a destination folder."), so the Tab walk counts it after the
+  folder has been typed.
 - The Browse button opens a folder chooser; the walk only needs to reach it, as the folder can be typed.
 - A disabled control (section clips on a song without sections) is skipped by Tab; the planted song has sections so all
   seven boxes are enabled.
