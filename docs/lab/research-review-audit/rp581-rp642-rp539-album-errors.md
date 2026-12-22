@@ -87,3 +87,9 @@ on another track or after the last bar is reported as not found, a copy with eve
 `judge.py` 166d513e80588732, `compare.py` 98e4828e020136c9, `test_made_up.py` 5f2ffce24c21e1a2,
 `cases.json` 12ec014356cc0d2e, `inputs.sha256` 383c8240a8f0ed27, `planted.sha256` a2335fe5801a3c51.
 The run goes in batches of about one minute, one program at a time; before each batch the QUIET file and the count of research programs are read.
+
+## Change after the first call, before any answer was read (2026-12-22 18:08)
+
+The program refused the first album: "the key set holds 1..6 keys". My album files listed the keys of all songs. Each album now lists the keys of its own songs. Only the rule
+`key_in_set` of `studio album check` reads them. Nothing else in the 389 albums changed (compared without the key sets: equal). New: `plan.py` b464e0c368d89d61,
+`cases.json` d7f846cba25f60dc. The runs are in the folders `p1` and `p2`; `pass1` holds the refused try.
