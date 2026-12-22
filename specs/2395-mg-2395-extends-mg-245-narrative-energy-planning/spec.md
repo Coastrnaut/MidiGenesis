@@ -15,7 +15,7 @@
 Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
 
 - Q: Which measured energy does the energy-change view show per section? → A: The per-section energy that `song.energy_curve_fit` already describes, e = (d / max d + mean velocity / 127 + active tracks / tracks with notes) / 3, before its min-max normalisation, read through a new read-only helper; the metric itself, its value and its explanation stay unchanged.
-- Q: How does a person ask for the view? → A: A new `analyze --energy-changes` flag adds an `energy_changes` array (from, to, planned, measured or null, difference or null) to the JSON output; without the flag the output is byte-identical.
+- Q: How does a person ask for the view? → A: A new `analyze --energy-changes` flag adds an `energy_changes` array (from, to, planned, measured or null, difference or null) and an `energy_plan_flat` boolean to the JSON output; without the flag the output is byte-identical.
 - Q: Where is the section register shown? → A: In the section texture library as an opt-in register row set and text (the trace has no CLI surface today); the existing `sectionTexture` rows, text and JSON are unchanged.
 - Q: When does a chorus count as "raised"? → A: When its mean pitch is strictly above the previous section's mean pitch; the change is rounded to one decimal place in the text.
 - Q: Which articulation does each chord note get in the score? → A: Its own (staccato, accent, tenuto, strong-accent), written on that note; legato from slurs keeps its current handling; when all notes share one articulation the first note alone carries it as today.
