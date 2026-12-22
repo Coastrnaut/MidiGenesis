@@ -34,16 +34,16 @@ A person sent a batch from the provider window (Batch route group) and changes t
 
 ### User Story 2 - Reach Stop from the keyboard and assistive technology (Priority: P1)
 
-A person who uses the keyboard or a screen reader reaches Stop like the other batch controls: it is in the tab order after Get results, has an accessible name saying what it does, and has a shortcut (Alt+B) that works while focus is inside the provider window and takes no menu access key (File F, Edit E, Generate G, Tools T, Transport N, View V, Help H).
+A person who uses the keyboard or a screen reader reaches Stop like the other batch controls: it is in the tab order after Get results, has an accessible name saying what it does, and has a shortcut (Alt+W) that works while focus is inside the provider window and takes no menu access key (File F, Edit E, Generate G, Tools T, Transport N, View V, Help H).
 
 **Why this priority**: the ledger acceptance names the shortcut and the accessible name.
 
-**Independent Test**: focus a control in the provider window, press Alt+B with an open batch: the batch is stopped; the button's accessible name and description name the action and the shortcut; no menu title uses B as its access key.
+**Independent Test**: focus a control in the provider window, press Alt+W with an open batch: the batch is stopped; the button's accessible name and description name the action and the shortcut; no menu title uses B as its access key.
 
 **Acceptance Scenarios**:
 
-1. **Given** focus inside the provider window and an open batch, **When** Alt+B is pressed, **Then** the batch is stopped exactly as by the button.
-2. **Given** no open batch, **When** Alt+B is pressed, **Then** nothing is contacted.
+1. **Given** focus inside the provider window and an open batch, **When** Alt+W is pressed, **Then** the batch is stopped exactly as by the button.
+2. **Given** no open batch, **When** Alt+W is pressed, **Then** nothing is contacted.
 
 ### Edge Cases
 
@@ -57,12 +57,12 @@ A person who uses the keyboard or a screen reader reaches Stop like the other ba
 
 ### Functional Requirements
 
-- **FR-001**: The Batch route group MUST have a Stop button ("Stop the batch (Alt+B)"), enabled only while a batch is open and the window is not busy.
+- **FR-001**: The Batch route group MUST have a Stop button ("Stop the batch (Alt+W)"), enabled only while a batch is open and the window is not busy.
 - **FR-002**: Stop MUST ask the provider to cancel each open batch exactly once, read its results once, and close the batch; it MUST NOT submit any batch or request.
 - **FR-003**: After Stop, each request of the batch MUST be recorded with `outcome` `answered` (the provider returned a result other than its cancelled result) or `cancelled` (no result, or the cancelled result), in the kept batch record, which is saved in state `cancelled`.
 - **FR-004**: The window note MUST say which requests were answered and which were cancelled.
 - **FR-005**: The record of a finished batch MUST NOT change (the outcome mark is written only on a stopped batch); records without the mark MUST read as before; a mark other than `answered` or `cancelled` makes the record invalid.
-- **FR-006**: Stop MUST have the accessible name "Stop the open batch; nothing is sent again", an accessible description naming the shortcut, and a shortcut Alt+B scoped to the provider window.
+- **FR-006**: Stop MUST have the accessible name "Stop the open batch; nothing is sent again", an accessible description naming the shortcut, and a shortcut Alt+W scoped to the provider window.
 - **FR-007**: Answered requests MUST be booked as for a finished batch; cancelled ones at their worst case (unchanged cancel booking).
 
 ### Key Entities
@@ -76,7 +76,7 @@ A person who uses the keyboard or a screen reader reaches Stop like the other ba
 - **SC-001**: In the test, Stop produces exactly 1 cancel call and 0 further submissions to the stand-in server.
 - **SC-002**: In two stopped batches (the provider returns a cancelled result in one and an answer in the other), the record marks the request `cancelled` and `answered` respectively; the record of a finished batch has no `outcome` field and is byte-identical to before.
 - **SC-003**: The planted resend is reported by the resend check in 1 of 1 runs.
-- **SC-004**: Alt+B stops the batch, and the accessible name is non-empty and different from every other control's name in the window.
+- **SC-004**: Alt+W stops the batch, and the accessible name is non-empty and different from every other control's name in the window.
 
 ## Assumptions
 

@@ -29,7 +29,7 @@ Add a Stop button to the provider window's Batch route group. It calls the exist
 ```text
 include/midigenesis/ai/batch_send.h    # BatchRequestRecord::outcome
 src/ai/provider/batch_send.cpp         # write/read outcome; close() sets it when cancelled
-src/gui/provider_studio.h/.cpp         # Stop button, stopBatches(), Alt+B, enable state
+src/gui/provider_studio.h/.cpp         # Stop button, stopBatches(), Alt+W, enable state
 tests/gui/test_batch_stop.cpp          # new QtTest program
 tests/resources/generated/engineering/rounds/round3/ux/inventory.md  # regenerated (new control)
 ```

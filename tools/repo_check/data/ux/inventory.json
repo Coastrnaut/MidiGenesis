@@ -1594,6 +1594,7 @@
         "control:dockProviderStudio/studioBatchOffer",
         "control:dockProviderStudio/studioBatchSend",
         "control:dockProviderStudio/studioBatchCollect",
+        "control:dockProviderStudio/studioBatchStop",
         "control:dockProviderStudio/studioRetention",
         "control:dockProviderStudio/studioShareTitle",
         "control:dockProviderStudio/studioShareTracks",
@@ -4913,6 +4914,21 @@
       "focusable": true
     },
     {
+      "id": "control:dockProviderStudio/studioBatchStop",
+      "owner": "dock:dockProviderStudio",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Stop the batch (Alt+B)",
+      "tool_tip": "",
+      "accessible_name": "Stop the open batch; nothing is sent again",
+      "spoken_name": "Stop the open batch; nothing is sent again",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:dockProviderStudio/studioRetention",
       "owner": "dock:dockProviderStudio",
       "type": "QSpinBox",
@@ -6741,6 +6757,14 @@
       "context": "widget-with-children"
     },
     {
+      "id": "shortcut:dock:dockProviderStudio/Alt+B",
+      "owner": "dock:dockProviderStudio",
+      "kind": "QShortcut",
+      "sequence": "Alt+B",
+      "sequence_native": "Alt+B",
+      "context": "widget-with-children"
+    },
+    {
       "id": "shortcut:window/Ctrl+F",
       "owner": "window",
       "kind": "QShortcut",
@@ -6789,7 +6813,8 @@
     {
       "sequence": "Alt+B",
       "ids": [
-        "shortcut:dock:dockGenerators/Alt+B"
+        "shortcut:dock:dockGenerators/Alt+B",
+        "shortcut:dock:dockProviderStudio/Alt+B"
       ]
     },
     {
@@ -7080,6 +7105,13 @@
     ],
     "duplicate_shortcuts": [
       {
+        "sequence": "Alt+B",
+        "ids": [
+          "shortcut:dock:dockGenerators/Alt+B",
+          "shortcut:dock:dockProviderStudio/Alt+B"
+        ]
+      },
+      {
         "sequence": "Ctrl+F",
         "ids": [
           "shortcut:dock:dockGenerators/Ctrl+F",
@@ -7143,7 +7175,7 @@
     "menus": 10,
     "actions": 89,
     "docks": 16,
-    "controls": 256,
+    "controls": 257,
     "dialogs": 68
   }
 }

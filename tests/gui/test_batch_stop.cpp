@@ -3,7 +3,7 @@
 //   stopCancelsQueued: one cancel, no submission after Stop, record cancelled with outcome cancelled; then nothing sends;
 //   stopKeepsAnswered: an answer that arrived before the cancel is kept and marked answered; a finished batch has no mark;
 //   plantedResendIsCaught: the resend check reports one extra submission after the Stop, and 0 for the real traffic;
-//   keyboardAndName: Alt+B stops the batch, does nothing with no batch, the name is unique and B is no menu access key.
+//   keyboardAndName: Alt+W stops the batch, does nothing with no batch, the name is unique and W is no menu access key; no other control in the studio uses Alt+W.
 #include "mg_test_main.h"
 #include <QCheckBox>
 #include <QLabel>
@@ -193,13 +193,13 @@ private slots:
         Bench b;
         QPushButton* stop = b.button("studioBatchStop");
         QCOMPARE(stop->accessibleName(), QString("Stop the open batch; nothing is sent again"));
-        QVERIFY(stop->accessibleDescription().contains("B"));
+        QVERIFY(stop->accessibleDescription().contains("W"));
         for (QWidget* w : b.studio->findChildren<QWidget*>())
             if (w != stop) QVERIFY2(w->accessibleName() != stop->accessibleName(), qPrintable(w->objectName()));
         for (QAction* a : b.window->menuBar()->actions()) {
             const QString t = a->text();
             const qsizetype amp = t.indexOf('&');
-            QVERIFY2(amp < 0 || amp + 1 >= t.size() || t[amp + 1].toUpper() != QChar('B'), qPrintable(t));
+            QVERIFY2(amp < 0 || amp + 1 >= t.size() || t[amp + 1].toUpper() != QChar('W'), qPrintable(t));
         }
         b.window->show();
         b.studio->show();
@@ -208,13 +208,13 @@ private slots:
         // No open batch: nothing is contacted.
         b.button("studioBatchOffer")->setFocus();
         const int connections = b.server.connections;
-        QTest::keyClick(b.button("studioBatchOffer"), Qt::Key_B, Qt::AltModifier);
+        QTest::keyClick(b.button("studioBatchOffer"), Qt::Key_W, Qt::AltModifier);
         QCOMPARE(b.server.connections, connections);
         QVERIFY(b.openBatch());
         const qsizetype before = b.server.requests.size();
         b.scriptStop(kCanceledLine);
         b.button("studioBatchOffer")->setFocus();
-        QTest::keyClick(b.button("studioBatchOffer"), Qt::Key_B, Qt::AltModifier);
+        QTest::keyClick(b.button("studioBatchOffer"), Qt::Key_W, Qt::AltModifier);
         QTRY_VERIFY_WITH_TIMEOUT(b.note().contains("was stopped"), 10000);
         QCOMPARE(resends(b.server.requests, before), 0);
         QVERIFY(b.last().state == ai::BatchState::Cancelled);

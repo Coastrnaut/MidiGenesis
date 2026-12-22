@@ -246,9 +246,9 @@ void ProviderStudio::build() {
     batchOffer_ = named(new QPushButton(tr("Show the batch offer"), batchBox), "studioBatchOffer", tr("Show the batch offer; nothing is sent"));
     batchSend_ = named(new QPushButton(tr("Accept and send this batch"), batchBox), "studioBatchSend", tr("Accept the batch offer and send the batch once"));
     batchCollect_ = named(new QPushButton(tr("Get the batch results"), batchBox), "studioBatchCollect", tr("Ask once for the results of the open batch"));
-    // MG-3847: Stop asks the provider once to cancel the open batch; nothing is sent again. Alt+B takes no menu access key.
-    batchStop_ = named(new QPushButton(tr("Stop the batch (Alt+B)"), batchBox), "studioBatchStop", tr("Stop the open batch; nothing is sent again"));
-    batchStop_->setAccessibleDescription(tr("Shortcut %1").arg(QKeySequence(Qt::ALT | Qt::Key_B).toString(QKeySequence::NativeText)));
+    // MG-3847: Stop asks the provider once to cancel the open batch; nothing is sent again. Alt+W takes no menu access key and no other shortcut (Alt+B is the Generators dock's Keep as B).
+    batchStop_ = named(new QPushButton(tr("Stop the batch (Alt+W)"), batchBox), "studioBatchStop", tr("Stop the open batch; nothing is sent again"));
+    batchStop_->setAccessibleDescription(tr("Shortcut %1").arg(QKeySequence(Qt::ALT | Qt::Key_W).toString(QKeySequence::NativeText)));
     batchNote_ = named(new QLabel(batchBox), "studioBatchNote", tr("Batch route note"));
     batchNote_->setWordWrap(true);
     batchForm->addRow(batchOptIn_);
@@ -301,7 +301,7 @@ void ProviderStudio::build() {
     connect(batchCollect_, &QPushButton::clicked, this, [this] { batchNote_->setText(collectBatches()); });
     connect(batchStop_, &QPushButton::clicked, this, [this] { batchNote_->setText(stopBatches()); });
     {
-        auto* stopKey = new QShortcut(QKeySequence(Qt::ALT | Qt::Key_B), this);  // MG-3847
+        auto* stopKey = new QShortcut(QKeySequence(Qt::ALT | Qt::Key_W), this);  // MG-3847
         stopKey->setContext(Qt::WidgetWithChildrenShortcut);
         connect(stopKey, &QShortcut::activated, batchStop_, [this] { if (batchStop_->isEnabled()) batchStop_->click(); });
         setTabOrder(batchCollect_, batchStop_);
