@@ -17,6 +17,21 @@ song's `assets` folder with a licence listing (MG-354), and a moved archive with
 are gone, and a way for the opened song to list its assets and say whether each one is present and intact, by name
 only, never by the folder they came from.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: How is "intact" decided? → A: The file's SHA-256 equals the fingerprint the archive recorded for it (the licence
+  listing written at import keeps it); a size or content difference is `changed`.
+- Q: Is the asset list a command-line command too? → A: No. It is a library call used by the acceptance check (and later
+  by the studio); a command would be a separate public change.
+- Q: Does listing ever repair or re-copy a missing asset from the archive? → A: No. It only reports; the person can
+  import the archive again into a new folder.
+- Q: What counts as "the source folder" for the no-path check? → A: The folder the song was exported from and the
+  folder each asset file was read from, in both slash spellings.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The moved archive opens with every asset (Priority: P1)
