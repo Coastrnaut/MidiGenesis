@@ -79,6 +79,13 @@ mg_apply_flags(plan_unstated_tempo_check)
 add_test(NAME backlog.cap_0002.ac01_leave_tempo_metre_unset_unless_state COMMAND mg_core_tests plan_unstated_tempo_check)
 set_tests_properties(backlog.cap_0002.ac01_leave_tempo_metre_unset_unless_state PROPERTIES
     PASS_REGULAR_EXPRESSION "plan_unstated_tempo_check: OK" TIMEOUT 300)
+# MG-2222 (backlog.cap_0581.ac01): tempo, key and metre reach the planner only as the person set them, marked stated
+# (specs/2222-mg-2222-cc-007-planner-prompt-tempo-key-and-metre-only-as-the-person).
+mg_test_program(mg_core_tests plan_stated_values_check core_standalone/plan_stated_values_check.cpp)
+target_link_libraries(plan_stated_values_check PRIVATE mg_core)
+mg_apply_flags(plan_stated_values_check)
+add_test(NAME backlog.cap_0581.ac01 COMMAND mg_core_tests plan_stated_values_check)
+set_tests_properties(backlog.cap_0581.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "plan_stated_values_check: OK" TIMEOUT 300)
 # MG-1985: section-end cadences read in the key in force (a half cadence after a modulation is not read as perfect in
 # the old key; planted whole-song-key reading rejected).
 mg_test_program(mg_core_tests section_cadence_check "${PROJECT_SOURCE_DIR}/tests/album/checks/section_cadence_check.cpp")
