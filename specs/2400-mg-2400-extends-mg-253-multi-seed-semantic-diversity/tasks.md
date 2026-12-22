@@ -23,7 +23,7 @@ description: "Task list for MG-2400 within-voice interval and disabled strategie
 ## Phase 3: User Story 1 - interval inside a voice (P1)
 
 - [ ] T003 [US1] Implement voice assignment (notes by start asc, pitch desc; nearest open voice with |dp| <= 7 and no note at this onset, ties to the earliest voice; else a new voice) and the within-voice `iv` token in `src/generators/semantic_diversity.cpp`; the two-argument form keeps the MG-253 tokens exactly
-- [ ] T004 [US1] Case ac01 in `tests/tools/catalog_tool.cpp`: interleaved C5-D5-E5-F5 / C3-D3-E3-F3 fixture gives |iv| <= 2 for every within-voice token; MG-253 shingles byte-identical to the two-argument call; single line equal in both modes; variant cost at most 2x (SC-005, 1000 repeats)
+- [ ] T004 [US1] Case ac01 in `tests/tools/catalog_tool.cpp`: interleaved C5-D5-E5-F5 / C3-D3-E3-F3 fixture gives |iv| <= 2 for every within-voice token; MG-253 shingles byte-identical to the two-argument call; the same two lines in a second interleaving give the same within-voice interval tokens; single line equal in both modes; variant cost at most 2x (SC-005, 1000 repeats)
 
 ## Phase 4: User Story 2 - disabled strategies recorded and excluded (P1)
 
