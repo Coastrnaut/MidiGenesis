@@ -47,6 +47,14 @@ CliSendPreviewDialog::CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSen
     who->setObjectName(QStringLiteral("cliPreviewRoute"));
     who->setWordWrap(true);
     column->addWidget(who);
+    if (!preview_.networkModeChosen) {  // MG-4110 (contracts/notes.md)
+        auto* mode = new QLabel(tr("No network mode was chosen in Models > Network mode, so this send goes online. Choose "
+                                   "Offline (no network) there to stop Claude Code sends."),
+                                this);
+        mode->setObjectName(QStringLiteral("cliPreviewNetworkMode"));
+        mode->setWordWrap(true);
+        column->addWidget(mode);
+    }
 
     auto* textLabel = new QLabel(tr("Text that will be sent (%1 bytes, SHA-256 %2), exactly:")
                                      .arg(preview_.bytes)
