@@ -1,9 +1,11 @@
 // MG-3662: see include/midigenesis/ai/cli_usage_reader.h.
 #include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
 
 #include <cctype>
 #include <charconv>
+#include <cstdio>
 #include <ctime>
 
 namespace mg::ai {
@@ -49,6 +51,10 @@ namespace {
 // word is "usage" (any case, then the end of the line, a space or ':'), as Claude Code's report heading and its
 // transient no-figure states are.
 bool usageLabelLine(std::string_view line) {
+    // MG-3929: Claude Code's own report headings (seen in a real report with no figure lines) also count.
+    if (line.rfind("You are currently using your subscription to power your Claude Code usage", 0) == 0 ||
+        line.rfind("What's contributing to your usage?", 0) == 0)
+        return true;
     if (line.rfind("Current session", 0) == 0 || line.rfind("Current week", 0) == 0) return true;
     if (line.size() < 5) return false;
     for (std::size_t i = 0; i < 5; ++i)
@@ -98,7 +104,7 @@ Result<UsageReading> parseUsageReport(std::string_view report, std::int64_t now)
                          "have been sent to the model as a prompt"};
     }
     if (!week || badWeek || badSession) {
-        return Error{kFailed, "the usage figures were not found in Claude Code's usage report"};
+        return Error{kFailed, "figures missing: the usage figures were not found in Claude Code's usage report"};
     }
     if ((sessionLine && (*session < 0 || *session > 100)) || *week < 0 || *week > 100) {
         return Error{kFailed, "a usage figure in Claude Code's usage report is outside 0..100"};
@@ -210,6 +216,123 @@ std::string usageRawFileName(std::int64_t at) {
     char buf[32];
     std::strftime(buf, sizeof buf, "%Y%m%dT%H%M%SZ", &tm);
     return std::string("usage-raw-") + buf + ".txt";
+}
+
+// ---- MG-3929 ----
+std::string usageLoginKey(const std::string& configDir) {
+    return sha256Hex("claude-config:" + (configDir.empty() ? std::string("default") : configDir));
+}
+
+namespace {
+bool percentOk(double v) { return v >= 0 && v <= 100; }
+// "YYYY-MM-DDTHH:MM:SS[.fff]Z" -> seconds since 1970 (UTC); nullopt otherwise.
+std::optional<std::int64_t> utcSeconds(const std::string& t) {
+    int y = 0, mo = 0, d = 0, h = 0, mi = 0, se = 0;
+    if (t.size() < 20 || t.back() != 'Z' || std::sscanf(t.c_str(), "%4d-%2d-%2dT%2d:%2d:%2d", &y, &mo, &d, &h, &mi, &se) != 6) return std::nullopt;
+    if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || se > 60) return std::nullopt;
+    // days from civil (Howard Hinnant)
+    y -= mo <= 2;
+    const int era = (y >= 0 ? y : y - 399) / 400;
+    const unsigned yoe = static_cast<unsigned>(y - era * 400);
+    const unsigned doy = (153 * (mo + (mo > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+    const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    const std::int64_t days = static_cast<std::int64_t>(era) * 146097 + static_cast<std::int64_t>(doe) - 719468;
+    return days * 86400 + h * 3600 + mi * 60 + se;
+}
+}  // namespace
+
+std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::string& loginKey, std::int64_t now) {
+    auto pj = Json::parse(text);
+    if (!pj.ok()) return std::nullopt;
+    const Json j = pj.value();
+    if (!j.isObject() || j["schema"].asString() != kUsageSharedSchema || j["login_sha256"].asString() != loginKey) return std::nullopt;
+    SharedUsage s;
+    if (j["reading"].isObject()) {
+        const Json& r = j["reading"];
+        UsageReading u;
+        u.readAt = r["read_at"].asInt(0);
+        u.weeklyPercent = r["weekly_percent"].asDouble(-1);
+        u.fiveHourReported = r["five_hour_reported"].asBool(false);
+        u.fiveHourPercent = u.fiveHourReported ? r["five_hour_percent"].asDouble(-1) : 0;
+        u.source = r["source"].asString();
+        u.limitReached = r["limit_reached"].asBool(false);
+        u.shared = true;
+        s.status = r["status"].asString();
+        const bool okSource = u.source == kUsageReaderSource || u.source == kUsageStreamSource;
+        if (okSource && r["read_at"].isInt() && u.readAt > 0 && u.readAt - now <= 60 && now - u.readAt <= kUsageShareMaxAgeSeconds &&
+            percentOk(u.weeklyPercent) && (!u.fiveHourReported || percentOk(u.fiveHourPercent)))
+            s.reading = u;
+    }
+    const std::int64_t f = j["failed_at"].asInt(0);
+    if (f > 0 && f - now <= 0 && now - f <= kUsageFailureHoldSeconds) {
+        s.failedAt = f;
+        s.failureReason = j["failure_reason"].asString();
+    }
+    return s;
+}
+
+std::string sharedUsageText(const SharedUsage& s, const std::string& loginKey) {
+    Json j(JsonObject{{"schema", Json(std::string(kUsageSharedSchema))}, {"login_sha256", Json(loginKey)}});
+    if (s.reading) {
+        const UsageReading& u = *s.reading;
+        Json r(JsonObject{{"read_at", Json(u.readAt)}, {"weekly_percent", Json(u.weeklyPercent)},
+                          {"five_hour_reported", Json(u.fiveHourReported)},
+                          {"five_hour_percent", u.fiveHourReported ? Json(u.fiveHourPercent) : Json()},
+                          {"source", Json(u.source)}, {"limit_reached", Json(u.limitReached)}});
+        if (!s.status.empty()) r["status"] = Json(s.status);
+        j["reading"] = r;
+    }
+    if (s.failedAt > 0) {
+        j["failed_at"] = Json(s.failedAt);
+        j["failure_reason"] = Json(s.failureReason);
+    }
+    return j.dump() + "\n";
+}
+
+SharedUsage mergeSharedReading(const std::optional<SharedUsage>& old, const UsageReading& incoming, const std::string& status) {
+    SharedUsage out = old.value_or(SharedUsage{});
+    UsageReading in = incoming;
+    in.shared = false;
+    if (out.reading) {
+        const UsageReading& o = *out.reading;
+        if (o.readAt > in.readAt) return out;                                       // an older figure never replaces
+        if (o.readAt == in.readAt && o.weeklyPercent > in.weeklyPercent) return out;  // same time: the higher counts
+    }
+    out.reading = in;
+    out.status = status;
+    return out;
+}
+
+std::optional<std::pair<UsageReading, std::string>> readingFromStream(std::string_view raw) {
+    std::optional<std::pair<UsageReading, std::string>> last;
+    std::size_t pos = 0;
+    while (pos < raw.size()) {
+        const auto nl = raw.find('\n', pos);
+        const std::string_view line = raw.substr(pos, nl == std::string_view::npos ? std::string_view::npos : nl - pos);
+        pos = nl == std::string_view::npos ? raw.size() : nl + 1;
+        if (line.find("rate_limit_event") == std::string_view::npos) continue;
+        auto pj = Json::parse(line);
+        if (!pj.ok()) continue;
+        const Json j = pj.value();
+        if (!j.isObject() || j["type"].asString() != "rate_limit_event" || !j["rate_limit_info"].isObject()) continue;
+        const Json& info = j["rate_limit_info"];
+        if (!info["unifiedWindows"].isObject() || !info["unifiedWindows"]["seven_day"].isObject()) continue;
+        const Json& week = info["unifiedWindows"]["seven_day"];
+        if (!week["utilization"].isNumber()) continue;
+        const double u = week["utilization"].asDouble(-1);
+        const auto at = utcSeconds(j["written_at"].asString());
+        if (u < 0 || u > 1 || !at) continue;
+        const std::string status = week["status"].isString() ? week["status"].asString() : info["status"].asString();
+        UsageReading r;
+        r.weeklyPercent = u * 100;
+        r.fiveHourReported = false;
+        r.fiveHourPercent = 0;
+        r.readAt = *at;
+        r.source = kUsageStreamSource;
+        r.limitReached = status != "allowed";
+        last = std::make_pair(r, status);
+    }
+    return last;
 }
 
 }  // namespace mg::ai

@@ -109,7 +109,7 @@ int usageRetryWaitMs(std::size_t i) {
 }  // namespace
 
 mg::cli::UsageReaderMaker factoryUsageReader() {
-    return [](const std::map<std::string, std::string>& opt, const fs::path& logDir) -> mg::cli::UsageSource {
+    return [](const std::map<std::string, std::string>& opt, const fs::path& logDir, mg::cli::ReplyUsageSource* fromReply) -> mg::cli::UsageSource {
         // One route object per command: it holds only the program and the usage-log folder (it is never chosen, loaded
         // or saved, and holds no consent; its settings path is empty, so nothing else is ever written). FR-009: readings are taken one at a time.
         struct Reader {
@@ -120,6 +120,15 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
         auto r = std::make_shared<Reader>();
         r->route = std::make_unique<CliStudioRoute>(QString(), QString::fromStdString(mg::pathToUtf8(logDir)));
         r->route->setKeepRawUsageReport(true);  // MG-3773
+        // MG-3929: a finished reply's rate-limit event is the after-send reading and goes to the shared file; the
+        // route needs no program for it (nothing is started).
+        if (fromReply)
+            *fromReply = [r](const std::string& rawStream) -> std::optional<UsageReading> {
+                std::lock_guard<std::mutex> lock(r->m);
+                auto u = r->route->shareReplyReading(rawStream);
+                if (u) u->source = u->shared ? "shared-" + u->source : u->source;
+                return u;
+            };
         std::optional<std::string> fake, given;
         if (auto f = opt.find("--fake-claude"); f != opt.end()) fake = f->second;
         if (auto g = opt.find("--claude"); g != opt.end()) given = g->second;
@@ -130,7 +139,7 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                 if (fake) {
                     // The fake prints a planted usage report (MG-3662 test seam); the real program never gets these.
                     r->route->setProgram(fakeProgram(*fake, std::string(),
-                                                     {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_USAGE_ONCE", "FAKE_CLAUDE_USAGE_BUSY",
+                                                     {"FAKE_CLAUDE_MODE", "FAKE_CLAUDE_USAGE_FIXTURE", "FAKE_CLAUDE_USAGE_EXIT", "FAKE_CLAUDE_USAGE_ONCE", "FAKE_CLAUDE_USAGE_BUSY", "FAKE_CLAUDE_USAGE_DELAY_MS",
                                                       "FAKE_CLAUDE_COUNT"}));
                 } else {
                     // A missing program stays unset: readUsage then logs cli.usage.reader_failed and the run pauses.
@@ -164,7 +173,7 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                 return failed;
             }
             UsageReading u = reading.value();
-            u.source = "reader";  // FR-007: the record's usage_source
+            u.source = u.shared ? "shared-" + u.source : "reader";  // FR-007: the record's usage_source (MG-3929: shared named)
             return u;
         };
     };

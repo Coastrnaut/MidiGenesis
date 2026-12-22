@@ -211,6 +211,9 @@ struct RunOptions {
     // MG-3668: the usage source asked before every send on a subscription route (default: the typed-in usage.json, one
     // start per reading; MG-3662's automatic reader gives a fresh reading per start). The guard rules are unchanged.
     std::function<std::optional<UsageReading>()> usage;
+    // MG-3929: a finished reply's own rate-limit event as the after-send reading (also written to the login's shared
+    // reading), so no usage read follows each send; nullopt (no usable event) falls back to `usage`.
+    std::function<std::optional<UsageReading>(const std::string& rawStream)> usageFromReply;
     // MG-3669: heartbeat interval in seconds (test seam) and the liveness used for the lock.
     int heartbeatSeconds = static_cast<int>(kHeartbeatSeconds);
     Liveness liveness;

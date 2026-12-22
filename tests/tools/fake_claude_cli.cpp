@@ -14,6 +14,7 @@
 //   FAKE_CLAUDE_COUNT    MG-3908: file that gets one appended line per start (its arguments)
 //   FAKE_CLAUDE_MODE=usage  MG-3662: prints FAKE_CLAUDE_FIXTURE as the usage report, exit FAKE_CLAUDE_USAGE_EXIT.
 //                        MG-3773: FAKE_CLAUDE_USAGE_ONCE (first call only), FAKE_CLAUDE_USAGE_BUSY (a clash marker).
+//                        MG-3929: FAKE_CLAUDE_USAGE_DELAY_MS delays the report.
 //   MG_FAKE_CLAUDE_CASE  MG-3592 case mode: a captured-case folder (case.json, reply.txt, expected_request.txt). The
 //                        fake refuses (exit 4, "fake.case_mismatch" on stderr) when MG_FAKE_CLAUDE_CASE_ID differs from
 //                        case.json's id or the transmitted text (system prompt, blank line, standard input; just the
@@ -283,6 +284,9 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     const bool usageCall = std::find(args.begin(), args.end(), "/usage") != args.end();
     if (mode == "usage" || (usageCall && !envOr("FAKE_CLAUDE_USAGE_FIXTURE").empty())) {
         std::string report = mode == "usage" ? fixture : envOr("FAKE_CLAUDE_USAGE_FIXTURE");
+        // MG-3929: FAKE_CLAUDE_USAGE_DELAY_MS (0..600000) delays the answer, as a slow report would.
+        if (const int d = toInt(envOr("FAKE_CLAUDE_USAGE_DELAY_MS"), 0, 600000, 0); d > 0)
+            std::this_thread::sleep_for(std::chrono::milliseconds(d));
         // MG-3773: FAKE_CLAUDE_USAGE_ONCE names a report printed on the first call only (a `.used` file marks it).
         if (const std::string once = envOr("FAKE_CLAUDE_USAGE_ONCE"); !once.empty() && !std::filesystem::exists(once + ".used")) {
             std::ofstream(once + ".used") << "used\n";
