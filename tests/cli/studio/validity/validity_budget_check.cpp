@@ -53,7 +53,7 @@ void allowPairs(int allowed) {
 int countReason(const Json& skipped, const std::string& reason) {
     int n = 0;
     for (std::size_t i = 0; i < skipped.size(); ++i)
-        if (skipped[i]["reason"].asString() == reason) ++n;
+        if (skipped.asArray()[i]["reason"].asString() == reason) ++n;
     return n;
 }
 
@@ -91,8 +91,8 @@ MG_TEST_MAIN(validity_budget_check) {
               a.out);
     // the pairs that ran are the first three of the baseline, in order
     for (std::size_t i = 0; i < 3; ++i) {
-        CHECK(a.result["runs"][i]["metric"].asString() == base.result["runs"][i]["metric"].asString());
-        CHECK(a.result["runs"][i]["relation"].asString() == base.result["runs"][i]["relation"].asString());
+        CHECK(a.result["runs"].asArray()[i]["metric"].asString() == base.result["runs"].asArray()[i]["metric"].asString());
+        CHECK(a.result["runs"].asArray()[i]["relation"].asString() == base.result["runs"].asArray()[i]["relation"].asString());
     }
 
     // (b) a zero budget runs nothing (real clock)
@@ -120,7 +120,7 @@ MG_TEST_MAIN(validity_budget_check) {
     CHECK_MSG(cbase.code == 0 && cbase.result["outcome"].asString() == "violations", cbase.out);
     int violating = -1;
     for (std::size_t i = 0; i < cbase.result["runs"].size(); ++i)
-        if (cbase.result["runs"][i]["violations"].asInt() > 0) { violating = static_cast<int>(i); break; }
+        if (cbase.result["runs"].asArray()[i]["violations"].asInt() > 0) { violating = static_cast<int>(i); break; }
     CHECK(violating >= 0);
     const int canaryRuns = static_cast<int>(cbase.result["runs"].size());
     allowPairs(violating + 1);
