@@ -65,3 +65,30 @@ MVP = US1 (the AC the full review marked not covered first); then US2, US3. Spli
 - ac03 "no known metric": a score without sections (the review stops at `orch.form.no_sections` before any metric).
 - The MCP brief schema of `evaluate.adherence` (src/mcp/tools/evaluation_tools.cpp) is unchanged: the spec scopes
   `theme_return` to the JSON brief read by the adherence CLI.
+
+## Converge table (2026-12-22, per the analyze/converge ruling)
+
+Read spec, plan, tasks, contracts/form-extensions.md, the code and tests/core_standalone/mg2376_form_extensions_check.cpp.
+
+| Item | Met by | Gap |
+|------|--------|-----|
+| FR-001 | src/analysis/adherence/brief_parse.cpp:63,92-95; include/midigenesis/analysis/structure_adherence.h:26; tests/core_standalone/mg2376_form_extensions_check.cpp ac01 "no field, no item" and "other items unchanged" | none |
+| FR-002 | src/analysis/adherence/theme_return.cpp:20-76 (MG-214 events, every pitched pair, met at 0.8 :76); src/analysis/adherence/structure_adherence.cpp:173-181; tests/core_standalone/mg2376_form_extensions_check.cpp ac01 met / unrelated / parity with MG-214 (:175) | none |
+| FR-003 | src/analysis/adherence/structure_adherence.cpp:179 (carrier, source, 4 decimals, exact); src/analysis/adherence/theme_return.cpp:75 | exact=true was never asserted: added "an untransposed return on strings is exact" (tests/core_standalone/mg2376_form_extensions_check.cpp:124-128) |
+| FR-004 | src/analysis/adherence/structure_adherence.cpp:89-95 (unknown, self, later refused, adherence.bad_request = CLI exit 5); tests/core_standalone/mg2376_form_extensions_check.cpp:139-146 | none |
+| FR-005 | include/midigenesis/orchestration/form_specialist.h:12,39; src/orchestration/specialists/form_specialist.cpp:228,234,647-672 | none |
+| FR-006 | src/orchestration/specialists/form_specialist.cpp:673-700 (own copy, last bar V, half cadence at that bar); tests/core_standalone/mg2376_form_extensions_check.cpp ac02 "verse keeps the shared harmony", "prechorus owns a copy" | none |
+| FR-007 | src/orchestration/specialists/form_specialist.cpp:700-725 (dry run compiles, last chord not tonic, notes outside unchanged); tests/core_standalone/mg2376_form_extensions_check.cpp ac02 song.mid dominant, notes outside unchanged | none |
+| FR-008 | src/orchestration/specialists/form_specialist.cpp:649-672 (last section, no harmony, already open, locked section, locked harmony bar) | locked harmony bar and no-harmony refusals were not tested: added to ac02 |
+| FR-009 | src/orchestration/specialists/form_specialist.cpp:559; tests/core_standalone/mg2376_form_extensions_check.cpp ac03 (:327, :349, values equal the registry) | none |
+| FR-010 | tests/core_standalone/mg2376_form_extensions_check.cpp ac01 parity with MG-214; T014 runs test_orch_form unchanged | none |
+| FR-011 | no metric registry change in the diff; tests/core_standalone/mg2376_form_extensions_check.cpp ac03 values equal the registry; T014 core.metric_baseline | none |
+| FR-012 | inline fixtures, no provider; scripted mock only | none |
+| SC-001 | ac01 met; PF-1 (per-track rule) failed ac01 | none |
+| SC-002 | ac02 song.mid lowest bass pc 0 before, 7 after; PF-2 failed ac02 | none |
+| SC-003 | ac03; PF-4 failed ac03 | none |
+| SC-004 | T014 targeted run (test_orch_form, cli.r6_studio_adherence) | none |
+| SC-005 | tests/core_standalone/mg2376_form_extensions_check.cpp:195-205 200 bars x 16 tracks under 1 s | none |
+
+Converge added no implementation task; the two test gaps above were closed in the check program and rerun with this
+group's targeted tests.

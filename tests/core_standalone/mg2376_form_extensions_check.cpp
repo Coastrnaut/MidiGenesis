@@ -66,7 +66,7 @@ void place(Composition& c, Track& t, int bar0, const Pat& pat, int shift = 0) {
 }
 // A (piano theme), B (piano other), coda (strings: the theme a fourth up, or other material; piano silent); drums
 // play the same beat in every section.
-Composition codaFixture(bool themeOnStrings) {
+Composition codaFixture(bool themeOnStrings, int themeShift = 5) {
     Composition c;
     c.timeMap = TimeMap(96);
     c.key = {0, "major"};
@@ -76,7 +76,7 @@ Composition codaFixture(bool themeOnStrings) {
     Track drums = makeTrack(c, "drums", TrackRole::Drums, kPercussionChannel);
     place(c, piano, 0, kTheme);
     place(c, piano, 2, kOther, -12);
-    if (themeOnStrings) place(c, strings, 4, kTheme, 5);
+    if (themeOnStrings) place(c, strings, 4, kTheme, themeShift);
     else place(c, strings, 4, kOther, -5);
     for (int b : {0, 2, 4}) place(c, drums, b, kBeat);
     c.tracks = {piano, strings, drums};
@@ -120,6 +120,12 @@ void ac01() {
     expect(similarityIn(actual) >= 0.8, "ac01 similarity >= 0.8");
     expect(actual.find("exact") == std::string::npos, "ac01 a transposed return is not exact");
     expect((*it)["region"]["section"].asString() == "coda", "ac01 region is the coda");
+
+    // the same pitches on another instrument: met and exact (FR-003; converge 2026-12-22)
+    auto same = adherenceOf(kBrief, codaFixture(true, 0));
+    const Json* si = same.ok() ? itemOf(same.value(), "section.theme_return") : nullptr;
+    expect(si && (*si)["satisfied"].asBool() && (*si)["actual"].asString().find(", exact") != std::string::npos,
+           "ac01 an untransposed return on strings is exact");
 
     // an unrelated coda: not met, the best pair named
     auto bad = adherenceOf(kBrief, codaFixture(false));
@@ -309,6 +315,18 @@ void ac02() {
         if (s.label == "prechorus") s.locked = true;
     auto lk = propose(locked, "open", "prechorus");
     expect(!lk.ok() && lk.error.code == "orch.form.locked", "ac02 a locked prechorus is refused");
+    // converge 2026-12-22 (FR-008): a locked harmony bar at the prechorus's end, and a section without harmony
+    mgl::Project barLocked = base;
+    for (auto& h : barLocked.plan.harmonies)
+        if (h.name == "vp") h.locks.push_back({4, 4});
+    auto bl = propose(barLocked, "open", "prechorus");
+    expect(!bl.ok() && bl.error.code == "orch.form.locked", "ac02 a locked last harmony bar is refused");
+    mgl::Project noHarmony = base;
+    for (auto& st : noHarmony.plan.sections)
+        if (st.name == "prechorus") st.harmony = std::string("none_here");
+    auto nh = propose(noHarmony, "open", "prechorus");
+    expect(!nh.ok() && nh.error.code == "orch.form.bad_request" && nh.error.message.find("no harmony") != std::string::npos,
+           "ac02 a section without harmony is refused");
     auto unk = propose(base, "bogus", "prechorus");
     expect(!unk.ok() && unk.error.message.find("climax, open") != std::string::npos, "ac02 the unknown-device message lists open");
 }

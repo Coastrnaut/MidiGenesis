@@ -484,14 +484,14 @@ void registerHarmonyTools(ToolRegistry& r) {
             "score are refused, and neither the project nor any file is changed.",
             objectSchema({{"session_id", parse(kSessionIdSchema)}, {"project_id", parse(kProjectIdSchema)}, {"candidate_id", parse(kCandidateIdSchema)},
                           {"base_revision", parse(kRevisionSchema)}, {"harmony", stringSchema(1, 64, "harmony name in the plan")}, {"revisions", revs},
-                          {"preview", parse(R"({"type":"boolean","description":"MG-2362: true returns the cadence rows without storing a candidate (default false)"})")}},
+                          {"preview", parse(R"j({"type":"boolean","description":"MG-2362: true returns the cadence rows without storing a candidate (default false)"})j")}},
                          {"session_id", "project_id", "base_revision", "harmony", "revisions"}),
-            parse(R"({"type":"object","required":["project_id","base_revision","chords_changed","provenance"],"properties":{
+            parse(R"j({"type":"object","required":["project_id","base_revision","chords_changed","provenance"],"properties":{
               "candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$","description":"present unless preview"},"project_id":{"type":"string"},
               "base_revision":{"type":"string"},"revision":{"type":"string","description":"present unless preview"},
               "chords_changed":{"type":"integer","minimum":0},"preview":{"type":"boolean"},
               "cadence":{"type":"array","maxItems":64,"description":"MG-2362: one row per section using the harmony (planned, ensemble, agrees, goal, goal_met; before and after)","items":{"type":"object"}},
-              "truncated":{"type":"boolean"},"cadence_note":{"type":"string"},"provenance":{"type":"object"}}})"),
+              "truncated":{"type":"boolean"},"cadence_note":{"type":"string"},"provenance":{"type":"object"}}})j"),
             {"candidate.write", "score.read"}, SideEffect::CandidateWrite, apply);
 }
 
