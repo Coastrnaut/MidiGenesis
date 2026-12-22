@@ -6,6 +6,20 @@ unchanged. Test `backlog.cap_0224.ac01_unicode_title_valid_folder` [fail: folder
 folder name].
 **Source**: ledger MG-1615 (CAP-0224). Nearest: MG-448 (quick-start folder rule).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Is Unicode normalisation (macOS may store names decomposed) part of "valid"? → A: No change: the name is kept as given; the test
+  finds the folder by listing its parent and comparing after the platform's own lookup (exists by the same name), which macOS resolves for
+  both forms
+- Q: Which byte limit is used? → A: 128 bytes, the quick start's title limit, well under the 255-byte name limit of Linux and macOS and
+  the 255-unit limit of Windows, leaving room for " song" and " 99"
+- Q: Which screens get the rule? → A: Every caller of the shared folder rule (the quick start and the AI new-song window); no screen code
+  changes
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Any title makes a song folder (Priority: P1)
