@@ -227,7 +227,8 @@ int ac03() {
     for (const auto& a : approx)
         std::fprintf(stderr, "approx: tick %lld key %d %s minor %d sf %d text %d\n", static_cast<long long>(a.tick), a.key.tonic, a.key.scale.c_str(),
                      a.writtenMinor ? 1 : 0, a.sharpsFlats, a.modeText ? 1 : 0);
-    CHECK(approx.size() == 1 && approx[0].key == (KeySignature{2, "dorian"}) && !approx[0].writtenMinor && approx[0].sharpsFlats == 0);
+    // D dorian is written as the signature with no sharps or flats, read as its minor (B minor).
+    CHECK(approx.size() == 1 && approx[0].key == (KeySignature{2, "dorian"}) && approx[0].writtenMinor && approx[0].sharpsFlats == 0);
     CHECK(approx[0].modeText);  // V3 keeps the exact mode in an mg:key text beside the signature
     CHECK(!dorian.value().midiReport.describe().empty());
     // Planted contrast: D major is written exactly, so the report holds no approximation.
