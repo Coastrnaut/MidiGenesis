@@ -37,3 +37,7 @@ T001 -> T002 -> T003 -> US1 (T004-T006) -> US2 (T007) -> US3 (T008) -> T009.
 ## Implementation strategy
 
 MVP: US1 (reader table and repoint). If the map never lands before X06, nothing beyond T001 starts and the lead records the feature as not started.
+
+## Phase 7: Convergence
+
+- [ ] T010 Name the 12 route rows of reader-table.tsv and their 5 held map paths (docs/lab/p1/RESULTS.md, docs/lab/round6/inventory.md, docs/lab/round6/ledger-proposal.json, docs/lab/round6/round6-plan.md, docs/lab/owner/owner-validation.md) in the lead's wording note (`mg_ledger wording`), so research merges or retires them only after MG-1113, MG-1100 or MG-1125 repoints their tool readers, per FR-003 (partial)
