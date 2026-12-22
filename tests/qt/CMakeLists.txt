@@ -446,6 +446,11 @@ if(MIDIGENESIS_BUILD_QT)
         if(n STREQUAL "test_glossary_tooltips")  # MG-1707: reads the user guide's Studio words section
             target_compile_definitions(${n} PRIVATE MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
         endif()
+        if(n STREQUAL "test_cli_guided_export")  # MG-1528: the guided export dialog against export-guided of the real CLI
+            target_compile_definitions(${n} PRIVATE MG_CLI_EXE="$<TARGET_FILE:midigenesis>")
+            add_dependencies(${n} midigenesis)
+            set_tests_properties(${n} PROPERTIES TIMEOUT 300)
+        endif()
         if(n STREQUAL "test_failure_class_card")  # MG-3780: the adherence card against the real adherence CLI
             target_compile_definitions(${n} PRIVATE MG_CLI_EXE="$<TARGET_FILE:midigenesis>")
             add_dependencies(${n} midigenesis)
@@ -475,6 +480,10 @@ if(MIDIGENESIS_BUILD_QT)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
     endforeach()
+    # MG-1528 (CAP-0173 AC-7): the ledger name of the guided export CLI test (tests/gui/test_cli_guided_export.cpp, offscreen).
+    add_test(NAME backlog.cap_0173.ac07_cli_guided_export_matches_studio COMMAND mg_studio_tests test_cli_guided_export)
+    set_tests_properties(backlog.cap_0173.ac07_cli_guided_export_matches_studio PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2213: the ledger name of the lock warning test (tests/gui/test_tempo_key_lock_warning.cpp, offscreen).
     add_test(NAME backlog.cap_0572.ac01_warn_tempo_key_edit_over_locks COMMAND mg_studio_tests test_tempo_key_lock_warning)
     set_tests_properties(backlog.cap_0572.ac01_warn_tempo_key_edit_over_locks PROPERTIES TIMEOUT 300 ENVIRONMENT
