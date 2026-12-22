@@ -5,18 +5,18 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create tests/accessibility_gate_ext.cmake and include it from tests/CMakeLists.txt next to the other core check includes
+- [X] T001 Create tests/accessibility_gate_ext.cmake and include it from tests/CMakeLists.txt next to the other core check includes
 
 ## Phase 2: Foundational
 
-- [ ] T002 Declare TabStop, UiaElement, A11yFinding, readingOrderUpMoves and uiaRuleFindings per contracts/a11y-rules.md in include/midigenesis/shell/a11y_rules.h and implement them in src/shell/a11y_rules.cpp (rules uia.bounds_empty, uia.bounds_outside_parent with 1 px tolerance and clipsChildren exemption, uia.name_whitespace, uia.name_length over 512, uia.help_equals_name)
+- [X] T002 Declare TabStop, UiaElement, A11yFinding, readingOrderUpMoves and uiaRuleFindings per contracts/a11y-rules.md in include/midigenesis/shell/a11y_rules.h and implement them in src/shell/a11y_rules.cpp (rules uia.bounds_empty, uia.bounds_outside_parent with 1 px tolerance and clipsChildren exemption, uia.name_whitespace, uia.name_length over 512, uia.help_equals_name)
 
 ## Phase 3: User Story 1 - canvas text contrast (P1)
 
 **Independent test**: backlog.r8_514.ac01, backlog.r8_514.ac01_planted.
 
-- [ ] T003 [US1] Declare CanvasTextRow, kCanvasTextMinContrast and canvasTextContrast in include/midigenesis/pianoroll/canvas_contrast.h; implement in src/pianoroll/canvas_contrast.cpp (ink = batch style fill; under = rectangles covering anchor + (1,1) in paint order, composited with blendOver from an opaque start)
-- [ ] T004 [US1] Write tests/core_standalone/a11y_gate_ext_check.cpp modes ac01 (labelled multi-track scene with context, active and selected notes, makeRenderTheme in light, dark, high-contrast; every text measured, all >= 4.5; a planted low-contrast text reported with its ratio) and ac01-planted (the passed state yields no canvas rows and misses the planted text), plus modes rules (readingOrderUpMoves and the 5 uia rules on planted trees) registered in tests/accessibility_gate_ext.cmake with pass patterns
+- [X] T003 [US1] Declare CanvasTextRow, kCanvasTextMinContrast and canvasTextContrast in include/midigenesis/pianoroll/canvas_contrast.h; implement in src/pianoroll/canvas_contrast.cpp (ink = batch style fill; under = rectangles covering anchor + (1,1) in paint order, composited with blendOver from an opaque start)
+- [X] T004 [US1] Write tests/core_standalone/a11y_gate_ext_check.cpp modes ac01 (labelled multi-track scene with context, active and selected notes, makeRenderTheme in light, dark, high-contrast; every text measured, all >= 4.5; a planted low-contrast text reported with its ratio) and ac01-planted (the passed state yields no canvas rows and misses the planted text), plus modes rules (readingOrderUpMoves and the 5 uia rules on planted trees) registered in tests/accessibility_gate_ext.cmake with pass patterns
 
 ## Phase 4: User Story 2 - panel reading order (P1)
 
