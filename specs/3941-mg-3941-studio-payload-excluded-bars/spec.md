@@ -8,6 +8,19 @@ lists the bars left out of the outbound context (core MG-2531: excluded_bars.h, 
 lists each excluded bar range with its reason | AC-2: the list matches the core excluded-bar result for the same request |
 AC-3: with no excluded bars the dialog says so; offscreen test. Studio only, sends nothing, no core change."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (lead's standing rule: recommended option taken, recorded here, reversible).
+
+- Q: Is the bar list part of the exact payload text that the inspector shows? → A: No; it is a separate section below
+  the payload text, which stays the rendering of exactly the bytes that would be sent.
+- Q: What happens when the host gives a listing but not the request's context to check it against? → A: The check
+  cannot pass, so the list is reported as not matching this request and Send is unavailable (fail closed).
+- Q: Where does the person see why Send is unavailable after a failed check? → A: In the section's message, and the
+  same text is the Send button's tooltip; the inspector's top line about the destination stays unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which bars stay on this computer before approving a send (Priority: P1)
@@ -93,9 +106,10 @@ fails; check the message and that Send is unavailable.
   sharing choices as the payload.
 - **FR-006**: Before showing a listing the inspector MUST cross-check it against the request's context with the core
   check; on a mismatch it MUST show "The list of bars left out does not match this request (<code>): nothing can be sent
-  from this preview." and make "Send this payload" unavailable.
+  from this preview." and make "Send this payload" unavailable, with that message as its tooltip. A listing given
+  without the request's context counts as a mismatch (the check cannot pass).
 - **FR-007**: When the listing cannot be made the inspector MUST show "The bars left out could not be listed: <reason>"
-  and make "Send this payload" unavailable.
+  and make "Send this payload" unavailable, with that message as its tooltip.
 - **FR-008**: Without a listing source the inspector MUST look and behave exactly as before (no section).
 - **FR-009**: The section MUST NOT contain notes, song or track names beyond the track references the request itself
   carries; it shows bar numbers, reasons and references only.
@@ -103,6 +117,8 @@ fails; check the message and that Send is unavailable.
   connection and change no byte of the payload.
 - **FR-011**: The section MUST be reachable by keyboard and named for assistive technology ("Bars left out of this
   request"), with the summary as its description.
+- **FR-012**: The section MUST be separate from the payload text; the payload text MUST stay exactly the rendering of
+  the bytes that would be sent.
 
 ### Key Entities
 
