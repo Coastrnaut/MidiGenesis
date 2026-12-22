@@ -438,6 +438,9 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         chain->audit_ = chain->ownAudit_.get();
     }
     chain->audit_->transcriptIncluded = chain->audit_->transcriptIncluded || o.auditTranscript;
+    // MG-2357: the run setup records what this chain enforces and sends, not what a caller says about it.
+    chain->audit_->declaredBudget = limits;
+    chain->audit_->declaredTemperature = o.local ? std::optional<double>(o.local->temperature) : std::nullopt;
     push(std::make_unique<RecordingProvider>(*cur, *chain->audit_, o.auditTranscript, policy), "audit");
     push(std::make_unique<ValidatingProvider>(*cur, isolation), "validation");
     chain->top_ = cur;

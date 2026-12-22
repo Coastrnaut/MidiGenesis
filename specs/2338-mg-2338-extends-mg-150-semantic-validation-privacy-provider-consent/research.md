@@ -28,8 +28,8 @@ receipts carry scores, not MGL; it would duplicate compile).
 ## R2 Tests the register may cite
 `governance.threat_model` accepts explicit `add_test(NAME ...)` names and QtTest stems `tests/unit/test_*.cpp`
 (threat_model.cpp header). Decision: T01 cites `backlog.r8_065.ac01`; T20 "Transactional MGL
-patches" cites `test_mgl_patch` and `test_mgl_transaction`; "MGL robustness fuzzing" cites `test_mgl_robustness` and
-`cli.r6_mgl_fuzz_modes` (tests/cli/CMakeLists.txt:1382).
+patches" cites the all-or-nothing slots of `test_mgl_transaction` and `test_mgl_patch`; "MGL robustness fuzzing" cites
+the adversarial and fuzz slots of `test_mgl_robustness` and `cli.r6_mgl_fuzz_modes`.
 
 ## R3 Planted faults
 - V1 `compileDocument` skips validateSemantics -> ac01 fails (MG-150 reverted) on every compile path.

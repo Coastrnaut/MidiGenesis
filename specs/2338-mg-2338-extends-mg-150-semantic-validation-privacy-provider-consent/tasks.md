@@ -25,7 +25,7 @@ Tests are requested (FR-008).
 
 ## Phase 3: User Story 2 - Register and guide report the truth (P1)
 
-- [ ] T005 [US2] In `docs/architecture/threat-register.json` reword the T01 mitigation to "MGL semantic validation of every model-authored MGL plan or patch before it reaches the score" and set it to `implemented` with test `backlog.r8_065.ac01`; set T20 "Transactional MGL patches" to `implemented` with `test_mgl_patch`, `test_mgl_transaction`, and "MGL robustness fuzzing" to `implemented` with `test_mgl_robustness`, `cli.r6_mgl_fuzz_modes`; remove their `feature` keys
+- [ ] T005 [US2] In `docs/architecture/threat-register.json` reword the T01 mitigation to "MGL semantic validation of every model-authored MGL plan or patch before it reaches the score" and set it to `implemented` with test `backlog.r8_065.ac01`; set T20 "Transactional MGL patches" to `implemented` with `test_mgl_transaction::atomicityAtEveryPosition`, `test_mgl_transaction::randomTransactionsProperty`, `test_mgl_patch::randomPatchProperty`, and "MGL robustness fuzzing" to `implemented` with `test_mgl_robustness::adversarialCasesFailBounded`, `test_mgl_robustness::textAndJsonFuzzCampaign`, `cli.r6_mgl_fuzz_modes`; remove their `feature` keys
 - [ ] T006 [US2] Regenerate `tests/resources/generated/engineering/security/threat-model.md` with `mg_repo_check threat-model --root <slot> --write`
 - [ ] T007 [US2] Update `docs/guides/privacy-security.md` (the "Open threats" paragraph at line 399 and the "Threat model alignment" table rows for T01 and T20) to name them as mitigated, citing only register tests of each threat
 

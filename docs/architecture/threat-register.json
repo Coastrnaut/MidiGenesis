@@ -20,7 +20,7 @@
      "likelihood": "high", "impact": "medium",
      "mitigations": [
        {"description": "Prompt compiler maps text to a bounded typed request; unknown content cannot widen it", "status": "implemented", "tests": ["test_ai::promptCompiler", "test_security::requestAndPlanFuzz"]},
-       {"description": "MGL semantic validation of every model-authored change before it reaches the score", "status": "planned", "feature": "MG-150"}]},
+       {"description": "MGL semantic validation of every model-authored MGL plan or patch before it reaches the score", "status": "implemented", "tests": ["backlog.r8_065.ac01"]}]},
     {"id": "T02", "category": "T", "area": "model-output", "asset": "song state", "entry_point": "local or remote model response",
      "threat": "Malformed or hostile model output corrupts the song or bypasses track/note locks",
      "likelihood": "high", "impact": "high",
@@ -133,8 +133,8 @@
      "threat": "Hostile MGL input crashes the compiler or applies a partial patch",
      "likelihood": "medium", "impact": "medium",
      "mitigations": [
-       {"description": "Transactional MGL patches", "status": "planned", "feature": "MG-159"},
-       {"description": "MGL robustness fuzzing", "status": "planned", "feature": "MG-166"}]},
+       {"description": "Transactional MGL patches", "status": "implemented", "tests": ["test_mgl_transaction::atomicityAtEveryPosition", "test_mgl_transaction::randomTransactionsProperty", "test_mgl_patch::randomPatchProperty"]},
+       {"description": "MGL robustness fuzzing", "status": "implemented", "tests": ["test_mgl_robustness::adversarialCasesFailBounded", "test_mgl_robustness::textAndJsonFuzzCampaign", "cli.r6_mgl_fuzz_modes"]}]},
     {"id": "T21", "category": "T", "area": "supply-chain", "asset": "shipped product", "entry_point": "third-party components and model files",
      "threat": "Unlisted or incompatibly licensed components, or removed neural runtimes, re-enter the build",
      "likelihood": "low", "impact": "medium",

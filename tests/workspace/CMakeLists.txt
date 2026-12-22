@@ -305,6 +305,12 @@ target_link_libraries(provider_ops_check PRIVATE mg_core)
 mg_apply_flags(provider_ops_check)
 add_test(NAME core.provider_ops COMMAND mg_core_tests provider_ops_check)
 set_tests_properties(core.provider_ops PROPERTIES PASS_REGULAR_EXPRESSION "provider_ops_check: OK")
+# MG-2357: the run setup of an audit, and two runs compared only under one task contract (scripted providers).
+mg_test_program(mg_core_tests run_setup_compare_check core_standalone/run_setup_compare_check.cpp)
+target_link_libraries(run_setup_compare_check PRIVATE mg_core)
+mg_apply_flags(run_setup_compare_check)
+add_test(NAME backlog.r8_084.ac01 COMMAND mg_core_tests run_setup_compare_check core)
+set_tests_properties(backlog.r8_084.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "run_setup_compare_check core: OK" TIMEOUT 300)
 
 # MG-298: Qt-free cloud integration regression check (smoke evidence classifier over the committed manifest and the
 # real MG-128/MG-181 evidence, MCP refusals, scripted decorator chain), every preset incl. core-only. Reads files only.

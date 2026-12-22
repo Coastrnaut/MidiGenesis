@@ -69,6 +69,17 @@
         }
       ]
     },
+    "audit compare": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_audit.cpp",
+          "calls": [
+            "ai::compareAudits("
+          ]
+        }
+      ]
+    },
     "audit export": {
       "kind": "cli_only",
       "cli": [

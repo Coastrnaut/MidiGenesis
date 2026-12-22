@@ -233,7 +233,7 @@ Result<ProviderAttemptRecord> ProviderBudgetLedger::reserve(const ReservationReq
     StoreTransaction& t = *tx.value();
     auto judged = judge(t, r);
     if (!judged.ok()) return judged.error();
-    if (!judged->verdict.admitted) return fail<T>(judged->verdict.code, judged->verdict.message);
+    if (!judged->verdict.admitted) return Error{judged->verdict.code, judged->verdict.message};
     const std::optional<ProviderBudgetRecord>& roleBudget = judged->roleBudget;
     auto id = ids_->next<IdKind::ProviderAttempt>();
     if (!id.ok()) return id.error();
