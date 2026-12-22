@@ -13,7 +13,7 @@ MG-488, MG-660, MG-1080."
 
 **Depends on**: MG-1319 (the per-call `price` block of `studio role run --dry-run`). Built on the same branch, after it.
 
-**Context**: MG-1319 prices one provider call. A role run may make up to `max_turns` provider calls (2..8, default 4),
+**Context**: MG-1319 prices one provider call. A role run may make up to `max_turns` + 1 provider calls (max turns 2..8, default 4; the last is the turn without tools),
 each with the role's maximum output. The system must state the worst case of the whole run from those role limits, and
 must state plainly which parts are a true upper bound (output tokens, and the cost of output) and which are only an
 estimate (input tokens of later turns grow with tool results). The "upper-bound line" is that statement; it is always
