@@ -98,9 +98,11 @@ listed as waiting, can still be approved or rejected, and no further role runs.
 - No staged change in one of the runs: the report says which run staged nothing; no verdict.
 - The report always names each arm's own changed bars beside the compared union range.
 - Accepted changes that touch different bar ranges: the union range is compared and both ranges are named.
-- Cancel while roles are still to run: the provider request of the second role is held until Cancel is pressed; the roles
-  after it never run, nothing is sent after the cancel, and what was staged before stays pending and decidable (the
-  in-flight request itself is MG-832's).
+- Cancel while roles are still to run: the provider request of the last provider role (the independent critic) is held
+  until Cancel is pressed; the roles after it never run, nothing is sent after the cancel, nothing is applied and the
+  status claims no staged changes. The coordinator stages role proposals only at its review step, so nothing is staged
+  yet at that point; staged changes staying pending and decidable is the idle cancel of US3 (the in-flight request
+  itself is MG-832's).
 
 ## Requirements *(mandatory)*
 

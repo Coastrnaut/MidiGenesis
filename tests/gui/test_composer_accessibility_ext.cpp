@@ -11,6 +11,7 @@
 #include <QAccessible>
 #include <QDockWidget>
 #include <QLabel>
+#include <QPushButton>
 #include <QStatusBar>
 #include <QTabBar>
 #include <QTabWidget>
@@ -467,6 +468,8 @@ void TestComposerAccessibilityExt::approvalAndNarrowTabs() {
         settle();
         auto* list = inbox->findChild<QTreeWidget*>(QStringLiteral("approvalInboxList"));
         QVERIFY(list && list->isVisible());
+        w.activateWindow();  // the floated composer dock above took the activation
+        QVERIFY(QTest::qWaitForWindowActive(&w, 5000));
         list->setFocus(Qt::TabFocusReason);
         settle();
         QTest::keyClick(list, Qt::Key_Home);
@@ -474,6 +477,10 @@ void TestComposerAccessibilityExt::approvalAndNarrowTabs() {
         QTest::keyClick(list, Qt::Key_Up);
         settle();
         QVERIFY2(list->currentItem() != nullptr, "no inbox row selected by keyboard");
+        auto* approve = inbox->findChild<QPushButton*>(QStringLiteral("approvalInboxApprove"));
+        QVERIFY(approve && approve->isEnabled());
+        qInfo().noquote() << "before Alt+A: focus" << (QApplication::focusWidget() ? QApplication::focusWidget()->objectName() : QStringLiteral("none"))
+                          << "| active window" << (QApplication::activeWindow() == &w) << "| inboxes in the window" << w.findChildren<ApprovalInboxPanel*>().size();
         const std::size_t from = w.alertCenter()->history().size();
         QTest::keyClick(list, Qt::Key_A, Qt::AltModifier);
         settle();
