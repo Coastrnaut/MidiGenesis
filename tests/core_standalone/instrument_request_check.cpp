@@ -85,7 +85,6 @@ MG_TEST_MAIN(instrument_request_check) {
     }
     {
         const Made m = make("Driving Electric-Bass groove with a French Horn lead");
-        for (const auto& e : m.entries) std::printf("entry: %s\n", ai::instrumentEntryLine(e).c_str());
         const auto* bass = entryFor(m.entries, "Electric-Bass");
         const auto* horn = entryFor(m.entries, "French Horn");
         check(bass && bass->request.role == TrackRole::Bass && bass->realised, "Electric-Bass (any case, hyphen) realised on the bass");

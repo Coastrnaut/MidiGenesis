@@ -102,7 +102,6 @@ int realisationStage() {
     FindingRequest planned;
     planned.tempo = 100;
     const auto& t2 = of(stagedFindings(asked, planned, triadSong(0, 4, 7, 100)), "tempo");
-    std::fprintf(stderr, "%s\n", t2.text().c_str());
     CHECK(t2.findings.size() == 1 && t2.findings[0].stage == FindingStage::Parse && t2.findings[0].expected == "90 BPM");
     return 0;
 }
@@ -110,7 +109,6 @@ int realisationStage() {
 int coincidentalDefault() {
     const Composition c = triadSong(0, 4, 7);  // C E G
     const auto& k = of(stagedFindings(FindingRequest{}, keyOnly(0, "major"), c), "key");
-    std::fprintf(stderr, "%s\n", k.text().c_str());
     CHECK(k.label == "coincidental default" && k.findings.empty() && k.asked.empty());
     CHECK(k.text() == "key: coincidental default (unknown from the brief; planned C major, realised C major)");
     CHECK(honouredWhenNotesMatch(true) && k.label != "honoured");  // planted: a matching default called honoured
