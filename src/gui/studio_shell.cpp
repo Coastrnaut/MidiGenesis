@@ -1041,6 +1041,7 @@ void StudioShell::buildShellDocks() {
     if (auto* jobs = w_->findChild<QDockWidget*>(QStringLiteral("dockJobs"))) w_->tabifyDockWidget(jobs, d);
     // MG-481: the Roles dock (role views of the open song workspace), opened from View > Roles.
     roleViews_ = new RoleViewsHost(w_->document(), w_->providerProfiles(), w_);
+    roleViews_->setProfileSource([w = w_] { return w->providerProfiles(); });  // MG-2523
     d = shellDock(w_, roleViews_, tr("Roles"), "dockRoles", Qt::RightDockWidgetArea);
     if (chords) w_->tabifyDockWidget(chords, d);
     // MG-596: the four built panels that no menu reached are hosted on their catalogue pages (Edit: region locks;

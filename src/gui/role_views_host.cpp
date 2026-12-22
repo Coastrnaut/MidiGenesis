@@ -61,6 +61,11 @@ RoleViewsHost::RoleViewsHost(StudioDocument* doc, ai::ProviderProfileRegistry re
 
 RoleViewsHost::~RoleViewsHost() { clearViews(); }
 
+void RoleViewsHost::setProfileSource(std::function<ai::ProviderProfileRegistry()> source) {
+    profileSource_ = std::move(source);
+    if (sessions_) buildViews();
+}
+
 void RoleViewsHost::clearViews() {
     while (tabs_ && tabs_->count() > 0) {
         QWidget* w = tabs_->widget(0);
@@ -112,7 +117,9 @@ void RoleViewsHost::buildViews() {
     // Song-wide views first; they do not depend on the chosen session (the MG-467..469 views keep their own source
     // and session choice over the same song workspace).
     add(new RoleCatalogPanel(doc_, tabs_), "catalog", tr("Catalog"));
-    add(new RoleTaskCardsPanel(doc_, tabs_), "cards", tr("Task cards"));
+    auto* cards = new RoleTaskCardsPanel(doc_, tabs_);
+    cards->setProfileSource([this] { return profileSource_ ? profileSource_() : registry_; });  // MG-2523
+    add(cards, "cards", tr("Task cards"));
     add(new ProgressMapPanel(doc_, tabs_), "progress", tr("Progress map"));
     add(new AgentFiltersPanel(*sessions_, &registry_, tabs_), "filters", tr("Filters"));
     add(new RoleConfigPanel(*song, *sessions_, registry_, ai::ConsentPolicy{}, tabs_), "settings", tr("Role settings"));

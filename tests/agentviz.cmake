@@ -14,6 +14,12 @@ target_link_libraries(agentviz_task_cards_check PRIVATE mg_core)
 mg_apply_flags(agentviz_task_cards_check)
 add_test(NAME core.agentviz_task_cards COMMAND mg_core_tests agentviz_task_cards_check)
 set_tests_properties(core.agentviz_task_cards PROPERTIES PASS_REGULAR_EXPRESSION "agentviz_task_cards_check: OK" TIMEOUT 300)
+# MG-2523 (R8-250): the task card names the configured provider profile.
+mg_test_program(mg_core_tests task_card_profile_name_check core_standalone/task_card_profile_name_check.cpp)
+target_link_libraries(task_card_profile_name_check PRIVATE mg_core)
+mg_apply_flags(task_card_profile_name_check)
+add_test(NAME backlog.r8_250.ac01 COMMAND mg_core_tests task_card_profile_name_check)
+set_tests_properties(backlog.r8_250.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "task_card_profile_name_check: OK" TIMEOUT 300)
 
 # MG-469: progress map (statuses from stored tasks and approval moves, independent oracle, no percent, zero writes).
 mg_test_program(mg_core_tests agentviz_progress_map_check core_standalone/agentviz_progress_map_check.cpp)

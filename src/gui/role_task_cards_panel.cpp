@@ -79,6 +79,11 @@ RoleTaskCardsPanel::RoleTaskCardsPanel(StudioDocument* doc, QWidget* parent) : Q
     exposeLabelTextTree(this);
 }
 
+void RoleTaskCardsPanel::setProfileSource(std::function<ai::ProviderProfileRegistry()> source) {
+    profiles_ = std::move(source);
+    refresh();
+}
+
 void RoleTaskCardsPanel::refresh() {
     std::optional<ws::SessionId> keep;
     if (const int i = session_->currentIndex(); i >= 0 && i < static_cast<int>(sessions_.size())) keep = sessions_[static_cast<std::size_t>(i)];
@@ -108,7 +113,8 @@ void RoleTaskCardsPanel::refresh() {
     session_->setCurrentIndex(pick);
     updating_ = false;
     if (svc && pick >= 0) {
-        auto loaded = orch::roleTaskCardsFor(*svc, sessions_[static_cast<std::size_t>(pick)]);
+        const std::optional<ai::ProviderProfileRegistry> configured = profiles_ ? std::optional(profiles_()) : std::nullopt;
+        auto loaded = orch::roleTaskCardsFor(*svc, sessions_[static_cast<std::size_t>(pick)], configured ? &*configured : nullptr);
         if (loaded.ok())
             set_ = std::move(loaded).value();
         else
