@@ -31,9 +31,11 @@ one track; record roles ["melody", "arranger"], person true.
   backlog.cap_0227.ac03_phrase_links_source_roles"): `Song` with two parts; agent commits on bars 3-4 of the bass by
   `ws::Actor::agent("melody")`, `"arranger"`, `"melody"` (ChangeKind::AgentPatch, as in `lineage()` lines 62-73), then a
   person's `song.edit`; `studio song lineage --track <bass> --bars 3-4` result `authors.roles == ["melody","arranger"]`,
-  `person == true`, `import == false`; a person-only phrase (bars 9-10) has `roles == []`; a phrase changed through
-  `ws::reimportMidi` (author "import", if the helper exists; else `ws::Actor` user with author `kImportAuthor` via the
-  re-import path) has `import == true, person == false`; `verifyPhraseLineage` refuses a record with `authors.roles`
+  `person == true`, `import == false`; a person-only phrase (bars 9-10) has `roles == []`; a phrase changed only through
+  `ws::reimportMidi(svc, path, "main", ws::Actor::user())` (include/midigenesis/workspace/midi_reimport.h:36; the version's
+  author is "import") has `import == true, person == false`; an open record (one version damaged with
+  `store->corruptBlobForTest`, as in `lineage()` lines 198-207, an agent "melody" version newer than the damaged one) names
+  only "melody"; `verifyPhraseLineage` refuses a record with `authors.roles`
   reversed (code lineage.roles); usage line and dispatch updated
 - [ ] T005 [US1] tests/cli/studio/reports/reports.cmake after line 28: `mg_reports_test(backlog.cap_0227.ac03_phrase_links_source_roles
   song_lineage_check roles)`
