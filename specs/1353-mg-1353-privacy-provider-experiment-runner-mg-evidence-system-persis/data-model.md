@@ -52,5 +52,5 @@ same key to another lane is refused.
 ## State transitions of one cell
 
 not started → (record) ok | failed (done) ; → spend_refusal → (rerun on next key) attempt N+1 → … ; spend_refusal twice
-→ double_halt (reported); rate_limit → same key later (no rerun spec; resume lists `rerun` on the same key);
+→ double_halt (reported); rate_limit → `retry_same_key` (no rerun spec, no key switch);
 uncertain → done as failed (never resent automatically).

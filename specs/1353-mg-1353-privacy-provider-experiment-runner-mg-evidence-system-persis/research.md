@@ -24,7 +24,8 @@
 - Decision: `record` appends `cell_outcome cell=<id> attempt=<n> rc=<n> tokens=<n> outcome=<class>` to the lane log;
   the streak is the number of trailing `cell_outcome` lines with `rc=3 tokens=0` after the last `streak_clear` line.
   Reaching the limit (default 3, `--streak-limit 1..20`) appends `lane_stop reason=zero_token_streak count=<n>` and
-  exits 5; `resume` and `rerun` refuse while the last of `lane_stop`/`streak_clear` is a `lane_stop`.
+  exits 5; `resume` and `rerun` refuse while the last of `lane_stop`/`streak_clear` is a `lane_stop`, and also count
+  the trailing streak themselves (`--streak-limit`, default 3) so a driver that skipped the stop line is still stopped.
 - Rationale: the lane log is already the per-lane ordered record (MG-1220 reads `spend_refusal`/`rate_limit` lines);
   cross-cell order lives only there.
 - Alternatives: per-cell counts (miss a streak spread over cells).

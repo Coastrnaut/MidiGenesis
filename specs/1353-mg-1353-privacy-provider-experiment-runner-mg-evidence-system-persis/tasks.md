@@ -29,7 +29,7 @@ paid lane, mg_real_run, a CLI or a provider.
 
 **Goal**: resume never treats a refused cell as done. **Independent test**: ac02.
 
-- [ ] T008 [US2] Implement `lane-cell resume` in tools/evidence/lane_cell.cpp: `--plan` array of `{"cell_id"}` in plan order; refuse 7 `lane_stopped`; per cell the highest-attempt outcome record → `run` | `rerun` (+ `next_attempt`) | `retry_same_key` | `double_halt` (via `ledger::doubleHalts` over the attempt ledger) | `done` (ok, failed, uncertain); text and `--json` output
+- [ ] T008 [US2] Implement `lane-cell resume` in tools/evidence/lane_cell.cpp: `--plan` array of `{"cell_id"}` in plan order; refuse 7 `lane_stopped` (last `lane_stop` after the last `streak_clear`, or a trailing zero-token streak reaching `--streak-limit` 1..20, default 3); per cell the highest-attempt outcome record → `run` | `rerun` (+ `next_attempt`) | `retry_same_key` | `double_halt` (via `ledger::doubleHalts` over the attempt ledger) | `done` (ok, failed, uncertain); text and `--json` output
 - [ ] T009 [US2] ac02 in tests/evidence/lane_cell/lane_cell.cmake: cells ok / credit-refused / not started → exactly 2 listed (`rerun` attempt 2, `run`), ok cell `done`; a planted ledger with two spend refusals of one cell lists `double_halt`
 
 ## Phase 5: User Story 3 - same cell on the next key (P1)
@@ -44,14 +44,14 @@ paid lane, mg_real_run, a CLI or a provider.
 **Goal**: AC-5. **Independent test**: ac05.
 
 - [ ] T012 [US4] In `lane-cell record` (tools/evidence/lane_cell.cpp) count trailing `cell_outcome` lines with `rc=3 tokens=0` after the last `streak_clear`; `--streak-limit` 1..20 (default 3; else 2 usage); on reaching it append `lane_stop reason=zero_token_streak count=<n>` and exit 5 `zero_token_streak` (records kept); implement `lane-cell streak-clear --lane-log FILE --reason CODE` (CODE 1..40 of a-z0-9_; 7 `not_stopped` when not stopped)
-- [ ] T013 [US4] ac05 in tests/evidence/lane_cell/lane_cell.cmake: three zero-token rc 3 attempts on three cells → third exits 5; an ok in between resets; resume and rerun refuse until streak-clear; a planted lane log where the stop line is missing after three zero-token lines is reported by resume as stopped=no (shows the step cannot be skipped silently: record is the only writer of lane_stop)
+- [ ] T013 [US4] ac05 in tests/evidence/lane_cell/lane_cell.cmake: three zero-token rc 3 attempts on three cells → third exits 5; an ok in between resets; resume and rerun refuse until streak-clear; planted fault "stop step skipped": a lane log with three zero-token `cell_outcome` lines and no `lane_stop` line still makes resume and rerun exit 7 `lane_stopped`
 
 ## Phase 7: User Story 5 - fence a key to one lane (P2)
 
 **Goal**: AC-4. **Independent test**: ac04.
 
-- [ ] T014 [US5] Implement `lane-cell fence` and `lane-cell fence-check` in tools/evidence/lane_cell.cpp per contracts/lane-cell.md: lane-keys.json validation (unique lanes, a key in at most one lane, a ledger label in at most one lane → 7 `two_writers`), `key_not_in_lane`, `fenced_elsewhere`, same-lane re-fence no-op; one `mg.evidence.key_fence/1` line (reason ≤ 200 chars, one line) + one `key_fence` lane-log line; fence-check reads each `--ledger LABEL=FILE` as plain JSON (`format` `mg.keyring_ledger/1`, `keys[].label`, `keys[].removed`), never writes it, refuses `fenced_key_live`, `unknown_ledger`
-- [ ] T015 [US5] ac04 in tests/evidence/lane_cell/lane_cell.cmake: fence key-4 to P1 (one fence line, one lane-log line); fence-check with ledger-frozen-live.json → 7 `fenced_key_live` naming `frozen` and `key-4`; with lane-keys-two-writers.json → 7 `two_writers`; with ledger-frozen-removed.json → `fence check: OK`; the ledger files' sha256 unchanged
+- [ ] T014 [US5] Implement `lane-cell fence` and `lane-cell fence-check` in tools/evidence/lane_cell.cpp per contracts/lane-cell.md: lane-keys.json validation (unique lanes, a key in at most one lane, a ledger label in at most one lane → 7 `two_writers`), `key_not_in_lane`, `fenced_elsewhere`, same-lane re-fence no-op; one `mg.evidence.key_fence/1` line (reason ≤ 200 chars, one line) + one `key_fence` lane-log line; fence-check reads each `--ledger LABEL=FILE` as plain JSON (`format` `mg.keyring_ledger/1`, `keys[].label`, `keys[].removed`), never writes it, refuses `fenced_key_live`, `unfenced_shared_key` (a key without a fence live in two ledgers), `unknown_ledger`
+- [ ] T015 [US5] ac04 in tests/evidence/lane_cell/lane_cell.cmake: fence key-4 to P1 (one fence line, one lane-log line); fence-check with ledger-frozen-live.json → 7 `fenced_key_live` naming `frozen` and `key-4`; with lane-keys-two-writers.json → 7 `two_writers`; planted "fence step skipped": no fence line and key-4 live in both ledger-frozen-live.json and the P1 ledger → 7 `unfenced_shared_key`; with ledger-frozen-removed.json → `fence check: OK`; the ledger files' sha256 unchanged
 
 ## Phase 8: User Story 6 - mocked 400 in the post-run sweep (P2)
 

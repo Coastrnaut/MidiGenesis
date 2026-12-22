@@ -241,9 +241,11 @@ attempt is recorded ok; the attempt-1 record is unchanged at the end.
   limit, for no next key, for a key fenced to another lane and while a zero-token streak stop holds.
 - **FR-007**: Recording MUST count consecutive attempts of a lane with exit code 3 and zero tokens; when the count
   reaches the limit (default 3, operator option 1..20) the command MUST exit with the stop code; resume and rerun MUST
-  refuse until the operator logs a streak clear with a reason.
+  refuse until the operator logs a streak clear with a reason; resume and rerun count the streak themselves, so a
+  missing stop line never lets the lane go on.
 - **FR-008**: One fence command MUST record that a key label belongs to one lane and one ledger, and log it in the lane
-  log; the fence check MUST refuse a fenced key that is live in another ledger and a ledger named by two lanes.
+  log; the fence check MUST refuse a fenced key that is live in another ledger, a key live in two ledgers with no fence
+  (one writer per key) and a ledger named by two lanes.
 - **FR-009**: Every command MUST read and write only the files named or the lane's run folder, start no program, read
   no credential or environment variable, open no connection and never change the key ring's spend ledger.
 - **FR-010**: Records MUST hold labels, codes, counts and hashes only: no prompt, answer, failure message, request id,
@@ -268,11 +270,13 @@ attempt is recorded ok; the attempt-1 record is unchanged at the end.
   record is byte-identical to the one first written; a third write of attempt 1 is refused with nothing changed.
 - **SC-002**: On a planted lane of 3 cells (ok, credit-refused, not started), resume lists exactly 2 cells, the refused
   one with attempt 2.
-- **SC-003**: The rerun of a refused cell differs from the cell in exactly 2 fields (attempt and key label); a rate-limit
+- **SC-003**: Of the cell's own fields, the rerun of a refused cell changes exactly 2 (attempt and key label; it adds
+  only the rerun-of-attempt number and the earlier outcome's hash and stays on the API backend); a rate-limit
   stop, a last-key refusal and a fenced key are each refused.
 - **SC-004**: A third consecutive zero-token exit-3 attempt returns the stop code in 1 of 1 planted runs; an interleaved
   `ok` resets the count.
-- **SC-005**: The fence check refuses both planted faults (fenced key live elsewhere, two writers on one ledger) and
+- **SC-005**: The fence check refuses all three planted faults (fenced key live elsewhere, key live in two ledgers with
+  the fence step skipped, two writers on one ledger) and
   passes the fixed setup.
 - **SC-006**: The mocked-400 sweep ends with 2 outcome records and 2 ledger lines for the cell; tests make 0 outbound
   connections and start 0 provider processes.
