@@ -18,11 +18,26 @@ using R = Result<StoredCandidate>;
 
 Error fail(std::string code, std::string message) { return Error{std::move(code), std::move(message)}; }
 
+bool lowerHex(std::string_view s, std::size_t n) {
+    if (s.size() != n) return false;
+    for (char c : s)
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return false;
+    return true;
+}
+
+// MG-2518.
+bool validHandoffStamp(const HandoffStamp& h) {
+    return h.approval.size() == 19 && h.approval.rfind("ha_", 0) == 0 && lowerHex(std::string_view(h.approval).substr(3), 16) &&
+           h.assignmentVersion >= 1 && lowerHex(h.scopeSha256, 64);
+}
+
 Status checkProvenance(const CandidateProvenance& p) {
     if (p.role.empty() || p.role.size() > 32) return Status::fail("cand.provenance", "a role label has 1..32 bytes");
     if (p.providerProfile.empty() || p.providerProfile.size() > 64)
         return Status::fail("cand.provenance", "a provider profile label has 1..64 bytes");
     if (p.model.size() > kMaxCandidateModelBytes || p.servedModel.size() > kMaxCandidateModelBytes) return Status::fail("cand.provenance", "a model label has at most 128 bytes");
+    if (p.handoff && !validHandoffStamp(*p.handoff))
+        return Status::fail("cand.provenance", "a handoff stamp names an approval 'ha_' + 16 lowercase hex, an assignment version >= 1 and a 64 lowercase hex scope hash");
     return okStatus();
 }
 
@@ -143,6 +158,13 @@ Json candidateRecordToJson(const CandidateRecord& r) {
     p["model"] = Json(r.provenance.model);
     p["mock"] = Json(r.provenance.mock);
     if (!r.provenance.servedModel.empty()) p["servedModel"] = Json(r.provenance.servedModel);  // MG-3798: earlier records keep their bytes
+    if (r.provenance.handoff) {  // MG-2518: only when set, so earlier records keep their bytes
+        Json h = Json::object();
+        h["approval"] = Json(r.provenance.handoff->approval);
+        h["assignment_version"] = Json(static_cast<std::int64_t>(r.provenance.handoff->assignmentVersion));
+        h["scope_sha256"] = Json(r.provenance.handoff->scopeSha256);
+        p["handoff"] = h;
+    }
     Json fp = Json::array();
     for (const auto& d : r.evaluation.footprint) fp.push(Json(d));
     Json metrics = Json::object();
@@ -188,6 +210,17 @@ Result<CandidateRecord> candidateRecordFromJson(const Json& j) {
     if (!p.isObject() || !p["role"].isString() || !p["providerProfile"].isString() || !p["model"].isString() || !p["mock"].isBool())
         return bad("provenance");
     r.provenance = CandidateProvenance{p["role"].asString(), p["providerProfile"].asString(), p["model"].asString(), p["mock"].asBool(), p["servedModel"].asString()};
+    if (p["handoff"].isObject()) {
+        const auto& h = p["handoff"];
+        if (!h["approval"].isString() || !h["assignment_version"].isNumber() || !h["scope_sha256"].isString()) return bad("provenance.handoff");
+        const auto v = h["assignment_version"].asInt();
+        if (v < 1 || v > 0xFFFFFFFFLL) return bad("provenance.handoff");
+        HandoffStamp stamp{h["approval"].asString(), static_cast<std::uint32_t>(v), h["scope_sha256"].asString()};
+        if (!validHandoffStamp(stamp)) return bad("provenance.handoff");
+        r.provenance.handoff = stamp;
+    } else if (!p["handoff"].isNull()) {
+        return bad("provenance.handoff");
+    }
     for (const char* k : {"baseToken", "candidateBranch", "candidateHash", "resultHash", "patchHash"})
         if (!j[k].isString() || j[k].asString().empty()) return bad(k);
     r.baseToken = j["baseToken"].asString();
