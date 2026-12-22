@@ -1329,7 +1329,7 @@ them is counted as zero, as a pass or as "no effect".
 | E31 | not estimable | The registered link detector is not in the build | result `1de460ed` |
 | E35 | not estimable | Incomplete census: `song.propose_change` was not tested on the in-app path. For the other 96 of 97 tools (26,400 inputs on the two paths) no invalid input was accepted (described only) | result `c100dc4e` |
 | E46 | not estimable | Void by its own rule: stages of the timing benchmark failed, so no slope was fitted | result `f565fd60` |
-| E51 | not estimable | The control that should fail fell inside the passing range on all 9 rules, so agreement with it says nothing | result `11c76f3a` |
+| E51 | not estimable | The control that should fail fell inside the passing range on all 9 rules, so agreement with it says nothing. Cause found on 2026-12-22: the analysis counted none of the 240 passages per rule built to catch false alarms (Section 8.2) | result `11c76f3a` |
 
 *Parts of entries with no result.* The recorded-corpus parts of E02 (strata S1 and S2), E04 (regenerated negative
 source), E07, E29 and E59 are not estimable, and E48's stored-critique part was not run (item 42). In E31, arms B
@@ -1829,8 +1829,10 @@ Beyond the threats above (full list of the earlier limitations in technical repo
     (d) Some entries reached less than planned: E49 counted 40,010 of 80,000 cases, E39 covered 5 of 17 contrasts (8
     expected), E46's benchmark stages failed, and E52 had 10 clusters where its method needs 12. E65 covered 56
     presets where its registration says 23.
-    (e) E51's deliberately weak checker passed on all 9 rules, so the agreement test could not fail. Its count of
-    undetermined cases was not written.
+    (e) E51's deliberately weak checker passed on all 9 rules, so the agreement test could not fail. The cause, found
+    on 2026-12-22, is a fault in our analysis: it looked for the label "negative", while the 240 passages per rule built
+    to catch false alarms are labelled "hard_negative", so it counted none of them. The outcome stays not estimable.
+    A corrected analysis would be a new, exploratory entry. E51's count of undetermined cases was not written.
     (f) Recorded source files were missing: four entries had no result and parts of six more were not estimable or
     not run (item 42).
     (g) E15's evidence bundle could not be written because of its size, and engineering load overlapped its last

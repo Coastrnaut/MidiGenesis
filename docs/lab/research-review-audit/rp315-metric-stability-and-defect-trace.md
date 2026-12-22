@@ -143,3 +143,11 @@ A changed metric formula needs a new metric version, because recorded results us
 - 73 further E41 pairs were never checked by the tool (`E-41/result.json`, `unchecked`), 44 of them because it
   cannot reorder sections.
 - The Linux and macOS repeats of these entries were not read.
+
+## Research lead rulings, 2026-12-22
+
+- **Bounds:** 0.2 times the between-song spread is accepted as an exploratory default. It was chosen after the data were seen, so it
+  may not support a pass in a study of record. That needs bounds fixed before the run.
+- **No bound for some metrics:** the 5 metrics with no spread and the 11 with fewer than 20 songs get no bound and read "not estimable".
+- **E51:** the label fault was checked in the code (e51.cpp:482 against validity.py:1466) and is stated in the paper. The recorded outcome stays.
+  A corrected analysis is a new, exploratory entry, run only after engineering fixes all four points in the table above.
