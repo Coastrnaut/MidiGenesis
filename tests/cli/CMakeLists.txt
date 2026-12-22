@@ -624,6 +624,10 @@ mg_r7_converted_test(
     ALLOW_LINKS
     FIXTURES "${MG_FIXTURE_DIR}/r6_export"
     OLD_HARNESS tests/scripts/r6_export_report_check.py)
+# MG-2991 FR-008: `midigenesis export --roundtrip-report` writes roundtrip_report.json and prints its summary.
+add_test(NAME cli.export_roundtrip_report COMMAND mg_core_tests mg2991_roundtrip_report_check cli $<TARGET_FILE:midigenesis>
+         "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${CMAKE_CURRENT_BINARY_DIR}/export_roundtrip_report")
+set_tests_properties(cli.export_roundtrip_report PROPERTIES PASS_REGULAR_EXPRESSION "mg2991_roundtrip_report_check cli: OK" TIMEOUT 300)
 add_test(NAME cli.r6_export_report COMMAND mg_core_tests r6_export_report_check
          $<TARGET_FILE:midigenesis> "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${MG_FIXTURE_DIR}/r6_export/planted.export_report.json"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_export_report")

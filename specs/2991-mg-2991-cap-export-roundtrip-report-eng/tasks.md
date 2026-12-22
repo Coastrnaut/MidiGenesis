@@ -31,4 +31,4 @@ T001 -> T002 -> T003 -> T004 -> T005; T006 after T003; T007 -> T008; T009, T010 
 
 ## Phase 6: Convergence
 
-- [ ] T011 Add a CLI test `cli.export_roundtrip_report` running `midigenesis export` with `--roundtrip-report` on the planted fixture, expecting the `round-trip:` summary line and the roundtrip_report.json file, in tests/cli/CMakeLists.txt per FR-008 (partial)
+- [X] T011 Add a CLI test `cli.export_roundtrip_report` running `midigenesis export` with `--roundtrip-report` on the planted fixture, expecting the `round-trip:` summary line and the roundtrip_report.json file, in tests/cli/CMakeLists.txt per FR-008 (partial)

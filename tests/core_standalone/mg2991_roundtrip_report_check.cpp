@@ -7,6 +7,7 @@
 #include "mg_test_main.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -170,17 +171,50 @@ int ac1() {
 }
 }  // namespace
 
+// FR-008: `midigenesis export SONG --dir D --name N --no-audio --roundtrip-report` writes the report and prints its
+// summary; without the option neither the file nor the line appears.
+int cli(const std::string& exe, const std::string& song, const std::filesystem::path& work) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    fs::remove_all(work, ec);
+    fs::create_directories(work, ec);
+    auto runExport = [&](const std::string& name, bool option) {
+        const fs::path log = work / (name + ".log");
+        std::string cmd = "\"" + exe + "\" export \"" + song + "\" --dir \"" + work.string() + "\" --name " + name + " --no-audio" +
+                          (option ? " --roundtrip-report" : "") + " > \"" + log.string() + "\" 2>&1";
+#ifdef _WIN32
+        cmd = "\"" + cmd + "\"";
+#endif
+        const int rc = std::system(cmd.c_str());
+        std::ifstream in(log, std::ios::binary);
+        return std::make_pair(rc, std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()));
+    };
+    const auto with = runExport("with", true);
+    check(with.first == 0, "export with --roundtrip-report exits 0");
+    check(with.second.find("round-trip: score intent ") != std::string::npos, "the round-trip summary is printed");
+    check(fs::exists(work / "with" / "roundtrip_report.json"), "roundtrip_report.json is written");
+    const auto without = runExport("without", false);
+    check(without.first == 0, "export without the option exits 0");
+    check(without.second.find("round-trip:") == std::string::npos && !fs::exists(work / "without" / "roundtrip_report.json"),
+          "without the option no report and no summary");
+    return 0;
+}
+
 MG_TEST_MAIN_ARGS(mg2991_roundtrip_report_check, int argc, char** argv) {
     const std::string which = argc > 1 ? argv[1] : "";
-    if (which != "ac1") {
-        std::printf("usage: mg2991_roundtrip_report_check ac1\n");
+    int rc = 0;
+    if (which == "ac1") {
+        rc = ac1();
+    } else if (which == "cli" && argc > 4) {
+        rc = cli(argv[2], argv[3], argv[4]);
+    } else {
+        std::printf("usage: mg2991_roundtrip_report_check ac1 | cli <midigenesis> <song.mgproj> <work dir>\n");
         return 2;
     }
-    const int rc = ac1();
     if (rc != 0 || failures) {
-        std::printf("mg2991_roundtrip_report_check ac1: %d FAIL\n", failures);
+        std::printf("mg2991_roundtrip_report_check %s: %d FAIL\n", which.c_str(), failures);
         return 1;
     }
-    std::printf("mg2991_roundtrip_report_check ac1: OK\n");
+    std::printf("mg2991_roundtrip_report_check %s: OK\n", which.c_str());
     return 0;
 }
