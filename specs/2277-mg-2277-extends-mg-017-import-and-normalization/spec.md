@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-2277. Extends the passed MG-017 Import and normalization. AC-1: correct imported notation without changing timing @ import-preview. Test backlog.r8_004.ac01; planted fault: MG-017 behaviour reverted to its passed state. The import preview shows a MIDI file's parts before it is opened; the person may correct the notation (opening key, opening meter) the importer guessed, and no note, tempo or event time may move. The preview window is in another slot's area: this feature delivers the correction the preview applies; the window wiring is a split. New songs only; stored songs unchanged; no provider call."
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which opening meters may the person choose? → A: A numerator from 1 to 64 and a denominator that is a power of two up to 64 and fits the song's beat resolution; any other meter is refused.
+- Q: If the person picks the key the importer already assumed, does that count as a change? → A: Yes: the key becomes declared (a confirmed key instead of an assumed one), reported as a change; picking a key that is already declared is "nothing was changed".
+- Q: May a later event's bar number change when the meter is corrected? → A: Yes: the bar number follows the corrected meter; only its time position must stay the same.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Fix the guessed key and meter of an imported file before opening it (Priority: P1)
@@ -57,6 +65,8 @@ before and after.
 - **FR-006**: Every accepted correction MUST report, in plain lines, what changed and what was re-anchored.
 - **FR-007**: Nothing MUST change unless a correction is applied; stored songs replay unchanged.
 - **FR-008**: The test `backlog.r8_004.ac01` MUST read the song through the MG-017 importer and fail if that importer's passed behaviour (note pairing and timing) is reverted.
+- **FR-009**: The opening meter MUST have a numerator from 1 to 64 and a denominator that is a power of two up to 64 and fits the song's beat resolution.
+- **FR-010**: Setting the assumed key of a song whose key was not declared MUST mark it declared and count as a change.
 
 ### Key Entities
 
