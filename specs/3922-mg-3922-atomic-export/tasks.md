@@ -16,6 +16,8 @@
 - [ ] T003 [US1] Register `backlog.cap_0502.ac04_atomic_export` in tests/core/CMakeLists.txt beside export_take_check (links mg_studio_cli and mg_core; arguments `${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl` and a scratch folder under the build tree; PASS "atomic_export_check: OK", TIMEOUT 600) and add a sorted row to tests/governance/gate_core_step/core-step-dropped-tests.tsv
 - [ ] T004 [US1] In src/export/part_clip.cpp replace `writeAll` (std::ofstream) with `midi::writeFileAtomic`, keeping the same bytes and the same error result
 
+- [ ] T006 [US1] In src/cli/studio/studio_core.cpp `Invocation::writeOutput`, pass a test fault step to `platform::saveAtomic` (SaveOptions::failAt) instead of failing without writing; keep the no-fault path on `writeTextAtomic` and the `studio.io.output` code (plan §Found at implement)
+
 ## Phase 3: Polish
 
 - [ ] T005 Build mg_core_tests; run the feature test and the touched-area tests (quickstart.md, including `backlog.mg3482`); record the outcomes in tasks.md notes

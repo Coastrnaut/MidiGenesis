@@ -10,7 +10,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 
 - [x] CHK001 - Are all five fault points named, each with its expected outcome (old file or new file)? [Completeness, Spec §FR-001, FR-002, Clarifications] — met: FR-001 (create, write, flush, replace: old file), FR-002 (folder flush: new file), Clarifications
 - [x] CHK002 - Are both formats (MIDI and score) required at every fault point? [Completeness, Spec §SC-001] — met: SC-001: for both formats
-- [x] CHK003 - Is the export's answer at the folder-flush point stated (reported failure or success)? [Gap, Spec §US1/AC2] — met: US1/AC2 now says the export reports the failure (added in this review)
+- [x] CHK003 - Is the export's answer at the folder-flush point stated (reported failure or success)? [Gap, Spec §US1/AC2] — met: US1/AC2 now says the export warns that the folder was not flushed (added in this review; wording made exact at implement)
 
 ## Requirement Clarity
 

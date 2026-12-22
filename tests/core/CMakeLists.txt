@@ -1179,6 +1179,14 @@ foreach(_mg3524 ac01 ac02)
              "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/backlog_mg3524_${_mg3524}")
     set_tests_properties(backlog.mg3524.${_mg3524} PROPERTIES PASS_REGULAR_EXPRESSION "export_take_check: OK ${_mg3524}" TIMEOUT 600)
 endforeach()
+# MG-3922 (part c of MG-2119): an interrupted studio export of a .mid or .musicxml leaves the old file or the complete new
+# one and no temporary file, at every save step (test-only fault switch through the real atomic writer). In process, Qt-free.
+mg_test_program(mg_core_tests atomic_export_check cli/studio/export/atomic_export_check.cpp)
+target_link_libraries(atomic_export_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(atomic_export_check)
+add_test(NAME backlog.cap_0502.ac04_atomic_export COMMAND mg_core_tests atomic_export_check
+         "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0502_ac04")
+set_tests_properties(backlog.cap_0502.ac04_atomic_export PROPERTIES PASS_REGULAR_EXPRESSION "atomic_export_check: OK" TIMEOUT 600)
 # MG-1417: `studio album check` reports undeclared cross-track links (written and compiled, not run).
 add_test(NAME cli.studio.album_check_undeclared_links COMMAND mg_core_tests r6_studio_album_export_check links
          "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_album_check_undeclared_links")

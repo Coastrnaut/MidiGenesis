@@ -40,3 +40,10 @@ src/export/part_clip.cpp                          # writeAll -> midi::writeFileA
 - src/export/part_clip.cpp `writeAll` (part clip MIDI and WAV): an export write, moved onto the atomic writer here.
 - src/cli/studio/studio_listen.cpp, studio_metric_cards.cpp, studio_stats_validate.cpp, studio_theory_fixtures.cpp: listening sets,
   metric cards, statistics and fixture tools, not song exports; out of scope and left as they are.
+
+## Found at implement: the fault switch skipped the writer
+
+`Invocation::writeOutput` (src/cli/studio/studio_core.cpp) failed *instead of* writing when `OutputSave::failAt` was Create, Write,
+Flush or Replace, so a fault never made or removed a temporary file and the check would pass trivially. It now passes the step to
+`platform::saveAtomic` (`SaveOptions::failAt`), so the real writer fails at that step. The no-fault path is unchanged
+(`writeTextAtomic`), and the codes stay `studio.io.output`; FolderFlush still replaces the file and warns `studio.io.folder_flush`.
