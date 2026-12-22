@@ -1,3 +1,3 @@
 # RESUME MG-2503
 
-Done: specify, clarify, plan. Next: checklist (Skill speckit-checklist), then review every item.
+Done: specify, clarify, plan, checklist. Next: tasks (Skill speckit-tasks). Checklists 0 unchecked.
