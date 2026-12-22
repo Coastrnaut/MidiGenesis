@@ -17,6 +17,23 @@ use the same helpers. Test mcp.role_tools_draft_snapshot [fail: A role tool read
 - So a role asked to work on a draft (an alternative or a candidate's branch) reads main instead: its answers describe
   the wrong version.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (owner's standing rule: routine reversible choices take the recommended default; recorded here).
+
+- Q: Where does a song-reading result name the branch and revision it read? → A: A JSON-object result gets one member
+  `read_from` with `branch` and `revision`; any other result is wrapped as an object with `read_from` and `result` (the
+  original text).
+- Q: Do failed results and tools without song state get the read note? → A: No; only successful song-reading results.
+- Q: Does a propose tool under a draft binding get the note and the draft identity? → A: It declares "draft_branch" in its
+  identity (it is prepared against the bound head), and its result is unchanged (it reads nothing).
+- Q: Is the revision id shown in statistics-only scope? → A: Yes; it is an opaque id, not the content-hash token that
+  MG-1227 withholds, so the read note keeps it there too.
+- Q: Does a draft binding change which tools a role has beyond the main-only song-bound tools? → A: No; every other tool of
+  the role's set stays offered, with the same schema.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A role bound to a draft reads that draft (Priority: P1)
@@ -98,10 +115,11 @@ read different versions in one run.
   the binding (never offered to the model).
 - **FR-003**: One shared rule MUST produce the bound version (branch, revision id, revision token and the song copy) for
   both routes.
-- **FR-004**: Under a draft binding (any branch but main), every song-reading result MUST name the branch and the
-  revision id it read; the run record MUST hold the bound branch and the revision read for every binding.
-- **FR-005**: Under a draft binding, the tool identity of every song-reading tool MUST declare "draft_branch"; tools
-  without song state stay "stateless".
+- **FR-004**: Under a draft binding (any branch but main), every successful song-reading result MUST name the branch and
+  the revision id it read (a `read_from` member, or a wrapper object for a non-object result); failed results are
+  unchanged; the run record MUST hold the bound branch and the revision read for every binding.
+- **FR-005**: Under a draft binding, the tool identity of every song-reading or propose tool MUST declare
+  "draft_branch"; tools without song state stay "stateless".
 - **FR-006**: The guard MUST watch the bound branch's head: when it changes after bind time, the current call reports
   "bound branch changed" (`mcp.roletools.draft_changed`; `mcp.roletools.main_changed` stays the code for main) and every
   later call is refused without running.
