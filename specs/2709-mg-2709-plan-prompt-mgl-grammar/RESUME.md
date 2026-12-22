@@ -1,2 +1,2 @@
 # RESUME MG-2709
-Done: specify.
+Done: specify, clarify.

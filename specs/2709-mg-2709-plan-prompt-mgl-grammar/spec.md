@@ -8,6 +8,15 @@
 
 **Input**: User description: "MG-2709: rule-8 addition to the passed MG-751: the plan system prompt can include the MGL grammar as an optional reference."
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: documented reversible defaults under the owner's standing instruction.
+
+- Q: Does a plan written from a song spec (the plan.from_spec prompts) also get the grammar? → A: No; only the plan and repair requests of the plan prompt versions 2 to 7 (FR-002); the song spec path is out of scope.
+- Q: Does the grammar change the request's token budget? → A: No; max tokens are unchanged, because the grammar is input text, not reply text (FR-004 covers only the off case).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Send the planning model the grammar when asked (Priority: P1)
@@ -38,6 +47,7 @@ A person or an experiment lane that asks a model to write an MGL plan can choose
 - **FR-003**: The plan.grammar v1 header MUST say the grammar is a reference for statement forms and adds no rule; it gets its own catalogue pin.
 - **FR-004**: With the choice off, or with version 1, requests MUST keep their bytes and digests; every existing catalogue pin MUST stay unchanged.
 - **FR-005**: Offline; building a request sends nothing.
+- **FR-006**: The option MUST NOT change the request's maximum reply tokens or its user turns; the plan.from_spec prompts are not affected.
 
 ### Key Entities
 
