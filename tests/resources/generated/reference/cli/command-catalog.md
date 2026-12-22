@@ -14951,6 +14951,13 @@ Output schema (`result`):
     "reason": {
       "type": "string"
     },
+    "returns": {
+      "items": {
+        "description": "MG-3323: per recorded theme, then the measured hook: name, kind (theme, hook), found (a later place in the notes), bars (1-based, of the later places), searched (section types), summary",
+        "type": "object"
+      },
+      "type": "array"
+    },
     "schema": {
       "enum": [
         "mg.hook_recurrence/1"

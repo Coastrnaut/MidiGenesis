@@ -936,7 +936,7 @@ how often the themes and the hook come back, read from the notes and not from ta
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `declared_hook`, `figures`, `figures_total`, `note`, `outcome`, `reason`, `schema`, `sections`, `themes`
+- Answer fields: `declared_hook`, `figures`, `figures_total`, `note`, `outcome`, `reason`, `returns`, `schema`, `sections`, `themes`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio song dead-sections
