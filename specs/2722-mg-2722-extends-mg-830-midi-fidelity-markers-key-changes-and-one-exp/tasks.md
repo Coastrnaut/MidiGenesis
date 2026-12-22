@@ -1,0 +1,32 @@
+# Tasks: MG-2722 import key trust and duplicated notes; MG-830 residuals proved
+
+**Input**: plan.md, spec.md, data-model.md, contracts/import-warnings.md
+**Tests**: requested (test-first); driver `tests/core_standalone/mg2722_import_trust_check.cpp`
+
+## Phase 1: Setup
+
+- [ ] T001 Register `backlog.r8_449.ac03..ac06` (driver mg2722_import_trust_check) in tests/core/CMakeLists.txt and add sorted CRLF rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv
+
+## Phase 2: User Story 1 - import key trust and bad notes (P1)
+
+**Independent test**: `ctest -R "^backlog\.r8_449\.ac05$"`
+
+- [ ] T002 [US1] Write ac05 in tests/core_standalone/mg2722_import_trust_check.cpp: E major tune with C major signature (positive), C major tune (negative), mg:key text and under 16 notes (negatives), a doubled note and a restrike while sounding (2 duplicates), other-channel doubling and restrike after note-off (none), zero-length and unmatched note-off reported; imported notes equal with and without the warnings
+- [ ] T003 [US1] Add `import.duplicate_note` ("track = file track, tick = the second note-on, value = pitch") in pass 2 of src/midi/smf.cpp
+- [ ] T004 [US1] Add `import.key_untrusted` ("track -1, tick 0, value = share in percent") after the parts are made in src/midi/smf.cpp; document both codes in include/midigenesis/midi/smf.h
+
+## Phase 3: User Story 2 - residual proofs (P2)
+
+**Independent test**: `ctest -R "^backlog\.r8_449\.ac0[346]$"`
+
+- [ ] T005 [P] [US2] Write ac03 (D dorian song.mid report names the key approximation; D major contrast has none) in tests/core_standalone/mg2722_import_trust_check.cpp
+- [ ] T006 [P] [US2] Write ac04 (marked bundle: full_composition.mid and score.musicxml read back marked; unmarked bundle reads unmarked) in tests/core_standalone/mg2722_import_trust_check.cpp
+- [ ] T007 [P] [US2] Write ac06 (plan marks on: energy, tension, motif come back; off: defaults) in tests/core_standalone/mg2722_import_trust_check.cpp
+
+## Phase 4: Polish
+
+- [ ] T008 Build mg_core_tests through the token; run `^backlog\.r8_449\.`, the import/export area and `^governance\.(interface_index|r6_test_honesty)$`; run planted mutants (duplicate check off, key check off); record the split proposal in spec.md notes; remove RESUME.md
+
+## Dependencies
+
+T001 first; T002 before T003-T004; T005-T007 independent of US1; T008 last. MVP: US1.
