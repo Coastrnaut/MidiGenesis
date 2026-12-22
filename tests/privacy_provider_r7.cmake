@@ -89,3 +89,56 @@ target_link_libraries(mg2367_readiness_check PRIVATE mg_mcp)
 mg_apply_flags(mg2367_readiness_check)
 add_test(NAME backlog.r8_094.ac01 COMMAND mg_core_tests mg2367_readiness_check)
 set_tests_properties(backlog.r8_094.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2367_readiness_check: OK" TIMEOUT 300)
+
+# MG-2984 (new capability provider-privacy: attempt.failure-class) backlog.mg2984.ac01: each provider response is classified
+# with the served model as reported, the runtime and the visible byte count. Synthetic responses only (not evidence).
+mg_test_program(mg_core_tests mg2984_attempt_class_check ai/privacy/mg2984_attempt_class_check.cpp)
+target_link_libraries(mg2984_attempt_class_check PRIVATE mg_core)
+mg_apply_flags(mg2984_attempt_class_check)
+add_test(NAME backlog.mg2984.ac01 COMMAND mg_core_tests mg2984_attempt_class_check)
+set_tests_properties(backlog.mg2984.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2984_attempt_class_check: OK" TIMEOUT 300)
+
+# MG-2983 (new capability provider-privacy: run-record) backlog.mg2983.ac01/ac02: the provider run record shows the effective
+# route, source and settings per role and announces each offline fallback (route); repair turns carry the previous rejection's
+# reason, path and message and the four outcomes are counted apart (repair). Synthetic fixtures, loopback profiles, no key.
+mg_test_program(mg_core_tests mg2983_provider_run_record_check core_standalone/mg2983_provider_run_record_check.cpp)
+target_link_libraries(mg2983_provider_run_record_check PRIVATE mg_core)
+mg_apply_flags(mg2983_provider_run_record_check)
+add_test(NAME backlog.mg2983.ac01 COMMAND mg_core_tests mg2983_provider_run_record_check route)
+set_tests_properties(backlog.mg2983.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2983_provider_run_record_check route: OK" TIMEOUT 300)
+add_test(NAME backlog.mg2983.ac02 COMMAND mg_core_tests mg2983_provider_run_record_check repair)
+set_tests_properties(backlog.mg2983.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2983_provider_run_record_check repair: OK" TIMEOUT 300)
+
+# MG-2519 (R8-246, extends MG-462) backlog.r8_246.ac01..ac03: a budget stop finishes the song offline (announced); a stopped
+# run is offered an offline finish and only the explicit choice makes one; remote and offline songs are compared with no
+# equivalence claim. Synthetic inputs, no provider. The mock production run is backlog.r8_246.ac02_run (tests/qt).
+mg_test_program(mg_core_tests mg2519_stop_finish_check core_standalone/mg2519_stop_finish_check.cpp)
+target_link_libraries(mg2519_stop_finish_check PRIVATE mg_core)
+mg_apply_flags(mg2519_stop_finish_check)
+add_test(NAME backlog.r8_246.ac01 COMMAND mg_core_tests mg2519_stop_finish_check budget)
+set_tests_properties(backlog.r8_246.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2519_stop_finish_check budget: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_246.ac02 COMMAND mg_core_tests mg2519_stop_finish_check stopped)
+set_tests_properties(backlog.r8_246.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2519_stop_finish_check stopped: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_246.ac03 COMMAND mg_core_tests mg2519_stop_finish_check compare)
+set_tests_properties(backlog.r8_246.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "mg2519_stop_finish_check compare: OK" TIMEOUT 300)
+
+# MG-2576 (extends MG-587): one-step Claude connect residual decisions (retired saved model on reopen; one connect flow).
+mg_test_program(mg_core_tests mg2576_connect_reopen_check core_standalone/mg2576_connect_reopen_check.cpp)
+target_link_libraries(mg2576_connect_reopen_check PRIVATE mg_core)
+mg_apply_flags(mg2576_connect_reopen_check)
+add_test(NAME backlog.r8_303.ac01 COMMAND mg_core_tests mg2576_connect_reopen_check reopen)
+set_tests_properties(backlog.r8_303.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2576_connect_reopen_check reopen: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_303.ac02 COMMAND mg_core_tests mg2576_connect_reopen_check flow)
+set_tests_properties(backlog.r8_303.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2576_connect_reopen_check flow: OK" TIMEOUT 300)
+
+# MG-2871 (capability MG-1141): truncation diagnosis and delivery outcomes per role (synthetic facts, nothing sent).
+mg_test_program(mg_core_tests mg2871_truncation_diagnosis_check core_standalone/mg2871_truncation_diagnosis_check.cpp)
+target_link_libraries(mg2871_truncation_diagnosis_check PRIVATE mg_core)
+mg_apply_flags(mg2871_truncation_diagnosis_check)
+foreach(_mg2871 IN ITEMS "ac01|reply" "ac02|batch" "ac03|stages")
+    string(REPLACE "|" ";" _mg2871 "${_mg2871}")
+    list(GET _mg2871 0 _name)
+    list(GET _mg2871 1 _mode)
+    add_test(NAME backlog.mg2871.${_name} COMMAND mg_core_tests mg2871_truncation_diagnosis_check ${_mode})
+    set_tests_properties(backlog.mg2871.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg2871_truncation_diagnosis_check ${_mode}: OK" TIMEOUT 300)
+endforeach()
