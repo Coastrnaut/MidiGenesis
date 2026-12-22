@@ -12,6 +12,14 @@ headless route in the parity map (test backlog.r8_054.ac02); AC-3 hard-gate reas
 (r8_covered R-IDEA-6316); AC-4 the documented example triggers for exit 4 and exit 6 are not asserted as exit codes
 (research_a R-IDEA-6305).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which failing batch item does the exit 6 example use? → A: An item with preset "nope" (unknown preset), beside one valid item, so `done=1 failed=1` (recommended: offline, fast, no audio).
+- Q: Does the batch example write bundles into the output folder? → A: Yes for the valid item (MIDI and bundle without audio); the folder is under the test's build folder (recommended).
+- Q: How is the table checked, by exact text or by key phrases? → A: Key phrases on the row of each code (`validate song.wav`, `midigenesis.batch`, `batch` item failed) (recommended: survives wording edits).
+
 ## Scope of this feature
 
 | Ask | Status here |
