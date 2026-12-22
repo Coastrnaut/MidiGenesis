@@ -30,3 +30,9 @@
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007 -> T008 -> T009.
+
+## Phase 6: Convergence
+
+- [ ] T010 Add to tests/core_standalone/change_walk_check.cpp a walk whose record names another branch than the person's: applying it with some steps accepted and with every step accepted is refused with ws.bridge.branch and writes nothing per FR-006 (partial)
+- [ ] T011 In src/orchestration/change_walk.cpp applyChangeWalk, treat a record that names no branch as prepared for main: refuse with ws.bridge.branch, before anything is written, when the person's active branch is not the main branch; add that case to tests/core_standalone/change_walk_check.cpp per Clarifications Q1 (partial)
+- [ ] T012 Add to tests/core_standalone/change_walk_check.cpp a proposal with operations on the same bar and beat (a removal, a change and an add on one track, and one on a second track with an earlier name) and check the order: track name, then remove, change, add per Edge Cases (partial)
