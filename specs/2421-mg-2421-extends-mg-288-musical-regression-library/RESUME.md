@@ -1,1 +1,1 @@
-MG-2421 RESUME: clarify done (3 Q, defaults); plan done; checklist reviewed 14/14 (spec FR-003, FR-005, SC-002, scenario 3 fixed); tasks done (8); next analyze. Earlier ids wait on build (token) only.
+MG-2421 RESUME: clarify done (3 Q, defaults); plan done; checklist reviewed 14/14 (spec FR-003, FR-005, SC-002, scenario 3 fixed); tasks done (8); analyze done (0 critical); next implement. Earlier ids wait on build (token) only.
