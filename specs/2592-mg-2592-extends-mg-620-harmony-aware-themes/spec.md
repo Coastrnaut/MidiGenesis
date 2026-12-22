@@ -12,6 +12,26 @@ judge strong-beat fit against the chord beat @ chord-fit details. AC-2: realise 
 melody track. AC-3: check chord fit against the section's scale vocabulary @ chord-fit details (test addition). AC-4:
 a harmony-relative abstract theme melody (round 7 idea inventory, ideas.tsv:10).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which test case shows RELATIVE differs from TRANSPOSE? → A: A chord outside the key: theme C-E-G-A over C major
+  realised on A major. TRANSPOSE moves chromatically by -3 and gives A-C#-E-F#; RELATIVE gives A-C#-E-F (roles land on
+  the A major chord tones; the step note is one key-scale step above the fifth). On G7 (in key) both give G-B-D-E.
+- Q: What is "the note sounding at a chord change" for the chord-beat share? → A: The note that starts at the change
+  tick or started before it and still sounds; a chord change is the start tick of every chord event after the first
+  whose root or pitch classes differ from the previous event's.
+- Q: Which key does the section scale row use? → A: `sectionCadencesLocalKey`'s section key (declared key change wins,
+  then the section's own notes-only estimate, then the song key), with its key source; the scale is that key's scale.
+- Q: Where else do the new chord-fit fields appear? → A: Only in the `studio adherence` chord_fit block; the
+  `midigenesis analyze` melodyChordFit list and the MCP schema text gain nothing in this feature.
+- Q: Which chord does RELATIVE read the theme against? → A: The tonic triad of the plan's start key (the same reference
+  TRANSPOSE uses); seventh role = the key's diatonic seventh above the tonic.
+
 ## Background
 
 MG-620 added `FOLLOW HARMONY [name] SNAP|TRANSPOSE` for theme tracks: SNAP moves strong-beat non-chord tones to the
@@ -71,13 +91,13 @@ moves by the same number of scale steps from its preceding role note.
 
 **Why this priority**: AC-2 and AC-4.
 
-**Independent Test**: a theme C-E-G-A over C major realised on an A minor chord gives A-C-E-F; on a G7 chord gives
-G-B-D-E; TRANSPOSE on the same Am chord gives A-C#-E-F# style interval copies (reported for comparison).
+**Independent Test**: a theme C-E-G-A over C major realised on an A major chord gives A-C#-E-F (TRANSPOSE gives
+A-C#-E-F#); on a G7 chord both give G-B-D-E.
 
 **Acceptance Scenarios**:
 
-1. **Given** the planted theme, **When** compiled with RELATIVE, **Then** the melody track bars over Am read A C E F
-   and over G7 read G B D E.
+1. **Given** the planted theme, **When** compiled with RELATIVE, **Then** the melody track bars over A major read
+   A C# E F and over G7 read G B D E.
 2. **Given** a seventh role over a triad, **Then** it lands on the root an octave up.
 3. **Given** a plan without RELATIVE, **Then** compile output is byte-identical to before (stored songs replay
    unchanged).
