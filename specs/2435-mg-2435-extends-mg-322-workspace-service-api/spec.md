@@ -96,7 +96,7 @@ disabled, no_song, read_only, stale.
 
 ### Measurable Outcomes
 
-- **SC-001**: The four AC-1 checks pass (test `backlog.r8_162.ac01_restore_parity_copy_path`).
+- **SC-001**: The four AC-1 checks pass (tests `backlog.r8_162.ac01_checkpoint_restore`, `backlog.r8_162.ac01_cli_studio_parity`, `backlog.r8_162.ac01_copied_folder_and_path`).
 - **SC-002**: The stale check names exactly one code, and all lockable mutation entries refuse (test `backlog.r8_162.ac02_stale_locks_immutable`).
 - **SC-003**: Every refusal pair gives the earlier code from all five sources, with 0 handler calls (test `backlog.r8_162.ac03_dispatcher_refusal_order`).
 - **SC-004**: The gated MG-322 and MG-392 tests still pass unchanged.
