@@ -1,0 +1,6 @@
+{"type":"system","subtype":"init","session_id":"fake-weekly","model":"claude-opus-5-5","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"none"}
+{"type":"assistant","message":{"id":"fake-a","model":"claude-opus-5-5","content":[{"type":"text","text":"SONG \"Invented\"\nTEMPO 96\n"}]}}
+{"type":"user","isSynthetic":true,"message":{"role":"user","content":[{"type":"text","text":"Invented continuation."}]}}
+{"type":"rate_limit_event","rate_limit_info":{"status":"rejected","resetsAt":1798146000,"rateLimitType":"seven_day","utilization":1,"isUsingOverage":false}}
+{"type":"assistant","error":"rate_limit","api_error_status":429,"message":{"id":"fake-e","model":"<synthetic>","stop_reason":"stop_sequence","content":[{"type":"text","text":"You've hit your weekly limit · resets Dec 24, 4pm (America/New_York)"}]}}
+{"type":"result","subtype":"success","is_error":true,"api_error_status":429,"terminal_reason":"api_error","stop_reason":"stop_sequence","num_turns":2,"result":"You've hit your weekly limit · resets Dec 24, 4pm (America/New_York)"}

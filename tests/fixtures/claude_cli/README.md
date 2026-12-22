@@ -35,3 +35,4 @@ first answer stopped with thinking only, Claude Code's retry line, then a comple
 is an answer with a mark), `safety_stop_retry_held.jsonl` (the same stream, used with an arm that allows no
 continuation: held) and `safety_stop_retry_text.jsonl` (song text before the stop, then the retry line and a complete
 answer: held for a person).
+- `weekly_limit_shape.jsonl` (MG-4047 FR-018): made up, in the shape of a real weekly limit of 2026-12-22: a first reply with text, a continuation line, a rejected seven_day rate_limit_event, a `<synthetic>` message with error rate_limit and api_error_status 429, and an error result with Claude Code's words.
