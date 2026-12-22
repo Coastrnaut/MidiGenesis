@@ -46,6 +46,7 @@ listed in the export report, so nothing goes missing without notice.
 - A change at bar 1 replaces the song key there and is always written.
 - A change that restates the key already in force is reported `changed`, like any same-signature change.
 - Percussion parts never show a key; the report items are per song, not per part.
+- A song whose parts are all percussion shows no key at all; reporting that is out of scope here (unchanged from today).
 
 ## Clarifications
 
