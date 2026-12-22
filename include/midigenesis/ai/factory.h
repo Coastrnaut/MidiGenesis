@@ -112,16 +112,6 @@ struct SongText {
     std::vector<std::string> warnings;  // one per seam inside a line or at a line end: its line in joined.txt; no person has accepted it yet
 };
 bool severalReplies(const Json& attemptRecord);
-// MG-3912: a person's acceptance of a join that the runner may not make by itself. `acceptance.json` beside the attempt names the
-// person and the sha256 of joined.txt; the attempt's record.json never changes. withAcceptedJoin gives the record as later steps
-// read it: `joined` resolved, with `accepted_by`. Errors of acceptJoin: factory.accept_join.
-struct JoinOffer {
-    std::string text, sha256;
-    std::vector<Seam> seams;  // each note shows its line with the seam marked
-};
-Result<JoinOffer> offerJoin(const std::filesystem::path& runDir, int cell);
-Status acceptJoin(const std::filesystem::path& runDir, int cell, const std::string& joinedSha256, const std::string& author, std::int64_t now);
-Json withAcceptedJoin(const std::filesystem::path& attemptDir, Json attemptRecord);
 Result<SongText> songText(const std::filesystem::path& attemptDir, const Json& attemptRecord);
 
 // The exact outbound user text of a cell (MG-3589 Create request for its brief: one user turn, no system prompt).
@@ -147,6 +137,16 @@ std::vector<std::string> assistantTurnTexts(std::string_view streamJson);
 // Joins the turns by the factory seam rule. A turn with no text (empty or blank) is not a seam and is left out; with one
 // text turn left the reply is delivered unchanged (joined false).
 Join joinTurns(const std::vector<std::string>& turns);
+// MG-3912: a person's acceptance of a join that the runner may not make by itself. `acceptance.json` beside the attempt names the
+// person and the sha256 of joined.txt; the attempt's record.json never changes. withAcceptedJoin gives the record as later steps
+// read it: `joined` resolved, with `accepted_by`. Errors of acceptJoin: factory.accept_join.
+struct JoinOffer {
+    std::string text, sha256;
+    std::vector<Seam> seams;  // each note shows its line with the seam marked
+};
+Result<JoinOffer> offerJoin(const std::filesystem::path& runDir, int cell);
+Status acceptJoin(const std::filesystem::path& runDir, int cell, const std::string& joinedSha256, const std::string& author, std::int64_t now);
+Json withAcceptedJoin(const std::filesystem::path& attemptDir, Json attemptRecord);
 
 // ---- MG-3912: an answer that Claude Code continued by itself --------------------------------------------------------
 struct StreamReply {  // one reply of the model; its lines in the stream share one message id
