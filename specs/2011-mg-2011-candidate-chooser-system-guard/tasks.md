@@ -26,10 +26,10 @@ description: "Task list for MG-2011 A rejected candidate cannot be promoted"
 
 **Goal**: no path promotes a rejected candidate. **Independent test**: the feature test.
 
-- [ ] T004 [US1] In src/workspace/service.cpp `WorkspaceService::promoteCandidate`, call `refuseRejectedCandidate(w, c.id)` inside the write transaction after the `ws.promote.hash` check and before `loadEnvelope`
+- [ ] T004 [US1] Leave `WorkspaceService::promoteCandidate` (keep as alternative) unchanged (MG-509 contract); add a one-line comment in src/workspace/service.cpp naming MG-2011 and why it is not guarded
 - [ ] T005 [US1] In src/workspace/service.cpp `WorkspaceService::prepare`, in the `req.mergeParents` loop, when `req.decision && req.decision->kind == DecisionKind::Promote`, call `refuseRejectedCandidate(rd, p)` after the existence check
-- [ ] T006 [US1] In src/workspace/candidate_promotion.cpp `verifyCandidate`, after the hash check, read once from the service store and call `refuseRejectedCandidate`; `stagePromotion` inherits it
-- [ ] T007 [US1] Driver: reject the candidate with `orch::rejectCandidate`; then (a) `orch::keepAsAlternative`, (b) `ws::stagePromotion` into main, each refused with `ws.promote.rejected`; record before/after main token, branch records and event count and assert equal; then F1-F3
+- [ ] T006 [US1] In src/workspace/candidate_promotion.cpp `verifyCandidate`, after the hash check, take `auto rd = service.store().read();` (WorkspaceStore::read returns `Result<std::unique_ptr<StoreReader>>`) and call `refuseRejectedCandidate(*rd.value(), snap->revision.id)`; `stagePromotion` inherits it
+- [ ] T007 [US1] Driver: reject the candidate with `orch::rejectCandidate`; then (a) `ws::stagePromotion` into main refused with `ws.promote.rejected`, (b) `orch::keepAsAlternative` still succeeds and main is unchanged (MG-509); record before/after main token, branch records and event count and assert equal; then F1-F3
 
 ## Phase 4: Polish
 

@@ -4,15 +4,15 @@
 
 ## Summary
 
-One workspace-level check, `Status refuseRejectedCandidate(StoreReader& reader, const RevisionId& candidate)`, declared in `include/midigenesis/workspace/storage_budget.h` beside `currentlyRejectedCandidates(StoreReader&)` and defined in `src/workspace/storage_budget.cpp` over that fold (newest `candidate.rejected` / `candidate.reinstated` record per subject wins). It returns `ws.promote.rejected`, message "version <id> was rejected; reinstate it before promoting it". It is called on all three paths:
+One workspace-level check, `Status refuseRejectedCandidate(StoreReader& reader, const RevisionId& candidate)`, declared in `include/midigenesis/workspace/storage_budget.h` beside `currentlyRejectedCandidates(StoreReader&)` and defined in `src/workspace/storage_budget.cpp` over that fold (newest `candidate.rejected` / `candidate.reinstated` record per subject wins). It returns `ws.promote.rejected`, message "version <id> was rejected; reinstate it before promoting it". It is called on both promotion steps into a branch:
 
-1. **Keep as alternative** - `WorkspaceService::promoteCandidate` (src/workspace/service.cpp, inside the write transaction right after `findRevision` and the author/hash checks, before `loadEnvelope`). `orch::keepAsAlternative` (src/orchestration/candidates/candidate_branch.cpp) reaches it through this call. The transaction is the reader, so a rejection saved earlier always wins (FR-002).
+1. **Keep as alternative is NOT guarded** - `WorkspaceService::promoteCandidate` / `orch::keepAsAlternative` stay as MG-509 defines them (tests/core_standalone/candidate_rejection_check.cpp:150-152 keeps a rejected candidate on purpose); it never changes main. Guarding it needs an owner ruling (recorded in the spec Clarifications).
 2. **Stage** - `verifyCandidate` (src/workspace/candidate_promotion.cpp) after its hash check, on a fresh `service` read; `stagePromotion` therefore refuses before any merge (Clarifications).
-3. **Accept** - `WorkspaceService::prepare` (src/workspace/service.cpp, the `req.mergeParents` loop) when `req.decision && req.decision->kind == DecisionKind::Promote`: each merge parent is checked with the same reader as the commit. `DocumentBridge::promote` (src/workspace/document_bridge.cpp) is the only caller that sets this decision kind for merges (via `commitPromotion`). Ordinary merges (other decision kinds) are untouched.
+3. **Accept** (in the commit transaction, so a rejection saved earlier always wins, FR-002) - `WorkspaceService::prepare` (src/workspace/service.cpp, the `req.mergeParents` loop) when `req.decision && req.decision->kind == DecisionKind::Promote`: each merge parent is checked with the same reader as the commit. `DocumentBridge::promote` (src/workspace/document_bridge.cpp) is the only caller that sets this decision kind for merges (via `commitPromotion`). Ordinary merges (other decision kinds) are untouched.
 
 Order: existing refusals (read-only, actor, text, name, revision, author, hash) stay first, so FR-004 holds and existing tests keep their codes.
 
-Test: `tests/core_standalone/rejected_promotion_check.cpp`, registered as `backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o` in `tests/candidate_decisions.cmake`. It builds a memory workspace with one assistant candidate on a draft branch, rejects it through `orch::rejectCandidate` (candidate_rejection.h), and runs the three paths and the reinstate path.
+Test: `tests/core_standalone/rejected_promotion_check.cpp`, registered as `backlog.cap_0436.ac01_refuse_promotion_disabled_rejected_o` in `tests/candidate_decisions.cmake`. It builds a memory workspace with one assistant candidate on a draft branch, rejects it through `orch::rejectCandidate` (candidate_rejection.h), and runs stage, accept-after-reject, keep (still allowed) and the reinstate path.
 
 ## Technical Context
 

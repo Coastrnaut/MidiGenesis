@@ -35,4 +35,5 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item satisfie
 ## Notes
 
 - Reviewed against spec and plan: all items met. The staging path is a read, so FR-002 names only keep and accept; the accept path re-checks in its save, which covers a rejection between stage and accept (scenario 3).
+- Analyze fix: keep-as-alternative left unguarded (MG-509 gated contract, candidate_rejection_check.cpp:150-152); changing it needs an owner ruling.
 - `/speckit-implement` reads checklist state but does not modify markers.
