@@ -157,6 +157,15 @@ def version_number_after(text, names):
     return ""
 
 
+def version_in_notes(notes, arxiv_id):
+    """The first arXiv version that a version note gives for this paper, such as 2 for "arXiv v2 preprint", or None."""
+    for note in notes:
+        number = version_number_after(plain_lower(note), [plain_lower(arxiv_id), "arxiv "])
+        if number:
+            return int(number)
+    return None
+
+
 def is_arxiv_file_name(name):
     """True for names such as arxiv-2401.01234v2.pdf, ax-2401.01234.pdf or cs_0112017.pdf (an older arXiv id)."""
     name = plain_lower(name).removesuffix("\n")
@@ -698,6 +707,37 @@ CITED_OUTSIDE_REGISTER = {
     "10.5281/zenodo.8329765": "the version read of the registered work 10.5281/zenodo.8329764",
 }
 
+# Works that a paper cites but no claim counts: bibliography key, id, sha256 of the archived copy, and where it is cited.
+CITED_ONLY = [
+    {"key": "Li2024music", "id": "arxiv:2406.15885", "file": "arxiv-2406.15885.pdf",
+     "sha256": "1c19b064cb5c9ad31a4c1410b0442c23e6f3f5ff1b2fe035ad1f7abdb6ad49c7",
+     "paper": "mgchart-manuscript.md", "cited_as": "Li et al. 2024"},
+    {"key": "Zhang2023loop", "id": "arxiv:2310.12404", "file": "arxiv-2310.12404.pdf",
+     "sha256": "0732a5c7b0d537bf75360d9f9725ac363c9198bfc3e918157039d7fff6df2e76",
+     "paper": "mgchart-manuscript.md", "cited_as": "Zhang et al. 2023"},
+    {"key": "Zhao2026failure", "id": "arxiv:2607.09510", "file": "arxiv-2607.09510.pdf",
+     "sha256": "46b37edda3fea4390cece98d2a0c664cf5aa7ea198273815fc5ee04781ab0b3e",
+     "paper": "technical-report.md", "cited_as": "Zhao et al. 2026"},
+]
+
+
+def cited_only_problems(entries, bib_ids, register_ids, papers, hashes):
+    """One sentence for each fault of the cited-only list. bib_ids gives the id of each bibliography key, register_ids
+    holds the ids of the source register, papers gives the text of each paper, and hashes the sha256 of each archived
+    file (None when the archive is not here)."""
+    problems = []
+    for entry in entries:
+        name = f"cited only {entry['key']}"
+        if bib_ids.get(entry["key"]) != entry["id"]:
+            problems.append(f"{name}: bibliography.bib does not have this key with {entry['id']}")
+        if entry["id"] in register_ids:
+            problems.append(f"{name}: {entry['id']} is in sources.json now, so take it off the list")
+        if entry["cited_as"] not in " ".join(papers[entry["paper"]].split()):
+            problems.append(f"{name}: {entry['paper']} does not cite {entry['cited_as']}")
+        if hashes is not None and hashes.get(entry["file"]) != entry["sha256"]:
+            problems.append(f"{name}: cached copy {entry['file']} is missing or has other bytes than recorded")
+    return problems
+
 
 def cited_ids(text):
     """Every DOI and arXiv id printed in a text, as ("doi" or "arxiv", value)."""
@@ -742,7 +782,14 @@ def check_release(pdf_dir):
     in_bib = {b["key"] for b in bib}
     in_register = {w["bibkey"] for w in works if w["bibkey"]}
     problems += [f"key {k} is in sources.json but not in bibliography.bib" for k in sorted(in_register - in_bib)]
-    problems += [f"key {k} is in bibliography.bib but not in sources.json" for k in sorted(in_bib - in_register)]
+    cited_only = {entry["key"] for entry in CITED_ONLY}
+    problems += [f"key {k} is in bibliography.bib but not in sources.json" for k in sorted(in_bib - in_register - cited_only)]
+    bib_ids = {b["key"]: "arxiv:" + b["eprint"] if b.get("eprint") else "doi:" + norm_doi(b.get("doi")) for b in bib}
+    register_ids = {"arxiv:" + w["arxiv"] for w in works if w["arxiv"]} | {"doi:" + norm_doi(w["doi"]) for w in works if w["doi"]}
+    papers = {entry["paper"]: open(entry["paper"], encoding="utf-8").read() for entry in CITED_ONLY}
+    paths = {entry["file"]: os.path.join(pdf_dir, entry["file"]) for entry in CITED_ONLY}
+    hashes = {name: sha256_file(path) for name, path in paths.items() if os.path.isfile(path)} if have_pdfs else None
+    problems += cited_only_problems(CITED_ONLY, bib_ids, register_ids, papers, hashes)
     with open("claim-evidence-matrix.csv", encoding="utf-8", newline="") as f:
         cited = {row["bibkey"] for row in csv.DictReader(f) if row["bibkey"]}
     problems += [f"key {k} is cited in the claim matrix but not in bibliography.bib" for k in sorted(cited - in_bib)]
@@ -757,7 +804,8 @@ def check_release(pdf_dir):
     for problem in problems:
         print(problem)
     print(f"release check: {len(problems)} problems; {len(works)} works, {links} links, {count['contrary']} contrary entries, "
-          f"{len(copies) if have_pdfs else 0} of {len(copies)} cached copies hashed, {len(bib)} bibliography keys")
+          f"{len(copies) if have_pdfs else 0} of {len(copies)} cached copies hashed, {len(bib)} bibliography keys, "
+          f"{len(CITED_ONLY)} works cited only")
     if problems:
         return 1
     return 0 if have_pdfs else 2
@@ -1013,10 +1061,7 @@ def main():
             number = version_number_after(cf, [aid])
             if number:
                 ver = int(number)
-            for note in w["version_notes"]:
-                number = version_number_after(plain_lower(note), [plain_lower(aid), "arxiv "])
-                if number and not ver:
-                    ver = int(number)
+            ver = ver or version_in_notes(w["version_notes"], aid)
             hint = ver
             if a.check_arxiv and cache_sha and is_arxiv_file:
                 arxiv_check = arxiv_version_check(net, rc, aid, cache_sha,
@@ -1039,7 +1084,7 @@ def main():
         elif oa.get("best_oa_pdf_url") and oa["best_oa_pdf_url"].startswith("https://"):
             pdf_url, method = oa["best_oa_pdf_url"], "openalex-oa"
         elif m.get("arxiv"):
-            ver = am.get("latest_version")
+            ver = version_in_notes(w["version_notes"], m["arxiv"])
             pdf_url, method = f"https://arxiv.org/pdf/{m['arxiv']}" + (f"v{ver}" if ver else ""), "arxiv"
         else:
             if not (m.get("doi") or m.get("openalex")):
@@ -1218,6 +1263,12 @@ def write_md(records, s, uses):
         pdf = f"[{r['pdf_url_method']}]({r['pdf_url']})" if r["pdf_url"] else "none"
         L.append(f"| {md_escape(r['compared_system'])} | {cite(r)} *{md_escape(r['title'])}* ({r['work_key']}) | "
                  f"{pdf} | {r['cache_status']}" + (f" `{r['cache_root']}/{r['cache_file']}`" if r["cache_file"] else "") + " |")
+    L += ["", "## Works that a paper cites but no claim counts", "",
+          "These are not in the counts above. The list is `CITED_ONLY` in `tools/build_sources.py`.", "",
+          "| Key | Id | Cited in | Archived copy | sha256 |", "|---|---|---|---|---|"]
+    for entry in CITED_ONLY:
+        L.append(f"| {entry['key']} | {entry['id']} | {entry['paper']} ({entry['cited_as']}) | `{entry['file']}` | "
+                 f"{entry['sha256']} |")
     L += ["", "## Works without a resolvable open-access PDF", ""]
     none = [r for r in records if not r["pdf_url"]]
     if not none:

@@ -3,7 +3,7 @@
  "date": "2026-12-22",
  "scope": "Works kept by the second screening that the first screening marked irrelevant (those not already counted), three recorded includes without a finding, and two C16 lookup misses (docs/lab/research-review-audit/rp-missed-works.md)",
  "method": "Each open copy was downloaded from the URL given and read; 'locator_checked' says how much. The findings are written by the same kind of model as the first screener. Not a human expert review. All entries are proposed and not counted: no claim file, source list or count was changed. PDFs are not in the repository; cache_sha256 is the hash of the file read.",
- "links": [
+ "proposed_links": [
   {
    "reason": "C05-R4",
    "work_key": "arxiv:2607.09510",
