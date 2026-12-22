@@ -18,7 +18,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T006 Build midigenesis_ws and midigenesis_studio_core; run `^cli\.(compare_states_n|r7_stats_association)$` and the honesty and interface-index checks; record evidence/run.md (AC-2 evidence included); remove RESUME.md
+- [X] T006 Build midigenesis_ws and midigenesis_studio_core; run `^cli\.(compare_states_n|r7_stats_association)$` and the honesty and interface-index checks; record evidence/run.md (AC-2 evidence included); remove RESUME.md
 
 ## Dependencies and strategy
 

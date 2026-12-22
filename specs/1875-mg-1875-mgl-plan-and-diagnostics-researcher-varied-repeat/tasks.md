@@ -17,7 +17,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T006 Build mg_core_tests, run the test and the construct-level and E32 regressions (`^core\.r6_construct_levels|^research\.r6_e32`), write evidence/run.md and delete RESUME.md
+- [X] T006 Build mg_core_tests, run the test and the construct-level and E32 regressions (`^core\.r6_construct_levels|^research\.r6_e32`), write evidence/run.md and delete RESUME.md
 
 ## Dependencies
 

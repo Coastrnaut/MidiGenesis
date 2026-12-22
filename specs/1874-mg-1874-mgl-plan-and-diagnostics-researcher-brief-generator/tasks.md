@@ -25,7 +25,7 @@
 ## Phase 5: Polish
 
 - [X] T005 tests/evidence/brief/brief_grammar.cmake (test vector, determinism, refusals, valid pass, eight planted defects, CR line ends) registered as evidence.brief_grammar in tests/evidence/CMakeLists.txt; regenerate the interface index if it lists the new commands
-- [ ] T006 Build mg_evidence, run `^evidence\.brief_grammar$` and the interface index and honesty checks, write evidence/run.md, delete RESUME.md
+- [X] T006 Build mg_evidence, run `^evidence\.brief_grammar$` and the interface index and honesty checks, write evidence/run.md, delete RESUME.md
 
 ## Dependencies
 

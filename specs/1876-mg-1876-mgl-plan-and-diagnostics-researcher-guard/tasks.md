@@ -27,7 +27,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T008 Build mg_evidence; run `^governance\.r6_experiment_(design_guards|scaffold|script_lint)$` and the test-honesty check; record specs/1876-mg-1876-mgl-plan-and-diagnostics-researcher-guard/evidence/run.md; remove RESUME.md
+- [X] T008 Build mg_evidence; run `^governance\.r6_experiment_(design_guards|scaffold|script_lint)$` and the test-honesty check; record specs/1876-mg-1876-mgl-plan-and-diagnostics-researcher-guard/evidence/run.md; remove RESUME.md
 
 ## Dependencies
 
