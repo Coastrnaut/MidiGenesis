@@ -136,7 +136,7 @@ std::string fallbackSupplyName(FallbackSupply s) {
 }
 
 namespace {
-Json limitJson(std::int64_t v) { return v > 0 ? Json(static_cast<double>(v)) : Json(std::string("not reported")); }
+Json limitJson(std::int64_t v) { return v > 0 ? Json(v) : Json(std::string("not reported")); }
 }  // namespace
 
 Json fallbackRecordToJson(const FallbackRecord& f) {

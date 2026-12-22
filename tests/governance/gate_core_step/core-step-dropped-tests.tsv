@@ -346,6 +346,9 @@ backlog.cap_0598.ac01_minimal_conflict_set	same test, same sources, runs in test
 backlog.cap_export_roundtrip_report.ac01	same test, same sources, runs in test-release	yes
 backlog.cx016_0216.ac01_stage_progress_and_time	same test, same sources, runs in test-release	yes
 backlog.mg2669.ac01_pinned_build_replay	same test, same sources, runs in test-release	yes
+backlog.mg2871.ac01	same test, same sources, runs in test-release	yes
+backlog.mg2871.ac02	same test, same sources, runs in test-release	yes
+backlog.mg2871.ac03	same test, same sources, runs in test-release	yes
 backlog.mg2922.ac01	same test, same sources, runs in test-release	yes
 backlog.mg2983.ac01	same test, same sources, runs in test-release	yes
 backlog.mg2983.ac02	same test, same sources, runs in test-release	yes

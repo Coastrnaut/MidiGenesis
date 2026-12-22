@@ -130,3 +130,15 @@ add_test(NAME backlog.r8_303.ac01 COMMAND mg_core_tests mg2576_connect_reopen_ch
 set_tests_properties(backlog.r8_303.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2576_connect_reopen_check reopen: OK" TIMEOUT 300)
 add_test(NAME backlog.r8_303.ac02 COMMAND mg_core_tests mg2576_connect_reopen_check flow)
 set_tests_properties(backlog.r8_303.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2576_connect_reopen_check flow: OK" TIMEOUT 300)
+
+# MG-2871 (capability MG-1141): truncation diagnosis and delivery outcomes per role (synthetic facts, nothing sent).
+mg_test_program(mg_core_tests mg2871_truncation_diagnosis_check core_standalone/mg2871_truncation_diagnosis_check.cpp)
+target_link_libraries(mg2871_truncation_diagnosis_check PRIVATE mg_core)
+mg_apply_flags(mg2871_truncation_diagnosis_check)
+foreach(_mg2871 IN ITEMS "ac01|reply" "ac02|batch" "ac03|stages")
+    string(REPLACE "|" ";" _mg2871 "${_mg2871}")
+    list(GET _mg2871 0 _name)
+    list(GET _mg2871 1 _mode)
+    add_test(NAME backlog.mg2871.${_name} COMMAND mg_core_tests mg2871_truncation_diagnosis_check ${_mode})
+    set_tests_properties(backlog.mg2871.${_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg2871_truncation_diagnosis_check ${_mode}: OK" TIMEOUT 300)
+endforeach()
