@@ -1,0 +1,58 @@
+# Tasks: Adding a song to an album keeps the planned key, tempo and energy (MG-4154)
+
+**Input**: specs/4154-mg-4154-album-keeps-planned-values/ (spec, plan, research, data-model, contracts, quickstart)
+**Tests**: requested (each AC has a user-path test with its planted fault). Tests and code first; no build until the
+batch gate's `gate.lock` is gone; then one build of own targets through the token.
+
+## Phase 1: Setup
+
+- [ ] T001 Create tests/cli/studio/album_planned/ with a header comment naming modes cases | old | help | together and the fixture argument (tests/fixtures/album_stage/planted) in tests/cli/studio/album_planned/album_planned_check.cpp
+
+## Phase 2: Foundational (album model)
+
+- [ ] T002 Add `struct SongValues {std::string key; int tempo = 120; double energy = 0.5; std::string revision;}` and `std::optional<SongValues> song` to album::Track in include/midigenesis/composer/album.h (comment: MG-4154, written only when known)
+- [ ] T003 Write `song` in albumToJson only when set, read it in albumFromJson (add "song" to the onlyKeys list), in src/composer/album.cpp
+- [ ] T004 In validateAlbum refuse `song` on a track without branch (ws.album.track) and check "an album key (parseAlbumKey)", "20..300", "0..1", revision non-empty, in src/composer/album.cpp
+- [ ] T005 Add `struct PlanEntry` and `PlanEntry planEntry(const Track&)` plus `Json planEntryToJson(const PlanEntry&)` (planned or "unknown", song, song_version, differs from key/tempo only, sameKey rule) in include/midigenesis/composer/album.h and src/composer/album.cpp
+
+## Phase 3: User Story 1 - See that a song missed its plan (P1)
+
+**Independent test**: cli.studio.album_planned_cases
+
+- [ ] T006 [US1] Test mode `cases`: for each of the 14 cases of cases.json create the album from album.json, add each song with id = file stem before the first "-", collect `plan.differs` per track; expect FX-A2-F → two:[tempo], FX-A3-F → two:[key], others none; album keeps planned values; planted: an album JSON copy with the plan overwritten and no `song` field is rejected by the same defects check, in tests/cli/studio/album_planned/album_planned_check.cpp
+- [ ] T007 [US1] AlbumService::addTrack keeps planned key/tempo/energy of a planned slot and stores `song` {values of the incoming track, revision of the new song version}; a new slot gets planned = song values and `song`; update the addTrack comment, in src/workspace/album_store.cpp and include/midigenesis/workspace/album_store.h
+- [ ] T008 [US1] cmdAlbumAddTrack adds `"plan": planEntryToJson(planEntry(track))` for the added track to its result, in src/cli/studio/studio_album_export.cpp
+
+## Phase 4: User Story 2 - Albums stored before still open (P1)
+
+**Independent test**: cli.studio.album_planned_old_album
+
+- [ ] T009 [US2] Test mode `old`: an album JSON in today's form with a filled track (branch, no `song`) round-trips byte for byte and keeps its albumHash; planEntry gives planned "unknown", song values = stored, song_version "unknown"; a planned track without branch gives its planned values; planted: an entry claiming planned values for the old filled track is rejected, in tests/cli/studio/album_planned/album_planned_check.cpp
+
+## Phase 5: User Story 3 - Help on the real key (P2)
+
+**Independent test**: cli.studio.album_planned_help
+
+- [ ] T010 [US3] Add "A song's real key is the KEY line of the song (its declared key), not a key read from its notes." to the details of `album stage` in src/cli/studio/studio_album_stage.cpp
+- [ ] T011 [US3] Test mode `help`: `studio album stage --help` contains the sentence; planted: the help text with the sentence removed is rejected, in tests/cli/studio/album_planned/album_planned_check.cpp
+
+## Phase 6: User Story 4 - Plan, song version and song value together (P2)
+
+**Independent test**: cli.studio.album_planned_together
+
+- [ ] T012 [US4] cmdAlbumStage adds `"plan"` (album order) with planEntry per track plus `current_version` from exportInputs; text output prints one `plan <id>: planned ... | song ... (rev) | differs: ...` line; record unchanged, in src/cli/studio/studio_album_stage.cpp
+- [ ] T013 [US4] Test mode `together`: album with FX-A2-F songs; `studio album stage --json` has `plan` entries with planned, song, song_version equal to the add-track song_revision and current_version; record bytes equal those built without the change (same sha256 key order); add-track result has the same entry; planted: an entry without song_version is rejected, in tests/cli/studio/album_planned/album_planned_check.cpp
+
+## Phase 7: Polish
+
+- [ ] T014 Register `album_planned_check` in mg_core_tests (sources tests/cli/studio/album_planned, link mg_studio_cli mg_core) and four tests cli.studio.album_planned_{cases,old_album,help,together} with the fixture dir, in tests/core/CMakeLists.txt
+- [ ] T015 After gate.lock is gone: one build `--target mg_core_tests mg_studio_cli` through the build token (-j 5), then `ctest -R "^cli\.studio\.album_planned_|^cli\.studio\.album_|album_stage"` through the test pool; record results in specs/4154-mg-4154-album-keeps-planned-values/quickstart.md
+
+## Dependencies
+
+T001 → T002..T005 → (US1 T006-T008) → US2 T009 → US3 T010-T011 → US4 T012-T013 → T014 → T015. US3 is independent of
+US1/US2 (help text only). Parallel: T010 with T007; T009 with T008 (different files).
+
+## Implementation strategy
+
+MVP = US1 (the overwrite fault). US2 guards stored albums, US3-US4 are the shown text.
