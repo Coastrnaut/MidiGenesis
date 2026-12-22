@@ -51,3 +51,10 @@ target_link_libraries(budget_uncertainty_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(budget_uncertainty_check)
 add_test(NAME cli.r8_256_budget_uncertainty COMMAND mg_core_tests budget_uncertainty_check)
 set_tests_properties(cli.r8_256_budget_uncertainty PROPERTIES PASS_REGULAR_EXPRESSION "budget_uncertainty_check: OK" TIMEOUT 300)
+
+# MG-2725: budget verify checks uncertain calls against stored proof and holds the rest (sends nothing).
+mg_test_program(mg_core_tests budget_verify_check "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/budget_verify/budget_verify_check.cpp")
+target_link_libraries(budget_verify_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(budget_verify_check)
+add_test(NAME cli.r8_452_budget_verify COMMAND mg_core_tests budget_verify_check)
+set_tests_properties(cli.r8_452_budget_verify PROPERTIES PASS_REGULAR_EXPRESSION "budget_verify_check: OK" TIMEOUT 300)

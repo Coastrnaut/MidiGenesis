@@ -4411,6 +4411,7 @@ studio budget show --project DIR
 studio budget set --project DIR --session studio [--max-call-cost-micros N] [--breaker-threshold K]
 studio budget uncertainty --project DIR [--session L]
 studio budget breaker-reset --project DIR --session L
+studio budget verify --project DIR --session L
 ```
 
 Each provider call first reserves its worst case against the budget session (`--session`, default `studio`): the
@@ -4430,6 +4431,11 @@ were never sent do not count. 0 turns a guard off. On an existing session `budge
 binding limit; it reserves nothing and does not promise that a later call is admitted. `budget uncertainty` groups the
 session's calls as uncertain, retained (a stored musical result), completed without a result, failed, cancelled and
 open, with the charge of each group and a mock label per call. None of these commands sends anything.
+
+`budget verify` (MG-2725) checks the session's uncertain calls against what the song stored: a call whose request has a
+stored receipt becomes completed with the recorded usage, a call whose request was never dispatched is released, and
+every other uncertain call stays held ("no stored proof; it may have been charged; retry or abandon it"). Each change is
+recorded as a `budget.attempt_reconciled` event. It sends nothing (`"sent": 0`), and a second run changes nothing.
 
 ### Sending
 
