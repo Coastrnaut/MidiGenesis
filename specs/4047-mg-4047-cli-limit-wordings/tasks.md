@@ -1,0 +1,72 @@
+# Tasks: A factory run stops at every usage limit that Claude Code names today (MG-4047)
+
+**Input**: Design documents from `specs/4047-mg-4047-cli-limit-wordings/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/limits.md
+
+**Tests**: asked for by the lead: a fixture for each wording, and the old rule as planted fault.
+
+A task is ticked only after its tests have run.
+
+## Phase 1: Setup
+
+- [ ] T001 The wordings of the page as fixtures, one line each with its kind, in tests/fixtures/claude_cli/limit_wordings.jsonl; streams for the fake program and tests/fixtures/claude_cli/README.md (FR-002)
+
+## Phase 2: Foundation
+
+- [ ] T002 `CliLimit`, `cliLimitFromText` and `cliLimitJson` (kind, source, words, model, reset_text, resets_at null when unknown) in include/midigenesis/ai/claude_cli.h and src/ai/provider/claude_cli_stream.cpp (FR-004, FR-006, FR-013)
+
+## Phase 3: User Story 1 - the run ends at the first limit (P1)
+
+**Independent test**: a planted run of four cells whose second reply is a limit makes two sends.
+
+- [ ] T003 [US1] The parser reads the words of the error result and gives a code for each kind and for a throttle in src/ai/provider/claude_cli_stream.cpp (FR-001, FR-002, FR-011, FR-012)
+- [ ] T004 [US1] The rejected rate-limit event first, through `readingFromStream` of MG-3929, in src/ai/provider/claude_cli_stream.cpp (FR-001)
+- [ ] T005 [US1] The class of each code and the run's end in src/ai/factory/factory_run.cpp; the route hands the limit over in src/qt/factory_cli_route.cpp (FR-005)
+- [ ] T006 [US1] Tests of every wording and event type in tests/qt/test_claude_cli_stream.cpp, of the run in tests/core_standalone/factory_run_check.cpp, and through the fake program in tests/cli/factory/test_factory_cli_route.cpp (SC-001, SC-002)
+- [ ] T007 [US1] Planted fault: one build whose `cliLimitFromText` knows only the three old wordings; the wordings test and the route test must fail (Story 1 scenario 3)
+
+## Phase 4: User Story 2 - what fits the limit, and its name (P1)
+
+**Independent test**: one planted run per kind; an interleave of two models.
+
+- [ ] T008 [US2] Run codes, messages and the record's `limit` in src/ai/factory/factory_run.cpp (FR-006)
+- [ ] T009 [US2] `sessionLimitUntil` and the hold before a known reset time, at most six hours after the attempt, in src/ai/factory/factory_run.cpp and include/midigenesis/ai/factory.h (FR-007)
+- [ ] T010 [US2] Arms of a limited model stop, the others go on; the hold for all runs of the plan, in src/ai/factory/factory_interleave.cpp (FR-007, FR-008)
+- [ ] T011 [US2] Tests in tests/core_standalone/factory_run_check.cpp and tests/core_standalone/factory_interleave_check.cpp (SC-004, SC-005, SC-006)
+
+## Phase 5: User Story 3 - words in a song (P1)
+
+**Independent test**: each wording inside a model text, with a good end and with another error.
+
+- [ ] T012 [US3] Only Claude Code's own words are read, never the model's last text, in src/ai/provider/claude_cli_stream.cpp; tests in tests/qt/test_claude_cli_stream.cpp (FR-003, SC-003)
+
+## Phase 6: User Story 5 - a new error never fails a whole plan (P1)
+
+**Independent test**: planted runs with an ended login, an overload, and an unknown error once and twice in a row.
+
+- [ ] T013 [US5] `cliLoginEnded`, `cliOverloaded`, `cliErrorKey` in src/ai/provider/claude_cli_stream.cpp; their ends and the repeated error in src/ai/factory/factory_run.cpp and factory_interleave.cpp (FR-015, FR-016)
+- [ ] T014 [US5] Tests in the four test files of T006 and T011 (SC-007)
+
+## Phase 7: User Story 4 - the refused cell stays open (P2)
+
+**Independent test**: start the planted run again, then rerun the refused cell.
+
+- [ ] T015 [US4] A refused cell counts as open in src/ai/factory/factory_run.cpp and factory_interleave.cpp; the next action names the rerun; tests in tests/core_standalone/factory_run_check.cpp (FR-009, FR-010)
+
+## Phase 8: Polish
+
+- [ ] T016 The section in docs/cli/README.md (FR-014)
+- [ ] T017 The targeted tests of the changed areas, the interface index and the product guards on the combined commit
+
+## Dependencies
+
+T001 and T002 come first. T003 before T004 to T006. Story 2 needs T005. Story 3 needs T003. Story 5 needs T003 and T005. Story 4 needs T005. T004 needs the reader of MG-3929 in the tree. T007 and T017 come last.
+
+## Parallel work
+
+T016 can be written beside any story. The stories share source files, so their code is written one after the other.
+
+## Implementation strategy
+
+Story 1 alone already ends the damage. It goes into a drop first when time is short; the event (T004) follows with MG-3929.
