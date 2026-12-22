@@ -11,3 +11,11 @@ FR-009 T003; FR-010 T001/T002. SC-001..003 T003/T004.
 **Constitution**: no issues. **Unmapped tasks**: none. **Metrics**: 10 FR, 6 tasks, coverage 100%, critical 0.
 
 **Resolution (applied after the report)**: I1 and C1 fixed.
+
+## Second run, before the build (2026-12-22)
+
+| ID | Category | Severity | Location(s) | Summary | Resolution |
+|----|----------|----------|-------------|---------|------------|
+| B1 | Ambiguity | LOW | FR-006, T003 | "with an ellipsis" could mean 60 characters in all | FR-006 says the first 60 characters followed by "...", as T003 tests |
+
+11 FR, 3 SC, 7 tasks, 0 critical, 0 unmapped tasks.

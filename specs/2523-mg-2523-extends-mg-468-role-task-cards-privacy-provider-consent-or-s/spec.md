@@ -89,7 +89,7 @@ card text.
 - **FR-004**: Offline tasks MUST keep the MG-468 offline text.
 - **FR-005**: A label that the existing secret-redaction rules would alter (they cover the "sk-" and "sk-ant-" key
   prefixes, e-mail addresses, paths and runs longer than 256 characters) MUST NOT be shown; the FR-002 name is used instead.
-- **FR-006**: Labels longer than 60 characters MUST be cut to 60 with an ellipsis.
+- **FR-006**: Labels longer than 60 characters MUST be cut to their first 60 characters followed by "...".
 - **FR-007**: Callers that do not supply configured profiles MUST get the MG-468 card text unchanged; nothing is written
   to the project by building cards.
 - **FR-008**: The acceptance test `backlog.r8_250.ac01` MUST fail when the card falls back to the MG-468 id-only text with
