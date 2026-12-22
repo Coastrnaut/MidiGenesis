@@ -116,10 +116,11 @@ foreach(a A1 A2)
         if(h MATCHES "e-")
             set(h7 0)  # below 1e-4: compared as 0 at this scale
         elseif(h MATCHES "^([01])(\\.([0-9]*))?$")
+            set(whole "${CMAKE_MATCH_1}")  # kept before REGEX REPLACE resets CMAKE_MATCH_n
             set(frac "${CMAKE_MATCH_3}0000000")
             string(SUBSTRING "${frac}" 0 7 frac7)
             string(REGEX REPLACE "^0+([0-9])" "\\1" frac7 "${frac7}")
-            math(EXPR h7 "${CMAKE_MATCH_1} * 10000000 + ${frac7}")
+            math(EXPR h7 "${whole} * 10000000 + ${frac7}")
         else()
             fail("${a}: pc_histogram[${c}] '${h}' is not a plain share")
             continue()

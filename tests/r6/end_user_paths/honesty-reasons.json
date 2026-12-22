@@ -3,6 +3,27 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "mgl-diff-mg2341",
+      "programs": [
+        "mg2341_mgl_diff.cmake"
+      ],
+      "reason": "MG-2341 `midigenesis mgl diff` on formatting-only, changed, unparsable, missing and one-argument inputs. Every wrong exit code or output line is collected and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when none failed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "p001-fsharp-joined-mg2830",
+      "programs": [
+        "mg2830_p001_fsharp_joined.cmake"
+      ],
+      "reason": "MG-2830 P001 key report on arms A1 and A2. A changed rerun byte, a denominator or per-track sum that does not add up, a histogram share off its tick counts, a difference from the joined fixture or an F# share of 0.01 or more is counted and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when none failed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "prompt-conflicts-mg2969",
+      "programs": [
+        "mg2969_prompt_conflicts.cmake"
+      ],
+      "reason": "MG-2969 prompt key, tempo and conflict lines and their project metadata (both modes of one script). Every missing, extra or different line, metadata field or MIDI hash is counted and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when none failed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "album-cues-mg2204",
       "programs": [
         "album_cues.cmake"
