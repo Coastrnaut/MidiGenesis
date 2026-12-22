@@ -24,8 +24,8 @@ Decided with documented defaults under the standing rule for autonomous work (no
 
 The musician locked the bass track. An edit (a command, an agent proposal or a manual change) moves the bass to another MIDI
 channel and changes nothing else. Today the lock check (MG-3558) refuses it, but its report says only that the track's
-"settings would change". The report names the setting and both values: "track Bass is locked (its channel would change from 2
-to 3)". Every other changed setting of a locked track is named the same way (program, mute, solo, role, engine, group, name,
+"settings would change". The report keeps those words and adds the setting and both values: "track 'Bass' is locked (its settings
+would change): channel 2 to 3". Every other changed setting of a locked track is named the same way (program, mute, solo, role, engine, group, name,
 controllers), so the person sees exactly what the edit tried to change.
 
 **Why this priority**: The acceptance sentence: a channel-only change is flagged, and the report says it is the channel.
@@ -71,11 +71,11 @@ refused with the "another channel" text; the same change on a track with no note
 ### Functional Requirements
 
 - **FR-001** (AC-1): A change to a locked track whose only difference is its channel MUST be refused by the lock check.
-- **FR-002** (AC-1): The refusal text for a locked track MUST name each changed setting with its old and new value where it has one (channel shown 1..16, program, muted, solo, role, engine, group, name, source route; controllers as before and after counts), in that fixed order, in place of "its settings would change".
+- **FR-002** (AC-1): The refusal text for a locked track MUST name each changed setting with its old and new value where it has one (channel shown 1..16, program, muted, solo, role, engine, group, name, source route; controllers as before and after counts), in that fixed order, each as `<setting> <before> to <after>` joined with ", ", appended after the existing words "(its settings would change)" as ": <list>", so the existing words stay in the text.
 - **FR-003** (AC-1): A channel change of a track that sounds in the bars of a locked section or a controller-protected region lock MUST be flagged as entering those bars with another channel, in the existing "would enter bar N with another ..." form.
 - **FR-004**: The merge question (a track's incoming settings would change locked bars) MUST include the channel by the same rule.
 - **FR-005** (AC-1): The test MUST include planted cases the oracle rejects: a lock check that ignores the channel, and a report that names a setting that did not change.
-- **FR-006**: Everything the lock check passes or refuses today for other reasons MUST stay the same, with the same codes.
+- **FR-006**: Everything the lock check passes or refuses today for other reasons MUST stay the same, with the same codes, and every existing refusal text MUST still contain its current words (new detail is only appended).
 
 ### Key Entities
 
