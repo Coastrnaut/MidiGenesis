@@ -33,9 +33,9 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Add capability rows for the four controls in tools/repo_check/data/ux/capability-map.md and run `mg_repo_check ux-capability|ia-catalogue|panel-reference`
-- [ ] T011 Add sorted rows for the new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv where the gate's core filter drops them, and the honesty entry for core.candidate_archive_view in tests/r6/end_user_paths/honesty-reasons.json; check with `mg_repo_check test-honesty`
-- [ ] T012 Write specs/3853-mg-3853-mg-2012-candidate-archive-view/evidence/results.md (tests run, results, planted faults, goldens unchanged; a refused branch switch uses the existing MG-382 status)
+- [X] T010 Add capability rows for the four controls in tools/repo_check/data/ux/capability-map.md and run `mg_repo_check ux-capability|ia-catalogue|panel-reference`
+- [X] T011 Add sorted rows for the new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv where the gate's core filter drops them, and the honesty entry for core.candidate_archive_view in tests/r6/end_user_paths/honesty-reasons.json; check with `mg_repo_check test-honesty`
+- [X] T012 Write specs/3853-mg-3853-mg-2012-candidate-archive-view/evidence/results.md (tests run, results, planted faults, goldens unchanged; a refused branch switch uses the existing MG-382 status)
 
 ## Dependencies
 
