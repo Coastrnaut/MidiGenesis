@@ -44,6 +44,7 @@ listed in the export report, so nothing goes missing without notice.
 - Key changes after the last measure keep their existing report item and get no second one.
 - Three changes in one bar: the first two are each reported dropped.
 - A change at bar 1 replaces the song key there and is always written.
+- A change that restates the key already in force is reported `changed`, like any same-signature change.
 - Percussion parts never show a key; the report items are per song, not per part.
 
 ## Clarifications
@@ -55,6 +56,8 @@ Answered with documented, reversible defaults (autonomous run, no owner question
 - Q: Do the new items also go to the score's "unsupported" summary list? → A: No. Only the export report items are added, so
   existing summaries keep their text.
 - Q: Which track do the items name? → A: None (track -1), as the existing key items, because a key belongs to the song.
+- Q: Is a change that restates the key already in force reported? → A: Yes, as `changed` (same signature), so the song's
+  list and the score agree item for item.
 
 ## Requirements *(mandatory)*
 
