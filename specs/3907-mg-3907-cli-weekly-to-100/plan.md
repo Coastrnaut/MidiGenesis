@@ -24,8 +24,8 @@ and checks every run folder.
 **Storage**: run folders on disk (plan.json, consent, cells/NNN/attempt-K/record.json, usage-log.jsonl)
 
 **Testing**: CTest; Qt-free checks in mg_core_tests (`core.cli_send_guard`, `core.factory_run`), Qt programs in
-mg_qt_tests (`cli.factory_auto_usage`, `qt.claude_cli_studio_route`, `gui.proof_d_cases`, `gui.factory_ask`, new
-`factory.parallel_processes`), all over the fake Claude program (`fake_claude_cli` in mg_core_tests)
+mg_qt_tests and mg_studio_tests (`cli.factory_auto_usage`, `test_claude_cli_studio_route`, `test_proof_d_cases`,
+`test_factory_ask`, `test_cli_send_preview`, new `factory.parallel_processes`), all over the fake Claude program (`fake_claude_cli` in mg_core_tests)
 
 **Target Platform**: Windows x64 (record), Linux and macOS (CI)
 
