@@ -1471,7 +1471,10 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-3794: the panel docked in the studio window, and kept on the song the studio shows (one ctest per acceptance slot).
     # MG-3113: Enter on a finding shows its bar in the roll; Alt+Left returns to the earlier view.
-    foreach(_fa "gui.finding_opens_in_roll;opensInRollAndReturns" "gui.critique.finding_audition_docked;docked" "gui.critique.finding_audition_refreshes_on_revision;refreshesOnRevision")
+    # MG-4127: back from a finding the selected notes come back; the roll, the shared selection and the inspector agree.
+    foreach(_fa "gui.finding_opens_in_roll;opensInRollAndReturns" "gui.critique.finding_audition_docked;docked" "gui.critique.finding_audition_refreshes_on_revision;refreshesOnRevision"
+            "backlog.mg_4127.ac01_return_keeps_notes;returnKeepsNotes" "backlog.mg_4127.ac02_deleted_note_left_out;returnLeavesOutDeleted"
+            "backlog.mg_4127.ac03_roll_and_inspector_agree;rollAndInspectorAgree")
         list(GET _fa 0 _fa_name)
         list(GET _fa 1 _fa_slot)
         add_test(NAME ${_fa_name} COMMAND mg_studio_tests test_finding_audition ${_fa_slot})
