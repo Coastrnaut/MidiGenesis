@@ -115,8 +115,9 @@ confirming the summary turns it on; a changed program or folder needs a new conf
 
 ### Edge Cases
 
-- Key format refusals, invalid keys, a pinned model that is unavailable and "no Opus" offers are key problems too
-  (dialog open, no connection failure); a cancelled check closes nothing and announces nothing.
+- Key format refusals, invalid keys, a pinned model that is unavailable, "no Opus" offers and a missing consent
+  confirmation (nothing was sent) are key-step problems too (dialog open, no connection failure); a cancelled check
+  closes nothing and announces nothing.
 - A key that cannot be kept in the secure store (MG-1300/MG-1302) keeps the dialog open as a key-custody problem.
 - A 402 or 529 reported by the Claude Code route uses the same notice rule.
 - The summary never contains a prompt, key, account e-mail or environment variable value; the placeholder `<prompt>`
