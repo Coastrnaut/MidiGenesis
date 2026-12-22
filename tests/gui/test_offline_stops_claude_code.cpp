@@ -5,9 +5,11 @@
 // Cases:
 //   refusesBeforePreview   compose/verbs (prepare and the verb transport), Send of an earlier preview, the factory arm
 //   runningProgramEnded    a hanging stand-in is ended when Offline is chosen; nothing is resent
-//   noStoredModeOldRoute   a window that never stored a mode keeps the old route (prepare succeeds)
+//   noStoredModeOldRoute   a window that never stored a mode keeps the old route (prepare succeeds); picking the Offline
+//                          entry the panel already shows stores it, and Claude Code then refuses net.offline
 //   plantedModeNotRead     planted fault: a route whose check never reads the mode is caught by the same check
 #include "mg_test_main.h"
+#include <QComboBox>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -181,6 +183,13 @@ private slots:
         QVERIFY(route);
         auto p = route->prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter");
         QVERIFY2(p.ok(), p.ok() ? "" : p.error().code.c_str());
+        // The panel shows Offline with nothing stored; the person picks that same entry: it is stored and Claude Code refuses.
+        auto* box = w.findChild<QComboBox*>(QStringLiteral("networkMode"));
+        QVERIFY(box);
+        QCOMPARE(box->currentData().toInt(), int(NetworkMode::Offline));
+        emit box->activated(box->currentIndex());
+        QString why;
+        QVERIFY2(refusesOffline(*route, &why), qPrintable(why));
     }
     void plantedModeNotRead() {
         QTemporaryDir d;

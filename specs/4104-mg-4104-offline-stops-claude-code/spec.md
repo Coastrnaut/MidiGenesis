@@ -90,6 +90,8 @@ chose.
 - **FR-006**: A window with no stored network mode MUST keep the old route.
 - **FR-007**: The check is one small function, called where a send begins (prepare, Send, the factory arm and resolvers); the
   usage-reader code of the route is not touched.
+- **FR-009**: Picking a network mode entry in the Models panel MUST store it even when that entry is already shown (with
+  nothing stored the panel shows Offline; picking Offline there stores Offline and Claude Code then refuses `net.offline`).
 - **FR-008**: Tests use the stand-in program only (never the real one), no key and no network; a planted fault (the mode not read)
   is caught.
 
@@ -104,8 +106,13 @@ chose.
 - **SC-002**: A running send ends within 10 seconds of choosing Offline, recorded cancelled, 1 program start in total.
 - **SC-003**: With no stored mode, prepare succeeds (1 of 1).
 - **SC-004**: The planted fault (the mode not read) is caught.
+- **SC-005**: With a fresh settings file, picking the shown Offline entry once makes Claude Code refuse `net.offline` (1 of 1).
 
 ## Assumptions
 
 - The Models panel's change signal is the one that already reaches ProjectHeaderBar and Provider Studio (MG-4071 uses it too).
+- Open point, MG-4110 network-mode-shown-as-it-works (lead, 2026-12-22): with nothing stored and Claude Code chosen the panel
+  shows Offline although Claude Code still sends; what the panel shows then is MG-4110's. The send preview does not yet say
+  that no network mode is chosen (it is not a one- or two-line change in the preview).
+- Order deviation: the code and test were committed (d0405f8a6c) before this spec, to use a running build window.
 - MG-4104 sits on top of MG-4071 on the same branch history; MG-4071's tip does not contain it.

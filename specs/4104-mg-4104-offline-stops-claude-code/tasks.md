@@ -25,6 +25,8 @@
 
 - [X] T007 [US3] The check answers false when `network/mode` is absent (src/gui/ai_connection_wiring.cpp) (d0405f8a6c)
 
+- [X] T011 [US3] Connect `QComboBox::activated` to `setNetworkMode` in src/gui/panels.cpp so the shown entry is stored when picked (FR-009); assert in `noStoredModeOldRoute` of tests/gui/test_offline_stops_claude_code.cpp that picking the shown Offline entry makes prepare refuse net.offline (SC-005)
+
 ## Phase 6: Polish
 
 - [ ] T008 Merge the tested MG-4071 tip into fix/mg-4104-offline-claude-code (both touch `installStudioAiConnection` in src/gui/ai_connection.cpp; keep both hooks)

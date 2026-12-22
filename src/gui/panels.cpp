@@ -555,6 +555,8 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     mode_->addItem(tr("Approved remote providers (HTTPS allowlist)"), int(qt::NetworkMode::ApprovedRemote));
     mode_->setCurrentIndex(mode_->findData(int(net_.mode)));
     connect(mode_, &QComboBox::currentIndexChanged, this, [this](int i) { setNetworkMode(qt::NetworkMode(mode_->itemData(i).toInt())); });
+    // MG-4104: picking the entry that is already shown stores it too (with nothing stored the panel shows Offline).
+    connect(mode_, &QComboBox::activated, this, [this](int i) { setNetworkMode(qt::NetworkMode(mode_->itemData(i).toInt())); });
     allowlist_ = new QListWidget(this);
     allowlist_->setObjectName("providerAllowlist");
     allowlist_->setAccessibleName(tr("Provider allowlist"));
