@@ -66,7 +66,7 @@ one device pixel earlier the earlier note is.
 
 **Acceptance Scenarios**:
 
-1. **Given** two adjacent 1/16 notes on the Studio 2.0 piano roll and on the legacy piano roll at 125 %, **When** clicks are sent at the device pixels around the boundary (three each side), **Then** each click selects the note the tie rule names.
+1. **Given** two adjacent 1/16 notes on the Studio 2.0 piano roll and on the legacy piano roll at 125 %, **When** clicks are sent at the exact boundary point and at the device pixel centres around it (three before, two after), **Then** each click selects the note the tie rule names.
 2. **Given** the inclusive-right-edge rule, **When** the same oracle runs, **Then** it fails at the boundary, while MG-534's centre-click check passes on that rule.
 
 ### Edge Cases

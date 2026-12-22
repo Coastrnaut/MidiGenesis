@@ -75,6 +75,9 @@ std::optional<QRect> axisLineRect(const mg::roll::LineCmd& c, int width);
 // Raster (software) layered roll view. MG-413: forwards pointer and key input to the Qt-free RollGesture and hands each
 // completed gesture's NoteEdit to an EditSink (LayeredRollEditor today; the workspace service later, MG-327). It never
 // changes the song itself and writes nothing while the pointer moves.
+// Tie rule (MG-2558): the pointer's logical position is floored to its logical pixel (at any display scale), note
+// rectangles are half-open [x, x + w), and later items are tested first (MG-407), so the exact boundary pixel of two
+// adjacent notes belongs to the later note.
 class LayeredRollWidget : public QWidget {
     Q_OBJECT
 public:

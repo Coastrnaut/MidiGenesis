@@ -102,6 +102,9 @@ private:
     enum class Drag { None, Move, Resize } drag_ = Drag::None;
     QPointF pressPos_;
     QString lastError_;
+    // Tie rule (MG-2558): a note covers the half-open span from its start to its end; the pointer's logical position
+    // (as it is, fractional at a fractional display scale) belongs to the note whose span contains it, so the exact
+    // boundary of two adjacent notes belongs to the later one.
     const Note* hit(QPointF p, bool* nearEdge) const;
     Tick xToTick(double x) const { return static_cast<Tick>(x / pxPerTick_); }
     int yToPitch(double y) const { return topPitch_ - static_cast<int>(y / noteH_); }

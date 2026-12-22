@@ -1,7 +1,7 @@
 # Research: MG-2558
 
 ## R1 Fractional-scale clicks
-- Decision: send `QMouseEvent`s with exact fractional logical positions at device pixel centres, `(d + 0.5) / scale`, for d in the 3 device pixels before and after the boundary; plus one QTest click at the boundary's integer logical position.
+- Decision: send `QMouseEvent`s with exact fractional logical positions at device pixel centres, `(d + 0.5) / scale`, for the 3 device pixels before the boundary and 2 after it, plus one event at the exact boundary point (6 per roll); device pixel centres never fall exactly on an integer boundary at 125 %, so only the exact point separates an inclusive edge from the half-open rule.
 - Rationale: QTest clicks use integer logical points, so a test with them alone never reaches the fractional positions a real 125 % pointer gives.
 - Alternatives: native input injection (not offscreen); integer clicks only (misses the case).
 
