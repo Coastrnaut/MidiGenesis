@@ -74,3 +74,10 @@ T026), then the BAR rule, a person's acceptance and the studio's warning (T019 t
 - [ ] T031 Hold a join when whole M, G, S or A lines come again, however short they are, in src/ai/factory/factory_join.cpp, with a test of two short lines in tests/core_standalone/factory_run_check.cpp per FR-028 (partial)
 - [ ] T032 Name a reply's own file that cannot be stored, like the other files, in src/ai/factory/factory_run.cpp, with a test in tests/core_standalone/factory_run_check.cpp per FR-015 (partial)
 - [ ] T033 Say in docs/cli/README.md which joins `factory accept-join` cannot take yet: one with a line-end join and repeated lines taken out, and how a held whole line without a line break looks per FR-023 (partial)
+
+## Phase 9: A whole drum line at the seam, and the joined text read as a chart (lead 2026-12-22)
+
+- [ ] T034 Test first with invented funk charts in tests/core_standalone/factory_run_check.cpp: a whole drum line, then a new lane (a line break added, named in the warning); the same pair cut inside a grid (joined inside the line); a join the rule makes that the reader cannot read (held, at the seam); a model's own fault away from the seam (held, not at the seam) per FR-029 and FR-030
+- [ ] T035 Add the line break after a whole drum line in joinTurns, in src/ai/factory/factory_join.cpp per FR-029
+- [ ] T036 Read every joined text as a chart of the run's dialect and hold it with the reader's line and reason, in src/ai/factory/factory_join.cpp and src/ai/factory/factory_run.cpp per FR-030
+- [ ] T037 Run every existing join case (core.factory_run, core.factory_interleave, cli.factory_cli_route, cli.factory_post) and show that no other result changes; planted fault: without the break rule, the whole-drum-line case fails

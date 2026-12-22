@@ -233,6 +233,15 @@ complete second reply. It notes in a file when it starts the second reply.
   the cut, written again right after it with the same number, and the first copy is the same as the second or exactly its beginning.
   Then the second copy stays. More than one bar again, or a bar with another line in it, MUST be held. The lines that were taken out
   MUST be in the record and in the warning of FR-021; the raw replies stay as they came. This holds for every join by the runner.
+- **FR-029**: Lead 2026-12-22 (a real case, w2094 cell 1): when the text before a seam ends in a whole drum line (a lane name and a
+  grid with as many bars and steps as the nearest lane line before it in the same pattern) and the next text begins with a drum lane
+  name followed by a grid, the join MUST add the missing line break, as a line-end seam whose warning names the added break. The same
+  pair cut inside a grid (the last grid shorter than its neighbour) stays a join inside the line.
+- **FR-030**: After every join by the runner, the joined text MUST be read as a chart of the run's dialect (funk or industrial;
+  for mixed or unknown, as either). When the reader finds an error on a line, the cell MUST be held with factory.seam_unresolved and
+  the reader's line and reason in the note, never resolved; the note MUST say whether that line is at a seam (the seam's line or
+  one beside it) or away from every seam (the model's own text). Every reply stays stored as it came and nothing is sent again.
+  Song-level remarks (such as a missing END OF SONG line) do not hold a join.
 - **FR-023**: A person MUST be able to accept a join that was held, or one that was joined inside a line or at a line end. The text is all replies
   put together exactly. The person sees every seam first and gives their name and the sha256 of that text. The acceptance MUST be
   stored apart from the attempt's record, which MUST NOT change, and only once. Later steps then use the accepted text.
