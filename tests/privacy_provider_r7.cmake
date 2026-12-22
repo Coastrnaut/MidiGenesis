@@ -36,4 +36,14 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     add_test(NAME backlog.r8_027.ac01 COMMAND mg_studio_tests mg2300_play_fallback_reason)
     set_tests_properties(backlog.r8_027.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+
+    # MG-2562 (extends MG-545) backlog.r8_289.ac01: panning a dense chord passage (real wheel events, real paint path) stays
+    # within the 100 ms budget at p95; writes mg2562_pan_dense_chord.json into the working folder. RUN_SERIAL: it times.
+    mg_test_program(mg_studio_tests mg2562_pan_dense_chord "${CMAKE_CURRENT_SOURCE_DIR}/gui/mg2562_pan_dense_chord_test.cpp")
+    target_link_libraries(mg2562_pan_dense_chord PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets)
+    set_target_properties(mg2562_pan_dense_chord PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg2562_pan_dense_chord)
+    add_test(NAME backlog.r8_289.ac01 COMMAND mg_studio_tests mg2562_pan_dense_chord)
+    set_tests_properties(backlog.r8_289.ac01 PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
