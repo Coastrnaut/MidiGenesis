@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-2632 rule-8 addition to passed MG-668 (adherence instrument in studio adherence and MCP evaluate.adherence). 11 asks, larger than 3 hours: build the stand-alone part AC-2 (test backlog.r8_359.ac02): an omitted-target baseline when scoring attainment of common defaults such as 4/4. Opt-in `studio adherence --baseline` and MCP `baseline: true` add `baseline`: for every given tempo, metre and key field of plan_vs_brief and score_vs_plan, the product default the song has when the target is omitted (120 BPM, 4/4, C major), whether the target equals it, and an attainment summary with and without default-valued targets. Without the flag the report is byte-identical. Prove AC-1 and AC-8 with named existing tests. Proposed split for the rest. Planted fault: baseline absent."
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Does --baseline also apply when there is no brief (plan only)? → A: Yes; then only score_vs_plan fields are listed (recommended default).
+- Q: Is the baseline added to --findings output or the outcome? → A: No; it is a separate `baseline` part and never changes outcome, failed_fields or findings (recommended default).
+- Q: Is a plan's own default-valued declaration (e.g. METER 4/4 written explicitly) treated as a target equal to the default? → A: Yes; an explicitly stated default is still marked target_is_default, because the song would meet it without the target (recommended default).
+
 ## Scope of this feature
 
 This id carries eleven asks. This feature delivers **AC-2** and proves **AC-1** and **AC-8** with existing named tests.
@@ -75,6 +83,7 @@ baseline.
 - A key target in another spelling of C major (for example `C:major`) is normalised by the instrument before comparison;
   only C major (ionian) is the default key; A minor is not.
 - Tempo targets are compared with the default as numbers (120 equals 120.0).
+- With no brief, only `score_vs_plan` fields are listed.
 - Length and sections have no product default that a song gets without a target; they are counted in both totals as
   beyond-default fields.
 
