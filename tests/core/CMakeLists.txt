@@ -2512,3 +2512,9 @@ add_test(NAME backlog.r8_100.ac01 COMMAND mg_core_tests perc_fill_ranking_check 
 set_tests_properties(backlog.r8_100.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "perc_fill_ranking_check: OK" TIMEOUT 300)
 add_test(NAME backlog.r8_100.ac02 COMMAND mg_core_tests perc_fill_ranking_check ranking)
 set_tests_properties(backlog.r8_100.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "perc_fill_ranking_check: OK" TIMEOUT 300)
+# MG-2546 (extends MG-504): backlog.r8_273.ac01 section-level preference between takes, kept apart from whole-take choices.
+mg_test_program(mg_core_tests section_preference_check core_standalone/section_preference_check.cpp)
+target_link_libraries(section_preference_check PRIVATE mg_core)
+mg_apply_flags(section_preference_check)
+add_test(NAME backlog.r8_273.ac01 COMMAND mg_core_tests section_preference_check)
+set_tests_properties(backlog.r8_273.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "section_preference_check: OK" TIMEOUT 300)
