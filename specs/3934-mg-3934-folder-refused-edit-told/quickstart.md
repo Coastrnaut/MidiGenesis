@@ -15,5 +15,6 @@ Planted faults, one at a time, each taken back afterwards:
 1. `StudioDocument::apply` without `locksAllow`: `lockedChordAndValidNote` fails.
 2. `MainWindow` without the connection of `editsTakenBack`: `anotherWriterTakesEditsBack` fails.
 3. `finishAsync` clears the waiting list on `ws.bridge.noop`: `realEditBesideNoChange` and the core check fail.
+4. `MainWindow::build` without the question of MG-2213 (`setLockWarningConfirm`): `changedKeyOverLocks` fails.
 
 The results go to `evidence/results.md`.

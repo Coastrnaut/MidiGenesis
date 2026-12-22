@@ -249,7 +249,7 @@ int unreadableRegionLocks() {
 
 }  // namespace
 
-int main() {
+MG_TEST_MAIN(lock_rule_check) {
     if (everyLock() || heard() || listeningAids() || whoMayMute() || unreadableRegionLocks()) return 1;
     std::printf("lock_rule_check: OK\n");
     return 0;

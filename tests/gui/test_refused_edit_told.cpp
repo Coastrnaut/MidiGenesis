@@ -3,17 +3,23 @@
 // folder takes back are named in exactly one notice; a failed save keeps its edits; an edit made beside a change without
 // effect is stored.
 #include "mg_test_main.h"
+#include <QApplication>
+#include <QComboBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMessageBox>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QStatusBar>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 
 #include "document.h"
 #include "harmony_lane_panel.h"
 #include "mainwindow.h"
+#include "midigenesis/arrange/harmony_lane.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -120,12 +126,47 @@ QString changeChord(MainWindow& w, int chord, const QString& symbol) {
     return lane->statusText();
 }
 
+// Sets a key change to D major at a bar (1-based) in the harmony lane; the text of the lane afterwards.
+QString changeKey(MainWindow& w, int bar) {
+    auto* lane = w.findChild<HarmonyLanePanel*>();
+    if (!lane) return "no harmony lane";
+    auto* kind = lane->findChild<QComboBox*>("harmonyEditKind");
+    kind->setCurrentIndex(kind->findData(static_cast<int>(arrange::HarmonyEditKind::SetKeyChange)));
+    lane->findChild<QSpinBox*>("harmonyBar")->setValue(bar);
+    lane->findChild<QComboBox*>("harmonyKeyTonic")->setCurrentIndex(2);
+    if (!lane->preview()) return "no preview: " + lane->statusText();
+    lane->commit();
+    return lane->statusText();
+}
+
+// Answers the question box of the window with the named button while it is open; counts the boxes and keeps their text.
+struct BoxAnswer {
+    QTimer timer;
+    int boxes = 0;
+    QString text;
+    explicit BoxAnswer(bool change) {
+        QObject::connect(&timer, &QTimer::timeout, &timer, [this, change] {
+            for (QWidget* top : QApplication::topLevelWidgets()) {
+                auto* box = qobject_cast<QMessageBox*>(top);
+                if (!box || box->objectName() != "lockWarningBox" || !box->isVisible()) continue;
+                ++boxes;
+                text = box->text();
+                if (change) box->findChild<QPushButton*>("lockWarningChange")->click();
+                else box->defaultButton()->click();
+                return;
+            }
+        });
+        timer.start(10);
+    }
+};
+
 }  // namespace
 
 class TestRefusedEditTold : public QObject {
     Q_OBJECT
 private slots:
     void lockedChordAndValidNote();
+    void changedKeyOverLocks();
     void anotherWriterTakesEditsBack_data();
     void anotherWriterTakesEditsBack();
     void readOnlyFolderSaysSo();
@@ -169,6 +210,82 @@ void TestRefusedEditTold::lockedChordAndValidNote() {
     classic.show();
     classic.document()->setComposition(song(true), "load");
     QCOMPARE(changeChord(classic, 2, "Dm"), told);
+}
+
+// MG-2213 re-check, G1 and G4: a key change over locks in a song folder, made in the window, with good edits in the same wait.
+void TestRefusedEditTold::changedKeyOverLocks() {
+    // A locked section forbids it: refused at once by name, nobody is asked, and both notes are stored.
+    {
+        QTemporaryDir dir;
+        const auto o = options(dir);
+        Composition expected;
+        {
+            MainWindow w(o);
+            w.show();
+            auto* doc = w.document();
+            QVERIFY(doc->apply("seed", [](Composition& c) { c = song(true); return okStatus(); }));
+            QVERIFY(doc->flushAutosave());
+            OtherWriter reader(o.workspaceDir);
+            const std::size_t versions = reader.versions();
+            BoxAnswer yes(true);
+            QVERIFY(move(doc, 0, 1).ok());
+            const QString told = changeKey(w, 2);
+            QVERIFY2(told.startsWith("Not committed: ") && told.contains("Chorus"), qPrintable(told));
+            QVERIFY(doc->comp().keyChanges.empty());
+            QVERIFY(move(doc, 1, 2).ok());
+            QVERIFY(doc->hasPendingEdits());
+            expected = doc->comp();
+            QTRY_VERIFY_WITH_TIMEOUT(!doc->hasPendingEdits(), 10000);
+            QCOMPARE(yes.boxes, 0);
+            QCOMPARE(reader.versions(), versions + 2);
+            QCOMPARE(dump(doc->comp()), dump(expected));
+            QCOMPARE(noticesWith(w, "Taken back"), std::uint64_t(0));
+            QVERIFY(w.close());
+        }
+        OtherWriter reader(o.workspaceDir);
+        QCOMPARE(dump(reader.head()), dump(expected));
+    }
+    // Only a locked track is reached: the window asks. Cancel changes nothing; "Change anyway" is a stored version.
+    for (const bool change : {false, true}) {
+        QTemporaryDir dir;
+        const auto o = options(dir);
+        Composition expected;
+        {
+            MainWindow w(o);
+            w.show();
+            auto* doc = w.document();
+            QVERIFY(doc->apply("seed", [](Composition& c) {
+                c = song(false);
+                Track bass = c.tracks.front();
+                bass.id = c.allocateId();
+                bass.name = "Bass";
+                bass.channel = 1;
+                bass.locked = true;
+                for (auto& n : bass.notes) n.id = c.allocateId();
+                c.tracks.push_back(bass);
+                return okStatus();
+            }));
+            QVERIFY(doc->flushAutosave());
+            OtherWriter reader(o.workspaceDir);
+            const std::size_t versions = reader.versions();
+            BoxAnswer answer(change);
+            QVERIFY(move(doc, 0, 1).ok());
+            const QString told = changeKey(w, 2);
+            QCOMPARE(answer.boxes, 1);
+            QVERIFY2(answer.text.contains("track \"Bass\""), qPrintable(answer.text));
+            QCOMPARE(told.contains("Cancelled"), !change);
+            QCOMPARE(doc->comp().keyChanges.size(), std::size_t(change ? 1 : 0));
+            QVERIFY(move(doc, 1, 2).ok());
+            expected = doc->comp();
+            QTRY_VERIFY_WITH_TIMEOUT(!doc->hasPendingEdits(), 10000);
+            QCOMPARE(reader.versions(), versions + (change ? 3 : 2));
+            QCOMPARE(dump(doc->comp()), dump(expected));
+            QCOMPARE(noticesWith(w, "Taken back"), std::uint64_t(0));
+            QVERIFY(w.close());
+        }
+        OtherWriter reader(o.workspaceDir);
+        QCOMPARE(dump(reader.head()), dump(expected));
+    }
 }
 
 void TestRefusedEditTold::anotherWriterTakesEditsBack_data() {

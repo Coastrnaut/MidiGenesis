@@ -60,6 +60,11 @@ reopen the folder.
    the song is the same.
 4. **Given** a classic song with the same locked section, **When** the person makes the same chord change, **Then** it is refused
    with the same words.
+5. **Given** a song folder in the main window with a locked section, **When** the person moves a note, changes the key so that it
+   reaches the section, and moves another note within the same half second, **Then** the key change is refused at once with the
+   name of the section, nobody is asked, and both notes are stored and there after reopening.
+6. **Given** the same with only a locked track in reach, **When** the window asks and the person says "Change anyway", **Then** the
+   key change is a stored version beside both notes; after Cancel only the notes are stored.
 
 ---
 

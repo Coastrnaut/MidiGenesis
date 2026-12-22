@@ -59,9 +59,11 @@
 
 ## Phase 6: Polish
 
+- [X] T014 [US1] `tests/gui/test_refused_edit_told.cpp`, `changedKeyOverLocks`: a key change over a locked section and over a locked track
+  in the window over a song folder, with good edits in the same wait (scenarios 5 and 6; re-check of MG-2213, G1 and G4)
 - [ ] T012 Configure, build and run the tests of quickstart.md and the other tests of the document and the window that use a song
   folder
-- [ ] T013 Plant the three faults of quickstart.md one by one, note which test fails, take each back; write `evidence/results.md`
+- [ ] T013 Plant the four faults of quickstart.md one by one, note which test fails, take each back; write `evidence/results.md`
 
 ## Dependencies
 
