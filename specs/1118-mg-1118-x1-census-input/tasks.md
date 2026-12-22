@@ -27,7 +27,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T008 Confirm no file under docs/lab/paper/ changed (`git diff --stat <base> -- docs/lab/paper` is empty); run targeted tests: feature tests, `^(governance|docs)\.`, the tests/regression suite _[run deferred to the final test run]_
+- [x] T008 Confirm no file under docs/lab/paper/ changed (`git diff --stat <base> -- docs/lab/paper` is empty); run targeted tests: feature tests, `^(governance|docs)\.`, the tests/regression suite _[run deferred to the final test run]_
 
 ## Dependencies
 

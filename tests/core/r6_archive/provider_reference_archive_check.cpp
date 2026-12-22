@@ -14,7 +14,7 @@
 
 #include "midigenesis/ai/provider_profile.h"
 #include "midigenesis/composer/quickstart.h"
-#include "midigenesis/core/platform.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/archive_import.h"
 #include "midigenesis/workspace/plan_bridge.h"
