@@ -35,7 +35,8 @@ touched areas: the MGL suite (src/mgl/fixits.cpp changed) and `ctest --preset ag
 **Independent test**: `mgl.crlf_compile_equal` cases song, format, ai_reply
 
 - [ ] T005 [US1] Case song: for every valid plan in the corpus (at least 12) and every form, `parseAny` then `compile`
-  with seed 1; `compositionSha256` and `writeSmf` bytes equal the LF form's
+  with seed 1; `compositionSha256` and `writeSmf` bytes equal the LF form's; the case fails unless at least 12 plans compiled (SC-001); JSON plans in
+  tests/fixtures/mgl/valid take part in this case only (their diagnostics carry pointers, not lines)
 - [ ] T006 [US1] Case format: `formatText` of every form equals that of LF (LF output)
 - [ ] T007 [US1] Case ai_reply: `orch::extractMgl` on a fixed reply string (fenced and header-line forms) in each line
   ending gives text that compiles to the LF song; the extracted text keeps its carriage returns (stored text unchanged)
@@ -45,7 +46,7 @@ touched areas: the MGL suite (src/mgl/fixits.cpp changed) and `ctest --preset ag
 **Independent test**: cases diagnostics, fixes, fix_line_ending
 
 - [ ] T008 [US2] Case diagnostics: `checkPlan` plus `lintPlan` on every mg1979 plan in each form; (code, severity,
-  message, line, column) lists are equal to LF
+  message, line, column) lists are equal to LF; the case fails unless at least 8 planted plans gave diagnostics (SC-002)
 - [ ] T009 [US2] Case fixes: for each offered fix, applying it to each form and then making the endings LF equals the LF result
 - [ ] T010 [US2] Case fix_line_ending: the CRLF form with a fix applied contains no bare `\n`; the LF form's fixed text is
   byte-equal to the result before this feature (golden string in the test)
