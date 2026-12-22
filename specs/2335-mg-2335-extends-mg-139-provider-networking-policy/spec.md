@@ -61,9 +61,9 @@ refusal.
 1. **Given** a running tool loop whose destination is allowed, **When** the person switches networking to offline
    between round 1 and round 2, **Then** round 2 is refused before any connection with `net.offline`, the loop stops
    with that failure, and the stand-in server records exactly one request.
-2. **Given** the same loop, **When** the host is removed from the allowlist (or its local-network profile is removed)
-   between rounds, **Then** the next round is refused with `net.not_allowlisted` (or `net.local_only`) and nothing more
-   is sent.
+2. **Given** the same loop, **When** the host is removed from the allowlist, its allowlisted port is changed, or its
+   local-network profile is removed between rounds, **Then** the next round is refused with `net.not_allowlisted`,
+   `net.port` or `net.local_only` respectively, and nothing more is sent.
 3. **Given** a refusal at tool time, **When** the loop ends, **Then** nothing is resent, no other provider or route is
    tried, and the person sees which rule refused the request and that the settings changed after the work started.
 
@@ -118,9 +118,9 @@ loop stops.
 - A change made while a round is on the wire does not abort it; cancellation stays the existing explicit cancel.
 - A refusal at tool time is a policy refusal before sending: it is never counted as sent, never charged, and never
   marked uncertain.
-- The redirect target is judged against the live settings when a live source exists, else the set-up copy; it is never
-  resolved or contacted in either case.
-- Model listing and local detection requests use the same rule when they are given a live source.
+- The redirect target is judged by the same rule as the request (both the set-up copy and, when a source exists, the
+  live settings must allow it); it is never resolved or contacted in either case.
+- Local detection (MG-589) keeps its own fixed loopback settings and is outside this feature.
 - Mock and replay providers send nothing and are unaffected; their results never count as real models.
 
 ## Requirements *(mandatory)*
@@ -131,15 +131,16 @@ loop stops.
   judged at send time against both the set-up settings and the live settings, and sent only when both allow it.
 - **FR-002**: When the live settings refuse a destination the set-up settings allowed, the request MUST be refused
   before any name lookup or connection, with the live decision's reason code, and the reason MUST say that the network
-  settings changed after the work started.
-- **FR-003**: The live check MUST run for every request, including every round of a tool loop, every model listing and
-  every retry that the existing resilience rules permit.
+  settings changed after the work started. When both refuse, the set-up decision's code and reason are returned.
+- **FR-003**: The live check MUST run for every request whose caller supplied a source: Claude messages, Claude batch
+  calls, compatible chat requests, model listing, every round of a tool loop and every retry that the existing
+  resilience rules permit.
 - **FR-004**: A tool loop MUST stop at the first round refused by the policy or ended by a redirect, return that
   failure, and send no further round; nothing is resent automatically and no other provider or route is tried.
 - **FR-005**: Host matching MUST stay exactly as MG-139 and MG-170 define it (ASCII form, case-insensitive, trailing dot
   ignored, exact host and exact port, canonical literals); the live check MUST NOT add wildcard, suffix or prefix rules.
 - **FR-006**: A 3xx answer in any round MUST NOT be followed; its target MUST be judged with the settings that judged
-  the request (live when present) and named in the `net.redirect` failure.
+  the request (the set-up copy and, when a source exists, the live settings) and named in the `net.redirect` failure.
 - **FR-007**: Unreadable, missing or invalid live settings MUST be treated as offline with an empty allowlist.
 - **FR-008**: Without a live source every request MUST behave exactly as in MG-139 and MG-170, and their existing tests
   MUST pass unchanged.
