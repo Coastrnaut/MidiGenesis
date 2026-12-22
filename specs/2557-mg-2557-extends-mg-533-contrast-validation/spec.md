@@ -27,6 +27,8 @@ Autonomous run (group agent rules): documented reversible defaults, not owner ap
 - Q: What does "selected" mean for a tab bar (AC-4)? → A: The current tab must be told apart from the others by more than colour of the same lightness: some pixel inside the current tab that is not text must differ from the unselected tabs' face by at least 3:1 (an indicator such as an underline or a distinct face). A tab bar where every tab looks the same fails.
 - Q: Which style is used? → A: The style the studio uses for the theme (MG-533's `styleForTheme`: Windows 11 when the scheme agrees with the theme, else Fusion; on a platform without Windows 11, the platform default), under both simulated system colour schemes, as in MG-533's rendered-controls test.
 - Q: What is the planted variant? → A: For each AC, a planted fault of exactly that kind (faint painted text, an invisible focus change, a tab bar with faint labels or no selected tab) is reported by the new check, while MG-533's passed palette audit of the same window reports nothing. That shows the ask fails when only the passed MG-533 behaviour is in place.
+- Q: Where is the capture report written and named? → A: `contrast-capture-report.txt` in the test's temporary work folder (deleted with it), its full text also printed to the test log; nothing is written into the repository. Reversible default.
+- Q: How long may each check run? → A: Each registered test finishes within its 600 s timeout on the offscreen platform; a page or tab bar that cannot be shown within 5 s is a failure with its name, not a hang. Reversible default.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -95,12 +97,13 @@ the Brief tab current).
 - **FR-001**: The studio MUST be checked page by page: every workspace page in each of the three themes, each shown, enabled text widget measured as drawn, target 4.5:1 unrounded.
 - **FR-002**: Focus indicators of a push button, a line edit, a list and a tab bar MUST be measured as drawn in each theme against the unfocused colour at the same pixels, target 3:1.
 - **FR-003**: Selection of a list row MUST be measured as drawn in each theme, target 3:1 between the selected and the unselected row.
-- **FR-004**: The focus and selection measurements MUST be written to a capture report (plain text, one row per measurement, with totals) in the test work folder and printed.
+- **FR-004**: The focus and selection measurements MUST be written to a capture report (plain text `contrast-capture-report.txt`, one row per measurement, with totals) in the test's temporary work folder and printed; nothing is written into the repository.
 - **FR-005**: Each label of each shown tab bar of the studio window MUST reach 4.5:1 against its tab's drawn face, in each theme, under both simulated system colour schemes.
 - **FR-006**: The current tab of the AI composer dock MUST carry a non-text indicator of at least 3:1 against the unselected tab face, in each theme.
 - **FR-007**: Where a check finds a fault in the product, the product MUST be fixed so the check passes; the fix changes presentation only (no song, stored project or setting format change).
 - **FR-008**: Each AC MUST have a planted variant in which a fault of its kind is caught by the new check while MG-533's palette audit of the same window passes.
 - **FR-009**: No document or test MUST claim WCAG conformance; the targets are design targets, as in MG-533.
+- **FR-011**: Each registered check MUST finish within 600 s; a page or tab bar not shown within 5 s fails with its name.
 - **FR-010**: The checks MUST start no process and make no network connection; Qt runs on the offscreen platform with a timeout.
 
 ### Key Entities
