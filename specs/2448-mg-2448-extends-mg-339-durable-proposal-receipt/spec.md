@@ -15,6 +15,16 @@ did the edit land on my song? This feature adds a read-only landing report for o
 its candidate with the Original marker resolved to the exact stored version. Both read stored records only: they store
 nothing, never dispatch, retry or resend a request and contact no provider. MG-339's recording and recovery are unchanged.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (group agent rules): documented reversible defaults, not owner approvals.
+
+- Q: Which branch is the landing judged on? → A: The branch of the task's session (its base version's branch); the caller names it, and a branch other than the base version's branch is refused (ws.landing.branch).
+- Q: How far back is the branch searched for a landed version? → A: From the head along first parents until the task's base version (exclusive); if the base is not reached, the whole first-parent chain is searched and the report notes that the base is not an ancestor of the head.
+- Q: Which request states may be reported? → A: Every state; the landing rule does not depend on the request state, which is shown beside it (MG-341 outcome name) for context only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Did my timed-out edit land? (Priority: P1)
@@ -74,7 +84,8 @@ verified) after two later edits moved the head. Planted fault: an Original resol
 
 - **FR-001**: The landing report MUST name the request, its task, the task's base version, the branch head version and whether the head's notes are identical to the base's (pre/post score identity).
 - **FR-002**: When a candidate is stored for the request, its base version MUST equal its task's base version; otherwise the report and the restore MUST be refused (base mismatch).
-- **FR-003**: The state MUST be: landed when a version on the branch, newer than the base and reachable from the head, has notes identical to the candidate's proposed notes (naming the newest such version); else received-not-landed when a candidate is stored; else not-landed-unchanged when the head's notes equal the base's; else not-landed-changed.
+- **FR-003**: The state MUST be: landed when a version on the branch, reached from the head along first parents before the base version, has notes identical to the candidate's proposed notes (naming the newest such version); else received-not-landed when a candidate is stored; else not-landed-unchanged when the head's notes equal the base's; else not-landed-changed.
+- **FR-003a**: The report MUST refuse a branch other than the base version's branch (ws.landing.branch) and MUST note when the base version is not a first-parent ancestor of the head.
 - **FR-004**: The report MUST give a plain sentence for its state that never claims a landing the records do not show.
 - **FR-005**: The restore MUST return how many candidates are stored for the request (0 or 1) and, for one, the candidate, its proposed version (hash verified) and its Original: the stored base version with its recorded hash.
 - **FR-006**: Both MUST store nothing, dispatch nothing, resend nothing and contact no provider.
