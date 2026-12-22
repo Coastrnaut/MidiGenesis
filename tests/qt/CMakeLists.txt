@@ -1243,6 +1243,17 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.r8_284.${_dc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-2522 (R8-249): MG-465's composer accessibility extended (region-lock words, announced roll and approval
+    # refusals, narrow composer tab strip), planted variants against a reproduction of MG-465's behaviour.
+    set_tests_properties(test_composer_accessibility_ext PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    foreach(_ca "ac01;lockStateNames" "ac01_planted;lockStateNamesPlanted" "ac02;refusalAnnounced" "ac02_planted;refusalAnnouncedPlanted"
+            "ac03;approvalAndNarrowTabs" "ac03_planted;approvalAndNarrowTabsPlanted")
+        list(GET _ca 0 _ca_name)
+        list(GET _ca 1 _ca_slot)
+        add_test(NAME backlog.r8_249.${_ca_name} COMMAND mg_studio_tests test_composer_accessibility_ext ${_ca_slot})
+        set_tests_properties(backlog.r8_249.${_ca_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2558 (R8-285): MG-534's scaling suite extended (dense piano roll screen, names at every scale, boundary tie
     # rule at 125 %), planted variants once. The glob's plain registration runs every slot at 125 %.
     set_tests_properties(test_dpi_scaling_ext PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900 ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1.25")
