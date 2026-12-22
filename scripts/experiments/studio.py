@@ -749,8 +749,7 @@ class api:
         return client.call("album add-track", *words, **given(locals()))
 
     @staticmethod
-    def album_arc(client, *words, album: str = None, order_profile: str = None, suggest_order: bool = None,
-                  **host) -> Result:
+    def album_arc(client, *words, album: str = None, order_profile: str = None, **host) -> Result:
         return client.call("album arc", *words, **given(locals()))
 
     @staticmethod
@@ -824,10 +823,6 @@ class api:
     @staticmethod
     def album_stage(client, *words, album: str = None, out: str = None, overwrite: bool = None, **host) -> Result:
         return client.call("album stage", *words, **given(locals()))
-
-    @staticmethod
-    def album_timbre(client, *words, album: str = None, **host) -> Result:
-        return client.call("album timbre", *words, **given(locals()))
 
     @staticmethod
     def album_transition(client, *words, album: str = None, from_: str = None, gap: str = None, head: str = None,
