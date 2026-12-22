@@ -75,8 +75,8 @@ number of windows.
 
 - **FR-001** (AC-1..AC-5): Every window of a run's records MUST have exactly one attempt state: accepted, attempted or never_attempted.
 - **FR-002** (AC-1..AC-5): A window is never_attempted only when no request of it reached the transport; it is accepted only when its result was merged; otherwise attempted.
-- **FR-003** (AC-1..AC-5): An accepted or attempted provider window MUST name its source response: the request id, the SHA-256 of the answer text, the stop reason and the failure code (empty when none), taken from the run's own request records matched by window key; for an accepted window the response whose answer was merged, for an attempted one the last response. When the request record is missing, the response is "not recorded".
-- **FR-004**: A never_attempted window MUST give the reason it was not sent (`time_stop`, `budget`, `cancel`, `halt` or `before_sending`) and no response.
+- **FR-003** (AC-1..AC-5): An accepted or attempted provider window MUST name its source response: the request id, the SHA-256 of the answer text, the stop reason and the failure code (empty when none), taken from the run's own request records matched by window key; for an accepted window the response whose answer was merged, for an attempted one the last response. When the request record is missing, the response is "not recorded". A window composed by the offline engine names the source "offline engine" and no provider response; it is accepted when merged and attempted otherwise.
+- **FR-004**: A never_attempted window MUST give the reason it was not sent (`time_stop`, `budget`, `cancel`, `halt` or `before_sending`, the first that fits in that order) and no response.
 - **FR-005**: The batch summary MUST give per cell the count of each attempt state; for records without attempt states it MUST keep the old counts and show the new ones as not recorded.
 - **FR-006**: Every existing field of the window outcomes and the summary MUST keep its value; the records stay byte-identical apart from the added fields; writing them contacts no provider.
 
