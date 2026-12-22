@@ -90,3 +90,22 @@ set_tests_properties(backlog.r8_175.ac02 PROPERTIES TIMEOUT 300
 add_test(NAME backlog.r8_175.ac02_planted COMMAND mg_core_tests receipt_landing_check restore-planted)
 set_tests_properties(backlog.r8_175.ac02_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "receipt_landing_check: OK planted \\(restore-planted caught\\)")
+
+# MG-2481: promotion preview states and note delta, and the note lineage of a promoted alternative
+# (specs/2481-mg-2481-extends-mg-388-candidate-promotion); each _planted test runs the same oracle against MG-388's
+# hash-only view / an all-candidate lineage and passes only when it fails.
+mg_test_program(mg_core_tests promotion_view_check core_standalone/promotion_view_check.cpp)
+target_link_libraries(promotion_view_check PRIVATE mg_core)
+mg_apply_flags(promotion_view_check)
+add_test(NAME backlog.r8_208.ac01 COMMAND mg_core_tests promotion_view_check preview)
+set_tests_properties(backlog.r8_208.ac01 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "promotion_view_check: OK preview \\(5 states, 4 note changes with values, nothing stored\\)")
+add_test(NAME backlog.r8_208.ac01_planted COMMAND mg_core_tests promotion_view_check preview-planted)
+set_tests_properties(backlog.r8_208.ac01_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "promotion_view_check: OK planted \\(preview-planted caught\\)")
+add_test(NAME backlog.r8_208.ac02 COMMAND mg_core_tests promotion_view_check lineage)
+set_tests_properties(backlog.r8_208.ac02 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "promotion_view_check: OK lineage \\(8 notes credited, 1 removed, later edit named\\)")
+add_test(NAME backlog.r8_208.ac02_planted COMMAND mg_core_tests promotion_view_check lineage-planted)
+set_tests_properties(backlog.r8_208.ac02_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "promotion_view_check: OK planted \\(lineage-planted caught\\)")

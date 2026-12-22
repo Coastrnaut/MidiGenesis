@@ -1,0 +1,71 @@
+#pragma once
+// Promotion preview and note lineage (MG-2481, extends MG-388). Contract:
+// specs/2481-mg-2481-extends-mg-388-candidate-promotion/contracts/promotion-view.md.
+// previewPromotion tells the person, before an MG-388 promotion, which candidate it is (version, content, assistant
+// role), what it is compared with (its base version = first parent, and an optional target branch head), one state
+// (not a candidate, stale, already promoted, name taken or ready, decided in that order) and the actual note delta from
+// the base to the candidate (MG-383 diff by stable note id). promotionLineage credits every note of a promoted
+// alternative's head to the version that introduced it (the base, the promoted candidate or a later edit on the
+// alternative) and lists the notes the candidate removed. Both read stored versions only, store nothing and never
+// promote: promotion stays the person's explicit act (WorkspaceService::promoteCandidate). Part of mg_core: no Qt.
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/result.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/version_diff.h"
+
+namespace mg::ws {
+
+enum class PromotionState { Ready, Stale, NotCandidate, NameTaken, AlreadyPromoted };
+std::string_view promotionStateName(PromotionState s);  // ready | stale | not_candidate | name_taken | already_promoted
+
+struct PromotionPreview {
+    RevisionId candidate;
+    std::string candidateHash;  // stored content hash
+    std::string chosenHash;     // the hash the person chose
+    std::string author, role;   // "agent:<role>" and <role> (empty role for a person's version)
+    RevisionId base;            // first parent (the candidate itself when it has none)
+    std::string baseHash;
+    std::optional<std::string> targetBranch;
+    std::optional<RevisionId> targetHead;
+    std::string targetHash;
+    PromotionState state = PromotionState::Ready;
+    std::optional<std::string> promotedTo;  // branch id of the alternative (already_promoted only)
+    std::vector<NoteChange> notes;          // base -> candidate, by note id
+    bool deltaCurrent = true;               // false when stale: the stored content is not what was chosen
+    std::size_t otherChanges = 0;           // non-note changes of the same comparison
+    std::size_t count(DiffKind k) const;
+    std::string text() const;
+};
+
+// Reads only, never promotes. Errors: ws.service.revision, ws.service.branch (target), ws.blob.*, ws.envelope.*, ws.store.*.
+Result<PromotionPreview> previewPromotion(WorkspaceService& service, const PromotionRequest& request,
+                                          const std::optional<std::string>& targetBranch = std::nullopt);
+
+enum class NoteOrigin { Base, Candidate, Later };
+std::string_view noteOriginName(NoteOrigin o);  // base | candidate | later
+
+struct LineageEntry {
+    StableId note = 0, track = 0;
+    NoteOrigin origin = NoteOrigin::Base;
+    RevisionId revision;              // the version credited
+    std::vector<std::string> fields;  // changed fields of that version's change (empty for base)
+    bool alsoCandidate = false;       // a later edit of a note the candidate had changed
+};
+
+struct PromotionLineage {
+    std::string branch;
+    RevisionId candidate, base, head;
+    std::vector<LineageEntry> entries;  // every note of the head, by note id
+    std::vector<StableId> removed;      // notes the candidate removed, ascending
+};
+
+// Reads only. Errors: ws.promote.lineage (not an alternative made by promoting a candidate), ws.service.branch,
+// ws.blob.*, ws.envelope.*, ws.store.*.
+Result<PromotionLineage> promotionLineage(WorkspaceService& service, std::string_view alternativeBranch);
+
+}  // namespace mg::ws
