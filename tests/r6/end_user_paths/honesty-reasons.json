@@ -3,6 +3,13 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "ws-export-extension-guard-mg1787",
+      "programs": [
+        "ws_export_extension_guard.cmake"
+      ],
+      "reason": "MG-1787 export name and --format guard through midigenesis_ws. Every refusal with a wrong exit code or text, any file written or changed by a refusal, every accepted name that is not written, and the planted fault left uncaught each add to a failure count; the script ends with FATAL_ERROR when the count is not zero, so the OK line prints only when every case passed."
+    },
+    {
       "id": "ws-export-compact-mg3851",
       "programs": [
         "ws_export_compact.cmake"
