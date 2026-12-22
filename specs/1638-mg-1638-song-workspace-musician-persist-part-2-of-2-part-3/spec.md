@@ -16,6 +16,21 @@ stored draft cannot be read at all. Already on main: the studio restores the dra
 accepted head as the song. Missing: nothing tells the person that what is in the editor is a draft, whether it compiles,
 and which version they hear; and nothing proves the draft is never compiled into the song on reopen.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: What counts as "compiles"? → A: The draft parses and compiles with no error diagnostics (warnings and notes are
+  allowed), using the default compile options; the check is read-only and its result is never stored.
+- Q: Which problem is "the first" when there are several? → A: The error with the lowest line, then column; only errors
+  count.
+- Q: Is the report also printed by the workspace command line's open command? → A: No. This feature provides the report
+  and the reopen proof; the studio shows it (GUI split). A command-line line would be a separate change.
+- Q: Does the check compile the draft against the accepted song (for locked tracks)? → A: No. It compiles the draft text
+  alone; lock checks belong to the person's later compile-and-accept, which is unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The reopened draft is labelled as a draft (Priority: P1)
@@ -71,7 +86,8 @@ version history has the same length as before.
 ### Functional Requirements
 
 - **FR-001**: On reopen, the studio MUST report the restored draft's state: `none`, `compiles`, `broken` or `unreadable`.
-- **FR-002**: For `broken`, the report MUST name the first error's line and message.
+- **FR-002**: For `broken`, the report MUST name the first error (lowest line, then column; errors only) by line and
+  message. `compiles` means no error diagnostic from parsing and compiling the draft text alone with default options.
 - **FR-003**: The report MUST name the accepted version that is the song heard (its sequence number).
 - **FR-004**: Reopen MUST open the accepted head as the song; the draft MUST NOT be compiled into the song, played,
   exported or committed by reopening.
