@@ -245,7 +245,17 @@ struct PhraseValidation { std::vector<Note> notes; std::vector<std::string> reje
 // Parses {"notes":[{"start":ticks,"duration":ticks,"pitch":0-127,"velocity":1-127}]} relative to the phrase start.
 Result<PhraseValidation> parsePhraseJson(const std::string& text, const PhraseRequest& req, const TimeMap& tm, int low, int high);
 // Applies an LLM phrase to a track, never touching locked tracks/notes; falls back to `fallbackStrategy` on failure.
-struct PhraseOutcome { bool usedModel = false; std::string engine; std::vector<std::string> log; };
+// MG-2302: source is "mock" (notes from a provider that labels itself mock), "model" (from a provider that does not) or
+// "fallback" (the deterministic strategy); only "model" counts as model validation. validationNote: "mock result: not model
+// validation", "fallback: not model validation", or "" for a model.
+struct PhraseOutcome {
+    bool usedModel = false;
+    std::string engine;
+    std::vector<std::string> log;
+    std::string source;
+    bool modelValidation = false;
+    std::string validationNote;
+};
 Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, StableId trackId, const PhraseRequest& req,
                                               const std::string& fallbackStrategy, int maxAttempts);
 

@@ -987,6 +987,9 @@ Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, S
         replaceRegion(parsed.value().notes);
         out.usedModel = true;
         out.engine = p.isMock() ? "mock" : "llm:" + resp.model;
+        out.source = p.isMock() ? "mock" : "model";  // MG-2302: mocks never count as model validation
+        out.modelValidation = !p.isMock();
+        out.validationNote = p.isMock() ? "mock result: not model validation" : "";
         for (const auto& r : parsed.value().rejected) out.log.push_back("rejected " + r);
         return out;
     }
@@ -1002,6 +1005,8 @@ Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, S
     replaceRegion(notes.value());
     out.engine = fallbackStrategy;
     out.log.push_back("model output unusable; deterministic fallback " + fallbackStrategy);
+    out.source = "fallback";  // MG-2302
+    out.validationNote = "fallback: not model validation";
     return out;
 }
 
