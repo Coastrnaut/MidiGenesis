@@ -40,8 +40,8 @@ bytes or less unchanged | **Scale/Scope**: 2 source files, 1 new test, 1 CMake b
 
 ## Constitution Check
 
-- Platforms: one rule for all three platforms; Windows results unchanged for every title the quick start accepts (128 bytes or less), longer
-  titles reach only the AI new-song window. Not a platform seam. PASS. Qt-free core. PASS. No stored field; existing folders untouched.
+- Platforms: one rule for all three platforms; Windows results unchanged for every title the quick start accepts (128 bytes or less) except the
+  reserved-name case of FR-003; longer titles reach only the AI new-song window. Not a platform seam. PASS. Qt-free core. PASS. No stored field; existing folders untouched.
   PASS. Offline; no provider, spend or metric rows. PASS. GUI unchanged (no studio window split). Post-design: PASS.
 
 ## Project Structure

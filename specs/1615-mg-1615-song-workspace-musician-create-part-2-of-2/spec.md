@@ -58,7 +58,8 @@ made with the title shows the full title.
 - **FR-001**: A proposed song folder name MUST be at most 80 characters and at most 128 bytes, cut at a whole character.
 - **FR-002**: A proposed name MUST be valid text, contain no forbidden character, not end with a space or period, and not be a reserved
   device name.
-- **FR-003**: For every title of 128 bytes or less the proposed name MUST be unchanged from today.
+- **FR-003**: For every title of 128 bytes or less the proposed name MUST be unchanged from today, except a reserved device name whose
+  name with " song" would pass 128 bytes (for example "CON." followed by 31 emoji), which is cut to fit.
 - **FR-004**: The song's display title MUST be the full title the person gave, never the folder name.
 - **FR-005**: Stored songs and existing folders are untouched; the rule applies only when a new folder is proposed.
 
