@@ -5,16 +5,16 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the fault at the cited lines (research R1) and that `integrityProblems` is not used in src/gui (`git grep integrityProblems -- src/gui`)
+- [X] T001 Confirm the fault at the cited lines (research R1) and that `integrityProblems` is not used in src/gui (`git grep integrityProblems -- src/gui`)
 
 ## Phase 2: Tests first (the person's way)
 
-- [ ] T002 Write tests/gui/test_mg4049_damaged_song_guard.cpp: a helper makes a song folder in a QTemporaryDir (SqliteWorkspaceStore + WorkspaceService::create, 3 committed versions), closes it, and flips one byte of a chosen version's stored music through its own QSqlDatabase connection (as tests/workspace_qt/test_fault_corruption.cpp:466-480); a second helper reads the database file's bytes
-- [ ] T003 [US1] Slot `damagedOlderVersion`: damage the oldest version; MainWindow offscreen with `Options::workspaceDir`; assert `workspaceReadOnly()`, the status bar contains "the song file is damaged", exactly 1 notice containing "The song file is damaged", "Restore Backup as New Workspace" and "Save Recovery Copy"; `apply()` an edit returns false with `lastErrorCode()` "ws.health.corrupt" and the message "Not stored: the song file is damaged"; close the window; the database bytes equal the bytes before the open
-- [ ] T004 [US1] In the same slot: Save Recovery Copy into a second temporary folder writes one .mgproj there and the song folder's files are unchanged
-- [ ] T005 [US2] Slot `damagedNewestReadOnly`: damage the newest version; the window opens read-only, shows the score of the version before it, the notice says "The newest version is damaged; showing version"; bytes unchanged
-- [ ] T006 [US3] Slot `intactSongSaves`: an undamaged folder opens writable, no damage notice, `songDamage().checkedOffWindowThread` is true, one edit is stored as one new version (history count + 1)
-- [ ] T007 Register backlog.mg4049.ac01_damaged_older_version, ac02_damaged_newest_read_only and ac03_intact_song_saves in tests/qt/CMakeLists.txt (mg_studio_tests test_mg4049_damaged_song_guard <slot>, offscreen environment)
+- [X] T002 Write tests/gui/test_mg4049_damaged_song_guard.cpp: a helper makes a song folder in a QTemporaryDir (SqliteWorkspaceStore + WorkspaceService::create, 3 committed versions), closes it, and flips one byte of a chosen version's stored music through its own QSqlDatabase connection (as tests/workspace_qt/test_fault_corruption.cpp:466-480); a second helper reads the database file's bytes
+- [X] T003 [US1] Slot `damagedOlderVersion`: damage the oldest version; MainWindow offscreen with `Options::workspaceDir`; assert `workspaceReadOnly()`, the status bar contains "the song file is damaged", exactly 1 notice containing "The song file is damaged", "Restore Backup as New Workspace" and "Save Recovery Copy"; `apply()` an edit returns false with `lastErrorCode()` "ws.health.corrupt" and the message "Not stored: the song file is damaged"; close the window; the database bytes equal the bytes before the open
+- [X] T004 [US1] In the same slot: Save Recovery Copy into a second temporary folder writes one .mgproj there and the song folder's files are unchanged
+- [X] T005 [US2] Slot `damagedNewestReadOnly`: damage the newest version; the window opens read-only, shows the score of the version before it, the notice says "The newest version is damaged; showing version"; bytes unchanged
+- [X] T006 [US3] Slot `intactSongSaves`: an undamaged folder opens writable, no damage notice, `songDamage().checkedOffWindowThread` is true, one edit is stored as one new version (history count + 1)
+- [X] T007 Register backlog.mg4049.ac01_damaged_older_version, ac02_damaged_newest_read_only and ac03_intact_song_saves in tests/qt/CMakeLists.txt (mg_studio_tests test_mg4049_damaged_song_guard <slot>, offscreen environment)
 
 ## Phase 3: User Story 1 (P1)
 
