@@ -17749,7 +17749,7 @@
       "attempts": 2,
       "source_revision": "e4522170928d5e0a32b6384a4b9531e953d2eb0b",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -17829,7 +17829,8 @@
       "divergence": "Developed in parallel with MGL MG-162..166 and strategy MG-234..237 tracks in an isolated agent worktree; per-feature gates on the agent branch, then one clean merged-main gate (MG-171) records MG-167..171 together. Real Claude/Qwen validation remains owner-blocked under MG-181; MG-168 supports workspace-scoped keys only (anthropic-workspace-id deferred to MG-172).",
       "notes": [
         "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: security follow-up allocated as MG-3906: pin provider connections to the checked address (guardedPostJson and plainHttpGet in src/qt/llm.cpp connect by host name after checking the resolved addresses)",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: known fault: after switching to Offline the studio can still send with the kept connection (MG-4071); a LAN request can go through a proxy and some address ranges pass (MG-4072). Pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -32894,7 +32895,7 @@
       "attempts": 1,
       "source_revision": "b421283e9a08898cc17d44706e4bfe023d0544e1",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -32973,7 +32974,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: known fault: after a candidate is applied, a detached plan counts as attached again (MG-4053). The pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -34201,7 +34203,7 @@
       "attempts": 1,
       "source_revision": "951e68c88e2a91745d0cdb521b33bc32f132093a",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -34280,7 +34282,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: unmet promise: a journal without a complete snapshot blocks the import of a good project (MG-4054). The pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -49865,7 +49868,7 @@
       "attempts": 1,
       "source_revision": "d7a29482e0878fa80daf707b1217f5f4ba4bdec0",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -49944,7 +49947,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: unmet promise: no product program writes an audit row (MG-3994); known fault, not yet reachable: a model id with '@' loses its row (MG-4059). The pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -49966,7 +49970,7 @@
       "attempts": 1,
       "source_revision": "d7a29482e0878fa80daf707b1217f5f4ba4bdec0",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -50045,7 +50049,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: unmet promise: no person can keep or read an encrypted transcript (MG-4055). The pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -56903,7 +56908,7 @@
       "attempts": 1,
       "source_revision": "0c98becac1c75908a1aa863e62a004542b587b8d",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -56982,7 +56987,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec) and analyze (spec, plan and tasks against each other). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: known fault: 'Vary with AI' loses answers already paid for when a later one fails (MG-4048). The pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -57301,7 +57307,7 @@
       "attempts": 1,
       "source_revision": "0c98becac1c75908a1aa863e62a004542b587b8d",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -57380,7 +57386,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: known fault: the studio saves into a damaged song folder (MG-4049); history-graph damage is reported by no command (MG-4050). The pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -59804,7 +59811,7 @@
       "attempts": 1,
       "source_revision": "d8cf54491f3e120d01c2fdded8466f78b28d3628",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -59883,7 +59890,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: known fault: a stored token is not found when the address says localhost (MG-4058); unmet: consent question (MG-4056), list of models (MG-4057). The pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -68720,7 +68728,7 @@
       "attempts": 1,
       "source_revision": "019eaf3f706672df5c0443b523f230ad06858b1a",
       "started_utc": "2026-12-06T02:30:55+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -68798,7 +68806,8 @@
         "R6 proposal files: [\"src/ai/budget.cpp\",\"src/workspace/retry_policy.cpp\"]",
         "R6 proposal kind: build",
         "R6 proposal cost: offline",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: unmet promise: the check before a plan and the count of limit hits are used by no program (MG-4068, MG-4069); a song cut short by a budget is MG-3958 and MG-3959. Pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -92011,7 +92020,7 @@
       "attempts": 1,
       "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
       "started_utc": "2026-12-07T10:22:07+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -92081,7 +92090,8 @@
       "divergence": null,
       "notes": [
         "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: unmet promise, low: describe does not list the stop rules (MG-4070). Pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -109945,7 +109955,7 @@
       "attempts": 1,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
       "started_utc": "2026-12-11T22:21:29+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -110015,7 +110025,9 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group A.",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: known fault: newer usage-limit wordings are not recognised, so a run can go on to the next cell (MG-4047). The pass record stays on its gated tests; this feature is not fully met.",
+        "re-check, more: known faults of low likelihood MG-4061 and MG-4062."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -110038,7 +110050,7 @@
       "attempts": 1,
       "source_revision": "280442f82205e9a03d2c0e1e5ad5ff2babd1d645",
       "started_utc": "2026-12-11T22:27:15+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -110108,7 +110120,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-11 ~17:10 EST via PM: 'have engineering add this to the ledger'. Gap analysis docs/lab/engineering/claude-api-parity/cli-backend-gap-analysis.md; research amendment research/paper f663de224. Acceptance runs on a fake claude executable labelled mock: true (mocks never count as real runs). Real CLI cells wait on owner question 1 (CLAUDE.md consumer-account automation rule). Group A.",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: known fault: the studio throws away a complete Claude Code reply when the program does not end by itself (MG-4067). The pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -116082,7 +116095,7 @@
       "attempts": 1,
       "source_revision": "95923968d2e9f4c509f415aa8332c53727a61cd3",
       "started_utc": "2026-12-19T20:21:49+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -116122,7 +116135,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0011 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-473; MG-747; MG-688; MG-376. Full review: fix_ac (codex-pcps-full-review:12)",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: unmet promise: no way to reach the revision of a failed revision (MG-4074). Pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -116196,7 +116210,7 @@
       "attempts": 1,
       "source_revision": "95923968d2e9f4c509f415aa8332c53727a61cd3",
       "started_utc": "2026-12-19T20:21:49+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -116236,7 +116250,9 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0014 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-062; MG-1076; MG-872; MG-598; MG-871. Full review: fix_ac (codex-pcps-full-review:15)",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: known fault: another provider's key can replace a stored Claude key on three routes (MG-4060). The pass record stays on its gated tests; this feature is not fully met.",
+        "re-check, more: unmet promises MG-4065 and MG-4066; the key address without https:// that passes as a key belongs to MG-4060."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -117589,7 +117605,7 @@
       "attempts": 2,
       "source_revision": "b07ee67c20a3615c76fa699a82c3fabef75cf3a7",
       "started_utc": "2026-12-19T22:23:54+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -117629,7 +117645,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0061 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: retain; move to media trust (codex-pcps-full-review:62)",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: known fault: a sound file changed after its approval is played and exported unnoticed (MG-4052). The pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -127505,7 +127522,7 @@
       "attempts": 1,
       "source_revision": "509066242b091a447247d4fba5139d1aeec6df79",
       "started_utc": "2026-12-19T04:18:57+00:00",
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -127545,7 +127562,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0211 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-785; MG-746; MG-190. Split part 2 of CAP-0211 by the full review",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: test gap: sections with different tempi are not tested; a dropped tempo change is not named (MG-4075). Pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -128136,7 +128154,7 @@
       "attempts": 2,
       "source_revision": "72a288fd494b13f335bc6305b179a87a18833832",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -128176,7 +128194,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0220 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest MG-1107; MG-1102; MG-617; MG-876; MG-879. Full review: split (full-review-cap1:221)",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: known fault: text after the end of an ABC tune is imported as notes (MG-4063); a bare treble-8 clef imports an octave too high (MG-4064). The pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -154109,7 +154128,7 @@
       "attempts": 1,
       "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -154152,7 +154171,8 @@
         "[on MG-176] full review 2026-12-12: full review covered CX008-0231 (full-review-a2:72): delivered; covered by MG-176 tests/gui/test_cost_token_panel.cpp:94 QCOMPARE(attemptTable()->item(1,7)->text(), 'unknown') || full review r8_covered R-IDEA-6134 (codex-handoff-2-review:50): partial; residual allocated as a new id: Missing-price refusal directly checked; restart and reporting scope broader. || full review research_a R-IDEA-6256 (research-a-review-10:37): delivered; covered by MG-176 tests/unit/test_budget.cpp:73-95 (worstCaseOutputIsCheckedBeforeSending, unknownPriceIsLabeledNeverZero, rateLimitRetriesAreBoundedAndRecorded, ...); tests/r6/spend_safety/budget_estimate_vs_recorded_check.cpp:7",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G003 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; the restart and reporting scope of AC-2 moved to MG-3871",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: unmet promise, low, safe: the specific message can never appear (MG-4076). Pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -155180,7 +155200,7 @@
       "attempts": 1,
       "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -155223,7 +155243,8 @@
         "[on MG-220] full review 2026-12-12: full review research_a R-IDEA-6560 (research-a-review-11:11): partial; residual allocated as a new id: The schema name/version field \"midigenesis.context\" v1 (context_compression.cpp:174) is not asserted by any test || full review research_a R-IDEA-6561 (research-a-review-11:12): delivered; covered by MG-220 tests/unit/test_orch_context.cpp:337-386 retrieval",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G003 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
         "Lead decision under owner decision 322 (lead standing authority), 2026-12-22: acceptance narrowed to what was built in batch M; showing the headroom line in the studio request preview window moved to MG-3872",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: clean. The display is MG-3872."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -161880,7 +161901,7 @@
       "attempts": 1,
       "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -161922,7 +161943,8 @@
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Pending full review (owner 2026-12-12 option A): its verdict may later change it to covered or partial; it is never deleted. Backlog only: nothing built; not started until the owner starts it. Source R8-297 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); extends MG-559 (pass). Full review: partial (r8-full-review-2:34); acceptance narrowed to the residual; drafted: AC-1: refuse automatic resend after uncertain provider call @ provider-call-result [extension]. Test backlog.r8_297.ac01 [fail: planted: MG-559 behaviour reverted to its passed state, so this ask fails]",
         "[on MG-559] full review 2026-12-12: full review covered RR03-0007 (full-review-a:50): delivered; covered by MG-559 tests/fault/test_crash_after_dispatch.cpp via tests/fault_injection.cmake:34 || full review covered CX014-0044 (a-review-l2:97): delivered; covered by MG-559 tests/fault/test_crash_after_dispatch.cpp",
         "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G003 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: unmet promise: the studio does not say what failed or that the song was made offline (MG-4051). The pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -213486,7 +213508,7 @@
       "attempts": 1,
       "source_revision": "c10e875075314a03fd1bd4a1cc2734c00599f591",
       "started_utc": null,
-      "updated_utc": "2026-12-22T19:44:52+00:00",
+      "updated_utc": "2026-12-22T20:25:27+00:00",
       "checks": [
         {
           "name": "configure",
@@ -213526,7 +213548,8 @@
       "divergence": null,
       "notes": [
         "Lead decision under owner decision 322 (split, 2026-12-21): the parent's remaining acceptance moves here.",
-        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec."
+        "step check 2026-12-22: the agent history shows no reading and no written result for converge (code against spec). A script judged this; it may have been done without a trace. The result (pass, on its gated tests) stays; re-check open. Until then do not count this feature as fully checked against its spec.",
+        "RE-CHECKED 2026-12-22 against the spec, by reading: known fault: a removed candidate stays in the list and blocks the choice of unlike candidates (MG-4073). Pass record stays on its gated tests; this feature is not fully met."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -219362,9 +219385,458 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4061",
+      "name": "The Claude Code isolation check refuses a start report that is incomplete or comes twice",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1207"
+      ],
+      "slug": "mg-4061-cli-isolation-check-strict",
+      "spec_path": "specs/4061-mg-4061-cli-isolation-check-strict",
+      "scope": "The check passes when the init event lacks tools, plugins, mcp_servers or model, or gives them in another shape; a second init event is ignored",
+      "acceptance": "AC-1: a missing or oddly shaped field ends the call as not isolated, with the field named, and the reply is not used as a song [planted: missing counts as empty] | AC-2: a second init event is checked like the first | AC-3: every kept fixture of a real stream still passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:24:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-1207.md G2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4062",
+      "name": "One reply that arrives in several events is read as one reply",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1207"
+      ],
+      "slug": "mg-4062-cli-split-reply-events",
+      "spec_path": "specs/4062-mg-4062-cli-split-reply-events",
+      "scope": "Several assistant events with the same message id count as several replies; parallel tool calls are lost and the fallback usage is too high",
+      "acceptance": "AC-1: events with one message id are joined in order, with every tool call and the usage counted once [planted: one reply per event] | AC-2: single-event streams give byte-identical records",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:24:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-1207.md G3"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4063",
+      "name": "Text after the end of an ABC tune is not imported as notes",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1600"
+      ],
+      "slug": "mg-4063-abc-text-after-tune",
+      "spec_path": "specs/4063-mg-4063-abc-text-after-tune",
+      "scope": "Plain text after the empty line that ends a tune becomes notes, with only a 'decoration(s) left out' note",
+      "acceptance": "AC-1: after the empty line that ends a tune nothing is read as music; the report names the lines left out [planted: 'Learned at the old band' adds ten notes] | AC-2: a file with several tunes follows the documented rule",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:24:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-1600.md G1"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4064",
+      "name": "An ABC voice with a bare treble-8 clef is imported in the right octave or refused",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1600"
+      ],
+      "slug": "mg-4064-abc-voice-clef-octave",
+      "spec_path": "specs/4064-mg-4064-abc-voice-clef-octave",
+      "scope": "V:1 treble-8 without clef= imports an octave too high; clef=treble-8 is refused",
+      "acceptance": "AC-1: both spellings are treated alike, and the report says how [planted: the bare form is ignored] | AC-2: a refusal names the line; M:4/3 is refused with its line too | AC-3: a file above the limit is refused before it is read in full",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:24:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-1600.md G2-G4"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4065",
+      "name": "After a failed key save the dialog offers to work offline or with a local model",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1300"
+      ],
+      "slug": "mg-4065-key-failure-offers-ways",
+      "spec_path": "specs/4065-mg-4065-key-failure-offers-ways",
+      "scope": "The function that names the ways on is called by a test only",
+      "acceptance": "AC-1: each failure of saving or checking a key offers the named ways, and choosing one works without a request to Anthropic [planted: the message alone]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:24:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-1300.md G2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4066",
+      "name": "The connect window shows connection and plan check separately and asks before a test generation",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1300"
+      ],
+      "slug": "mg-4066-connect-status-in-window",
+      "spec_path": "specs/4066-mg-4066-connect-status-in-window",
+      "scope": "The separate lines, the tie notice and the consent gate exist in the core and are called by a test only; there is no test-generation button",
+      "acceptance": "AC-1: the window shows both checks as separate lines with their own result [planted: one line] | AC-2: if a test generation is offered, it is sent only after consent with its cost shown; without the button nothing is sent",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:24:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-1300.md G3"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4067",
+      "name": "The studio keeps a complete Claude Code reply even when the program does not end by itself",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1208"
+      ],
+      "slug": "mg-4067-cli-complete-reply-kept",
+      "spec_path": "specs/4067-mg-4067-cli-complete-reply-kept",
+      "scope": "src/qt/claude_cli_provider.cpp:84-90 replaces a fully parsed reply by an empty failure when the program is ended after its result line (idle limit or Cancel); the studio sets no transcript folder and saves only a non-empty text, so the reply is on no disk",
+      "acceptance": "AC-1: a stand-in that writes its result line and stays alive gives the whole reply to the studio, marked as complete with a note that the program had to be ended [planted: the empty failure] | AC-2: Cancel after the last line keeps the reply as saved and unused; Cancel before it stays a cancel | AC-3: a reply cut off before its result line is still a failure, and what arrived is saved | AC-4: nothing is sent again by itself",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:24:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-1208.md G1"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4068",
+      "name": "An action with several paid requests is checked against the remaining limits before the first one is sent",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-678"
+      ],
+      "slug": "mg-4068-plan-share-checked-before-sending",
+      "spec_path": "specs/4068-mg-4068-plan-share-checked-before-sending",
+      "scope": "precheckPlan and planPrecheckGate are called by tests only; Vary sends up to 8 requests without looking at the whole",
+      "acceptance": "AC-1: with two requests left, Vary with three alternatives sends nothing and names the limit [planted: the call removed] | AC-2: a role tool loop and a multi-pass song are checked the same way | AC-3: every kind of limit (requests, input, output and total tokens, cost, duration) has a case, and one attempt that crosses two limits with one approved and one refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:24:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-678.md G1, G2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4069",
+      "name": "A person and a run record can see how often a limit was hit",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-678"
+      ],
+      "slug": "mg-4069-cap-hits-shown",
+      "spec_path": "specs/4069-mg-4069-cap-hits-shown",
+      "scope": "capHits and capHitsJson are filled in every send and thrown away",
+      "acceptance": "AC-1: after a mock run with one refused critic request the studio's cost view and the run record show it with role and kind [planted: an empty object] | AC-2: no hit shows as none, never as unknown; counts only, no content",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:24:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-678.md G1"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4070",
+      "name": "mg_evidence entry describe lists the stop rules of E29",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-933"
+      ],
+      "slug": "mg-4070-e29-describe-lists-rules",
+      "spec_path": "specs/4070-mg-4070-e29-describe-lists-rules",
+      "scope": "The 13 registered rules are missing from the constants, so a reviewer cannot read them from the tool",
+      "acceptance": "AC-1: describe lists the 13 rules equal to the oracle's and refuses an override [planted: RULES left out of the comparison] | AC-2: if the output is held by a frozen record, the record stays and the spec text and contract are corrected instead | AC-3: planted cases for a run listed with exit timeout, for a census failure with unequal arms, and for zeros and tied values with a p worked out by hand",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:24:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-933.md G1, G2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4071",
+      "name": "Switching to Offline, or removing an approved host or server, takes effect at once for the AI connection",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-170"
+      ],
+      "slug": "mg-4071-offline-switch-stops-sending",
+      "spec_path": "specs/4071-mg-4071-offline-switch-stops-sending",
+      "scope": "StudioAiConnection::build (src/gui/ai_connection.cpp:260-269) keeps the built provider under a key without the network settings, and setNetworkMode, removeAllowlistEntry and removeLocalProfile never reach configurationChanged(). After Offline is chosen the next plan can still be sent and billed",
+      "acceptance": "AC-1: in the studio, with a planted server: plan once, choose Offline, plan again: no new connection and a refusal with net.offline [planted: the network settings left out of the key] | AC-2: the same after the approved host and the LAN server are removed, and on the api verb route | AC-3: a request that is running when Offline is chosen is cancelled, and what arrived is kept | AC-4: every other place that keeps a provider or a copy of network, consent or limit settings is listed with file and line and follows a change; switching back needs no restart",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:25:27+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-170.md G1",
+        "The fault came in with 47fcc709f1 (2026-12-02, round 4) and is in every studio built from main since. Until the fix is in: restart the studio after choosing Offline, or choose Offline as the provider, or revoke the consent."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4072",
+      "name": "A request to an approved LAN server never goes through a proxy, and every non-public address range is refused",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-170"
+      ],
+      "slug": "mg-4072-lan-server-direct-only",
+      "spec_path": "specs/4072-mg-4072-lan-server-direct-only",
+      "scope": "NoProxy is set for loopback only, so the prompt and token for an approved LAN server can go to the system proxy in plain text; some reserved ranges and IPv6 forms that carry an IPv4 address pass the public-address check",
+      "acceptance": "AC-1: with a system proxy set, a chat request to an approved LAN server makes no connection to the proxy [planted: loopback only] | AC-2: one case per reserved range and embedded IPv4 form gives net.resolved_private | AC-3: the table asserts the exact reason for each refused spelling",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:24:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-170.md G2-G4"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4073",
+      "name": "A candidate removed in the storage window disappears from the browser and does not block the choice of unlike candidates",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3853"
+      ],
+      "slug": "mg-4073-removed-candidate-leaves-list",
+      "spec_path": "specs/4073-mg-4073-removed-candidate-leaves-list",
+      "scope": "The browser still lists a removed candidate, and 'Choose unlike candidates' then refuses the whole list with ws.service.revision, on every retry",
+      "acceptance": "AC-1: after a rejected candidate is removed the list is refreshed and the choice works [planted: no refresh] | AC-2: one candidate that cannot be read is left out and named, the others are used | AC-3: after a filter change the window says which list the table was chosen from | AC-4: a test covers the link from Open as draft to the branch switch",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:24:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-3853.md G1, G2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4074",
+      "name": "A person can revise a failed revision, with consent for what is sent now",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1297"
+      ],
+      "slug": "mg-4074-revise-failed-revision-route",
+      "spec_path": "specs/4074-mg-4074-revise-failed-revision-route",
+      "scope": "reviseFailedRevision has no caller outside its test; the Revision panel has no sender. resend asks consent with the profile shown now but sends the stored request to its stored profile, which becomes a consent fault as soon as a sender is connected",
+      "acceptance": "AC-1: a failed revision can be revised from the history, and the history shows the link [planted: no caller] | AC-2: consent names exactly the profile and content that is sent; a changed profile asks again [planted: the form's profile] | AC-3: no sender is connected before AC-2 passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:24:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-1297.md G1, G2"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4075",
+      "name": "A tempo change outside every section is reported when it is left out",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1585"
+      ],
+      "slug": "mg-4075-tempo-outside-sections-named",
+      "spec_path": "specs/4075-mg-4075-tempo-outside-sections-named",
+      "scope": "The spec says the existing notice covers it, but the counter ignores tempo changes",
+      "acceptance": "AC-1: a dropped tempo change is counted and named in the notice [planted: the counter without tempo] | AC-2: a test with sections of different starting tempi fails when the song's first tempo is always used",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:24:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-1585.md"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4076",
+      "name": "A person who sets an output limit of zero or less is told so in plain words",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2353"
+      ],
+      "slug": "mg-4076-zero-output-limit-message",
+      "spec_path": "specs/4076-mg-4076-zero-output-limit-message",
+      "scope": "An outer check refuses the request first with request.invalid, so the message and the not-sent record of MG-2353 can never appear",
+      "acceptance": "AC-1: in the product the person sees the specific message and the record says not sent, with no request made [planted: the outer code]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:24:47+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check 2026-12-22, C:/GIT/MidiGenesis-tmp/rechecks/MG-2353.md G1"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T20:22:45+00:00",
+  "updated_utc": "2026-12-22T20:25:49+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -219640,7 +220112,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2774,
+    "count": 2790,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

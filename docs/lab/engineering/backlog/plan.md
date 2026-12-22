@@ -11683,3 +11683,67 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4060 — Another provider's key can never replace a stored Claude key
 
 **Dependency:** MG-1300. **Spec slug:** mg-4060-key-shape-checked-at-every-write. **Scope:** AiAccountService::replaceKey (src/qt/ai_account.cpp:34), ModelManager::saveApiKey (src/gui/panels.cpp:1113) and the key ring (src/qt/key_ring_vault.cpp:18) check only length and characters, so a key of another provider overwrites a working one and is sent to Anthropic with the next request. **Acceptance:** AC-1: for each of the 14 wrong values of MG-1300 AC-2 every route that stores a Claude key stores nothing, keeps the old key and names the reason without showing the value [planted: the length check alone] | AC-2: a stored value of the wrong shape is never put into a request; the person is told to replace it | AC-3: a right key works as before on every route; synthetic keys only, nothing is logged.
+
+#### MG-4061 — The Claude Code isolation check refuses a start report that is incomplete or comes twice
+
+**Dependency:** MG-1207. **Spec slug:** mg-4061-cli-isolation-check-strict. **Scope:** The check passes when the init event lacks tools, plugins, mcp_servers or model, or gives them in another shape; a second init event is ignored. **Acceptance:** AC-1: a missing or oddly shaped field ends the call as not isolated, with the field named, and the reply is not used as a song [planted: missing counts as empty] | AC-2: a second init event is checked like the first | AC-3: every kept fixture of a real stream still passes.
+
+#### MG-4062 — One reply that arrives in several events is read as one reply
+
+**Dependency:** MG-1207. **Spec slug:** mg-4062-cli-split-reply-events. **Scope:** Several assistant events with the same message id count as several replies; parallel tool calls are lost and the fallback usage is too high. **Acceptance:** AC-1: events with one message id are joined in order, with every tool call and the usage counted once [planted: one reply per event] | AC-2: single-event streams give byte-identical records.
+
+#### MG-4063 — Text after the end of an ABC tune is not imported as notes
+
+**Dependency:** MG-1600. **Spec slug:** mg-4063-abc-text-after-tune. **Scope:** Plain text after the empty line that ends a tune becomes notes, with only a 'decoration(s) left out' note. **Acceptance:** AC-1: after the empty line that ends a tune nothing is read as music; the report names the lines left out [planted: 'Learned at the old band' adds ten notes] | AC-2: a file with several tunes follows the documented rule.
+
+#### MG-4064 — An ABC voice with a bare treble-8 clef is imported in the right octave or refused
+
+**Dependency:** MG-1600. **Spec slug:** mg-4064-abc-voice-clef-octave. **Scope:** V:1 treble-8 without clef= imports an octave too high; clef=treble-8 is refused. **Acceptance:** AC-1: both spellings are treated alike, and the report says how [planted: the bare form is ignored] | AC-2: a refusal names the line; M:4/3 is refused with its line too | AC-3: a file above the limit is refused before it is read in full.
+
+#### MG-4065 — After a failed key save the dialog offers to work offline or with a local model
+
+**Dependency:** MG-1300. **Spec slug:** mg-4065-key-failure-offers-ways. **Scope:** The function that names the ways on is called by a test only. **Acceptance:** AC-1: each failure of saving or checking a key offers the named ways, and choosing one works without a request to Anthropic [planted: the message alone].
+
+#### MG-4066 — The connect window shows connection and plan check separately and asks before a test generation
+
+**Dependency:** MG-1300. **Spec slug:** mg-4066-connect-status-in-window. **Scope:** The separate lines, the tie notice and the consent gate exist in the core and are called by a test only; there is no test-generation button. **Acceptance:** AC-1: the window shows both checks as separate lines with their own result [planted: one line] | AC-2: if a test generation is offered, it is sent only after consent with its cost shown; without the button nothing is sent.
+
+#### MG-4067 — The studio keeps a complete Claude Code reply even when the program does not end by itself
+
+**Dependency:** MG-1208. **Spec slug:** mg-4067-cli-complete-reply-kept. **Scope:** src/qt/claude_cli_provider.cpp:84-90 replaces a fully parsed reply by an empty failure when the program is ended after its result line (idle limit or Cancel); the studio sets no transcript folder and saves only a non-empty text, so the reply is on no disk. **Acceptance:** AC-1: a stand-in that writes its result line and stays alive gives the whole reply to the studio, marked as complete with a note that the program had to be ended [planted: the empty failure] | AC-2: Cancel after the last line keeps the reply as saved and unused; Cancel before it stays a cancel | AC-3: a reply cut off before its result line is still a failure, and what arrived is saved | AC-4: nothing is sent again by itself.
+
+#### MG-4068 — An action with several paid requests is checked against the remaining limits before the first one is sent
+
+**Dependency:** MG-678. **Spec slug:** mg-4068-plan-share-checked-before-sending. **Scope:** precheckPlan and planPrecheckGate are called by tests only; Vary sends up to 8 requests without looking at the whole. **Acceptance:** AC-1: with two requests left, Vary with three alternatives sends nothing and names the limit [planted: the call removed] | AC-2: a role tool loop and a multi-pass song are checked the same way | AC-3: every kind of limit (requests, input, output and total tokens, cost, duration) has a case, and one attempt that crosses two limits with one approved and one refused.
+
+#### MG-4069 — A person and a run record can see how often a limit was hit
+
+**Dependency:** MG-678. **Spec slug:** mg-4069-cap-hits-shown. **Scope:** capHits and capHitsJson are filled in every send and thrown away. **Acceptance:** AC-1: after a mock run with one refused critic request the studio's cost view and the run record show it with role and kind [planted: an empty object] | AC-2: no hit shows as none, never as unknown; counts only, no content.
+
+#### MG-4070 — mg_evidence entry describe lists the stop rules of E29
+
+**Dependency:** MG-933. **Spec slug:** mg-4070-e29-describe-lists-rules. **Scope:** The 13 registered rules are missing from the constants, so a reviewer cannot read them from the tool. **Acceptance:** AC-1: describe lists the 13 rules equal to the oracle's and refuses an override [planted: RULES left out of the comparison] | AC-2: if the output is held by a frozen record, the record stays and the spec text and contract are corrected instead | AC-3: planted cases for a run listed with exit timeout, for a census failure with unequal arms, and for zeros and tied values with a p worked out by hand.
+
+#### MG-4071 — Switching to Offline, or removing an approved host or server, takes effect at once for the AI connection
+
+**Dependency:** MG-170. **Spec slug:** mg-4071-offline-switch-stops-sending. **Scope:** StudioAiConnection::build (src/gui/ai_connection.cpp:260-269) keeps the built provider under a key without the network settings, and setNetworkMode, removeAllowlistEntry and removeLocalProfile never reach configurationChanged(). After Offline is chosen the next plan can still be sent and billed. **Acceptance:** AC-1: in the studio, with a planted server: plan once, choose Offline, plan again: no new connection and a refusal with net.offline [planted: the network settings left out of the key] | AC-2: the same after the approved host and the LAN server are removed, and on the api verb route | AC-3: a request that is running when Offline is chosen is cancelled, and what arrived is kept | AC-4: every other place that keeps a provider or a copy of network, consent or limit settings is listed with file and line and follows a change; switching back needs no restart.
+
+#### MG-4072 — A request to an approved LAN server never goes through a proxy, and every non-public address range is refused
+
+**Dependency:** MG-170. **Spec slug:** mg-4072-lan-server-direct-only. **Scope:** NoProxy is set for loopback only, so the prompt and token for an approved LAN server can go to the system proxy in plain text; some reserved ranges and IPv6 forms that carry an IPv4 address pass the public-address check. **Acceptance:** AC-1: with a system proxy set, a chat request to an approved LAN server makes no connection to the proxy [planted: loopback only] | AC-2: one case per reserved range and embedded IPv4 form gives net.resolved_private | AC-3: the table asserts the exact reason for each refused spelling.
+
+#### MG-4073 — A candidate removed in the storage window disappears from the browser and does not block the choice of unlike candidates
+
+**Dependency:** MG-3853. **Spec slug:** mg-4073-removed-candidate-leaves-list. **Scope:** The browser still lists a removed candidate, and 'Choose unlike candidates' then refuses the whole list with ws.service.revision, on every retry. **Acceptance:** AC-1: after a rejected candidate is removed the list is refreshed and the choice works [planted: no refresh] | AC-2: one candidate that cannot be read is left out and named, the others are used | AC-3: after a filter change the window says which list the table was chosen from | AC-4: a test covers the link from Open as draft to the branch switch.
+
+#### MG-4074 — A person can revise a failed revision, with consent for what is sent now
+
+**Dependency:** MG-1297. **Spec slug:** mg-4074-revise-failed-revision-route. **Scope:** reviseFailedRevision has no caller outside its test; the Revision panel has no sender. resend asks consent with the profile shown now but sends the stored request to its stored profile, which becomes a consent fault as soon as a sender is connected. **Acceptance:** AC-1: a failed revision can be revised from the history, and the history shows the link [planted: no caller] | AC-2: consent names exactly the profile and content that is sent; a changed profile asks again [planted: the form's profile] | AC-3: no sender is connected before AC-2 passes.
+
+#### MG-4075 — A tempo change outside every section is reported when it is left out
+
+**Dependency:** MG-1585. **Spec slug:** mg-4075-tempo-outside-sections-named. **Scope:** The spec says the existing notice covers it, but the counter ignores tempo changes. **Acceptance:** AC-1: a dropped tempo change is counted and named in the notice [planted: the counter without tempo] | AC-2: a test with sections of different starting tempi fails when the song's first tempo is always used.
+
+#### MG-4076 — A person who sets an output limit of zero or less is told so in plain words
+
+**Dependency:** MG-2353. **Spec slug:** mg-4076-zero-output-limit-message. **Scope:** An outer check refuses the request first with request.invalid, so the message and the not-sent record of MG-2353 can never appear. **Acceptance:** AC-1: in the product the person sees the specific message and the record says not sent, with no request made [planted: the outer code].
