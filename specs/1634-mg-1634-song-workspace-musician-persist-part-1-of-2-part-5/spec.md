@@ -18,6 +18,19 @@ no test carries the AC's name.
 AC-1): this feature registers `backlog.cap_0254.ac01_promote_refuses_stale_revision`, covering both routes (song tool
 and assistant tool), each refusing a promote whose base is stale with nothing written.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which name does the AC test get? → A: backlog.cap_0254.ac01_promote_refuses_stale_revision (the ledger gives only
+  the prefix); the lead may rename it when CAP-0254 AC-1 gets its own id, a one-line registration change
+- Q: Is the AC one test or two? → A: One name over the two routes: the assistant route's check program runs under the AC
+  name, and the song tool's existing stale case stays in cli.r6_ws_promote_merge, cited as evidence
+- Q: How does the assistant's tool see main move? → A: The test host's person commits on main between the preview and
+  the apply, the same way the merge stale case does
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A promote never lands on a version the person did not review (Priority: P1)
