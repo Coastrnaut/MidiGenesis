@@ -7,6 +7,14 @@
 still sends (MG-4104 keeps the old route until the person chooses a mode). Adding or removing a host or a LAN server in that
 state stores the Offline shown as if the person had chosen it, which then stops Claude Code without the person choosing.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How does the panel show that no mode was chosen: a note beside the mode list, or a fourth "not chosen" entry in the list? → A: A note beside the list; the list keeps its three entries and still shows Offline (FR-001). Reason: a fourth entry would be a fourth mode that every provider gate would have to learn.
+- Q: Does picking Local only or Approved remote also count as choosing? → A: Yes; any pick stores the mode and the notes go away (FR-003).
+- Q: Does an unchosen mode change any provider other than Claude Code? → A: No; the other providers keep treating it as Offline, and the notes name Claude Code only (Edge Cases).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The panel and the preview say that a send goes online (Priority: P1)
@@ -54,11 +62,12 @@ started): read the panel note and the preview text.
 
 ## Requirements *(mandatory)*
 
-- **FR-001**: While no network mode is stored, the Models panel MUST show a note that none was chosen and that Claude Code still
-  goes online until one is chosen.
+- **FR-001**: While no network mode is stored, the Models panel MUST show a note beside the mode list (which keeps its three
+  entries) that none was chosen and that Claude Code still goes online until one is chosen.
 - **FR-002**: While no network mode is stored, the Claude Code send preview MUST say that no mode was chosen and that the send goes
   online.
-- **FR-003**: Picking a mode in the panel MUST store it, also when it is the mode already shown (MG-4104 FR-009).
+- **FR-003**: Picking any mode in the panel MUST store it, also when it is the mode already shown (MG-4104 FR-009); the notes
+  then go away.
 - **FR-004**: Adding or removing an approved host or a LAN server MUST NOT store a mode while none is stored.
 - **FR-005**: A stored mode MUST survive a restart, and the notes MUST follow the stored state after a restart.
 - **FR-006**: Checks use an offscreen window, a fresh settings file and a planted fake Claude Code program that is never started;
