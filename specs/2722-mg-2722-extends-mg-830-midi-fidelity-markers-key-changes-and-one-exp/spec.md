@@ -12,6 +12,15 @@ song.mid); provenance mark on song.mid and song.musicxml; untrusted key meta (of
 zero-length, duplicated and unmatched notes on import; plan fields kept. AC-2: a single report comparison does not
 establish every MIDI export surface and overlap diagnostics. Tests backlog.r8_449.ac01..ac06."
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which key signature counts as "at tick 0"? → A: the key the import settles on for tick 0 (after MG-830's conflict rule); the check runs only when it is C major and declared.
+- Q: Which notes count toward the 70% share? → A: every imported note onset on every track except channel 10 (drums have no key).
+- Q: Does a duplicated note warning change the counts of unmatched or dangling notes? → A: no; it is an extra warning only.
+- Q: Which ids does the split propose? → A: new ids for the lead to allocate: lock guard by event identity on reimport; unresolved matches in the merge report; AI mark on production song.mid; every-surface export report comparison.
+
 ## Scope and split
 
 The ledger item bundles six asks and is estimated well over 3 hours, so this feature builds the standalone part and
@@ -71,7 +80,7 @@ with a C major signature; a file with a doubled note; a file with a zero-length 
 
 - A note struck again on another channel or another track is not a duplicate.
 - A pitch struck again after its note-off is not a duplicate.
-- Drums (channel 10) are counted like any other channel.
+- Drums (channel 10) count for duplicates like any other channel but are left out of the key share.
 - A key signature other than C major is not checked (the default a DAW writes is C major).
 - A key change later in the song is not checked; only the signature at tick 0.
 
@@ -82,8 +91,8 @@ with a C major signature; a file with a doubled note; a file with a zero-length 
 - **FR-001**: Import MUST report import.duplicate_note for each note-on of a pitch that is still sounding on the same file
   track and channel (including an identical second note), with its track and tick. The notes imported MUST stay as before.
 - **FR-002**: Import MUST report import.key_untrusted once when the file's key at tick 0 comes from a C major key
-  signature, the file has no mg:key text, it has at least 16 note onsets, and fewer than 70% of them are in the C major
-  scale; the message gives the share in percent. The song key MUST stay as read.
+  signature, the file has no mg:key text, it has at least 16 note onsets off channel 10, and fewer than 70% of them are in
+  the C major scale; the message gives the share in percent. The song key MUST stay as read.
 - **FR-003**: No other import result changes; no export bytes change.
 - **FR-004**: Tests backlog.r8_449.ac03 (mode fallback in the song.mid report), ac04 (mark on bundle MIDI and score),
   ac05 (key trust and bad-note report) and ac06 (plan fields kept) MUST prove US1 and US2, each with a planted contrast.
