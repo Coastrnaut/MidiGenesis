@@ -590,6 +590,13 @@ mg_test_stamp_command(core.mcp_standalone _mg_stamped_cmd mg_core_tests mcp_core
 add_test(NAME core.mcp_standalone COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.mcp_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_check: OK")
 
+# MG-3852: the chosen context section reaches the library from part alternatives, the variant engine and generator.apply.
+mg_test_program(mg_core_tests context_section_routes_check core_standalone/context_section_routes_check.cpp)
+target_link_libraries(context_section_routes_check PRIVATE mg_core mg_mcp)
+mg_apply_flags(context_section_routes_check)
+add_test(NAME core.context_section_routes COMMAND mg_core_tests context_section_routes_check)
+set_tests_properties(core.context_section_routes PROPERTIES PASS_REGULAR_EXPRESSION "context_section_routes_check: OK" TIMEOUT 300)
+
 # MG-622: Qt-free anti-gaming melody guards (core table, measures, guarded ranking, evolve tools; every preset incl. core-only).
 mg_test_program(mg_core_tests melody_guards_check core_standalone/melody_guards_check.cpp)
 target_link_libraries(melody_guards_check PRIVATE mg_mcp)
