@@ -10,6 +10,16 @@
 R-IDEA-6331, partial): "create/info/history/validate/export/command with --json" and AC-1 "offline compose, merge and
 promote verbs; MIDI export report". Started under owner decisions 311 and 323, group R7-G090.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run; each answer is a reversible lead decision with the conservative option.
+
+- Q: Should compose in the chain use the default reference song or a small form to keep the test short? → A: A small form (`--form intro:2,verse:4`, fixed `--seed`, `--rounds 0`) so the chain stays well under the 600-second test limit; the verb is the same.
+- Q: Does the chain also apply the promotion, or only preview it? → A: Preview only. The merge apply already proves an explicit write against a reviewed token; a promote apply would change main a second time and is covered by cli.r6_ws_promote_merge.
+- Q: Does the test belong with the studio command family tests? → A: No. It drives the top-level workspace verbs only and is registered next to the other `midigenesis_ws` tests as `cli.ws.mg2974_offline_chain`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A script takes a new song from nothing to an exported MIDI file, offline (Priority: P1)
