@@ -16,6 +16,7 @@ set(MG_GATE_RUN_CHECKS
     governance.r6_cleanroom_planted_diff
     governance.r6_deviation_planted
     governance.r6_deviation_report
+    governance.r6_experiment_design_guards
     governance.r6_experiment_script_lint
     governance.r6_family_holm_once
     governance.r6_multiplicity_registry

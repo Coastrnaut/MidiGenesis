@@ -306,6 +306,8 @@
         "exit_codes.cmake",
         "documented_exit_examples.cmake",
         "form_score_cli.cmake",
+        "compare_states_n.cmake",
+        "experiment_design_guards.cmake",
         "experiment_freeze.cmake",
         "experiment_lint.cmake",
         "experiment_scaffold.cmake",
@@ -1072,6 +1074,48 @@
         "mg2969_prompt_conflicts.cmake"
       ],
       "reason": "MG-2969 prompt key, tempo and conflict lines and their project metadata (both modes of one script). Every missing, extra or different line, metadata field or MIDI hash is counted and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when none failed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "decompile-pickup-mg2628",
+      "programs": [
+        "mgl_decompile_pickup_mg2628.cmake"
+      ],
+      "reason": "MG-2628 `midigenesis mgl decompile` of a compiled PICKUP plan from its project and its MIDI file, then recompile and decompile again. A missing PICKUP line, a gap section, a pickup meter, a shifted bar, a failed validate or compile, or a second decompile that differs ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mgl-unknown-mode-mg2695",
+      "programs": [
+        "mgl_unknown_mode_mg2695.cmake"
+      ],
+      "reason": "MG-2695 `midigenesis mgl validate` on a plan with an unknown mode: a wrong exit code, a missing diagnostic code or a message that does not name the offending mode ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mgl-operator-guard-mg1716",
+      "programs": [
+        "mgl_operator_guard_mg1716.cmake"
+      ],
+      "reason": "MG-1716 `midigenesis mgl format --out` naming the input file (four spellings), a patch beyond the last bar and a patch of an unknown track (CLI and MCP), each with its planted fault. A wrong exit code, a missing message, a changed source file or a planted fault that is not caught ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mgl-doc-links-mg1720",
+      "programs": [
+        "mgl_doc_links_mg1720.cmake"
+      ],
+      "reason": "MG-1720 `mg_repo_check docs-check --only links` on the tree (0 defects required) and on a planted tree with a moved file and a missing heading (both defects required). A wrong exit code, a missing or extra defect line or a missing count ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mgl-usage-readme-mg1719",
+      "programs": [
+        "mgl_usage_readme_mg1719.cmake"
+      ],
+      "reason": "MG-1719 the usage of `midigenesis mgl` compared line by line with the Commands block of docs/mgl/README.md, and a planted difference that must be reported. A wrong exit code, a differing line or an unreported planted difference ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mgl-lex-exit-mg1717",
+      "programs": [
+        "mgl_lex_exit_mg1717.cmake"
+      ],
+      "reason": "MG-1717 the 14 PLAN-reading `midigenesis mgl` commands on a plan that fails to lex (exit 4 and the mgl.lex code required) and on the valid plan (no lex code), and the offline prompt reader's preset or fallback notice. Every wrong exit code or missing text is collected and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
     }
   ]
 }

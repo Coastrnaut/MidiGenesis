@@ -50,8 +50,12 @@ DecompileResult decompileMidi(const std::vector<std::uint8_t>& smfBytes);
 // false keeps each track whole: an earlier same-pitch note is shortened to end where the next one starts, and of two
 // same-pitch notes starting together the earlier in (start, pitch, id) order is left out; both are counted
 // (mgl.decompile.overlap_trimmed / overlap_merged). `midigenesis mgl decompile` uses false unless --overlap-lanes.
+// MG-2628: readPickup reads a score whose bar 0 is a pickup (a short first meter at bar 0 that a PICKUP rebuilds
+// exactly, no section or chord in bar 0, at least two bars) back as PICKUP, with plan bars equal to score bars. false
+// gives the MG-665 output (a short first METER bar and a GAP filler section); a test seam, no CLI option.
 struct DecompileOptions {
     bool overlapLanes = true;
+    bool readPickup = true;
 };
 DecompileResult decompile(const Composition& c, const DecompileOptions& options);
 DecompileResult decompile(const Composition& c, std::string_view plan, const DecompileOptions& options);

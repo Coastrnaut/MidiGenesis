@@ -751,6 +751,18 @@ add_test(NAME backlog.cap_0310.ac01_backup_copy_only_listed_exclusions
                  -P "${CMAKE_CURRENT_LIST_DIR}/backup/backup.cmake")
 set_tests_properties(backlog.cap_0310.ac01_backup_copy_only_listed_exclusions PROPERTIES LABELS evidence TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "backup check: OK")
+# MG-1873: the base plan feasibility check (`kit base-check`) on synthetic scoped briefs: one compile at seed 0, codes
+# only; one planted brief per code and the refusals. Exit status only.
+add_test(NAME evidence.kit_base_check
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit"
+                 "-DWORK=${CMAKE_BINARY_DIR}/evidence/kit_base_check" -P "${CMAKE_CURRENT_LIST_DIR}/kit/base_check.cmake")
+set_tests_properties(evidence.kit_base_check PROPERTIES LABELS evidence TIMEOUT 600)
+# MG-1874: `brief generate` / `brief check` against the F16 brief grammar v3 (test vector, determinism, refusals, one
+# planted brief per rule V1-V8). Exit status only.
+add_test(NAME evidence.brief_grammar
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/brief_grammar"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/brief/brief_grammar.cmake")
+set_tests_properties(evidence.brief_grammar PROPERTIES LABELS evidence TIMEOUT 600)
 # MG-1109: the scoped paid route as kit operations (scoped_s, scoped_w, scoped_s_nolock) on two synthetic dev briefs in
 # the no-send modes dry_run and mock only (the transport spy; no test runs mode paid or reaches mg_real_run). The nolock
 # mode compares D_lock with the MG-1102 oracle mg_oracle_lock. Exit status only.

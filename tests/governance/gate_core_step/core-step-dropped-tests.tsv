@@ -464,6 +464,7 @@ backlog.r8_121.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_148.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_157.wording	same test, same sources, runs in test-release	yes
 backlog.r8_157.wording_planted	same test, same sources, runs in test-release	yes
+backlog.r8_168.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_170.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_175.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_175.ac01_planted	same test, same sources, runs in test-release	yes
@@ -525,6 +526,7 @@ backlog.r8_341.ac05	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac03_every_output_carries_both	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac04_two_models_per_draft_provenance	same test, same sources, runs in test-release	yes
+backlog.r8_355.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_359.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_360.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_360.ac02	same test, same sources, runs in test-release	yes
@@ -1368,6 +1370,7 @@ mgl.tuning_table.no_table_same_bytes	same test, same sources, runs in test-relea
 mgl.tuning_table.realised	same test, same sources, runs in test-release	yes
 mgl.tuning_table.refused	same test, same sources, runs in test-release	yes
 mgl.validate.conflict_repair_validates	same test, same sources, runs in test-release	yes
+mgl.validate.density_drum_energy_no_effect	same test, same sources, runs in test-release	yes
 midi.import_preview_lead	same test, same sources, runs in test-release	yes
 midi.song_text	same test, same sources, runs in test-release	yes
 ne5.independent_multiset	same test, same sources, runs in test-release	yes

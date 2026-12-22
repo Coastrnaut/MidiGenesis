@@ -7,6 +7,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/semantic.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/provider_audit.h"
@@ -59,6 +60,19 @@ PlanView planViewOf(const RevisionEnvelope& e) {
         v.planText = f.ok() ? *f.text : mgl::dumpCanonical(*e.plan);
     }
     if (e.planState == PlanState::Detached) v.detachReason = e.detachReason;
+    if (e.planState == PlanState::Detached && e.plan) {  // MG-2441: section lengths the song changed after the detach
+        mgl::Document updated = *e.plan;
+        for (auto& s : updated.sections) {
+            const auto song = std::find_if(e.score.sections.begin(), e.score.sections.end(), [&](const mg::Section& x) { return x.label == s.name; });
+            if (song == e.score.sections.end() || song->bars == s.bars) continue;
+            v.sectionLengths.push_back(SectionLength{s.name, s.bars, song->bars});
+            s.bars = song->bars;
+        }
+        if (!v.sectionLengths.empty() && mgl::validateSemantics(updated).ok()) {
+            auto f = mgl::formatText(updated);
+            if (f.ok()) v.updatedPlanText = *f.text;
+        }
+    }
     return v;
 }
 

@@ -738,12 +738,13 @@ foreach(_case text json nofile needs_prompt edit)
         -DCASE=${_case} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/brief_read_back.cmake")
     set_tests_properties(${_name} PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "brief_read_back: OK")
 endforeach()
-# MG-2603: every prompt field is honoured or announced: tempo words read the chosen preset's band, the metre and the length
+# MG-2603: every prompt field is honoured or announced: tempo words read the chosen preset's band (MG-1405: new briefs clamp it
+# into a fixed range per word: slow 60-80, fast 130-160, upbeat 110-130 BPM), the metre and the length
 # get a line (stated or default), lowercase keys with a joined accidental are read, and an unknown genre is named.
 add_test(NAME cli.prompt_fields.tempo_slow COMMAND midigenesis generate --prompt "a slow lofi hip hop beat" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_slow.mid")
-set_tests_properties(cli.prompt_fields.tempo_slow PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 60 BPM [(]tempo word \"slow\": the low end of preset lofi_hiphop, 60-84 BPM[)]")
+set_tests_properties(cli.prompt_fields.tempo_slow PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 60 BPM [(]tempo word \"slow\": the 60-80 BPM range, preset lofi_hiphop 60-84 BPM[)]")
 add_test(NAME cli.prompt_fields.tempo_fast COMMAND midigenesis generate --prompt "fast techno, quick and slow" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_fast.mid")
-set_tests_properties(cli.prompt_fields.tempo_fast PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: [0-9]+ BPM [(]tempo word \"fast\": the high end of preset techno, [0-9]+-[0-9]+ BPM[)]; also read and not used: \"quick\" \"slow\"")
+set_tests_properties(cli.prompt_fields.tempo_fast PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 1[3-6][0-9] BPM [(]tempo word \"fast\": the 130-160 BPM range, preset techno [0-9]+-[0-9]+ BPM[)]; also read and not used: \"quick\" \"slow\"")
 add_test(NAME cli.prompt_fields.tempo_moderate COMMAND midigenesis generate --prompt "a mid-tempo pop song" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_moderate.mid")
 set_tests_properties(cli.prompt_fields.tempo_moderate PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 112 BPM [(]tempo word \"mid-tempo\": the default of preset pop")
 add_test(NAME cli.prompt_fields.tempo_stated_wins COMMAND midigenesis generate --prompt "slow house at 124 bpm" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_stated.mid")
@@ -753,7 +754,7 @@ set_tests_properties(cli.prompt_fields.tempo_flag_wins PROPERTIES PASS_REGULAR_E
 add_test(NAME cli.prompt_fields.tempo_whole_words COMMAND midigenesis generate --prompt "a slowcore breakfast song" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_whole.mid")
 set_tests_properties(cli.prompt_fields.tempo_whole_words PROPERTIES PASS_REGULAR_EXPRESSION "notice: tempo not stated; using [0-9]+ BPM")
 add_test(NAME cli.prompt_fields.all_fields COMMAND midigenesis generate --prompt "upbeat pop song in D minor at 3/4, 100 seconds" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_all.mid")
-set_tests_properties(cli.prompt_fields.all_fields PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: D minor [(]stated \"in D minor\"[)]\nprompt tempo: [0-9]+ BPM [(]tempo word \"upbeat\": the high end of preset pop, [0-9]+-[0-9]+ BPM[)]\nprompt meter: 3/4 [(]stated \"3/4\"[)]\nprompt length: 100 seconds [(]stated \"100 seconds\"[)]; made [0-9]+ bars, [0-9.]+ seconds\nprompt preset: pop [(]matched \"pop\"[)]\nwrote ")
+set_tests_properties(cli.prompt_fields.all_fields PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: D minor [(]stated \"in D minor\"[)]\nprompt tempo: 1[12][0-9] BPM [(]tempo word \"upbeat\": the 110-130 BPM range, preset pop [0-9]+-[0-9]+ BPM[)]\nprompt meter: 3/4 [(]stated \"3/4\"[)]\nprompt length: 100 seconds [(]stated \"100 seconds\"[)]; made [0-9]+ bars, [0-9.]+ seconds\nprompt preset: pop [(]matched \"pop\"[)]\nwrote ")
 add_test(NAME cli.prompt_fields.defaults_announced COMMAND midigenesis generate --prompt "a song about the sea" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_defaults.mid")
 set_tests_properties(cli.prompt_fields.defaults_announced PROPERTIES PASS_REGULAR_EXPRESSION "notice: key not stated; using [^\n]+\nnotice: tempo not stated; using [^\n]+\nnotice: meter not stated; using 4/4\nnotice: length not stated; using the form of preset progressive_trance [(][0-9]+ bars, [0-9.]+ seconds[)]\nnotice: no genre word")
 add_test(NAME cli.prompt_fields.lowercase_key COMMAND midigenesis generate --prompt "lofi hip hop in e-flat, 2 minutes" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_key.mid")
@@ -1045,6 +1046,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
         set_tests_properties(cli.r7_stats_${_r7} PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "r7_stats_cli ${_r7}: OK"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
+endif()
+# MG-1877 (AC-4) cli.compare_states_n: `studio stats association` auc and cliff state n_high and n_low beside the
+# estimate on both studio hosts; a planted result without n is caught (cmake -P; synthetic sets only).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    add_test(NAME cli.compare_states_n
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/compare_states_n" -P "${PROJECT_SOURCE_DIR}/tests/r6/stats/compare_states_n.cmake")
+    set_tests_properties(cli.compare_states_n PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "compare_states_n: OK"
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # MG-667: `studio analyze seeds` on both studio hosts (byte-identical golden, negative cases) and the legacy
 # `midigenesis analyze --all` output unchanged against goldens captured before the registry report engine (cmake -P).

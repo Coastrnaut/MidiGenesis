@@ -913,6 +913,12 @@ add_test(NAME backlog.mg3384.ac01_dotted_quarter_elapsed COMMAND mg_core_tests t
 add_test(NAME backlog.mg3384.ac02_export_reimport_elapsed COMMAND mg_core_tests tempo_beat_elapsed_check)
 set_tests_properties(backlog.mg3384.ac01_dotted_quarter_elapsed backlog.mg3384.ac02_export_reimport_elapsed PROPERTIES
                      PASS_REGULAR_EXPRESSION "tempo_beat_elapsed_check: OK" TIMEOUT 300)
+# MG-1405 (AC-4): tempo words give a tempo in a fixed range for new briefs; stored and recorded work keeps MG-2603.
+mg_test_program(mg_core_tests brief_tempo_words_mg1405_check core_standalone/brief_tempo_words_mg1405_check.cpp)
+target_link_libraries(brief_tempo_words_mg1405_check PRIVATE mg_core)
+mg_apply_flags(brief_tempo_words_mg1405_check)
+add_test(NAME core.brief.tempo_words COMMAND mg_core_tests brief_tempo_words_mg1405_check)
+set_tests_properties(core.brief.tempo_words PROPERTIES PASS_REGULAR_EXPRESSION "brief_tempo_words_mg1405_check: OK" TIMEOUT 300)
 # MG-622 measuring tool (evidence, not a test): cookbook-style lead sweep with guards on and off.
 mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
 target_link_libraries(melody_guard_sweep PRIVATE mg_core)
@@ -1108,6 +1114,13 @@ foreach(_mg726 IN ITEMS mgl_grammar_fuzz mgl_grammar_fuzz_coverage mgl_grammar_f
     add_test(NAME core.r6_${_mg726} COMMAND mg_core_tests r6_${_mg726}_check)
     set_tests_properties(core.r6_${_mg726} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg726}_check: OK" TIMEOUT 900)
 endforeach()
+# MG-1407 (AC-2): grammar fuzz findings give a stable code and the offending name apart from the case number; a fault
+# planted on one production gives the same (code, name) set at two seeds; a case-built code is caught.
+mg_test_program(mg_core_tests diagnostic_stable_id_name_mg1407_check ${PROJECT_SOURCE_DIR}/tests/r6/mgl/fuzz/diagnostic_stable_id_name_mg1407_check.cpp)
+target_link_libraries(diagnostic_stable_id_name_mg1407_check PRIVATE mg_core)
+mg_apply_flags(diagnostic_stable_id_name_mg1407_check)
+add_test(NAME core.diagnostic.stable_id_and_name COMMAND mg_core_tests diagnostic_stable_id_name_mg1407_check)
+set_tests_properties(core.diagnostic.stable_id_and_name PROPERTIES PASS_REGULAR_EXPRESSION "diagnostic_stable_id_name_mg1407_check: OK" TIMEOUT 900)
 # MG-2136 (CAP-0511 AC-4): seeded mutated and grammar-generated MGL plans through the validator over a locked base
 # song; no accepted plan breaks a rule or a lock; a planted validator that skips the lock check for generated plans is caught.
 mg_test_program(mg_core_tests mgl_plan_lock_fuzz_core_check ${PROJECT_SOURCE_DIR}/tests/core_standalone/plan_lock_fuzz_check.cpp)
@@ -1413,6 +1426,12 @@ mg_apply_flags(r6_studio_plan_apply_check)
 mg_test_stamp_command(core.r6_studio_plan_apply _mg_stamped_cmd mg_core_tests r6_studio_plan_apply_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
 add_test(NAME core.r6_studio_plan_apply COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.r6_studio_plan_apply PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_plan_apply_check: OK" TIMEOUT 300)
+# MG-2441: after a detach, the plan screen lists section lengths the song changed and offers the plan with them (read only).
+mg_test_program(mg_core_tests studio_plan_section_lengths_mg2441_check cli/studio/plan/studio_plan_section_lengths_mg2441_check.cpp)
+target_link_libraries(studio_plan_section_lengths_mg2441_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_plan_section_lengths_mg2441_check)
+add_test(NAME backlog.r8_168.ac01 COMMAND mg_core_tests studio_plan_section_lengths_mg2441_check)
+set_tests_properties(backlog.r8_168.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "studio_plan_section_lengths_mg2441_check: OK" TIMEOUT 300)
 # MG-696: studio song create / status on in-memory workspaces: the five --until steps for three briefs with
 # parity to the studio page's calls, refusals that save nothing, the sidecar path and genre block (flow); offline by
 # default, announced --fallback offline after each mock failure kind, consent/budget refusals, mock plan adoption and the
@@ -1765,6 +1784,13 @@ target_link_libraries(r6_construct_levels_check PRIVATE mg_core)
 mg_apply_flags(r6_construct_levels_check)
 add_test(NAME core.r6_construct_levels COMMAND mg_core_tests r6_construct_levels_check "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/levels-v2")
 set_tests_properties(core.r6_construct_levels PROPERTIES PASS_REGULAR_EXPRESSION "r6_construct_levels_check: OK" TIMEOUT 600)
+# MG-1875 core.r6_varied_repeat_levels: the varied-repeat plant at fixture fractions 0, 0.25, 0.5, 1; an independent
+# recount equals the label (repeat_notes, varied_notes, achieved_fraction); a planted label defect is reported.
+mg_test_program(mg_core_tests r6_varied_repeat_check r6/metamorphic/levels/varied_repeat_check.cpp)
+target_link_libraries(r6_varied_repeat_check PRIVATE mg_core)
+mg_apply_flags(r6_varied_repeat_check)
+add_test(NAME core.r6_varied_repeat_levels COMMAND mg_core_tests r6_varied_repeat_check)
+set_tests_properties(core.r6_varied_repeat_levels PROPERTIES PASS_REGULAR_EXPRESSION "r6_varied_repeat_check: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests r6_construct_labels_check r6/metamorphic/levels/construct_labels_check.cpp)
 target_link_libraries(r6_construct_labels_check PRIVATE mg_core)
 mg_apply_flags(r6_construct_labels_check)

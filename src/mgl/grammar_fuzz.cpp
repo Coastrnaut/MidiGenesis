@@ -524,9 +524,20 @@ struct PassResult {
     bool parsed = false;
 };
 
+// MG-1407: a finding with its identity (code from the kind only, the offending name beside the case number).
+GrammarFuzzFinding finding(const std::string& kind, const std::string& stage, std::size_t caseIndex, std::string detail, std::string name) {
+    return {kind, stage, caseIndex, std::move(detail), "mgl.fuzz." + kind, std::move(name)};
+}
+
+// A diagnostic code (dotted, no spaces) or "" for free text.
+bool looksLikeCode(const std::string& s) { return !s.empty() && s.find('.') != std::string::npos && s.find(' ') == std::string::npos; }
+
 PassResult diagnosticPass(const std::string& text, const FuzzCase& c, const GrammarFuzzOptions& o, bool compileToo, bool withHook) {
     PassResult r;
-    auto add = [&](const char* kind, const char* stage, std::string detail) { r.findings.push_back({kind, stage, c.index, std::move(detail)}); };
+    auto add = [&](const char* kind, const char* stage, std::string detail) {
+        std::string name = std::string(kind) == "unsanitized" && looksLikeCode(detail) ? detail : c.production;
+        r.findings.push_back(finding(kind, stage, c.index, std::move(detail), std::move(name)));
+    };
     auto bounded = [&](const char* stage, const std::vector<Diagnostic>& ds) {
         if (ds.size() > 101) add("unbounded", stage, std::to_string(ds.size()) + " diagnostics");
         for (const auto& d : ds)
@@ -702,7 +713,8 @@ Json GrammarFuzzReport::reportJson() const {
     o["label_hits"] = counts(labelHits);
     Json fs = Json::array();
     for (const auto& f : findings)
-        fs.push(Json(JsonObject{{"kind", Json(f.kind)}, {"stage", Json(f.stage)}, {"case", Json(static_cast<std::int64_t>(f.caseIndex))}, {"detail", Json(f.detail)}}));
+        fs.push(Json(JsonObject{{"kind", Json(f.kind)}, {"stage", Json(f.stage)}, {"case", Json(static_cast<std::int64_t>(f.caseIndex))}, {"detail", Json(f.detail)},
+                                {"code", Json(f.code)}, {"name", Json(f.name)}}));  // MG-1407
     o["findings"] = std::move(fs);
     Json rs = Json::array();
     for (const auto& r : records) {
@@ -797,7 +809,8 @@ private:
         fo.compile = false;
         FuzzReport fr;
         checkInput(c.text, fo, c.index, fr);
-        for (const auto& f : fr.findings) report_.findings.push_back({f.kind, f.stage, c.index, f.detail});
+        for (const auto& f : fr.findings)
+            report_.findings.push_back(finding(f.kind, f.stage, c.index, f.detail, f.kind == "unsanitized" && looksLikeCode(f.detail) ? f.detail : c.production));
         PassResult pr = diagnosticPass(c.text, c, o_, true, true);
         for (auto& f : pr.findings) report_.findings.push_back(std::move(f));
         GrammarFuzzCaseRecord rec;
@@ -811,7 +824,7 @@ private:
         if (c.mode == "valid") {
             for (const auto& d : pr.diags)
                 if (d.error && (startsWith(d.code, "mgl.parse.") || startsWith(d.code, "mgl.lex."))) {
-                    report_.findings.push_back({"disagreement", "parse", c.index, d.code + " on a derived sentence: " + clip(c.text)});
+                    report_.findings.push_back(finding("disagreement", "parse", c.index, d.code + " on a derived sentence: " + clip(c.text), d.code));
                     break;
                 }
             if (o_.stability) stability(c, pr);
@@ -822,10 +835,10 @@ private:
             for (const auto& d : pr.diags)
                 if (codeMatches(d.code, want) && d.line >= c.expectedLineFrom && d.line <= c.expectedLineTo) hit = true;
             if (hit) ++report_.labelHits[c.mutationClass];
-            else report_.findings.push_back({"expectation", "label", c.index, c.mutationClass + ": expected " + rec.expected + ", got [" + joinCodes(pr.diags) + "] in " + clip(c.text)});
+            else report_.findings.push_back(finding("expectation", "label", c.index, c.mutationClass + ": expected " + rec.expected + ", got [" + joinCodes(pr.diags) + "] in " + clip(c.text), c.mutationClass));
         }
         rec.seconds = std::chrono::duration<double>(Clock::now() - t0).count();
-        if (rec.seconds > fo.caseSeconds) report_.findings.push_back({"timeout", "all", c.index, "case over the hard cap"});
+        if (rec.seconds > fo.caseSeconds) report_.findings.push_back(finding("timeout", "all", c.index, "case over the hard cap", c.production));
         report_.records.push_back(std::move(rec));
         report_.cases.push_back(std::move(c));
     }
@@ -867,7 +880,7 @@ private:
                 std::string a, b;
                 for (const auto& x : ref) a += x + " ";
                 for (const auto& x : got) b += x + " ";
-                report_.findings.push_back({"stability", "parse", c.index, std::string(v.name) + ": [" + a + "] vs [" + b + "]"});
+                report_.findings.push_back(finding("stability", "parse", c.index, std::string(v.name) + ": [" + a + "] vs [" + b + "]", v.name));
             }
         }
     }
@@ -1084,6 +1097,12 @@ private:
 
 }  // namespace
 
+std::vector<std::string> findingIdentities(const GrammarFuzzReport& report) {
+    std::set<std::string> ids;
+    for (const auto& f : report.findings) ids.insert(f.code + "\t" + f.name);
+    return {ids.begin(), ids.end()};
+}
+
 GrammarFuzzReport runGrammarFuzz(const GrammarFuzzOptions& options) {
     try {
         Campaign c(options);
@@ -1093,7 +1112,7 @@ GrammarFuzzReport runGrammarFuzz(const GrammarFuzzOptions& options) {
         r.seed = options.seed;
         r.k = options.k;
         r.mode = options.mode;
-        r.findings.push_back({"exception", "all", 0, std::string("harness: ") + e.what()});
+        r.findings.push_back(finding("exception", "all", 0, std::string("harness: ") + e.what(), "harness"));
         return r;
     }
 }
