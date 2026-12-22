@@ -30,6 +30,7 @@ struct ClaudeConfig {
     int timeoutMs = 120000;
     int maxTokens = 4096;
     NetworkSettings network;            // default Offline
+    NetworkSettingsSource liveNetwork;  // MG-2335: the person's current settings, judged before every request; empty = set-up only
     CredentialSource credential;
     ConsentCheck consent;               // MG-171: empty or false -> consent_required, nothing is sent
     QString workspaceId;                // MG-172: optional anthropic-workspace-id (wrkspc_...); empty -> header not sent

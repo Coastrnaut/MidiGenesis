@@ -37,6 +37,7 @@ struct LlmEndpointConfig {
     double temperature = 0.7;
     double topP = 0.9;
     NetworkSettings network;    // MG-139: defaults to Offline; callers opt in explicitly
+    NetworkSettingsSource liveNetwork;  // MG-2335: the person's current settings, judged before every request; empty = set-up only
     ConsentCheck consent;       // MG-171/MG-486: required when consentRequired(...) says so (see consentPolicy)
     // MG-178 (trailing so existing aggregate initialisers keep working):
     int contextTokens = 0;               // the model's context length as configured by the user; 0 = unknown (no check)
@@ -59,6 +60,7 @@ struct LlmEndpointConfig {
 struct GuardedHttpRequest {
     QString url;
     NetworkSettings network;
+    NetworkSettingsSource liveNetwork;  // MG-2335: empty = no live check (old route)
     std::vector<std::pair<QByteArray, QByteArray>> headers;
     QByteArray body;
     int timeoutMs = 60000;

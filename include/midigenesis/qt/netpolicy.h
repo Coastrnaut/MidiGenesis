@@ -49,6 +49,9 @@ struct PolicyDecision {
                      //         net.resolved_private, net.dns_failed; MG-1358: net.relay_endpoint
     QString reason;  // human-readable
     QUrl url;        // normalised URL when allowed
+    // MG-2335: true only when the settings the work started with allowed the request and the person's current
+    // settings refused it (a tool-time refusal); the code is then the live code and nothing is sent.
+    bool toolTime = false;
 };
 
 inline constexpr int kMaxEndpointUrlLength = 2048;
@@ -85,5 +88,19 @@ void saveNetworkSettings(QSettings& s, const NetworkSettings& n);
 bool networkModeStored(QSettings& s);
 // MG-4110: stores only the allowlist and the LAN servers, never the mode (used while no mode was chosen).
 void saveNetworkLists(QSettings& s, const NetworkSettings& n);
+
+// MG-2335: the person's current network settings, read again before every request.
+// An empty function means no live check (the old route: only the settings the work started with are judged).
+// std::nullopt means the settings could not be read; it is judged as NetworkSettings{} (offline, empty).
+using NetworkSettingsSource = std::function<std::optional<NetworkSettings>()>;
+// Opens the per-user settings (or the given INI file) afresh on every call and reads only network/*; nullopt when
+// they cannot be read.
+NetworkSettingsSource perUserNetworkSettingsSource(QString settingsFile = {});
+// Judged at send time, in every round of a tool loop: the set-up decision first (a refusal is returned unchanged,
+// so a wider live setting never widens a running session); with no source, the set-up decision; otherwise the live
+// settings are read once and a live refusal is returned with its own code, the reason suffix
+// " (network settings changed after the work started)" and toolTime = true; when both allow, the set-up decision.
+// No lookup and no I/O apart from calling `live` once.
+PolicyDecision evaluateAtSendTime(const QString& url, const NetworkSettings& setup, const NetworkSettingsSource& live);
 
 }  // namespace mg::qt
