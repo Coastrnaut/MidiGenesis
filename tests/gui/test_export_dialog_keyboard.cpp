@@ -10,6 +10,7 @@
 #include <QCheckBox>
 #include <QDir>
 #include <QFile>
+#include <QKeySequence>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -112,12 +113,22 @@ private slots:
         QCOMPARE(QDir::fromNativeSeparators(folder->text()), QDir::fromNativeSeparators(out.path()));
         const QStringList problems = tabWalk(dlg->findChild<QCheckBox*>("exportSongMidi"));
         QVERIFY2(problems.isEmpty(), qPrintable(problems.join("; ")));
-        // Press Alt+E (the Export button's mnemonic).
+        // Press Alt+E (the Export button's mnemonic); macOS has no mnemonics, so there Export is reached with Tab and Space.
         const QString name = dlg->findChild<QLineEdit*>("exportName")->text();
         QCOMPARE(name, QString("Keyboard"));
-        // Sent to the dialog's window, as the keyboard does, so the shortcut map handles the mnemonic.
         QVERIFY2(QApplication::activeWindow() == dlg, qPrintable(stopName(QApplication::activeWindow())));
+        auto* run = dlg->findChild<QPushButton*>("exportRun");
+        QVERIFY(run);
+#ifdef Q_OS_MACOS
+        // Qt turns mnemonics off on macOS (Alt+E presses nothing there, the Mac's batch P run): Tab to Export, then Space.
+        for (int i = 0; i < 20 && QApplication::focusWidget() != run; ++i) QTest::keyClick(QApplication::focusWidget(), Qt::Key_Tab);
+        QCOMPARE(QApplication::focusWidget(), static_cast<QWidget*>(run));
+        QTest::keyClick(run, Qt::Key_Space);
+#else
+        QVERIFY2(!QKeySequence::mnemonic(run->text()).isEmpty(), "the Export button has no mnemonic on this platform");
+        // Sent to the dialog's window, as the keyboard does, so the shortcut map handles the mnemonic.
         QTest::keyClick(dlg->windowHandle(), Qt::Key_E, Qt::AltModifier);
+#endif
         (void)QTest::qWaitFor([&] { return QFile::exists(out.filePath(name + "/" + name + ".mid")); }, 5000);
         QVERIFY2(QFile::exists(out.filePath(name + "/" + name + ".mid")), qPrintable(dlg->planText()));
         QVERIFY2(dlg->findChild<QLabel*>("exportStatus")->text().startsWith("Exported "), qPrintable(dlg->planText()));
