@@ -126,7 +126,9 @@ change to G major before its second phrase end gives that phrase end PAC in G (D
 
 - **FR-001**: `studio theory check` MUST accept `--cadence-definitions 1|2` (default 1), `--preprocessing pre/1` and
   `--voice-separation none|sep/1` (default none); version 2 runs the MG-877 entry point with the song's realisation as
-  input kind (recorded input = performed, MGL plan = score).
+  input kind (recorded input = performed, MGL plan = score). `--preprocessing` needs `--cadence-definitions 2`
+  (else `studio.usage.cadence_options`); `--voice-separation sep/1` works with either version (it is an MG-890 option of
+  the version 1 checker).
 - **FR-002**: Version 2 cadence families MUST name `definitions_version`, `definitions_sha256`, `quantisation_guard`,
   `preprocessing` (when applied) and `voice_separation` (when not none); version 1 output without new options MUST stay
   byte-identical.

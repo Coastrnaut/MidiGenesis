@@ -32,9 +32,8 @@ and NA-0937 left to a ruling, spec FR-006); stored songs unchanged PASS; frozen 
 ## Design notes
 
 - Studio option checks: `--cadence-definitions`, `--preprocessing`, `--voice-separation`, `--audition` need `cad.type` in
-  the selected rules, else `studio.usage.cadence_options`; `--preprocessing` and a non-default `--voice-separation` need
-  `--cadence-definitions 2`... except `--voice-separation sep/1`, which also works with version 1 (MG-890 is a version 1
-  option); `--preprocessing` needs version 2.
+  the selected rules, else `studio.usage.cadence_options`; `--preprocessing` needs `--cadence-definitions 2`;
+  `--voice-separation sep/1` works with either version (spec FR-001).
 - Version 2 input kind: `realisation.source == "mgl_plan"` -> `CheckInput::Score`, else `Performed`. Performed without
   `pre/1` -> the entry point's `theory.preprocessing_missing`, written as the cadence family error (rule outcome refused).
 - The version 2 family is `toJson(CadenceV2Result)` (adds `definitions_version`, `definitions_sha256`, `preprocessing`,
