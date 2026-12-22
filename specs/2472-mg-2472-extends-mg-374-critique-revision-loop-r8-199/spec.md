@@ -103,7 +103,8 @@ as intentional.
 - Chords are mapped to a bar when any chord event overlaps the bar.
 - Drum and percussion tracks never count for chromatic edits.
 - Constraints of kind Other with different ids are not treated as the same kind for superseding.
-- A reconstruction with no rounds gives an empty status list.
+- A reconstruction with no rounds gives an empty status list and an empty rejected history.
+- No constraints give an empty resolution; a song with no chords at all lists every cadence point as unmapped.
 
 ## Requirements *(mandatory)*
 
