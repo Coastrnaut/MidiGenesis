@@ -112,7 +112,10 @@ first tab until Approvals is current; then approve a waiting item that the works
 
 - A note covered by several region locks: the name names the first lock by id order that protects it fully; time-only and
   edit-only locks are named only when no full lock covers it.
+- A note with a note or track lock that is also inside a region lock: the name keeps ", locked" and adds the region
+  words after it ("..., locked, locked by a region lock: <reason>"), so both reasons are heard.
 - A region lock on chosen tracks: notes on other tracks are not marked.
+- A refusal while no note is selected: the announcement has no "Selected:" part; the reason and next step stay.
 - A stored region lock value that cannot be read: notes are not marked (the edit path fails closed separately).
 - A refusal without a known code: the next step is the general one (choose another note with Ctrl+Right or press Esc).
 - An announcement while no assistive technology is active: the status text is still shown; nothing else changes.
