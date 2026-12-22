@@ -23,6 +23,7 @@
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/utc_time.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
@@ -135,7 +136,9 @@ struct Harness {
     }
     std::set<std::string> toolNames() {
         std::set<std::string> n;
-        for (const auto& t : rpc("tools/list", Json::object())["result"]["tools"].asArray()) n.insert(t["name"].asString());
+        const Json r = rpc("tools/list", Json::object());
+        if (!r["result"]["tools"].isArray()) std::fprintf(stderr, "tools/list: %s\n", r.dump().c_str());
+        for (const auto& t : r["result"]["tools"].asArray()) n.insert(t["name"].asString());
         return n;
     }
     std::string mainHead() { return svc->snapshot("main").take().revision.id.str(); }
@@ -146,7 +149,7 @@ struct Harness {
         svc.reset();
         auto o = ws::WorkspaceService::open(store);
         if (!o.ok()) return false;
-        svc.emplace(o.take());
+        svc.emplace(std::move(o).take());
         return true;
     }
 };
@@ -177,7 +180,7 @@ bool sameGrant(const std::optional<ws::ConsentGrant>& a, const std::optional<ws:
 // Read-only snapshot of the song's consent: lookups without import, so reading writes nothing.
 std::optional<Recorded> snapshotConsent(ws::ConsentStoreFile& store, ws::WorkspaceService& svc) {
     Recorded r;
-    const ws::UtcTime at = ws::parseUtc("2026-12-22T12:00:00Z").value();
+    const ws::UtcTime at = ws::parseUtc("2026-12-22T12:00:00.000Z").value();
     auto m = ws::findSongConsent(store, svc, "mock", false, at);
     auto p = ws::findSongConsent(store, svc, "replay", false, at);
     auto a = ws::songConsentAnchor(svc);
@@ -195,7 +198,7 @@ bool unchanged(const Recorded& before, const Recorded& after) {
 }
 
 std::optional<Recorded> recordBoth(ws::ConsentStoreFile& store, ws::WorkspaceService& svc) {
-    const ws::UtcTime at = ws::parseUtc("2026-12-22T10:00:00Z").value();
+    const ws::UtcTime at = ws::parseUtc("2026-12-22T10:00:00.000Z").value();
     if (!ws::recordSongConsent(store, svc, "mock", "cli", at).ok()) return std::nullopt;
     if (!ws::recordSongConsent(store, svc, "replay", "cli", at).ok()) return std::nullopt;
     auto r = snapshotConsent(store, svc);
