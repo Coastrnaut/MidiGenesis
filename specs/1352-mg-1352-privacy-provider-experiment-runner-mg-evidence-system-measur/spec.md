@@ -19,7 +19,8 @@ approvals.
 
 - Q: Which record is classified? → A: The paid-run client's wire log, one per song: each `result` line gives answered or
   not, the stop reason (bounded provider text), the failure kind and code, the HTTP status and whether it failed before
-  sending; each `dispatch` line marks a request as sent, so a dispatch with no result is `uncertain`.
+  sending; each `dispatch` line marks a request as sent, so a dispatch with no result is `uncertain`; a `refused` line
+  (the cap stopped a request before its dispatch) is `not_sent`.
 - Q: How is "cut at the output limit" recognised? → A: By the failure code `response.truncated` (the client's code for
   an answer that reached its output limit on an HTTP 200); an unreadable answer is the failure kind `malformed_response`.
 - Q: What does `provider_failure` mean for client-side errors such as an invalid request? → A: "Failed at the provider,
@@ -28,7 +29,7 @@ approvals.
 - Q: What is the refusal rate's denominator? → A: All songs classified, with the count of songs that never got an answer
   reported beside it so a reader can recompute the rate without them.
 - Q: What are the exit codes? → A: 0 classified, 5 a request sent after a content refusal, 7 refused input (damaged,
-  missing stop reasons, two songs in one file, sealed path), 3 unreadable, 2 usage.
+  missing stop reasons, sealed path), 3 unreadable, 2 usage.
 
 ## Background
 
@@ -101,7 +102,8 @@ also show that a refusal really stopped the song: a request sent after a content
   the unknown value as a bounded code, never the answer text.
 - A request with no result line (the run ended while it was in flight) is `uncertain`, its own class, never a refusal.
 - A record without stop reasons (older records) takes the old route: refused with a code that says what is missing.
-- Records of two different songs in one file, or a damaged line: refused.
+- A damaged line or a file without a final line break: refused. A wire log carries no song id, so each file named is
+  taken as one song; the operator names one file per song.
 - Mock records are labelled as declared by the operator and never counted as a real model's evidence.
 
 ## Requirements *(mandatory)*
