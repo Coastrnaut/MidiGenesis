@@ -4,7 +4,7 @@
 
 **Tests**: requested by the ledger acceptance (`mgl.plan_duration_fit`).
 
-**Feature CTest regex**: `^(mgl\.plan_duration_fit|cli\.mgl_validate_brief_duration|core\.llm_song_plan_divergence|mgl\.genre_style_field)$`;
+**Feature CTest regex**: `^(mgl\.plan_duration_fit|cli\.mgl_validate_brief_duration|core\.llm_song_plan_divergence|mgl\.genre_style_field|core\.r6_studio_song_flow)$`;
 touched areas: the MGL and CLI suites (src/mgl, src/cli changed), the studio song CLI suite (`cli\.studio_song.*`), and
 `ctest --preset agent-ninja-product` (tests/ and CMake change).
 
@@ -36,15 +36,20 @@ touched areas: the MGL and CLI suites (src/mgl, src/cli changed), the studio son
 - [ ] T005 [US1] Add `std::optional<mgl::PlanLengthFit> lengthFit` to `LlmPlanCheck`, `LlmPlanOutcome` and `PlanAttemptView`
   in include/midigenesis/orchestration/llm_song_plan.h (comment: "MG-1978: set only when the brief states a length and the plan does not fit")
 - [ ] T006 [US1] In `checkLlmPlanReply` (src/orchestration/llm_song_plan.cpp, after the TEMPO/METER comparison) set
-  `out.lengthFit` from `mgl::planLengthFit(doc, base.brief.targetSeconds)` when it is present and does not fit; copy it to
+  `out.lengthFit` from `mgl::planLengthFit(basis, base.brief.targetSeconds)`, where `basis` is a copy of `doc` whose first
+  TEMPO and METER are replaced by the values the draft keeps (`d.brief.tempoBpm`, `d.brief.meterNumerator/Denominator`
+  after the comparison), so a kept brief tempo gives the length the song will have, when it is present and does not fit; copy it to
   the outcome where `divergences` are moved (lines ~907, ~1034, ~1074)
 - [ ] T007 [US1] Write `length_fit` {plan_seconds, brief_seconds, tolerance_seconds} in `putPlanReports` and read it in
   `readPlanReports` (absent key = nullopt) in src/orchestration/llm_song_plan.cpp; do not touch `planConflictSetText`
 - [ ] T008 [US1] [P] Add the sentence `mgl::lengthFitText(*v.lengthFit)` to `snap.note` next to the divergence sentences in
   src/composer/ai_song_flow.cpp (~line 122)
 - [ ] T009 [US1] [P] Add `p["length_fit"] = mgl::lengthFitText(...)` only when present in `planJson`, src/cli/studio/studio_song.cpp (~line 309)
+- [ ] T009b [US1] Add a length case to tests/cli/studio/song/song_flow_check.cpp (`flow` mode, mock plan reply of 1 minute
+  for a 180-second brief): the plan JSON carries `length_fit` with the contract text; a fitting reply carries none
+  (test `core.r6_studio_song_flow`, registered in tests/core/CMakeLists.txt)
 - [ ] T010 [US1] Create tests/core_standalone/plan_duration_fit_check.cpp (scripted mock provider replies with the
-  fixtures; no network): the five cases above plus a check that the repair prompt text is byte-equal with and without a
+  fixtures; no network): the five cases above plus case kept_tempo (plan TEMPO 60 against a kept brief 120: the length uses 120) and a check that the repair prompt text is byte-equal with and without a
   length mismatch; register `mgl.plan_duration_fit` in tests/ai_song_flow.cmake (PASS_REGULAR_EXPRESSION
   "plan_duration_fit_check: OK", TIMEOUT 300) with its honesty entry in tests/r6/end_user_paths/honesty-reasons.json
 

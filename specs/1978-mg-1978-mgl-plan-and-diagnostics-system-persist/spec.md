@@ -59,6 +59,8 @@ kept" notice before realisation (MG-674); length has none. `mgl validate --brief
 
 - Tempo or metre changes inside the plan: the length follows them section by section.
 - A pickup bar counts its own length.
+- The plan proposes a TEMPO or METER that differs from the brief and the brief's value is kept: the length is computed
+  at the values the song will be made with (the kept first tempo and metre; later changes in the plan still apply).
 - A plan whose length cannot be computed (it fails validation): no length notice; the validation errors stand.
 - The tolerance is never smaller than one bar at the plan's last tempo and metre (a short brief with long bars).
 - The AI repair prompt is not changed by the notice (no new text is sent to a provider).

@@ -43,6 +43,8 @@ brief file states `duration_seconds`.
   from a brief/1 file (hints-style files have none).
 - `src/analysis/adherence/brief_form.cpp:169` (MG-1968) already uses 10% of the target as the default length tolerance
   for a realised song; this plan check uses the same 10% plus the one-bar floor.
+- The draft keeps the brief's TEMPO/METER when the plan's differ (llm_song_plan.cpp ~line 740), so the length basis uses
+  the kept first tempo and metre.
 - The AI repair prompt (`planConflictSetText`, llm_song_plan.cpp:455) is not changed: no length text goes to a provider.
 
 ## Constitution Check
