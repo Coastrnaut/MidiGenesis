@@ -19,7 +19,7 @@ Tests are requested (FR-008).
 ## Phase 2: User Story 1 - Card names the profile (P1)
 
 - [ ] T002 [US1] In `src/orchestration/roles/role_task_cards.cpp` (provider text at line 105): when `profiles` is set and the task is not offline, look up `profiles->find(id)`; found -> name = label unless `ai::redactPatterns`/`ai::replaceLongRuns` (`include/midigenesis/ai/secret_scan.h`) alter it, else "<kind>, model <model>"; providerText "provider <name> (<kind>, model <model>), profile <id>"; not found -> "profile <id> is not configured on this computer", `profileConfigured=false`
-- [ ] T003 [US1] Write `tests/core_standalone/task_card_profile_name_check.cpp`: labelled, unlabelled, unknown, offline, secret-like and 80-character labels; recorded model differing from configured model; prints `task_card_profile_name_check: OK`; Q1-Q3 as sub-cases
+- [ ] T003 [US1] Write `tests/core_standalone/task_card_profile_name_check.cpp`: labelled, unlabelled, unknown, offline, secret-like and 80-character labels (the 80-character label shows its first 60 characters followed by "..."); recorded model differing from configured model; prints `task_card_profile_name_check: OK`; Q1-Q3 as sub-cases
 
 ## Phase 3: User Story 2 - Unchanged without profiles (P1)
 

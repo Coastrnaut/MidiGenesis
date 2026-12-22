@@ -24,8 +24,8 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
   assigned profile (the MG-468 card's provider field); the last result keeps its own MG-468 provenance text.
 - Q: Which labels count as secret-like? → A: Any label the existing secret-redaction rules would alter ("sk-",
   "sk-ant-" prefixes, long unbroken runs); "pp_" ids are not secret. No second rule list is kept.
-- Q: Does the card text change for MG-468 machine-readable output (JSON lines)? → A: Only the provider line text and two
-  new optional fields (profile name, profile configured yes/no); existing fields keep their values.
+- Q: What else on the card changes? → A: Only the provider line text and two new optional card fields (profile name,
+  profile configured yes/no); every other field and line keeps its MG-468 value.
 
 ## User Scenarios & Testing *(mandatory)*
 
