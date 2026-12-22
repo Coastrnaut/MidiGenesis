@@ -21,6 +21,20 @@ add_test(NAME cli.r6_parity_golden COMMAND mg_core_tests r6_cli_parity_check gol
          "${CMAKE_CURRENT_BINARY_DIR}/r6_parity_golden" "${CMAKE_CURRENT_BINARY_DIR}/r6_parity_golden_transcript.txt")
 set_tests_properties(cli.r6_parity_golden PROPERTIES PASS_REGULAR_EXPRESSION "r6_cli_parity_check: OK golden" TIMEOUT 600)
 
+# MG-2693 (backlog.r8_420.ac01..ac03): an independent census of the map (live commands against the references and the
+# audit; IA items of the compiled catalogue against the file, the map and the audit; the four tests above; the dry-run
+# cases) and a planted per-command divergence in the golden cases. In-process plants only; committed files are read.
+mg_test_program(mg_core_tests mg2693_parity_census_check "${_mg732_dir}/parity_census.cpp")
+target_link_libraries(mg2693_parity_census_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(mg2693_parity_census_check)
+foreach(_mg_case IN ITEMS ac01 ac02)
+    add_test(NAME backlog.r8_420.${_mg_case} COMMAND mg_core_tests mg2693_parity_census_check ${_mg_case} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(backlog.r8_420.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2693_parity_census_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+add_test(NAME backlog.r8_420.ac03 COMMAND mg_core_tests r6_cli_parity_check golden-planted "${PROJECT_SOURCE_DIR}"
+         "${CMAKE_CURRENT_BINARY_DIR}/r8_420_ac03" "${CMAKE_CURRENT_BINARY_DIR}/r8_420_ac03_transcript.txt")
+set_tests_properties(backlog.r8_420.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "r6_cli_parity_check: OK golden-planted" TIMEOUT 600)
+
 # Through midigenesis_ws (fresh processes); without it (Qt-free core gate) the modes print "skip: ..." and their OK line.
 if(TARGET midigenesis_ws)
     set(_mg732_ws $<TARGET_FILE:midigenesis_ws>)
