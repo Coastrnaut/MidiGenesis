@@ -26,16 +26,16 @@ Claude program), the environment list test and the usage reader test; the existi
 
 **Performance Goals**: none
 
-**Constraints**: the folder is never opened, listed, created or checked; no change without the variable
+**Constraints**: the folder is never opened, listed, created or checked; the start check comes before any program starts; no change without the variable
 
-**Scale/Scope**: one list entry, two small functions, their call sites, two tests, one docs section
+**Scale/Scope**: one list entry, four small functions, their call sites, two tests, one docs section
 
 ## Constitution Check
 
 | Principle | Result |
 |-----------|--------|
 | I Native toolchains | Pass: the existing environment seam |
-| II Local-first, deterministic core | Pass: Qt-free; tests can set the value |
+| II Local-first, deterministic core | Pass: Qt-free; tests set the variable of their own process |
 | III Safe optional integrations | Pass: consent names the account folder; no silent switch |
 | IV MIDI correctness | Not touched |
 | V Proportionate verification | Pass: planted faults for each rule |
@@ -62,7 +62,7 @@ specs/3911-mg-3911-cli-config-dir/
 
 ```text
 src/ai/provider/claude_cli_args.cpp      # the list entry
-include/midigenesis/ai/factory.h         # the two functions, the test value in RunOptions
+include/midigenesis/ai/factory.h         # the folder functions
 src/ai/factory/factory_run.cpp           # record at consent, check at start, before sends and after a wait
 src/ai/factory/factory_interleave.cpp    # check every run before the first send
 src/cli/factory_batch_cli.cpp            # consent output, check before --detach

@@ -266,6 +266,10 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         return res;
     }
 
+    for (std::size_t r = 0; r < runs.size(); ++r)  // MG-3911: every run, before the first send of any
+        if (auto s = checkConfigDir(plan.runs[r].run, runs[r].arm); !s.ok())
+            return R::fail(s.error().code, "run " + plan.runs[r].name + ": " + s.error().message);
+
     std::string halt;
     std::set<std::string> limitedModels;  // MG-4047: the model families whose own limit was reached
     int limitedPositions = 0;

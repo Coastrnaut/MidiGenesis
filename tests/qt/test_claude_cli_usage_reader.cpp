@@ -152,6 +152,33 @@ private slots:
         QVERIFY(!log[0].contains("Resets 3pm"));  // the report text is not kept
     }
 
+    // MG-3911: the usage reading asks the login whose config folder this process names, and no other CLAUDE_ variable passes.
+    void configDirReachesTheReading() {
+        struct Env {  // the variables of this test program, put back at the end
+            ~Env() {
+                qunsetenv("CLAUDE_CONFIG_DIR");
+                qunsetenv("CLAUDE_CODE_PLANTED");
+            }
+        } env;
+        Rig r;
+        const QString folder = r.tmp.filePath("second login");
+        auto received = [&](const char* name) {
+            QFile rec(r.tmp.filePath("rec.json"));
+            return rec.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(rec.readAll()).object().value("env").toObject().value(name)
+                                                 : QJsonValue(QStringLiteral("no record"));
+        };
+        qunsetenv("CLAUDE_CONFIG_DIR");
+        r.open("usage_ok.txt");
+        QVERIFY(r.route->readUsage(1).ok());
+        QVERIFY(received("CLAUDE_CONFIG_DIR").isUndefined());
+        qputenv("CLAUDE_CONFIG_DIR", folder.toUtf8());
+        qputenv("CLAUDE_CODE_PLANTED", "1");
+        QVERIFY(r.route->readUsage(1).ok());
+        QCOMPARE(received("CLAUDE_CONFIG_DIR").toString(), folder);
+        QVERIFY(received("CLAUDE_CODE_PLANTED").isUndefined());
+        QVERIFY(!QFileInfo::exists(folder));  // never created
+    }
+
     void weeklyStopAndFiveHourPause() {
         Rig r;
         r.open("usage_week100.txt");  // MG-3907: the weekly stop is 100%

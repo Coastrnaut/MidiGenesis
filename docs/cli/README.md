@@ -848,6 +848,19 @@ Without it a run ends when weekly usage is at 100% (`cli.usage.weekly_stop`) or 
 - The wait ends after 168 hours at the latest (`factory.reset_wait_expired`, exit 4); `--reset-max-wait-hours` takes 1 to
   192. `factory stop` and `factory pause` end it within seconds. `factory status` and `factory watch` show the wait.
 
+A second factory on a second login (MG-3911). Claude Code keeps each login in its own config folder, named by the
+environment variable `CLAUDE_CONFIG_DIR`. Set it to the second login's folder (a full path) in a second terminal, then use
+`factory plan`, `factory consent` and `factory run` there with a run folder of its own:
+
+- Sends and usage readings both go to that login, so the usage limits are checked against the login that is used.
+- `factory consent` prints the folder and records its path in `consent.json`; every attempt names it too. The folder itself
+  is never opened, listed or copied: it holds the login's credentials.
+- A run whose folder is not the approved one (set against not set counts too) is refused with
+  `factory.config_dir_changed`, exit 2, before any program starts. Set the variable back, or approve the plan again for this
+  login. When the approval changes during a run, the run pauses with the same code (exit 4).
+- A relative path is refused with `factory.config_dir_invalid`. Paths are compared as text; upper and lower case count.
+- An API-key variable still refuses the run. Without `CLAUDE_CONFIG_DIR` nothing changes.
+
 A reply cut off at the output limit (MG-3912). When the last stop reason of a reply is `max_tokens` or
 `model_context_window_exceeded`, the song is not finished: the cell is `held`, class `truncated`, code
 `factory.reply_truncated`, and is never sent again by itself. The text that came stays in the attempt's `reply.txt`. Read it,

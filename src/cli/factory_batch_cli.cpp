@@ -310,6 +310,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             if (auto planned = Json::parse(text.value()); planned.ok() && planned.value()["arm"]["allow_continuation"].asBool(false))
                 out << kContinuationLine;
         out << "consent recorded: this exact plan is approved (any other bytes are refused)\n";
+        if (const std::string dir = fac::consentConfigDir(run); !dir.empty())  // MG-3911: which login, by its path
+            out << "Claude Code config folder: " << dir << "\n";
         return 0;
     }
     if (sub == "release") {
@@ -489,6 +491,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose, ro.poolSchema, ro.protocolSha256, ro.pinLockSha256,
                                     Json(), ro.caps, false); !pin.ok())
             return refuse(err, pin.error().code, pin.error().message);
+        if (auto s = fac::checkConfigDir(run, arm.value()); !s.ok()) return refuse(err, s.error().code, s.error().message);  // MG-3911
         std::vector<std::string> again{"factory"};
         for (const auto& a : args)
             if (a != "--detach") again.push_back(a);

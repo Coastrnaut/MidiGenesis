@@ -438,6 +438,44 @@ std::string consentStale(const Json& c, const std::string& planSha, const std::s
     return "";
 }
 
+Result<std::string> cliConfigDir() {
+    const std::string dir = platform::getEnv("CLAUDE_CONFIG_DIR").value_or("");
+    if (!dir.empty() && !pathFromUtf8(dir).is_absolute())
+        return Result<std::string>::fail("factory.config_dir_invalid",
+                                         "CLAUDE_CONFIG_DIR is not a full path (" + dir + "); set the full path of the login's folder; nothing was sent");
+    return dir;
+}
+
+std::string consentConfigDir(const fs::path& runDir) {
+    auto c = loadJson(runDir / "consent.json");
+    return c ? (*c)["claude_config_dir"].asString() : std::string();
+}
+
+std::string configDirDiffers(const Json& consent, const std::string& current) {
+    // Text only: "." and ".." parts, the kind of slash and a slash at the end do not count; upper and lower case does.
+    auto tidy = [](const std::string& dir) {
+        if (dir.empty()) return dir;
+        const fs::path p = pathFromUtf8(dir).lexically_normal();
+        return pathToUtf8(p.has_filename() ? p : p.parent_path());
+    };
+    const std::string approved = consent["claude_config_dir"].asString();
+    if (tidy(approved) == tidy(current)) return "";
+    auto named = [](const std::string& dir) { return dir.empty() ? std::string("no CLAUDE_CONFIG_DIR") : "CLAUDE_CONFIG_DIR " + dir; };
+    return "the plan was approved with " + named(approved) + ", but this run has " + named(current) +
+           ", which can be another login; set it back, or approve the plan for this one with "
+           "`factory consent --run DIR --plan-sha256 SHA`; nothing was sent";
+}
+
+Status checkConfigDir(const fs::path& runDir, const Arm& arm) {
+    if (arm.route != "cli") return okStatus();
+    auto dir = cliConfigDir();
+    if (!dir.ok()) return Status(dir.error());
+    auto c = loadJson(runDir / "consent.json");
+    if (!c) return okStatus();
+    const std::string why = configDirDiffers(*c, dir.value());
+    return why.empty() ? okStatus() : Status::fail("factory.config_dir_changed", why);
+}
+
 Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int64_t now, const std::string& binarySha256) {
     auto pin = loadJson(runDir / "run.json");
     if (!pin) return Status::fail("factory.run", "not a factory run folder");
@@ -450,6 +488,11 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
                             {"binary_sha256", Json(binarySha256)},
                             {"accepted_at", Json(now)}, {"accepted_at_utc", Json(iso(now))}});
     if (pin->contains("caps")) consent["caps"] = (*pin)["caps"];  // MG-3656 amendment 002: the approved cap, in words
+    if (arm["route"].asString() == "cli") {  // MG-3911: which login this approval is for (path only)
+        auto dir = cliConfigDir();
+        if (!dir.ok()) return Status(dir.error());
+        if (!dir.value().empty()) consent["claude_config_dir"] = Json(dir.value());
+    }
     return saveJson(runDir / "consent.json", consent);
 }
 
@@ -588,6 +631,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         res.state = "planned";
         return res;
     }
+    // MG-3911: before any program starts (the CLI's version check included): never another login silently.
+    if (auto s = checkConfigDir(run, arm); !s.ok()) return R(s.error());
+    const std::string configDir = arm.route == "cli" ? cliConfigDir().value() : std::string();
     auto route = resolve(arm, run);
     if (!route.ok()) return R(route.error());
     Route& rt = *route.value();
@@ -750,6 +796,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 appendEvent(run, now(), "consent_stale", 0, 0, "paused", why);
                 return kStop;
             }
+            if (const std::string other = arm.route == "cli" ? configDirDiffers(*c, configDir) : std::string(); !other.empty()) {
+                halt = "paused"; haltCode = "factory.config_dir_changed"; haltMessage = other;  // MG-3911: approved anew for another login
+                appendEvent(run, now(), "config_dir_changed", 0, 0, "paused", "");
+                return kStop;
+            }
             const std::int64_t seq = sendsBefore + res.sends;
             std::optional<UsageReading> reading;
             if (opt.usage) {
@@ -805,6 +856,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                       {"seed", Json(cell->seed)}, {"attempt", Json(attempt)}, {"state", Json("sending")},
                                       {"request_sha256", Json(sha256Hex(texts[cell->number]))}, {"route_identity", routeIdentity},
                                       {"started_at", Json(started)}, {"started_at_utc", Json(iso(started))}});
+                if (!configDir.empty()) rec["claude_config_dir"] = Json(configDir);  // MG-3911 (path only)
                 if (!runId.empty()) rec["run_id"] = Json(runId);  // MG-3771
                 rec["build"] = buildBlock;
                 if (auto st = orderStamp.find(cell->number); st != orderStamp.end()) rec["order"] = st->second;  // MG-3690
@@ -1140,6 +1192,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         return end("paused", "consent.stale",
                                    "usage has reset, but the consent no longer covers a send (" + why + "); read the plan and approve it "
                                    "again with `factory consent --run DIR --plan-sha256 SHA`, then run again; nothing was sent");
+                    }
+                    if (const std::string other = arm.route == "cli" ? configDirDiffers(*c, configDir) : std::string(); !other.empty()) {
+                        appendEvent(run, now(), "config_dir_changed", 0, 0, "paused", "");  // MG-3911
+                        return end("paused", "factory.config_dir_changed", "usage has reset, but " + other);
                     }
                     if (auto bytes = platform::readLimited(run / "consent.json", std::size_t{1} << 20); bytes.ok())
                         consentReceipt = "consent:" + sha256Hex(bytes.value());  // FR-012: possibly approved again during the wait

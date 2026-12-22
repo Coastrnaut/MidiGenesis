@@ -206,7 +206,8 @@ EnvMap buildCliEnvironment(const EnvMap& parent, const EnvMap& extra, int maxOut
     static const char* const allow[] = {"PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "TEMP", "TMP", "TMPDIR",
                                         "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "HOME", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA",
                                         "PROGRAMFILES", "USERNAME", "USER", "LOGNAME", "LANG", "LC_ALL", "LC_CTYPE", "XDG_CONFIG_HOME",
-                                        "XDG_DATA_HOME", "XDG_RUNTIME_DIR", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE", "OS"};
+                                        "XDG_DATA_HOME", "XDG_RUNTIME_DIR", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE", "OS",
+                                        "CLAUDE_CONFIG_DIR"};  // MG-3911: which login the CLI uses (path only)
     auto allowed = [](const std::string& u) {
         return std::any_of(std::begin(allow), std::end(allow), [&](const char* a) { return u == a; });
     };
@@ -221,6 +222,7 @@ EnvMap buildCliEnvironment(const EnvMap& parent, const EnvMap& extra, int maxOut
     EnvMap out;
     for (const auto& [k, v] : parent) {
         const std::string u = upper(k);
+        if (u == "CLAUDE_CONFIG_DIR" && v.empty()) continue;  // names no folder: the same as not set
         if (allowed(u) && !isCredentialVariable(k)) out[k] = v;
     }
     for (const auto& [k, v] : extra) {

@@ -2112,6 +2112,12 @@ target_link_libraries(factory_reset_wait_check PRIVATE mg_core)
 mg_apply_flags(factory_reset_wait_check)
 add_test(NAME core.factory_reset_wait COMMAND mg_core_tests factory_reset_wait_check)
 set_tests_properties(core.factory_reset_wait PROPERTIES PASS_REGULAR_EXPRESSION "factory_reset_wait_check: OK" TIMEOUT 300)
+# MG-3911: the Claude Code config folder recorded at consent and compared before every send (planted route, no program).
+mg_test_program(mg_core_tests factory_config_dir_check core_standalone/factory_config_dir_check.cpp)
+target_link_libraries(factory_config_dir_check PRIVATE mg_core)
+mg_apply_flags(factory_config_dir_check)
+add_test(NAME core.factory_config_dir COMMAND mg_core_tests factory_config_dir_check)
+set_tests_properties(core.factory_config_dir PROPERTIES PASS_REGULAR_EXPRESSION "factory_config_dir_check: OK" TIMEOUT 300)
 # MG-3526: the bench part of attempt records and the cells reader.
 mg_test_program(mg_core_tests factory_cells_check core_standalone/factory_cells_check.cpp)
 target_link_libraries(factory_cells_check PRIVATE mg_core)

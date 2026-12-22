@@ -339,6 +339,16 @@ Status writeUsage(const std::filesystem::path& runDir, double fiveHour, double w
 std::string planSha256(const Json& pin);
 Status writeConsent(const std::filesystem::path& runDir, const std::string& planSha, std::int64_t now,
                     const std::string& binarySha256 = "unknown");
+// MG-3911: the Claude Code config folder (CLAUDE_CONFIG_DIR) names the login a run uses. Only its path is handled, as text:
+// nothing here opens, lists or looks up the folder. cliConfigDir: this process's folder, "" when not set or empty; a
+// relative path is factory.config_dir_invalid. writeConsent records it for a cli arm (claude_config_dir, only when set).
+Result<std::string> cliConfigDir();
+std::string consentConfigDir(const std::filesystem::path& runDir);  // the recorded folder, "" when none
+// "" when `current` is the folder the consent names (both not set included), else the message of factory.config_dir_changed.
+std::string configDirDiffers(const Json& consent, const std::string& current);
+// The start check of a run folder: factory.config_dir_invalid or factory.config_dir_changed; ok for an arm that is not a
+// cli arm and for a run with no consent yet (consent.required is another check).
+Status checkConfigDir(const std::filesystem::path& runDir, const Arm& arm);
 // MG-3675 FR-003: "" when the consent still covers a send, else the reason: plan, cli_version, age or binary.
 std::string consentStale(const Json& consent, const std::string& planSha, const std::string& cliVersion,
                          const std::string& binarySha256, std::int64_t now, std::int64_t maxAgeSeconds);
