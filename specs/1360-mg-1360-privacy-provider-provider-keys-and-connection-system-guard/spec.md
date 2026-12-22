@@ -100,9 +100,9 @@ cut while writing, and a healthy short answer that ended normally.
   absent = nothing sent, as today, and the report then has no new field.
 - **FR-002**: A plan MUST count as complete only when it parses, compiles and the arrangement holds at least one note; a
   parsable plan with no notes is "empty arrangement".
-- **FR-003**: Each local cell MUST record visible and reasoning output tokens separately when the server reported a
+- **FR-003**: Each local cell of a run with a reasoning setting (FR-001) MUST record visible and reasoning output tokens separately when the server reported a
   breakdown, and "not reported" otherwise; never a zero for an unreported value.
-- **FR-004**: Each local cell MUST record a typed limit reason: none, reasoning, output or unknown, by the rules of
+- **FR-004**: Each local cell of a run with a reasoning setting MUST record a typed limit reason: none, reasoning, output or unknown, by the rules of
   User Story 2; "reasoning" only when the limit was hit, a breakdown was reported and no visible answer was produced.
 - **FR-005**: One studio command, which writes and sends nothing, MUST produce a pair report that MUST join two reports by brief and seed for the same local arm, one with reasoning off and
   one bounded, and give per pair and in total: complete or not (with the empty-arrangement label), stop reason, limit
