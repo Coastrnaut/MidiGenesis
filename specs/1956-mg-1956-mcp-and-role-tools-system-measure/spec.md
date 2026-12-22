@@ -16,6 +16,24 @@ pairwise covering design with its size stated. Report every collision; never sup
 - The 9a and 9b parts of the rule exist (MG-2153 reference guard). The 9c matcher (rule sections 3 to 6: events,
   exact and near runs, triviality filter, thresholds) and the frozen reference list R are not in the repository.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (owner's standing rule: routine reversible choices take the recommended default; recorded here).
+
+- Q: Where do the 16 evenly spaced points lie? → A: Strictly inside the range: min + (max - min) * i / 17 for i = 1..16
+  (min and max are already in the domain).
+- Q: Are the points of a wide integer parameter integers? → A: Yes; each point is rounded to the nearest integer (halves
+  up) and duplicates are dropped, with the shortfall reported.
+- Q: How are the 16 seeded points drawn? → A: Uniformly in the range from a fixed pseudo-random generator seeded by the
+  screen seed, the tool name and the parameter name; duplicates of earlier values are redrawn up to 1,000 times, then
+  the shortfall is reported.
+- Q: How are collisions of a tool without a seed parameter counted? → A: In the declared range (the pass rule needs 0
+  there); the control range applies only to seed values labelled control.
+- Q: Is "absent" a value of an optional parameter in the pairwise design too? → A: Yes; it is one more value of that
+  parameter in both the product and the design.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each offered tool's declared domain is enumerated by the table (Priority: P1)
@@ -37,7 +55,8 @@ and says which parameters could not be covered exhaustively.
    every value on that step when there are at most 128 of them; otherwise it is treated as having no discretisation.
 4. **Given** a wider integer or real parameter with no step, **When** its domain is built, **Then** it holds the minimum,
    the maximum, the default (when declared), 16 evenly spaced points and 16 seeded points (distinct values, in range,
-   the same for the same screen seed), and the parameter is marked not exhaustive.
+   the same for the same screen seed; integers rounded for an integer parameter), and the parameter is marked not
+   exhaustive.
 5. **Given** a seed parameter, **When** its domain is built, **Then** it holds a declared range of 32 seeds and a disjoint
    control range of 32 seeds, each value labelled declared or control.
 6. **Given** a parameter of another kind (free text, list, object), **When** its domain is built, **Then** it is reported
