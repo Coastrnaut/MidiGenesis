@@ -29,6 +29,20 @@ of a branch into an unchanged target, every change the diff counts is either tak
 notes taken = added + removed + changed + moved + 2 x renumbered; each changed chord and section is taken or left out as
 `chord:<tick>` / `section:<bar>` (`outside_scope`); each changed setting is taken (`setting:<name>`) or left out.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Does the renumbered pair still appear anywhere in the diff? → A: Yes: as `renumbered` (old number -> new number),
+  counted in `notes_renumbered` and in the summary text; never silently dropped.
+- Q: Which entries stored with the song count as settings? → A: Only `pad_bass_guard` and `pad_bass_one_note_riff` (what
+  later steps read as the person's choice); other entries are bookkeeping and are not listed.
+- Q: Does the merge change which note numbers it keeps for a renumbered note? → A: No: it takes the removal and the
+  addition as before (two note items), so the merged song and its numbers are as before; the agreement is stated as
+  2 x renumbered.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The diff does not count renumbered notes as changes (Priority: P1)
