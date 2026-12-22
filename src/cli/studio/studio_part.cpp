@@ -32,6 +32,7 @@ Error wrong(std::string message) { return Error{"studio.validation.part", std::m
 // Refusals of the core keep their words; locks keep their own code and exit.
 Error refusal(const Error& e) {
     if (e.code == "regen.locked" || e.code == "regen.lock_violation") return Error{"ws.service.locked", e.message + "; nothing was written"};
+    if (e.code == "regen.context_section" || e.code == "regen.context_required") return Error{e.code, e.message + "; nothing was written"};  // MG-3852
     return wrong(e.message);
 }
 
@@ -123,6 +124,12 @@ Result<Json> cmdPartAlternatives(Invocation& inv) {
     request.engine = text(inv.params, "engine");
     request.count = *count;
     request.seed = inv.seed.value_or(1);
+    request.contextAware = inv.params["context"].isBool() && inv.params["context"].asBool();  // MG-3852
+    if (const std::string section = text(inv.params, "context_section"); !section.empty()) {
+        const auto chosen = wholeNumber(section);
+        if (!chosen) return wrong("--context-section must be a whole number (the first section of the song is 1)");
+        request.contextSection = *chosen;
+    }
     auto made = arrange::composeAlternatives(song, request);
     if (!made.ok()) return refusal(made.error());
     const auto part = std::find_if(song.tracks.begin(), song.tracks.end(), [&](const Track& t) { return t.id == request.track; });  // the core found it
@@ -141,6 +148,13 @@ Result<Json> cmdPartAlternatives(Invocation& inv) {
         row["notes_removed"] = Json(static_cast<std::int64_t>(version.report.notesRemoved));
         row["notes_added"] = Json(static_cast<std::int64_t>(version.report.notesAdded));
         row["event_hash"] = version.report.eventHash;
+        if (request.contextSection) {  // MG-3852: the chosen section and the window read on its side
+            row["context_section"] = Json(static_cast<std::int64_t>(version.report.contextSection));
+            Json window = Json::object();
+            window["begin"] = Json(static_cast<std::int64_t>(version.report.contextWindowBegin));
+            window["end"] = Json(static_cast<std::int64_t>(version.report.contextWindowEnd));
+            row["context_window"] = window;
+        }
         versions.push(row);
     }
     if (!made->remark.empty()) inv.warnings.push_back(made->remark);
@@ -168,12 +182,15 @@ const char* kAlternativesParams = R"js({"type": "object", "additionalProperties"
     "start_bar": {"type": "string", "minLength": 1, "maxLength": 32, "description": "first bar, 0-based"},
     "end_bar": {"type": "string", "minLength": 1, "maxLength": 32, "description": "end bar, exclusive; bars without notes are filled, so a part can be carried on"},
     "engine": {"type": "string", "minLength": 1, "maxLength": 128, "description": "engine id; without it the one the part was made with"},
-    "n": {"type": "string", "minLength": 1, "maxLength": 8, "description": "--n 1 to 5 versions, default 3"}}})js";
+    "n": {"type": "string", "minLength": 1, "maxLength": 8, "description": "--n 1 to 5 versions, default 3"},
+    "context": {"type": "boolean", "description": "--context: read the music around the bars (the context arm, MG-1061)"},
+    "context_section": {"type": "string", "minLength": 1, "maxLength": 8, "description": "--context-section N: with --context, read the whole section N (the first is 1) on its side instead of one bar (MG-2208)"}}})js";
 const char* kAlternativesOutput = R"js({"type": "object", "required": ["base_revision", "track", "name", "versions"], "properties": {
     "base_revision": {"type": "string"}, "track": {"type": "integer"}, "name": {"type": "string"},
     "versions": {"type": "array", "items": {"type": "object", "required": ["id", "candidate_branch", "candidate_hash", "seed", "notes_removed", "notes_added", "event_hash"], "properties": {
         "id": {"type": "string"}, "candidate_branch": {"type": "string"}, "candidate_hash": {"type": "string"}, "seed": {"type": "integer"},
-        "notes_removed": {"type": "integer"}, "notes_added": {"type": "integer"}, "event_hash": {"type": "string"}}}}}})js";
+        "notes_removed": {"type": "integer"}, "notes_added": {"type": "integer"}, "event_hash": {"type": "string"},
+        "context_section": {"type": "integer", "minimum": 1}, "context_window": {"type": "object", "required": ["begin", "end"], "properties": {"begin": {"type": "integer"}, "end": {"type": "integer"}}}}}}}})js";
 
 void add(Registry& r, const char* name, const char* summary, Handler handler, const char* params, const char* output, CatalogExample example) {
     CommandRow row{name, summary, [](const Json&) { return true; }, false, {0, 1, 2, 3, 4, 5, 7}, std::move(handler)};
@@ -194,7 +211,7 @@ void addPartCommands(Registry& r) {
         cmdPartAdd, kAddParams, kAddOutput,
         {{"studio", "part", "add", "--role", "pad", "--input", "{song}", "--dry-run", "--json"}, 0, "a pad for the whole song (dry run on a copy)"});
     add(r, "part alternatives",
-        "write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N]); "
+        "write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N] [--context] [--context-section N]); "
         "everything outside the bars stays as it is (needs --base-revision unless --dry-run)",
         cmdPartAlternatives, kAlternativesParams, kAlternativesOutput,
         {{"studio", "part", "alternatives", "--track", "999999", "--start-bar", "0", "--end-bar", "1", "--input", "{song}", "--dry-run", "--json"}, 5,

@@ -182,6 +182,8 @@ int exitCodeFor(std::string_view codeView) {
         if (startsWith(code, "studio.provider.")) return kExitProvider;
         return kExitInternal;  // an undocumented studio code is a bug
     }
+    // MG-3852: region regeneration context refusals keep their library code (part alternatives --context-section).
+    if (code == "regen.context_section" || code == "regen.context_required") return kExitValidation;
     // MG-1140: studio listen packet|unblind (contracts/studio-listen.md).
     if (startsWith(code, "listen.")) {
         if (code == "listen.usage") return kExitUsage;
@@ -431,7 +433,8 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                        "composite",       // MG-895: studio analyze --composite
                                        "no-regenerate", "self-test",  // MG-926: theory fixtures check
                                        "trace",                 // MG-922: auto log --trace
-                                       "findings"};             // MG-1055: adherence --findings
+                                       "findings",              // MG-1055: adherence --findings
+                                       "context"};              // MG-3852: part alternatives --context
 
 struct Parsed {
     std::vector<std::string> words;
@@ -754,6 +757,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("start-bar")) params["start_bar"] = p.get("start-bar");
             if (p.has("end-bar")) params["end_bar"] = p.get("end-bar");
+            if (p.has("context")) params["context"] = true;                                // MG-3852: part alternatives
+            if (p.has("context-section")) params["context_section"] = p.get("context-section");
             if (p.has("recorded")) params["recorded"] = p.get("recorded");  // MG-670: reproduce
             if (row->name == "reproduce" && p.has("archive")) params["archive"] = p.get("archive");  // MG-3832
             if (row->name == "reproduce" && p.has("other-plan")) {                                    // MG-3832: repeatable
