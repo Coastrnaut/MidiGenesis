@@ -180,6 +180,16 @@ mg_apply_flags(mg2589_theme_recurrence_split_check)
 add_test(NAME backlog.r8_316.ac01 COMMAND mg_core_tests mg2589_theme_recurrence_split_check)
 set_tests_properties(backlog.r8_316.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2589_theme_recurrence_split_check: OK" TIMEOUT 300)
 
+# MG-2706 (backlog.r8_433.ac01..ac04, extends MG-748): the counterfactual checks report: magnitude, overlaps and control
+# (ac01), single-property checker mutations (ac02), metric validation and preservation (ac03), melody audibility (ac04).
+mg_test_program(mg_core_tests mg2706_counterfactual_checks_check core_standalone/mg2706_counterfactual_checks_check.cpp)
+target_link_libraries(mg2706_counterfactual_checks_check PRIVATE mg_core)
+mg_apply_flags(mg2706_counterfactual_checks_check)
+foreach(_mg2706_ac ac01 ac02 ac03 ac04)
+    add_test(NAME backlog.r8_433.${_mg2706_ac} COMMAND mg_core_tests mg2706_counterfactual_checks_check ${_mg2706_ac} ${CMAKE_SOURCE_DIR})
+    set_tests_properties(backlog.r8_433.${_mg2706_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2706_counterfactual_checks_check ${_mg2706_ac}: OK" TIMEOUT 600)
+endforeach()
+
 # MG-2310 (backlog.r8_037.ac01, extends MG-086): lab rank with a genre weight profile warns for each candidate whose song
 # records another GENRE (summary lines only; ranking unchanged; synthetic songs; Qt-free).
 mg_test_program(mg_core_tests mg2310_rank_genre_check core_standalone/mg2310_rank_genre_check.cpp)
