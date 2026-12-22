@@ -2,7 +2,7 @@
 
 | Test | Slot | Scale | Pass |
 |------|------|-------|------|
-| backlog.r8_285.ac01, _125, _150, _200 | denseRollScreen | 1, 1.25, 1.5, 2 | 0 clipped controls at font x1 and x1.5, > 100 judged |
+| backlog.r8_285.ac01, _125, _150, _200 | denseRollScreen | 1, 1.25, 1.5, 2 | 0 clipped controls at font x1 and x1.5, > 20 judged, 16 tracks on the roll |
 | backlog.r8_285.ac01_planted | denseRollScreenPlanted | 1 | planted small control on the Edit page caught; MG-534's legacy scan reports nothing |
 | backlog.r8_285.ac02, _125, _150, _200 | namesAtScale | 1, 1.25, 1.5, 2 | 0 naming defects, 0 elided names over every page |
 | backlog.r8_285.ac02_planted | namesAtScalePlanted | 1 | planted elided name caught; MG-529's scan reports nothing |

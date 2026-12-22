@@ -30,6 +30,7 @@
 #include "mainwindow.h"
 #include "midigenesis/pianoroll/scene.h"
 #include "midigenesis/shell/presentation.h"
+#include "pianoroll_edit.h"
 #include "pianoroll_raster.h"
 #include "studio_shell.h"
 
@@ -218,7 +219,10 @@ void TestDpiScalingExt::denseRollScreen() {
         const QStringList lines = render(all);
         for (const auto& l : lines) qWarning().noquote() << label() << "clipped:" << l;
         qInfo().noquote() << label() << QStringLiteral("dense piano roll screen, font x%1: %2 controls judged, %3 clipped").arg(fontFactor).arg(scanned).arg(all.size());
-        QVERIFY(scanned > 100);
+        QVERIFY(scanned > 20);
+        LayeredRollWidget* roll = w.studioShell()->layeredRoll();
+        QVERIFY(roll && roll->isVisible() && roll->scene());
+        QCOMPARE(int(roll->scene()->tracks().size()), 16);  // the dense song is on the roll screen
         QVERIFY2(all.isEmpty(), qPrintable(lines.join('\n')));
     }
     QApplication::setFont(original);
@@ -315,31 +319,37 @@ void TestDpiScalingExt::boundaryClick() {
     const Composition song = pair(&a, &b);
     QStringList failures;
     int clicks = 0;
-    // Layered roll (Studio 2.0).
+    // Layered roll (Studio 2.0), fed by the document through its editor as in the studio.
     {
-        auto built = roll::Scene::build(song);
-        QVERIFY(built.ok());
-        auto scene = std::make_shared<const roll::Scene>(std::move(built).take());
+        StudioDocument doc;
+        doc.setComposition(song, QStringLiteral("boundary"));
         LayeredRollWidget view;
         view.resize(500, 240);
-        view.setScene(scene);
-        roll::Viewport vp = view.viewport();
-        vp.scrollX = 0;
-        vp.scrollY = std::max<std::int64_t>(0, vp.yOfPitch(64) + vp.scrollY - 100);
-        view.setViewport(vp);
         view.show();
+        LayeredRollEditor editor(&doc, &view);
         QVERIFY(QTest::qWaitForWindowExposed(&view, 5000));
-        vp = view.viewport();
-        const double boundary = double(vp.xOfTick(1080));
-        const double y = double(vp.yOfPitch(64)) + vp.rowHeight / 2.0;
-        QVERIFY2(vp.xOfTick(1080) - vp.xOfTick(960) >= 6, "notes too narrow to probe");
+        roll::Viewport vp = view.viewport();
+        vp.rowHeight = 8;
+        vp.zoom = {1, 4};  // 4 ticks per pixel: a 1/16 note is 30 px wide
+        vp.scrollX = 0;
+        vp.scrollY = std::int64_t(127 - 70) * vp.rowHeight;
+        view.setViewport(vp);
+        settle();
+        const StableId da = doc.comp().tracks[0].notes[0].id, db = doc.comp().tracks[0].notes[1].id;
+        const roll::NoteItem* nb = view.scene()->findNote(db);
+        QVERIFY(nb);
+        const roll::PixelRect rb = view.viewport().noteRect(*nb);
+        const double boundary = double(rb.x);
+        const double y = double(rb.y) + rb.h / 2.0;
+        QVERIFY2(y > 0 && y < view.height(), "pitch row outside the layered roll");
         for (double x : probes(boundary, scale)) {
+            view.adoptSelection({});
             clickAt(&view, QPointF(x, y));
             const auto ids = view.gesture().selectedIds();
             const StableId got = ids.size() == 1 ? ids.front() : 0;
-            const StableId want = std::floor(x) < boundary ? a : b;
+            const StableId want = std::floor(x) < boundary ? da : db;  // floored to the logical pixel
             ++clicks;
-            const QString row = QStringLiteral("layered x %1 (boundary %2): want %3 got %4").arg(x, 0, 'f', 3).arg(boundary).arg(want == a ? "A" : "B").arg(got == a ? "A" : got == b ? "B" : "none");
+            const QString row = QStringLiteral("layered x %1 (boundary %2): want %3 got %4").arg(x, 0, 'f', 3).arg(boundary).arg(want == da ? "A" : "B").arg(got == da ? "A" : got == db ? "B" : "none");
             qInfo().noquote() << label() << row;
             if (got != want) failures << row;
         }
@@ -349,14 +359,14 @@ void TestDpiScalingExt::boundaryClick() {
         StudioDocument doc;
         doc.setComposition(song, "boundary");
         PianoRollWidget roll(&doc);
-        roll.resize(500, 300);
+        roll.resize(500, 420);
         roll.setTrack(doc.comp().tracks[0].id);
         roll.show();
         QVERIFY(QTest::qWaitForWindowExposed(&roll, 5000));
         const QPointF tl = roll.notePos(1080, 64);
         const double boundary = tl.x();
         const double y = tl.y() + roll.noteHeight() / 2.0;
-        if (y < 0 || y >= roll.height()) QSKIP("pitch row outside the legacy roll");
+        QVERIFY2(y > 0 && y < roll.height(), "pitch row outside the legacy roll");
         const StableId da = doc.comp().tracks[0].notes[0].id, db = doc.comp().tracks[0].notes[1].id;
         for (double x : probes(boundary, scale)) {
             clickAt(&roll, QPointF(x, y));

@@ -39,7 +39,7 @@ screen is cut off.
 
 **Acceptance Scenarios**:
 
-1. **Given** the dense song on the Edit page at 100/125/150/200 %, **When** the clip scan runs at the normal and a 1.5x font, **Then** 0 clipped controls are reported and more than 100 controls are judged.
+1. **Given** the dense song on the Edit page at 100/125/150/200 %, **When** the clip scan runs at the normal and a 1.5x font, **Then** 0 clipped controls are reported, more than 20 controls are judged (the Edit page holds 36 at 100 %; MG-534's 483 were the legacy window with every dock) and the roll shows all 16 tracks.
 2. **Given** a planted control below its minimum size on the Edit page, **When** the scan runs, **Then** it is reported, and MG-534's passed scan of the legacy default layout reports nothing.
 
 ---
