@@ -38,7 +38,7 @@ songs, 0 outbound connections, 0 USD, no credentials.
 
 - [ ] T011 [US3] Add `rightsAnswer(song, origin)` and `recordRightsAnswer(song, origin, answer)` to the facade in include/midigenesis/qt/consent.h and src/qt/consent.cpp (forward to T003)
 - [ ] T012 [US3] `AiVerbPanel::setRightsRecorder` in src/gui/ai_verb_panel.h/.cpp: `confirmSend` keeps the answer, Yes or No, before anything is sent; a failed write sends nothing and shows the reason; the question says the answer is kept; src/gui/studio_shell.cpp connects it to the consent store of the window
-- [ ] T013 [US3] `theAnswerIsKeptApartFromSendConsent` in tests/gui/test_send_rights.cpp: No kept, nothing sent, no grant; Yes kept, one send, no grant; the planted dialog that asks but drops the answer leaves nothing to read; a failed write sends nothing
+- [ ] T013 [US3] `theAnswerIsKeptApartFromSendConsent` in tests/gui/test_send_rights.cpp: No kept, nothing sent, no grant; Yes kept, one send, no grant; the kept Yes does not answer the next question (it is asked again); the planted dialog that asks but drops the answer leaves nothing to read; a failed write sends nothing
 - [ ] T014 [P] docs/cli/README.md: the command row and what the answer is not
 
 ## Dependencies

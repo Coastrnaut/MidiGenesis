@@ -262,6 +262,15 @@ private slots:
         QCOMPARE(p->calls(), 1);
         QVERIFY(kept() == std::optional<bool>(true));
         QCOMPARE(grants(), std::size_t{0});
+        // the kept Yes is not an answer to the next question: it is asked again, and No sends nothing
+        question.clear();
+        answer = false;
+        ask(panel);
+        QVERIFY(panel.prepare() && !panel.confirmSend());
+        QVERIFY(!question.isEmpty());
+        QCOMPARE(p->calls(), 1);
+        QVERIFY(kept() == std::optional<bool>(false));
+        answer = true;
         // an answer that can not be stored: nothing is sent
         panel.setRightsRecorder([](ws::WorkspaceService&, const std::string&, bool) -> Status { return Error{"ws.consent.store_damaged", "planted"}; });
         ask(panel);
