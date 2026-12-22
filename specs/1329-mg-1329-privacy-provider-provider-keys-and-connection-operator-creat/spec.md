@@ -42,8 +42,9 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
   and found wins when both apply (FR-009).
 - Q: How is a binary-named file scanned? → A: Byte for byte with the same key rules as a text file (no decoding, no
   skipping by extension or by a NUL byte); a hit is reported by path and byte offset (FR-009, FR-010).
-- Q: Which surfaces get the key-ring connect in this feature? → A: The connect core and the studio CLI; the studio window's
-  connect button is a studio-window split (MG-1329-gui) that reuses the same core path.
+- Q: Which surfaces get the key-ring connect in this feature? → A: The connect core and the provider chain of the Qt support
+  library (the studio CLI refuses Claude by design, `studio.provider.unavailable_in_cli`; corrected at the plan step); the
+  studio window's start-up and settings are a studio-window split (MG-1329-gui) that reuses the same core path.
 
 ## User Scenarios & Testing *(mandatory)*
 
