@@ -101,7 +101,7 @@ int compare(const std::string& kind, const std::string& a, const Names& want, co
     return d;
 }
 
-void count(const std::string& kind, const std::string& source, const Names& s) {
+void printCount(const std::string& kind, const std::string& source, const Names& s) {
     std::printf("CENSUS %s %s %zu\n", kind.c_str(), source.c_str(), s.size());
 }
 
@@ -115,9 +115,9 @@ int ac01Defects(const Ac01In& in, const Names& live, bool quiet) {
     int d = 0;
     const Names ref = referenceCommands(in.reference), cat = catalogCommands(in.catalog);
     if (!quiet) {
-        count("commands", "registry", live);
-        count("commands", "reference", ref);
-        count("commands", "catalog", cat);
+        printCount("commands", "registry", live);
+        printCount("commands", "reference", ref);
+        printCount("commands", "catalog", cat);
     }
     d += compare("command", "registry", live, "reference", ref, quiet);
     d += compare("command", "registry", live, "catalog", cat, quiet);
@@ -214,17 +214,17 @@ int ac02Defects(const Ac02In& in, const Names& compiled, const Names& live, bool
         if (k == "action" || k == "dialog") audit.insert(r["id"].asString());
     }
     if (!quiet) {
-        count("ia", "compiled", compiled);
-        count("ia", "file", file);
-        count("ia", "map", map);
-        count("ia", "audit", audit);
+        printCount("ia", "compiled", compiled);
+        printCount("ia", "file", file);
+        printCount("ia", "map", map);
+        printCount("ia", "audit", audit);
     }
     d += compare("ia", "compiled", compiled, "file", file, quiet);
     d += compare("ia", "compiled", compiled, "map", map, quiet);
     d += compare("ia", "compiled", compiled, "audit", audit, quiet);
     Names mapCommands;
     for (const auto& [k, v] : in.map["commands"].asObject()) mapCommands.insert(k);
-    if (!quiet) count("commands", "map", mapCommands);
+    if (!quiet) printCount("commands", "map", mapCommands);
     d += compare("command", "registry", live, "map", mapCommands, quiet);
     for (const char* t : kTests) {
         const std::size_t n = occurrences(in.registration, std::string("add_test(NAME ") + t + " ");
