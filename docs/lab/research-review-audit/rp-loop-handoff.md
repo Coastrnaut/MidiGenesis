@@ -178,3 +178,12 @@ not the kit's `attempt_id`, `model_requested` and `model_served`.
 - *A second format has the same file name:* the full-song records also write a `wire.jsonl`
   (`src/orchestration/fullsong_records.cpp:463-485`), without `event` and without model names. Refuse it as malformed input;
   never read it as a log without mismatches.
+
+## Added 2026-12-22, 14:36 (planted songs, `rp640-rp641-planted-songs.md`)
+
+Each was run twice by the agent and once more by the research lead, build 49b6103a98 (not gated).
+
+| Finding | Where | Test |
+|---|---|---|
+| `studio melody recurrence` contradicts itself for a theme moved along the scale: the place is found and marked "moved in scale", but `return_match` is 0.571 | `src/analysis/hook_recurrence.cpp:251` compares semitones only | a `DIATONIC 2` return gives a match of 1.0 in scale steps |
+| `groove.complementary_coverage` gives a bass that plays every note with the kick, 60 ticks late, the same 0.333 as a true interlock; 59 ticks late gives 0 | rounding to the sixteenth grid, `src/analysis/metric_rhythm.cpp:73` | say so in the measure's description; change no value (a changed result needs a new metric version) |

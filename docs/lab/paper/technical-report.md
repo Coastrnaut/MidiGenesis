@@ -512,7 +512,7 @@ selection: crowding does not keep diversity in the order itself.
 
 A composite score is also reported. It is a fixed weighted sum over the analyzer's metrics, with a weight profile
 chosen by the project's genre preset. Two analyzer limits matter for interpretation. First, the analyzer reads only the
-first lead track. Second, the theme recurrence metric is unknown (not measured) for MGL songs, because their themes are
+first lead track. Second, on the pinned build, the theme recurrence metric is unknown (not measured) for MGL songs, because their themes are
 not tagged; the composite leaves it out. Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
 2025). So we treat all metrics as diagnostics, not as quality measures. For example, a common polyphony metric based on sounding notes did not follow 25 musicians' rankings of 15 four-part excerpts, while a measure of how independent the parts are did (Row and Fazekas 2026). Each needs a matched reference and can be
 exploited under strong optimisation. Agreement with listeners at the level of systems would not license judging the
@@ -1848,7 +1848,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
 - **Unlogged runs.** X6 and X7 values come from 360 unlogged `analyze` runs with unchecked return codes (deviation 9).
 - **X6 re-serialisation confound.** Perturbed pieces were re-serialised and the base was not, and no identity
   re-serialisation was run, so perturbation and serialisation effects are not separated (manuscript Section 5.6).
-- **Analyzer limits.** The analyzer reads only the first lead track, and theme recurrence is unknown (not measured) for MGL songs.
+- **Analyzer limits.** The analyzer reads only the first lead track, and on the pinned build theme recurrence is unknown (not measured) for MGL songs.
   Metrics on multi-lead pieces may miss material.
 
 #### 9.1.3 External validity

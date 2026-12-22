@@ -394,7 +394,7 @@ crowding distance, so crowding does not keep diversity in the order itself. Comp
 by four different rules, and the command-line `campaign` evolves on the composite score alone. The composite is a
 fixed weighted sum with a weight profile chosen by the genre preset; the profiles were written by hand, encode the
 developers' preferences and are not fitted to listeners. The analyzer reads only the first lead track, and
-theme recurrence is unknown (not measured) for MGL songs, because their themes are not tagged as motifs. Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
+on the pinned build, theme recurrence is unknown (not measured) for MGL songs, because their themes are not tagged as motifs; later builds tag them and measure it. Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
 2025), so we treat every metric as a diagnostic, not a quality measure. Read against a genre or corpus band, a metric estimates how typical a piece is of that band, not its novelty, surprise or value. The pitch measures assume twelve-tone equal
 temperament, major or minor functional tonality, chord labels and a regular metre. Except the audio descriptors of
 the built-in preview render, metrics read notated values (ticks, MIDI note numbers, velocities), not sound. No metric
