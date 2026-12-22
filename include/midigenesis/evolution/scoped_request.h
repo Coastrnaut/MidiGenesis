@@ -68,5 +68,11 @@ Result<Json> scopedScopePayload(const Composition& lockedBase, const orch::Regio
 // Errors: base_plan_missing (empty base plan or base_sha256), scope_invalid (S or S_nolock without an object scope).
 // The same brief and mode give the same bytes.
 Result<ScopedRequest> buildScopedRequest(const ScopedBrief& brief, ScopedMode mode);
+// MG-1109 T025: the check every send path runs before it hands a request to a transport; it sends nothing. Errors:
+// template_mismatch (the request's template bytes do not hash to its request_template_sha256, or that hash is not
+// `registeredTemplateSha256`, the study profile's frozen digest that the caller supplies and the builder never computes);
+// request_differs (an S_nolock request whose first-request bytes are not the stored S request's bytes, a W request whose
+// first_request_sha256 is not the stored S request's scope_stripped_request_sha256, or no stored S for either).
+Status checkScopedBeforeSend(const ScopedRequest& request, std::string_view registeredTemplateSha256, const ScopedRequest* storedS);
 
 }  // namespace mg::bench

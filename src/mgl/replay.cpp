@@ -2,6 +2,7 @@
 #include "midigenesis/mgl/replay.h"
 
 #include <algorithm>
+#include <cstdio>
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/compiler.h"
@@ -119,6 +120,86 @@ std::vector<ReplayTrack> smfTrackHashes(const std::vector<std::uint8_t>& smf) {
         pos += 8 + len;
     }
     return out;
+}
+
+StoredCompile storedCompile(const std::map<std::string, std::string>& md) {
+    StoredCompile s;
+    if (auto it = md.find("mgl.seed"); it != md.end() && !it->second.empty() && it->second.size() <= 20) {
+        std::uint64_t seed = 0;
+        bool ok = true;
+        for (char c : it->second) {
+            ok = ok && c >= '0' && c <= '9';
+            if (ok) seed = seed * 10 + static_cast<std::uint64_t>(c - '0');
+        }
+        if (ok) s.seed = seed;
+    }
+    if (auto it = md.find("mgl.engine_mode"); it != md.end())
+        if (auto m = gen::engineModeFromName(it->second)) s.engineMode = *m;
+    if (auto it = md.find("mgl.follow_chords"); it != md.end()) s.followChords = it->second == "on";
+    if (auto it = md.find("mgl.theme_stream"); it != md.end()) s.songTheme = it->second == "song";
+    if (auto it = md.find("mgl.drum_feel"); it != md.end())
+        for (int percent = 1; percent <= 100; ++percent)
+            if (it->second == std::to_string(percent)) s.drumFeelPercent = percent;
+    s.soundRules = md.count(kSoundRulesMetadata) ? 2 : 1;
+    return s;
+}
+
+namespace {
+
+std::string eventText(const midi::RawEvent& e) {
+    const auto byte = [&](std::size_t i) { return i < e.data.size() ? static_cast<int>(e.data[i]) : 0; };
+    if (e.isMeta() || e.isSysEx()) {
+        std::string text = e.isMeta() ? "meta event " + std::to_string(e.metaType) + "," : "system message,";
+        char hex[4];
+        for (std::size_t i = 0; i < e.data.size() && i < 16; ++i) {
+            std::snprintf(hex, sizeof hex, " %02x", static_cast<unsigned>(e.data[i]));
+            text += hex;
+        }
+        return text + (e.data.size() > 16 ? " ... (" + std::to_string(e.data.size()) + " bytes)" : "");
+    }
+    const std::string channel = ", channel " + std::to_string(e.channel() + 1);
+    switch (e.kind()) {
+        case 0x80: return "note off" + channel + ", pitch " + std::to_string(byte(0));
+        case 0x90: return "note on" + channel + ", pitch " + std::to_string(byte(0)) + ", velocity " + std::to_string(byte(1));
+        case 0xA0: return "key pressure" + channel + ", pitch " + std::to_string(byte(0)) + ", value " + std::to_string(byte(1));
+        case 0xB0: return "controller " + std::to_string(byte(0)) + channel + ", value " + std::to_string(byte(1));
+        case 0xC0: return "program " + std::to_string(byte(0)) + channel;
+        case 0xD0: return "channel pressure" + channel + ", value " + std::to_string(byte(0));
+        default: return "pitch bend" + channel + ", value " + std::to_string(byte(0) + 128 * byte(1));
+    }
+}
+
+bool sameEvent(const midi::RawEvent& a, const midi::RawEvent& b) {
+    return a.tick == b.tick && a.status == b.status && a.metaType == b.metaType && a.data == b.data;
+}
+
+}  // namespace
+
+std::optional<EventDifference> firstEventDifference(const std::vector<std::uint8_t>& recorded, const std::vector<std::uint8_t>& replayed) {
+    const auto a = midi::readSmf(recorded), b = midi::readSmf(replayed);
+    if (!a.ok() || !b.ok()) return std::nullopt;
+    EventDifference d;
+    if (a->division != b->division) {
+        d.recorded = EventDifference::Side{0, "ticks per beat " + std::to_string(a->division)};
+        d.replayed = EventDifference::Side{0, "ticks per beat " + std::to_string(b->division)};
+        return d;
+    }
+    const auto namesA = smfTrackHashes(recorded), namesB = smfTrackHashes(replayed);
+    static const std::vector<midi::RawEvent> kNone;
+    for (std::size_t t = 0; t < std::max(a->tracks.size(), b->tracks.size()); ++t) {
+        const auto& x = t < a->tracks.size() ? a->tracks[t].events : kNone;
+        const auto& y = t < b->tracks.size() ? b->tracks[t].events : kNone;
+        std::size_t i = 0;
+        while (i < x.size() && i < y.size() && sameEvent(x[i], y[i])) ++i;
+        if (i == x.size() && i == y.size()) continue;
+        d.track = static_cast<int>(t);
+        d.trackName = t < namesA.size() && !namesA[t].name.empty() ? namesA[t].name : t < namesB.size() ? namesB[t].name : std::string();
+        d.event = i;
+        if (i < x.size()) d.recorded = EventDifference::Side{x[i].tick, eventText(x[i])};
+        if (i < y.size()) d.replayed = EventDifference::Side{y[i].tick, eventText(y[i])};
+        return d;
+    }
+    return std::nullopt;
 }
 
 std::vector<TrackMismatch> compareTracks(const std::vector<ReplayTrack>& recorded, const std::vector<ReplayTrack>& replayed) {

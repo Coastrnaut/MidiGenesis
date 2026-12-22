@@ -3,6 +3,8 @@
 // Qt-free; integer arithmetic and std::to_chars only, so the output is the same on every platform.
 #include "midigenesis/midi/smf_doc.h"
 
+#include "midigenesis/core/portable_math.h"  // MG-3786
+
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -690,7 +692,7 @@ Result<std::vector<std::uint8_t>> writeControl(std::int64_t tempoUsec, int num, 
     std::sort(ev.begin(), ev.end(), [](const Ev& x, const Ev& y) { return std::tie(x.tick, x.order, x.data) < std::tie(y.tick, y.order, y.data); });
     Bytes body{0x00, 0xFF, 0x51, 0x03};
     be(body, static_cast<std::uint64_t>(tempoUsec), 3);
-    body.insert(body.end(), {0x00, 0xFF, 0x58, 4, static_cast<std::uint8_t>(num), static_cast<std::uint8_t>(std::floor(std::log2(static_cast<double>(den)))), 24, 8});
+    body.insert(body.end(), {0x00, 0xFF, 0x58, 4, static_cast<std::uint8_t>(num), static_cast<std::uint8_t>(std::floor(pmath::log2(static_cast<double>(den)))), 24, 8});
     body.insert(body.end(), {0x00, 0xFF, 0x59, 0x02, 0x00, 0x00});
     std::int64_t now = 0;
     for (const auto& e : ev) {

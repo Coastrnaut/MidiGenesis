@@ -22,6 +22,7 @@
 #include "studio_core.h"
 #include "studio_provider.h"
 #include "studio_song_attempts.h"
+#include "studio_song_launch.h"  // MG-2870
 
 #include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/analysis/analysis.h"
@@ -355,8 +356,8 @@ R cmdSongCreate(Invocation& inv) {
         if (attemptCount > 1 && untilIdx < stepIndex("generate"))
             return fail("studio.usage.attempts", "--attempts makes the song several times at generate; use --until generate or approve; nothing was saved");
     }
-    std::optional<bool> guard;  // MG-1544: --guard-pad-bass (without it the setting stored with the song holds, off at first)
-    if (prm["guard_pad_bass"].isBool() && prm["guard_pad_bass"].asBool()) guard = true;
+    // MG-1544: a new song has the pad and bass guard (owner 2026-12-21); --guard-pad-bass false turns it off.
+    const bool guard = prm["guard_pad_bass"].asBool(true);
     // MG-3793: --plan-prompt N picks the planner's prompt version; it shapes a request, so it needs a provider.
     orch::PlanPromptOptions promptOptions;
     const bool choosesPrompt = !prm["plan_prompt"].isNull();
@@ -554,6 +555,7 @@ R cmdSongCreate(Invocation& inv) {
                     out["plan"]["attempt"] = a.attempt;
                     out["plan"]["source"] = "model";
                     out["plan"]["status"] = "would_send";
+                    out["prerequisites"] = launchPrerequisites(prov.name, "");  // MG-2870
                     return finish("brief", "would_send");
                 }
                 ++calls;
@@ -579,6 +581,8 @@ R cmdSongCreate(Invocation& inv) {
                     er["fallback"] = Json::object();
                     er["fallback"]["used"] = false;
                     er["fallback"]["reason"] = failure.message;
+                    if (failureOutcome == "consent_required" || failureOutcome == "budget_refused")  // MG-2870
+                        er["prerequisites"] = launchPrerequisites(prov.name, failureOutcome == "consent_required" ? "consent" : "budget");
                     inv.errorResult = er;
                     return R(failure);
                 }
@@ -586,6 +590,9 @@ R cmdSongCreate(Invocation& inv) {
             } else if (outcome->status == orch::LlmPlanStatus::Refused) {
                 std::string codes;
                 for (const auto& r : outcome->reasons) codes += (codes.empty() ? "" : ", ") + r.code;
+                // MG-2870: the refused plan, re-opened by `studio song status` at its located error.
+                rec["refused_plan"] = refusedPlanJson(*outcome, a.repairTurns);
+                if (auto s = saveFlow(svc, draft, rec); !s.ok()) return R(s.error());
                 if (!fallbackOffline) {
                     Json er = Json::object();
                     er["draft"] = draft;
@@ -595,6 +602,10 @@ R cmdSongCreate(Invocation& inv) {
                     er["fallback"] = Json::object();
                     er["fallback"]["used"] = false;
                     er["fallback"]["reason"] = "the model's plan was refused: " + codes;
+                    er["refused_plan"] = rec["refused_plan"];  // MG-2870
+                    auto head = svc.snapshot(draft);
+                    er["retained"] = retainedJson(draft, rec["reached"].isString() ? rec["reached"].asString() : std::string(),
+                                                  head.ok() ? head->revision.id.str() : std::string());
                     inv.errorResult = er;
                     return fail("studio.song.plan", "the model's plan was refused after one repair turn (" + codes +
                                                         "); add --fallback offline to continue with the built-in planner");
@@ -789,7 +800,7 @@ R cmdSongCreate(Invocation& inv) {
         auto committed = ws::compilePlan(bridge.value(), req);
         if (!committed.ok()) return mapped(committed.error(), "studio.song.plan");
         rec["revision"] = committed->revision.str();
-        if (!repairs.empty() || guard) out["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);
+        if (!repairs.empty() || prm["guard_pad_bass"].asBool(false)) out["pad_bass_repairs"] = gen::padBassRepairsJson(repairs);
         if (auto s = saveRec("generate"); !s.ok()) return R(s.error());
     }
     auto head = svc.snapshot(draft);
@@ -865,6 +876,7 @@ R cmdSongStatus(Invocation& inv) {
     out["brief_saved"] = snap->briefSaved;
     out["approved"] = r["approved"].isBool() && r["approved"].asBool();
     if (r["attempts"].isObject()) out["attempts"] = r["attempts"];  // MG-1406
+    if (r["refused_plan"].isObject()) out["refused_plan"] = r["refused_plan"];  // MG-2870
     if (r["attempt"].isString()) {
         orch::SongSessionPlanner planner(svc);
         auto v = planner.attempt(r["attempt"].asString());
@@ -909,7 +921,7 @@ const char* kCreateParams = R"js({"type": "object", "additionalProperties": fals
     "plan_prompt": {"type": "integer", "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 7 (default 2; 4 adds the role ranges and engine minimums; 5, 6 and 7 are 2, 3 and 4 with VOICING described as heard); needs --provider and a flow without a plan (studio.usage.plan_prompt)"},
     "lane": {"type": "string", "minLength": 1, "maxLength": 16, "description": "--lane offline: run the offline stages only and list the skipped provider stages; a provider other than offline, or another value, exits 2 (studio.usage.lane)"},
     "out_dir": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "--out-dir DIR: write DIR/song.mid and DIR/song.mgl (the generation plan) at generate; not with --out, --plan-out or --until before generate (studio.usage.out_dir)"},
-    "guard_pad_bass": {"type": "boolean", "description": "--guard-pad-bass: repair a stuck pad or bass line of the finished song and list each repair; stored with the song (give it with the call that reaches generate)"},
+    "guard_pad_bass": {"type": "boolean", "description": "--guard-pad-bass true|false: repair a stuck pad or bass line of the finished song and list each repair; stored with the song (default true for a new song; give it with the call that reaches generate)"},
     "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch the draft starts from, default main"}}})js";
 
 const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcome", "draft", "brief_sha256", "seed", "calls", "fallback", "abandoned"],
@@ -935,6 +947,8 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "pad_bass_repairs": {"type": "array", "items": {"type": "object"}, "description": "with --guard-pad-bass, once the song is made: track, section, engine, start_bar, bars, reasons and what is left"},
     "plan_prompt": {"type": "integer", "description": "with --plan-prompt: the prompt version of the plan request"},
     "lane": {"type": "object", "description": "with --lane offline: name, stages_run, stages_skipped (stage, reason), outbound_connections 0"},
+    "prerequisites": {"type": "array", "items": {"type": "object"}, "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail"},
+    "refused_plan": {"type": "object", "description": "after a plan refused after its one repair turn (error result; also with --fallback offline): attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit"},
     "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";
 
 const char* kStatusParams = R"js({"type": "object", "additionalProperties": false, "properties": {
@@ -946,6 +960,7 @@ const char* kStatusParams = R"js({"type": "object", "additionalProperties": fals
 const char* kStatusOutput = R"js({"type": "object", "required": ["draft", "step", "flow_step", "brief_saved", "note"], "properties": {
     "draft": {"type": "string", "description": "empty when the song has no flow"}, "step": {"type": "string", "description": "the last step reached, empty when none"}, "flow_step": {"type": "string"}, "brief_saved": {"type": "boolean"},
     "approved": {"type": "boolean"}, "plan": {"type": "object"}, "revision": {"type": "object"}, "note": {"type": "string"},
+    "refused_plan": {"type": "object", "description": "when the flow's plan was refused after its repair turn: attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"}}})js";
 
 }  // namespace

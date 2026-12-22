@@ -245,7 +245,9 @@ private:
     struct ResumeRecord {
         std::string run, session, plan, origin, state, baseToken;
         StartParams params;
+        std::optional<bool> padBassGuard;  // MG-1544: the setting the run started with (unset: a record from before it)
     };
+    bool planGuard_ = false;
     std::string runId_;
     bool resuming_ = false;
     std::optional<ResumeRecord> resume_;

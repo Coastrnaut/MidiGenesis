@@ -38,6 +38,16 @@ double log2(double x);
 // conforming platform; this wrapper exists so generator code has one portable math entry point.
 double sqrt(double x);
 
+// MG-3786. exp: relative error at most kExpMaxRelError; infinity above 709.78, 0 below -745.14, NaN stays.
+inline constexpr double kExpMaxRelError = 2.3e-16;
+double exp(double x);
+// Exact for whole numbers; otherwise relative error at most kPowMaxRelError for |x| <= 60.
+inline constexpr double kPowMaxRelError = 1e-14;
+double exp2(double x);
+// pow(x, 0) = 1. Whole y with |y| <= 64: repeated multiplication (a square is x * x). x < 0 with a broken y: NaN. x = 0: 0 for
+// y > 0, infinity for y < 0. Otherwise exp(y * log |x|): relative error at most kPowMaxRelError for |y * log x| <= 40.
+double pow(double x, double y);
+
 // Standard normal sample from two uniforms by Box-Muller: sqrt(-2 log u1) cos(2 pi u2), u1 in (0, 1].
 double boxMuller(double u1, double u2);
 

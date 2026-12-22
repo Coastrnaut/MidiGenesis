@@ -558,8 +558,10 @@ One fully busy core on this machine is about 3.1 % of the machine. The best-cand
 
 ## Regression and CI
 
-Use a clean checkout at the candidate commit. The checkout supplies the gate definitions even when a separate
-worktree builds the code. Run the gate from a Developer PowerShell with the project's Qt and Ninja on PATH.
+Pin the candidate commit with `GATE_COMMIT`. The gate checks it out in its own worktree and hands over, once, to that
+commit's `cmake/gate.cmake`, so the steps and filters are the candidate's. A commit whose gate script cannot take over (from
+before MG-1285) is refused; start its gate from a checkout at that commit. The manifest's `build.gate_script_sha256` names
+the script that ran (line ends read as LF), and `mg_repo_check gate-evidence` refuses new runs without it. Run the gate from a Developer PowerShell with the project's Qt and Ninja on PATH.
 
 ```powershell host=windows
 $revision = git rev-parse HEAD

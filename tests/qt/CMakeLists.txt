@@ -554,6 +554,10 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.mgl_editor.apply_fix_and_undo COMMAND mg_studio_tests test_mgl_editor applyFixAndUndo)
     set_tests_properties(gui.mgl_editor.apply_fix_and_undo PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2708: the preview of a diagnostic's fix in the studio MGL editor (offscreen).
+    add_test(NAME gui.mgl_fix_preview COMMAND mg_studio_tests test_mgl_editor previewFixChangesNothing)
+    set_tests_properties(gui.mgl_fix_preview PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2495: resize a note with clicks only, against a snapped drag (offscreen).
     # MG-1492: drum fill before a section, preview then undo (written, not run).
     add_test(NAME backlog.cap_0161.ac01_drum_fill_last_bar_only COMMAND mg_qt_tests test_mcp_rhythm fillBeforeSectionLastBarOnly)
@@ -677,6 +681,10 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1544 amendment 004 (CAP-0182 AC-2): the pad and bass guard of the studio window (menu switch, setting, notices).
     add_test(NAME backlog.cap_0182.ac02_window_guard COMMAND mg_studio_tests test_pad_bass_guard_window switchRepairsAndSays)
     set_tests_properties(backlog.cap_0182.ac02_window_guard PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3837: Alt and a menu letter open the menu on every page and with every dock; a field without its letter stays usable.
+    add_test(NAME gui.menu_letters_free COMMAND mg_studio_tests test_menu_letters_free)
+    set_tests_properties(gui.menu_letters_free PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1707 (CAP-0253 AC-1): the guide lists the studio words with the glossary wording; main label tooltips begin with it.
     add_test(NAME backlog.cap_0253.ac01_tooltips_match_glossary COMMAND mg_studio_tests test_glossary_tooltips tooltipsMatchGlossary)
@@ -1149,6 +1157,14 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.critique.finding_audition_before_after COMMAND mg_studio_tests test_finding_audition beforeAfterAtLocation)
     set_tests_properties(gui.critique.finding_audition_before_after PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2243: the role findings show the support of each finding, and a whole-song finding keeps the view.
+    foreach(_af "gui.agent_findings.support_column;showAndNavigate" "gui.agent_findings.whole_song_keeps_view;wholeSongKeepsView")
+        list(GET _af 0 _af_name)
+        list(GET _af 1 _af_slot)
+        add_test(NAME ${_af_name} COMMAND mg_studio_tests test_agent_findings_panel ${_af_slot})
+        set_tests_properties(${_af_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-3794: the panel docked in the studio window, and kept on the song the studio shows (one ctest per acceptance slot).
     # MG-3113: Enter on a finding shows its bar in the roll; Alt+Left returns to the earlier view.
     foreach(_fa "gui.finding_opens_in_roll;opensInRollAndReturns" "gui.critique.finding_audition_docked;docked" "gui.critique.finding_audition_refreshes_on_revision;refreshesOnRevision")

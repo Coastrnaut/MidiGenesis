@@ -1,5 +1,7 @@
 // MG-1025 (the refactor plan F08-4, AC02): the shared atomic writer (fault at every step, a child killed before the replace, two
 // writers racing), the bounded reader, the path helpers and the forwards' unchanged codes and messages.
+// MG-3838: full_flush <work> (the macOS full flush and its planted fsync-only case) | cut_off <work> (a write stopped by a
+// file size limit).
 //   util_file_io_check faults <work> | kill <work> | kill_child <work> [replace] | replace <work> | place <work> | race <work> | read <work> | paths <work> | midi_digest <work>
 #include <atomic>
 #include <cerrno>
@@ -22,6 +24,11 @@
 #include "midigenesis/midi/smf.h"
 #include "mg_test_main.h"
 #include "subprocess.h"
+
+#if !defined(_WIN32)
+#include <csignal>
+#include <sys/resource.h>
+#endif
 
 namespace {
 
@@ -488,6 +495,73 @@ void midiDigestCase(const fs::path& dir) {
     expect(!mg::isInsideDir(outDir / ".." / "escape.mid", outDir, mg::CaseRule::Exact), "`..` path outside");
 }
 
+// MG-3838: the full flush counts of one durable save over an existing file.
+pf::DurableFlushCounts saveCounts(const fs::path& target, const std::string& bytes) {
+    writeFile(target, kOld);
+    const auto before = pf::durableFlushCounts();
+    const auto st = pf::saveAtomic(target, bytes);
+    expect(st.ok(), "durable save succeeds");
+    const auto after = pf::durableFlushCounts();
+    pf::DurableFlushCounts d;
+    d.fullAsked = after.fullAsked - before.fullAsked;
+    d.fullRefused = after.fullRefused - before.fullRefused;
+    d.plain = after.plain - before.plain;
+    return d;
+}
+
+// The macOS check: the save asked the drive to empty its cache for the file and for its folder.
+bool fullFlushOnFileAndFolder(const pf::DurableFlushCounts& d) { return d.fullAsked >= 2; }
+
+void fullFlushCase(const fs::path& dir) {
+    const fs::path target = dir / "song.mgproj";
+    const auto real = saveCounts(target, "new contents\n");
+    pf::setPlainFlushOnlyForTest(true);  // planted: what an fsync-only build does
+    const auto planted = saveCounts(target, "planted contents\n");
+    pf::setPlainFlushOnlyForTest(false);
+    expect(readFile(target) == "planted contents\n", "the planted save still saves");
+    std::cout << "full_flush: real fullAsked=" << real.fullAsked << " fullRefused=" << real.fullRefused << " plain=" << real.plain
+              << "; planted fullAsked=" << planted.fullAsked << " plain=" << planted.plain << "\n";
+#if defined(__APPLE__)
+    expect(fullFlushOnFileAndFolder(real), "macOS: the durable save asks for a full flush of the file and of its folder");
+    expect(real.plain == real.fullRefused, "macOS: a plain flush runs only after a refused full flush");
+    expect(!fullFlushOnFileAndFolder(planted), "macOS: the planted fsync-only save is rejected by the same check");
+    expect(planted.plain >= 2, "macOS: the planted save flushed with fsync");
+    std::cout << "full_flush: planted fsync-only save rejected\n";
+#elif defined(_WIN32)
+    expect(real.fullAsked == 0 && real.fullRefused == 0 && real.plain == 0, "Windows: the flush path is not counted");
+    expect(!fullFlushOnFileAndFolder(real) && !fullFlushOnFileAndFolder(planted), "Windows: no full flush is counted");
+    std::cout << "full_flush: skipped on Windows (its flush path is unchanged)\n";
+#else
+    expect(real.fullAsked == 0 && real.fullRefused == 0, "Linux: no full flush");
+    expect(real.plain >= 2, "Linux: fsync of the file and of its folder");
+    expect(!fullFlushOnFileAndFolder(planted), "Linux: the check never passes without a full flush");
+#endif
+}
+
+void cutOffCase(const fs::path& dir) {
+#if defined(_WIN32)
+    (void)dir;
+    std::cout << "cut_off: skipped on Windows (no file size limit)\n";
+#else
+    const fs::path target = dir / "song.mgproj";
+    writeFile(target, kOld);
+    rlimit old{};
+    expect(::getrlimit(RLIMIT_FSIZE, &old) == 0, "getrlimit");
+    rlimit small = old;
+    small.rlim_cur = 4096;  // above the old file, below the new one
+    if (old.rlim_cur != RLIM_INFINITY && old.rlim_cur < small.rlim_cur) small.rlim_cur = old.rlim_cur;
+    const auto oldHandler = std::signal(SIGXFSZ, SIG_IGN);
+    expect(::setrlimit(RLIMIT_FSIZE, &small) == 0, "setrlimit");
+    const auto st = pf::saveAtomic(target, std::string(64 * 1024, 'x'));
+    ::setrlimit(RLIMIT_FSIZE, &old);
+    std::signal(SIGXFSZ, oldHandler);
+    expect(!st.ok(), "the cut-off save fails");
+    if (!st.ok()) std::cout << "cut_off: refused with " << st.error().code << "\n";
+    expect(mg::sha256Hex(readFile(target)) == kOldSha, "the original is byte-identical after the cut-off save");
+    expect(leftovers(target).empty(), "no partial or temporary file after the cut-off save");
+#endif
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
@@ -515,8 +589,12 @@ MG_TEST_MAIN_ARGS(util_file_io_check, int argc, char** argv) {
         pathsCase(dir);
     else if (mode == "midi_digest")
         midiDigestCase(dir);
+    else if (mode == "full_flush")
+        fullFlushCase(dir);
+    else if (mode == "cut_off")
+        cutOffCase(dir);
     else {
-        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest <work>\n";
+        std::cerr << "usage: util_file_io_check faults|kill|kill_child|replace|place|race|read|paths|midi_digest|full_flush|cut_off <work>\n";
         return 2;
     }
     if (g_failures) return 1;

@@ -6,6 +6,12 @@
       "offered": 24,
       "seeded": 24
     },
+    "mgl.arr.too_many_tracks": {
+      "applied_clean": 24,
+      "new_errors": 0,
+      "offered": 24,
+      "seeded": 24
+    },
     "mgl.arr.unknown_instrument": {
       "applied_clean": 24,
       "new_errors": 0,

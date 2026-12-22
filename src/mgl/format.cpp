@@ -373,7 +373,7 @@ Result<Json> legacyToMgl1(const Json& in, std::vector<Diagnostic>& notes) {
     static const std::set<std::string> kKnown = {"title", "tempo", "key", "meter", "sections", "tracks"};
     for (const auto& [k, v] : in.asObject())
         if (!kKnown.count(k))
-            notes.push_back(note("mgl.migrate.dropped_field", "legacy field '" + k + "' has no MGL 1 equivalent and was dropped", "/" + k,
+            notes.push_back(note("mgl.migrate.dropped_field", "legacy field '" + sanitizeText(k, 256) + "' has no MGL 1 equivalent and was dropped", "/" + sanitizeText(k, 256),
                                  "keep it outside the plan if it is still needed"));
     if (in.contains("title")) {
         if (!in["title"].isString()) return bad("title must be a string");

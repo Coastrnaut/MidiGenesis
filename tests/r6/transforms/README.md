@@ -25,3 +25,26 @@ its notes and compares with these files. After an intended change of the grid or
 ```
 
 Add `--midi-out <dir>` to also write every planted song as a Standard MIDI File (for experiment runs; not committed).
+
+## How often the detectors are right (MG-2644)
+
+`detector-rates.json` (schema `mg.planted_rates/1`) counts, for the two motif detectors of the product, how often a planted
+copy is found (recall) and how often something is reported where nothing was planted (false positives: the same place in the
+untouched song, and another passage in the planted song). Every rate has its counts and a 95% interval; 0 cases give null.
+
+| Kind of copy | Top voice, recall | All voices, recall | False, untouched song | False, other passage |
+| --- | --- | --- | --- | --- |
+| transpose, augment | 96 of 96 | 96 of 96 | 0 | 0 |
+| re_rhythm | 96 of 96 | 96 of 96 | 0 | 4 of 96 |
+| ornament (2 refused) | 94 of 94 | 94 of 94 | 0 | 0 |
+| inner_voice | 0 of 96 | 96 of 96 | 0 | 0 |
+| reharmonise | 94 of 96 | 94 of 96 | 4 of 96 | 0 |
+| fragment | 96 of 96 | 96 of 96 | 40 of 96 | 15 of 96 |
+
+A short fragment is often in the song already, so its false-positive rate is high. `findings` gives the share of all findings
+that hold under a rule that reads only notes and chords, for two halves of the songs. `not_established` lists what the
+numbers do not show. The test `backlog.r8_371.ac01` makes the report again and compares it. After an intended change of a detector:
+
+```text
+<build>/Release/mg_core_tests.exe planted_rates_check rates tests/fixtures tests/r6/transforms --write
+```

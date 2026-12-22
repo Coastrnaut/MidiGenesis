@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 186
+Catalog version: mg.studio.catalog/1 minor 190
 
-Commands: 186. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 190. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -3773,6 +3773,16 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "sources": {
+      "description": "add the measured fact, its value and its bars behind each label",
+      "type": "boolean"
+    },
+    "tool_results": {
+      "description": "a JSON list of recorded tool-result ids; adds the counts of cited, uncited and unknown statements",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
     }
   },
   "type": "object"
@@ -3786,6 +3796,9 @@ Output schema (`result`):
   "properties": {
     "basis": {
       "type": "string"
+    },
+    "citations": {
+      "type": "object"
     },
     "counts": {
       "properties": {
@@ -3851,6 +3864,9 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "sources": {
+      "type": "object"
+    },
     "statements": {
       "items": {
         "type": "object"
@@ -3866,6 +3882,94 @@ Output schema (`result`):
     "matches",
     "marked",
     "facts_source",
+    "basis"
+  ],
+  "type": "object"
+}
+```
+
+## studio critique rates
+
+how often the critique check is wrong on labelled statements (--labelled FILE, --facts FILE): false accept, false reject and abstain, each as count, total, rate and statement ids; offline
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio critique rates --labelled {outdir}/statements.jsonl --facts {outdir}/facts.json --json` -> exit 3: a labelled file that does not exist is studio.io.labelled
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "args": {
+      "description": "no positional words",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "type": "array"
+    },
+    "facts": {
+      "description": "the facts file with a songs list",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "labelled": {
+      "description": "one statement per line: {id, song, text, label}",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "abstain": {
+      "type": "object"
+    },
+    "basis": {
+      "type": "string"
+    },
+    "false_accept": {
+      "type": "object"
+    },
+    "false_reject": {
+      "type": "object"
+    },
+    "labels": {
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.critique.rates/1"
+      ],
+      "type": "string"
+    },
+    "statements": {
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "statements",
+    "false_accept",
+    "false_reject",
+    "abstain",
+    "labels",
     "basis"
   ],
   "type": "object"
@@ -8548,6 +8652,10 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "alerts": {
+      "description": "MG-3348: add alerts (mg.screen.alerts/1): one per hit, naming both passages, the feature, the reference set, the threshold and the stage",
+      "type": "boolean"
+    },
     "branch": {
       "description": "branch whose head is screened (--project)",
       "maxLength": 256,
@@ -8586,6 +8694,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "alerts": {
+      "description": "with --alerts (MG-3348): schema mg.screen.alerts/1, stage, reference_set {count, sources [{label, provenance}]}, threshold {value, status}, statement, count, alerts [{source, song_passage, reference_passage, passage_reason, features, reference_set, threshold, stage, text}]",
+      "type": "object"
+    },
     "baseline": {
       "description": "combined: piano-roll similarity for comparison: name, version, rule, status, entries [{source, similarity, transposition, offset_beats}]; never changes the outcome",
       "type": "object"
@@ -10673,7 +10785,7 @@ Parameter schema:
       "type": "string"
     },
     "guard_pad_bass": {
-      "description": "MG-1544: repair a stuck pad or bass line and list each repair; stored with the song, so later versions keep it (--guard-pad-bass)",
+      "description": "MG-1544: repair a stuck pad or bass line and list each repair; stored with the song, so later versions keep it. On for a song that has no note yet, else the stored setting (--guard-pad-bass, or --guard-pad-bass false)",
       "type": "boolean"
     },
     "mgl": {
@@ -13945,6 +14057,7 @@ Examples:
 
 - `studio theory check --input {song} --rules all --json` -> exit 0: every theory checker's report for the song (voice, metric, cadence)
 - `studio theory check --input {song} --rules vl.parallel_fifths,cad.type --json` -> exit 0: only the parallel-fifths rule and the cadence checker
+- `studio theory check --input {song} --details --style power_chords --json` -> exit 0: the reports and the details view; parallels between one part's power chords are listed as intended
 - `studio theory check --input {song} --rules vl.no_such_rule --json` -> exit 2: an unknown rule id is refused with studio.usage.rules
 - `studio theory check --notes {outdir}/missing.notes.json --rules vl.range --json` -> exit 3: a note list (mg.theory.notes/1) is checked with its declared ranges; a missing file is studio.io.notes
 
@@ -13959,6 +14072,10 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "details": {
+      "description": "adds the details view of a song: lines inside polyphonic parts, intended parallels, part pairs, leading tones by key",
+      "type": "boolean"
     },
     "humanize": {
       "description": "require the unhumanised realisation (an MGL plan input); a recorded input is refused",
@@ -13978,6 +14095,14 @@ Parameter schema:
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
+    },
+    "style": {
+      "description": "with --details: power_chords lists the parallels between one part's power chords as intended, apart from the findings (default none)",
+      "enum": [
+        "none",
+        "power_chords"
+      ],
+      "type": "string"
     }
   },
   "type": "object"
@@ -13989,6 +14114,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "details": {
+      "description": "only with --details: mg.theory.voice_details/1 (split_parts, voice, intended, pairs, leading_tone), or {error} when the song cannot be read as voices; the outcome does not depend on it",
+      "type": "object"
+    },
     "families": {
       "description": "voice (mg.theory.voice_report/1), metric (mg.theory.metric_report/1), cadence (both cadence modes); a family is {error: {code, message}} when its checker refuses and {not_applicable: {reason}} when it cannot read the input; families with no selected rule are omitted",
       "type": "object"
@@ -14069,6 +14198,8 @@ key estimate with a chosen mode, profile and bass weight (MG-736 key module)
 Examples:
 
 - `studio theory key --input {song} --mode notes_only --profile temperley --json` -> exit 0: the key estimated from the notes only with the Temperley profile
+- `studio theory key --input {song} --bars 1-2 --json` -> exit 0: the key of two bars with its evidence, its closest rival and the state of its mode
+- `studio theory key --input {song} --sections --json` -> exit 0: the key of each section, with its chords named in that key
 - `studio theory key --input {song} --profile as --json` -> exit 2: the as profile is not verified (MG-876) and is refused with key.unknown_option
 - `studio theory key --input {song} --bass-weight 0 --json` -> exit 2: a bass weight that is not a number > 0 is refused with key.invalid_option
 - `studio theory key --batch --inputs {outdir}/list.json --estimator as --json` -> exit 2: the batch refuses the as estimator with key.unknown_option before reading the list
@@ -14080,6 +14211,12 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "bars": {
+      "description": "adds the key of these bars from their notes alone, with its evidence: a bar or a range such as 5-8",
+      "maxLength": 16,
+      "minLength": 1,
+      "type": "string"
+    },
     "bass_weight": {
       "description": "multiplier of bass-role notes, a number > 0 (default 2)",
       "maxLength": 32,
@@ -14119,6 +14256,10 @@ Parameter schema:
       "maxLength": 32,
       "minLength": 1,
       "type": "string"
+    },
+    "sections": {
+      "description": "adds the key of each section from its notes alone, with the section's chords named in that key",
+      "type": "boolean"
     }
   },
   "type": "object"
@@ -14154,6 +14295,10 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "phrase": {
+      "description": "with --bars: mg.key_phrase/1 (first_bar, last_bar, key, best, major_third, minor_third, mode major | minor | unresolved | undefined, mode_reason, declared, accuracy not_measured, text)",
+      "type": "object"
+    },
     "rows": {
       "description": "with --batch: per input id, file, exit, outcome, key, tied, tied_keys, acceptable_hit, error",
       "items": {
@@ -14166,6 +14311,13 @@ Output schema (`result`):
         "mg.studio.theory_key/1"
       ],
       "type": "string"
+    },
+    "sections": {
+      "description": "with --sections: the same fields per section, plus section and chords (bar, symbol, name)",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     }
   },
   "required": [
@@ -15043,6 +15195,107 @@ Output schema (`result`):
     "steps",
     "references",
     "history"
+  ],
+  "type": "object"
+}
+```
+
+## studio song replay
+
+make every version again from its kept plan and name the first version, part and event that differ
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `reproduced`, `differs`, `nothing_to_replay`
+
+Examples:
+
+- `studio song replay --input {song} --json` -> exit 0: every version made again from its kept plan, and the first one that differs
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose history is replayed, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "first_difference is always present besides the typed fields: null, or revision, sequence, state and for differs track, track_name, event, kept and replayed (tick and event, null where that side has ended)",
+  "properties": {
+    "branch": {
+      "type": "string"
+    },
+    "builds": {
+      "items": {
+        "description": "toolchain (compiler, fpMode, buildType, engineVersion, sourceCommit, qt, python, cmake, platformSdk), missing (names of unknown values), differs_from_running",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "counts": {
+      "description": "versions per state",
+      "type": "object"
+    },
+    "head": {
+      "type": "string"
+    },
+    "not_established": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "description": "differs: a kept plan gives other music, or none",
+      "enum": [
+        "reproduced",
+        "differs",
+        "nothing_to_replay"
+      ],
+      "type": "string"
+    },
+    "running": {
+      "description": "the toolchain of this program, with missing",
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.song_replay/1"
+      ],
+      "type": "string"
+    },
+    "versions": {
+      "items": {
+        "description": "first to last: revision, sequence, operation, author, author_type, model (null when none is recorded), build (index in builds), state (reproduced, differs, failed, not_replayable), reason (initial, edited, no_plan, or the message of a failed plan), music_sha256, replay_sha256",
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "outcome",
+    "branch",
+    "head",
+    "versions",
+    "counts",
+    "builds",
+    "running",
+    "not_established"
   ],
   "type": "object"
 }
@@ -16231,7 +16484,7 @@ Parameter schema:
       "type": "string"
     },
     "guard_pad_bass": {
-      "description": "--guard-pad-bass: repair a stuck pad or bass line of the finished song and list each repair; stored with the song (give it with the call that reaches generate)",
+      "description": "--guard-pad-bass true|false: repair a stuck pad or bass line of the finished song and list each repair; stored with the song (default true for a new song; give it with the call that reaches generate)",
       "type": "boolean"
     },
     "lane": {
@@ -16430,8 +16683,19 @@ Output schema (`result`):
       "description": "with --plan-prompt: the prompt version of the plan request",
       "type": "integer"
     },
+    "prerequisites": {
+      "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "provider": {
       "description": "class, name, is_mock (absent offline)",
+      "type": "object"
+    },
+    "refused_plan": {
+      "description": "after a plan refused after its one repair turn (error result; also with --fallback offline): attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit",
       "type": "object"
     },
     "resumed": {
@@ -16554,6 +16818,10 @@ Output schema (`result`):
       "type": "string"
     },
     "plan": {
+      "type": "object"
+    },
+    "refused_plan": {
+      "description": "when the flow's plan was refused after its repair turn: attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit",
       "type": "object"
     },
     "revision": {
@@ -18505,6 +18773,10 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "counterexamples": {
+      "description": "also send every problem as a typed counterexample, hard or soft, and the statements to keep",
+      "type": "boolean"
+    },
     "info": {
       "description": "information level: code, locator, hint or fix (default fix)",
       "maxLength": 16,
@@ -18533,8 +18805,17 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "changed_kept": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
     "cost_usd": {
       "type": "number"
+    },
+    "counterexamples": {
+      "type": "object"
     },
     "errors_after": {
       "type": "integer"
@@ -19101,6 +19382,290 @@ Output schema (`result`):
 }
 ```
 
+## studio album cue-sheet
+
+the album's cue sheet: every song in album order with start time, length (latest note end) and the gap after it, as album.cues.json and album.cues.csv plus a manifest (--out DIR [--gap S | --gaps LIST])
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 6 (export) 7 (refused)
+- Outcomes (`result.outcome`): `exported`
+
+Examples:
+
+- `studio album cue-sheet --project {project} --out {outdir} --json` -> exit 7: without an album there is no cue sheet
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "gap": {
+      "description": "seconds of silence after every song but the last, 0 to 600 (default 2)",
+      "maxLength": 12,
+      "minLength": 1,
+      "type": "string"
+    },
+    "gaps": {
+      "description": "one gap per transition, comma-separated seconds (not with gap)",
+      "maxLength": 300,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "existing output folder outside the project",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "cue_sheet": {
+      "description": "mg.album.cue_sheet/1: rows (position, id, title, song_revision, start, start_seconds, length_seconds, gap_seconds), gap_rule, total",
+      "type": "object"
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "files": {
+      "items": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "bytes",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "manifest": {
+      "properties": {
+        "bytes": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "bytes",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "exported"
+      ],
+      "type": "string"
+    },
+    "written": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "cue_sheet",
+    "files",
+    "manifest",
+    "engine_version",
+    "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio album transition
+
+preview the transition from song N to song N+1: its last seconds, the gap and the next song's first seconds as one MIDI file (--wav: also the built-in sounds) plus a report and a manifest (--from N --out DIR [--tail S] [--head S] [--gap S])
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 6 (export) 7 (refused)
+- Outcomes (`result.outcome`): `exported`
+
+Examples:
+
+- `studio album transition --project {project} --from 1 --out {outdir} --json` -> exit 7: without an album there is no transition
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "from": {
+      "description": "album position of the first song (1 to tracks - 1)",
+      "maxLength": 3,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "gap": {
+      "description": "seconds of silence between them, 0 to 600 (default 2)",
+      "maxLength": 12,
+      "minLength": 1,
+      "type": "string"
+    },
+    "head": {
+      "description": "seconds taken from the start of song N+1, above 0 and at most 600 (default 15)",
+      "maxLength": 12,
+      "minLength": 1,
+      "type": "string"
+    },
+    "out": {
+      "description": "existing output folder outside the project",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "overwrite": {
+      "type": "boolean"
+    },
+    "tail": {
+      "description": "seconds taken from the end of song N, above 0 and at most 600 (default 15)",
+      "maxLength": 12,
+      "minLength": 1,
+      "type": "string"
+    },
+    "wav": {
+      "description": "also render the preview with the built-in sounds as a WAV file",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "from",
+    "out"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "files": {
+      "items": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "bytes",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "manifest": {
+      "properties": {
+        "bytes": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "bytes",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "outcome": {
+      "enum": [
+        "exported"
+      ],
+      "type": "string"
+    },
+    "transition": {
+      "description": "mg.album.transition/1: from and to (position, id, title, song_revision, window_seconds, start_bpm, notes), gap_seconds, second_part_starts_at, channels",
+      "type": "object"
+    },
+    "written": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "transition",
+    "files",
+    "manifest",
+    "engine_version",
+    "written"
+  ],
+  "type": "object"
+}
+```
+
 ## studio auto run
 
 autonomous loop run on a new draft branch auto/run-N (offline or mock only; verdict in result.outcome)
@@ -19146,6 +19711,10 @@ Parameter schema:
     "continue_run": {
       "description": "run again on the session of run N (refused after the person's stop)",
       "type": "integer"
+    },
+    "guard_pad_bass": {
+      "description": "MG-1544: repair a stuck pad or bass line of the song; stored with it (default true for a new run, --guard-pad-bass false turns it off; a continued run keeps the setting of its song)",
+      "type": "boolean"
     },
     "mock_script": {
       "description": "mg.auto.mock_script/1 file (provider mock)",
@@ -19322,6 +19891,10 @@ Parameter schema:
         "on"
       ],
       "type": "string"
+    },
+    "guard_pad_bass": {
+      "description": "MG-1544: repair a stuck pad or bass line of each track; stored with it (default true, --guard-pad-bass false turns it off)",
+      "type": "boolean"
     },
     "passes": {
       "description": "album repair passes 1..10 (default 3)",

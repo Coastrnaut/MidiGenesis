@@ -1,7 +1,8 @@
 // model-ref-single-source (CTest governance.r6_model_ref_single_source; MG-651 User Story 2, ported from
 // tests/r6/goldens/test_model_ref_single_source.py by MG-859).
 //   mg_repo_check model-ref-single-source [--root DIR] [--files LIST] [--with-planted]
-//  1. the literal values of kModelReferenceSha256 and kMglSchemaSha256 occur in exactly one repository file under
+//  1. the literal values of kModelReferenceSha256, kModelReferenceLintCleanSha256 (the served reference, MG-3809) and
+//     kMglSchemaSha256 occur in exactly one repository file under
 //     tests/, include/ and src/ each (their header); the MCP goldens carry @MODEL_REF_SHA@ / @SCHEMA_SHA@ instead;
 //  2. (--with-planted) a planted model-reference text edit needs exactly one checked-in file changed (the header);
 //  3. (--with-planted) a planted fixture that copies the hash literally is detected and named;
@@ -65,6 +66,8 @@ std::pair<std::vector<std::string>, std::vector<std::string>> singleSource(const
 void realTree(const fs::path& root, const std::vector<std::string>& files) {
     const auto [model, schema] = singleSource(root, files);
     check(model == std::vector<std::string>{kExamples}, "model reference hash copied: " + goldenutil::reprList(model));
+    const auto served = holders(root, files, constant(root, kExamples, "kModelReferenceLintCleanSha256"));
+    check(served == std::vector<std::string>{kExamples}, "served reference hash copied: " + goldenutil::reprList(served));
     check(schema == std::vector<std::string>{kSchema}, "schema hash copied: " + goldenutil::reprList(schema));
     for (const auto& rel : kGoldens) {
         const std::string text = readText(root / pathFromUtf8(rel)).value_or("");
@@ -89,6 +92,11 @@ void planted(const fs::path& source) {
         check(data.has_value(), "cannot copy " + rel);
         writeText(sub / pathFromUtf8(rel), *data);
     }
+    const std::string served = constant(sub, kExamples, "kModelReferenceLintCleanSha256");
+    t.write("tests/fixtures/served.json", "{\"served_reference_sha256\": \"" + served + "\"}\n");
+    const auto servedCopies = holders(sub, walkFiles(sub), served);
+    check(servedCopies == std::vector<std::string>{kExamples, "tests/fixtures/served.json"},
+          "the planted copy of the served hash must be detected and named: " + goldenutil::reprList(servedCopies));
     const std::string old = constant(sub, kExamples, "kModelReferenceSha256");
     const std::string now(64, 'e');
     const auto mustChange = holders(sub, walkFiles(sub), old);

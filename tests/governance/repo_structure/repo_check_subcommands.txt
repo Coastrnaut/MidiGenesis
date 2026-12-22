@@ -131,6 +131,7 @@ source-bytes
 source-register
 spec-readers
 startup-resume
+stats-entry-parity
 stats-oracle-coverage
 studio-action-audit
 studio-cli

@@ -1,0 +1,283 @@
+{
+  "schema": "midigenesis.r6.minor_mode_plans.v1",
+  "note": "MG-2939: five original minor plans written for this check (not tuning or holdout prompts). Synthetic; no songs or artists. relative_c_minor (i VI III VII) is a recorded limitation: its notes are all diatonic but the notes-only estimate reads the relative major (FB-029 scope, reported, never tuned here).",
+  "plans": [
+    {
+      "id": "harmonic_e_minor",
+      "rule": "raised_where_asked",
+      "raised": "seventh",
+      "seeds": [
+        1,
+        6
+      ],
+      "plan": {
+        "title": "Harmonic study",
+        "genre": "classical",
+        "tempo": 92,
+        "key": {
+          "tonic": 4,
+          "scale": "minor"
+        },
+        "meter": [
+          4,
+          4
+        ],
+        "mood": "",
+        "themes": [],
+        "provenance": "algorithmic",
+        "sections": [
+          {
+            "label": "A",
+            "type": "verse",
+            "bars": 8,
+            "energy": 0.5,
+            "harmony": "i iv V i"
+          },
+          {
+            "label": "B",
+            "type": "chorus",
+            "bars": 8,
+            "energy": 0.7,
+            "harmony": "i iv V i"
+          }
+        ],
+        "tracks": [
+          {
+            "role": "piano",
+            "engine": "comp_block",
+            "instrument": "acoustic_piano"
+          },
+          {
+            "role": "bass",
+            "engine": "bass_root_fifth",
+            "instrument": "cello"
+          },
+          {
+            "role": "lead",
+            "engine": "chord_tone_weighted",
+            "instrument": "violin"
+          }
+        ]
+      }
+    },
+    {
+      "id": "borrowed_g_minor",
+      "rule": "raised_where_asked",
+      "raised": "sixth",
+      "seeds": [
+        1,
+        6
+      ],
+      "plan": {
+        "title": "Borrowed study",
+        "genre": "classical",
+        "tempo": 100,
+        "key": {
+          "tonic": 7,
+          "scale": "minor"
+        },
+        "meter": [
+          4,
+          4
+        ],
+        "mood": "",
+        "themes": [],
+        "provenance": "algorithmic",
+        "sections": [
+          {
+            "label": "A",
+            "type": "verse",
+            "bars": 8,
+            "energy": 0.5,
+            "harmony": "i IV VII i"
+          },
+          {
+            "label": "B",
+            "type": "chorus",
+            "bars": 8,
+            "energy": 0.7,
+            "harmony": "i IV VII i"
+          }
+        ],
+        "tracks": [
+          {
+            "role": "piano",
+            "engine": "comp_block",
+            "instrument": "acoustic_piano"
+          },
+          {
+            "role": "bass",
+            "engine": "bass_root_fifth",
+            "instrument": "cello"
+          },
+          {
+            "role": "lead",
+            "engine": "chord_tone_weighted",
+            "instrument": "flute"
+          }
+        ]
+      }
+    },
+    {
+      "id": "diatonic_c_minor",
+      "rule": "diatonic_minor",
+      "seeds": [
+        1,
+        6
+      ],
+      "plan": {
+        "title": "Diatonic study",
+        "genre": "synthwave",
+        "tempo": 104,
+        "key": {
+          "tonic": 0,
+          "scale": "minor"
+        },
+        "meter": [
+          4,
+          4
+        ],
+        "mood": "",
+        "themes": [],
+        "provenance": "algorithmic",
+        "sections": [
+          {
+            "label": "A",
+            "type": "verse",
+            "bars": 8,
+            "energy": 0.5,
+            "harmony": "i iv v i"
+          },
+          {
+            "label": "B",
+            "type": "chorus",
+            "bars": 8,
+            "energy": 0.7,
+            "harmony": "i iv v i"
+          }
+        ],
+        "tracks": [
+          {
+            "role": "chords",
+            "engine": "comp_block",
+            "instrument": "electric_piano"
+          },
+          {
+            "role": "bass",
+            "engine": "bass_octave"
+          },
+          {
+            "role": "lead",
+            "engine": "chord_tone_weighted",
+            "instrument": "synth_lead"
+          }
+        ]
+      }
+    },
+    {
+      "id": "relative_c_minor",
+      "rule": "diatonic_pitch_set",
+      "seeds": [
+        1,
+        6
+      ],
+      "plan": {
+        "title": "Diatonic study",
+        "genre": "synthwave",
+        "tempo": 104,
+        "key": {
+          "tonic": 0,
+          "scale": "minor"
+        },
+        "meter": [
+          4,
+          4
+        ],
+        "mood": "",
+        "themes": [],
+        "provenance": "algorithmic",
+        "sections": [
+          {
+            "label": "A",
+            "type": "verse",
+            "bars": 8,
+            "energy": 0.5,
+            "harmony": "i VI III VII"
+          },
+          {
+            "label": "B",
+            "type": "chorus",
+            "bars": 8,
+            "energy": 0.7,
+            "harmony": "i VI III VII"
+          }
+        ],
+        "tracks": [
+          {
+            "role": "chords",
+            "engine": "comp_block",
+            "instrument": "electric_piano"
+          },
+          {
+            "role": "bass",
+            "engine": "bass_octave"
+          },
+          {
+            "role": "lead",
+            "engine": "chord_tone_weighted",
+            "instrument": "synth_lead"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drone_d_minor",
+      "rule": "tonic_only_allowed",
+      "seeds": [
+        1,
+        6
+      ],
+      "plan": {
+        "title": "Drone study",
+        "genre": "ambient",
+        "tempo": 66,
+        "key": {
+          "tonic": 2,
+          "scale": "minor"
+        },
+        "meter": [
+          4,
+          4
+        ],
+        "mood": "",
+        "themes": [],
+        "provenance": "algorithmic",
+        "sections": [
+          {
+            "label": "A",
+            "type": "intro",
+            "bars": 8,
+            "energy": 0.3
+          },
+          {
+            "label": "B",
+            "type": "verse",
+            "bars": 8,
+            "energy": 0.4
+          }
+        ],
+        "tracks": [
+          {
+            "role": "pad",
+            "engine": "drone_fifths"
+          },
+          {
+            "role": "bass",
+            "engine": "drone_fifths",
+            "instrument": "synth_bass"
+          }
+        ]
+      }
+    }
+  ]
+}

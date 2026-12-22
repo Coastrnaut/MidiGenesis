@@ -767,6 +767,11 @@ class api:
         return client.call("album create", *words, **given(locals()))
 
     @staticmethod
+    def album_cue_sheet(client, *words, album: str = None, gap: str = None, gaps: str = None, out: str = None,
+                        overwrite: bool = None, **host) -> Result:
+        return client.call("album cue-sheet", *words, **given(locals()))
+
+    @staticmethod
     def album_duplicates(client, *words, album: str = None, **host) -> Result:
         return client.call("album duplicates", *words, **given(locals()))
 
@@ -820,6 +825,11 @@ class api:
         return client.call("album stage", *words, **given(locals()))
 
     @staticmethod
+    def album_transition(client, *words, album: str = None, from_: str = None, gap: str = None, head: str = None,
+                         out: str = None, overwrite: bool = None, tail: str = None, wav: bool = None, **host) -> Result:
+        return client.call("album transition", *words, **given(locals()))
+
+    @staticmethod
     def analyze(client, *words, all: bool = None, branch: str = None, composite: bool = None, engine_mode: str = None,
                 groove: str = None, humanize: str = None, mgl: str = None, revision: str = None, seeds: str = None,
                 weights: str = None, **host) -> Result:
@@ -859,8 +869,8 @@ class api:
 
     @staticmethod
     def auto_album(client, *words, album_brief: str = None, album_patience: int = None, budget: str = None,
-                   guard: str = None, passes: int = None, provider: str = None, scripts: str = None, stop: str = None,
-                   **host) -> Result:
+                   guard: str = None, guard_pad_bass: bool = None, passes: int = None, provider: str = None,
+                   scripts: str = None, stop: str = None, **host) -> Result:
         return client.call("auto album", *words, **given(locals()))
 
     @staticmethod
@@ -882,8 +892,8 @@ class api:
 
     @staticmethod
     def auto_run(client, *words, arm: str = None, brief: str = None, budget: str = None, continue_run: int = None,
-                 mock_script: str = None, n: int = None, novelty_guard: str = None, plan: str = None,
-                 provider: str = None, stop: str = None, **host) -> Result:
+                 guard_pad_bass: bool = None, mock_script: str = None, n: int = None, novelty_guard: str = None,
+                 plan: str = None, provider: str = None, stop: str = None, **host) -> Result:
         return client.call("auto run", *words, **given(locals()))
 
     @staticmethod
@@ -1030,7 +1040,7 @@ class api:
 
     @staticmethod
     def critique_check(client, *words, branch: str = None, critique: str = None, facts: str = None,
-                       facts_song: str = None, **host) -> Result:
+                       facts_song: str = None, sources: bool = None, tool_results: str = None, **host) -> Result:
         return client.call("critique check", *words, **given(locals()))
 
     @staticmethod
@@ -1049,6 +1059,10 @@ class api:
     @staticmethod
     def critique_list(client, *words, critic: str = None, **host) -> Result:
         return client.call("critique list", *words, **given(locals()))
+
+    @staticmethod
+    def critique_rates(client, *words, facts: str = None, labelled: str = None, **host) -> Result:
+        return client.call("critique rates", *words, **given(locals()))
 
     @staticmethod
     def critique_run(client, *words, branch: str = None, critic: str = None, endpoint: str = None, model: str = None,
@@ -1281,7 +1295,8 @@ class api:
         return client.call("mgl grammar", *words, **given(locals()))
 
     @staticmethod
-    def mgl_repair(client, *words, info: str = None, mgl: str = None, provider: str = None, **host) -> Result:
+    def mgl_repair(client, *words, counterexamples: bool = None, info: str = None, mgl: str = None,
+                   provider: str = None, **host) -> Result:
         return client.call("mgl repair", *words, **given(locals()))
 
     @staticmethod
@@ -1430,8 +1445,8 @@ class api:
         return client.call("run", *words, **given(locals()))
 
     @staticmethod
-    def screen(client, *words, branch: str = None, mode: str = None, references: str = None, threshold: str = None,
-               **host) -> Result:
+    def screen(client, *words, alerts: bool = None, branch: str = None, mode: str = None, references: str = None,
+               threshold: str = None, **host) -> Result:
         return client.call("screen", *words, **given(locals()))
 
     @staticmethod
@@ -1475,6 +1490,10 @@ class api:
     def song_lineage(client, *words, bars: str = None, branch: str = None, notes: bool = None, revision: str = None,
                      track: str = None, **host) -> Result:
         return client.call("song lineage", *words, **given(locals()))
+
+    @staticmethod
+    def song_replay(client, *words, branch: str = None, **host) -> Result:
+        return client.call("song replay", *words, **given(locals()))
 
     @staticmethod
     def song_sections(client, *words, branch: str = None, **host) -> Result:
@@ -1549,8 +1568,8 @@ class api:
         return client.call("stats validate", *words, **given(locals()))
 
     @staticmethod
-    def theory_check(client, *words, branch: str = None, humanize: str = None, notes: str = None, rules: str = None,
-                     **host) -> Result:
+    def theory_check(client, *words, branch: str = None, details: bool = None, humanize: str = None, notes: str = None,
+                     rules: str = None, style: str = None, **host) -> Result:
         return client.call("theory check", *words, **given(locals()))
 
     @staticmethod
@@ -1579,8 +1598,9 @@ class api:
         return client.call("theory fixtures write-manifest", *words, **given(locals()))
 
     @staticmethod
-    def theory_key(client, *words, bass_weight: str = None, batch: bool = None, branch: str = None,
-                   estimator: str = None, inputs: str = None, mode: str = None, profile: str = None, **host) -> Result:
+    def theory_key(client, *words, bars: str = None, bass_weight: str = None, batch: bool = None, branch: str = None,
+                   estimator: str = None, inputs: str = None, mode: str = None, profile: str = None,
+                   sections: bool = None, **host) -> Result:
         return client.call("theory key", *words, **given(locals()))
 
     @staticmethod

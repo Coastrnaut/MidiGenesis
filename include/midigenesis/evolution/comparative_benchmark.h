@@ -83,13 +83,13 @@ Status validateConfig(const BenchConfig& c);          // bench.bad_config
 
 // MG-1255: one plan answer of a model-arm cell checked by the strict compile (the first answer, then each repair answer;
 // tool calls inside one answer are not turns). Errors only: formatted lines as in Cell::error, at most
-// kMaxTurnDiagnostics, plus the count before that cap. Never the prompt, the plan text or the answer.
-inline constexpr std::size_t kMaxTurnDiagnostics = 100;
+// MG-3103: every error, so the list length equals the count (no cut; the MGL reader's own bound and its "too many
+// diagnostics" line still apply). Never the prompt, the plan text or the answer.
 struct TurnRecord {
     int turn = 0;                          // 1-based
     std::string kind;                      // "first" | "repair"
     bool accepted = false;                 // yes/no: this plan answer passed its checks (Cell::accepted is a count)
-    std::vector<std::string> diagnostics;  // <= kMaxTurnDiagnostics
+    std::vector<std::string> diagnostics;  // every error (MG-3103); size() == diagnosticCount
     int diagnosticCount = 0;
     bool operator==(const TurnRecord&) const = default;
 };
@@ -149,6 +149,9 @@ struct BenchReport {
     Json realRun;                                      // metadata of a real-model run (null for offline-only reports)
 };
 
+// MG-2939: the A2 realisation of a plan (ai::planToJson, mgl::migrateJson, mgl::fromJson, mgl::compile with the seed and
+// no engine fallback), the exact path arms A1 and A2 take after planning. Error: bench.generation_failed.
+Result<Composition> realisePlanThroughMgl(const ai::SongPlan& plan, std::uint64_t seed);
 // Generates one arm for one prompt and seed and fills the cell (no comparison). bench.unknown_arm for other arms.
 Result<Composition> generateArm(const std::string& arm, const Prompt& p, std::uint64_t seed, const BenchConfig& c, Cell* cell = nullptr);
 // Errors: bench.bad_config, bench.cancelled. Failed generations are recorded as failed cells, not errors.
@@ -193,6 +196,13 @@ void refineToA4(Composition piece, const Prompt& p, std::uint64_t seed, const Be
 Json reportToJson(const BenchReport& r);              // deterministic: no wall time
 Json timingToJson(const BenchReport& r);              // wall time per arm (machine-dependent)
 // Rebuilds config and cells from a report JSON and recomputes comparisons and family; bench.bad_report.
+// MG-3103: what is wrong with a cell's turns, one line per broken rule ("cell <arm> <prompt> seed <n> turn <k>: ...");
+// empty for a cell without turns. Rules: the list length equals the count; turns are numbered 1, 2, ...; turn 1 is
+// "first", later turns are "repair"; only the last turn may be accepted; a turn that is not accepted has at least one
+// diagnostic and an accepted turn has none.
+std::vector<std::string> turnRecordDefects(const Cell& c);
+// Reads a report written by reportToJson. Errors: bench.bad_report; bench.turns_incomplete (MG-3103: a cell whose turns
+// break a rule of turnRecordDefects; the message is the first defect).
 Result<BenchReport> reportFromJson(const Json& j);
 
 }  // namespace mg::bench

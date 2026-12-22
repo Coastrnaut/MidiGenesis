@@ -236,7 +236,7 @@ ComposerWorkbench::ComposerWorkbench(StudioDocument* doc, qt::TransportService* 
 
 bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
     const QString base = doc_->revisionToken();  // MG-328: the compile is prepared against this version
-    auto r = wb::loadPlan(text.toStdString(), seed, &doc_->comp(), doc_->padBassGuard());
+    auto r = wb::loadPlan(text.toStdString(), seed, &doc_->comp(), doc_->stepGuard());
     QStringList lines;
     for (const auto& d : r.diagnostics) lines << qs(mgl::formatDiagnostic(d));
     for (const auto& repair : r.padBassRepairs) lines << qs(gen::padBassRepairText(repair));  // MG-1544

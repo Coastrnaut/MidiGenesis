@@ -112,11 +112,25 @@ inline constexpr std::size_t kMaxPlanLintTextBytes = 12288;
 // Local reasoning default of the plan stage: low effort (research R4: pilot P1a F-P1-3 measured 94% of local output as
 // reasoning; register S1126 documents low as a supported level and `reasoning_effort` is the OpenAI-compatible field).
 inline constexpr const char* kDefaultPlanReasoning = "low";
+// MG-3836: the version of options that name none (kPlanPromptVersionKit). Requests of an experiment arm or a record name
+// their version and never read this. The switch is for tests only: it replaces the default while it lives.
+int defaultPlanPromptVersion();
+class ScopedPlanPromptDefaultForTests {
+public:
+    explicit ScopedPlanPromptDefaultForTests(int version);
+    ~ScopedPlanPromptDefaultForTests();
+    ScopedPlanPromptDefaultForTests(const ScopedPlanPromptDefaultForTests&) = delete;
+    ScopedPlanPromptDefaultForTests& operator=(const ScopedPlanPromptDefaultForTests&) = delete;
+
+private:
+    int before_;
+};
 struct PlanPromptOptions {
-    int version = kPlanPromptVersionKit;   // 1 = MG-593, 2 = kit, 3 = kit + songwriter guide (MG-628), 4 = kit + ranges (MG-3793), 5 to 7 = 2 to 4 with VOICING right (MG-3829)
+    int version = defaultPlanPromptVersion();   // 1 = MG-593, 2 = kit, 3 = kit + songwriter guide (MG-628), 4 = kit + ranges (MG-3793), 5 to 7 = 2 to 4 with VOICING right (MG-3829)
     bool enforceKit = false;               // plan.kit.* findings send the reply back (default: advisories only)
     std::string reasoning = kDefaultPlanReasoning;  // ai::StructuredRequest::reasoning ("" = model default)
     bool lessons = false;  // MG-1975: add the advisory plan.lessons v1 block to the system text (not v1)
+    bool counterexamples = false;  // MG-2708: end a repair turn with the typed counterexamples and the statements to keep (not v1)
 };
 struct PlanCheckOptions {
     bool lintErrorsRefuse = false;  // MG-619 lint errors become refusal reasons (the planner sets this for model replies)

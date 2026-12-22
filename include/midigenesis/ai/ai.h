@@ -87,7 +87,9 @@ std::string engineRepairHint(const Json& plan, const EngineCatalog& catalog);
 // using <key> (default of preset <id>)" when the prompt names none (never a silent default).
 // MG-064 tempo fix (RP-164 X8): tempoNote likewise announces the tempo: the stated tempo, or "tempo not stated; using
 // <n> BPM (default of preset <id>)".
-struct FallbackReport { bool usedProvider = false; std::string note; RetryReport retries; std::string presetNote; std::string keyNote; std::string tempoNote; };
+// MG-2207: unsupportedNote names the prompt words the algorithmic planner ignored (unsupportedWordsNotice below); empty
+// when every word was read or common, and when a model made the plan.
+struct FallbackReport { bool usedProvider = false; std::string note; RetryReport retries; std::string presetNote; std::string keyNote; std::string tempoNote; std::string unsupportedNote; };
 struct ConstraintSet;
 Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& prompt, int maxAttempts, std::uint64_t seed, FallbackReport* report = nullptr);
 
@@ -102,7 +104,9 @@ Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& pro
 //   bare tonic: a note with no mode word is a MAJOR key ("in E", "in C", "in B-flat").
 // Context rule for short forms and bare tonics (avoids false positives such as the article in "in a dark mood"): the
 // note letter is written as a capital and the previous word is "in", "key" or "key of" ("in E", "in Em", "key of A",
-// "key: F#"); a lowercase letter or any other previous word is not a key.
+// "key: F#"); a lowercase letter or any other previous word is not a key, except (MG-2603) a lowercase letter with a
+// joined accidental after the same words: "in e-flat", "key of a-sharp", "in f#", "in b♭" are bare-tonic major keys
+// ("in eb", "in a flat field" and "in g" stay unread).
 // Round1 keeps the historical regex (full mode word required, no hyphen); the MG-286 comparative benchmark pins it so
 // its committed report stays reproducible. Every key Round1 finds, Current finds identically (tested).
 enum class PromptKeyGrammar { Round1, Current };
@@ -147,6 +151,12 @@ struct TempoResolution {
     std::string matched;  // the prompt text that stated the tempo ("" when none)
     bool range = false;   // the tempo is the midpoint of a stated range
     double quartersPerBeat = 1;  // MG-1408: not 1 when the number was converted from another note value
+    // MG-2603: set by applyTempoWords when a tempo word, not a number, gave the tempo: the word, its kind (slow, fast,
+    // moderate) and the preset whose band it read; otherWords are later tempo words, unusedWord a tempo word that a
+    // stated tempo overrode.
+    std::string word, wordKind, wordPreset;
+    std::vector<std::string> otherWords;
+    std::string unusedWord;
 };
 struct ConstraintSet {
     std::optional<std::string> genre;
@@ -158,6 +168,7 @@ struct ConstraintSet {
     std::optional<KeySignature> key;
     std::optional<double> durationSeconds;
     std::optional<std::pair<int, int>> meter;
+    std::string durationText, meterText;  // MG-2603: the prompt text that stated the length and the metre ("" when none)
     std::vector<TrackRole> instruments;
     std::optional<std::string> mood;
     double creativity = 0.5;   // 0 conservative .. 1 adventurous
@@ -179,6 +190,30 @@ std::string keyAnnouncement(const ConstraintSet& c, const KeySignature& used, co
 // "prompt tempo: accelerando 120 to 128 BPM (stated "120 to 128 bpm")" (MG-2550: tempoEnd is the plan's end tempo) or
 // "notice: tempo not stated; using 128 BPM (default of preset progressive_trance)".
 std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::string& preset, std::optional<double> tempoEnd = std::nullopt);
+// MG-2207: the prompt's words that the compiler above does not support, each once (ASCII case ignored), as first written,
+// in prompt order. A word is a run of letters, digits and bytes >= 0x80, joined by '-', '\'', '.' or '/' between two
+// of them, with a '#' after a letter kept ("F#"). It is unsupported when the compile result reads the same without it
+// (the word blanked with 'x', so its neighbours keep their places) and the word alone reads the same as an empty
+// prompt, unless it is a common word ("a", "the", "with", "song", "bpm", ...) or a word of the matched genre phrase.
+// The reading compared is everything the planner uses: genre and its resolution, tempo with its resolution, key,
+// length, metre, instruments, mood, creativity, complexity and the conflicts. Prompts over kUnsupportedWordLimit words
+// are not checked (empty list; the notice says so).
+inline constexpr std::size_t kUnsupportedWordLimit = 2000;
+std::vector<std::string> unsupportedPromptWords(const std::string& prompt);
+// The notice beside the plan: "" when no word is unsupported, otherwise
+// "notice: unsupported words ignored: \"fast\", \"808\"", or for an over-long prompt
+// "notice: prompt too long to check for unsupported words".
+std::string unsupportedWordsNotice(const std::string& prompt);
+// MG-2603 tempo words (whole words, any case; "very" is not read):
+//   slow:     slow, slowly, laid-back, laid back, largo, adagio          -> the low end of the preset's tempo band
+//   fast:     fast, quick, uptempo, up-tempo, upbeat, allegro, presto    -> the high end
+//   moderate: moderate, mid-tempo, midtempo, medium tempo, moderato, andante -> the preset's default tempo
+struct TempoWord { std::string word, kind; std::size_t offset = 0; };
+std::vector<TempoWord> tempoWordsInPrompt(const std::string& prompt);
+// When c states no tempo, the first tempo word sets c.tempo from the band of c's preset (the matched genre, else the
+// fallback preset) and c.tempoResolution records it; with a stated tempo the first word is kept as unusedWord. Used by
+// `midigenesis generate --prompt` only; compilePrompt itself never reads tempo words.
+void applyTempoWords(ConstraintSet& c, const std::string& prompt);
 
 // ---------------- MG-065 hierarchical planner ----------------
 // The instrument words that a prompt and `generate --instruments` know, with their parts ("flute" -> Winds).

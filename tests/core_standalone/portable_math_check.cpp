@@ -109,6 +109,47 @@ void referenceChecks(const std::string& fixtureDir) {
                 maxTrig, pmath::kTrigMaxAbsError, maxLogRel, pmath::kLogMaxRelError);
 }
 
+// MG-3786: exp, exp2 and pow against reference_exp.txt, special values, exact cases and a pinned grid.
+const char* const kGoldenExpGrid = "5df5e460bc6a86e3";
+const char* const kGoldenPowGrid = "88d3893b14da2fcb";
+void exponentials(const std::string& fixtureDir) {
+    std::ifstream f(fixtureDir + "/portable_math/reference_exp.txt", std::ios::binary);
+    std::string line;
+    int n = 0;
+    double worstExp = 0, worstPow = 0;
+    while (std::getline(f, line)) {
+        if (line.empty() || line[0] == '#') continue;
+        std::istringstream in(line);
+        std::string fn, word;
+        in >> fn;
+        std::vector<double> v;
+        while (in >> word) v.push_back(std::strtod(word.c_str(), nullptr));
+        ++n;
+        const double got = fn == "exp" ? pmath::exp(v[0]) : fn == "exp2" ? pmath::exp2(v[0]) : pmath::pow(v[0], v[1]);
+        const double rel = std::abs(got - v.back()) / std::abs(v.back());
+        (fn == "exp" ? worstExp : worstPow) = std::max(fn == "exp" ? worstExp : worstPow, rel);
+        check(rel <= (fn == "exp" ? pmath::kExpMaxRelError : pmath::kPowMaxRelError), line + ": relative error " + std::to_string(rel * 1e16) + "e-16");
+    }
+    check(n == 60, "60 reference values (got " + std::to_string(n) + ")");
+    std::printf("reference: max exp relative error %.3g (bound %.3g), max exp2/pow relative error %.3g (bound %.3g)\n", worstExp,
+                pmath::kExpMaxRelError, worstPow, pmath::kPowMaxRelError);
+    const double inf = std::numeric_limits<double>::infinity(), nan = std::numeric_limits<double>::quiet_NaN();
+    check(pmath::exp(0.0) == 1.0 && pmath::exp(inf) == inf && pmath::exp(-inf) == 0.0 && std::isnan(pmath::exp(nan)) && pmath::exp(710.0) == inf &&
+              pmath::exp(-746.0) == 0.0 && pmath::exp(-745.0) > 0.0, "exp special values");
+    bool whole = true;
+    for (int e = -1074; e <= 1023; ++e) whole = whole && pmath::exp2(e) == std::ldexp(1.0, e);
+    check(whole && pmath::exp2(1024.0) == inf && pmath::exp2(-1e9) == 0.0 && std::isnan(pmath::exp2(nan)), "exp2 of whole numbers is exact");
+    check(pmath::pow(-3.0, 3.0) == -27.0 && pmath::pow(1.1, 2.0) == 1.1 * 1.1 && pmath::pow(2.0, -2.0) == 0.25 && pmath::pow(nan, 0.0) == 1.0 &&
+              pmath::pow(0.0, 0.5) == 0.0 && pmath::pow(0.0, -0.5) == inf && pmath::pow(0.0, -2.0) == inf && std::isnan(pmath::pow(-2.0, 0.5)) &&
+              pmath::pow(-1.0, 1001.0) == -1.0 && pmath::pow(-1.0, 1e300) == 1.0 && pmath::pow(-1.01, 101.0) < 0 && std::isnan(pmath::pow(2.0, nan)),
+          "pow special and exact values");
+    Fnv e, p;
+    for (int k = -32768; k < 32768; ++k) e.add(pmath::exp(k / 64.0)), e.add(pmath::exp2(k / 512.0));
+    for (int k = 1; k <= 32768; ++k) p.add(pmath::pow(k / 32768.0, -1.0 / 1.5)), p.add(pmath::pow(k / 100.0, (k % 129) - 64));
+    std::printf("golden exp grid: %s\ngolden pow grid: %s\n", e.hex().c_str(), p.hex().c_str());
+    check(e.hex() == kGoldenExpGrid && p.hex() == kGoldenPowGrid, "exp and pow grids");
+}
+
 void specialValues() {
     const double inf = std::numeric_limits<double>::infinity(), nan = std::numeric_limits<double>::quiet_NaN();
     check(std::isnan(pmath::sin(inf)) && std::isnan(pmath::cos(-inf)) && std::isnan(pmath::sin(nan)), "sin/cos of inf/NaN is NaN");
@@ -201,6 +242,7 @@ MG_TEST_MAIN_ARGS(portable_math_check, int argc, char** argv) {
         return 2;
     }
     referenceChecks(argv[1]);
+    exponentials(argv[1]);
     specialValues();
     goldens();
     strategyGoldens();

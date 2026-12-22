@@ -37,10 +37,10 @@ AgentFindingsPanel::AgentFindingsPanel(ws::WorkspaceService& song, orch::Session
     setObjectName("agentFindingsPanel");
     setAccessibleName(tr("Role findings"));
     auto* root = new QVBoxLayout(this);
-    table_ = new QTableWidget(0, 5, this);
+    table_ = new QTableWidget(0, 6, this);
     table_->setObjectName("agentFindingsTable");
     table_->setAccessibleName(tr("Findings; press Enter to go to the bars and notes of the current finding"));
-    table_->setHorizontalHeaderLabels({tr("Severity"), tr("Role"), tr("Where"), tr("Explanation"), tr("Source")});
+    table_->setHorizontalHeaderLabels({tr("Severity"), tr("Support"), tr("Role"), tr("Where"), tr("Explanation"), tr("Source")});
     table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table_->setSelectionBehavior(QAbstractItemView::SelectRows);
     table_->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -96,10 +96,11 @@ bool AgentFindingsPanel::showSession(const QString& sessionId) {
         const int r = table_->rowCount();
         table_->insertRow(r);
         table_->setItem(r, 0, new QTableWidgetItem(severityCell(f)));
-        table_->setItem(r, 1, new QTableWidgetItem(q(f.role)));
-        table_->setItem(r, 2, new QTableWidgetItem(q(f.where())));
-        table_->setItem(r, 3, new QTableWidgetItem(q(f.explanation)));
-        table_->setItem(r, 4, new QTableWidgetItem(sourceCell(f.source)));
+        table_->setItem(r, 1, new QTableWidgetItem(q(f.supportText())));  // MG-2243
+        table_->setItem(r, 2, new QTableWidgetItem(q(f.role)));
+        table_->setItem(r, 3, new QTableWidgetItem(q(f.where())));
+        table_->setItem(r, 4, new QTableWidgetItem(q(f.explanation)));
+        table_->setItem(r, 5, new QTableWidgetItem(sourceCell(f.source)));
     }
     text_->setPlainText(q(view_.text()));
     QString s = view_.findings.empty() ? tr("No findings were recorded for this session.")
@@ -114,13 +115,18 @@ void AgentFindingsPanel::showCaveats(int row) {
         caveats_->clear();
         return;
     }
-    QStringList lines;
+    QStringList lines{q(view_.findings[static_cast<std::size_t>(row)].sourceText())};  // MG-2705
     for (const auto& c : view_.findings[static_cast<std::size_t>(row)].caveats) lines << q(c);
     caveats_->setPlainText(lines.join("\n"));
 }
 
 bool AgentFindingsPanel::activateRow(int row) {
     if (row < 0 || row >= static_cast<int>(view_.findings.size())) return false;
+    if (view_.findings[static_cast<std::size_t>(row)].target.wholeSong) {  // MG-2243: nothing to jump to
+        hasTarget_ = false;
+        status_->setText(tr("This finding is about the whole song; the view stays where it is."));
+        return true;
+    }
     last_ = view_.findings[static_cast<std::size_t>(row)].target;
     hasTarget_ = true;
     QList<qint64> notes;

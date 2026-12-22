@@ -12,6 +12,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
@@ -650,6 +651,11 @@ DecompileResult planOfSong(const Composition& c, std::string_view plan) {
     const std::string& digits = seed->second;
     const auto [end, ec] = std::from_chars(digits.data(), digits.data() + digits.size(), o.seed);
     if (ec != std::errc() || end != digits.data() + digits.size()) return r;
+    // MG-1544: the pad and bass guard is part of how the song was made; it is stored with the song, not in the plan.
+    if (const gen::PadBassGuard guard = gen::padBassGuardOf(c); guard.on) {
+        o.guardPadBass = true;
+        o.oneNoteRiff = guard.oneNoteRiff;
+    }
     const auto song = compile(*loaded.document, o);
     if (!song.ok() || toJson(*song.composition).dump() != toJson(c).dump()) return r;  // any edit, also a name or a lock
     for (const auto& t : loaded.document->tracks) r.trackNames.push_back(t.name);

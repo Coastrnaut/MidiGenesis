@@ -4,7 +4,7 @@
 # docs/lab/paper but integrate.py (read-only, the oracle's rule) and nothing under out/ is read. Every test ends with
 # a non-zero exit on failure (no pass pattern alone).
 if(TARGET mg_evidence)
-    foreach(_mg_case keys recount claims privacy)
+    foreach(_mg_case keys recount claims privacy report)
         add_test(NAME evidence.r8_sources_${_mg_case}
                  COMMAND ${CMAKE_COMMAND} "-DEVIDENCE=$<TARGET_FILE:mg_evidence>"
                          "-DFIXTURES=${CMAKE_CURRENT_LIST_DIR}/fixtures"

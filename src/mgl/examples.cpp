@@ -109,7 +109,7 @@ PATCH TRACK MELODY BAR 0 { NOTE F4 AT BAR 0 BEAT 4 LENGTH 1/4 }
 namespace {
 
 // MG-3792: the examples above whose plan check or lint warned, corrected with the same id, purpose and teaching point (mostly a
-// missing REGISTER). Only modelReferenceLintClean() shows them: the prompts of plan prompt versions 1..3 keep the text above.
+// missing REGISTER). Only modelReferenceLintClean() shows them: the prompts of plan prompt versions 1..3, 5 and 6 keep the text above.
 const std::vector<ModelExample>& lintCleanReplacements() {
     static const std::vector<ModelExample> v = {
         {"minimal_form", "",

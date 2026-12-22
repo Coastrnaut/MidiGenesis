@@ -35,12 +35,20 @@ public:
     // Text areas move focus on Tab; item views leave on Tab (arrows still move between cells). Idempotent.
     static void normalizeTabKeys(QWidget* root);
 
+    // MG-3837: Alt and an underlined menu letter always open that menu. A control of the window or of one of its docks
+    // (docked or floating, not a dialog) loses an access letter that the menu bar uses; its words, field, spoken name, Tab
+    // place and a shortcut that was set apart from its text stay. Runs when a control is first shown and, for texts set
+    // later, before Alt with a menu letter is looked up.
+    QString menuLetters() const;  // the underlined letters of the menu bar, upper case, today "FEGTNVH"
+    void freeMenuLetters();       // every control now
+
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;  // normalizes widgets polished later
 
 private:
     QMainWindow* window_;
     bool belongsToWindow(const QWidget* w) const;
+    bool sharesMenuBar(const QWidget* w) const;
 };
 
 }  // namespace mg::gui

@@ -8,6 +8,7 @@
 #include <regex>
 #include <set>
 #include <sstream>
+#include <string_view>
 
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/sent_names.h"
@@ -318,6 +319,7 @@ Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& pro
     auto plan = planFromConstraints(c, seed);
     if (plan) rep.keyNote = keyAnnouncement(c, plan.value().key, plan.value().genre);  // MG-064 fix: the key is announced, never a silent default
     if (plan) rep.tempoNote = tempoAnnouncement(c, plan.value().tempo, plan.value().genre, plan.value().tempoEnd);  // MG-064 tempo fix: likewise the tempo
+    if (plan) rep.unsupportedNote = unsupportedWordsNotice(prompt);  // MG-2207: words the planner ignored are named, never silently dropped
     return plan;
 }
 
@@ -412,6 +414,10 @@ std::vector<StatedKey> currentKeys(const std::string& s) {
             }
             if (scale.empty() && shortOk && end < s.size() && s[end] == 'm' && keyWordEnd(s, end + 1)) { scale = "minor"; modeStated = true; stop = end + 1; }
             if (scale.empty() && shortOk && keyWordEnd(s, end) && !joinedWord(s, end)) { scale = "major"; stop = end; }
+            // MG-2603: a lowercase note with a joined accidental ('#', a sign, or "-flat"/"-sharp") after "in", "key" or
+            // "key of" is a bare-tonic major key ("in e-flat", "in f#"); "in eb" and "in a flat" stay unread.
+            if (scale.empty() && !capital && sign != 0 && i + 1 < s.size() && (s[i + 1] == '#' || s[i + 1] == '-' || s[i + 1] == '\xE2') &&
+                keyContext(s, i) && keyWordEnd(s, end) && !joinedWord(s, end)) { scale = "major"; stop = end; }
             if (scale.empty()) continue;
             std::string note(1, static_cast<char>(std::toupper(static_cast<unsigned char>(lc))));
             if (sign > 0) note += "#";
@@ -544,6 +550,19 @@ std::string formatBpm(double bpm) {
 
 std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::string& preset, std::optional<double> tempoEnd) {
     if (!c.tempoResolution.stated || !c.tempo) return "notice: tempo not stated; using " + formatBpm(used) + " BPM (default of preset " + preset + ")";
+    if (!c.tempoResolution.word.empty()) {  // MG-2603: a tempo word read the preset's band
+        auto p = gen::findPreset(c.tempoResolution.wordPreset);
+        const std::string end = c.tempoResolution.wordKind == "slow" ? "the low end" : c.tempoResolution.wordKind == "fast" ? "the high end" : "the default";
+        std::string line = "prompt tempo: " + formatBpm(used) + " BPM (tempo word \"" + c.tempoResolution.word + "\": " + end + " of preset " + c.tempoResolution.wordPreset;
+        if (p) line += ", " + formatBpm(p.value().tempoMin) + "-" + formatBpm(p.value().tempoMax) + " BPM";
+        if (std::abs(used - *c.tempo) > 1e-9) line += ", clamped to 40-200 BPM";
+        line += ")";
+        if (!c.tempoResolution.otherWords.empty()) {
+            line += "; also read and not used:";
+            for (const auto& w : c.tempoResolution.otherWords) line += " \"" + w + "\"";
+        }
+        return line;
+    }
     if (c.tempoStart && c.tempoEnd && tempoEnd && std::abs(*tempoEnd - used) > 1e-9) {  // MG-2550: an accelerando range
         std::string line = "prompt tempo: accelerando " + formatBpm(used) + " to " + formatBpm(*tempoEnd) + " BPM (stated \"" + c.tempoResolution.matched + "\"";
         if (std::abs(used - *c.tempoStart) > 1e-9 || std::abs(*tempoEnd - *c.tempoEnd) > 1e-9) line += ", clamped to 40-200 BPM";
@@ -554,6 +573,46 @@ std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::st
     if (c.tempoResolution.quartersPerBeat != 1) line += ", converted to quarter notes";
     if (std::abs(used - *c.tempo) > 1e-9) line += ", clamped to 40-200 BPM";
     return line + ")";
+}
+
+std::vector<TempoWord> tempoWordsInPrompt(const std::string& prompt) {
+    static const std::pair<const char*, const char*> kWords[] = {
+        {"laid-back", "slow"}, {"laid back", "slow"}, {"slowly", "slow"}, {"slow", "slow"}, {"largo", "slow"}, {"adagio", "slow"},
+        {"up-tempo", "fast"}, {"uptempo", "fast"}, {"upbeat", "fast"}, {"fast", "fast"}, {"quick", "fast"}, {"allegro", "fast"}, {"presto", "fast"},
+        {"mid-tempo", "moderate"}, {"midtempo", "moderate"}, {"medium tempo", "moderate"}, {"moderate", "moderate"}, {"moderato", "moderate"},
+        {"andante", "moderate"}};
+    const std::string s = lower(prompt);
+    std::vector<TempoWord> out;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (i > 0 && (keyWordChar(s[i - 1]) || s[i - 1] == '-')) continue;
+        for (const auto& [w, kind] : kWords) {
+            const std::size_t n = std::char_traits<char>::length(w);
+            if (keyStartsWith(s, i, w) && keyWordEnd(s, i + n) && !joinedWord(s, i + n)) {
+                out.push_back({w, kind, i});
+                i += n - 1;
+                break;
+            }
+        }
+    }
+    return out;
+}
+
+void applyTempoWords(ConstraintSet& c, const std::string& prompt) {
+    const auto words = tempoWordsInPrompt(prompt);
+    if (words.empty()) return;
+    if (c.tempoResolution.stated) { c.tempoResolution.unusedWord = words.front().word; return; }
+    const std::string preset = c.genre.value_or(gen::kPromptFallbackPreset);
+    auto p = gen::findPreset(preset);
+    if (!p) return;
+    const auto& w = words.front();
+    const double bpm = w.kind == "slow" ? p.value().tempoMin : w.kind == "fast" ? p.value().tempoMax : p.value().tempoDefault;
+    c.tempo = bpm;
+    c.explicitChoices.push_back("tempo");
+    c.tempoResolution = {true, w.word, false, 1};
+    c.tempoResolution.word = w.word;
+    c.tempoResolution.wordKind = w.kind;
+    c.tempoResolution.wordPreset = preset;
+    for (std::size_t i = 1; i < words.size(); ++i) c.tempoResolution.otherWords.push_back(words[i].word);
 }
 
 std::vector<StatedKey> statedKeysInPrompt(const std::string& prompt, PromptKeyGrammar grammar) {
@@ -625,10 +684,10 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     }
     else c.keyResolution = {false, "", "key not stated in the prompt"};
     if (keys.size() > 1) c.conflicts.push_back("several keys requested; using the first (" + theory::spellPitchClass(keys[0].tonic, false) + " " + keys[0].scale + ")");
-    if (std::regex_search(s, m, std::regex(R"((\d+(?:\.\d+)?)\s*(?:minutes|minute|mins|min)\b)"))) c.durationSeconds = std::stod(m[1]) * 60.0;
-    else if (std::regex_search(s, m, std::regex(R"((\d+)\s*(?:seconds|second|secs|sec)\b)"))) c.durationSeconds = std::stod(m[1]);
-    if (std::regex_search(s, m, std::regex(R"(\b(\d{1,2})\s*/\s*(2|4|8|16)\b)"))) c.meter = std::make_pair(std::stoi(m[1]), std::stoi(m[2]));
-    else if (s.find("waltz") != std::string::npos) c.meter = std::make_pair(3, 4);
+    if (std::regex_search(s, m, std::regex(R"((\d+(?:\.\d+)?)\s*(?:minutes|minute|mins|min)\b)"))) { c.durationSeconds = std::stod(m[1]) * 60.0; c.durationText = m[0]; }
+    else if (std::regex_search(s, m, std::regex(R"((\d+)\s*(?:seconds|second|secs|sec)\b)"))) { c.durationSeconds = std::stod(m[1]); c.durationText = m[0]; }
+    if (std::regex_search(s, m, std::regex(R"(\b(\d{1,2})\s*/\s*(2|4|8|16)\b)"))) { c.meter = std::make_pair(std::stoi(m[1]), std::stoi(m[2])); c.meterText = m[0]; }
+    else if (s.find("waltz") != std::string::npos) { c.meter = std::make_pair(3, 4); c.meterText = "waltz"; }
     for (const auto& [kw, role] : instrumentWords())
         if (s.find(kw) != std::string::npos && std::find(c.instruments.begin(), c.instruments.end(), role) == c.instruments.end()) c.instruments.push_back(role);
     for (const char* mood : {"dark", "bright", "happy", "sad", "calm", "energetic", "melancholic", "uplifting", "tense", "dreamy", "nostalgic", "epic"})
@@ -647,6 +706,96 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     if (c.mood && *c.mood == "calm" && c.tempo && *c.tempo > 150) c.conflicts.push_back("calm mood requested with a fast tempo");
     if (c.tempo && (*c.tempo < 40 || *c.tempo > 200)) c.conflicts.push_back("tempo outside 40-200 BPM");
     return c;
+}
+
+// ---------------- MG-2207 ----------------
+namespace {
+struct PromptWord { std::size_t at = 0, size = 0; };
+
+bool promptWordByte(const std::string& s, std::size_t i) {
+    return i < s.size() && (std::isalnum(static_cast<unsigned char>(s[i])) || static_cast<unsigned char>(s[i]) >= 0x80);
+}
+
+std::vector<PromptWord> promptWords(const std::string& s) {
+    std::vector<PromptWord> out;
+    for (std::size_t i = 0; i < s.size();) {
+        if (!promptWordByte(s, i)) { ++i; continue; }
+        const std::size_t from = i;
+        while (true) {
+            if (promptWordByte(s, i)) { ++i; continue; }
+            if (i < s.size() && std::string_view("-'./").find(s[i]) != std::string_view::npos && i > from && promptWordByte(s, i + 1)) { ++i; continue; }
+            if (i < s.size() && s[i] == '#' && i > from && std::isalpha(static_cast<unsigned char>(s[i - 1]))) { ++i; continue; }
+            break;
+        }
+        out.push_back({from, i - from});
+    }
+    return out;
+}
+
+// Words that ask for nothing by themselves: function words and words that only name a field or the song.
+bool commonPromptWord(const std::string& w) {
+    static const std::set<std::string> words = {
+        "a", "about", "all", "also", "an", "and", "any", "are", "as", "at", "be", "beat", "beats", "bpm", "but", "by", "can",
+        "compose", "composition", "create", "do", "for", "from", "generate", "genre", "give", "has", "have", "i", "in", "into",
+        "is", "it", "its", "key", "length", "let", "like", "long", "make", "me", "meter", "metre", "min", "mins", "minute",
+        "minutes", "mood", "music", "my", "of", "on", "or", "per", "piece", "please", "sec", "second", "seconds", "secs",
+        "signature", "should", "so", "some", "song", "style", "tempo", "that", "the", "then", "this", "time", "to", "track",
+        "tune", "very", "want", "was", "we", "with", "would", "write", "you"};
+    return words.count(w) > 0;
+}
+
+std::string optText(const std::optional<double>& v) { return v ? formatBpm(*v) : std::string("-"); }
+
+// Everything of a compile result that the planner or the announcements use; quoted matched text is left out, because
+// blanking a neighbour may change a quote without changing the plan.
+std::string promptReading(const ConstraintSet& c) {
+    std::ostringstream o;
+    o << "g=" << c.genre.value_or("-") << ";p=" << c.presetResolution.preset << "/" << c.presetResolution.fallback << "/"
+      << c.presetResolution.unmatchedGenre;
+    for (const auto& x : c.presetResolution.alsoMatched) o << "+" << x;
+    for (const auto& x : c.presetResolution.otherUnmatched) o << "~" << x;
+    o << ";t=" << optText(c.tempo) << "/" << optText(c.tempoStart) << "/" << optText(c.tempoEnd) << "/" << c.tempoResolution.stated << "/"
+      << c.tempoResolution.range << "/" << c.tempoResolution.quartersPerBeat;
+    o << ";k=" << (c.key ? describeKey(*c.key) : std::string("-")) << ";d=" << optText(c.durationSeconds);
+    o << ";m=" << (c.meter ? std::to_string(c.meter->first) + "/" + std::to_string(c.meter->second) : std::string("-"));
+    o << ";i=";
+    for (auto r : c.instruments) o << static_cast<int>(r) << ",";
+    o << ";mood=" << c.mood.value_or("-") << ";cr=" << c.creativity << ";cx=" << c.complexity << ";c=";
+    for (const auto& x : c.conflicts) o << x << "|";
+    return o.str();
+}
+}  // namespace
+
+std::vector<std::string> unsupportedPromptWords(const std::string& prompt) {
+    const std::vector<PromptWord> words = promptWords(prompt);
+    if (words.empty() || words.size() > kUnsupportedWordLimit) return {};
+    const ConstraintSet whole = compilePrompt(prompt);
+    const std::string asWritten = promptReading(whole);
+    const std::string nothing = promptReading(compilePrompt(""));
+    std::set<std::string> done;  // common, genre-phrase or already listed words (lower case)
+    for (const auto& w : promptWords(whole.presetResolution.matchedPhrase)) done.insert(lower(whole.presetResolution.matchedPhrase.substr(w.at, w.size)));
+    std::vector<std::string> out;
+    for (const auto& w : words) {
+        const std::string word = prompt.substr(w.at, w.size);
+        const std::string key = lower(word);
+        if (commonPromptWord(key) || done.count(key)) continue;
+        std::string blanked = prompt;
+        blanked.replace(w.at, w.size, w.size, 'x');
+        if (promptReading(compilePrompt(blanked)) != asWritten) continue;  // the word has an effect here
+        if (promptReading(compilePrompt(word)) != nothing) continue;        // the word is read on its own (also elsewhere)
+        done.insert(key);
+        out.push_back(word);
+    }
+    return out;
+}
+
+std::string unsupportedWordsNotice(const std::string& prompt) {
+    if (promptWords(prompt).size() > kUnsupportedWordLimit) return "notice: prompt too long to check for unsupported words";
+    const auto words = unsupportedPromptWords(prompt);
+    if (words.empty()) return "";
+    std::string line = "notice: unsupported words ignored: ";
+    for (std::size_t i = 0; i < words.size(); ++i) line += (i ? ", \"" : "\"") + words[i] + "\"";
+    return line;
 }
 
 // ---------------- MG-065 ----------------

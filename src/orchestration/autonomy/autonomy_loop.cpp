@@ -68,7 +68,7 @@ struct Realised {
     std::string code;  // first error diagnostic when not realised
 };
 
-Realised realise(std::string_view text, std::uint64_t seed) {
+Realised realise(std::string_view text, std::uint64_t seed, const gen::PadBassGuard& guard) {
     Realised r;
     auto parsed = mgl::parseText(text);
     if (!parsed.ok()) {
@@ -86,6 +86,8 @@ Realised realise(std::string_view text, std::uint64_t seed) {
     }
     mgl::CompileOptions co;
     co.seed = seed;
+    co.guardPadBass = guard.on;  // MG-1544
+    co.oneNoteRiff = guard.oneNoteRiff;
     auto compiled = mgl::compile(*parsed.document, co);
     if (!compiled.ok()) {
         r.code = firstErrorCode(compiled.diagnostics);
@@ -651,7 +653,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
             }
         }
     }
-    Realised first = realise(planText, o.seed);
+    Realised first = realise(planText, o.seed, {o.guardPadBass, {}});
     {
         LoopStep& s = addStep(0, "realise");
         s.seed = o.seed;
@@ -726,7 +728,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
                 s.code = (r == 1 ? "not_admitted:" : "no_candidate:") + code;
                 return finish(i, r == 1 ? "not_admitted" : "no_candidate", s.code);
             }
-            Realised rr = realise(text, seed);
+            Realised rr = realise(text, seed, gen::padBassGuardOf(current.project.score));
             if (rr.project) cand = std::move(rr.project);
             else repairStep.code = "plan_malformed:" + rr.code;
         } else {

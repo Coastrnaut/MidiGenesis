@@ -1309,7 +1309,7 @@ void StudioShell::consolidateDocks() {
                 if (auto* dock = qobject_cast<QDockWidget*>(composer->parentWidget() ? composer->parentWidget()->parentWidget() : nullptr)) dock->show();
                 composer->setCurrentWidget(verbsHost);
                 auto* pe = verbs->proofE();
-                pe->setPadBassGuard([this] { return w_->document()->padBassGuard(); });  // MG-1544
+                pe->setPadBassGuard([this] { return w_->document()->newSongGuard(); });  // MG-1544
                 pe->setSentence(sentence);
                 if (!pe->editor()->hasBrief() || !write) (void)pe->localBrief();
                 if (write) (void)pe->write();

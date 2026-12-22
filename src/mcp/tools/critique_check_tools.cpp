@@ -10,6 +10,7 @@
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/orchestration/critique_check_guard.h"
+#include "midigenesis/orchestration/critique_evidence.h"
 #include "midigenesis/orchestration/independent_critic.h"
 #include "midigenesis/workspace/service.h"
 #include "tool_support.h"
@@ -58,6 +59,12 @@ ToolOutcome critiqueSupport(const Json& a, ToolContext& ctx) {
     Json r = orch::critiqueCheckJson(check, text);
     r["facts_source"] = source;
     r["basis"] = "support of statements by measured facts; not musical judgement";
+    if (a["sources"].asBool(false)) r["sources"] = orch::critiqueSourcesJson(orch::critiqueSources(check, facts));  // MG-2705
+    if (a.contains("tool_results")) {
+        auto ids = orch::resultIdsFromJson(a["tool_results"]);
+        if (!ids.ok()) return fail("mcp.critique.bad_tool_results", ids.error().message, "/tool_results");
+        r["citations"] = orch::critiqueCitationsJson(orch::critiqueCitations(check, ids.value()));
+    }
     return ok(std::move(r));
 }
 
@@ -84,6 +91,8 @@ void registerCritiqueCheckTools(ToolRegistry& r) {
                 "sections":{"type":"array","maxItems":512,"items":{"type":"object","additionalProperties":false,"required":["id","start_bar","end_bar"],"properties":{
                   "id":{"type":"string","maxLength":64},"name":{"type":"string","maxLength":128},"kind":{"type":"string","maxLength":64},
                   "label":{"type":"string","maxLength":128},"start_bar":{"type":"integer","minimum":0},"end_bar":{"type":"integer","minimum":0}}}}}},
+              "sources":{"type":"boolean","description":"also return the fact, value and bars behind each label"},
+              "tool_results":{"type":"array","maxItems":4096,"items":{"type":"string","minLength":1,"maxLength":128},"description":"recorded tool-result ids; also count the statements citing them"},
               "session_id":{"type":"string","minLength":1,"maxLength":128,"description":"workspace session (when facts are measured from a project)"},
               "project_id":{"type":"string","minLength":1,"maxLength":128,"description":"opened project whose score gives the facts"},
               "candidate_id":{"type":"string","minLength":1,"maxLength":128,"description":"candidate of that project instead of its current version"}}})J"),
@@ -92,7 +101,7 @@ void registerCritiqueCheckTools(ToolRegistry& r) {
               "counts":{"type":"object","required":["supported","contradicted","unsupported","not_checkable","total"],"properties":{
                 "supported":{"type":"integer"},"contradicted":{"type":"integer"},"unsupported":{"type":"integer"},"not_checkable":{"type":"integer"},"total":{"type":"integer"}}},
               "statements":{"type":"array","items":{"type":"object"}},"matches":{"type":"array","items":{"type":"object"}},
-              "marked":{"type":"string"},"facts_source":{"type":"string","enum":["file","song"]},"basis":{"type":"string"}}})J"),
+              "marked":{"type":"string"},"sources":{"type":"object"},"citations":{"type":"object"},"facts_source":{"type":"string","enum":["file","song"]},"basis":{"type":"string"}}})J"),
             {"score.read"}, SideEffect::ReadOnly, critiqueSupport);
 }
 

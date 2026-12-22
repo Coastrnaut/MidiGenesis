@@ -389,6 +389,13 @@ add_test(NAME governance.gate_build_manifest
                  -P "${CMAKE_CURRENT_LIST_DIR}/gate_build_manifest_test.cmake")
 set_tests_properties(governance.gate_build_manifest PROPERTIES TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "gate_build_manifest: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
+# MG-1285: in worktree mode the pinned commit's own gate.cmake runs, once, and the manifest names its hash. Planted
+# miniature repositories with their own worktree and token folder only.
+add_test(NAME governance.gate_pinned_script
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/gate_pinned_script"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/gate_pinned_script_test.cmake")
+set_tests_properties(governance.gate_pinned_script PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "gate_pinned_script: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
 # Gate step logs are committed evidence: cmake/gate.cmake redacts the home folder to %USERPROFILE% (lead chore 2026-12-05,
 # after gate AQ's configure logs carried it).
 add_test(NAME governance.r6_gate_redact_home

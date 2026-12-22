@@ -136,7 +136,7 @@ if(DEFINED MIN_STDERR_LINES AND _nerr LESS MIN_STDERR_LINES)
 endif()
 
 # ---- MG-651 structural golden (RP-170 P1) ----
-# Masking: "version":"<VERSION>" -> @VERSION@; with HEADER_DIR the header constants kModelReferenceSha256 and
+# Masking: "version":"<VERSION>" -> @VERSION@; with HEADER_DIR the header constants kModelReferenceLintCleanSha256 and
 # kMglSchemaSha256 (read here, at test time) -> @MODEL_REF_SHA@ / @SCHEMA_SHA@. A tools/list reply (result.tools is an
 # array) is a tools line: its array becomes "@TOOLS@" (compared as a JSON value) and every tool is compared through the
 # shared catalogue TOOLS_CATALOG, one "<name> <digest>" line per tool, sorted; digest = SHA-256 of the tool as CMake
@@ -178,7 +178,7 @@ endfunction()
 set(_model_ref "")
 set(_schema_sha "")
 if(DEFINED HEADER_DIR AND NOT HEADER_DIR STREQUAL "")
-    _mg_header_const("${HEADER_DIR}/midigenesis/mgl/examples.h" kModelReferenceSha256 _model_ref)
+    _mg_header_const("${HEADER_DIR}/midigenesis/mgl/examples.h" kModelReferenceLintCleanSha256 _model_ref)
     _mg_header_const("${HEADER_DIR}/midigenesis/mgl/schema.h" kMglSchemaSha256 _schema_sha)
 endif()
 set(_tools_lines 0)

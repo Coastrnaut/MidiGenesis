@@ -40,13 +40,13 @@ struct ModelExample {
 // 0754d6c2b61fcc17e33ab0293bfecca5a1f11c7388b01a9a018c877e38d37dce (schema revision 9 text).
 inline constexpr const char* kModelReferenceSha256 = "fa8d3bb754673c326373dd06a386cfddd15bdeed1383cbd42e626d2ac6b0fda4";
 
-// Frozen for the prompt bytes of plan prompt versions 1..3 and the MCP guide: some of these examples have known plan-check or lint
+// The older reference, kept for the prompt bytes of plan prompt versions 1..3, 5 and 6 only (MG-3809): some of these examples have known plan-check or lint
 // warnings, listed one by one in tests/mgl/guide_examples_lint_check.cpp (MG-3792).
 const std::vector<ModelExample>& modelExamples();
 std::string modelReference();
 
-// MG-3792: the same reference (rules unchanged) with every example clean under the plan check and the lint. Plan prompt version 4
-// (MG-3793) embeds it.
+// MG-3792: the same reference (rules unchanged) with every example clean under the plan check and the lint. It is the text people and
+// MCP clients get (`midigenesis mgl examples`, midigenesis://guide/mgl/v1; MG-3809) and plan prompt versions 4 (MG-3793) and 7 embed it.
 // MG-1424: schema revision 9 and its SHA-256 (rules unchanged); replaced
 // 82248c03aac312f630594df9556119ec5d1de2f79db469cb803ec835c6b082ea (schema revision 8 text).
 // MG-3812 and MG-3829: as for kModelReferenceSha256; replaced

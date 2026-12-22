@@ -156,7 +156,8 @@ Result<ArchiveManifest> readArchiveManifest(const std::string& archive, const st
     if (!manifest.ok()) return manifest.error();
     if (manifest->schemaVersion < 1 || manifest->schemaVersion > kSchemaVersion)
         return R::fail("ws.restore.schema", "the archive was written by a newer MidiGenesis (workspace schema " +
-                                                std::to_string(manifest->schemaVersion) + "); nothing was imported");
+                                                std::to_string(manifest->schemaVersion) + "; this program reads up to " + std::to_string(kSchemaVersion) +
+                                                "); nothing was imported");
     std::map<std::string, std::uint64_t> listed;
     for (const auto& r : manifest->entries) listed[r.name] = r.bytes;
     if (listed.size() + 1 != entries.size()) return R::fail("ws.archive.entries", "the archive and its manifest list different entries");

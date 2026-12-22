@@ -111,7 +111,7 @@ void TestMcpResources::resourcesEqualLibrary() {
     for (std::size_t i = 0; i < 4; ++i) QCOMPARE(list.asArray()[i]["uri"].asString(), std::string(kStaticUris[i]));
     auto read = [&](const char* uri) { return *s.handle(request("resources/read", args({{"uri", Json(uri)}}))); };
     auto text = [&](const char* uri) { return read(uri)["result"]["contents"].asArray()[0]["text"].asString(); };
-    QCOMPARE(text(kStaticUris[0]), mgl::modelReference());
+    QCOMPARE(text(kStaticUris[0]), mgl::modelReferenceLintClean());
     QCOMPARE(text(kStaticUris[1]), mgl::mglSchemaText());
     const Json cat = Json::parse(text(kStaticUris[2])).value();
     const auto reg = gen::GeneratorRegistry::builtin().list();
@@ -196,7 +196,7 @@ void TestMcpResources::promptsListAndGet() {
     QVERIFY(msgs.size() == 2);
     QCOMPARE(msgs[1]["content"]["type"].asString(), std::string("resource"));
     QCOMPARE(msgs[1]["content"]["resource"]["uri"].asString(), std::string(kStaticUris[0]));
-    QCOMPARE(msgs[1]["content"]["resource"]["text"].asString(), mgl::modelReference());
+    QCOMPARE(msgs[1]["content"]["resource"]["text"].asString(), mgl::modelReferenceLintClean());
     const std::string sid = "s_" + std::string(32, 'a'), pid = "p_" + std::string(32, 'b'), cid = "c_" + std::string(32, 'c');
     const Json rv = *s.handle(request("prompts/get", args({{"name", Json("review_candidate")},
         {"arguments", args({{"session_id", Json(sid)}, {"project_id", Json(pid)}, {"candidate_id", Json(cid)}})}})));

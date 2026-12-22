@@ -34,6 +34,10 @@ namespace u = gatetext;
 
 const std::regex kShaRe("^[0-9a-f]{40}$");
 const std::regex kRunRe("^\\d{8}T\\d{6}Z$");
+const std::regex kSha256Re("^[0-9a-f]{64}$");
+// MG-1285: gate runs from this time on must name the gate script that ran (the manifest's build.gate_script_sha256, written
+// by cmake/gate.cmake). Earlier runs were recorded by scripts that did not write it and keep their verdict.
+const char* kScriptHashSince = "20261224T000000Z";
 const std::regex kResultRe("^\\s*\\d+/\\d+\\s+Test\\s+#(\\d+):\\s+(\\S+)\\s+\\.*\\**\\s*(.+?)\\s+[\\d.]+\\s+sec\\s*$");
 const std::regex kSummaryRe("(\\d+)% tests passed,?\\s*(?:(\\d+) tests? failed )?out of (\\d+)");
 const std::regex kBadRe("^\\s*\\d+/\\d+\\s+Test\\s+#\\d+:.*(?:\\*\\*\\*|\\bNot Run\\b|\\bDisabled\\b)"
@@ -321,6 +325,15 @@ ManifestResult checkManifest(const fs::path& root, const fs::path& mpath, const 
     const Value dirty = mv.isObj() ? mv.get("worktree_dirty") : Value();
     if (!(dirty.isBool() && !dirty.boolean()))
         findings.push_back(rel + ": worktree_dirty is " + py::repr(dirty) + " (must be false)");
+    const Value build = mv.isObj() ? mv.get("build") : Value();
+    const Value scriptSha = build.isObj() ? build.get("gate_script_sha256") : Value();
+    const std::string runId = mv.isObj() ? strOf(mv.get("run_id", Value::string(""))) : "";
+    if (scriptSha.isNull()) {
+        if (std::regex_match(runId, kRunRe) && runId >= kScriptHashSince)
+            findings.push_back(rel + ": build.gate_script_sha256 is missing (required for runs from " + kScriptHashSince + ")");
+    } else if (!scriptSha.isStr() || !std::regex_match(scriptSha.str(), kSha256Re)) {
+        findings.push_back(rel + ": build.gate_script_sha256 is not a lower-case SHA-256");
+    }
     const Steps steps = stepsOf(mv);
     for (std::size_t i = 0; i < steps.items.size(); ++i) {
         const Value& s = steps.items[i].second;
@@ -831,6 +844,8 @@ std::string retryLog(const std::vector<std::string>& names, const std::string& s
 }
 
 struct Fixture {
+    std::string runId = "20990101T000000Z";
+    std::string scriptSha = std::string(64, 'c');  // MG-1285
     std::vector<std::pair<std::string, std::string>> files;  // step -> log body, in order
     std::map<std::string, std::string> cmds;
     std::string rev, listRev;
@@ -897,12 +912,17 @@ Built buildFixture(const fs::path& root, const Fixture& f) {
     }
     Value m = Value::object();
     m.set("feature", Value::string("MG-999"));
-    m.set("run_id", Value::string("20990101T000000Z"));
+    m.set("run_id", Value::string(f.runId));
     m.set("source_revision", Value::string(f.rev));
     m.set("worktree_dirty", Value::boolean(f.dirty));
     m.set("kind", Value::string("native-windows"));
     if (!f.family.empty()) m.set("preset_family", Value::string(f.family));
     m.set("steps", steps);
+    if (!f.scriptSha.empty()) {
+        Value build = Value::object();
+        build.set("gate_script_sha256", Value::string(f.scriptSha));
+        m.set("build", build);
+    }
     py::writeText(ev / "manifest.json", py::dumps(m));
     std::string lst = "revision: " + f.listRev + "\n[windows-msvc-release]\n";
     for (const auto& n : f.listRel) lst += n + "\n";
@@ -988,6 +1008,12 @@ std::vector<std::pair<std::string, Mutation>> plantedCases() {
         // MG-1202: a manifest naming the Ninja family must have run the Ninja presets; other families are refused.
         {"ninja family, VS commands", [](Fixture& c) { c.family = "windows-msvc-ninja"; }},
         {"unknown preset family", [](Fixture& c) { c.family = "linux-gcc"; }},
+        // MG-1285: a new run names the gate script that ran; a malformed hash is refused at any date.
+        {"new run without the gate script hash", [](Fixture& c) { c.scriptSha.clear(); }},
+        {"malformed gate script hash", [](Fixture& c) {
+             c.runId = "20261201T000000Z";
+             c.scriptSha = std::string(64, 'A');
+         }},
         {"ci failure", [](Fixture& c) { c.ci["run"].set("conclusion", Value::string("failure")); }},
         {"ci other commit", [](Fixture& c) { c.ci["run"].set("headSha", Value::string(std::string(40, 'e'))); }},
         {"ci in progress", [](Fixture& c) { c.ci["run"].set("status", Value::string("in_progress")); }},
@@ -1083,6 +1109,15 @@ int plantedSelfTest(const std::string& head, std::ostream& os, int& caseCount) {
         os << "self-test: fast gate with test-governance refused: " << py::repr(fast["findings"]) << "\n";
         ++failures;
     }
+    // MG-1285: a run from before the rule keeps its verdict without the hash.
+    const Value early = runFixture(head, [](Fixture& c) {
+        c.runId = "20261223T235959Z";
+        c.scriptSha.clear();
+    }, true, true);
+    if (early["findings"].size()) {
+        os << "self-test: earlier run without the gate script hash refused: " << py::repr(early["findings"]) << "\n";
+        ++failures;
+    }
     const Value bare = runFixture(head, nullptr, false, false);
     if (bare["verdict"].str() != "refused") {
         os << "self-test: verification without a ctest -N list or CI passed\n";
@@ -1133,7 +1168,7 @@ void selfTest(Cases& c, const Context&) {
     std::ostringstream sink;
     int count = 0;
     const int failures = plantedSelfTest(head, sink, count);
-    c.expect("planted-table", failures == 0 && count == 31, "planted table: " + sink.str());
+    c.expect("planted-table", failures == 0 && count == 33, "planted table: " + sink.str());
     // Each planted case refuses with the expected reason text.
     const std::vector<std::pair<std::string, std::string>> needles = {
         {"dirty worktree", "worktree_dirty is True (must be false)"},
@@ -1154,6 +1189,8 @@ void selfTest(Cases& c, const Context&) {
         {"ci no run", "ci: no windows-ci run for commit"},
         {"ci test step missing", "ci: step 'Test Release (headless)' not found"},
         {"ninja family, VS commands", "step configure did not run 'cmake --preset windows-msvc-ninja'"},
+        {"new run without the gate script hash", "build.gate_script_sha256 is missing (required for runs from 20261224T000000Z)"},
+        {"malformed gate script hash", "build.gate_script_sha256 is not a lower-case SHA-256"},
         {"unknown preset family", "unsupported preset_family 'linux-gcc' (windows-msvc-ninja or no key)"},
     };
     for (const auto& [name, mut] : plantedCases())

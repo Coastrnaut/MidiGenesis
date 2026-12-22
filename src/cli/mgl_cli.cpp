@@ -51,6 +51,7 @@
 #include "midigenesis/mgl/robustness.h"
 #include "midigenesis/mgl/scaffold.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/fix_preview.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "option_table.h"
 
@@ -99,6 +100,9 @@ int usage(const std::string& why = {}) {
                  "      checks a song spec (form, harmony, parts, engine limits) and a plan against it, or prints the prompt texts; sends nothing\n"
                  "  midigenesis mgl fill PLAN PROJECT.mgproj --track T --before SECTION --seed N [--bars 1..4] [--strategy S]\n"
                  "      (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
+                 "  midigenesis mgl fix-preview PLAN [--problem N] [--bars A..B] [--base FILE.mgproj] [--seed N] [--json]\n"
+                 "      shows what an offered fix would change (lines, metre, locked music, notes) and writes nothing;\n"
+                 "      N counts the problems as validate lists them (default: the first with a fix); 0 = safe to apply, 5 = not\n"
                  "  midigenesis mgl scaffold --template ID [--key KEY] [--out FILE]\n";
     return code(CliExit::Usage);
 }
@@ -469,9 +473,12 @@ int cmdCompile(const Args& a) {
         o.engineMode = *m;
     }
     o.followChords = a.has("follow-chords");  // MG-1539: lead engines follow the chords (off by default)
-    if (a.has("guard-pad-bass")) o.guardPadBass = true;  // MG-1544 (off by default; without it the setting stored in --base holds)
+    // MG-1544: on for a new song (owner 2026-12-21); with --base the setting stored in the base holds.
+    if (a.has("guard-pad-bass") && a.has("no-guard-pad-bass")) return usage("give --guard-pad-bass or --no-guard-pad-bass, not both");
+    if (a.has("guard-pad-bass") || !a.has("base")) o.guardPadBass = true;
+    if (a.has("no-guard-pad-bass")) o.guardPadBass = false;
     if (a.has("one-note-riff")) {
-        if (!o.guardPadBass) return usage("--one-note-riff needs --guard-pad-bass");
+        if (!o.guardPadBass.value_or(false)) return usage("--one-note-riff needs the pad and bass guard (--guard-pad-bass)");
         std::stringstream roles(a.get("one-note-riff"));
         for (std::string name; std::getline(roles, name, ',');) {
             auto role = roleFromName(name);
@@ -783,6 +790,56 @@ int cmdSpec(const Args& a) {
     return findings.empty() ? 0 : code(CliExit::Validation);
 }
 
+// "3..4" -> {3, 4}; one number is one bar.
+std::optional<std::pair<int, int>> parseBarRange(const std::string& s) {
+    const auto dots = s.find("..");
+    const auto first = parseSeed(s.substr(0, dots));
+    const auto last = dots == std::string::npos ? first : parseSeed(s.substr(dots + 2));
+    if (!first || !last || *first < 1 || *last < 1 || *first > 100000 || *last > 100000) return std::nullopt;
+    return std::pair<int, int>{static_cast<int>(*first), static_cast<int>(*last)};
+}
+
+// MG-2708: what an offered fix would do. Reads the plan and the song; writes nothing.
+int cmdFixPreview(const Args& a) {
+    if (a.positional.size() != 1) return usage("fix-preview takes exactly one PLAN");
+    orch::FixPreviewOptions options;
+    std::size_t number = 0;
+    if (a.has("problem")) {
+        const auto n = parseSeed(a.get("problem"));
+        if (!n || *n < 1 || *n > 100000) return usage("--problem must be a whole number from 1, as validate lists the problems");
+        number = static_cast<std::size_t>(*n);
+    }
+    if (a.has("seed")) {
+        const auto n = parseSeed(a.get("seed"));
+        if (!n) return usage("--seed must be a whole number 0..2^64-1");
+        options.seed = *n;
+    }
+    if (a.has("bars")) {
+        const auto bars = parseBarRange(a.get("bars"));
+        if (!bars) return usage("--bars must be A..B, bars counted from 1");
+        options.firstBar = bars->first;
+        options.lastBar = bars->second;
+    }
+    int ec = 0;
+    const auto plan = readInput(a.positional[0], ec);
+    if (!plan) return ec;
+    std::optional<Composition> base;
+    if (a.has("base")) {
+        base = loadComposition(a.get("base"), ec);
+        if (!base) return ec;
+        options.base = &*base;
+    }
+    const auto preview = orch::previewFix(*plan, number, options);
+    if (!preview.ok()) {
+        const std::string& why = preview.error().code;
+        std::cerr << "error: [" << why << "] " << preview.error().message << "\n";
+        return code(why == "mgl.fix.no_such_problem" || why == "mgl.fix.bad_passage" ? CliExit::Usage : CliExit::Validation);
+    }
+    if (a.has("json")) std::cout << orch::fixPreviewJson(preview.value()).dump(2) << "\n";
+    else std::cout << orch::fixPreviewText(preview.value());
+    return preview.value().safe() ? 0 : code(CliExit::Validation);
+}
+
 // MG-3758: a fill into the next section as one transaction (the patch command's rules: dry run or both outputs, locks refused).
 int cmdFill(const Args& a) {
     if (a.positional.size() != 2) return usage("fill takes PLAN and PROJECT");
@@ -1064,13 +1121,18 @@ int runMglCommand(int argc, char** argv) {
         if (!f.error.empty()) return usage(f.error);
         return cmdFill(f);
     }
+    if (sub == "fix-preview") {  // MG-2708
+        Args p = parseArgs(argc, argv, 3, {"problem", "bars", "base", "seed"}, {"json"});
+        if (!p.error.empty()) return usage(p.error);
+        return cmdFixPreview(p);
+    }
     if (sub == "scaffold") {  // MG-3761
         Args t = parseArgs(argc, argv, 3, {"template", "key", "out"}, {});
         if (!t.error.empty()) return usage(t.error);
         return cmdScaffold(t);
     }
     const std::set<std::string> valued = {"out", "brief", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel", "sound-rules", "one-note-riff"};
-    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords", "song-theme", "guard-pad-bass"};
+    const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords", "song-theme", "guard-pad-bass", "no-guard-pad-bass"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);
     if (sub == "validate") return cmdValidate(a);
@@ -1080,7 +1142,7 @@ int runMglCommand(int argc, char** argv) {
     if (sub == "revision") return cmdRevision(a);
     if (sub == "patch") return cmdPatch(a);
     if (sub == "schema") return cmdGenerated(a, "schema", mgl::mglSchemaText());
-    if (sub == "examples") return cmdGenerated(a, "examples", mgl::modelReference());
+    if (sub == "examples") return cmdGenerated(a, "examples", mgl::modelReferenceLintClean());  // MG-3809
     if (sub == "coverage") return cmdGenerated(a, "coverage", mgl::coverageMatrix());
     if (sub == "fuzz") return cmdFuzz(a);
     if (sub == "registers") return cmdRegisters(a);

@@ -526,7 +526,7 @@ bool ProofEPanel::write() {
             return false;
         }
         gen::ComposeReport report;
-        if (padBassGuard_) plan.value().request.guardPadBass = padBassGuard_().value_or(false);  // MG-1544
+        if (padBassGuard_) plan.value().request.guardPadBass = padBassGuard_();  // MG-1544
         auto song = gen::composeSong(plan.value().request, &report);
         if (!song.ok()) {
             setStatus(tr("Offline Write failed (%1): %2").arg(q(song.error().code), q(song.error().message)));

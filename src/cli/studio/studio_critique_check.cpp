@@ -5,13 +5,17 @@
 // or the opened song (studio --input / --project), whose facts are its registered metric values, its sections and the
 // independent critic's findings (default options). The result is the mg_core guard serialised: statements, matches,
 // counts, outcome (all_supported | unsupported_present, exit 0 either way) and the marked text. Read-only; never
-// commits; no provider, network, clock or path in the result. Qt-free.
+// commits; no provider, network, clock or path in the result. MG-2705: --sources adds the fact and bars behind each label,
+// --tool-results FILE counts the statements that cite a recorded result, and `studio critique rates` measures the checker on
+// labelled statements. Qt-free.
+#include <map>
 #include <string>
 
 #include "studio_core.h"
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/critique_check_guard.h"
+#include "midigenesis/orchestration/critique_evidence.h"
 #include "midigenesis/orchestration/independent_critic.h"
 
 namespace mg::studio {
@@ -74,6 +78,18 @@ Result<orch::CritiqueFactSet> factsFromFile(const std::string& path, const Json&
     return orch::critiqueFactSetFromJson(song);
 }
 
+// MG-2705: the recorded result ids, a JSON list.
+Result<std::vector<std::string>> recordedResults(const std::string& path) {
+    using RI = Result<std::vector<std::string>>;
+    auto text = readText(path, kMaxCritiqueBytes);
+    if (!text.ok()) return RI::fail("studio.io.tool_results", "cannot read the recorded results: " + text.error().message);
+    auto list = Json::parse(text.value());
+    if (!list.ok()) return RI::fail("studio.parse.tool_results", "the recorded results are not valid JSON: " + list.error().message);
+    auto ids = orch::resultIdsFromJson(list.value());
+    if (!ids.ok()) return RI::fail("studio.usage.critique_check", ids.error().message);
+    return ids;
+}
+
 R cmdCritiqueCheck(Invocation& inv) {
     if (inv.params["args"].isArray() && inv.params["args"].size() > 0) return usage("critique check takes no positional words");
     const bool songGiven = !inv.inputPath.empty() || !inv.projectDir.empty();
@@ -106,7 +122,37 @@ R cmdCritiqueCheck(Invocation& inv) {
     out["facts_source"] = factsGiven ? "file" : "song";
     if (!factsGiven) out["facts"] = orch::critiqueFactSetJson(facts);
     out["basis"] = "support of statements by measured facts; not musical judgement";
+    if (inv.params["sources"].asBool()) out["sources"] = orch::critiqueSourcesJson(orch::critiqueSources(check, facts));
+    if (inv.params["tool_results"].isString()) {
+        auto ids = recordedResults(inv.params["tool_results"].asString());
+        if (!ids.ok()) return R(ids.error());
+        out["citations"] = orch::critiqueCitationsJson(orch::critiqueCitations(check, ids.value()));
+    }
     return out;
+}
+
+// MG-2705: the checker's errors on statements whose right label is known.
+R cmdCritiqueRates(Invocation& inv) {
+    const auto wrongUse = [](const std::string& message) { return R::fail("studio.usage.critique_rates", message); };
+    if (inv.params["args"].isArray() && inv.params["args"].size() > 0) return wrongUse("critique rates takes no positional words");
+    if (!inv.params["labelled"].isString() || !inv.params["facts"].isString()) return wrongUse("--labelled FILE and --facts FILE are required");
+    auto labelled = readText(inv.params["labelled"].asString(), kMaxFactsBytes);
+    if (!labelled.ok()) return R::fail("studio.io.labelled", "cannot read the labelled statements: " + labelled.error().message);
+    auto set = orch::labelledStatementsFromJsonl(labelled.value());
+    if (!set.ok()) return R::fail("studio.parse.labelled", set.error().message);
+    auto text = readText(inv.params["facts"].asString(), kMaxFactsBytes);
+    if (!text.ok()) return R::fail("studio.io.facts", "cannot read the facts file: " + text.error().message);
+    auto facts = Json::parse(text.value());
+    if (!facts.ok() || !facts.value()["songs"].isArray()) return R::fail("studio.parse.facts", "the facts file needs a 'songs' list");
+    std::map<std::string, orch::CritiqueFactSet> songs;
+    for (const Json& song : facts.value()["songs"].asArray()) {
+        if (!song["song"].isString() || !song["facts"].isArray() || !song["sections"].isArray())
+            return R::fail("studio.parse.facts", "every song needs a text 'song' and the lists 'facts' and 'sections'");
+        songs[song["song"].asString()] = orch::critiqueFactSetFromJson(song);
+    }
+    auto rates = orch::critiqueErrorRates(set.value(), songs);
+    if (!rates.ok()) return R::fail("studio.parse.labelled", rates.error().message);
+    return orch::critiqueErrorRatesJson(rates.value());
 }
 
 Json schemaOf(const char* text) {
@@ -120,6 +166,8 @@ CatalogInfo checkCatalog() {
         "critique": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the critique file: plain text, or JSON (string, {text} or [{text}])"},
         "facts": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "facts file: MG-701 per-song shape {facts, sections} or a full facts.json with --facts-song"},
         "facts_song": {"type": "string", "minLength": 1, "maxLength": 256, "description": "the song id inside a full MG-701 facts.json"},
+        "sources": {"type": "boolean", "description": "add the measured fact, its value and its bars behind each label"},
+        "tool_results": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "a JSON list of recorded tool-result ids; adds the counts of cited, uncited and unknown statements"},
         "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "song mode: the branch whose head is measured, default main"},
         "args": {"type": "array", "maxItems": 0, "items": {"type": "string"}, "description": "no positional words"}}})J");
     c.output = schemaOf(R"J({"type": "object", "required": ["schema", "outcome", "counts", "statements", "matches", "marked", "facts_source", "basis"],
@@ -130,6 +178,7 @@ CatalogInfo checkCatalog() {
             "not_checkable": {"type": "integer", "minimum": 0}, "total": {"type": "integer", "minimum": 0}}},
         "statements": {"type": "array", "items": {"type": "object"}}, "matches": {"type": "array", "items": {"type": "object"}},
         "marked": {"type": "string"}, "facts_source": {"type": "string", "enum": ["file", "song"]}, "facts": {"type": "object"},
+        "sources": {"type": "object"}, "citations": {"type": "object"},
         "basis": {"type": "string"}}})J");
     c.outcomes = {"all_supported", "unsupported_present"};
     c.sideEffect = "read";
@@ -138,6 +187,23 @@ CatalogInfo checkCatalog() {
                    "a critique file that does not exist is studio.io.critique"},
                   {{"studio", "critique", "check", "--critique", "{outdir}/critique.txt", "--json"}, 2,
                    "no fact source (neither --facts nor a song) is studio.usage.critique_check"}};
+    return c;
+}
+
+CatalogInfo ratesCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"J({"type": "object", "additionalProperties": false, "properties": {
+        "labelled": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "one statement per line: {id, song, text, label}"},
+        "facts": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the facts file with a songs list"},
+        "args": {"type": "array", "maxItems": 0, "items": {"type": "string"}, "description": "no positional words"}}})J");
+    c.output = schemaOf(R"J({"type": "object", "required": ["schema", "statements", "false_accept", "false_reject", "abstain", "labels", "basis"],
+        "properties": {"schema": {"type": "string", "enum": ["mg.critique.rates/1"]}, "statements": {"type": "integer", "minimum": 0},
+        "false_accept": {"type": "object"}, "false_reject": {"type": "object"}, "abstain": {"type": "object"}, "labels": {"type": "object"},
+        "basis": {"type": "string"}}})J");
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "critique", "rates", "--labelled", "{outdir}/statements.jsonl", "--facts", "{outdir}/facts.json", "--json"}, 3,
+                   "a labelled file that does not exist is studio.io.labelled"}};
     return c;
 }
 
@@ -150,7 +216,16 @@ void addCritiqueCheckCommand(Registry& r) {
                    nullptr, false, {0, 1, 2, 3, 4, 5}, cmdCritiqueCheck};
     row.catalog = checkCatalog();
     row.songOptional = true;
+    row.flags = {"sources"};
     r.add(std::move(row));
+
+    CommandRow rates{"critique rates",
+                     "how often the critique check is wrong on labelled statements (--labelled FILE, --facts FILE): false accept, false "
+                     "reject and abstain, each as count, total, rate and statement ids; offline",
+                     nullptr, false, {0, 1, 2, 3, 4}, cmdCritiqueRates};
+    rates.catalog = ratesCatalog();
+    rates.songOptional = true;
+    r.add(std::move(rates));
 }
 
 }  // namespace mg::studio

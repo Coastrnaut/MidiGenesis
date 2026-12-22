@@ -47,6 +47,13 @@ add_test(NAME build.repro_manifest
          COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_repro_manifest"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/repro_manifest_test.cmake")
 set_tests_properties(build.repro_manifest PROPERTIES PASS_REGULAR_EXPRESSION "repro_manifest_test: OK" TIMEOUT 300)
+# MG-3064: the two-clean-builds comparison stays the manual windows-ci job repro-release (never on push, a schedule or in
+# CTest), the job keeps two folders without cache, and /Brepro stays on (cmake/repro_policy.cmake, 12 planted copies;
+# specs/3064-mg-3064-additions-mg-1012-eng/contracts/repro-policy.md). Reads text only.
+add_test(NAME build.repro_dispatch_policy
+         COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_repro_dispatch_policy"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/repro_policy_test.cmake")
+set_tests_properties(build.repro_dispatch_policy PROPERTIES PASS_REGULAR_EXPRESSION "repro_dispatch_policy_test: OK" TIMEOUT 120)
 # MG-1013 (the refactor plan F27-C): tools/research-tools option split, core-only build (refactor group F27-AC01), oracle warnings (AC02),
 # incremental graph (AC03) and FP flags on the new blocks (AC06)
 # (specs/1013-mg-1013-tools-tests-research-tools-build/contracts/build-options.md). Each prints `SKIPPED:` (never a

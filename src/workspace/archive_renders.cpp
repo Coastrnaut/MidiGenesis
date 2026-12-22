@@ -9,6 +9,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/workspace/archive_check.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/store.h"
 
@@ -165,6 +166,12 @@ Result<ArchiveRenderSet> renderHeads(StoreReader& reader, std::size_t maxHeads) 
         auto score = compositionFromJson(sj.value());
         if (!score.ok()) return R::fail("ws.archive.render", "a head score does not load");
         auto r = renderScore(score.value(), rev, scoreHash);
+        auto events = takeFileEvents(score.value(), r.midi, r.notesJson, midiEntry(rev), notesEntry(rev));  // MG-2645
+        if (!events.ok()) return events.error();
+        Json take = Json::object();
+        take["revision"] = Json(rev);
+        take["files"] = std::move(events).take();
+        set.takes.push(take);
         set.files.push_back({midiEntry(rev), std::move(r.midi)});
         set.files.push_back({notesEntry(rev), std::move(r.notesJson)});
         rendered[rev] = {scoreHash, notesEntry(rev)};

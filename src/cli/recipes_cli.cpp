@@ -188,9 +188,12 @@ int cmdCompose(const cli::ParsedOptions& p) {
             return recipesFail(exitcode::kUsage, "--tempo needs a number (BPM)");
         }
     }
-    o.guardPadBass = p.flags.count("guard-pad-bass") > 0;  // MG-1544
+    // MG-1544: a new song has the pad and bass guard (owner 2026-12-21).
+    if (p.flags.count("guard-pad-bass") && p.flags.count("no-guard-pad-bass"))
+        return recipesFail(exitcode::kUsage, "give --guard-pad-bass or --no-guard-pad-bass, not both");
+    o.guardPadBass = p.flags.count("no-guard-pad-bass") == 0;
     if (p.values.count("one-note-riff")) {
-        if (!o.guardPadBass) return recipesFail(exitcode::kUsage, "--one-note-riff needs --guard-pad-bass");
+        if (!o.guardPadBass) return recipesFail(exitcode::kUsage, "--one-note-riff needs the pad and bass guard, which is off here");
         std::stringstream roles(p.values.at("one-note-riff"));
         for (std::string name; std::getline(roles, name, ',');) {
             auto role = roleFromName(name);
@@ -276,7 +279,7 @@ int runRecipesCommand(int argc, char** argv) {
         {"list", {{}, {"json"}}},
         {"show", {{}, {"json"}}},
         {"validate", {{"file"}, {"json"}}},
-        {"compose", {{"file", "seed", "tempo", "title", "out", "manifest", "one-note-riff"}, {"guard-pad-bass"}}},
+        {"compose", {{"file", "seed", "tempo", "title", "out", "manifest", "one-note-riff"}, {"guard-pad-bass", "no-guard-pad-bass"}}},
         {"status", {{"table", "use-case"}, {"json"}}},
     };
     const auto t = tables.find(sub);

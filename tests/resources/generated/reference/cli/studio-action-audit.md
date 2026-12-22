@@ -9,7 +9,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 153 | none 105, studio 48 |
-| legacy | 124 | legacy 99, planned 5, studio 20 |
+| legacy | 125 | legacy 100, planned 5, studio 20 |
 | mcp | 102 | mcp 79, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
@@ -286,6 +286,7 @@ None.
 | midigenesis_ws | album set | planned | MG-3783 |
 | midigenesis_ws | album show | planned | MG-3783 |
 | midigenesis_ws | backup | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
+| midigenesis_ws | check-archive | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | command | studio | do |
 | midigenesis_ws | compose | studio | song create |
 | midigenesis_ws | create | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
