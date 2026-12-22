@@ -387,9 +387,18 @@ bool StudioDocument::apply(const QString& label, const std::function<Status(Comp
     if (!locksAllow(next, error)) return false;  // MG-3931: before the question, which could only promise what is refused
     if (lockWarningConfirm_) {  // MG-2213: ask before a tempo, metre or key change reaches locked material
         const auto w = orch::tempoKeyLockWarning(comp(), next);
-        if (!w.empty() && !lockWarningConfirm_(qs(w.text)))
-            return fail(QStringLiteral("doc.lock_warning.cancelled"),
-                        tr("Cancelled: the change would reach locked material; nothing changed."), error);
+        if (!w.empty()) {
+            const Composition askedAbout = comp();
+            if (!lockWarningConfirm_(qs(w.text)))
+                return fail(QStringLiteral("doc.lock_warning.cancelled"),
+                            tr("Cancelled: the change would reach locked material; nothing changed."), error);
+            // MG-4077: the program goes on while the question is open, so another song may be shown by now. The change was
+            // made on the old one and would replace it. By content: an earlier edit stored meanwhile is no other song.
+            if (toJson(askedAbout).dump() != toJson(comp()).dump())
+                return fail(QStringLiteral("doc.lock_warning.song_changed"),
+                            tr("Not changed: another song or version was opened while you were asked. Look at it and make the "
+                               "change again if you still want it."), error);
+        }
     }
     if (ws_) return commitEdit(next, label, error);
     takeClassic(std::move(next), label);

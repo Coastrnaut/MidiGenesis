@@ -131,6 +131,74 @@ private slots:
         }
     }
 
+    // MG-4077: while the question is open the program goes on, and the answer must not replace a newer song.
+    void songChangesBehindTheQuestion() {
+        const auto faster = [](Composition& c) { c.timeMap.setTempo(2 * kBar, 140.0); return okStatus(); };
+        const Composition old = withLockedBass(song(false));
+        Composition newer = old;
+        newer.title = "Newer";
+        newer.tracks.front().notes.front().pitch = 60;
+        for (const bool inFolder : {false, true})
+            for (const bool yes : {true, false}) {
+                QTemporaryDir dir;
+                StudioDocument doc;
+                if (inFolder) QVERIFY(doc.attachWorkspace(dir.path(), "Behind").ok());
+                doc.loadSong(old, "load");
+                bool undo = false, dirty = false;
+                std::string token;
+                doc.setLockWarningConfirm([&](const QString&) {
+                    doc.loadSong(newer, "composed");
+                    (void)doc.flushAutosave();
+                    undo = doc.canUndo();
+                    dirty = doc.dirty();
+                    token = doc.revisionToken().toStdString();
+                    return yes;
+                });
+                QString err;
+                QVERIFY(!doc.apply("tempo", faster, &err));
+                QCOMPARE(doc.lastErrorCode(), QString(yes ? "doc.lock_warning.song_changed" : "doc.lock_warning.cancelled"));
+                QVERIFY2(err.contains(yes ? "while you were asked" : "Cancelled"), qPrintable(err));
+                QCOMPARE(dump(doc.comp()), dump(newer));
+                QCOMPARE(doc.canUndo(), undo);
+                QCOMPARE(doc.dirty(), dirty);
+                QVERIFY(doc.flushAutosave());
+                QCOMPARE(doc.revisionToken().toStdString(), token);  // no version was added
+                // The same change on the song that is shown now is asked about again and made.
+                doc.setLockWarningConfirm([](const QString&) { return true; });
+                QVERIFY(doc.apply("tempo", faster));
+                QCOMPARE(doc.comp().title, std::string("Newer"));
+                doc.setLockWarningConfirm({});
+            }
+    }
+
+    // MG-4077: storing an earlier edit, or loading the same music again, is no other song.
+    void sameSongBehindTheQuestion() {
+        for (const bool inFolder : {false, true}) {
+            QTemporaryDir dir;
+            StudioDocument doc;
+            if (inFolder) {
+                QVERIFY(doc.attachWorkspace(dir.path(), "Same").ok());
+                QVERIFY(doc.setAutosaveOptions({500, 2000}).ok());
+            }
+            doc.loadSong(withLockedBass(song(false)), "load");
+            QVERIFY(doc.apply("note", [](Composition& c) { c.tracks[0].notes[0].pitch = 60; return okStatus(); }));
+            int asked = 0;
+            doc.setLockWarningConfirm([&](const QString&) {
+                ++asked;
+                const Composition same = doc.comp();
+                (void)doc.flushAutosave();
+                doc.loadSong(same, "again");
+                return true;
+            });
+            QString err;
+            QVERIFY2(doc.apply("tempo", [](Composition& c) { c.timeMap.setTempo(2 * kBar, 140.0); return okStatus(); }, &err), qPrintable(err));
+            QCOMPARE(asked, 1);
+            QCOMPARE(doc.comp().tracks[0].notes[0].pitch, 60);
+            QVERIFY(doc.flushAutosave());
+            doc.setLockWarningConfirm({});
+        }
+    }
+
     // MG-3931: what a lock forbids is not offered as a choice.
     void refusedWithoutAQuestion() {
         StudioDocument classic, folder;

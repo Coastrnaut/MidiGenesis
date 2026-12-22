@@ -167,6 +167,7 @@ class TestRefusedEditTold : public QObject {
 private slots:
     void lockedChordAndValidNote();
     void changedKeyOverLocks();
+    void anotherWriterBehindTheQuestion();
     void anotherWriterTakesEditsBack_data();
     void anotherWriterTakesEditsBack();
     void readOnlyFolderSaysSo();
@@ -286,6 +287,38 @@ void TestRefusedEditTold::changedKeyOverLocks() {
         OtherWriter reader(o.workspaceDir);
         QCOMPARE(dump(reader.head()), dump(expected));
     }
+}
+
+// MG-4077: another program changes the song while the window asks, and the studio shows it before the answer.
+void TestRefusedEditTold::anotherWriterBehindTheQuestion() {
+    QTemporaryDir dir;
+    const auto o = options(dir);
+    MainWindow w(o);
+    w.show();
+    auto* doc = w.document();
+    QVERIFY(doc->apply("seed", [](Composition& c) {
+        c = song(false);
+        c.tracks.front().locked = true;
+        return okStatus();
+    }));
+    QVERIFY(doc->flushAutosave());
+    OtherWriter other(o.workspaceDir);
+    std::size_t versions = 0;
+    QTimer::singleShot(0, &w, [&] {  // runs in the event loop of the question
+        if (other.changeTitle("Theirs") && doc->followCommittedHead()) versions = other.versions();
+    });
+    BoxAnswer yes(true);
+    yes.timer.setInterval(200);
+    const QString told = changeKey(w, 2);
+    QCOMPARE(yes.boxes, 1);
+    QVERIFY(versions > 0);
+    QVERIFY2(told.contains("while you were asked"), qPrintable(told));
+    QCOMPARE(doc->comp().title, std::string("Theirs"));
+    QVERIFY(doc->comp().keyChanges.empty());
+    QVERIFY(doc->flushAutosave());
+    QCOMPARE(other.versions(), versions);
+    QCOMPARE(dump(other.head()), dump(doc->comp()));
+    QVERIFY(w.close());
 }
 
 void TestRefusedEditTold::anotherWriterTakesEditsBack_data() {

@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <limits>
 #include <map>
 #include <optional>
 #include <set>
@@ -583,7 +584,8 @@ LockWarning tempoKeyLockWarning(const Composition& before, const Composition& af
         add("section", s->label, "", before.timeMap.barToTick(s->startBar), before.timeMap.barToTick(s->startBar + s->bars));
     auto locks = regionLocksOf(before);
     if (!locks.ok()) {
-        w.malformed = true;
+        // MG-4077: their place is unknown, so they are named when the timing or the key differs anywhere, and not otherwise.
+        w.malformed = rangeTiming(before, after, 0, std::numeric_limits<Tick>::max()).any();
     } else {
         for (const auto& l : locks.value()) add("region", l.id, l.reason, l.start, l.end);
     }
