@@ -6,28 +6,28 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs)
-- [ ] Focused on user value and business needs
-- [ ] Written for non-technical stakeholders
-- [ ] All mandatory sections completed
+- [x] No implementation details (languages, frameworks, APIs) (note: no code or file names; product commands (mgl validate, effects) and finding names only (Background, US1))
+- [x] Focused on user value and business needs (note: each story says why the goal matters to the person (Why this priority))
+- [x] Written for non-technical stakeholders (note: chords, keys and goals in musical words (US1-US4))
+- [x] All mandatory sections completed (note: stories, FRs and SCs present, plus Edge Cases and Assumptions)
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
-- [ ] Success criteria are measurable
-- [ ] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
-- [ ] Edge cases are identified
-- [ ] Scope is clearly bounded
-- [ ] Dependencies and assumptions identified
+- [x] No [NEEDS CLARIFICATION] markers remain (note: none; readings in Assumptions)
+- [x] Requirements are testable and unambiguous (note: FR-001..FR-006 each name an observable finding or report line)
+- [x] Success criteria are measurable (note: SC-001..SC-004 give counts)
+- [x] Success criteria are technology-agnostic (no implementation details) (note: SC-001..SC-004 speak of plans, findings and reports)
+- [x] All acceptance scenarios are defined (note: Given/When/Then for every story)
+- [x] Edge cases are identified (note: Edge Cases: mixed spelling, slash chords, minor key, secondary dominant, short bar, unparsable name)
+- [x] Scope is clearly bounded (note: Assumptions: no grammar change, no new code, repository plans stand in for the owner's)
+- [x] Dependencies and assumptions identified (note: Assumptions list the degree rule and the stand-in plans)
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
-- [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification
+- [x] All functional requirements have clear acceptance criteria (note: FR-001/002 -> US1/US2, FR-003/004 -> US1 s3/US3, FR-005 -> US4, FR-006 -> US1 s2)
+- [x] User scenarios cover primary flows (note: the four ledger ACs, one story each)
+- [x] Feature meets measurable outcomes defined in Success Criteria (note: SC-001..SC-004 map to US1..US4)
+- [x] No implementation details leak into specification (note: rechecked: no paths or function names)
 
 ## Notes
 
