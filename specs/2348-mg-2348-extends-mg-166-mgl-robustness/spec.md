@@ -21,6 +21,19 @@ or phrase, so in a long plan the musician cannot find the chain.
 The ledger text "refuse deeply nested input name" is unclear. This spec takes the smallest testable reading: the refusal
 of a too-deep reference chain names the theme or phrase where the chain starts and the one where the limit is passed.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Does a chain declared from the bottom up (theme first, longest phrase last) count as too deep? → A: The depth is
+  counted from the theme or phrase where resolution of a not-yet-resolved chain starts, as today; the planted test plan
+  declares the longest phrase first. The limit and the counting rule are unchanged; only the message names the chain.
+- Q: What does "the chain starts from" name when a section plays the phrase? → A: The theme or phrase at the top of the
+  current resolution chain (the first unresolved item), not the section.
+- Q: Which form does the hint take for a sign inside a pitch like `F♯4`? → A: A fixed text per sign, for the sharp:
+  "write the sharp as '#', as in F#4"; flat: "write the flat as 'b', as in Bb3"; natural: "MGL has no natural sign;
+  write the plain letter, as in F4"; double sharp: "write '##', as in F##4"; double flat: "write 'bb', as in Bbb3".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Told to type # or b for a pasted accidental (Priority: P1)
