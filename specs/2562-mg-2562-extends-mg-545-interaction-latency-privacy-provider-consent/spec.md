@@ -10,6 +10,20 @@
 AC-1: meet pan budget dense chord @ performance-report (backlog.r8_289.ac01)." Started under owner decisions 311 and 323
 (group R7-G006).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, recorded as a reversible lead
+decision.
+
+- Q: Does the CTest judge speed, given that the MG-545 smoke judges only structure? → A: Yes: the ledger asks to meet the
+  budget, so the check fails above 100 ms at p95; to keep the timing honest it runs alone (no other test at the same time)
+  and one untimed warm-up step per direction comes first. The gate's single rerun applies as for every test.
+- Q: Which frame size and zoom? → A: The MG-545 view: 1200 x 600, the same zoom and row height, so the numbers compare.
+- Q: Where is the report written? → A: `mg2562_pan_dense_chord.json` in the test's working folder (the build tree), never in
+  the source tree.
+
 ## Context
 
 MG-545 measures how quickly the piano roll answers a person's input (click to select, drag preview, commit, the save
@@ -56,9 +70,11 @@ events, time each until the roll has drawn the new frame, and check movement and
 - **FR-002**: Each pan sample MUST be timed from sending one real scroll event to the end of the roll drawing the resulting
   frame through its own drawing path; no step is simulated and no time is estimated.
 - **FR-003**: Every sample MUST move the view in its direction by a non-zero amount and produce exactly one drawn frame.
-- **FR-004**: The 95th percentile over all samples MUST be at most 100 ms, the MG-545 interaction budget.
-- **FR-005**: The run MUST write a performance report (per direction and overall: samples, p50, p95, max; the budget; the
-  fingerprint; note count; platform) beside the test and print a summary line.
+- **FR-004**: The 95th percentile over all samples MUST be at most 100 ms, the MG-545 interaction budget; one untimed warm-up
+  step per direction comes first, and the check runs with no other test at the same time.
+- **FR-005**: The run MUST write a performance report `mg2562_pan_dense_chord.json` in its working folder in the build tree
+  (per direction and overall: samples, p50, p95, max; the budget; the fingerprint; note count; notes in view; platform)
+  and print a summary line.
 - **FR-006**: CTest `backlog.r8_289.ac01` MUST run the check and catch both planted faults (no movement, over budget).
 - **FR-007**: No network and no provider; the roll runs offscreen.
 
