@@ -68,6 +68,8 @@ the active-track p95 is printed beside the full-rebuild p95 and is smaller than 
 - The drum track is never the active track in this measurement.
 - The stress song is generated from its seed; no file is read.
 - Stored projects and songs are not touched; the bench writes only its own report.
+- If the stress case or a scene build fails, the block carries the error code and no timings, and the run lists
+  `edit_latency/active_track_edit` among its failures like the other blocks.
 
 ## Requirements *(mandatory)*
 
@@ -81,6 +83,8 @@ the active-track p95 is printed beside the full-rebuild p95 and is smaller than 
 - **FR-003**: A test MUST assert the reuse count (6 of 7) on every measured edit and, in optimised builds only, the
   ordering and sanity bound of US1 scenario 4.
 - **FR-004**: No metric, registry row, CHART input, stored song or existing report field changes.
+- **FR-006**: The block runs whenever the large project's `edit_latency` block runs; `--params
+  {"active_track_edit": false}` leaves it out, and the existing blocks are unchanged either way.
 - **FR-005**: Offline and deterministic content; timing values vary by host and are never compared across hosts.
 
 ### Key Entities
