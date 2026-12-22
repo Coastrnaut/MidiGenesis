@@ -7,6 +7,8 @@
 // MG-1055: --findings adds "findings" (midigenesis.findings/1): with --brief the MG-1054 checks of the brief targets
 // (key, tempo, metre, sections), then the inspector checks (hanging notes not estimable here: no import report);
 // without the flag the result is unchanged.
+// MG-2632: --baseline adds `baseline`, the omitted-target baseline (analysis::adherenceBaselineJson); without it the
+// result is unchanged.
 #include <optional>
 #include <string>
 #include <vector>
@@ -72,6 +74,8 @@ Result<Json> cmdAdherence(Invocation& inv) {
     auto report = analysis::adherenceInstrumentJson(brief ? &*brief : nullptr, plan.value(), snap->envelope.score);
     if (!report.ok()) return Result<Json>::fail("studio.validation.plan", "[" + report.error().code + "] " + report.error().message);
     Json j = std::move(report).take();
+    // MG-2632: --baseline adds the omitted-target baseline, computed from the report fields only.
+    if (inv.params["baseline"].asBool()) j["baseline"] = analysis::adherenceBaselineJson(j);
     j["inputs"] = std::move(inputs);
     if (inv.params["findings"].asBool()) {
         std::vector<analysis::Finding> all;
@@ -113,6 +117,7 @@ CatalogInfo adherenceCatalog() {
         "brief": {"type": "string", "minLength": 1, "maxLength": 4096,
                   "description": "brief JSON file: a midigenesis.r6.brief_targets.v1 sidecar or a midigenesis.brief/1 object"},
         "findings": {"type": "boolean", "description": "MG-1055: add located findings (midigenesis.findings/1)"},
+        "baseline": {"type": "boolean", "description": "MG-2632: add the omitted-target baseline (defaults 120 BPM, 4/4, C major; passes on default-valued targets counted apart)"},
         "plan": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the song's MGL plan (.mgl or MGL .json)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "interpretation", "outcome", "failed_fields", "score_vs_plan",
         "realised_key", "shipped", "declared_key", "chord_fit", "inputs", "note"], "properties": {
@@ -130,11 +135,14 @@ CatalogInfo adherenceCatalog() {
         "chord_fit": {"type": "object", "description": "threshold, threshold_status uncalibrated, in_outcome false, tracks"},
         "inputs": {"type": "object", "description": "plan and brief: {file, sha256}"},
         "findings": {"type": "object", "description": "with --findings: midigenesis.findings/1 {schema, counts, findings}"},
+        "baseline": {"type": "object", "required": ["defaults", "note", "fields", "attainment"], "description": "with --baseline (MG-2632): defaults, fields [{part, field, requested, default, target_is_default, pass}], attainment {given, passed, given_beyond_default, passed_beyond_default}"},
         "note": {"type": "string"}}})js");
     c.outcomes = {"pass", "fail"};
     c.sideEffect = "read";  // reads the plan, brief and song; writes nothing
     c.examples = {{{"studio", "adherence", "--plan", "{song}", "--score", "{song}", "--json"}, 0,
                    "per-field adherence of a song realised from its own plan (outcome pass)"},
+                  {{"studio", "adherence", "--plan", "{song}", "--score", "{song}", "--baseline", "--json"}, 0,
+                   "MG-2632: the same report with the omitted-target baseline (passes on default tempo, metre and key counted apart)"},
                   {{"studio", "adherence", "--score", "{song}", "--json"}, 2, "without --plan the command is refused with studio.usage.params"}};
     return c;
 }

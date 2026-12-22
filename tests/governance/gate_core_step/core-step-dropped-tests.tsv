@@ -1,3 +1,4 @@
+backlog.r8_359.ac02	same test, same sources, runs in test-release	yes
 test	reason	in_release_suite
 adherence.requested_vs_estimated_key	same test, same sources, runs in test-release	yes
 ai.album_bible_arm	same test, same sources, runs in test-release	yes
