@@ -18,9 +18,10 @@ planned slot the album keeps key, tempo and energy; for a new slot they are the 
 
 ## `studio album stage ... --json`
 
-Adds `"plan": [PlanEntry ...]` in album order beside `album`, `record`, `note`. The record (mg.album.stage/2) and its
-sha256 are unchanged. Text output prints one line per entry:
-`plan two: planned G major 110 0.60 | song G major 114 0.60 (rev_...) | differs: tempo`.
+Adds `"plan": [PlanEntry ...]` in album order beside `album`, `record`, `note`; each entry also has `current_version`
+(the branch head, when the track has a song) and `line`, its one-line text form:
+`plan two: planned G major 110 0.60 | song G major 114 0.60 (rev_...) | differs: tempo`. The record format
+(mg.album.stage/2) is unchanged; its `declared` values are now the plan, as the field help already says.
 
 ## Help of `studio album stage`
 
