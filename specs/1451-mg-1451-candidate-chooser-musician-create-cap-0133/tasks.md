@@ -11,7 +11,7 @@ description: "Task list for MG-1451 Candidate chooser, musician: create"
 **Planted faults** (inside the test driver only):
 - F1 (scoped_regeneration): a wrapper alters one note one bar outside the scope in an alternative's composition before the store step; the request must be refused by the scope check and nothing stored. A route that stores without the check fails the test.
 - F2 (scoped_regeneration): the driver compares main's bytes after a reject; a reject route that commits to main fails it.
-- F3 (restyle_keeps_melody): the driver adds the melody track to the regenerated set through the request's test seam (an explicit `extraTracks` list, empty in product use) and expects `cand.restyle.melody_changed`; a restyle that does not check the melody fails it.
+- F3 (restyle_keeps_melody): the driver changes one melody note in a copy of a restyle result and passes it to the pure check `checkRestyleKeepsMelody(before, after, melodyTrack)`, expecting `cand.restyle.melody_changed`; it also checks the real restyle candidate passes that check. A restyle route without the check, or a check that misses the change, fails the test.
 
 ## Phase 1: Setup
 
@@ -20,7 +20,7 @@ description: "Task list for MG-1451 Candidate chooser, musician: create"
 
 ## Phase 2: Foundational
 
-- [ ] T003 Add include/midigenesis/orchestration/scoped_candidates.h with `ChooserScope {kind track|region|phrase, tracks, startBar, endBar (half-open, 0-based), engine}`, `AlternativesRequest {scope, count 1..8, seed, actor}`, `Alternative {candidateRecord, branch, seed, metricChanges, duplicateOf}`, `RestyleRequest {style, seed, extraTracks}`, `RestyleResult {candidateRecord, branch, melodyTrack, regenerated, skipped}`
+- [ ] T003 Add include/midigenesis/orchestration/scoped_candidates.h with `ChooserScope {kind track|region|phrase, tracks, startBar, endBar (half-open, 0-based), engine}`, `AlternativesRequest {scope, count 1..8, seed, actor}`, `Alternative {candidateRecord, branch, seed, metricChanges, duplicateOf}`, `RestyleRequest {style, seed}`, `Status checkRestyleKeepsMelody(const Composition& before, const Composition& after, StableId melodyTrack)` (melody notes and `sections` byte-identical, else `cand.restyle.melody_changed`), `RestyleResult {candidateRecord, branch, melodyTrack, regenerated, skipped}`
 - [ ] T004 Add src/orchestration/candidates/scoped_candidates.cpp with a helper that stores one composition as a candidate of a chooser task: commit on a draft branch named by `freeDraftBranchName` (include/midigenesis/orchestration/reimport_candidate.h) from the main head, create the chooser session and task once per request (`SessionService::create`, `addTask` in include/midigenesis/orchestration/session_service.h), build the `StagedCandidateCheck` (include/midigenesis/orchestration/result_ingestion.h) and call `storeStagedCandidate` (include/midigenesis/orchestration/candidate_store.h); re-run `cmake --preset windows-msvc-ninja` (src/CMakeLists.txt globs sources)
 
 ## Phase 3: User Story 1 - scoped alternatives (P1)
@@ -31,13 +31,13 @@ description: "Task list for MG-1451 Candidate chooser, musician: create"
 - [ ] T006 [US1] `scopedAlternatives`: for k in 0..count-1 copy the main composition, `edit::regenerateRegion(copy, spec)` with `seed = request.seed + k` and `strategy = engine` (track scope), then `edit::checkScopedResult(before, copy, scope)`; any failure refuses the whole request before anything is stored; store each passing composition with the T004 helper
 - [ ] T007 [US1] Metric changes per alternative from `compareCandidates(service, record, "")` (include/midigenesis/orchestration/approval_inbox.h), unknown stays unknown; `duplicateOf` when the canonical note hash equals an earlier alternative's
 - [ ] T008 [US1] JSON view per contracts/scoped-candidates.md in src/orchestration/candidates/scoped_candidates.cpp
-- [ ] T009 [US1] Driver `scoped` in tests/core_standalone/scoped_candidates_check.cpp: track, region and phrase scopes with N = 3; outside-scope identity per candidate; main bytes unchanged; reject each through the existing inbox reject and main unchanged; N = 0 and N = 9 refused with nothing stored; locked scope refused; phrase across sections refused; faults F1, F2
+- [ ] T009 [US1] Driver `scoped` in tests/core_standalone/scoped_candidates_check.cpp: track, region and phrase scopes with N = 3; outside-scope identity per candidate; main bytes unchanged; reject each through the existing inbox reject and main unchanged; N = 0 and N = 9 refused with nothing stored; locked scope refused; phrase across sections refused; two alternatives forced equal (same seed planted twice) give `duplicateOf` on the second; faults F1, F2
 
 ## Phase 4: User Story 2 - restyle keeping melody (P2, proposed part B)
 
 **Goal**: one restyle candidate. **Independent test**: `core.candidate.restyle_keeps_melody`.
 
-- [ ] T010 [US2] `restyleCandidate` in src/orchestration/candidates/scoped_candidates.cpp: melody = first `TrackRole::Lead` track, none → `cand.restyle.no_melody`; regenerate every other unlocked track over the whole song with the style's engine for its role; locked tracks listed in `skipped` with reason `locked`; after regeneration the melody notes and `Composition::sections` must equal the base, else `cand.restyle.melody_changed`; store with the T004 helper
+- [ ] T010 [US2] `restyleCandidate` in src/orchestration/candidates/scoped_candidates.cpp: melody = first `TrackRole::Lead` track, none → `cand.restyle.no_melody`; regenerate every other unlocked track over the whole song with the style's engine for its role; locked tracks listed in `skipped` with reason `locked`; after regeneration call `checkRestyleKeepsMelody`; store with the T004 helper
 - [ ] T011 [US2] Driver `restyle`: melody notes and sections identical; at least one accompaniment track differs; locked accompaniment skipped; no-Lead song refused; fault F3
 
 ## Phase 5: Polish
