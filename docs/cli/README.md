@@ -2342,6 +2342,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `export FILE --out OUT.mid [--ports N] [--no-source-routes]` | Writes the song as MIDI with every lane on a port and channel that keeps its sound: lanes share a channel only when that changes nothing, and a song that needs more than 16 channels is refused unless `--ports` allows more files (`OUT-port1.mid`, `OUT-port2.mid`, ...). An imported MIDI file goes back to the ports and channels it came from unless `--no-source-routes` is given. Prints the port and channel of every lane. |
 | `export FILE --out OUT.mid --routing R.json` | Exports through a routing file that maps each track role to a DAW instrument name, a MIDI channel (1..16) and a program (1..128). When `R.json` does not exist it is written from the song and the MIDI file is the same as without it; an existing file is only read, so your edits are used for every track of each role. A file with a bad entry, a role the song has but the file lacks, or two roles on one channel that cannot share it is refused and nothing is written. Prints one `routing_change` line per track it changed. |
 | `midi-export ...` | Production MIDI folder for a DAW ([below](#production-midi-export)) |
+| `export-guided FILE --dir DIR` | The studio's guided export (File > Guided export) as questions in the terminal (MG-1528): the seven yes/no questions of the dialog in its order, each shown as `QUESTION? [Y/n]` or `[y/N]` with its default, then `Name [TITLE]:`. Answers are read from standard input only (`y`, `yes`, `n`, `no`, or empty for the default; three wrong answers exit 2). It lists the files (`will write` or `will replace`), asks `Replace N existing files? [y/N]` before replacing any, and writes `DIR/NAME/` with the same files and bytes as the studio for the same answers. DIR must exist. Audio previews use the built-in sounds. Exit 0 written, 1 cancelled or nothing selected, 2 usage, 3 or 4 the song cannot be read. |
 | `lanes list\|show\|check\|copy\|set\|remove\|export\|album ...` | One named track per lane of your DAW set, the same for every song ([below](#lanes-of-a-daw-set)) |
 | `batch CONFIG.json --dir DIR` | Runs a batch of jobs. Each item has the pad and bass guard; `"guardPadBass": false` switches it off |
 | `campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on\|off]`, `campaign --resume DIR [--max-jobs N]` | Unattended compose and evolve jobs with checkpoints ([below](#campaigns)) |
@@ -2810,6 +2811,17 @@ Importing or checking a MIDI file (`midigenesis validate`, `midigenesis_ws impor
 | `import.meter_zero_numerator` | numerator 1 or more; 0 is imported as 1 |
 | `import.meter_denominator_out_of_range` | denominator 1 to 64 (exponent 0 to 6); a larger one is imported as 64 |
 | `import.too_long` | at most 1024 bars (the MGL section limit) |
+
+The other `midigenesis` commands that read a song file (`render`, `analyze` and the rest) print the same warnings on the
+error output, one line each: the line above after `warning `, every other import warning as `warning [<code>] <message>`
+(for example `import.meta_unsupported` for a lyric the song cannot keep). Their output and files do not change (MG-2742).
+
+`midigenesis_ws import` also (MG-2742):
+
+- keeps a track whose chunk is complete but has no End Of Track mark, with the warning `import.missing_eot xN` (N tracks;
+  every other reader still refuses such a file with `midi.missing_eot`);
+- says which of tempo, time signature and key signature the file does not set at tick 0, so that 120 qpm, 4/4 or no key
+  were assumed: `import.defaults_assumed: the file sets no key signature at tick 0; the import assumed no key`.
 
 ### MIDI files from other programs
 
