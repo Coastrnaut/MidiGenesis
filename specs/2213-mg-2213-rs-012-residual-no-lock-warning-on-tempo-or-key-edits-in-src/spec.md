@@ -16,6 +16,15 @@ and may change anything, but a tempo or key change silently alters how locked ba
 another speed or in another key with no word about it. The musician should be told, before the change is made, which
 locked regions it reaches, and be able to back out.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Is the warning shown when the change comes from undo, redo or restoring an older version? → A: No; those go back to a state the musician already had (as MG-3561 exempts them); only new edits through the document's edit path ask.
+- Q: Does "Change anyway" also lift the save-time lock refusals of MG-3558/MG-3561? → A: No change to them; the studio's manual edits are the musician's own and were never refused by those agent and command-line checks, so the commit behaves exactly as before the warning existed.
+- Q: Where is the musician told before the commit dialog, too? → A: Only the dialog is required; the harmony lane keeps its preview text unchanged (no golden or panel text changes).
+- Q: In which order are the affected regions named? → A: Locked sections in song order, then region locks by id, then locked tracks in track order; each region once.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A key change over a locked section asks first (Priority: P1)
