@@ -11,6 +11,19 @@ findings assertion has metric/bar/value; linking immutable revision on navigatio
 navigation target is resolved on the moving head of the session's branch, so after the person edits, choosing a
 finding may land on other notes than the ones the view showed.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
+
+- Q: Does the view's text show the revision? → A: No; the existing text stays byte-identical (FR-006). The revision is
+  part of the view's data for callers that navigate.
+- Q: What does "stale" compare? → A: The view's revision token with the current head token of the same branch; reading
+  the head stores nothing. A missing branch is reported with the workspace's existing error.
+- Q: Which finding fields drive re-resolution? → A: The finding's own track, first bar, bar count and cited notes as
+  recorded, the same inputs the view used.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Navigation reproduces the version the view showed (Priority: P1)
@@ -54,7 +67,8 @@ fails the same assertions.
 - **FR-003**: Resolving a finding against a given revision MUST use that revision's score, never the head, and MUST
   give a target equal to the view's for the revision the view was built on.
 - **FR-004**: Resolving against an unknown revision MUST return the workspace's existing error and store nothing.
-- **FR-005**: The view MUST report whether the branch head differs from the revision it was built on.
+- **FR-005**: The view MUST report whether the branch head token differs from the token it was built on; reading the
+  head stores nothing.
 - **FR-006**: Existing finding text, view text, ordering and records MUST stay byte-identical.
 - **FR-007**: No MCP tool, command or screen element is added; nothing is recomputed, stored or sent.
 
