@@ -10791,3 +10791,51 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3837 — No page control takes an Alt letter of the menu bar
 
 **Dependency:** MG-2966. **Spec slug:** mg-3837-menu-letters-kept-free. **Scope:** The access letters of the page controls and docks in the main window. A field that uses the Alt letter of a menu makes the key ambiguous, and then the menu does not open from the keyboard. Known: Harmony, Notes and Shorten to bars in the section edit panel use H, N and T, the letters of Help, Transport and Tools. **Acceptance:** AC-1: on every page and with every dock shown, each menu bar letter with Alt opens its menu. Test gui.menu_letters_free [fail: planted: a page field is given the letter of the View menu] | AC-2: a control whose letter was removed is still reached with Tab and keeps its accessible name. Test gui.menu_letters_free [fail: planted: the label loses its field].
+
+#### MG-3838 — macOS durable flush: F_FULLFSYNC before fsync
+
+**Dependency:** MG-1282. **Spec slug:** mg-3838-mg-macos-full-fsync. **Scope:** On macOS, flushFileDurably and flushNaming in src/platform/platform_posix.cpp ask the drive to empty its write cache with fcntl(F_FULLFSYNC) and fall back to fsync when that call is refused. Linux and Windows code paths and Windows outputs stay byte-identical. Only power loss is affected; crash and kill behaviour is unchanged. **Acceptance:** AC-1: on macOS a durable save calls fcntl(F_FULLFSYNC) on the file and on its folder, and falls back to fsync when F_FULLFSYNC fails; a planted build that calls only fsync is caught by the test. AC-2: Linux keeps fsync and Windows keeps its current flush, proven by the existing atomic-save fault tests passing unchanged on all three platforms. AC-3: the cut-off write test (write stopped by a file size limit) still leaves the original byte-identical and no partial file.
+
+#### MG-3839 — MG-2199 part 2: stdio tool server end-to-end flow (W7-106)
+
+**Dependency:** MG-2199. **Spec slug:** mg-3839-mg-2199-stdio-tool-server-flow. **Scope:** The W7-106 row of tests/docs/user_flows/user-flows.tsv: the MCP stdio tool server is started, lists its tools, runs one read tool and one propose tool and exits cleanly, as an end-to-end CTest. **Acceptance:** AC-1: an end-to-end test starts the stdio server, runs a read and a propose tool, and checks the replies and a clean exit; a planted wrong reply and a planted hang are caught.
+
+#### MG-3840 — MG-2199 part 3: window user flows W7-01, 43, 47, 54, 67, 117, 118
+
+**Dependency:** MG-2199. **Spec slug:** mg-3840-mg-2199-window-user-flows. **Scope:** The window rows W7-01, W7-43, W7-47, W7-54, W7-67, W7-117 and W7-118 of tests/docs/user_flows/user-flows.tsv as offscreen GUI flow tests. W7-57 waits on MG-1672, W7-101 needs an album view, and W7-29 stays open by policy. **Acceptance:** AC-1: each named row has an offscreen flow test that passes and catches one planted fault; the user-flows table names the test.
+
+#### MG-3841 — MG-2603 part 2: prompt word scope statement, weight profiles, alias page and calibration
+
+**Dependency:** MG-2603. **Spec slug:** mg-3841-mg-2603-prompt-scope-calibration. **Scope:** The remainder of MG-2603: a cultural-scope statement for prompt words, the weight profiles shown to the person, the alias page generated with a stale check, and calibration examples for derived and neutral profiles. **Acceptance:** AC-1: the scope statement and the weight profiles are shown; the alias page is generated and a stale page fails its check; calibration examples for derived and neutral profiles are tested.
+
+#### MG-3842 — MG-1109 part 2: scoped paid request builder kit operations
+
+**Dependency:** MG-1109. **Spec slug:** mg-3842-mg-1109-kit-operations. **Scope:** The remainder of MG-1109 (its tasks T001-T002 kit part, T010-T021 and T023): the kit operations of the scoped request builder. New op ids follow MG-1042's simple-id rule. Mock providers only. **Acceptance:** AC-1: the kit operations build scoped requests that checkScopedBeforeSend accepts; planted out-of-scope operations are refused with nothing sent.
+
+#### MG-3843 — Generation specialists' requests carry their role label
+
+**Dependency:** MG-833. **Spec slug:** mg-3843-specialist-requests-role-label. **Scope:** The form, melody, bass, rhythm and orchestrator specialists send provider requests with an empty MG-833 role label. Fill the label so records and summaries can name the role. **Acceptance:** AC-1: each specialist's mock request carries its role label; records and the role summary find the request by label; a planted empty label is caught.
+
+#### MG-3844 — Theme recurrence respects the theme track's entry energy
+
+**Dependency:** MG-2964. **Spec slug:** mg-3844-theme-respects-entry-energy. **Scope:** The theme recurrence in song.cpp plays the theme on the theme track below that track's minimum energy (19 sections in 17 profiles), against the genre profile's entry rule. Make it respect the threshold; default songs change and each change is listed. **Acceptance:** AC-1: no default song plays the theme track below its entry energy; every changed default song and golden is listed with its new hash; a planted early theme is caught.
+
+#### MG-3845 — Theme fragment search needs a longer minimum fragment
+
+**Dependency:** MG-3046. **Spec slug:** mg-3845-theme-fragment-minimum-length. **Scope:** The two-note minimum for a theme fragment gives about 15 fragment hits in unrelated music (every distractor). Raise the minimum under a new report version so the MG-680 output stays readable for old reports. **Acceptance:** AC-1: the new report version finds no fragment hits in the six distractors and still finds the planted fragments; the old version's output is unchanged; the change is named in the report.
+
+#### MG-3846 — Stored song request keeps chord snap, section tension and end tempo
+
+**Dependency:** none. **Spec slug:** mg-3846-song-request-keeps-all-fields. **Scope:** The song request stored with a song drops chord_snap, the section tension and the end tempo, so a replay from the stored request differs from the original. Store them and read them back; old requests without them read as before. **Acceptance:** AC-1: a song made with chord snap, section tension and an end tempo replays byte-identically from its stored request; a request saved before this change replays as before; a planted drop of each field is caught.
+
+#### MG-3847 — Stop button for a provider batch in the provider window
+
+**Dependency:** none. **Spec slug:** mg-3847-provider-batch-stop-button. **Scope:** The provider window can start a batch but has no way to stop it. Add a Stop action with a keyboard route and an accessible name; it cancels the queued sends, never resends, and records what was sent and what was cancelled. **Acceptance:** AC-1: with a mock provider, Stop during a batch cancels the queued sends, nothing is resent, and the record lists sent and cancelled items; the action has a shortcut and an accessible name; a planted resend is caught.
+
+#### MG-3848 — Quality gate accepts a candidate that targets a draft branch
+
+**Dependency:** none. **Spec slug:** mg-3848-gate-accepts-draft-branch-candidate. **Scope:** evaluate.gate refuses a candidate whose target is a draft branch, so autonomous runs on draft branches cannot gate their own candidates. Accept draft targets, keep main-branch promotion explicit. **Acceptance:** AC-1: a candidate targeting a draft branch is gated like one on main; promotion to main still needs the person; a planted silent promotion is refused.
+
+#### MG-3849 — Accompaniment of a played part follows key changes
+
+**Dependency:** none. **Spec slug:** mg-3849-accompany-played-part-key-changes. **Scope:** accompanyPlayedPart uses one key for the whole part, so the accompaniment is wrong after a key change. Read the key per section or bar from the song's key map. **Acceptance:** AC-1: a played part over a song with a key change gets accompaniment in the right key on both sides of the change; a single-key song is byte-identical to before; a planted single-key reading is caught.
