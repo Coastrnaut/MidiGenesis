@@ -10,6 +10,21 @@
 of redirects/relays in all transports. [covered eng-e1-remainder-receipts:61]" Started under owner decisions 311 and 323
 (group R7-G005).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, recorded as a reversible lead
+decision.
+
+- Q: Which files does the census read? → A: The product sources `src/` and `include/` (every .cpp and .h); tools and
+  tests are not product transports and are left out. Comment lines are skipped so a comment naming a class is not a hit.
+- Q: Which places are allowed? → A: `src/qt/llm.cpp` (the guarded transport: web request manager and the one-attempt
+  plain GET socket) and `src/qt/netpolicy.cpp` (name lookup for the resolved-address check only); any other file fails.
+- Q: How is a manager's redirect setting proven? → A: In the allowed transport file, the number of places that create a
+  web request manager equals the number of places that set the manual (never follow) redirect policy, and no file sets
+  another redirect policy.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Only one place opens connections (Priority: P1)
