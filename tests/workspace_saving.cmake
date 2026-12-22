@@ -182,6 +182,11 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_archive_import workspace_qt/test_workspace_archive_import.cpp)
     target_link_libraries(test_workspace_archive_import PRIVATE mg_workspace_qt)
     set_tests_properties(test_workspace_archive_import PROPERTIES RUN_SERIAL TRUE)
+    # MG-3850: a real song workspace past 4 GiB exports and imports with the default limits (full scope, serial; skips
+    # with the free and needed space when under 14 GiB is free; removes every file it made).
+    mg_add_qtest(mg_qt_tests test_workspace_archive_large workspace_qt/test_workspace_archive_large.cpp)
+    target_link_libraries(test_workspace_archive_large PRIVATE mg_workspace_qt)
+    set_tests_properties(test_workspace_archive_large PROPERTIES RUN_SERIAL TRUE TIMEOUT 3600)
     # MG-390: portable history - export/import keeps every revision, alternative, name and removed sequence; an altered
     # manifest history is refused; older manifests verify; no transcript or key text travels.
     mg_add_qtest(mg_qt_tests test_history_portability workspace_qt/test_history_portability.cpp)

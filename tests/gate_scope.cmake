@@ -81,7 +81,7 @@ set(MG_GATE_FULL_TESTS
     oracle.validity_statistics oracle.rng_reference
     cli.r8_explicit_inputs cli.r6_studio_catalog_sufficiency cli.r6_compose_rounds_run cli.r7_plan_set
     cli.r6_studio_analyze_seams_block cli.r7_theory_fixtures_generate ne6.reserve_last_2u
-    core.archive_container_zip64_large)
+    core.archive_container_zip64_large test_workspace_archive_large)
 
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE

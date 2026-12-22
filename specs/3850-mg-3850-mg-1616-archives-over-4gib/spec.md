@@ -122,7 +122,8 @@ must refuse such an archive, and a check must prove it.
 - **SC-002**: With too little disk the large test writes 0 bytes and states the free and needed space.
 - **SC-003**: 2 of 2 planted 32-bit fields (size, position) are refused.
 - **SC-004**: All archives under 4 GiB are byte-identical to before (existing archive tests pass unchanged).
-- **SC-005**: After the large test, the free space is back within 64 MiB of the value before it.
+- **SC-005**: After the large test, its folder and every file in it no longer exist; the free space before and after is
+  printed (other programs on the machine may change it, so it is reported, not compared).
 
 ## Assumptions
 

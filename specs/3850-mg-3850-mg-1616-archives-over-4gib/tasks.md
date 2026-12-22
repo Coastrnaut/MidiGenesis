@@ -24,7 +24,7 @@
 
 ## Phase 5: User Story 2 - disk guard (P1)
 
-- [ ] T008 [US2] In the same test: measure free space before any write, skip with "skipped: <free> GiB free in <dir>, needs 14 GiB" when short, print free space before and after and require it back within 64 MiB (SC-005), remove every file in cleanupTestCase, in tests/workspace_qt/test_workspace_archive_large.cpp
+- [ ] T008 [US2] In the same test: measure free space before any write, skip with "skipped: <free> GiB free in <dir>, needs 14 GiB" when short, print free space before and after, remove every file in cleanupTestCase and require the folder gone (SC-005), in tests/workspace_qt/test_workspace_archive_large.cpp
 - [ ] T009 [US2] Register test_workspace_archive_large (labels full, RUN_SERIAL, TIMEOUT 3600) in tests/workspace_saving.cmake
 
 ## Phase 6: Polish
