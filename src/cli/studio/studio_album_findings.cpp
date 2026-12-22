@@ -66,10 +66,10 @@ CatalogInfo findingsCatalog() {
         "findings": {"type": "object", "description": "mg.album.findings/1",
             "required": ["schema", "findings", "counts", "not_measured", "motifs"], "properties": {
             "schema": {"type": "string", "enum": ["mg.album.findings/1"]},
-            "findings": {"type": "array", "items": {"type": "object", "required": ["kind", "track", "position", "seam", "statement"],
+            "findings": {"type": "array", "items": {"type": "object", "description": "also seam: {from, to, join} or null (seam_note)", "required": ["kind", "track", "position", "statement"],
                 "properties": {"kind": {"type": "string", "enum": ["palette", "reprise", "near_duplicate"]},
                 "track": {"type": "string"}, "position": {"type": "integer", "minimum": 1},
-                "seam": {"description": "{from, to, join} or null (seam_note)"}, "statement": {"type": "string"}}}},
+                "statement": {"type": "string"}}}},
             "counts": {"type": "object"}, "not_measured": {"type": "array", "items": {"type": "string"}},
             "motifs": {"type": "array", "items": {"type": "object"}}}},
         "note": {"type": "string"}}})js");
