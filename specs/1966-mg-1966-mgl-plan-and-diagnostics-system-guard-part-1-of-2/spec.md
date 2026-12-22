@@ -116,7 +116,7 @@ names the contradiction and does not go on to generate.
 
 **Why this priority**: A song in the wrong key wastes the whole generation.
 
-**Independent Test**: `ai.plan_brief_precheck` — run the headless AI song flow with a planted planner reply (loopback mock, no provider) whose key
+**Independent Test**: `ai.plan_brief_precheck` and `cli.mgl_validate_brief_values` — run the headless AI song flow with a planted planner reply (loopback mock, no provider) whose key
 contradicts the brief.
 
 **Acceptance Scenarios**:
@@ -174,7 +174,7 @@ and read the report.
 - **FR-005**: The plan-against-brief check MUST compare key, tempo and first metre when both the brief and the plan state
   them, with the stable errors `mgl.sem.brief_key_mismatch`, `mgl.sem.brief_tempo_mismatch` and
   `mgl.sem.brief_metre_mismatch`, and notes `mgl.sem.brief_no_key`, `mgl.sem.brief_no_tempo` and
-  `mgl.sem.brief_no_metre` when the brief states none.
+  `mgl.sem.brief_no_metre` when the plan states that value and the brief does not.
 - **FR-006**: The AI song flow MUST treat a plan key that differs from the person's stated key as a divergence (field
   `key`) at review, before generate: announced, the brief's key kept, the plan's key adopted only on the person's explicit
   choice, and the decision recorded with the adoption like tempo and metre. Nothing is sent again by itself. A key that
@@ -205,7 +205,8 @@ and read the report.
   the person's choice; `mgl validate --brief` exits 5 on every planted key, tempo or metre contradiction.
 - **SC-004**: The phrase-end report gives the expected two flags on every planted phrase end and never changes an exit
   code or a count.
-- **SC-005**: All existing MGL, CLI and MCP golden outputs for songs without a silent span stay byte-identical.
+- **SC-005**: All existing MGL, CLI and MCP song outputs for songs without a silent span stay byte-identical; the only
+  changed golden text is the song-flags output schema (its description and item bound), regenerated in the same change.
 
 ## Assumptions
 
