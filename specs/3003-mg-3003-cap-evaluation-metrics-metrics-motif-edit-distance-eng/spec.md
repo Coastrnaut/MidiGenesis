@@ -8,6 +8,19 @@
 
 **Input**: Ledger MG-3003 (capability evaluation-metrics, metrics.motif-edit-distance), AC-1: "intro figure no longer treated as theme"; a planted run where that does not hold must be rejected (review ask RR10-0050).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which melody line does the report read when the person names one with `--melody-track`? → A: Always the melody line of the development metrics (the registry's line), so the report speaks about the same cells as `development.motif_edit_distance`; the report names the tracks of that line.
+- Q: Does the report classify later cells (inversion, retrograde and so on) as the metrics do? → A: No. It gives the count of later cells, their mean edit distance to the theme (4 decimals) and the count of exact repeats of the theme's intervals; the classes stay with the metrics.
+- Q: Are bars counted from 1 in the report? → A: Yes, as everywhere a person reads bars.
+- Q: Does a trailing part of fewer than four intervals count as a later cell? → A: No; only full cells count, as in the development metrics.
+- Q: Is the intro end the end of the section as stored, even if the intro's last note rings over it? → A: Yes: the theme cutting starts at the first note that starts at or after the stored end of the last leading intro section.
+
 ## Background
 
 The development metrics measure how the melody line treats its opening motif: the line is cut into cells of four intervals, the first cell is taken as the motif, and every later cell is compared with it (`development.motif_edit_distance` is the mean edit distance). When a song opens with an intro figure, that figure becomes the "theme" and every real statement of the theme after the intro counts as a departure from it.
@@ -68,6 +81,7 @@ The same person sees the first cell after the intro named as the theme, and the 
 - **FR-007**: Metric values, the metric registry, stored scores, the genre statistics, the range declaration and every existing part of the analysis output MUST stay as they are; stored songs and projects MUST load and replay unchanged.
 - **FR-008**: The report MUST appear in the song analysis (`midigenesis analyze`) as its own part and MUST NOT appear in `analyze --all`.
 - **FR-009**: A planted report that names the intro figure as the theme when the song has a leading intro, or that gives a distance of 0 for an unknown theme, MUST be rejected by the feature's test.
+- **FR-011**: The report MUST read the melody line of the development metrics, whatever `--melody-track` names, name the tracks of that line, count bars from 1, count only full cells, and round the mean distance to 4 decimals.
 - **FR-010**: The report MUST be computed offline from the song alone: no provider call, no network and no spend.
 
 ### Key Entities
