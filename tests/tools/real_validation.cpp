@@ -1014,11 +1014,13 @@ ReservationCheck reservationCheck(const QString& spendFile, double cap, std::int
 }
 
 // MG-2775: the stable name of the request being sent (its checkpoint key) and the run's attempt, on every wire-log
-// line about it, so the lines of one request join across the processes of a resumed run. Empty without a checkpoint.
+// line about it, so the lines of one request join across the processes of a resumed run. Neither field is written
+// without a checkpoint (there is no stable key to name).
 extern int g_attempt;
 thread_local std::string t_requestKey;
 void stampRequest(Json& line, const std::string& key) {
-    if (!key.empty()) line["request_key"] = key;
+    if (key.empty()) return;
+    line["request_key"] = key;
     line["attempt"] = g_attempt;
 }
 

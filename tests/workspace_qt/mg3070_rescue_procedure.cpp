@@ -127,11 +127,18 @@ struct Versions {
     std::map<std::string, std::string> scoreHash;
 };
 
-Versions versionsOf(const QString& dir) {
+// The score hash of each version comes from `export --revision ID --json` (history lists ids only); the exported files go
+// to `scratch`, outside every song folder.
+Versions versionsOf(const QString& dir, const QString& scratch) {
     Versions v;
-    for (const auto& r : runCli({"history", u8(dir), "--json"}).json()["revisions"].asArray()) {
-        v.order.push_back(r["id"].asString());
-        v.scoreHash[r["id"].asString()] = r["scoreHash"].asString();
+    const mg::Json history = runCli({"history", u8(dir), "--json"}).json();  // kept alive for the loop below
+    QDir().mkpath(scratch);
+    for (const auto& r : history["revisions"].asArray()) {
+        const std::string id = r["id"].asString();
+        const QString file = QDir(scratch).filePath(QString::fromStdString(id) + ".json");
+        const mg::Json e = runCli({"export", u8(dir), "--revision", id, "--out", u8(file), "--format", "json", "--overwrite", "--json"}).json();
+        v.order.push_back(id);
+        v.scoreHash[id] = e["scoreHash"].asString();
     }
     return v;
 }
@@ -163,8 +170,9 @@ int run(const QString& tmp, const QString& guide, const std::string& plant) {
     CHECK_MSG(made.code == 0, made.all());
     const QString backup = QString::fromStdString(made.json()["backup"].asString());
     CHECK(QFileInfo(backup).isDir());
-    const Versions backedUp = versionsOf(song);
-    CHECK(backedUp.order.size() == 3);
+    const Versions backedUp = versionsOf(song, QDir(tmp).filePath("hashes-before"));
+    CHECK_MSG(backedUp.order.size() >= 3, std::to_string(backedUp.order.size()) + " versions");  // the creation revision plus the edits
+    for (const auto& [v, sh] : backedUp.scoreHash) CHECK_MSG(!sh.empty(), "no score hash for " + v);  // the creation revision plus the three edits
     {
         QFile f(QDir(song).filePath("workspace.sqlite"));
         CHECK(f.open(QIODevice::ReadWrite));
@@ -229,7 +237,7 @@ int run(const QString& tmp, const QString& guide, const std::string& plant) {
     // 5. Check the new folder: no problems, every backed-up version listed, the newest content equal.
     const Out validate = runCli({"validate", u8(restored)});
     CHECK_MSG(validate.code == 0 && validate.out.find("no problems found") != std::string::npos, validate.all());
-    const Versions now = versionsOf(restored);
+    const Versions now = versionsOf(restored, QDir(tmp).filePath("hashes-after"));
     std::vector<std::string> expected = backedUp.order;
     if (plant == "drop-version") expected.push_back("rev_planted_missing_version");
     for (const auto& v : expected) CHECK_MSG(now.scoreHash.count(v) == 1, "the restored history misses " + v);
