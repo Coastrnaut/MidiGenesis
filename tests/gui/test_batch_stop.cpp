@@ -203,6 +203,8 @@ private slots:
         }
         b.window->show();
         b.studio->show();
+        b.window->activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(b.window.get()));
         // No open batch: nothing is contacted.
         b.button("studioBatchOffer")->setFocus();
         const int connections = b.server.connections;
