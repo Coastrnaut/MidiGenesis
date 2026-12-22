@@ -149,5 +149,5 @@ not a MIDI one.
   feature is the CLI and core part only.
 - Estimate: about 3 h. The proposed split is MG-3337 (core and CLI) and MG-3337b (studio export dialog).
 - No metric is involved, so there is no metric registry row.
-- "Voice" means the score writer's voice: layer k at an onset is voice k+1 (src/export/package.cpp, MG-1267/MG-1268). MIDI
+- "Voice" means the score writer's voice: layer k at an onset is voice k+1 (the MG-1267/MG-1268 rule). MIDI
   files have no voices, so the MIDI preview borrows this numbering, and the two targets name the same note the same way.
