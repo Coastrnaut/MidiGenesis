@@ -47,12 +47,14 @@ reply that changes only a bend.
 
 ### User Story 2 - A reply that changes nothing is still refused (Priority: P1)
 
-**Independent Test**: a stand-in reply equal to the song: it is refused with `candidate.unchanged`.
+**Independent Test**: a stand-in reply equal to the song is refused (`ai.verb.no_op` in the panel); a result equal to its
+base is refused by the store with `candidate.unchanged`.
 
 **Acceptance Scenarios**:
 
-1. **Given** a reply that changes nothing at all, **When** it arrives, **Then** it is refused with `candidate.unchanged`
-   and the reason says it changes nothing in the song.
+1. **Given** a reply that changes nothing at all, **When** it arrives, **Then** it is refused: in the panel by the reply
+   check as today (`ai.verb.no_op`), and in the store (the core and `studio chart patch`) with `candidate.unchanged`,
+   the reason saying it changes nothing in the song.
 
 ### User Story 3 - A reply that cannot be kept stays readable (Priority: P2)
 

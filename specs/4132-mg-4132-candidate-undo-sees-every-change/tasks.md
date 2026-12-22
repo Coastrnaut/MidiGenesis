@@ -35,7 +35,7 @@
 
 - [ ] T010 [P] [US3] Golden in tests/core_standalone/candidate_record_check.cpp: a fixed notes-only candidate's recordText equals the literal text of today's format and its id is the SHA-256 of it
 - [ ] T011 [P] [US3] Case in tests/core/test_candidate_flow.cpp: a saved record written without resultContent (today's JSON) reopens, applies and undoes; a record with resultContent survives save and reopen with the same id
-- [ ] T012 [US3] Write `resultContent` only when set and read it as optional in src/orchestration/candidates/candidate_flow.cpp (flowCandidateToJson/FromJson; apply untouched)
+- [ ] T012 [US3] Write `resultContent` only when set and read it as optional in src/orchestration/candidates/candidate_flow.cpp (flowCandidateToJson/FromJson; apply untouched; reload's stop-between-commit-and-confirmation rule at :272 uses the whole-song rule against the result, keeping the "[candidate id]" reason check)
 
 ## Phase 6: Polish and proof
 
