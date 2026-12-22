@@ -19,7 +19,7 @@ and tempo from the song, so a writer bug is hidden). Exported MIDI bytes stay un
 
 Answered with documented, reversible defaults (autonomous spec-ahead run, no owner question).
 
-- Q: Is `written_tracks` always written, or only behind an option? → A: Always, in every bundle's `export_report.json`; the report
+- Q: Is `writtenTracks` always written, or only behind an option? → A: Always, in every bundle's `export_report.json`; the report
   is regenerated per export and no stored project or song changes. The MIDI files keep their bytes.
 - Q: Which written files are read back? → A: Every MIDI file the bundle writes: `full_composition.mid` and each `tracks/*.mid`,
   in written order; the score and audio files are not MIDI and are not listed.
@@ -93,11 +93,11 @@ for those tracks while the song says otherwise, and a test that compares the rep
 - **FR-002**: The studio's production MIDI export MUST show the exact report lines `midigenesis midi-export` prints for the same
   song file.
 - **FR-003**: The lines MUST come from one shared formatter used by both the CLI and the studio, so they cannot drift.
-- **FR-004**: The bundle's `export_report.json` MUST gain a `written_tracks` list with one entry per written MIDI file (target
+- **FR-004**: The bundle's `export_report.json` MUST gain a `writtenTracks` list with one entry per written MIDI file (target
   name) and, inside it, one entry per track read back from that file's bytes: index, name, channel, first program (or null), program change count, note count.
 - **FR-005**: Each file entry MUST hold the first tempo (beats per minute, or null) and the number of tempo events, read back from
   the written bytes.
-- **FR-006**: The read-back MUST use the written bytes only; no value in `written_tracks` may be taken from the song.
+- **FR-006**: The read-back MUST use the written bytes only; no value in `writtenTracks` may be taken from the song.
 - **FR-007**: A file that cannot be read back MUST be listed with a `readback_error` text instead of tracks; the export does not
   fail for it.
 - **FR-008**: Exported MIDI files, per-track files, `stems.json`, score and audio MUST keep their bytes; only `export_report.json`
