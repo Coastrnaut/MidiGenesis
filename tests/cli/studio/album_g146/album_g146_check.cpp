@@ -7,6 +7,7 @@
 //   album_g146_check findings <scratch>   cli.studio.album_finding_located (MG-1419 AC-2)
 //   album_g146_check tie <scratch>        cli.studio.album_arc_identical_tie (MG-1419 AC-3)
 //   album_g146_check motif <scratch>      cli.studio.album_motif_transposed (MG-1415 AC-4)
+//   album_g146_check cues <scratch>       cli.studio.album_cue_cumulative (MG-3107; audio only in <scratch>)
 // Each prints "album_g146_check: OK <mode>".
 #include "mg_test_main.h"
 
@@ -493,11 +494,184 @@ int modeMotif(const fs::path& work) {
     return 0;
 }
 
+// ---------------- cues (MG-3107) ----------------
+std::string slurp(const fs::path& f) {
+    std::ifstream in(f, std::ios::binary);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
+
+// Independent length: the latest note end through the song's own time map, as exact microseconds, to the millisecond.
+std::vector<std::pair<std::string, long long>> independentLengths(TestProject& p) {
+    auto svc = ws::WorkspaceService::open(*p.store);
+    ws::AlbumService albums(svc.value());
+    const auto head = albums.head().value().value();
+    auto src = albums.trackSources(head.album).value();
+    std::vector<std::pair<std::string, long long>> out;
+    for (std::size_t i = 0; i < head.album.tracks.size(); ++i) {
+        long long ms = -1;
+        if (src[i].snapshot) {
+            const auto& score = src[i].snapshot->envelope.score;
+            mg::Tick end = 0;
+            for (const auto& t : score.tracks)
+                for (const auto& n : t.notes) end = std::max(end, n.end());
+            ms = std::llround(score.timeMap.tickToMicros(end).toDouble() / 1000.0);
+        }
+        out.emplace_back(head.album.tracks[i].id, ms);
+    }
+    return out;
+}
+
+struct PreviewSeen {
+    std::string stem;
+    Json report;
+    bool mid = false, wav = false;
+};
+
+long long msOf(const Json& seconds) { return std::llround(seconds.asDouble() * 1000.0); }
+
+std::vector<std::string> cueDefects(const Json& sheet, const std::string& csv, const std::vector<std::pair<std::string, long long>>& lengths,
+                                    const std::vector<PreviewSeen>& previews) {
+    std::vector<std::string> d;
+    const auto& rows = sheet["rows"].asArray();
+    if (rows.size() != lengths.size()) d.push_back("rows " + std::to_string(rows.size()) + " for " + std::to_string(lengths.size()) + " songs");
+    const long long csvRows = static_cast<long long>(std::count(csv.begin(), csv.end(), '\n')) - 1;
+    if (csvRows != static_cast<long long>(lengths.size())) d.push_back("csv has " + std::to_string(csvRows) + " song lines");
+    long long cum = 0;
+    for (std::size_t k = 0; k < rows.size() && k < lengths.size(); ++k) {
+        const Json& r = rows[k];
+        const std::string at = "row " + std::to_string(k + 1);
+        if (r["position"].asInt() != static_cast<long long>(k + 1) || r["id"].asString() != lengths[k].first) d.push_back(at + ": not in album order");
+        if (msOf(r["length_seconds"]) != lengths[k].second)
+            d.push_back(at + ": length " + std::to_string(msOf(r["length_seconds"])) + " ms, measured " + std::to_string(lengths[k].second));
+        if (msOf(r["start_seconds"]) != cum) d.push_back(at + ": start " + std::to_string(msOf(r["start_seconds"])) + " ms, cumulative " + std::to_string(cum));
+        if (msOf(r["gap_seconds"]) != 0) d.push_back(at + ": gap not 0");
+        cum += lengths[k].second;
+    }
+    if (msOf(sheet["total_seconds"]) != cum) d.push_back("total " + std::to_string(msOf(sheet["total_seconds"])) + " ms, sum " + std::to_string(cum));
+    const std::size_t joins = lengths.empty() ? 0 : lengths.size() - 1;
+    if (previews.size() != joins) d.push_back(std::to_string(previews.size()) + " previews for " + std::to_string(joins) + " joins");
+    for (std::size_t k = 0; k < previews.size(); ++k) {
+        const auto& pv = previews[k];
+        char want[32];
+        std::snprintf(want, sizeof want, "transition-%02u-%02u", static_cast<unsigned>(k + 1), static_cast<unsigned>(k + 2));
+        if (pv.stem != want) d.push_back("preview " + pv.stem + " where " + want + " belongs");
+        if (!pv.mid || !pv.wav) d.push_back(pv.stem + ": missing MIDI or audio");
+        const Json& f = pv.report["from"];
+        const Json& t = pv.report["to"];
+        if (k + 1 < lengths.size() &&
+            (f["position"].asInt() != static_cast<long long>(k + 1) || t["position"].asInt() != static_cast<long long>(k + 2) ||
+             f["id"].asString() != lengths[k].first || t["id"].asString() != lengths[k + 1].first))
+            d.push_back(pv.stem + ": names the wrong songs");
+        if (f["notes"].asInt() <= 0 || t["notes"].asInt() <= 0) d.push_back(pv.stem + ": a side has no notes");
+    }
+    return d;
+}
+
+bool isWav(const std::string& b) { return b.size() > 44 && b.compare(0, 4, "RIFF") == 0 && b.compare(8, 4, "WAVE") == 0; }
+
+struct CueRun {
+    Json sheet;
+    std::string csv;
+    std::vector<PreviewSeen> previews;
+    std::map<std::string, std::string> files;  // name -> bytes
+    bool ok = true;
+};
+
+CueRun writeCues(TestProject& p, const fs::path& out) {
+    CueRun r;
+    fs::remove_all(out);  // a rerun of the test starts clean (the scratch folder is under the build tree)
+    fs::create_directories(out);
+    auto cue = p.run({"album", "cue-sheet", "--out", out.generic_string(), "--gap", "0"});
+    EXPECT(cue.code == 0 && cue.env["result"]["outcome"].asString() == "exported", "cue-sheet runs: " + cue.err + cue.out.substr(0, 400));
+    for (const char* from : {"1", "2"}) {
+        auto tr = p.run({"album", "transition", "--from", from, "--out", out.generic_string(), "--wav"});
+        EXPECT(tr.code == 0, std::string("transition --from ") + from + ": " + tr.err + tr.out.substr(0, 400));
+    }
+    auto third = p.run({"album", "transition", "--from", "3", "--out", out.generic_string()});
+    EXPECT(third.code != 0 && third.out.find("studio.usage.from") != std::string::npos, "no transition after the last song");
+    for (const auto& e : fs::directory_iterator(out)) r.files[e.path().filename().generic_string()] = slurp(e.path());
+    auto sj = Json::parse(r.files["album.cues.json"]);
+    r.ok = sj.ok();
+    if (sj.ok()) r.sheet = sj.value();
+    r.csv = r.files["album.cues.csv"];
+    for (const auto& [name, bytes] : r.files) {
+        if (name.rfind("transition-", 0) != 0 || name.size() < 6 || name.compare(name.size() - 5, 5, ".json") != 0 ||
+            name.find("manifest") != std::string::npos)
+            continue;
+        PreviewSeen pv;
+        pv.stem = name.substr(0, name.size() - 5);
+        auto rj = Json::parse(bytes);
+        if (rj.ok()) pv.report = rj.value();
+        pv.mid = r.files.count(pv.stem + ".mid") && r.files[pv.stem + ".mid"].compare(0, 4, "MThd") == 0;
+        pv.wav = r.files.count(pv.stem + ".wav") && isWav(r.files[pv.stem + ".wav"]);
+        r.previews.push_back(std::move(pv));
+    }
+    return r;
+}
+
+int modeCues(const fs::path& work) {
+    const Songs s = writeSongs(work);
+    const fs::path albumFile = work / "album.json";
+    writeAlbum(albumFile, true);
+    TestProject p;
+    p.dir = work / "project";
+    if (!makeAlbum(p, albumFile, {{"t1", s.one}, {"t2", s.two}, {"t3", s.three}})) return 1;
+    const std::string before = albumHead(p);
+    const auto lengths = independentLengths(p);
+    EXPECT(lengths.size() == 3 && lengths[0].second > 0 && lengths[1].second > 0 && lengths[2].second > 0, "three measured songs");
+
+    CueRun a = writeCues(p, work / "out_a");
+    EXPECT(a.ok, "the cue sheet JSON parses");
+    const auto defects = cueDefects(a.sheet, a.csv, lengths, a.previews);
+    for (const auto& d : defects) std::fprintf(stderr, "defect: %s\n", d.c_str());
+    EXPECT(defects.empty(), "the real run is accepted");
+    EXPECT(a.previews.size() == 2, "two transition previews");
+
+    // Planted 1: row 2 starts 1 ms late.
+    {
+        Json bad = a.sheet;
+        Json rows = bad["rows"];
+        Json r2 = rows.asArray()[1];
+        r2["start_seconds"] = (msOf(r2["start_seconds"]) + 1) / 1000.0;
+        Json nr = Json::array();
+        for (std::size_t i = 0; i < rows.size(); ++i) nr.push(i == 1 ? r2 : rows.asArray()[i]);
+        bad["rows"] = nr;
+        EXPECT(!cueDefects(bad, a.csv, lengths, a.previews).empty(), "planted: a start shifted by 1 ms is rejected");
+    }
+    // Planted 2: rows 1 and 2 swapped.
+    {
+        Json bad = a.sheet;
+        const auto& rows = a.sheet["rows"].asArray();
+        Json nr = Json::array();
+        nr.push(rows[1]);
+        nr.push(rows[0]);
+        nr.push(rows[2]);
+        bad["rows"] = nr;
+        EXPECT(!cueDefects(bad, a.csv, lengths, a.previews).empty(), "planted: swapped rows are rejected");
+    }
+    // Planted 3: the second preview is missing.
+    {
+        auto fewer = a.previews;
+        if (!fewer.empty()) fewer.pop_back();
+        EXPECT(!cueDefects(a.sheet, a.csv, lengths, fewer).empty(), "planted: a missing preview is rejected");
+    }
+    // Determinism and no change to the album.
+    CueRun b = writeCues(p, work / "out_b");
+    EXPECT(a.files == b.files && !a.files.empty(), "a second run writes byte-identical files");
+    EXPECT(albumHead(p) == before, "the album is unchanged");
+
+    if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
+    std::printf("album_g146_check: OK cues\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(album_g146_check, int argc, char** argv) {
     if (argc != 3) {
-        std::fprintf(stderr, "usage: album_g146_check findings|tie|motif SCRATCH\n");
+        std::fprintf(stderr, "usage: album_g146_check findings|tie|motif|cues SCRATCH\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -508,6 +682,7 @@ MG_TEST_MAIN_ARGS(album_g146_check, int argc, char** argv) {
         if (mode == "findings") return modeFindings(argv[2]);
         if (mode == "tie") return modeTie(argv[2]);
         if (mode == "motif") return modeMotif(argv[2]);
+        if (mode == "cues") return modeCues(argv[2]);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;
