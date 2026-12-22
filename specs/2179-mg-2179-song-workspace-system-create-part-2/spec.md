@@ -7,6 +7,24 @@
 through one creation path and give the same initial workspace." Test `backlog.cap_0542b.ac01_one_new_song_creation_path`
 [fail: the AI flow adds a default track the others lack].
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing authorization, not owner approvals.
+
+- Q: How does the command-line title rule meet the shared empty-title default, given `midigenesis_ws create` requires
+  `--title`? → A: `--title` stays required (its usage message is unchanged); a title that is empty or only spaces after
+  trimming gets "Untitled song" like the other routes.
+- Q: What does `studio song create --input FILE` keep from the file's own title? → A: the file's title, trimmed, as
+  today; only an empty title changes, from "studio" to "Untitled song" (a visible change, named in the command reference).
+- Q: Where is the new-song mark kept? → A: as an added field on the song's creation event (route: wizard, ai_window or
+  cli); the first version's reason stays "workspace created".
+- Q: Does the comparison include drafts and checkpoints? → A: no; only the FR-005 summary, so the wizard's draft
+  checkpoint and the studio's session start marker are not compared.
+- Q: Which language is the default title in? → A: the stored default is the existing English "Untitled song" constant;
+  the window may display a translation, but the stored title is the same in every route.
+
 ## Background
 
 Today three person-facing routes make a new song, and they meet only at the low-level workspace creation step:
@@ -93,7 +111,8 @@ fails the test.
   MUST leave nothing created.
 - **FR-008**: Creation MUST stay offline: no route contacts a provider while creating the song; the AI route's provider
   call happens before Apply under its existing consent, and creation never resends it.
-- **FR-010**: The shared step MUST mark the song's creation record as a new song and name the route; the mark is an
+- **FR-010**: The shared step MUST mark the song's creation record as a new song and name the route (wizard, ai_window
+  or cli); the mark is an
   added field, so readers that do not know it are unaffected, and songs created another way have no mark.
 - **FR-009**: Existing song folders MUST open unchanged (old route); no stored song is rewritten.
 
@@ -111,6 +130,8 @@ fails the test.
 - **SC-002**: A planted extra default track in any one route's first version is detected and named (3 of 3 routes).
 - **SC-003**: An empty title gives "Untitled song" in all 3 routes.
 - **SC-004**: A planted route that bypasses the shared step is detected by its missing new-song mark (1 of 1).
+- **SC-006**: `studio song create --input` with a file that has no title gives "Untitled song" (was "studio"), and the
+  command reference says so.
 - **SC-005**: The existing new-song tests (wizard, simple mode, pad/bass guard on new songs) still pass with no change to
   their expectations.
 
