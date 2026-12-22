@@ -54,8 +54,8 @@ reverting any one predecessor's behaviour (planted) makes the journey fail at th
 
 **Acceptance Scenarios**:
 
-1. **Given** no local model and no key, **When** the journey starts, **Then** the offer's not-detected reason is the
-   MG-828 sentence for that state and a cancel leaves the offer mode unchanged.
+1. **Given** no local model and no key, **When** the journey starts, **Then** a cancel of the connect flow leaves the offer
+   mode and choice unchanged (the not-detected sentence is checked by the studio-window split).
 2. **Given** each later step, **When** it runs, **Then** its result equals the passed predecessor's acceptance result
    (named per step in the plan).
 3. **Given** the journey ends, **When** outbound connections are counted, **Then** there are zero, and zero provider
@@ -72,7 +72,7 @@ reverting any one predecessor's behaviour (planted) makes the journey fail at th
 
 ### Functional Requirements
 
-- **FR-001**: One offline journey check MUST run, in order: offer not-detected reason and cancel restore (MG-828); MIDI
+- **FR-001**: One offline journey check MUST run, in order: cancel of the connect flow restoring the offer (MG-828's Qt-free half; the not-detected sentence is studio-window text and stays with gui.r6_connect_local_not_ready_explained, split MG-2721-gui); MIDI
   import of markers and a key change (MG-830); duplicate-name tracks locked by id (MG-829); MCP and CLI validate parity on
   one plan (MG-831); per-request cancel then next request answered (MG-832); spend limit refusal before send and journal
   records (MG-833); draft promotion keeping a main edit and offline-engine approval provenance (MG-834).
