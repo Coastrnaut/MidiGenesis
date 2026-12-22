@@ -29,8 +29,8 @@
 ## Phase 6: Polish
 
 - [x] T010 [P] Docs: docs/cli/README.md reader paragraph (plain `claude -p /usage`, the new code, no retry on it); header comments in include/midigenesis/qt/cli_studio_route.h and src/cli_ws/factory_host.cpp
-- [ ] T011 Regenerate generated files with cmake/regen_generated.cmake (BUILD=OFF) and keep only real changes
-- [ ] T012 Build the needed targets and run the quickstart.md test regex
+- [x] T011 Regenerate generated files with cmake/regen_generated.cmake (BUILD=OFF) and keep only real changes
+- [x] T012 Build the needed targets and run the quickstart.md test regex
 
 ## Dependencies
 

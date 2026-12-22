@@ -252,9 +252,9 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
                   lines[0].value("possible_send").toBool(false) && lines[0].value("auth_mode").toString() == "subscription" &&
                   !read(r + "/usage-log.jsonl").contains("I can help"),
               "MG-3908: exactly one start (`-p /usage`, no retry), one usage-log line marked possible_send");
-        // Research (MG-3908): a usage read is never a song cell or a send. A one-cell run starts the fake three times
-        // (read, send, read) but records one cell, one attempt and one start; each read is its own usage-log line with
-        // its UTC time and exit code.
+        // Research (MG-3908): a usage read is never a song cell or a send. A one-cell run reads twice (before and after
+        // the send; the counter goes only to the reader's fake, the send's environment allow-list leaves it out) but
+        // records one cell and one attempt; each read is its own usage-log line with its UTC time and exit code.
         const QString g = d + "/run3908-good";
         const QString gc = d + "/starts-3908-good.txt";
         Out og = run(ws, prepared(g, d + "/pool1.json"), {ok, "FAKE_CLAUDE_COUNT=" + gc});
@@ -265,10 +265,12 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         bool linesOk = gl.size() == 2;
         for (const auto& l : gl) linesOk = linesOk && l.value("ok").toBool(false) && l.value("exit_code").toInt(-1) == 0 &&
                                            l.value("at_utc").toString().endsWith("Z");
-        check(og.code == 0 && gs.size() == 3 && usageStarts == 2 && linesOk && QDir(g + "/cells/001/attempt-1").exists() &&
+        check(og.code == 0 && gs.size() == 2 && usageStarts == 2 && linesOk && QDir(g + "/cells/001/attempt-1").exists() &&
                   !QDir(g + "/cells/001/attempt-2").exists() && !QDir(g + "/cells/002").exists() &&
                   QDir(g + "/cells").entryList(QDir::Dirs | QDir::NoDotAndDotDot).size() == 1,
-              "MG-3908: usage reads are not cells, attempts or sends; each is its own usage-log line with at_utc and exit_code");
+              ("MG-3908: usage reads are not cells, attempts or sends; each is its own usage-log line with at_utc and exit_code (code " +
+               QString::number(og.code) + ", starts " + gs.join('|') + ", log lines " + QString::number(gl.size()) + ", cells " +
+               QDir(g + "/cells").entryList(QDir::Dirs | QDir::NoDotAndDotDot).join(',') + ")").toStdString());
 
         // Empty output and a non-zero exit keep MG-3773's retries (four starts, four reader_failed lines).
         const QList<QPair<QString, QStringList>> retried = {
