@@ -313,6 +313,16 @@ int modeS5a(const fs::path& dir, const fs::path& scratch) {
                    located.result()["rejected_findings"].asArray()[0]["reasons"].dump() == R"(["unknown fact F99"])",
                "located finding accepted, unknown fact rejected " + describe(located));
         EXPECT(sd->calls.size() == 2, "one more call, no resend");
+        EXPECT(located.out.find("finding(s) name no bar or note") != std::string::npos, "a rejected finding is warned " + describe(located));
+        sd->calls.pop_back();
+    }
+    {
+        // A reply object without a findings array: nothing to check, 0 accepted, none rejected, no warning.
+        sd->replies.push_back(reply("{\"summary\":\"fine\"}"));
+        auto bare = runStudio({"studio", "critique", "s5a", "--song", song, "--out", outDir()}, host);
+        EXPECT(bare.code == 0 && bare.result()["accepted_findings"].asInt(-1) == 0 && bare.result()["rejected_findings"].isArray() &&
+                   bare.result()["rejected_findings"].size() == 0 && bare.out.find("finding(s) name no bar or note") == std::string::npos,
+               "no findings array: 0 accepted, none rejected, no warning " + describe(bare));
         sd->calls.pop_back();
     }
     EXPECT(ok.result()["redacted"].isBool() && !ok.result()["redacted"].asBool() && ok.result()["request_sha256"].asString() == kRequestSha,
