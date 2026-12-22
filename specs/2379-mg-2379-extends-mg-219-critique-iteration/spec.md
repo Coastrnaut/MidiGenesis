@@ -7,6 +7,25 @@ prior-obligation set and decisions independent of model text; AC-4 critique as M
 (proposed split, not built here); AC-5 a Pareto check of the patched candidate. Tests backlog.r8_106.ac01, ac02, ac03,
 ac05.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: In which order are the rejection reasons applied when several hold? → A: The patch-apply failure, then the MG-674
+  brief re-check, then the collateral bound, then a new finding, then a prior obligation, then the MG-219 load and margin
+  rule; the first reason that holds is recorded.
+- Q: Which notes count as inside the finding when the finding names no track (a bar finding over all tracks)? → A: Every
+  track's notes whose start lies in the finding's bars count as inside; for a track finding only that track's notes in
+  those bars count.
+- Q: Are the new policy fields written into the result JSON when the policies are off? → A: No; the round fields
+  (`collateral`, `new_findings`, `pareto_non_dominated`, `pareto_compared`) and the result field `obligations` appear only
+  when their policy is on, so default JSON is byte-identical.
+- Q: Which objectives does the Pareto check compare? → A: Only the objective names both candidates carry, using the
+  values after the patch; lower is better; a candidate dominates another when it is no worse on every common objective and
+  better on at least one.
+- Q: When does a finding count as present after a round for obligations and new findings? → A: When the after report
+  holds a finding with the same metric, track, first bar and bar count; severity is not compared for obligations.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A round may not rewrite music far from its finding, and the smallest good result can be kept (Priority: P1)
@@ -109,6 +128,8 @@ candidates compared.
   common objectives, lower is better, by any other candidate of the round) and `pareto_compared` (number of candidates).
 - **FR-007**: The round decision is exposed as one pure function of (before report, after report, policies, obligations)
   so planted pairs can be decided without a loop.
+- **FR-009**: Rejection reasons apply in the order: patch not applied, brief re-check, collateral bound, new finding,
+  prior obligation, MG-219 load and margin rule; policy fields appear in JSON only when their policy is on.
 - **FR-008**: Defaults keep MG-219 behaviour and its JSON byte-identical; options are validated (bound -1 or 0..10000,
   severity 0..1); offline; Qt-free; deterministic; no metric, generated note or stored request changes.
 
