@@ -184,20 +184,36 @@ MG_TEST_MAIN(theme_entry_energy_check) {
     check(static_cast<int>(changes.size()) == expectedChanged, "the changed songs are exactly the songs that sounded below the threshold");
     check(!changes.empty(), "at least one default song changed (the MG-2964 finding)");
 
-    // US2 scenario 2 / FR-004: a package of an earlier-route song, written without the switch, still reproduces.
+    // US2 scenario 2 / FR-004 (new songs only, the MG-1544 owner rule): a request stored before MG-3844 has no
+    // themeEntryEnergy key and replays the old notes; a request made now is stored with the key and replays the new ones.
     if (!olds.empty()) {
         const auto& o = olds.front();
-        const Json m = exporter::reproducibilityManifest(o.song, &o.req);
-        check(!m["request"].contains("themeBelowEntryEnergy"), "the switch is not written when off");
+        auto fresh = o.req;
+        fresh.themeBelowEntryEnergy = false;  // what a request built in code holds
+        const Json now = exporter::requestToJson(fresh);
+        check(now["themeEntryEnergy"].asBool(false), "a new request is stored with themeEntryEnergy: true");
+        check(!now.contains("themeBelowEntryEnergy"), "the earlier key is not written");
+        check(!exporter::requestFromJson(now).themeBelowEntryEnergy, "a stored new request reads back with the new rule");
+        Json before = now;  // the same request as written before MG-3844: no theme key at all
+        before.mutObject().erase("themeEntryEnergy");
+        const auto oldReq = exporter::requestFromJson(before);
+        check(oldReq.themeBelowEntryEnergy, "a stored request without the key reads back with the earlier route");
+        auto again = gen::composeSong(oldReq);
+        check(again.ok() && midiHash(again.value()) == midiHash(o.song), "a request stored before MG-3844 regenerates the old notes");
+        auto newSong = gen::composeSong(exporter::requestFromJson(now));
+        check(newSong.ok() && midiHash(newSong.value()) != midiHash(o.song), "a request stored now regenerates the new notes");
+        // A package written before MG-3844: its manifest request has no key, and it reproduces directly (no fallback).
+        Json m = exporter::reproducibilityManifest(o.song, &fresh);
+        m.mutObject()["request"].mutObject().erase("themeEntryEnergy");
         const auto r = exporter::reproduce(m, midiHash(o.song));
-        std::printf("reproduce %s (earlier route, no switch): %s\n", o.id.c_str(), r.reason.c_str());
-        check(r.identical && r.reason.find("theme route before MG-3844") != std::string::npos, "an earlier-route package reproduces by the earlier route");
-        auto on = o.req;
-        on.themeBelowEntryEnergy = true;
-        const Json m2 = exporter::reproducibilityManifest(o.song, &on);
-        check(m2["request"]["themeBelowEntryEnergy"].asBool(false), "the switch is written when on");
-        const auto r2 = exporter::reproduce(m2, midiHash(o.song));
-        check(r2.identical && r2.reason == "identical canonical MIDI", "a package with the switch reproduces directly");
+        std::printf("reproduce %s (package written before MG-3844): %s\n", o.id.c_str(), r.reason.c_str());
+        check(r.identical && r.reason == "identical canonical MIDI", "a package written before MG-3844 reproduces the old notes");
+        if (newSong) {
+            const Json m2 = exporter::reproducibilityManifest(newSong.value(), &fresh);
+            check(m2["request"]["themeEntryEnergy"].asBool(false), "a new package records the new rule");
+            const auto r2 = exporter::reproduce(m2, midiHash(newSong.value()));
+            check(r2.identical, "a new package reproduces the new notes");
+        }
     }
 
     // US3: a planted early theme note is rejected.

@@ -125,10 +125,10 @@ struct ComposeRequest {
     // retried on the previous note while it is not longer than the section's median note). The song records
     // metadata melody_endings=boundary; one report note per changed section.
     bool boundaryMelody = false;
-    // MG-3844: false (default) = the theme track holds no note in a theme section whose energy is below the track's
-    // minimum energy (the theme is not stated there; one report note per such section). true = the earlier route, where
-    // the theme recurrence also sounded there; kept so songs made before MG-3844 can be rebuilt (packages store it only
-    // when true).
+    // MG-3844: false (default for a request built in code, so a new song) = the theme track holds no note in a theme
+    // section whose energy is below the track's minimum energy (one report note per such section). true = the earlier
+    // route, where the theme recurrence also sounded there. New songs only: a stored request records false as
+    // "themeEntryEnergy": true, and a stored request without that key (written before MG-3844) reads back as true.
     bool themeBelowEntryEnergy = false;
 };
 
