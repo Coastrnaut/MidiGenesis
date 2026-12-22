@@ -38,8 +38,8 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 
 ### User Story 1 - One person's session exercises every RP-178 fix in order (Priority: P1)
 
-A musician opens the studio offline. The start-screen offer is shown, a local model is not found and the reason is
-explained; they cancel the connect flow and the offer is unchanged. They import a MIDI file with section markers and a key
+A musician opens the studio offline. The start-screen offer is shown and no local model is found; they cancel the
+connect flow and the offer is unchanged (the explanation text they see is studio-window text, checked by the split). They import a MIDI file with section markers and a key
 change, which keeps both. Their song has two tracks both named Piano; they lock the second. An AI role (a scripted mock)
 proposes an MGL plan: the MCP and CLI validators give the same result. One scripted request is cancelled and the next is
 answered. A request beyond the session's spend limit is refused before sending, and every sent request has a journal
@@ -82,8 +82,8 @@ reverting any one predecessor's behaviour (planted) makes the journey fail at th
   accepted the edit.
 - **FR-004**: The journey MUST use mock or scripted providers only, make zero outbound connections and spend nothing;
   mocks MUST NOT count as real models.
-- **FR-005**: The acceptance test `backlog.r8_448.ac01` MUST fail when MG-828's behaviour is reverted (planted: the
-  not-detected reason missing, or a cancel that changes the offer mode), and also when any one of MG-829..834's step
+- **FR-005**: The acceptance test `backlog.r8_448.ac01` MUST fail when MG-828's behaviour is reverted (planted: a
+  cancel of the connect flow that changes the offer mode), and also when any one of MG-829..834's step
   results is planted wrong.
 - **FR-006**: Stored projects and fixtures used by the journey MUST NOT be modified (it works on fresh copies).
 - **FR-007**: No new product behaviour, metric or registry row is added.
