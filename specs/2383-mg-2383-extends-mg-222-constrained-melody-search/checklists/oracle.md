@@ -10,45 +10,45 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all parameters of the bounded space and its exact size stated? [Completeness, Spec §FR-001, §Clarifications]
-- [ ] CHK002 Are all solvers covered by the space named, and is any MG-222 strategy left out with a reason? [Completeness, Spec §FR-004]
-- [ ] CHK003 Is the expected failure for an infeasible problem stated (typed failure, no line)? [Completeness, Spec §US1 AS4]
-- [ ] CHK004 Are all three pair kinds of the distinctness report specified (corpus/expectation, walk/corpus window, walk/expectation)? [Completeness, Spec §FR-005]
+- [x] CHK001 Are all parameters of the bounded space and its exact size stated? [Completeness, Spec §FR-001, §Clarifications]
+- [x] CHK002 Are all solvers covered by the space named, and is any MG-222 strategy left out with a reason? [Completeness, Spec §FR-004]
+- [x] CHK003 Is the expected failure for an infeasible problem stated (typed failure, no line)? [Completeness, Spec §US1 AS4]
+- [x] CHK004 Are all three pair kinds of the distinctness report specified (corpus/expectation, walk/corpus window, walk/expectation)? [Completeness, Spec §FR-005]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "equal interval pattern" defined, including what happens to sequences too short to have one? [Clarity, Spec §Edge Cases]
-- [ ] CHK006 Is the copy window W defined in pitches with its default and refused values? [Clarity, Spec §FR-005]
-- [ ] CHK007 Is "independent" oracle defined as sharing no pruning or code with MG-222? [Clarity, Spec §FR-002]
-- [ ] CHK008 Is the solver setting that must "not bind" (interval-budget band) stated? [Clarity, Spec §FR-004, §Assumptions]
+- [x] CHK005 Is "equal interval pattern" defined, including what happens to sequences too short to have one? [Clarity, Spec §Edge Cases]
+- [x] CHK006 Is the copy window W defined in pitches with its default and refused values? [Clarity, Spec §FR-005]
+- [x] CHK007 Is "independent" oracle defined as sharing no pruning or code with MG-222? [Clarity, Spec §FR-002]
+- [x] CHK008 Is the solver setting that must "not bind" (interval-budget band) stated? [Clarity, Spec §FR-004, §Assumptions]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Do the solver count in US1 ("six") and FR-004's list agree? [Consistency, Spec §US1, §FR-004]
-- [ ] CHK010 Is "clean" defined the same way in FR-005 and the Key Entities? [Consistency]
+- [x] CHK009 Do the solver count in US1 ("six") and FR-004's list agree? [Consistency, Spec §US1, §FR-004]
+- [x] CHK010 Is "clean" defined the same way in FR-005 and the Key Entities? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Is the feasible/infeasible balance of the space measurable (at least 10% each)? [Measurability, Spec §US1 AS1]
-- [ ] CHK012 Are the three planted faults stated so each maps to a failing check? [Measurability, Spec §SC-002]
-- [ ] CHK013 Is reproducibility for the same seed stated as an acceptance outcome? [Measurability, Spec §US2 AS3]
+- [x] CHK011 Is the feasible/infeasible balance of the space measurable (at least 10% each)? [Measurability, Spec §US1 AS1]
+- [x] CHK012 Are the three planted faults stated so each maps to a failing check? [Measurability, Spec §SC-002]
+- [x] CHK013 Is reproducibility for the same seed stated as an acceptance outcome? [Measurability, Spec §US2 AS3]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Are empty corpus, walk and expectation sets covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Are transposed copies covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK016 Is the refusal of problems with no cells addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK014 Are empty corpus, walk and expectation sets covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK015 Are transposed copies covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK016 Is the refusal of problems with no cells addressed? [Edge Case, Spec §Edge Cases]
 
 ## Non-Functional Requirements
 
-- [ ] CHK017 Is byte-identity of every existing seeded output stated? [Non-Functional, Spec §FR-007]
-- [ ] CHK018 Are Qt-free, offline, 0 USD, no metric registry row and no CHART metric stated? [Non-Functional, Spec §FR-007]
-- [ ] CHK019 Is a run-time bound for the whole-space check stated? [Gap, Non-Functional]
+- [x] CHK017 Is byte-identity of every existing seeded output stated? [Non-Functional, Spec §FR-007]
+- [x] CHK018 Are Qt-free, offline, 0 USD, no metric registry row and no CHART metric stated? [Non-Functional, Spec §FR-007]
+- [x] CHK019 Is a run-time bound for the whole-space check stated? [Gap, Non-Functional]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK020 Is the dependency on the passed MG-222 solvers and the MG-037 Markov sampler named? [Dependency, Spec §Input, §FR-006]
-- [ ] CHK021 Is the assumption that no existing evaluation is rewired stated? [Assumption, Spec §Assumptions]
+- [x] CHK020 Is the dependency on the passed MG-222 solvers and the MG-037 Markov sampler named? [Dependency, Spec §Input, §FR-006]
+- [x] CHK021 Is the assumption that no existing evaluation is rewired stated? [Assumption, Spec §Assumptions]
 
 ## Notes
 

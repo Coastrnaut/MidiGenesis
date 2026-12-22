@@ -65,7 +65,8 @@ as a copy of a corpus window is reported; three disjoint sets give a clean repor
 ### Edge Cases
 
 - An empty corpus, walk list or expectation set gives a clean report for the pairs it cannot form.
-- A sequence shorter than the copy window is never reported as a copy.
+- A sequence shorter than the copy window is never reported as a copy; a sequence of fewer than 2 pitches has no interval
+  pattern and is never reported as shared.
 - Transposed copies count as shared or copied (comparison is on intervals, as the Markov model learns intervals).
 - The space excludes problems with no cells (MG-222 already refuses them as search.invalid).
 
@@ -105,6 +106,7 @@ as a copy of a corpus window is reported; three disjoint sets give a clean repor
   solvers.
 - **SC-002**: Planted faults caught: an exact feasibility check that wrongly answers one problem, a solver that returns a
   line for an infeasible problem, and a report that ignores the expectation set each make backlog.r8_110.ac01 fail.
+- **SC-004**: The whole-space check finishes in under 10 seconds in a Release build.
 - **SC-003**: The MG-222 tests (test_melody_search) and the MG-2287 tests (backlog.r8_014.*) still pass unchanged.
 
 ## Assumptions
@@ -112,4 +114,6 @@ as a copy of a corpus window is reported; three disjoint sets give a clean repor
 - "Search subset" means a finite space small enough to enumerate exhaustively in a test (a few thousand problems).
 - "Expectation set" is the held-apart set of melodies a Markov claim is measured on; the report is a tool for such
   checks, and no existing evaluation is rewired to call it.
+- The seventh MG-222 strategy (rhythm-conditioned search) builds its own problem from a song context, not from a melody
+  problem, so it is outside the bounded subset; its MG-222 tests stay as they are.
 - The interval-budget solver is covered with a band wide enough never to bind, so its feasibility equals the plain rules.
