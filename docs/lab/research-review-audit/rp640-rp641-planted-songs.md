@@ -87,7 +87,6 @@ Smoothness was measured by the program. The device columns come from the Python 
 own two test programs (exit 0, twice), but were never run on these songs.
 
 **Conditions to add to the ruling before engineering builds from it**
-
 1. *Case 2:* remove the same positions from every bar, so that no rising or falling line and no uneven bar is left. A middle
    section must end up sparser than both neighbours, or start denser than both. If its density stays between them,
    smoothness does not change at all, even when a quarter of the notes go (lim2m, and fail4 with one note).
@@ -95,10 +94,9 @@ own two test programs (exit 0, twice), but were never run on these songs.
    accented drum part gives no ramp. If a density ramp was there already, only the kind changes; compare the kind too.
 3. *Case 4:* the note must stay out of the last two bars before a boundary. In sections of 4 bars, bar 3 is one of them.
 4. *"Where a device could be evaluated" does almost nothing* (code reading only). `evaluated` is false only for thinning,
-   when the window starts at bar 1. Sweep and ramp always say evaluated, also in a silent bar, in a song with drums only,
-   and in a bar of two beats, where a ramp is impossible. So the divisor is always the number of boundaries, and the result
-   is undefined only without a boundary. If "could not happen" must differ from "did not happen", the detectors need that
-   first.
+   when the window starts at bar 1. Sweep and ramp always say evaluated, also in a silent bar and in a bar of two beats, where
+   a ramp is impossible. So the divisor is always the number of boundaries. If "could not happen" must differ from "did not
+   happen", the detectors need that first.
 5. *Engineering must add a caller:* no command or MCP tool reports the devices today.
 
 ## Part B: groove measures (RP-640, Protocol 2 of `rp-loop-g.md`)
@@ -139,9 +137,8 @@ song 5 alignment 0.253 (0.125 to 0.406), coverage 0.249 (0.188 to 0.292).
   two measures contradict each other. The cause is the rounding of onsets to the sixteenth grid
   (`src/analysis/metric_rhythm.cpp:73`). The alignment counts up to and including 60 ticks (`metric_groove.cpp:82, 93`), so
   at 60 ticks its chance mean doubles too (0.49 against 0.26). Suggested: say so in the measure's text; change no value.
-- **Drums only passes:** both are unknown.
-- The swapped songs failed the alignment rule. The coverage rule had already failed, so the swap says nothing about it. Not
-  planned: without song 4 coverage ranks interlock highest (0.3333, 0.2917, 0.25, 0) and the swap fails.
+- **Drums only passes:** both are unknown. The swapped songs failed the alignment rule; the coverage rule had
+  already failed, so the swap says nothing about it. Not planned: without song 4, coverage passes and its swap fails.
 
 ## Part C: song structure (RP-641, P-641 of `rp-loop-f.md`)
 
@@ -185,11 +182,9 @@ moved in the scale, but `return_match` is 0.571 (4 of 7 intervals), because `bes
 Test: a `DIATONIC 2` return has a match of 1.0 in scale steps.
 
 ## Sentences in the papers
-
 No sentence about groove measures, transition devices or returns against loops is contradicted; the papers do not discuss
-them. One statement needs a build named: here `longform.theme_recurrence` is known for a song made from a plan (0.667,
-"theme M present in 2 of 3 sections"; song 1, run twice, not planned). The pinned build was not run, so its value is not
-checked.
+them. One statement needs a build named: here `longform.theme_recurrence` is known for a song made from a plan (0.667 for song
+1, run twice, not planned). The pinned build was not run.
 
 - `manuscript.md:396-397`, old: "theme recurrence is unknown (not measured) for MGL songs, because their themes are not
   tagged as motifs". Proposed: "on the pinned build, theme recurrence is unknown (not measured) for MGL songs, because their
@@ -198,9 +193,6 @@ checked.
   Proposed: the same words with "on the pinned build," in front.
 
 ## Not checked
-
 - Real songs: how often a device is present at a boundary by chance, so whether usage says anything, is open.
-- Only 4/4, one tempo and one hand-written song per case. Other metres, swing, three or more parts and the MCP tools were
-  not tried.
-- The drop is not main. The transition, groove and motif detector files are identical on `origin/main`;
-  `hook_recurrence.cpp` is not.
+- Only 4/4 and one hand-written song per case. Other metres, swing and the MCP tools were not tried.
+- The drop is not main: the detector and groove files are identical on `origin/main`, `hook_recurrence.cpp` is not.
