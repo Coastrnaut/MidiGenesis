@@ -158,7 +158,8 @@ share of comparable bars that agree and the bars that disagree.
 - **SC-002**: All existing harmony metric values and `studio adherence` per-track rows are byte-identical on the
   existing fixtures.
 
-- **SC-003**: The report of a 200-bar, 16-track song completes in under 1 second on the machine of record.
+- **SC-003**: The report of a 200-bar, 16-track song completes in under 1 second on the machine of record (measured
+  and recorded once; the automated test only fails above 5 seconds so a loaded gate machine does not flake).
 
 ## Assumptions
 

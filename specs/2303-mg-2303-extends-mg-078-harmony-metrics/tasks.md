@@ -27,7 +27,7 @@
 
 - [ ] T006 [P] [US2] Write ac02 in tests/core_standalone/mg2303_harmony_report_check.cpp: planted Lead with chord-tone time 0.40 and Pad 1.00 through `adherenceInstrumentJson(nullptr, plan, score)` (src/analysis/adherence/adherence_instrument.cpp:367) -> groups.melody 0.4, groups.voicing 1.0, per-track rows unchanged; no Lead -> melody null "no melody track"; no chord map -> both null "no chord map" (PF-2).
 - [ ] T007 [US2] Add `chord_fit.groups` in src/analysis/adherence/adherence_instrument.cpp after the per-track loop (near line 519): melody = Lead, voicing = Chords, Pad, Piano, Strings, Guitar; share = sum(chordToneTime x coveredTicks) / sum(coveredTicks) using `spanChordFitByTrack` covered ticks; 6 decimals; leave every existing field byte-identical.
-- [ ] T008 [US2] Add `groups` to the `chord_fit` description in the schema text of src/cli/studio/studio_adherence.cpp (line ~135) and to the MCP schema string in src/mcp/tools/evaluation_tools.cpp (line ~944) as an optional property.
+- [ ] T008 [US2] (AC-2 is a test addition in the ledger; the groups are additive output that the test needs) Add `groups` to the `chord_fit` description in the schema text of src/cli/studio/studio_adherence.cpp (line ~135) and to the MCP schema string in src/mcp/tools/evaluation_tools.cpp (line ~944) as an optional property.
 
 ## Phase 5: User Story 3 - played transitions (P2)
 
@@ -43,7 +43,7 @@
 ## Phase 7: Polish
 
 - [ ] T014 Regenerate tests/resources/generated/reference/interfaces/interface-index.json and the CLI command catalog for the new command; add the `studio harmony` row to docs/cli/README.md beside `studio adherence`.
-- [ ] T015 Run the targeted tests through the test pool (quickstart.md) plus `^core\.metric_baseline$`; record that no registry row and no metric value changed; time a 200-bar 16-track planted song under 1 s in ac01 (SC-003).
+- [ ] T015 Run the targeted tests through the test pool (quickstart.md) plus `^core\.metric_baseline$`; record that no registry row and no metric value changed; time a 200-bar 16-track planted song in ac01 (fail above 5 s; record the measured time against the 1 s target of SC-003).
 
 ## Dependencies
 
