@@ -10,51 +10,51 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the panels of the Simple Arrange default listed exactly? [Completeness, Spec §FR-001, contracts/studio-layout.md]
-- [ ] CHK002 Is the precedence of a saved layout over the new default stated? [Completeness, Spec §FR-001, US1 scenario 2]
-- [ ] CHK003 Is "page in front sets the minimum" stated with a tolerance? [Completeness, Spec §FR-002, §SC-002]
-- [ ] CHK004 Is the overflow behaviour defined (where actions go, how they are reached)? [Completeness, Spec §FR-003, Clarifications]
-- [ ] CHK005 Is the behaviour of the tab part of the Edit top row defined when it does not fit? [Gap]
-- [ ] CHK006 Is the elision rule for Tracks headers defined with the width used? [Completeness, Spec §FR-004]
-- [ ] CHK007 Are the saved-layout and Reset cases named (which pages and levels)? [Completeness, Spec §FR-005, Clarifications]
-- [ ] CHK008 Are the nine Compare views listed by id? [Completeness, Spec §FR-006]
+- [x] CHK001 Are the panels of the Simple Arrange default listed exactly? [Completeness, Spec §FR-001, contracts/studio-layout.md]
+- [x] CHK002 Is the precedence of a saved layout over the new default stated? [Completeness, Spec §FR-001, US1 scenario 2]
+- [x] CHK003 Is "page in front sets the minimum" stated with a tolerance? [Completeness, Spec §FR-002, §SC-002]
+- [x] CHK004 Is the overflow behaviour defined (where actions go, how they are reached)? [Completeness, Spec §FR-003, Clarifications]
+- [x] CHK005 Is the behaviour of the tab part of the Edit top row defined when it does not fit? [Spec Edge Cases]
+- [x] CHK006 Is the elision rule for Tracks headers defined with the width used? [Completeness, Spec §FR-004]
+- [x] CHK007 Are the saved-layout and Reset cases named (which pages and levels)? [Completeness, Spec §FR-005, Clarifications]
+- [x] CHK008 Are the nine Compare views listed by id? [Completeness, Spec §FR-006]
 
 ## Requirement Clarity
 
-- [ ] CHK009 Is "Edit page toolbar" tied to a concrete row of the Edit page? [Clarity, plan.md Structure Decision]
-- [ ] CHK010 Are the window widths and text scales for the overlap rule quantified? [Clarity, Spec §FR-003]
-- [ ] CHK011 Is "readable" for headers defined (whole or ellipsis plus full tooltip)? [Clarity, Spec §FR-004]
+- [x] CHK009 Is "Edit page toolbar" tied to a concrete row of the Edit page? [Clarity, Spec §FR-003, plan.md Structure Decision]
+- [x] CHK010 Are the window widths and text scales for the overlap rule quantified? [Clarity, Spec §FR-003]
+- [x] CHK011 Is "readable" for headers defined (whole or ellipsis plus full tooltip)? [Clarity, Spec §FR-004]
 
 ## Requirement Consistency
 
-- [ ] CHK012 Does the Simple Arrange default stay a subset of the Professional Arrange default? [Consistency, research.md R1]
-- [ ] CHK013 Is "no layout version change" consistent between the edge cases, FR-007 and the clarification? [Consistency]
-- [ ] CHK014 Is "no menu or shortcut added" consistent with the new overflow control? [Consistency, Spec §FR-008]
+- [x] CHK012 Does the Simple Arrange default stay a subset of the Professional Arrange default? [Consistency, research.md R1]
+- [x] CHK013 Is "no layout version change" consistent between the edge cases, FR-007 and the clarification? [Consistency]
+- [x] CHK014 Is "no menu or shortcut added" consistent with the new overflow control? [Consistency, Spec §FR-008]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK015 Are all success criteria countable? [Measurability, Spec §SC-001..006]
-- [ ] CHK016 Does each acceptance test have a planted fault? [Measurability, Spec US1-US4]
+- [x] CHK015 Are all success criteria countable? [Measurability, Spec §SC-001..006]
+- [x] CHK016 Does each acceptance test have a planted fault? [Measurability, Spec US1-US4]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK017 Is the hidden page's state preservation covered? [Edge Case, Spec Edge Cases]
-- [ ] CHK018 Is the largest text scale covered for overlap and elision? [Edge Case, Spec Edge Cases, §FR-003]
-- [ ] CHK019 Is the Professional level explicitly unchanged for Arrange? [Coverage, Spec US1 scenario 3]
+- [x] CHK017 Is the hidden page's state preservation covered? [Edge Case, Spec Edge Cases]
+- [x] CHK018 Is the largest text scale covered for overlap and elision? [Edge Case, Spec Edge Cases, §FR-003]
+- [x] CHK019 Is the Professional level explicitly unchanged for Arrange? [Coverage, Spec US1 scenario 3]
 
 ## Compatibility
 
-- [ ] CHK020 Is it stated that layouts saved before the feature load unchanged? [Spec §FR-007]
-- [ ] CHK021 Is it stated that songs and projects are unaffected? [Spec Edge Cases]
+- [x] CHK020 Is it stated that layouts saved before the feature load unchanged? [Spec §FR-007]
+- [x] CHK021 Is it stated that songs and projects are unaffected? [Spec Edge Cases]
 
 ## Accessibility
 
-- [ ] CHK022 Do the overflow control and elided headers keep keyboard paths and spoken names? [Spec §FR-003, §FR-004, §FR-008]
-- [ ] CHK023 Is "no state shown by colour alone" stated? [Spec §FR-008]
-- [ ] CHK024 Are keyboard.md and the menu-letter check named? [Spec §FR-008]
+- [x] CHK022 Do the overflow control and elided headers keep keyboard paths and spoken names? [Spec §FR-003, §FR-004, §FR-008]
+- [x] CHK023 Is "no state shown by colour alone" stated? [Spec §FR-008]
+- [x] CHK024 Are keyboard.md and the menu-letter check named? [Spec §FR-008]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK025 Are the predecessors and reused units named (MG-596, MG-395, MG-602, MG-597, MG-584, MG-534)? [Dependency, Spec header]
-- [ ] CHK026 Is "the browser" assumption (instrument browser) recorded? [Assumption, Spec Assumptions]
-- [ ] CHK027 Is a split proposed for an estimate over 3 hours? [Spec Notes]
+- [x] CHK025 Are the predecessors and reused units named (MG-596, MG-395, MG-602, MG-597, MG-584, MG-534)? [Dependency, Spec header]
+- [x] CHK026 Is "the browser" assumption (instrument browser) recorded? [Assumption, Spec Assumptions]
+- [x] CHK027 Is a split proposed for an estimate over 3 hours? [Spec Notes]

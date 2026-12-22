@@ -92,6 +92,7 @@ Layouts saved per page and level come back after a restart, and "Reset layout" r
 - An elided header keeps its full text for screen readers and tooltips; the user never loses a column name.
 - Text scale (MG-535) at its largest setting must still satisfy US3.
 - Songs and projects are not affected; layouts are per-user view preferences only.
+- The Edit page's top row holds the editor tabs and the roll's resize controls. When the tabs do not fit, the tab bar scrolls with its arrow buttons (each tab keeps its whole name, reachable by keyboard as today); only the resize controls move into the "More" menu.
 
 ## Requirements *(mandatory)*
 
@@ -99,7 +100,7 @@ Layouts saved per page and level come back after a restart, and "Reset layout" r
 
 - **FR-001**: At the Simple level, the default Arrange layout MUST include the instrument browser alongside Tracks and Instrument preview; a saved layout for that page and level MUST take precedence.
 - **FR-002**: The window's minimum size MUST be set only by the page in front: non-current pages MUST not contribute their size request, and they MUST keep their state while hidden.
-- **FR-003**: The Edit page toolbar buttons MUST NOT overlap at the window minimum width, 1280 px and 1920 px, at the default and largest text scale; buttons that do not fit MUST move into a "More" overflow menu (spoken name "More actions", reachable by Tab and Enter) and keep their names and keyboard paths there.
+- **FR-003**: The Edit page toolbar (its top row: editor tabs and the roll's resize controls) buttons MUST NOT overlap at the window minimum width, 1280 px and 1920 px, at the default and largest text scale; buttons that do not fit MUST move into a "More" overflow menu (spoken name "More actions", reachable by Tab and Enter) and keep their names and keyboard paths there.
 - **FR-004**: Tracks panel column headers MUST, at a dock width of 200 px, either fit or be elided with an ellipsis, keeping the full name in tooltip and spoken name.
 - **FR-005**: Layouts saved per page and level MUST be restored after a restart, and Reset layout MUST restore the page's default for the current level and clear that saved layout.
 - **FR-006**: The layout check MUST name each of the nine Compare-candidates views (browser, diff, side_by_side, ab, metrics, notes, preferences, ranking, revision) and require each to resolve to its catalogued tab.
