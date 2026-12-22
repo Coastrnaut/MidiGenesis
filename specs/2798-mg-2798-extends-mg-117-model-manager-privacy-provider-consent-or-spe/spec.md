@@ -10,6 +10,19 @@
 blocked though local Qwen is an approved provider; fix the entry state. Test backlog.r8_525.ac01 [fails when MG-117 behaviour is
 reverted]. The model manager never downloads a model; it only lists and manages what the person already has."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults (lead decision under owner decisions 311 and 323), no owner question.
+
+- Q: Which words count as a "licence blocked" text? → A: a shown text that contains "blocked" (any case) together with
+  "licen" (licence or license) or "qwen", or any table header "License status"/"Licence status"; matched case-insensitively.
+- Q: Should the dock gain a new "local Qwen" row or label? → A: no; the existing "Local OpenAI-compatible server" provider choice is
+  the local Qwen entry (no new control, so no UX catalogue change); product code changes only if a check fails.
+- Q: Which texts are collected? → A: every descendant QLabel text, QAbstractButton text, QComboBox item text, QListWidget item
+  text, table header and cell text, and every widget tooltip, plus the local gate reason in three states.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Local Qwen reads as an approved provider (Priority: P1)
