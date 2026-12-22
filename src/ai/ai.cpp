@@ -1,5 +1,6 @@
 // Optional AI layer core contracts (MG-061, MG-064..MG-067, MG-069, MG-076).
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/number_words.h"
 #include "midigenesis/ai/beat_unit.h"
 
 #include <algorithm>
@@ -534,6 +535,14 @@ std::vector<StatedTempo> currentTempi(const std::string& s) {
             } else if (const auto n = tempoNumberAt(s, i)) {
                 i = n->end - 1;  // a number without a unit is not a tempo ("808", "track 12")
             }
+        } else if (wordStart && (i == 0 || s[i - 1] != '-') && std::isalpha(static_cast<unsigned char>(s[i]))) {  // not "one-twenty"
+            // MG-3329: number words before a tempo unit ("ninety beats a minute", "one hundred twenty bpm"), 10..999
+            if (const auto w = readNumberWords(s, i); w && w->first >= 10 && w->first <= 999) {
+                if (const auto u = tempoUnitAt(s, w->second); u != std::string::npos) {
+                    out.push_back({w->first, i, s.substr(i, u - i), false, 1, 0, 0});
+                    i = u - 1;
+                }
+            }
         }
     }
     return out;
@@ -626,6 +635,8 @@ std::vector<StatedKey> statedKeysInPrompt(const std::string& prompt, PromptKeyGr
 std::string describeKey(const KeySignature& k, bool preferFlats) { return theory::spellPitchClass(k.tonic, preferFlats) + " " + k.scale; }
 
 std::string keyAnnouncement(const ConstraintSet& c, const KeySignature& used, const std::string& preset) {
+    if (c.keyResolution.stated && !c.keyResolution.modeStated)  // MG-3381: a bare tonic states the tonic only
+        return "prompt key: " + describeKey(used, isFlatSpelling(c.keyResolution.matched)) + " (tonic stated \"" + c.keyResolution.matched + "\"; mode not stated, major by default)";
     if (c.keyResolution.stated) return "prompt key: " + describeKey(used, isFlatSpelling(c.keyResolution.matched)) + " (stated \"" + c.keyResolution.matched + "\")";
     return "notice: key not stated; using " + describeKey(used) + " (default of preset " + preset + ")";
 }
@@ -684,7 +695,9 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
         std::string quote = k0.text;
         if (k0.offset >= 3 && lower(prompt.substr(k0.offset - 3, 3)) == "in " && (k0.offset == 3 || !std::isalnum(static_cast<unsigned char>(prompt[k0.offset - 4]))))
             quote = prompt.substr(k0.offset - 3, 3) + quote;
-        c.keyResolution = {true, quote, "key " + describeKey(k0.key, isFlatSpelling(k0.text)) + " (stated \"" + quote + "\")"};
+        // MG-3381: the mode source is kept apart from the tonic; a bare tonic is major by default, never "stated major"
+        const std::string how = k0.modeStated ? " (stated \"" + quote + "\")" : " (tonic stated \"" + quote + "\"; mode not stated, major by default)";
+        c.keyResolution = {true, quote, "key " + describeKey(k0.key, isFlatSpelling(k0.text)) + how, k0.modeStated};
     }
     else c.keyResolution = {false, "", "key not stated in the prompt"};
     if (keys.size() > 1) c.conflicts.push_back("several keys requested; using the first (" + theory::spellPitchClass(keys[0].tonic, false) + " " + keys[0].scale + ")");

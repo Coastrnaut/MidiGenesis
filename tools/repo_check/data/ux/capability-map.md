@@ -919,6 +919,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `studioBatchOffer` | control | Provider studio dock: Show the batch offer | Global | Both | Header provider status > Provider studio | 3 | Shows the offer only; nothing is sent |
 | `studioBatchSend` | control | Provider studio dock: Accept and send this batch | Global | Both | Header provider status > Provider studio | 3 | MG-3801: sends the accepted batch once; off until the offer is shown and allowed |
 | `studioBatchCollect` | control | Provider studio dock: Get the batch results | Global | Both | Header provider status > Provider studio | 3 | MG-3801: asks once for the results of the open batch |
+| `studioBatchStop` | control | Provider studio dock: Stop the batch (Alt+W) | Global | Both | Header provider status > Provider studio | 3 | MG-3847: asks once to cancel the open batch; nothing is sent again; off without an open batch |
 | `studioBatchNote` | control | Provider studio dock: batch route note | Global | Both | Header provider status > Provider studio | 3 | Text only |
 | `providerCachePrompts` | control | Provider panel: prompt caching | Global | Both | View menu > Provider | 3 | MG-1330: the provider may reuse a repeated prompt start |
 | `studioClaudeKeys` | control | Provider studio dock: Claude keys... button | Global | Both | Header provider status > Provider studio > Claude keys... | 2 | Opens the Claude keys panel; sends nothing (MG-872) |
@@ -1762,3 +1763,6 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `recoveryConfirmDiscard` | control | Discard recovery journal confirmation > Discard | Global | Both | Recovery prompt > Discard... | 2 | MG-1632: the only control that deletes the journal |
 | `recoveryConfirmKeep` | control | Discard recovery journal confirmation > Keep | Global | Both | Recovery prompt > Discard...; Enter, Escape or the close button | 2 | MG-1632: the default; keeps the journal |
 | `archiveImportProgress` | control | Archive import progress window: step, percentage and Cancel | Global | Both | File > Import portable archive as new workspace | 2 | MG-3814: Cancel, Escape and the close button stop the import; nothing is created |
+| `storageStatusLabel` | control | Status bar (free space and last saved) | Global | Both | Visible with a song workspace; Tab focus reads "Storage: ..." | 0 | MG-2808: free space, last saved time and version; low-space warning once per crossing |
+| `lockWarningBox` | control | Locked material warning before a tempo, metre or key change | Global | Both | Shown by a tempo, metre or key edit that reaches locked sections, regions or tracks | 2 | MG-2213: lists each affected lock; Cancel is the default and Escape |
+| `lockWarningChange` | control | Locked material warning > Change anyway | Global | Both | Lock warning > Change anyway (Alt+A) | 2 | MG-2213: applies the change; locks stay as they are |

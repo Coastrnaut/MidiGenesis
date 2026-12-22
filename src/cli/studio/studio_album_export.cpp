@@ -34,6 +34,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/audio.h"
+#include "midigenesis/export/export_take.h"
 #include "midigenesis/export/lane_export.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/mgl/compiler.h"
@@ -347,8 +348,13 @@ Result<Json> cmdExport(Invocation& inv) {
         if (exportReport) {
             Json doc = report.toJson();
             doc["revision"] = versionOf;
+            // MG-3524: the report names the take of the file written just before it (the MIDI's sha256), so an old
+            // report left beside a new MIDI by a cut between the two saves is refused by `studio export verify`.
+            if (format == "mid") doc["take_sha256"] = exporter::takeHash(bytes);
             const std::string text = doc.dump(1) + "\n";
-            auto r = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(reportName)), text, "json");
+            OutputSave reportSave;
+            if (inv.host) reportSave.failAt = inv.host->exportFaults.reportSave;
+            auto r = inv.writeOutput(pathToUtf8(dir.value() / pathFromUtf8(reportName)), text, "json", &reportSave);
             if (!r.ok()) return manifestNotSaved(place, "export", r.error().code, r.error().message);
             files.push_back(fileEntry(reportName, static_cast<std::uint64_t>(text.size()), r.value()["sha256"].asString()));
         }
@@ -1280,6 +1286,59 @@ std::string fill(std::string text, const std::map<std::string, std::string>& sub
     return text;
 }
 
+// MG-3524: `studio export verify --file F` reads a MIDI file and the export report beside it and refuses a pair whose
+// report names another take (an old report left by a cut between the two saves, or a MIDI changed after export).
+Result<Json> cmdExportVerify(Invocation& inv) {
+    const std::string path = str(inv.params, "file");
+    const fs::path midiPath = pathFromUtf8(path);
+    std::error_code ec;
+    if (path.empty() || !fs::is_regular_file(midiPath, ec)) return Result<Json>::fail("studio.io.file", "the --file MIDI file cannot be read");
+    auto midiBytes = readText(pathToUtf8(midiPath));
+    if (!midiBytes.ok()) return Result<Json>::fail("studio.io.file", "the --file MIDI file cannot be read");
+    const std::string& bytes = midiBytes.value();
+    if (!midi::readSmf(std::vector<std::uint8_t>(bytes.begin(), bytes.end())).ok())
+        return Result<Json>::fail("studio.parse.midi", "the --file file is not a Standard MIDI File");
+    const std::string reportName = pathToUtf8(midiPath.filename()) + ".export_report.json";
+    const fs::path reportPath = midiPath.parent_path() / pathFromUtf8(reportName);
+    std::optional<Json> report;
+    if (fs::exists(reportPath, ec)) {
+        auto text = fs::is_regular_file(reportPath, ec) ? readText(pathToUtf8(reportPath)) : Result<std::string>::fail("io", "");
+        if (!text.ok()) return Result<Json>::fail("studio.io.export_report", "the export report '" + reportName + "' cannot be read");
+        auto parsed = Json::parse(text.value());
+        if (!parsed.ok() || !parsed.value().isObject())
+            return Result<Json>::fail("studio.parse.export_report", "the export report '" + reportName + "' is not a JSON object");
+        report = std::move(parsed).take();
+    }
+    const exporter::PairVerdict v = exporter::judgePair(bytes, report ? &*report : nullptr);
+    if (v.mixed())
+        return Result<Json>::fail("studio.validation.export_pair_mixed",
+                                  "'" + reportName + "' names take " + v.reportTake.value_or("") + " but the MIDI file is take " + v.midiTake +
+                                      " (" + v.reason + "): the two files are not from the same export, so neither is trusted as the pair");
+    Json j = Json::object();
+    j["pair"] = v.pair;
+    j["midi_take"] = v.midiTake;
+    if (v.reportTake) j["report_take"] = *v.reportTake;
+    j["report"] = reportName;
+    return j;
+}
+
+CatalogInfo exportVerifyCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"({"type": "object", "additionalProperties": false, "required": ["file"], "properties": {
+        "file": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the exported MIDI file; its report is the file name plus .export_report.json beside it"}}})");
+    c.output = schemaOf(R"({"type": "object", "required": ["pair", "midi_take", "report"], "properties": {
+        "pair": {"type": "string", "enum": ["same_take", "no_report", "unmarked_report"], "description": "same_take: the report names this MIDI file; no_report: none beside it; unmarked_report: a report written before takes were recorded"},
+        "midi_take": {"type": "string", "description": "sha256 of the MIDI file"},
+        "report_take": {"type": "string", "description": "the report's take_sha256; absent when there is no report or it names no take"},
+        "report": {"type": "string", "description": "the report's file name"}}})");
+    c.outcomes = {"same_take", "no_report", "unmarked_report"};
+    c.sideEffect = "read";
+    c.baseRevision = "none";
+    c.examples = {{{"studio", "export", "verify", "--json"}, 2, "--file is required"},
+                  {{"studio", "export", "verify", "--file", "{outdir}/missing.mid", "--json"}, 3, "a file that does not exist cannot be read"}};
+    return c;
+}
+
 CatalogInfo exportCatalog() {
     CatalogInfo c;
     c.params = schemaOf(fill(R"js({"type": "object", "additionalProperties": false, "required": ["format", "out"], "properties": {
@@ -1289,7 +1348,7 @@ CatalogInfo exportCatalog() {
         "articulations": {"type": "string", "enum": ["none", "keyswitch-basic", "cc-basic"], "description": "production only: the articulation map (default none)"},
         "exclude_muted": {"type": "boolean", "description": "mid, musicxml, package and production: leave muted tracks out (off by default)"},
         "song_marks": {"type": "boolean", "description": "mid and package: write the chords and the role of each part as text events that a later import reads back (off by default)"},
-        "export_report": {"type": "boolean", "description": "mid and musicxml: also write song.<format>.export_report.json, which lists what the file says differently and names the version; package: name the version in export_report.json"},
+        "export_report": {"type": "boolean", "description": "mid and musicxml: also write song.<format>.export_report.json, which lists what the file says differently and names the version (mid: also the take, the sha256 of song.mid, checked by studio export verify); package: name the version in export_report.json"},
         "no_program_changes": {"type": "boolean", "description": "production only: no program changes and no bank selects; the sounds are chosen in the DAW"},
         "clips": {"type": "string", "description": "production only: also write sections as clips, one MIDI file per track: all, or a comma-separated list of section names and NAME=FIRST-LAST bars"},
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "existing output folder outside the project"},
@@ -1456,6 +1515,12 @@ const char* exportManifestSchema() { return kExportManifestSchema; }
 void addAlbumExportCommands(Registry& r) {
     r.add(row("export", "the studio's export of one revision (--format mid|musicxml|mgproj|archive|package|production|wav --out DIR) plus a manifest",
               nullptr, false, {0, 1, 2, 3, 4, 5, 6, 7}, cmdExport, exportCatalog()));
+    {
+        CommandRow verify = row("export verify", "MG-3524: check that an exported MIDI file and its export report are from the same export (--file song.mid); read-only",
+                                nullptr, false, {0, 1, 2, 3, 4, 5}, cmdExportVerify, exportVerifyCatalog());
+        verify.songOptional = true;
+        r.add(std::move(verify));
+    }
     r.add(row("analyze", "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality",
               nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdAnalyze, analyzeCatalog()));
     r.add(row("metrics", "metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality", nullptr,

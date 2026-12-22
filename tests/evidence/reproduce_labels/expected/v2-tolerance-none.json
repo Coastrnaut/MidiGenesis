@@ -1,0 +1,42 @@
+{
+  "engine_version": "midigenesis 0.9.3 (offline engines)",
+  "entry_counts": {
+    "failed": 0,
+    "not reproduced": 0,
+    "reproduced": 2,
+    "reproduced within tolerance": 1
+  },
+  "entry_verdicts": [
+    {
+      "entry": "E01",
+      "verdict": "reproduced"
+    },
+    {
+      "entry": "E02",
+      "verdict": "reproduced within tolerance"
+    },
+    {
+      "entry": "E03",
+      "verdict": "reproduced"
+    }
+  ],
+  "explanation": "1 of 3 entries matched only within tolerance and this leg allows none, so this render is a fresh take, not a reproduction of @SHA12@.",
+  "input_manifest_sha256": "planted-input-manifest",
+  "input_set": "tests/fixtures/r6/dev",
+  "label_conflict": "no",
+  "leg_id": "A-L1",
+  "log_path": "logs/A-L1.log",
+  "log_sha256": "planted-log",
+  "manifest_sha256": "planted-manifest",
+  "model_version": "none",
+  "origin_label": "WSL host and toolchain change",
+  "os": "linux",
+  "outcome_label": "failed",
+  "patch_status": "none",
+  "regeneration_seed": "42",
+  "render_kind": "fresh take",
+  "schema": "mg.reproduce_leg/2",
+  "source_sha": "@SHA@",
+  "tolerance": "none",
+  "toolchain": "GCC 13.3"
+}

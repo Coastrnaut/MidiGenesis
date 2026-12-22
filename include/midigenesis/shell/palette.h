@@ -5,7 +5,8 @@
 // Entries are the window's commands (the MG-527 keyboard action map's window commands plus the studio2 shell commands),
 // built by the studio at open time with their current availability. searchPalette() ranks them deterministically for a
 // query (label, music-term aliases, menu path, in-order letters); available entries always come before unavailable
-// ones. Nothing is stored: no history, no usage ranking.
+// ones. MG-2789: an optional PaletteHistory (recent ids and use counts, kept by the studio in its per-user settings and
+// written only when an entry runs) adds recency and use ranking; with an empty history the order is the MG-401 order.
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -97,6 +98,26 @@ inline constexpr int kScoreLetters = 100;  // 100..199
 PaletteMatch scoreEntry(const PaletteEntry& e, std::string_view query);
 // Matches ordered: available first, then score descending, then menu order.
 std::vector<PaletteMatch> searchPalette(const std::vector<PaletteEntry>& entries, std::string_view query);
+
+// MG-2789: what the person ran from the palette. Ids only (never song content).
+inline constexpr std::size_t kPaletteRecentCap = 10;
+inline constexpr int kPaletteUseCap = 9999;
+inline constexpr std::size_t kPaletteUseIdCap = 200;
+struct PaletteHistory {
+    std::vector<std::string> recent;        // most recent first, unique, at most kPaletteRecentCap
+    std::map<std::string, int, std::less<>> uses;  // 1..kPaletteUseCap, at most kPaletteUseIdCap ids
+};
+// Letters, digits and _:/.- only, not empty (entry and catalogue ids).
+bool isPaletteHistoryId(std::string_view id);
+// Moves `id` to the front of recent and counts one use; ids that fail isPaletteHistoryId are ignored.
+void recordPaletteUse(PaletteHistory& h, std::string_view id);
+// "v1;r=<id>,<id>;u=<id>:<n>,<id>:<n>"; decode returns an empty history for any invalid text.
+std::string encodePaletteHistory(const PaletteHistory& h);
+PaletteHistory decodePaletteHistory(std::string_view text);
+// History-aware ranking (contract specs/2789-.../contracts/palette-history-contract.md). Empty query: available first,
+// then recent order, then use count descending, then menu order. Non-empty query: available first, then score
+// descending, then use count descending, then menu order.
+std::vector<PaletteMatch> searchPalette(const std::vector<PaletteEntry>& entries, std::string_view query, const PaletteHistory& history);
 
 // Music-term and familiar-word aliases by command id (lowercase).
 const std::map<std::string, std::vector<std::string>, std::less<>>& paletteAliases();

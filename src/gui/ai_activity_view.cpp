@@ -176,6 +176,7 @@ AiActivityButton::AiActivityButton(AiActivityView* view, QWidget* parent) : QToo
 
 void AiActivityButton::sync() {
     // MG-536 follow-up: "AI" alone while the status bar is crowded (large text); the summary stays in the tooltip.
+    setStatusBarCompactRank(this, 1);  // the AI work summary is the last text a crowded bar shortens
     setStatusBarTexts(this, view_->summaryText(), tr("AI"));
     setToolTip(view_->summaryText() + tr(". Opens the AI activity view."));
     setAccessibleDescription(view_->summaryText() + tr(". Opens the AI activity view."));

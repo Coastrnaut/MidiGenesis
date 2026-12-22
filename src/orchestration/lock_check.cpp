@@ -458,4 +458,92 @@ bool trackHeardOtherwise(const Composition& current, const Track& incoming) {
 }
 
 
+namespace {
+
+// What differs inside [start, end) by the timing rule; first is the first changing tick (end when nothing changes).
+struct RangeTiming {
+    bool tempo = false, metre = false, key = false;
+    Tick first = 0;
+    bool any() const { return tempo || metre || key; }
+};
+RangeTiming rangeTiming(const Composition& before, const Composition& after, Tick start, Tick end) {
+    std::set<Tick> places{start};
+    for (const Composition* c : {&before, &after}) {
+        for (const auto& t : c->timeMap.tempos()) places.insert(t.tick);
+        for (const auto& m : c->timeMap.meters()) places.insert(c->timeMap.barToTick(m.bar));
+        for (const auto& k : c->keyChanges) places.insert(c->timeMap.barToTick(k.bar));
+    }
+    RangeTiming r;
+    r.first = end;
+    for (auto at = places.lower_bound(start); at != places.end() && *at < end; ++at) {
+        const TimingDifference d = timingAt(before, after, *at);
+        if (d.any()) r.first = std::min(r.first, *at);
+        r.tempo = r.tempo || d.tempo;
+        r.metre = r.metre || d.metre;
+        r.key = r.key || d.key;
+    }
+    return r;
+}
+
+std::string warningLine(const LockWarningItem& i) {
+    std::vector<std::string> names;
+    if (i.tempo) names.push_back("tempo");
+    if (i.metre) names.push_back("metre");
+    if (i.key) names.push_back("key");
+    std::string what = names.empty() ? std::string() : names[0];
+    for (std::size_t k = 1; k < names.size(); ++k) what += (k + 1 == names.size() ? " and " : ", ") + names[k];
+    std::string line = "- " + i.kind + " \"" + i.name + "\" (bars " + std::to_string(i.firstBar) + "-" + std::to_string(i.lastBar);
+    if (!i.reason.empty()) line += ", reason \"" + i.reason + "\"";
+    return line + "): its " + what + " would change from bar " + std::to_string(i.fromBar);
+}
+
+}  // namespace
+
+LockWarning tempoKeyLockWarning(const Composition& before, const Composition& after) {
+    LockWarning w;
+    auto add = [&](std::string kind, std::string name, std::string reason, Tick start, Tick end) {
+        if (end <= start) return;
+        const RangeTiming t = rangeTiming(before, after, start, end);
+        if (!t.any()) return;
+        LockWarningItem i;
+        i.kind = std::move(kind);
+        i.name = std::move(name);
+        i.reason = std::move(reason);
+        i.firstBar = before.timeMap.tickToBar(start).bar + 1;
+        i.lastBar = before.timeMap.tickToBar(end - 1).bar + 1;
+        i.tempo = t.tempo;
+        i.metre = t.metre;
+        i.key = t.key;
+        i.fromBar = before.timeMap.tickToBar(t.first).bar + 1;
+        w.items.push_back(std::move(i));
+    };
+    std::vector<const Section*> sections;
+    for (const auto& s : before.sections)
+        if (s.locked && s.bars > 0) sections.push_back(&s);
+    std::stable_sort(sections.begin(), sections.end(), [](const Section* a, const Section* b) { return a->startBar < b->startBar; });
+    for (const Section* s : sections)
+        add("section", s->label, "", before.timeMap.barToTick(s->startBar), before.timeMap.barToTick(s->startBar + s->bars));
+    auto locks = regionLocksOf(before);
+    if (!locks.ok()) {
+        w.malformed = true;
+    } else {
+        for (const auto& l : locks.value()) add("region", l.id, l.reason, l.start, l.end);
+    }
+    for (const auto& t : before.tracks) {
+        if (!t.locked || t.notes.empty()) continue;
+        Tick start = t.notes.front().start, end = 0;
+        for (const auto& n : t.notes) {
+            start = std::min(start, n.start);
+            end = std::max(end, n.start + std::max<Tick>(n.duration, 1));
+        }
+        add("track", t.name, "", start, end);
+    }
+    if (!w.empty()) {
+        w.text = "This change reaches locked material:";
+        for (const auto& i : w.items) w.text += "\n" + warningLine(i);
+        if (w.malformed) w.text += "\n- stored region locks (unreadable): they may be affected";
+    }
+    return w;
+}
+
 }  // namespace mg::orch

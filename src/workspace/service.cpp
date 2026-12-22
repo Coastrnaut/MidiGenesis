@@ -392,6 +392,7 @@ struct WorkspaceService::Prepared {
     std::optional<RevisionId> undoTop, redoTop;
     bool undoSelf = false, redoSelf = false;
     bool lockOverride = false;  // RP-179 C07-R3: a non-interactive caller cleared a lock with the override flag
+    std::string draftHash;      // MG-2887: content hash of the named draft (set only with ChangeRequest::draftSource)
 };
 
 UtcTime WorkspaceService::now() const { return clock_ ? clock_() : utcNow(); }
@@ -564,6 +565,8 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
             return R::fail("ws.service.plan_origin", "a plan origin is recorded only for kind mgl_compile");
         if (auto st = validatePlanOrigin(*req.planOrigin); !st.ok()) return st.error();
     }
+    if (req.draftSource && req.kind != ChangeKind::Approval)  // MG-2887
+        return R::fail("ws.service.draft_source", "a draft source is recorded only for approvals");
     if (req.restoreTarget && !isRestoreKind(req.kind))
         return R::fail("ws.service.restore", "a restored target is only recorded for restore, undo and redo");
     auto encoded = encodeEnvelope(req.proposed);  // validates the envelope invariants
@@ -692,8 +695,16 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     // A damaged undo record never blocks ordinary changes: they start fresh stacks; undo/redo are refused.
     if (!hist.ok() && (undoKind || hist.error().code != "ws.service.metadata")) return hist.error();
     if (!hist.ok()) hist = UndoHistory{};
+    std::string draftHash;
+    if (req.draftSource) {  // MG-2887
+        auto d = rd.revision(*req.draftSource);
+        if (!d.ok()) return d.error();
+        if (!d.value()) return R::fail("ws.service.draft_source", "no draft version " + req.draftSource->str());
+        draftHash = d.value()->envelopeHash;
+    }
     Prepared out{branch.value(), head.value(), std::move(encoded).take(), false};
     out.lockOverride = lockOverrideUsed;
+    out.draftHash = std::move(draftHash);
     out.noop = out.encoded.envelope.hash == out.head.envelopeHash;
     if (undoKind) {
         const bool undo = req.kind == ChangeKind::Undo;
@@ -872,6 +883,14 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
         o["model"] = request.planOrigin->model;
         o["audit_id"] = Json(request.planOrigin->auditId);
         j["plan_origin"] = o;
+        payload = j.dump();
+    }
+    if (request.draftSource) {  // MG-2887: only approvals that name their draft carry it (existing payloads unchanged)
+        Json j = Json::parse(payload).value();
+        Json o = Json::object();
+        o["revision"] = Json(request.draftSource->str());
+        o["hash"] = Json(p->draftHash);
+        j["draft_source"] = o;
         payload = j.dump();
     }
     EventRecord ev{evtId.value(), "revision.committed", r.id.str(), std::move(payload), t};
@@ -1191,7 +1210,8 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
     // or in one of these values is reported rather than read past.
     static const std::set<std::string, std::less<>> kCommitKeys{
         "actor",     "branch",        "kind",          "revision", "sequence", "meta",    "author_type", "role",
-        "base_revision", "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "decision", "plan_origin", "build"};
+        "base_revision", "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "decision", "plan_origin", "build",
+        "draft_source"};  // MG-2887
     for (const auto& field : p.asObject())
         if (!kCommitKeys.count(field.first)) return mismatch("unknown field in the commit record");
     for (const char* key : {"actor", "branch", "kind", "revision", "sequence"})
@@ -1255,6 +1275,19 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
         PlanOrigin po{o["model"].asString(), o["audit_id"].asInt()};
         if (!validatePlanOrigin(po).ok() || m.operation != "mgl_compile") return mismatch("invalid plan origin");
         m.planOrigin = std::move(po);
+    }
+    if (p.contains("draft_source")) {  // MG-2887
+        const Json& o = p["draft_source"];
+        if (!o.isObject() || o.asObject().size() != 2 || !o["revision"].isString() || !o["hash"].isString() ||
+            o["hash"].asString().empty() || m.operation != "approval")
+            return mismatch("invalid draft source");
+        auto draftId = parseRevision(o["revision"].asString());
+        if (!draftId.ok()) return mismatch("invalid draft source");
+        auto d = reader.revision(draftId.value());
+        if (!d.ok()) return d.error();
+        if (d.value() && d.value()->envelopeHash != o["hash"].asString()) return mismatch("draft source hash differs");
+        m.draftSource = DraftSource{draftId.value(), o["hash"].asString()};
+        m.editedBeforeApproval = m.draftSource->hash != m.resultHash;
     }
     return m;
 }

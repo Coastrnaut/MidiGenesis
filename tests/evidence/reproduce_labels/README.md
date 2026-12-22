@@ -37,6 +37,28 @@ scratch folder, fills `@SHA@` with HEAD, `@TREE@` with HEAD's tree, `@OTHERTREE@
 | unknown-verdict | 7 | - | - | - | unknown-verdict | - |
 | existing-output | 7 | - | - | - | all-reproduced | - |
 | usage-no-protocol | 2 | - | - | - | all-reproduced | - |
+| v2-exact | 0 | same-host | exact | no | all-reproduced | - |
+| v2-tolerance | 0 | same-host | tolerance | no | one-tolerance | - |
+| v2-tolerance-none | 0 | WSL host and toolchain change | failed | no | one-tolerance | - |
+| v1-tolerance-none | 0 | WSL host and toolchain change | failed | no | one-tolerance | - |
+| v2-failed | 0 | same-host | failed | no | one-failed | - |
+| v2-patched | 0 | patched | unavailable | no | all-reproduced | - |
+| v2-inputs-missing | 0 | same-host | unavailable | no | all-reproduced | - |
+| v2-zero-entries | 0 | same-host | unavailable | no | zero-entries | - |
+| v2-not-run | 0 | not_run | unavailable | no | - | - |
+| v2-not-run-no-reason | 7 | - | - | - | - | - |
+| v2-no-engine | 7 | - | - | - | all-reproduced | - |
+| v2-no-seed | 7 | - | - | - | all-reproduced | - |
+| v2-no-model | 7 | - | - | - | all-reproduced | - |
+| v2-two-column-protocol | 7 | - | - | - | all-reproduced | - |
+| v2-unlisted-leg | 0 | same-host | exact | yes | all-reproduced | - |
 
 Exit codes follow the MG-1023 table: 0 written, 7 refused, 2 usage. `existing-output` has its output file created first;
 `usage-no-protocol` runs without `--protocol`.
+
+MG-2940 cases (`v2-*`, `v1-tolerance-none`): version-2 legs (`mg.reproduce_leg_input/2`) write version-2 records with
+the engine and model versions, the regeneration seed, the leg's tolerance, the render kind, a plain explanation and,
+for a leg that did not run, its reason. protocol.tsv carries the tolerance column (W allows note onsets within 1 tick,
+every other leg `none`). A case with a file `protocols/<case>.tsv` is run against that file instead
+(`v2-two-column-protocol` uses the old two-column form, which a version-2 leg refuses). The new legs use short text
+placeholders instead of hash values.
