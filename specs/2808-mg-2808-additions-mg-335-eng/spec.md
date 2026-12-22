@@ -15,6 +15,15 @@ write guard that refuses a save when space is short. The studio shows none of it
 only when a save fails. This feature shows the free space and the time of the last saved version on the status bar and
 warns before the guard refuses.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Which margin does the warning use? → A: The workspace health margin of MG-335 (`kDefaultMinFreeBytes`, 64 MiB), the same the write guard refuses below; the warning is shown when free space is strictly below it.
+- Q: How often is the low-space warning posted to the status message? → A: Once each time the space goes from not low (or unknown) to low; it stays in the status label while low.
+- Q: Where does the free space come from? → A: The drive of the song workspace folder, read by the studio at refresh; reading it writes nothing. Tests inject the figure.
+- Q: Which time is "last saved"? → A: The newest committed version of the song workspace (its sequence and commit time), the same version the save badge names.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See space and last save at a glance (Priority: P1)
