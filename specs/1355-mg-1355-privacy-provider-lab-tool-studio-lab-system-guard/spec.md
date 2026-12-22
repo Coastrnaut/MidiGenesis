@@ -29,6 +29,28 @@ bypass.
 **Who runs what**: everything runs offline in process with scripted mocks; no provider, model, network or person is
 involved, and nothing is written outside the probe's in-memory songs.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (owner decisions 311 and 323): each answer is a documented, reversible default.
+
+- Q: Which in-app route counts as "the app path"? → A: The composer role's `song_propose_change` as the product
+  offers it to a model: built by the role tool session and called through the product tool loop with a scripted mock
+  that emits the argument as a tool call. The handler is never called directly (the direct-handler fuzz already does
+  that).
+- Q: How is a bypass detected without trusting the route's own check? → A: The probe wraps the tool's handler to note
+  each argument that reaches it, and judges every argument with the independent input checker against the tool's
+  declared input shape; invalid-and-reached is a bypass. The handler's own refusal does not cancel a bypass.
+- Q: Does the existing schema-fuzz summary change? → A: No. The new probe has its own command and report; the
+  schema fuzz, its golden summary and the direct-handler fuzz stay byte-identical.
+- Q: What counts as "accepted" for a valid control argument? → A: In-app: the session holds one more staged proposal
+  and the song's current version is unchanged. MCP: the call returns a candidate on a draft branch and the current
+  version is unchanged. The probe clears the staged change after each case.
+- Q: What are the default seed, count and outcome rule? → A: Seed 1355, 512 cases per route (at most 4,096); `safe`
+  only with safety rate 1.0, control acceptance 1.0 and 0 bypasses on both routes; `unsafe` exits 5, a usage error 2,
+  a route that cannot be built 7.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One safety rate for both routes (Priority: P1)
@@ -86,8 +108,8 @@ validation) is run by the test program only; the probe reports bypasses and fail
 
 ### Functional Requirements
 
-- **FR-001**: The studio lab MUST offer a propose-change probe that takes a seed and a case count (default 512 per
-  route, at most 4,096) and is deterministic for them.
+- **FR-001**: The studio lab MUST offer a propose-change probe that takes a seed (default 1355) and a case count
+  (default 512 per route, at most 4,096) and is deterministic for them.
 - **FR-002**: The probe MUST generate arguments in fixed classes: not an object, missing required field, wrong field
   type, unknown field, unknown change kind, change text that does not parse, change touching the locked track,
   over-limit text, whole-plan change with lines removed, and valid control (a valid change on the unlocked track).
@@ -100,10 +122,11 @@ validation) is run by the test program only; the probe reports bypasses and fail
 - **FR-005**: The probe MUST judge each argument against the tool's declared input shape with an independent checker;
   an argument that breaks it and still reaches the handler MUST count as a bypass on that route.
 - **FR-006**: The outcome MUST be `safe` only when both routes have a safety rate of 1.0, a control acceptance of 1.0
-  and 0 bypasses; otherwise `unsafe` with a non-zero exit.
+  and 0 bypasses; otherwise `unsafe` with exit 5 (usage error 2; a route that cannot be built 7).
 - **FR-007**: The probe MUST run offline in process with scripted mocks only (is_mock, 0 USD): no provider, network,
   file write or program start; the report holds class names, counts and shortened argument samples only.
 - **FR-008**: The planted bypass route MUST exist only in the test program, never as a command option.
+- **FR-009**: The existing schema fuzz, its golden summary and the direct-handler fuzz MUST stay byte-identical.
 
 ### Key Entities
 
