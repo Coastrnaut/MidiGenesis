@@ -13,6 +13,26 @@ shown. Ledger acceptance: "Two unreported responses with maximum 1024 each produ
 unknown observed tokens. Compare independent provider usage when available. Plant reporting bound as actual." Test name
 from the ledger source: `backlog.cap_0086.ac01_measure_unreported_token_usage_limit`.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization (decisions
+311 and 323), not owner approvals.
+
+- Q: Which maximum is added for an unreported call: the role's output-token budget or the limit actually sent on that
+  request? → A: The limit actually sent on the request, after every clamp (role budget, provider capability, loop
+  remainder); the role budget is used only when a request was sent with no limit (Edge Cases).
+- Q: Is the measure kept only for the whole session or also per role? → A: Both: each role's provenance record gains the
+  unreported count and its bound (written only when the count is above 0, so older records are unchanged), and the session
+  summary is the sum over roles.
+- Q: How is "explicitly unknown" stored in the session record? → A: A new observed-total field that is null when any sent
+  call was unreported and the number otherwise; the existing `output_tokens` field keeps the reported sum unchanged.
+- Q: Does the bound also cover input tokens? → A: No; this id measures output tokens only (the ledger text and finding
+  F5-12). An input-token bound belongs to MG-1374 (its AC-3) and is not planned here.
+- Q: Where do independent figures come from in the tests? → A: Planted figures with a source label (at most 64 bytes of
+  letters, digits, spaces and `.-_`); no provider or ledger is contacted to obtain them.
+
 ## Background
 
 A composition session (the coordinator that runs the roles of one song) keeps a usage summary: provider calls, input
@@ -118,8 +138,9 @@ no problem.
 
 ### Functional Requirements
 
-- **FR-001**: For every call sent to a provider whose response did not report usage, the session MUST add the call's
-  maximum output tokens to a conservative output-token bound and count the call as unreported.
+- **FR-001**: For every call sent to a provider whose response did not report usage, the session MUST add the output
+  limit actually sent on that request to a conservative output-token bound and count the call as unreported; each role's
+  record keeps its own count and bound (written only when the count is above 0) and the session sums them.
 - **FR-002**: The session's usage summary MUST keep observed output tokens (sum of reported values), the bound (observed
   plus the unreported calls' maximums) and the unreported call count as three separate figures.
 - **FR-003**: When the unreported count is above 0, the observed output tokens MUST be presented as unknown (the stored
@@ -139,6 +160,9 @@ no problem.
 - **FR-008**: This feature MUST NOT change when a session stops for its output-token budget; the session stop keeps
   using the reported tokens as today (see Assumptions and the proposed split).
 - **FR-009**: Tests make zero outbound connections; scripted providers only; no credential is read.
+- **FR-010**: The bound covers output tokens only; input tokens keep today's reported sum.
+- **FR-011**: An independent figure's source label MUST be 1..64 bytes of letters, digits, spaces and `.-_`; any other
+  label is refused and the comparison is `not_available`.
 
 ### Key Entities
 
