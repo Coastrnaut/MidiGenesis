@@ -6,8 +6,9 @@
 **Planted faults** (local, reverted before any commit; each must make the test fail):
 - `planted-open-first`: in `cmdCompose` call `openForWrite(dir)` instead of `openExistingForWrite(dir)` -> a database is
   left in the empty folder (the new check and the listing fail) and the later create is refused.
-- `planted-lock-file`: before the refusal write an empty `.workspace.lock` into the folder -> the listing check fails
-  (proves hidden names are listed).
+- `planted-lock-file`: before the refusal write an empty `workspace.lock` (kLockFileName, project_lock.h:21) and, in a
+  second run, a hidden `.probe` file into the folder -> the listing check fails both times (proves a lock file and
+  hidden names are seen).
 - `planted-silent`: drop "nothing was created" from the ws.cli.not_workspace message -> the message check fails.
 
 ## Phase 1: Setup
@@ -19,7 +20,8 @@
 **Independent test**: the AC name runs the MG-878 script in its own work folder and passes with "refusals=6".
 
 - [ ] T002 [US1] tests/cli/ws_paths/compose_empty_folder.cmake: after the listing comparison add
-  `if(EXISTS "${dir}/workspace.sqlite") message(FATAL_ERROR "${kind} ${cmd}: a song database was left in the folder")`;
+  `foreach(f workspace.sqlite workspace.lock)` `if(EXISTS "${dir}/${f}") message(FATAL_ERROR "${kind} ${cmd}: ${f} was
+  left in the folder")` (kDatabaseFileName and kLockFileName, include/midigenesis/workspace_qt/project_lock.h:21-22);
   accept optional `-DNAME=` (default `cli.r6_compose_empty_folder`) and print `"${NAME}: OK refusals=${cases} ..."`;
   update the header comment (MG-1630 backlog.cap_0228.ac01_failed_compose_leaves_no_files)
 - [ ] T003 [US1] tests/cli/CMakeLists.txt after line 950: `add_test(NAME backlog.cap_0228.ac01_failed_compose_leaves_no_files
