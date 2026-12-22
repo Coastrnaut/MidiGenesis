@@ -11,6 +11,19 @@ identifying which local model instance receives the brief (residual after MG-589
 receiving brief @ run-record (backlog.r8_306.ac01); record returned model id request @ run-record (backlog.r8_306.ac02)."
 Started under owner decisions 311 and 323 (group R7-G006).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, recorded as a reversible lead
+decision.
+
+- Q: Is the named server the one the person chose (the profile's address) or one learned from the connection? → A: The
+  profile's canonical origin, the address the person accepted; MidiGenesis cannot verify which program answers on it
+  (as the privacy notice says), and nothing extra is asked of the server.
+- Q: Is the server also named for Claude and approved remote profiles? → A: Yes, for every record whose profile was
+  found (for example "https://api.anthropic.com"); the rule is the same for every kind, and offline routes name none.
+
 ## Context
 
 MG-589 detects a running LM Studio on this computer and offers its loaded model; once accepted, the model becomes a
@@ -72,7 +85,8 @@ the reported one and empty respectively, and never a copy of the requested id.
 ### Functional Requirements
 
 - **FR-001**: Every routed run record whose profile was found MUST name the receiving server as the profile's canonical
-  origin (for example "http://127.0.0.1:1234"), beside the requested instance id.
+  origin (for example "http://127.0.0.1:1234"), beside the requested instance id, for every provider kind; it is the
+  address the person accepted, not one learned from the connection.
 - **FR-002**: The saved form of the record MUST carry the server under the key `origin`; all existing keys keep their names
   and values.
 - **FR-003**: The record MUST keep the returned model id exactly as the answer reported it, and empty when the answer named
