@@ -12,6 +12,22 @@ places) and each finding is shown with a sanitise suggestion; the person can edi
 fixtures with planted personal details are flagged and a clean brief is not; no detail is logged unredacted." Owner
 decision 2026-12-12 ~13:03 EST (RP-743 A), started under owner decisions 311 and 323 (group R7-G005).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, recorded as a reversible lead
+decision.
+
+- Q: When the person keeps a sentence for the AI brief, is the question asked again for the Write send of the same
+  sentence? → A: No. A Keep covers that exact sentence (its sha256) for the rest of the run; a changed sentence is asked
+  about again.
+- Q: Which cues mark a name, so that song titles are not flagged? → A: A capitalised word or two after a relationship
+  word ("my sister", "my friend", "my son", "my wife", "my late father" and the like), after "named", or after a title
+  ("Mr", "Mrs", "Ms", "Dr"); "called" is not a cue (it names songs and sections).
+- Q: Where is the review written down? → A: On the run's step row of the send: the count per kind and the choice
+  ("kept"), never the words; a sentence with no findings adds nothing, so its rows stay as before.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See personal details before the brief is sent (Priority: P1)
@@ -105,8 +121,8 @@ planted words.
 ### Functional Requirements
 
 - **FR-001**: Before an AI brief send or a Write send is shown for confirmation, the system MUST scan the person's
-  sentence for personal details of four kinds: name (a person's name after a relationship or naming cue, or a title such
-  as "Dr."), health (a medical condition, treatment or diagnosis word), place (a street address, or a capitalised place
+  sentence for personal details of four kinds: name (one or two capitalised words after a relationship cue such as "my
+  sister" or "my friend", after "named", or after a title "Mr", "Mrs", "Ms", "Dr"; "called" is not a cue), health (a medical condition, treatment or diagnosis word), place (a street address, or a capitalised place
   after "live(s) in", "living in", "born in", "from my home in"), contact (an e-mail address or a phone number of 7 or
   more digits).
 - **FR-002**: Each finding MUST carry its kind, its byte span in the sentence, the words found and a suggestion: "[a
@@ -118,7 +134,10 @@ planted words.
   MUST send nothing and leave the sentence unchanged.
 - **FR-005**: The person's choice MUST be bound to the sha256 of the sentence it was made for. The brief send and the
   write send MUST refuse a prepared send whose sentence has findings unless it carries a Keep choice for that sentence's
-  sha256, with `brief.personal_unreviewed`, before any transport call.
+  sha256, with `brief.personal_unreviewed`, before any transport call. A Keep covers that sentence for the rest of the
+  run (the Write of a kept sentence is not asked again).
+- **FR-007a**: The run's step row of a reviewed send MUST record the review as the count per kind and the choice; a
+  sentence with no findings adds nothing to the row.
 - **FR-006**: A sentence with no findings MUST send exactly as before this feature: no question, the same text, the same
   run records.
 - **FR-007**: Log lines, status lines and run records about the review MUST hold only the count per kind and the choice,
