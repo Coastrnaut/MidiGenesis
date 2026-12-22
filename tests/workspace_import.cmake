@@ -66,3 +66,11 @@ target_link_libraries(analysis_shelf_check PRIVATE mg_core)
 mg_apply_flags(analysis_shelf_check)
 add_test(NAME ws.analysis.reanalyse_keeps_both COMMAND mg_core_tests analysis_shelf_check)
 set_tests_properties(ws.analysis.reanalyse_keeps_both PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "analysis_shelf_check: OK")
+
+# MG-2214: the library keeps and shows the facts of each location of an identity found in several places; older library
+# files load and re-save byte-identically.
+mg_test_program(mg_core_tests workspace_library_locations_check core_standalone/workspace_library_locations_check.cpp)
+target_link_libraries(workspace_library_locations_check PRIVATE mg_core)
+mg_apply_flags(workspace_library_locations_check)
+add_test(NAME backlog.cap_0573.ac01_library_facts_per_location COMMAND mg_core_tests workspace_library_locations_check)
+set_tests_properties(backlog.cap_0573.ac01_library_facts_per_location PROPERTIES PASS_REGULAR_EXPRESSION "workspace_library_locations_check: OK")

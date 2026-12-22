@@ -102,6 +102,21 @@ Json libraryToJson(const LibraryIndex& idx) {
         x["lastOpened"] = timeOrNull(e.lastOpened);
         x["interrupted"] = e.interrupted;
         x["interruptedReason"] = e.interruptedReason;
+        if (!e.locations.empty()) {  // MG-2214: optional; entries without it keep their exact bytes
+            Json ls = Json::array();
+            for (const auto& l : e.locations) {
+                Json y = Json::object();
+                y["path"] = l.path;
+                y["headSequence"] = Json(l.headSequence);
+                y["versions"] = Json(static_cast<std::uint64_t>(l.versions));
+                y["branches"] = Json(static_cast<std::uint64_t>(l.branches));
+                y["lastCommit"] = timeOrNull(l.lastCommit);
+                y["interrupted"] = l.interrupted;
+                y["interruptedReason"] = l.interruptedReason;
+                ls.push(y);
+            }
+            x["locations"] = ls;
+        }
         es.push(x);
     }
     j["entries"] = es;
@@ -148,6 +163,23 @@ Result<LibraryIndex> libraryFromJson(const Json& j) {
         e.lastOpened = timeFrom(x["lastOpened"]);
         e.interrupted = x["interrupted"].asBool();
         e.interruptedReason = x["interruptedReason"].asString();
+        if (x.contains("locations")) {
+            if (!x["locations"].isArray()) return schemaFail<LibraryIndex>("locations");
+            for (const auto& y : x["locations"].asArray()) {
+                if (!y.isObject() || !y["path"].isString() || !y["headSequence"].isInt() || !y["versions"].isInt() ||
+                    !y["branches"].isInt())
+                    return schemaFail<LibraryIndex>("locations");
+                LocationFacts l;
+                l.path = y["path"].asString();
+                l.headSequence = static_cast<std::uint64_t>(y["headSequence"].asInt());
+                l.versions = static_cast<std::size_t>(y["versions"].asInt());
+                l.branches = static_cast<std::size_t>(y["branches"].asInt());
+                l.lastCommit = timeFrom(y["lastCommit"]);
+                l.interrupted = y["interrupted"].asBool();
+                l.interruptedReason = y["interruptedReason"].asString();
+                e.locations.push_back(std::move(l));
+            }
+        }
         idx.entries.push_back(std::move(e));
     }
     for (const auto& x : j["unreadable"].asArray()) idx.unreadable.push_back({x["path"].asString(), x["error"].asString()});
@@ -221,6 +253,23 @@ LibraryIndex rebuildLibrary(const std::vector<WorkspaceSighting>& sightings, con
         } else {
             e.state = EntryState::Ambiguous;
             e.otherPaths.assign(paths.begin(), paths.end());
+            // MG-2214: keep each location's own facts (the newest sighting per path), sorted by path.
+            std::map<std::string, const WorkspaceSighting*> perPath;
+            for (const auto* s : list) {
+                auto& slot = perPath[s->path];
+                if (!slot || s->headSequence > slot->headSequence) slot = s;
+            }
+            for (const auto& [p, s] : perPath) {
+                LocationFacts l;
+                l.path = p;
+                l.headSequence = s->headSequence;
+                l.versions = s->versions;
+                l.branches = s->branches;
+                l.lastCommit = s->lastCommit.ms > 0 ? std::optional<UtcTime>(s->lastCommit) : std::nullopt;
+                l.interrupted = s->interrupted;
+                l.interruptedReason = s->interruptedReason;
+                e.locations.push_back(std::move(l));
+            }
         }
         if (previous)
             if (const auto* old = previous->find(e.id)) e.lastOpened = old->lastOpened;
@@ -255,6 +304,7 @@ LibraryResolution resolveWorkspace(LibraryIndex& idx, const WorkspaceId& id, con
             r.path = e->path;
             e->state = EntryState::Ok;
             e->otherPaths.clear();
+            e->locations.clear();
             r.message = "found at its remembered location";
             for (const auto& s : sightings)
                 if (s.id == id && s.path != e->path && std::find(r.candidates.begin(), r.candidates.end(), s.path) == r.candidates.end())
@@ -273,6 +323,7 @@ LibraryResolution resolveWorkspace(LibraryIndex& idx, const WorkspaceId& id, con
         e->path = r.path;
         e->state = EntryState::Ok;
         e->otherPaths.clear();
+        e->locations.clear();
         for (const auto& s : sightings)
             if (s.id == id) applySighting(*e, s);
         r.message = "the song moved; the library now points to its new location";
@@ -299,6 +350,7 @@ void recordOpened(LibraryIndex& idx, const WorkspaceSighting& s, UtcTime when) {
     applySighting(*e, s);
     e->path = s.path;
     e->otherPaths.clear();
+    e->locations.clear();
     e->state = EntryState::Ok;
     e->lastOpened = when;
     sortEntries(idx.entries);

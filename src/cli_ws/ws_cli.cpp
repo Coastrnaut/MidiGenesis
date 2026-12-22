@@ -1278,7 +1278,16 @@ void printEntry(std::ostream& o, const LibraryEntry& e) {
     o << e.title << "  [" << entryStateName(e.state) << "]  " << e.id.str() << "  versions " << e.versions << ", branches " << e.branches;
     if (e.lastOpened) o << ", opened " << formatUtc(*e.lastOpened);
     o << "\n    " << (e.path.empty() ? std::string("(several locations)") : e.path) << "\n";
-    for (const auto& p : e.otherPaths) o << "    copy: " << p << "\n";
+    for (const auto& p : e.otherPaths) {
+        o << "    copy: " << p;
+        // MG-2214: each copy's own facts when the library kept them.
+        for (const auto& l : e.locations)
+            if (l.path == p) {
+                o << "  versions " << l.versions << ", branches " << l.branches;
+                if (l.interrupted) o << ", interrupted: " << l.interruptedReason;
+            }
+        o << "\n";
+    }
     if (e.interrupted) o << "    interrupted: " << e.interruptedReason << "\n";
 }
 
