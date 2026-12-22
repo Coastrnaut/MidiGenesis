@@ -90,7 +90,7 @@ a layer outcome. Other `--what` values are not touched. About 2.5 h, no split.
 ## Project Structure
 
 ```text
-include/midigenesis/midi/smf_layers.h, src/midi/smf_layers.cpp (new; registered in the mg_core source list)
+include/midigenesis/midi/smf_layers.h, src/midi/smf_layers.cpp (new; picked up by the mg_core glob in src/CMakeLists.txt:19; re-run cmake --preset)
 include/midigenesis/midi/smf_located.h, src/midi/smf_located.cpp (placeTick made public)
 src/cli/studio/studio_music_inputs.cpp
 tests/core_standalone/smf_layers_check.cpp, tests/core/CMakeLists.txt, tests/cli/studio/smf/smf_cli.cmake
