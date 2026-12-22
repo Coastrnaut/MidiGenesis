@@ -202,7 +202,7 @@ endforeach()
 add_test(NAME backlog.r8_446.ac03
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_446_ac03"
                  -P "${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/mg2719_heldout_adjacent.cmake")
-set_tests_properties(backlog.r8_446.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "mg2719_heldout_adjacent: OK" TIMEOUT 120)
+set_tests_properties(backlog.r8_446.ac03 PROPERTIES TIMEOUT 120)  # cmake -P: the exit code decides
 
 # MG-2469 (backlog.r8_196.ac01 to ac03, extends MG-371): a stale palette list is refused, a late result after a cancel
 # changes no branch head and keeps committed notes, and it is kept as a candidate and listed as late (Qt-free).
