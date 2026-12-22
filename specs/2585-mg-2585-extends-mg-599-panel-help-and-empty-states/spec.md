@@ -5,6 +5,16 @@
 **Status**: Draft
 **Input**: Rule-8 addition to the passed MG-599 (source R8-312; units CX015-0105, RR07-0011, NA-0827, NA-0828, NA-0834). AC-1: empty section vs empty song; a help view with home, Panels group and keys, where Escape returns focus; composer Session tab guidance. AC-2: the empty-state registry assigns Jobs "Never" explicitly, and guidance is proven by what the person sees, not by the rule's presence. AC-3: a rendered empty library with zero rows shows the reason and action.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Is a new help key added? → A: No. The help view opens from the panel's help button, which is already reachable with Tab; no menu or shortcut changes.
+- Q: What does "home" show? → A: The catalogue item's "current" text (for example "Shown on the Edit page (professional level)") when present, otherwise the home type in words (Studio page, shown where needed, Settings: <place>, Panels tab, command palette).
+- Q: How is the section named in the empty-section text? → A: By its label, else "Section N" (1-based position).
+- Q: What counts as a session existing for the Session tab? → A: The song's composer session service has a live session or a restored saved session.
+- Q: What kind of window is the help view? → A: A small non-modal popup next to the help button, one at a time, closed by Escape or by clicking elsewhere; focus returns on Escape.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An empty section is not called an empty song (Priority: P1)
@@ -25,7 +35,7 @@ A person whose song has notes selects a section that has none in the Section ins
 
 ### User Story 2 - A help view that says where the panel lives and how to reach it (Priority: P1)
 
-A person presses a panel's help button (or the help key while the panel has focus) and sees the panel's name, its help, where it lives (its page or settings place), its Panels tab group and its keyboard path. Escape closes the view and puts focus back where it was.
+A person presses a panel's help button (reached with the mouse or with Tab) and sees the panel's name, its help, where it lives (its page or settings place), its Panels tab group and its keyboard path. Escape closes the view and puts focus back where it was.
 
 **Why this priority**: Help that only repeats the header line does not tell a keyboard user how to come back to the panel.
 
@@ -80,15 +90,15 @@ The Jobs panel's rule is explicitly "never empty" (a status list) and shows no e
 
 ### Functional Requirements
 
-- **FR-001**: Section-scoped panels (the Section inspector) MUST tell an empty section apart from an empty song: a song with content outside the selected section and none inside it gives "Section <name> has no notes yet; other sections do."; an empty song gives the existing empty-song state.
-- **FR-002**: The panel help view MUST show name, help, home, Panels group and keys from the catalogue (tab fields after panel fields), with "not listed" for a missing field, and MUST have an accessible name.
+- **FR-001**: Section-scoped panels (the Section inspector) MUST tell an empty section apart from an empty song: a song with content outside the selected section and none inside it gives "Section <name> has no notes yet; other sections do." (<name> is the section label, else "Section N"); an empty song gives the existing empty-song state.
+- **FR-002**: The panel help view (a non-modal popup beside the help button) MUST show name, help, home (the item's current placement text, else its home type in words), Panels group and keys from the catalogue (tab fields after panel fields), with "not listed" for a missing field, and MUST have an accessible name.
 - **FR-003**: Escape MUST close the help view and return focus to the widget that had focus when it opened; only one view is open at a time.
-- **FR-004**: The composer Session tab MUST show the first-session guidance when the song has no live or saved session, with no action button, and clear it when a session exists.
+- **FR-004**: The composer Session tab MUST show the first-session guidance when the song's composer session service has no live and no restored session, with no action button, and clear it when a session exists.
 - **FR-005**: The Jobs panel's registry entry MUST stay "Never" with the status-list reason, and a test MUST check that zero jobs shows no empty state.
 - **FR-006**: A test MUST check the rendered Library panel with zero stored songs: 0 rows, the reason and the New song action shown, and the action runs New song.
 - **FR-007**: Existing empty states, help headers, saved layouts and songs MUST stay unchanged apart from the cases above; stored songs replay unchanged.
 - **FR-008**: Planted cases MUST show each check can fail: an empty section reported as an empty song, a help view missing a field, Escape leaving focus in the closed view, guidance shown after a session exists, an empty library rendered without the action.
-- **FR-009**: No menu or shortcut is added; the help key is the panel help button's existing route (if a key is added, keyboard.md and the menu-letter check apply). No provider calls in tests.
+- **FR-009**: No menu or shortcut is added (the help button is reached with Tab), so keyboard.md and the menu letters are unchanged. No provider calls in tests.
 
 ### Key Entities
 
