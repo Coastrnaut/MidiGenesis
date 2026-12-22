@@ -5,8 +5,9 @@
 - Rationale: the same pattern as MG-1236 `plan_origin` and MG-2887 `draft_source`; no migration; existing payloads are
   untouched; the reader already rejects unknown keys, so the key must be added to the reader's key set.
 - Alternatives: new columns on the revision row (schema migration, song file change): rejected as larger and not needed;
-  a blob for the input text: rejected, the commit record must hold it together with its hash in one transaction and
-  1 MiB is within the payload budget.
+  the input text inline in the payload: rejected at implement time, an event payload is capped at 16 KiB while the
+  input may be 1 MiB; the text goes in a `draft` blob of the same transaction and the payload names its content hash,
+  which every verified blob read checks (a changed byte fails the read).
 
 ## R2 Digest content and order
 - Decision: SHA-256 (hex) over a text with one header line `ppq=<n>` and, per track in score order, a line

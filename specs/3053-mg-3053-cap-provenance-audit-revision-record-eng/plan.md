@@ -9,7 +9,7 @@
 `CompileRecall` (the exact source text and the identity) to `DocumentBridge::commitCompiled`, which puts it on the
 `ChangeRequest`. The service validates it (kind `mgl_compile` only, identity 1..128 printable bytes, input <= 1 MiB;
 `ws.service.recall`) and writes a `recall` object into the `revision.committed` payload in the same transaction:
-`{input, input_hash, source, event_digest}`. `revisionMetadata` reads it back into `RevisionMetadata::recall` after
+`{input, source, event_digest}`, where `input` names a `draft` blob of the same transaction holding the text. `revisionMetadata` reads it back into `RevisionMetadata::recall` after
 checking the key set, the hash of the input and the kind; any mismatch is the existing damaged-history refusal. A new
 Qt-free function `canonicalEventDigest(const Composition&)` computes the played-note digest. Without a source identity
 nothing changes: no key is written and every existing payload reads as before.

@@ -1257,10 +1257,10 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
             return mismatch("invalid compile recall");
         auto text = reader.blobs().get(o["input"].asString(), BlobKind::Draft);  // verified: a changed byte fails here
         if (!text.ok()) return mismatch("the compiled input differs from its recorded hash");
-        RecallRecord rec{text.value(), o["input"].asString(), o["source"].asString(), o["event_digest"].asString()};
-        if (!validateCompileRecall(CompileRecall{rec.input, rec.source}).ok() || rec.eventDigest.size() != 64)
+        RecallRecord recall{text.value(), o["input"].asString(), o["source"].asString(), o["event_digest"].asString()};
+        if (!validateCompileRecall(CompileRecall{recall.input, recall.source}).ok() || recall.eventDigest.size() != 64)
             return mismatch("invalid compile recall");
-        m.recall = std::move(rec);
+        m.recall = std::move(recall);
     }
     if (p.contains("history")) {
         const Json& h = p["history"];

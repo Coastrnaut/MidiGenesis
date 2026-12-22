@@ -13,4 +13,5 @@ DocumentBridge::commitCompiled(..., const std::optional<CompileRecall>& recall =
 CompileRequest::sourceId       std::optional<std::string>
 ```
 
-Payload (only when recall is set): `"recall": {"event_digest": ..., "input": ..., "input_hash": ..., "source": ...}`.
+Payload (only when recall is set): `"recall": {"event_digest": ..., "input": <draft blob content hash>, "source": ...}`;
+the input text is a `draft` blob written in the same transaction.
