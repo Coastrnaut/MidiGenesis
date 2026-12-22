@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Write RESUME.md (stage, open tasks) in specs/2534-mg-2534-extends-mg-489-provider-response-isolation-privacy-provider/RESUME.md
+- [X] T001 Write RESUME.md (stage, open tasks) in specs/2534-mg-2534-extends-mg-489-provider-response-isolation-privacy-provider/RESUME.md
 
 ## Phase 2: Foundational
 
