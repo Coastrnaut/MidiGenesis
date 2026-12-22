@@ -489,13 +489,14 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(fsd_same_call PRIVATE mg_real_validation mg_core Qt6::Test Qt6::Core)
     set_target_properties(fsd_same_call PROPERTIES AUTOMOC ON)
     mg_apply_flags(fsd_same_call)
+    # Each ctest is its own process with its own temporary folder, no port and no timing claim, so they run side by side.
     foreach(_fsd IN ITEMS same_call_both_arms:sameCall record:record formatter:formatter plan_feedback:planFeedback strict_options:strictOptions
                           matched_requests:matched planted_negatives:negatives defaults:defaults)
         string(REPLACE ":" ";" _fsd_pair "${_fsd}")
         list(GET _fsd_pair 0 _fsd_name)
         list(GET _fsd_pair 1 _fsd_slot)
         add_test(NAME fullsong.fsd_${_fsd_name} COMMAND mg_qt_tests fsd_same_call ${_fsd_slot})
-        set_tests_properties(fullsong.fsd_${_fsd_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        set_tests_properties(fullsong.fsd_${_fsd_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-3820: the position of each issue in that text; MG-3817, MG-3818, MG-3819: the repair turn and what the record says about
@@ -507,7 +508,7 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _fsp_pair 0 _fsp_name)
         list(GET _fsp_pair 1 _fsp_slot)
         add_test(NAME fullsong.${_fsp_name} COMMAND mg_qt_tests fsd_same_call ${_fsp_slot})
-        set_tests_properties(fullsong.${_fsp_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+        set_tests_properties(fullsong.${_fsp_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-1134 FS-C: fullsong records and resume (scripted mock adapters, planted stops in a child process). The local-model
