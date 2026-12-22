@@ -81,6 +81,7 @@ worktree is gone.
 - A path containing "holdout" in any letter case: never entered or opened under the worktree or the backup; a worktree
   or backup folder whose path contains it is refused.
 - The backup folder missing or equal to, inside or containing the worktree: refused, nothing removed.
+- An index row whose path contains "holdout" or `..` makes the index malformed; that file is never opened.
 - The backup is only read; the guard never copies, writes or deletes in it.
 - No network, no provider; nothing outside the worktree is removed.
 

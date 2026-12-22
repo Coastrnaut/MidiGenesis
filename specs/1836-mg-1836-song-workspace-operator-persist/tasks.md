@@ -25,7 +25,8 @@ first missing song → the several-problems case names one; (d) the script uses 
 ## Phase 3: User Story 1 - stop when a song is not backed up (P1)
 
 - [ ] T003 [US1] In `song_backup_guard.cpp`: read each `songs/index.csv` (header `path,sha256,bytes`), check
-  `<backup>/<entry rel>/<path>` size then SHA-256; print `MISSING <rel> absent` or `MISSING <rel> sha256 differs` for
+  `<backup>/<entry rel>/<path>` size then SHA-256 (a row path that contains "holdout" in any case or `..` is a
+  `malformed_index`, never opened); print `MISSING <rel> absent` or `MISSING <rel> sha256 differs` for
   every problem, exit 1; self-test cases for absent, differing, several, malformed and holdout.
 - [ ] T004 [US1] Create `cmake/worktree_cleanup.cmake` (`-DWORKTREE`, `-DBACKUP`, `-DCHECK`): run the guard; on a
   non-zero exit print its lines and fail with that exit, removing nothing; never pass `--force`.
@@ -35,7 +36,7 @@ first missing song → the several-problems case names one; (d) the script uses 
 - [ ] T005 [US2] In `cmake/worktree_cleanup.cmake`: on guard exit 0 run `git worktree remove <WORKTREE>` from the main
   checkout; a refusal by git is reported as `REFUSED remove_refused` exit 2; print the guard's OK line.
 - [ ] T006 [US2] Create `tests/repo_check/song_backup/song_backup.cmake`: in a temporary folder (removed at the end) a
-  git repository with a worktree holding `out/experiments/E01/songs/index.csv` and 3 synthetic `.mid` files; cases: 1
+  git repository (commits with `-c user.name=test -c user.email=test@invalid`, no global config read) with a worktree holding `out/experiments/E01/songs/index.csv` and 3 synthetic `.mid` files; cases: 1
   absent (exit 1, named, worktree byte-identical), 1 changed (sha256 differs), 2 problems (both named), all backed up
   (removed, "3 songs"), no index (removed, "0 songs"), uncommitted change (exit 2 `remove_refused`, worktree kept);
   the backup's file hashes identical before and after every case; prints `cleanup_requires_song_backup: OK`.
@@ -49,7 +50,8 @@ first missing song → the several-problems case names one; (d) the script uses 
 
 - [ ] T008 Build `mg_repo_check`; run the feature regex and the reruns; apply planted faults (a)-(e) one at a time in a
   scratch copy and confirm each fails; add the usage line to the `cmake/agent_slot.cmake` header comment ("agent-*
-  worktrees: remove with cmake/worktree_cleanup.cmake") and run `^governance\.(temp_cleanup|cmake_script_policy)`.
+  worktrees: remove with cmake/worktree_cleanup.cmake") add both tests to `tests/r6/end_user_paths/honesty-reasons.json`;
+  run `^governance\.(temp_cleanup|cmake_script_policy|r6_test_honesty)$`.
 
 ## Dependencies
 
