@@ -35,13 +35,13 @@ A person reading an album run's result sees for each repair the fault it targete
 
 **Why this priority**: it is the whole ask; without it "accepted" cannot be checked.
 
-**Independent Test**: the existing planted album with a relation fault on track 2 that one repair clears, and the planted album whose repair breaks a held check.
+**Independent Test**: the existing planted albums of the album locality test: the seam album whose scripted t2 repair clears the relation fault (accepted), the held-break album (held_broken) and the seam album with t1 and t2 locked (lock).
 
 **Acceptance Scenarios**:
 
 1. **Given** the planted album whose pass-1 repair of track 2 clears the relation fault, **When** the run ends, **Then** the repair entry names "auto.album.relation" with its plain name, shows the satisfied checks and faults before and after, and a difference with more satisfied checks or fewer faults.
 2. **Given** the planted album whose repair breaks a held check, **When** the run ends, **Then** the entry is `held_broken`, shows the before and after scores as measured (the after score is the one of the rejected candidate), and the difference as measured, even if it is not an improvement.
-3. **Given** a pass that found nothing repairable or only a locked target, **When** the run ends, **Then** the entry shows the score before, no score after (nothing was tried) and no difference, with the reason as today.
+3. **Given** the planted seam album with tracks t1 and t2 locked (the existing locks case, reason `lock`), **When** the run ends, **Then** the entry shows the score before, no score after (nothing was tried) and no difference, with the reason as today.
 
 ---
 
@@ -56,12 +56,12 @@ A person reading an album run's result sees for each repair the fault it targete
 
 ### Functional Requirements
 
-- **FR-001**: Every entry of the album run's `repairs` MUST carry the fault's plain name next to its code: the code's meaning from the frozen failure taxonomy (mg-763/1). An entry with no located fault carries neither.
+- **FR-001**: Every entry of the album run's `repairs` MUST carry the fault's plain name next to its code: the code's meaning from the frozen failure taxonomy (mg-763/1). An entry with no located fault carries no name; its code stays empty as today.
 - **FR-002**: Every entry MUST carry the score before the repair: the number of satisfied album checks and the number of located faults.
-- **FR-003**: An entry for which a candidate was checked MUST carry the score after (satisfied checks and faults of the candidate) and the difference (after minus before, for both numbers); an entry without a candidate MUST carry neither.
+- **FR-003**: A candidate is a song the repaired track's song loop realised and the album checks then measured (reasons accepted, held_broken, and not_better with a realised song); a locked target, a pass with nothing repairable and a loop that realised nothing have no candidate. An entry with a candidate MUST carry the score after (satisfied checks and faults of the candidate) and the difference (after minus before, for both numbers); an entry without a candidate MUST carry neither.
 - **FR-004**: Every entry with a candidate MUST say which score the album keeps ("before" or "after"), consistent with its reason (after only for `accepted`).
 - **FR-005**: The decision log records, the repair decisions themselves, the album outcome and every existing field of the result MUST stay as they are; stored runs MUST read unchanged.
-- **FR-006**: A planted result that names no fault, gives a difference that is not after minus before, or claims "kept: after" for a rejected repair MUST be rejected by the feature's test.
+- **FR-006**: The feature's test MUST reject three planted wrong entries, each made from a real entry by one edit: the name removed while the code is set; `score_difference.satisfied` changed by one; `kept` set to "after" on the held_broken entry.
 - **FR-007**: Runs stay offline or on the mock provider as today: no provider call and no spend in the tests.
 
 ### Key Entities
@@ -73,7 +73,7 @@ A person reading an album run's result sees for each repair the fault it targete
 
 ### Measurable Outcomes
 
-- **SC-001**: In the planted albums of the scenarios, every repair entry's before, after and difference equal the values recorded in the matching decision log step (`satisfied_before`, `satisfied_after`) and the fault counts, exactly.
+- **SC-001**: In the planted albums of the scenarios, every entry's `score_before.satisfied` and `score_after.satisfied` equal `satisfied_before` and `satisfied_after` of the matching decision log `album_repair` step; `score_before.faults` equals the fault count of the latest album check record before that pass; for the accepted entry `score_after.faults` equals the fault count of the album check record written after it; every difference equals after minus before.
 - **SC-002**: Each planted wrong result of FR-006 is rejected: 3 of 3.
 - **SC-003**: The existing album loop and locality tests pass without changes to their expectations, and the record steps of a rerun stay byte-identical.
 
