@@ -108,8 +108,8 @@ MG_TEST_MAIN(musicxml_expression_marks_check) {
     if (!p.empty()) { std::fprintf(stderr, "musicxml_expression_marks_check: %s\n", p.c_str()); return 1; }
 
     // The controllers item counts what is still not written: the lead's pitch bend; all of the drums' sustain.
-    const auto* lead = controllersItem(*r, "Lead");
-    const auto* drums = controllersItem(*r, "Drums");
+    const auto* lead = controllersItem(r.value(), "Lead");
+    const auto* drums = controllersItem(r.value(), "Drums");
     if (!lead || lead->detail != "1 of 9 controller events not written") { std::fprintf(stderr, "lead controllers item: %s\n", lead ? lead->detail.c_str() : "missing"); return 1; }
     if (!drums || drums->detail != "2 controller events not written") { std::fprintf(stderr, "drums controllers item: %s\n", drums ? drums->detail.c_str() : "missing"); return 1; }
 
@@ -118,7 +118,7 @@ MG_TEST_MAIN(musicxml_expression_marks_check) {
     all.tracks[0].controls.pop_back();
     all.tracks[1].controls.clear();
     auto allR = exporter::toMusicXml(all);
-    if (!allR.ok() || controllersItem(*allR, "Lead") || controllersItem(*allR, "Drums")) { std::fprintf(stderr, "a part whose events are all marks still has a controllers item\n"); return 1; }
+    if (!allR.ok() || controllersItem(allR.value(), "Lead") || controllersItem(allR.value(), "Drums")) { std::fprintf(stderr, "a part whose events are all marks still has a controllers item\n"); return 1; }
 
     // A press left down to the end is closed at the end of the part's last note.
     Composition open = c;
