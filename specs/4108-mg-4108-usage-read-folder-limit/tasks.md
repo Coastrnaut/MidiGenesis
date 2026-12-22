@@ -24,7 +24,7 @@
 **Independent test**: `folderLimitEightThenThirtyMinutes` in tests/qt/test_claude_cli_usage_reader.cpp.
 
 - [ ] T006 [US1] In src/qt/cli_studio_route.cpp replace the look's own rules by `decideUsageStep`; on a failed read, under the write lock, set `next_read_due = failure time + 1800` when the failures in a row reach 8 or more, and clear it on a good read; a reply reading never touches the counters (FR-002)
-- [ ] T007 [US1] FolderLimit gives `cli.usage.folder_limit` with the pause text, not retried by the run's retry loop, in src/qt/cli_studio_route.cpp and src/cli_ws/ws_cli.cpp (the host's retry list)
+- [ ] T007 [US1] FolderLimit gives `cli.usage.folder_limit` with the pause text, not retried by the run's retry loop, in src/qt/cli_studio_route.cpp (src/cli_ws/factory_host.cpp retries only `cli.usage.reader_failed`)
 - [ ] T008 [US1] Test `folderLimitEightThenThirtyMinutes` in tests/qt/test_claude_cli_usage_reader.cpp: made-up clock, failing stand-in, lanes arriving every step; 8 starts, none until +1800 s, 1 start, it fails, none for another 1800 s, then a good read gives count 0
 
 ## Phase 4: User Story 2 - A suspected model reply stops the whole folder (P1)
@@ -35,7 +35,7 @@
 
 - [ ] T009 [US2] In src/qt/cli_studio_route.cpp, a read ending in `cli.usage.reader_model_reply_suspected` writes `model_reply_stop {at, lane}` with its failure; Stopped gives that code with the stop text
 - [ ] T010 [US2] Add `CliStudioRoute::clearSuspectedStop()` (include/midigenesis/qt/cli_studio_route.h, src/qt/cli_studio_route.cpp): under the write lock remove only the stop, keep the counters, log "folder stop cleared by a person" to the start log; start and send nothing
-- [ ] T011 [US2] Handle `factory usage --clear-suspected` in the host (src/cli_ws/ws_cli.cpp) before `runFactoryCommand`, and name it in the help text of src/cli/factory_batch_cli.cpp
+- [ ] T011 [US2] Handle `factory usage --clear-suspected` in the host (src/cli_ws/factory_host.cpp, dispatched from src/cli_ws/ws_cli.cpp before `runFactoryCommand`), name it in the help text of src/cli/factory_batch_cli.cpp, and test it in tests/cli/factory/test_factory_auto_usage.cpp
 - [ ] T012 [US2] Test `suspectedReplyStopsTheFolder` in tests/qt/test_claude_cli_usage_reader.cpp: 60 lanes, a model-like reply, exactly 1 start; +24 h, still 1; after `clearSuspectedStop`, one read may start
 
 ## Phase 5: User Story 3 - Every read is announced before it starts (P2)

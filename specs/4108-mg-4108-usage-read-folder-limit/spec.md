@@ -152,8 +152,9 @@ without an end, older than the read limit: the count goes up by one and the next
   (or that a person must clear the stop) and what a person can do.
 - **FR-008**: The folder limit's pause MUST use the code `cli.usage.folder_limit`; the run's own retry loop MUST NOT
   retry it (the run pauses at once and sends nothing).
-- **FR-009**: The start record replaces MG-3929's untrusted marker: no lane uses a reading older than an open or
-  counted start record.
+- **FR-009**: The start record replaces MG-3929's 300 s rule for the untrusted marker: no lane uses a reading older
+  than an open or counted start record; the marker only sets aside the reading of a lost write and is removed by the
+  next write of the file (every read's start record), so it never lets a read start without a record.
 - **FR-011**: Below the eighth failure in a row, MG-3929's 60 s hold and four tries per run MUST apply unchanged;
   a counted dead-lane record and a suspected model reply MUST each count as one failure.
 - **FR-012**: The clearing command MUST remove only the folder stop of its login, log it (time, failures in a row),

@@ -74,10 +74,12 @@ include/midigenesis/ai/cli_usage_reader.h   # SharedUsage v3 fields, UsageStep d
 src/ai/cli_usage_reader.cpp                 # parse/text v3, decideUsageStep()
 include/midigenesis/qt/cli_studio_route.h   # clearSuspectedStop()
 src/qt/cli_studio_route.cpp                 # look via decideUsageStep, start record, end record, dead-lane count
-src/cli_ws/ws_cli.cpp                       # `factory usage --clear-suspected` handled by the host
+src/cli_ws/factory_host.{h,cpp}             # `factory usage --clear-suspected`; the factory's usage reader
+src/cli_ws/ws_cli.cpp                       # dispatches the clearing command to the host
 src/cli/factory_batch_cli.cpp               # help text
 tests/ai/cli_usage_reader_check.cpp         # decision table
 tests/qt/test_claude_cli_usage_reader.cpp   # lanes with the stand-in and a made-up clock
+tests/cli/factory/test_factory_auto_usage.cpp  # the clearing command through midigenesis_ws
 docs/cli/README.md                          # the rules, the codes, the clearing command
 ```
 
