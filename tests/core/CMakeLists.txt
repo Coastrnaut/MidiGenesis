@@ -693,6 +693,12 @@ target_link_libraries(prompt_key_check PRIVATE mg_core)
 mg_apply_flags(prompt_key_check)
 add_test(NAME core.prompt_key COMMAND mg_core_tests prompt_key_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.prompt_key PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK")
+# MG-3841: hand-worked calibration examples for the derived and neutral analysis profiles, with a planted weight change.
+mg_test_program(mg_core_tests profile_calibration_examples_check core_standalone/profile_calibration_examples_check.cpp)
+target_link_libraries(profile_calibration_examples_check PRIVATE mg_core)
+mg_apply_flags(profile_calibration_examples_check)
+add_test(NAME core.profile_calibration_examples COMMAND mg_core_tests profile_calibration_examples_check)
+set_tests_properties(core.profile_calibration_examples PROPERTIES PASS_REGULAR_EXPRESSION "profile_calibration_examples_check: OK" TIMEOUT 300)
 # MG-2207: the prompt compiler names each unsupported word in a notice beside the plan; the run also proves the planted
 # fault (words dropped with no notice) is caught.
 add_test(NAME backlog.cap_0566.ac01_name_unsupported_prompt_words COMMAND mg_core_tests prompt_key_check unsupported)
