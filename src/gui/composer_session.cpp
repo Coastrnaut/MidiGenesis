@@ -546,13 +546,13 @@ bool ComposerSessionService::approveRow(int row) {
     QString aiText;
     if (aiChange) {
         const orch::ProposalAuthor& who = p.author;
-        const std::string label = shell::aiChangeAuthorLabel(who.kind == orch::ProposalAuthorKind::OfflineEngine,
+        const std::string byWhom = shell::aiChangeAuthorLabel(who.kind == orch::ProposalAuthorKind::OfflineEngine,
                                                              who.provider.empty() && author ? author->profile : who.provider,
                                                              who.model.empty() && author ? author->model : who.model,
                                                              who.mock);
         const auto token = ws::RevisionToken::parse(doc_->revisionToken().toStdString());
         aiText = q(shell::aiChangeAppliedText(
-            shell::aiChangeFacts(docBaseScore_, doc_->comp(), aiRole, label, token.ok() ? token.value().sequence : 0)));
+            shell::aiChangeFacts(docBaseScore_, doc_->comp(), aiRole, byWhom, token.ok() ? token.value().sequence : 0)));
     }
     docBase_ = doc_->revisionToken();
     docBaseScore_ = doc_->comp();

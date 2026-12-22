@@ -1,6 +1,7 @@
 #include "midigenesis/shell/ai_change_announcement.h"
 
 #include <algorithm>
+#include <iterator>
 #include <tuple>
 
 namespace mg::shell {
