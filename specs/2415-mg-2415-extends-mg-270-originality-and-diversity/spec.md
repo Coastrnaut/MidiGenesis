@@ -22,6 +22,15 @@ passed state has none of these, so the planted reversal fails the test.
 MG-270 (`specs/270-mg-270-originality-and-diversity`): fingerprints, pairwise similarity, duplicate rate, mean and
 minimum nearest-neighbour distance, coverage and nearest reference per item. Those values and rules are unchanged.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: Where does the person see the comparison? → A: In the batch diversity report itself (the MG-270 report that the evolution lab and the metric test tool read). No new command is added: the product has no batch diversity command today, and a command would be a new capability with its own id.
+- Q: Which rules give the reference set's duplicate rate? → A: The batch rules applied to the references in their given order: a later reference duplicates an earlier one at similarity at or above the same threshold (0.8 by default), and the rate is duplicates / references with a fingerprint.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Is the batch more or less varied than the references? (Priority: P1)
@@ -55,7 +64,7 @@ nearest-neighbour distance than the reference one, with the differences negative
 
 ### Functional Requirements
 
-- **FR-001**: The report MUST give the reference set's duplicate rate and mean and minimum nearest-neighbour distance, computed by the MG-270 rules over the references alone.
+- **FR-001**: The report MUST give the reference set's duplicate rate (references in given order, the same threshold) and mean and minimum nearest-neighbour distance, computed by the MG-270 rules over the references alone.
 - **FR-002**: The report MUST give the mean pairwise distance inside the batch, inside the reference set, and between the two sets.
 - **FR-003**: The report MUST give the differences batch minus reference for the duplicate rate, the mean nearest-neighbour distance and the mean pairwise distance.
 - **FR-004**: Each figure MUST say whether it is known; an unknown figure is never shown as a number.
