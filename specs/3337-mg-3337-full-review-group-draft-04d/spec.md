@@ -33,6 +33,19 @@ The ledger gives all four criteria the same wording. Each one stands for its own
 The draft's own rows (an overrun measure with its bar, a dangling tie with bar and voice, and a clean score with no warning) are
 US1 scenarios 3 and 4 and US2 scenario 3.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous spec-ahead run).
+
+- Q: Which files does the preview cover for formats that write several (package, production)? → A: only `mid` and `musicxml`,
+  for the song file itself. Variations, stems and packages are out of scope, and any other format is refused as a usage error.
+- Q: Does the reply carry readable text as well as the items? → A: yes, a `text` field with one line per item
+  ('bar 3 beat 1, part 2 voice 2: ...'), as `studio smf risks` gives today.
+- Q: Is the preview a new MCP tool? → A: no, it is a CLI command row only. The read-only export tools of the MCP registry are not
+  changed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the bars and voices at risk before export (Priority: P1)
@@ -107,7 +120,7 @@ not a MIDI one.
 
 ### Functional Requirements
 
-- **FR-001**: `studio export preview --format mid|musicxml` (with `--input` or `--project`/`--branch`) MUST list every at-risk
+- **FR-001**: `studio export preview --format mid|musicxml` (only these two formats, for the song file itself; with `--input` or `--project`/`--branch`) MUST list every at-risk
   event of that target before anything is written. Each item has these fields:
   - target, kind, scope (`note`, `bar`, `track` or `score`);
   - part (song track from 1, or 0);
@@ -123,7 +136,7 @@ not a MIDI one.
   - the read-back losses (MG-2117 kinds).
 
   Each item is placed by bar and voice.
-- **FR-004**: The reply MUST give counts per kind and an outcome: `clean` when there are no items, otherwise `at_risk`. The exit
+- **FR-004**: The reply MUST give counts per kind, a `text` field with one line per item, and an outcome: `clean` when there are no items, otherwise `at_risk`. The exit
   code is 0 in both cases.
 - **FR-005**: Items MUST be in a stable order: bar, beat, part, voice, kind, pitch.
 - **FR-006**: The preview MUST NOT write any file. It MUST NOT change the bytes of `studio export`, `studio smf risks` or
