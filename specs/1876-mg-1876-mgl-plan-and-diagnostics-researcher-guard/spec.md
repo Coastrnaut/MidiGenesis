@@ -18,6 +18,16 @@ AC-1 (inclusion rules 1-4 per brief) and AC-2 (plan-conformance ablation) each s
   when any other request field differs, and also when two registered arms are identical, as E31's B and C were by
   construction. Hashes cover the request payload, never credentials."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each question was answered with the recommended option and recorded as a reversible lead decision.
+
+- Q: Which refusal codes and exit status do the new guards use? → A: The freeze's own refusal (exit 7, no lock written) with new codes that are not reused anywhere: `op.freeze.design` (unreadable or ill-typed design), `op.freeze.method_not_validated`, `op.freeze.method_minimum`, `op.freeze.unregistered_difference`, `op.freeze.identical_arms`, `op.freeze.credential`.
+- Q: Which planned number does each recorded minimum compare against? → A: `min_clusters` against the design's `clusters`, `min_n` against its `planned_n`; a minimum whose planned number is missing refuses with `op.freeze.method_minimum` ("... not stated").
+- Q: How are request fields named and compared? → A: By dotted path of object keys (`provider.tier`); an array is compared whole at its path; a varied field covers its path and everything below it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A design below a method's validated minimum cannot be sealed (Priority: P1)
@@ -65,8 +75,8 @@ meaningless; E31's arms B and C were identical by construction.
 - An experiment without a design file freezes exactly as today (the lock has no new keys).
 - A design file that is not valid JSON, or whose fields have the wrong type, refuses the freeze with a named reason.
 - A design with one arm passes the arm checks (nothing to compare) but still runs the method checks.
-- Planned n and clusters are both optional; a method minimum on clusters with no planned cluster count refuses the freeze
-  ("cluster count not stated").
+- Planned n and clusters are both optional; a method minimum whose planned number is missing refuses the freeze
+  (`op.freeze.method_minimum`, "clusters not stated").
 - After sealing, an edited design file is refused by the runner like the other sealed files.
 
 ## Requirements *(mandatory)*
