@@ -5,7 +5,7 @@ data-model, contracts/studio-album-timbre.md). Tests are requested (FR-006).
 
 ## Phase 1: Setup
 
-- [ ] T001 Write `RESUME.md` in the spec folder and delete it in the last commit of MG-2667
+- [X] T001 Write `RESUME.md` in the spec folder and delete it in the last commit of MG-2667
 
 ## Phase 2: Foundational
 
