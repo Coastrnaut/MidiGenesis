@@ -54,7 +54,7 @@ already exists on the branch; each task checks it against the contract, adjusts 
 
 - [X] T013 Run test_orch_iteration (MG-219) and the MG-674 recheck tests unchanged; confirm the defaults keep MG-219 JSON
 - [X] T014 Run governance.interface_index (MODE=check, 0 defects) and governance.r6_test_honesty; add a honesty-reasons entry only if a new driver program was added
-- [ ] T015 Record AC-4 as a proposed split in the hand-back report; delete specs/2379-mg-2379-extends-mg-219-critique-iteration/RESUME.md in the last commit
+- [X] T015 Record AC-4 as a proposed split in the hand-back report; delete specs/2379-mg-2379-extends-mg-219-critique-iteration/RESUME.md in the last commit
 
 ## Dependencies
 
