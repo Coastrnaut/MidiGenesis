@@ -71,8 +71,8 @@ The roll can draw in software or, where available, accelerated. The report shows
 
 ### Edge Cases
 
-- A case too large to undock within the run's time limit records the samples it has and states the stop reason; it never fills missing samples.
-- Probes that fall between notes must produce "no note" on both backends; that counts as a match.
+- A single undock, redock or zoom sample that takes longer than 60 seconds stops that row for the case: the row keeps the samples it has, states the stop reason ("sample over 60 s") and never fills missing samples.
+- Probes that fall between notes must produce "no note" on both backends; that counts as a match. A probe that hits a note on one backend and none on the other is a mismatch.
 - Reports written before this feature (no zoom, backend or parity rows) still pass the checker in their own version; the new rows are required only in the new report version.
 - Results describe this host only; no reference-host claim.
 - The benchmark never touches the person's files (temporary workspace) and makes no network or provider call.

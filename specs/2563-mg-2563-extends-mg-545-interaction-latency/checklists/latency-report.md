@@ -10,49 +10,49 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the zoom interaction's start event, end point and effect defined? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are the zoom sample count and stress cases specified? [Completeness, Spec §FR-001, Clarifications]
-- [ ] CHK003 Is the assignment of every interaction to feedback, durable or core stated? [Completeness, Spec §FR-003, research.md R2]
-- [ ] CHK004 Are the undock and redock triggers and end points defined? [Completeness, Spec §FR-005]
-- [ ] CHK005 Is the parity probe set defined (which points, how many)? [Completeness, Spec §FR-006]
-- [ ] CHK006 Are the fields of a "not measured" backend entry defined? [Completeness, Spec §FR-006, data-model.md]
+- [x] CHK001 Is the zoom interaction's start event, end point and effect defined? [Completeness, Spec §FR-001]
+- [x] CHK002 Are the zoom sample count and stress cases specified? [Completeness, Spec §FR-001, Clarifications]
+- [x] CHK003 Is the assignment of every interaction to feedback, durable or core stated? [Completeness, Spec §FR-003, research.md R2]
+- [x] CHK004 Are the undock and redock triggers and end points defined? [Completeness, Spec §FR-005]
+- [x] CHK005 Is the parity probe set defined (which points, how many)? [Completeness, Spec §FR-006]
+- [x] CHK006 Are the fields of a "not measured" backend entry defined? [Completeness, Spec §FR-006, data-model.md]
 
 ## Requirement Clarity
 
-- [ ] CHK007 Is "drawn" defined as the end of the widget's own paint of the result? [Clarity, Spec US1, plan.md]
-- [ ] CHK008 Is the run time limit for large cases quantified? [Clarity, Spec Edge Cases]
-- [ ] CHK009 Is a parity "match" defined for probes that hit no note? [Clarity, Spec Edge Cases]
+- [x] CHK007 Is "drawn" defined as the end of the widget's own paint of the result? [Clarity, Spec US1, plan.md]
+- [x] CHK008 Is the run time limit for large cases quantified? [Clarity, Spec Edge Cases]
+- [x] CHK009 Is a parity "match" defined for probes that hit no note? [Clarity, Spec Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK010 Is the 100 ms target the same for zoom and the MG-545 feedback rows? [Consistency, Spec US1 scenario 3]
-- [ ] CHK011 Do the checker rules agree with "structure not speed" in FR-007 and the clarification? [Consistency]
-- [ ] CHK012 Is the schema name and version consistent across spec, plan, data model and contract? [Consistency]
+- [x] CHK010 Is the 100 ms target the same for zoom and the MG-545 feedback rows? [Consistency, Spec US1 scenario 3]
+- [x] CHK011 Do the checker rules agree with "structure not speed" in FR-007 and the clarification? [Consistency]
+- [x] CHK012 Is the schema name and version consistent across spec, plan, data model and contract? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Is every success criterion countable? [Measurability, Spec §SC-001..005]
-- [ ] CHK014 Does each acceptance test have a planted fault? [Measurability, Spec §SC-005]
+- [x] CHK013 Is every success criterion countable? [Measurability, Spec §SC-001..005]
+- [x] CHK014 Does each acceptance test have a planted fault? [Measurability, Spec §SC-005]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK015 Is the zoom-at-limit case covered? [Edge Case, Spec §FR-002]
-- [ ] CHK016 Is the single-backend host (offscreen) covered for parity? [Coverage, data-model.md parity]
-- [ ] CHK017 Is a partial run (stopped by the time limit) covered without invented samples? [Exception Flow, Spec Edge Cases]
+- [x] CHK015 Is the zoom-at-limit case covered? [Edge Case, Spec §FR-002]
+- [x] CHK016 Is the single-backend host (offscreen) covered for parity? [Coverage, data-model.md parity]
+- [x] CHK017 Is a partial run (stopped by the time limit) covered without invented samples? [Exception Flow, Spec Edge Cases]
 
 ## Replay and Versioning
 
-- [ ] CHK018 Is it stated that v1 and v2 reports keep passing under their own rules? [Spec §FR-007]
+- [x] CHK018 Is it stated that v1 and v2 reports keep passing under their own rules? [Spec §FR-007]
 
 ## Honesty and Offline
 
-- [ ] CHK019 Is real-event delivery required for every timed interaction? [Spec §FR-008]
-- [ ] CHK020 Is "this host only, no reference-host claim" stated? [Spec Edge Cases, Assumptions]
-- [ ] CHK021 Is "not measured with a reason, never a number" required for unavailable backends? [Spec US3, §FR-006]
-- [ ] CHK022 Are offline, temporary workspace and no product change required? [Spec §FR-009]
+- [x] CHK019 Is real-event delivery required for every timed interaction? [Spec §FR-008]
+- [x] CHK020 Is "this host only, no reference-host claim" stated? [Spec Edge Cases, Assumptions]
+- [x] CHK021 Is "not measured with a reason, never a number" required for unavailable backends? [Spec US3, §FR-006]
+- [x] CHK022 Are offline, temporary workspace and no product change required? [Spec §FR-009]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK023 Are the reused units (MG-545, MG-429, MG-405, MG-3081) named? [Dependency, Spec header]
-- [ ] CHK024 Is the "no metric registry rows" assumption recorded? [Assumption, Spec Assumptions]
-- [ ] CHK025 Is a split proposed in case the estimate is exceeded? [Spec Notes]
+- [x] CHK023 Are the reused units (MG-545, MG-429, MG-405, MG-3081) named? [Dependency, Spec header]
+- [x] CHK024 Is the "no metric registry rows" assumption recorded? [Assumption, Spec Assumptions]
+- [x] CHK025 Is a split proposed in case the estimate is exceeded? [Spec Notes]
