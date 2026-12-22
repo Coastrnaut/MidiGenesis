@@ -17,6 +17,8 @@
 
 class QWidget;
 
+class QLabel;
+
 namespace mg::gui {
 
 struct NamingDefect {
@@ -35,6 +37,10 @@ bool isActionable(QWidget* w);
 // dialogs when polished, and by stand-alone studio dialogs in their constructors. Idempotent.
 void exposeLabelText(QWidget* w);
 void exposeLabelTextTree(QWidget* root);
+// MG-2787: a label whose text is over 512 characters (Axe.Windows NameIsReasonableLength) is named by `shortName` and
+// its full text becomes the description; shorter text: the label speaks its own text and `shortName` is the
+// description. Call after each setText of a label whose text can grow long.
+void capLabelName(QLabel* label, const QString& shortName);
 // Scans root and its descendants that belong to root's window and are visible in it (raise tabbed docks to scan them).
 QList<NamingDefect> namingDefects(QWidget* root);
 

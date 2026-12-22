@@ -496,7 +496,16 @@ bool ProofEPanel::prepareAiBrief() {
         return false;
     }
     if (!ensureRun()) return false;
-    const std::string sentence = sentence_->toPlainText().toStdString();
+    std::string sentence = sentence_->toPlainText().toStdString();
+    std::string sanitised;
+    switch (reviewPersonal(sentence, &sanitised)) {  // MG-3450: before the preview, never after
+        case PersonalOutcome::Stop: return false;
+        case PersonalOutcome::Sanitised:
+            sentence = sanitised;
+            sentence_->setPlainText(q(sentence));
+            break;
+        case PersonalOutcome::Go: break;
+    }
     auto p = se::prepareBrief(*song_, *run_, sentence);
     if (!p.ok()) {
         setStatus(tr("AI brief refused (%1): %2").arg(q(p.error().code), q(p.error().message)));
@@ -507,7 +516,7 @@ bool ProofEPanel::prepareAiBrief() {
     pendingSentence_ = sentence;
     outbound_->setPlainText(q(p.value().text));
     cost_->setText(q(p.value().cost));
-    setStatus(tr("Nothing is sent yet. Read the text above, then Send once."));
+    setStatus(tr("Nothing is sent yet. Read the text above, then Send once.") + personalNote(p.value().personal));
     updateButtons();
     return true;
 }
@@ -552,19 +561,77 @@ bool ProofEPanel::write() {
         return true;
     }
     if (!ensureRun()) return false;
-    auto p = se::prepareWrite(*song_, *run_, b);
+    br::Brief wb = b;
+    std::string sanitised;
+    switch (reviewPersonal(wb.sentence, &sanitised)) {  // MG-3450: the writer request carries the sentence too
+        case PersonalOutcome::Stop: return false;
+        case PersonalOutcome::Sanitised:
+            wb.sentence = sanitised;
+            editor_->setBrief(wb);
+            break;
+        case PersonalOutcome::Go: break;
+    }
+    auto p = se::prepareWrite(*song_, *run_, wb);
     if (!p.ok()) {
         setStatus(tr("Write refused (%1): %2").arg(q(p.error().code), q(p.error().message)));
         return false;
     }
     pending_ = p.value();
-    pendingBrief_ = b;
-    pendingSentence_ = b.sentence;
+    pendingBrief_ = wb;
+    pendingSentence_ = wb.sentence;
     outbound_->setPlainText(q(p.value().text));
     cost_->setText(q(p.value().cost));
-    setStatus(tr("Nothing is sent yet. Read the writer request above, then Send once."));
+    setStatus(tr("Nothing is sent yet. Read the writer request above, then Send once.") + personalNote(p.value().personal));
     updateButtons();
     return true;
+}
+
+// MG-3450: the personal details of the sentence, shown to the person with a suggestion each, before any preview. The
+// person's Keep covers this exact sentence for the rest of the run; Sanitise replaces only the flagged words; Edit and
+// Cancel prepare nothing. The status line holds counts and the choice, never the words.
+ProofEPanel::PersonalOutcome ProofEPanel::reviewPersonal(const std::string& sentence, std::string* sanitised) {
+    namespace pd = ai::personal;
+    const pd::Review review = pd::scan(sentence);
+    if (!review.flagged()) return PersonalOutcome::Go;
+    if (run_ && std::find(run_->personalKept.begin(), run_->personalKept.end(), review.sentenceSha256) != run_->personalKept.end())
+        return PersonalOutcome::Go;
+    const QString question = q(pd::questionText(review));
+    pd::Choice choice = pd::Choice::Cancel;
+    if (personalChoice_) {
+        choice = personalChoice_(question);
+    } else {
+        QMessageBox box(QMessageBox::Warning, tr("Personal details in the brief"), question, QMessageBox::NoButton, this);
+        box.setAccessibleName(tr("Personal details in the brief"));
+        QPushButton* keep = box.addButton(tr("Keep"), QMessageBox::AcceptRole);
+        QPushButton* clean = box.addButton(tr("Sanitise"), QMessageBox::ApplyRole);
+        QPushButton* edit = box.addButton(tr("Edit"), QMessageBox::ActionRole);
+        QPushButton* cancel = box.addButton(tr("Cancel"), QMessageBox::RejectRole);
+        box.setDefaultButton(cancel);
+        box.setEscapeButton(cancel);
+        box.exec();
+        const QAbstractButton* clicked = box.clickedButton();
+        choice = clicked == keep ? pd::Choice::Keep : clicked == clean ? pd::Choice::Sanitise : clicked == edit ? pd::Choice::Edit : pd::Choice::Cancel;
+    }
+    switch (choice) {
+        case pd::Choice::Keep:
+            if (run_) run_->personalKept.push_back(review.sentenceSha256);
+            return PersonalOutcome::Go;
+        case pd::Choice::Sanitise:
+            *sanitised = pd::sanitise(sentence, review);
+            return PersonalOutcome::Sanitised;
+        case pd::Choice::Edit:
+            sentence_->setFocus();
+            setStatus(tr("Nothing was sent. Edit the sentence, then prepare it again (%1).").arg(q(pd::summaryLine(review, "edit"))));
+            return PersonalOutcome::Stop;
+        case pd::Choice::Cancel: break;
+    }
+    setStatus(tr("Nothing was sent (%1).").arg(q(pd::summaryLine(review, "cancelled"))));
+    return PersonalOutcome::Stop;
+}
+
+QString ProofEPanel::personalNote(const ai::personal::Review& review) const {
+    if (!review.flagged()) return {};
+    return tr(" The brief holds %1.").arg(q(ai::personal::summaryLine(review, "kept")));
 }
 
 // One send through the run's transport (M2). The call runs off the GUI thread; this waits for its one reply while the

@@ -773,7 +773,7 @@ class api:
         return client.call("album cue-sheet", *words, **given(locals()))
 
     @staticmethod
-    def album_duplicates(client, *words, album: str = None, **host) -> Result:
+    def album_duplicates(client, *words, album: str = None, controls: bool = None, **host) -> Result:
         return client.call("album duplicates", *words, **given(locals()))
 
     @staticmethod

@@ -1013,6 +1013,17 @@ ReservationCheck reservationCheck(const QString& spendFile, double cap, std::int
     return c;
 }
 
+// MG-2775: the stable name of the request being sent (its checkpoint key) and the run's attempt, on every wire-log
+// line about it, so the lines of one request join across the processes of a resumed run. Neither field is written
+// without a checkpoint (there is no stable key to name).
+extern int g_attempt;
+thread_local std::string t_requestKey;
+void stampRequest(Json& line, const std::string& key) {
+    if (key.empty()) return;
+    line["request_key"] = key;
+    line["attempt"] = g_attempt;
+}
+
 class WireGuard : public ai::ModelProvider {
 public:
     WireGuard(ai::ModelProvider& inner, std::shared_ptr<WireState> s) : inner_(inner), s_(std::move(s)) {}
@@ -1221,6 +1232,7 @@ public:
             d["worst_usd"] = worst;
             d["utc"] = nowUtc();
             if (g_profile) d["budget_profile_sha256"] = g_profile->sha256;  // MG-1079b FR-007 (optional dispatch field)
+            stampRequest(d, t_requestKey);
             recorded = recordLine(s_->wireLog, d) && (s_->provider != "claude" || recordLine(s_->spendFile, d));
         }
         if (recorded && s_->beforeSend) s_->beforeSend(index);
@@ -1290,6 +1302,7 @@ public:
             o["failed_before_sending"] = ai::failedBeforeSending(r.failure);
         }
         o["utc"] = nowUtc();
+        stampRequest(o, t_requestKey);  // MG-2775
         recordLine(s_->wireLog, o);
         if (s_->provider == "claude") recordLine(s_->spendFile, o);
         // MG-1134: the bound reserved before the send beside the reported usage
@@ -1613,6 +1626,7 @@ public:
                     n["key"] = key;
                     n["reason"] = want.empty() ? "no_request_hash" : "request_hash_mismatch";
                     n["utc"] = nowUtc();
+                    stampRequest(n, key);  // MG-2775
                     recordLine(wire_->wireLog, n);
                     return ai::failedResponse(
                         *this, ai::makeFailure(ai::FailureKind::InvalidRequest, "real.replay_diverged",
@@ -1622,6 +1636,12 @@ public:
                 }
                 ++cp_->replayed;
                 t_fromCheckpoint = true;
+                Json n = Json::object();  // MG-2775: the served request named in this process's wire log
+                n["event"] = "replayed";
+                n["key"] = key;
+                n["utc"] = nowUtc();
+                stampRequest(n, key);
+                recordLine(wire_->wireLog, n);
                 return responseFromJson(it->second);
             }
             if (cp_->maySent(key)) {
@@ -1632,6 +1652,7 @@ public:
                 n["event"] = "uncertain_not_resent";
                 n["key"] = key;
                 n["utc"] = nowUtc();
+                stampRequest(n, key);  // MG-2775
                 recordLine(wire_->wireLog, n);
                 return ai::failedResponse(*this, shownRefusal("real.uncertain", "an earlier process dispatched " + base +
                                                                                     " without a saved answer; not resent; " + kUncertainNextStep));
@@ -1669,7 +1690,9 @@ public:
             std::this_thread::sleep_for(std::chrono::milliseconds(cp_->killMs));
             killSelf("after a recorded dispatch, before any answer");
         }
+        t_requestKey = key;  // MG-2775: the wire guard below names its lines with this key
         ai::StructuredResponse r = inner_.send(req);
+        t_requestKey.clear();
         std::unique_lock<std::mutex> lk(cp_->m);
         if (r.ok || r.failure.code == "response.truncated") {
             Json a = Json::object();
@@ -2874,6 +2897,7 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             n["event"] = ev;
             n["key"] = cpKey;
             n["utc"] = nowUtc();
+            stampRequest(n, cpKey);  // MG-2775
             recordLine(wire->wireLog, n);
         };
         if (auto it = cp->loopAnswers.find(cpKey); it != cp->loopAnswers.end()) {
@@ -2964,6 +2988,7 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
         d["system_chars"] = static_cast<std::int64_t>(req.system.size());
         d["worst_usd"] = 0.0;
         d["utc"] = nowUtc();
+        stampRequest(d, cpKey);  // MG-2775
         if (!recordLine(wire->wireLog, d)) {
             if (cp) {  // known not to have started
                 Json s = Json::object();
@@ -3056,6 +3081,7 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             o["failed_before_sending"] = !out.record.contains("argv");
         }
         o["utc"] = nowUtc();
+        stampRequest(o, cpKey);  // MG-2775
         recordLine(wire->wireLog, o);
         wire->results.push_back(o);
         // a CLI-level failure (start, timeout, model swap, uncertain, error result, a host stop) stops the run; the

@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/midi/smf.h"
 
 namespace mg::exporter {
@@ -38,5 +39,22 @@ struct ExportNotice {
     std::string text;
 };
 const std::vector<ExportNotice>& exportNotices();
+
+// MG-2723 (AC-2..AC-5): the AI provenance mark (MG-1225) and licence (MG-2120) of a written file, read back into fields so a
+// program can tell AI involvement and licence without guessing. `marked` is false and involvement, models, roles, app and
+// revision are empty when the file holds no mark; a licence without a mark is still given.
+struct ReadProvenance {
+    bool marked = false;
+    std::string involvement;  // "AI-assisted"
+    std::vector<std::string> models, roles;
+    std::string app, revision, licence;
+    // {"app","involvement","licence","marked","models","revision","roles"}
+    Json toJson() const;
+};
+// MIDI: the first mark text event (0x01) of any track and the copyright event (0x02) at tick 0 of the first track (else the
+// mark's "licence=" part).
+ReadProvenance readAiProvenance(const midi::SmfFile& smf);
+// MusicXML: the midigenesis-ai-provenance miscellaneous field and the first non-empty <rights>.
+ReadProvenance readAiProvenanceXml(const std::string& musicXml);
 
 }  // namespace mg::exporter

@@ -704,6 +704,28 @@ add_test(NAME cli.prompt_tempo_range COMMAND midigenesis generate --prompt "hous
 set_tests_properties(cli.prompt_tempo_range PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM [(]stated \"120-128 bpm\", midpoint of the range[)]")
 add_test(NAME cli.prompt_tempo_default COMMAND midigenesis generate --prompt "a song in a dark mood" --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_default.mid")
 set_tests_properties(cli.prompt_tempo_default PROPERTIES PASS_REGULAR_EXPRESSION "notice: tempo not stated; using [0-9]+ BPM [(]default of preset progressive_trance[)]")
+# MG-3321 (DRAFT-03e): generate --prompt names each instrument of the prompt, realised or its fallback.
+add_test(NAME cli.mg3321.instrument_realised_line COMMAND midigenesis generate --prompt "slow hymn with choir chords" --seed 1
+         --out "${MG_CLI_OUT}/mg3321_choir.mid")
+set_tests_properties(cli.mg3321.instrument_realised_line PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "prompt instrument: choir for chords: realised [(]program 53 Choir Aahs[)]")
+add_test(NAME cli.mg3321.instrument_fallback_line COMMAND midigenesis generate --prompt "a sitar lead over drums" --seed 1
+         --out "${MG_CLI_OUT}/mg3321_sitar.mid")
+set_tests_properties(cli.mg3321.instrument_fallback_line PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "prompt instrument: sitar for lead: fallback to program [0-9]+ [^:]+: no catalogued program for \"sitar\"")
+# MG-3385 (DRAFT-02e): a genre word's metre is inherited, a stated metre and length win over a hand-chosen preset, and
+# the last line gives the take comparison columns.
+add_test(NAME cli.mg3385.waltz_inherited_line COMMAND midigenesis generate --prompt "a gentle waltz" --seed 1
+         --out "${MG_CLI_OUT}/mg3385_waltz.mid")
+set_tests_properties(cli.mg3385.waltz_inherited_line PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "prompt meter: 3/4 [(]inherited from the genre word \"waltz\"[)]")
+add_test(NAME cli.mg3385.explicit_metre_over_preset COMMAND midigenesis generate --prompt "a song in 4/4, two minutes long" --preset folk_waltz
+         --seed 1 --out "${MG_CLI_OUT}/mg3385_preset.mid")
+set_tests_properties(cli.mg3385.explicit_metre_over_preset PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "prompt meter: 4/4 [(]stated \"4/4\"[)].*prompt length: 120 seconds [(]stated \"two minutes\"[)].*prompt sources: requested meter 4/4, length [0-9]+ bars; inherited none; defaulted none")
+add_test(NAME cli.mg3385.sources_line COMMAND midigenesis generate --prompt "waltz in 4/4" --seed 1 --out "${MG_CLI_OUT}/mg3385_sources.mid")
+set_tests_properties(cli.mg3385.sources_line PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "prompt sources: requested meter 4/4; inherited length [0-9]+ bars; defaulted none")
 # MG-3329 (DRAFT-02a): generate --prompt --read-back shows the brief's fields with their sources and writes nothing.
 foreach(_case text json nofile needs_prompt edit)
     set(_name "cli.mg3329.read_back_${_case}")
@@ -1242,6 +1264,20 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_analyze"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_export/r6_studio_analyze.cmake")
     set_tests_properties(cli.r6_studio_analyze PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2664: exact metric ids, audio confinement, key flow and energy values, read-only exports (planted faults).
+    add_test(NAME cli.album_export_contracts
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_export_contracts"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_export/album_export_contracts.cmake")
+    set_tests_properties(cli.album_export_contracts PROPERTIES PASS_REGULAR_EXPRESSION "album_export_contracts: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2985: a changed bible key changes the planned controls of exactly the tracks it targets (planted lists rejected).
+    add_test(NAME cli.album_bible_track_controls
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_bible_track_controls"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_export/album_bible_track_controls.cmake")
+    set_tests_properties(cli.album_bible_track_controls PROPERTIES PASS_REGULAR_EXPRESSION "album_bible_track_controls: OK" TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
@@ -2012,6 +2048,14 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake")
     set_tests_properties(cli.r6_album_duplicates PROPERTIES PASS_REGULAR_EXPRESSION "r6_album_duplicates: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2704: `studio album duplicates --controls` (default output unchanged, controls section, read-only, rerun).
+    add_test(NAME cli.album_dup_controls
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates"
+                "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_dup_controls"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/album_dup_controls.cmake")
+    set_tests_properties(cli.album_dup_controls PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_controls: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-767: the studio auto group (run arms and inspection, exit codes, 10-run batch under the offline probe,
 # no promotion); midigenesis_ws, the Qt-free host for its refusal and mg_repo_check for the probe.
@@ -2082,6 +2126,13 @@ if(TARGET midigenesis_ws)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/auto_album_persisted_handoff"
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/auto_album_persisted_handoff.cmake")
     set_tests_properties(cli.auto_album_persisted_handoff PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2938: two drafts of the same main reviewed by album token (ordered tracks, draft branches, pairs), main unchanged.
+    add_test(NAME cli.album_draft_review
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_draft_review"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/album_draft_review.cmake")
+    set_tests_properties(cli.album_draft_review PROPERTIES PASS_REGULAR_EXPRESSION "album_draft_review: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2833: reload an album run's log by the run id the project stored (album record, branch list), on a copy of the
     # project folder and on the original; records and step kinds equal the first read.

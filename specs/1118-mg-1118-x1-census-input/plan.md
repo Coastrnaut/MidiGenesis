@@ -44,3 +44,7 @@ tests/cmake/x1_census_negative.cmake
 ## Complexity Tracking
 
 None.
+
+## Results (2026-12-22, slot-2, Release Ninja build)
+
+- regression.x1_census and regression.x1_census_negative (copy-root and planted-byte cases) pass against the pinned tests/fixtures/x1_census/briefs.json; no file under docs/lab/paper changed against origin/main.

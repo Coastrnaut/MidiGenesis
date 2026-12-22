@@ -149,6 +149,9 @@ void namePartFile(SmfFile& f);
 // of the message.
 Result<SmfFile> joinTracks(const SmfFile& f, const TimeMap& map);
 
+// MG-2722: import.duplicate_note (a pitch struck again on the same file track and channel while it still sounds; value =
+// the pitch) and import.key_untrusted (a C major signature at tick 0 without mg:key text, with at least 16 note onsets off
+// channel 10 of which under 70% are in C major; value = that share in percent). Warnings only: the song is as read.
 struct ImportWarning {
     std::string code;
     std::string message;
