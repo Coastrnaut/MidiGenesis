@@ -11,7 +11,7 @@ Ownership: `[x]` means the reviewer judged the requirements-quality criterion me
 - [x] CHK001 - Is the support rule stated for findings with and without a track? [Completeness, Spec §FR-002]
 - [x] CHK002 - Are the bars a long note sounds in defined? [Completeness, Spec §Clarifications]
 - [x] CHK003 - Is support from a modified note defined for both its old and new place? [Completeness, Spec §Edge Cases]
-- [x] CHK004 - Is the whole-summary rule for a result with no changed notes stated? [Completeness, Spec §FR-004]
+- [x] CHK004 - Is the whole-summary rule for a detail with no changed notes stated, and that such a result is never stored? [Completeness, Spec §FR-004]
 - [x] CHK005 - Is the summary-only (no findings) case stated? [Completeness, Spec §Clarifications]
 
 ## Requirement Clarity
