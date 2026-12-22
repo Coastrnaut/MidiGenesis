@@ -144,7 +144,8 @@ workspace record other than the history entries before and after the erase; the 
 ### Functional Requirements
 
 - **FR-001**: History search MUST ignore letter case by one-to-one letter-case folding for Latin, Greek, Cyrillic and
-  Armenian letters, in the description and the structured fields; every match of the MG-450 ASCII rule MUST still match.
+  Armenian letters (U+0000..U+058F), in the description and the structured fields; letters of other scripts compare
+  exactly; every match of the MG-450 ASCII rule MUST still match.
 - **FR-002**: The person MUST be able to ask for an erase preview of a search: every readable matching entry with its
   time, source, branch and the first 80 characters of its description, the count, duplicate marks and the unreadable
   entries not searched; the preview MUST change nothing.
