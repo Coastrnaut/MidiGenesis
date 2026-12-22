@@ -27,9 +27,11 @@ endfunction()
 
 # the printed lines that start with <prefix>, joined with a line feed
 function(lines_with out_var text prefix)
-    string(REPLACE "\n" ";" _all "${text}")
+    string(REPLACE ";" "<SEMI>" _all "${text}")  # a conflict text holds "; using the first"
+    string(REPLACE "\n" ";" _all "${_all}")
     set(_got "")
     foreach(_l IN LISTS _all)
+        string(REPLACE "<SEMI>" ";" _l "${_l}")
         string(FIND "${_l}" "${prefix}" _at)
         if(_at EQUAL 0)
             if(_got STREQUAL "")
@@ -94,9 +96,12 @@ if(NOT MODE STREQUAL "project")
     message(FATAL_ERROR "mg2969_prompt_conflicts: MODE must be lines or project")
 endif()
 
-# meta(<out_var> <project> <key>): the metadata value, or "<absent>"
+# meta(<out_var> <project> <key>): the metadata value, or "<absent>" (the project file is a header line, then the song JSON)
 function(meta out_var project key)
     file(READ "${project}" _j)
+    string(FIND "${_j}" "\n" _nl)
+    math(EXPR _nl "${_nl} + 1")
+    string(SUBSTRING "${_j}" ${_nl} -1 _j)
     string(JSON _v ERROR_VARIABLE _e GET "${_j}" metadata ${key})
     if(_e)
         set(_v "<absent>")
