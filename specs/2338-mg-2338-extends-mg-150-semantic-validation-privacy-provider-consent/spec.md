@@ -89,7 +89,6 @@ threat model lists T01 and T20 as mitigated; a planted register that cites an un
 
 - **FR-001**: Every path by which model-authored MGL can reach the score MUST run semantic validation (the MG-150 checks)
   before the change is staged or recorded as a candidate; the plan MUST list each path.
-- **FR-011**: Only error diagnostics refuse a model change; warnings travel with the proposal (as in MG-150).
 - **FR-002**: An invalid model-authored change MUST be refused with its diagnostics and MUST leave the score and branch
   heads unchanged.
 - **FR-003**: Valid model-authored changes MUST still become proposals only (no automatic apply).
@@ -103,6 +102,7 @@ threat model lists T01 and T20 as mitigated; a planted register that cites an un
   path (planted reversion).
 - **FR-009**: Tests MUST use mock providers only; no provider call; mocks MUST NOT count as real models.
 - **FR-010**: Previously accepted changes in stored projects MUST NOT be re-validated, refused or rewritten.
+- **FR-011**: Only error diagnostics refuse a model change; warnings travel with the proposal (as in MG-150).
 
 ### Key Entities
 

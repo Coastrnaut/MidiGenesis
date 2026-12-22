@@ -20,4 +20,4 @@ patches" cites `test_mgl_patch` and `test_mgl_transaction`; "MGL robustness fuzz
 - V1 compile path skips validateSemantics -> ac01 fails (MG-150 reverted).
 - V2 transaction stages without validation -> ac01 fails.
 - V3 the register cites an unregistered test -> `governance.threat_model` fails.
-- V4 the guide still says "Open threats: T01 ... T20" while the register says implemented -> guide-facts or threat-model check fails (confirm which check reads the guide in implementation).
+- V4 the guide's threat-table row cites a test that is not a register test of that threat -> `docs.guide_privacy_security` fails.
