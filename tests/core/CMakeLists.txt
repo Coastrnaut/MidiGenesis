@@ -2253,3 +2253,10 @@ foreach(_mg2614_ac 1 2 3 4 5)
   set_tests_properties(backlog.r8_341.ac0${_mg2614_ac} PROPERTIES TIMEOUT 300
       PASS_REGULAR_EXPRESSION "mg2614_fidelity_check ac${_mg2614_ac}: OK")
 endforeach()
+# MG-3080 (review RR19-0014, backlog.rr19_0014.ac01): the cost block of `studio audit export` against a hand-written
+# answer key; unpriced calls bounded only by a reservation ceiling, no cost per approval at zero approvals, no saving.
+mg_test_program(mg_core_tests mg3080_audit_cost_check core_standalone/mg3080_audit_cost_check.cpp)
+target_link_libraries(mg3080_audit_cost_check PRIVATE mg_core)
+mg_apply_flags(mg3080_audit_cost_check)
+add_test(NAME backlog.rr19_0014.ac01 COMMAND mg_core_tests mg3080_audit_cost_check ac1)
+set_tests_properties(backlog.rr19_0014.ac01 PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check ac1: OK")

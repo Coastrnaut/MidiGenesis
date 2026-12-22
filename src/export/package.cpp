@@ -1352,6 +1352,10 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         const std::string rel = "tracks/" + std::string(idx) + "_" + safeFileName(c.tracks[i].name.empty() ? roleName(c.tracks[i].role) : c.tracks[i].name) + ".mid";
         midi::SmfExportReport tr;
         trackBytes.emplace_back(i, trackFile(c, i, mark, opt.licence, &tr));  // MG-2614: also read back for the fidelity block
+        // The file holds one part: name it by its place in the song, and leave the key out (the full file reports it).
+        for (auto& w : tr.rewrites) w.track = static_cast<int>(i);
+        for (auto& g : tr.tuningGaps) g.track = static_cast<int>(i);
+        tr.keyApprox.clear();
         trackReports.emplace_back(rel, std::move(tr));
         MG_TRY(writeBytes(rel, trackBytes.back().second));
     }

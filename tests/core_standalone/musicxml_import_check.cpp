@@ -313,6 +313,7 @@ int losses() {
     CHECK(lost.ok());
     const auto& r = lost.value();
     CHECK(r.notes == 3 && r.kept == 1 && r.f1() < 1);
+    for (const auto& f : r.losses) std::printf("loss %s %s\n", f.kind.c_str(), f.detail.c_str());
     CHECK(count(r.losses, "note_length", 1) == 1 && count(r.losses, "note_start", 2) == 1 && count(r.losses, "dynamics") == 1);
     CHECK(count(r.losses, "tempo", 1) == 1 && count(r.losses, "articulation") == 1 && count(r.losses, "controllers") == 1);
     CHECK(std::any_of(r.losses.begin(), r.losses.end(), [](const ScoreFinding& f) { return f.detail == "C4 at tick 0 lasts 240 instead of 480 ticks"; }));
