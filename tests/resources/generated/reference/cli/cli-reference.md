@@ -1242,7 +1242,7 @@ where each bible motif occurs per song, voice, section and bar, with a chance ba
 
 - Side effect: read
 - Needs: song folder, base revision optional
-- Answer fields: `album`, `note`, `order`, `outcome`, `statement`
+- Answer fields: `album`, `note`, `order`, `order_links`, `outcome`, `statement`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio album links

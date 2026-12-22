@@ -19556,6 +19556,10 @@ Parameter schema:
       "maxLength": 128,
       "minLength": 1,
       "type": "string"
+    },
+    "order_links": {
+      "description": "MG-1415: also report the adjacent-pair motif links of the album order and of one seeded shuffled order (--seed)",
+      "type": "boolean"
     }
   },
   "type": "object"
@@ -19579,6 +19583,10 @@ Output schema (`result`):
         "type": "string"
       },
       "type": "array"
+    },
+    "order_links": {
+      "description": "MG-1415, --order-links only: mg.album.motif_order_links/1",
+      "type": "object"
     },
     "outcome": {
       "enum": [

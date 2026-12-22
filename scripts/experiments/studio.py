@@ -800,7 +800,7 @@ class api:
         return client.call("album links", *words, **given(locals()))
 
     @staticmethod
-    def album_motif_map(client, *words, album: str = None, **host) -> Result:
+    def album_motif_map(client, *words, album: str = None, order_links: bool = None, **host) -> Result:
         return client.call("album motif-map", *words, **given(locals()))
 
     @staticmethod

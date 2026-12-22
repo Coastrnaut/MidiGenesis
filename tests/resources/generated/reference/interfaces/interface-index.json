@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 400,
+    "schema": 401,
     "sidecar": 1,
     "studio": 196,
     "trace": 2
@@ -3938,6 +3938,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/703-mg-703-album-motif-map-with-chance-baseline",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.album.motif_order_links/1",
+      "owner": "MG-1415",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/1415-mg-1415-album-musician-create-cap-0113-part-3",
       "support": "supported"
     },
     {
