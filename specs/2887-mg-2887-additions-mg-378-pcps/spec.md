@@ -16,6 +16,15 @@ approving (moves a note, fixes a chord), the approval version today looks the sa
 which draft it came from or that the person changed it. Credits, history and later audits cannot tell AI material from the
 person's edit.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Which content fingerprint is compared to decide "edited"? → A: The envelope hash already stored with each version (the draft version's and the approval's result hash); equal hashes mean unchanged.
+- Q: Is the draft's fingerprint stored or looked up when read? → A: Stored with the approval, so the attribution stays readable and checkable even if the draft branch is later deleted; when the draft version still exists its stored hash must match it, else the record is reported damaged.
+- Q: Does the draft source replace the provider on the approval? → A: No; both are kept. The provider stays optional exactly as MG-378 defines it.
+- Q: Where is the new attribution shown? → A: In the version attribution (revision metadata) every reader uses; display in the studio history is unchanged in this feature.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An edited draft is credited to both (Priority: P1)
