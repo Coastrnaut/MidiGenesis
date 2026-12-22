@@ -72,8 +72,12 @@ preview only.
 
 **Why this priority**: AC-2.
 
-**Independent Test**: a planted plan whose harmony declares `CADENCE authentic`; revising its last bar from I to vi
-gives `goal` authentic, `planned.after` deceptive, `goal_met.after` false.
+**Independent Test**: a planted four-bar section playing a six-bar harmony `I | IV | V | I | V | I` that declares
+`CADENCE authentic` (checked by MGL at harmony bars 5-6); revising the section's last bar from I to vi gives `goal`
+authentic, `planned.after` deceptive, `goal_met.after` false. A revision that breaks the plan's own cadence bar is an
+invalid plan (`mgl.harm.cadence_mismatch`) and is refused in preview exactly as without it (FR-003).
+(Corrected 2026-12-22 during implement: with roman numerals MGL refuses a plan whose cadence bar contradicts its goal,
+so `goal_met` false is only reachable where the section's ending is not the harmony's cadence bar.)
 
 **Acceptance Scenarios**:
 

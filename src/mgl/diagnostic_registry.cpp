@@ -345,6 +345,8 @@ std::string stageOf(const std::string& code) {
 std::string ruleOf(const std::string& code, const std::string& stage) {
     // Many productions share this code; its recorded example is a HARMONY item (GENRE, MG-1396, only comes first in the table).
     if (code == "mgl.parse.bad_enum") return "harmony_item";
+    // MG-2339: CUE (before SECTION in the table) lists this code too; its recorded example (TEMPO 10) keeps the rule it had.
+    if (code == "mgl.sem.range") return "section";
     for (const auto& p : grammarProductions()) {
         if (std::find(p.codes.begin(), p.codes.end(), code) != p.codes.end()) return p.name;
         if (std::find(p.follow.begin(), p.follow.end(), code) != p.follow.end()) return p.name;

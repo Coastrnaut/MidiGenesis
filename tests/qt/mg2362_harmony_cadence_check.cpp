@@ -115,7 +115,9 @@ void Mg2362HarmonyCadenceCheck::ensembleCadence() {
 
 void Mg2362HarmonyCadenceCheck::previewAgainstGoal() {
     {
-        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("I | IV | V | I; CADENCE AUTHENTIC")}});
+        // A six-bar harmony on a four-bar section: the plan's cadence bar (harmony bars 5-6, V-I) stays valid while the
+        // section's own ending (harmony bars 3-4) moves from V-I to V-vi.
+        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("I | IV | V | I | V | I; CADENCE AUTHENTIC")}});
         const auto o = f.open("a.mgl");
         auto* s = f.ws()->session(o.session);
         const auto count = s->candidates.size();
@@ -136,6 +138,15 @@ void Mg2362HarmonyCadenceCheck::previewAgainstGoal() {
         // The project itself is unchanged.
         QCOMPARE(s->open.at(o.project).revision, o.revision);
     }
+    {  // a revision that breaks the plan's own cadence goal is refused in preview exactly as without it (FR-003)
+        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("I | IV | V | I; CADENCE AUTHENTIC")}});
+        const auto o = f.open("a.mgl");
+        auto pv = f.call("harmony.apply", applyArgs(o, o.revision, Json(JsonArray{revision(4, {"vi"})}), true));
+        auto ap = f.call("harmony.apply", applyArgs(o, o.revision, Json(JsonArray{revision(4, {"vi"})})));
+        QVERIFY(pv.isError && ap.isError);
+        QVERIFY2(pv.text.find("mgl.harm.cadence_mismatch") != std::string::npos, pv.text.c_str());
+        QCOMPARE(pv.text, ap.text);
+    }
     {  // no goal: goal and goal_met null
         mgtest::McpWorkspaceFixture f({{"a.mgl", plan("I | IV | V | I")}});
         const auto o = f.open("a.mgl");
@@ -145,17 +156,18 @@ void Mg2362HarmonyCadenceCheck::previewAgainstGoal() {
         QVERIFY(a["goal"].isNull());
         QVERIFY(a["goal_met"].isNull());
     }
-    {  // CADENCE ... AT BAR 2 is read at bar 2 (IV-I plagal there), not at the section end (V-I)
-        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("IV | I | V | I; CADENCE AUTHENTIC AT BAR 2")}});
+    {  // CADENCE ... AT BAR 2 is read at bar 2 (IV-I plagal there), not at the section end (V-I authentic)
+        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("IV | I | V | I; CADENCE PLAGAL AT BAR 2")}});
         const auto o = f.open("a.mgl");
         auto r = f.call("harmony.apply", applyArgs(o, o.revision, Json(JsonArray{revision(3, {"V7"})}), true));
         QVERIFY2(!r.isError, r.text.c_str());
         const Json& a = r.structured["cadence"].asArray()[0];
         QCOMPARE(a["planned"]["before"].asString(), std::string("plagal"));
-        QCOMPARE(a["goal_met"]["before"].asBool(true), false);
+        QCOMPARE(a["goal"].asString(), std::string("plagal"));
+        QCOMPARE(a["goal_met"]["before"].asBool(false), true);
     }
     {  // two goals: the last one counts
-        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("I | IV | V | I; CADENCE HALF; CADENCE AUTHENTIC")}});
+        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("I | IV | V | I; CADENCE HALF AT BAR 3; CADENCE AUTHENTIC")}});
         const auto o = f.open("a.mgl");
         auto r = f.call("harmony.apply", applyArgs(o, o.revision, Json(JsonArray{revision(2, {"ii"})}), true));
         QVERIFY2(!r.isError, r.text.c_str());

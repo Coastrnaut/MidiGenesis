@@ -170,7 +170,7 @@
       "type": "array"
     },
     "revision": {
-      "const": 8,
+      "const": 9,
       "type": "integer"
     },
     "semantics": {
