@@ -19,7 +19,7 @@ This feature delivers AC-1 in the core. The studio-window tests are proposed as 
 
 Autonomous run: each answer is a reversible lead default, not an owner approval.
 
-- Q: What is "the variant fixture set"? → A: A new folder of 12 small planted songs with stored near-identical variant pairs (10 constrained: 4 lock, 3 range, 3 plan field; 2 unconstrained) plus 2 clearly different pairs, kept with this feature's test.
+- Q: What is "the variant fixture set"? → A: A table of 14 planted cases kept in this feature's test driver, each built from one small offline song: 10 constrained near-identical pairs (4 lock, 3 range, 3 plan field), 2 unconstrained near-identical pairs and 2 clearly different pairs.
 - Q: What counts as "naming the planted constraint" when several are named? → A: The planted kind must be the first (strongest) one named; naming it second does not count.
 - Q: Where does the note appear? → A: In the variant job's report text and its JSON view, per pair, computed when the report is read.
 
