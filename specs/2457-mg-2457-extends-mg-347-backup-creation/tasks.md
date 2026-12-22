@@ -13,11 +13,11 @@ description: "Task list for MG-2457 (backup and restore prove the restored song 
 
 ## Phase 1: Setup
 
-- [ ] T001 Create tests/workspace_qt/mg2457_backup_restore.cpp. It needs the case dispatch (`ac03` | `ac04` | `ac05`), QCoreApplication with a QTemporaryDir, the deterministic id generator and clock (fixed clock, LCG random, as in tests/workspace_qt/mg2447_atomic_components.cpp) and open helpers through `sqliteStoreOpener()`.
+- [X] T001 Create tests/workspace_qt/mg2457_backup_restore.cpp. It needs the case dispatch (`ac03` | `ac04` | `ac05`), QCoreApplication with a QTemporaryDir, the deterministic id generator and clock (fixed clock, LCG random, as in tests/workspace_qt/mg2447_atomic_components.cpp) and open helpers through `sqliteStoreOpener()`.
 
 ## Phase 2: Foundational
 
-- [ ] T002 In tests/workspace_qt/mg2457_backup_restore.cpp, add these helpers. Each reads one read transaction at a time and releases it before any service call.
+- [X] T002 In tests/workspace_qt/mg2457_backup_restore.cpp, add these helpers. Each reads one read transaction at a time and releases it before any service call.
   - The fixture builder: song on main with edits, alternative "Darker" with an edit, a pending and a rejected suggestion with their task and session, and an optional named version. Parameters set one suggestion's content and one note's velocity, for the twins.
   - The comparison lists of data-model.md: VersionIdentity, SuggestionLinkage, HeadSet, NamedSet, TrackDigest.
   - A `firstDifference` printer.
@@ -27,7 +27,7 @@ description: "Task list for MG-2457 (backup and restore prove the restored song 
 
 **Independent Test**: `backlog.r8_184.ac03`.
 
-- [ ] T003 [US1] Case ac03 in tests/workspace_qt/mg2457_backup_restore.cpp:
+- [X] T003 [US1] Case ac03 in tests/workspace_qt/mg2457_backup_restore.cpp:
   - Build the original, back it up and restore it as a new workspace.
   - VersionIdentity and SuggestionLinkage equal the original's, element by element.
   - Build the twin with a different content for one suggestion and back it up and restore it. Its VersionIdentity and HeadSet equal the original's, and its SuggestionLinkage differs at exactly that suggestion.
@@ -36,7 +36,7 @@ description: "Task list for MG-2457 (backup and restore prove the restored song 
 
 **Independent Test**: `backlog.r8_184.ac04`.
 
-- [ ] T004 [US2] Case ac04:
+- [X] T004 [US2] Case ac04:
   - The original has two tracks and a named version. Make a backup with reason Named and label "before mix".
   - listBackups shows it with reason named and that label, and verifyBackupFolder passes.
   - Restore it. HeadSet, NamedSet and TrackDigest equal the original's.
@@ -46,14 +46,14 @@ description: "Task list for MG-2457 (backup and restore prove the restored song 
 
 **Independent Test**: `backlog.r8_184.ac05`.
 
-- [ ] T005 [US3] Case ac05, busy refusal and exact heads:
+- [X] T005 [US3] Case ac05, busy refusal and exact heads:
   - With a live write transaction open, createBackup fails with ws.store.busy, and the backup root has no entries (no published folder, no `.staging-*`).
   - After each of 3 acknowledged main edits and 1 alternative edit, a backup's HeadSet equals the live one and its versions include every acknowledged version.
-- [ ] T006 [US3] Case ac05, refusals and deletion:
+- [X] T006 [US3] Case ac05, refusals and deletion:
   - Flip one byte in a published backup.sqlite. verifyBackupFolder gives ws.backup.hash, restore fails with a ws.backup.* error, and the target does not exist.
   - Restore into an existing folder that holds a marker file. It fails with ws.restore.exists, and the folder listing and the marker bytes are unchanged.
   - Delete one backup folder. The live summary is equal before and after.
-- [ ] T007 Register `backlog.r8_184.ac03`, `backlog.r8_184.ac04` and `backlog.r8_184.ac05` in tests/qt/CMakeLists.txt beside the MG-2447 block (mg_test_program, link mg_core mg_workspace_qt Qt6::Core, PASS_REGULAR_EXPRESSION "mg2457_backup_restore acNN: OK", TIMEOUT 300, offscreen environment).
+- [X] T007 Register `backlog.r8_184.ac03`, `backlog.r8_184.ac04` and `backlog.r8_184.ac05` in tests/qt/CMakeLists.txt beside the MG-2447 block (mg_test_program, link mg_core mg_workspace_qt Qt6::Core, PASS_REGULAR_EXPRESSION "mg2457_backup_restore acNN: OK", TIMEOUT 300, offscreen environment).
 
 ## Phase 6: Polish
 
