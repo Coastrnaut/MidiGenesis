@@ -24,7 +24,7 @@ with one reason from a fixed list.
 **Why this priority**: AC-1 and the only story; an unreported skip reads as a pass.
 
 **Independent Test**: a song with four themes: one placed and matching (checked, 2 occurrences, 2 known), one derived
-theme placed only as a retrograde (checked, 1 occurrence, 1 known), one stored but never placed (skipped: "no tagged
+theme (its definition is the retrograde of the first) placed once (checked, 1 occurrence, 1 known), one stored but never placed (skipped: "no tagged
 notes"), and one id used on notes but not stored (skipped: "motif not stored"). The diagnose output lists all four in
 song order with those statuses.
 
@@ -37,7 +37,8 @@ song order with those statuses.
 
 ### Edge Cases
 
-- A theme marked derived (its stored lineage names a source theme) whose source is not stored: still checked against its own definition; the missing source is reported as a note, not a skip.
+- A theme that matches two earlier themes: the first earlier theme in song order is named as its source and the other is listed under "also matches".
+- A theme whose definition equals an earlier one exactly (relation "original"): derived with relation "original", so duplicates are visible.
 - Duplicate motif ids: first stored definition wins, as in MG-440.
 - Very long motif lists: all themes are listed (no cap), each line bounded in length as other diagnose fields are.
 
@@ -47,10 +48,10 @@ song order with those statuses.
 
 - **FR-001**: The motif check MUST list every stored motif in song order and then every referenced but unstored id in sorted order, each exactly once.
 - **FR-002**: Each entry MUST carry status "checked" (occurrence count, known-relation count, unknown counts by reason) or "skipped" with one reason: "no tagged notes" or "motif not stored".
-- **FR-003**: Each entry MUST say whether the theme is derived (stored lineage names a source theme) or a source theme, and for a derived theme name the source and whether it is stored.
+- **FR-003**: Each entry MUST say whether the theme is derived, meaning its stored definition is an exact supported transformation (the MG-440 relations) of an earlier stored theme, and for a derived theme name that source theme and the relation in words.
 - **FR-004**: The motif check appears in the diagnose output only when requested; without the request the output and its schema are unchanged.
 - **FR-005**: The check is read-only: the song, its stored motifs, MG-440 lane text and every metric value and stored score are unchanged; no metric registry row is added; the CHART is not read or changed.
-- **FR-006**: Stored songs whose motifs carry lineage without a source name take the old route: they are treated as source themes.
+- **FR-006**: Stored songs replay unchanged: derivation is computed from stored definitions only, nothing new is stored, and a song saved before this feature gives the same check as one saved after.
 - **FR-007**: The studio motif lane display of the same statuses is a split for the studio window slot.
 
 ### Key Entities
@@ -67,7 +68,7 @@ song order with those statuses.
 
 ## Assumptions
 
-- "Derived" is read from the stored motif lineage; a project compiled from MGL records `mgl theme NAME IDENTITY` and carries no source name today, so such themes are reported as source themes until a later feature records the source (no stored lineage is rewritten here).
+- "Derived" is computed from the stored definitions because stored lineage does not name a source theme today (MGL compiles record `mgl theme NAME IDENTITY`); the lineage text is shown as stored.
 - Offline, deterministic, Qt-free; no provider calls.
 
 ## Notes
