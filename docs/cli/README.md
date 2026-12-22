@@ -866,15 +866,15 @@ no guess (`continuation.rule`):
 - `one_text`: only one reply holds text; the others hold thinking only.
 - `last_alone`: the last reply starts the song again from its header and is a whole song. It is used alone; the earlier text is
   set aside (`continuation.set_aside`) and never added to it.
-- `joined`: the next reply repeats the end of the one before, or the split is at a line end. `joined.txt` holds the song. In every
+- `joined`: the next reply repeats the end of the one before (no `BAR` line among the repeated lines), or the split is at a line end. `joined.txt` holds the song. In every
   `PAT` the `BAR` numbers must go up, and no bar may be missing at the seam; only a `PAT` copied from another one may leave
-  bars out. The record names the line of each seam.
+  bars out. A bar that comes again at the seam holds the cell, also with the same lines. The record names the line of each seam.
 
 Every other case is held with `factory.seam_unresolved` (rule `undecided`), always when a line was cut in two. A person can accept
 such a join. `factory accept-join --run DIR --cell N` shows each seam's line with the mark `<<SEAM>>` and the sha256 of the
 whole text. With `--author NAME --joined-sha256 SHA` it writes `joined.txt` and `acceptance.json` beside the attempt. The
 attempt's own record never changes, and the run's counts keep the cell as held; import, post and the studio then use
-`joined.txt`. The texts are put together exactly as they came.
+`joined.txt`. The texts are put together exactly as they came, so a bar that came twice is in the accepted text twice.
 
 At effort `max` a first reply often reaches the output limit before any chart text comes. `factory plan`, `factory ask` and a dry
 run therefore print a warning when an arm has effort `max` and not this setting. The plan itself does not change.

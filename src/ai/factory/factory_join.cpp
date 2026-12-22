@@ -238,6 +238,12 @@ Join joinContinued(const std::vector<StreamReply>& replies) {
         const bool repeat = two.resolved && two.seams.size() == 1 && two.seams[0].kind == "repeat";
         const int line = lineAtEnd(out);
         if (repeat) {
+            // Taking out repeated lines is safe only when no BAR line is among them: a bar that comes again is a person's decision.
+            const auto before = splitLines(trimEndNewlines(out));
+            const std::size_t taken = before.size() + splitLines(trimStartNewlines(r.text)).size() - splitLines(two.text).size();
+            for (std::size_t i = before.size() - taken; i < before.size(); ++i)
+                if (before[i].rfind("BAR ", 0) == 0)
+                    return hold(before[i] + " comes again at the seam after line " + std::to_string(line) + "; an accepted join keeps both copies");
             out = two.text;
             j.seams.push_back(two.seams[0]);
         } else if (out.back() == '\n' && startsChartLine(trimStartNewlines(r.text))) {

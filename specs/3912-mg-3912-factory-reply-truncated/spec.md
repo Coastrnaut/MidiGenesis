@@ -49,7 +49,8 @@ Autonomous run: each answer is the recommended, conservative and reversible defa
   begins a new one cannot be read from the bytes, so it would be a guess.
 - Q: Can such a song still be used? → A: Yes, when a person reads the seam and accepts it. The acceptance is a file of its own; the
   record of the attempt stays as the runner wrote it, and the run's counts keep the cell as held.
-- Q: How is a repeated or lost bar found without a guess? → A: By the BAR lines. The numbers of a pattern must go up. A gap counts
+- Q: How is a repeated or lost bar found without a guess? → A: By the BAR lines. The numbers of a pattern must go up, so a bar
+  that comes again is held, also with the same lines (research's ruling). A gap counts
   only at a seam, and not in a pattern that is copied from another one, because that one may leave bars out.
 - Q: What does `allow_continuation: false` mean? → A: It is refused. Leaving the setting out is the one way to say no, so the
   same plan never has two hashes.
@@ -218,10 +219,11 @@ complete second reply. It notes in a file when it starts the second reply.
   setting on another route, MUST be refused. An arm without it MUST keep its label and plan hash.
 - **FR-013**: With the setting the process MUST NOT be ended for a continuation. The cell is replied only when the last reply
   is complete (FR-001) and the song needs no guess: one reply holds text; or the last reply starts the song again from its
-  header and is a whole song (FR-014); or the next text repeats the end of the one before; or the text before ends with a line
+  header and is a whole song (FR-014); or the next text repeats the end of the one before and no BAR line is among the repeated lines (FR-022); or the text before ends with a line
   end and the next one begins with a chart line. Any other case MUST be held with `factory.seam_unresolved`. For a split inside
   a line the message MUST show that line, joined exactly, with the seam marked.
-- **FR-022**: After a join the BAR numbers of each pattern MUST go up. A bar that is missing at a seam MUST hold the cell, unless the
+- **FR-022**: After a join the BAR numbers of each pattern MUST go up, with no repeat and no step back (research's ruling of 2026-12-22).
+  A bar that comes again at a seam is a repeat, also when its lines are the same; the cell is held and the message names the bar. A bar that is missing at a seam MUST hold the cell, unless the
   pattern is copied from another one. The last bars of a pattern count as missing at a seam when its last BAR number is below its
   BARS number. A pattern need not start at bar 1. The check MUST NOT look for gaps elsewhere.
 - **FR-023**: A person MUST be able to accept a join that was held, or one that was joined inside a line or at a line end. The text is all replies
@@ -282,7 +284,7 @@ complete second reply. It notes in a file when it starts the second reply.
 
 - **SC-006**: 100% of planted joined songs give a chart that equals the joined text; a build that reads `reply.txt` fails the
   test.
-- **SC-007**: 100% of planted joins with a lost bar at the seam, or with a bar that comes again with other lines, are held; a bar that comes again line for line is there once; a planted pattern that is copied from another one
+- **SC-007**: 100% of planted joins with a lost bar at the seam, or with a bar that comes again, with the same or with other lines, are held; a planted pattern that is copied from another one
   and starts at a later bar is joined.
 
 ## Assumptions
