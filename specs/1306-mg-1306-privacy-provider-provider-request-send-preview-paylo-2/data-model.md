@@ -1,7 +1,8 @@
 # Data Model: MG-1306
 
 ## withheld.harmony (context JSON, present only when a bar is harmony-withheld)
-- `bars`: "<a>-<b>", 1-based, the first and last harmony-withheld bar in the window.
+- `bars`: 1-based contiguous runs of harmony-withheld bars in the window, joined by ", " (for example "2-4, 7"); a
+  single bar is written alone.
 - `chords`: number of chord entries left out (>= 0).
 - `statement`: the fixed sentence of the spec (FR-002) with that range.
 

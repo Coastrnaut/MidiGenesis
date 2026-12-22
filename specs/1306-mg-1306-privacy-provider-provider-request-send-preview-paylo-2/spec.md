@@ -16,7 +16,7 @@ marker appears, remote payload has neither private name nor contents. Plant mark
 Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
 
 - Q: Which requests does this cover? → A: Requests built from the scoped context (MG-488) and the requests built on it (the one-bar diff request); the MG-179 musical summary has no private-track choice and is unchanged (recommended default under the autonomy rule).
-- Q: What does the fixed statement say? → A: "Harmony of bars <a>-<b> is not shared: the harmony track is private. Do not assume chords for these bars." with the 1-based bar range, and the count of chord entries withheld.
+- Q: What does the fixed statement say? → A: "Harmony of bars <a>-<b> is not shared: the harmony track is private. Do not assume chords for these bars." with the 1-based bar runs (contiguous runs joined by ", ", for example "2-4, 7"), and the count of chord entries withheld.
 - Q: Does the song key stay shared? → A: Yes. Tempo, metre and key are song-level and stay; no chord, numeral or progression may be derived from them for the withheld bars.
 - Q: Where is the local marker made? → A: By a separate local-only step that reads the song and the private choices and returns marker lines for the preview; it never writes into the request context.
 
@@ -89,7 +89,9 @@ the request bytes contain neither the word nor the marker text nor any of the tr
 - **FR-002**: The request MUST then carry one fixed statement, "Harmony of bars <a>-<b> is not shared: the harmony track
   is private. Do not assume chords for these bars.", and the count of chord entries withheld. Tempo, metre and key stay.
 - **FR-003**: The preview MUST show a row for that statement and count, derived from the request content.
-- **FR-004**: When a shared harmony track covers a bar, chords there MUST be shared as today.
+- **FR-004**: A chord entry that lies only in bars covered by a shared harmony track (or in bars with no harmony track)
+  MUST be shared as today. A chord entry that overlaps any withheld bar is withheld whole (privacy wins over a partly
+  shared span).
 - **FR-005**: The local preview MUST show one marker per private track with its name and note count, made by a
   local-only step that never writes into the request.
 - **FR-006**: The marker MUST be produced only for the local preview and MUST NOT appear in the request bytes; the
@@ -112,7 +114,8 @@ the request bytes contain neither the word nor the marker text nor any of the tr
 - **SC-001**: For a song whose only harmony track is private, 0 chord symbols, numerals or pitch classes are sent for its
   bars, and the statement and count are present (1 of 1).
 - **SC-002**: A planted invented harmony claim beside the true count is detected (the check fails).
-- **SC-003**: The private track's unique name appears 0 times in the sent bytes and 1 time per private track in the local
+- **SC-003**: On a song whose title and other track names do not contain it, the private track's unique name appears 0
+  times in the sent bytes and 1 time per private track in the local
   preview.
 - **SC-004**: A planted copy of the marker into the request is detected.
 - **SC-005**: Requests without private tracks are byte-identical to the current ones (0 changed bytes on the fixtures).

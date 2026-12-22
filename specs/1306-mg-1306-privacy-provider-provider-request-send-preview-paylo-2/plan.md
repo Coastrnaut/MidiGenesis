@@ -35,9 +35,9 @@ from the song and the scope; it never touches the context.
 1. A bar is **harmony-withheld** when at least one private harmony track (a private track, or a private region on a
    harmony track) has a note sounding in it and no shared harmony track has one. Harmony tracks: pad, piano, chords,
    strings (selected or not).
-2. In `buildScopedContext`, chord entries whose bar span lies only in harmony-withheld bars are left out; entries that
-   overlap a shared-harmony bar stay. When at least one entry is left out (or a harmony-withheld bar exists in the
-   window), `withheld` gains `harmony: {"bars": "<a>-<b>", "chords": N, "statement": "Harmony of bars <a>-<b> is not
+2. In `buildScopedContext`, chord entries that overlap any harmony-withheld bar are left out whole; entries lying only in
+   shared-harmony or harmony-free bars stay (analysis I1). When at least one entry is left out (or a harmony-withheld bar exists in the
+   window), `withheld` gains `harmony: {"bars": "<runs>", "chords": N, "statement": "Harmony of bars <runs> is not
    shared: the harmony track is private. Do not assume chords for these bars."}`; `ScopedContext::withheldChords = N`.
    With no harmony-withheld bar, the context is byte-identical to today's (the key is absent).
 3. `scopedContextFields` adds a `harmony` row after `withheld` from that object: covers = the statement, count = N.
