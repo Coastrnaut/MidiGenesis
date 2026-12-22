@@ -9,9 +9,9 @@
 
 ## Phase 2: User Story 1 - three persisted states (P1)
 
-- [ ] T002 [US1] Mode `never_sent`: recordIntent, reopen, recover and pendingDecisions twice: outcome never_sent, choices send+abandon, "Nothing was charged", 0 sends
+- [ ] T002 [US1] Mode `never_sent`: recordIntent, reopen, recover and pendingDecisions twice: outcome never_sent, choices send+abandon, "Nothing was charged", the attempt still in state intent after both recoveries (analyze C2), 0 sends
 - [ ] T003 [US1] Mode `unknown`: recordIntent, beginDispatch, reopen, recover and list twice: outcome unknown, choices retry+abandon, "may already have been charged", 0 sends
-- [ ] T004 [US1] Mode `incomplete`: dispatched then recordIncomplete, reopen, recover and list twice: outcome response_incomplete, 0 sends; and in every mode a planted auto-resend on recovery (the test's own stand-in sender called once by a "recover and resend" helper) must be caught by the zero-send oracle
+- [ ] T004 [US1] Mode `incomplete`: dispatched then recordIncomplete, reopen, recover and list twice: outcome response_incomplete, 0 sends; and in every mode a planted auto-resend on recovery (the test's own stand-in sender called once by a "recover and resend" helper) must be caught by the zero-send oracle (a test stand-in: the journal has no resend switch to plant; analyze C1)
 - [ ] T005 [US1] Register backlog.r8_178.ac02_never_sent, backlog.r8_178.ac02_unknown and backlog.r8_178.ac02_incomplete in tests/privacy_provider.cmake (PASS_REGULAR_EXPRESSION "inflight_states_check: OK", TIMEOUT 300)
 
 ## Phase 3: User Story 2 - restored connection note (P1)
@@ -27,7 +27,7 @@
 ## Phase 5: Polish
 
 - [ ] T010 Add core-step dropped-list rows for the five new tests if the core filter drops them (tests/governance/gate_core_step/core-step-dropped-tests.tsv, sorted)
-- [ ] T011 Build mg_core_tests; run `^backlog\.r8_178\.` plus the MG-341 and MG-590 tests (`^(core\.workspace_inflight|.*connection_status.*)`) and governance interface_index and r6_test_honesty; record results in plan.md
+- [ ] T011 Build mg_core_tests; run `^(backlog\.r8_178\..*|core\.workspace_inflight_standalone|core\.connection_status)$` (analyze I1) and governance interface_index and r6_test_honesty; record results in plan.md
 
 ## Dependencies
 
