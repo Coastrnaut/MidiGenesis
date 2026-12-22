@@ -12,6 +12,20 @@ authoritative limits or an explicit unknown; model catalog presence is never sub
 selection (with a retired newest model) to the limits display. AC-3: the wire omits the unsupported default and carries the
 person's explicit supported setting; the derived UI value alone is not proof.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default under the owner's standing rule.
+
+- Q: Does the too-small warning block sending? → A: No; it is a warning shown on the panel. MG-588's own refusal (an output
+  limit that leaves no room for input) is unchanged.
+- Q: What is the exact warning text? → A: "The loaded context (C tokens) is too small for one planned request: about I
+  input tokens plus the output limit of O tokens. Load the model with a larger context or lower the output limit." (numbers
+  with thousands separators).
+- Q: Does the panel's existing value table change? → A: No; the table rows and their texts stay byte-identical. The warning
+  goes into the panel's message line, and the limits view is a separate read model used by the flow test.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The musician is told before composing that the local model's context is too small (Priority: P1)
@@ -95,8 +109,9 @@ saved settings and find no effort; save an explicit "high" for a model that supp
 
 - **FR-001**: The parameters MUST include a context-fit result: fits, too small or unknown, with the context, the plan's
   input estimate and the output limit per request.
-- **FR-002**: The studio's provider parameters panel MUST show a too-small warning, with those three numbers and what to
-  do, whenever the result is "too small", and no such warning otherwise.
+- **FR-002**: The studio's provider parameters panel MUST show a too-small warning in its message line, with those three
+  numbers and what to do (text in Clarifications), whenever the result is "too small", and no such warning otherwise. The
+  warning does not block sending; the panel's value rows stay unchanged.
 - **FR-003**: The plan's input estimate MUST default to the full-song workflow's planned input per request (2,000 tokens)
   and MAY be set by the panel's owner.
 - **FR-004**: A limits display MUST show each of the context window and the model output maximum as the provider's value,
