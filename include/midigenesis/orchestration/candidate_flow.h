@@ -57,6 +57,14 @@ struct ParsedFlowCandidate {
 };
 Result<ParsedFlowCandidate> flowCandidateFromJson(const Json& j);  // candidate.record
 
+// MG-3012: the proposal screen's question before Apply. When not applicable, `code` is the code Apply would refuse with
+// (the first failing check, in Apply's order) and `reason` its plain words; both are empty when applicable.
+struct ApplyAnswer {
+    bool applicable = false;
+    std::string code;
+    std::string reason;
+};
+
 class CandidateFlow {
 public:
     using Clock = std::function<std::int64_t()>;
@@ -84,6 +92,10 @@ public:
     // candidate.orphan, and those of reserve (candidate.unknown, candidate.altered, candidate.applied, candidate.reserved,
     // candidate.sibling_approved, candidate.stale); a failed commit releases the reservation and returns its error.
     Result<ws::CommitResult> apply(const std::string& id, const ws::Actor& person, const std::string& label);
+    // MG-3012: whether `actor` can apply candidate `id` now, without applying it: Apply's checks in Apply's order
+    // (candidate.person_only, re-read, candidate.unknown, candidate.legacy, candidate.orphan, the chart patch rechecks,
+    // then the store's checks against the head). Nothing is stored or held. An error only when the store cannot be read.
+    Result<ApplyAnswer> applyCheck(const std::string& id, const ws::Actor& actor);
     // candidate.unknown, candidate.approved, candidate.legacy.
     Status discard(const std::string& id);
     // Restores the exact base as a new version and clears the approval: candidate.person_only, candidate.unknown,
