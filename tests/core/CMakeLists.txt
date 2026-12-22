@@ -2356,3 +2356,12 @@ foreach(_mg_case ac03 ac04 ac05 ac06)
     add_test(NAME backlog.r8_449.${_mg_case} COMMAND mg_core_tests mg2722_import_trust_check ${_mg_case})
     set_tests_properties(backlog.r8_449.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2722_import_trust_check ${_mg_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-3482 backlog.mg3482.ac01..ac02 (part 1 of 2): one part of one section as a named MIDI clip and an audition sound file
+# (original offline synthesizer; files in the system temp folder only).
+mg_test_program(mg_core_tests mg3482_part_clip_check core_standalone/mg3482_part_clip_check.cpp)
+target_link_libraries(mg3482_part_clip_check PRIVATE mg_core)
+mg_apply_flags(mg3482_part_clip_check)
+foreach(_mg_case ac01 ac02)
+    add_test(NAME backlog.mg3482.${_mg_case} COMMAND mg_core_tests mg3482_part_clip_check ${_mg_case})
+    set_tests_properties(backlog.mg3482.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg3482_part_clip_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
