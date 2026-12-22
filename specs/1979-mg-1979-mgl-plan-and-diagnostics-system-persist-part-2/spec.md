@@ -14,6 +14,17 @@ MGL text agrees: diagnostics positions, offered fixes (which work on byte ranges
 compiled song. A file saved with old-Mac line endings (CR only) is read by the lexer as line breaks but some helpers count
 only line feeds.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What does "identical songs" mean in the test? → A: The same composition digest (every track, note, controller and
+  tempo/metre event) and byte-equal exported MIDI for the same seed.
+- Q: Does formatting keep the input's line endings? → A: No; the formatter writes LF as today, so the formatted text of
+  every form is the LF text (unchanged behaviour).
+- Q: Are AI replies with CRLF in scope? → A: Yes through the same reader: a plan taken from a reply compiles to the same
+  song whatever its line endings; the reply text and its stored hash are kept as received.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The same song from either line ending (Priority: P1)
@@ -29,7 +40,7 @@ A musician edits a plan on Windows and a collaborator on Linux; both compile it 
 1. **Given** each plan in the test corpus saved with LF and the same plan with every LF replaced by CRLF, **When** both are
    compiled with the same seed, **Then** the songs are identical (same notes, tracks and tempo map) and the exported MIDI
    bytes are equal.
-2. **Given** the same pair, **When** they are formatted, **Then** the formatted text is equal.
+2. **Given** the same pair, **When** they are formatted, **Then** the formatted text is equal and uses LF.
 
 ### User Story 2 - The same diagnostics at the same lines (Priority: P1)
 
@@ -66,6 +77,8 @@ A musician edits a plan on Windows and a collaborator on Linux; both compile it 
   is CRLF, otherwise LF).
 - **FR-005**: Stored text, its hashes and LF files MUST behave exactly as today (LF results byte-identical before and
   after this feature).
+- **FR-007**: A plan extracted from an AI reply MUST compile to the same song for any line-ending form; the stored reply
+  text is not changed.
 - **FR-006**: No grammar change and no new diagnostic code.
 
 ### Key Entities
