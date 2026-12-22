@@ -171,8 +171,8 @@ booked). The bookings that change, old beside new:
 
 | Case (no usage reported) | Key ring before (MG-871 amendment 001 table) | Validation budget before | Both after (shared rule) |
 |---|---|---|---|
-| Answer cut at its output limit (`response.truncated`) | held: worst case reserved until resolved | 0 (HTTP >= 400 or failure without usage assumed not billed) | charged at the worst case, final |
-| Server error or overload after sending (HTTP >= 400, not a credit or provider refusal) | held at the worst case | 0 (assumed not billed) | held at the worst case until resolved |
+| Answer cut at its output limit (`response.truncated`) | held: worst case reserved until resolved | as budget.cpp books it today (read at budget.cpp:480-500 and written into this cell before the code changes; part 2's first task) | charged at the worst case, final |
+| Server error or overload after sending (HTTP >= 400, not a credit or provider refusal) | held at the worst case | 0 (budget.cpp:495-496: assumed not billed) | held at the worst case until resolved |
 | Credit refusal or provider refusal | released (0) | 0 | released (0), unchanged |
 | Refused before sending | 0 | 0 | 0, unchanged |
 
