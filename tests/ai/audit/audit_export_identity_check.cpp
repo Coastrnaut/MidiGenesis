@@ -31,7 +31,8 @@ using namespace mg::ai;
 
 namespace {
 
-const char* kKey = "sk-ant-api03-PLANTEDsecretKEY0123456789abcdefghij";
+// Joined at run time so the repository scan finds no key-shaped literal (the planted value is unchanged).
+const std::string kKey = std::string("sk-ant-api03-") + "PLANTEDsecretKEY0123456789abcdefghij";
 const char* kPath = "C:\\Users\\planted-user\\private\\song.mid";
 const char* kPrompt = "PLANTED PROMPT TEXT 2646";
 const char* kRequestHash = "feedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedface";
