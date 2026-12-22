@@ -27,7 +27,7 @@ import csv
 import hashlib
 import json
 import os
-import re
+import string
 import sys
 import time
 import urllib.error
@@ -43,6 +43,7 @@ MGDOC_SETUP = ("  git clone https://github.com/Coastrnaut/MG-doc.git C:\\GIT\\MG
 INDEX_FIELDS = ["file", "bytes", "sha256", "work_key", "doi", "title", "license", "source_url"]
 DEFAULT_REPORT = os.path.join(os.environ.get("TEMP", PAPER), "downloads-report.json")
 UA = "MidiGenesis-research-downloader/1.0"
+NAME_CHARACTERS = set(string.ascii_letters + string.digits + "._-")
 ARXIV_HOSTS = ("arxiv.org", "export.arxiv.org", "www.arxiv.org")
 
 
@@ -121,13 +122,24 @@ def update_index(real, index, by_file):
     return [r["file"] for r in rows]
 
 
+def safe_name(text):
+    """The text as a file name: each run of other characters (spaces, slashes, accents) becomes one underscore."""
+    name, in_run = "", False
+    for character in text:
+        if character in NAME_CHARACTERS:
+            name, in_run = name + character, False
+        elif not in_run:
+            name, in_run = name + "_", True
+    return name
+
+
 def target_name(w):
     cf = os.path.basename((w.get("cache_file") or "").replace("\\", "/"))  # docs/lab/pdf is flat: no subfolders
     if cf.lower().endswith(".pdf"):
         return cf
     if w.get("arxiv") and "arxiv.org/" in (w.get("pdf_url") or ""):
         return "arxiv-" + w["arxiv"].replace("/", "_") + ".pdf"
-    return re.sub(r"[^A-Za-z0-9._-]+", "_", w["work_key"]).strip("_") + ".pdf"
+    return safe_name(w["work_key"]).strip("_") + ".pdf"
 
 
 def select(works, a):
@@ -161,7 +173,7 @@ def openalex_arxiv(aid, key_file, timeout):
     key = ""
     if key_file:
         try:
-            key = re.sub(r"\s+", "", open(key_file, encoding="utf-8").read())
+            key = "".join(open(key_file, encoding="utf-8").read().split())  # drop all white space
         except OSError:
             key = ""
     url = "https://api.openalex.org/works/doi:10.48550/arXiv." + urllib.parse.quote(aid, safe="")
