@@ -108,6 +108,7 @@ struct IterationResult {
     std::string baseRevision;
     std::vector<IterationObligation> obligations;  // MG-2379, in round order
     bool obligationsRecorded = false;
+    bool newFindingsRecorded = false;  // MG-2379: the severity policy was on
     bool ok() const { return error.empty(); }
 };
 
