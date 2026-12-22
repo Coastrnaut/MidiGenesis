@@ -9,6 +9,21 @@
 **Input**: User description: "MG-3308, full-review residual near MG-483. AC-1: Opaque ID storage does not guarantee
 importer behavior. [covered codex-wave-009:235]" Started under owner decisions 311 and 323 (group R7-G005).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, recorded as a reversible lead
+decision.
+
+- Q: What is the "unknown id" input of the matrix? → A: A well-formed reference whose id matches its own fields but
+  names a provider not configured on this computer; every reader accepts it (reading is not resolving) and resolving it
+  gives the missing-profile message.
+- Q: Where does each matrix input sit for the provider choice and draft readers? → A: The input is the reference object
+  itself, placed where each reader expects it (the list's member, the choice's `reference`, the draft's `provider`); the
+  rest of the choice or draft is valid, so only the reference decides the outcome. An unknown key inside the reference
+  is ignored by all three; unknown keys around it are the wrappers' own rules and not part of this matrix.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every reader treats a stored reference the same, fixed way (Priority: P1)
