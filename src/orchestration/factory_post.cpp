@@ -13,6 +13,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/ai/factory.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/analysis/factory_extra.h"
 #include "midigenesis/analysis/factory_judge.h"
@@ -339,6 +340,19 @@ Result<Json> checkSong(const std::string& songDir) {
     return out;
 }
 
+// MG-3912: was the song imported from an attempt with more than one reply? The song record says so: `from_cell` in its header,
+// or its result event. (The runner's own attempt record does not travel with the song.)
+static bool importedSeveralReplies(const fs::path& song) {
+    if (auto h = readFile(pathToUtf8(song / frec::kRecordFile)); h.ok())
+        if (auto j = Json::parse(h.value()); j.ok() && j.value()["from_cell"]["joined_reply"].asBool(false)) return true;
+    auto events = readFile(pathToUtf8(song / frec::kEventsFile));
+    if (!events.ok()) return false;
+    std::istringstream lines(events.value());
+    for (std::string line; std::getline(lines, line);)
+        if (auto e = Json::parse(line); e.ok() && e.value()["kind"].asString() == "result" && e.value()["data"]["joined_reply"].asBool(false)) return true;
+    return false;
+}
+
 Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& replyBytes, int attempt, std::optional<int> parent,
                                         const std::string& number) {
     using R = Result<ComputedAttempt>;
@@ -438,8 +452,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
     if (!o.joinedReply) {
         if (auto rec = readFile(pathToUtf8(pathFromUtf8(o.reply).parent_path() / "record.json")); rec.ok()) {
             const auto j = Json::parse(rec.value());
-            joinedReply = j.ok() && j.value()["schema"].asString() == "mg.factory.attempt/1" &&
-                          (j.value()["joined"].isObject() || j.value()["turns"].asInt() > 1);
+            joinedReply = j.ok() && j.value()["schema"].asString() == "mg.factory.attempt/1" && ai::factory::severalReplies(j.value());
         }
     }
     record["first_pass"] = o.kind == "first" && !joinedReply;
@@ -668,6 +681,17 @@ Result<PostResult> postReply(const PostOptions& o) {
     // Every input is read and hashed before anything is written.
     auto reply = readFile(o.reply, 16u * 1024u * 1024u);
     if (!reply.ok()) return reply.error();
+    // MG-3912: the runner's reply.txt of a joined song is only its last part; the song is joined.txt.
+    const fs::path beside = pathFromUtf8(o.reply).parent_path();
+    if (auto rec = readFile(pathToUtf8(beside / "record.json")); rec.ok()) {
+        const auto j = Json::parse(rec.value());
+        if (j.ok() && j.value()["schema"].asString() == "mg.factory.attempt/1" && j.value()["joined"].isObject() &&
+            (pathFromUtf8(o.reply).filename() == "reply.txt" || sha256Hex(reply.value()) == j.value()["reply_sha256"].asString())) {
+            auto whole = ai::factory::songText(beside, j.value());
+            if (!whole.ok()) return whole.error();
+            reply = whole.value().text;
+        }
+    }
     // MG-3689: the edit trace (MG-3649) of this chart, checked before anything is written.
     std::string traceSha;
     if (!o.trace.empty()) {
@@ -702,7 +726,9 @@ Result<PostResult> postReply(const PostOptions& o) {
         if (std::find(have.begin(), have.end(), *parent) == have.end())
             return R::fail("factory.usage", "parent attempt " + std::to_string(*parent) + " does not exist");
     }
-    auto computed = computeAttempt(o, reply.value(), attempt, parent, number);
+    PostOptions made = o;
+    if (o.kind == "first" && !o.joinedReply && importedSeveralReplies(dir)) made.joinedReply = true;  // MG-3912
+    auto computed = computeAttempt(made, reply.value(), attempt, parent, number);
     if (!computed.ok()) return computed.error();
     const Json& record = computed.value().record;
     const Json& inputs = record["inputs"];

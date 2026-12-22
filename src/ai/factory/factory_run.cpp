@@ -754,9 +754,22 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             }
             if (!sender) sender = rt.makeSender();
             SendOutcome out = sender->send(requestFor(arm, texts[cell->number], systems.count(cell->number) ? systems.at(cell->number) : std::string()), dir);
-            const StructuredResponse& resp = out.response;
             if (!out.rawStream.empty()) (void)saveText(dir / "stream.jsonl", out.rawStream);
             const StreamFacts facts = out.facts ? *out.facts : streamFacts(out.rawStream);  // MG-3912
+            StructuredResponse& resp = out.response;
+            // FR-019: the answer ended with the limit error, so a reply was cut off; the call did not fail. The error text itself
+            // stands under the model name <synthetic>, which the stream reader takes for a model swap.
+            const bool falseSwap = resp.failure.code == "cli.model_swap" && resp.model == arm.model && facts.model == arm.model;
+            if (!resp.ok && facts.outputLimitError && (resp.failure.code == "cli.error_result" || falseSwap)) {
+                resp.ok = true;
+                resp.failure = ProviderFailure{};
+                resp.stopReason = StopReason::MaxTokens;
+                resp.toolCalls.clear();
+                resp.text.clear();
+                for (const auto& r : facts.replies)
+                    if (!r.text.empty()) resp.text = r.text;
+                rec["output_limit_error"] = Json(true);
+            }
             const std::vector<std::string> signs = continuationSigns(facts, resp, arm.maxTokens);
             if (!signs.empty()) {
                 rec["continuation"] = continuationJson(facts, signs, resp, arm);
@@ -770,8 +783,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (text.empty() && oc.cls == "continued")  // MG-3912: the process was ended before a result line
                 for (const auto& r : facts.replies)
                     if (!r.text.empty()) text = r.text;
+            bool textSaved = true;  // FR-020: a song whose text is not on the disk is never replied
             auto keepReply = [&] {  // the reply text as it came, its sha256 and its number of turns
-                (void)saveText(dir / "reply.txt", text);
+                textSaved = saveText(dir / "reply.txt", text).ok();
                 rec["reply_sha256"] = Json(sha256Hex(text));
                 std::vector<std::string> turns = out.turns.empty() && !out.rawStream.empty() ? assistantTurnTexts(out.rawStream) : out.turns;
                 rec["turns"] = Json(static_cast<std::int64_t>(std::max<std::size_t>(turns.size(), 1)));
@@ -810,7 +824,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         code = "factory.seam_unresolved";
                         rec["joined"] = Json(JsonObject{{"resolved", Json(false)}, {"note", Json(j.unresolvedNote)}});
                     } else {
-                        (void)saveText(dir / "joined.txt", j.text);
+                        textSaved = saveText(dir / "joined.txt", j.text).ok() && textSaved;
                         JsonArray seams;
                         for (const auto& s : j.seams) seams.push_back(Json(JsonObject{{"kind", Json(s.kind)}, {"note", Json(s.note)}}));
                         rec["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", Json(sha256Hex(j.text))},
@@ -819,10 +833,17 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     }
                 }
             }
+            if (!textSaved) {
+                state = "failed";
+                code = "factory.reply_not_saved";
+                rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(FailureKind::None))}, {"code", Json(code)},
+                                                 {"message", Json("the reply came, but its text could not be stored in the run folder")}});
+            }
             if (!signs.empty() && oc.cls != "ok")
                 rec["continuation"]["rule"] = Json(oc.cls == "continued" ? "not_allowed" : oc.cls == "truncated" ? "last_reply_cut_off" : "failed");
             rec["class"] = Json(oc.cls);
-            rec["next_action"] = Json(state == "held" && oc.cls == "ok"
+            rec["next_action"] = Json(!textSaved ? "make room on the disk; look for the text in stream.jsonl, or factory rerun --cell " + std::to_string(cell->number)
+                                      : state == "held" && oc.cls == "ok"
                                           ? "read joined turns by hand or factory rerun --cell " + std::to_string(cell->number)
                                           : oc.nextAction);
             const std::int64_t ended = now();

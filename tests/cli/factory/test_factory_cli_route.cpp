@@ -323,6 +323,19 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
           "allowed: a second reply that starts the song again is used alone and never added to the first");
     const QJsonObject again = oneSong("runMoreCutAgain", "factory_continued_cut_again.jsonl", more);
     check(again.value("state").toString() == "held" && again.value("code").toString() == "factory.reply_truncated", "allowed: a last reply that is cut off is held");
+    // the output limit error (public report anthropics/claude-code#69434): never replied, never a failed call
+    const QJsonObject limitOne = oneSong("runLimitOne", "factory_limit_error.jsonl");
+    check(limitOne.value("state").toString() == "held" && limitOne.value("class").toString() == "truncated" &&
+              limitOne.value("code").toString() == "factory.reply_truncated" && limitOne.value("output_limit_error").toBool() &&
+              limitOne.value("bench").toObject().value("state").toString() == "stopped" && read(attempt("runLimitOne") + "/reply.txt") == "SONG \"Planted\"\n",
+          "one reply and the limit error: held as cut off, its text is kept");
+    const QJsonObject limitMore = oneSong("runLimitMore", "factory_limit_error_continued.jsonl", more);
+    const QJsonObject limitFacts = limitMore.value("continuation").toObject();
+    check(limitMore.value("state").toString() == "held" && limitMore.value("class").toString() == "truncated" && limitFacts.value("num_turns").toInt() == 2 &&
+              limitFacts.value("replies").toArray().size() == 2 && limitFacts.value("rule").toString() == "last_reply_cut_off" &&
+              read(attempt("runLimitMore") + "/reply.txt") == "TEMPO 100\n",
+          "a continued answer and the limit error: held, two replies in the record, no model swap");
+    check(heldContinued(oneSong("runLimitHeld", "factory_limit_error_continued.jsonl")), "the same without the setting: held as continued");
 
     // MG-3668: one run folder, three cells: a model refusal (held, run goes on), a malformed stream (failed, run goes on)
     // and a hung call that starts a child of its own, ended at a 2 s wall limit with that child (uncertain, timeout).
@@ -412,6 +425,20 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                                               "--file", "reply.txt"} + tool);
         check(contImport.code == 5 && contImport.err.contains("factory.record_attempt") && contImport.err.contains("continued"),
               "v2: a continued attempt is refused for import");
+    }
+
+    // MG-3912: the import of a joined attempt needs the joined text
+    {
+        const QString a = d + "/runMoreLineEnd/cells/001/attempt-1", song = d + "/song-v2-joined";
+        const QStringList tool = {"--author-kind", "tool", "--author", "midigenesis", "--author-version", "0"};
+        (void)run(cli, {"factory", "record", "init", song, "--header", d + "/h2.json"});
+        (void)run(cli, QStringList{"factory", "record", "event", song, "--kind", "send", "--data", d + "/send.json"} + tool);
+        const QStringList result = QStringList{"factory", "record", "event", song, "--kind", "result", "--attempt", a + "/record.json", "--file", "reply.txt"} + tool;
+        write(song + "/reply.txt", read(a + "/reply.txt"));
+        const Out part = run(cli, result);
+        check(part.code == 5 && part.err.contains("factory.record_attempt_mismatch") && part.err.contains("joined.txt"), "v2: the last part alone is refused");
+        write(song + "/reply.txt", read(a + "/joined.txt"));
+        check(run(cli, result).code == 0 && read(song + "/events.jsonl").contains("\"joined_reply\":true"), "v2: the joined text is imported and marked");
     }
 
     // MG-3669: --detach (mock route): the command returns at once and the runner finishes the run on its own.

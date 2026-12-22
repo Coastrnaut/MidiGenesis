@@ -57,12 +57,14 @@ struct Planted {
     bool subscription = false;
     std::function<SendOutcome(int cell)> answer;
     std::map<std::string, int> numberByText;
+    std::function<void(const fs::path& attemptDir)> onFolder;  // called before the answer
 };
 class PlantedSender : public RouteSender {
 public:
     explicit PlantedSender(Planted& p) : p_(p) {}
-    SendOutcome send(const StructuredRequest& req, const fs::path&) override {
+    SendOutcome send(const StructuredRequest& req, const fs::path& dir) override {
         ++p_.sends;
+        if (p_.onFolder) p_.onFolder(dir);
         const int now = ++p_.inFlight;
         int old = p_.peak.load();
         while (now > old && !p_.peak.compare_exchange_weak(old, now)) {}
@@ -714,6 +716,23 @@ MG_TEST_MAIN(factory_run_check) {
         o.rerunCell = 1;
         (void)r.go(arm, pool(4), o);
         check(r.planted.sends == 1, "factory rerun sends it once");
+    }
+
+    // --- MG-3912: a reply whose text cannot be stored is never a replied song (a folder stands where the file must go)
+    for (const std::string blocked : {"reply.txt", "joined.txt"}) {
+        Runner r;
+        r.run = root / ("unsaved-" + blocked);
+        r.planted.answer = [&](int) {
+            SendOutcome o = ok("TEMPO 100\nEND OF SONG\n");
+            if (blocked == "joined.txt") o.turns = {"SONG \"x\"\n", "TEMPO 100\nEND OF SONG\n"};
+            return o;
+        };
+        r.planted.onFolder = [&](const fs::path& dir) { fs::create_directories(dir / blocked / "in-the-way"); };
+        const std::vector<Cell> one{Cell{1, "Song", "a planted song", 1}};
+        (void)r.go(mockArm(root), one);
+        const Json rec = Json::parse(readFile(r.run / "cells" / "001" / "attempt-1" / "record.json")).value();
+        check(rec["state"].asString() == "failed" && rec["code"].asString() == "factory.reply_not_saved" && rec["bench"]["state"].asString() == "stopped",
+              blocked + " cannot be stored: failed, never replied");
     }
 
     // --- MG-3912: an answer that Claude Code continued by itself

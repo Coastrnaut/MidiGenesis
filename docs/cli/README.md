@@ -839,6 +839,16 @@ no guess (`continuation.rule`):
 
 Every other case is held with `factory.seam_unresolved` (rule `undecided`).
 
+Later steps use the song text that the runner chose: `joined.txt` when the record says joined, else `reply.txt`, after its
+sha256 was checked. This holds for `factory record from-cell`, `factory record event --attempt`, `factory post` on an
+attempt's `reply.txt` and the studio. They refuse with `factory.joined_unresolved`, `factory.joined_missing` or
+`factory.joined_mismatch`; the last part is never used in its place. An imported song's `reply.txt` is the whole song and
+`reply-last.txt` the raw last reply. A song from several replies is never a first pass (`joined_reply`). Songs that an earlier
+version imported from such a cell can hold only the last part: import them again into a new folder.
+
+An answer that ends with Claude Code's output limit error is held as cut off (or as continued). A reply whose text cannot be
+stored is `failed` with `factory.reply_not_saved`, never replied.
+
 A send the runner is still making (MG-3772). While a live runner holds `runner.lock` (the rule above: on this host its
 process with the same start time and a fresh heartbeat; on another host a fresh heartbeat; an unreadable lock counts as
 held), `status`, `watch`, `status --attention` and the runner's own `status.tsv` show a cell whose latest attempt is
@@ -2603,7 +2613,7 @@ midigenesis factory record from-cell --run RUN --cell N --song DIR [--pool POOL.
 ```
 
 `from-cell` (MG-3771) turns a replied run cell into a version 2 song record with no hand assembly and sends nothing. It
-reads `run.json`, the cell's `request.txt` and `system.txt`, its latest attempt's `record.json` and `reply.txt`, and
+reads `run.json`, the cell's `request.txt` and `system.txt`, its latest attempt's `record.json` and song text, and
 the brief pool (`--pool`, default `pool.json` beside the run folder). It writes `record.json`, the copied texts and two
 events, a `send` and an `ok` result built as `--attempt` builds it, stamped with the attempt's original send and reply
 times. The header takes the run id, the build, the brief and seed from the pool, the re-assembled prompt manifest's

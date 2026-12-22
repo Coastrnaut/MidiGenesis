@@ -204,7 +204,10 @@ Join joinContinued(const std::vector<StreamReply>& replies) {
 
 StreamFacts streamFacts(std::string_view stream) {
     StreamFacts f;
-    bool result = false;
+    bool result = false, limitText = false, otherModel = false;
+    const auto namesLimit = [](const std::string& t) {
+        return t.find("exceeded") != std::string::npos && t.find("output token maximum") != std::string::npos;
+    };
     for (std::size_t start = 0; start < stream.size();) {
         std::size_t nl = stream.find('\n', start);
         if (nl == std::string_view::npos) nl = stream.size();
@@ -221,6 +224,10 @@ StreamFacts streamFacts(std::string_view stream) {
         const std::string type = ev["type"].asString();
         if (type == "assistant") {
             const Json& msg = ev["message"];
+            const std::string servedBy = msg["model"].asString();
+            if (servedBy == "<synthetic>") continue;  // Claude Code's own error text, not a reply of the model
+            if (f.model.empty()) f.model = servedBy;
+            if (!servedBy.empty() && servedBy != f.model) otherModel = true;
             const std::string id = msg["id"].asString();
             if (f.replies.empty() || f.replies.back().id != id) f.replies.push_back(StreamReply{id, {}, {}, {}, false});
             StreamReply& r = f.replies.back();
@@ -233,10 +240,12 @@ StreamFacts streamFacts(std::string_view stream) {
             }
         } else if (type == "result" && !result) {
             result = true;
+            limitText = ev["is_error"].asBool(false) && namesLimit(ev["result"].asString());
             if (ev["num_turns"].isInt()) f.numTurns = ev["num_turns"].asInt();
             if (ev["usage"]["output_tokens"].isInt()) f.outputTokens = ev["usage"]["output_tokens"].asInt();
         }
     }
+    f.outputLimitError = limitText && !otherModel;
     return f;
 }
 

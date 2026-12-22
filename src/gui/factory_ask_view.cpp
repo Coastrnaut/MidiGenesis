@@ -298,7 +298,9 @@ bool FactoryAskView::openDelivered(int cell) {
     }
     const std::string folder = (cell < 100 ? std::string(cell < 10 ? "00" : "0") : std::string()) + std::to_string(cell);
     const fs::path dir = run_ / "cells" / folder / ("attempt-" + std::to_string(attempt));
-    auto text = platform::readLimited(fs::exists(dir / "joined.txt") ? dir / "joined.txt" : dir / "reply.txt", std::size_t{16} << 20);
+    auto recordText = platform::readLimited(dir / "record.json", std::size_t{16} << 20);
+    const auto record = Json::parse(recordText.ok() ? recordText.value() : std::string());
+    auto text = fac::songText(dir, record.ok() ? record.value() : Json::object());  // MG-3912
     if (!text.ok()) {
         showError(QString::fromStdString(text.error().code), QString::fromStdString(text.error().message));
         return false;
@@ -307,7 +309,7 @@ bool FactoryAskView::openDelivered(int cell) {
     req.verb = mg::ai::verbs::Verb::Create;
     req.sentence = plan_->request.sentence;
     const chart::Dialect dialect = chart::dialectFromName(plan_->request.profile).value_or(chart::Dialect::Industrial);
-    auto chk = mg::ai::verbs::checkVerbReply(req, nullptr, text.value(), dialect);
+    auto chk = mg::ai::verbs::checkVerbReply(req, nullptr, text.value().text, dialect);
     if (!chk.ok() || chk.value().kind != mg::ai::verbs::ReplyKind::ChartSong || !chk.value().diagnostics.empty()) {
         showError(QStringLiteral("factory.ask.not_a_song"), tr("song %1's reply is not a chart song; it stays in the run folder").arg(cell));
         return false;

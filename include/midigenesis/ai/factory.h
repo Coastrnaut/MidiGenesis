@@ -97,6 +97,18 @@ Result<std::vector<Cell>> parsePool(const Json& j);
 Result<std::vector<Cell>> readPool(const std::filesystem::path& file, std::string* sha256Out = nullptr);
 // The folder of one attempt of a cell: RUN/cells/NNN/attempt-K (MG-3661: the studio panel reads its record).
 std::filesystem::path attemptFolder(const std::filesystem::path& runDir, int cell, int attempt);
+// MG-3912: the text of an attempt that the runner chose for the song: joined.txt when the record says joined, else reply.txt.
+// Every step after the run reads it here. Errors: factory.joined_unresolved, factory.joined_missing, factory.joined_mismatch,
+// factory.reply_mismatch, cli.io.
+struct SongText {
+    std::string text, sha256;
+    std::string file;                // joined.txt or reply.txt
+    std::string lastReplySha256;     // the raw last reply (reply.txt)
+    std::string rule;                // the continuation's rule, "" without a continuation
+    bool severalReplies = false;     // joined, or continued by Claude Code: never a first pass
+};
+bool severalReplies(const Json& attemptRecord);
+Result<SongText> songText(const std::filesystem::path& attemptDir, const Json& attemptRecord);
 
 // The exact outbound user text of a cell (MG-3589 Create request for its brief: one user turn, no system prompt).
 Result<std::string> cellRequestText(const Cell& c);
@@ -131,6 +143,8 @@ struct StreamReply {  // one reply of the model; its lines in the stream share o
 };
 struct StreamFacts {
     bool synthetic = false;  // Claude Code wrote a user message by itself
+    std::string model;       // the model of the replies, "" when not given
+    bool outputLimitError = false;  // it ended with an error that names the output token maximum, and no other model answered
     std::optional<std::int64_t> numTurns, outputTokens;  // from the result line
     std::vector<StreamReply> replies;
 };

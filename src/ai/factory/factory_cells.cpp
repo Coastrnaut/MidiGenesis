@@ -3,7 +3,9 @@
 #include <map>
 
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
 
 namespace fs = std::filesystem;
 
@@ -49,6 +51,32 @@ std::string benchProblem(const Json& b) {
 }
 
 }  // namespace
+
+bool severalReplies(const Json& r) {
+    return r["joined"].isObject() || r["continuation"].isObject() || r["turns"].asInt() > 1;
+}
+
+Result<SongText> songText(const fs::path& dir, const Json& r) {
+    using R = Result<SongText>;
+    SongText s;
+    s.lastReplySha256 = r["reply_sha256"].asString();
+    s.rule = r["continuation"]["rule"].asString();
+    s.severalReplies = severalReplies(r);
+    const Json& joined = r["joined"];
+    s.file = joined.isObject() ? "joined.txt" : "reply.txt";
+    if (joined.isObject() && !joined["resolved"].asBool(false))
+        return R::fail("factory.joined_unresolved", "the replies of this song could not be joined (" + joined["note"].asString() + "); read them by hand");
+    auto text = platform::readLimited(dir / s.file, std::size_t{16} << 20);
+    if (!text.ok() && joined.isObject())
+        return R::fail("factory.joined_missing", "the record says that the song is in joined.txt, but it cannot be read: " + text.error().message);
+    if (!text.ok()) return R::fail("cli.io", "cannot read " + pathToUtf8(dir / s.file) + ": " + text.error().message);
+    s.text = text.value();
+    s.sha256 = sha256Hex(s.text);
+    if (s.sha256 != (joined.isObject() ? joined["sha256"].asString() : s.lastReplySha256))
+        return joined.isObject() ? R::fail("factory.joined_mismatch", "joined.txt does not hash to the sha256 in the attempt's record")
+                                 : R::fail("factory.reply_mismatch", "reply.txt does not hash to the attempt's reply_sha256");
+    return s;
+}
 
 std::string benchState(const std::string& recordState, const std::string& cls) {
     if (recordState == "replied" || recordState == "delivered") return "done";
