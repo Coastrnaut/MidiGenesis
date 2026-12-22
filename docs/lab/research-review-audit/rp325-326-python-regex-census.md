@@ -1,6 +1,7 @@
 # RP-325 and RP-326: research Python census and regex removal
 
-Research, 2026-12-22 (EST), branch research-rp326 from a84030bc2b. A regex is a compact text pattern that needs special
+Research, 2026-12-22 (EST), branch research-rp326 from a84030bc2b; `build_sources.py` was added on branch
+research-rp326b from 44a0bae9ee. A regex is a compact text pattern that needs special
 knowledge to read. The goal is that plain English and basic programming are enough to follow the research tools and pages.
 This continues `rp-225/`, `rp-227/` and `lane-d/python-readability.md`.
 
@@ -10,8 +11,8 @@ There are 128 Python files under `docs/lab`, 34,352 lines in all. Only 8 are too
 dated records: scripts that produced a finished study or plan and are not run again. 36 are frozen, because a
 record cites their exact bytes or a rule protects them. 7 are unused: nothing outside the inventories names them.
 
-Six of the 8 live tools used regex. Four were rewritten with plain text handling and give the same output. Two
-still use it: `build_sources.py` and `integrate.py`. The other two, `oa.py` and `test_integrate_redteam.py`, never did.
+Six of the 8 live tools used regex. Five were rewritten with plain text handling and give the same output. One
+still uses it: `integrate.py`. The other two, `oa.py` and `test_integrate_redteam.py`, never did.
 
 No live research page asks its reader to type or read a regex. The pages that contain one are dated records, audit packets,
 a finished plan's generated prompts, or pages engineering owns.
@@ -40,8 +41,7 @@ Line counts and line numbers describe the files before the rewrite (commit a8403
 
 | Disposition | Calls | Files | Reason |
 |---|---:|---:|---|
-| replaced | 29 | 4 | live tools, rewritten here |
-| replace, not done | 28 | 1 | `paper/tools/build_sources.py`: other agents may be using it, so the task excluded it |
+| replaced | 57 | 5 | live tools, rewritten here |
 | replace, not done | 19 | 1 | `paper/tools/integrate.py`: `scripts/experiments/citations.py` loads its counting rule, so the edit needs engineering's agreement |
 | keep | 158 | 10 | engineering's scripts in `eng-support/tools` |
 | keep | 140 | 12 | dated records, not run again |
@@ -69,6 +69,10 @@ That file was not edited. A named test preset from engineering would remove the 
 | `docs/lab/paper/tools/downloads.py` | 2 | the same loop for PDF names; white space in a key file is dropped by splitting and joining | `0ab8a268e330393ad56cdca5e1ddaaf85a1cb7c0903a6c4daa636c846778bb4c` | `1e94617d370980b76af209950a24adf722ddc19bf70193f1e4cf1e00d4e7dae3` |
 | `docs/lab/paper/tools/citation_health.py` | 4 | known DOI and arXiv prefixes are listed and removed by "starts with"; titles are reduced to letters, digits and single spaces | `21b484bda8619e93cc118d5d43d9e97318b4d56244f935ca08bf83b2705df9d8` | `3817210ecd2f5e61f377681686b5093f46124a20891cc8baf829420a744b8e4d` |
 | `docs/lab/paper/tools/reread_audit.py` | 21 | hash, date, year, whole-word and citation checks are small named functions, one rule each | `a073b54158311d1d4616d9bc052495dccbc530f30cad43aa9aac91ecbacf1c5c` | `b9e720caabbd61ef4118fdafb00338803e84dd75092208d41265f42c2acc1a3b` |
+| `docs/lab/paper/tools/build_sources.py` | 28 | web prefixes, venue words and file names are plain lists; versions, arXiv numbers and bibliography fields are read by small named functions | `aec131278d3605e0e2e56424e035b0dc263a015d38bfd56343c5fe78d9d1f709` | `0885d02515335c96ef8ddc955723b180369a21197a4729a53aaf8b539a970155` |
+
+`build_sources.py` grew from 880 to 1094 lines, because each pattern became a named function with a comment.
+These hashes are of the files as Git stores them.
 
 ## Proof of the same output
 
@@ -107,15 +111,81 @@ left open, longer names and longer numbers.
 - Nothing was sent over the network, and no real key file was read. The download and lookup steps were therefore not run;
   their code did not change apart from the key-file clean-up, checked with three made-up keys.
 
-One known difference, not seen in any real input: the old hash, date and arXiv-version checks accepted a line break
+One known difference in the first four scripts, not seen in any real input: the old hash, date and arXiv-version checks accepted a line break
 at the very end of the text, and the new ones do not.
+
+### build_sources.py
+
+Old and new versions each ran 39 times in their own copy of the real registers, with the date fixed and the network blocked.
+Each hash covers the printed text, the exit code, every made-up request, and all six register files afterwards. The function rows
+compare the old functions, or the old patterns copied word for word, with the new functions.
+
+| Check | sha256, old version | sha256, new version |
+|---|---|---|
+| --check-duplicates, real registers | `4f442c17f30a7445aa75d284c5ee92b7d0302a63d0775b09cc849f72b440ca6a` | `4f442c17f30a7445aa75d284c5ee92b7d0302a63d0775b09cc849f72b440ca6a` |
+| --check-duplicates --jsonl, real registers and a made-up list | `de75cf1cd92575b2162dff2f003f6fd5688abf5d7ce73bb6b3c6c5a7d017eaba` | `de75cf1cd92575b2162dff2f003f6fd5688abf5d7ce73bb6b3c6c5a7d017eaba` |
+| --offline without a PDF folder (stops with setup steps) | `051acfd2105c6d71b20e56acc3ac7d8065993c581df993353510ccdeeae64697` | `051acfd2105c6d71b20e56acc3ac7d8065993c581df993353510ccdeeae64697` |
+| --help | `203d03051a2e27fbf3bc6098cfcc1c40b0e12fd8e9eac240bbc23314627056c1` | `203d03051a2e27fbf3bc6098cfcc1c40b0e12fd8e9eac240bbc23314627056c1` |
+| --offline, real file names and recorded hashes | `5ff38416d227a41a46acb9445fd33b9bcda21c9c24e933b9b76ceb7362681ebb` | `5ff38416d227a41a46acb9445fd33b9bcda21c9c24e933b9b76ceb7362681ebb` |
+| --offline, real file names, wrong hashes | `098833c73c592563dbe7001349bcf8da3f887fb1e13b649689477934155bc42e` | `098833c73c592563dbe7001349bcf8da3f887fb1e13b649689477934155bc42e` |
+| --offline, empty PDF folder | `b1d62aafdb831db4c577daa9c26791222d28dfbd3033569031e397ff1271db6e` | `b1d62aafdb831db4c577daa9c26791222d28dfbd3033569031e397ff1271db6e` |
+| --offline, arXiv file names with versions in 11 shapes | `236f7786d8b8aefab094f5e05a8e89e4d9cb9e8f522b2ea8dc2153347acbefe0` | `236f7786d8b8aefab094f5e05a8e89e4d9cb9e8f522b2ea8dc2153347acbefe0` |
+| --offline, copies that are not PDFs | `4377c6eb9ab943d882af59da940ca6f322b7cfc2931a917a411da8d899fcfb50` | `4377c6eb9ab943d882af59da940ca6f322b7cfc2931a917a411da8d899fcfb50` |
+| --offline, files only in the fallback cache | `fde5fa38a102aca2f195a6e78563bcc40d5b94d8e4499fc9671b0122f4c8c635` | `fde5fa38a102aca2f195a6e78563bcc40d5b94d8e4499fc9671b0122f4c8c635` |
+| --offline --check-arxiv | `2e5da542255c961339c45760fbf8838fd803c671646e4b8e588739ad7a22bc48` | `2e5da542255c961339c45760fbf8838fd803c671646e4b8e588739ad7a22bc48` |
+| --offline --refresh | `5ff38416d227a41a46acb9445fd33b9bcda21c9c24e933b9b76ceb7362681ebb` | `5ff38416d227a41a46acb9445fd33b9bcda21c9c24e933b9b76ceb7362681ebb` |
+| --refresh, made-up replies | `991fb3d4c101b96573e4c68da6b01229e3067f961f93cf39b202f2043e33808c` | `991fb3d4c101b96573e4c68da6b01229e3067f961f93cf39b202f2043e33808c` |
+| --check-arxiv, made-up replies | `ec048076824f227e16f22513ccaf68654e16f3849ec0dcbc29ffd80bad1c2223` | `ec048076824f227e16f22513ccaf68654e16f3849ec0dcbc29ffd80bad1c2223` |
+| --refresh --check-arxiv, damaged registers, made-up replies | `bf0a37ebbf7b10b9d47bbba2f97339e7665ba2052a60b894711655fe9842c33a` | `bf0a37ebbf7b10b9d47bbba2f97339e7665ba2052a60b894711655fe9842c33a` |
+| --offline on 12 sets of damaged registers (hash of the 12 hashes) | `4ed8d723c364fd991ff510c8108cd0972c72a87764343e5a0f7bc47a453097bf` | `4ed8d723c364fd991ff510c8108cd0972c72a87764343e5a0f7bc47a453097bf` |
+| --check-duplicates on the same 12 sets (hash of the 12 hashes) | `5f5bbdb83d4824a7b3a967f6233d3f95677ff84a499093d2e1e23abe9c5562b5` | `5f5bbdb83d4824a7b3a967f6233d3f95677ff84a499093d2e1e23abe9c5562b5` |
+| first_url: 100702 inputs, 47098 with a result | `6e2acd755beed52ae957e6d280415fca5a5647e62dcb338bd45b9298e16ba9ba` | `6e2acd755beed52ae957e6d280415fca5a5647e62dcb338bd45b9298e16ba9ba` |
+| norm_doi: 100704 inputs, 96325 with a result | `377ba303f1b65e4fa391cc8da89bc2f73cbb6dd06b95e9ae6e0a199438ef1c52` | `377ba303f1b65e4fa391cc8da89bc2f73cbb6dd06b95e9ae6e0a199438ef1c52` |
+| norm_arxiv: 100711 inputs, 93758 with a result | `45673ae76231f5cd9b8a1f2d2cee91b882a38e5a0d84d0bd7f9ff9ccb5e0386a` | `45673ae76231f5cd9b8a1f2d2cee91b882a38e5a0d84d0bd7f9ff9ccb5e0386a` |
+| norm_title: 100700 inputs, 94179 with a result | `16e4d37a8e275f4928542c8a58f7cc3938152d0b6b49f47d2e7da207d3b10c5e` | `16e4d37a8e275f4928542c8a58f7cc3938152d0b6b49f47d2e7da207d3b10c5e` |
+| identities: 100006 inputs, 100006 with a result | `eec334853fb65d66d6f16fa00f04713664440732dd46eea646d61235893524e4` | `eec334853fb65d66d6f16fa00f04713664440732dd46eea646d61235893524e4` |
+| is_arxiv_file_name: 100716 inputs, 1214 with a result | `2badb883d9aecec3c31376f7a3e722a96166baaab0a9f5189adf8a0937e8b096` | `2badb883d9aecec3c31376f7a3e722a96166baaab0a9f5189adf8a0937e8b096` |
+| acl_paper: 100016 inputs, 6947 with a result | `b2cab4d83fbf941f3cfd10eeca758f290a14a7bec38b1f56bbaffd6178588a40` | `b2cab4d83fbf941f3cfd10eeca758f290a14a7bec38b1f56bbaffd6178588a40` |
+| version_in_header: 100015 inputs, 19581 with a result | `1c3dc19d18c2366d2330a257028e52fba870b7ae5a4b49376d0f88053499f90d` | `1c3dc19d18c2366d2330a257028e52fba870b7ae5a4b49376d0f88053499f90d` |
+| version in file name: 100021 inputs, 3592 with a result | `fd3e77e50587c902b1e5cb208029e036abbafc5c590a3319c4bb8a7feda6e132` | `fd3e77e50587c902b1e5cb208029e036abbafc5c590a3319c4bb8a7feda6e132` |
+| version in note: 100021 inputs, 29049 with a result | `23c564e884fadbf2bd56ac5003ab0177efc1ac359626d084e4c3678641fff2b2` | `23c564e884fadbf2bd56ac5003ab0177efc1ac359626d084e4c3678641fff2b2` |
+| arxiv_ids: 100033 inputs, 28307 with a result | `29918bd4a9fc93bf9f88d0af6142a3eb5ca795fdd93c5820d072e3cb830f54d0` | `29918bd4a9fc93bf9f88d0af6142a3eb5ca795fdd93c5820d072e3cb830f54d0` |
+| doi list: 100033 inputs, 18572 with a result | `c43429f280f40183e96daccde74a1eb3de3de3c37b277f49fca097c357f0cd08` | `c43429f280f40183e96daccde74a1eb3de3de3c37b277f49fca097c357f0cd08` |
+| text_in_stars: 100033 inputs, 50357 with a result | `cd62eabc6eb6661f4d081b110a75c032d0c059717ab416c8f6a9ba0063af2ee4` | `cd62eabc6eb6661f4d081b110a75c032d0c059717ab416c8f6a9ba0063af2ee4` |
+| without_added_notes: 100011 inputs, 98056 with a result | `368a7647ffdb27442d581333ad1ddc09b3ac38c226101cd6acb47c39d7d1e8bd` | `368a7647ffdb27442d581333ad1ddc09b3ac38c226101cd6acb47c39d7d1e8bd` |
+| bib url ids: 100010 inputs, 12091 with a result | `e8ef8452afd291a9822c82c91b3cba836c3e2202a29c8f185f4f148b354b0c4e` | `e8ef8452afd291a9822c82c91b3cba836c3e2202a29c8f185f4f148b354b0c4e` |
+| cache path: 100008 inputs, 35644 with a result | `d07966beb87d6a69b9d848aaf6dd5a0f37210c21c49a616242aa3dfa8d735778` | `d07966beb87d6a69b9d848aaf6dd5a0f37210c21c49a616242aa3dfa8d735778` |
+| downloads name: 100702 inputs, 89625 with a result | `d0f5aa712595ea3a40e3eac13427ce6e23da239cd756ff2cec815f21d0933066` | `d0f5aa712595ea3a40e3eac13427ce6e23da239cd756ff2cec815f21d0933066` |
+| venue_type: 100726 inputs, 100726 with a result | `874abe63a89d77f4cccdaafa9c964a09fc2ce035df77c324d1a5950cc368efba` | `874abe63a89d77f4cccdaafa9c964a09fc2ce035df77c324d1a5950cc368efba` |
+| load_bib: 41019 inputs, 20675 with a result | `c6bc2e10b18d4ab22016f957b0cd439a5780ff919e7aec5c116d2a2b46de9fb6` | `c6bc2e10b18d4ab22016f957b0cd439a5780ff919e7aec5c116d2a2b46de9fb6` |
+| Net.key: 100007 inputs, 91874 with a result | `7ea7c47e3b3b24dc8b7552287d60a8705b42fdeabe9f36ab4183c2fe2c0dfe80` | `7ea7c47e3b3b24dc8b7552287d60a8705b42fdeabe9f36ab4183c2fe2c0dfe80` |
+| load_compared: 3001 inputs, 3001 with a result | `ef9bfdfbfab71c70009561d5d8487acb15d03c127c9c9eab3bdce474a6d83433` | `ef9bfdfbfab71c70009561d5d8487acb15d03c127c9c9eab3bdce474a6d83433` |
+
+- No call was kept, and no difference was found. Unlike the four scripts above, a line break at the end is treated exactly as before.
+- The PDF folders held small stand-in files under the real names, and the file hash was read from the stand-in. The real PDFs
+  were not hashed again.
+- The replies of OpenAlex and arXiv were made up inside the test. No request left the machine, so real replies were not tested.
+- Four of the 12 damaged sets also damage the comparison table. Such a run can stop early with the same error in both versions,
+  so that table was checked alone on 3,000 more damaged copies (`load_compared`).
+- arXiv ids that contain non-English letters were not tested in version notes; no real id has them.
+
+## What engineering depends on in integrate.py
+
+`scripts/experiments/citations.py` loads the whole file by its path and uses exactly three names: `countable`, `norm_key` and
+`review_order`. It stops if one is missing. So the path, these three names, their arguments and their results must stay the same, and
+the file must still load by itself, with only the standard library and without running anything. The tests
+`governance.r6_citations_*` and `evidence.r8_sources_equivalence` use the same three names through `citations.py`, and
+`tools/evidence/sources/rule-v1.json` holds a copy of the rule as data, which must keep giving the same answer. Of the 19 regex calls,
+only one is inside these names: line 27, in `review_order`. The other 18 serve the red-team views and the bibliography keys, which
+engineering does not use. Any edit, even a comment, changes the file's sha256, which `citations.py` writes into its report as
+`rule_sha256`; no test we found fixes that value. Within research, `build_sources.py` also uses `load_reviews`, `countable` and
+`norm_key`, and `test_integrate_redteam.py` uses `link_problems`, `shared_authors` and `redteam_side`.
 
 ## What remains
 
-1. `build_sources.py` (28 calls), when no other agent uses it.
-2. `integrate.py` (19 calls), after engineering agrees, because `citations.py` reads it.
-3. The named preset for the governance and docs checks (engineering), then the wording in `CLAUDE.md`.
-4. The `docs/pdf` fallback in `citations.py` that RP-325 names is engineering's (MG-3453); not checked here.
+1. `integrate.py` (19 calls), after engineering agrees to the section above.
+2. The named preset for the governance and docs checks (engineering), then the wording in `CLAUDE.md`.
+3. The `docs/pdf` fallback in `citations.py` that RP-325 names is engineering's (MG-3453); not checked here.
 
 ## How it was counted
 

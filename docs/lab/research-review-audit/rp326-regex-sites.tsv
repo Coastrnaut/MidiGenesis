@@ -215,34 +215,34 @@ docs/lab/paper/exp/x8_analyze.py	240	re.findall	keep	frozen: its bytes are cited
 docs/lab/paper/exp/x8_analyze.py	457	re.findall	keep	frozen: its bytes are cited or protected
 docs/lab/paper/exp/x8_analyze.py	458	re.findall	keep	frozen: its bytes are cited or protected
 docs/lab/paper/exp/x8_run.py	111	re.findall	keep	frozen: its bytes are cited or protected
-docs/lab/paper/tools/build_sources.py	64	re.compile	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	77	re.search	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	83	re.sub	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	104	re.sub	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	136	re.finditer	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	137	re.findall	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	154	re.sub	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	155	re.findall	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	156	re.findall	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	157	re.search	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	297	re.search	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	335	re.sub	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	336	re.sub	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	341	re.sub	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	400	re.findall	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	425	re.search	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	425	re.search	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	428	re.search	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	430	re.search	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	433	re.search	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	614	re.search	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	618	re.sub	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	638	saved pattern .match	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	640	re.match	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	653	re.search	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	653	re.escape	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	657	re.search	replace	live tool; other agents were using it, so not edited here
-docs/lab/paper/tools/build_sources.py	657	re.escape	replace	live tool; other agents were using it, so not edited here
+docs/lab/paper/tools/build_sources.py	64	re.compile	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	77	re.search	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	83	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	104	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	136	re.finditer	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	137	re.findall	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	154	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	155	re.findall	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	156	re.findall	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	157	re.search	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	297	re.search	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	335	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	336	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	341	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	400	re.findall	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	425	re.search	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	425	re.search	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	428	re.search	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	430	re.search	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	433	re.search	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	614	re.search	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	618	re.sub	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	638	saved pattern .match	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	640	re.match	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	653	re.search	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	653	re.escape	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	657	re.search	replaced	plain string code; same output shown (RP-326)
+docs/lab/paper/tools/build_sources.py	657	re.escape	replaced	plain string code; same output shown (RP-326)
 docs/lab/paper/tools/citation_health.py	56	re.sub	replaced	plain string code; same output shown (RP-326)
 docs/lab/paper/tools/citation_health.py	67	re.sub	replaced	plain string code; same output shown (RP-326)
 docs/lab/paper/tools/citation_health.py	68	re.sub	replaced	plain string code; same output shown (RP-326)
