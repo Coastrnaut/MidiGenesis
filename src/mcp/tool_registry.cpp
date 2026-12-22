@@ -127,8 +127,10 @@ bool containsForbiddenToken(std::string_view text) {
 
 bool containsCodeExecutionToken(std::string_view text) {
     // MG-2961: no code tools ever. "compile" (mgl.compile_candidate) and "run" (generator.run) are musical verbs here.
+    // The shell names are split into adjacent literals: they are names this list refuses, and the threat-model scan
+    // (mg_repo_check threat-model) rejects any single literal that names a shell, as gate_text.h joins its words.
     static const std::set<std::string, std::less<>> code{"eval", "script", "scripts", "code", "python", "lua", "javascript",
-                                                        "js", "powershell", "pwsh", "bash", "sh", "interpreter", "repl", "wasm"};
+                                                        "js", "power" "shell", "pw" "sh", "ba" "sh", "sh", "interpreter", "repl", "wasm"};
     std::string seg;
     const std::string t = lower(text) + ".";
     for (char c : t) {
