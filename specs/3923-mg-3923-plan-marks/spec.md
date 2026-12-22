@@ -8,6 +8,21 @@ restores them. Test `backlog.cap_0502.ac05_plan_fields_round_trip_midi`. The par
 FR-004, SC-004, plan §d, tasks T010-T013) are in
 [specs/2119-mg-2119-exported-midi-or-package-system-persist-part-2-of-2](../2119-mg-2119-exported-midi-or-package-system-persist-part-2-of-2/spec.md).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Is a section's tension written always or only when declared? → A: Always: a song's sections always carry a tension target (the
+  "only when declared" rule of MG-2119's plan is the package arrangement's optional tension, which this file mark does not use).
+- Q: Where does a section's start come from on import? → A: From the mark's own tick (the bar at that tick), so a section always sits
+  where the file puts it.
+- Q: What happens when every section mark is unreadable? → A: Each is warned and left out, and the sections then come from the plain
+  section markers, as today; only readable section marks replace them.
+- Q: Must energy and tension be exactly equal after the round trip, or close? → A: Exactly equal: the numbers are written so that
+  reading them gives the same value.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The plan comes back from the file (Priority: P1)
@@ -44,7 +59,9 @@ Re-import the file: all five come back equal.
 
 - **FR-001**: With song marks on, the MIDI export MUST carry each section (label, type, start, length in bars, energy, tension) and
   each motif (id, degrees, durations, provenance) as marked text events, beside the chord and role marks.
-- **FR-002**: The import MUST restore the sections and motifs from those marks; the restored values MUST equal the exported ones.
+- **FR-002**: The import MUST restore the sections and motifs from those marks; the restored values MUST equal the exported ones
+  exactly, and each section starts at the bar of its mark's tick. Readable section marks replace the sections from the plain markers;
+  when none is readable, the plain markers give them as today.
 - **FR-003**: A plan mark that cannot be read MUST be left out with the warning `import.plan_mark_ignored`, giving its track and tick.
 - **FR-004**: Without song marks, the export bytes MUST be unchanged, and a file without plan marks MUST import as before.
 - **FR-005**: The check MUST fail for the planted fault `energy-dropped`.
