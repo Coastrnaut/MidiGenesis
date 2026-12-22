@@ -4168,7 +4168,9 @@ midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi
   the line format of the 26-track songs, MG-3545). The format comes from the extension unless `--format` is given.
 - `--journal` adds the old studio's recovery journal (`recovery.mgj`): its last complete snapshot becomes the draft
   branch `recovered-journal` next to the imported project (compare and decide; nothing is merged). A journal alone
-  becomes the main version.
+  becomes the main version. A journal that holds no complete snapshot gives, beside a project, one warning
+  (`<file>: the journal holds no complete snapshot; only the project was imported`) and only the project is imported;
+  alone it is refused with exit 5 (MG-4054, `specs/4054-mg-4054-import-continues-without-journal/contracts/import-journal.md`).
 - DIR must be new or empty. Every source is read and checked first; if anything fails, whatever the import created is
   removed. Source files are never changed.
 - The imported version holds exactly the score the legacy reader produces (same content hash), keeps locks, and
