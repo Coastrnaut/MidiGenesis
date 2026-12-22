@@ -8,15 +8,22 @@
 // (Alt+L) only reads the entry's version and emits auditionRequested(revision). With no stored candidates the panel
 // offers "Generate candidates for the selection" (Alt+G), which emits generationRequested for the current selection
 // (0, 0 = the whole song); the host starts generation (consent and providers stay with the host).
+// MG-3853: "Choose unlike candidates" (Alt+I) runs the MG-2012 diverse archive over the shown rows in the shown order
+// with the similarity limit (Alt+Y, 0.80 by default) and lists every row: kept members with place, branch and highest
+// similarity to another member, left-out rows with their reason and code (similar, not_draft, content). "Open as draft"
+// (Alt+W) re-reads a kept member's draft branch and emits draftOpenRequested(branch); the host switches the studio to it.
+// Choosing and opening write nothing.
 #include <QString>
 #include <QStringList>
 #include <vector>
 #include <QWidget>
 
 #include "midigenesis/orchestration/autonomy_select.h"
+#include "midigenesis/orchestration/candidate_archive.h"
 #include "midigenesis/orchestration/candidate_browser.h"
 
 class QComboBox;
+class QDoubleSpinBox;
 class QLabel;
 class QPushButton;
 class QTableWidget;
@@ -45,11 +52,21 @@ public:
     // MG-1456 empty state: the selection a generation request names (no tracks and 0, 0 = the whole song).
     void setSelection(const QStringList& tracks, int fromBar, int toBar);
     bool generateForSelection();  // false when candidates exist (the action is not offered then)
+    // MG-3853 unlike-candidates view. chooseUnlike uses the limit box; chooseUnlike(limit) is the same with a given limit
+    // (any number; outside 0..1 it is refused with archive.options and the table is kept).
+    bool chooseUnlike();
+    bool chooseUnlike(double limit);
+    int unlikeRowCount() const;
+    QString unlikeRowText(int row) const;  // the row's accessible text
+    QString unlikeCell(int row, int column) const;
+    bool selectUnlikeRow(int row);
+    bool openUnlikeAsDraft(int row);  // false (reason and code in the status) for a left-out row or a moved branch
 
 signals:
     void candidateChosen(const QString& recordHash);
     void auditionRequested(const QString& revision);
     void generationRequested(const QStringList& tracks, int fromBar, int toBar);
+    void draftOpenRequested(const QString& branch);  // MG-3853
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
@@ -80,6 +97,13 @@ private:
     QStringList archiveRevisions_, archiveTexts_;
     std::vector<bool> archiveReadable_;
     QStringList selTracks_;
+    void updateOpenDraft();
+    QPushButton* chooseUnlike_ = nullptr;     // MG-3853
+    QDoubleSpinBox* unlikeLimit_ = nullptr;
+    QTableWidget* unlike_ = nullptr;
+    QPushButton* openDraft_ = nullptr;
+    orch::DiverseArchive unlikeArchive_;
+    std::vector<orch::ArchiveViewRow> unlikeRows_;
     int selFrom_ = 0, selTo_ = 0;
 };
 

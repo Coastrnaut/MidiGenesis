@@ -1,7 +1,7 @@
 # MG-102 / MG-860 (R6-285): generate projects with several presets, export MusicXML, validate every score against the
 # vendored MusicXML 4.0 XSD with mg_musicxml_xsd (libxml2, offline), and check that invalid documents are rejected with
 # the offending element named (a copy of the first export with a planted element, and the committed planted fixture).
-# Inputs: -DEXE=<midigenesis> -DXSD=<xsd dir> -DVALIDATOR=<mg_musicxml_xsd> -DWORK=<scratch dir>
+# Inputs: -DEXE=<midigenesis> -DXSD=<xsd dir> -DVALIDATOR=<mg_musicxml_xsd> -DWORK=<scratch dir> [-DMG2319_RUNNER=<mg_core_tests>]
 #     or: -DSKIP_REASON=<why libxml2 is unavailable>: prints the reason and exits 77 (CTest SKIP_RETURN_CODE), never a pass.
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 if(DEFINED SKIP_REASON)
@@ -51,6 +51,25 @@ foreach(_needle "<sound tempo=\"120\"/>" "<offset sound=\"yes\">" "<attributes><
   endif()
 endforeach()
 list(APPEND _files ${_x})
+# MG-2319: the planted scores with performed onsets (note attack), legato text and the proof song, written by the check
+# program when -DMG2319_RUNNER=<mg_core_tests> is given.
+if(DEFINED MG2319_RUNNER)
+  execute_process(COMMAND "${MG2319_RUNNER}" mg2319_musicxml_part1_check write-scores "${WORK}"
+                  RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+  if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "writing the MG-2319 planted scores failed (${rc}): ${out}${err}")
+  endif()
+  foreach(_s mg2319_performed mg2319_legato mg2319_proof)
+    list(APPEND _files "${WORK}/${_s}.musicxml")
+  endforeach()
+  file(READ "${WORK}/mg2319_performed.musicxml" _px)
+  file(READ "${WORK}/mg2319_legato.musicxml" _lx)
+  string(FIND "${_px}" "<note attack=\"" _a)
+  string(FIND "${_lx}" "<words>legato</words>" _w)
+  if(_a EQUAL -1 OR _w EQUAL -1)
+    message(FATAL_ERROR "the MG-2319 planted scores lack the attack offset or the legato text")
+  endif()
+endif()
 # MG-1269 / MG-1266: the drum tracks of the presets are written as percussion parts (<unpitched> notes) and the
 # velocities as dynamics marks, so the schema check below covers both.
 foreach(_needle "<unpitched>" "<dynamics>")

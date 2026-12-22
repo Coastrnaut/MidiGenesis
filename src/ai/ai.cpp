@@ -324,7 +324,11 @@ Result<SongPlan> requestPlan(PlanProvider& provider, const std::string& prompt, 
         if (!lastError.empty()) user += "\n\nYour previous reply was rejected (" + lastError + ")." + (lastHint.empty() ? "" : " " + lastHint) + " Reply with valid JSON only.";
         auto resp = provider.complete(system, user);
         lastHint.clear();
-        if (!resp.ok) { lastError = "provider error: " + resp.error; rep.failures.push_back(lastError); continue; }
+        if (!resp.ok) {
+            // MG-2570: the call may already have been processed and charged; it is never sent again by itself.
+            rep.failures.push_back("provider error (not resent): " + resp.error);
+            return Result<SongPlan>::fail("plan.retries_exhausted", "provider call failed and was not resent: " + resp.error);
+        }
         auto plan = planFromText(resp.text);
         if (!plan) {
             lastError = plan.error().message;

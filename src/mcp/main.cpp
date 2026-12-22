@@ -22,6 +22,7 @@
 #endif
 #include <windows.h>
 #else
+#include <csignal>
 #include <unistd.h>
 #endif
 #if defined(__APPLE__)
@@ -195,6 +196,10 @@ int main(int argc, char** argv) {
 #ifdef _WIN32
     (void)_setmode(_fileno(stdin), _O_BINARY);
     (void)_setmode(_fileno(stdout), _O_BINARY);
+#else
+    // MG-1953: a client that closed our stdout must end the server cleanly (exit 0 on the failed write below), not kill
+    // it with SIGPIPE; Windows reports the closed pipe as a write error already.
+    (void)std::signal(SIGPIPE, SIG_IGN);
 #endif
     auto workspace = mcp::WorkspaceSessions::create(workspaceConfig);
     if (!workspace.ok()) {

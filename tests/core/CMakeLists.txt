@@ -186,6 +186,48 @@ mg_apply_flags(mg2589_theme_recurrence_split_check)
 add_test(NAME backlog.r8_316.ac01 COMMAND mg_core_tests mg2589_theme_recurrence_split_check)
 set_tests_properties(backlog.r8_316.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2589_theme_recurrence_split_check: OK" TIMEOUT 300)
 
+# MG-2310 (backlog.r8_037.ac01, extends MG-086): lab rank with a genre weight profile warns for each candidate whose song
+# records another GENRE (summary lines only; ranking unchanged; synthetic songs; Qt-free).
+mg_test_program(mg_core_tests mg2310_rank_genre_check core_standalone/mg2310_rank_genre_check.cpp)
+target_link_libraries(mg2310_rank_genre_check PRIVATE mg_core)
+mg_apply_flags(mg2310_rank_genre_check)
+add_test(NAME backlog.r8_037.ac01 COMMAND mg_core_tests mg2310_rank_genre_check ac01)
+set_tests_properties(backlog.r8_037.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2310_rank_genre_check ac01: OK" TIMEOUT 300)
+
+# MG-2313 (backlog.r8_040.ac01, ac02, extends MG-092): the per-track render report names silent and clipped tracks, and a
+# labelled loudness-matched A/B lowers the louder render (synthetic fixtures, no listening claim; Qt-free).
+mg_test_program(mg_core_tests mg2313_audio_eval_check core_standalone/mg2313_audio_eval_check.cpp)
+target_link_libraries(mg2313_audio_eval_check PRIVATE mg_core)
+mg_apply_flags(mg2313_audio_eval_check)
+foreach(_mg_case IN ITEMS ac01 ac02)
+    add_test(NAME backlog.r8_040.${_mg_case} COMMAND mg_core_tests mg2313_audio_eval_check ${_mg_case})
+    set_tests_properties(backlog.r8_040.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2313_audio_eval_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+
+# MG-2719 (backlog.r8_446.ac01 to ac03, extends MG-766): a regenerated span gets its place in the form and a span
+# ending on a named section boundary is shaped by the MG-766 step (Qt-free); the held-out guard covers the new step.
+mg_test_program(mg_core_tests mg2719_regen_form_check core_standalone/mg2719_regen_form_check.cpp)
+target_link_libraries(mg2719_regen_form_check PRIVATE mg_core)
+mg_apply_flags(mg2719_regen_form_check)
+foreach(_mg_case IN ITEMS ac01 ac02)
+    add_test(NAME backlog.r8_446.${_mg_case} COMMAND mg_core_tests mg2719_regen_form_check ${_mg_case})
+    set_tests_properties(backlog.r8_446.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2719_regen_form_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+add_test(NAME backlog.r8_446.ac03
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_446_ac03"
+                 -P "${PROJECT_SOURCE_DIR}/tests/r6/boundary_transitions/mg2719_heldout_adjacent.cmake")
+set_tests_properties(backlog.r8_446.ac03 PROPERTIES TIMEOUT 120)  # cmake -P: the exit code decides
+
+# MG-2469 (backlog.r8_196.ac01 to ac03, extends MG-371): a stale palette list is refused, a late result after a cancel
+# changes no branch head and keeps committed notes, and it is kept as a candidate and listed as late (Qt-free).
+mg_test_program(mg_core_tests mg2469_cancel_late_check core_standalone/mg2469_cancel_late_check.cpp)
+target_link_libraries(mg2469_cancel_late_check PRIVATE mg_core)
+mg_apply_flags(mg2469_cancel_late_check)
+foreach(_mg_case IN ITEMS ac01 ac02 ac03)
+    add_test(NAME backlog.r8_196.${_mg_case} COMMAND mg_core_tests mg2469_cancel_late_check ${_mg_case})
+    set_tests_properties(backlog.r8_196.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2469_cancel_late_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+
 # MG-3831 (backlog.r8_316.ac02 to ac06): theme and hook recurrence read from the notes, the hook marked by hand and the
 # outcome for an untagged import (Qt-free). One case per acceptance point.
 mg_test_program(mg_core_tests hook_recurrence_check core_standalone/hook_recurrence_check.cpp)
@@ -620,6 +662,13 @@ mg_test_stamp_command(core.mcp_standalone _mg_stamped_cmd mg_core_tests mcp_core
 add_test(NAME core.mcp_standalone COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.mcp_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_check: OK")
 
+# MG-3852: the chosen context section reaches the library from part alternatives, the variant engine and generator.apply.
+mg_test_program(mg_core_tests context_section_routes_check core_standalone/context_section_routes_check.cpp)
+target_link_libraries(context_section_routes_check PRIVATE mg_core mg_mcp)
+mg_apply_flags(context_section_routes_check)
+add_test(NAME core.context_section_routes COMMAND mg_core_tests context_section_routes_check)
+set_tests_properties(core.context_section_routes PROPERTIES PASS_REGULAR_EXPRESSION "context_section_routes_check: OK" TIMEOUT 300)
+
 # MG-622: Qt-free anti-gaming melody guards (core table, measures, guarded ranking, evolve tools; every preset incl. core-only).
 mg_test_program(mg_core_tests melody_guards_check core_standalone/melody_guards_check.cpp)
 target_link_libraries(melody_guards_check PRIVATE mg_mcp)
@@ -930,6 +979,13 @@ endforeach()
 # MG-1034: one family declaration, each case its own test and TEMP folder (tests/cmake/MidiGenesisParamTests.cmake).
 mg_param_tests(FAMILY album_checks NAME core.r6_album_@CASE@ CASES palette arc_shuffle dup_screen
     COMMAND mg_core_tests album_@CASE@_check "${MG_FIXTURE_DIR}" PASS_REGULAR_EXPRESSION "album_@CASE@_check: OK")
+# MG-2667: graded timbre consistency against the palette and the false positive rate on unrelated in-palette tracks
+# (planted compositions); every preset incl. core-only.
+mg_test_program(mg_core_tests album_timbre_check "${PROJECT_SOURCE_DIR}/tests/album/checks/album_timbre_check.cpp")
+target_link_libraries(album_timbre_check PRIVATE mg_core)
+mg_apply_flags(album_timbre_check)
+add_test(NAME core.album_timbre_consistency COMMAND mg_core_tests album_timbre_check)
+set_tests_properties(core.album_timbre_consistency PROPERTIES PASS_REGULAR_EXPRESSION "album_timbre_check: OK")
 # MG-759: song-to-song key, tempo and seam relations of an album (declared relations checked against the notes-only
 # key and the realised tempo; album seams on the joined 4-bar windows equal the frozen MG-756 section-seam values).
 foreach(_albumrel album_relations_check album_seams_check)
@@ -1765,6 +1821,13 @@ add_test(NAME core.r6_album_motif_map COMMAND mg_core_tests album_motif_map_chec
 add_test(NAME core.r6_album_motif_chance COMMAND mg_core_tests album_motif_chance_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.r6_album_motif_map PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_map_check: OK" TIMEOUT 600)
 set_tests_properties(core.r6_album_motif_chance PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_chance_check: OK" TIMEOUT 600)
+# MG-2674 (extends MG-703): exact planted sites, exact/transposed/no recurrence, expected count and band from the per-song
+# rates, whole artifact identical on repeat. Synthetic songs; every preset incl. core-only.
+mg_test_program(mg_core_tests album_motif_exact_check "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_motif/album_motif_exact_check.cpp")
+target_link_libraries(album_motif_exact_check PRIVATE mg_core)
+mg_apply_flags(album_motif_exact_check)
+add_test(NAME core.album_motif_map_exact_sites COMMAND mg_core_tests album_motif_exact_check)
+set_tests_properties(core.album_motif_map_exact_sites PROPERTIES PASS_REGULAR_EXPRESSION "album_motif_exact_check: OK" TIMEOUT 600)
 # MG-746: album near-duplicate guard with intended-reuse exemption (planted transposed, re-rhythmed,
 # re-voiced and transplanted copies flagged on the right pair and span; unplanted frozen songs clear; declared bible
 # motif uses masked). Frozen plan item 004 songs; every preset incl. core-only.
@@ -2344,6 +2407,52 @@ target_link_libraries(infill_controls_check PRIVATE mg_core)
 mg_apply_flags(infill_controls_check)
 add_test(NAME backlog.cap_0162.ac02_infill_honours_controls COMMAND mg_core_tests infill_controls_check)
 set_tests_properties(backlog.cap_0162.ac02_infill_honours_controls PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "infill_controls_check: OK")
+# MG-2319 (extends MG-102, backlog.r8_046.ac01..ac05): MusicXML export part 1: interchange level in the export report,
+# performed onsets as note attack offsets, legato as expression text, `ws reimport` of an edited score, and the proof of
+# percussion, later tempo and key, doubled pitches and per-member chord lengths (Qt-free).
+mg_test_program(mg_core_tests mg2319_musicxml_part1_check core_standalone/mg2319_musicxml_part1_check.cpp)
+target_link_libraries(mg2319_musicxml_part1_check PRIVATE mg_core)
+mg_apply_flags(mg2319_musicxml_part1_check)
+foreach(_mg2319_ac 1 2 3 4 5)
+  add_test(NAME backlog.r8_046.ac0${_mg2319_ac} COMMAND mg_core_tests mg2319_musicxml_part1_check ac${_mg2319_ac})
+  set_tests_properties(backlog.r8_046.ac0${_mg2319_ac} PROPERTIES TIMEOUT 300
+      PASS_REGULAR_EXPRESSION "mg2319_musicxml_part1_check ac${_mg2319_ac}: OK")
+endforeach()
+# MG-2320 (extends MG-102, backlog.r8_047.ac01..ac04): proof of the MusicXML export part 2: the AI provenance mark in the
+# identification block (score and package, read back), dynamics from velocities, stored chords as chord symbols (Qt-free).
+mg_test_program(mg_core_tests mg2320_musicxml_part2_check core_standalone/mg2320_musicxml_part2_check.cpp)
+target_link_libraries(mg2320_musicxml_part2_check PRIVATE mg_core)
+mg_apply_flags(mg2320_musicxml_part2_check)
+foreach(_mg2320_ac 1 2 3 4)
+  add_test(NAME backlog.r8_047.ac0${_mg2320_ac} COMMAND mg_core_tests mg2320_musicxml_part2_check ac${_mg2320_ac})
+  set_tests_properties(backlog.r8_047.ac0${_mg2320_ac} PROPERTIES TIMEOUT 300
+      PASS_REGULAR_EXPRESSION "mg2320_musicxml_part2_check ac${_mg2320_ac}: OK")
+endforeach()
+# MG-2991 (backlog.cap_export_roundtrip_report.ac01): the round-trip report of an export: losses listed, the intent kept in the
+# score and the MIDI file, a score without performed onsets or dynamics rejected, legato read back (Qt-free).
+mg_test_program(mg_core_tests mg2991_roundtrip_report_check core_standalone/mg2991_roundtrip_report_check.cpp)
+target_link_libraries(mg2991_roundtrip_report_check PRIVATE mg_core)
+mg_apply_flags(mg2991_roundtrip_report_check)
+add_test(NAME backlog.cap_export_roundtrip_report.ac01 COMMAND mg_core_tests mg2991_roundtrip_report_check ac1)
+set_tests_properties(backlog.cap_export_roundtrip_report.ac01 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "mg2991_roundtrip_report_check ac1: OK")
+# MG-2614 (extends MG-648, backlog.r8_341.ac01..ac05): the export fidelity report, part 2: every written format read back and
+# counted, dynamics in the score, a complete drop report, the diagnosis in the bundle, overlaps and integer loss counts.
+mg_test_program(mg_core_tests mg2614_fidelity_check core_standalone/mg2614_fidelity_check.cpp)
+target_link_libraries(mg2614_fidelity_check PRIVATE mg_core)
+mg_apply_flags(mg2614_fidelity_check)
+foreach(_mg2614_ac 1 2 3 4 5)
+  add_test(NAME backlog.r8_341.ac0${_mg2614_ac} COMMAND mg_core_tests mg2614_fidelity_check ac${_mg2614_ac})
+  set_tests_properties(backlog.r8_341.ac0${_mg2614_ac} PROPERTIES TIMEOUT 300
+      PASS_REGULAR_EXPRESSION "mg2614_fidelity_check ac${_mg2614_ac}: OK")
+endforeach()
+# MG-3080 (review RR19-0014, backlog.rr19_0014.ac01): the cost block of `studio audit export` against a hand-written
+# answer key; unpriced calls bounded only by a reservation ceiling, no cost per approval at zero approvals, no saving.
+mg_test_program(mg_core_tests mg3080_audit_cost_check core_standalone/mg3080_audit_cost_check.cpp)
+target_link_libraries(mg3080_audit_cost_check PRIVATE mg_core)
+mg_apply_flags(mg3080_audit_cost_check)
+add_test(NAME backlog.rr19_0014.ac01 COMMAND mg_core_tests mg3080_audit_cost_check ac1)
+set_tests_properties(backlog.rr19_0014.ac01 PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check ac1: OK")
 # MG-1412 (CAP-0112 AC-7): a conflict names its token and gives one repair that validates in place; the later place
 # changes, the first stays (seven conflict kinds, seed variants of the four new kinds).
 mg_test_program(mg_core_tests mgl_conflict_repair_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/mgl_conflict_repair_check.cpp")

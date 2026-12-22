@@ -738,8 +738,8 @@ class api:
     """api.<command>(client, *words, <params>, **host options) -> Result; see Client.call."""
 
     @staticmethod
-    def adherence(client, *words, branch: str = None, brief: str = None, findings: bool = None, plan: str = None,
-                  **host) -> Result:
+    def adherence(client, *words, baseline: bool = None, branch: str = None, brief: str = None, findings: bool = None,
+                  plan: str = None, **host) -> Result:
         return client.call("adherence", *words, **given(locals()))
 
     @staticmethod
@@ -749,7 +749,8 @@ class api:
         return client.call("album add-track", *words, **given(locals()))
 
     @staticmethod
-    def album_arc(client, *words, album: str = None, order_profile: str = None, **host) -> Result:
+    def album_arc(client, *words, album: str = None, order_profile: str = None, suggest_order: bool = None,
+                  **host) -> Result:
         return client.call("album arc", *words, **given(locals()))
 
     @staticmethod
@@ -825,6 +826,10 @@ class api:
         return client.call("album stage", *words, **given(locals()))
 
     @staticmethod
+    def album_timbre(client, *words, album: str = None, **host) -> Result:
+        return client.call("album timbre", *words, **given(locals()))
+
+    @staticmethod
     def album_transition(client, *words, album: str = None, from_: str = None, gap: str = None, head: str = None,
                          out: str = None, overwrite: bool = None, tail: str = None, wav: bool = None, **host) -> Result:
         return client.call("album transition", *words, **given(locals()))
@@ -864,7 +869,7 @@ class api:
 
     @staticmethod
     def audit_export(client, *words, audit: str = None, out: str = None, overwrite: bool = None, prices: list = None,
-                     **host) -> Result:
+                     reservations: list = None, **host) -> Result:
         return client.call("audit export", *words, **given(locals()))
 
     @staticmethod
@@ -1322,8 +1327,9 @@ class api:
         return client.call("part add", *words, **given(locals()))
 
     @staticmethod
-    def part_alternatives(client, *words, end_bar: str = None, engine: str = None, n: str = None, start_bar: str = None,
-                          track: str = None, **host) -> Result:
+    def part_alternatives(client, *words, context: bool = None, context_section: str = None, end_bar: str = None,
+                          engine: str = None, n: str = None, start_bar: str = None, track: str = None,
+                          **host) -> Result:
         return client.call("part alternatives", *words, **given(locals()))
 
     @staticmethod
@@ -1418,7 +1424,8 @@ class api:
         return client.call("range variants", *words, **given(locals()))
 
     @staticmethod
-    def replay(client, *words, branch: str = None, transcript: str = None, **host) -> Result:
+    def replay(client, *words, branch: str = None, require_build: bool = None, transcript: str = None,
+               **host) -> Result:
         return client.call("replay", *words, **given(locals()))
 
     @staticmethod
@@ -1662,8 +1669,8 @@ class api:
 
     @staticmethod
     def validity_metamorphic(client, *words, branch: str = None, cases: str = None, component: str = None,
-                             metrics: str = None, out: str = None, overwrite: bool = None, relation: str = None,
-                             **host) -> Result:
+                             max_seconds: str = None, metrics: str = None, out: str = None, overwrite: bool = None,
+                             relation: str = None, **host) -> Result:
         return client.call("validity metamorphic", *words, **given(locals()))
 
     @staticmethod

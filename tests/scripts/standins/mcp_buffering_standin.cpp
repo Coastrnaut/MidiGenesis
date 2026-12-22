@@ -16,6 +16,8 @@
 //   relay-hang       as relay, but keeps running 25 s after stdin closes
 //   relay-noise      as relay, but prints one JSON-RPC notification on stdout after stdin closes
 //   relay-write      as relay, but writes planted.txt into the folder named by --root after stdin closes
+//   closed-stdout-hang  answers each request at once, but when a reply cannot be written (the client closed stdout)
+//                    keeps running 25 s instead of exiting (MG-1953 planted case of mcp_closed_stdout_check)
 // Usage: mg_core_tests mcp_buffering_standin [server arguments...]
 #include "files.h"
 #include "json_canon.h"
@@ -35,6 +37,8 @@
 #ifdef _WIN32
 #include <fcntl.h>
 #include <io.h>
+#else
+#include <csignal>
 #endif
 
 namespace {
@@ -102,6 +106,26 @@ bool readLine(std::string& line) {
         line.pop_back();
     }
     return true;
+}
+
+// MG-1953: the planted server that does not notice a closed stdout (it keeps running after a failed write).
+int closedStdoutHang() {
+#ifndef _WIN32
+    (void)std::signal(SIGPIPE, SIG_IGN);
+#endif
+    std::string line;
+    while (readLine(line)) {
+        const Request r = parseRequest(line);
+        if (!r.hasId) {
+            continue;
+        }
+        emit(fakeReply(r, false, false));
+        if (std::ferror(stdout)) {
+            std::this_thread::sleep_for(std::chrono::seconds(25));
+            return 0;
+        }
+    }
+    return 0;
 }
 
 int fakeServer(const std::string& mode) {
@@ -221,6 +245,9 @@ MG_TEST_MAIN_ARGS(mcp_buffering_standin, int argc, char** argv) {
     const std::string mode = env ? env : "eof";
     if (mode.rfind("relay", 0) == 0) {
         return relayServer(args, mode);
+    }
+    if (mode == "closed-stdout-hang") {
+        return closedStdoutHang();
     }
     return fakeServer(mode);
 }

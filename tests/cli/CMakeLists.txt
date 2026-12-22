@@ -30,6 +30,7 @@ endif()
 add_test(NAME export.musicxml_xsd
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0"
             "${_mg860_validator_arg}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd"
+            "-DMG2319_RUNNER=$<TARGET_FILE:mg_core_tests>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
 set_tests_properties(export.musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK" SKIP_RETURN_CODE 77 TIMEOUT 300)
 # MG-2246: chord symbols in the score; with the schema check when the validator is built.
@@ -106,6 +107,11 @@ add_test(NAME cli.batch_clean COMMAND ${CMAKE_COMMAND} -E rm -rf "${MG_CLI_OUT}/
 set_tests_properties(cli.batch_clean PROPERTIES FIXTURES_SETUP cli_batch_dir)
 add_test(NAME cli.batch COMMAND midigenesis batch "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/cli_batch.json" --dir "${MG_CLI_OUT}/batch")
 set_tests_properties(cli.batch PROPERTIES FIXTURES_REQUIRED cli_batch_dir)
+# MG-2973: batch items with "av": true also write the MG-131 audiovisual package; other bundles unchanged; a refused
+# package fails its item (cmake -P on midigenesis batch; judged by exit code).
+add_test(NAME cli.mg2973_batch_av COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2973_batch_av"
+         -P "${PROJECT_SOURCE_DIR}/tests/cli/mg2973_batch_av.cmake")
+set_tests_properties(cli.mg2973_batch_av PROPERTIES TIMEOUT 600)
 # cli.bad_preset and cli.missing_file: exact exit codes, tests/r6/end_user_paths/end_user_paths.cmake (MG-835).
 set_tests_properties(cli.validate_generated cli.analyze cli.render cli.export PROPERTIES FIXTURES_REQUIRED cli_song)
 set_tests_properties(cli.export PROPERTIES FIXTURES_SETUP cli_bundle)
@@ -614,6 +620,10 @@ set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_so
 # Version note (MG-1266..MG-1268, 2026-12-12): the planted chord of mixed lengths and the doubled pitch are written as
 # further voices (no chord_duration or duplicate_pitch items) and the velocities item is changed ("written as N dynamics
 # marks"), so the golden has 8 items (was 11); regenerated with --write-golden.
+# Version note (MG-2319, MG-2614, 2026-12-21): the report gains the "interchange" block (MG-2319) and the "fidelity" block
+# (MG-2614), and the per-track file's overlap rewrites are items too (2 more items: 10, was 8; the key approximation is
+# reported once, for the full file); sha256
+# d61f68bbaae6aa2fe96f289c65d0e73e4430e70c5c02b9c4ab4e27b3343f8b20 -> b47726f82f432d55e126b789d71f5001c2274e6cf591f626b236ac20d0d4cd2e.
 mg_r7_converted_test(
     NAME cli.r6_export_report
     PROGRAM r6_export_report_check RUNNER mg_core_tests
@@ -624,6 +634,10 @@ mg_r7_converted_test(
     ALLOW_LINKS
     FIXTURES "${MG_FIXTURE_DIR}/r6_export"
     OLD_HARNESS tests/scripts/r6_export_report_check.py)
+# MG-2991 FR-008: `midigenesis export --roundtrip-report` writes roundtrip_report.json and prints its summary.
+add_test(NAME cli.export_roundtrip_report COMMAND mg_core_tests mg2991_roundtrip_report_check cli $<TARGET_FILE:midigenesis>
+         "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${CMAKE_CURRENT_BINARY_DIR}/export_roundtrip_report")
+set_tests_properties(cli.export_roundtrip_report PROPERTIES PASS_REGULAR_EXPRESSION "mg2991_roundtrip_report_check cli: OK" TIMEOUT 300)
 add_test(NAME cli.r6_export_report COMMAND mg_core_tests r6_export_report_check
          $<TARGET_FILE:midigenesis> "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${MG_FIXTURE_DIR}/r6_export/planted.export_report.json"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_export_report")
@@ -939,6 +953,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_migration_note"
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/migration_note.cmake")
     set_tests_properties(cli.r6_compose_empty_folder cli.r6_migration_note PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# MG-2974 (additions to MG-332): the offline chain create..command with --json on the real midigenesis_ws, main
+# unchanged until the explicit merge apply, two planted misuses (exit 2, exit 7); judged by exit code.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.ws.mg2974_offline_chain
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2974_offline_chain"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_mg2974_offline_chain.cmake")
+    set_tests_properties(cli.ws.mg2974_offline_chain PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # MG-3700: compose on a song with a locked bar refuses with ws.service.locked naming the lock and the change, writes
@@ -1436,6 +1459,10 @@ if(TARGET midigenesis_studio_core)
     add_test(NAME cli.r6_audit_export COMMAND mg_core_tests r6_audit_export_check $<TARGET_FILE:midigenesis_studio_core>
              "${PROJECT_SOURCE_DIR}/tests/ai/audit/export.golden.jsonl" "${CMAKE_CURRENT_BINARY_DIR}/r6_audit_export")
     set_tests_properties(cli.r6_audit_export PROPERTIES PASS_REGULAR_EXPRESSION "r6_audit_export_check: OK" TIMEOUT 300)
+    # MG-3080: the shipped host's cost block equals the answer key; bad reservations exit 2 and write nothing.
+    add_test(NAME backlog.rr19_0014.ac01_host COMMAND mg_core_tests mg3080_audit_cost_check host $<TARGET_FILE:midigenesis_studio_core>
+             "${CMAKE_CURRENT_BINARY_DIR}/rr19_0014_host")
+    set_tests_properties(backlog.rr19_0014.ac01_host PROPERTIES PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check host: OK" TIMEOUT 300)
 endif()
 
 # MG-834 (R6-258, RP-178 F5-09): `midigenesis_ws compose --rounds N` runs its rounds on the default song and reports
@@ -1927,6 +1954,22 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/album_arc/r6_studio_album_arc.cmake")
     set_tests_properties(cli.r6_studio_album_arc PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_album_arc: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2673: --suggest-order and a recorded execution with a separate clean rerun.
+    add_test(NAME cli.album_arc_recorded_rerun
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/album_arc"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_arc_recorded_rerun"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/album_arc/album_arc_recorded_rerun.cmake")
+    set_tests_properties(cli.album_arc_recorded_rerun PROPERTIES PASS_REGULAR_EXPRESSION "album_arc_recorded_rerun: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2667: `studio album timbre` statuses, refusals and rerun identity (values: core.album_timbre_consistency).
+    add_test(NAME cli.album_timbre
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/album_arc"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_timbre"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/album_arc/album_timbre.cmake")
+    set_tests_properties(cli.album_timbre PROPERTIES PASS_REGULAR_EXPRESSION "album_timbre: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # MG-703: `studio album motif-map` (mapped with coverage, band and verdict; occurrences with place; no_motifs;
@@ -2053,6 +2096,30 @@ if(TARGET midigenesis_ws)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/auto_log_album_run"
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/auto_log_album_run.cmake")
     set_tests_properties(cli.auto_log_album_run PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2832: a second command reads the first command's exact persisted album (separate processes, a copy of the
+    # project folder, a later run leaves --album T1 unchanged).
+    add_test(NAME cli.auto_album_persisted_handoff
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/auto_album_persisted_handoff"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/auto_album_persisted_handoff.cmake")
+    set_tests_properties(cli.auto_album_persisted_handoff PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2833: reload an album run's log by the run id the project stored (album record, branch list), on a copy of the
+    # project folder and on the original; records and step kinds equal the first read.
+    add_test(NAME cli.auto_log_album_reload
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/auto_log_album_reload"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/auto_log_album_reload.cmake")
+    set_tests_properties(cli.auto_log_album_reload PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2824: an album run leaves `auto log --run 1` byte for byte as it was (JSON and text); the album run has its own
+    # route (--album-run) and the song route stays a song route; the catalogue keeps both selectors.
+    add_test(NAME cli.auto_log_run_compat
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/auto_log_run_compat"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/auto_log_run_compat.cmake")
+    set_tests_properties(cli.auto_log_run_compat PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-765: `studio album sequence` (stored relation plan, profile, nothing_to_order, refusals, album unchanged,
@@ -2289,3 +2356,10 @@ set_tests_properties(cli.presets_unchanged_mg3743 PROPERTIES PASS_REGULAR_EXPRES
 add_test(NAME cli.kick_lock_mg3762 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/kick_lock_mg3762"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/kick_lock.cmake")
 set_tests_properties(cli.kick_lock_mg3762 PROPERTIES PASS_REGULAR_EXPRESSION "kick_lock: OK" TIMEOUT 300)
+# MG-3852: `studio part alternatives --context --context-section N` (the chosen context section, its window, the library's codes).
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_part_context_section
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_part_context_section"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/part/context_section_cli.cmake")
+    set_tests_properties(cli.studio_part_context_section PROPERTIES TIMEOUT 600)  # judged by its exit code (FATAL_ERROR on any failure)
+endif()

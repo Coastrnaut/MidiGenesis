@@ -271,6 +271,7 @@ void addScriptCommands(Registry& r);    // MG-697: run, replay (studio_script.cp
 void addSongCommands(Registry& r);      // MG-696: song create, song status (studio_song.cpp)
 void addValidityCommands(Registry& r);  // MG-722: validity metamorphic|levels|matrix (studio_validity.cpp)
 void addAlbumArcCommand(Registry& r);   // MG-702: album arc (studio_album_arc.cpp)
+void addAlbumTimbreCommand(Registry& r);  // MG-2667: album timbre (studio_album_timbre.cpp)
 void addAlbumMotifMapCommand(Registry& r);  // MG-703: album motif-map (studio_album_motifs.cpp)
 void addAlbumLinksCommand(Registry& r);  // MG-1234: album links (studio_album_links.cpp)
 void addAlbumDuplicatesCommand(Registry& r);  // MG-746: album duplicates (studio_album_duplicates.cpp)

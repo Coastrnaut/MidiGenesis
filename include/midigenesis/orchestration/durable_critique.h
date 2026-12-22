@@ -45,6 +45,17 @@ struct CritiqueCitation {
     bool operator==(const CritiqueCitation&) const = default;
 };
 
+// MG-2301: a bar range the person wrote against the measured norm on purpose. A round whose measured revision changes,
+// adds or removes a note starting in it (judged against the loop's base) is not kept. Contract:
+// specs/2301-mg-2301-extends-mg-067-ai-critic/contracts/critique-exceptions.md.
+struct CritiqueException {
+    int bar = 1;          // first bar, 1-based, >= 1
+    int bars = 1;         // >= 1; bar + bars - 1 <= the song's bars
+    std::string reason;   // 1..200 bytes
+    bool operator==(const CritiqueException&) const = default;
+};
+inline constexpr std::size_t kMaxCritiqueExceptions = 16;
+
 struct CritiqueRoundRecord {
     std::string loop;
     int round = 0;
@@ -62,6 +73,7 @@ struct CritiqueRoundRecord {
     std::string patchHash;      // blob (kind patch): canonical JSON of the MG-202 transaction
     std::string revisionAfter;  // mgl::revisionOf of the version after the round (kept) or before (rolled back)
     std::optional<std::string> candidateBranch, candidateRevision, candidateHash;  // kept rounds only
+    std::vector<CritiqueException> exceptions;  // MG-2301: the loop's exceptions; JSON "exceptions" only when non-empty
     bool operator==(const CritiqueRoundRecord&) const = default;
 };
 
@@ -87,6 +99,7 @@ struct CritiqueLoopConfig {
     ws::Snapshot base;   // the version the loop revises (its branch is never written)
     std::optional<mgl::Document> plan;  // plan for MG-202 transactions; default: the base envelope's plan
     IterationOptions options;           // maxRounds, margin, patience, critic, revision, seed (offline)
+    std::vector<CritiqueException> exceptions;  // MG-2301: 0..16; a resumed loop must pass the recorded ones
 };
 
 class DurableCritiqueLoop {
@@ -95,6 +108,7 @@ public:
     // Runs at most `maxNewRounds` new rounds (resuming after the last record). Errors: orch.critique.loop,
     // orch.critique.options, orch.critique.base (the loop was recorded with another base), orch.critique.stale (the
     // base branch head moved), orch.critique.replay (stored records do not reproduce), ws.service.read_only, ws.*.
+    // MG-2301: invalid exceptions, or exceptions different from the recorded ones on resume: orch.critique.options.
     Result<CritiqueLoopState> run(const CritiqueLoopConfig& config, int maxNewRounds = kMaxIterationRounds,
                                   const std::atomic<bool>* cancel = nullptr);
     Result<CritiqueLoopState> state(const ws::TaskId& task, const std::string& loop);

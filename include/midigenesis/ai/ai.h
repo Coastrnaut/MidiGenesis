@@ -77,6 +77,10 @@ private:
     std::string lastUser_;
 };
 struct RetryReport { int attempts = 0; std::vector<std::string> failures; };
+// Asks the provider for a plan. A reply that arrived but is not a valid plan is repaired by asking again with the reason,
+// up to maxAttempts (MG-061). MG-2570: a failed provider call (timeout, dropped connection, server error, 401/403, a rate
+// limit the budget loop gave up on) is never sent again: it ends the attempts at once with plan.retries_exhausted
+// ("provider call failed and was not resent: ..."); only the MG-176 budget loop resends, and only a rate limit.
 Result<SongPlan> requestPlan(PlanProvider& p, const std::string& prompt, int maxAttempts, RetryReport* report = nullptr);
 std::string planSystemPrompt();  // JSON schema instructions sent to models (genre-neutral engine catalogue)
 

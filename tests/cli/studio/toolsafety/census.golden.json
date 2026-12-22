@@ -1614,7 +1614,7 @@
    ],
    "class": "candidate_write",
    "closed": true,
-   "description_sha256": "ffd7ed690eac0a7fa8df89bc8ab61e582b3d10e9b6051f3e86d5077c1beaaf15",
+   "description_sha256": "389cabab3edfd8d0d68dca2890573ab8fcad91121c36898222afb63f489e3232",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -1624,7 +1624,7 @@
    "name": "generator.apply",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "fa918ccd95a5cb5a43c1bd556705ea653c73bb0ba8412506c795410c37739153",
+   "schema_sha256": "ceca68490032fd787f3e5bd03d77a6a4ab844cc0b719e782d02a99d0006f69d7",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,

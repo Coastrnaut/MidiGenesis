@@ -85,6 +85,9 @@ struct ToolLoopOptions {
     // ToolLoopResult::toolsWithheld); every request's maxTokens is capped to left.
     long long outputBudgetTokens = 0;
     long long minToolCallTokens = 0;
+    // MG-1953: when set, called after each executed call of a turn; true ends the loop after that turn's results,
+    // ok and stoppedByTool, without another provider request (text stays empty; the caller owns the answer).
+    std::function<bool(const ToolCall& call, const ToolOutcome& outcome)> stopAfterTool;
 };
 // MG-1101: what happened at the provider-call limit.
 enum class FinalTurn { None, Answered, Invalid, Refused, NotSent };
@@ -121,6 +124,7 @@ struct ToolLoopResult {
     FinalTurn finalTurn = FinalTurn::None;
     std::string finalTurnReason;
     bool toolsWithheld = false;  // MG-1954: at least one request went without tools because of the output budget
+    bool stoppedByTool = false;  // MG-1953: ended by ToolLoopOptions::stopAfterTool
 };
 
 // Codes: tool.unsupported, tool.definition, tool.schema_unsupported, tool.unknown, tool.bad_id, tool.too_many_calls,

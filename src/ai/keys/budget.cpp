@@ -406,6 +406,11 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
                                    "nothing was sent");
         *approvedUnpriced = true;
     }
+    // MG-2353: a cap that includes the output cannot bound a request without a positive output limit.
+    if ((limits_.maxCost > 0 || limits_.maxOutputTokens > 0 || limits_.maxTotalTokens > 0) && req.maxTokens <= 0)
+        return makeFailure(FailureKind::InvalidRequest, kMaxTokensMissingCode,
+                           "this request states no positive output limit (max_tokens), so its worst case cannot be bounded by the cost "
+                           "or token cap; nothing was sent");
     std::vector<OverCapRequest> crossed;
     auto cross = [&](BudgetDimension d, double limit, double used, double worst, std::string reason) {
         crossed.push_back({d, limit, used, worst, retryIndex, std::move(reason)});

@@ -239,6 +239,9 @@ Result<AvResult> exportAudiovisual(const Composition& c, const std::string& pare
 
     auto buf = audio::render(c, opt.audio);
     if (!buf.ok()) return abort(buf.error());
+    if (opt.delayFramesForTest > 0)  // MG-2973 test hook: silent frames before the render move the audio, not the onset
+        buf.value().samples.insert(buf.value().samples.begin(),
+                                   static_cast<std::size_t>(opt.delayFramesForTest) * static_cast<std::size_t>(buf.value().channels), 0.0f);
     const audio::Buffer& b = buf.value();
     if (auto st = put("preview.wav", audio::encodeWav16(b)); !st.ok()) return abort(st.error());
 

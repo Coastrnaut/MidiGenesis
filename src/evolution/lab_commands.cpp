@@ -517,6 +517,25 @@ std::string weightText(double w) {
     os << w;
     return os.str();
 }
+
+// MG-2310: genre names compared without case, with spaces and hyphens as underscores.
+std::string normaliseGenre(std::string g) {
+    for (char& ch : g) {
+        if (ch == ' ' || ch == '-') ch = '_';
+        else if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
+    }
+    return g;
+}
+
+// MG-2310: the genre a profile name stands for: no leading "range-" and no trailing "-v<digits>".
+std::string profileGenre(std::string name) {
+    if (name.rfind("range-", 0) == 0) name = name.substr(6);
+    const auto v = name.rfind("-v");
+    if (v != std::string::npos && v + 2 < name.size() &&
+        name.find_first_not_of("0123456789", v + 2) == std::string::npos)
+        name = name.substr(0, v);
+    return normaliseGenre(name);
+}
 }  // namespace
 
 Result<Json> rank(const std::vector<std::pair<std::string, Composition>>& candidates, const std::string& ranker, const std::string& objectives) {
@@ -697,6 +716,19 @@ Result<Json> rank(const std::vector<std::pair<std::string, Composition>>& candid
                 summary.push(r.a + " and " + r.b + " swapped (was " + std::to_string(r.previousA) + ", " + std::to_string(r.previousB) +
                              "; now " + std::to_string(r.currentA) + ", " + std::to_string(r.currentB) + ")");
         }
+    }
+    if (profile) {  // MG-2310: name each candidate whose song records another GENRE (advice only)
+        const std::string want = profileGenre(profile->name);
+        std::size_t warned = 0;
+        for (const auto& [id, c] : candidates) {
+            const auto g = c.metadata.find("mgl.genre");
+            if (g == c.metadata.end() || g->second.empty() || normaliseGenre(g->second) == want) continue;
+            summary.push("warning: " + id + " records GENRE " + g->second + ", but the weight profile is \"" + profile->name +
+                         "\" (its weights may not fit this genre)");
+            ++warned;
+        }
+        if (warned > 0)
+            summary.push(std::to_string(warned) + " of " + std::to_string(candidates.size()) + " candidates record a GENRE other than the profile's");
     }
     j["summary"] = summary;
     return j;
