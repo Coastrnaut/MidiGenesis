@@ -35,7 +35,8 @@
 - [ ] T003 [US1] Create tests/core_standalone/conflict_audition_check.cpp (header "MG-1625 backlog.cap_0226.ac01_audition_each_conflict_side";
   MemoryWorkspaceStore, draft branch changing note 5's pitch at bar 3 while main changes it too): 3 sides with equal
   `region` (bars 2-4); current and incoming renderings differ; `staged` JSON identical before and after; plan conflict
-  -> audible false with the reason; unknown key -> ws.merge.resolution; print `conflict_audition_check: OK`
+  -> audible false with the reason; unknown key -> ws.merge.resolution; `renderConflictSide` with RenderOptions maxSeconds
+  0.5 -> audio.too_long and `staged` still identical; print `conflict_audition_check: OK`
 - [ ] T004 [US1] tests/workspace/CMakeLists.txt after line 60: `mg_test_program(mg_core_tests conflict_audition_check
   core_standalone/conflict_audition_check.cpp)`, link mg_core, `mg_apply_flags`, `add_test(NAME
   backlog.cap_0226.ac01_audition_each_conflict_side ...)`, PASS_REGULAR_EXPRESSION "conflict_audition_check: OK", TIMEOUT 300
