@@ -199,11 +199,18 @@ Json cliLimitJson(const CliLimit& l) {
                            {"reset_text", Json(l.resetText)}, {"resets_at", l.resetsAt > 0 ? Json(l.resetsAt) : Json()}});
 }
 
-bool cliSyntheticUserLine(std::string_view line) {
-    if (line.find("\"isSynthetic\"") == std::string_view::npos) return false;  // most lines: not parsed
+namespace {
+// 0: not a synthetic user line; 1: a synthetic user line; 2: Claude Code's retry after a safety stop (MG-4119).
+int syntheticUserKind(std::string_view line) {
+    if (line.find("\"isSynthetic\"") == std::string_view::npos) return 0;  // most lines: not parsed
     auto ev = Json::parse(line);
-    return ev.ok() && ev.value().isObject() && ev.value()["type"].asString() == "user" && ev.value()["isSynthetic"].asBool(false);
+    if (!ev.ok() || !ev.value().isObject() || ev.value()["type"].asString() != "user" || !ev.value()["isSynthetic"].asBool(false)) return 0;
+    return ev.value()["refusal_retry"].asBool(false) ? 2 : 1;
 }
+}  // namespace
+
+bool cliSyntheticUserLine(std::string_view line) { return syntheticUserKind(line) == 1; }
+bool cliRefusalRetryLine(std::string_view line) { return syntheticUserKind(line) == 2; }
 
 CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock) {
     CliStreamRecord rec;
@@ -300,7 +307,9 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
                 assistantSum.reported = true;
             }
         } else if (type == "user") {
-            // tool results; nothing to keep
+            if (ev["isSynthetic"].asBool(false) && ev["refusal_retry"].asBool(false)) ++rec.refusalRetries;  // MG-4119
+        } else if (type == "system" && subtype == "model_refusal_no_fallback") {  // MG-4119: Claude's safety check, last try
+            if (rec.safetyCategory.empty()) rec.safetyCategory = ev["api_refusal_category"].asString();
         } else if (type == "result") {
             if (!rec.sawResult) {
                 rec.sawResult = true;
@@ -319,6 +328,13 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
 
     // Result facts (recorded even when a rule below refuses the cell).
     if (rec.sawResult) {
+        if (result["is_error"].asBool() && result["stop_reason"].asString() == "refusal") {  // MG-4119
+            rec.safetyStop = true;
+            if (rec.safetyCategory.empty()) rec.safetyCategory = "unknown";
+            rec.safetyStopReason = "refusal";
+            rec.safetyTerminalReason = result["terminal_reason"].asString();
+        }
+        if (result["safety_stops"].isNumber()) rec.safetyStops = result["safety_stops"].asInt();
         rec.resultSubtype = result["subtype"].asString();
         rec.isError = result["is_error"].asBool();
         rec.numTurns = static_cast<int>(result["num_turns"].asInt());
@@ -394,6 +410,11 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
                                                      : "the subscription usage limit was reached";
             fail(FailureKind::SpendLimit, k == "unknown" ? "cli.usage_limit" : "cli." + k + "_limit",
                  what + (rec.limit.resetText.empty() ? std::string() : "; Claude Code wrote: resets " + rec.limit.resetText));
+            resp.failure.retryable = false;
+            return rec;
+        }
+        if (rec.safetyStop) {  // MG-4119: after the limits, before every rule that leads to a rerun
+            fail(FailureKind::Refusal, "cli.safety_stop", kCliSafetyStopWords);
             resp.failure.retryable = false;
             return rec;
         }
@@ -474,10 +495,21 @@ Json streamFactsJson(const CliStreamRecord& rec) {
 }
 }  // namespace
 
+Json cliSafetyStopJson(const CliStreamRecord& rec) {
+    return Json(JsonObject{{"stopped", Json(rec.safetyStop)},
+                           {"category", Json(rec.safetyCategory.empty() ? std::string(rec.safetyStop ? "unknown" : "") : rec.safetyCategory)},
+                           {"stop_reason", Json(rec.safetyStopReason)},
+                           {"terminal_reason", Json(rec.safetyTerminalReason)},
+                           {"safety_stops", rec.safetyStops ? Json(*rec.safetyStops) : Json()},
+                           {"retries", Json(static_cast<std::int64_t>(rec.refusalRetries))}});
+}
+
 Json streamRecordJson(const CliStreamRecord& rec) {
     Json j = streamFactsJson(rec);
     if (!rec.errorKey.empty()) j["error_key"] = Json(rec.errorKey);
     if (!rec.limit.kind.empty()) j["limit"] = cliLimitJson(rec.limit);  // MG-4047: only then, other records keep their bytes
+    if (rec.refusalRetries > 0) j["refusal_retries"] = Json(static_cast<std::int64_t>(rec.refusalRetries));  // MG-4119
+    if (rec.safetyStop || rec.refusalRetries > 0) j["safety_stop"] = cliSafetyStopJson(rec);
     return j;
 }
 

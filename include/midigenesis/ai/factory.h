@@ -150,6 +150,19 @@ Result<JoinOffer> offerJoin(const std::filesystem::path& runDir, int cell);
 Status acceptJoin(const std::filesystem::path& runDir, int cell, const std::string& joinedSha256, const std::string& author, std::int64_t now);
 Json withAcceptedJoin(const std::filesystem::path& attemptDir, Json attemptRecord);
 
+// ---- MG-4119: Claude's safety check ----------------------------------------------------------------------------------
+inline constexpr const char* kRetryAcceptanceSchema = "mg.factory.retry_acceptance/1";
+// A song from Claude Code's own second try after a safety stop (class safety_retried) counts only after a person accepts
+// it: acceptance.json beside the attempt (the record never changes). Refused (factory.accept_retry) with a wrong class,
+// a sha256 that is not reply.txt's, or an acceptance that exists; nothing is written then.
+Status acceptRetry(const std::filesystem::path& runDir, int cell, const std::string& replySha256, const std::string& author, std::int64_t now);
+// "" when the cell's last attempt is no safety stop; else the code it was recorded under: cli.safety_stop,
+// factory.safety_retried, or an older code (cli.model_swap, cli.error_result, factory.cli_continued) whose stream.jsonl
+// shows a safety stop or Claude Code's retry line and replies of one model only (contract rule 4). Reads only.
+std::string safetyStopOf(const std::filesystem::path& runDir, int cell);
+inline constexpr const char* kSafetyStopNext =
+    "Claude's safety check stopped this request; it was not sent again. Write the brief differently in a new plan, or leave this song out.";
+
 // ---- MG-3912: an answer that Claude Code continued by itself --------------------------------------------------------
 struct StreamReply {  // one reply of the model; its lines in the stream share one message id
     std::string id;
@@ -165,7 +178,18 @@ struct StreamFacts {
     std::string errorText;          // the words of that error; they come from Claude Code and are no reply
     std::optional<std::int64_t> numTurns, outputTokens;  // from the result line
     std::vector<StreamReply> replies;
+    // MG-4119: Claude's safety check. Retry lines are Claude Code's own tries after a stop; they mark no cut.
+    int refusalRetries = 0;
+    bool safetyStop = false;  // the result is an error with stop_reason "refusal"
+    std::string safetyCategory, safetyTerminalReason;
+    std::optional<std::int64_t> safetyStops;
+    bool otherModel = false;  // an assistant message of a model other than the first one (not <synthetic>)
+    bool refusalEvent = false;  // the system event model_refusal_no_fallback
+    bool textBeforeRetry = false;  // model text (not thinking) came before Claude Code's first retry line
 };
+// MG-4119: the safety_stop block of an attempt record (stopped, category, stop_reason, terminal_reason, safety_stops,
+// retries); null when the stream shows no stop and no retry line.
+Json safetyStopJson(const StreamFacts& f);
 StreamFacts streamFacts(std::string_view streamJson);
 // What shows that the answer was continued (synthetic_message, num_turns, output_tokens, message_ids, reply_stop_reason);
 // empty for a one-reply answer.
@@ -382,6 +406,7 @@ struct CellState {
     std::string code;
     std::string cls;         // MG-3668
     std::string nextAction;
+    bool safetyStop = false;  // MG-4119: the last attempt's record holds a safety_stop block
 };
 // MG-3772: runnerLive true (a live runner holds runner.lock) shows a last attempt still sending, with no recovery
 // record, as state sending, class live, with no rerun advice; false (the default) reads it as uncertain, as before.

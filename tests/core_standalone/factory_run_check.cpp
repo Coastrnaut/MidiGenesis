@@ -1136,6 +1136,152 @@ MG_TEST_MAIN(factory_run_check) {
         check(!parseArm(m, root).ok(), "only for the cli route");
     }
 
+    // --- MG-4119: Claude's safety check (invented streams of the real shape; read through the real stream reader)
+    {
+        const Arm arm = mockArm(root / "safety-arm");
+        Arm allowed = arm;
+        allowed.allowContinuation = true;
+        const std::string init = R"({"type":"system","subtype":"init","session_id":"s","model":"claude-opus-5-5","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"none","claude_code_version":"0.0.0-fake"})" "\n";
+        auto said = [](const std::string& id, const std::string& text) {
+            return R"({"type":"assistant","message":{"id":")" + id + R"(","model":"claude-opus-5-5","content":[)" +
+                   (text.empty() ? std::string(R"({"type":"thinking","thinking":""})") : Json(JsonObject{{"type", Json("text")}, {"text", Json(text)}}).dump()) +
+                   R"(],"stop_reason":null}})" "\n";
+        };
+        const std::string retry = R"({"type":"user","isSynthetic":true,"refusal_retry":true,"message":{"role":"user","content":[{"type":"text","text":"invented"}]}})" "\n";
+        const std::string event = R"({"type":"system","subtype":"model_refusal_no_fallback","api_refusal_category":"invented_category"})" "\n";
+        const std::string own = R"({"type":"assistant","message":{"id":"z","model":"<synthetic>","content":[{"type":"text","text":"API Error: invented"}],"stop_reason":"refusal"}})" "\n";
+        const std::string stopEnd = R"({"type":"result","subtype":"success","is_error":true,"stop_reason":"refusal","terminal_reason":"api_error","safety_stops":2,"num_turns":2,"result":"API Error: invented","usage":{"output_tokens":9}})" "\n";
+        const std::string song = "SONG \"x\"\nTEMPO 100\nSECTION A\nEND OF SONG\n";
+        const std::string okEnd = R"({"type":"result","subtype":"success","is_error":false,"stop_reason":"end_turn","safety_stops":1,"num_turns":2,"result":)" + Json(song).dump() + R"(,"usage":{"output_tokens":9}})" "\n";
+        const std::string stopped = init + said("a", "") + retry + said("b", "") + event + own + stopEnd;
+        const std::string stoppedText = init + said("a", "SONG \"x\"\nTEMPO 90\n") + retry + said("b", "") + event + own + stopEnd;
+        const std::string retried = init + said("a", "") + retry + said("b", song) + okEnd;
+        const std::string retriedText = init + said("a", "SONG \"x\"\nTEMPO 90\n") + retry + said("b", song) + okEnd;
+        CliExpectations e;
+        e.model = "claude-opus-5-5";
+        auto from = [&](const std::string& stream) {
+            SendOutcome o;
+            o.response = parseCliStream(stream, e, true).response;
+            o.rawStream = stream;
+            return o;
+        };
+        check(from(stopped).response.failure.code == "cli.safety_stop" && from(stoppedText).response.failure.code == "cli.safety_stop", "the reader names the stop");
+        check(from(retried).response.ok && from(retriedText).response.ok, "an answer after the retry is ok for the reader");
+        RunOptions o;
+        o.jobs = 1;
+        auto rec = [](const fs::path& run, int cell, int attempt = 1) {
+            return readJson(run / "cells" / ("00" + std::to_string(cell)) / ("attempt-" + std::to_string(attempt)) / "record.json");
+        };
+        for (const Arm* a : {&arm, &allowed}) {  // with and without allow_continuation: the safety stop comes first
+            Runner r;
+            r.run = root / (a == &arm ? "safety-run" : "safety-run-allowed");
+            r.planted.answer = [&](int n) { return n == 2 ? from(stoppedText) : ok(song); };
+            auto res = r.go(*a, pool(3), o);
+            const Json two = rec(r.run, 2);
+            const std::string tag = a == &arm ? " (no continuation allowed)" : " (continuation allowed)";
+            check(res.ok() && res.value().code.empty() && r.planted.sends == 3, "a safety stop does not halt the run; cells 1 and 3 are sent" + tag);
+            check(two["state"].asString() == "held" && two["class"].asString() == "safety_stop" && two["code"].asString() == "cli.safety_stop" &&
+                      two["next_action"].asString() == kSafetyStopNext, "the cell is held as a safety stop with the plain next step" + tag);
+            check(two["safety_stop"]["category"].asString() == "invented_category" && two["safety_stop"]["safety_stops"].asInt() == 2 &&
+                      two["safety_stop"]["retries"].asInt() == 1 && two["safety_stop"]["text_kept"].asBool() && two["safety_stop"]["incomplete"].asBool(),
+                  "the record names the stop, the retries and the kept text" + tag);
+            const fs::path dir = r.run / "cells" / "002" / "attempt-1";
+            check(readFile(dir / "reply.txt") == "SONG \"x\"\nTEMPO 90\n" && !fs::exists(dir / "joined.txt") && !fs::exists(dir / "reply-1.txt") &&
+                      !two.contains("continuation"), "the text before the stop is kept, never joined, no continuation" + tag);
+            check(two["bench"]["state"].asString() == "refused" && two["bench"]["safety_stop"].asBool(), "the bench part counts it refused and marks it" + tag);
+            r.planted.sends = 0;
+            (void)r.go(*a, pool(3), o);
+            check(r.planted.sends == 0, "factory run does not take it again" + tag);
+            RunOptions again = o;
+            again.rerunCell = 2;
+            auto refused = r.go(*a, pool(3), again);
+            check(!refused.ok() && refused.error().code == "factory.safety_stop_unchanged" && r.planted.sends == 0 &&
+                      !fs::exists(r.run / "cells" / "002" / "attempt-2"), "a rerun is refused and sends nothing" + tag);
+            auto st = runStatus(r.run);
+            check(st.ok() && st.value()["counts"]["refused"].asInt() == 1 && st.value()["counts"]["safety_stopped"].asInt() == 1 &&
+                      st.value()["cells"].asArray()[1]["note"].asString() == "stopped by Claude's safety check", "status counts it refused and names it" + tag);
+        }
+        {  // two stops in a row are no repeated error
+            Runner r;
+            r.run = root / "safety-twice";
+            r.planted.answer = [&](int n) { return n <= 2 ? from(stopped) : ok(song); };
+            auto res = r.go(arm, pool(3), o);
+            check(res.ok() && res.value().code.empty() && r.planted.sends == 3 && res.value().errorKey.empty(), "two safety stops in a row do not stop the run");
+            check(!fs::exists(r.run / "cells" / "001" / "attempt-1" / "reply.txt") && !rec(r.run, 1)["safety_stop"]["text_kept"].asBool(),
+                  "thinking alone is no text");
+        }
+        {  // an old record under an older name, beside a stream that shows the stop: refused, named, never rewritten
+            Runner r;
+            r.run = root / "safety-old";
+            r.planted.answer = [&](int n) {
+                SendOutcome x = failed(FailureKind::ServerError, "cli.model_swap", "invented older reading");
+                x.rawStream = n == 1 ? stopped
+                                     : init + said("a", "x") + R"({"type":"assistant","message":{"id":"b","model":"claude-sonnet-5","content":[]}})" "\n" + stopEnd;
+                return x;
+            };
+            (void)r.go(arm, pool(2), o);
+            check(rec(r.run, 1)["code"].asString() == "cli.safety_stop" && rec(r.run, 2)["code"].asString() == "cli.model_swap",
+                  "the stream decides a stop under another code; a really other model stays a model swap");
+            Json old = rec(r.run, 1);  // the record as builds before MG-4119 wrote it
+            old["code"] = Json("cli.model_swap");
+            old["class"] = Json("other");
+            old["state"] = Json("failed");
+            old["safety_stop"] = Json();
+            writeFile(r.run / "cells" / "001" / "attempt-1" / "record.json", old.dump() + "\n");
+            const std::string before = readFile(r.run / "cells" / "001" / "attempt-1" / "record.json");
+            check(safetyStopOf(r.run, 1) == "cli.model_swap" && safetyStopOf(r.run, 2).empty(), "an older name is a safety stop by its stream; another model is not");
+            auto st = runStatus(r.run);
+            check(st.ok() && st.value()["cells"].asArray()[0]["note"].asString() == "cell 1: a safety stop recorded under an older name (cli.model_swap)" &&
+                      !st.value()["cells"].asArray()[1].contains("note"), "status names the old record only");
+            RunOptions again = o;
+            again.rerunCell = 1;
+            r.planted.sends = 0;
+            auto refused = r.go(arm, pool(2), again);
+            check(!refused.ok() && refused.error().code == "factory.safety_stop_unchanged" && r.planted.sends == 0, "the old record is not sent again either");
+            check(readFile(r.run / "cells" / "001" / "attempt-1" / "record.json") == before, "the old record is not rewritten");
+        }
+        {  // research's ruling (2026-12-22) on an answer after Claude Code's own second try
+            Runner held;
+            held.run = root / "retry-held";
+            held.planted.answer = [&](int) { return from(retried); };
+            (void)held.go(arm, pool(1), o);
+            const Json one = rec(held.run, 1);
+            check(one["state"].asString() == "held" && one["class"].asString() == "safety_retried" && one["code"].asString() == "factory.safety_retried" &&
+                      one["safety_stop"]["retries"].asInt() == 1 && one["safety_stop"]["safety_stops"].asInt() == 1 && !one["safety_stop"]["text_before_stop"].asBool() &&
+                      one["bench"]["state"].asString() == "stopped", "no continuation allowed: held (case 1)");
+            Runner marked;
+            marked.run = root / "retry-marked";
+            marked.planted.answer = [&](int) { return from(retried); };
+            (void)marked.go(allowed, pool(1), o);
+            const Json two = rec(marked.run, 1);
+            check(two["state"].asString() == "replied" && two["class"].asString() == "ok" && two["safety_stop"]["retries"].asInt() == 1 &&
+                      two["bench"]["state"].asString() == "done" && two["bench"]["safety_stop"].asBool() &&
+                      readFile(marked.run / "cells" / "001" / "attempt-1" / "reply.txt") == song, "continuation allowed, no text before: an answer with a mark (case 2)");
+            check(runStatus(marked.run).value()["counts"]["safety_stopped"].asInt() == 1, "it counts as stopped once");
+            Runner text;
+            text.run = root / "retry-text";
+            text.planted.answer = [&](int) { return from(retriedText); };
+            (void)text.go(allowed, pool(1), o);
+            const Json three = rec(text.run, 1);
+            check(three["state"].asString() == "held" && three["class"].asString() == "safety_retried" && three["safety_stop"]["text_before_stop"].asBool() &&
+                      three["next_action"].asString().find("may repeat or skip") != std::string::npos, "text before the stop: held until a person looked (case 3)");
+            const std::string sha = three["reply_sha256"].asString();
+            const fs::path dir = text.run / "cells" / "001" / "attempt-1";
+            check(!acceptRetry(text.run, 1, "0000", "Person", 1).ok() && !fs::exists(dir / "acceptance.json"), "a wrong sha256 is refused and writes nothing");
+            check(acceptRetry(marked.run, 1, sha, "Person", 1).error().code == "factory.accept_retry", "a cell without such an answer is refused");
+            check(acceptRetry(text.run, 1, sha, "Person", 1).ok(), "a person accepts it");
+            const Json accepted = withAcceptedJoin(dir, three);
+            check(accepted["state"].asString() == "replied" && accepted["safety_stop"]["accepted_by"].asString() == "Person" && readJson(dir / "record.json") == three,
+                  "accepted, the record unchanged");
+            check(!acceptRetry(text.run, 1, sha, "Person", 1).ok(), "accepted once only");
+            RunOptions again = o;
+            again.rerunCell = 1;
+            text.planted.sends = 0;
+            auto refused = text.go(allowed, pool(1), again);
+            check(!refused.ok() && refused.error().code == "factory.safety_stop_unchanged" && text.planted.sends == 0, "a stopped request is not sent again after a retry either");
+        }
+    }
+
     // --- join_turns
     {
         Join rep = joinTurns({"SONG \"a\"\nTEMPO 100\nG A1 B1 C", "TEMPO 100\nG A1 B1 C2 D2\nEND OF SONG"});

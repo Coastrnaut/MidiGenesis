@@ -30,5 +30,8 @@ MG-4119 (made up; the real streams of 2026-12-22 were read for their shape only)
 `safety_stop.jsonl` (a reply stopped by Claude's safety check: Claude Code's notice, its retry line with `isSynthetic` and
 `refusal_retry`, the system event `model_refusal_no_fallback` with a category, a `<synthetic>` message with stop reason
 `refusal` and an error result with stop reason `refusal`), `safety_stop_text.jsonl` (the same with song text before the
-stop), `safety_stop_bare.jsonl` (only the error result with stop reason `refusal`) and `safety_stop_retry_ok.jsonl` (the
-first answer stopped, Claude Code's retry line, then a complete answer).
+stop), `safety_stop_bare.jsonl` (only the error result with stop reason `refusal`), `safety_stop_retry_ok.jsonl` (the
+first answer stopped with thinking only, Claude Code's retry line, then a complete answer; with continuation allowed it
+is an answer with a mark), `safety_stop_retry_held.jsonl` (the same stream, used with an arm that allows no
+continuation: held) and `safety_stop_retry_text.jsonl` (song text before the stop, then the retry line and a complete
+answer: held for a person).

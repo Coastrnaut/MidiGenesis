@@ -142,7 +142,52 @@ Status acceptJoin(const fs::path& run, int cell, const std::string& joinedSha256
                                                                     {"seams", Json(seams)}}).dump() + "\n");
 }
 
+Status acceptRetry(const fs::path& run, int cell, const std::string& replySha256, const std::string& author, std::int64_t now) {
+    const auto no = [](const std::string& why) { return Status::fail("factory.accept_retry", why + "; nothing was written"); };
+    if (author.empty() || author.size() > 120) return no("--author NAME (1..120 characters) is required");
+    const int k = lastAttempt(run, cell);
+    if (k == 0) return no("cell " + std::to_string(cell) + " has no attempt");
+    const fs::path dir = attemptDir(run, cell, k);
+    auto rec = loadJsonFile(dir / "record.json");
+    if (!rec.ok() || rec.value()["class"].asString() != "safety_retried")
+        return no("the last attempt of cell " + std::to_string(cell) + " is no answer from Claude Code's own second try");
+    auto text = platform::readLimited(dir / "reply.txt", std::size_t{16} << 20);
+    if (!text.ok() || sha256Hex(text.value()) != rec.value()["reply_sha256"].asString()) return no("reply.txt is missing or changed");
+    if (sha256Hex(text.value()) != replySha256) return no("--reply-sha256 is not the sha256 of reply.txt");
+    if (rec.value()["safety_stop"]["also_continued"].asBool(false))
+        return no("the answer was also continued past the output limit, so reply.txt is only its last part; read stream.jsonl by hand");
+    if (fs::exists(dir / "acceptance.json")) return no("the answer is already accepted");
+    return platform::saveAtomic(dir / "acceptance.json", Json(JsonObject{{"schema", Json(kRetryAcceptanceSchema)}, {"cell", Json(cell)},
+                                                                    {"author", Json(author)}, {"accepted_at", Json(now)},
+                                                                    {"reply_sha256", Json(replySha256)}}).dump() + "\n");
+}
+
+std::string safetyStopOf(const fs::path& run, int cell) {
+    const int k = lastAttempt(run, cell);
+    if (k == 0) return "";
+    const fs::path dir = attemptDir(run, cell, k);
+    auto rec = loadJsonFile(dir / "record.json");
+    if (!rec.ok()) return "";
+    const std::string code = rec.value()["code"].asString();
+    if (rec.value()["safety_stop"].isObject()) return code.empty() ? "answered_after_safety_stop" : code;  // our own block
+    if (code == "cli.safety_stop" || code == "factory.safety_retried") return code;
+    if (code != "cli.model_swap" && code != "cli.error_result" && code != "factory.cli_continued") return "";
+    auto stream = platform::readLimited(dir / "stream.jsonl", std::size_t{64} << 20);
+    if (!stream.ok()) return "";
+    const StreamFacts f = streamFacts(stream.value());
+    return (f.safetyStop || f.refusalEvent || f.refusalRetries > 0) && !f.otherModel ? code : std::string();
+}
+
 Json withAcceptedJoin(const fs::path& dir, Json r) {
+    if (r["class"].asString() == "safety_retried") {  // MG-4119: an answer of Claude Code's own second try, accepted by a person
+        auto a = loadJsonFile(dir / "acceptance.json");
+        if (a.ok() && a.value()["schema"].asString() == kRetryAcceptanceSchema && a.value()["reply_sha256"].asString() == r["reply_sha256"].asString() &&
+            r["state"].asString() == "held") {
+            r["state"] = Json("replied");
+            r["safety_stop"]["accepted_by"] = a.value()["author"];
+        }
+        return r;
+    }
     auto a = loadJsonFile(dir / "acceptance.json");
     if (!a.ok() || a.value()["schema"].asString() != kAcceptanceSchema || !r["joined"].isObject() || r["class"].asString() != "ok") return r;
     r["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", a.value()["joined_sha256"]}, {"parent_sha256", r["reply_sha256"]},
@@ -208,7 +253,9 @@ Result<SongText> songText(const fs::path& dir, const Json& record) {
 
 std::string benchState(const std::string& recordState, const std::string& cls) {
     if (recordState == "replied" || recordState == "delivered") return "done";
-    if (recordState == "held") return cls == "refused_by_model" ? "refused" : cls == "truncated" || cls == "continued" ? "stopped" : "done";
+    if (recordState == "held")  // MG-4119: a safety stop is refused; a song of Claude Code's own second try waits for a person
+        return cls == "refused_by_model" || cls == "safety_stop" ? "refused"
+               : cls == "truncated" || cls == "continued" || cls == "safety_retried" ? "stopped" : "done";
     if (recordState == "refused") return "refused";
     return "stopped";  // failed, sending, uncertain and anything unknown: started and not finished
 }

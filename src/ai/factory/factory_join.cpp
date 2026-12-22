@@ -355,10 +355,20 @@ StreamFacts streamFacts(std::string_view stream) {
             if (!f.replies.empty()) f.replies.back().cutOff = true;
             continue;
         }
+        if (cliRefusalRetryLine(line)) {  // MG-4119: Claude Code tries again after a safety stop; no cut, no continuation
+            if (f.refusalRetries++ == 0)
+                f.textBeforeRetry = std::any_of(f.replies.begin(), f.replies.end(), [](const StreamReply& r) { return !r.text.empty(); });
+            continue;
+        }
         auto parsed = Json::parse(line);
         if (!parsed.ok() || !parsed.value().isObject()) continue;
         const Json& ev = parsed.value();
         const std::string type = ev["type"].asString();
+        if (type == "system" && ev["subtype"].asString() == "model_refusal_no_fallback") {
+            if (f.safetyCategory.empty()) f.safetyCategory = ev["api_refusal_category"].asString();
+            f.refusalEvent = true;
+            continue;
+        }
         if (type == "assistant") {
             const Json& msg = ev["message"];
             const std::string servedBy = msg["model"].asString();
@@ -378,14 +388,29 @@ StreamFacts streamFacts(std::string_view stream) {
         } else if (type == "result" && !result) {
             result = true;
             f.errorText = ev["result"].asString();
+            if (ev["is_error"].asBool(false) && ev["stop_reason"].asString() == "refusal") {  // MG-4119
+                f.safetyStop = true;
+                f.safetyTerminalReason = ev["terminal_reason"].asString();
+            }
+            if (ev["safety_stops"].isNumber()) f.safetyStops = ev["safety_stops"].asInt();
             limitText = ev["is_error"].asBool(false) && namesLimit(f.errorText);
             if (ev["num_turns"].isInt()) f.numTurns = ev["num_turns"].asInt();
             if (ev["usage"]["output_tokens"].isInt()) f.outputTokens = ev["usage"]["output_tokens"].asInt();
         }
     }
-    f.outputLimitError = limitText && !otherModel;
+    f.outputLimitError = limitText && !otherModel && !f.safetyStop;
     if (!f.outputLimitError) f.errorText.clear();
+    f.otherModel = otherModel;
+    if (f.safetyStop && f.safetyCategory.empty()) f.safetyCategory = "unknown";
     return f;
+}
+
+Json safetyStopJson(const StreamFacts& f) {
+    if (!f.safetyStop && f.refusalRetries == 0) return Json();
+    return Json(JsonObject{{"stopped", Json(f.safetyStop)}, {"category", Json(f.safetyCategory)},
+                           {"stop_reason", Json(f.safetyStop ? "refusal" : "")}, {"terminal_reason", Json(f.safetyTerminalReason)},
+                           {"safety_stops", f.safetyStops ? Json(*f.safetyStops) : Json()},
+                           {"retries", Json(static_cast<std::int64_t>(f.refusalRetries))}});
 }
 
 std::vector<std::string> continuationSigns(const StreamFacts& f, const StructuredResponse& r, int maxTokens) {

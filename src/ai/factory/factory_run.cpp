@@ -73,12 +73,16 @@ StructuredRequest requestFor(const Arm& arm, const std::string& text, const std:
     return r;
 }
 
-// Refusals that stop the run (FR-010): spend, credit, login or usage limits.
+// Refusals that stop the run (FR-010): spend, credit, login or usage limits. MG-4047 FR-017: decided by kind and code;
+// the words are searched only in failures without a kind of their own meaning (another provider's invalid request or
+// server error), never in our own messages (codes cli.* and factory.*), and "login" is no such word.
 bool spendLike(const ProviderFailure& f) {
     if (f.kind == FailureKind::SpendLimit || f.kind == FailureKind::Authentication) return true;
+    if (f.kind != FailureKind::InvalidRequest && f.kind != FailureKind::ServerError) return false;
+    if (f.code.rfind("cli.", 0) == 0 || f.code.rfind("factory.", 0) == 0) return false;
     std::string t = f.message + " " + f.code;
     std::transform(t.begin(), t.end(), t.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    for (const char* w : {"usage limit", "credit balance", "spend limit", "spending limit", "usage_limit", "login"})
+    for (const char* w : {"usage limit", "credit balance", "spend limit", "spending limit", "usage_limit"})
         if (t.find(w) != std::string::npos) return true;
     return false;
 }
@@ -230,8 +234,9 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation) {
     if (f.code == "cli.model_limit")
         return {"spend", "refused", "stop", "wait until the limit of this model resets, " + again + "; runs of other models can go on"};
     if (f.code == "cli.login") return {"spend", "refused", "stop", "log in to Claude Code again, " + again};
-    if (spendLike(f)) return {"spend", "refused", "stop", "wait for the limit to reset or raise it, " + again};
+    // MG-4047 FR-017: a rate limit or an overload pauses, whatever its words say
     if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::Overloaded) return {"rate_limit", "refused", "pause", "wait a while, " + again};
+    if (spendLike(f)) return {"spend", "refused", "stop", "wait for the limit to reset or raise it, " + again};
     if (f.kind == FailureKind::MalformedResponse) return {"malformed", "failed", "", rerun};
     if (f.kind == FailureKind::Timeout) return {"timeout", "uncertain", "", "the call passed its wall limit and was ended with all it started; " + rerun};
     return {"other", "failed", "", "read the record, then " + rerun};
@@ -534,6 +539,7 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             s.code = r ? (*r)["code"].asString() : "";
             s.cls = r ? (*r)["class"].asString() : "";
             s.nextAction = r ? (*r)["next_action"].asString() : "";
+            s.safetyStop = r && (*r)["safety_stop"].isObject();  // MG-4119
             const bool recovered = fs::exists(attemptDir(runDir, s.number, s.attempt) / "recovery.json");
             if (s.state == "sending" && runnerLive && !recovered) {  // MG-3772: a live runner is sending it now
                 s.cls = "live";
@@ -569,10 +575,18 @@ Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness&
     JsonArray cells;
     std::map<std::string, int> counts;
     for (const auto& s : states.value()) {
-        ++counts[s.state];
-        cells.push_back(Json(JsonObject{{"number", Json(s.number)}, {"title", Json(s.title)}, {"attempt", Json(s.attempt)},
-                                        {"state", Json(s.state)}, {"code", Json(s.code)}, {"class", Json(s.cls)},
-                                        {"next_action", Json(s.nextAction)}}));
+        ++counts[s.cls == "safety_stop" ? std::string("refused") : s.state];  // MG-4119 FR-013
+        if (s.safetyStop) ++counts["safety_stopped"];  // research 2026-12-22: every such cell counts as stopped once
+        Json line(JsonObject{{"number", Json(s.number)}, {"title", Json(s.title)}, {"attempt", Json(s.attempt)},
+                             {"state", Json(s.state)}, {"code", Json(s.code)}, {"class", Json(s.cls)},
+                             {"next_action", Json(s.nextAction)}});
+        if (s.cls == "safety_stop") line["note"] = Json("stopped by Claude's safety check");
+        else if (s.cls == "safety_retried") line["note"] = Json("answered on Claude Code's own second try after Claude's safety check; waits for a person");
+        else if (s.safetyStop) line["note"] = Json("answered after Claude's safety check stopped it once (its own group in comparisons)");
+        else if (s.attempt > 0)  // MG-4119 FR-010: an older record of a safety stop is named, never rewritten
+            if (const std::string old = safetyStopOf(runDir, s.number); !old.empty())
+                line["note"] = Json("cell " + std::to_string(s.number) + ": a safety stop recorded under an older name (" + old + ")");
+        cells.push_back(std::move(line));
     }
     JsonObject c;
     for (const auto& [k, v] : counts) c[k] = Json(v);
@@ -633,6 +647,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         res.state = "planned";
         return res;
     }
+    // MG-4119: a request that Claude's safety check stopped is never sent again unchanged (before consent and any program).
+    if (opt.rerunCell && !safetyStopOf(run, *opt.rerunCell).empty())
+        return R::fail("factory.safety_stop_unchanged", "cell " + std::to_string(*opt.rerunCell) +
+                                                            " was stopped by Claude's safety check; it is not sent again unchanged. Write the brief "
+                                                            "differently in a new plan (a new run folder), or leave the song out.");
     // MG-3911: before any program starts (the CLI's version check included): never another login silently.
     if (auto s = checkConfigDir(run, arm); !s.ok()) return R(s.error());
     const std::string configDir = arm.route == "cli" ? cliConfigDir().value() : std::string();
@@ -920,7 +939,16 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                        {"text", Json(!resp.text.empty())},
                                                        {"message", Json(facts.errorText)}});
             }
-            const std::vector<std::string> signs = continuationSigns(facts, resp, arm.maxTokens);
+            // MG-4119: Claude's safety check comes before every continuation and output-limit rule. Claude Code's own second
+            // try is let finish; its answer is held for a person (factory.safety_retried).
+            // Research's ruling (2026-12-22) on an answer after Claude Code's own retry: held when the arm allows no
+            // continuation, or when model text came before the stop (the second try may repeat or skip something); else it
+            // is an answer with a mark (stops, retries, category) under the usual join checks, accepted by no person.
+            const bool safetyStopped = resp.failure.code == "cli.safety_stop" || (!resp.ok && facts.safetyStop && !facts.otherModel);
+            const bool afterRetry = !safetyStopped && resp.ok && facts.refusalRetries > 0;
+            const bool safetyRetried = afterRetry && (!arm.allowContinuation || facts.textBeforeRetry);
+            const std::vector<std::string> signs =
+                safetyStopped || safetyRetried ? std::vector<std::string>{} : continuationSigns(facts, resp, arm.maxTokens);
             if (!signs.empty()) {
                 rec["continued"] = Json(true);  // a plain mark for every report
                 rec["continuation"] = continuationJson(facts, signs, resp, arm);
@@ -928,7 +956,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (!facts.replies[i].text.empty())
                         store("reply-" + std::to_string(i + 1) + ".txt", facts.replies[i].text);
             }
-            const Outcome oc = limitReached
+            const std::string retriedNext = std::string("Claude's safety check stopped the first answer and Claude Code tried again by itself") +
+                                            (facts.textBeforeRetry ? "; text came before the stop, so the second try may repeat or skip something" : "") +
+                                            "; read reply.txt, then accept it with factory accept-retry --cell " + std::to_string(cell->number) +
+                                            " --author NAME --reply-sha256 SHA, or leave the song out";
+            const Outcome oc = safetyStopped   ? Outcome{"safety_stop", "held", "", kSafetyStopNext}
+                               : safetyRetried ? Outcome{"safety_retried", "held", "", retriedNext}
+                               : limitReached
                                    ? Outcome{"limit_reached", "failed", "",
                                              std::string(resp.text.empty() ? "no text came" : "the text that came is in reply.txt; it is not a song") +
                                                  "; the same settings may well end the same way, so choose a lower effort" +
@@ -946,7 +980,34 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 rec["turns"] = Json(static_cast<std::int64_t>(std::max<std::size_t>(turns.size(), 1)));
                 return turns;
             };
-            if (oc.cls == "truncated") {  // MG-3912: part of a song, kept to read; its turns are not joined
+            if (oc.cls == "safety_stop" || oc.cls == "safety_retried") {  // MG-4119: never joined; no halt and no error key
+                Json block = safetyStopJson(facts);
+                if (block.isNull())  // a route without a stream: the code alone names the stop
+                    block = Json(JsonObject{{"stopped", Json(true)}, {"category", Json("unknown")}, {"stop_reason", Json("refusal")},
+                                            {"terminal_reason", Json("")}, {"safety_stops", Json()}, {"retries", Json(0)}});
+                if (oc.cls == "safety_stop") {
+                    code = "cli.safety_stop";
+                    rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(FailureKind::Refusal))}, {"code", Json(code)},
+                                                     {"message", Json(kCliSafetyStopWords)}});
+                    text.clear();  // the model text that came before the stop, if any; Claude Code's own words are no reply
+                    for (const auto& r : facts.replies)
+                        if (!r.text.empty()) text = r.text;
+                    if (!text.empty()) (void)keepReply();
+                    block["text_kept"] = Json(!text.empty());
+                    block["incomplete"] = Json(!text.empty());
+                } else {
+                    code = "factory.safety_retried";
+                    rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(FailureKind::None))}, {"code", Json(code)},
+                                                     {"message", Json("the answer came from Claude Code's own second try after Claude's safety "
+                                                                      "check stopped the first; it counts only after a person accepts it")}});
+                    (void)keepReply();
+                    block["text_kept"] = Json(true);
+                    block["incomplete"] = Json(false);
+                    block["text_before_stop"] = Json(facts.textBeforeRetry);
+                    block["also_continued"] = Json(facts.synthetic);  // then reply.txt is only the last part; accept-retry refuses
+                }
+                rec["safety_stop"] = block;
+            } else if (oc.cls == "truncated") {  // MG-3912: part of a song, kept to read; its turns are not joined
                 code = "factory.reply_truncated";
                 rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
                                                  {"message", Json("the reply was cut off at the output limit; it is not a finished song")}});
@@ -1001,6 +1062,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         if (j.barRule) rec["joined"]["bar_rule"] = Json(true);
                     }
                 }
+            }
+            if (afterRetry && !safetyRetried) {  // an answer with a mark; its own group in every comparison of arms
+                Json block = safetyStopJson(facts);
+                block["text_before_stop"] = Json(false);
+                rec["safety_stop"] = block;
             }
             if (!unsaved.empty()) rec["unsaved"] = Json(unsaved);
             const bool heldUnsaved = !unsaved.empty() && (state == "replied" || state == "held");  // MG-3912 FR-020
@@ -1059,6 +1125,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                      oc.cls, out.identity,
                                      out.reachedModel.value_or(!resp.model.empty() || resp.usage.reported));  // MG-3526, MG-3719
             if (!signs.empty()) rec["bench"]["continued"] = Json(true);  // MG-3912
+            if (rec["safety_stop"].isObject()) rec["bench"]["safety_stop"] = Json(true);  // MG-4119: stopped once, whatever the second try did
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
             std::lock_guard<std::mutex> lock(m);
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }

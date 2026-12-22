@@ -702,8 +702,11 @@ Result<PostResult> postReply(const PostOptions& o) {
         const bool ofAttempt = j.ok() && j.value()["schema"].asString() == "mg.factory.attempt/1" &&
                                (pathFromUtf8(o.reply).filename() == "reply.txt" || sha256Hex(reply.value()) == j.value()["reply_sha256"].asString());
         const std::string cls = ofAttempt ? j.value()["class"].asString() : std::string();
-        if (cls == "limit_reached" || cls == "truncated" || cls == "continued")
+        if (cls == "limit_reached" || cls == "truncated" || cls == "continued" || cls == "safety_stop")  // MG-4119: safety_stop too
             return Error{"factory.reply_incomplete", "the attempt's class is " + cls + ": its reply.txt is not a finished song; nothing was written"};
+        if (cls == "safety_retried" && ai::factory::withAcceptedJoin(beside, j.value())["state"].asString() != "replied")
+            return Error{"factory.safety_retry_unaccepted", "this answer came from Claude Code's own second try after Claude's safety check "
+                                                            "stopped the first; accept it with factory accept-retry first; nothing was written"};
         if (ofAttempt && j.value()["joined"].isObject()) {
             auto whole = ai::factory::songText(beside, j.value());
             if (!whole.ok()) return whole.error();

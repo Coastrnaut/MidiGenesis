@@ -7,6 +7,7 @@
 // are used and recorded on every cell (Q8). Nothing here starts a program or contacts anything; the Qt service layer
 // (include/midigenesis/qt/claude_cli.h) starts the child process. Tests use a fake claude executable and are mocks.
 #include <map>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -184,6 +185,12 @@ struct CliStreamRecord {
     bool mock = false;
     CliLimit limit;  // MG-4047: kind "" when no usage limit ended the reply
     std::string errorKey;  // MG-4047: cliErrorKey of an error result that no rule knows (code cli.error_result); else ""
+    // MG-4119: Claude's safety check. refusalRetries counts Claude Code's own retry lines (isSynthetic and
+    // refusal_retry) in any stream; safetyStop is true when the result is an error with stop_reason "refusal".
+    int refusalRetries = 0;
+    bool safetyStop = false;
+    std::string safetyCategory, safetyStopReason, safetyTerminalReason;  // category: api_refusal_category, else "unknown"
+    std::optional<std::int64_t> safetyStops;                               // the result's safety_stops, when given
 };
 
 // Parses one run's standard output (spec 1207). Never throws, reads nothing, prints nothing; malformed-line text,
@@ -192,10 +199,18 @@ struct CliStreamRecord {
 inline constexpr const char* kCliSyntheticModel = "<synthetic>";
 CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock);
 // MG-3912: true for a user message that Claude Code wrote by itself (`"isSynthetic": true`), as it does when a reply
-// reached the output limit and it asks the model to go on.
+// reached the output limit and it asks the model to go on. MG-4119: false for its retry after Claude's safety check
+// stopped a reply (`"refusal_retry": true`); that is no continuation (see cliRefusalRetryLine).
 bool cliSyntheticUserLine(std::string_view line);
+// MG-4119: true for Claude Code's own retry line after a safety stop (`"isSynthetic": true` and `"refusal_retry": true`).
+bool cliRefusalRetryLine(std::string_view line);
+// MG-4119: the plain words of a safety stop, shared by the reader, the factory and the studio.
+inline constexpr const char* kCliSafetyStopWords =
+    "Claude's safety check stopped this request; it was not sent again. Write the brief differently, or leave this song out.";
 // Schema mg.claude_cli.stream_record/1 (specs/1207-mg-1207-cli-stream-parser/contracts/stream-record.md).
 Json streamRecordJson(const CliStreamRecord& rec);
+// MG-4119: the safety_stop block (stopped, category, stop_reason, terminal_reason, safety_stops, retries).
+Json cliSafetyStopJson(const CliStreamRecord& rec);
 
 // ---------------- MG-1209: auth preflight ----------------
 

@@ -258,6 +258,54 @@ private slots:
         QCOMPARE(code(parseFixture("api_key_source.jsonl")), QString("cli.api_key_source"));
         QCOMPARE(parseFixture("api_key_source.jsonl").response.failure.kind, FailureKind::PolicyRefused);
     }
+    // ---- MG-4119: Claude's safety check ----
+    void safetyStop() {
+        for (const char* f : {"safety_stop.jsonl", "safety_stop_text.jsonl", "safety_stop_bare.jsonl"}) {
+            const CliStreamRecord r = parseFixture(f);
+            QVERIFY2(code(r) == "cli.safety_stop", f);  // not cli.model_swap and not cli.error_result
+            QVERIFY(!r.response.ok);
+            QCOMPARE(r.response.failure.kind, FailureKind::Refusal);
+            QVERIFY(!r.response.failure.retryable);
+            QCOMPARE(QString::fromStdString(r.response.failure.message), QString(kCliSafetyStopWords));
+            const Json j = streamRecordJson(r);
+            QVERIFY2(j["safety_stop"].isObject(), f);
+            QVERIFY(j["safety_stop"]["stopped"].asBool());
+            QCOMPARE(QString::fromStdString(j["safety_stop"]["stop_reason"].asString()), QString("refusal"));
+            QVERIFY(j.dump().find("Fake explanation") == std::string::npos);  // the category only, never the explanation
+        }
+        const Json full = streamRecordJson(parseFixture("safety_stop.jsonl"));
+        QCOMPARE(QString::fromStdString(full["safety_stop"]["category"].asString()), QString("fake_category"));
+        QCOMPARE(QString::fromStdString(full["safety_stop"]["terminal_reason"].asString()), QString("api_error"));
+        QCOMPARE(full["safety_stop"]["safety_stops"].asInt(), std::int64_t{2});
+        QCOMPARE(full["safety_stop"]["retries"].asInt(), std::int64_t{1});
+        QCOMPARE(full["refusal_retries"].asInt(), std::int64_t{1});
+        const Json bare = streamRecordJson(parseFixture("safety_stop_bare.jsonl"));
+        QCOMPARE(QString::fromStdString(bare["safety_stop"]["category"].asString()), QString("unknown"));
+        QVERIFY(bare["safety_stop"]["safety_stops"].isNull());
+        QVERIFY(!bare.contains("refusal_retries"));
+        // an answer after Claude Code's own retry is ok here; the factory decides what it counts as
+        const CliStreamRecord again = parseFixture("safety_stop_retry_ok.jsonl");
+        QVERIFY2(again.response.ok, again.response.failure.code.c_str());
+        QCOMPARE(again.refusalRetries, 1);
+        QVERIFY(!again.safetyStop);
+        QCOMPARE(streamRecordJson(again)["safety_stop"]["retries"].asInt(), std::int64_t{1});
+        // a real other model is still a model swap (FR-003)
+        QCOMPARE(code(parseFixture("model_swap.jsonl")), QString("cli.model_swap"));
+        // the usage-limit rule outranks the safety stop
+        QByteArray both = readAll(fixture("usage_limit.jsonl"));
+        both.replace("\"is_error\":true", "\"is_error\":true,\"stop_reason\":\"refusal\"");
+        QVERIFY(both.contains("\"stop_reason\":\"refusal\""));
+        QCOMPARE(code(parseCliStream(std::string_view(both.constData(), static_cast<std::size_t>(both.size())), pinned(), true)), QString("cli.usage_limit"));
+    }
+    void retryLineIsNoContinuation() {
+        const std::string retry = R"({"type":"user","isSynthetic":true,"refusal_retry":true,"message":{"role":"user","content":[]}})";
+        const std::string cont = R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})";
+        QVERIFY(!cliSyntheticUserLine(retry));  // planted: count it as a continuation and this fails
+        QVERIFY(cliRefusalRetryLine(retry));
+        QVERIFY(cliSyntheticUserLine(cont));
+        QVERIFY(!cliRefusalRetryLine(cont));
+        QVERIFY(!cliRefusalRetryLine(R"({"type":"user","refusal_retry":true})"));
+    }
     void voidRules() {
         const std::pair<const char*, const char*> cases[] = {
             {"void_tools.jsonl", "tools"},       {"void_plugins.jsonl", "plugins"}, {"void_mcp.jsonl", "mcp_servers"},
