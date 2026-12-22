@@ -8,7 +8,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Create tests/r6/autonomy/album_motif/album_motif_exact_check.cpp with a builder for the planted song (track "plant": the MG-703 motif at bars 2, 6 (+5) and 10 (-3), one empty bar between sites, plus a track "bed") and the no-op song (one held C4 for 12 bars), each built fresh on every call
+- [ ] T002 Create tests/r6/autonomy/album_motif/album_motif_exact_check.cpp with a builder for the planted song (track "plant": the MG-703 motif at bars 2, 6 (+5) and 10 (-3), at least one empty bar between sites, and no other track) and the no-op song (one held C4 for 12 bars), each built fresh on every call
 - [ ] T003 Register mg_test_program album_motif_exact_check and CTest core.album_motif_map_exact_sites (PASS_REGULAR_EXPRESSION "album_motif_exact_check: OK") beside MG-703's tests in tests/core/CMakeLists.txt
 
 ## Phase 3: User Story 1 - exact sites (P1)
