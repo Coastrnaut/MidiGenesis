@@ -143,6 +143,7 @@ struct Host {
         platform::SaveStep archiveReplace = platform::SaveStep::None;  // fail the archive's replace step here
         platform::SaveStep outputSave = platform::SaveStep::None;      // fail the save of an exported file
         platform::SaveStep manifestSave = platform::SaveStep::None;    // fail the save of the export manifest
+        platform::SaveStep reportSave = platform::SaveStep::None;      // MG-3524: fail the save of song.mid.export_report.json
     };
     ExportFaults exportFaults;
 };
