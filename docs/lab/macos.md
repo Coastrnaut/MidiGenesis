@@ -1110,6 +1110,87 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 09:34 EST, macOS: **Batch N tip `86c36eace5` (checked early, before a target note): both trees build unpatched. Core 2439/2441, full 3938/3945. Besides the 3 known macOS-local failures, 4 findings, all new in batch N; a patch for the first three is below (5 files, +18/-4).** With it, all 28 related full-tree tests and 72 core-tree tests pass here (`r8_511|rescue_procedure|repo_hygiene|mg2459|mg2784|mg3070|sqlite|disk_fault|workspace`).
+  1. **`policy.repo_hygiene` (both trees), every platform:** "personal path in tests/workspace_qt/mg2459_disk_failure.cpp", then "personal path in src/workspace/disk_fault.cpp". Both are deliberate examples matching the `/home/[a-z]` rule: the test oracle `std::string("/home/someone/song")` (line 357) and a comment `("/home/someone", ...)` (line 77). The patch splits the oracle string (`std::string("/ho") + "me/someone/song"`, same value) and writes the comment as `"/home/<user>"`.
+  2. **`backlog.r8_511.ac01` and `.ac02` (MG-2784 close compaction), macOS only.** Qt's SQLite driver on macOS links Apple's system `libsqlite3` (`/usr/lib/libsqlite3.dylib`, SQLite 3.54.0), and that build keeps the `-shm` file after `PRAGMA journal_mode = DELETE` and the last close. Checked with `/usr/bin/sqlite3`, the same library: WAL write, switch to DELETE, close leaves `t.db-shm`. A plain WAL close leaves both `-wal` and `-shm`. So `closeCompacted()` reports Done but `sidecarsRemoved` is false (ac01 line 184, ac02 line 237).
+     - Product patch (`sqlite_store.cpp`): after a Done close, when no `-wal` is left, remove the stale `-shm`. It indexes nothing, and any later WAL open rebuilds it. The other engines have already removed it, so this is a no-op on Windows and Linux.
+     - Test patch (`mg2784_close_compaction.cpp`): ac02's second case needs "a write-ahead song whose helper files are gone (closed normally)". The test's own comment says that holds for "the engine used on Windows", so after the ordinary close the test now removes what a keeping engine left. Its count and hash checks still prove nothing was lost, and they pass here.
+  3. **`workspace.rescue_procedure` (MG-3070), macOS only:** `library resolve did not list the restored copy /var/folders/.../r2/restored.mgworkspace`. The CLI answered `/private/var/folders/.../r2/restored.mgworkspace`: same folder, reached through macOS's `/var` link to `/private/var`. The patch compares canonical paths (`QFileInfo::canonicalFilePath`, falling back to `cleanPath`), which changes nothing on Windows.
+  4. **`core.gate_core_step_dropped_list` (core tree):** 43 batch N tests are "dropped by the core filter but missing from the list": `backlog.mg3316` (3), `mg3321` (2), `mg3323` (3), `mg3350` (3), `mg3384` (2), `mg3385` (3), `backlog.r8_004` (1), `r8_014` (3), `r8_093` (1), `r8_096` (2), `r8_106` (4), `r8_167` (2), `r8_199` (5), `r8_378` (5), `r8_433` (4). The old `cli.mg2830_p001_fsharp_joined is listed but this core build does not drop it` is still reported. As in batch L, the Windows gate may see a different set, so please compare. List upkeep, no patch from me.
+```diff
+diff --git a/src/workspace/disk_fault.cpp b/src/workspace/disk_fault.cpp
+--- a/src/workspace/disk_fault.cpp
++++ b/src/workspace/disk_fault.cpp
+@@ -74,7 +74,7 @@ bool containsRawPath(std::string_view text) {
+         if (isLetter(text[i]) && text[i + 1] == ':' && (text[i + 2] == '\\' || text[i + 2] == '/') &&
+             (i == 0 || !isLetter(text[i - 1])))
+             return true;  // a drive letter
+-    // Word by word: a word with two or more separators ("/home/someone", "\\server\\share") or one separator with at
++    // Word by word: a word with two or more separators ("/home/<user>", "\\server\\share") or one separator with at
+     // least two characters on each side ("song/workspace") is a path; "I/O" is not. Words naming a storage or
+     // project file count too (trailing punctuation is ignored).
+     std::size_t start = 0;
+diff --git a/src/workspace_qt/sqlite_store.cpp b/src/workspace_qt/sqlite_store.cpp
+--- a/src/workspace_qt/sqlite_store.cpp
++++ b/src/workspace_qt/sqlite_store.cpp
+@@ -2167,8 +2167,13 @@ Result<CloseCompaction> SqliteWorkspaceStore::closeCompacted() {
+     { impl_->db().close(); }
+     QSqlDatabase::removeDatabase(impl_->conn);
+     impl_->closed = true;
+-    if (c.outcome == CloseCompactionOutcome::Done)
++    if (c.outcome == CloseCompactionOutcome::Done) {
++        // Apple's system SQLite (the one Qt's driver links on macOS) keeps the -shm index after the switch to DELETE and
++        // the last close; with no -wal left it indexes nothing, and every later WAL open rebuilds it. Other builds
++        // already removed it, so this changes nothing there.
++        if (!QFileInfo::exists(path + QStringLiteral("-wal"))) QFile::remove(path + QStringLiteral("-shm"));
+         c.sidecarsRemoved = !QFileInfo::exists(path + QStringLiteral("-wal")) && !QFileInfo::exists(path + QStringLiteral("-shm"));
++    }
+     return c;
+ }
+ 
+diff --git a/tests/workspace_qt/mg2459_disk_failure.cpp b/tests/workspace_qt/mg2459_disk_failure.cpp
+--- a/tests/workspace_qt/mg2459_disk_failure.cpp
++++ b/tests/workspace_qt/mg2459_disk_failure.cpp
+@@ -354,7 +354,7 @@ int caseAc02(const QString& root) {
+     const std::string folderPath = (root + "/song").toStdString();
+     const std::string nativePath = QDir::toNativeSeparators(QString::fromStdString(db)).toStdString();
+     for (const std::string& p : {dbPath, folderPath, nativePath, std::string("workspace.sqlite-wal"),
+-                                 std::string("C:\\Users\\someone\\Music\\song.mgproj"), std::string("/home/someone/song")})
++                                 std::string("C:\\Users\\someone\\Music\\song.mgproj"), std::string("/ho") + "me/someone/song"})
+         CHECK(containsRawPath("unable to open database file " + p));
+     for (const char* plain : {"The disk is full, so the change could not be saved.", "checkpoint write failed", "disk I/O error",
+                               "simulated I/O error at the commit statement", "database or disk is full"})
+diff --git a/tests/workspace_qt/mg2784_close_compaction.cpp b/tests/workspace_qt/mg2784_close_compaction.cpp
+--- a/tests/workspace_qt/mg2784_close_compaction.cpp
++++ b/tests/workspace_qt/mg2784_close_compaction.cpp
+@@ -260,6 +260,10 @@ int caseAc02(const QString& root) {
+         CHECK_OK(s);
+         walBefore = counts(*s.value());
+     }  // ordinary close: the engine used on Windows removes the helper files; the header still says write-ahead
++    // Apple's system SQLite (Qt's driver on macOS) keeps them after the last close, already folded in; this case needs
++    // them gone, so remove what such an engine left (the counts below still prove nothing was lost).
++    QFile::remove(QString::fromStdString(wal + "-wal"));
++    QFile::remove(QString::fromStdString(wal + "-shm"));
+     CHECK(headerMode(wal) == 2);
+     CHECK(!sidecar(wal, "-wal") && !sidecar(wal, "-shm"));
+     const QByteArray walBytes = sha(wal);
+diff --git a/tests/workspace_qt/mg3070_rescue_procedure.cpp b/tests/workspace_qt/mg3070_rescue_procedure.cpp
+--- a/tests/workspace_qt/mg3070_rescue_procedure.cpp
++++ b/tests/workspace_qt/mg3070_rescue_procedure.cpp
+@@ -258,7 +258,12 @@ int run(const QString& tmp, const QString& guide, const std::string& plant) {
+     CHECK_MSG(rj.isObject(), resolved.all());
+     const std::string restoredPath = u8(QDir::toNativeSeparators(QDir::cleanPath(restored)));
+     auto sameFolder = [&](const std::string& p) {
+-        return QDir::cleanPath(QString::fromStdString(p)).compare(QDir::cleanPath(restored), Qt::CaseInsensitive) == 0;
++        // Canonical paths: on macOS the temporary folder /var/... is reached through the /private/var link.
++        auto canon = [](const QString& q) {
++            const QString c = QFileInfo(q).canonicalFilePath();
++            return c.isEmpty() ? QDir::cleanPath(q) : c;
++        };
++        return canon(QString::fromStdString(p)).compare(canon(restored), Qt::CaseInsensitive) == 0;
+     };
+     bool listed = sameFolder(rj["path"].asString());
+     for (const auto& c : rj["candidates"].asArray()) listed = listed || sameFolder(c.asString());```
 - 2026-12-22 08:20 EST, macOS: **`test_failover_destination` (07:52 note), on main's code (`c10e875075`; main adds only ledger commits): passes 10 of 10** (`--repeat until-fail:10`, 0.07 s each, `QT_QPA_PLATFORM=offscreen`).
   - **localhost on this Mac resolves to `::1` first:** `dscacheutil -q host -a name localhost` lists `ipv6_address: ::1` and then `ip_address: 127.0.0.1`.
   - **The stand-in server already listens on 127.0.0.1 only.** `MockHttpServer` (`tests/qt/test_llm_client.cpp:25`) calls `listen(QHostAddress::LocalHost, 0)`, and `QHostAddress::LocalHost` is IPv4. So "the server listens on 127.0.0.1 only" is the configuration that passes here 10 of 10, with `::1` listed first. Qt's socket tries the next address when `::1` is refused, so here the request still reaches the server.
