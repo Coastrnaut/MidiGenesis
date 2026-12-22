@@ -172,7 +172,7 @@ candidate and the main version keeps the mute.
 - **FR-003**: Every such round record MUST carry the rendered change: a fingerprint of the MIDI file rendered from the
   version before and from the evaluated revision, and "changed" or "unchanged"; a rendering failure is recorded as such.
 - **FR-004**: The three fields are optional additions to `mg.critique.round/1` (no new schema version) and MUST be
-  optional when reading: a round record without them MUST read, display and replay
+  optional when reading (records written before this feature are never rewritten and keep their stored bytes): a round record without them MUST read, display and replay
   exactly as in MG-374 (old route), and resuming such a loop MUST NOT fail the replay check because of them.
 - **FR-005**: A loop cancelled during a round MUST keep every earlier round record unchanged and MUST NOT write a record
   for the stopped round.
@@ -197,6 +197,8 @@ candidate and the main version keeps the mute.
 - **FR-014**: The existing MG-832 and MG-374 tests MUST still pass unchanged; tests of this feature MUST use scripted
   providers and planted workspaces only (zero outbound connections, 0 USD) and no record may hold prompts, responses,
   credentials or paths.
+- **FR-015**: Each acceptance test (`backlog.r8_452.ac01..ac03`) MUST include a planted case that reverts to the
+  MG-832/MG-374 behaviour (fields absent, reconciliation without proof, a write held across the send) and fails.
 
 ### Key Entities
 
@@ -224,7 +226,7 @@ candidate and the main version keeps the mute.
 - AC-1 → User Story 1, FR-001..FR-005, SC-001, SC-002 (test `backlog.r8_452.ac01`).
 - AC-2 → User Story 2, FR-006..FR-011, SC-003, SC-004 (test `backlog.r8_452.ac02`).
 - AC-3 → User Story 3, FR-012, FR-013, SC-005 (test `backlog.r8_452.ac03`; studio-window acknowledgement is a split).
-- Old route and regressions → FR-004, FR-014, SC-002, SC-006.
+- Old route, regressions and planted faults → FR-004, FR-014, FR-015, SC-002, SC-006.
 
 ## Assumptions
 
@@ -238,4 +240,5 @@ candidate and the main version keeps the mute.
 - The studio window's mute button state, status text and the display of the new round fields and verification
   verdicts are a GUI split for the studio window slot; this feature delivers the core records, the verification and a
   CLI read-out.
-- Dependencies: MG-832 (pass), MG-374 critique loop, MG-485 budget ledger, MG-339/341 request journal.
+- Dependencies: MG-832 (pass), MG-374 critique loop, MG-498 before/after note diff, MG-485 budget ledger, MG-339/341
+  request journal.
