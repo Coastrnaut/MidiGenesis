@@ -26,6 +26,8 @@ std::string relativeUtf8(const fs::path& p, const fs::path& base) {
 }
 
 std::optional<std::string> readBytes(const fs::path& p) {
+    std::error_code ec;  // libc++ opens a folder and reads 0 bytes; only a regular file has bytes (Windows already refuses)
+    if (!fs::is_regular_file(p, ec)) return std::nullopt;
     std::ifstream in(p, std::ios::binary);
     if (!in) return std::nullopt;
     std::string data((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
