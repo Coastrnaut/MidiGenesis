@@ -214245,9 +214245,205 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3940",
+      "name": "Studio: resume choice shows the thumbnail and legend that match the screen",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2788"
+      ],
+      "slug": "mg-3940-studio-resume-thumbnail",
+      "spec_path": "specs/3940-mg-3940-studio-resume-thumbnail",
+      "scope": "The studio window part of MG-2788 AC-2: the resume choice shows a thumbnail and a legend that match the screen available. Core resume without resend is done (feat/r7-g009-privacy df571c84cd)",
+      "acceptance": "AC-1: the resume dialog shows one thumbnail per resumable item, matching the current screen size class | AC-2: the legend names every mark shown | AC-3: choosing resume sends nothing again (no resend), offscreen test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T17:55:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2788 AC-2 split from passed core work; lead brief 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3941",
+      "name": "Studio: payload inspector lists the excluded bars",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2531"
+      ],
+      "slug": "mg-3941-studio-payload-excluded-bars",
+      "spec_path": "specs/3941-mg-3941-studio-payload-excluded-bars",
+      "scope": "The payload inspector dialog lists the bars left out of the outbound context (core: include/midigenesis/ai/excluded_bars.h, context_scope.h)",
+      "acceptance": "AC-1: the inspector lists each excluded bar range with its reason | AC-2: the list matches the core excluded-bar result for the same request | AC-3: with no excluded bars the dialog says so; offscreen test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T17:55:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2531 split from passed core work (df571c84cd); lead brief 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3942",
+      "name": "Studio: notice screens refresh with the staleness check",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2356"
+      ],
+      "slug": "mg-3942-studio-notice-refresh",
+      "spec_path": "specs/3942-mg-3942-studio-notice-refresh",
+      "scope": "The privacy notice screens re-read the summary and show when it is stale (core: include/midigenesis/ai/privacy_summary.h)",
+      "acceptance": "AC-1: a stale summary is marked stale on screen | AC-2: refresh re-reads it and clears the mark | AC-3: no outbound connection is made by a refresh; offscreen test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T17:55:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2356 split from passed core work (df571c84cd); lead brief 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3943",
+      "name": "Studio: the audit verdict is shown in the studio window",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2596"
+      ],
+      "slug": "mg-3943-studio-verdict-display",
+      "spec_path": "specs/3943-mg-3943-studio-verdict-display",
+      "scope": "The studio window shows the audit verdict produced by the core (include/midigenesis/ai/audit.h)",
+      "acceptance": "AC-1: the verdict and its reasons are shown for the open song | AC-2: no verdict shows 'not audited', never a pass | AC-3: the text matches the core verdict; offscreen test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T17:55:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2596 split from passed core work (df571c84cd); lead brief 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3944",
+      "name": "Studio: template panel shows the screening explanation",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2511"
+      ],
+      "slug": "mg-3944-studio-template-screening",
+      "spec_path": "specs/3944-mg-3944-studio-template-screening",
+      "scope": "The template panel shows why a template was screened in or out (core: include/midigenesis/composer/templates.h)",
+      "acceptance": "AC-1: each template row shows its screening result and explanation | AC-2: the explanation matches the core result | AC-3: a template without an explanation shows none rather than a guess; offscreen test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T17:55:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2511 split from passed core work (df571c84cd); lead brief 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3945",
+      "name": "Studio: role model change announcement screen",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2515"
+      ],
+      "slug": "mg-3945-studio-role-model-announcement",
+      "spec_path": "specs/3945-mg-3945-studio-role-model-announcement",
+      "scope": "The studio shows the announcement when a role's model changes (core: src/orchestration/role_model_change.cpp); never a silent switch",
+      "acceptance": "AC-1: a role model change shows the announcement before the next send of that role | AC-2: the announcement names the role, the old and the new model | AC-3: no send happens until it is shown; offscreen test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T17:55:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-2515 split from passed core work (df571c84cd); lead brief 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3946",
+      "name": "Studio: album panel plays the selected boundary range",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1422"
+      ],
+      "slug": "mg-3946-album-range-playback",
+      "spec_path": "specs/3946-mg-3946-album-range-playback",
+      "scope": "The album panel plays the boundary range the person selects (core: analysis/boundary_report.h, cli studio album boundaries; feat/r7-g147-album 7ba42a2184)",
+      "acceptance": "AC-1: selecting a boundary row plays from its start to its end only | AC-2: the range matches the core boundary report | AC-3: playback with no audio device is refused with a message; offscreen test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T17:55:54+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "MG-1422 split from passed core work (7ba42a2184); lead brief 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T17:51:59+00:00",
+  "updated_utc": "2026-12-22T17:58:11+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -214505,7 +214701,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2653,
+    "count": 2660,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

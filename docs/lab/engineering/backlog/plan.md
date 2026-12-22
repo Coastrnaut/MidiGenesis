@@ -11199,3 +11199,31 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-3939 — AI verb panel: a paid reply that cannot be used is kept and shown, never cleared
 
 **Dependency:** MG-3588. **Spec slug:** mg-3939-verb-panel-reply-kept. **Scope:** When a paid reply is refused by the check, fails to save or cannot be applied, the AI verb panel clears it (src/gui/ai_verb_panel.cpp, about lines 495-625). On the API route the text is saved nowhere; on the CLI route it is normally in replies/call-N.txt but the person is not told. The reply text is saved before any check, and the panel names the reason and where the text is, with a way to open or copy it. Nothing is resent by itself and nothing is applied that the check refused. **Acceptance:** AC-1: for each of the three failures (check refused, save failed, apply refused), on the API and on the CLI route with fakes, the full reply text is still available after the message, and the message names the reason and the place; a planted panel that clears the text is caught | AC-2: when the text cannot be saved at all, the panel keeps it in memory, says so and does not close without asking | AC-3: no new request is sent in any of these cases, and the song and its locks are unchanged | AC-4: the saved text follows the existing privacy rules (redaction, folder, deletion) and is not in the portable archive by default.
+
+#### MG-3940 — Studio: resume choice shows the thumbnail and legend that match the screen
+
+**Dependency:** MG-2788. **Spec slug:** mg-3940-studio-resume-thumbnail. **Scope:** The studio window part of MG-2788 AC-2: the resume choice shows a thumbnail and a legend that match the screen available. Core resume without resend is done (feat/r7-g009-privacy df571c84cd). **Acceptance:** AC-1: the resume dialog shows one thumbnail per resumable item, matching the current screen size class | AC-2: the legend names every mark shown | AC-3: choosing resume sends nothing again (no resend), offscreen test.
+
+#### MG-3941 — Studio: payload inspector lists the excluded bars
+
+**Dependency:** MG-2531. **Spec slug:** mg-3941-studio-payload-excluded-bars. **Scope:** The payload inspector dialog lists the bars left out of the outbound context (core: include/midigenesis/ai/excluded_bars.h, context_scope.h). **Acceptance:** AC-1: the inspector lists each excluded bar range with its reason | AC-2: the list matches the core excluded-bar result for the same request | AC-3: with no excluded bars the dialog says so; offscreen test.
+
+#### MG-3942 — Studio: notice screens refresh with the staleness check
+
+**Dependency:** MG-2356. **Spec slug:** mg-3942-studio-notice-refresh. **Scope:** The privacy notice screens re-read the summary and show when it is stale (core: include/midigenesis/ai/privacy_summary.h). **Acceptance:** AC-1: a stale summary is marked stale on screen | AC-2: refresh re-reads it and clears the mark | AC-3: no outbound connection is made by a refresh; offscreen test.
+
+#### MG-3943 — Studio: the audit verdict is shown in the studio window
+
+**Dependency:** MG-2596. **Spec slug:** mg-3943-studio-verdict-display. **Scope:** The studio window shows the audit verdict produced by the core (include/midigenesis/ai/audit.h). **Acceptance:** AC-1: the verdict and its reasons are shown for the open song | AC-2: no verdict shows 'not audited', never a pass | AC-3: the text matches the core verdict; offscreen test.
+
+#### MG-3944 — Studio: template panel shows the screening explanation
+
+**Dependency:** MG-2511. **Spec slug:** mg-3944-studio-template-screening. **Scope:** The template panel shows why a template was screened in or out (core: include/midigenesis/composer/templates.h). **Acceptance:** AC-1: each template row shows its screening result and explanation | AC-2: the explanation matches the core result | AC-3: a template without an explanation shows none rather than a guess; offscreen test.
+
+#### MG-3945 — Studio: role model change announcement screen
+
+**Dependency:** MG-2515. **Spec slug:** mg-3945-studio-role-model-announcement. **Scope:** The studio shows the announcement when a role's model changes (core: src/orchestration/role_model_change.cpp); never a silent switch. **Acceptance:** AC-1: a role model change shows the announcement before the next send of that role | AC-2: the announcement names the role, the old and the new model | AC-3: no send happens until it is shown; offscreen test.
+
+#### MG-3946 — Studio: album panel plays the selected boundary range
+
+**Dependency:** MG-1422. **Spec slug:** mg-3946-album-range-playback. **Scope:** The album panel plays the boundary range the person selects (core: analysis/boundary_report.h, cli studio album boundaries; feat/r7-g147-album 7ba42a2184). **Acceptance:** AC-1: selecting a boundary row plays from its start to its end only | AC-2: the range matches the core boundary report | AC-3: playback with no audio device is refused with a message; offscreen test.
