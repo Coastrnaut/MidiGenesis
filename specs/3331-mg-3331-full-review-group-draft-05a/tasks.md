@@ -20,11 +20,13 @@
 
 - [ ] T001 Create include/midigenesis/mgl/plan_response.h with the types of data-model.md:
   - ResponseReport `{schema "mg.plan.response/1", param, from, to, seed, section, plan_lines_changed, arrangement_same, status: ok|unavailable, diagnostics, failed_value, tracks}`;
-  - TrackResponse `{name, role, engine, status: changed|inactive|overridden|rounded|unchanged_at_seed|added|removed, override, requested, effective, step, inside, outside, bars}`;
+  - TrackResponse `{name, role, engine, status: changed|inactive|overridden|rounded|unchanged_at_seed|added|removed, override, requested_a, effective_a, requested_b, effective_b, step: override|ramp|truncated|null, inside, outside, bars}`;
   - BarResponse `{bar, in_section, added, removed, velocity_a, velocity_b, density_a, density_b, articulation_changed, at_limit, no_notes}`.
 
   Also declare `using LoadFn = std::function<Result<Composition>(const std::string& text, std::uint64_t seed)>` and
-  `Result<ResponseReport> controlResponse(const ResponseInput&, const LoadFn&)`.
+  `using EngineParamFn = std::function<std::optional<gen::ParamSpec>(const std::string& engine, const std::string& name)>`,
+  `Result<ResponseReport> controlResponse(const ResponseInput&, const LoadFn&, const EngineParamFn&)`. LoadFn returns the
+  song and its arrangement cells.
 
 ## Phase 2: Foundational
 
@@ -39,12 +41,10 @@
   - a drum track and a bass track with engines that have `energy`;
   - a pad track whose engine has no `swing` parameter;
   - a track with `IN chorus PARAM energy 0.5`;
-  - a track with a truncated whole-number parameter;
   - sections verse and chorus.
 
   Register the program in tests/core/CMakeLists.txt as core.musicxml_voices is registered (`mg_test_program(mg_core_tests
-  plan_response_check core_standalone/plan_response_check.cpp)`, linking mg_core and the orchestration library that provides
-  `orch::wb::loadPlan`). Add one CTest test per case, `backlog.mg3331.<case>`, passing the case name as an argument, with
+  plan_response_check core_standalone/plan_response_check.cpp)`, linking mg_core, which also holds mgl and orchestration (src/CMakeLists.txt:12). Add one CTest test per case, `backlog.mg3331.<case>`, passing the case name as an argument, with
   PASS_REGULAR_EXPRESSION "plan_response_check: OK" and TIMEOUT 120.
 
 ## Phase 3: User Story 1 - what one control changed, bar by bar (P1)
@@ -74,13 +74,17 @@
     are identical;
   - overridden: the compiled arrangement's cells of the track, inside the edited sections, hold P in `params` (or `density`
     for density), and the notes are identical. The override is named {section, track, param, value, source};
-  - rounded: the ParamSpec is truncated and floor(A) == floor(B), with step "mgl.sem.param_truncated".
+  - rounded: the ParamSpec is integer or truncated and floor(A) == floor(B), with step `truncated`;
+  - for every track, requested and effective for A and B from the edited sections' cells, with step `override`, `ramp` or
+    `truncated` where they differ.
 - [ ] T007 [US2] In plan_response_check.cpp, add these cases:
   - `ac01_inactive` (CX002-0003): swing on the pad gives inactive with the engine id; the planted fault
     `inactive-as-small-change` fails;
   - `ac11_overridden` (CX016-0105): section energy 0 against 1 gives the IN-block track overridden, naming chorus, energy 0.5
     and in_block; the planted fault `override-as-inactive` fails;
-  - `ac06_rounded` (CX014-0179): the truncated parameter at 2.2 against 2.7 gives rounded, with requested and effective 2;
+  - `ac06_effective` (CX014-0179): every track shows its requested and effective values, and the IN-block track names step
+    `override`. A planted EngineParamFn that marks `energy` as whole-number for one engine gives `rounded` with step
+    `truncated`;
   - `unchanged_at_seed`: a track that reads the control but has equal notes at this seed;
   - `added_removed`: a planted LoadFn adds a track on one side.
 

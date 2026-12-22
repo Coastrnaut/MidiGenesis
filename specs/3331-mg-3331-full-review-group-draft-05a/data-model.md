@@ -12,7 +12,8 @@
   - status: changed, inactive, overridden, rounded, unchanged_at_seed, added or removed. A track has exactly one, in that
     order of precedence;
   - override: {section, track, param, value, source: track or in_block}, or null;
-  - requested, effective, step: for `rounded`, otherwise null;
+  - requested_a, effective_a, requested_b, effective_b: for every track;
+  - step: `override`, `ramp`, `truncated` or null;
   - inside and outside: totals, given when --section is used;
   - bars.
 - BarResponse:

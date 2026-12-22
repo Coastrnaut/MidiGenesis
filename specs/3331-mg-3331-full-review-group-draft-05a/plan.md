@@ -48,7 +48,13 @@ three splits are proposed (spec Assumptions).
 
 1. **Core** (new include/midigenesis/mgl/plan_response.h and src/mgl/plan_response.cpp, namespace `mg::mgl`):
    - `ResponseInput {plan text, PlanParam, from, to, optional section, seed, const Composition* current}`.
-   - `Result<ResponseReport> controlResponse(const ResponseInput&, const LoadFn&)`, where LoadFn compiles a plan text at a seed.
+   - `Result<ResponseReport> controlResponse(const ResponseInput&, const LoadFn&, const EngineParamFn&)`. LoadFn compiles a
+     plan text at a seed and returns the song and its arrangement. EngineParamFn returns the ParamSpec of an engine and a
+     name, or none. The CLI passes adapters around `orch::wb::loadPlan` and the generator registry. Both seams let the check
+     program plant a failing compile or an engine with a whole-number parameter.
+   - For every track and both values, give the requested value and the effective value from the edited sections' cells:
+     energyStart and energyEnd for energy, density for density, and params[P] otherwise. Where they differ, name the step:
+     `override`, `ramp` (the start and end differ) or `truncated`.
      The CLI passes `orch::wb::loadPlan`. The core stays free of the orchestration layer, and tests can plant a loader.
    - The steps:
      1. Run `planSet` for A and for B, and keep both `changed` lists. FR-006 requires that they differ only in the control's
@@ -64,8 +70,8 @@ three splits are proposed (spec Assumptions).
         - `overridden`: a cell of the track inside the edited sections already holds P explicitly. That is `cell.params[P]`,
           or for density `cell.density`, set by the track or by its IN block. The track's notes are identical. The override is
           named by section, track, parameter, value and source (track or IN block).
-        - `rounded`: the ParamSpec is truncated, and floor(A) equals floor(B). The step is `mgl.sem.param_truncated`, with the
-          requested and effective values.
+        - `rounded`: the ParamSpec is integer or truncated, and floor(A) equals floor(B). The step is `truncated`
+          (`mgl.sem.param_truncated`).
         - `changed`: any bar differs.
         - `unchanged_at_seed`: everything else.
    - The arrangement check: both songs have the same section names and bar spans, and the same track names apart from the

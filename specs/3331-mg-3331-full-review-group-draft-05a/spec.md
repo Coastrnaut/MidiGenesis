@@ -100,8 +100,11 @@ overrides.
    section energy is compared at 0 and at 1, **Then** the status is `overridden`. It names the override (section, track,
    parameter and value) and is distinct from `inactive`. The notes are listed per role, so the overridden track is visibly
    unchanged while other tracks move.
-3. **Given** a track whose engine acts on whole numbers only, **When** two values round down to the same whole number,
-   **Then** the status is `rounded`. It names the requested value, the effective value and the step (`mgl.sem.param_truncated`).
+3. **Given** any compared track, **When** the report is shown, **Then** it gives, for both values, the requested value and the
+   effective value that the track's cells hold in the edited sections (section energy start and end, density, or the explicit
+   parameter). Where they differ, it names the step (`override`, `ramp` or `truncated`). The status is `rounded` only when an
+   engine whose parameter of that name is whole-number or truncated makes both values effectively equal. None of today's
+   engines takes the five plan-set controls as whole numbers, so this case is checked with a planted engine description.
 4. **Given** a track whose engine reads the control, but whose notes are identical at this seed, **When** compared, **Then**
    the status is `unchanged_at_seed`. It differs from `inactive`, because the engine did read the value.
 
@@ -146,7 +149,7 @@ A value the plan cannot hold, or a plan that does not compile, gives an explicit
     (for example through the section velocity ramp) is `changed`;
   - `overridden`: the track or its IN block sets the same parameter explicitly, and the notes are identical. The override is
     named;
-  - `rounded` (requested, effective, step);
+  - `rounded` (both values have the same effective value after a whole-number or truncated engine parameter);
   - `unchanged_at_seed`;
   - `added` or `removed` (the track exists at only one value).
 - **FR-003**: For each changed track and each bar, the reply MUST give notes added, notes removed, mean velocity at A and at B,
@@ -164,7 +167,7 @@ A value the plan cannot hold, or a plan that does not compile, gives an explicit
 
 - **Response report**: schema `mg.plan.response/1`, param, from, to, seed, section, the plan lines changed, arrangement_same,
   and tracks.
-- **Track response**: name, role, engine, status, override, requested, effective, step, and bars.
+- **Track response**: name, role, engine, status, override, requested and effective (for both values), step, and bars.
 - **Bar response**: bar, in_section, added, removed, velocity_a, velocity_b, density_a, density_b, articulation_changed, at_limit and
   no_notes.
 
