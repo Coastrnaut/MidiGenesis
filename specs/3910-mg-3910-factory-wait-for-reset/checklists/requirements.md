@@ -18,7 +18,7 @@
 - [x] Success criteria are measurable — SC-001..003 and SC-005 are counts, SC-004 is a test run
 - [x] Success criteria are technology-agnostic (no implementation details) — SC-001..005 speak of songs, polls and runs
 - [x] All acceptance scenarios are defined — 4, 5, 3 and 4 scenarios for the four stories
-- [x] Edge cases are identified — nine cases, from a send in flight to a mock arm
+- [x] Edge cases are identified — ten cases, from a send in flight to a mock arm
 - [x] Scope is clearly bounded — FR-002 (rerun refused), Assumptions (studio page not included)
 - [x] Dependencies and assumptions identified — What already exists names six features; five assumptions
 

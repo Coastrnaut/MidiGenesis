@@ -709,11 +709,19 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::size_t next = 0;
     std::string halt, haltCode, haltMessage;
     res.errorKey = opt.lastErrorKey;  // MG-4047
-    std::optional<UsageReading> limitReading;  // MG-3910: the reading that reached a limit (with waitForReset only)
-    auto atLimit = [&] { return halt == "paused" && limitReading && haltCode == reachedLimit(*limitReading, arm); };
+    // MG-3910 (with waitForReset only): what the run waits for (a limit's code, or factory.usage_unknown while the figures are
+    // missing; "" no wait) and the last figures, when there are any.
+    std::string waitCause;
+    std::optional<UsageReading> limitReading;
+    auto shouldWait = [&] { return halt == "paused" && !waitCause.empty() && haltCode == waitCause; };
+    auto figuresMissing = [&](const std::string& note) {
+        limitReading.reset();
+        halt = "paused"; haltCode = waitCause = "factory.usage_unknown";
+        haltMessage = "the usage figures are missing" + (note.empty() ? std::string() : " (" + note + ")");
+    };
     auto reachLimit = [&](const UsageReading& r) {
         limitReading = r;
-        halt = "paused"; haltCode = reachedLimit(r, arm);
+        halt = "paused"; haltCode = waitCause = reachedLimit(r, arm);
         haltMessage = haltCode == "cli.usage.weekly_full" ? "weekly usage is at 100%" : "five-hour usage is at or above the pause limit";
     };
     std::optional<std::int64_t> lastSend = lastSendStart(run);
@@ -812,6 +820,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             auto u = checkUsage(reading, arm, now(), lastSend, seq);
             if (canWait && (u.code == "cli.usage.weekly_stop" || u.code == "cli.usage.five_hour_pause")) {
                 reachLimit(*reading);  // MG-3910: waited for once every going send has ended
+                return kStop;
+            }
+            if (canWait && u.code == "factory.usage_unknown" && !(reading && reading->neverAskAgain)) {
+                figuresMissing(reading ? reading->failureNote : std::string());
                 return kStop;
             }
             if (!u.halt.empty()) { halt = u.halt; haltCode = u.code; haltMessage = u.message; return kStop; }
@@ -1055,8 +1067,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 const std::string at = "cell " + std::to_string(cell->number) + ": " + resp.failure.message;
                 const std::string stays = "; the cell stays open and is sent again only by factory rerun";
                 const bool loginLimit = code == "cli.usage_limit" || code == "cli.session_limit" || code == "cli.weekly_limit";
-                if (canWait && loginLimit && settled && !reachedLimit(*after, arm).empty()) {
+                const bool more = next < work.size();  // MG-3910: with no song left to send there is nothing to wait for
+                if (canWait && more && loginLimit && settled && !reachedLimit(*after, arm).empty()) {
                     if (halt.empty()) reachLimit(*after);  // MG-3910: this cell stays refused; the wait is for the others
+                } else if (canWait && more && loginLimit && !settled && !(after && after->neverAskAgain)) {
+                    if (halt.empty()) figuresMissing(after ? after->failureNote : std::string());
                 } else if (code == "cli.session_limit") {  // MG-4047: the halt names the limit
                     halt = "paused"; haltCode = "factory.session_limit";
                     haltMessage = at + "; the run pauses" + stays;
@@ -1097,7 +1112,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             res.errorKey = errorKey;
             if (!settled) {
                 appendEvent(run, now(), "unsettled", cell->number, attempt, "paused", "factory.usage_unsettled");
-                if (halt.empty() || atLimit()) {  // MG-3910: no wait begins while a send's receipt is unsettled
+                if (canWait && next < work.size() && !(after && after->neverAskAgain)) {  // MG-3910: the run waits until the figures are back
+                    if (halt.empty()) figuresMissing(after ? after->failureNote : std::string());
+                } else if (halt.empty() || shouldWait()) {
                     halt = "paused"; haltCode = "factory.usage_unsettled";
                     haltMessage = "cell " + std::to_string(cell->number) + ": no after-send usage reading settled its budget; enter a "
                                   "reading with `factory usage`, then run again";
@@ -1117,9 +1134,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     auto waitForReset = [&]() -> bool {
         const std::int64_t since = now(), until = since + opt.resetMaxWaitSeconds;
         std::int64_t nextPoll = since + opt.resetPollSeconds;
-        const UsageReading before = *limitReading;
-        UsageReading last = before;
-        int polls = 0, notOurs = 0;
+        const std::string before = limitReading ? figures(*limitReading) : std::string("unknown");
+        std::optional<UsageReading> last = limitReading;  // empty while the figures are missing
+        int polls = 0, missing = limitReading ? 0 : 1, notOurs = 0;
         const std::string every = opt.resetPollSeconds % 60 == 0 ? std::to_string(opt.resetPollSeconds / 60) + " minutes"
                                                                  : std::to_string(opt.resetPollSeconds) + " seconds";
         std::string message = "; nothing is sent while the run waits for the reset. The usage report is read every " + every + " until " +
@@ -1137,9 +1154,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                            {"waiting", Json(JsonObject{{"since", Json(since)}, {"since_utc", Json(iso(since))},
                                                                        {"next_poll_at", Json(nextPoll)}, {"next_poll_at_utc", Json(iso(nextPoll))},
                                                                        {"until", Json(until)}, {"until_utc", Json(iso(until))},
-                                                                       {"polls", Json(polls)},
-                                                                       {"five_hour_percent", last.fiveHourReported ? Json(last.fiveHourPercent) : Json()},
-                                                                       {"weekly_percent", Json(last.weeklyPercent)}})}}));
+                                                                       {"polls", Json(polls)}, {"figures_missing", Json(missing)},
+                                                                       {"five_hour_percent", last && last->fiveHourReported ? Json(last->fiveHourPercent) : Json()},
+                                                                       {"weekly_percent", last ? Json(last->weeklyPercent) : Json()}})}}));
         };
         auto end = [&](const char* state, const std::string& code, const std::string& why) {
             halt = state; haltCode = code; haltMessage = why;
@@ -1167,17 +1184,27 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 std::optional<UsageReading> r;
                 try { r = opt.usage(); } catch (...) { r.reset(); }
                 ++polls;
-                if (!r || !validateUsageReading(*r).ok()) {  // FR-006: never tried again by the wait
+                if (!r || !validateUsageReading(*r).ok()) {
                     appendEvent(run, now(), "reset_poll", 0, 0, "paused", "no_reading");
-                    return end("paused", "factory.usage_unknown",
+                    if (!r || !r->neverAskAgain) {  // FR-015: still paused, asked again one interval later
+                        ++missing;
+                        last.reset();
+                        nextPoll = now() + opt.resetPollSeconds;
+                        figuresMissing(r ? r->failureNote : std::string());
+                        show();
+                        continue;
+                    }
+                    return end(  // FR-006: a refusal of the reader is never asked again
+                        "paused", "factory.usage_unknown",
                                "no valid usage reading" + (r && !r->failureNote.empty() ? ": " + r->failureNote : std::string()) +
                                    "; the wait for the reset ended; no further usage reading is made; nothing was sent");
                 }
                 last = *r;
-                appendEvent(run, now(), "reset_poll", 0, 0, "paused", figures(last));
+                missing = 0;
+                appendEvent(run, now(), "reset_poll", 0, 0, "paused", figures(*last));
                 nextPoll = now() + opt.resetPollSeconds;
                 if (!ownsRunnerLock(run, owner)) continue;  // taken over during the reading: looked at again above
-                if (reachedLimit(last, arm).empty()) {
+                if (reachedLimit(*last, arm).empty()) {
                     if (present(run / "STOP") || present(run / "PAUSE")) continue;  // set during the reading: ended above
                     auto onDisk = loadJson(run / "run.json");  // FR-007: the plan and the consent, again
                     if (!onDisk || planSha256(*onDisk) != res.planSha256)
@@ -1200,17 +1227,18 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (auto bytes = platform::readLimited(run / "consent.json", std::size_t{1} << 20); bytes.ok())
                         consentReceipt = "consent:" + sha256Hex(bytes.value());  // FR-012: possibly approved again during the wait
                     appendEvent(run, now(), "reset_resume", 0, 0, "running",
-                                "since=" + iso(since) + " before: " + figures(before) + " after: " + figures(last));
+                                "since=" + iso(since) + " before: " + before + " after: " + figures(*last));
                     (void)saveJson(run / "status.json", Json(JsonObject{{"state", Json("running")}, {"started_at", Json(now())},
                                                                         {"attended", Json(opt.attended)}}));
                     if (opt.print)
                         opt.print(Json(JsonObject{{"resumed", Json(true)},
-                                                  {"message", Json("usage has reset (" + figures(last) + "); going on with the unsent cells")}}).dump());
+                                                  {"message", Json("usage is under the limits (" + figures(*last) + "); going on with the unsent cells")}}).dump());
                     halt.clear(); haltCode.clear(); haltMessage.clear();
                     limitReading.reset();
+                    waitCause.clear();
                     return true;
                 }
-                reachLimit(last);
+                reachLimit(*last);
                 show();
             }
             if (now() >= until)
@@ -1221,7 +1249,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     };
     do {
         sendRound();
-    } while (atLimit() && waitForReset());
+    } while (shouldWait() && waitForReset());
 
     auto states = cellStates(run);
     if (!states.ok() && halt.empty()) return R(states.error());

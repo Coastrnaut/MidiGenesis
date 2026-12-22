@@ -62,6 +62,8 @@ struct UsageReading {
     // MG-3929 FR-014: a reply's event said isUsingOverage true: further sends could cost money; the run stops
     // (cli.usage.extra_usage). The reading's figures may be absent then; this is checked before anything else.
     bool usingOverage = false;
+    // MG-3910: set with failureNote when the reader must not be asked again (a suspected model reply, an API-key variable).
+    bool neverAskAgain = false;
 };
 // cli.usage.invalid when a percentage is outside 0..100, the source is empty or the time is not set.
 Status validateUsageReading(const UsageReading& r);

@@ -149,6 +149,8 @@ maximum wait.
   gone, so nothing is started in a quiet window.
 - In an interleaved batch the wait belongs to the run folder of the position that is due; its STOP and PAUSE files end it
   and the interleave ends there with the same code.
+- The limit is reached, or the figures are missing, after the last song: the run does not wait, because nothing is left to
+  send. It ends as it does without the flag.
 - The flag on a mock arm never waits (a mock arm has no usage).
 
 ## Requirements *(mandatory)*

@@ -169,6 +169,8 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                                          "it was not tried again and nothing else was sent (" + reading.error().code + ")";
                 else
                     failed.failureNote = "the usage report could not be read (" + reading.error().code + ": " + reading.error().message + ")";
+                // MG-3910: these two are refusals, not missing figures; a wait for the reset ends on them
+                failed.neverAskAgain = reading.error().code == "cli.usage.reader_model_reply_suspected" || reading.error().code == "cli.usage.api_key_set";
                 if (!kept.empty()) failed.failureNote += "; its text is kept in " + kept;
                 return failed;
             }
