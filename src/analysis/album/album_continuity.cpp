@@ -45,11 +45,11 @@ ContinuityReport albumContinuity(const std::vector<SeqTrack>& tracks, const SeqO
 
     // Pair values, one measurement per ordered pair under the all-free join.
     std::vector<ContinuityPairValues> pairs(ids.size(), ContinuityPairValues(n * n));
-    const album::PairRelation free;
+    const album::PairRelation freeJoin;
     for (std::size_t i = 0; i < n; ++i)
         for (std::size_t j = 0; j < n; ++j) {
             if (i == j) continue;
-            const SeamResult s = measureSeam(free, *measured[i]->song, *measured[j]->song);
+            const SeamResult s = measureSeam(freeJoin, *measured[i]->song, *measured[j]->song);
             for (std::size_t m = 0; m < ids.size(); ++m)
                 if (auto it = s.metrics.find(ids[m]); it != s.metrics.end()) pairs[m][i * n + j] = it->second.value;
         }

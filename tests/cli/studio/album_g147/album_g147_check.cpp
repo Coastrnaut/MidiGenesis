@@ -360,12 +360,12 @@ PairTable pairTable(TestProject& p) {
     for (const auto& x : in.value())
         if (x.score) songs.push_back(&*x.score);
     t.n = songs.size();
-    const mg::album::PairRelation free;
+    const mg::album::PairRelation freeJoin;
     for (const auto& id : mg::album::albumSeamFieldIds()) t.values[id].assign(t.n * t.n, std::nullopt);
     for (std::size_t i = 0; i < t.n; ++i)
         for (std::size_t j = 0; j < t.n; ++j) {
             if (i == j) continue;
-            const auto s = mg::analysis::measureSeam(free, *songs[i], *songs[j]);
+            const auto s = mg::analysis::measureSeam(freeJoin, *songs[i], *songs[j]);
             for (const auto& [id, m] : s.metrics) t.values[id][i * t.n + j] = m.value;
         }
     return t;
@@ -530,7 +530,7 @@ std::string valuesOf(const Json& reading) {
 }
 
 int modeSeamWindow(const fs::path& work) {
-    EXPECT(mg::analysis::kOnsetWindowDefault == mg::HumanizeOptions{}.maxOffsetTicks, "default window = the humaniser's maximum onset shift");
+    EXPECT(mg::analysis::kOnsetWindowDefault == mg::gen::HumanizeOptions{}.maxOffsetTicks, "default window = the humaniser's maximum onset shift");
     const fs::path song = work / "grid.mgl", flat = work / "flat.mgl";
     std::ofstream(song, std::ios::binary) << "MGL 1\nCOMPOSITION \"Grid\"\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\n"
                                              "SECTION A 4 BARS { TYPE VERSE }\nSECTION B 4 BARS { TYPE CHORUS }\n"
