@@ -118,7 +118,8 @@ comparison lists each role's reported usage against the bounds, and no field imp
 - A song with no attempt yet (not run): listed with 0 attempts, `complete: true` and no token figures.
 - A song where no attempt reported usage: totals absent (not 0), mean absent, `complete: false`.
 - A record that cannot be read: counted as an attempt with every field `missing` and listed by attempt number.
-- Reported values that are negative or not whole numbers: counted as missing for that field, never clamped to 0.
+- Reported values that are negative or not whole numbers: counted as missing for that field, never clamped to 0; the
+  attempt still counts as reported for its other fields.
 - A dry run with an unknown price: the money reservation is absent with the reason (as today's price refusal); token
   bounds are still given.
 - A mock run that made more role calls than the dry run's call count: the extra calls are listed and marked `over`.
@@ -151,7 +152,7 @@ comparison lists each role's reported usage against the bounds, and no field imp
   or a request beyond the call count), each request without reported
   usage `missing`, and the stage sums against the stage totals.
 - **FR-009**: The comparison MUST refuse (`real.compare_mismatch`, nothing written) when the two runs differ in command,
-  brief hash, seed, provider, model, output limit, plan output limit or call count, and MUST refuse a run that is not a mock run (`real.compare_not_mock`), so no real
+  brief hash, seed, provider, model, output limit, plan output limit or call count, and MUST refuse a run that is not a mock run (`real.compare_not_mock`) and unreadable inputs (`real.compare_read`), so no real
   spend is ever presented as a dry-run comparison.
 - **FR-010**: Neither the dry run nor the comparison MUST contain any charged, spent or billed field or wording; the
   dry-run money is labelled `reservation` and the mock money is 0 labelled `mock`.
