@@ -10,7 +10,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `NoteRange` and `noteRangeInSong(song, role, program)` to include/midigenesis/theory/low_tuning.h and src/theory/low_tuning.cpp: `known` false for drums, percussion and programs without an entry; "the wider end of the usual range and the song's range"; `instrumentForTrack` unchanged
+- [ ] T002 Add `NoteRange` and `noteRangeInSong(song, role, program)` to include/midigenesis/theory/low_tuning.h and src/theory/low_tuning.cpp: no range for drums and programs without an entry; "the wider end of the usual range and the song's range"; `instrumentForTrack` unchanged
 
 ## Phase 3: User Story 1 - The song's own low notes are welcome in an answer (P1)
 

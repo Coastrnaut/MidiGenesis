@@ -6,7 +6,7 @@
 |---|---|
 | `name` | instrument in this song, for example `drop_c_guitar` |
 | `low`, `high` | the wider end of the usual range and the song's range |
-| `known` | false for drums and percussion and for a program without an entry: such notes are never refused for their range |
+No range (nothing is judged) for drums and for a program without an entry of its own.
 
 ## Event `answer.refused`, schema `mg.answer.refused/1`
 
@@ -20,8 +20,8 @@ Subject: the task. Written once per refused answer, never changed.
 | `code` | the first `ingest.*` code |
 | `reasons` | 1 to 20 sentences of the program |
 | `more` | number of further reasons (0 when none) |
-| `notes` | the note patch (`add`, `remove`, `modify`) in the form that answers have, or null when none could be read |
-| `lines` | the notes in words, at most 64 |
+| `notes` | the hash of the stored note patch (`add`, `remove`, `modify`, in the form that answers have), or null when none could be read; stored with the event in one transaction, because an event holds at most 16,384 bytes and an answer up to 512 changes |
+| `lines` | the notes in words, at most 64, fewer when the event would be too large |
 | `model` | the model that served the answer, "" when unknown |
 | `mock` | true for a MOCK |
 

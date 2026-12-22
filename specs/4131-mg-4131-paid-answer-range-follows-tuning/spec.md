@@ -105,7 +105,7 @@ window on the same song folder lists it too, and the MOCK provider has received 
 
 - A picked bass (program 34) in standard tuning may already go down to B0. Choosing drop D (lowest note D1) does not make
   the check stricter: a note that was accepted before stays accepted.
-- Drums and programs without a catalogued range are never refused for their range, as before, also in a tuned song.
+- Drums and programs without a catalogued range of their own are never refused for their range, as before, also in a tuned song.
 - An answer with several faults: the dialog names the first three in words and the number of the others; the kept record
   has the reasons of up to 20.
 - An answer whose notes cannot be read (it does not have the agreed form): the reason is kept and the record says that no
