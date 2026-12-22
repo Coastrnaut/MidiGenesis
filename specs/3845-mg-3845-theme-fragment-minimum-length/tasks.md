@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `core.mg3845_theme_fragment_minimum` (mg_core_tests, program theme_fragment_minimum_check, PASS_REGULAR_EXPRESSION "mg3845_theme_fragment_minimum_check: OK") next to the MG-3046 check in tests/core/CMakeLists.txt
+- [ ] T001 Register `core.mg3845_theme_fragment_minimum` (mg_core_tests, program theme_fragment_minimum_check, PASS_REGULAR_EXPRESSION "mg3845_theme_fragment_minimum_check: OK") next to the MG-3046 check in tests/generators/CMakeLists.txt
 
 ## Phase 2: Foundational
 
