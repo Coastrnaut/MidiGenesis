@@ -16,7 +16,7 @@
 
 ## Phase 3: Polish
 
-- [ ] T005 Honesty and gate-scope rows if the governance checks ask for them (tests/governance/...); run `^governance\.(interface_index|r6_test_honesty)$`
+- [X] T005 Honesty and gate-scope rows if the governance checks ask for them (tests/governance/...); run `^governance\.(interface_index|r6_test_honesty)$`
 
 ## Dependencies
 
