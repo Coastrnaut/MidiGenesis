@@ -433,7 +433,7 @@ sections +0.35 [0.22, 0.47], notes +0.45 [0.33, 0.57]; lanes are similar. They a
 errors rise from 12 of 200 to 21 of 100 (+15 points [7, 24]), range-gate failures from 4 of 200 to 9 of 95 built (+7.5
 points [2, 15]), and today's judge holds 16 of 100 (11 for unwritten silence, 5 not built), against 1 of 100 funk. The
 error counts of the originals agree with section 3.2: 4 + 12 = 16, the songs delivered with checker errors. All new
-charts were counted at their first reply, with one attempt each and no repair.
+charts were counted at their first reply, with one attempt each and no repair; one industrial chart (041, never built, so in no score) was cut off at the output limit and continued by the CLI under its own resume message, so it is not a single reply.
 <!-- src: REPORT.md results table and addendum; 16 = 400 minus P-384 (Table 1) -->
 
 **Limits.** These outweigh the results. (1) The originals are the published songs: any that failed or were repaired
