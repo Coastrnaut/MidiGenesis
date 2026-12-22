@@ -10,6 +10,18 @@
 
 **Dependency**: MG-545 (pass): the interaction latency benchmark and its report checker. Reads MG-429 render-path selection, MG-405 auxiliary windows (undock/redock), MG-3081 zoom frame budget. No unpassed predecessor.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended reversible default, not an owner approval.
+
+- Q: On which songs is zoom measured, and how many samples? → A: On the same MG-543 stress cases and with the same per-run click count as click select, alternating zoom in and zoom out so the view stays in range.
+- Q: Which points does the hit-test parity probe? → A: Every note centre visible in the 1200x600 view (capped at 500) plus a fixed 20 x 10 grid of points between notes, the same list on each backend.
+- Q: Does a missed 100 ms target fail the CTest smoke? → A: No. As in MG-545 and MG-3803, the checker judges the report's structure and effects, never speed; a miss is reported as "missed".
+- Q: How is the editor undocked and redocked? → A: Through the studio's own commands: View > Undocked views > Editor window opens the detached editor; closing that window returns it. Each sample ends at the first painted frame of the editor in its new place.
+- Q: What report version carries the new rows? → A: The interaction-latency report schema moves from v2 to v3; v1 and v2 reports keep passing under their own rules.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Zoom is measured like every other interaction (Priority: P1)
@@ -69,13 +81,13 @@ The roll can draw in software or, where available, accelerated. The report shows
 
 ### Functional Requirements
 
-- **FR-001**: The latency report MUST include a zoom row per case, measured from a real zoom input event to the drawn zoomed frame, with each sample's effect (zoom level changed) verified.
+- **FR-001**: The latency report MUST include a zoom row per stress case (same cases and sample count as click select, alternating zoom in and out), measured from a real zoom input event to the drawn zoomed frame, with each sample's effect (zoom level changed) verified.
 - **FR-002**: A zoom sample without effect (at a limit) MUST be marked and excluded from the percentile figures.
 - **FR-003**: Each edit MUST be reported as a feedback row (input to drawn result) and a durable row (until the version is stored); only feedback rows MAY carry the 100 ms met/missed verdict.
 - **FR-004**: The report checker MUST refuse a report that merges feedback and durable time in one row or puts a 100 ms verdict on a durable row.
-- **FR-005**: For each render backend available on the host, the report MUST include undock and redock latency samples (command to first drawn frame of the moved editor), each effect-checked.
-- **FR-006**: The report MUST include a hit-test parity result between backends: the same probe points produce the same hit (note id or none) on each available backend; a backend that is not available is "not measured" with its stated reason.
-- **FR-007**: The report version MUST change for the new rows; older report versions keep passing the checker under their own rules.
+- **FR-005**: For each render backend available on the host, the report MUST include undock and redock latency samples (the studio's Editor window command and closing that window, each to the first drawn frame of the moved editor), each effect-checked.
+- **FR-006**: The report MUST include a hit-test parity result between backends: the same probe points (visible note centres, at most 500, plus a fixed 20 x 10 grid) produce the same hit (note id or none) on each available backend; a backend that is not available is "not measured" with its stated reason.
+- **FR-007**: The report schema MUST move from v2 to v3 for the new rows; v1 and v2 reports keep passing the checker under their own rules. The checker judges structure and effects, never speed: a missed target is reported, not failed.
 - **FR-008**: Input MUST be real events delivered through the toolkit's dispatch to the real widgets; no internal shortcut calls are timed.
 - **FR-009**: The benchmark MUST stay offline, use a temporary workspace, change no product behaviour, and run its CTest smoke pass offscreen.
 
