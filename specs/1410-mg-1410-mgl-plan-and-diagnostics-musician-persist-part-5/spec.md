@@ -24,8 +24,9 @@ diagnostic code, message, MGL file or corpus file changes.
 
 - Q: How is "every note kept" compared after the synthetic version 2 step? → A: On the plan's written notes: every
   PATCH NOTE operation of the version 1 document (track, pitch, start, length, velocity) must appear unchanged and in
-  order in the migrated document; for today's identity migration, compiling the migrated document must also give the
-  same notes as compiling the plan directly.
+  order in the migrated document; for today's identity migration, the migrated document must load and print the same
+  canonical text as the plan itself (plan-time fix: a patch-only plan needs a base composition to compile, so canonical
+  text replaces the compile comparison).
 - Q: Which test plan is used? → A: The existing PATCH fixture tests/fixtures/mgl/patch/patches.mgl (3 written notes),
   read unchanged; no new MGL file is added.
 
@@ -39,7 +40,7 @@ they wrote.
 **Why this priority**: losing a saved plan or a note is the worst outcome of a format change.
 
 **Independent Test**: load a version 1 text plan and its JSON form with today's build; the migration reports "from
-version 1", returns the same document, and the compiled notes are the same as compiling the plan directly.
+version 1", returns the same document, and the migrated document prints the same canonical text.
 
 **Acceptance Scenarios**:
 
@@ -83,7 +84,7 @@ version; each is refused with a stable code and a message that names the support
 ### Functional Requirements
 
 - **FR-001**: A version 1 MGL plan (text and JSON) MUST load with today's build; its migration MUST report from
-  version 1 and return the document unchanged, and its compiled notes MUST equal compiling it directly.
+  version 1 and return the document unchanged, and the migrated document MUST load and print the same canonical text.
 - **FR-002**: With a registered version 1 to version 2 step and target 2, a version 1 plan MUST migrate to version 2
   with every written note kept: every PATCH NOTE operation (track, pitch, start, length, velocity) present unchanged
   and in the same order.
