@@ -112,11 +112,11 @@ std::unique_ptr<Fix> make() {
     auto f = std::make_unique<Fix>();
     auto created = ws::WorkspaceService::create(f->store, "Part");
     if (!created.ok()) return nullptr;
-    f->s.emplace(created.take());
+    f->s.emplace(std::move(created).take());
     auto& s = *f->s;
     auto bridge = ws::DocumentBridge::attach(s);
     if (!bridge.ok()) return nullptr;
-    f->person.emplace(bridge.take());
+    f->person.emplace(std::move(bridge).take());
     if (!f->person->edit(song(), "seed").ok()) return nullptr;
     const auto base = s.snapshot("main").value();
     Composition cand = base.envelope.score;
@@ -252,8 +252,11 @@ int checkRefusals(ProposeFn fn) {
         SelectivePreview forced = r.value();
         forced.problems.clear();
         auto res = fn(s, forced, "lead", "x", kProvider);
+        // The forged preview still keeps the head's locked note, so the workspace refuses it (no change, or a lock
+        // refusal) and nothing is written: locked material never changes through a proposal (FR-005).
         if (res.ok()) std::fprintf(stderr, "forced locked proposal stored\n");
-        CHECK(!res.ok() && res.error().code.rfind("ws.service.lock", 0) == 0);
+        CHECK(!res.ok() && (res.error().code == "ws.service.noop" || res.error().code.rfind("ws.service.lock", 0) == 0));
+        CHECK(state(*f) == before);
         CHECK(s.snapshot("main")->token.str() == mainToken);
     }
     // An assistant cannot approve a proposal.

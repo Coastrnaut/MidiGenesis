@@ -8,6 +8,7 @@ std::string agentRole, std::string reason, std::optional<ws::ProviderRef> provid
 | preview has problems | `cand.partial.unsafe` | nothing |
 | proposed envelope hash differs from previewHash | `cand.partial.preview` | nothing |
 | target head token differs from the staged token | `ws.service.stale` | nothing |
+| the preview result equals the target head (for example only locked notes selected) | `ws.service.noop` | nothing |
 | workspace read-only, lock changes, store errors | `ws.service.*`, `ws.store.*` (from the save) | nothing |
 | otherwise | - | one agent_patch version on a new draft branch `partial-<n>` |
 

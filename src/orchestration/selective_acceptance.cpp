@@ -230,6 +230,8 @@ Result<ws::SavedCandidate> proposeSelection(ws::WorkspaceService& service, const
     if (!head.ok()) return head.error();
     if (head->token.str() != preview.staged.merge.currentToken)
         return Error{"ws.service.stale", "the branch " + preview.target + " changed since the preview; preview again on " + head->token.str()};
+    if (head->revision.envelopeHash == preview.previewHash)  // nothing to propose: refuse before any branch is made
+        return Error{"ws.service.noop", "the selection changes nothing on " + preview.target};
     const std::string selection = selectionText(preview.selection);
     std::string text = "partial proposal of " + preview.staged.candidate.str() + " (" + preview.staged.candidateHash + "): " + selection +
                        "; preview " + preview.previewHash;

@@ -103,6 +103,8 @@ are each caught by the same comparisons.
   `cand.partial.preview` and MUST write nothing (as for direct acceptance).
 - **FR-004**: Proposing a preview whose target head changed since the preview MUST be refused with `ws.service.stale` and
   MUST write nothing.
+- **FR-004a**: Proposing a preview whose result equals the target head MUST be refused with `ws.service.noop` before
+  any version or branch is written.
 - **FR-005**: Locked material MUST NOT change through a proposal: a locked change is a conflict problem in the preview,
   and the workspace refuses lock changes by assistants.
 - **FR-006**: The proposal MUST stay a proposal until the person approves it through the existing stored-candidate
