@@ -32,7 +32,7 @@
 - [x] CHK016 - Is the holdout exclusion stated? [Assumption, Spec §Edge Cases]
 - [x] CHK017 - Is the MG-721 fallback (existing stats.py API, local kappa, deviation if it differs) documented? [Assumption, Spec §Assumptions]
 - [x] CHK018 - Is the named test with its anchored ctest line given? [Measurability, Spec §SC-004]
-- [x] CHK019 - Are the evidence files of the run of record named (result.md, disagreements.json under results/E-51)? [Completeness, Spec §US3]
+- [x] CHK019 - Are the evidence files of the run of record named (result.md and result.json under results/E-51; disagreements.json as a run output)? [Completeness, Spec §US3]
 
 ## Notes
 
