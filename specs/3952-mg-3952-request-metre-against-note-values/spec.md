@@ -9,6 +9,20 @@
 **Input**: "techno with 1/16 hats" is planned in the metre 1/16, because every fraction in a request counts as a metre. Source: research
 ledger review of 2026-12-22 (RP-733), handoff row 4.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Nobody was asked; each answer is the recommended default and can be changed later.
+
+- Q: Does every fraction before a note word count as a note value, also "a 6/8 arp"? → A: No. With an upper number above 1 only "note" or
+  "notes" makes it a note value (FR-001), because "a 6/8 arp" usually names the metre. The ledger row had no such limit.
+- Q: May a word stand between, as in "1/16 closed hats"? → A: Yes, one word of a published list (FR-002).
+- Q: Which fractions can be a metre when the two readers accepted different ones? → A: 1 to 32 over 2, 4, 8 or 16, which both accepted
+  (FR-003).
+- Q: Where does the note about "0/4" appear? → A: With the other conflict lines of the command line; compose lists it among the words
+  without effect.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Note values stay note values (Priority: P1)
@@ -81,7 +95,7 @@ The studio shows the metre that the command line would use for the same words.
 - **FR-002**: The note words are: note, hat, hihat, hi-hat, bass line, bassline, arp, arpeggio, roll and triplet, each also in the plural. The
   describing words are: straight, swung, dotted, closed, open, steady, running, fast, soft, synth and bass. Both lists MUST be published.
 - **FR-003**: The first fraction that is no note value and has 1 to 32 beats of 2, 4, 8 or 16 MUST be the metre.
-- **FR-004**: A fraction with an upper number outside 1 to 32 MUST give no metre and one note that names it.
+- **FR-004**: A fraction with an upper number outside 1 to 32 MUST give no metre and one note that names it: a conflict line where the command prints those, else the list of words without effect.
 - **FR-005**: The studio's brief reader and the command line's reader MUST use one rule for new requests.
 - **FR-006**: New and stored requests are told apart as in MG-3948 (FR-004 to FR-007 there); the mark has a new value for this rule, which
   includes whole words. A brief marked with the value of MG-3948 keeps the metre rule it was stored with.
