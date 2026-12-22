@@ -833,3 +833,10 @@ add_test(NAME mgl.integer_param_fraction COMMAND mg_core_tests integer_param_fra
 set_tests_properties(mgl.integer_param_fraction PROPERTIES PASS_REGULAR_EXPRESSION "integer_param_fraction_check paths: OK" TIMEOUT 300)
 add_test(NAME mgl.integer_param_fraction_audit COMMAND mg_core_tests integer_param_fraction_check audit "${CMAKE_CURRENT_LIST_DIR}/integer_param_fraction_allow.txt")
 set_tests_properties(mgl.integer_param_fraction_audit PROPERTIES PASS_REGULAR_EXPRESSION "integer_param_fraction_check audit: OK" TIMEOUT 300)
+# MG-1972 (specs/1972-mg-1972-mgl-plan-and-diagnostics-system-guard-part-2-of--part-6): a REGISTER the engine refuses is
+# named at validation with an engine that fits; the lint agrees; the compile never plays the refused engine silently.
+mg_test_program(mg_core_tests register_warning_check "${CMAKE_CURRENT_LIST_DIR}/register_warning_check.cpp")
+target_link_libraries(register_warning_check PRIVATE mg_core)
+mg_apply_flags(register_warning_check)
+add_test(NAME mgl.register_warning COMMAND mg_core_tests register_warning_check "${MG_MGL_FX}/mg1972")
+set_tests_properties(mgl.register_warning PROPERTIES PASS_REGULAR_EXPRESSION "register_warning_check: OK" TIMEOUT 300)

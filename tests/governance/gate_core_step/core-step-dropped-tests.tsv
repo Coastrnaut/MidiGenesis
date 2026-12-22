@@ -1317,6 +1317,7 @@ mgl.phrase_end_report	same test, same sources, runs in test-release	yes
 mgl.pitched_drum_bass_clash	same test, same sources, runs in test-release	yes
 mgl.precondition_parity	same test, same sources, runs in test-release	yes
 mgl.r6_decompile_overlap_lossless	same test, same sources, runs in test-release	yes
+mgl.register_warning	same test, same sources, runs in test-release	yes
 mgl.repair_counterexamples	same test, same sources, runs in test-release	yes
 mgl.section_overrides	same test, same sources, runs in test-release	yes
 mgl.served_guide_examples_lint_clean	same test, same sources, runs in test-release	yes

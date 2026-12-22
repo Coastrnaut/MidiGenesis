@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "midigenesis/core/random.h"
+#include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/compiler.h"
@@ -306,15 +307,13 @@ void checkEngineRegisters(Collector& c, const Document& doc, const gen::Generato
         const auto [lo, hi] = r ? *r : defaultGenerationRange(t, role);
         for (const auto& e : engines) {
             if (!reg.contains(e)) continue;  // unknown engines are a validation error
-            auto key = std::make_tuple(e, static_cast<int>(role), lo, hi);
-            auto it = cache.find(key);
-            if (it == cache.end()) it = cache.emplace(key, probeEngine(e, role, lo, hi, reg)).first;
-            const EngineProbe& p = it->second;
+            const RegisterFit fit = registerFit(e, role, lo, hi, reg, cache);  // MG-1972: names an engine that fits
+            const EngineProbe& p = cache.at(std::make_tuple(e, static_cast<int>(role), lo, hi));
             if (!p.known || p.registerFeasible) continue;
             std::string hint = p.minimumSpan ? "widen REGISTER to at least " + std::to_string(*p.minimumSpan) + " semitones, e.g. " + pitchName(lo) + ".." +
                                                    pitchName(std::min(127, lo + *p.minimumSpan))
                                              : std::string("choose an engine that accepts this register");
-            hint += ", or choose an engine that works in a narrower band";
+            hint += registerFitSentence(fit);
             c.add(kEngineMin, Severity::Error, t.loc, tpath(i) + "/register",
                   "engine " + e + " refuses track '" + t.name + "' register " + rangeText(lo, hi) + " (" + std::to_string(hi - lo) + " semitones): " + p.failure,
                   hint, t.name, {}, {}, t.name + "|" + e);
@@ -688,6 +687,56 @@ EngineProbe probeEngine(const std::string& engine, TrackRole role, int low, int 
     const double spanQuarters = 4.0 * double(gen::catalogFixtureInput(info.value()).bars);  // fixture: 4/4
     p.meanPolyphony = spanQuarters > 0 ? sum / spanQuarters : 0.0;
     return p;
+}
+
+RegisterFit registerFit(const std::string& engine, TrackRole role, int low, int high, const gen::GeneratorRegistry& reg, ProbeCache& cache) {
+    auto probe = [&](const std::string& e) -> const EngineProbe& {
+        const auto key = std::make_tuple(e, static_cast<int>(role), low, high);
+        auto it = cache.find(key);
+        if (it == cache.end()) it = cache.emplace(key, probeEngine(e, role, low, high, reg)).first;
+        return it->second;
+    };
+    RegisterFit f;
+    f.engine = engine;
+    f.role = role;
+    f.low = low;
+    f.high = high;
+    const EngineProbe& p = probe(engine);
+    f.known = p.known;
+    f.feasible = !p.known || p.registerFeasible;
+    f.minimumSpan = p.minimumSpan;
+    if (f.feasible) return f;
+    std::vector<std::string> candidates;
+    auto add = [&](const std::string& id) {
+        if (id != engine && std::find(candidates.begin(), candidates.end(), id) == candidates.end()) candidates.push_back(id);
+    };
+    for (const auto& id : gen::fallbackChain(role)) add(id);
+    for (const auto& s : reg.list(true))
+        if (std::find(s.roles.begin(), s.roles.end(), role) != s.roles.end()) add(s.id);
+    for (const auto& id : candidates) {
+        const EngineProbe& c = probe(id);
+        if (c.known && c.registerFeasible) {  // its own probe says it plays this register
+            f.fit = id;
+            break;
+        }
+    }
+    return f;
+}
+
+std::string registerFitSentence(const RegisterFit& f) {
+    const std::string range = pitchName(f.low) + ".." + pitchName(f.high);
+    if (f.fit) return "; or use " + *f.fit + ", which works in " + range;
+    return "; no built-in engine of role " + roleName(f.role) + " works in " + range;
+}
+
+std::string registerFitMessage(const std::string& track, const RegisterFit& f) {
+    std::string m = "engine " + f.engine + " cannot play track '" + track + "' in REGISTER " + pitchName(f.low) + ".." + pitchName(f.high) + " (" +
+                    std::to_string(f.high - f.low) + " semitones); ";
+    if (f.minimumSpan)
+        m += "it needs at least " + std::to_string(*f.minimumSpan) + " semitones, e.g. " + pitchName(f.low) + ".." + pitchName(std::min(127, f.low + *f.minimumSpan));
+    else
+        m += "it refuses this register at every width up to " + std::to_string(kMaxProbeSpan) + " semitones";
+    return m + registerFitSentence(f);
 }
 
 LintReport lintPlan(const Document& doc, const LintOptions& options) {

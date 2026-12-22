@@ -37,6 +37,7 @@ constexpr const char* kTuning = "mgl.tuning_table.refused covers it (MG-1424); t
 constexpr const char* kBrief = "raised by the brief comparison (MG-1959, `mgl validate --brief`), not by plan input alone; mgl.genre_style_field covers it";
 constexpr const char* kBriefValues = "raised by the brief value comparison (MG-1966, `mgl validate --brief`), not by plan input alone; ai.plan_brief_precheck covers it";
 constexpr const char* kNames = "the census plans have no invisible title character and no reserved entry name (MG-1970); mgl.name_validation covers it";
+constexpr const char* kRegisterFit = "register cannot host engine (MG-1972): the census plans give every engine a register it plays; mgl.register_warning covers it";
 constexpr const char* kEngineCells = "raised only when the lint is asked for engine cells (MG-3793: `mgl validate --lint`, MCP `mgl.lint`); the census lints with the default options; mgl_lint_engine_preconditions_check covers it";
 constexpr const char* kScaffold = "raised by the template skeleton call (MG-3761, `mgl scaffold`), not by plan input; mgl_arrange_group_check covers it";
 
@@ -281,6 +282,7 @@ const Row kRows[] = {
     {"mgl.sem.param_truncated", 'w', 'a', "", ""},
     {"mgl.sem.params_without_engine", 'e', 'a', "", ""},
     {"mgl.sem.range", 'e', 'a', "", ""},
+    {"mgl.sem.register_engine_fit", 'w', 'a', "engine {x} cannot play track {x} in REGISTER {x} ({x} semitones); {x}", kRegisterFit},
     {"mgl.sem.role_mismatch", 'w', 'a', "", ""},
     {"mgl.sem.tuning_length", 'e', 's', "TUNING {x} has {n} values, but the scale {x} has {n} degrees", kTuning},
     {"mgl.sem.tuning_value", 'e', 's', "TUNING {x} value {n}, {n} cents, {why}", kTuning},

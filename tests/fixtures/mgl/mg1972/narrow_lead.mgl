@@ -1,0 +1,6 @@
+MGL 1
+KEY C_MAJOR
+TEMPO 100
+SECTION A 8 BARS
+HARMONY main { C | F | G | C | Am | F | G | C }
+TRACK MELODY { ENGINE phrase_sentence; ROLE LEAD; REGISTER C5..E5 }
