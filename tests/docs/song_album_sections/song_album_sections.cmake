@@ -95,13 +95,13 @@ function(guide_defects text report out)
     set(${out} ${_n} PARENT_SCOPE)
 endfunction()
 
-# 1. A real report: a generated song against a brief that fails section 1's bars and the whole-song duration.
+# 1. A real report: a generated song against a brief that fails section 1's bars and excludes a role the song has (a whole-song ask).
 execute_process(COMMAND "${CLI}" generate --preset pop --tempo 90 --key C:major --seed 3 --out "${WORK}/song.mid"
                 RESULT_VARIABLE _rc OUTPUT_VARIABLE _o ERROR_VARIABLE _e)
 if(NOT _rc EQUAL 0)
     message(FATAL_ERROR "generate failed (${_rc}): ${_e}")
 endif()
-file(WRITE "${WORK}/brief.json" "{\"sections\": [{\"bars\": 97}], \"duration_seconds\": 1}\n")
+file(WRITE "${WORK}/brief.json" "{\"sections\": [{\"bars\": 97}], \"excluded_roles\": [\"bass\"]}\n")
 execute_process(COMMAND "${CLI}" adherence "${WORK}/song.mid" --brief "${WORK}/brief.json"
                 RESULT_VARIABLE _rc OUTPUT_VARIABLE _report ERROR_VARIABLE _e)
 if(NOT _rc EQUAL 0)

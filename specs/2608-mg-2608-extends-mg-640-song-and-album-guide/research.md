@@ -6,7 +6,7 @@
 - Alternative: dotted paths such as structure.items (rejected: the MG-640 check treats dotted spans as tool or metric names).
 
 ## Failing brief
-- Decision: `{"sections": [{"bars": 97}], "duration_seconds": 1}`: section 1 cannot have 97 bars; the duration item is a whole-song item.
+- Decision: `{"sections": [{"bars": 97}], "excluded_roles": ["bass"]}`: section 1 cannot have 97 bars; the excluded bass role is a whole-song structure item (a duration ask was tried first: it is reported in the prompt part, not in structure).
 - Rationale: both fail on any generated song; deterministic.
 
 ## Planted guide

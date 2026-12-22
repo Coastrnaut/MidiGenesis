@@ -7,7 +7,7 @@
 One paragraph in the MG-640 part of `docs/guides/ai-composer.md` (stage S4 Measure), between the markers
 `<!-- mg2608:start -->` and `<!-- mg2608:end -->`, explains how to read the structure part of `midigenesis adherence`.
 A new CMake script test `backlog.r8_335.ac01` (`tests/docs/song_album_sections/song_album_sections.cmake`) generates a
-song, runs the real adherence command against a brief that fails section 1's bar count and the whole-song duration,
+song, runs the real adherence command against a brief that fails section 1's bar count and excludes the bass role the song has,
 checks the guide's field names against the real report, finds the failing section the guide's way, checks the four
 role statements and rejects the planted guide without the marked text. No product code.
 
