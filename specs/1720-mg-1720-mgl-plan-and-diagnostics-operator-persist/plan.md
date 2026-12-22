@@ -13,7 +13,7 @@ a moved file and to a missing anchor of an existing page; both defects expected,
 **Language/Version**: CMake script (cmake_minimum_required 3.25)
 **Primary Dependencies**: mg_repo_check (tools/repo_check, docs-check links section), midigenesis (required argument only)
 **Testing**: `backlog.cap_0263.ac01_doc_links_exist` in tests/mgl/CMakeLists.txt, PASS_REGULAR_EXPRESSION "backlog.cap_0263.ac01: OK"
-**Constraints**: offline; writes only under the build folder; no product change
+**Constraints**: offline; writes only under the build folder; no product change; post-design Constitution re-check: PASS (unchanged)
 **Scale/Scope**: one script, one registration
 
 ## Constitution Check
