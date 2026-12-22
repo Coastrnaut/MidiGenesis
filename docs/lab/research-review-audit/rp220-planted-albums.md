@@ -88,3 +88,11 @@ cases-mg3824.json 4fddbabd391aa863, cases-own.json 48c556cf40052cf7, cases-wrong
 eca6d77f9181b6db, own/alpha.mgl 415546827f893d01, own/bravo.mgl af21f27e784f0c4d, own/charlie-notes-up.mgl 5b9325bb55d1ae87,
 own/charlie.mgl 54b84feadbc1e4cf, own/delta.mgl 08ad9d49da8e8493, own/echo-other-bass.mgl b7a8de8d40b91a04,
 own/echo-tritone.mgl 726e3ce42509f027, own/echo.mgl 15da1b5159f8f1c9.
+
+## Change after the 12 cases of MG-3824 had run, before any of the group's own albums (2026-12-22 17:10)
+
+The program refused the own album: `ws.album.relations.relation: unknown key relation 'parallel'`. My fault in the file, and also a
+gap: deviation 001 lists `parallel` as an allowed relation, the program knows only same, relative, dominant, subdominant, step and
+free (`src/composer/autonomous_album_plan.cpp:38`). The join c>d (C major to C minor) is now `free`, so its key part is `undeclared` and not
+counted. No planned answer changes. New: make_own.py 28206b4e09bcd531, own/album.json 7b8b290d8b22e4c4; all other files as above. The own
+cases run in the new folders pass3 and pass4, because the refused try left a folder in pass1 and pass2.
