@@ -1,13 +1,13 @@
 # Research: MG-3844
 
-## R1: Drop notes, keep choices
-- Decision: keep `themeSections`, `recurTheme`'s inputs and random stream, and the span erase; filter only the
-  recurrence notes by the energy of the section their start lies in.
-- Rationale: statements at or above the threshold stay identical (FR-002) and nothing outside the quiet sections changes
-  (FR-003). In a section below the threshold the theme track has no notes of its own (the per-section loop skips it), so
-  the erase there removes nothing new.
-- Alternatives: removing quiet sections from `themeSections` (changes the random sequence and so later statements);
-  re-choosing the three fill sections (moves the theme); rejected.
+## R1: Leave notes out last, keep every choice
+- Decision: keep `themeSections`, `recurTheme`, its random stream, the span erase, groove, humanization and the ids;
+  after the ids, leave out the theme-track notes in theme sections below the threshold.
+- Rationale: humanization (rhythm_arrangement.cpp `humanize`) draws a carried timing offset and velocity/gate values
+  note by note along a track, so removing notes before it changes every later note of the theme track; the id loop
+  numbers notes track by track, so removing earlier shifts later tracks' ids. Leaving out last keeps FR-002/FR-003.
+- Alternatives: filtering the recurrence notes before humanization (shifts later theme-track notes); removing quiet
+  sections from `themeSections` (changes the random sequence); re-choosing fill sections (moves the theme); rejected.
 
 ## R2: Reproduction of old packages
 - Decision: opt-in request switch `themeBelowEntryEnergy` (package key only when true) plus a fallback in `reproduce`
@@ -16,5 +16,7 @@
   packages still reproduce.
 
 ## R3: Which section a note belongs to
-- Decision: in the engine, the note's start before humanization, against `[barToTick(start), barToTick(start+bars))`;
-  in the check, MG-2964's rule (1/8 beat early counts for the next section) after humanization.
+- Decision: the MG-2964 rule in both the engine and the check: the section that holds start + 1/8 beat; a note after
+  the end belongs to the last section. Only theme sections below the threshold are touched, so a note that humanization
+  pushes across a boundary into a quiet non-theme section is left alone (none occur in the default songs: MG-2964 checks
+  that).

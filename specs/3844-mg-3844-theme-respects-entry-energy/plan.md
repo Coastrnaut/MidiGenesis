@@ -4,14 +4,16 @@
 
 ## Summary
 
-In `composeSong` (`src/generators/song.cpp`) the theme track's recurrence notes are added after the track's own
-sections are generated. The theme sections, the recurrence random stream and the erase of the statement spans stay
-exactly as they are; only the recurrence notes whose start lies in a section with energy below the theme track's
-minimum energy are left out (unless the new opt-in `ComposeRequest::themeBelowEntryEnergy` asks for the earlier route).
-The report counts the kept statements and names each dropped section. Packages write `themeBelowEntryEnergy` only when
-true; `reproduce` falls back to the earlier route for a request without the key when the new MIDI differs. A new
-Qt-free check composes all 59 default songs by both routes, proves the difference is only the removed theme notes in the
-named sections, prints old and new hashes, and rejects a planted early theme.
+`composeSong` (`src/generators/song.cpp`) keeps every step as it is: the theme sections, the recurrence random stream,
+the span erase, groove, humanization and the note ids. As its last note step (after the ids, before the metadata), unless
+the new opt-in `ComposeRequest::themeBelowEntryEnergy` asks for the earlier route, it leaves out every theme-track note
+whose section (the MG-2964 rule: start plus 1/8 beat) is a theme section with energy below the theme track's minimum
+energy; the lyric's verse (opt-in lyric) is kept. Leaving the notes out last keeps every other note and id unchanged,
+because humanization draws random values note by note along a track. The report counts the kept statements and names each
+dropped section. Packages write `themeBelowEntryEnergy` only when true; `reproduce` falls back to the earlier route for a
+request without the key when the new MIDI differs. A new Qt-free check composes all 59 default songs by both routes,
+proves the difference is only the removed theme-track notes in the named sections, prints old and new hashes, and
+rejects a planted early theme.
 
 ## Technical Context
 
