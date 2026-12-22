@@ -61,8 +61,9 @@ form, the CLI and the MCP tool. Each refuses with a message naming the parameter
 1. **Given** a plan whose track has `PARAM steps 2.7`, **When** it is validated, **Then** `mgl.sem.param_integer` names
    `steps`, suggests 2 or 3, and the plan does not compile.
 2. **Given** the same value in a section's PARAM and in the JSON form, **When** validated, **Then** the same code is given.
-3. **Given** `midigenesis generate --engine <id> --param steps=2.7` and the MCP generator tool with the same value, **When**
-   run, **Then** each refuses with `params.integer` and generates nothing.
+3. **Given** the shared parameter check that `midigenesis generate --param` and the MCP generator tools both call, **When**
+   it is given `steps = 2.7`, **Then** it refuses with `params.integer` and nothing is generated (the existing per-engine
+   `params.integer` tests under tests/core_standalone stay as they are).
 4. **Given** a parameter marked rounded-down and the value 2.7, **When** validated, **Then** the warning
    `mgl.sem.param_truncated` says it is played as 2.
 

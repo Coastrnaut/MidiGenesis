@@ -5,7 +5,7 @@
 **Tests**: requested by the ledger acceptance.
 
 **Feature CTest regex**: `^(mgl\.integer_param_fraction(_audit)?|core\.r6_mgl_(version_corpus|migration_registry))$`;
-touched areas when an engine's ParamSpec changes: `^(cli\.|mcp\.|core\.catalog)` and `^governance\.(interface_index|r6_test_honesty)$`.
+touched areas when an engine's ParamSpec changes: `^(cli\.|mcp\.|catalog\.)` and `^governance\.(interface_index|r6_test_honesty)$`.
 
 **Planted faults** (run once each, record the failing test in research.md, revert):
 - F1: `paramValue`-equivalent check skipped for section overrides (src/mgl/arrangement.cpp) → `mgl.integer_param_fraction` fails on override_param.mgl.
