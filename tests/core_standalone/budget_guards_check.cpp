@@ -3,8 +3,10 @@
 //   ac01: retained context counts in every input check (concurrent racers admit exactly T/C), the per-call cost policy,
 //         the session call breaker (failed-after-send and uncertain count, unsent refusals do not, a success restarts
 //         the count, only a person resets it) and the old route with no guards.
-//   ac02: read-only multi-call eligibility (binding limit, calls that fit, plan bounds, reserves nothing) and liveness
-//         (64 racers all return within 5 s).
+//         100 racing runs per rule (retained context, cost policy, breaker with the K-th failure settled mid-race), each
+//         with a planted check outside the transaction that the case must catch.
+//   ac02: read-only multi-call eligibility (binding limit, calls that fit, plan bounds, reserves nothing, a byte-identical
+//         ledger), the eligible-then-refused race and liveness (64 racers all return within 5 s).
 //   ac03: the uncertainty view groups every attempt once (uncertain, retained, completed without a result, failed,
 //         cancelled, open) with each group's charge and a mock label, and changes nothing.
 #include "mg_test_main.h"
@@ -12,6 +14,7 @@
 #include <chrono>
 #include <cstdio>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <vector>
@@ -72,6 +75,36 @@ Settlement done(SettleOutcome o) {
     return s;
 }
 
+// Every stored field of a session's attempts and budget, as text: equal text = an unchanged ledger.
+std::string ledgerText(MemoryWorkspaceStore& mem, const std::string& label) {
+    std::ostringstream o;
+    auto rd = mem.read();
+    if (!rd.ok()) return "read failed";
+    auto b = rd.value()->sessionBudget(label);
+    if (!b.ok() || !b.value()) return "no budget";
+    const auto& r = *b.value();
+    o << r.id.str() << '|' << r.limits.maxRequests << '|' << r.limits.maxInputTokens << '|' << r.limits.maxOutputTokens << '|'
+      << r.limits.maxCostMicros << '|' << r.maxCallCostMicros.value_or(-1) << '|' << r.breakerThreshold.value_or(-1) << '\n';
+    auto ev = rd.value()->eventsFor(r.id.str());
+    o << "events " << (ev.ok() ? ev->size() : 99999) << '\n';
+    rd.value().reset();
+    auto atts = ProviderBudgetLedger(mem).attempts(label);
+    if (!atts.ok()) return "attempts failed";
+    for (const auto& a : atts.value())
+        o << a.id.str() << '|' << a.role << '|' << a.providerProfile << '|' << a.model << '|' << static_cast<int>(a.state) << '|'
+          << a.dispatched << '|' << a.reservedInputTokens << '|' << a.reservedOutputTokens << '|' << a.reservedCostMicros.value_or(-1)
+          << '|' << a.usageKnown << '|' << a.inputTokens.value_or(-1) << '|' << a.outputTokens.value_or(-1) << '|'
+          << a.costMicros.value_or(-1) << '|' << a.overrun << '|' << a.failureCode << '|' << a.createdAt.ms << '|'
+          << a.updatedAt.ms << '|' << a.retainedContextTokens << '\n';
+    return o.str();
+}
+
+// All threads wait here until `n` have arrived (the planted cases use it to make every racer read before any writes).
+void arriveAndWait(std::atomic<int>& arrived, int n) {
+    ++arrived;
+    while (arrived.load() < n) std::this_thread::yield();
+}
+
 // One call through reserve, dispatch and settle. Returns the reserve error code ("" when admitted).
 std::string call(ProviderBudgetLedger& l, const ReservationRequest& r, std::optional<SettleOutcome> outcome) {
     auto a = l.reserve(r);
@@ -84,7 +117,7 @@ std::string call(ProviderBudgetLedger& l, const ReservationRequest& r, std::opti
 
 int racedRetainedContext() {
     // Input limit T = 6000, each call C = 200 own + 400 retained = 600: exactly 10 of 40 racers are admitted.
-    for (int run = 0; run < 20; ++run) {
+    for (int run = 0; run < 100; ++run) {
         auto mem = newStore();
         CHECK(mem);
         CHECK(ProviderBudgetLedger(*mem).openSession("song", limits(0, 6000)).ok());
@@ -226,8 +259,133 @@ int oldRoute() {
     return 0;
 }
 
+// Planted: the input check runs on a read outside the write transaction (read usage, then write without the check).
+// Every racer reads 0 used before any writes, so all 40 pass: the case's "exactly T/C admitted" rule must reject it.
+int plantedOutsideTransaction() {
+    auto mem = newStore();
+    CHECK(mem);
+    CHECK(ProviderBudgetLedger(*mem).openSession("song", limits(0, 6000)).ok());
+    CHECK(ProviderBudgetLedger(*mem).openSession("free", limits(0)).ok());
+    std::atomic<int> arrived{0}, admitted{0};
+    std::vector<std::thread> threads;
+    for (int t = 0; t < 8; ++t)
+        threads.emplace_back([&] {
+            ProviderBudgetLedger mine(*mem);
+            auto seen = mine.usage("song");
+            arriveAndWait(arrived, 8);
+            for (int i = 0; i < 5; ++i)
+                if (seen.ok() && seen->inputTokens + 600 <= 6000 && mine.reserve(request("free", 200, 50, 1000, 400)).ok()) ++admitted;
+        });
+    for (auto& th : threads) th.join();
+    CHECK(admitted != 10);  // the planted route breaks the rule the racing case checks
+    return 0;
+}
+
+// 100 runs: racers above the per-call ceiling are all refused, at or under it all admitted.
+int racedCostPolicy() {
+    for (int run = 0; run < 100; ++run) {
+        auto mem = newStore();
+        CHECK(mem);
+        ProviderBudgetLedger l(*mem);
+        CHECK(l.openSession("song", limits(0)).ok());
+        CHECK(l.setGuards("song", 5000, 0, Actor::user()).ok());
+        auto q = WriterQueue::start([mem]() -> mg::Result<std::shared_ptr<WorkspaceStore>> { return std::shared_ptr<WorkspaceStore>(mem); });
+        CHECK(q.ok());
+        QueuedBudgetPort port(*q.value());
+        std::atomic<int> admitted{0}, policy{0}, other{0};
+        std::vector<std::thread> threads;
+        for (int t = 0; t < 8; ++t)
+            threads.emplace_back([&, t] {
+                for (int i = 0; i < 5; ++i) {
+                    auto r = port.reserve(request("song", 10, 10, t % 2 ? 5001 : 5000));
+                    if (r.ok()) ++admitted;
+                    else if (r.error().code == "ws.budget.cost_policy") ++policy;
+                    else ++other;
+                }
+            });
+        for (auto& th : threads) th.join();
+        q.value()->stop();
+        CHECK(other == 0 && admitted == 20 && policy == 20);
+        auto u = l.usage("song");
+        CHECK(u.ok() && u->requests == 20);
+    }
+    return 0;
+}
+
+// One breaker race: K = 3, two failures settled, the third attempt open; 8 racers reserve while the main thread settles
+// the third as failed-after-send. A reserve that starts after that settle returned must be refused; one that returned
+// before the settle started must be admitted. `planted` checks the breaker on a read outside the transaction (every
+// racer reads "closed" first, then writes after the settle without the check). Returns the rule violations (-1 = setup).
+int breakerRace(bool planted) {
+    auto mem = newStore();
+    if (!mem) return -1;
+    ProviderBudgetLedger l(*mem);
+    if (!l.openSession("song", limits(0)).ok() || !l.openSession("free", limits(0)).ok()) return -1;
+    if (!l.setGuards("song", 0, 3, Actor::user()).ok()) return -1;
+    const auto r = request("song");
+    if (!call(l, r, SettleOutcome::FailedSent).empty() || !call(l, r, SettleOutcome::FailedSent).empty()) return -1;
+    auto third = l.reserve(r);
+    if (!third.ok() || !l.markDispatched(third->id).ok()) return -1;
+    std::atomic<bool> settleStarted{false}, settleDone{false};
+    std::atomic<int> violations{0}, admitted{0}, refused{0}, other{0}, arrived{0};
+    std::vector<std::thread> threads;
+    for (int t = 0; t < 8; ++t)
+        threads.emplace_back([&] {
+            ProviderBudgetLedger mine(*mem);
+            if (planted) {
+                auto seen = mine.eligibility(r, 1);
+                const bool closed = seen.ok() && seen->eligible;
+                arriveAndWait(arrived, 9);
+                while (!settleDone.load()) std::this_thread::yield();
+                const bool startedAfter = settleDone.load();
+                if (closed && mine.reserve(request("free")).ok()) {
+                    ++admitted;
+                    if (startedAfter) ++violations;
+                }
+                return;
+            }
+            for (int i = 0; i < 4; ++i) {
+                const bool startedAfter = settleDone.load();
+                auto a = mine.reserve(r);
+                const bool endedBefore = !settleStarted.load();
+                if (a.ok()) {
+                    ++admitted;
+                    if (startedAfter) ++violations;
+                } else if (a.error().code == "ws.budget.breaker_open") {
+                    ++refused;
+                    if (endedBefore) ++violations;
+                } else {
+                    ++other;
+                }
+            }
+        });
+    if (planted) arriveAndWait(arrived, 9);
+    else std::this_thread::yield();
+    settleStarted = true;
+    const bool settled = l.settle(third->id, done(SettleOutcome::FailedSent)).ok();
+    settleDone = true;
+    for (auto& th : threads) th.join();
+    if (!settled) return -1;
+    if (planted) return violations.load();
+    if (other != 0 || admitted + refused != 32) return violations.load() + 1000;
+    // The stored attempts are exactly the 3 set-up calls and the admitted racers; the breaker stays open after the race.
+    auto atts = l.attempts("song");
+    if (!atts.ok() || static_cast<int>(atts->size()) != 3 + admitted.load()) return violations.load() + 1000;
+    if (call(l, r, std::nullopt) != "ws.budget.breaker_open") return violations.load() + 1000;
+    return violations.load();
+}
+
+int racedBreaker() {
+    for (int run = 0; run < 100; ++run) CHECK(breakerRace(false) == 0);
+    CHECK(breakerRace(true) > 0);  // planted: the check outside the transaction is caught
+    return 0;
+}
+
 int ac01() {
     if (int rc = racedRetainedContext()) return rc;
+    if (int rc = plantedOutsideTransaction()) return rc;
+    if (int rc = racedCostPolicy()) return rc;
+    if (int rc = racedBreaker()) return rc;
     if (int rc = costPolicy()) return rc;
     if (int rc = breaker()) return rc;
     return oldRoute();
@@ -243,6 +401,10 @@ int ac02() {
     auto e = l.eligibility(r, 10);
     CHECK(e.ok() && !e->eligible && e->callsRequested == 10 && e->callsThatFit == 5);
     CHECK(e->bindingLimit == "input_tokens" && e->bindingBudget == "role" && e->code == "ws.budget.exceeded");
+    // The checks above changed no stored byte.
+    const std::string before = ledgerText(*mem, "song");
+    for (int i = 0; i < 100; ++i) CHECK(l.eligibility(r, 1 + i % 10).ok());
+    CHECK(ledgerText(*mem, "song") == before);
     auto fits = l.eligibility(r, 5);
     CHECK(fits.ok() && fits->eligible && fits->callsThatFit == 5 && fits->bindingLimit.empty());
     auto noRole = request("song", 100, 10, 1000);
@@ -260,6 +422,28 @@ int ac02() {
     CHECK(after.ok() && !after->eligible && after->callsThatFit == 0);
     CHECK(call(l, noRole, std::nullopt) == "ws.budget.exceeded");
 
+    // Eligible, then refused: eligibility for one more call says yes, racers take the last room, the later reserve is refused.
+    {
+        auto race = newStore();
+        CHECK(race);
+        ProviderBudgetLedger rl(*race);
+        CHECK(rl.openSession("song", limits(16)).ok());
+        for (int i = 0; i < 15; ++i) CHECK(call(rl, request("song"), std::nullopt).empty());
+        auto yes = rl.eligibility(request("song"), 1);
+        CHECK(yes.ok() && yes->eligible && yes->callsThatFit == 1);
+        std::atomic<int> won{0}, lost{0}, odd{0};
+        std::vector<std::thread> racers;
+        for (int t = 0; t < 8; ++t)
+            racers.emplace_back([&] {
+                auto a = ProviderBudgetLedger(*race).reserve(request("song"));
+                if (a.ok()) ++won;
+                else if (a.error().code == "ws.budget.exceeded") ++lost;
+                else ++odd;
+            });
+        for (auto& th : racers) th.join();
+        CHECK(won == 1 && lost == 7 && odd == 0);
+        CHECK(call(rl, request("song"), std::nullopt) == "ws.budget.exceeded");  // the earlier "eligible" admitted nothing
+    }
     // Liveness: 64 racers each get admitted or refused, all within 5 s.
     auto live = newStore();
     CHECK(live);
