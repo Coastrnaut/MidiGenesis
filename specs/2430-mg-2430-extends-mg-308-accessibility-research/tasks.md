@@ -38,3 +38,8 @@ T003 (core check) and T004 (alert kind) touch different files and can run togeth
 ## Implementation Strategy
 
 MVP is the whole of User Story 1 (the only story): wording rule first, then wiring, then the Qt test and its planted variant.
+
+## Phase 5: Convergence
+
+- [ ] T009 Emit `aiChangeDecided` from `ComposerSessionService::approveRestored` in src/gui/composer_session.cpp (applied with facts from the song before and after, author from the record's provider mode; refused with the error code) per FR-001, FR-004 (partial)
+- [ ] T010 Add slot `restoredApproval` to tests/gui/test_ai_change_announcement.cpp (a staged session reopened in a second document; one applied decision with all five parts) and run it under backlog.r8_157.ac01 per FR-005, SC-001 (partial)
