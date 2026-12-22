@@ -99,6 +99,8 @@ is unchanged.
   resume, and MUST reject a planted fault in which resume re-sends the single request (the check prints
   `planted fault (resume re-sends the single request): caught`).
 - **FR-006**: Nothing existing changes: stored songs, MG-370 results and the MG-494 tool-loop rules stay as they are.
+- **FR-007**: Pause and resume MUST add no send path; consent before the first call and the person's explicit retry with its
+  possible-duplicate-charge acknowledgement (MG-341) stay the only way an unresolved request is sent again.
 
 ### Key Entities
 
