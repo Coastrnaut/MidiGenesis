@@ -380,6 +380,7 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
         f.model = arm.model;
         f.effort = arm.effort;
         f.maxTokens = arm.maxTokens;
+        f.allowContinuation = arm.allowContinuation;
         f.timeoutMs = arm.wallLimitS * 1000;
         return R(qt::makeFactoryCliRoute(std::move(f)));
     };

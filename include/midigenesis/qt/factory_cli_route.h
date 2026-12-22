@@ -18,6 +18,7 @@ struct FactoryCliRouteFacts {
     std::string model, effort;
     int maxTokens = 8192;
     int timeoutMs = 600000;
+    bool allowContinuation = false;  // MG-3912: the arm's setting; false ends the call when Claude Code continues by itself
 };
 
 std::unique_ptr<mg::ai::factory::Route> makeFactoryCliRoute(FactoryCliRouteFacts facts);

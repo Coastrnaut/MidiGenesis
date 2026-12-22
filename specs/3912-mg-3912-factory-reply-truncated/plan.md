@@ -10,7 +10,7 @@ The function that classes a factory reply gets one more class, `truncated`, deci
 "has text" rule. The record writer stores the partial text for it. The bench part and the attempt import treat it as not
 finished. Nothing else reads the difference: held cells are already never sent again, not delivered and shown to a person.
 
-Extension: a small reader takes the continuation facts from the raw stream (`factory_stream.cpp`). The class rule and the
+Extension: a small reader takes the continuation facts from the raw stream (`factory_join.cpp`). The class rule and the
 record use them. The Claude Code runner gets an option, set only by the factory route, that ends the child at the synthetic
 message. The arm gets `allow_continuation`.
 
@@ -70,7 +70,7 @@ include/midigenesis/ai/factory.h             # the class list comment
 src/ai/factory/factory_run.cpp               # the class rule and the record
 src/ai/factory/factory_cells.cpp             # bench state
 src/orchestration/factory_record.cpp         # the attempt import refuses it
-src/ai/factory/factory_stream.cpp            # new: continuation facts of a stream
+src/ai/factory/factory_join.cpp              # continuation facts of a stream, the join without a guess
 src/ai/factory/factory_spec.cpp              # the arm setting
 src/qt/claude_cli.cpp, factory_cli_route.cpp # ends the child; the route's facts
 src/cli/factory_batch_cli.cpp                # shows the setting
@@ -81,7 +81,7 @@ tests/core_standalone/factory_run_check.cpp
 tests/cli/factory/test_factory_cli_route.cpp
 ```
 
-**Structure Decision**: extend the existing rule; one new source file for reading the stream.
+**Structure Decision**: extend the existing rule; no new source file.
 
 ## Complexity Tracking
 

@@ -4,9 +4,11 @@
 // line_end (the seam falls at a line end), cut_line (a line was cut in two and is joined). A seam the rule cannot decide
 // (a cut after a space or tab, where the harness glued text without knowing what was lost) is not joined: the cell is
 // held (lead decision 2026-12-17, spec Clarifications). A turn with no text is not a seam and is left out.
+#include <algorithm>
 #include <cctype>
 #include <string_view>
 
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/factory.h"
 
 namespace mg::ai::factory {
@@ -135,6 +137,120 @@ Join joinTurns(const std::vector<std::string>& all) {
     }
     j.text = out;
     return j;
+}
+
+namespace {
+// Does the text begin with the song header? Blank lines and "#" lines may stand before it.
+bool startsSong(const std::string& text) {
+    for (const auto& line : splitLines(text))
+        if (!blank(line) && line[0] != '#') return line.rfind("SONG ", 0) == 0;
+    return false;
+}
+bool endsSong(const std::string& text) {
+    const auto lines = splitLines(text);
+    const auto last = std::find_if(lines.rbegin(), lines.rend(), [](const std::string& l) { return !blank(l); });
+    return last != lines.rend() && last->rfind("END OF SONG", 0) == 0;
+}
+}  // namespace
+
+Join joinContinued(const std::vector<StreamReply>& replies) {
+    Join j;
+    j.rule = "undecided";
+    auto hold = [&j](std::string why) {
+        j.resolved = false;
+        j.text.clear();
+        j.seams.clear();
+        j.unresolvedNote = std::move(why);
+        return j;
+    };
+    if (replies.empty() || blank(replies.back().text)) return hold("the last reply holds no text");
+    std::vector<int> earlier;
+    for (std::size_t i = 0; i + 1 < replies.size(); ++i)
+        if (!blank(replies[i].text)) earlier.push_back(static_cast<int>(i + 1));
+    if (!earlier.empty() && startsSong(replies.back().text)) {  // never added to the earlier text
+        if (!endsSong(replies.back().text)) return hold("the last reply starts the song again and is not a whole song");
+        j.rule = "last_alone";
+        j.setAside = earlier;
+        j.text = replies.back().text;
+        return j;
+    }
+    std::string out;
+    for (const auto& r : replies) {
+        if (blank(r.text)) continue;  // only thinking
+        if (out.empty()) { out = r.text; continue; }
+        const Join two = joinTurns({out, r.text});
+        const std::string next = trimStartNewlines(r.text);
+        const bool repeat = two.resolved && two.seams.size() == 1 && two.seams[0].kind == "repeat";
+        const bool lineEnd = two.resolved && out.back() == '\n' && (startsStatement(next) || startsBars(next));
+        if (!repeat && !lineEnd) return hold("the replies meet inside a line or at a place that cannot be read");
+        out = two.text;
+        j.seams.push_back(two.seams[0]);
+        j.joined = true;
+    }
+    if (j.joined) {  // the song may not start again or go on after its end
+        int songs = 0;
+        bool ended = false;
+        for (const auto& line : splitLines(out)) {
+            if (ended && !blank(line)) return hold("a reply goes on after the end of the song");
+            songs += line.rfind("SONG ", 0) == 0;
+            ended = ended || line.rfind("END OF SONG", 0) == 0;
+        }
+        if (songs > 1) return hold("a reply starts the song again");
+    }
+    j.rule = j.joined ? "joined" : "one_text";
+    j.text = out;
+    return j;
+}
+
+StreamFacts streamFacts(std::string_view stream) {
+    StreamFacts f;
+    bool result = false;
+    for (std::size_t start = 0; start < stream.size();) {
+        std::size_t nl = stream.find('\n', start);
+        if (nl == std::string_view::npos) nl = stream.size();
+        const auto line = stream.substr(start, nl - start);
+        start = nl + 1;
+        if (cliSyntheticUserLine(line)) {
+            f.synthetic = true;
+            if (!f.replies.empty()) f.replies.back().cutOff = true;
+            continue;
+        }
+        auto parsed = Json::parse(line);
+        if (!parsed.ok() || !parsed.value().isObject()) continue;
+        const Json& ev = parsed.value();
+        const std::string type = ev["type"].asString();
+        if (type == "assistant") {
+            const Json& msg = ev["message"];
+            const std::string id = msg["id"].asString();
+            if (f.replies.empty() || f.replies.back().id != id) f.replies.push_back(StreamReply{id, {}, {}, {}, false});
+            StreamReply& r = f.replies.back();
+            if (msg["content"].isArray())
+                for (const auto& c : msg["content"].asArray())
+                    if (c["type"].asString() == "text") r.text += c["text"].asString();
+            if (const std::string stop = msg["stop_reason"].asString(); !stop.empty()) {
+                r.stopReason = stop;
+                if (msg["usage"]["output_tokens"].isInt()) r.outputTokens = msg["usage"]["output_tokens"].asInt();
+            }
+        } else if (type == "result" && !result) {
+            result = true;
+            if (ev["num_turns"].isInt()) f.numTurns = ev["num_turns"].asInt();
+            if (ev["usage"]["output_tokens"].isInt()) f.outputTokens = ev["usage"]["output_tokens"].asInt();
+        }
+    }
+    return f;
+}
+
+std::vector<std::string> continuationSigns(const StreamFacts& f, const StructuredResponse& r, int maxTokens) {
+    const auto atLimit = [](StopReason s) { return s == StopReason::MaxTokens || s == StopReason::ContextWindowExceeded; };
+    std::vector<std::string> signs;
+    if (f.synthetic) signs.push_back("synthetic_message");
+    if (f.numTurns.value_or(0) > 1) signs.push_back("num_turns");
+    if (std::max(f.outputTokens.value_or(0), r.usage.reported ? r.usage.outputTokens : 0) > maxTokens) signs.push_back("output_tokens");
+    if (f.replies.size() > 1) signs.push_back("message_ids");
+    if (r.ok && !atLimit(r.stopReason) &&
+        std::any_of(f.replies.begin(), f.replies.end(), [&](const StreamReply& x) { return atLimit(parseStopReason(x.stopReason)); }))
+        signs.push_back("reply_stop_reason");
+    return signs;
 }
 
 std::vector<std::string> assistantTurnTexts(std::string_view stream) {

@@ -59,6 +59,9 @@ struct Arm {
     int maxTokens = 8192;         // 1..128000
     double pauseLimit = 95.0;     // five-hour pause limit, 1..95 (cli)
     std::string cliVersion;       // cli: `claude --version` text, recorded per cell
+    // MG-3912 (owner decision 364): `"allow_continuation": true`; a song may use extra replies past the output limit. Only
+    // for the cli route; part of the label only when set.
+    bool allowContinuation = false;
     int wallLimitS = 3600;        // MG-3668: per-call wall limit, 60..14400 s; the call and all it started are ended
     std::string mockPath;         // mock: the mg.factory.mock/1 file (relative to the arm file)
     std::string mockSha256;       // filled by readArm
@@ -109,12 +112,36 @@ struct Join {
     std::string text;         // the joined text (empty when not resolved)
     std::vector<Seam> seams;
     std::string unresolvedNote;
+    std::string rule;           // joinContinued: one_text | last_alone | joined | undecided
+    std::vector<int> setAside;  // joinContinued: numbers (from 1) of the replies whose text is not used
 };
 // The texts of the assistant messages of a stream-json run that carry text, in order.
 std::vector<std::string> assistantTurnTexts(std::string_view streamJson);
 // Joins the turns by the factory seam rule. A turn with no text (empty or blank) is not a seam and is left out; with one
 // text turn left the reply is delivered unchanged (joined false).
 Join joinTurns(const std::vector<std::string>& turns);
+
+// ---- MG-3912: an answer that Claude Code continued by itself --------------------------------------------------------
+struct StreamReply {  // one reply of the model; its lines in the stream share one message id
+    std::string id;
+    std::string text;                         // all its text blocks
+    std::string stopReason;                   // "" when the stream does not give it
+    std::optional<std::int64_t> outputTokens;  // only with a stop reason: before it the stream holds a first count
+    bool cutOff = false;                      // a message that Claude Code wrote by itself followed
+};
+struct StreamFacts {
+    bool synthetic = false;  // Claude Code wrote a user message by itself
+    std::optional<std::int64_t> numTurns, outputTokens;  // from the result line
+    std::vector<StreamReply> replies;
+};
+StreamFacts streamFacts(std::string_view streamJson);
+// What shows that the answer was continued (synthetic_message, num_turns, output_tokens, message_ids, reply_stop_reason);
+// empty for a one-reply answer.
+std::vector<std::string> continuationSigns(const StreamFacts& f, const StructuredResponse& r, int maxTokens);
+// The song in the replies of a continued answer, without a guess: the one text there is; or the last text alone when it
+// starts the song again and is whole; or a join where the next text repeats the end of the one before, or the one before
+// ends with a line end and the next begins with a chart statement. Anything else is not resolved.
+Join joinContinued(const std::vector<StreamReply>& replies);
 
 // ---- routes -------------------------------------------------------------------------------------------------------
 struct SendOutcome {
@@ -125,6 +152,7 @@ struct SendOutcome {
     std::optional<double> costUsdEq;  // MG-3656 amendment 002: the route's reported cost of this send (CLI total_cost_usd)
     // MG-3719: set by a route that knows whether its program started (the CLI route); unset: a model or reported usage
     std::optional<bool> reachedModel;
+    std::optional<StreamFacts> facts;  // MG-3912: set by the CLI route; unset: read from rawStream
 };
 class RouteSender {
 public:
@@ -261,12 +289,13 @@ Status setFlag(const std::filesystem::path& runDir, const std::string& name, boo
 
 // MG-3668: the class of an attempt's outcome and its next action (contracts/classes.md of spec 3668).
 struct Outcome {
-    std::string cls;         // ok | refused_by_model | truncated (MG-3912) | spend | rate_limit | malformed | timeout | other
+    std::string cls;         // ok | refused_by_model | truncated | continued (MG-3912) | spend | rate_limit | malformed | timeout | other
     std::string state;       // replied | held | refused | failed | uncertain
     std::string runEffect;   // "" | stop | pause
     std::string nextAction;  // one line for the person
 };
-Outcome classify(const StructuredResponse& r, int cell);
+// heldContinuation: Claude Code continued the answer and the arm does not allow it (MG-3912).
+Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation = false);
 
 // Latest state per cell: pending | sending (uncertain) | replied | held | refused | failed.
 struct CellState {

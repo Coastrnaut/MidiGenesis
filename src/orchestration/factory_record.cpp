@@ -649,6 +649,9 @@ Result<Json> resultFromAttempt(const Json& h, const Json& a, const std::vector<s
     if (a["class"].asString() == "truncated")  // MG-3912
         return R::fail("factory.record_attempt", "the attempt's reply was cut off at the output limit, so it is not an ok result; record "
                                                  "a non-ok result with --data");
+    if (a["class"].asString() == "continued")
+        return R::fail("factory.record_attempt", "Claude Code continued the attempt's reply past the output limit, so it is not an ok "
+                                                 "result; record a non-ok result with --data");
     if ((state != "replied" && state != "held") || !isHex64(reply))
         return R::fail("factory.record_attempt", "the attempt holds no reply (state " + state + "); record a non-ok result with --data");
     auto mismatch = [](const std::string& why) { return R::fail("factory.record_attempt_mismatch", why); };

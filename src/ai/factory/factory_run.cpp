@@ -162,11 +162,33 @@ std::optional<std::int64_t> lastSendStart(const fs::path& run) {
 
 }  // namespace
 
-Outcome classify(const StructuredResponse& r, int cell) {
+// MG-3912: the record's block of a continued answer (data-model.md of spec 3912).
+static Json continuationJson(const StreamFacts& f, const std::vector<std::string>& signs, const StructuredResponse& r, const Arm& arm) {
+    JsonArray why, replies;
+    for (const auto& s : signs) why.push_back(Json(s));
+    Json kept;
+    for (std::size_t i = 0; i < f.replies.size(); ++i) {
+        const StreamReply& x = f.replies[i];
+        if (!x.text.empty()) kept = Json(static_cast<std::int64_t>(i + 1));
+        replies.push_back(Json(JsonObject{{"stop_reason", x.stopReason.empty() ? Json() : Json(x.stopReason)},
+                                          {"output_tokens", x.outputTokens ? Json(*x.outputTokens) : Json()},
+                                          {"text", Json(!x.text.empty())}, {"cut_off", Json(x.cutOff)},
+                                          {"text_sha256", x.text.empty() ? Json() : Json(sha256Hex(x.text))}}));
+    }
+    return Json(JsonObject{{"allowed", Json(arm.allowContinuation)}, {"signs", Json(std::move(why))},
+                           {"ended_by_factory", Json(r.failure.code == "cli.continued")},
+                           {"num_turns", f.numTurns ? Json(*f.numTurns) : Json()},
+                           {"output_tokens", f.outputTokens ? Json(*f.outputTokens) : Json()},
+                           {"max_tokens", Json(arm.maxTokens)}, {"replies", Json(std::move(replies))}, {"kept", kept}});
+}
+
+Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation) {
     const std::string rerun = "factory rerun --cell " + std::to_string(cell);
     if (r.ok && r.stopReason == StopReason::Refusal)
         return {"refused_by_model", "held", "", "reword the brief (a recorded brief edit), then " + rerun};
-    // MG-3912: the final stop reason decides; a reply continued to its end in a second turn does not come here.
+    // MG-3912: a continued answer is held whatever its last stop reason; other failures keep their class.
+    if (heldContinuation && (r.ok || r.failure.code == "cli.continued"))
+        return {"continued", "held", "", "Claude Code continued the reply past the output limit; read what came, then " + rerun};
     if (r.ok && (r.stopReason == StopReason::MaxTokens || r.stopReason == StopReason::ContextWindowExceeded))
         return {"truncated", "held", "", "the reply was cut off at the output limit; read what came, then " + rerun};
     if (r.ok && !r.text.empty()) return {"ok", "replied", "", ""};
@@ -734,11 +756,23 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             SendOutcome out = sender->send(requestFor(arm, texts[cell->number], systems.count(cell->number) ? systems.at(cell->number) : std::string()), dir);
             const StructuredResponse& resp = out.response;
             if (!out.rawStream.empty()) (void)saveText(dir / "stream.jsonl", out.rawStream);
-            const Outcome oc = classify(resp, cell->number);
+            const StreamFacts facts = out.facts ? *out.facts : streamFacts(out.rawStream);  // MG-3912
+            const std::vector<std::string> signs = continuationSigns(facts, resp, arm.maxTokens);
+            if (!signs.empty()) {
+                rec["continuation"] = continuationJson(facts, signs, resp, arm);
+                for (std::size_t i = 0; i < facts.replies.size(); ++i)
+                    if (!facts.replies[i].text.empty())
+                        (void)saveText(dir / ("reply-" + std::to_string(i + 1) + ".txt"), facts.replies[i].text);
+            }
+            const Outcome oc = classify(resp, cell->number, !signs.empty() && !arm.allowContinuation);
             std::string state = oc.state, code;
+            std::string text = resp.text;
+            if (text.empty() && oc.cls == "continued")  // MG-3912: the process was ended before a result line
+                for (const auto& r : facts.replies)
+                    if (!r.text.empty()) text = r.text;
             auto keepReply = [&] {  // the reply text as it came, its sha256 and its number of turns
-                (void)saveText(dir / "reply.txt", resp.text);
-                rec["reply_sha256"] = Json(sha256Hex(resp.text));
+                (void)saveText(dir / "reply.txt", text);
+                rec["reply_sha256"] = Json(sha256Hex(text));
                 std::vector<std::string> turns = out.turns.empty() && !out.rawStream.empty() ? assistantTurnTexts(out.rawStream) : out.turns;
                 rec["turns"] = Json(static_cast<std::int64_t>(std::max<std::size_t>(turns.size(), 1)));
                 return turns;
@@ -747,7 +781,13 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 code = "factory.reply_truncated";
                 rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
                                                  {"message", Json("the reply was cut off at the output limit; it is not a finished song")}});
-                if (!resp.text.empty()) (void)keepReply();
+                if (!text.empty()) (void)keepReply();
+            } else if (oc.cls == "continued") {
+                code = "factory.cli_continued";
+                rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
+                                                 {"message", Json("Claude Code continued the reply past the output limit; this arm does "
+                                                                  "not allow it")}});
+                if (!text.empty()) (void)keepReply();
             } else if (oc.cls != "ok") {
                 code = resp.failure.code.empty() ? (oc.cls == "malformed" ? std::string("factory.empty_reply") : oc.cls) : resp.failure.code;
                 rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
@@ -755,8 +795,16 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             } else {
                 const std::vector<std::string> turns = keepReply();
                 const std::string replySha = rec["reply_sha256"].asString();
-                Join j = turns.size() > 1 ? joinTurns(turns) : Join{};
-                if (turns.size() > 1 && (j.joined || !j.resolved)) {  // FR-011: flagged; the raw reply stays as it came
+                // MG-3912: the texts of an allowed continuation are joined only when that needs no guess
+                Join j = !signs.empty() ? joinContinued(facts.replies) : turns.size() > 1 ? joinTurns(turns) : Join{};
+                if (!signs.empty()) {
+                    rec["continuation"]["rule"] = Json(j.rule);
+                    JsonArray aside;
+                    for (int n : j.setAside) aside.push_back(Json(n));
+                    if (!aside.empty()) rec["continuation"]["set_aside"] = Json(std::move(aside));
+                    j.joined = j.joined || (j.resolved && j.text != text);  // the result line held only a part of the last reply
+                }
+                if ((turns.size() > 1 || !signs.empty()) && (j.joined || !j.resolved)) {  // FR-011: flagged; the raw reply stays as it came
                     if (!j.resolved) {
                         state = "held";
                         code = "factory.seam_unresolved";
@@ -771,6 +819,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     }
                 }
             }
+            if (!signs.empty() && oc.cls != "ok")
+                rec["continuation"]["rule"] = Json(oc.cls == "continued" ? "not_allowed" : oc.cls == "truncated" ? "last_reply_cut_off" : "failed");
             rec["class"] = Json(oc.cls);
             rec["next_action"] = Json(state == "held" && oc.cls == "ok"
                                           ? "read joined turns by hand or factory rerun --cell " + std::to_string(cell->number)

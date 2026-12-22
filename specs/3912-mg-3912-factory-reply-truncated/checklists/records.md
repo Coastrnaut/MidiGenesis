@@ -36,7 +36,7 @@
 - [x] CHK014 Is it stated how a continued answer is recognised, and which case of several lines is harmless? [Clarity, Spec §FR-008] — FR-008 lists five signs; the message id clarification names the harmless case
 - [x] CHK015 Is it limited which process may be ended, and when? [Safety, Spec §FR-010] — FR-010: the process the factory started and its children, at the synthetic message
 - [x] CHK016 Are facts that the stream does not give kept apart from given ones? [Completeness, Spec §FR-011] — FR-011 "when given"; data model: null
-- [x] CHK017 Is it defined when several texts count as one song without a guess? [Clarity, Spec §FR-013] — FR-013 lists the three cases; every other case is held
+- [x] CHK017 Is it defined when several texts count as one song without a guess? [Clarity, Spec §FR-013] — FR-013 and FR-014 list the cases; every other case is held
 - [x] CHK018 Can "existing plans keep their hash" be checked? [Measurability, Spec §FR-012, §SC-005] — SC-005: compare labels and hashes
 - [x] CHK019 Is a second request spent only with a visible approval? [Safety, Spec §FR-012] — FR-012: shown by plan and consent and part of the hash
 

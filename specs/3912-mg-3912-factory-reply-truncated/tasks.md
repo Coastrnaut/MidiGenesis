@@ -29,10 +29,10 @@
 
 ## Phase 5: User Stories 3 and 4 - continued replies (P1, P2)
 
-- [ ] T007 [US3] Read the continuation facts (synthetic message, turns, tokens, replies by message id) in src/ai/factory/factory_stream.cpp (FR-008)
+- [ ] T007 [US3] Read the continuation facts (synthetic message, turns, tokens, replies by message id) in src/ai/factory/factory_join.cpp (FR-008)
 - [ ] T008 [US3] End the child at the synthetic message in src/qt/claude_cli.cpp, set only by src/qt/factory_cli_route.cpp (FR-010)
 - [ ] T009 [US3] Class `continued`, the record block and the refused import in src/ai/factory/factory_run.cpp, factory_cells.cpp and src/orchestration/factory_record.cpp (FR-009, FR-011)
-- [ ] T010 [US4] The arm setting `allow_continuation` in src/ai/factory/factory_spec.cpp, shown by src/cli/factory_batch_cli.cpp, and the join rule without a guess (FR-012, FR-013)
+- [ ] T010 [US4] The arm setting `allow_continuation` in src/ai/factory/factory_spec.cpp, shown by src/cli/factory_batch_cli.cpp, and the rule without a guess, its name and each reply's file (FR-012 to FR-015)
 - [ ] T011 [US3] The fake Claude program notes the start of a second reply (tests/tools/fake_claude_cli.cpp); planted streams without song text in tests/fixtures/claude_cli/
 - [ ] T012 [US3] Tests of Stories 3 and 4 in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; run them once against a planted build that reads only the final stop reason (FR-007, SC-004, SC-005)
 - [ ] T013 The class, the code and the setting in docs/cli/README.md (FR-006)

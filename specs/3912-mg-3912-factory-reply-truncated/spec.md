@@ -71,8 +71,8 @@ and says why and what to do; the other songs go on.
 
 **Why this priority**: past and running batches must stay comparable.
 
-**Independent Test**: the existing factory tests pass; a planted reply cut off in its first turn and finished in its second
-is classed by its number of replies.
+**Independent Test**: the existing factory tests pass; a planted reply in two lines of one message
+is accepted.
 
 **Acceptance Scenarios**:
 
@@ -117,7 +117,9 @@ complete second reply. It notes in a file when it starts the second reply.
    `joined.txt` holds the whole song.
 4. **Given** the setting and a song split inside a line, **When** it is recorded, **Then** the cell is held with
    `factory.seam_unresolved`.
-5. **Given** the setting and a last reply that is cut off too, **When** it is recorded, **Then** the cell is held with
+5. **Given** the setting and a second reply that starts the song again, **When** it is a whole song, **Then** it is the song and
+   the first text is set aside; **When** it is not whole, **Then** the cell is held.
+6. **Given** the setting and a last reply that is cut off too, **When** it is recorded, **Then** the cell is held with
    `factory.reply_truncated`.
 
 ### Edge Cases
@@ -171,9 +173,13 @@ complete second reply. It notes in a file when it starts the second reply.
   plan of a batch sentence MUST show it. It MUST be part of the arm label and plan hash when set. Any other value, and the
   setting on another route, MUST be refused. An arm without it MUST keep its label and plan hash.
 - **FR-013**: With the setting the process MUST NOT be ended for a continuation. The cell is replied only when the last reply
-  is complete (FR-001) and the text of all replies can be joined without a guess: one reply holds text; or the next text
-  repeats the end of the one before; or the text before ends with a line end and the next one begins with a chart statement
-  and does not start the song again. Any other case MUST be held with `factory.seam_unresolved`, with all material kept.
+  is complete (FR-001) and the song needs no guess: one reply holds text; or the last reply starts the song again from its
+  header and is a whole song (FR-014); or the next text repeats the end of the one before; or the text before ends with a line
+  end and the next one begins with a chart statement. Any other case MUST be held with `factory.seam_unresolved`.
+- **FR-014**: A last reply that begins with the song header MUST NOT be added to earlier text. When it ends with the end line of
+  the song it MUST be used alone and the record MUST name the earlier replies as set aside; else the cell MUST be held.
+- **FR-015**: The record of every continued answer MUST name the rule that was used, and the text of every reply MUST be kept in
+  a file of its own.
 
 ### Key Entities
 

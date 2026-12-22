@@ -61,6 +61,12 @@ bool isHookEvent(const std::string& type, const std::string& subtype) {
 
 }  // namespace
 
+bool cliSyntheticUserLine(std::string_view line) {
+    if (line.find("\"isSynthetic\"") == std::string_view::npos) return false;  // most lines: not parsed
+    auto ev = Json::parse(line);
+    return ev.ok() && ev.value().isObject() && ev.value()["type"].asString() == "user" && ev.value()["isSynthetic"].asBool(false);
+}
+
 CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock) {
     CliStreamRecord rec;
     rec.mock = mock;

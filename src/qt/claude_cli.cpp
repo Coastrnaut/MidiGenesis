@@ -43,6 +43,7 @@ std::string cliRunEndName(CliRunEnd e) {
         case CliRunEnd::OutputTooLarge: return "output_too_large";
         case CliRunEnd::StartFailed: return "start_failed";
         case CliRunEnd::Refused: return "refused";
+        case CliRunEnd::Continued: return "continued";
     }
     return "unknown";
 }
@@ -278,6 +279,15 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         out += p.readAllStandardOutput();
     };
     bool stopped = false;
+    qsizetype scanned = 0;  // MG-3912: the complete lines before this were looked at
+    const auto continued = [&] {
+        for (qsizetype nl = out.indexOf('\n', scanned); nl >= 0; nl = out.indexOf('\n', scanned)) {
+            const std::string_view line(out.constData() + scanned, static_cast<std::size_t>(nl - scanned));
+            scanned = nl + 1;
+            if (cliSyntheticUserLine(line)) return true;
+        }
+        return false;
+    };
     while (true) {
         const bool finished = p.state() == QProcess::NotRunning || p.waitForFinished(0);
         p.waitForReadyRead(finished ? 0 : 50);
@@ -289,6 +299,12 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         p.readAllStandardError();  // drained, never logged (may hold prompt echoes)
         if (finished || p.state() == QProcess::NotRunning) {
             out += p.readAllStandardOutput();
+            break;
+        }
+        if (cfg.endAtContinuation && continued()) {
+            stop(CliRunEnd::Continued, FailureKind::LimitExceeded, "cli.continued",
+                 "Claude Code continued the reply past the output limit; the run was ended");
+            stopped = true;
             break;
         }
         if (out.size() > kCliMaxOutputBytes) {

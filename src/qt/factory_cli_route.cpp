@@ -29,6 +29,7 @@ public:
         cfg.run.timeoutMs = f_.timeoutMs;
         cfg.run.idleTimeoutMs = f_.timeoutMs;  // MG-3668: the arm's wall limit is the only limit of a factory call
         cfg.run.endProcessTree = true;        // MG-3668: the call and everything it started end at the limit
+        cfg.run.endAtContinuation = !f_.allowContinuation;  // MG-3912
         cfg.run.extraEnv = f_.program.extraEnv;
         cfg.run.environmentSource = f_.program.environmentSource;  // as the studio route (test seam; default: this process)
         cfg.run.transcriptDir = QString::fromStdString(pathToUtf8(attemptDir));
@@ -69,6 +70,7 @@ public:
             o.costUsdEq = cell["stream"]["cost_estimate_usd"].asDouble();
         auto stream = platform::readLimited(attemptDir / "stream.jsonl", std::size_t{64} << 20);
         if (stream.ok()) o.turns = fac::assistantTurnTexts(stream.value());
+        if (stream.ok()) o.facts = fac::streamFacts(stream.value());
         o.identity = Json(JsonObject{{"route", Json("cli")},
                                      {"mock", Json(f_.program.fake)},
                                      {"cli_version", Json(f_.program.cliVersion)},

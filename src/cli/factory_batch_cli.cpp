@@ -80,6 +80,10 @@ std::optional<double> percent(const std::string& s) {
     }
 }
 
+// MG-3912: shown by ask, plan and consent when the arm allows it.
+constexpr const char* kContinuationLine =
+    "continuation: allowed (Claude Code may use extra replies past the output limit; each one can cost up to max_tokens again)\n";
+
 // MG-3665 "ask for N songs", the runner half: one sentence ("make 12 funk songs with a long intro") becomes an MG-3653
 // brief pool of that kind, a cell list carrying the person's other words on every brief, and a planned run with a pilot
 // of min(4, N). Nothing is sent: the plan is shown once for one approval (factory consent, owner decision 201), then
@@ -115,6 +119,7 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
         out << "guard: pause at " << a.pauseLimit << "% of the five-hour window, stop at " << mg::ai::kCliWeeklyStopPercent
             << "% of the week; consent before the first send\n";
     out << "worst case: " << b.count << " sends of at most " << a.maxTokens << " output tokens each; nothing is resent\n";
+    if (a.allowContinuation) out << kContinuationLine;
     out << "plan sha256 " << plan.value().planSha256 << "\n";
     out << "nothing was sent. Approve once: factory consent --run " << opt["--run"] << " --plan-sha256 " << plan.value().planSha256
         << "\nthen: factory run --arm " << opt["--arm"] << " --pool " << (run / "cells.json").generic_string() << " --run " << opt["--run"] << "\n";
@@ -252,6 +257,9 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (sub == "consent") {
         auto s = fac::writeConsent(run, opt["--plan-sha256"], now, mg::envelope::programSha256(factoryProgram()));
         if (!s.ok()) return refuse(err, s.error().code, s.error().message);
+        if (auto text = platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())
+            if (auto planned = Json::parse(text.value()); planned.ok() && planned.value()["arm"]["allow_continuation"].asBool(false))
+                out << kContinuationLine;
         out << "consent recorded: this exact plan is approved (any other bytes are refused)\n";
         return 0;
     }
@@ -425,6 +433,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (ro.dryRun) {
         auto pin = fac::runStatus(run);
         out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n";
+        if (arm.value().allowContinuation) out << kContinuationLine;
         if (auto text = mg::platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())  // amendment 002
             if (auto planned = Json::parse(text.value()); planned.ok() && planned.value().contains("caps"))
                 out << "cap usd-eq " << planned.value()["caps"]["usd_eq"].dump() << " (worst case "

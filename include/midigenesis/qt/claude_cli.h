@@ -33,6 +33,9 @@ struct ClaudeCliConfig {
     // started: on Windows the child joins a job object right after its start (kill on close); on Linux and macOS it
     // starts in its own process group, ended as a group. False keeps the MG-1206 behaviour (own child only).
     bool endProcessTree = false;
+    // MG-3912: end the run (as a stop does, end `continued`, code cli.continued) as soon as Claude Code writes a user message
+    // by itself (it continues a reply that reached the output limit). Set by the factory route only.
+    bool endAtContinuation = false;
     int maxOutputTokens = 0;          // > 0: CLAUDE_CODE_MAX_OUTPUT_TOKENS
     mg::ai::EnvMap extraEnv;          // added to the child unless credential-named or an isolation name
     QString transcriptDir;            // Q7: when set, the raw output is saved here (a run folder under out/)
@@ -47,8 +50,8 @@ struct ClaudeCliConfig {
     std::function<mg::ai::ProviderFailure(const std::string& transmitted)> checkTransmitted;
 };
 
-enum class CliRunEnd { Exited, Timeout, IdleTimeout, Cancelled, OutputTooLarge, StartFailed, Refused };
-std::string cliRunEndName(CliRunEnd e);  // exited | timeout | idle_timeout | cancelled | output_too_large | start_failed | refused
+enum class CliRunEnd { Exited, Timeout, IdleTimeout, Cancelled, OutputTooLarge, StartFailed, Refused, Continued };
+std::string cliRunEndName(CliRunEnd e);  // exited | timeout | idle_timeout | cancelled | output_too_large | start_failed | refused | continued
 
 struct CliRunResult {
     bool started = false;

@@ -40,7 +40,7 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
     if (!j.isObject() || j["schema"].asString() != kArmSchema) return fail(std::string("expected schema ") + kArmSchema);
     std::string unknown;
     if (!allowedKeys(j, {"schema", "route", "sheet", "model", "effort", "max_tokens", "pause_limit", "cli_version", "mock", "wall_limit_s", "sheet_sha256",
-                         "sent_briefs", "sent_briefs_sha256"}, unknown))
+                         "sent_briefs", "sent_briefs_sha256", "allow_continuation"}, unknown))
         return fail("unknown field " + unknown);
     Arm a;
     a.route = j["route"].asString();
@@ -80,6 +80,11 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
     }
     a.cliVersion = j["cli_version"].asString();
     if (a.route == "cli" && a.cliVersion.empty()) return fail("a cli arm names its cli_version");
+    if (j.contains("allow_continuation")) {  // MG-3912: one way to say yes, so a plan never has two hashes
+        if (a.route != "cli" || !j["allow_continuation"].asBool(false))
+            return fail("allow_continuation is true and only for a cli arm; leave it out to hold a continued song");
+        a.allowContinuation = true;
+    }
     Json pinned = j;
     pinned["wall_limit_s"] = Json(a.wallLimitS);  // always in the label (MG-3668)
     if (a.route == "mock") {

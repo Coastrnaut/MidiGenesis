@@ -160,6 +160,9 @@ struct CliStreamRecord {
 // Parses one run's standard output (spec 1207). Never throws, reads nothing, prints nothing; malformed-line text,
 // thinking text and credentials never reach the result or the record.
 CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& expect, bool mock);
+// MG-3912: true for a user message that Claude Code wrote by itself (`"isSynthetic": true`), as it does when a reply
+// reached the output limit and it asks the model to go on.
+bool cliSyntheticUserLine(std::string_view line);
 // Schema mg.claude_cli.stream_record/1 (specs/1207-mg-1207-cli-stream-parser/contracts/stream-record.md).
 Json streamRecordJson(const CliStreamRecord& rec);
 
