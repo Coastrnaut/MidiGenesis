@@ -58,11 +58,12 @@ newest version and the number of versions are unchanged; applying with the new b
 
 ### Functional Requirements
 
-- **FR-001**: A promote MUST be refused when its base is not main's newest version, on the song tool and on the
-  assistant's tool, with the stale reason.
+- **FR-001**: A promote MUST be refused when its base is not the newest version of the branch it promotes into (main),
+  on the song tool and on the assistant's tool, with the stale reason.
 - **FR-002**: The refusal MUST write nothing: main's newest version and the version count stay the same.
 - **FR-003**: A promote with the current base MUST still work after a refusal.
-- **FR-004**: The acceptance MUST run under the AC's test name and cover both routes.
+- **FR-004**: The assistant's route MUST run under the AC's test name; the song tool's route stays checked by its
+  existing test (cited as evidence), so both routes are covered.
 
 ### Key Entities
 
