@@ -10,6 +10,17 @@
 
 **Dependency**: MG-361 (pass): role context, per-role tool sets and the role tool bridge that records staged proposals. Also uses MG-611 (role tool sets v2), MG-331 (song-workspace MCP tools) and MG-2802 (note origins). No unpassed predecessor.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a reversible lead default, not an owner approval.
+
+- Q: Which bindings record lineage and missing operations: the MCP song-workspace binding only, or the composer session binding too? → A: Both. The workspace binding (role tool run) and the session binding (role tool session) record them the same way, so the report reads the same whichever path ran.
+- Q: Where does the person see the missing operations? → A: In the role tool run's report output (JSON, per role), next to the staged proposals; no new screen in this feature (a studio panel would be a separate split for the studio window slot).
+- Q: What identifies the bound song in AC-2? → A: The song workspace's own identity (its workspace id and its main-branch revision token family); a base token is accepted only when it was issued by the bound song's store.
+- Q: Is the refused-call record persisted? → A: Only inside the run result and the task's existing durable record where one exists; nothing is persisted for an in-memory run.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A staged proposal names the tracks it edits (Priority: P1)
@@ -74,6 +85,7 @@ A person has two songs open in one project. A role working on song A proposes a 
 - **FR-002**: A staged proposal that changes no track MUST be marked as a no-op with an empty track list.
 - **FR-003**: The role tool run MUST record every refused tool call name for the role, with a reason: `not_in_role_set` (the name maps to an admissible registry tool outside the role's set), `inadmissible` (a registry tool that is never offered to roles), or `unknown` (no such tool).
 - **FR-004**: The role tool report MUST list the missing operations per role (name, reason, refused-call count), at most 32 names per role, with names longer than 64 characters clipped and non-alphabet characters escaped.
+- **FR-004a**: The workspace binding and the session binding MUST record lineage and missing operations the same way, and the report MUST be part of the run's JSON output per role.
 - **FR-005**: Nothing in the report or the lineage MUST change a role's offered tool set; the set stays read, analyze or propose only, at most 20 tools per role, and any change to it is a staged proposal for a person.
 - **FR-006**: A role tool run MUST be bound to one song. A propose call whose base token or revision does not belong to the bound song MUST be refused with `mcp.roletools.song_mismatch`, and nothing MUST be staged.
 - **FR-007**: A run on song A MUST leave every other open song's main head, revision token and candidate queue byte-identical.
