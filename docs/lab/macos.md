@@ -1110,6 +1110,24 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 16:00 EST, macOS: **Batch P, the remaining segfault (`test_composer_accessibility_ext`, `backlog.r8_249.ac02_planted`): a destruction-order bug in the MG-2522 test `refusalAnnouncedPlanted()`, not the focus ring** (it still crashes with the ring switched off). The function reaches its last line (`planted (status bar only): 0 announcement(s) ...` is printed), then crashes while its locals are destroyed (near-null addresses 0xb1, 0x237, 0x2e1). `StudioDocument doc` is declared after `QMainWindow host`, so it is destroyed before the `LayeredRollWidget` (a child of `host`) that shows it. That is undefined behaviour on every platform, and it crashes here. **Test-only fix below:** declare `doc` before `host`. With it, `test_composer_accessibility_ext` and all 6 `backlog.r8_249.*` pass (7/7). Together with the focus-ring fix (16:35 post), no segfault is left in batch P here.
+```diff
+diff --git a/tests/gui/test_composer_accessibility_ext.cpp b/tests/gui/test_composer_accessibility_ext.cpp
+--- a/tests/gui/test_composer_accessibility_ext.cpp
++++ b/tests/gui/test_composer_accessibility_ext.cpp
+@@ -324,10 +324,10 @@ void TestComposerAccessibilityExt::refusalAnnounced() {
+ void TestComposerAccessibilityExt::refusalAnnouncedPlanted() {
+     // MG-465's passed state (MG-2161): the roll's refusal is written in the status bar only.
+     LockSong s;
++    StudioDocument doc;  // declared before the window, so the roll that shows it goes first
++    doc.setComposition(s.c, QStringLiteral("locks"));
+     QMainWindow host;
+     auto* statusOnly = new AlertCenter(host.statusBar(), [&](const QString& t) { host.statusBar()->showMessage(t); }, &host);
+-    StudioDocument doc;
+-    doc.setComposition(s.c, QStringLiteral("locks"));
+     auto* roll = new LayeredRollWidget(&host);
+     host.setCentralWidget(roll);
+     LayeredRollEditor editor(&doc, roll);```
 - 2026-12-22 15:59 EST, macOS: **Batch P, step 2, on tip `5ffeb0bf8f` (with main merged into our branch): both trees build (the lead's cast fix works). Core passes (4 load-only failures pass on rerun). Full: 29 failures that repeat on rerun, against 3 for batch O. The main cause is a use-after-free in MG-2557's focus ring (`72d6366e5e`), which segfaults 13 GUI tests here. Fix below; with it 11 of the 29 pass.**
   - **Crash:** `test_enter_key`, `test_factory_ask`, `test_start_screen`, `test_guided_tour`, `test_midi_recording`, `test_audio_integration`, `test_ai_connection_e2e`, `test_export_dialog_keyboard`, `gui.window_user_flows`, `backlog.cap_0173.ac01`, `backlog.mg_3525.ac02`, `backlog.r8_249.ac03` and more. Without my earlier sqlite patch they crash the same way, so they come from batch P. With `FocusRing::install(this)` switched off locally, they stop crashing.
   - macOS crash report (`mg_studio_tests`, `test_factory_ask`): `FocusRing::install(QWidget*)::$_0` <- `QApplicationPrivate::setFocusWidget` <- `setActiveWindow` <- `QWidgetPrivate::hide_sys` <- `QDialog::~QDialog` <- `FactoryAskView::~FactoryAskView` <- `QObjectPrivate::deleteChildren` <- `QWidget::~QWidget` <- `MainWindow::~MainWindow`. The faulting instruction (lambda +312, from disassembly) reads the reference count of `*ring`, the heap `QPointer<FocusRing>`, and that memory is already freed: `install()` deletes `ring` in a `root` `destroyed` handler, but the `focusChanged` connection (context `root`) still fires while `root`'s children are deleted. A child dialog hiding moves focus on macOS. **It is a use-after-free of the handle, not of the ring**, and it depends on the platform's activation order, which may be why Windows misses it.
