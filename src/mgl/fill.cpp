@@ -1,6 +1,10 @@
 // MG-3758: a fill into the next section as one transaction. Contract: specs/3758-mg-3758-transactional-fill/contracts/mgl-fill.md.
 #include "midigenesis/mgl/fill.h"
 
+#include <algorithm>
+
+#include "midigenesis/generators/math.h"
+#include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/timeline.h"
 
 namespace mg::mgl {
@@ -78,6 +82,23 @@ Result<FillPlan> planFill(const Project& project, const FillRequest& request) {
     restore.kind = TxOpKind::AdjustTrack;
     restore.track = request.track;
     restore.engine = track->engine.value_or(std::string());
+    // MG-4160: the fill engine gets only the PARAMs it takes (plus the track-wide ones every engine takes); the restore op
+    // gives the part its whole PARAM map back. Before this, a PARAM the fill engine lacked refused the fill at every place.
+    if (!track->params.empty()) {
+        std::vector<gen::ParamSpec> known;
+        if (auto info = gen::GeneratorRegistry::builtin().info(request.strategy); info.ok()) known = info.value().params;
+        std::map<std::string, double> kept;
+        for (const auto& [name, value] : track->params) {
+            const bool takes = name == kDensityModeParam || name == kEnergyEntryParam ||
+                               std::any_of(known.begin(), known.end(), [&](const gen::ParamSpec& k) { return k.name == name; });
+            if (takes) kept[name] = value;
+            else out.paramsLeftOut.push_back(name);
+        }
+        if (!out.paramsLeftOut.empty()) {
+            adjust.params = kept;
+            restore.params = track->params;
+        }
+    }
     tx.ops = {adjust, regen, restore};
     return out;
 }
