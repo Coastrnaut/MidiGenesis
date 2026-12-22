@@ -332,6 +332,9 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         check(o.code == 4 && o.out.contains("factory.usage_unknown") && o.out.contains("usage-raw-") && o.out.contains(named) &&
                   !named.isEmpty() && named.startsWith("usage-raw-") && named.endsWith(".txt") && !QDir(r + "/cells/001/attempt-1").exists(),
               "MG-3773 AC-1: an unreadable report pauses, nothing sent, and the pause names the kept file");
+        if (o.code != 4 || named.isEmpty())
+            std::printf("run7: code %d named '%s'\nout: %s\nlog: %s\n", o.code, named.toUtf8().constData(), o.out.toUtf8().constData(),
+                        read(r + "/usage-log.jsonl").constData());
         QSet<QString> keptFiles;
         bool everyTry = lines.size() == 4;
         for (const auto& l : lines) {
@@ -456,6 +459,11 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         check(usageReads == 1, "MG-3929 AC-6: one usage read for three sends (got " + std::to_string(usageReads) + ")");
         for (int c = 1; c <= 3; ++c) {
             const QJsonObject b = record(r, c, 1).value("budget").toObject();
+            if (!b.value("settled").toBool(false) || b.value("usage_after_source").toString() != "claude stream rate_limit_event")
+                std::printf("cell %d budget: %s\nstream has event: %d\nusage log: %s\n", c,
+                            QJsonDocument(b).toJson(QJsonDocument::Compact).constData(),
+                            int(read(QStringLiteral("%1/cells/00%2/attempt-1/stream.jsonl").arg(r).arg(c)).contains("rate_limit_event")),
+                            read(r + "/usage-log.jsonl").constData());
             check(b.value("settled").toBool(false) && b.value("usage_after_source").toString() == "claude stream rate_limit_event" &&
                       b.value("usage_after").toObject().value("weekly_percent").toDouble() > 46.9 &&
                       b.value("usage_after").toObject().value("five_hour_percent").isNull(),
@@ -475,6 +483,8 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         check(o7.code != 0 && (o7.out + o7.err).contains("cli.usage.weekly_stop") && QFile::exists(s + "/cells/001/attempt-1/record.json") &&
                   !QFile::exists(s + "/cells/002/attempt-1/record.json"),
               "MG-3929 AC-7: a status other than allowed stops the run before its next send");
+        if (o7.code == 0 || !QFile::exists(s + "/cells/001/attempt-1/record.json") || QFile::exists(s + "/cells/002/attempt-1/record.json"))
+            std::printf("AC-7 run: code %d\n%s\n%s\n", o7.code, o7.out.toUtf8().constData(), o7.err.toUtf8().constData());
     }
 
     // ---- AC-5: the credentials canaries ----
