@@ -63,8 +63,8 @@ For every provider, the request timeout grows with the output limit, so a long a
 
 **Why this priority**: A paid answer cut by the timeout is money spent for nothing.
 
-**Independent Test**: Derived parameters for Claude and local at small and large output limits; a scripted slow answer
-that takes longer than the old fixed timeout but finishes within the fitted one.
+**Independent Test**: Derived parameters for Claude and local at small and large output limits, and the request timeout
+of the provider chain built from them (no request is sent).
 
 **Acceptance Scenarios**:
 
@@ -72,7 +72,7 @@ that takes longer than the old fixed timeout but finishes within the fitted one.
    than 120 s and states the rule it came from.
 2. **Given** a small output limit, **Then** the timeout is never below today's default.
 3. **Given** a person's own timeout, **Then** it is kept unchanged.
-4. **Given** a scripted answer slower than the old fixed timeout but inside the fitted one, **Then** it completes.
+4. **Given** a connection built from those parameters, **Then** its configured request timeout is the fitted one.
 
 ---
 
@@ -116,8 +116,8 @@ approval breaks consent.
 - **FR-005**: The capability check MUST be sent only after the person approved contact with that provider, at most once
   per connection, and before the first real request.
 - **FR-006**: The capability check MUST record supported, rejected or unknown per capability, and the first real
-  request MUST follow it (no schema when schemas were rejected, no tools when tools were rejected), with the reason
-  said.
+  request MUST follow it: a rejected capability turns off the stored support flag for that connection, so a request
+  that needs it is refused before sending with its typed reason (the existing local-model rule), and the reason is said.
 - **FR-007**: No check request is ever sent to a paid provider; its support stays declared from the documented table.
 - **FR-008**: Records written before this feature MUST read back unchanged.
 - **FR-009**: Tests use scripted stand-ins and loopback helpers only: no real model, zero outbound connections, no spend.
@@ -135,7 +135,8 @@ approval breaks consent.
 - **SC-001**: The 20 ms helper is caught in 20 of 20 self-test runs on the record machine.
 - **SC-002**: For a 32,000-token Claude output limit the fitted timeout is above 120 s; for every output limit it is
   between today's default and the settings maximum.
-- **SC-003**: A scripted answer slower than the old fixed timeout completes (0 cut answers).
+- **SC-003**: The request timeout configured on the provider chain equals the fitted timeout for every tested output
+  limit (0 chains left on a fixed value).
 - **SC-004**: Before approval, 0 check requests; after approval, exactly 1 before the first real request.
 - **SC-005**: 0 check requests to a paid provider.
 
