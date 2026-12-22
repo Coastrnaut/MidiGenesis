@@ -26,7 +26,7 @@ Autonomous run (group agent rules): documented reversible defaults, not owner ap
 - Q: Do the judge's picks name the shown labels or the true sides? → A: The true sides (A = original, B = candidate);
   the shown labels are anonymous and stay hidden, so the line never confuses "shown first" with "picked first".
 - Q: Which host hands the A/B player its judge decision in this feature? → A: The panel takes a decision through a
-  setter; the Compare dock clears it whenever a new pair is loaded. Feeding recorded decisions from a file is not in
+  setter together with the loaded pair's id; the panel itself clears it whenever another pair is loaded. Feeding recorded decisions from a file is not in
   scope (no new storage); tests hand the decision directly.
 - Q: Where does the comparison text go? → A: The labels are the first two lines of the existing "settings replaced"
   text area, so its accessible name and Tab order stay; the judge line is a new read-only label below the state line.
@@ -94,11 +94,12 @@ labels and must be caught.
 - **FR-002**: When the two orders gave different valid picks, the line MUST read tie and MUST name each order and its
   pick and say that the orders disagree.
 - **FR-003**: When both orders agree, the line MUST name the winner and say that both orders agree.
-- **FR-004**: With no decision, or a decision for another pair, the line MUST say so and show no verdict.
+- **FR-004**: With no decision, or a decision whose pair id differs from the loaded pair's id given by the host, the line MUST say so and show no verdict.
 - **FR-005**: The comparison text MUST label A as the raw render and B as the aligned render with the count of settings
   changed to A's, followed by every changed setting and every track only in B.
 - **FR-006**: All state MUST be in words (no colour-only cue); the new text areas are read-only, reachable by Tab and
-  have accessible names. No new button or menu item is added.
+  have accessible names. No new button, menu item or shortcut is added, so no Alt letter and no keyboard.md row is
+  needed.
 - **FR-007**: The wording MUST come from shared text rules usable outside the window (no window toolkit), so the
   command line and tests read the same words.
 - **FR-008**: The player MUST make no provider call; the decision comes only from its host.
