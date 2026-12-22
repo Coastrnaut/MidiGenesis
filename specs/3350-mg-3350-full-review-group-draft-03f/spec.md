@@ -5,6 +5,14 @@
 **Status**: Draft
 **Input**: Full-review group DRAFT-03f (pg CX014-0188, CX015-0416, CX015-0444, CX016-0055, CX016-0183, CX016-0215): per-turn edit-loop status; the no-note-change case is untested (a changed region of "none" never asserted). Source: docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md at c16e2d982b.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How is "the pitches rose" measured for a part in bars? → A: The mean pitch of that part's notes starting in those bars, after against before; up is met when it is higher, down when lower (recommended default).
+- Q: How is a part named in a request matched to a track? → A: By the part's role name (bass, drums, lead, ...); several tracks of the role count together (recommended default).
+- Q: What counts as a changed note for "notes changed"? → A: A note tuple (track, start, duration, pitch, velocity) present on one side only; the changed region is the first to last bar holding such a note (recommended default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A pitch request is met only when the pitches move (Priority: P1)
@@ -45,7 +53,7 @@ During repeated edits a musician asks to raise the bass in bars 5-8. The turn re
 
 - The part named in the request is missing before or after: unknown, reason names the part.
 - The bars hold no notes of that part before or after: unknown, reason "no <part> notes in bars a-b".
-- Dynamics: louder means the mean velocity of the part in the bars rose; softer, fell.
+- Dynamics: louder means the mean velocity of the part's notes starting in the bars rose; softer, fell.
 - Structure: met when the song's bar count equals the requested count.
 - Tempo: met when the tempo at the requested bar is the requested value within 0.01 BPM.
 
