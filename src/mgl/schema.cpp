@@ -129,6 +129,7 @@ Json buildSchema() {
         {"style", refObj("enumWord")},  // MG-1959
         {"channels", enumOf({"repeat"})},
         {"arrange", enumOf({"energy"})},
+        {"cue_seconds", obj({{"type", "number"}, {"exclusiveMinimum", 0}, {"maximum", 3600}})},  // MG-2339
         {"ppq", refObj("int32")},
         {"pickup", refObj("duration")},
         {"key", refObj("key")},

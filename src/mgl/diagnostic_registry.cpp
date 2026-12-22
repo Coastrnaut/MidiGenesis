@@ -102,6 +102,7 @@ const Row kRows[] = {
     {"mgl.compile.unrealized", 'n', 'n', "", ""},
     {"mgl.compile.upbeat_silent", 'w', 'a', "", ""},
     {"mgl.compile.voicing_heard", 'n', 'n', "", ""},
+    {"mgl.cue.unreachable", 'e', 'a', "", ""},  // MG-2339
     {"mgl.decompile.chord", 'w', 's', "{n} chord(s) could not be placed as per-bar harmony; the harmony was dropped", kMidi},
     {"mgl.decompile.chord_split", 'n', 's', "{n} chord(s) spanning bar lines were split per bar", kMidi},
     {"mgl.decompile.duplicate_control", 'w', 's', "{n} duplicate controller or pitch-bend event(s) at the same tick were dropped", kMidi},

@@ -161,6 +161,7 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.time.inexact", "plan", "PPQ 24\nTEMPO 90 AT BAR 2 BEAT <<{v}>>", {"8/7", "9/7", "10/7", "12/11"});
     S("mgl.time.pickup_too_long", "plan", "PICKUP <<{v}>>", {"1/1", "2/1", "1/1."});
     S("mgl.time.pickup_unrepresentable", "plan", "PICKUP <<{v}>>", {"1/8t", "1/4t3:2", "1/16t"});
+    S("mgl.cue.unreachable", "plan", "TEMPO 120\nCUE <<{v}>> SECONDS\nSECTION A 4 BARS", {"60", "90", "120"});  // MG-2339
     S("mgl.time.ppq_indivisible", "plan", "PPQ 25\nMETER <<{v}>>", {"3/8", "7/8", "5/16"});
 
     // ---- motif ----

@@ -38,7 +38,7 @@ std::vector<GrammarProduction> buildProductions() {
          "composition | genre | style | channels | arrange | ppq | pickup | tempo | key | scale | tuning | meter | section | harmony | theme | phrase | track | patch", "",
          {"mgl.parse.unexpected_token", "mgl.parse.duplicate_statement"}, {}, {}, kStmt,
          {"PPQ 480", "TEMPO 120"},
-         "Canonical order written by `mgl format`: COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TUNING, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
+         "Canonical order written by `mgl format`: COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TUNING, TEMPO, CUE, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
     add({"composition", "statement", R"("COMPOSITION" , String)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
          {"mgl.schema.string_length"}, {{"COMPOSITION", kOncePerDocument}}, kStmt, {"COMPOSITION \"Night Bus\""},
          "The title (1..256 bytes)."});
@@ -64,6 +64,11 @@ std::vector<GrammarProduction> buildProductions() {
     add({"tempo", "statement", R"("TEMPO" , number , [ "BPM" ] , [ "AT" , position ])", "TempoStmt", {"mgl.parse.expected"},
          {"mgl.time.tempo_range"}, {{"TEMPO", kRepeatable}}, kStmt, {"TEMPO 96 BPM", "TEMPO 104 AT BAR 3 BEAT 3"},
          "Without AT the starting tempo; BPM is an optional unit word."});
+    add({"cue", "statement", R"('CUE' , number , 'SECONDS')", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
+         {"mgl.sem.range", "mgl.cue.unreachable"}, {{"CUE", kOncePerDocument}}, kStmt, {"CUE 42.5 SECONDS"},
+         "MG-2339: the cue length in seconds (0 < n <= 3600, at most 3 decimals), before the first SECTION; at most once. One tempo "
+         "change at the first bar of the last section makes the song end on the cue (within 1 ms); it must stay within 15% of the "
+         "tempo there (mgl.cue.unreachable names the tempo and a bar count that fits). Bar counts and earlier tempos stay."});
     add({"key", "statement", R"("KEY" , tonic_mode)", "KeySpec", {"mgl.parse.duplicate_statement", "mgl.parse.bad_key"},
          {"mgl.sem.unknown_scale", "mgl.sem.unknown_pitch_class"}, {{"KEY", kOncePerDocument}}, kStmt, {"KEY F#_DORIAN"},
          "Tonic and mode joined by '_'."});

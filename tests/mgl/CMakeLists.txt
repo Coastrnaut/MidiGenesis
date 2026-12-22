@@ -719,3 +719,12 @@ mg_mgl_cli(spec_ok 0 "mgl|spec|${MG_MGL_FX}/spec/good.json|--plan|${MG_MGL_FX}/s
 mg_mgl_cli(spec_other_plan 5 "mgl|spec|${MG_MGL_FX}/spec/good.json|--plan|${MG_MGL_FX}/arrange/energy.mgl" "-DREGEX=plan.spec.follow")
 mg_mgl_cli(spec_prompt 0 "mgl|spec|${MG_MGL_FX}/spec/good.json|--prompt|plan" "-DREGEX=bass_octave: at least 1 bar")
 mg_mgl_cli(spec_usage 2 "mgl|spec|--prompt|spec" "-DREGEX=needs --brief TEXT")
+
+# MG-2339 (extends MG-152): CUE n SECONDS. backlog.r8_066.ac01 checks the plan without CUE against pre-feature hashes
+# (format, JSON, song.mid, inspect) and runs the cue check (fit within 1 ms, refusals, inspect fields). Qt-free.
+mg_test_program(mg_core_tests mg2339_cue_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/mg2339_cue_check.cpp")
+target_link_libraries(mg2339_cue_check PRIVATE mg_core)
+mg_apply_flags(mg2339_cue_check)
+add_test(NAME backlog.r8_066.ac01 COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DCHECK=$<TARGET_FILE:mg_core_tests>"
+         "-DFIXTURES=${MG_MGL_FX}/mg2339" "-DOUT=${MG_MGL_OUT}/mg2339" -P "${CMAKE_CURRENT_SOURCE_DIR}/mgl/mg2339_cue.cmake")
+set_tests_properties(backlog.r8_066.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2339_cue: OK" TIMEOUT 300)
