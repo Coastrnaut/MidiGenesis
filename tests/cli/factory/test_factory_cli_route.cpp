@@ -477,9 +477,9 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                   stop.value("safety_stop").toObject().value("category").toString() == "fake_category" &&
                   stop.value("safety_stop").toObject().value("incomplete").toBool() && read(attempt("runSafety") + "/reply.txt") == "SONG \"Planted\"\nTEMPO 90\n",
               "a safety stop is held and named; the text before it is kept as incomplete");
-        const QStringList again = {"factory", "rerun", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", d + "/runSafety", "--cell", "1",
+        const QStringList rerunArgs = {"factory", "rerun", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", d + "/runSafety", "--cell", "1",
                                    "--fake-claude", fake};
-        const Out rerun = run(ws, again, "success.jsonl");
+        const Out rerun = run(ws, rerunArgs, "success.jsonl");
         check(rerun.code != 0 && (rerun.out + rerun.err).contains("factory.safety_stop_unchanged") && !QDir(d + "/runSafety/cells/001/attempt-2").exists(),
               "factory rerun refuses it and sends nothing: " + (rerun.out + rerun.err).toStdString());
         const Out post = run(cli, {"factory", "post", attempt("runSafety") + "/reply.txt", "--dialect", "funk", "--song", d + "/safetySong"});
@@ -490,10 +490,10 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         check(retried.value("state").toString() == "held" && retried.value("code").toString() == "factory.safety_retried", "text before the stop: held");
         const Out early = run(cli, {"factory", "post", attempt("runRetryText") + "/reply.txt", "--dialect", "funk", "--song", d + "/retrySong"});
         check(early.code != 0 && early.err.contains("factory.safety_retry_unaccepted") && !QDir(d + "/retrySong").exists(), "post waits for a person");
-        const QString sha = retried.value("reply_sha256").toString();
+        const QString replySha = retried.value("reply_sha256").toString();
         const Out wrong = run(ws, {"factory", "accept-retry", "--run", d + "/runRetryText", "--cell", "1", "--author", "Person", "--reply-sha256", QString(64, 'a')});
         check(wrong.code != 0 && wrong.err.contains("factory.accept_retry") && !QFile::exists(attempt("runRetryText") + "/acceptance.json"), "a wrong sha256 is refused");
-        const Out yes = run(ws, {"factory", "accept-retry", "--run", d + "/runRetryText", "--cell", "1", "--author", "Person", "--reply-sha256", sha});
+        const Out yes = run(ws, {"factory", "accept-retry", "--run", d + "/runRetryText", "--cell", "1", "--author", "Person", "--reply-sha256", replySha});
         check(yes.code == 0 && QFile::exists(attempt("runRetryText") + "/acceptance.json"), "a person accepts it: " + (yes.out + yes.err).toStdString());
         const Out later = run(cli, {"factory", "post", attempt("runRetryText") + "/reply.txt", "--dialect", "funk", "--song", d + "/retrySong"});
         check(!later.err.contains("factory.safety_retry_unaccepted"), "after acceptance post no longer waits for a person");

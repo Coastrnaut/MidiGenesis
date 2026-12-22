@@ -1138,8 +1138,8 @@ MG_TEST_MAIN(factory_run_check) {
 
     // --- MG-4119: Claude's safety check (invented streams of the real shape; read through the real stream reader)
     {
-        const Arm arm = mockArm(root / "safety-arm");
-        Arm allowed = arm;
+        const Arm safetyArm = mockArm(root / "safety-arm");
+        Arm allowed = safetyArm;
         allowed.allowContinuation = true;
         const std::string init = R"({"type":"system","subtype":"init","session_id":"s","model":"claude-opus-5-5","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"none","claude_code_version":"0.0.0-fake"})" "\n";
         auto said = [](const std::string& id, const std::string& text) {
@@ -1172,13 +1172,13 @@ MG_TEST_MAIN(factory_run_check) {
         auto rec = [](const fs::path& run, int cell, int attempt = 1) {
             return readJson(run / "cells" / ("00" + std::to_string(cell)) / ("attempt-" + std::to_string(attempt)) / "record.json");
         };
-        for (const Arm* a : {&arm, &allowed}) {  // with and without allow_continuation: the safety stop comes first
+        for (const Arm* a : std::initializer_list<const Arm*>{&safetyArm, &allowed}) {  // with and without allow_continuation: the safety stop comes first
             Runner r;
-            r.run = root / (a == &arm ? "safety-run" : "safety-run-allowed");
+            r.run = root / (a == &safetyArm ? "safety-run" : "safety-run-allowed");
             r.planted.answer = [&](int n) { return n == 2 ? from(stoppedText) : ok(song); };
             auto res = r.go(*a, pool(3), o);
             const Json two = rec(r.run, 2);
-            const std::string tag = a == &arm ? " (no continuation allowed)" : " (continuation allowed)";
+            const std::string tag = a == &safetyArm ? " (no continuation allowed)" : " (continuation allowed)";
             check(res.ok() && res.value().code.empty() && r.planted.sends == 3, "a safety stop does not halt the run; cells 1 and 3 are sent" + tag);
             check(two["state"].asString() == "held" && two["class"].asString() == "safety_stop" && two["code"].asString() == "cli.safety_stop" &&
                       two["next_action"].asString() == kSafetyStopNext, "the cell is held as a safety stop with the plain next step" + tag);
@@ -1205,7 +1205,7 @@ MG_TEST_MAIN(factory_run_check) {
             Runner r;
             r.run = root / "safety-twice";
             r.planted.answer = [&](int n) { return n <= 2 ? from(stopped) : ok(song); };
-            auto res = r.go(arm, pool(3), o);
+            auto res = r.go(safetyArm, pool(3), o);
             check(res.ok() && res.value().code.empty() && r.planted.sends == 3 && res.value().errorKey.empty(), "two safety stops in a row do not stop the run");
             check(!fs::exists(r.run / "cells" / "001" / "attempt-1" / "reply.txt") && !rec(r.run, 1)["safety_stop"]["text_kept"].asBool(),
                   "thinking alone is no text");
@@ -1219,7 +1219,7 @@ MG_TEST_MAIN(factory_run_check) {
                                      : init + said("a", "x") + R"({"type":"assistant","message":{"id":"b","model":"claude-sonnet-5","content":[]}})" "\n" + stopEnd;
                 return x;
             };
-            (void)r.go(arm, pool(2), o);
+            (void)r.go(safetyArm, pool(2), o);
             check(rec(r.run, 1)["code"].asString() == "cli.safety_stop" && rec(r.run, 2)["code"].asString() == "cli.model_swap",
                   "the stream decides a stop under another code; a really other model stays a model swap");
             Json old = rec(r.run, 1);  // the record as builds before MG-4119 wrote it
@@ -1236,7 +1236,7 @@ MG_TEST_MAIN(factory_run_check) {
             RunOptions again = o;
             again.rerunCell = 1;
             r.planted.sends = 0;
-            auto refused = r.go(arm, pool(2), again);
+            auto refused = r.go(safetyArm, pool(2), again);
             check(!refused.ok() && refused.error().code == "factory.safety_stop_unchanged" && r.planted.sends == 0, "the old record is not sent again either");
             check(readFile(r.run / "cells" / "001" / "attempt-1" / "record.json") == before, "the old record is not rewritten");
         }
@@ -1244,7 +1244,7 @@ MG_TEST_MAIN(factory_run_check) {
             Runner held;
             held.run = root / "retry-held";
             held.planted.answer = [&](int) { return from(retried); };
-            (void)held.go(arm, pool(1), o);
+            (void)held.go(safetyArm, pool(1), o);
             const Json one = rec(held.run, 1);
             check(one["state"].asString() == "held" && one["class"].asString() == "safety_retried" && one["code"].asString() == "factory.safety_retried" &&
                       one["safety_stop"]["retries"].asInt() == 1 && one["safety_stop"]["safety_stops"].asInt() == 1 && !one["safety_stop"]["text_before_stop"].asBool() &&
