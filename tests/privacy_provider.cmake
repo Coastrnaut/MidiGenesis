@@ -212,3 +212,13 @@ endforeach()
 foreach(_mg2534_case ac01 ac02 ac03 ac04 ac05 ac06)
     set_tests_properties(backlog.r8_261.${_mg2534_case} PROPERTIES PASS_REGULAR_EXPRESSION "response_containment_check: OK" TIMEOUT 300)
 endforeach()
+
+# MG-2422 (extends MG-292) backlog.r8_149.ac01 and ac01_planted: the offline journey by keyboard and screen reader (table
+# and check over the IA catalogue); the planted MG-292-era catalogue entry and broken journeys fail with their codes.
+mg_test_program(mg_core_tests offline_journey_check core_standalone/offline_journey_check.cpp)
+target_link_libraries(offline_journey_check PRIVATE mg_core)
+mg_apply_flags(offline_journey_check)
+add_test(NAME backlog.r8_149.ac01 COMMAND mg_core_tests offline_journey_check journey)
+add_test(NAME backlog.r8_149.ac01_planted COMMAND mg_core_tests offline_journey_check planted
+         "${PROJECT_SOURCE_DIR}/tests/resources/offline_journey/mg292-catalogue-entry.json")
+set_tests_properties(backlog.r8_149.ac01 backlog.r8_149.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "offline_journey_check: OK" TIMEOUT 300)

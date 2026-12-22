@@ -501,6 +501,8 @@ backlog.r8_107.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_107.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_121.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_148.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_149.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_149.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.r8_157.wording	same test, same sources, runs in test-release	yes
 backlog.r8_157.wording_planted	same test, same sources, runs in test-release	yes
 backlog.r8_167.ac01	same test, same sources, runs in test-release	yes
