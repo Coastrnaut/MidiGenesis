@@ -740,3 +740,10 @@ add_test(NAME backlog.r8_422.ac02 COMMAND mg_core_tests mgl_diag_messages_mg2695
 set_tests_properties(backlog.r8_422.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mgl_diag_messages_mg2695_check ac02: OK" TIMEOUT 600)
 add_test(NAME backlog.r8_422.ac03 COMMAND mg_core_tests mgl_diag_messages_mg2695_check ac03)
 set_tests_properties(backlog.r8_422.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "mgl_diag_messages_mg2695_check ac03: OK" TIMEOUT 300)
+# MG-1410 (AC-5): a version 1 plan loads through the documented migration with every note kept; unknown versions are
+# refused naming the supported versions (synthetic version 2 step; no product change).
+mg_test_program(mg_core_tests mgl_version_migration_mg1410_check core_standalone/mgl_version_migration_mg1410_check.cpp)
+target_link_libraries(mgl_version_migration_mg1410_check PRIVATE mg_core)
+mg_apply_flags(mgl_version_migration_mg1410_check)
+add_test(NAME mgl.load.version_migration COMMAND mg_core_tests mgl_version_migration_mg1410_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(mgl.load.version_migration PROPERTIES PASS_REGULAR_EXPRESSION "mgl_version_migration_mg1410_check: OK" TIMEOUT 300)
