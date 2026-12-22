@@ -16,7 +16,7 @@
 **Independent test**: planted three-role record; every dependency classed with the expected outcome and reason.
 
 - [ ] T003 [US1] Implement `checkRoleCommitments`: met by the last writer with a smaller position (empty writes = every track), else base song; unmet reasons in order self_dependency, later_writer, missing_track; duplicates once; roles ordered by position then name; findings and ok, in src/orchestration/role_commitments.cpp
-- [ ] T004 [US1] Write the oracle fixtures (US1 scenarios 1-6, duplicate, empty write list, base-then-later-rewrite) and judge the real check in tests/core_standalone/role_commitments_check.cpp
+- [ ] T004 [US1] Write the oracle fixtures (US1 scenarios 1-6, duplicate, case-sensitive name, empty write list, base-then-later-rewrite) and judge the real check in tests/core_standalone/role_commitments_check.cpp
 
 ## Phase 4: User Story 2 - stored records replay unchanged (P1)
 
