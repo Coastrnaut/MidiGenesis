@@ -411,7 +411,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                 out << c["number"].asInt() << " " << (live ? std::string("sending (live)") : c["state"].asString()) << " attempt "
                     << c["attempt"].asInt() << (c["code"].asString().empty() ? "" : " " + c["code"].asString())
                     << (c["class"].asString().empty() || live ? "" : " class " + c["class"].asString()) << "  " << c["title"].asString()
-                    << (c["next_action"].asString().empty() ? "" : "  next: " + c["next_action"].asString()) << "\n";
+                    << (c["next_action"].asString().empty() ? "" : "  next: " + c["next_action"].asString())
+                    << (c["note"].asString().empty() ? "" : "  (" + c["note"].asString() + ")") << "\n";  // MG-4119
             }
             out << "run " << st.value()["state"].asString("planned") << " " << st.value()["code"].asString() << "\n";
             if (st.value().contains("waiting")) {  // MG-3910

@@ -446,6 +446,63 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
           "four replies with thinking only and the limit error: their facts are named, no text and no model swap");
     check(heldContinued(oneSong("runLimitHeld", "factory_limit_error_continued.jsonl")), "the same without the setting: held as continued");
 
+    // MG-4047 FR-017: the throttle line of limit_wordings.jsonl through factory run pauses (exit 4), never a spend stop.
+    {
+        QByteArray line;
+        for (const QByteArray& l : read(QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/limit_wordings.jsonl")).split('\n'))
+            if (l.contains("\"kind\":\"throttle\"")) line = l;
+        const QString text = QJsonDocument::fromJson(line).object().value("text").toString();
+        check(text.contains("not your usage limit"), "the throttle line is in the fixture");
+        QJsonObject msg{{"type", "assistant"}, {"message", QJsonObject{{"id", "m"}, {"model", "<synthetic>"},
+                                                                       {"content", QJsonArray{QJsonObject{{"type", "text"}, {"text", text}}}}}}};
+        QJsonObject end{{"type", "result"}, {"subtype", "success"}, {"is_error", true}, {"num_turns", 1}, {"result", text}};
+        const QByteArray init = read(QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl")).split('\n').first();
+        write(d + "/throttle.jsonl", init + "\n" + QJsonDocument(msg).toJson(QJsonDocument::Compact) + "\n" + QJsonDocument(end).toJson(QJsonDocument::Compact) + "\n");
+        const QString folder = d + "/runThrottle";
+        const QStringList b = {"--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", folder};
+        (void)run(ws, {"factory", "consent", "--run", folder, "--plan-sha256", planSha(run(ws, QStringList{"factory", "plan"} + b).out)});
+        (void)run(ws, {"factory", "usage", "--run", folder, "--five-hour", "10", "--weekly", "20"});
+        const Out o = run(ws, QStringList{"factory", "run"} + b + QStringList{"--fake-claude", fake}, "success.jsonl", {}, {},
+                          {"FAKE_CLAUDE_FIXTURE=" + d + "/throttle.jsonl"});
+        const QJsonObject c = record(folder, 1, 1);
+        check(o.code == 4 && o.out.contains("factory.rate_limited") && !o.out.contains("factory.spend_refusal") &&
+                  c.value("code").toString() == "cli.rate_limited" && c.value("next_action").toString().startsWith("wait a while"),
+              "a temporary server limit pauses the run with factory.rate_limited (exit 4): " + o.out.toStdString());
+    }
+
+    // MG-4119: Claude's safety check through the fake Claude Code.
+    {
+        const QJsonObject stop = oneSong("runSafety", "safety_stop_text.jsonl");
+        check(stop.value("state").toString() == "held" && stop.value("class").toString() == "safety_stop" && stop.value("code").toString() == "cli.safety_stop" &&
+                  stop.value("safety_stop").toObject().value("category").toString() == "fake_category" &&
+                  stop.value("safety_stop").toObject().value("incomplete").toBool() && read(attempt("runSafety") + "/reply.txt") == "SONG \"Planted\"\nTEMPO 90\n",
+              "a safety stop is held and named; the text before it is kept as incomplete");
+        const QStringList again = {"factory", "rerun", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", d + "/runSafety", "--cell", "1",
+                                   "--fake-claude", fake};
+        const Out rerun = run(ws, again, "success.jsonl");
+        check(rerun.code != 0 && (rerun.out + rerun.err).contains("factory.safety_stop_unchanged") && !QDir(d + "/runSafety/cells/001/attempt-2").exists(),
+              "factory rerun refuses it and sends nothing: " + (rerun.out + rerun.err).toStdString());
+        const Out post = run(cli, {"factory", "post", attempt("runSafety") + "/reply.txt", "--dialect", "funk", "--song", d + "/safetySong"});
+        check(post.code != 0 && post.err.contains("factory.reply_incomplete") && !QDir(d + "/safetySong").exists(), "its text is not built");
+        const Out st = run(ws, {"factory", "status", "--run", d + "/runSafety"});
+        check(st.out.contains("Claude's safety check"), "status names it: " + st.out.toStdString());
+        const QJsonObject retried = oneSong("runRetryText", "safety_stop_retry_text.jsonl", more);
+        check(retried.value("state").toString() == "held" && retried.value("code").toString() == "factory.safety_retried", "text before the stop: held");
+        const Out early = run(cli, {"factory", "post", attempt("runRetryText") + "/reply.txt", "--dialect", "funk", "--song", d + "/retrySong"});
+        check(early.code != 0 && early.err.contains("factory.safety_retry_unaccepted") && !QDir(d + "/retrySong").exists(), "post waits for a person");
+        const QString sha = retried.value("reply_sha256").toString();
+        const Out wrong = run(ws, {"factory", "accept-retry", "--run", d + "/runRetryText", "--cell", "1", "--author", "Person", "--reply-sha256", QString(64, 'a')});
+        check(wrong.code != 0 && wrong.err.contains("factory.accept_retry") && !QFile::exists(attempt("runRetryText") + "/acceptance.json"), "a wrong sha256 is refused");
+        const Out yes = run(ws, {"factory", "accept-retry", "--run", d + "/runRetryText", "--cell", "1", "--author", "Person", "--reply-sha256", sha});
+        check(yes.code == 0 && QFile::exists(attempt("runRetryText") + "/acceptance.json"), "a person accepts it: " + (yes.out + yes.err).toStdString());
+        const Out later = run(cli, {"factory", "post", attempt("runRetryText") + "/reply.txt", "--dialect", "funk", "--song", d + "/retrySong"});
+        check(!later.err.contains("factory.safety_retry_unaccepted"), "after acceptance post no longer waits for a person");
+        check(oneSong("runRetryHeld", "safety_stop_retry_held.jsonl").value("code").toString() == "factory.safety_retried", "no continuation allowed: held");
+        const QJsonObject marked = oneSong("runRetryMarked", "safety_stop_retry_ok.jsonl", more);
+        check(marked.value("state").toString() == "replied" && marked.value("safety_stop").toObject().value("retries").toInt() == 1 &&
+                  marked.value("bench").toObject().value("safety_stop").toBool(), "continuation allowed, no text before: an answer with a mark");
+    }
+
     // MG-3668: one run folder, three cells: a model refusal (held, run goes on), a malformed stream (failed, run goes on)
     // and a hung call that starts a child of its own, ended at a 2 s wall limit with that child (uncertain, timeout).
     const QString run3 = d + "/run3";

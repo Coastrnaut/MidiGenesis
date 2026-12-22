@@ -335,6 +335,39 @@ MG_TEST_MAIN(factory_interleave_check) {
         auto s3 = f.go(22, "session-limit", false, std::nullopt, [](InterleaveOptions& o) { o.base.clock = [] { return std::int64_t{1800003600}; }; });
         check(s3.ok() && f.log.sends.size() == 6 && s3.value().state == "incomplete" && s3.value().exitCode == 3,
               "after the reset the other five go on; the refused cell stays open");
+        // MG-4047 FR-017: a temporary server limit pauses the interleave; the words of our own message stop nothing.
+        f.log.sends.clear();
+        f.log.answer = [&](const std::string&) {
+            SendOutcome o;
+            o.response.failure = makeFailure(FailureKind::RateLimited, "cli.rate_limited",
+                                             "the server is limiting requests for now; the login's own limit was not reached");
+            return std::optional<SendOutcome>(o);
+        };
+        auto throttled = f.go(26, "throttle");
+        check(throttled.ok() && throttled.value().code == "factory.rate_limited" && throttled.value().exitCode == 4 && f.log.sends.size() == 1,
+              "a throttle pauses the interleave (exit 4), not a spend stop: " + (throttled.ok() ? throttled.value().code : std::string()));
+        // MG-4119: a safety stop in one position stops nothing; every other position is sent.
+        f.log.sends.clear();
+        const std::string stopStream =
+            R"({"type":"system","subtype":"init","session_id":"s","model":"claude-opus-5-5","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"none"})" "\n"
+            R"({"type":"assistant","message":{"id":"a","model":"claude-opus-5-5","content":[{"type":"thinking","thinking":""}]}})" "\n"
+            R"({"type":"user","isSynthetic":true,"refusal_retry":true,"message":{"role":"user","content":[]}})" "\n"
+            R"({"type":"assistant","message":{"id":"z","model":"<synthetic>","content":[{"type":"text","text":"API Error: invented"}],"stop_reason":"refusal"}})" "\n"
+            R"({"type":"result","subtype":"success","is_error":true,"stop_reason":"refusal","num_turns":2,"result":"API Error: invented"})" "\n";
+        f.log.answer = [&](const std::string&) {
+            CliExpectations e;
+            e.model = "claude-opus-5-5";
+            SendOutcome o;
+            o.response = parseCliStream(stopStream, e, true).response;
+            o.rawStream = stopStream;
+            return std::optional<SendOutcome>(o);
+        };
+        auto stops = f.go(27, "safety-stop");
+        check(stops.ok() && stops.value().code.empty() && f.log.sends.size() == 6, "safety stops in every position halt nothing: " + joined(f.log.sends));
+        f.log.sends.clear();
+        (void)f.go(27, "safety-stop");
+        check(f.log.sends.empty(), "an interleave does not send a safety-stopped cell again");
+        f.log.answer = nullptr;
         f.armA = keepA;
         f.armB = keepB;
     }

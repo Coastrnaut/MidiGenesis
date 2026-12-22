@@ -735,6 +735,31 @@ no time zone, so the program does not work out a clock time from it. When Claude
 time. "Server is temporarily limiting requests (not your usage limit)" and "Request rejected (429)" are no usage limits: the
 run pauses with `factory.rate_limited`.
 
+Whether a refusal stops the run is decided by its kind and code, never by words in the program's own messages: a rate limit
+or an overload pauses (`factory.rate_limited`, exit 4) whatever its message says. Only another provider's invalid request or
+server error is searched for the words "usage limit", "credit balance", "spend limit" and "spending limit" (MG-4047 FR-017).
+
+Claude's safety check (MG-4119). A Claude Code result that is an error with stop reason `refusal` is a safety stop, code
+`cli.safety_stop`, after the usage-limit rules and before every other error rule. The cell is `held`, class `safety_stop`,
+with the next step "Claude's safety check stopped this request; it was not sent again. Write the brief differently in a new
+plan, or leave this song out." It never pauses or stops the run and never counts toward `factory.repeated_error`. The record's
+`safety_stop` block names the category (the system event's `api_refusal_category`, else `unknown`), the stop reason, the
+terminal reason, `safety_stops` and how often Claude Code tried again by itself (`retries`); the explanation text stays in
+`stream.jsonl`. Model text that came before the stop is kept in `reply.txt` with `text_kept` and `incomplete`; it is never
+joined, and `factory post` refuses it (`factory.reply_incomplete`). `factory run` never takes the cell again, and
+`factory rerun --cell N` refuses it with `factory.safety_stop_unchanged` before consent and before any program starts. Records
+of earlier builds that named such a stop `cli.model_swap`, `cli.error_result` or `factory.cli_continued` are decided by their
+`stream.jsonl` (a result with stop reason `refusal`, the system event `model_refusal_no_fallback` or a retry line, and replies
+of one model): the rerun refuses them too, and `factory status` names them "a safety stop recorded under an older name (CODE)"
+without changing any file. Claude Code's own retry line (a user message with `isSynthetic` and `refusal_retry`) is no
+continuation. An answer that came after such a retry is held as `safety_retried` (code `factory.safety_retried`) when the arm
+allows no continuation or when model text came before the stop; `factory accept-retry --run DIR --cell N --author NAME
+--reply-sha256 SHA` lets a person accept it (it writes `acceptance.json`, schema `mg.factory.retry_acceptance/1`; until then
+`factory post` refuses with `factory.safety_retry_unaccepted`). With `allow_continuation` and no text before the stop it is an
+answer with the `safety_stop` block as its mark, under the usual join checks. Every cell with a `safety_stop` block counts once
+in the status count `safety_stopped`, and its bench part has `safety_stop: true`, so comparisons of arms can report it as its
+own group. A safety-stopped cell counts as refused.
+
 Each attempt's record
 (`cells/NNN/attempt-K/record.json`, `mg.factory.attempt/1`: song id, `purpose` from `plan --purpose` (default `dev`),
 `route_assigned`/`route_actual`/`route_match`, `consent_receipt_id`, `budget` (the usage reading it went on), and an
