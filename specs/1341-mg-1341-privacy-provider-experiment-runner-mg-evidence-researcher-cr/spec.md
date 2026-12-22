@@ -146,15 +146,17 @@ identical route and label fields.
 
 - **FR-001**: The studio provider commands MUST accept a host route that names a backend; the backend is resolved only
   through a client the host supplies; the studio library MUST NOT gain network code.
-- **FR-002**: With no client for the named backend, the command MUST return the typed result
-  `studio.provider.host_unavailable` (exit 7), contact nothing and record nothing as sent.
+- **FR-002**: With no client for the named backend (no host hook, an unknown name, or a client that fails or returns
+  nothing), the command MUST return the typed result `studio.provider.host_unavailable` (exit 7), contact nothing and
+  record nothing as sent; every other studio or MCP command that takes a provider MUST answer a host route the same way.
 - **FR-003**: A host route MUST pass the same consent gate (scope `host:<name>`), budget reservation, single-call,
-  no-retry, no-resend and no-switch rules as the existing mock and replay routes; there MUST be no option or call path
+  no-retry, no-resend and no-switch rules as the existing mock and replay routes (missing consent: exit 8,
+  `studio.consent.required`); there MUST be no option or call path
   that skips consent.
 - **FR-004**: Every host-route run record MUST name provider class `host`, the backend name, the live flag and the mock
   flag, and carry a wire receipt (backend, request hash, response hash or none, transport attempts).
 - **FR-005**: A supplied backend whose provider reports itself as a mock (fixture, mock or replay) but which declares
-  live MUST be refused before sending (`studio.provider.label_mismatch`).
+  live MUST be refused before sending (`studio.provider.label_mismatch`, exit 7).
 - **FR-006**: The experiment runner MUST offer a read-only arm check over experiment cell records that: reports each
   arm's state; requires optional-arm cells with an unavailable backend to be `not_run` (`not_run_required`); refuses a
   mock, replay or fixture route labelled live (`mock_relabelled_live`); computes the default arm's verdict (`pass`, `fail`,
@@ -165,8 +167,11 @@ identical route and label fields.
 - **FR-009**: Tests MUST use in-process fixture backends supplied by a test host and planted records only, with zero
   outbound connections; a fixture result is labelled a fixture, never a real model.
 - **FR-010**: The host route MUST be selected as `--provider host:<name>`; a supplied client MUST declare its worst-case
-  cost per call, else it is refused before sending (`studio.provider.price_unknown`); consent for `host:<name>` MUST be
+  cost per call, else it is refused before sending (`studio.provider.price_unknown`, exit 9); consent for `host:<name>` MUST be
   recordable only while the running host supplies that backend.
+
+- **FR-011**: The host route MUST NOT read, copy or log any credential; whatever a host's client needs to authenticate
+  stays inside the host, and the manifest, receipt and errors carry no credential.
 
 ### Key Entities
 

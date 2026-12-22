@@ -12,43 +12,43 @@ researcher/operator boundary
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are consent, budget reservation, single call, no retry, no resend and no switch all stated for the host route? [Completeness, Spec §FR-003]
-- [ ] CHK002 Is every way of reaching "unavailable" listed (no hook, unknown name, failing client, other commands' resolver)? [Completeness, Spec §FR-002, Edge Cases, contracts/host-backend.md]
-- [ ] CHK003 Are all arm-check refusal reasons defined, each with a scenario? [Completeness, Spec §FR-006, US2, US3]
-- [ ] CHK004 Is the content of the wire receipt specified field by field, and is it free of prompt and answer text? [Completeness, Spec §FR-004, Key Entities]
+- [x] CHK001 Are consent, budget reservation, single call, no retry, no resend and no switch all stated for the host route? [Completeness, Spec §FR-003]
+- [x] CHK002 Is every way of reaching "unavailable" listed (no hook, unknown name, failing client, other commands' resolver)? [Completeness, Spec §FR-002, Edge Cases, contracts/host-backend.md]
+- [x] CHK003 Are all arm-check refusal reasons defined, each with a scenario? [Completeness, Spec §FR-006, US2, US3]
+- [x] CHK004 Is the content of the wire receipt specified field by field, and is it free of prompt and answer text? [Completeness, Spec §FR-004, Key Entities]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "live" defined by the route and the provider's own mock flag rather than by the backend's claim? [Clarity, Spec §FR-005, US3]
-- [ ] CHK006 Is the consent scope for a host backend defined per backend name? [Clarity, Spec §FR-003, Edge Cases]
-- [ ] CHK007 Is the default verdict rule (pass, fail, incomplete) and its comparison defined? [Clarity, Spec §Clarifications, FR-006]
-- [ ] CHK008 Is the backend name format bounded? [Clarity, Spec §Edge Cases]
+- [x] CHK005 Is "live" defined by the route and the provider's own mock flag rather than by the backend's claim? [Clarity, Spec §FR-005, US3]
+- [x] CHK006 Is the consent scope for a host backend defined per backend name? [Clarity, Spec §FR-003, Edge Cases]
+- [x] CHK007 Is the default verdict rule (pass, fail, incomplete) and its comparison defined? [Clarity, Spec §Clarifications, FR-006]
+- [x] CHK008 Is the backend name format bounded? [Clarity, Spec §Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Do the spec, contract and data model give the same codes and exit numbers for unavailable, label mismatch, price unknown and consent refusal? [Consistency, Spec §FR-002..FR-005, FR-010, contracts/host-backend.md]
-- [ ] CHK010 Is the order of refusals (name, host lookup, label, price, consent, budget) consistent with "nothing sent before consent"? [Consistency, contracts/host-backend.md, Spec §FR-003]
-- [ ] CHK011 Is "records without arm fields are the default arm" consistent between spec and data model? [Consistency, Spec §FR-008, data-model.md]
+- [x] CHK009 Do the spec, contract and data model give the same codes and exit numbers for unavailable, label mismatch, price unknown and consent refusal? [Consistency, Spec §FR-002..FR-005, FR-010, contracts/host-backend.md]
+- [x] CHK010 Is the order of refusals (name, host lookup, label, price, consent, budget) consistent with "nothing sent before consent"? [Consistency, contracts/host-backend.md, Spec §FR-003]
+- [x] CHK011 Is "records without arm fields are the default arm" consistent between spec and data model? [Consistency, Spec §FR-008, data-model.md]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Is the planted consent bypass tied to a measurable outcome (0 fixture requests)? [Measurability, Spec §SC-002, US1]
-- [ ] CHK013 Is the planted mock-relabelled-live fault refused in both places (command and arm check) with measurable outcomes? [Measurability, Spec §SC-005, US3]
-- [ ] CHK014 Is "same arm keeps route and label" measurable (identical named fields)? [Measurability, Spec §US3]
-- [ ] CHK015 Is offline determinism measurable (byte-identical outputs, zero connections)? [Measurability, Spec §SC-006, FR-007]
+- [x] CHK012 Is the planted consent bypass tied to a measurable outcome (0 fixture requests)? [Measurability, Spec §SC-002, US1]
+- [x] CHK013 Is the planted mock-relabelled-live fault refused in both places (command and arm check) with measurable outcomes? [Measurability, Spec §SC-005, US3]
+- [x] CHK014 Is "same arm keeps route and label" measurable (identical named fields)? [Measurability, Spec §US3]
+- [x] CHK015 Is offline determinism measurable (byte-identical outputs, zero connections)? [Measurability, Spec §SC-006, FR-007]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK016 Is a failing fixture call covered (not retried, not switched, failed record names the backend)? [Exception Flow, Spec §US1]
-- [ ] CHK017 Are an optional arm with no cells and an optional arm whose cells are all not-run covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK018 Is a client that throws or returns nothing covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK016 Is a failing fixture call covered (not retried, not switched, failed record names the backend)? [Exception Flow, Spec §US1]
+- [x] CHK017 Are an optional arm with no cells and an optional arm whose cells are all not-run covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK018 Is a client that throws or returns nothing covered? [Edge Case, Spec §Edge Cases]
 
 ## Boundary, Privacy and Dependencies
 
-- [ ] CHK019 Is the researcher/operator boundary explicit (agents create arms and tooling; live runs are operator work; no live call in tests)? [Boundary, Spec §Researcher and operator boundary, FR-009]
-- [ ] CHK020 Is it stated that the studio library gains no network code and that a live host client is a later id? [Constraint, Spec §FR-001, Assumptions, plan.md Splits]
-- [ ] CHK021 Is spend handled without guessing (declared worst-case cost, refusal when absent)? [Spend, Spec §FR-010]
-- [ ] CHK022 Is it stated that credentials are never read or logged by the host route? [Privacy, Gap]
+- [x] CHK019 Is the researcher/operator boundary explicit (agents create arms and tooling; live runs are operator work; no live call in tests)? [Boundary, Spec §Researcher and operator boundary, FR-009]
+- [x] CHK020 Is it stated that the studio library gains no network code and that a live host client is a later id? [Constraint, Spec §FR-001, Assumptions, plan.md Splits]
+- [x] CHK021 Is spend handled without guessing (declared worst-case cost, refusal when absent)? [Spend, Spec §FR-010]
+- [x] CHK022 Is it stated that credentials are never read or logged by the host route? [Privacy, Spec §FR-011]
 
 ## Notes
 
