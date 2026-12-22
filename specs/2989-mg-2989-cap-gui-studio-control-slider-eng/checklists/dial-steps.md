@@ -10,35 +10,35 @@
 
 ## Stops and range
 
-- [ ] CHK001 Is the Creativity value-to-stop mapping stated for every value 0..100? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the Complexity range formula stated with its rounding direction? [Clarity, Spec §FR-004]
-- [ ] CHK003 Is it stated that 50 is always inside the range and always a stop? [Spec Edge Cases]
-- [ ] CHK004 Is the source of the section energies defined (before the dials)? [Clarity, Spec Clarifications, §FR-004]
+- [x] CHK001 Is the Creativity value-to-stop mapping stated for every value 0..100? [Completeness, Spec §FR-001]
+- [x] CHK002 Is the Complexity range formula stated with its rounding direction? [Clarity, Spec §FR-004]
+- [x] CHK003 Is it stated that 50 is always inside the range and always a stop? [Spec Edge Cases]
+- [x] CHK004 Is the source of the section energies defined (before the dials)? [Clarity, Spec Clarifications, §FR-004]
 
 ## Snapping and refresh
 
-- [ ] CHK005 Is snapping timing defined (every value change, not release)? [Clarity, Spec §FR-003, Clarifications]
-- [ ] CHK006 Are the events that recompute the range named? [Gap, plan.md research R3]
-- [ ] CHK007 Is the move of an out-of-range value stated and announced? [Spec §FR-005]
-- [ ] CHK008 Are prompt-set values snapped and labelled? [Spec Edge Cases, Clarifications]
+- [x] CHK005 Is snapping timing defined (every value change, not release)? [Clarity, Spec §FR-003, Clarifications]
+- [x] CHK006 Are the events that recompute the range named? [Spec §FR-005, plan.md research R3]
+- [x] CHK007 Is the move of an out-of-range value stated and announced? [Spec §FR-005]
+- [x] CHK008 Are prompt-set values snapped and labelled? [Spec Edge Cases, Clarifications]
 
 ## Keyboard and non-colour cues
 
-- [ ] CHK009 Are key moves (arrows, Page, Home, End) defined in stops? [Coverage, Spec Edge Cases, contracts/wizard-dials-ui.md]
-- [ ] CHK010 Are the stop names and the range given in words and in accessible descriptions? [Spec §FR-002, §FR-005]
-- [ ] CHK011 Is "no menu, shortcut or mnemonic change" stated? [Spec §FR-009]
+- [x] CHK009 Are key moves (arrows, Page, Home, End) defined in stops? [Coverage, Spec Edge Cases, contracts/wizard-dials-ui.md]
+- [x] CHK010 Are the stop names and the range given in words and in accessible descriptions? [Spec §FR-002, §FR-005]
+- [x] CHK011 Is "no menu, shortcut or mnemonic change" stated? [Spec §FR-009]
 
 ## Byte identity and engine rule
 
-- [ ] CHK012 Is the engine rule stated unchanged, with 50/50 byte-identical? [Spec §FR-006]
+- [x] CHK012 Is the engine rule stated unchanged, with 50/50 byte-identical? [Spec §FR-006]
 
 ## Planted states and empty plans
 
-- [ ] CHK013 Are the three planted slider states named? [Measurability, Spec §FR-008, §SC-004]
-- [ ] CHK014 Is the no-sections case defined? [Edge Case, Spec Edge Cases, research.md R4]
-- [ ] CHK015 Are the success criteria countable? [Measurability, Spec §SC-001..004]
+- [x] CHK013 Are the three planted slider states named? [Measurability, Spec §FR-008, §SC-004]
+- [x] CHK014 Is the no-sections case defined? [Edge Case, Spec Edge Cases, research.md R4]
+- [x] CHK015 Are the success criteria countable? [Measurability, Spec §SC-001..004]
 
 ## Assumptions
 
-- [ ] CHK016 Is the reading of "control slider" recorded as a lead default? [Assumption, Spec Assumptions]
-- [ ] CHK017 Is the shared Qt-free rule required so the GUI and the check agree? [Spec §FR-007]
+- [x] CHK016 Is the reading of "control slider" recorded as a lead default? [Assumption, Spec Assumptions]
+- [x] CHK017 Is the shared Qt-free rule required so the GUI and the check agree? [Spec §FR-007]
