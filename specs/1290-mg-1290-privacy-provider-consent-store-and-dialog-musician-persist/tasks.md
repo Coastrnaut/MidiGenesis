@@ -20,8 +20,9 @@ songs, 0 outbound connections, 0 USD, no credentials.
 
 ## Phase 2: User Story 1 - Record yes or no (P1)
 
-- [ ] T005 [US1] Add `cmdConsentRights` to src/cli/studio/studio_provider.cpp beside `cmdConsentRecord` (line 593): origin from `ai::sendrights::materialOf(head)`; own material `studio.consent.not_imported`; exactly one of `--answer yes|no` and `--clear` else `studio.usage.params`; `--dry-run` gives `would_record`/`would_clear` and writes nothing; result per contracts/consent-rights.md
+- [ ] T005 [US1] Add `cmdConsentRights` to src/cli/studio/studio_provider.cpp beside `cmdConsentRecord` (line 593): origin from `ai::sendrights::materialOf(head)`; own material `studio.rights.not_imported`; exactly one of `--answer yes|no` and `--clear` else `studio.usage.params`; `--dry-run` gives `would_record`/`would_clear` and writes nothing; result per contracts/consent-rights.md
 - [ ] T006 [US1] Add the `consent rights` row next to the rows at studio_provider.cpp:883-900 (mutating, with an example) and regenerate tests/resources/generated/reference/interfaces/interface-index.json
+- [ ] T006a [US1] Add `{"studio.rights.not_imported", kExitRefused}` to the exact-code table in src/cli/studio/studio_core.cpp (beside line 104) so it is never mapped by `studio.consent.*` (exit 8)
 - [ ] T007 [P] [US1] Add tests/cli/studio/parity/scripts/consent-rights.jsonl and its entry in tests/cli/studio/parity/scripts/scripts.json (exit 7, `studio.host.no_persistent_store`, as `consent record` at line 12)
 
 ## Phase 3: User Story 2 - Read next to the send scope (P1)
@@ -30,7 +31,7 @@ songs, 0 outbound connections, 0 USD, no credentials.
 
 ## Phase 4: Tests
 
-- [ ] T009 Add tests/cli/studio/consent/rights_answer_check.cpp: an imported song (metadata source smf-import) and an own song; record no, reopen, read no; record yes, read yes; own song refused, store unchanged; mock send scope with no answer reads `not_answered`; answer yes with no scope reads every scope `recorded: false`; revokeAll keeps the answer; recording an answer leaves `grants` byte-equal; an older store file (fixture without `rights_answers`) is byte-equal after a load and a send-consent read; damaged store refused; plants F1, F2 (`--plant F1|F2`)
+- [ ] T009 Add tests/cli/studio/consent/rights_answer_check.cpp: an imported song (metadata source smf-import) and an own song; record no, reopen, read no; record yes, read yes; own song refused (`studio.rights.not_imported`, exit 7), store unchanged; a second song with the same origin and a new project id reads `not_answered`; mock send scope with no answer reads `not_answered`; answer yes with no scope reads every scope `recorded: false`; revokeAll keeps the answer; recording an answer leaves `grants` byte-equal; an older store file (fixture without `rights_answers`) is byte-equal after a load and a send-consent read; damaged store refused; plants F1, F2 (`--plant F1|F2`)
 - [ ] T010 Register `backlog.mg_1290.ac01_rights_answer` in tests/cli/studio/consent/consent.cmake inside the same Qt-build guard as `cli.r6_consent_single_store` (lines 4-10): `mg_test_program(mg_qt_tests r6_consent_rights_answer ...)`, linking mg_studio_cli and mg_core, `PASS_REGULAR_EXPRESSION "rights_answer_check: OK"`, TIMEOUT 300, scratch work dir under CMAKE_CURRENT_BINARY_DIR
 
 ## Phase 5: User Story 3 - studio-window split MG-1290-gui (P2, separate id)

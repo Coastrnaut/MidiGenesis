@@ -44,7 +44,8 @@ rows: PASS. Post-design: PASS.
   written).
 - `revokeAll` (consent_store.cpp:329) and `revokeProvider` keep `rightsAnswers` as they are.
 - CLI `studio consent rights (--answer yes|no | --clear) [--dry-run] --json`: origin from `materialOf(head)`; own
-  material: `studio.consent.not_imported`, exit usage; result `{outcome: recorded|cleared, origin, answer, statement,
+  material: `studio.rights.not_imported`, exit 7 (an exact entry in the studio_core.cpp code table, so it
+  is never read as `studio.consent.*`, exit 8, missing send consent); result `{outcome: recorded|cleared, origin, answer, statement,
   actor: cli, recorded_at}`.
 - `consent show` adds `rights: {imported: bool, origin, answer: "yes"|"no"|"not_answered"|null (own material),
   statement, actor, recorded_at, note}`; `note` = "A rights answer is not permission to send; send consent is listed
