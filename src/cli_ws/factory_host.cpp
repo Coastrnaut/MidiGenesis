@@ -79,18 +79,7 @@ mg::cli::HostRoutes factoryHostRoutes() {
         }
         // MG-3915: an arm that names an effort runs only when the CLI's help lists --effort and that level; otherwise
         // the run refuses here, before consent and before any send (never a silent run without the effort).
-        if (!arm.effort.empty()) {
-            const auto& s = f.program.support;
-            if (!f.program.helpRead)
-                return R::fail("factory.cli_effort_unavailable", "the arm names effort " + arm.effort +
-                                                                     " but Claude Code's --help could not be read; nothing was sent");
-            if (!s.effort)
-                return R::fail("factory.cli_effort_unavailable", "the arm names effort " + arm.effort +
-                                                                     " but Claude Code's --help does not list --effort; nothing was sent");
-            if (std::find(s.effortLevels.begin(), s.effortLevels.end(), arm.effort) == s.effortLevels.end())
-                return R::fail("factory.cli_effort_unavailable", "the arm names effort " + arm.effort +
-                                                                     " but Claude Code's --help does not list that level; nothing was sent");
-        }
+        if (auto refused = factoryEffortRefusal(f.program, arm.effort)) return R(*refused);
         return R(makeFactoryCliRoute(std::move(f)));
     };
 }

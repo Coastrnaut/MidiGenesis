@@ -16,6 +16,7 @@
 #include <optional>
 #include <vector>
 
+#include "midigenesis/ai/factory.h"
 #include "midigenesis/ai/factory_ask.h"
 #include "midigenesis/ai/online_offer.h"
 #include "midigenesis/pianoroll/layers.h"
@@ -402,5 +403,9 @@ private:
     void refreshAnalyze();
     void refreshHistory();
 };
+
+// MG-3661: the Song factory Run page's route resolver (the mock, or Claude Code through mg::qt::makeFactoryCliRoute with
+// the studio's connected program). MG-3926: declared here so a test can call the studio's own resolver.
+ai::factory::RouteResolver factoryPanelRoutes(QWidget* window);
 
 }  // namespace mg::gui

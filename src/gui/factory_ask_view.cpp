@@ -376,6 +376,8 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
         if (arm.route != "cli" || !route->program()) return R::fail("factory.route_unavailable", "Claude Code is not connected");
         if (!ai::sameCliVersion(route->program()->cliVersion, arm.cliVersion))
             return R::fail("factory.cli_version", "Claude Code changed version since the plan; a new version is a new plan. Nothing was sent.");
+        // MG-3926: the factory's own effort check, before any send
+        if (auto refused = qt::factoryEffortRefusal(*route->program(), arm.effort)) return R(*refused);
         qt::FactoryCliRouteFacts f;
         f.program = *route->program();
         f.model = arm.model;

@@ -107,6 +107,18 @@ std::function<ProviderFailure(const std::string&)> makeFactoryTransmitCheck(cons
     };
 }
 
+std::optional<mg::Error> factoryEffortRefusal(const CliProgram& program, const std::string& effort) {
+    if (effort.empty()) return std::nullopt;
+    const auto refuse = [&](const std::string& why) {
+        return mg::Error{"factory.cli_effort_unavailable", "the arm names effort " + effort + " but Claude Code's " + why + "; nothing was sent"};
+    };
+    if (!program.helpRead) return refuse("--help could not be read");
+    if (!program.support.effort) return refuse("--help does not list --effort");
+    const auto& levels = program.support.effortLevels;
+    if (std::find(levels.begin(), levels.end(), effort) == levels.end()) return refuse("--help does not list that level");
+    return std::nullopt;
+}
+
 std::unique_ptr<fac::Route> makeFactoryCliRoute(FactoryCliRouteFacts facts) {
     return std::unique_ptr<fac::Route>(new CliRoute(std::move(facts)));
 }

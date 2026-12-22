@@ -15,6 +15,7 @@
 #include <memory>
 #include <sstream>
 
+#include "ai_connection_wiring.h"
 #include "ai_new_song_window.h"
 #include "ai_verb_transport.h"
 #include "factory_ask_view.h"
@@ -153,6 +154,7 @@ private slots:
     void weeklyOnlyReadingNotReported();
     void closeBeforeApproveSendsNothing();
     void shellRoutesBatchAndOpensSong();
+    void effortRefusedInBothViews();
 };
 
 // "make 12 funk songs ..." -> plan 12 / pilot 4 with 0 sends; Approve -> 4 sends, waiting; nothing -> 0 more;
@@ -268,6 +270,71 @@ void TestFactoryAsk::closeBeforeApproveSendsNothing() {
 
 // The simple page: a batch sentence with an AI chosen opens the view (the verb backend sends nothing); any other
 // sentence keeps MG-3660's new-song window. A delivered song opens as a new song.
+// MG-3926: the ask view's resolver and the Run page's resolver refuse an arm effort the connected Claude Code does not
+// list, with the factory's code and wording (qt::factoryEffortRefusal), before any route or send exists; a listed level
+// and an arm without effort resolve as before. The program is a planted CliProgram (nothing is started).
+void TestFactoryAsk::effortRefusedInBothViews() {
+    QTemporaryDir d;
+    FactoryAskView::setEnvSource({});
+    setVerbRoute("api", VerbRoute{});
+    VerbRoute cli;
+    cli.chosen = [] { return true; };
+    setVerbRoute("cli", cli);
+    MainWindow w(opts(d));
+    auto* wiring = w.findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
+    QVERIFY(wiring && wiring->cliRoute());
+    auto route = wiring->cliRoute();
+    QVERIFY(route->choose(true).ok());
+    const auto armWith = [](const char* effort) {
+        Json j(JsonObject{{"schema", Json(fac::kArmSchema)}, {"route", Json("cli")}, {"model", Json("claude-opus-5-5")},
+                          {"cli_version", Json(kFakeVersion)}});
+        if (*effort) j["effort"] = Json(effort);
+        auto a = fac::parseArm(j, std::filesystem::path());
+        if (!a.ok()) qFatal("arm: %s", a.error().message.c_str());
+        return a.value();
+    };
+    struct Case {
+        bool helpRead, flag;
+        std::vector<std::string> levels;
+        const char* effort;
+        const char* reason;  // "" = resolves
+    } cases[] = {{true, true, {"low", "medium", "high", "xhigh", "max"}, "max", ""},
+                 {true, false, {}, "high", "does not list --effort"},
+                 {true, true, {"low", "medium", "high"}, "xhigh", "does not list that level"},
+                 {false, false, {}, "high", "could not be read"},
+                 {false, false, {}, "", ""}};
+    for (const auto& c : cases) {
+        qt::CliProgram p;
+        p.program = QStringLiteral(MG_FAKE_CLAUDE);
+        p.fake = true;
+        p.cliVersion = kFakeVersion;
+        p.helpRead = c.helpRead;
+        p.support.effort = c.flag;
+        p.support.effortLevels = c.levels;
+        route->setProgram(p);
+        const fac::Arm arm = armWith(c.effort);
+        const auto env = FactoryAskView::envFor(&w);
+        QVERIFY(env && env->resolve);
+        const auto viaAsk = env->resolve(arm, std::filesystem::path(d.path().toStdString()));
+        const auto viaRunPage = factoryPanelRoutes(&w)(arm, std::filesystem::path(d.path().toStdString()));
+        const auto expected = qt::factoryEffortRefusal(p, arm.effort);
+        for (const auto* r : {&viaAsk, &viaRunPage}) {
+            if (!*c.reason) {
+                QVERIFY2(r->ok(), r->ok() ? "" : r->error().message.c_str());
+                QVERIFY(!expected);
+            } else {
+                QVERIFY(!r->ok());
+                QCOMPARE(QString::fromStdString(r->error().code), QString("factory.cli_effort_unavailable"));
+                QVERIFY(QString::fromStdString(r->error().message).contains(c.reason));
+                QVERIFY(QString::fromStdString(r->error().message).contains("nothing was sent"));
+                QVERIFY(expected && expected->message == r->error().message);  // one shared function, one wording
+            }
+        }
+    }
+    QCOMPARE(attemptCount(d.filePath("factory-runs")), 0);
+    setVerbRoute("cli", VerbRoute{});
+}
+
 void TestFactoryAsk::shellRoutesBatchAndOpensSong() {
     QTemporaryDir d, songs;
     QFile mock(d.filePath("mock.json"));

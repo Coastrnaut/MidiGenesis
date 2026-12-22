@@ -6,6 +6,7 @@
 // bytes about to be sent must equal the planned request. A fake program makes every response and record a mock.
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "midigenesis/ai/factory.h"
@@ -21,6 +22,11 @@ struct FactoryCliRouteFacts {
 };
 
 std::unique_ptr<mg::ai::factory::Route> makeFactoryCliRoute(FactoryCliRouteFacts facts);
+
+// MG-3915 / MG-3926: the one effort check of every factory CLI route (midigenesis_ws factory and the studio's ask view and
+// run page). An arm that names an effort runs only when the program's --help was read and lists --effort and that level;
+// otherwise factory.cli_effort_unavailable with the reason, and nothing is sent. nullopt when the arm names no effort.
+std::optional<mg::Error> factoryEffortRefusal(const CliProgram& program, const std::string& effort);
 
 // MG-3719: the route's transmit check for one planned request. It expects exactly mg::ai::cliTransmittedText(the planned
 // system text, the planned user turn), the bytes the invoker transmits; any difference refuses the send with

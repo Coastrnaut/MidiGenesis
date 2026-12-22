@@ -1059,7 +1059,6 @@ void StudioShell::buildShellDocks() {
         if (auto* x = w_->findChild<QDockWidget*>(QString::fromLatin1(name))) x->hide();
 }
 
-namespace {
 // MG-3661: the Song factory Run page's route resolver. The scripted mock (never a real model), or Claude Code through
 // MG-3665's shared route (mg::qt::makeFactoryCliRoute) with the program of the studio's connected route, whose version
 // must equal the arm's. Any other route is refused; nothing is sent and nothing falls back. The runner may call this on
@@ -1083,6 +1082,8 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         if (!ai::sameCliVersion(program->cliVersion, arm.cliVersion))
             return R::fail("factory.cli_version", "the arm names Claude Code " + arm.cliVersion + " but the connected program is " +
                                                       program->cliVersion + "; a new version is a new factory arm label. Nothing was sent");
+        // MG-3926: the factory's own effort check, before any send
+        if (auto refused = qt::factoryEffortRefusal(*program, arm.effort)) return R(*refused);
         qt::FactoryCliRouteFacts f;
         f.program = *program;
         f.model = arm.model;
@@ -1092,7 +1093,6 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         return R(qt::makeFactoryCliRoute(std::move(f)));
     };
 }
-}  // namespace
 
 void StudioShell::consolidateDocks() {
     // MG-399: one AI providers dock (Models setup + Provider studio) and one AI composer dock (Composer session +
