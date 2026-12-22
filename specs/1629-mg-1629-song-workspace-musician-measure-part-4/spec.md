@@ -72,7 +72,7 @@ first among the parts that dominate it.
   three, largest first; or the largest part when none reaches a fifth.
 - **FR-004**: The estimate MUST count only what the archive will hold under the same choices (transcripts and drafts
   left out, listening copies on or off, attached files).
-- **FR-005**: The export itself MUST be unchanged: same archive bytes, same refusals.
+- **FR-005**: The export itself MUST be unchanged: same archive bytes, same written export manifest, same refusals.
 
 ### Key Entities
 
@@ -89,3 +89,5 @@ first among the parts that dominate it.
 - Song kinds: workspace songs (only they can be exported as an archive); a classic `.mgproj` song has no archive.
 - Offline; no provider calls or spend; no metric registry rows; no prompt or transcript content read.
 - The studio window's File > Export Portable Archive showing the estimate first is a studio window slot change.
+- Attached files: the studio's own archive export attaches none today, so there the stored content and listening
+  copies make up the estimate (Scenario 2); attached files count wherever an export attaches them (Scenario 1).
