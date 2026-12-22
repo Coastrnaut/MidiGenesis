@@ -85,6 +85,14 @@ function(mg_test_stamp_command test out_var)
         set(${out_var} "${cmd}" PARENT_SCOPE)
         return()
     endif()
+    # The command is handled as a list from here on, which would split an argument that contains a semicolon.
+    math(EXPR last "${ARGC} - 1")
+    foreach(i RANGE 2 ${last})
+        if("${ARGV${i}}" MATCHES ";")
+            message(FATAL_ERROR "mg_test_stamp_command(${test}): the argument '${ARGV${i}}' contains a semicolon and "
+                                "would reach the test split; pass it in another form")
+        endif()
+    endforeach()
     list(GET cmd 0 first)
     if(TARGET "${first}" OR first IN_LIST MG_TEST_RUNNERS)  # the runners are created at the end of tests/
         list(REMOVE_AT cmd 0)

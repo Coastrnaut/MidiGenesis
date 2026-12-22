@@ -22,13 +22,14 @@ foreach(_v STAMP_DIR TEST)
     endif()
 endforeach()
 
-# The command is everything after "--".
+# The command is everything after "--": one quoted "${CMAKE_ARGVn}" per argument, so each arrives unchanged. In a list an
+# argument with a semicolon would be split and an empty one dropped, and the test would check less than it says.
 set(cmd "")
 set(seen_sep FALSE)
 math(EXPR last "${CMAKE_ARGC} - 1")
 foreach(i RANGE 1 ${last})
     if(seen_sep)
-        list(APPEND cmd "${CMAKE_ARGV${i}}")
+        string(APPEND cmd " \"\${CMAKE_ARGV${i}}\"")
     elseif("${CMAKE_ARGV${i}}" STREQUAL "--")
         set(seen_sep TRUE)
     endif()
@@ -57,7 +58,8 @@ set(head "invocation=${invocation}\nrun_id=${run_id}\nstart_utc=${start_utc}\nst
 file(WRITE "${stamp}" "${head}")
 file(REMOVE "${out_file}")
 
-execute_process(COMMAND ${cmd} OUTPUT_FILE "${out_file}" ERROR_FILE "${out_file}" RESULT_VARIABLE code)
+cmake_language(EVAL CODE
+    "execute_process(COMMAND ${cmd} OUTPUT_FILE \"\${out_file}\" ERROR_FILE \"\${out_file}\" RESULT_VARIABLE code)")
 # Pass the output through unchanged (cmake -E cat writes the bytes to stdout).
 if(EXISTS "${out_file}")
     execute_process(COMMAND "${CMAKE_COMMAND}" -E cat "${out_file}")
