@@ -14,6 +14,18 @@ songs), and the merge preview then offers the old note as a change, so merging t
 made at seed 2 comes back as the seed 1 song (21 of 21). A song with a region lock anywhere is refused (the new song
 has no locks, so the draft would remove them), even when the lock is on another part.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Resolved with documented defaults (autonomous run; lead decisions, reversible):
+
+- Q: What does resample take from each newly made song, now that it starts from the song on main? → A: The whole located part (all its bars); every other part, lock and setting stays the starting version's. Taking only the located bars would make it the same as located repair, and taking the whole song would lose the edits again.
+- Q: Which plan state does the draft get? → A: The starting version's: a plan that main holds as attached stays attached; a plan that a hand edit detached stays detached, with the same reason, so the draft never claims that the plan describes edited music.
+- Q: How is "the plan main holds" compared with the `--plan` file? → A: In canonical form (the parsed plan written out the same way), so layout and comments of the file do not matter; any musical difference refuses.
+- Q: What happens when main moves between reading it and creating the draft? → A: The draft is created from the version that was read (by its revision), never from main's newer head; the output's `start_revision` names it.
+- Q: Is a round that changes a locked note of the located part refused, or is the whole run refused? → A: The round is refused with the reason `locked` and the loop goes on; the run is refused before any work only for the cases of FR-005.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A hand edit stays in the revision draft (Priority: P1)
@@ -134,7 +146,8 @@ exists afterwards and main is unchanged.
   product option.
 - **FR-007**: The command's output MUST name the version it started from (`start_revision`), so the person can see what
   the draft is based on.
-- **FR-008**: The draft branch MUST start at that same version.
+- **FR-008**: The draft branch MUST start at that same version, even when main moved meanwhile.
+- **FR-009**: The draft MUST keep the starting version's plan state: attached stays attached, detached stays detached with the same reason.
 
 ### Key Entities
 
@@ -164,9 +177,9 @@ exists afterwards and main is unchanged.
 - The given `--plan` stays required, as today; it must be the plan main holds (compared in its canonical form, so a
   re-formatted file of the same plan matches). Using main's own plan when `--plan` is left out is not part of this
   feature.
-- "Resample" keeps its rounds and seeds (seed base plus round number) but takes only the located part from each newly
-  made song; the rest of the song is the starting version. Research confirmed no recorded study needs the old whole-song
-  resample start (AC-5); the reading is named in Clarifications.
+- "Resample" keeps its rounds and seeds (seed base plus round number) but takes only the whole located part from each
+  newly made song; the rest of the song is the starting version (Clarifications). Research confirmed no recorded study
+  needs the old start (AC-5).
 - The MG-682 record format is unchanged; `start_revision` is a new field of the command output only.
 - User's way: the command line (`midigenesis_ws studio auto revise`); the studio window has no auto revise action, and
   MCP reaches the same command code.
