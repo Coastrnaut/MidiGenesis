@@ -164,25 +164,50 @@ QString bar1(const Composition& c) {
 }
 
 struct Outcome {
-    bool shownChanged = false, storedChanged = false, lockNamed = false;
+    bool shownChanged = false, storedChanged = false, lockNamed = false, timingWrong = false;
     QString message, stored;
 };
 
-Outcome probe(bool workspace, const QString& aspect, Edit e) {
+// Where the song is and how an edit gets there: Delayed is the studio's own way, a store 500 ms after the edit (MG-3934).
+enum class Way { Classic, Folder, Delayed };
+
+Outcome probe(Way way, const QString& aspect, Edit e) {
+    const bool workspace = way != Way::Classic;
     Outcome o;
     Rig r(workspace);
+    if (way == Way::Delayed && !r.doc.setAutosaveOptions({500, 2000}).ok()) {
+        o.message = "no delay";
+        return o;
+    }
     QString status;
     if (!r.lock(aspect, &status)) {
         o.message = "lock not added: " + status;
         return o;
     }
+    if (way == Way::Delayed && !r.doc.flushAutosave()) {
+        o.message = "lock not stored";
+        return o;
+    }
+    const auto versions = [&] { return r.doc.historyEntries().size(); };
+    const auto versionsBefore = workspace ? versions() : 0;
     const QString before = bar1(r.doc.comp());
     QString refused;
     QObject::connect(&r.view, &gui::LayeredRollWidget::editRefused, [&](const QString& code, const QString& msg) { refused = code + ": " + msg; });
     r.run(e);
     o.shownChanged = bar1(r.doc.comp()) != before;
     QString err;
-    if (workspace) {
+    if (way == Way::Delayed) {
+        // Nobody stores: only the delay does. A refused edit leaves nothing waiting and no version behind.
+        const bool waits = r.doc.hasPendingEdits();
+        if (waits != o.shownChanged) err = "an edit waits that is not shown, or is shown and does not wait";
+        QTest::qWait(700);
+        if (!QTest::qWaitFor([&] { return !r.doc.hasPendingEdits(); }, 5000)) err = "the edit was not stored after the delay";
+        const auto made = versions() - versionsBefore;
+        if (made != (o.shownChanged ? 1 : 0)) err = QStringLiteral("%1 new version(s)").arg(made);
+        o.timingWrong = !err.isEmpty();
+        const auto snap = r.doc.workspaceService()->snapshot("main");
+        o.stored = snap.ok() ? bar1(snap.value().envelope.score) : QStringLiteral("(no head)");
+    } else if (workspace) {
         (void)r.doc.flushAutosave(&err);
         const auto snap = r.doc.workspaceService()->snapshot("main");
         o.stored = snap.ok() ? bar1(snap.value().envelope.score) : QStringLiteral("(no head)");
@@ -195,22 +220,24 @@ Outcome probe(bool workspace, const QString& aspect, Edit e) {
     o.storedChanged = o.stored != before;
     o.message = refused.isEmpty() ? (err.isEmpty() ? r.view.statusText() : err) : refused;
     o.lockNamed = o.message.contains(QLatin1String("rl1")) || o.message.contains(QLatin1String("groove approved"));
+    if (o.timingWrong) o.message = err;
     return o;
 }
 
 // The matrix of one storage mode; returns the cases that differ from MG-443 / MG-1559.
-QStringList matrix(bool workspace) {
+QStringList matrix(Way way) {
     QStringList wrong;
     for (const QString aspect : {QStringLiteral("all"), QStringLiteral("time"), QStringLiteral("edit")})
         for (Edit e : kEdits) {
-            const Outcome o = probe(workspace, aspect, e);
+            const Outcome o = probe(way, aspect, e);
             const bool refuse = expectRefused(aspect, e);
             const QString line = QStringLiteral("%1 | %2 lock | %3 | shown %4 | stored %5 | lock named %6 | %7")
-                                     .arg(workspace ? "song folder" : "classic .mgproj", aspect, editName(e))
+                                     .arg(way == Way::Classic ? "classic .mgproj" : way == Way::Folder ? "song folder" : "song folder, 500 ms", aspect, editName(e))
                                      .arg(o.shownChanged ? "changed" : "unchanged", o.storedChanged ? "changed" : "unchanged",
                                           o.lockNamed ? "yes" : "no", o.message.left(160));
             qInfo().noquote() << line;
             if (refuse && (o.storedChanged || o.shownChanged || !o.lockNamed)) wrong << "should be refused: " + line;
+            if (o.timingWrong) wrong << "stored at the wrong time: " + line;
             if (!refuse && !o.storedChanged) wrong << "should go through: " + line;
         }
     return wrong;
@@ -222,11 +249,15 @@ class TestRollRegionLock : public QObject {
     Q_OBJECT
 private slots:
     void rollEditsHonourRegionLocksClassic() {  // AC-1
-        const QStringList wrong = matrix(false);
+        const QStringList wrong = matrix(Way::Classic);
         QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join('\n')));
     }
     void rollEditsHonourRegionLocksSongFolder() {  // AC-2
-        const QStringList wrong = matrix(true);
+        const QStringList wrong = matrix(Way::Folder);
+        QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join('\n')));
+    }
+    void rollEditsHonourRegionLocksDelayed() {  // MG-3934 T005: the same edits, stored by the studio's delay alone
+        const QStringList wrong = matrix(Way::Delayed);
         QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join('\n')));
     }
     void rollEditsHonourRegionLocksPlanted() {  // AC-3: on the core function, then with its check removed
