@@ -35,7 +35,9 @@ note `mgl.compile.no_sections` and the import makes an empty song without saying
 ### Edge Cases
 
 - A plan whose only problem is the missing sections and that also has other notes: the refusal names `mgl.compile.no_sections`.
-- A plan with a real compile error: refused as today with that error (MG-1831 adds line and column).
+- A plan with a real compile error and no sections: the compile error refusal comes first, as today (MG-1831 adds line and column).
+- A header-only plan given together with `--journal`: refused the same way; the journal is not imported alone.
+- A plan with sections but no tracks or notes: out of scope here (it imports as today).
 - Studio commands that compile plans for other purposes (analysis, reports, `--input` runs in memory) are not changed; only
   `midigenesis_ws import` is guarded.
 
@@ -47,7 +49,8 @@ note `mgl.compile.no_sections` and the import makes an empty song without saying
   and exit 5.
 - **FR-002**: The refusal message MUST read "the plan has no sections and was not imported (mgl.compile.no_sections): add at least one
   SECTION line".
-- **FR-003**: A refused import MUST NOT create the target folder or a song.
+- **FR-003**: A refused import MUST leave the target as it was: not created when it was absent, unchanged when it already existed; no song
+  is made.
 - **FR-004**: A plan with at least one section MUST import unchanged.
 - **FR-005**: Stored projects and existing songs MUST be unaffected; no stored field is added.
 
