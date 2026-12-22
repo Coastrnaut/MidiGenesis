@@ -41,3 +41,7 @@ T001 → T002/T003 (parallel) → T004 → T005 → T006..T009 → T010 → T011
 ## Implementation strategy
 
 MVP is US1 (Claude route); US2 adds one slot because the function is shared.
+
+## Phase 6: Convergence
+
+- [ ] T013 Add a studio slot where Claude answers with text that is not a plan: one notice names the rejected plan (its code), "made offline" and "nothing was sent again", per US1/AC2 (partial)
