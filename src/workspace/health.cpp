@@ -1,6 +1,7 @@
 // Workspace health and write guard (MG-335). See include/midigenesis/workspace/health.h and
 // specs/335-mg-335-workspace-health/contracts/health.md.
 #include "midigenesis/workspace/health.h"
+#include "midigenesis/workspace/envelope.h"
 
 #include <cctype>
 #include <cstdio>
@@ -226,6 +227,47 @@ StorageStatus describeStorage(std::optional<std::uint64_t> freeBytes, std::uint6
     }
     st.accessible = "Storage: " + st.text;
     return st;
+}
+
+Result<WriteScopeReport> checkWriteScope(WorkspaceStore& store) {
+    auto rd = store.read();
+    if (!rd.ok()) return rd.error();
+    auto branches = rd.value()->branches();
+    if (!branches.ok()) return branches.error();
+    WriteScopeReport out;
+    const BlobStore& blobs = rd.value()->blobs();
+    for (const auto& b : branches.value()) {
+        if (!b.head) continue;
+        ++out.branchesChecked;
+        const std::string where = "branch " + b.name + ": version " + b.head->str() + ": ";
+        auto rec = rd.value()->revision(*b.head);
+        ++out.objectsRead;
+        if (!rec.ok()) {
+            out.problems.push_back(where + rec.error().code + ": " + rec.error().message);
+            continue;
+        }
+        if (!rec.value()) {
+            out.problems.push_back(where + "ws.service.revision: the version record is missing");
+            continue;
+        }
+        auto envelope = blobs.get(rec.value()->envelopeHash, BlobKind::Envelope);
+        ++out.objectsRead;
+        if (!envelope.ok()) {
+            out.problems.push_back(where + envelope.error().code + ": " + envelope.error().message);
+            continue;
+        }
+        std::optional<Error> partError;
+        auto decoded = decodeEnvelope(envelope.value(), [&](const std::string& h) -> std::optional<std::string> {
+            ++out.objectsRead;
+            auto part = blobs.get(h);
+            if (part.ok()) return part.value();
+            if (!partError) partError = part.error();
+            return std::nullopt;
+        });
+        if (partError) out.problems.push_back(where + partError->code + ": " + partError->message);
+        else if (!decoded.ok()) out.problems.push_back(where + decoded.error().code + ": " + decoded.error().message);
+    }
+    return out;
 }
 
 }  // namespace mg::ws

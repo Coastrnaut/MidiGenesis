@@ -84,6 +84,19 @@ struct StorageStatus {
 };
 StorageStatus describeStorage(std::optional<std::uint64_t> freeBytes, std::uint64_t minFreeBytes, const std::optional<SavedAt>& last);
 
+// MG-4113: the check made before a write (built with MG-4049: one rule for the studio and the command line). For every
+// branch with a head it reads the head's version record, its envelope and each stored object the envelope names, each
+// checked against its fingerprint, so its cost grows with the number of branches, not with the history. Objects a write
+// uses beyond the heads are checked when the write reads or reuses them (verified blob reads and puts); the whole-history
+// report (WorkspaceStore::integrityProblems) stays at opening, health and backup. Never writes.
+struct WriteScopeReport {
+    std::vector<std::string> problems;  // "branch <name>: version <id>: <code>: <message>"; empty = clean
+    std::size_t objectsRead = 0;        // version records + stored objects read (database pages are not counted)
+    std::size_t branchesChecked = 0;    // branches with a head
+};
+// Errors: the store's read error when no reader can be opened or the branches cannot be listed.
+Result<WriteScopeReport> checkWriteScope(WorkspaceStore& store);
+
 class HealthGuardedStore final : public WorkspaceStore {
 public:
     using SpaceProbe = std::function<std::optional<std::uint64_t>()>;  // free bytes available to the caller

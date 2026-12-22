@@ -18,17 +18,17 @@ on this branch until the lead assigns one.
 
 ## Phase 3: User Story 1 (P1)
 
-- [ ] T007 [US1] Add `struct WriteScopeReport { std::vector<std::string> problems; std::size_t objectsRead = 0; std::size_t branchesChecked = 0; };` and `Result<WriteScopeReport> checkWriteScope(WorkspaceStore& store);` to include/midigenesis/workspace/health.h (Qt-free; problem lines "branch <name>: version <id>: <code>: <message>")
-- [ ] T008 [US1] Implement `checkWriteScope` in src/workspace/health.cpp: one reader; `branches()`; for each branch with a head: `revision(head)` (+1), the envelope blob with kind Envelope (+1), `decodeEnvelope` with a lookup that counts each `blobs().get` (+1 each) and remembers the first blob error; a failed read becomes one problem line; an unreadable store returns the error
-- [ ] T009 [US1] In src/cli_ws/studio_host.cpp `openStudioProject` write path, replace `integrityProblems()` with `checkWriteScope(*hold->opened.store)`; problems go to `guard->setIntegrity(IntegrityState::Problems, problems)` before `recheck`; an error maps to IntegrityState::Unknown
+- [X] T007 [US1] Add `struct WriteScopeReport { std::vector<std::string> problems; std::size_t objectsRead = 0; std::size_t branchesChecked = 0; };` and `Result<WriteScopeReport> checkWriteScope(WorkspaceStore& store);` to include/midigenesis/workspace/health.h (Qt-free; problem lines "branch <name>: version <id>: <code>: <message>")
+- [X] T008 [US1] Implement `checkWriteScope` in src/workspace/health.cpp: one reader; `branches()`; for each branch with a head: `revision(head)` (+1), the envelope blob with kind Envelope (+1), `decodeEnvelope` with a lookup that counts each `blobs().get` (+1 each) and remembers the first blob error; a failed read becomes one problem line; an unreadable store returns the error
+- [X] T009 [US1] In src/cli_ws/studio_host.cpp `openStudioProject` write path, replace `integrityProblems()` with `checkWriteScope(*hold->opened.store)`; problems go to `guard->setIntegrity(IntegrityState::Problems, problems)` before `recheck`; an error maps to IntegrityState::Unknown
 
 ## Phase 4: User Story 3 (P1)
 
-- [ ] T010 [US3] In the same place, append "; first problem: <first line>" to the refusal message when the write check found problems (data-model, contract)
+- [X] T010 [US3] In the same place, append "; first problem: <first line>" to the refusal message when the write check found problems (data-model, contract)
 
 ## Phase 5: User Story 2 (P1)
 
-- [ ] T011 [US2] No code: the whole-history report stays at `health` (src/cli_ws/ws_cli.cpp:921), backup (src/workspace/backup.cpp:143) and the studio opening (MG-4049 `checkSongFile`); T004 shows `health` still names the damage
+- [X] T011 [US2] No code: the whole-history report stays at `health` (src/cli_ws/ws_cli.cpp:921), backup (src/workspace/backup.cpp:143) and the studio opening (MG-4049 `checkSongFile`); T004 shows `health` still names the damage
 
 ## Phase 6: Polish
 
