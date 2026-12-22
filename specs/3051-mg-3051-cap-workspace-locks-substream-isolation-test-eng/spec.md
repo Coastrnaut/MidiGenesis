@@ -8,6 +8,16 @@
 
 **Input**: Ledger MG-3051: "New capability workspace-locks: substream-isolation-test. Renamed track regenerates same notes; explicit reseed changes them; planted run where it does not hold (test must reject)." One acceptance sentence (AC-1, source row CX012-0012).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Which regeneration options are covered? → A: The basic arm (no context, motif or listening options) for FR-003; the rename cases (FR-001) are also run with the context arm on, since the context it reads is notes, not names. Options that deliberately read other tracks are outside FR-003 (FR-001, FR-003).
+- Q: How is "the same notes" compared? → A: Fresh notes per track as (start, duration, pitch, velocity) multisets sorted by start then pitch; note ids are not compared (FR-001).
+- Q: What does the planted name-keyed regeneration do? → A: A test-local copy of the request whose stream key is built from the track name instead of the track id; the oracle (notes equal across the rename) must fail on it (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Renaming a track does not change what regeneration writes (Priority: P1)
@@ -57,7 +67,7 @@ and bass with drums gives the same bass notes.
 
 - **FR-001** (AC-1): Regenerating the same bars of the same tracks with the same seed MUST give identical fresh notes before and after renaming the tracks and sections.
 - **FR-002** (AC-1): A different explicit seed MUST give different fresh notes for a planted song where the strategy has room to vary; repeating the first seed MUST give the first notes back.
-- **FR-003**: The fresh notes of one track MUST NOT depend on which other tracks are regenerated in the same request.
+- **FR-003**: In the basic arm (no context, motif or listening options), the fresh notes of one track MUST NOT depend on which other tracks are regenerated in the same request.
 - **FR-004** (AC-1): The test MUST include a planted name-keyed regeneration that the oracle rejects (its notes change on rename).
 - **FR-005**: Any product change made because of a finding MUST leave stored projects and their notes unchanged and keep the existing regeneration tests passing.
 
