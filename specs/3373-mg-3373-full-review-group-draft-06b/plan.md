@@ -59,8 +59,10 @@ existing normal approximation is used)
      - p_two_sided < alpha gives `supported`, with the direction from the sign of the median changed difference;
      - min_attainable_p >= alpha gives `not_supported` / `threshold_unreachable`;
      - anything else gives `not_supported` / `above_threshold`.
-   - The interval is the Hodges-Lehmann range from `walshMedian` only when it is `supported`; otherwise
-     `{status: undefined, reason}`.
+   - `estimate` is the Hodges-Lehmann point estimate (`walshMedian`, experiment_stats.h:158) of the changed differences.
+     It is null when there are no changed pairs. `interval` is `{status: undefined, reason: all_differences_zero}` for
+     `no_observed_change` and `{status: not_computed}` otherwise. An interval is left to split MG-3373c, which can reuse the
+     `hl` option of `studio stats paired`.
    - `effective = comparable - tied`. `applicability {lost, gained}` is included in before/after mode.
 3. `src/cli/studio/studio_stats_verdict.cpp`: `addStatsVerdictCommand(Registry&)`, declared in studio_core.h beside line
    303 and called from `addStatsCommands`. Params: exactly one of `pairs` (array of {id, a, b} with null as unavailable) or

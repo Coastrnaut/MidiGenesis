@@ -11,7 +11,8 @@
     `applicability_lost` or `applicability_gained`;
   - applicability: {lost, gained} in before/after mode;
   - expected: `given` or `not_given`;
-  - test: the signed-rank result or null; interval: {status, low, high} or {status: undefined, reason}.
+  - test: the signed-rank result or null; estimate: the Hodges-Lehmann estimate or null; interval: {status: undefined,
+    reason: all_differences_zero} or {status: not_computed}.
 - **RankAgreement**: status `defined` or `undefined`; tau_b (number or null); n; reason (`too_few`, `constant` or null).
 
 Rules: effective is never more than comparable. `no_observed_change` needs comparable of at least 1. An excluded pair is
