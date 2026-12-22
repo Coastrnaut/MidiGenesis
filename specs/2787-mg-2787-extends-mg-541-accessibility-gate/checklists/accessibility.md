@@ -27,7 +27,7 @@
 
 ## Acceptance Criteria Quality
 
-- [x] CHK011 - Does each success criterion have a count (0 findings, 5 of 5 rule cases, 2 of 2 refusal texts, 4 of 4 planted)? [Measurability, Spec §SC-001..005]
+- [x] CHK011 - Does each success criterion have a count (0 findings, 4 of 4 rule cases, 2 of 2 refusal texts, 4 of 4 planted)? [Measurability, Spec §SC-001..005]
 - [x] CHK012 - Is each planted passed state described precisely enough to build? [Measurability, Spec §FR-006]
 
 ## Edge Case Coverage

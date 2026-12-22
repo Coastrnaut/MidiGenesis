@@ -13,6 +13,7 @@
 #include <QResizeEvent>
 #include <QScrollBar>
 #include <QTabWidget>
+#include <QTimer>
 #include <QTableWidget>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -20,6 +21,7 @@
 
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/shell/a11y_rules.h"
 #include "midigenesis/shell/consolidation.h"
 #include "midigenesis/shell/ia_catalogue.h"
 #include "midigenesis/shell/song_content.h"
@@ -165,42 +167,53 @@ void PanelScrollArea::setHeader(QWidget* header) {
         header_->show();
     }
     layoutHeader();
-    orderHeaderFirst();
+    scheduleReadingOrder();
 }
 
 void PanelScrollArea::showEvent(QShowEvent* event) {
     QScrollArea::showEvent(event);
-    orderHeaderFirst();
+    scheduleReadingOrder();
+}
+
+void PanelScrollArea::scheduleReadingOrder() {
+    if (orderPending_) return;
+    orderPending_ = true;
+    QTimer::singleShot(0, this, [this] {
+        orderPending_ = false;
+        orderHeaderFirst();
+    });
 }
 
 void PanelScrollArea::orderHeaderFirst() {
-    // MG-2787: the panel's Tab-focusable widgets in focus-chain order, the header's first, so Tab reads the panel top
-    // down (the MG-608 reading-order rule, now applied to panels). Only the order inside this panel changes.
-    if (!header_) return;
-    QList<QWidget*> head, rest;
+    // MG-2787: the MG-608 reading-order rule applied to panels. The panel's Tab stops, in Tab order, may move upward at
+    // most once (the wrap back to the top); otherwise the header comes first and the content's outermost controls follow
+    // from top to bottom (then left to right). Only the order inside this panel changes; a panel that already reads top
+    // down is left alone.
+    if (!header_ || !isVisible()) return;
+    QList<QWidget*> stops;
     QWidget* start = this;
     QWidget* c = start->nextInFocusChain();
-    for (int guard = 0; c && c != start && guard < 20000; ++guard, c = c->nextInFocusChain()) {
-        if (!isAncestorOf(c) || !(c->focusPolicy() & Qt::TabFocus) || c->focusProxy()) continue;
-        (header_->isAncestorOf(c) ? head : rest) << c;
-    }
-    if (head.isEmpty() || rest.isEmpty()) return;
-    // Qt moves a compound widget together with its focus children, so only the outermost widgets are reordered: a
-    // nested scroll area keeps its own viewport and children right after it.
-    QList<QWidget*> outer;
-    for (QWidget* w : rest) {
+    for (int guard = 0; c && c != start && guard < 20000; ++guard, c = c->nextInFocusChain())
+        if (isAncestorOf(c) && (c->focusPolicy() & Qt::TabFocus) && !c->focusProxy() && c->isVisibleTo(this) && c->isEnabled())
+            stops << c;
+    auto topLeft = [this](QWidget* w) { return w->mapTo(this, QPoint(0, 0)); };
+    std::vector<mg::shell::TabStop> cycle;
+    for (QWidget* w : stops) cycle.push_back({topLeft(w).x(), topLeft(w).y()});
+    if (stops.size() < 2 || mg::shell::readingOrderUpMoves(cycle) <= 1) return;
+    // Qt moves a compound widget together with its focus children, so only the outermost stops are reordered: a nested
+    // table keeps its cell controls right after it.
+    QList<QWidget*> head, outer;
+    for (QWidget* w : stops) {
         bool nested = false;
-        for (QWidget* o : rest) nested = nested || (o != w && o->isAncestorOf(w));
-        if (!nested) outer << w;
+        for (QWidget* o : stops) nested = nested || (o != w && o->isAncestorOf(w) && header_->isAncestorOf(o) == header_->isAncestorOf(w));
+        if (nested) continue;
+        (header_->isAncestorOf(w) ? head : outer) << w;
     }
+    std::stable_sort(outer.begin(), outer.end(), [&](QWidget* a, QWidget* b) {
+        const QPoint pa = topLeft(a), pb = topLeft(b);
+        return pa.y() != pb.y() ? pa.y() < pb.y() : pa.x() < pb.x();
+    });
     const QList<QWidget*> order = head + outer;
-    bool inOrder = true;
-    for (int i = 0; i + 1 < order.size() && inOrder; ++i) {
-        QWidget* n = order[i]->nextInFocusChain();
-        while (n && n != order[i] && !order.contains(n)) n = n->nextInFocusChain();
-        inOrder = n == order[i + 1];
-    }
-    if (inOrder) return;
     for (int i = 0; i + 1 < order.size(); ++i) QWidget::setTabOrder(order[i], order[i + 1]);
 }
 

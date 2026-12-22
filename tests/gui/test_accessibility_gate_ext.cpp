@@ -15,6 +15,7 @@
 #include <QDockWidget>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QTabBar>
 #include <QTemporaryDir>
 #include <QVBoxLayout>
 #include <QtTest>
@@ -157,6 +158,11 @@ void snapshot(QAccessibleInterface* ai, int parent, const QString& parentPath, s
         if (auto* w = qobject_cast<QWidget*>(o); w && w->parentWidget() && qobject_cast<QAbstractScrollArea*>(w->parentWidget()))
             e.clipsChildren = true;  // the viewport
         if (auto* w = qobject_cast<QWidget*>(o); w && !w->isVisible()) e.visible = false;
+        // A tab bar scrolls its tabs like a scroll area; Qt does not mark a scrolled-out tab offscreen, so the bar is a
+        // clipping parent (the same exemption as a scroll area's viewport).
+        if (qobject_cast<QTabBar*>(o)) e.clipsChildren = true;
+        // A floating dock is a window of its own: its bounds are not inside the main window's.
+        if (auto* w = qobject_cast<QWidget*>(o); w && w->isWindow() && depth > 0) e.parent = -1;
     }
     if (qtOwned(ai, parentAi)) {
         if (!g_qtExceptions.contains(QString::fromStdString(e.path))) g_qtExceptions << QString::fromStdString(e.path);

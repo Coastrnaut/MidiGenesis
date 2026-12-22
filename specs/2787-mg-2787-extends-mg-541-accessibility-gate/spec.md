@@ -37,11 +37,15 @@ Autonomous run (group agent rules): documented reversible defaults, not owner ap
   confirmed as an Axe.Windows error rule from the sources at hand, and the studio's status-bar texts mirror their
   text in the help text by a passed contract (MG-590, test_connection_status_indicator). It is left out rather than
   claimed; the four rules kept are the bounds and name rules.
+- Q: Which parents count as clipping for "bounds outside the parent"? → A: scroll areas and their viewports, and tab bars
+  (they scroll their tabs, and Qt does not mark a scrolled-out tab offscreen); a floating dock is a window of its own and
+  is not compared with the main window.
 - Q: What about elements Qt's bridge adds itself (no product widget behind them)? → A: two kinds are Qt-owned and
   cannot be changed without Qt's private API: a table view's corner button (a Pane with no object, 0x0 while the
   vertical header is hidden) and the main window's dock-area tab bars. They are counted and printed by the scan, not
   checked, and listed here as Qt bridge exceptions for the owner's Axe.Windows run (AX-R4). Every product element is
-  checked and every product finding is fixed (found in the first scan: 1 over-long label name; 4 panels whose help button came after their content in Tab order; the refused description lost the focus).
+  checked and every product finding is fixed (found in the first scans: over-long names on the cost label, the playing report and the musical
+  tool descriptions; 4 panels whose help button came after their content in Tab order; the refused description lost the focus).
 
 ## User Scenarios & Testing *(mandatory)*
 

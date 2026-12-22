@@ -1,6 +1,7 @@
 #include "focus_traversal.h"
 
 #include "accessible_naming.h"
+#include "panel_help.h"
 
 #include <QAbstractButton>
 #include <QAbstractItemView>
@@ -133,6 +134,12 @@ bool FocusNavigator::eventFilter(QObject* watched, QEvent* event) {
         normalizeOne(watched);
         exposeLabelText(static_cast<QWidget*>(watched));  // MG-529: labels speak their live text
         if (sharesMenuBar(static_cast<QWidget*>(watched))) freeLetters(static_cast<QWidget*>(watched), menuLetters());
+        // MG-2787: a control added to a panel later (a table cell, a rebuilt row) gets its top-down Tab place too.
+        for (QObject* p = watched->parent(); p; p = p->parent())
+            if (auto* area = qobject_cast<PanelScrollArea*>(p)) {
+                area->scheduleReadingOrder();
+                break;
+            }
     }
     return QObject::eventFilter(watched, event);
 }
