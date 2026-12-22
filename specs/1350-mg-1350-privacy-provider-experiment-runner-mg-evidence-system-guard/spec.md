@@ -99,6 +99,10 @@ damaged.
    break, **When** the check runs, **Then** it refuses with `evidence.cap_prefix.damaged` naming the file and line.
 5. **Given** a path under the sealed holdout, **When** the check runs, **Then** it refuses before opening anything
    (`evidence.refused.*`, the existing registered-input refusal).
+6. **Given** a capped checkpoint with a `paused` line (or two settings lines, or one key dispatched twice), **When** the
+   check runs, **Then** it refuses with `evidence.cap_prefix.resumed`.
+7. **Given** a checkpoint with no settings line, of another command, or of a tool-loop run, **When** the check runs,
+   **Then** it refuses with `evidence.cap_prefix.unsupported`.
 
 ### Edge Cases
 
@@ -131,7 +135,8 @@ damaged.
 - **FR-003**: Two requests are equal when both their window key and their request digest are equal; the digest is the
   one the run recorded (it covers model, output limit, schema, system text and turns), never recomputed from content.
 - **FR-004**: The check MUST fail (exit 5) on the first differing position (`evidence.cap_prefix.differs`) or when the
-  capped prefix is longer than the uncapped run (`evidence.cap_prefix.longer`), naming the position, the keys and the
+  capped prefix is longer than the uncapped run or the uncapped run's own cap point is at or before the end of that
+  prefix (`evidence.cap_prefix.longer`), naming the position, the keys and the
   digests, and pass (exit 0) otherwise, reporting the cap point, the prefix length, the cap refusal code and the mock
   label.
 - **FR-005**: The check MUST refuse (exit 7) a pair of different cells (`evidence.cap_prefix.cell_mismatch`: settings
@@ -162,8 +167,8 @@ damaged.
 
 - **SC-001**: On a planted equal pair the check passes; on each of 3 planted defects before the cap point (changed
   digest, changed key, longer capped run) it fails and names the right position, 3 of 3.
-- **SC-002**: On each of 4 planted invalid pairs (no cap point, cell mismatch, damaged line, sealed path) it refuses with
-  the right code, 4 of 4, and nothing is written.
+- **SC-002**: On each of 6 planted invalid pairs (no cap point, cell mismatch, damaged line, sealed path, paused run,
+  checkpoint without settings) it refuses with the right code, 6 of 6, and nothing is written.
 - **SC-003**: The test run makes 0 outbound connections and starts 0 provider processes.
 - **SC-004**: A reader can tell from the report alone whether the cap altered anything before it stopped the run.
 
