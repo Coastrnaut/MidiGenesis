@@ -93,7 +93,8 @@ Json view(const Fixture& f) { return roleRecoveryView({}, f.outcomes); }
 MG_TEST_MAIN(mg2922_role_recovery_check) {
     Fixture base;
     base.order = coordinatorRoles();
-    std::set<std::string> req(defaultSessionRoles().begin(), defaultSessionRoles().end());
+    const std::vector<std::string> defaults = defaultSessionRoles();
+    std::set<std::string> req(defaults.begin(), defaults.end());
     req.insert(kReviewerRole);
     for (const auto& r : base.order)
         if (req.count(r)) base.requested.push_back(r);
