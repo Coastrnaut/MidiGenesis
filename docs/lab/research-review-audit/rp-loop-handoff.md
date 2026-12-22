@@ -12,7 +12,7 @@ rests on word searches of the ledger, so please check before allocating one.
 | 2 | A key given only in the request text is replaced by the AI plan's key without a note; tempo and metre are compared, key is not | `src/orchestration/llm_song_plan.cpp:716` | `rp-loop-e.md` T2 | yes |
 | 3 | The plan prompt tells the AI that FOLLOW and VARIATION have no effect; the compiler realises VARIATION and FOLLOW HARMONY | `src/orchestration/prompt_kit.cpp:55-58, 220`; `src/mgl/compiler.cpp:813, 987` | `rp-loop-i.md` E4 | yes |
 | 4 | Clashes between parallel parts are computed, but the full-song compose drops the list | `src/orchestration/full_song_workflow.cpp:717` | `rp-loop-d.md` E1 | no |
-| 4b | Swing can move an upbeat grace note past its main note (tick 320 against 300, by arithmetic) | `src/generators/rhythm_arrangement.cpp:63`; `melody.cpp:454-463` | `rp-loop-g.md` | no |
+| 4b | `applyGroove` moves only notes that start on a grid step. An upbeat grace note starts on the step and its main note 60 ticks later, off the grid, so swing_8th above amount 0.75 or shuffle above 0.5 puts the grace after its main note (320 against 300 at swing_8th 1.0, 480 ticks per beat). It needs ornamented phrase notes and one of these high amounts together; the lead's triage found no stock genre profile that does this. By code reading and arithmetic, nothing run (narrowed 2026-12-22) | `src/generators/rhythm_arrangement.cpp:56-72`; `src/generators/melody.cpp:454-463` | `rp-loop-g.md` | no |
 | 4c | A song refined over MCP cannot be committed: neither `song.propose` nor `workspace.revise_song` takes the candidate that `evolve.refine_keep` stores | `src/mcp/tools/evolution_tools.cpp:948` | `rp-loop-h.md` | no |
 
 ## Checks that can mislead
@@ -26,7 +26,7 @@ rests on word searches of the ledger, so please check before allocating one.
 | 9 | `studio analyze --composite` and legacy `analyze` can give two composite scores for one song, but the help calls them equal | `src/cli/studio/studio_album_export.cpp:600, 1407, 1443`; `src/cli/main.cpp:985, 1096` | `rp-loop-a.md` | help text only |
 | 10 | Six metrics give a normal-looking value when there is nothing to measure | `src/analysis/analysis.cpp:351, 372, 470, 477, 504, 509` | `rp-loop-a.md`; only `longform.energy_arc_fit` has an id (MG-1105) | partly |
 | 11 | A plan inside a code fence counts as a failed plan in the comparison benchmark, and wrapping is never counted | `src/evolution/comparative_benchmark.cpp:527-543` | `rp-loop-h.md` | no |
-| 12 | MIDI hashes are stored without the export version, so a later exporter change looks like a changed song | `src/orchestration/factory_post.cpp:496`; `comparative_benchmark.cpp:860`; `src/cli/main.cpp:2852` | `rp-loop-h.md` | no |
+| 12 | The factory record stores the MIDI hash with the chart's timing rules but not the MIDI writer or its version, and the chart preflight report stores neither, so a changed hash alone does not tell a new writer from a changed song. The benchmark is not affected by a new export version: its hash always uses export version 1, though its cell does not say so (corrected 2026-12-22) | `src/orchestration/factory_post.cpp:496, 501`; `src/cli/main.cpp:2852`; `src/evolution/comparative_benchmark.cpp:78, 860` | `rp-loop-h.md` | no |
 
 Items 6, 7 and 10 are read by locked scores or reports. A changed result needs a new metric version (`@2`).
 
