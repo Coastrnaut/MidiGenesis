@@ -211756,9 +211756,38 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3912",
+      "name": "Factory: a reply cut off at the output limit is held, never counted as a finished song",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3668",
+        "MG-3689"
+      ],
+      "slug": "mg-3912-factory-reply-truncated",
+      "spec_path": "specs/3912-mg-3912-factory-reply-truncated",
+      "scope": "classify() in the factory runner counts every reply with text as class ok, state replied, so a song cut off at the output cap (stop reason max_tokens, or the model context window) counts as finished. Such an attempt gets class truncated, state held and code factory.reply_truncated; the reply text and the stop reason stay stored; the next action names factory rerun --cell N; it is never rerun by itself, never delivered in the arm envelope and never imported as an ok result. The final stop reason decides: a reply Claude Code continued in a second turn that ends with end_turn stays as before, and records of end_turn cells stay byte-identical",
+      "acceptance": "AC-1: a planted reply with text and stop reason max_tokens is held with factory.reply_truncated, reply.txt and reply_sha256 stored | AC-2: a planted cut-off reply without text is held with the same code and no reply file | AC-3: a planted first turn cut off and a second turn ending in end_turn is replied and joined as before | AC-4: the next factory run sends the held cell no further time, factory rerun does | AC-5: an end_turn attempt record has the same fields as before",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T15:35:49+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead brief 2026-12-22 (effort max is about to be used). Change to passed factory features gets a new id (cycle-time rule 8)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T15:25:24+00:00",
+  "updated_utc": "2026-12-22T15:36:08+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -212016,7 +212045,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2625,
+    "count": 2626,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
