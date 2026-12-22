@@ -159,8 +159,8 @@ UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std:
 
 // MG-3910: the code of the limit a valid reading has reached, "" when it is under both. Weekly first, as in checkUsage.
 std::string reachedLimit(const UsageReading& r, const Arm& arm) {
-    if (r.weeklyPercent >= kCliWeeklyStopPercent) return "cli.usage.weekly_full";
-    if (r.fiveHourReported && r.fiveHourPercent >= arm.pauseLimit) return "cli.usage.five_hour_pause";
+    if (r.weeklyRejected || r.weeklyPercent >= kCliWeeklyStopPercent) return "cli.usage.weekly_full";
+    if (r.fiveHourRejected || (r.fiveHourReported && r.fiveHourPercent >= arm.pauseLimit)) return "cli.usage.five_hour_pause";
     return "";
 }
 std::string figures(const UsageReading& r) {
@@ -768,7 +768,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         if (held(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; return kStop; }
         if (now() < limitHold) {  // MG-4047: the session limit that a reply named has not reset yet
             halt = "paused"; haltCode = "factory.session_limit";
-            haltMessage = "a reply named the session limit; it resets " + estTime(limitHold) + "; nothing was sent, run again after that";
+            haltMessage = "a reply named the session limit; it resets " + estTime(limitHold);
+            if (canWait) waitCause = haltCode;  // MG-3910
+            else haltMessage += "; nothing was sent, run again after that";
             return kStop;
         }
         if (opt.capCells && res.sends >= *opt.capCells) { halt = "paused"; haltCode = "factory.cap"; haltMessage = "the cell cap is reached"; return kStop; }
@@ -1134,10 +1136,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     // the runner's own thread is here (every worker has ended), so nothing is sent while it waits.
     auto waitForReset = [&]() -> bool {
         const std::int64_t since = now(), until = since + opt.resetMaxWaitSeconds;
-        std::int64_t nextPoll = since + opt.resetPollSeconds;
+        // MG-4047: usage is not read before a session limit's own reset time
+        std::int64_t nextPoll = std::max({since + opt.resetPollSeconds, opt.holdUntil, sessionLimitUntil(run, since)});
         const std::string before = limitReading ? figures(*limitReading) : std::string("unknown");
         std::optional<UsageReading> last = limitReading;  // empty while the figures are missing
-        int polls = 0, missing = limitReading ? 0 : 1, notOurs = 0;
+        int polls = 0, missing = haltCode == "factory.usage_unknown" ? 1 : 0, notOurs = 0;
         const std::string every = opt.resetPollSeconds % 60 == 0 ? std::to_string(opt.resetPollSeconds / 60) + " minutes"
                                                                  : std::to_string(opt.resetPollSeconds) + " seconds";
         std::string message = "; nothing is sent while the run waits for the reset. The usage report is read every " + every + " until " +
@@ -1185,6 +1188,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 std::optional<UsageReading> r;
                 try { r = opt.usage(); } catch (...) { r.reset(); }
                 ++polls;
+                if (r && r->usingOverage) {  // MG-3929 FR-014: further sends could cost money; no figure overrules it
+                    appendEvent(run, now(), "reset_poll", 0, 0, "paused", "extra_usage");
+                    return end("stopped", "cli.usage.extra_usage",
+                               "Claude Code reported that this login is using extra usage, so further sends could cost money; the run stops");
+                }
                 if (!r || !validateUsageReading(*r).ok()) {
                     appendEvent(run, now(), "reset_poll", 0, 0, "paused", "no_reading");
                     if (!r || !r->neverAskAgain) {  // FR-015: still paused, asked again one interval later

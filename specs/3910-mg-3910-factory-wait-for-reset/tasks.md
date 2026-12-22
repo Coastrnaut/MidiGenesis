@@ -46,6 +46,7 @@
 ## Phase 7: Polish
 
 - [ ] T013 Docs: the flag, options, codes and what is never sent in docs/cli/README.md (FR-013)
+- [ ] T015 The rejected windows, the named limits, the known reset time and extra usage in src/ai/factory/factory_run.cpp; tests in tests/core_standalone/factory_reset_wait_check.cpp (FR-016)
 - [ ] T014 Run the quickstart.md tests, the existing factory, usage and guard tests, and the two governance checks (FR-001, SC-004)
 
 ## Dependencies

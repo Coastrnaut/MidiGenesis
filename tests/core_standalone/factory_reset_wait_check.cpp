@@ -257,6 +257,60 @@ void resets(const fs::path& root) {
         check(ended(a.wait(), "stopped", "factory.spend_refusal", 5) && a.sent.size() == 1, "a limit refusal the reading does not confirm stops the run");
         check(ended(b.wait(), "stopped", "factory.spend_refusal", 5) && b.sent.size() == 1, "a credit refusal stops the run, limit or not");
     }
+    {  // MG-3929: a rejected window counts as reached, whatever the figure says; it waits until neither is rejected
+        Rig r(root, "rejected", 2);
+        r.figures = [&](int call) -> std::optional<UsageReading> {
+            UsageReading u = r.reading(40);
+            u.weeklyRejected = call == 2;
+            u.fiveHourRejected = call == 3;
+            return u;
+        };
+        check(ended(r.wait(), "done", "", 0), "a rejected weekly and five-hour window: the run waits, then goes on");
+        check(r.sent == std::vector<int>{1, 2} && countOf(r.events(), "\treset_wait\t") == 1, "one wait, every song sent once");
+    }
+    {  // MG-3929: extra usage during the wait stops the run, also when the figures are low
+        Rig r(root, "overage", 2);
+        r.figures = [&](int call) -> std::optional<UsageReading> {
+            UsageReading u = r.reading(call == 2 || call == 3 ? 100 : 3);
+            u.usingOverage = call == 4;
+            return u;
+        };
+        check(ended(r.wait(), "stopped", "cli.usage.extra_usage", 5), "extra usage during the wait: stopped");
+        check(r.sent == std::vector<int>{1} && r.readAt.size() == 4, "nothing more is sent or read");
+    }
+    {  // MG-4047: Claude Code names the session or the weekly limit: the wait begins as for the older wording
+        for (const char* code : {"cli.session_limit", "cli.weekly_limit"}) {
+            Rig r(root, std::string("named-") + code, 2);
+            r.answer = [&](int cell) {
+                if (cell == 1) return failed(FailureKind::SpendLimit, code, "You've hit your limit");
+                SendOutcome o;
+                o.response.ok = true;
+                o.response.text = "x";
+                return o;
+            };
+            r.figures = [&](int call) -> std::optional<UsageReading> { return r.reading(call == 2 ? 100 : 3); };
+            const auto res = r.wait();
+            check(res.ok() && res.value().state == "incomplete" && r.sent == std::vector<int>{1, 2} && countOf(r.events(), "\treset_resume\t") == 1,
+                  std::string("the wait begins after ") + code);
+            check(r.record(1)["state"].asString() == "refused", "the refused song stays refused");
+        }
+    }
+    {  // MG-4047: a known reset time from an earlier start: with the flag the run waits for it and reads no usage before it
+        Rig r(root, "known_reset", 2);
+        r.answer = [&, good = r.answer](int cell) {
+            if (cell != 1 || r.attempts() > 1) return good(cell);
+            SendOutcome o = failed(FailureKind::RateLimited, "cli.session_limit", "You've hit your session limit");
+            o.limit = Json(JsonObject{{"kind", Json("session")}, {"source", Json("event")}, {"resets_at", Json(r.clock + 7200)}});
+            return o;
+        };
+        r.figures = [&](int) -> std::optional<UsageReading> { return r.reading(3); };
+        check(ended(r.wait([](RunOptions& o) { o.waitForReset = false; }), "paused", "factory.session_limit", 4), "without the flag: paused");
+        const std::int64_t reset = r.record(1)["limit"]["resets_at"].asInt();
+        const std::size_t before = r.readAt.size();
+        const auto res = r.wait();
+        check(res.ok() && res.value().state == "incomplete" && r.sent == std::vector<int>{1, 2}, "with the flag: song 2 follows after the reset");
+        check(r.readAt.size() > before && r.readAt[before] >= reset, "no usage reading before the known reset");
+    }
     {  // two jobs and a cell cap: the cap counts over the whole command
         Rig r(root, "cap", 6);
         std::atomic<bool> waited{false};

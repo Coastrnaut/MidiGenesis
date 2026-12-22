@@ -163,8 +163,8 @@ maximum wait.
   missing (there is no other way to see the reset) or on any other factory command, `factory rerun` included. So MUST each
   of its two options without the flag, outside its range, or with an interval longer than the longest wait.
 - **FR-003**: With the flag, a reading at or above a limit MUST begin a wait after every send that is going has ended and
-  been recorded. A reached limit MUST then show as `paused`, never as `stopped` (only STOP and a takeover stop a waiting
-  run, FR-010), with code `cli.usage.weekly_full` when weekly
+  been recorded. A reached limit MUST then show as `paused`, never as `stopped` (only STOP, a takeover and extra usage stop a waiting
+  run, FR-010, FR-016), with code `cli.usage.weekly_full` when weekly
   usage is at 100%, else `cli.usage.five_hour_pause`; the code follows the newest reading. A reading without figures MUST
   begin or continue a wait with code `factory.usage_unknown`, unless FR-006 ends it.
 - **FR-004**: While waiting, the run MUST ask for usage only through the MG-3908 reader (exactly `-p /usage`), the first
@@ -179,6 +179,10 @@ maximum wait.
 - **FR-015**: Any other poll without figures (a failed, late or unreadable report, or one without figures) MUST keep the run
   paused and MUST be followed by the next poll one interval later, until the maximum wait. The status MUST show the reason, how
   many polls in a row gave no figures, and no figures; unknown figures MUST never be shown or used as 0%.
+- **FR-016**: The wait MUST follow what Claude Code itself reports (MG-3929, MG-4047). A window with status "rejected" counts as reached
+  whatever its figure says. A cell refused by the session limit or the weekly limit begins a wait like the older wording, when the
+  reading after it shows a reached limit or no figures. A session limit's own reset time MUST be waited for before the next reading, also
+  when a new command finds it in the records. Extra usage found by a poll MUST end the run as `stopped` with `cli.usage.extra_usage`.
 - **FR-007**: When a poll shows weekly usage under 100% and five-hour usage under the pause limit (or not reported), the
   run MUST check again that the recorded plan is the approved one and that the consent covers a send (plan, CLI version,
   age, program). A changed plan ends the run paused with `factory.plan_changed`, a stale consent with `consent.stale`;
