@@ -13,6 +13,20 @@ status updates the destination/connection status and correctly classifies the un
 versus stale connecting status." Lead brief: an uncertain request is shown as uncertain and is never resent
 automatically. Started under owner decisions 311 and 323 (group R7-G005).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (CLAUDE.md "work autonomously"): each answer is the recommended default, recorded as a reversible lead
+decision.
+
+- Q: What counts as a reopen in the tests? → A: A new workspace opened on the same store after the first is dropped, as
+  the studio does after a restart; recovery then runs on the new one.
+- Q: Which requests does the status note count? → A: The song's requests listed as unknown or response incomplete (the
+  ones that may have been charged); never-sent requests are listed for the person but not counted in the note.
+- Q: What does the refusal of a second retry say? → A: The existing `ws.journal.state` refusal, with the message naming
+  the retry already made ("a retry already exists: <child id>"); nothing new is written.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each unfinished request keeps its own state after a reopen (Priority: P1)
@@ -94,7 +108,7 @@ in the message; one child exists.
   connecting, and the uncertain requests MUST stay unknown or response incomplete.
 - **FR-005**: No connection transition MAY resend a request or switch provider.
 - **FR-006**: A second retry of a request that already has a retry child MUST be refused (existing code
-  `ws.journal.state`) with a message naming the child.
+  `ws.journal.state`) with a message naming the child ("a retry already exists: <child id>"); nothing is written.
 
 ### Out of scope (proposed split, a later id)
 
