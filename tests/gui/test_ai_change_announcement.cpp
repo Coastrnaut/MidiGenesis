@@ -59,8 +59,12 @@ NewTopLevels newTopLevels(const QWidgetList& before) {
     for (QWidget* w : QApplication::topLevelWidgets()) {
         if (before.contains(w)) continue;
         const bool visible = w->isVisible();
-        n.lines << QStringLiteral("%1 '%2' %3").arg(QString::fromLatin1(w->metaObject()->className()), w->objectName(),
-                                                   visible ? QStringLiteral("visible") : QStringLiteral("hidden"));
+        const QWidget* owner = w->parentWidget();
+        n.lines << QStringLiteral("%1 '%2' %3 (parent %4 '%5')")
+                       .arg(QString::fromLatin1(w->metaObject()->className()), w->objectName(),
+                            visible ? QStringLiteral("visible") : QStringLiteral("hidden"),
+                            owner ? QString::fromLatin1(owner->metaObject()->className()) : QStringLiteral("none"),
+                            owner ? owner->objectName() : QString());
         if (visible && (w->isWindow() || qobject_cast<QDialog*>(w))) ++n.visibleWindows;
     }
     return n;
@@ -167,6 +171,7 @@ private slots:
     void announcedPlanted();
     void refusedAndManual();
     void restoredApproval();
+    void repeatedAnnouncements();
 };
 
 void TestAiChangeAnnouncement::announced() {
@@ -187,10 +192,14 @@ void TestAiChangeAnnouncement::announced() {
     qInfo("announced: %s", qPrintable(aiEvents(ev, QStringLiteral("AI change applied")).front().text));
     QCOMPARE(QApplication::focusWidget(), focusBefore);
     QCOMPARE(QApplication::activeModalWidget(), nullptr);
-    // No new visible window or dialog; every new top level is named, so a hidden one shows what appeared.
+    // No new visible window or dialog, and (until the Linux run has named what appears there) no new top level at all;
+    // every new top level is named first, so a failure shows what appeared.
     const NewTopLevels added = newTopLevels(windowsBefore);
     if (!added.lines.isEmpty()) qInfo("new top-level widgets after the approval: %s", qPrintable(added.lines.join(QStringLiteral("; "))));
     QVERIFY2(added.visibleWindows == 0, qPrintable(added.lines.join(QStringLiteral("; "))));
+    QVERIFY2(added.lines.isEmpty(), qPrintable(QStringLiteral("%1 new top-level widgets: %2")
+                                                   .arg(added.lines.size())
+                                                   .arg(added.lines.join(QStringLiteral("; ")))));
     {  // planted: a visible dialog opened now is caught by the same check
         QDialog planted;
         planted.setObjectName(QStringLiteral("planted_dialog"));
@@ -200,6 +209,17 @@ void TestAiChangeAnnouncement::announced() {
         QVERIFY2(caught.visibleWindows == 1 && caught.lines.join(QString()).contains(QStringLiteral("planted_dialog")),
                  qPrintable(caught.lines.join(QStringLiteral("; "))));
         planted.close();
+    }
+    // A second announcement adds no top level either (a hidden helper made per announcement would be a leak).
+    if (const int second = s.approvable(); second >= 0) {
+        const QWidgetList afterFirst = QApplication::topLevelWidgets();
+        QVERIFY(s.svc->approveRow(second));
+        QApplication::processEvents();
+        const NewTopLevels again = newTopLevels(afterFirst);
+        if (!again.lines.isEmpty()) qInfo("new top-level widgets after the second approval: %s", qPrintable(again.lines.join(QStringLiteral("; "))));
+        QVERIFY2(again.lines.isEmpty(), qPrintable(again.lines.join(QStringLiteral("; "))));
+    } else {
+        qInfo("second announcement: the offline session staged one approvable change, so no second approval was checked");
     }
     // The alert also shows as status text and stays in the alert history (MG-537), as an AI change alert.
     const auto& h = s.w->alertCenter()->history();
@@ -279,3 +299,44 @@ void TestAiChangeAnnouncement::restoredApproval() {
 
 MG_QTEST_MAIN(test_ai_change_announcement, TestAiChangeAnnouncement)
 #include "test_ai_change_announcement.moc"
+
+// Ten announcements in one window: the top-level count may grow once (helpers made on first use) but never again, so
+// 78, 82, 82 passes and 78, 82, 86 (a widget left behind per announcement) fails. Every count and every new top level is
+// printed.
+void TestAiChangeAnnouncement::repeatedAnnouncements() {
+    Studio s;
+    QVERIFY(s.open());
+    ComposerSessionService::StartParams p;
+    p.durationSeconds = 16;
+    p.maxSteps = 6;
+    QList<int> counts{int(QApplication::topLevelWidgets().size())};
+    QWidgetList afterFirst;
+    QStringList grownLater;
+    int runs = 1;
+    while (counts.size() <= 10) {
+        int row = s.approvable();
+        if (row < 0) {
+            if (runs >= 8 || !s.svc->startFromBrief(p)) break;
+            ++runs;
+            s.svc->waitForRun();
+            QApplication::processEvents();
+            row = s.approvable();
+            if (row < 0) continue;
+        }
+        const QWidgetList before = QApplication::topLevelWidgets();
+        QVERIFY(s.svc->approveRow(row));
+        QApplication::processEvents();
+        const NewTopLevels added = newTopLevels(before);
+        counts << int(QApplication::topLevelWidgets().size());
+        if (!added.lines.isEmpty())
+            qInfo("announcement %d added: %s", int(counts.size()) - 1, qPrintable(added.lines.join(QStringLiteral("; "))));
+        QVERIFY2(added.visibleWindows == 0, qPrintable(added.lines.join(QStringLiteral("; "))));
+        if (counts.size() == 2) afterFirst = QApplication::topLevelWidgets();
+        else if (!added.lines.isEmpty()) grownLater << added.lines;
+    }
+    QStringList shown;
+    for (int c : counts) shown << QString::number(c);
+    qInfo("top-level widgets before and after each announcement (%d runs): %s", runs, qPrintable(shown.join(QStringLiteral(", "))));
+    QVERIFY2(counts.size() >= 3, "fewer than two announcements were made");
+    QVERIFY2(grownLater.isEmpty(), qPrintable(QStringLiteral("top levels added after the first announcement: ") + grownLater.join(QStringLiteral("; "))));
+}
