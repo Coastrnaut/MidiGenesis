@@ -12,6 +12,16 @@ storeNewSongDrafts; draft key `composer.provider`), but no product code reads it
 and 343) have no caller outside their own definitions and tests. A refusal for an unknown kind repeats the raw kind
 text (provider_profile.cpp:220).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: Which branch's choice is read when a song opens? → A: The active branch's latest drafts (the branch the studio shows); on the command line, the main branch, which is the branch the wizard writes.
+- Q: Where does the studio show the notice? → A: As a warning in the studio's notifications (banner and list, key `song.provider`), and once in the status line. It is resolved when another song is opened or the provider is now set up.
+- Q: Does a damaged choice show its stored text? → A: No. Only the error code (for example composer.provider.json) and the action; never the stored text.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Opening a song made with a provider I don't have (Priority: P1)
@@ -83,7 +93,7 @@ kind, id or address of a recorded provider.
 
 ### Functional Requirements
 
-- **FR-001**: Opening a song in the studio MUST read the song's recorded provider choice.
+- **FR-001**: Opening a song in the studio MUST read the recorded provider choice of the branch it shows.
 - **FR-002**: When that provider is not set up on this computer, the studio MUST show a notice naming its kind, address,
   model and identifier and the action (set it up, or assign the work to another provider or offline).
 - **FR-003**: The song MUST open as usual whatever the choice says.
@@ -92,7 +102,8 @@ kind, id or address of a recorded provider.
 - **FR-006**: The song information command and the archive restore command MUST name the recorded provider in text and in
   machine-readable output, and say that the studio checks whether it is set up.
 - **FR-007**: A damaged recorded choice MUST be named as unreadable, with its error code and the action, in all the
-  places above.
+  places above, never with its stored text.
+- **FR-009**: The studio notice MUST be removed when another song is opened whose choice needs no notice.
 - **FR-008**: No refusal of the provider-choice readers MUST repeat text from a recorded kind; notices name only fields of
   a valid reference.
 
