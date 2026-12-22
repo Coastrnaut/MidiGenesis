@@ -43,4 +43,4 @@ tests/privacy_provider.cmake, tests/governance/gate_core_step/core-step-dropped-
 
 ## Results
 
-(filled after the targeted run)
+Targeted run 2026-12-22: backlog.r8_307.ac01, test_connection_timeout_status, test_ai_connection_wiring, test_connection_status_indicator, test_local_request_status, core.connection_status, backlog.r8_026.ac01 passed. Planted MG-590 mapping refused. Send count unchanged after Retry (one check of the same provider). Changed expectations: tests/core_standalone/connection_status_check.cpp Timeout row (Network/"not reachable" -> Timeout/"no answer in time") and tests/core_standalone/local_request_status_check.cpp remote loop (Timeout now "no answer in time"). No golden file changed. Split: AC-2, AC-3, AC-4 (Continue offline is pressed in test_ai_song_flow and test_ai_connection_e2e).
