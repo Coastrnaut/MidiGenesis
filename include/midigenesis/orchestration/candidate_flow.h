@@ -110,6 +110,9 @@ private:
     CandidateFlow(ws::WorkspaceService& service, std::string branch, ws::IdGenerator& ids, Clock clock)
         : service_(&service), branch_(std::move(branch)), ids_(&ids), clock_(std::move(clock)) {}
     Result<std::string> save(const std::string& id, CandidateSource source, std::string note);
+    // MG-3012: Apply's flow-level checks in order (person_only, re-read, unknown, legacy, orphan, chart patch rechecks),
+    // shared by apply() and applyCheck(). The outer error is a store failure; the inner one is the refusal.
+    Result<std::optional<Error>> flowRefusal(const std::string& id, const ws::Actor& actor);
     Status appendEvent(ws::StoreTransaction& tx, const char* kind, const std::string& id, const std::string& extra);
     Result<ws::EventRecord> makeEvent(const char* kind, const std::string& id, const std::string& extra);
     std::optional<std::string> revisionOfToken(const std::string& token);

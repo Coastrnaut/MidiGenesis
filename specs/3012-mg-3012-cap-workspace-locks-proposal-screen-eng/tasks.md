@@ -47,4 +47,4 @@ MVP is US1; US2 is a one-line actor rule plus its test.
 
 ## Phase 6: Convergence
 
-- [ ] T009 Factor the flow-level checks (person_only, re-read, unknown, legacy, orphan, chart patch recheck) into one private helper of CandidateFlow in src/orchestration/candidates/candidate_flow.cpp that both `apply` and `applyCheck` call, so the two cannot drift per FR-004 (partial)
+- [X] T009 Factor the flow-level checks (person_only, re-read, unknown, legacy, orphan, chart patch recheck) into one private helper of CandidateFlow in src/orchestration/candidates/candidate_flow.cpp that both `apply` and `applyCheck` call, so the two cannot drift per FR-004 (partial)
