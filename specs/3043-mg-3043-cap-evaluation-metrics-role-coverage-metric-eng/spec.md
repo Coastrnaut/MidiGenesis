@@ -5,6 +5,19 @@
 **Status**: Draft
 **Input**: MG-3043, capability evaluation-metrics, role coverage metric. AC-1: a single stray note does not count as full coverage; a planted run where it does must be rejected.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How many bars does the song have? → A: The song's own bar count (the end of its last section, or the bar of its last note's end when it has no sections), as the rest of the analysis counts it.
+- Q: When does a part "sound" in a bar? → A: When one of its notes with a length above zero overlaps the bar (from the bar's start up to, not including, the next bar's start); notes of length zero sound nowhere and a part made only of them is "stray".
+- Q: Is there a per-role line as well as per part? → A: Yes: each role with parts, in the score model's role order, with the state of its best part (playing, then stray, then silent), so a role whose only part is stray reads "stray".
+- Q: What does "full" mean when the song has no parts? → A: No report is shown for a song without parts.
+- Q: Does the song-wide instrumentation coverage appear in the report for comparison? → A: No; the report stands alone, and its about text says it is not that metric.
+
 ## Background
 
 The song-wide instrumentation coverage counts a part as playing as soon as it has one note, so a 32-bar song whose fourth part has a single stray note reads as fully covered. That metric is read by the CHART, so its meaning stays as it is; a changed meaning would be a new metric version with a registry row, which needs a research or owner ruling. This feature adds a separate, read-only coverage report next to the song analysis that sorts each part into playing, stray or silent by the bars it sounds in, and says whether the song's coverage is full on that reading. Numbers only; no judgement and no score.
@@ -41,15 +54,16 @@ A person reads the coverage report of a 16-bar song with drums, bass and keys pl
 
 ### Functional Requirements
 
-- **FR-001**: The normal analysis output MUST gain a coverage report when the song has at least one part; it is not shown with the full listing; the song-wide metric values, the CHART, ranges and stored scores do not change.
-- **FR-002**: For each part, in score order, the report MUST give the number of the song's bars in which the part sounds, the song's bar count, and a state: "playing" (sounds in at least 2 bars, or in the only bar of a one-bar song), "stray" (has notes but sounds in only 1 bar of a longer song) or "silent" (no notes).
-- **FR-003**: The report MUST give the number of playing parts, the number of parts, and "full" true only when every part is playing.
+- **FR-001**: The normal analysis output MUST gain a coverage report when the song has at least one part (none for a song without parts); its about text says it is not the song-wide instrumentation coverage; it is not shown with the full listing; the song-wide metric values, the CHART, ranges and stored scores do not change.
+- **FR-002**: For each part, in score order, the report MUST give the number of the song's bars in which the part sounds (a note longer than zero overlaps the bar), the song's bar count (the end of its last section, or of its last note when it has no sections), and a state: "playing" (sounds in at least 2 bars, or in the only bar of a one-bar song), "stray" (has notes but sounds in at most 1 bar of a longer song, including a part whose notes all have length zero) or "silent" (no notes).
+- **FR-003**: The report MUST give the number of playing parts, the number of parts, and "full" true only when every part is playing; and for each role with parts, in the score model's role order, the state of its best part (playing before stray before silent).
 - **FR-004**: The feature's test MUST reject a planted wrong report in which the stray lead of User Story 1 is marked "playing" and coverage is marked full.
 
 ### Key Entities
 
 - **Part coverage**: part name, role, bars sounded, song bars, state.
 - **Song coverage**: playing parts, parts, full.
+- **Role coverage**: role, parts, state of its best part.
 
 ## Success Criteria *(mandatory)*
 
