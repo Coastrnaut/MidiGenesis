@@ -1,0 +1,264 @@
+review	id	severity	finding	state	where_now	t6_settled	what_would_fill_it	note
+b97	D-01	blocker	400 USD study called 'MCP tool use'	closed	MS:11, 35, 97	was not waiting on T6		phrase absent; 'typed musical tools'
+b97	D-02	blocker	RR lines given as RC1 arm samples	closed	MS:1210, 1372, 1428	was not waiting on T6		RR lines are in Slot K only
+b97	D-03	major	in-process role tools called MCP tools	closed	MS:369; TR:472	was not waiting on T6		
+b97	D-04	major	'no silent offline fallback' contradicts the pinned build	closed	MS:370, 1817-1819	was not waiting on T6		
+b97	D-05	major	'The deviations file has 22 entries'	closed	MS:579	was not waiting on T6		
+b97	D-06	major	lane O contention had no limitation	closed	MS:1375, 1860	was not waiting on T6		8.2 item 23
+b97	D-07	major	cost rule missing beside Slot G	closed	MS:1210, 1211	was not waiting on T6		
+b97	D-08	major	suffix U/L for cut role answers	limitation	MS:996, 1798-1811, 1498-1499	yes, as a stated limit		suffix withdrawn; counts given where traced; losses in later studies not traced
+b97	D-09	major	17 primaries, exceptions and Holm	closed	MS:1008, 1110, 1198-1199, 1399	yes, settled		settled with the filled Slot E
+b97	D-10	major	'fixed before its first send' for each later study	closed	MS:1407, 1418, 1434	was not waiting on T6		
+b97	D-11	major	status of the 400 USD study contradicts itself	closed	MS:1911-1915, 2137-2160	was not waiting on T6		one status: draft, not registered, not started
+b97	D-12	major	slots A-L, suffix and new Table 11 row to be filled	closed	MS:987, 1005-1314, 1450, 1521, 1634	yes, settled		no '**[' slot marker is left in MS or TR
+b97	D-13	major	b46's RC1 limitations not placed	closed	MS:1878-2045	was not waiting on T6		now Section 8.3
+b97	M-01	minor	basis of 'weakest claims' ranking	closed	MS:1764	was not waiting on T6		
+b97	M-02	minor	118 / 78 split has no source	closed	MS:108	was not waiting on T6		
+b97	M-03	minor	18 of 30 beside 20 of 30	closed	MS:901	was not waiting on T6		
+b97	M-04	minor	23 statements or 23 items	closed	MS:170, 972, 976	was not waiting on T6		
+b97	M-05	minor	which system was read only in part	closed	MS:189	was not waiting on T6		
+b97	M-06	minor	rebuild '7 of 8 binaries' without source	closed	MS:2266	was not waiting on T6		
+b97	M-07	minor	'8 of the 124 metrics'	closed	MS:1776	was not waiting on T6		
+b97	M-08	minor	547 files / 807 PDFs without locator	closed	MS:1792	was not waiting on T6		
+b97	M-09	minor	undefined labels (class D, OD-R8-1, RC1-3)	closed	MS:996, 2152	was not waiting on T6		the other two labels are no longer used
+b97	M-10	minor	Table 11 'new' row and rows 38-40 point to the wrong slot	closed	MS:1365-1367	was not waiting on T6		rows now name the reproducibility statement
+b97	M-11	minor	T1 missing in study lists	closed	MS:59, 117, 1597, 2043	was not waiting on T6		
+b97	M-12	minor	item 41 summary omits its conditions	closed	MS:1368	was not waiting on T6		
+b97	M-13	minor	candidate SHA empty in Slot B	closed	MS:490	was not waiting on T6		
+b97	M-14	minor	abstract-only preprint numbers	closed	MS:656	was not waiting on T6		
+b97	M-15	minor	360 unlogged runs not named	closed	MS:623	was not waiting on T6		
+b97	M-16	minor	Ding (2026) cited under C01	closed	MS:207, 1568	was not waiting on T6		labelled context, not C01 support
+b97	M-17	minor	listener limits incomplete	closed	MS:1857-1859	was not waiting on T6		
+b97	M-18	minor	'rarely tested' too broad	closed	MS:25, 77	was not waiting on T6		reworded to a count over the compared systems
+b97	M-19	minor	TR 7 listening line stale	closed	TR:7	was not waiting on T6		
+b97	M-20	minor	TR deviation count stale (42 of 50 then)	blocked	TR:709-713	was not waiting on T6	text edit in the technical report: bring Section 5.2 to 75 items	stale again: text says 72, deviations.md has 75 items
+b97	M-21	minor	TR table order	closed	TR:16-19	was not waiting on T6		
+b97	M-22	minor	file order of items 43-45	closed	MS:1344	was not waiting on T6		
+b97	M-23	minor	37 / 9 split has no named file	closed	MS:786	was not waiting on T6		
+b97	M-24	minor	'copied' is a mechanism word	closed	MS:47, 149, 893	was not waiting on T6		
+b97	M-25	minor	5 of 7 engines has no source	closed	MS:346	was not waiting on T6		
+b97	M-26	minor	interval widths have no source	closed	MS:2216-2218	was not waiting on T6		
+b97	M-27	minor	RC1 statuses given before T6	closed	MS:1314-1326, 2026	yes, settled		now final statuses from result files and rulings
+b97	M-28	minor	'every review was simulated'	closed	MS:8	was not waiting on T6		
+b97	M-29	minor	C01-R2 row 'supports' but uncounted	closed	docs/lab/paper/claim-evidence-matrix.csv:12	was not waiting on T6		the review rated the finding only partly accurate, so the counting rule leaves it out; paper totals use counted links only
+b106	F-01	blocker	paired intervals said method 10; code is method 8	closed	MS:1410	was not waiting on T6		
+b106	F-02	major	T1 re-report repeats the inversion	closed	MS:1418, 1955	was not waiting on T6		
+b106	F-03	blocker	E26 'is recomputed' on Linux and macOS	closed	MS:2287	was not waiting on T6		
+b106	F-04	major	E26 listed as a product test	closed	MS:1320	yes, settled		listed as not run in Slot H
+b106	F-05	major	no 'no claim from E26' statement	closed	MS:2096	was not waiting on T6		
+b106	F-06	major	TR 7.2 assumes E39 and E26 values	closed	TR:1610-1615	yes, settled		
+b106	F-07	major	E39 absent; E39-r2 not fenced	closed	MS:1105	yes, settled		
+b106	F-08	major	Linux leg would run closures	closed	MS:2276-2277; TR:2269	was not waiting on T6		
+b106	F-09	major	E44 bound 'under load'	closed	MS:2025-2030	yes, settled		the rerun without build load also timed out
+b106	F-10	major	E44-r2-analysis 'classed only when it ends'	closed	MS:1103-1104	yes, settled		
+b106	F-11	minor	one-run limit of item 49	closed	MS:1376	was not waiting on T6		
+b106	F-12	major	P1, P2, P3, P5 lanes missing	closed	MS:60, 1437-1443	was not waiting on T6		
+b106	F-13	minor	'P1' names two things	closed	MS:787, 1438; TR:46	was not waiting on T6		
+b106	F-14	minor	key switching under the old ring only	closed	MS:1998	was not waiting on T6		
+b106	F-15	minor	E39-r2 sub-runs beside paid lanes	closed	MS:1904	was not waiting on T6		
+b106	F-16	minor	E39 design text against its runner	closed	MS:1379	was not waiting on T6		Table 11 row 52
+b106	F-17	minor	leftover 'Round N' wording	closed	MS:1368, 1888	was not waiting on T6		text absent from MS
+b106	F-18	major	count of not-run entries stale	closed	MS:62, 1314-1326	yes, settled		7 not run, 10 not estimable
+b106	F-19	minor	TR Newcombe intervals name no method	closed	TR:700, 747, 878, 906, 913	was not waiting on T6		
+b106	F-20	minor	method definitions	closed	MS:1410; TR:1590-1592	was not waiting on T6		
+b106	F-21	minor	ruled backlog items missing in 10.2	closed	MS:2131-2134	was not waiting on T6		
+b106	F-22	minor	three forms of the E43/E63 status	closed	MS:62, 1322, 1325	was not waiting on T6		'holdout sealed' in prose, the code only as quoted code
+b115	1	blocker	M-2 rule when E39 is missing	closed	TR:1611	yes, settled		E39 ran
+b115	2	blocker	M-3 rule when E26 is missing	closed	TR:1614	yes, settled		E26 not run; rule O-1 applied (TR 1740)
+b115	3	blocker	'refused after one repair turn'	closed	TR:1431	was not waiting on T6		
+b115	4	major	pooling rule missing	closed	TR:1766	was not waiting on T6		
+b115	5	major	interval label rule missing	closed	TR:1590	was not waiting on T6		
+b115	6	major	E32 has three lines	closed	TR:1561-1562	yes, settled		
+b115	7	major	RQ18 row and E31	closed	TR:1785	yes, settled		
+b115	8	major	'cannot be pinned by the platform'	closed	TR:1907	was not waiting on T6		
+b115	9	major	fact audit 531 or 551	closed	TR:2178	was not waiting on T6		
+b115	10	major	'Total Claude spend'	closed	TR:1425, 1473	was not waiting on T6		
+b115	11	major	2007 of 2007 tests	closed	TR:2248	was not waiting on T6		
+b115	12	major	unmerged split text	closed	TR:1994	was not waiting on T6		duplicate text gone; one provenance note is left
+b115	13	major	M6(GPT)3 ranking differs	closed	TR:107	was not waiting on T6		
+b115	14	major	E44 in the reproduction list	closed	TR:2270; MS:2277	yes, settled		
+b115	15	minor	bare file name	closed	TR:1388	was not waiting on T6		
+b115	16	minor	fixed-items count	closed	TR:1405	was not waiting on T6		
+b115	17	minor	'all 118 catalogue metrics'	closed	TR:675	was not waiting on T6		
+b115	18	minor	86 tool calls not re-checkable	closed	TR:1464	was not waiting on T6		
+b115	19	minor	MG-287 O2 agreement 1.00 without reason	blocked	TR:1370-1371	was not waiting on T6	text edit in the technical report from the validity study (source in the note)	settled from docs/lab/engineering/metrics-studies/validity-study.md 91, 96-97, 125: O2 covers two arms that tie, and O3 was later re-run as 0.36 (paper: 0.51)
+b115	20	minor	'replay removes engine variance'	closed	TR:2068	was not waiting on T6		
+b115	21	minor	C20 'bitwise on two builds'	closed	TR:2369	was not waiting on T6		
+b115	22	minor	wrong heading name	closed	TR:2213	was not waiting on T6		
+b115	23	minor	trackA-commands status	closed	TR:2280	was not waiting on T6		
+b115	24	minor	302, 313 or 317 works	closed	TR:2136-2137	was not waiting on T6		
+b118	1	major	rulings pin older than the cited sections	blocked	MS:996; TR:1574	was not waiting on T6	text edit in both papers: pin the rulings file at a commit that holds the highest section cited (257)	stale again: pins hold up to §208 (MS) and §200 (TR); the text cites up to §257
+b118	2	major	deviation items missing in summary and Table 11	blocked	MS:591, 1981-1983	was not waiting on T6	text edit in the manuscript, line 1983: '43-72' to '43-75'	summary and table reach item 75; one line still says 'Items 43-72'
+b118	3	major	item 41 merge condition superseded	closed	MS:1368, 1902	was not waiting on T6		
+b118	4	major	cost gap does not add up	limitation	MS:2006-2011	yes, as a stated limit		8.37 USD stated as unexplained
+b118	5	major	P lanes 'never pooled'	closed	MS:1447	was not waiting on T6		
+b118	6	major	P1 cap and build cites	closed	MS:1437-1443	was not waiting on T6		
+b118	7	major	claim on X8 answers too strong	closed	MS:1945	was not waiting on T6		
+b118	8	major	wrong code locator, role fallback	closed	MS:370	was not waiting on T6		
+b118	9	minor	width formula	closed	MS:2216	was not waiting on T6		
+b118	10	minor	album cost arithmetic	closed	MS:2206	was not waiting on T6		
+b118	11	minor	807 cached PDFs	closed	MS:1792	was not waiting on T6		
+b118	12	minor	'all 110 metrics'	closed	MS:2126-2128	was not waiting on T6		
+b118	13	minor	'T6' undefined	closed	MS:996	was not waiting on T6		
+b118	14	minor	undefined acronyms	closed	MS:194, 232, 411, 996, 1368	was not waiting on T6		
+b118	15	minor	terms used before defined	closed	MS:1210, 2165, 2190	was not waiting on T6		
+b118	16	minor	mixed path bases	closed	MS:108	was not waiting on T6		path rule stated; a few bare names stay (MS 92, 2183)
+b118	17	minor	'is not rerun' next to a rerun	closed	MS:2028	was not waiting on T6		
+b118	18	minor	E52 p = 1 asserted or conditional	closed	MS:1143	yes, settled		E52 not run, p = 1 by rule
+b118	19	minor	development or tuning prompts	closed	MS:774	was not waiting on T6		
+b118	20	minor	P lanes 'ran on'	closed	MS:1888	yes, settled		
+b118	21	minor	who wrote the P1 and P2 briefs	closed	MS:1889-1895	was not waiting on T6		
+b118	22	minor	label list omits not run	closed	MS:989	was not waiting on T6		
+b118	23	minor	RR passage three times	closed	MS:1210, 1428	was not waiting on T6		
+b118	24	minor	400 USD text repeated	closed	MS:11-14, 2137	was not waiting on T6		
+b118	25	minor	unclear pronouns	closed	MS:11-14	was not waiting on T6		
+b118	26	minor	23 corrections	closed	MS:976	was not waiting on T6		
+b118	27	minor	listening protocol cite	closed	MS:1514	was not waiting on T6		
+b118	28	minor	repository test count	closed	MS:384; TR:491	was not waiting on T6		
+b118	29	minor	listening session status	closed	MS:8, 1521	yes, settled		no session held (owner, 2026-12-12)
+b133	J1	major	deviation count stale in both papers	blocked	MS:591; TR:709-713	was not waiting on T6	text edit in the technical report: bring Section 5.2 to 75 items	MS now reaches 75; TR still says 72
+b133	J2	major	P1 cap conditional	closed	MS:1380, 1439	was not waiting on T6		
+b133	J3	medium	stale lane status	closed	MS:56, 1521	yes, settled		runs ended
+b133	J4	medium	'rulings §N' undefined in TR	closed	TR:22	was not waiting on T6		
+b133	J5	medium	three names for one pilot	closed	TR:46, 1422	was not waiting on T6		
+b133	J6	medium	TR 11 lacks the E26 statements	closed	TR:2276	was not waiting on T6		
+b133	J7	medium	E31 B against C label	closed	TR:1627	yes, settled		
+b133	L1	low	which deviations TR cites	closed	TR:713-714	was not waiting on T6		
+b133	L2	low	Rajesh locator	closed	MS:966; TR:1448	was not waiting on T6		
+b133	L3	low	Liu and Tang locators	closed	TR:86-87	was not waiting on T6		
+b133	L4	low	build load pointer	closed	MS:1902	was not waiting on T6		
+b133	L5	low	T1 missing from one list	closed	MS:2043	was not waiting on T6		
+b133	L6	low	one preprint, two names	closed	TR:2364	was not waiting on T6		
+b133	L7	low	TR metric count	closed	TR:2031	was not waiting on T6		
+b133	L8	low	code line ranges	closed	MS:779; TR:1437, 1461	was not waiting on T6		
+b139	F1	major	no reading guide	closed	TR:25	was not waiting on T6		
+b139	F2	major	undefined ids	closed	TR:33	was not waiting on T6		
+b139	F3	major	fallback scoped to RC1 only	closed	TR:478, 1457, 1797	was not waiting on T6		
+b139	F4	major	CI census contradiction	closed	TR:2225	was not waiting on T6		
+b139	F5	major	audit items 24, 25 unlabelled	closed	TR:648	was not waiting on T6		
+b139	F6	minor	Liu and Tang locator	closed	TR:86	was not waiting on T6		
+b139	F7	minor	code line off by two	closed	TR:445	was not waiting on T6		
+b139	F8	minor	'passed 2007 of 2007'	closed	TR:2247	was not waiting on T6		
+b139	F9	minor	6 of 21 count without source	closed	TR:951	was not waiting on T6		
+b139	F10	minor	'Every experiment ran on the pinned build'	closed	TR:644	was not waiting on T6		
+b139	F11	minor	T11 status undated	closed	TR:1773	was not waiting on T6		
+b139	F12	minor	overclaim in the conclusion	closed	TR:2068	was not waiting on T6		
+b139	F13	minor	LM Studio sentence unsourced	closed	TR:864; MS:658	was not waiting on T6		
+b139	F14	minor	ambiguous cell	closed	TR:1056	was not waiting on T6		
+b139	F15	minor	present tense for fixed items	closed	TR:2110, 2115	was not waiting on T6		fix status stated as not reported
+b139	F16	minor	limitation 14 misplaced	closed	TR:1797	was not waiting on T6		
+b139	F17	minor	which is the sixteenth system	closed	TR:64	was not waiting on T6		
+RP-C	R19-10	item	results against each claim and reason	closed	TR:1576-1755	yes, settled		grade record (Tables 7.2a, 7.2b); the literature matrix is unchanged by design
+RP-C	R19-25	item	manuscript slots A-L	closed	MS:987, 1005-1314, 1450, 1521, 1634	yes, settled		
+RP-C	R19-26	item	TR tables with denominator and status	closed	TR:1485-1755	yes, settled		
+RP-C	R19-27	item	songwriter guide rules after lane O and the O4 counts	limitation	docs/lab/songwriter-guide.md:128-147; MS:1521	yes, as a stated limit		lane O part filled; O4 counts will not exist, no session was held
+nonwriter	1	mismatch	E44: 481 calls, not 491	closed	MS:1323; TR:1526	yes, settled		
+nonwriter	2	mismatch	E35: 96 is tools, not cells	closed	MS:1330	yes, settled		
+nonwriter	3	mismatch	E64: format-loss count	closed	MS:1089	yes, settled		
+nonwriter	4	mismatch	results commit replaced	closed	MS:508, 1000	yes, settled		
+nonwriter	5	mismatch	spend gaps, mixed bases	closed	MS:1842-1849	yes, settled		
+nonwriter	6	mismatch	T16 Items column	closed	TR:1505, 1526, 1529	yes, settled		
+nonwriter	7	mismatch	E52 robustness input	closed	TR:1727	yes, settled		
+nonwriter	O1	overclaim	E50 met its falsifier too	closed	MS:1116, 1142, 1186	yes, settled		
+nonwriter	O2	overclaim	E41 coverage	closed	MS:1084	yes, settled		
+nonwriter	W1	wording	'Empty until the runs end'	closed	docs/lab/paper/v2/rp031-report-v2.md:431	yes, settled		sentence absent; section filled
+referee2	1	objection	183 accepted plans and the fresh failures	closed	MS:65, 1548	was not waiting on T6		
+referee2	2	objection	two builds not separated	closed	MS:52, 255, 348, 358, 361, 1545; TR:651	was not waiting on T6		
+referee2	3	objection	18 entries 'met' a criterion; 15 did	closed	MS:63-64, 926	yes, settled		
+referee2	4	objection	reruns 'none yet run'	closed	MS:926, 2126	yes, settled		
+referee2	5	objection	false refusals and crash tests	closed	MS:434, 1608, 2077, 2116, 2130	yes, settled		
+referee2	6	objection	two builds 'strongest result'	closed	MS:1534	was not waiting on T6		
+referee2	7	objection	'minority' of sixteen systems	closed	MS:26, 77	was not waiting on T6		
+referee2	8	objection	Slot D 'move no claim'	closed	MS:1070	yes, settled		
+referee2	9	objection	refused R-1 cell counted twice	closed	MS:161, 1976, 2001	yes, settled		
+referee2	10	objection	arms C and D 'matched on budget'	closed	MS:2062	yes, settled		
+referee2	11	objection	E17 minimum detectable effect	closed	MS:1136	yes, settled		
+referee2	12	objection	E04 against chance	closed	MS:1153	yes, settled		settled by rulings §189
+referee2	13	objection	E41 share counts unchecked relations	closed	MS:1084	yes, settled		
+referee2	14	objection	'typed parameters'	closed	MS:344	was not waiting on T6		
+referee2	15	objection	network use is declared	closed	MS:480	was not waiting on T6		
+referee2	16	objection	'No ablation isolates' the plan	closed	MS:1658, 2068	yes, settled		
+referee2	17	objection	'LLM outputs are recorded'	closed	MS:653, 2070	was not waiting on T6		
+referee2	18	objection	Kulitta not cited	blocked	none	was not waiting on T6	reading Quick and Hudak 2013, then one sentence in related work	not named in MS or TR; the source must be read first (rulings §189)
+referee2	19	objection	no other system, no direct-notes arm, no listener	limitation	MS:95, 1579, 2110	was not waiting on T6		
+referee2	20	objection	U and L counts blank	closed	MS:1798-1811	yes, settled		
+referee2	21	objection	p values suggest confirmation	closed	MS:1110, 1198-1199	was not waiting on T6		rebutted; every p labelled exploratory
+referee2	22	objection	byte identity is a compiler property	closed	MS:50, 1534	was not waiting on T6		rebutted; thesis limited to repeatability
+referee2	E1	earlier	CI as a second toolchain	closed	TR:2220-2226; MS:2240	was not waiting on T6		
+xc13	F1	major	arm A was not one call	closed	MS:1239, 1250	yes, settled		
+xc13	F2	major	score is one check of the key	closed	MS:33, 1308	yes, settled		
+xc13	F3	major	plan step not cost-matched	closed	MS:1261	yes, settled		
+xc13	F4	major	0.48 shift too favourable	closed	MS:1258	yes, settled		
+xc13	F5	minor	Slot I contradicts itself	closed	MS:1254, 1636	yes, settled		
+xc13	F6	minor	C against D rests on few cells	closed	MS:1265	yes, settled		
+xc13	F7	minor	arm R's median not interpreted	closed	MS:1641	yes, settled		
+xc13	F8	minor	passages speak as if no result existed	closed	MS:99, 1563, 2062-2063	yes, settled		
+xc13	F9	minor	'no significance test' beside three tests	closed	MS:1209	yes, settled		
+xc13	F10	minor	direction not in the registration	closed	MS:1230	yes, settled		
+xc13	F11	minor	E57 sentence omits arm R	closed	MS:1275	yes, settled		
+xc13	F12	minor	T4b bias note	closed	docs/lab/paper/v2/rp031-report-v2.md:475	yes, settled		
+xc13	F13	minor	arm R 'is produced in XC-13'	closed	docs/lab/paper/experiments.md:1036	yes, settled		
+xc13	O1	open	relative-major key readings	limitation	MS:1262-1264	yes, as a stated limit		cause stated as not known
+xc25	A1	major	reproduction order out of date	closed	MS:601, 1367, 1397, 2266; TR:2260-2262	was not waiting on T6		
+xc25	A2	major	deviation record stops early	blocked	MS:591, 1983; TR:709-713	was not waiting on T6	text edit in the technical report: bring Section 5.2 to 75 items; manuscript line 1983: '43-72' to '43-75'	MS reaches 75, TR stops at 72, MS 1983 stops at 72
+xc25	A3	major	grade record incomplete	closed	TR:1738-1755	yes, settled		
+xc25	B1	minor	rulings pin	blocked	MS:996; TR:1574	was not waiting on T6	text edit in both papers: pin the rulings file at a commit that holds the highest section cited (257)	same stale pin as b118 1
+xc25	B2	minor	links without review: 10 or 7	closed	MS:1770; TR:2172-2173	was not waiting on T6		
+xc25	B3	minor	'no false-refusal measure'	closed	MS:1740; TR:204, 632	yes, settled		
+xc25	B4	minor	'overlaps MIDI cannot hold'	closed	MS:1546	was not waiting on T6		
+xc25	B5	minor	entries beside paid lines	closed	MS:497	yes, settled		
+xc25	B6	minor	unexplained 6.40 and 1.97 USD	limitation	MS:2009-2013	yes, as a stated limit		stated as unexplained
+xc25	B7	minor	source of Section 7.1 numbers	closed	TR:1481	yes, settled		
+xc25	B8	minor	table range T1-T15	closed	TR:16	was not waiting on T6		
+xc25	B9	minor	REV date	closed	TR:36	was not waiting on T6		
+xc25	B10	minor	what the main text carries	closed	TR:1578-1579	yes, settled		
+xc25	B11	minor	'permanent path will follow'	closed	MS:1000; TR:1573-1574	yes, settled		sentence gone
+xc25	B12	minor	listening session status	closed	MS:8, 1521	yes, settled		
+xc25	B13	minor	claim table built as MG-820	closed	TR:34	was not waiting on T6		
+xc25	B14	minor	E47: 283 of 288 pairs	closed	MS:1141; TR:1528	yes, settled		
+xc25	B15	minor	Section 4.5 hard to follow	closed	MS:603-619	was not waiting on T6		
+xc25	R99	leftover	pre-LLM search has no record of its own	blocked	none	was not waiting on T6	a dated record of the early search, if one exists; otherwise a stated limitation	no such record found
+xc25	R147	leftover	no list per objection for the 106	blocked	none	was not waiting on T6	a list per objection, if one exists; otherwise a stated limitation	only counts per claim exist
+xc25	R149	leftover	two REV-05 edits overwritten	blocked	none	was not waiting on T6	a dated note in the REV-05 record	record only; no effect on the papers
+xc25	REV-13	leftover	reproduction owed	blocked	MS:2036-2037, 2255-2264	no	the Windows recomputation step and the macOS leg (runs, not text)	Linux step done and reviewed; Windows step and macOS leg not started
+xc25	REV18-2.1e	leftover	final audit's older counts	limitation	MS:1726	was not waiting on T6		disclosed
+xc27-ms	M1	major	'paid comparisons are still an empty slot'	closed	MS:114, 136, 987	yes, settled		
+xc27-ms	M2	major	E15's third attempt	closed	MS:1903	yes, settled		
+xc27-ms	M3	major	next study described by its old design	closed	MS:11, 34, 97, 1913-1915, 2137	was not waiting on T6		
+xc27-ms	M4	major	listening 'planned'	closed	MS:8, 163, 1513, 1857, 2091	yes, settled		
+xc27-ms	m1	minor	rulings pin	blocked	MS:996; TR:1574	was not waiting on T6	text edit in both papers: pin the rulings file at a commit that holds the highest section cited (257)	same stale pin as b118 1
+xc27-ms	m2	minor	arm R 'is to be produced'	closed	MS:1395	yes, settled		
+xc27-ms	m3	minor	E32 rerun 'planned'	closed	MS:1195	yes, settled		
+xc27-ms	m4	minor	missing blank line	closed	MS:1233	was not waiting on T6		
+xc27-ms	m5	minor	arm comparisons without a label	closed	MS:1250, 1257, 1270	yes, settled		
+xc27-ms	m6	minor	'is reported' for estimates not computed	closed	MS:1415	yes, settled		
+xc27-ms	m7	minor	P3 'on key 3'	closed	MS:1443	was not waiting on T6		
+xc27-ms	m8	minor	'the same evening'	closed	MS:511	was not waiting on T6		
+xc27-ms	m9	minor	35 entries 'with a result'	closed	MS:2244	yes, settled		
+xc27-ms	m10	minor	sealed prompts described as still to run	closed	MS:2165	was not waiting on T6		
+xc27-ms	m11	minor	spend gap in two parts	closed	MS:2009-2010	yes, settled		
+xc27-ms	m12	minor	words without a definition	closed	MS:249, 358, 494, 1345, 1368	was not waiting on T6		
+xc27-ms	m13	minor	README label table	closed	docs/lab/paper/README.md:35	was not waiting on T6		
+xc27-ms	N1	note	README: every paragraph labelled	closed	docs/lab/paper/README.md:26	was not waiting on T6		rule softened to 'where its absence could mislead'
+xc27-ms	N2	note	no conclusion section	closed	MS:1530-1535	was not waiting on T6		kept by decision (rulings §209)
+xc27-ms	N3	note	Slot K: six estimates not computed	closed	MS:1415, 1481-1486	yes, settled		computed on 2026-12-13
+xc27-tr	1	major	listening 'planned'	closed	TR:7	yes, settled		
+xc27-tr	2	major	'every RC1 result was traced'	closed	TR:2256	yes, settled		
+xc27-tr	3	major	theme recurrence 0 or unknown	closed	TR:1850	was not waiting on T6		
+xc27-tr	m1	minor	T16 Items: E44, E48	closed	TR:1526, 1529	yes, settled		
+xc27-tr	m2	minor	semicolon breaks a sentence	closed	TR:1489	was not waiting on T6		
+xc27-tr	m3	minor	Section 9.2a in the guide	closed	TR:26-27, 1797	was not waiting on T6		
+xc27-tr	m4	minor	'three of those five'	closed	TR:649	was not waiting on T6		
+xc27-tr	m5	minor	'entry point is pending'	closed	TR:664	was not waiting on T6		
+xc27-tr	m6	minor	where later deviations are cited	closed	TR:713	was not waiting on T6		
+xc27-tr	m7	minor	undefined abbreviations	closed	TR:48	was not waiting on T6		
+xc27-tr	m8	minor	order in one long bracket	closed	TR:2261	was not waiting on T6		
+xc27-tr	m9	minor	'unmeasured' or 'open'	closed	TR:114	was not waiting on T6		
+xc27-tr	P1	minor	MS listening lines	closed	MS:9, 1857, 2040	yes, settled		
+xc27-tr	P2	minor	MS empty-slot lines	closed	MS:114, 136, 986-987	yes, settled		
+ledger	i11122/c514	finding	one register, re-checked by a non-writer, slot screen	closed	this file	yes, settled		no unfilled slot marker in MS or TR; the checker wrote neither paper
+ledger	i10423	finding	line reviews applied (rulings pin, items 51-52, counts)	blocked	MS:996, 1378-1379; TR:709-713, 1574	was not waiting on T6	text edit in both papers: pin the rulings file at a commit that holds the highest section cited (257); text edit in the technical report: bring Section 5.2 to 75 items	items 51-52 closed; the pin and the TR count are stale again
+ledger	R-IDEA-8041	finding	package manifest lists 109 files with sidecars	closed	docs/lab/research-review-audit/paper-package-manifest.md:41-44, 55-163	was not waiting on T6		109 rows, 25 sidecars; no package built, so no package hashes exist
+ledger	R-IDEA-8001#e5	finding	weak C01 reasons still unnarrowed in the manuscript	closed	MS:82-83, 326, 1566-1580, 1650-1656	was not waiting on T6		C01 reasons checked: none unnarrowed
+ledger	R-IDEA-8063#e5	finding	registered question not answered here	closed	MS:90-98	was not waiting on T6		
+ledger	i7300.r1	finding	censored rows mapped to class 4 or 6	closed	docs/lab/paper/v2/how-to-read-the-rc1-reports.md:76-78, 177-178; docs/lab/paper/v2/rc1-methods-draft.md:273-274; docs/lab/paper/v2/rc1-limitations-draft.md:161-162	was not waiting on T6		the discussion-rules file (221) gives no class; MS and TR use 'censored' without class numbers
