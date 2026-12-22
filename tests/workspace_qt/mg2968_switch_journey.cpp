@@ -28,6 +28,7 @@
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/history_search.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/revision_restore.h"
@@ -129,7 +130,7 @@ mg::Status plantedWritingSwitch(WorkspaceService& svc, const std::string& branch
     r.branch = branch;
     r.baseToken = head->token.str();
     mg::Composition score = head->envelope.score;
-    score.metadata["view"] = branch;
+    score.title += " (" + branch + " view)";
     auto env = envelopeFromScore(std::move(score));
     if (!env.ok()) return env.error();
     r.proposed = std::move(env).take();
@@ -286,12 +287,13 @@ int journey(const QString& root) {
             auto index = HistoryIndex::build(svc);
             CHECK(index.ok());
             HistoryQuery q;
+            q.decision = DecisionKind::Restore;
             q.branch = kAlt;
             auto page = index->query(q);
             CHECK(page.ok());
             const auto it = std::find_if(page->entries.begin(), page->entries.end(),
                                          [&](const HistoryEntry& e) { return e.revision.str() == restoreRevision; });
-            CHECK(it != page->entries.end() && it->operation == "restore");
+            CHECK(it != page->entries.end());
             q.branch = "main";
             auto onMain = index->query(q);
             CHECK(onMain.ok());
@@ -302,7 +304,7 @@ int journey(const QString& root) {
         std::string promotedBranch;
         {
             const auto base = svc.snapshot("main").value();
-            auto saved = saveCandidate(svc, base, "candidate/bass", envelopeFromScore(nudged(base.envelope.score, 1, 6, 33)).value(), "bass",
+            auto saved = saveCandidate(svc, base, "bass-idea", envelopeFromScore(nudged(base.envelope.score, 1, 6, 33)).value(), "bass",
                                        "darker bass", "note 6", ProviderRef{"local-qwen", "qwen3"});
             CHECK(saved.ok());
             const Counts pre = counts(o.value()).take();
