@@ -36,6 +36,10 @@
 
 - [x] CHK012 - Is predecessor MG-3046 and the absence of CLI/MCP emitters recorded? [Dependency, Spec §Assumptions]
 
+## Additional Coverage
+
+- [ ] CHK013 - Is it specified that the inverted search uses the same minimum as the direct search? [Consistency, Spec §Clarifications]
+
 ## Notes
 
 - `/speckit-implement` reads checklist state but does not change markers.
