@@ -23,7 +23,8 @@ the fingerprint)
 **Storage**: unchanged (prompt_history table, migration 0008); no new field
 **Testing**: new program `history_erase_check` (tests/core_standalone/) registered in tests/privacy_provider.cmake as
 `backlog.cap_0012.ac01_history_erase_beyond_ascii`; the existing `core.composer_history` (tests/composer.cmake:33) and
-`test_prompt_history_sqlite` (tests/composer.cmake:46) must still pass unchanged
+`test_prompt_history_sqlite` (tests/composer.cmake:46) and `test_prompt_history_panel` (tests/composer.cmake:49, whose
+search now uses the wider rule) must still pass unchanged
 **Target Platform**: Windows x64 of record; Linux/macOS dev builds
 **Project Type**: desktop app with a Qt-free core
 **Performance Goals**: preview and erase over 5000 entries each under 2 s on MemoryWorkspaceStore (SC-005)

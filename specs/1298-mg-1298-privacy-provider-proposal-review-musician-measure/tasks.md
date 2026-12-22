@@ -2,7 +2,7 @@
 
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/history-erase.md
 
-**Test regex (targeted run)**: `^(backlog\.cap_0012\.ac01_history_erase_beyond_ascii|core\.composer_history|core\.text_fold|test_prompt_history_sqlite)$`
+**Test regex (targeted run)**: `^(backlog\.cap_0012\.ac01_history_erase_beyond_ascii|core\.composer_history|core\.text_fold|test_prompt_history_sqlite|test_prompt_history_panel)$` (the panel test runs because the panel's search now uses the wider rule; QT_QPA_PLATFORM=offscreen)
 
 Planted workspaces only; no provider is contacted.
 
@@ -29,7 +29,7 @@ Planted workspaces only; no provider is contacted.
 
 - [ ] T007 [US2] `previewPromptErase` in src/composer/prompt_history.cpp: one read; query "1..200 bytes, valid UTF-8, no control characters, at least one letter or digit" (else `composer.history.query`); readable live matches newest first; `excerpt` = first 80 characters of the description cut between letters (`text::cutBetweenLetters`); `duplicateOf` = seq of the oldest entry with byte-identical `briefJson`; `unreadable` = live entries whose brief does not parse; `fingerprint` = SHA-256 hex of the ascending matched seqs joined by ","
 - [ ] T008 [US2] `eraseMatchingPrompts` in src/composer/prompt_history.cpp: person only (`composer.history.not_permitted`), read-only refused, one write transaction that recomputes the matches from `promptHistory()`, refuses `composer.history.empty` (0 matches) and `composer.history.stale` (fingerprint differs), calls `StoreTransaction::erasePrompt` for each seq and commits once; returns the notice of contracts/history-erase.md with the count
-- [ ] T009 [US2] Erase cases in tests/core_standalone/history_erase_check.cpp: preview lists 4 Zoë matches with one duplicate mark and the unreadable entry; erase leaves 4 dated markers; a new search finds 0; no stored promptText/briefJson contains the word in any case (SC-002); a match recorded after the preview gives `composer.history.stale` with nothing erased; agent, read-only, empty and letterless queries refused with nothing written; 5000-entry preview and erase each under 2 s (SC-005)
+- [ ] T009 [US2] Erase cases in tests/core_standalone/history_erase_check.cpp: preview lists 4 Zoë matches with one duplicate mark and the unreadable entry; erase leaves 4 dated markers; a new search finds 0; no stored promptText/briefJson contains the word in any case (SC-002); a match recorded after the preview gives `composer.history.stale` with nothing erased; agent, read-only, empty and letterless queries refused with nothing written; 5000-entry preview and erase each under 2 s (SC-005); the check builds no provider object, so nothing can be sent (FR-006)
 
 ## Phase 5: User Story 3 - music untouched (P1)
 

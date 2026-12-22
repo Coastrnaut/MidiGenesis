@@ -135,7 +135,7 @@ workspace record other than the history entries before and after the erase; the 
   normalization); the preview cannot show what it did not match, so the notice names this limit.
 - A read-only workspace refuses the erase; nothing is written.
 - More than 5000 matches cannot happen (the history holds at most 5000 entries).
-- A preview that matched 0 entries cannot be erased (refused; nothing to erase).
+- A preview that matched 0 entries cannot be erased (refused with `composer.history.empty`; nothing to erase).
 - Older workspaces (written before this feature) are searched and erased with the same rules; nothing new is stored, so
   there is no migration.
 
