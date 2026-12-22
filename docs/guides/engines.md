@@ -1079,7 +1079,10 @@ The prompt compiler also reads a stated tempo (MG-064, widened 2026-12-03 after 
   midpoint (MG-2550).
 - A number without a unit or tempo word is never a tempo ("808", "1990s", "track 12", "Opus 120"), nor is a number that
   continues a longer one ("1200 bpm") or a metre after "tempo" ("tempo 12/8").
-- Tempo words such as "slow", "fast" or "upbeat" are not read: there is no word-to-BPM mapping. Genre words such as
+- Tempo words (MG-2603) are read by `generate --prompt` when no tempo is stated: a slow word (slow, slowly, laid-back,
+  largo, adagio) takes the low end of the chosen preset's tempo band, a fast word (fast, quick, uptempo, upbeat,
+  allegro, presto) the high end and a moderate word (moderate, mid-tempo, moderato, andante) the default; a stated tempo
+  wins and the unused word is announced. Other readers of the prompt do not read tempo words. Genre words such as
   "downtempo" choose a preset, and that preset's default tempo is announced.
 - When different tempi are stated the first is used and the conflict is reported. A tempo outside 40-200 BPM is
   clamped and the line says so.
