@@ -18,8 +18,8 @@ No field holds the matched text. One hit per (file, line, kind).
 | files | integer | regular files plus zip entries read |
 | hits | integer | number of Hit rows |
 | by_kind | object | count per kind, all four keys present |
-| account_name | string | `checked` or `unavailable` (never the name) |
-| computer_name | string | `checked` or `unavailable` |
+| account_name | string | `checked`, `short` or `unavailable` (never the name) |
+| computer_name | string | `checked`, `short` or `unavailable` |
 | personal_list | integer | number of entries used (0 when no list) |
 | findings | list of Hit | sorted by file, line, kind |
 

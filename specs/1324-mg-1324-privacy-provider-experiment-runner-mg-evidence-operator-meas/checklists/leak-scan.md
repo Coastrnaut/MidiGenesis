@@ -11,46 +11,46 @@ behaviour and the operator boundary
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all four leak kinds named in AC-1 (keys, request ids, absolute paths, personal strings) each given a requirement of its own? [Completeness, Spec §FR-002..FR-005]
-- [ ] CHK002 Is the source of the account and computer names specified, including what happens when the system cannot report them? [Completeness, Spec §FR-005, Assumptions]
-- [ ] CHK003 Are the requirements for archives (stored zip entries, compressed files) specified rather than left to the implementer? [Completeness, Spec §FR-010]
-- [ ] CHK004 Is the planted fault of AC-1 ("scanning only for API key patterns") tied to a measurable outcome? [Completeness, Spec §SC-002]
+- [x] CHK001 Are all four leak kinds named in AC-1 (keys, request ids, absolute paths, personal strings) each given a requirement of its own? [Completeness, Spec §FR-002..FR-005]
+- [x] CHK002 Is the source of the account and computer names specified, including what happens when the system cannot report them? [Completeness, Spec §FR-005, Assumptions]
+- [x] CHK003 Are the requirements for archives (stored zip entries, compressed files) specified rather than left to the implementer? [Completeness, Spec §FR-010]
+- [x] CHK004 Is the planted fault of AC-1 ("scanning only for API key patterns") tied to a measurable outcome? [Completeness, Spec §SC-002]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "request id" defined by concrete forms (prefixes, minimum length, field and header names)? [Clarity, Spec §FR-003]
-- [ ] CHK006 Is "absolute path" defined so URLs and relative paths are clearly excluded? [Clarity, Spec §FR-004, Edge Cases]
-- [ ] CHK007 Is the option-name form of the key rule (a field named like a key with a value) bounded so that hex digests, booleans, numbers, null and empty values are not flagged? [Clarity, Gap]
-- [ ] CHK008 Is the whole-word, case-insensitive, minimum-length rule for personal names stated? [Clarity, Spec §FR-005, Edge Cases]
+- [x] CHK005 Is "request id" defined by concrete forms (prefixes, minimum length, field and header names)? [Clarity, Spec §FR-003]
+- [x] CHK006 Is "absolute path" defined so URLs and relative paths are clearly excluded? [Clarity, Spec §FR-004, Edge Cases]
+- [x] CHK007 Is the option-name form of the key rule (a field named like a key with a value) bounded so that hex digests, booleans, numbers, null and empty values are not flagged? [Clarity, Gap]
+- [x] CHK008 Is the whole-word, case-insensitive, minimum-length rule for personal names stated? [Clarity, Spec §FR-005, Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the key definition stated as the same rule as the runner's existing command-line guard, so the two cannot disagree? [Consistency, Spec §FR-002, Assumptions]
-- [ ] CHK010 Do the exit codes in the spec agree with the contract's exit table (0, 5, 2, 7)? [Consistency, Spec §FR-007, contracts/record-scan.md]
-- [ ] CHK011 Are the clarifications (no allow-list, `.git` refused, zip entries) reflected in the requirements and edge cases without contradiction? [Consistency, Spec §Clarifications]
+- [x] CHK009 Is the key definition stated as the same rule as the runner's existing command-line guard, so the two cannot disagree? [Consistency, Spec §FR-002, Assumptions]
+- [x] CHK010 Do the exit codes in the spec agree with the contract's exit table (0, 5, 2, 7)? [Consistency, Spec §FR-007, contracts/record-scan.md]
+- [x] CHK011 Are the clarifications (no allow-list, `.git` refused, zip entries) reflected in the requirements and edge cases without contradiction? [Consistency, Spec §Clarifications]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Is each acceptance scenario of User Story 1 stated with the exact report line format? [Measurability, Spec §US1]
-- [ ] CHK013 Is "no matched text in output" measurable (0 matched strings across text and JSON outputs)? [Measurability, Spec §SC-003]
-- [ ] CHK014 Is the read-only property measurable (file hashes before and after)? [Measurability, Spec §SC-004]
+- [x] CHK012 Is each acceptance scenario of User Story 1 stated with the exact report line format? [Measurability, Spec §US1]
+- [x] CHK013 Is "no matched text in output" measurable (0 matched strings across text and JSON outputs)? [Measurability, Spec §SC-003]
+- [x] CHK014 Is the read-only property measurable (file hashes before and after)? [Measurability, Spec §SC-004]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK015 Are failure scenarios (missing record, unreadable entry, empty folder, missing personal list) each given a defined outcome that is never a pass? [Coverage, Spec §US2, FR-007]
-- [ ] CHK016 Are multiple hits on one line and hits inside binary files addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK017 Is the behaviour for a very short account name (under 3 characters) specified? [Edge Case, Spec §Edge Cases]
+- [x] CHK015 Are failure scenarios (missing record, unreadable entry, empty folder, missing personal list) each given a defined outcome that is never a pass? [Coverage, Spec §US2, FR-007]
+- [x] CHK016 Are multiple hits on one line and hits inside binary files addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK017 Is the behaviour for a very short account name (under 3 characters) specified? [Edge Case, Spec §Edge Cases]
 
 ## Non-Functional Requirements
 
-- [ ] CHK018 Is a performance target given for a realistic record size? [Non-Functional, Spec §SC-005]
-- [ ] CHK019 Are "no write, no program start, no network" stated as requirements, not only as assumptions? [Security, Spec §FR-008]
-- [ ] CHK020 Is it specified that the personal list and the system names are never printed or written? [Privacy, Spec §Edge Cases, data-model.md]
+- [x] CHK018 Is a performance target given for a realistic record size? [Non-Functional, Spec §SC-005]
+- [x] CHK019 Are "no write, no program start, no network" stated as requirements, not only as assumptions? [Security, Spec §FR-008]
+- [x] CHK020 Is it specified that the personal list and the system names are never printed or written? [Privacy, Spec §Edge Cases, data-model.md]
 
 ## Dependencies, Assumptions and Boundary
 
-- [ ] CHK021 Is the operator boundary explicit: which part only the operator runs (real MidiGenesis-out records, the copy) and that agents use planted folders only? [Boundary, Spec §Operator boundary]
-- [ ] CHK022 Is it stated that a pass cannot be produced by suppressing hits (no allow-list, no option that disables a check)? [Assumption, Spec §FR-010, contracts/record-scan.md]
+- [x] CHK021 Is the operator boundary explicit: which part only the operator runs (real MidiGenesis-out records, the copy) and that agents use planted folders only? [Boundary, Spec §Operator boundary]
+- [x] CHK022 Is it stated that a pass cannot be produced by suppressing hits (no allow-list, no option that disables a check)? [Assumption, Spec §FR-010, contracts/record-scan.md]
 
 ## Notes
 

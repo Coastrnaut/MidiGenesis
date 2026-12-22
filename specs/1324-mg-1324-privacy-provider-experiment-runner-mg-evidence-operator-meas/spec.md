@@ -97,7 +97,8 @@ the nested leak and refuses on the unreadable entry.
 - Relative paths (`out/experiments/E-12/run-3/song.mid`) are allowed; only absolute paths are hits.
 - A URL (`https://api.anthropic.com/v1/messages`) is not an absolute path; only file-system paths are.
 - The account name is matched as a whole word, case-insensitive, and only when it is at least 3 characters long, so a
-  short account name does not flag ordinary words.
+  short account name does not flag ordinary words; a shorter name is not checked and the summary says `account name:
+  short` (the same for the computer name).
 - The personal list file holds one string per line; blank lines and lines starting with `#` are ignored; it is never
   written into the report or the record.
 - A personal-list file that is missing when named is an input error, not an empty list.
@@ -115,7 +116,9 @@ the nested leak and refuses on the unreadable entry.
 - **FR-001**: The experiment runner MUST offer one read-only scan command that takes a record file or a run folder and
   checks every regular file under it for the four leak kinds: `key`, `request_id`, `absolute_path`, `personal`.
 - **FR-002**: The `key` kind MUST use the existing secret-like rule of the runner's command-line guard (same patterns,
-  same hex-digest exception), applied to file text.
+  same hex-digest exception), applied to file text. Its option-name form becomes: a field or `name=`/`name:` whose name ends in key, token,
+  password or secret, followed by a string value of at least 8 characters that is not a 40- or 64-character lower-case
+  hex digest; booleans, numbers, null, empty strings and digests are not hits.
 - **FR-003**: The `request_id` kind MUST match provider request ids: `req_` followed by at least 16 letters or digits,
   `msg_` followed by at least 16 letters or digits, and the value of a `request-id`, `x-request-id` or `request_id`
   field or header.
@@ -125,8 +128,8 @@ the nested leak and refuses on the unreadable entry.
 - **FR-005**: The `personal` kind MUST match the operator's account name and the computer name (both from the operating
   system, whole word, case-insensitive, at least 3 characters), any e-mail address, and every entry of an optional personal list file named
   on the command line.
-- **FR-006**: Each hit MUST be reported as one line `<relative file>:<line>: <kind>`; the matched text MUST NOT appear in
-  any output.
+- **FR-006**: Each hit MUST be reported as one line `<relative file>:<line>: <kind>`; the matched text, the account
+  and computer names and the personal list entries MUST NOT appear in any output.
 - **FR-007**: The command MUST exit 0 with a summary line (`files` checked, `0 hits`) only when every file was read and
   no hit was found; it MUST exit 5 when any hit is found, 2 on a usage error, and 7 when an input (the record, an entry
   under it, or the personal list file) is missing or unreadable, or when the folder holds no regular file.

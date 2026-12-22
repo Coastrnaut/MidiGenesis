@@ -43,7 +43,7 @@ the exit code (5) is what says "hits", so a script reads both. Exit 2 and 7 are 
 
 | Kind | Matches | Never matches |
 |------|---------|---------------|
-| key | secret-like rule (secret.h) on text; `...key/token/password/secret` JSON key or `name=`/`name:` with a value | 40/64 lower-case hex digests |
+| key | secret-like rule (secret.h) on text; `...key/token/password/secret` field or `name=`/`name:` with a string value of 8+ characters | 40/64 lower-case hex digests; booleans, numbers, null, empty or short values |
 | request_id | `req_`/`msg_` + 16 or more letters/digits; value of `request-id`, `x-request-id`, `request_id` | cell ids, run ids |
 | absolute_path | `X:\`, `X:/`, `\\host\`, `/home/`, `/Users/`, `/root/`, `/mnt/x/`, `/x/` + path part | URLs, relative paths |
 | personal | account name, computer name (whole word, case-insensitive, >= 3 chars), e-mail, personal-list entries | substrings inside longer words |
