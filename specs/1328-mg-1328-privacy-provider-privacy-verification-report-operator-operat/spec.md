@@ -26,7 +26,8 @@ approvals.
   `result.outcome` (`minimal`, `not_minimal`, `minimal_for_measured`) and the command exits 0; usage and file errors keep
   the existing codes.
 - Q: How does the operator give an account e-mail or user name without putting it in the shell history? → A: In an
-  optional context file (`--context-file`, JSON with `account_email` and `user_name`, each at most 320 bytes); values
+  optional context file (`--context-file`, JSON with `account_email` and `user_name`, each at most 320 bytes, and
+  `personal_terms`, at most 64 strings of at most 320 bytes); values
   are used in memory only and never echoed, stored or logged.
 - Q: Which sharing does the report assume for the recorded requests? → A: "Nothing shared" by default (MG-179 default);
   the operator may pass `--shared title`, `--shared track_names` or both for the whole file, and the report states it.
@@ -123,7 +124,7 @@ surplus track name it says "minimal", and the check must detect the mismatch and
 ### Functional Requirements
 
 - **FR-001**: The report MUST build the song's personal-field inventory: title, each track name, each metadata value,
-  each listed personal term of the policy, and any account e-mail or user name the operator passes, each with its kind
+  each personal term the operator lists, and any account e-mail or user name the operator passes, each with its kind
   and position.
 - **FR-002**: For each personal field the report MUST decide "needed" from the sharing the request was made under
   (title only when the title was shared; track names only when track names were shared; metadata, personal terms,
@@ -164,10 +165,11 @@ surplus track name it says "minimal", and the check must detect the mismatch and
 - **SC-002**: The planted measuring rule that misses one surplus field is detected in 100% of runs.
 - **SC-003**: The report output contains 0 personal values from the planted inventory (searched for every value).
 - **SC-004**: The report runs with 0 outbound connections and leaves the song and the audit file byte-identical.
+- **SC-005**: An audit of 10,000 cloud records with 20 personal fields is reported in under 5 seconds.
 
 ## Traceability
 
-- AC-1 → User Story 1, FR-001..FR-008, FR-010, SC-001, SC-003, SC-004. Plant → User Story 2, FR-009, SC-002.
+- AC-1 → User Story 1, FR-001..FR-008, FR-010, SC-001, SC-003, SC-004, SC-005. Plant → User Story 2, FR-009, SC-002.
 
 ## Assumptions
 

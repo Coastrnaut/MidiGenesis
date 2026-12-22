@@ -10,7 +10,9 @@ midigenesis_studio_core studio privacy payload-report --input SONG --audit AUDIT
 Params (request form): `audit` (string 1..4096, required), `shared` (array of "title" | "track_names", unique),
 `context_file` (string 1..4096).
 
-Context file: `{"account_email": "...", "user_name": "..."}`; both optional; each <= 320 bytes; other keys refused.
+Context file: `{"account_email": "...", "user_name": "...", "personal_terms": ["..."]}`; all optional; each string
+<= 320 bytes; at most 64 personal terms; other keys refused. The terms become `PrivacyPolicy.personalTerms` of the
+inventory (kind personal_term).
 
 Result (`--json`, `result`):
 
