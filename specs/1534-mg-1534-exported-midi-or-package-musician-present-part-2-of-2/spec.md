@@ -13,6 +13,22 @@ different lines than the CLI). AC-3: the export report lists every written track
 written file, not from the song (test `backlog.cap_0179.ac03_report_reads_back_written_file`; fail: the report copies program
 and tempo from the song, so a writer bug is hidden). Exported MIDI bytes stay unchanged.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous spec-ahead run, no owner question).
+
+- Q: Is `written_tracks` always written, or only behind an option? → A: Always, in every bundle's `export_report.json`; the report
+  is regenerated per export and no stored project or song changes. The MIDI files keep their bytes.
+- Q: Which written files are read back? → A: Every MIDI file the bundle writes: `full_composition.mid` and each `tracks/*.mid`,
+  in written order; the score and audio files are not MIDI and are not listed.
+- Q: Where does the studio show the rewrite lines? → A: In the export's status tool tip (the MG-1533 export report view), after
+  the existing lines; the status text gains one count `; N rewrite line(s)` only when N > 0, so a clean export's message is
+  unchanged.
+- Q: Which program is listed when a track has several program changes? → A: The first one in the track, plus the count of
+  program changes, so a later change is visible without listing all of them.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The studio tells me the same rewrites as the command line (Priority: P1)
@@ -72,13 +88,13 @@ for those tracks while the song says otherwise, and a test that compares the rep
 
 ### Functional Requirements
 
-- **FR-001**: The studio's planned MIDI export MUST show, after its success message, the exact report lines the CLI's planned
+- **FR-001**: The studio's planned MIDI export MUST show, in its export report view (status tool tip) after the existing lines, the exact report lines the CLI's planned
   export prints to stderr for each written file, in file order.
 - **FR-002**: The studio's production MIDI export MUST show the exact report lines `midigenesis midi-export` prints for the same
   song file.
 - **FR-003**: The lines MUST come from one shared formatter used by both the CLI and the studio, so they cannot drift.
 - **FR-004**: The bundle's `export_report.json` MUST gain a `written_tracks` list with one entry per written MIDI file (target
-  name) and, inside it, one entry per track read back from that file's bytes: index, name, channel, program (or null), note count.
+  name) and, inside it, one entry per track read back from that file's bytes: index, name, channel, first program (or null), program change count, note count.
 - **FR-005**: Each file entry MUST hold the first tempo (beats per minute, or null) and the number of tempo events, read back from
   the written bytes.
 - **FR-006**: The read-back MUST use the written bytes only; no value in `written_tracks` may be taken from the song.
@@ -91,7 +107,7 @@ for those tracks while the song says otherwise, and a test that compares the rep
 
 ### Key Entities
 
-- **Written track entry**: index, name, channel, program or null, note count; read from one file.
+- **Written track entry**: index, name, channel, first program or null, program change count, note count; read from one file.
 - **Written file entry**: target name, first tempo or null, tempo event count, tracks or readback error.
 
 ## Success Criteria *(mandatory)*
