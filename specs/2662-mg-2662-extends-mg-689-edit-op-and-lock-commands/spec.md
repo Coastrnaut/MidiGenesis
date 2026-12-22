@@ -8,6 +8,13 @@
 
 **Input**: User description: "MG-2662 extends the passed MG-689 (`studio edit apply`, `studio lock add|remove|list`). AC-1 both routes reject the same invalid example without state change; schema file equality does not test validation execution. AC-2 only the target id changes, an old sibling stays intact and a stale base is rejected; the alternative full-score replacement path is separate. AC-3 dry-run and hashes do not prove exact targeted deletion. AC-4 the normal fixture checks precisely changed ids; lock-name, stale-base, golden and named-run observations extend that oracle. Locks must still refuse."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: What counts as "the same refusal class" on the two routes, given they report different error codes? → A: A fixed mapping per example: pitch out of range (CLI `studio.validation.ops`, studio path `pianoroll.edit_out_of_range`), unknown note (CLI `studio.validation.ops` naming the id, studio path `pianoroll.note_missing`), locked track (CLI `ws.service.locked` exit 7 naming the track, studio path `pianoroll.track_locked` or a bridge commit refused with `ws.service.locked`). Recommended default, autonomous run.
+- Q: How is "no state change" measured on the studio path? → A: The working score is unchanged after the refused edit and the workspace head (revision id and content hash) is unchanged, so no version is created; on the CLI copy the store's full state is unchanged (MG-689's state comparison). Recommended default.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The CLI and the studio refuse the same bad edit the same way (Priority: P1)
@@ -63,7 +70,7 @@ AC-3 and AC-4 are already met by MG-689's checks; this feature names the tests t
 
 ### Functional Requirements
 
-- **FR-001**: A check MUST apply each invalid example of a fixed set (pitch out of range by transpose, unknown note id, note on a locked track) through both the CLI and the studio piano-roll edit path on identical copies, and MUST fail unless both refuse, both copies' stored state is unchanged, and the refusal class matches (range, not found, locked).
+- **FR-001**: A check MUST apply each invalid example of a fixed set (pitch out of range by transpose, unknown note id, note on a locked track) through both the CLI and the studio piano-roll edit path on identical copies, and MUST fail unless both refuse, both copies' stored state is unchanged (CLI: full store state; studio path: working score, head revision id and content hash), and the refusal codes match the fixed mapping in Clarifications (range, not found, locked).
 - **FR-002**: A check MUST run the CLI on schema-breaking op files and require refusal by running validation with nothing written.
 - **FR-003**: A check MUST seed look-alike notes and require that `remove` and `modify` by id change exactly the target id, leaving the sibling's id and content unchanged.
 - **FR-004**: A check MUST require that a targeted edit keeps all untouched note ids and content, track ids and order, and sections, and records a manual-edit version.
