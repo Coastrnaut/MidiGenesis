@@ -136,8 +136,10 @@ versions 3 and 5, and differ from version 7's.
 
 - **FR-001**: Every history search result MUST name the branch its version was recorded on and every merge, in order,
   that carried it into another branch (merge version number and target branch); a merge carries a version when the
-  version is reachable from the merge's second or later parent and not from its first parent.
-- **FR-002**: A song MUST carry a label: "Original", or "Restored copy of backup <id>, made <time>" when it was restored.
+  version is reachable from the merge's second or later parent and not from its first parent. A branch that is
+  archived, or that was removed by history cleanup, is still named and marked as such.
+- **FR-002**: A song MUST carry a label: "Original", or "Restored copy of backup <id>, made <time>" when it was restored,
+  with ", from a restored copy" appended when the restored backup was itself taken from a restored copy.
 - **FR-003**: Comparing the histories of a restored copy and its original MUST list the shared versions and the versions
   only in each, and MUST refuse songs with different song ids.
 - **FR-004**: A merge report MUST name every candidate base (ordered by version number) and, for each, both sides'

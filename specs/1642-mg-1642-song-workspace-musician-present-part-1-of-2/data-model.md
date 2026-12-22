@@ -2,6 +2,8 @@
 
 - `struct MergeLink { std::uint64_t sequence; BranchId targetBranch; bool operator==(const MergeLink&) const = default; }`;
   `HistoryEntry::mergedVia` : `std::vector<MergeLink>`, ascending sequence, empty for versions never merged.
+  Archived or removed state of a named branch is read from the index's branch list (`HistoryIndex::branches`); a
+  branch id with no record there is reported as removed.
 - `enum class SongOrigin { Original, Restored }`; `struct SongLabel { SongOrigin origin; std::string backupId; UtcTime
   backupCreatedAt; bool fromRestoredCopy = false; std::string text; }` (`text` "Original" or "Restored copy of backup
   <id>, made <time>").
