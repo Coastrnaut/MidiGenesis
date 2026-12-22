@@ -14,6 +14,22 @@ one can."
 **Builds on**: MG-1057 (repair of a finding refused inside protected scope, pass: codes repair.locked and
 repair.outside_scope). Source CX012-0043.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: recommended documented defaults under the owner's standing instruction (decisions 311 and
+323). The permission rule (FR-003) is a reversible lead default, the conservative choice: a role may repair only when
+its contract already lets it propose changes.
+
+- Q: What does the refusal carry? → A: status refused, code `repair.not_permitted`, a message naming the role, the
+  original song hash, and no repaired copy, no diff and no scope change (there is nothing the role could change to be
+  allowed).
+- Q: Does the before/after audition of a finding (MG-3779) also check the requester? → A: No; the audition is the
+  person's and stays unchanged.
+- Q: Which roles may repair? → A: The known roles whose contract says they propose changes; analysts, the critic and
+  the reviewer may not. The list is not copied: it is read from the role contracts, so it follows them.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A role that may not change music cannot repair it (Priority: P1)
@@ -58,6 +74,7 @@ or repair.locked / repair.outside_scope for the protected cases). Planted: a che
 
 - A request with no role named is the person's: allowed, as today (old route unchanged).
 - A role id that is not one of the known roles: refused with the permission code.
+- The finding audition (MG-3779) is the person's and is not checked.
 - The repaired copy is never committed by this check; committing stays the caller's choice.
 
 ## Requirements *(mandatory)*
