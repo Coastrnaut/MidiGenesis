@@ -204768,9 +204768,309 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3843",
+      "name": "Generation specialists' requests carry their role label",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-833"
+      ],
+      "slug": "mg-3843-specialist-requests-role-label",
+      "spec_path": "specs/3843-mg-3843-specialist-requests-role-label",
+      "scope": "The form, melody, bass, rhythm and orchestrator specialists send provider requests with an empty MG-833 role label. Fill the label so records and summaries can name the role",
+      "acceptance": "AC-1: each specialist's mock request carries its role label; records and the role summary find the request by label; a planted empty label is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T23:43:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (finding, 2026-12-21): found while building Wave 1 groups; a new id because it changes behaviour of passed features."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3844",
+      "name": "Theme recurrence respects the theme track's entry energy",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2964"
+      ],
+      "slug": "mg-3844-theme-respects-entry-energy",
+      "spec_path": "specs/3844-mg-3844-theme-respects-entry-energy",
+      "scope": "The theme recurrence in song.cpp plays the theme on the theme track below that track's minimum energy (19 sections in 17 profiles), against the genre profile's entry rule. Make it respect the threshold; default songs change and each change is listed",
+      "acceptance": "AC-1: no default song plays the theme track below its entry energy; every changed default song and golden is listed with its new hash; a planted early theme is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T23:44:55+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (finding, 2026-12-21): found while building Wave 1 groups; a new id because it changes behaviour of passed features."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3845",
+      "name": "Theme fragment search needs a longer minimum fragment",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3046"
+      ],
+      "slug": "mg-3845-theme-fragment-minimum-length",
+      "spec_path": "specs/3845-mg-3845-theme-fragment-minimum-length",
+      "scope": "The two-note minimum for a theme fragment gives about 15 fragment hits in unrelated music (every distractor). Raise the minimum under a new report version so the MG-680 output stays readable for old reports",
+      "acceptance": "AC-1: the new report version finds no fragment hits in the six distractors and still finds the planted fragments; the old version's output is unchanged; the change is named in the report",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T23:45:20+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (finding, 2026-12-21): found while building Wave 1 groups; a new id because it changes behaviour of passed features."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3846",
+      "name": "Stored song request keeps chord snap, section tension and end tempo",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3846-song-request-keeps-all-fields",
+      "spec_path": "specs/3846-mg-3846-song-request-keeps-all-fields",
+      "scope": "The song request stored with a song drops chord_snap, the section tension and the end tempo, so a replay from the stored request differs from the original. Store them and read them back; old requests without them read as before",
+      "acceptance": "AC-1: a song made with chord snap, section tension and an end tempo replays byte-identically from its stored request; a request saved before this change replays as before; a planted drop of each field is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T23:47:56+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (finding, 2026-12-21): found while building Wave 1 groups; a new id because it changes behaviour of passed features."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3847",
+      "name": "Stop button for a provider batch in the provider window",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3847-provider-batch-stop-button",
+      "spec_path": "specs/3847-mg-3847-provider-batch-stop-button",
+      "scope": "The provider window can start a batch but has no way to stop it. Add a Stop action with a keyboard route and an accessible name; it cancels the queued sends, never resends, and records what was sent and what was cancelled",
+      "acceptance": "AC-1: with a mock provider, Stop during a batch cancels the queued sends, nothing is resent, and the record lists sent and cancelled items; the action has a shortcut and an accessible name; a planted resend is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T23:48:25+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (finding, 2026-12-21): found while building Wave 1 groups; a new id because it changes behaviour of passed features."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3848",
+      "name": "Quality gate accepts a candidate that targets a draft branch",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3848-gate-accepts-draft-branch-candidate",
+      "spec_path": "specs/3848-mg-3848-gate-accepts-draft-branch-candidate",
+      "scope": "evaluate.gate refuses a candidate whose target is a draft branch, so autonomous runs on draft branches cannot gate their own candidates. Accept draft targets, keep main-branch promotion explicit",
+      "acceptance": "AC-1: a candidate targeting a draft branch is gated like one on main; promotion to main still needs the person; a planted silent promotion is refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T23:49:06+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (finding, 2026-12-21): found while building Wave 1 groups; a new id because it changes behaviour of passed features."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3849",
+      "name": "Accompaniment of a played part follows key changes",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-3849-accompany-played-part-key-changes",
+      "spec_path": "specs/3849-mg-3849-accompany-played-part-key-changes",
+      "scope": "accompanyPlayedPart uses one key for the whole part, so the accompaniment is wrong after a key change. Read the key per section or bar from the song's key map",
+      "acceptance": "AC-1: a played part over a song with a key change gets accompaniment in the right key on both sides of the change; a single-key song is byte-identical to before; a planted single-key reading is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-21T23:49:36+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (finding, 2026-12-21): found while building Wave 1 groups; a new id because it changes behaviour of passed features."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3850",
+      "name": "MG-1616 part 3: portable archives over 4 GiB",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1616"
+      ],
+      "slug": "mg-3850-mg-1616-archives-over-4gib",
+      "spec_path": "specs/3850-mg-3850-mg-1616-archives-over-4gib",
+      "scope": "Raise the portable archive export cap and the import limit above 4 GiB together, using the in-house ZIP64 of MG-1282 and MG-3814. This reverses slice-1 FR-005 by design. The large round-trip test needs about 13 GiB of free disk and skips with a stated reason when it is short",
+      "acceptance": "AC-1: an archive over 4 GiB exports and imports with identical version hashes; with too little disk the test skips and says why; a planted 32-bit size field is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T01:11:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (split, 2026-12-21): the parent's remaining acceptance moves here."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3851",
+      "name": "MG-1616 part 4: compact portable archive with in-house DEFLATE",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1616"
+      ],
+      "slug": "mg-3851-mg-1616-compact-archive-deflate",
+      "spec_path": "specs/3851-mg-3851-mg-1616-compact-archive-deflate",
+      "scope": "A compact archive of a long history, smaller than the snapshot, using a DEFLATE writer and reader built in-house (owner decision 321: no new dependency). Encryption is not part of this id (owner question)",
+      "acceptance": "AC-1: a compact archive of a long history is smaller than the snapshot and imports with identical version hashes; the in-house inflater reads standard DEFLATE test vectors; a planted corrupt stream is refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T01:11:40+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (split, 2026-12-21): the parent's remaining acceptance moves here."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3852",
+      "name": "MG-2208 part 2: choose the context section from the studio, CLI and MCP",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2208"
+      ],
+      "slug": "mg-3852-mg-2208-context-section-routes",
+      "spec_path": "specs/3852-mg-3852-mg-2208-context-section-routes",
+      "scope": "Routes for RegenSpec::contextSection: a studio control, a CLI flag and an MCP argument, each refused the way the library refuses (regen.context_section, regen.context_required)",
+      "acceptance": "AC-1: each route passes the chosen section and gets the library's result; each refusal is shown with its code; the studio control has a keyboard route and an accessible name",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T01:11:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (split, 2026-12-21): the parent's remaining acceptance moves here."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3853",
+      "name": "MG-2012 part 2: studio view of the diverse candidate archive",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2012"
+      ],
+      "slug": "mg-3853-mg-2012-candidate-archive-view",
+      "spec_path": "specs/3853-mg-3853-mg-2012-candidate-archive-view",
+      "scope": "A studio view of orch::chooseDiverseArchive: the chosen members, their similarity, and opening each as its own draft; a fixture for the not_draft reason",
+      "acceptance": "AC-1: the view lists the members with their similarity and opens each as a draft; the not_draft reason has a fixture and is shown; keyboard route and accessible name",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T01:12:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (split, 2026-12-21): the parent's remaining acceptance moves here."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T23:09:14+00:00",
+  "updated_utc": "2026-12-22T01:12:16+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -204998,7 +205298,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2556,
+    "count": 2567,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
