@@ -57,6 +57,25 @@ add_test(NAME backlog.r8_254.ac02_planted COMMAND mg_core_tests result_summary_c
 set_tests_properties(backlog.r8_254.ac02_planted PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "result_summary_context_check: OK planted \\(decisions-planted caught\\)")
 
+# MG-2372: deliberate bass rubs and syncopated kicks in the MG-208 bass specialist
+# (specs/2372-mg-2372-extends-mg-208-bass-specialist); each _planted test runs the same oracle against MG-208 behaviour
+# (the new options dropped) and passes only when it fails.
+mg_test_program(mg_core_tests bass_rub_syncopation_check core_standalone/bass_rub_syncopation_check.cpp)
+target_link_libraries(bass_rub_syncopation_check PRIVATE mg_core)
+mg_apply_flags(bass_rub_syncopation_check)
+add_test(NAME backlog.r8_099.ac01 COMMAND mg_core_tests bass_rub_syncopation_check rub)
+set_tests_properties(backlog.r8_099.ac01 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "bass_rub_syncopation_check: OK rub \\(reported as deliberate, kept by every proposal and after approval, 3 refusals\\)")
+add_test(NAME backlog.r8_099.ac01_planted COMMAND mg_core_tests bass_rub_syncopation_check rub-planted)
+set_tests_properties(backlog.r8_099.ac01_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "bass_rub_syncopation_check: OK planted \\(rub-planted caught\\)")
+add_test(NAME backlog.r8_099.ac02 COMMAND mg_core_tests bass_rub_syncopation_check syncopation)
+set_tests_properties(backlog.r8_099.ac02 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "bass_rub_syncopation_check: OK syncopation \\(3 off-beat kicks, 1 met, every score recomputed\\)")
+add_test(NAME backlog.r8_099.ac02_planted COMMAND mg_core_tests bass_rub_syncopation_check syncopation-planted)
+set_tests_properties(backlog.r8_099.ac02_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "bass_rub_syncopation_check: OK planted \\(syncopation-planted caught\\)")
+
 # MG-476: stage history - entries equal the stored session events and branch checkpoints in order, stage rows from
 # recorded stage changes only (completed, skipped, current, not reached), no completion from task states, malformed
 # records as notes, reopen byte-identical, read-only, 1000-entry timing smoke.
