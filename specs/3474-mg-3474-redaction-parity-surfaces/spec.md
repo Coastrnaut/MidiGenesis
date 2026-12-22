@@ -12,6 +12,20 @@ skips one fails and is named. AC-2: the time bound of the long-input check is st
 says why not. AC-3: the test writes nothing into the registered study templates. AC-4: shared error helpers are used by every
 surface, not copied. The nearest test covers the desktop only (tests/qt/test_fault_consent_race.cpp:13). Fake keys only."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Which part of each surface is compared with the shared result? → A: The desktop transcript's stored request and answer, the
+  CLI transcript's recorded answer text, and the consent preview's user turn decoded from its JSON body.
+- Q: Which policy do the three surfaces use in the test? → A: The desktop default privacy policy with the computer name added
+  as a personal term, the same policy object for all three.
+- Q: How is "shared error helpers used, not copied" checked? → A: By behaviour (a refused transcript write and a refused
+  preview approval show no planted value) and by a source check that each surface file calls the shared entry point and holds
+  no regular-expression redaction.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The three surfaces are: the **desktop transcript** (the local transcript store that keeps a session's request and answer
