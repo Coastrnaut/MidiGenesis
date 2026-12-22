@@ -353,7 +353,9 @@ Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& pro
     if (provider) {
         auto p = requestPlan(*provider, prompt, maxAttempts, &rep.retries);
         if (p) { rep.usedProvider = true; rep.note = "plan from " + p.value().provenance; return p; }
-        rep.note = "provider failed (" + p.error().message + "); algorithmic fallback";
+        // MG-4051: the note names the failure, how many requests were sent and that none was sent again.
+        rep.note = "provider failed (" + p.error().message + ") after " + std::to_string(rep.retries.attempts) +
+                   " request(s); algorithmic fallback; nothing was sent again";
     } else {
         rep.note = "no provider configured; algorithmic planner";
     }
