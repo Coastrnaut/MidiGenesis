@@ -141,6 +141,16 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-338: atomic revision commit on files; the full statement fault matrix runs in governance.workspace_fault_oracle.
     mg_add_qtest(mg_qt_tests test_workspace_atomic workspace_qt/test_workspace_atomic.cpp)
     target_link_libraries(test_workspace_atomic PRIVATE mg_workspace_qt)
+    # MG-2447 (extends MG-338) backlog.r8_174.ac01..ac03: lost save acknowledgement resolved from the stored head;
+    # linked components on one head after a fault at every statement; component digests equal before or after.
+    mg_test_program(mg_qt_tests mg2447_atomic_components workspace_qt/mg2447_atomic_components.cpp)
+    target_link_libraries(mg2447_atomic_components PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2447_atomic_components)
+    foreach(_mg_case IN ITEMS ac01 ac02 ac03)
+        add_test(NAME backlog.r8_174.${_mg_case} COMMAND mg_qt_tests mg2447_atomic_components ${_mg_case})
+        set_tests_properties(backlog.r8_174.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2447_atomic_components ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-339: crash tests - a child process is killed with TerminateProcess at exact points and the file is reopened.
     mg_test_program(mg_qt_tests workspace_crash_child tools/workspace_crash_child.cpp)
     target_link_libraries(workspace_crash_child PRIVATE mg_workspace_qt)
