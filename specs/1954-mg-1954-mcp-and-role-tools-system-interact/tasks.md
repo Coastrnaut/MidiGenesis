@@ -51,9 +51,9 @@
   "toolloop_truncated_code_check: OK"
 - [x] T011 Register `ai.toolloop_truncated_code` (mg_core_tests program) in tests/core/CMakeLists.txt; add the reviewed
   honesty entry in tests/r6/end_user_paths/honesty-reasons.json and the core-step dropped row if the core filter drops it
-- [ ] T012 Build, run quickstart.md's tests (new test, tool loop, local compatible, stream, role suites); record results
+- [x] T012 Build, run quickstart.md's tests (new test, tool loop, local compatible, stream, role suites); record results
   in RESUME.md
-- [ ] T013 Remove RESUME.md (last commit of the id)
+- [x] T013 Remove RESUME.md (last commit of the id)
 
 ## Dependencies
 
