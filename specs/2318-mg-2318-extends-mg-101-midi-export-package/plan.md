@@ -40,6 +40,7 @@ keeps the lead-in; a named test proves it for song.mid and full_composition.mid,
 - VII Provenance, privacy and licence: the sidecar repeats the opt-in MG-1225 mark only, never prompts, credentials or
   person names; with no mark it says none_recorded. PASS.
 - Historical bytes: every new output is opt-in or printed only. PASS.
+- Post-design re-check (after data-model and contract): no new violation. PASS.
 
 ## Project Structure
 
