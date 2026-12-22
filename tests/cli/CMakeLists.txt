@@ -1990,6 +1990,14 @@ if(TARGET midigenesis_ws)
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/auto_log_album_reload.cmake")
     set_tests_properties(cli.auto_log_album_reload PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2824: an album run leaves `auto log --run 1` byte for byte as it was (JSON and text); the album run has its own
+    # route (--album-run) and the song route stays a song route; the catalogue keeps both selectors.
+    add_test(NAME cli.auto_log_run_compat
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/auto_log_run_compat"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/auto_log_run_compat.cmake")
+    set_tests_properties(cli.auto_log_run_compat PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-765: `studio album sequence` (stored relation plan, profile, nothing_to_order, refusals, album unchanged,
 # byte-identical rerun); midigenesis_ws only.
