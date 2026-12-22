@@ -142,12 +142,13 @@ same request again unchanged. Old records are not rewritten; `factory status` na
 
 - **FR-001**: A Claude Code stream whose result has is_error true and stop_reason `refusal` MUST be read as a safety stop:
   code `cli.safety_stop`, kind refusal, not sent again by itself.
-- **FR-002**: The safety stop MUST be decided after the isolation, API key, model-swap and usage-limit rules and before
-  every other error rule (execution error, throttle, login, overload, unknown error).
+- **FR-002**: The safety stop MUST be decided after the isolation, API key, model-swap, missing-result, turn-limit,
+  dollar-budget and usage-limit rules and before every other error rule (execution error, throttle, login, overload,
+  unknown error); the full order is in contracts/safety-stop.md, rule 1.
 - **FR-003**: Claude Code's own messages (`<synthetic>`) MUST never count as another model; a real other model MUST still
   give `cli.model_swap`.
 - **FR-004**: The stream record MUST hold a `safety_stop` block for a safety stop: category (the system event's
-  `api_refusal_category`, else `unknown`), stop_reason, terminal_reason, safety_stops (as Claude Code reported it, or none)
+  `api_refusal_category`, else `unknown`), stop_reason, terminal_reason (or empty), safety_stops (as Claude Code reported it, or none)
   and retries (the retry messages seen).
 - **FR-005**: A Claude Code user message marked `isSynthetic` and `refusal_retry` MUST NOT count as a continuation, so the
   factory never ends the process at it and never adds it to the continuation signs.
