@@ -6,7 +6,7 @@ description: "Task list for MG-1455 Quarantined candidates in the diagnostics in
 
 **Tests**: required by the ledger acceptance.
 
-**Feature CTest regex**: `^backlog\.cap_0134\.ac01_quarantine_failed_candidate_diagnost$|^core\.(approval_inbox|result_summaries)$`
+**Feature CTest regex**: `^backlog\.cap_0134\.ac01_quarantine_failed_candidate_diagnost$|^core\.(approval_inbox|result_summaries|result_ingestion)$`
 
 **Planted faults** (inside the test driver only):
 - F1 (ledger fault, quarantine step skipped): the driver stores the failing result as an ordinary candidate (as if ingestion had accepted it) and builds the inbox; the check that the result is absent from `items` and present in `diagnostics` must fail on that copy, proving the check is live.
@@ -36,7 +36,7 @@ description: "Task list for MG-1455 Quarantined candidates in the diagnostics in
 
 ## Phase 4: Polish
 
-- [ ] T011 Run the feature regex through the test token; existing `core.approval_inbox` and `core.result_summaries` pass unchanged
+- [ ] T011 Run the feature regex through the test token; existing `core.approval_inbox`, `core.result_summaries` and `core.result_ingestion` pass unchanged (the new `bar` field joins `IngestIssue` equality: any expected-issue list there that now differs only by a bar is updated with the bar it should carry, never by dropping the field)
 - [ ] T012 Studio display of the diagnostics list: split to the studio window slot (MG-1455 part 2, src/gui), not in this feature
 
 ## Dependencies
