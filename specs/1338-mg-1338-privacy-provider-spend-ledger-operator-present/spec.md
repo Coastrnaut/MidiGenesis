@@ -16,6 +16,26 @@ resolution, for the share and the key ring apart (planted failure: only an aggre
 answer key; unknown costs are marked as upper bounds (planted failure: the cost report step skipped). The ledger notes
 say "Corrected AC text pending"; this spec takes the smallest testable reading of each AC and says so.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How does the duplicate role diagnostic appear, and does it change the exit status of the budget view? → A: As a
+  `diagnostics` list on each session of the view (code, roles, folded key); the exit status stays success, because the
+  view is read-only and the budgets are still valid rows.
+- Q: How are the latency percentiles computed? → A: Nearest rank on whole seconds (the value at position
+  ceil(p/100 x n) of the sorted list); with no measured value the distribution is empty with count 0.
+- Q: Where does the per-song cost view live? → A: In its own read-only factory command beside MG-1376's
+  `factory accepted-cost`, reading MG-1376's report and the attempt records' start and end times; it adds no pricing.
+- Q: Which held share requests count as the key ring's? → A: Those whose dispatch line names the cloud provider while
+  the share runs on the key-ring route; the ring's reserved amount per key minus the sum of those held amounts is
+  `unattributed_micros` (never negative: a negative difference is reported as `overattributed_micros`).
+- Q: How is the date of a held reservation written? → A: The UTC time the dispatch line recorded, as written; a line
+  without one shows `missing` (old route).
+
 ## Already built
 
 - AC-1 and AC-5 are met on main by MG-3080 (specs/3080-mg-3080-bundled-rr19-0014): the cost block of `studio audit
@@ -162,6 +182,9 @@ in every count.
   e-mail or path.
 - **FR-011**: The views MUST NOT contact any provider, reserve, send, resend or switch a provider or key; reservation
   before send is untouched.
+- **FR-013**: The duplicate diagnostic MUST leave the exit status of the budget view unchanged; latency percentiles
+  MUST use the nearest-rank rule on whole seconds; a ring/share attribution difference below zero MUST be reported as
+  `overattributed_micros`, never hidden.
 - **FR-012**: Outputs without the new data (older spend files without dates, run folders without end times) MUST be
   read by the old route: the missing field is shown as missing, and the existing totals stay as they are.
 

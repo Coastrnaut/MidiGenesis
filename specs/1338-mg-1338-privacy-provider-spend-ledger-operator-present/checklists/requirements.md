@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain — met: none written; smallest readings recorded in Assumptions
-- [x] Requirements are testable and unambiguous — met: FR-001..FR-012 each name an observable output, code or state
+- [x] Requirements are testable and unambiguous — met: FR-001..FR-013 each name an observable output, code or state
 - [x] Success criteria are measurable — met: SC-001..SC-004 give 100%, 5 of 5, unchanged checks and 0 USD
 - [x] Success criteria are technology-agnostic (no implementation details) — met: SC-001..SC-004 speak of cases, fields and cost
 - [x] All acceptance scenarios are defined — met: each story has Given/When/Then scenarios
