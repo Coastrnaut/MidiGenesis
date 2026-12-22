@@ -43,12 +43,12 @@ model; no model), the record says confirmed only in the first case and shows a m
 **Acceptance Scenarios**:
 
 1. **Given** a fresh process, a ring-only connect and a list of two models including the pin, **When** the connect
-   finishes, **Then** the pin status is "unconfirmed" (listed, no reply yet), never "confirmed".
-2. **Given** the first reply names exactly the pin, **When** it is recorded, **Then** the pin status becomes "confirmed".
+   finishes, **Then** nothing is certified (no call record says "pin held").
+2. **Given** the first reply names exactly the pin, **When** it is recorded, **Then** its record says "pin held".
 3. **Given** the first reply names the other listed model, **When** it arrives, **Then** the session stops with the
-   mismatch reason, the status is "mismatch", the served id is recorded and nothing further is sent.
+   mismatch reason, the record says "pin not held" with the served id and nothing further is sent.
 4. **Given** the first reply names no model, **When** it arrives, **Then** the session stops with the not-reported reason,
-   the status is "not reported" (not "confirmed", not "mismatch") and nothing further is sent.
+   the record says "pin not held" and "model not reported" and nothing further is sent.
 5. **Given** a build that certifies the pin from the list, or that accepts any listed model, or treats a missing id as the
    pin, **When** the check runs, **Then** it fails.
 
@@ -83,7 +83,7 @@ which proves the cases would catch a bypass.
 - A ring label with no key, or a malformed label: refused before any request (MG-1329 rules hold).
 - The list holds only the pin, or the pin is not listed: today's rules (connect, or `connect.pinned_unavailable`).
 - A later reply naming another model after a confirmed one: the session stops with the mismatch reason (MG-1329).
-- No pin set: no pin status is written; behaviour unchanged.
+- No pin set: records as today; behaviour unchanged.
 - A local server that is not reachable: exit 7 `studio.provider.unavailable`, nothing recorded (as on main).
 
 ## Requirements *(mandatory)*
@@ -125,6 +125,6 @@ which proves the cases would catch a bypass.
 ## Assumptions
 
 - MG-1329 (key-ring connect, served-model refusal) is built first; this feature refines its single refusal into mismatch
-  and not-reported and adds the pin status.
-- "Fresh process" is a new connect flow and session with no state carried over; the pin status is never read back at start.
+  and not-reported and fixes the certification of a reply with no model.
+- "Fresh process" is a new connect flow and session with no state carried over; no earlier record is read back as certification.
 - The local plan call is the existing local critique on a project (MG-1459) and the S5a plan call (MG-1196); no new command.
