@@ -18,7 +18,7 @@ with its registration tests/core/CMakeLists.txt:2449-2450. Constitution: core ch
 | US1/AC2 same signature | package.cpp:508-509; test :86 | none |
 | US1/AC3 tempos, doubled note, 2-bar note read back | test :69-74, :89-96 | none |
 | US1/AC4 all changes shown: no key item, bytes of today | test :111-116 (plain song: no key_change item); bytes: FR-004 row | none |
-| Edge: change after the last measure gets no second item | package.cpp:500 (`continue` for `k.bar >= bars`), existing item :491-494 | LOW: not driven by this test (MG-1541's tempo_key test covers the after-the-end item) |
+| Edge: change after the last measure gets no second item | package.cpp:500 (`continue` for `k.bar >= bars`), existing item :491-494 | LOW: not driven by this test; the existing item is checked by tests/core_standalone/musicxml_fidelity_check.cpp:153 |
 | Edge: three changes in one bar, the first two dropped | package.cpp:503-504 (each change with a later one in its bar) | LOW: the test plants two, not three |
 | Edge: change at bar 1 always written | package.cpp:508 (`k.bar > 0`) | none |
 | Edge: restating the key in force is `changed` | package.cpp:508 (same key element) | none |
