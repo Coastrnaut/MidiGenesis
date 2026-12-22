@@ -8,6 +8,8 @@
 #include <chrono>
 #include <cmath>
 #include <iterator>
+#include <limits>
+#include <map>
 #include <numeric>
 #include <set>
 
@@ -241,6 +243,68 @@ Result<CrossoverResult> crossover(const Composition& a, const Composition& b, Ra
 }
 
 // ---------------- MG-091 ----------------
+NoteDelta noteDelta(const Composition& before, const Composition& after) {
+    struct Placed { std::string track; const Note* note; };
+    std::map<StableId, Placed> was, now;
+    for (const auto& t : before.tracks)
+        for (const auto& n : t.notes) was[n.id] = {t.name, &n};
+    for (const auto& t : after.tracks)
+        for (const auto& n : t.notes) now[n.id] = {t.name, &n};
+    NoteDelta d;
+    std::map<std::string, NoteDelta::Track> per;
+    auto at = [&](const std::string& name) -> NoteDelta::Track& { auto& t = per[name]; t.name = name; return t; };
+    for (const auto& [id, p] : was) {
+        auto it = now.find(id);
+        if (it == now.end()) { ++d.removed; ++at(p.track).removed; }
+        else if (it->second.track != p.track || !(*it->second.note == *p.note)) { ++d.changed; ++at(it->second.track).changed; }
+    }
+    for (const auto& [id, p] : now)
+        if (!was.count(id)) { ++d.added; ++at(p.track).added; }
+    for (auto& [name, t] : per) d.perTrack.push_back(t);
+    return d;
+}
+
+namespace {
+// MG-2312: check, repair once, check again. Returns false when the song still breaks a rule (log line in `why`).
+bool passRules(const std::vector<RuleContract>& rules, Candidate& c, EvolutionReport& rep, std::string& why) {
+    ++rep.verified;
+    auto firstFail = [&](std::vector<Counterexample>& out) -> const RuleContract* {
+        for (const auto& r : rules) {
+            if (!r.check) continue;
+            out = r.check(c.comp);
+            if (!out.empty()) return &r;
+        }
+        return nullptr;
+    };
+    std::vector<Counterexample> cx;
+    const RuleContract* bad = firstFail(cx);
+    if (!bad) return true;
+    if (bad->repair) {
+        Composition before = c.comp;
+        const bool changed = bad->repair(c.comp) && !(c.comp == before);
+        if (changed) {
+            std::vector<Counterexample> cx2;
+            const RuleContract* still = firstFail(cx2);
+            if (!still) {
+                ++rep.repaired;
+                c.lineage.push_back("repaired by rule " + bad->id);
+                return true;
+            }
+            bad = still;
+            cx = std::move(cx2);
+        } else {
+            c.comp = std::move(before);
+        }
+    }
+    ++rep.rejected;
+    c.lineage.push_back("rejected by rule " + bad->id);
+    const auto& e = cx.front();
+    why = c.id + " rejected: rule " + bad->id + ": bar " + std::to_string(e.bar) + ", track " + e.track + ", note " + std::to_string(e.note) + ": " + e.what;
+    return false;
+}
+constexpr double kRejectedScore = std::numeric_limits<double>::lowest();
+}  // namespace
+
 EvolutionReport evolve(const gen::ComposeRequest& base, const EvolutionConfig& cfg, const ScoreFn& score, const std::atomic<bool>* cancel) {
     EvolutionReport rep;
     auto t0 = std::chrono::steady_clock::now();
@@ -248,6 +312,13 @@ EvolutionReport evolve(const gen::ComposeRequest& base, const EvolutionConfig& c
     BatchConfig bc; bc.count = cfg.population; bc.baseSeed = cfg.seed;
     auto pop = generateBatch(base, bc, score, cancel).candidates;
     if (pop.empty()) { rep.stopReason = cancel && cancel->load() ? "cancelled" : "empty"; return rep; }
+    if (!cfg.rules.empty())  // MG-2312: the first batch is verified too
+        for (auto& c : pop) {
+            const std::size_t before = c.lineage.size();
+            std::string why;
+            if (!passRules(cfg.rules, c, rep, why)) { c.score = kRejectedScore; rep.lineageLog.push_back(why); }
+            else if (c.lineage.size() != before) c.score = score ? score(c.comp) : 0.0;
+        }
     auto bestOf = [&](const std::vector<Candidate>& v) { return *std::max_element(v.begin(), v.end(), [](const Candidate& x, const Candidate& y) { return x.score < y.score; }); };
     rep.best = bestOf(pop);
     double initial = rep.best.score;
@@ -281,18 +352,34 @@ EvolutionReport evolve(const gen::ComposeRequest& base, const EvolutionConfig& c
                 auto r = mutate(c.comp, m, rng);
                 c.lineage.push_back(r.applied ? "mutation " + mutationName(m) + ": " + r.description : "mutation " + mutationName(m) + " rejected");
             }
-            c.score = score ? score(c.comp) : 0.0;
+            std::string why;
+            const bool pass = cfg.rules.empty() || passRules(cfg.rules, c, rep, why);  // MG-2312
+            c.score = !pass ? kRejectedScore : score ? score(c.comp) : 0.0;
             rep.lineageLog.push_back(c.id + " <- " + c.lineage.front());
+            if (!pass) rep.lineageLog.push_back(why);
             next.push_back(std::move(c));
         }
         pop = std::move(next);
         Candidate b = bestOf(pop);
         rep.generationsRun = g;
-        if (b.score > rep.best.score + 1e-12) { rep.best = b; stagnant = 0; } else ++stagnant;
+        if (b.score > rep.best.score + 1e-12) {
+            RefinementTraceEntry e;  // MG-2312: what the new best changed against the previous best
+            e.generation = g;
+            e.from = rep.best.id;
+            e.to = b.id;
+            e.operations = b.lineage;
+            e.delta = noteDelta(rep.best.comp, b.comp);
+            e.scoreBefore = rep.best.score;
+            e.scoreAfter = b.score;
+            rep.trace.push_back(std::move(e));
+            rep.best = b;
+            stagnant = 0;
+        } else ++stagnant;
         rep.bestPerGeneration.push_back(rep.best.score);
         if (stagnant >= cfg.stagnationLimit) { rep.stopReason = "stagnation"; break; }
     }
     rep.improved = rep.best.score > initial + 1e-12;
+    if (!cfg.rules.empty()) rep.bestPassesRules = rep.best.score != kRejectedScore;
     return rep;
 }
 

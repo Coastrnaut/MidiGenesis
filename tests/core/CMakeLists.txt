@@ -2530,3 +2530,12 @@ target_link_libraries(change_walk_check PRIVATE mg_core)
 mg_apply_flags(change_walk_check)
 add_test(NAME backlog.r8_225.ac01 COMMAND mg_core_tests change_walk_check)
 set_tests_properties(backlog.r8_225.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "change_walk_check: OK" TIMEOUT 300)
+
+# MG-2312 (extends MG-091): refinement trace and rule contracts in the evolutionary refinement.
+mg_test_program(mg_core_tests refinement_trace_check core_standalone/refinement_trace_check.cpp)
+target_link_libraries(refinement_trace_check PRIVATE mg_core)
+mg_apply_flags(refinement_trace_check)
+add_test(NAME backlog.r8_039.ac01 COMMAND mg_core_tests refinement_trace_check trace)
+set_tests_properties(backlog.r8_039.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "refinement_trace_check: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_039.ac02 COMMAND mg_core_tests refinement_trace_check rules)
+set_tests_properties(backlog.r8_039.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "refinement_trace_check: OK" TIMEOUT 300)
