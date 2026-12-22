@@ -2338,3 +2338,12 @@ foreach(_mg_case ac01 ac02 ac03 ac04 ac05)
     add_test(NAME backlog.r8_450.${_mg_case} COMMAND mg_core_tests mg2723_plan_marks_check ${_mg_case})
     set_tests_properties(backlog.r8_450.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2723_plan_marks_check ${_mg_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-3485 backlog.mg3485.ac01..ac02: the comparison of two revisions in three lists (notes, notation, expression), one
+# planted edit per kind in its own list only.
+mg_test_program(mg_core_tests mg3485_three_list_check core_standalone/mg3485_three_list_check.cpp)
+target_link_libraries(mg3485_three_list_check PRIVATE mg_core)
+mg_apply_flags(mg3485_three_list_check)
+foreach(_mg_case ac01 ac02)
+    add_test(NAME backlog.mg3485.${_mg_case} COMMAND mg_core_tests mg3485_three_list_check ${_mg_case})
+    set_tests_properties(backlog.mg3485.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg3485_three_list_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
