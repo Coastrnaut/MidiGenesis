@@ -7,7 +7,7 @@
 Core (Qt-free): `analysis::boundaryReport(song, options)` in a new `include/midigenesis/analysis/boundary_report.h` /
 `src/analysis/boundary_report.cpp` (schema `mg.boundary_report/1`). It lists the declared boundaries with the frozen
 MG-756 seam values at each bar (read from the existing seam report, unchanged) and the checkerboard novelty of the
-existing novelty curve (unchanged), and proposes boundaries at strict local novelty peaks >= 0.25 that lie at least 2
+existing novelty curve (unchanged), and proposes boundaries at local novelty peaks >= 0.25 (a plateau of equal values counts once, at its first bar) that lie at least 2
 bars from every declared boundary. `boundaryPlayRange(song, bar, around)` reuses the MG-501 loop region
 (`transport::planLoopRegion(song, b, b, around, around - 1)`) and `boundaryExcerpt` reuses `analysis::cutBars`.
 CLI: read-only `studio album boundaries --track ID [--select N] [--around BARS] [--out DIR] [--overwrite]` in a new

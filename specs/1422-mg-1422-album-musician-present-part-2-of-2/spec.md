@@ -88,7 +88,8 @@ The musician wants the analysis to point at bars where the music changes clearly
 - A track without a song fails with the album "track has no music" error; nothing is written.
 - A proposal is advisory: the song and album are never changed.
 - Songs longer than the analysed bar limit of the novelty curve: bars past the limit get no novelty and no proposal;
-  the report states the analysed bar count.
+  the report states the analysed bar count: the last song bar the curve reads (the last curve bar + 1), so a 16-bar
+  song has 16 analysed bars.
 
 ## Requirements *(mandatory)*
 
@@ -99,8 +100,11 @@ The musician wants the analysis to point at bars where the music changes clearly
   them at that bar (value or unknown with its reason) and the checkerboard novelty at that bar (unknown when outside
   the curve).
 - **FR-002**: The report MUST measure novelty at every bar of the curve, not only at declared bars, and propose a
-  boundary at each bar where the novelty is a strict local maximum of the curve, at least the proposal threshold 0.25,
-  and at least 2 bars from every declared boundary.
+  boundary at each bar where the novelty is a local peak of the curve, at least the proposal threshold 0.25, and at
+  least 2 bars from every declared boundary. A local peak is higher than the curve value before it and the one after
+  it (the first and last curve points have one neighbour). A run of equal neighbouring values (equal within 1e-9) is one
+  peak, proposed at the first bar of the run when the run is higher than the values on both sides of it: 8 bars of A,
+  one fill bar and 8 bars of B give two equal novelty values around the fill and one proposal at the first of them.
 - **FR-003**: Selecting boundary k (1-based over the one list of declared and proposed boundaries in bar order) MUST give the play range from
   `around` bars before the boundary bar to `around - 1` bars after it (default around = 2: bars b-2 to b+1), clamped
   to the song's bars, with the start and end ticks and a flag when it was clamped; around is 1 to 8 whole bars.
