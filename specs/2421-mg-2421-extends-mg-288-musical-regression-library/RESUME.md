@@ -1,1 +1,1 @@
-MG-2421 RESUME: specify done; next clarify. Earlier ids wait on build (token) only.
+MG-2421 RESUME: clarify done (3 Q, defaults); next plan. Earlier ids wait on build (token) only.

@@ -9,6 +9,19 @@
 **Input**: User description: "MG-2421 (extends the passed MG-288 musical regression library). AC-1: keep declared exception through
 midi round trip @ song.mid [test-addition]. Test backlog.r8_148.ac01 [fails when MG-288 behaviour is reverted]."
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How is a declaration written in the MIDI file? → A: As a text event "mg:declare <name> <value>" (name is tensions, swing
+  or style), in the first track at tick 0, beside the existing chord marks; the names map to the song's declarations
+  "analysis.tensions", "analysis.swing" and "analysis.style".
+- Q: Does the round trip need song marks to be switched on? → A: Yes. Declarations travel only when song marks are requested,
+  like chords and part roles; a plain export stays byte-identical and its re-import has no declarations.
+- Q: Which verdicts must match after the round trip? → A: The three MG-288 exception checks that rest on declarations
+  (tensions.planned_ninths, swing.declared_reads_straight, and the declared style of the power riff), computed on the
+  re-imported songs, must equal the verdicts on the original songs (all PASS).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A declared exception is still declared after export and re-import (Priority: P1)
@@ -49,7 +62,7 @@ same value and the exception checks give the same verdict as before the round tr
 ### Functional Requirements
 
 - **FR-001**: An export with song marks MUST write each present declaration of the three kinds (tensions, swing, style) as one
-  marked text event in the first track at the song start.
+  text event "mg:declare <name> <value>" in the first track at tick 0.
 - **FR-002**: An import MUST read each valid declaration mark back into the song's declarations with the same text value.
 - **FR-003**: Only the three named declarations are carried; any other mark name is ignored with a warning; a value over 64
   characters or with control characters is ignored with a warning.
