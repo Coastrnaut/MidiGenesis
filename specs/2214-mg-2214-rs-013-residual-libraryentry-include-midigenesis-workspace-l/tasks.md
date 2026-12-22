@@ -26,8 +26,10 @@
 
 ## Phase 5: Polish
 
+- [ ] T010 [US1] CLI test slot : a saved library with per-location records lists each copy with its versions, branches and interrupted reason (text) and carries  (--json); an entry without records prints as before, in tests/workspace_qt/test_ws_cli_library.cpp
+
 - [ ] T009 Build mg_core_tests and midigenesis_ws; run `^(backlog\.cap_0573\..*|core\.workspace_library_standalone)$` and the ws CLI library tests; confirm no golden changed
 
 ## Dependencies
 
-T001, T002 first; T003-T006 after T002; T007-T008 after T003-T006; T009 last. US2 shares the files of US1.
+T001, T002 first; T003-T006 after T002; T007-T008 after T003-T006; T010 after T006; T009 last. US2 shares the files of US1.
