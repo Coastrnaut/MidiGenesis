@@ -158,7 +158,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
     io.base.programSha256 = mg::envelope::programSha256(factoryProgram());
     if (opt.count("--gate-ref")) io.base.gateRef = opt["--gate-ref"];  // MG-3771
     io.base.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
-    if (opt.count("--auto-usage")) io.base.usage = usageReader(opt, io.outDir);  // MG-3769: one usage log in --out
+    if (opt.count("--auto-usage")) io.base.usage = usageReader(opt, io.outDir, &io.base.usageFromReply);  // MG-3769: one usage log in --out
     const fac::RunLoader loader = [](const fac::InterleaveRun& r) -> Result<fac::LoadedRun> {
         fac::LoadedRun l;
         auto arm = fac::readArm(r.arm);
@@ -416,7 +416,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         return 0;
     }
     ro.attended = !has("--unattended");
-    if (has("--auto-usage")) ro.usage = usageReader(opt, run);  // MG-3769: before and after every send; the guard is unchanged
+    if (has("--auto-usage")) ro.usage = usageReader(opt, run, &ro.usageFromReply);  // MG-3769: before and after every send; the guard is unchanged
     ro.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
     const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };
     auto res = fac::runFactory(arm.value(), pool.value(), poolSha, resolver, ro);

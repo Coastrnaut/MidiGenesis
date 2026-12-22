@@ -22,6 +22,7 @@
 
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/cli_send_guard.h"
+#include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -157,6 +158,15 @@ public:
     // machine take turns (a lock file in the temporary folder, waited for up to 120 s).
     void setKeepRawUsageReport(bool keep) { keepRawUsage_ = keep; }
     std::string lastUsageRawFile() const { return lastUsageRawFile_; }
+    // MG-3929: runs of one login share the newest valid reading (ai::SharedUsage) in <share folder>/
+    // midigenesis-claude-usage-shared.json, beside the turn lock; readUsage() uses it while it is at most 300 s from
+    // its source time, and holds every run from a new read for 60 s after a report without figures.
+    // shareReplyReading() takes a finished reply's rate-limit event as the after-send reading and writes it to the
+    // shared file (no /usage read); nullopt when the reply has no usable event. The folder is the temporary folder
+    // unless set (test seam).
+    std::optional<mg::ai::UsageReading> shareReplyReading(const std::string& rawStream);
+    void setUsageShareFolder(const QString& dir) { shareDir_ = dir; }
+    QString usageShareFolder() const;
 
     bool sessionStopped() const { return sessionStopped_; }
     std::optional<std::int64_t> lastSendStartedAt() const { return lastSendStartedAt_; }
@@ -186,7 +196,10 @@ private:
     std::optional<std::int64_t> lastSendStartedAt_;
     std::function<std::int64_t()> clock_;
     int programStarts_ = 0;
-    int usageTimeoutMs_ = 90 * 1000;
+    int usageTimeoutMs_ = static_cast<int>(mg::ai::kUsageReadTimeoutSeconds) * 1000;  // MG-3929
+    QString shareDir_;                   // MG-3929 (empty: the temporary folder)
+    std::string usageLoginKeyNow() const;
+    bool usageSharing() const;
     bool keepRawUsage_ = false;          // MG-3773
     std::string lastUsageRawFile_;       // MG-3773
     std::atomic<bool> sending_{false};

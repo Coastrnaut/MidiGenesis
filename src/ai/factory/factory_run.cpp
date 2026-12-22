@@ -18,6 +18,7 @@
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
@@ -132,6 +133,11 @@ UsageCheck checkUsage(const std::optional<UsageReading>& j, const Arm& arm, std:
         return {"paused", "factory.usage_stale",
                 "the usage reading is older than 10 minutes or than the last send; enter a new one (a reading is valid for 10 "
                 "minutes and not after a send); nothing was sent"};
+    // MG-3929: a shared reading (another read's or a reply's) is valid for 300 s from its source time, also after a send.
+    if (r.shared && (now - r.readAt > kUsageShareMaxAgeSeconds || r.readAt - now > 60))
+        return {"paused", "factory.usage_stale", "the shared usage reading is older than 5 minutes; nothing was sent"};
+    if (r.limitReached)
+        return {"stopped", "cli.usage.weekly_stop", "Claude Code reported the weekly limit as reached (rate-limit status not allowed); the run stops"};
     if (r.weeklyPercent >= kCliWeeklyStopPercent)
         return {"stopped", "cli.usage.weekly_stop", "weekly usage is at or above the 100% stop; the run stops"};
     if (r.fiveHourReported && r.fiveHourPercent >= arm.pauseLimit)  // MG-3769: a weekly-only report has no five-hour figure
@@ -674,8 +680,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                      {"usage_source", Json(opt.usage ? (u.reading.source.empty() ? std::string("reader") : u.reading.source)
                                                                      : std::string("entered"))}});
             // owner decision 218: the /usage text is the audit source, undocumented (MG-3769: the CLI runner's reader too)
-            if (u.reading.source == "cli-usage-text" || u.reading.source == "reader")
+            if (u.reading.source == "cli-usage-text" || u.reading.source == "reader" || u.reading.source.rfind("shared-", 0) == 0 ||
+                u.reading.source == kUsageStreamSource)
                 budget["source_documented"] = Json(false);
+            if (u.reading.shared) budget["usage_shared"] = Json(true);  // MG-3929
         }
         return kGo;
     };
@@ -779,13 +787,18 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             bool settled = true;
             if (rt.usesSubscriptionGuard()) {  // MG-3675 FR-004: settle the budget receipt with an after-send reading
                 std::optional<UsageReading> after;
-                if (opt.usage) {  // the typed-in reading never settles: it is not valid after a send
+                // MG-3929: the reply's own rate-limit event first (no usage read), else a reading as before.
+                if (opt.usageFromReply && !out.rawStream.empty()) {
+                    try { after = opt.usageFromReply(out.rawStream); } catch (...) { after.reset(); }
+                }
+                if (!after && opt.usage) {  // the typed-in reading never settles: it is not valid after a send
                     try { after = opt.usage(); } catch (...) { after.reset(); }
                 }
                 settled = after && validateUsageReading(*after).ok();
                 Json b = rec["budget"];
                 b["usage_after"] = settled ? readingJson(*after) : Json();
                 b["settled"] = Json(settled);
+                if (settled) b["usage_after_source"] = Json(after->source);  // MG-3929
                 rec["budget"] = b;
             }
             rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256, state,

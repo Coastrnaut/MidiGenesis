@@ -24,7 +24,10 @@ using Detacher = std::function<Result<long long>(const std::vector<std::string>&
 // returns the reading (source "reader"), or nothing when the reading failed (the runner then pauses and sends nothing).
 // `logDir` gets one usage-log line per attempt. Only midigenesis_ws offers one; it reads no file but the report output.
 using UsageSource = std::function<std::optional<ai::UsageReading>()>;
-using UsageReaderMaker = std::function<UsageSource(const std::map<std::string, std::string>& options, const std::filesystem::path& logDir)>;
+// MG-3929: `fromReply`, when not null, receives the reader's after-send source from a reply's rate-limit event.
+using ReplyUsageSource = std::function<std::optional<ai::UsageReading>(const std::string& rawStream)>;
+using UsageReaderMaker = std::function<UsageSource(const std::map<std::string, std::string>& options, const std::filesystem::path& logDir,
+                                                   ReplyUsageSource* fromReply)>;
 
 // MG-3679: the running program's file, hashed into the run envelope's builds (unset or unreadable: "unknown").
 void setFactoryProgram(const std::filesystem::path& program);

@@ -51,6 +51,11 @@ struct UsageReading {
     // MG-3773: set only on a reader failure handed to the factory runner (the reading's time is 0, so it is never
     // valid): why there is no reading, naming the kept report file; the runner puts it in its pause message.
     std::string failureNote;
+    // MG-3929: true when the reading came from the login's shared recent reading (written by another read or by a
+    // reply's rate-limit event); readAt is then its source time and it is valid for kUsageShareMaxAgeSeconds only.
+    bool shared = false;
+    // MG-3929: a reply's rate-limit event whose status is not "allowed": counts as the weekly stop.
+    bool limitReached = false;
 };
 // cli.usage.invalid when a percentage is outside 0..100, the source is empty or the time is not set.
 Status validateUsageReading(const UsageReading& r);

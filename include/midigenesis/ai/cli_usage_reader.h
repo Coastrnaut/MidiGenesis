@@ -18,7 +18,10 @@ namespace mg::ai {
 
 inline constexpr const char* kUsageReaderSource = "claude /usage";
 inline constexpr const char* kUsageLogSchema = "mg.cli_usage_reading/1";
-inline constexpr std::int64_t kUsageReadTimeoutSeconds = 90;
+// MG-3929: the report scans all local session history and often needs more than 90 s; a run waiting for another run's
+// read waits the limit plus 30 s, so it outlasts a full read.
+inline constexpr std::int64_t kUsageReadTimeoutSeconds = 300;
+inline constexpr std::int64_t kUsageLockWaitSeconds = kUsageReadTimeoutSeconds + 30;
 inline constexpr std::int64_t kUsageReadIntervalSeconds = 300;  // during a run (the runner, MG-3656)
 
 // MG-3908: exactly `-p /usage` (Claude Code's local usage report, not a model send, so the send path's isolation flags
@@ -61,5 +64,39 @@ inline constexpr std::array<int, 3> kUsageRetryWaitsMs = {3000, 30000, 60000};
 std::string maskUsageReport(std::string_view report);
 // "usage-raw-YYYYMMDDTHHMMSSZ.txt" for the reading time (UTC).
 std::string usageRawFileName(std::int64_t at);
+
+// ---- MG-3929: one shared recent reading per login ----
+// Runs of one login (one Claude Code settings folder) share the newest valid reading, from a /usage read or from a
+// reply's own rate-limit event, in one file beside the turn lock. It holds the figures, their source time and source,
+// a sha256 of the login key, and the last report without figures (time and reason, never a figure); no key, token,
+// path or account name. Only a real read or a finished reply writes it.
+inline constexpr const char* kUsageSharedSchema = "mg.cli_usage_shared/1";
+inline constexpr const char* kUsageSharedFileName = "midigenesis-claude-usage-shared.json";
+inline constexpr const char* kUsageStreamSource = "claude stream rate_limit_event";
+inline constexpr std::int64_t kUsageShareMaxAgeSeconds = 300;   // from the source time, also after a send
+inline constexpr std::int64_t kUsageFailureHoldSeconds = 60;    // no new read of the login after a report without figures
+struct SharedUsage {
+    std::optional<UsageReading> reading;  // readAt = source time; source kUsageReaderSource or kUsageStreamSource
+    std::string status;                   // the stream event's status ("allowed", ...); empty for a /usage reading
+    std::int64_t failedAt = 0;            // the last report without figures (0: none)
+    std::string failureReason;
+};
+// sha256 hex of "claude-config:" + the settings folder given to Claude Code (CLAUDE_CONFIG_DIR), or of
+// "claude-config:default" when none is given.
+std::string usageLoginKey(const std::string& configDir);
+// nullopt for damaged text, another schema or another login. The reading is dropped when its source time is in the
+// future (more than 60 s), older than kUsageShareMaxAgeSeconds at `now`, or its figures are outside 0..100; the failure
+// is kept only while it is at most kUsageFailureHoldSeconds old and not in the future.
+std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::string& loginKey, std::int64_t now);
+std::string sharedUsageText(const SharedUsage& s, const std::string& loginKey);
+// The newest figure by source time counts, also when it is lower (a manual reset keeps the same reset time); an older
+// one never replaces a newer one; at the same time the higher counts. The failure part of `old` is kept.
+SharedUsage mergeSharedReading(const std::optional<SharedUsage>& old, const UsageReading& incoming, const std::string& status);
+// The last valid "rate_limit_event" line of a reply stream with rate_limit_info.unifiedWindows.seven_day.utilization
+// (0.01 = 1%, 0..1): a reading with weeklyPercent = utilization * 100, no five-hour figure (fiveHourReported false,
+// never 0%), readAt = the line's written_at (UTC, "YYYY-MM-DDTHH:MM:SS[.fff]Z"), source kUsageStreamSource, and
+// limitReached when the window's status (else the event's) is not "allowed". nullopt when there is none, or it is
+// malformed or has no weekly window. Claude Code does not document this event (source_documented false).
+std::optional<std::pair<UsageReading, std::string>> readingFromStream(std::string_view rawStream);
 
 }  // namespace mg::ai
