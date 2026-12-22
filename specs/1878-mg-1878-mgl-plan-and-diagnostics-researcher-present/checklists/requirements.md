@@ -32,4 +32,3 @@
 ## Notes
 
 - Product-facing names (the test name, the report schema) are not implementation details.
-  implementation details.
