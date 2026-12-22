@@ -2273,6 +2273,10 @@ in `midigenesis analyze`. The track name must match exactly one nonempty pitched
 track. Both selectors apply to the baseline melody metrics and their contribution
 to the composite. Other measurements, including extended metrics in `--all`,
 still use the full score. Omit the selector for automatic lead detection.
+`midigenesis analyze FILE --drums` adds `drumReview`: the percussion review of the drum tracks
+(playability findings) with each section-end fill listed apart as a fill intent (`fill_intents`: track, bar,
+section, reason `toms` or `density`, hits, the other bars' mean) and every finding marked `in_fill` when it lies in a
+fill bar. A fill is never a playability problem. Without `--drums` the output is unchanged.
 For the 200 industrial titles, `--lead-title 001` (MG-3684, industrial only, not with `--lead-lane`) takes the lane
 from the pinned lead-lane map (`resources/factory/industrial/lead-lanes.tsv`) and adds `lead_map` (title, lane, state
 mapped, unknown or absent, the map's and the original chart's sha256, and whether this chart is that original). A title

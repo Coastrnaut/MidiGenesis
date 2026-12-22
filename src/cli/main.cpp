@@ -95,6 +95,7 @@
 #include "midigenesis/mgl/occurrences.h"
 #include "midigenesis/mgl/occurrence_lock.h"
 #include "midigenesis/mgl/patch_profile.h"
+#include "midigenesis/orchestration/percussion_specialist.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/theory/opened_song.h"
 #include "midigenesis/workspace/experiment_monitor.h"
@@ -152,7 +153,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"harmonize", {{"melody", "grammar", "name", "out"}, {"no-split"}}},
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
         {"validate", {{}, {"lenient"}}},
-        {"analyze", {{"weights", "brief", "melody-track", "range-profile-file"}, {"all", "weight-details"}}},
+        {"analyze", {{"weights", "brief", "melody-track", "range-profile-file"}, {"all", "weight-details", "drums"}}},
         {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane","batch","score-batch","midi-dir","out","proof"}, {"json"}}},
         {"events", {{"tolerance", "match", "map", "o-sha256"}, {"json"}}},
         {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "params", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
@@ -231,7 +232,7 @@ const char* usageText() {
                  "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --drums-follow-parts | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--no-guard-pad-bass | --one-note-riff ROLE[,ROLE]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis generate --prompt TEXT --read-back [--json] [--tempo BPM] [--key NOTE:scale] [--meter N/D] [--bars N] [--seed N]   (MG-3329: how the brief was read; writes no file)\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
-                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
+                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME] [--drums]   (--drums: add drumReview, the percussion review with fill intents apart from playability findings; --all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
@@ -1116,6 +1117,13 @@ int cmdAnalyze(const Args& a) {
         r["profile_label"] = std::string(prototype ? "prototype, unlocked" : "unlocked file") + ": " + profile.value().name + " sha256 " +
                              profile.value().sha256.substr(0, 12) + "; report only, never a target";
         out["range_report"] = std::move(r);
+    }
+    if (a.has("drums")) {  // MG-2373: the percussion review with fill intents marked apart from playability findings
+        mgl::Project project;
+        project.score = c.value();
+        orch::PercOptions po;
+        po.markFillIntents = true;
+        out["drumReview"] = orch::percussionReviewToJson(orch::analysePercussion(orch::buildSnapshot(std::move(project), {}, 1, 0), po));
     }
     const auto gate = analysis::hardGate(c.value(), {});
     out["hardGatePassed"] = gate.passed;
