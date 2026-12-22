@@ -57,5 +57,5 @@ src/gui/provider_studio.cpp) need a new id in the studio window slot.
 
 ## Phase 7: Convergence
 
-- [ ] T017 In tests/core_standalone/cancel_aftermath_check.cpp (`ac01`) cancel a loop during its second round (the cancel flag set by the offline critique after round 1 is stored): round 1's stored record keeps its bytes and no record exists for the stopped round per FR-005 (partial)
-- [ ] T018 Exercise the rendering-failure branch of the round's rendered change (a version whose MIDI export fails) and check the record says so (`orch.critique.render`, no fingerprints, not "changed") per FR-003 (partial)
+- [X] T017 In tests/core_standalone/cancel_aftermath_check.cpp (`ac01`) cancel a loop during its second round (the cancel flag set by the offline critique after round 1 is stored): round 1's stored record keeps its bytes and no record exists for the stopped round per FR-005 (partial)
+- [X] T018 Exercise the rendering-failure branch of the round's rendered change (a version whose MIDI export fails) and check the record says so (`orch.critique.render`, no fingerprints, not "changed") per FR-003 (partial)

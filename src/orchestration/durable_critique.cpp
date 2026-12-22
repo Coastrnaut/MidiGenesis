@@ -186,12 +186,14 @@ std::string midiHash(const Composition& c) {
     return sha256Hex(std::string(bytes.begin(), bytes.end()));
 }
 
+}  // namespace
+
 // SHA-256 of the exported MIDI before and after; a failed export is recorded as orch.critique.render.
-RoundRenderedChange roundRenderedChange(const Composition& before, const Composition& after) {
+RoundRenderedChange roundRenderedChange(const Composition& before, const Composition& after, const MidiFingerprint& fingerprint) {
     RoundRenderedChange r;
     try {
-        r.beforeHash = midiHash(before);
-        r.afterHash = midiHash(after);
+        r.beforeHash = fingerprint ? fingerprint(before) : midiHash(before);
+        r.afterHash = fingerprint ? fingerprint(after) : midiHash(after);
         r.changed = r.beforeHash != r.afterHash;
     } catch (...) {
         r = RoundRenderedChange{};
@@ -199,6 +201,8 @@ RoundRenderedChange roundRenderedChange(const Composition& before, const Composi
     }
     return r;
 }
+
+namespace {
 
 Json sideJson(const RoundNoteChange::Side& s) {
     Json j = Json::object();

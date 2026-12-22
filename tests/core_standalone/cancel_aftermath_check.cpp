@@ -13,6 +13,7 @@
 #include <chrono>
 #include <cstdio>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <thread>
 #include <vector>
@@ -163,6 +164,38 @@ int ac01() {
         std::atomic<bool> cancel{true};
         auto s = DurableCritiqueLoop(*c.svc).run(config(c), kMaxIterationRounds, &cancel);
         CHECK(s.ok() && s.value().rounds.empty());
+    }
+    // Cancelled during the second round: round 1's record keeps its bytes and the stopped round has no record (FR-005).
+    // The offline loop sees the cancel at the start of a round's work.
+    {
+        World c;
+        CHECK(setup(c));
+        DurableCritiqueLoop dl(*c.svc);
+        auto first = dl.run(config(c), 1);
+        CHECK(first.ok() && first.value().rounds.size() == 1 && !first.value().stop);
+        const std::string round1 = critiqueRoundToJson(first.value().rounds.front()).dump();
+        std::atomic<bool> cancel{true};
+        auto stopped = dl.run(config(c), kMaxIterationRounds, &cancel);
+        CHECK(stopped.ok() && stopped.value().rounds.size() == 1);
+        CHECK(critiqueRoundToJson(stopped.value().rounds.front()).dump() == round1);
+        auto reread = dl.state(c.task, "loop-a");
+        CHECK(reread.ok() && reread.value().rounds.size() == 1 && critiqueRoundToJson(reread.value().rounds.front()).dump() == round1);
+        for (const auto& r : reread.value().rounds) CHECK(r.round == 1);
+    }
+    // A rendering failure is recorded as such: no fingerprints, not "changed" (FR-003).
+    {
+        const Composition& song = w.base.envelope.score;
+        auto ok = roundRenderedChange(song, song);
+        CHECK(ok.error.empty() && ok.beforeHash == midiHash(song) && ok.afterHash == ok.beforeHash && !ok.changed);
+        auto failed = roundRenderedChange(song, song, [](const Composition&) -> std::string { throw std::runtime_error("export"); });
+        CHECK(failed.error == "orch.critique.render" && failed.beforeHash.empty() && failed.afterHash.empty() && !failed.changed);
+        RoundRenderedChange planted = failed;  // planted: a failure recorded as a change must not pass
+        planted.changed = true;
+        CHECK(planted != failed);
+        CritiqueRoundRecord rec = st.value().rounds.front();
+        rec.renderedChange = failed;
+        auto back = critiqueRoundFromJson(critiqueRoundToJson(rec));
+        CHECK(back.ok() && back.value().renderedChange == failed);
     }
     // Planted fault: a record without the fields fails the AC-1 check.
     CritiqueRoundRecord planted = st.value().rounds.front();

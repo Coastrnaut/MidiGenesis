@@ -11,6 +11,7 @@
 // Findings cite measured values that are recomputed before they are saved; values are symbolic measurements, never
 // judgements of quality or taste. The critique and revision roles may consult three read-only evaluation tools bound to
 // the loop's own versions (metric vector, metric localization, version comparison). Part of mg_core: no Qt, no network.
+#include <functional>
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
@@ -85,6 +86,10 @@ struct RoundRenderedChange {
     std::string error;
     bool operator==(const RoundRenderedChange&) const = default;
 };
+// The rendered change of one round. `fingerprint` (empty = SHA-256 of the exported MIDI bytes) is a test seam: any
+// exception it throws is recorded as error orch.critique.render with empty hashes and changed false (FR-003).
+using MidiFingerprint = std::function<std::string(const Composition&)>;
+RoundRenderedChange roundRenderedChange(const Composition& before, const Composition& after, const MidiFingerprint& fingerprint = {});
 
 struct CritiqueRoundRecord {
     std::string loop;
