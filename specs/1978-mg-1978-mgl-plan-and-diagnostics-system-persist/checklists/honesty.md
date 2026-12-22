@@ -9,27 +9,29 @@
 **Marker Semantics**: `[x]` means the criterion has been reviewed and satisfied for requirements quality. It does not mean implementation work is complete.
 
 ## Requirement Completeness
-- [ ] CHK001 - Are requirements defined for stored plan events written before this feature (no length key)? [Completeness, Spec §FR-005, Plan §Real code]
-- [ ] CHK002 - Are requirements defined for briefs that state no length, on every covered surface? [Completeness, Spec §FR-005, US1 scenario 3]
-- [ ] CHK003 - Is the set of surfaces that show the notice listed, with the GUI surface marked as a split? [Completeness, Spec §FR-003, Notes]
+- [x] CHK001 - Are requirements defined for stored plan events written before this feature (no length key)? [Completeness, Spec §FR-005, Plan §Real code]
+- [x] CHK002 - Are requirements defined for briefs that state no length, on every covered surface? [Completeness, Spec §FR-005, US1 scenario 3]
+- [x] CHK003 - Is the set of surfaces that show the notice listed, with the GUI surface marked as a split? [Completeness, Spec §FR-003, Notes]
 
 ## Requirement Clarity
-- [ ] CHK004 - Is the tolerance defined as a formula with both terms and their units? [Clarity, Spec §FR-002]
-- [ ] CHK005 - Is the plan length computation defined for tempo changes, metre changes and the pickup? [Clarity, Spec §FR-001, Edge Cases]
-- [ ] CHK006 - Is the notice and diagnostic wording, including the m:ss rounding, specified exactly? [Clarity, Spec §FR-007, contracts/length-fit.md]
+- [x] CHK004 - Is the tolerance defined as a formula with both terms and their units? [Clarity, Spec §FR-002]
+- [x] CHK005 - Is the plan length computation defined for tempo changes, metre changes and the pickup? [Clarity, Spec §FR-001, Edge Cases]
+- [x] CHK006 - Is the notice and diagnostic wording, including the m:ss rounding, specified exactly? [Clarity, Spec §FR-007, contracts/length-fit.md]
 
 ## Requirement Consistency
-- [ ] CHK007 - Is the 10% tolerance consistent with the existing realised-song length check (MG-1968)? [Consistency, research.md]
-- [ ] CHK008 - Is the warning severity consistent with "the notice does not change the plan; the person decides"? [Consistency, Spec §FR-004, §FR-006]
+- [x] CHK007 - Is the 10% tolerance consistent with the existing realised-song length check (MG-1968)? [Consistency, research.md]
+- [x] CHK008 - Is the warning severity consistent with "the notice does not change the plan; the person decides"? [Consistency, Spec §FR-004, §FR-006]
 
 ## Acceptance Criteria Quality
-- [ ] CHK009 - Does a success criterion reproduce the ledger's failing case (3-minute brief, 1-minute plan, no message)? [Measurability, Spec §SC-001]
+- [x] CHK009 - Does a success criterion reproduce the ledger's failing case (3-minute brief, 1-minute plan, no message)? [Measurability, Spec §SC-001]
 
 ## Non-Functional and Honesty
-- [ ] CHK010 - Is it stated that no length text is added to provider-bound prompts and that tests use mock replies only? [Coverage, Spec §FR-005, §SC-003]
-- [ ] CHK011 - Does the new diagnostic have a stable code, a name and a registry entry? [Completeness, Spec §FR-004, Plan §Constitution Check]
-- [ ] CHK012 - Is it stated that no metric registry row or CHART reader changes? [Assumption, Spec §Notes]
+- [x] CHK010 - Is it stated that no length text is added to provider-bound prompts and that tests use mock replies only? [Coverage, Spec §FR-005, §SC-003]
+- [x] CHK011 - Does the new diagnostic have a stable code, a name and a registry entry? [Completeness, Spec §FR-004, Plan §Constitution Check]
+- [x] CHK012 - Is it stated that no metric registry row or CHART reader changes? [Assumption, Spec §Notes]
 
 ## Notes
 
 - `/speckit-implement` reads checklist state but does not change markers.
+
+- Reviewed 2026-12-22 against spec.md, plan.md, research.md, data-model.md and contracts/length-fit.md: every item met (old events read length_fit as absent; tolerance max(10%, one bar); exact m:ss wording; warning only; no provider text; mgl.sem.brief_duration_mismatch registered; no metric row).
