@@ -12,6 +12,16 @@ bundle made with another SoundFont has a different entry; a planted bundle witho
 Predecessor MG-1041 (bundle staging and repeat-export byte identity, passed). Started under owner decisions 311 and 323,
 group R7-G090.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run; each answer is a reversible lead decision with the conservative option.
+
+- Q: Does the bundle check also compare the renderer name in the entry with the renderer name in the SoundFont record? → A: Yes. Name, SoundFont name and SoundFont hash must all equal the record's; any difference fails with `bundle.changed` naming both values (FR-006).
+- Q: Should an older bundle that has a SoundFont record but no renderer entry still pass the check? → A: No. AC-2 says a bundle without the entry fails; the message says the renderer entry is missing so the person can re-export (Assumptions).
+- Q: Does this item add a new command or change the record file beside the sound? → A: No. The existing check (used by the CLI before bundle commands, MG-2609) gains the rule; the MG-3522 record stays as it is (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The bundle says which renderer and SoundFont made its preview (Priority: P1)
@@ -113,8 +123,8 @@ produced before the change (existing golden and byte-identity tests unchanged an
 - **FR-005**: The bundle check MUST fail with code `bundle.changed` when the bundle's manifest lists
   `preview.wav.soundfont.json` but its preview entry has no renderer entry, or the entry lacks any of the fields of
   FR-001.
-- **FR-006**: The bundle check MUST fail with code `bundle.changed` when the renderer entry's SoundFont name or hash
-  differs from the SoundFont record's; the message names both values.
+- **FR-006**: The bundle check MUST fail with code `bundle.changed` when the renderer entry's renderer name, SoundFont
+  name or SoundFont hash differs from the SoundFont record's; the message names both values.
 - **FR-007**: The bundle check MUST keep passing for oscillator bundles, bundles without sound, folders without a
   manifest and manifests of another kind, as before.
 - **FR-008**: The MG-3522 SoundFont record schema and bytes, the MIDI export bytes and every existing golden MUST stay
