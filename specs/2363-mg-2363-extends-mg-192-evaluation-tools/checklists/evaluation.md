@@ -10,40 +10,40 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are both request forms of the exemption and their mutual exclusion specified? [Completeness, Spec §FR-001]
-- [ ] CHK002 Are all refusal cases of the exemption listed with one error code? [Completeness, Spec §FR-004]
-- [ ] CHK003 Are the result fields added by the exemption named? [Completeness, Spec §FR-003]
-- [ ] CHK004 Are the six routes named explicitly, with the excluded listing tool and its reason? [Completeness, Spec §Assumptions]
+- [x] CHK001 Are both request forms of the exemption and their mutual exclusion specified? [Completeness, Spec §FR-001]
+- [x] CHK002 Are all refusal cases of the exemption listed with one error code? [Completeness, Spec §FR-004]
+- [x] CHK003 Are the result fields added by the exemption named? [Completeness, Spec §FR-003]
+- [x] CHK004 Are the six routes named explicitly, with the excluded listing tool and its reason? [Completeness, Spec §Assumptions]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "wholly inside" defined in the bar numbers the user reads? [Clarity, Spec §FR-002]
-- [ ] CHK006 Is the treatment of part (whole-track) findings defined? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is "no aesthetic claim" defined by observable content (assessment fields, banned words)? [Clarity, Spec §US2 AS3]
-- [ ] CHK008 Is "unknown never carries a number" defined per route shape (value, a/b, step values)? [Clarity, Spec §US2 AS1]
+- [x] CHK005 Is "wholly inside" defined in the bar numbers the user reads? [Clarity, Spec §FR-002]
+- [x] CHK006 Is the treatment of part (whole-track) findings defined? [Clarity, Spec §Clarifications]
+- [x] CHK007 Is "no aesthetic claim" defined by observable content (assessment fields, banned words)? [Clarity, Spec §US2 AS3]
+- [x] CHK008 Is "unknown never carries a number" defined per route shape (value, a/b, step values)? [Clarity, Spec §US2 AS1]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Do flagged_total and the exempted count agree between Clarifications, FR-003 and Edge Cases? [Consistency]
-- [ ] CHK010 Is the gate's lack of an assessment block consistent between US2 AS3 and the Assumptions? [Consistency]
+- [x] CHK009 Do flagged_total and the exempted count agree between Clarifications, FR-003 and Edge Cases? [Consistency]
+- [x] CHK010 Is the gate's lack of an assessment block consistent between US2 AS3 and the Assumptions? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Does each check guard against passing vacuously (at least one unknown entry present)? [Measurability, Spec §US2 AS1]
-- [ ] CHK012 Are the planted faults stated per acceptance test? [Measurability, Spec §SC-002]
-- [ ] CHK013 Is byte-identity of the default diagnose output stated as measurable? [Measurability, Spec §US1 AS4]
+- [x] CHK011 Does each check guard against passing vacuously (at least one unknown entry present)? [Measurability, Spec §US2 AS1]
+- [x] CHK012 Are the planted faults stated per acceptance test? [Measurability, Spec §SC-002]
+- [x] CHK013 Is byte-identity of the default diagnose output stated as measurable? [Measurability, Spec §US1 AS4]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Are empty exemptions (no flagged slice inside) covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Is the order of exemption and max_flagged defined? [Edge Case, Spec §Edge Cases]
-- [ ] CHK016 Is the partial-overlap case covered? [Coverage, Spec §US1 AS2]
+- [x] CHK014 Are empty exemptions (no flagged slice inside) covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK015 Is the order of exemption and max_flagged defined? [Edge Case, Spec §Edge Cases]
+- [x] CHK016 Is the partial-overlap case covered? [Coverage, Spec §US1 AS2]
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK017 Are offline, 0 USD, no metric and no CHART change stated? [Non-Functional, Spec §FR-006]
-- [ ] CHK018 Is the expected tool catalogue change bounded? [Dependency, Spec §SC-003]
-- [ ] CHK019 Is the dependency on the passed MG-192 tools and the existing section findings named? [Dependency, Spec §Input, §US1 AS6]
+- [x] CHK017 Are offline, 0 USD, no metric and no CHART change stated? [Non-Functional, Spec §FR-006]
+- [x] CHK018 Is the expected tool catalogue change bounded? [Dependency, Spec §SC-003]
+- [x] CHK019 Is the dependency on the passed MG-192 tools and the existing section findings named? [Dependency, Spec §Input, §US1 AS6]
 
 ## Notes
 

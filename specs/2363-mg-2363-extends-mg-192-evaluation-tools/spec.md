@@ -83,14 +83,19 @@ one route fails that route's check only.
 
 - **FR-001**: evaluate.diagnose accepts an optional `exempt` of one region: either 1-based inclusive bars
   (from_bar..to_bar) or one section label, not both.
-- **FR-002**: A flagged slice whose bars lie wholly inside the region is left out of the listed findings; a slice only
-  overlapping the region stays.
+- **FR-002**: A flagged slice whose bars lie wholly inside the region (its start_bar and end_bar as printed in the result
+  both within from_bar..to_bar) is left out of the listed findings; a slice only overlapping the region stays.
 - **FR-003**: With an exemption the result holds `exempted` {from_bar, to_bar, section, count}; flagged_total still counts
   every flagged slice; without one, the result is byte-identical to MG-192's.
 - **FR-004**: An unknown section, both forms at once, bars below 1 or from_bar > to_bar are refused with a typed error
   (mcp.evaluate.exempt) and no figures.
-- **FR-005**: One independent check per route covers the six evaluation routes for the unknown-value promise and the
-  no-aesthetic-claim promise on a sparse song with library-reported unknown metrics; each check prints
+- **FR-005**: One independent check per route covers the six evaluation routes on a sparse song with library-reported
+  unknown metrics. Unknown-value promise: in every route no object marked `unknown: true` holds `value`; in addition, per
+  route shape, metrics and diagnose give no `value` for a metric the library reports unknown, compare gives no `a`/`b`/
+  `delta` for a side that is unknown, uncertainty gives no step `value` where the sweep is unknown and counts the
+  library's unknown metrics in `confidence.unknown`; gate and adherence carry no metric figures, so only the general rule
+  applies to them. Aesthetic promise: no banned word in the result and the tool description, and for the five measuring
+  routes `assessment` = {aesthetic_judgement: false, the fixed statement}. Each check prints
   `route <tool>: unknown-value <ok|FAIL>, aesthetic <ok|FAIL>`.
 - **FR-006**: No metric, CHART input, metric registry row or provider call changes; offline; 0 USD; Qt-free core.
 
