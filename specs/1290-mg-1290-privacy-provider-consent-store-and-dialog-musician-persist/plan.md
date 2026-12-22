@@ -18,8 +18,11 @@ split MG-1290-gui.
 
 **Language**: C++20. **Libraries**: mg_core (workspace store, Qt-free, no network), mg_studio_cli, mg_qt (facade),
 mg_gui (split). **Storage**: consent-store.json (schema mg.consent.store/1, unchanged id; the new list is optional).
-**Testing**: new `tests/core_standalone/mg1290_rights_answer_check.cpp` registered in tests/privacy_provider.cmake next
-to MG-2530 (lines 129-133); `cli.r6_studio_*` consent tests unchanged; `governance.interface_index` for the new command.
+**Testing**: new `tests/cli/studio/consent/rights_answer_check.cpp` registered in tests/cli/studio/consent/consent.cmake
+beside `cli.r6_consent_single_store` (same Qt-build guard and scratch-store pattern, lines 4-10); `backlog.r8_257.ac01`
+(MG-2530) and `cli.r6_consent_single_store` unchanged; a parity script `consent-rights.jsonl` for the new seam command in
+tests/cli/studio/parity/scripts/scripts.json (refusal path exit 7 `studio.host.no_persistent_store`, as `consent record`
+at line 12) for `cli.r6_parity_execute`; `governance.interface_index` for the new command.
 **Constraints**: offline; store with planted paths (`MIDIGENESIS_CONSENT_STORE` set to a temp file); no credentials.
 
 ## Constitution Check
@@ -55,7 +58,8 @@ rows: PASS. Post-design: PASS.
 include/midigenesis/workspace/consent_store.h, src/workspace/consent_store.cpp
 src/cli/studio/studio_provider.cpp (cmdConsentRights, cmdConsentShow, rows)
 include/midigenesis/qt/consent.h, src/qt/consent.cpp (facade calls)
-tests/core_standalone/mg1290_rights_answer_check.cpp, tests/privacy_provider.cmake
+tests/cli/studio/consent/rights_answer_check.cpp, tests/cli/studio/consent/consent.cmake
+tests/cli/studio/parity/scripts/consent-rights.jsonl, scripts.json
 tests/resources/generated/reference/interfaces/interface-index.json (regenerated)
 MG-1290-gui: src/gui/consentdialog.h/.cpp (rights question and write)
 ```
