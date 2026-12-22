@@ -80,8 +80,9 @@ four counts are 1 each; a turn with a missing path is refused and named.
    and accepted.
 3. **Given** a role whose repaired answer was rejected again, and one whose rejection was never repaired (the call failed or the
    attempts ran out), **When** the record is built, **Then** each is counted in its own count.
-4. **Given** a repair turn without a reason, a path or a message, **When** the record is built, **Then** the record lists a
-   problem naming the role and the missing field, and that turn is not counted.
+4. **Given** a rejected attempt without a reason, a path or a message (so the repair turn after it would not get them),
+   **When** the record is built, **Then** the record lists a problem naming the role, the attempt and the missing field, and
+   that role is not counted.
 
 ### Edge Cases
 
