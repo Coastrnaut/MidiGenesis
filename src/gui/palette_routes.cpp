@@ -1,6 +1,8 @@
 // Default routes of the catalogue command palette (MG-598). See palette_routes.h.
 #include "palette_routes.h"
+#include "midigenesis/shell/pages.h"
 #include "midigenesis/shell/review_hub.h"
+#include "panels_tab.h"
 #include "review_hub.h"
 #include "studio_shell.h"
 
@@ -42,6 +44,32 @@ QTabWidget* findTab(MainWindow& w, const QString& dock, const QString& tab, int*
     return nullptr;
 }
 
+// MG-2789: in the studio2 shell the MGL plan, Generators, Roles, AI providers and Finding audition docks are anchored
+// only in the Panels tab (pages.h panelsTabOnlyDock); their entries open there. The dock name, or empty.
+QString panelsTabDock(MainWindow& w, const mg::shell::IaItem& item) {
+    StudioShell* sh = w.studioShell();
+    if (!sh || !sh->panelsTab()) return {};
+    const auto ref = mg::shell::panelRefForItem(item.id);
+    if (!ref || !mg::shell::panelsTabOnlyDock(ref->dock)) return {};
+    const QString dock = q(ref->dock);
+    return w.findChild<QDockWidget*>(dock) ? dock : QString();
+}
+
+// The page `tab` (mgTab or roleView) wherever a Panels-tab-only dock's content is now: its dock, the Panels tab or
+// the Review hub. Null when the view does not exist (the Roles session views need a song workspace).
+QWidget* placedTabPage(MainWindow& w, const QString& dock, const QString& tab) {
+    StudioShell* sh = w.studioShell();
+    const QList<QWidget*> roots{w.findChild<QDockWidget*>(dock), sh ? sh->panelsTab()->host() : nullptr, sh ? sh->reviewHub() : nullptr};
+    for (QWidget* root : roots) {
+        if (!root) continue;
+        for (auto* tabs : root->findChildren<QTabWidget*>())
+            for (int i = 0; i < tabs->count(); ++i)
+                if (tabs->widget(i)->property("mgTab").toString() == tab || tabs->widget(i)->property("roleView").toString() == tab)
+                    return tabs->widget(i);
+    }
+    return nullptr;
+}
+
 QWidget* findPanelClass(MainWindow& w, const QString& className) {
     for (auto* x : w.findChildren<QWidget*>()) {
         const QString cls = QString::fromLatin1(x->metaObject()->className());
@@ -53,8 +81,19 @@ QWidget* findPanelClass(MainWindow& w, const QString& className) {
 // One resolution for both the reason and the opening. Returns an empty reason and fills `open` when it can open.
 QString resolvePanel(MainWindow& w, const mg::shell::IaItem& item, std::function<bool()>* open) {
     const QString local = q(item.localId());
+    // MG-2789: a tab of a Panels-tab-only dock (studio2) that does not exist now is listed as unavailable, with why
+    if (const QString dock = panelsTabDock(w, item); !dock.isEmpty() && item.kind == "tab" && !placedTabPage(w, dock, local.section(QLatin1Char('/'), 1)))
+        return dock == QLatin1String("dockRoles") ? QObject::tr("Not available now: open a song workspace with a role session to see this view.")
+                                                  : QObject::tr("Not available now: this view is not shown in this session.");
     // 0. MG-596 x MG-600: an item the Review page's hub serves (approvals, compare, history, ...) opens there.
     if (StudioShell* sh = w.studioShell(); sh && sh->reviewHub() && mg::shell::review::routeFor(item.id)) {
+        const QString id = q(item.id);
+        if (open) *open = [sh, id] { return sh->openCataloguePanel(id); };
+        return {};
+    }
+    // 0b. a panel the studio2 shell anchors only in the Panels tab opens there (its tab in front)
+    if (!panelsTabDock(w, item).isEmpty()) {
+        StudioShell* sh = w.studioShell();
         const QString id = q(item.id);
         if (open) *open = [sh, id] { return sh->openCataloguePanel(id); };
         return {};
@@ -148,6 +187,13 @@ QWidget* panelWidget(MainWindow& w, const mg::shell::IaItem& item) {
                     if (QWidget* x = hub->view(q(v)); x && x->isVisible()) return x;
             return hub;
         }
+    }
+    // a Panels-tab-only panel (studio2): its content there, or the tab page of a tab entry
+    if (!panelsTabDock(w, item).isEmpty()) {
+        QWidget* host = w.studioShell()->panelsTab()->host();
+        if (item.kind == "tab") return placedTabPage(w, panelsTabDock(w, item), local.section(QLatin1Char('/'), 1));
+        const auto held = host->findChildren<QWidget*>(Qt::FindDirectChildrenOnly);
+        return held.isEmpty() ? host : held.front();
     }
     // a command the panel covers opened it: find the dock or widget it shows by the same names as below
     if (item.kind == "dock") {

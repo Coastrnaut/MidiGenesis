@@ -14,6 +14,7 @@
 #include <QVBoxLayout>
 
 #include "document.h"
+#include "focus_recovery.h"
 #include "keymap.h"
 #include "mainwindow.h"
 #include "palette_routes.h"
@@ -80,6 +81,10 @@ void focusInto(QWidget* panel) {
     if (!target->isVisible()) return;  // a hidden panel takes no focus; the main window keeps it
     target->window()->activateWindow();
     target->setFocus(Qt::OtherFocusReason);
+    // studio2: opening the panel may have hidden the control that had focus (a Review hub section switch), and the
+    // shell's queued focus recovery would move focus off the panel; naming the target replaces that recovery.
+    if (auto* recovery = target->window()->findChild<FocusRecovery*>(QStringLiteral("focusRecovery")))
+        recovery->recoverTo(target, QStringLiteral("palette_panel"));
 }
 
 bool inMenu(const QAction* a) {

@@ -14,7 +14,6 @@
 #include <QApplication>
 #include <QDockWidget>
 #include <QFile>
-#include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QNetworkAccessManager>
@@ -404,19 +403,15 @@ void TestPaletteCatalogue::everyAvailablePanelEntryOpens() {
             if (!ran) failures << shell + QStringLiteral(": route refused: ") + id;
             else if (!panel) failures << shell + QStringLiteral(": no panel widget: ") + id;
             else if (!QTest::qWaitFor([&] { return panel->isVisible(); }, 2000)) failures << shell + QStringLiteral(": not visible: ") + id;
+            else if (!QTest::qWaitFor([&] { QWidget* f = QApplication::focusWidget(); return f && (f == panel || panel->isAncestorOf(f)); }, 2000))
+                failures << shell + QStringLiteral(": no focus in the panel: ") + id + QStringLiteral(" (focus on %1)").arg(QApplication::focusWidget() ? QString::fromLatin1(QApplication::focusWidget()->metaObject()->className()) + QLatin1Char(' ') + QApplication::focusWidget()->objectName() : QStringLiteral("nothing"));
             else ++opened;
             if (p->isVisible()) QTest::keyClick(p->query(), Qt::Key_Escape);
         }
     }
     qInfo("palette panels opened: %d", static_cast<int>(opened));
-    // MG-2789 open point (proposed split): in the studio2 shell 15 panel entries (dockMgl, dockGenerators,
-    // dockFindingAudition, dockRoles and its tabs) are offered but do not open; they are listed, not yet asserted.
-    // The classic shell must open every available panel entry.
-    QStringList classic, studio2;
-    for (const auto& f : failures) (f.startsWith(QStringLiteral("studio2:")) ? studio2 : classic) << f;
-    if (!studio2.isEmpty()) qInfo("studio2 panel entries not opened (open point): %d\n%s", static_cast<int>(studio2.size()), qPrintable(studio2.join(QLatin1Char('\n'))));
-    QVERIFY2(studio2.size() <= 15, "more studio2 panel entries fail to open than the recorded open point");
-    QVERIFY2(classic.isEmpty(), qPrintable(classic.join(QLatin1Char('\n'))));
+    // Both shells open every available panel entry (studio2: the Panels-tab-only docks and the Roles tabs too).
+    QVERIFY2(failures.isEmpty(), qPrintable(failures.join(QLatin1Char('\n'))));
     QVERIFY(opened > 0);
 }
 
