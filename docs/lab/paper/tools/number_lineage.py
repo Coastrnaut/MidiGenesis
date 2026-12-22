@@ -3,7 +3,7 @@
     python -I docs/lab/paper/tools/number_lineage.py [--paper FILE] [--table FILE] [--root C:/GIT]
 
 The table (rp289-number-lineage.tsv) has one row per number. `anchor` is the paper text around the number, with the
-number in [brackets]. `how` is a short Python expression that reads the number from `source`, using the names in
+number in «marks». `how` is a short Python expression that reads the number from `source`, using the names in
 read_source() below. The check fails (exit 1) when the paper number is not the one in the table, when a source file
 changed, or when a number no longer equals its source. Rows already marked "mismatch" are printed but do not fail.
 A source written FILE@HASH is an append-only file: its first lines, up to the point where they had that sha256.
@@ -16,7 +16,8 @@ from pathlib import Path
 LAB = Path(__file__).resolve().parents[2]
 CLOSED = ("holdout", "steer", "codex-wave", "codex-exchange", "docs/lab/owner")  # never opened
 WORDS = {"seven": 7, "eight": 8, "sixteen": 16, "seventeen": 17, "twenty-five": 25}
-NUMBER = r"[+-]?\d[\d,]*(?:\.\d+)?"
+DIGITS = r"\d+(?:,\d{3})*"
+NUMBER = r"[+-]?" + DIGITS + r"(?:\.\d+)?"
 csv.field_size_limit(10**9)
 
 
@@ -36,7 +37,8 @@ def load(root, source):
     if not want:
         return data
     digest, size = hashlib.sha256(), 0
-    for line in data.splitlines(True) if b"\r" not in data else [x + b"\n" for x in data.split(b"\n")]:
+    for line in data.split(b"\n"):
+        line += b"\n"
         digest.update(line)
         size += len(line)
         if digest.hexdigest().startswith(want):
@@ -77,8 +79,8 @@ def equal(shown, found):
 
 def in_paper(paper, row):
     """(line, number) printed at the row's anchor, nearest to the recorded line. Other digits there may be anything."""
-    before, shown, after = re.fullmatch(r"(.*)\[([^\]]+)\](.*)", row["anchor"], re.S).groups()
-    loose = lambda s: re.sub(r"(\\ )+", r"\\s+", re.sub(r"\d(?:[\d,]*\d)?", lambda m: r"\d(?:[\d,]*\d)?", re.escape(s)))
+    before, shown, after = re.fullmatch(r"(.*)«(.+?)»(.*)", row["anchor"], re.S).groups()
+    loose = lambda s: re.sub(r"(\\ )+", r"\\s+", re.sub(DIGITS, lambda m: DIGITS, re.escape(s)))
     target = NUMBER if shown[-1].isdigit() else r"[A-Za-z-]+"
     hits = [(paper.count("\n", 0, m.start(1)) + 1, m.group(1))
             for m in re.finditer(loose(before) + f"({target})" + loose(after), paper)]
@@ -114,6 +116,8 @@ def main():
                     problem += "; marked mismatch but now equal, update the table"
             except FileNotFoundError:
                 missing += 1
+            except (ValueError, KeyError, IndexError, AttributeError, StopIteration) as error:
+                problem += f"; cannot read the number from its source ({error!r})"
         counts[status] = counts.get(status, 0) + 1
         where = f"line {hit[0] if hit else row['line']}: {row['measures']}"
         if problem:
