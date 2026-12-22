@@ -79,7 +79,10 @@ unchanged" was answered for TENSION in the page above and is not repeated.
 `661d9f7e3366dd53c0133a5f54a286d88afd6e47464f9a22c105476efc3c08ca`.
 
 ## Results
-Run 2026-12-22, 17:14 to @END@ EST. No plan was refused. @SECOND@ No rule was changed after a result.
+Run 2026-12-22, 17:14 to @END@ EST. No plan was refused. @SAME@
+**Change to the protocol (18:46 EST): the second run was shortened.** The machine was fully loaded and a compile took 1 to 5 s instead of 0.1 s. Until then
+2,537 of 7,056 rows had been repeated: all of part 1 and the first four pairs in full, and 45 rows of TENSION x REGISTER. The first 2,165 had been compared and were
+the same. Of the 4,519 rows left, every 8th is repeated (565 rows, list `r2-rest.txt` `b5c888bd4058b2f5...`, fixed before it ran). No rule was changed after a result.
 
 ### 1. Every section and every file has exactly the bars asked for
 - **1,820 of 1,820 versions** (28 songs, 13 forms, 5 seeds): all sections start and end where asked, and every file ends on its last bar line. **Met.**
