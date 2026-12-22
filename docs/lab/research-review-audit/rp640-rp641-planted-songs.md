@@ -57,7 +57,7 @@ expected means that the ruling needs that condition in its text. "Same" is exact
 afd8d60d3452c98e, lim3a b40e77c9a55ec7ca, lim3b-base 726462912f48a9af, lim3b 25f5d20d3892b392, lim3d-base
 c71f71ca4ab5b9bf, lim3d 44afa00e0b8b89ef, lim4b-base bfb509989482bd1c, lim4b fa48a158f3e2d1ea.
 
-**First run, 14:30: void.** The planted failure fail4 did not trip the check, so by the pass rule the first run counts for
+**First run, 14:27: void.** The planted failure fail4 did not trip the check, so by the pass rule the first run counts for
 nothing. The program was not at fault; the planted song was. Section B (24 notes a bar) lies between A (20) and C (24), and
 there smoothness does not see a small loss. This is the limit of lim2m again. The other 11 lines were as stated, twice.
 
@@ -67,7 +67,7 @@ is entered. Both must be reported as NOT AS STATED. fail4 stays in the table as 
 unchanged. The songs' sha256 values stay, with fail5 ab83d0bfa00bc346 and fail6 bee173621bcea69e; a_songs.py is now
 a610e5814f1a3063 and a_run.py 0934c3a9cd17d18d. The whole part is run again, twice.
 
-### Results of part A (second run, 14:33, 22 songs, two equal passes)
+### Results of part A (second run, 14:28, 22 songs, two equal passes)
 
 **The four cases behave as the ruling says (4 of 4), but the wording of cases 2, 3 and 4 is true only under conditions.**
 Both new planted failures were reported as not as stated, so the check counts.
@@ -103,4 +103,42 @@ two test programs (exit 0, twice), but were never run on these songs.
    a boundary. If "could not happen" must differ from "did not happen", the detectors need that first.
 5. *Engineering must add a caller:* no command or MCP tool reports the devices today.
 
-Parts B (RP-640) and C (RP-641) get their protocol here before their own first run.
+## Part B: groove measures (RP-640, Protocol 2 of `rp-loop-g.md`)
+
+**Question.** Do the two pairing measures rank planted kick and bass songs as their names say?
+**Command,** one per song: `midigenesis_ws.exe studio analyze --all --json --input b/SONG.mid --seed 1`. The chance figure is
+the report's own: 200 shuffled pairings. The kick plays sixteenths 0, 4, 6 and 12 in all 8 bars; the bass has 4 notes a bar.
+
+| Song | Bass | Expected alignment | Expected coverage | sha256 |
+|---|---|---|---|---|
+| 1 interlock | 2, 8, 10, 14 | 0 | 0.3333 | ce2ca30caae300e7 |
+| 2 unison | with the kick | 1 | 0 | afcbdf5bc083e0a9 |
+| 3 shifted | the kick rhythm an eighth later | 0.25 | 0.25 | 82b9846300e00833 |
+| 4 late60 | with the kick, 60 ticks late | 1 | 0.3333 | 2e3e8c17ca670675 |
+| 5 other song | bass of another hand-written song | 0.125 | 0.2917 | 355206943c2c01e4 |
+| 6 drums only | none | unknown | unknown | aee1f42861a1fb03 |
+| 7 late59 (added) | with the kick, 59 ticks late | 1 | 0 | fd6150eb4ad6e41a |
+
+The expected values come from our own arithmetic on the notes (`b_songs.py`), not from the product.
+**Pass rule, songs 1 to 6.** Alignment: unison is highest (a tie counts) and above its chance mean. Coverage: interlock alone is
+highest. Drums only: both unknown. **We expect the coverage rule to fail:** 60 ticks is half a sixteenth, the grid rounds it up, and
+song 4 then ties with the interlock song. Song 7 shows the other side of that edge and is outside the rule.
+**Planted failure.** The rule applied with songs 1 and 2 swapped must fail. Changes from the older protocol: song 7, and
+the kick is uneven, because an even kick shifted by an eighth is the same song as the interlock.
+Scripts: b_songs.py bb9126e1367df25c, b_run.py 639411174d1aac7c. Two passes.
+
+## Part C: song structure (RP-641, P-641 of `rp-loop-f.md`)
+
+**Question.** Do the structure reports say what the notes say about returns, a loop, a decoy and density at bar 9? Plans, table
+and the 16 commands are as in P-641. Middle sections are typed BRIDGE and outer ones VERSE (CHORUS in song 4). Only LEAD places are
+read, because the bass repeats in every song. Themes (eight half notes): M `E5 G5 C6 A5 B5 D5 E5 C5`, N
+`C6 G5 F5 A5 G5 B5 C6 E6`, P `G5 E5 F5 C5 D5 G5 E5 G5`; a script checks that they share no three-interval pattern.
+
+**Pass rule.** `melody recurrence` must place theme M at the right bars with the right shift; `lab detect` must find all 8 notes
+at the same bars and shift. Shorter fragments are counted but not judged. Songs 6 and 7: `density_step_signed` at bar 9 above 0
+and below 0 at all three seeds. Song 5: the places must be 1, 5 and 9, and `melody recurrence` misses if it gives the loop
+`return_match` 1.0, the value of a true return. `lab detect` only lists places, so it cannot fail there; that is a limit of
+the check. **Expected misses:** `lab detect` on song 3, `melody recurrence` on song 5.
+**Planted failure.** The reports of song 1 judged against song 4's expectation must both be a miss. Two passes.
+Plans: 1 f81efc3d693e4dd2, 2 63d75da16e350539, 3 32ad564531a8effe, 4 2a9a02d94b8a3ab2, 5 174b75d9a130862b, 6 eb6f10ea8aa585f8,
+7 13eb18cc9f63f54d. Scripts: c_plans.py 3d495e85b4056cb0, c_run.py b013f0879572b100.
