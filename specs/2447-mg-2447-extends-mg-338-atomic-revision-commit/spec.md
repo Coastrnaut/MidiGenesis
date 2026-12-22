@@ -91,8 +91,11 @@ files; reopen each file and check the relational invariants.
 
 **Why this priority**: The strongest "no partial revision" proof compares every stored component, not a summary.
 
-**Independent Test**: Hash every stored component (each table in a canonical order without adapter timestamps, and the
-stored blob set) before the approval and after it; after each failed step compare the reopened hashes.
+**Independent Test**: Read every stored component back through the workspace (the workspace identity and schema
+version, each branch with its head, every revision with its score, plan, constraint, lock and envelope hashes and its
+parents, the stored blob set, every decision, every proposal with its status, the version events and the session, task
+and candidate counts), hash it in a fixed order before the approval and after it, and after each failed step compare the
+reopened hashes. MG-338's raw-row oracle stays as it is beside this check.
 
 **Acceptance Scenarios**:
 
@@ -160,5 +163,5 @@ stored blob set) before the approval and after it; after each failed step compar
 - "Each statement" uses MG-338's enumeration: a clean observing run counts the N statements after BEGIN IMMEDIATE,
   including COMMIT.
 - Power loss and hardware durability stay out of scope (MG-337: process-level guarantee only).
-- Component hashes exclude adapter-written `*_at` timestamps and the open-time `durability.verified` events, as MG-338's
-  oracle does; the fixture uses a deterministic id generator and clock.
+- Component hashes leave out times written by the storage layer and the open-time `durability.verified` events, as
+  MG-338's oracle does; the fixture uses a deterministic id generator and clock, so ids and times match across runs.
