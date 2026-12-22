@@ -38,3 +38,8 @@ T001 -> T002 -> (T003 -> T004) and (T005 -> T006) -> T007 -> T008 -> T009. US1 a
 ## Implementation strategy
 
 MVP is US1 (ac01). US2 adds the reach in the same script.
+
+## Phase 6: Convergence
+
+- [ ] T010 Make a real file that is not valid JSON fail with the parse message of `_judge` (checked before the `macos-base` lookup) in tests/governance/portability/macos_deployment_target_test.cmake, instead of "the preset is missing", per spec Edge Cases (partial)
+- [ ] T011 Name the two registration side files (tests/r6/end_user_paths/honesty-reasons.json entry `macos-deployment-target-mg2778`, two rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv) in plan.md's Source Code list through a wording note in RESUME-free form, i.e. record them in this tasks file only, since plan.md is not edited after converge, per plan: Project Structure (unrequested; required by governance.r6_test_honesty and governance.gate_core_step_dropped_list)
