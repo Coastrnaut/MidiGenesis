@@ -18,10 +18,11 @@ deleted; (c) the alternative branch not exported → its head hash is missing; (
 ## Phase 2: User Story 1 - round trip to another machine (P1)
 
 - [ ] T002 [US1] Add slot `crossMachineRoundtrip` to `tests/workspace_qt/test_workspace_archive_import.cpp`: copy the
-  fixture song into a slot folder, add an alternative with one edit, record each branch head's content hash, export an
-  archive, copy only the archive into a new `QTemporaryDir`, delete the slot's song folder, import into that new tree →
+  fixture song into a slot folder, add an alternative with one edit, record each branch head's content hash, close the store,
+  export an archive with an `ExportRequest` that has no assets (assets are MG-1639's check), copy only the archive into a new `QTemporaryDir`, delete the slot's song folder, import into that new tree →
   ok; for main and the alternative the imported head's content hash equals the recorded one; the imported song's
-  schema version equals `ArchiveManifest::schemaVersion`; the archive file's SHA-256 is unchanged.
+  schema version equals `ArchiveManifest::schemaVersion`; the archive file's SHA-256 is unchanged. Only the archive and
+  SQLite modules are used: no network object exists in the test (FR-004).
 
 ## Phase 3: User Story 2 - missing schema version refused (P1)
 
