@@ -10,6 +10,18 @@
 finding is not asserted by any test [research_a R-IDEA-6586]. AC-2: the 600-character commentary limit is not asserted;
 a long commentary is never planted [research_a R-IDEA-6587]. Tests only, no behaviour change; mock providers only."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Should the commentary limit count characters or bytes when a commentary holds non-ASCII text? → A: Keep the
+  passed behaviour (bytes of the UTF-8 text); this feature adds tests only, so the planted commentaries are ASCII and
+  a change to count characters would be a new id.
+- Q: Should the planted 9-bar hold be a new fixture file or text inside the test? → A: Text inside the test (MGL), so
+  no fixture file or fixture hash changes.
+- Q: Should the test also prove the static-harmony finding stays out of the warning count? → A: Yes: the warning
+  count at limit 1 equals the warning count at the default limit (acceptance scenario 1.4).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A held chord is reported, and only past the limit (Priority: P1)
