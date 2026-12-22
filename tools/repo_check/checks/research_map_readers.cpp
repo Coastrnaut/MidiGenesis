@@ -10,14 +10,19 @@
 //                       route    a product (src/ or include/) or tool reader handed to the feature named in `source`
 //                       cite     the reader names the path in prose (message, docstring, help text), it opens nothing
 //                       pin      the reader reads the path only as git objects at recorded revisions (git show/log)
+//                       none     (reader `none`) no engineering code reads the row: research's alone (spec US2)
+//                     Every searched map row has at least one reader row (a reader, or `none`): a row with none is a defect.
 //   protected.sha256  `<sha256>  <path>` lines (spec FR-006); each file must keep these bytes (CR before LF ignored).
 // Every line under src, include, tools, tests, cmake, scripts and .github (and the root CMake files) that names a searched
 // row path is classified: pin (`<hex>:path`, a pinned git object), cite (comment line, or a data file .json .tsv .csv
 // .txt .md .hex .jsonl, or after `//` or ` #` on the line), listed (the file has a reader-table row for the path), or open: a defect. A reader-table row whose
 // file no longer names the path (planted, route, cite) is stale: a defect. A fixture row's reader must not name the path
 // outside comments, and its source must exist with the recorded sha256. A searched row naming a protected path is refused.
-//   mg_repo_check research-map-readers [--root DIR] [--rows TSV] [--readers TSV] [--protected FILE]
+//   mg_repo_check research-map-readers [--root DIR] [--rows TSV] [--readers TSV] [--protected FILE] [--table]
+// --table also prints each unlisted open read as a draft reader-table row (`TABLE <path><TAB><reader><TAB>-`), for the
+// reviewer to classify.
 // Reads only; starts no process. Exit 0 no defects, 1 defects, 2 input error.
+#include <algorithm>
 #include <cctype>
 #include <iostream>
 #include <map>
@@ -98,6 +103,7 @@ int run(const Context& ctx) {
         std::cerr << "research-map-readers: cannot read " << utf8(!rowsText ? rowsPath : !readersText ? readersPath : protPath) << "\n";
         return kExitError;
     }
+    const bool table = std::find(ctx.args.begin(), ctx.args.end(), "--table") != ctx.args.end();
     Reporter rep;
     // protected set
     std::set<std::string> prot;
@@ -133,12 +139,21 @@ int run(const Context& ctx) {
     }
     // reader table
     std::map<std::pair<std::string, std::string>, Reader> readers;
+    std::set<std::string> noneRows;
     for (const auto& line : splitLines(*readersText)) {
         if (line.empty() || line[0] == '#' || line.rfind("path\t", 0) == 0) continue;
         const auto c = cells(line);
-        if (c.size() < 5 || (c[2] != "fixture" && c[2] != "planted" && c[2] != "route" && c[2] != "cite" && c[2] != "pin")) {
+        if (c.size() < 5 || (c[2] != "fixture" && c[2] != "planted" && c[2] != "route" && c[2] != "cite" && c[2] != "pin" && c[2] != "none")) {
             std::cerr << "research-map-readers: bad reader row: " << line << "\n";
             return kExitError;
+        }
+        if (c[2] == "none") {
+            if (c[1] != "none") {
+                std::cerr << "research-map-readers: a none row names reader none: " << line << "\n";
+                return kExitError;
+            }
+            noneRows.insert(c[0]);
+            continue;
         }
         readers[{c[0], c[1]}] = Reader{c[2], c[3]};
     }
@@ -175,6 +190,7 @@ int run(const Context& ctx) {
                     ++cites;
                 } else {
                     rep.defect(f, n, "reads the working-tree " + p + " (repoint to a fixture or pin, or list it in reader-table.tsv)");
+                    if (table) std::cout << "TABLE " << p << "\t" << f << "\t-\n";
                 }
             }
         }
@@ -200,8 +216,14 @@ int run(const Context& ctx) {
             rep.defect(key.second, 0, "stale reader row: no longer names " + key.first);
         }
     }
+    std::set<std::string> withReader = noneRows;
+    for (const auto& kv : readers) withReader.insert(kv.first.first);
+    for (const auto& p : searchedRows)
+        if (!withReader.count(p)) rep.defect(p, 0, "map row has no reader-table row (name its readers or `none`)");
+    for (const auto& p : noneRows)
+        if (!searchedRows.count(p)) rep.defect(p, 0, "none row for a path that is not a searched map row");
     std::cout << "research-map-readers: " << rows.size() << " rows (" << searchedRows.size() << " searched), " << protN
-              << " protected, " << listed << " listed, " << pins << " pins, " << cites << " cite-only, " << rep.count() << " defects\n";
+              << " protected, " << noneRows.size() << " without readers, " << listed << " listed, " << pins << " pins, " << cites << " cite-only, " << rep.count() << " defects\n";
     return rep.finish();
 }
 
@@ -214,10 +236,11 @@ void selfTest(Cases& c, const Context&) {
     t.write(spec + "protected.sha256", "# p\n" + mg::sha256Hex(std::string("record\n")) + "  docs/lab/paper/deviations.md\n");
     t.write(spec + "map-rows.tsv",
             "path\taction\ttarget\tmap_target\ndocs/lab/a/notes.md\tretire\t-\tDelete\ndocs/lab/b.md\tmerge\tdocs/lab/paper/x.md\tT1\n"
-            "docs/lab/keep.md\tkeep\t-\tRecord 1\n");
-    t.write(spec + "reader-table.tsv", "path\treader\tkind\tsource\ttest\n"
-                                       "docs/lab/a/notes.md\ttests/a/check.cpp\tfixture\ttests/fixtures/lab/notes.md@" + sha + "\tt.a\n"
-                                       "docs/lab/b.md\ttools/x/plant.cpp\tplanted\t-\tt.b\n");
+            "docs/lab/c.md\tmove\t-\tDelete (hand-off: x)\ndocs/lab/keep.md\tkeep\t-\tRecord 1\n");
+    const std::string table = "path\treader\tkind\tsource\ttest\n"
+                              "docs/lab/a/notes.md\ttests/a/check.cpp\tfixture\ttests/fixtures/lab/notes.md@" + sha + "\tt.a\n"
+                              "docs/lab/b.md\ttools/x/plant.cpp\tplanted\t-\tt.b\n";
+    t.write(spec + "reader-table.tsv", table + "docs/lab/c.md\tnone\tnone\t-\t-\n");
     t.write("docs/lab/a/notes.md", body);
     t.write("tests/fixtures/lab/notes.md", body);
     t.write("tests/a/check.cpp", "// copy of docs/lab/a/notes.md\nauto s = readText(root / \"tests/fixtures/lab/notes.md\");\n");
@@ -231,9 +254,13 @@ void selfTest(Cases& c, const Context&) {
         return runCaptured(&run, k);
     };
     const Outcome clean = go();
-    c.expect("clean-passes", clean.exit == kExitOk && clean.contains("1 pins, 2 cite-only, 0 defects") && clean.contains("2 listed"));
+    c.expect("clean-passes", clean.exit == kExitOk && clean.contains("1 without readers, 2 listed, 1 pins, 2 cite-only, 0 defects"));
     t.write("tests/r.cpp", "auto s = readText(root / \"docs/lab/a/notes.md\");\n");
     c.expect("open-read-fails", go().contains("DEFECT tests/r.cpp:1 reads the working-tree docs/lab/a/notes.md"));
+    Context tk;
+    tk.root = t.root();
+    tk.args = {"--table"};
+    c.expect("table-drafts-row", runCaptured(&run, tk).contains("TABLE docs/lab/a/notes.md\ttests/r.cpp\t-"));
     t.remove("tests/r.cpp");
     t.write("tests/fixtures/lab/notes.md", "one\nTWO\n");
     c.expect("fixture-bytes-fail", go().contains("fixture copy of docs/lab/a/notes.md changed bytes"));
@@ -241,6 +268,9 @@ void selfTest(Cases& c, const Context&) {
     t.write("tools/x/plant.cpp", "write(tmp / \"elsewhere.md\", \"x\");\n");
     c.expect("stale-row-fails", go().contains("stale reader row: no longer names docs/lab/b.md"));
     t.write("tools/x/plant.cpp", "write(tmp / \"docs/lab/b.md\", \"x\");\n");
+    t.write(spec + "reader-table.tsv", table);
+    c.expect("row-without-reader-fails", go().contains("DEFECT docs/lab/c.md:0 map row has no reader-table row"));
+    t.write(spec + "reader-table.tsv", table + "docs/lab/c.md\tnone\tnone\t-\t-\n");
     t.write("docs/lab/paper/deviations.md", "record changed\n");
     c.expect("protected-change-fails", go().contains("protected file changed"));
     t.write("docs/lab/paper/deviations.md", "record\n");
