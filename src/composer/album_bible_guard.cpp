@@ -23,15 +23,42 @@ std::string canonicalMode(std::string m) {
     return m;
 }
 
+// Keys compared as keys, not as text: tonic pitch class (A# = Bb) and mode (major = ionian, minor = aeolian).
+bool sameKeyText(const std::string& a, const std::string& b) {
+    auto ka = parseAlbumKey(a), kb = parseAlbumKey(b);
+    if (!ka.ok() || !kb.ok()) return a == b;
+    return ka->tonic == kb->tonic && canonicalMode(ka->mode) == canonicalMode(kb->mode);
+}
+
 bool pitched(const mg::Track& t) {
     return t.role != TrackRole::Drums && t.role != TrackRole::Percussion && t.channel != kPercussionChannel;
 }
 
-const char* kChecks[] = {"key", "motif", "register", "name"};
+const char* kChecks[] = {"key", "motif", "register", "name", "repair"};
 int checkRank(const std::string& c) {
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 5; ++i)
         if (c == kChecks[i]) return i;
-    return 4;
+    return 5;
+}
+
+// What a repair may not change: the bible, the track ids and their order, and the songs the tracks had.
+std::vector<BibleFinding> repairIntegrity(const BibleCandidate& original, const BibleCandidate& repaired) {
+    std::vector<BibleFinding> f;
+    if (!(repaired.album.bible == original.album.bible))
+        f.push_back({"repair", "", "bible", "the repair changed the album bible; the candidate is checked against the original bible"});
+    std::vector<std::string> before, after;
+    for (const auto& t : original.album.tracks) before.push_back(t.id);
+    for (const auto& t : repaired.album.tracks) after.push_back(t.id);
+    if (before != after) {
+        f.push_back({"repair", "", "tracks", "the repair changed the album's tracks; it must keep the same tracks in the same order"});
+        return f;
+    }
+    for (std::size_t i = 0; i < original.album.tracks.size(); ++i) {
+        const bool had = i < original.songs.size() && original.songs[i];
+        const bool has = i < repaired.songs.size() && repaired.songs[i];
+        if (had && !has) f.push_back({"repair", original.album.tracks[i].id, "song", "the repair dropped the song of track '" + original.album.tracks[i].id + "'"});
+    }
+    return f;
 }
 
 }  // namespace
@@ -48,7 +75,7 @@ std::vector<BibleFinding> checkBible(const BibleCandidate& c) {
             out.push_back({i, {check, t.id, std::move(item), std::move(message)}});
         };
         // keys
-        if (std::find(a.bible.keys.begin(), a.bible.keys.end(), t.key) == a.bible.keys.end())
+        if (std::none_of(a.bible.keys.begin(), a.bible.keys.end(), [&](const std::string& k) { return sameKeyText(k, t.key); }))
             add("key", t.key, "track key '" + t.key + "' is not a bible key");
         const std::optional<Composition>* song = i < c.songs.size() ? &c.songs[i] : nullptr;
         if (song && *song) {
@@ -107,8 +134,13 @@ BibleGuardResult guardBible(const BibleCandidate& c, const BibleRepair& repair) 
         repaired = repair(c, r.firstFindings);
     }
     if (repaired) {
+        // Rechecked against the original bible, never one the repair returns; tracks and songs must be kept.
+        BibleCandidate judged = *repaired;
+        judged.album.bible = c.album.bible;
+        auto integrity = repairIntegrity(c, *repaired);
+        r.findings = checkBible(judged);
+        r.findings.insert(r.findings.end(), integrity.begin(), integrity.end());
         r.candidate = std::move(*repaired);
-        r.findings = checkBible(r.candidate);
     }
     r.outcome = repaired && r.findings.empty() ? "repaired" : "failed_after_repair";
     return r;

@@ -7,13 +7,17 @@
 //   select   every entry of both songs: the play range is bars b-2..b+1 (clamped at the song ends) and the excerpt holds
 //            exactly the notes starting in the range, from time 0; a boundary at bar 2 is clamped; bad k and around refused.
 //   edge     no sections (no declared entry), a 3-bar song (no curve, null novelty, nothing proposed).
+//   plateau  a run of equal novelty values is one peak at its first bar (planted curves; 8 bars A, one fill bar, 8 bars B
+//            give exactly one proposal at the fill); analysed_bars is the last bar the curve reads (16 for 16 bars).
 //   planted  a report with no proposal, a report with proposals only at declared bars, and an excerpt from bar 1 are rejected.
 // Prints "boundary_report_check: OK".
 #include "mg_test_main.h"
 
 #include <algorithm>
 #include <cstdio>
+#include <cmath>
 #include <cstdlib>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -81,6 +85,52 @@ Composition oneSection() {
     for (int b = 0; b < 16; ++b) b < 8 ? figA(c.tracks[0], b) : figB(c.tracks[0], b);
     c.sections = {sec("A", 0, 16)};
     return c;
+}
+
+// 8 bars of A, one fill bar (half A's pitches, half B's, in eighths), 8 bars of B, as one section.
+Composition fillSong() {
+    Composition c = base();
+    for (int b = 0; b < 17; ++b) {
+        if (b < 8) figA(c.tracks[0], b);
+        else if (b == 8) {
+            const int p[4] = {60, 62, 67, 69};
+            for (int i = 0; i < 8; ++i) note(c.tracks[0], b * kBar + i * (kBeat / 2), kBeat / 2, p[i / 2]);
+        } else figB(c.tracks[0], b);
+    }
+    c.sections = {sec("A", 0, 17)};
+    return c;
+}
+
+// The rule before the review fix (strict maxima only), kept to show the plateau case fails it.
+std::vector<int> strictPeaks(const std::vector<std::pair<int, double>>& c) {
+    std::vector<int> out;
+    for (std::size_t k = 0; k < c.size(); ++k) {
+        if (c[k].second < kBoundaryProposalThreshold) continue;
+        if (k > 0 && !(c[k].second > c[k - 1].second)) continue;
+        if (k + 1 < c.size() && !(c[k].second > c[k + 1].second)) continue;
+        out.push_back(c[k].first);
+    }
+    return out;
+}
+
+// "" when a peak rule gives exactly the plateau answers.
+std::string plateauVerdict(const std::function<std::vector<int>(const std::vector<std::pair<int, double>>&)>& rule) {
+    using C = std::vector<std::pair<int, double>>;
+    if (rule(C{{3, 0.1}, {4, 0.6}, {5, 0.6}, {6, 0.1}}) != std::vector<int>{4}) return "a two-bar plateau is not one peak at its first bar";
+    if (rule(C{{3, 0.1}, {4, 0.6}, {5, 0.6 + 1e-12}, {6, 0.6}, {7, 0.2}}) != std::vector<int>{4}) return "a plateau within the tolerance is not one peak";
+    if (rule(C{{3, 0.6}, {4, 0.6}, {5, 0.1}}) != std::vector<int>{3}) return "a plateau at the curve start is not one peak";
+    if (rule(C{{3, 0.1}, {4, 0.6}, {5, 0.6}, {6, 0.9}, {7, 0.1}}) != std::vector<int>{6}) return "a rising plateau is taken for a peak";
+    if (rule(C{{3, 0.1}, {4, 0.2}, {5, 0.2}, {6, 0.1}}) != std::vector<int>{}) return "a plateau under the threshold is proposed";
+    if (rule(C{{3, 0.1}, {4, 0.7}, {5, 0.2}, {6, 0.8}, {7, 0.3}}) != std::vector<int>{4, 6}) return "strict peaks are lost";
+    return "";
+}
+
+// "" when analysed_bars is the last bar the curve reads and never past the song.
+std::string analysedVerdict(const Composition& song, const BoundaryReport& r) {
+    if (r.curve.empty()) return r.analysedBars == 0 ? "" : "analysed_bars without a curve";
+    if (r.analysedBars != r.curve.back().first + 1) return "analysed_bars is not the last curve bar + 1";
+    if (r.analysedBars > song.totalBars()) return "analysed_bars lies past the song";
+    return "";
 }
 
 // The checks a report must pass on the "one" song and the "three" song. Returns "" or the first failure.
@@ -193,6 +243,34 @@ int run() {
             const Json js = boundaryReportJson(rs);
             CHECK(js["boundaries"].asArray().size() == 1 && js["boundaries"].asArray()[0]["novelty"].isNull());
         }
+    }
+
+    // plateau and analysed bars (review fixes 2026-12-22)
+    CHECK(plateauVerdict([](const auto& c) { return noveltyPeakBars(c); }).empty());
+    CHECK(!plateauVerdict(strictPeaks).empty());  // planted: the strict rule misses the plateau
+    CHECK(r1.analysedBars == 16 && r3.analysedBars == 24);
+    CHECK(analysedVerdict(one, r1).empty() && analysedVerdict(three, r3).empty());
+    {
+        BoundaryReport planted = r1;
+        planted.analysedBars = r1.curve.back().first + 2;  // the earlier off-by-one
+        CHECK(!analysedVerdict(one, planted).empty());
+        CHECK(boundaryReportJson(r1)["analysed_bars"].asInt() == 16);
+    }
+    {
+        const Composition fill = fillSong();
+        const BoundaryReport rf = boundaryReport(fill);
+        double n9 = -1, n10 = -1;
+        for (const auto& [bar, n] : rf.curve) {
+            if (bar == 9) n9 = n;
+            if (bar == 10) n10 = n;
+        }
+        std::vector<int> near;
+        for (const auto& e : rf.boundaries)
+            if (e.kind == "proposed" && (e.bar == 9 || e.bar == 10)) near.push_back(e.bar);
+        std::printf("fill song: novelty bar 9 %.12f, bar 10 %.12f, proposals at the fill %zu\n", n9, n10, near.size());
+        CHECK(near.size() == 1);  // one change, one proposal
+        if (std::abs(n9 - n10) <= kBoundaryPlateauTolerance) CHECK(near[0] == 9);
+        CHECK(analysedVerdict(fill, rf).empty() && rf.analysedBars == 17);
     }
 
     // planted faults

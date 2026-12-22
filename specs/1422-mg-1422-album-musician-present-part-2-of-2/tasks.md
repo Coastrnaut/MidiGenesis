@@ -22,7 +22,7 @@
 
 ## Phase 5: User Story 3 - Proposed boundaries (P2)
 
-- [X] T006 [US3] Proposals in `boundaryReport`: strict local maxima of the curve (end points against their one neighbour), novelty >= 0.25, |b - d| >= 2 for every declared bar d, merged with declared entries in bar order and numbered 1..n, in src/analysis/boundary_report.cpp
+- [X] T006 [US3] Proposals in `boundaryReport`: local peaks of the curve (end points against their one neighbour; a plateau of equal values within 1e-9 proposed once at its first bar), novelty >= 0.25, |b - d| >= 2 for every declared bar d, merged with declared entries in bar order and numbered 1..n, in src/analysis/boundary_report.cpp
 - [X] T007 [US1] [US2] [US3] tests/analysis/boundary_report_check.cpp: three-section song (seam values equal the seam report's at bars 9 and 17, novelty equals the curve), one-section song with a change at bar 9 (proposed), selection of bar 17 gives bars 15-18 and an excerpt holding only notes of those bars from tick 0, clamping at bar 2, a song without sections, a 3-bar song (null novelty); planted reports rejected: no proposal, proposals only at declared bars, excerpt from bar 1
 - [X] T008 [US2] tests/cli/studio/album_g147/album_g147_check.cpp mode `boundaries`: album with one MGL track; report, selection, excerpt written to the scratch folder only with --out, unknown track and bad --around refused, album and song unchanged (byte-identical album head before and after)
 
