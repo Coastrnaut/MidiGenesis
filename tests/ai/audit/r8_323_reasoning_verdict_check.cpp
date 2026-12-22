@@ -33,6 +33,7 @@ struct PlantedServer : ModelProvider {
     ProviderKind kind = ProviderKind::LocalCompatible;
     bool mock = false;
     Report next;
+    bool handOver = true;  // false: the transport refused the setting before sending (nothing handed over)
     int sends = 0;
     std::string name() const override { return "planted-local"; }
     bool isMock() const override { return mock; }
@@ -59,7 +60,7 @@ struct PlantedServer : ModelProvider {
         r.usage.outputTokens = 20;
         r.usage.reasoningReported = next.reasoningReported;
         r.usage.reasoningTokens = next.reasoningTokens;
-        r.sentEffort = req.reasoning;  // the planted transport hands the setting over, as the local adapter does (MG-2620)
+        r.sentEffort = handOver ? req.reasoning : std::string();  // the planted transport hands the setting over, as the local adapter does (MG-2620)
         return r;
     }
 };
@@ -146,6 +147,24 @@ MG_TEST_MAIN(r8_323_reasoning_verdict_check) {
         const Json j = auditToJson(a);
         check(j["records"].asArray().size() == 1 && !j["records"].asArray()[0].contains("effort_accepted"),
               std::string(label) + " call: no verdict");
+    }
+    // Refused before sending: the request asks for "off" but the transport hands no setting over, so no verdict.
+    {
+        SessionAudit a;
+        PlantedServer s;
+        s.handOver = false;
+        s.next = {true, true, 0};
+        RecordingProvider rec(s, a, false, PrivacyPolicy{});
+        StructuredRequest q;
+        q.model = "planted-local-model";
+        q.system = "planted system";
+        q.turns.push_back({"user", "planted turn", {}, {}});
+        q.maxTokens = 64;
+        q.reasoning = "off";
+        (void)rec.send(q);
+        const Json j = auditToJson(a);
+        check(j["records"].asArray().size() == 1 && !j["records"].asArray()[0].contains("effort_accepted"),
+              "refused before sending: no verdict");
     }
     check(server.sends == static_cast<int>(calls.size()), "exactly one send per call (no extra request)");
     // Planted fault: the MG-625 behaviour reverted, so the record of a call that sent "off" carries no verdict.
