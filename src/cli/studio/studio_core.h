@@ -228,6 +228,9 @@ private:
 void addBuiltinCommands(Registry& r);
 // MG-667 (R6-005): analyze seeds (src/cli/studio/studio_analyze_seeds.cpp).
 void addAnalyzeSeedsCommand(Registry& r);
+// MG-2630: analyze seeds-compare (studio_analyze_seeds.cpp) and analyze leaps (studio_analyze_leaps.cpp).
+void addAnalyzeSeedsCompareCommand(Registry& r);
+void addAnalyzeLeapsCommand(Registry& r);
 void addAuditCommands(Registry& r);  // MG-677 (R6-043): audit export (src/cli/studio/studio_audit.cpp)
 void addProviderCommands(Registry& r);  // MG-685 (R6-063): provider, consent, budget (src/cli/studio/studio_provider.cpp)
 void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/studio/studio_adherence.cpp)
