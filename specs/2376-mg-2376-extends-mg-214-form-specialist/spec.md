@@ -12,6 +12,26 @@ AC-1: detect a theme return after an instrument (coda) change, reported in the a
 prechorus without tonic closure (song.mid). AC-3: assert that the registry form metrics the form review reports are
 labelled as estimates.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: What counts as an "instrument change": a different track, or a program change inside one track? → A: A different
+  pitched track. A program change inside one track is already a same-track comparison that MG-214 handles; the new item
+  compares across track pairs, so both cases are met.
+- Q: Which brief routes accept `theme_return`? → A: The JSON brief (`midigenesis.brief/1` sections) only. An MGL plan
+  brief has no such statement; adding one would change the MGL language and is out of scope (a later id).
+- Q: Which chord replaces the tonic in the open device, in major and in minor? → A: The roman numeral `V` in both modes
+  (the major dominant, the usual half cadence); with a half-cadence goal at that harmony bar so MG-152's cadence check
+  holds.
+- Q: What is the exact estimate label? → A: `metrics_label` = "registry estimates (MG-273 metrics), not quality or
+  listening", a fixed string; a test compares it exactly.
+- Q: Does the new item appear in `--findings` too? → A: No. It is an adherence item only; the findings list is
+  unchanged.
+
 ## Background
 
 MG-214 compares sections track by track: a section whose material returns on a *different* instrument (for example the
@@ -107,7 +127,7 @@ estimates, and the metric values themselves equal the metric registry's values o
 
 ### Functional Requirements
 
-- **FR-001**: The brief (JSON and MGL plan routes) MUST accept an optional per-section `theme_return` naming an earlier
+- **FR-001**: The JSON brief MUST accept an optional per-section `theme_return` naming an earlier
   section; absent, the output is unchanged.
 - **FR-002**: Adherence MUST report a soft item `section.theme_return` comparing the section with the named section
   over every pair of pitched tracks (source track in the reference, carrier track in the target) with the MG-214
@@ -119,15 +139,15 @@ estimates, and the metric values themselves equal the metric registry's values o
 - **FR-005**: The form specialist MUST offer a fifth device, `open`, valid for a non-final section whose harmony ends on
   a chord rooted on the key's tonic.
 - **FR-006**: The open candidate MUST be a plan revision that gives the target section its own copy of its harmony
-  with the final bar's chord replaced by `V` and a half-cadence goal at that bar; other sections keep the original
+  with the final bar's chord replaced by the roman numeral `V` (both modes) and a half-cadence goal at that bar; other sections keep the original
   harmony.
 - **FR-007**: The open candidate MUST be confirmed only when its dry run compiles, the last chord of the target section
   in the realised score is not rooted on the tonic, and every note outside the target section is unchanged.
 - **FR-008**: Locked sections or locked harmony bars at the target's end MUST refuse the open device with
   `orch.form.locked`; a section already ending away from the tonic, the last section, and a section without harmony
   MUST be refused with `orch.form.bad_request`.
-- **FR-009**: The form review JSON MUST carry a `metrics_label` stating that the metrics are registry estimates, not
-  quality or listening; metric ids and values MUST be unchanged.
+- **FR-009**: The form review JSON MUST carry `metrics_label` with the fixed text "registry estimates (MG-273 metrics), not
+  quality or listening"; metric ids and values MUST be unchanged.
 - **FR-010**: The four existing devices, the MG-214 roles, scheme, findings and metric values MUST be unchanged.
 - **FR-011**: No metric registry row is added, no metric value or stored score changes, and nothing the CHART reads
   changes.
