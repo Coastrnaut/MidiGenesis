@@ -2107,6 +2107,18 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-4158 backlog.mg4158.ac01..ac04: `studio auto revise` starts from the song on main (hand edit, seed, locks and
+# settings kept; refusals before any work), each with its planted fault (the old seed 1 start).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    foreach(_mg4158_mode ac01 ac02 ac03 ac04)
+        add_test(NAME backlog.mg4158.${_mg4158_mode}
+            COMMAND ${CMAKE_COMMAND} "-DMODE=${_mg4158_mode}" "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                    "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/cli" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4158_${_mg4158_mode}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/cli/auto_revise_start.cmake")
+        set_tests_properties(backlog.mg4158.${_mg4158_mode} PROPERTIES PASS_REGULAR_EXPRESSION "auto_revise_start_${_mg4158_mode}: OK" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
 # MG-1256 / MG-1257: `studio auto run --novelty-guard on|off` (archive rows with novelty, absent = result unchanged, bad
 # value exit 2) and `studio auto curve` points with regressions_refused, on the MG-758 mock scripts.
 if(TARGET midigenesis_ws)
