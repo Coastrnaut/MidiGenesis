@@ -17,6 +17,19 @@ being named.
 ignored without any word: the person does not learn that part of the alternative's change in their bars was not brought.
 Items that start inside are taken whole (not cut).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Should a partly overlapping item be brought in automatically? â†’ A: No: bringing it would change music outside the
+  chosen bars; it is named and left out, and the person can widen the region
+- Q: What is a note's sounding span? â†’ A: From its start for its length, at least 1 tick (the region-lock rule,
+  MG-443); a chord lasts its duration; a section lasts its bars
+- Q: Should a conflict be raised instead of a left-out entry? â†’ A: No: a conflict blocks the commit; a left-out entry
+  informs without blocking, as for the song-wide parts (MG-3563)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Learn what overlaps the region only partly (Priority: P1)
