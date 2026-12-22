@@ -8,7 +8,7 @@ This folder is the project's research and engineering notebook: the research pap
 | See the strongest criticism of the paper | [research-review.md](research-review.md) (advisory review, 2026-12-07) |
 | See the preregistered Round 6 experiments | [round6/experiments-r6.md](round6/experiments-r6.md) (frozen; never edited after its freeze) and [paper/v2/](paper/v2/README.md) (grading rules, pre-run notes) |
 | See the next round's plans | [round7/](round7/study-draft.md) (proposals, not results) |
-| See how engineering is organised | [engineering/README.md](engineering/README.md) and the active plan [engineering/autocreator.md](engineering/autocreator.md) |
+| See how engineering is organised | [engineering/README.md](engineering/README.md). Open work and its state are in [.autonomy/ledger.json](../../.autonomy/ledger.json) on `main`; the state column of the older plan [engineering/autocreator.md](engineering/autocreator.md) is out of date |
 | Find developer references | [reference/README.md](reference/README.md) |
 | Find example songs and guides | [songwriter-guide.md](songwriter-guide.md), [engine-cookbook.md](engine-cookbook.md), `songs/`, `songs2/`, `ep-pilot/` |
 | Run the generator discovery lab | the guide below (MG-255), with its cycles in `cycles/` |
@@ -18,7 +18,7 @@ Early lab notes at this level are dated records from Rounds 4 and 5. They are ke
 
 | File | Status |
 |---|---|
-| [engineering-plan.md](engineering-plan.md) | historical: research proposals of 2026-12-02; the active plan is [engineering/autocreator.md](engineering/autocreator.md) |
+| [engineering-plan.md](engineering-plan.md) | historical: research proposals of 2026-12-02; open work is in [.autonomy/ledger.json](../../.autonomy/ledger.json) on `main` |
 | [production-strategy.md](production-strategy.md), [ai-songwriting-agenda.md](ai-songwriting-agenda.md) | design: song and album strategy and research agenda (2026-12-02 to 12-05) |
 | [mcp-trial.md](mcp-trial.md), [engine-cookbook.md](engine-cookbook.md) | measured: one MCP-only trial and one offline engine sweep (2026-12-02) |
 | [literature-llm-composition.md](literature-llm-composition.md) | design: early literature note; the paper's literature records in [paper/evidence/literature/](paper/evidence/literature/README.md) supersede it |
