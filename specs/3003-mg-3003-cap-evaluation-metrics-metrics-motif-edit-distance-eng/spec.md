@@ -39,7 +39,7 @@ A person analysing a song that opens with an intro sees that the development met
 
 **Acceptance Scenarios**:
 
-1. **Given** a song whose first section is an intro (bars 1-4) with its own figure, followed by a verse (bars 5-8) that plays a four-note theme four times, each time from the same pitch, **When** it is analysed, **Then** the report says the metric's reference cell starts in bar 1 inside the intro.
+1. **Given** a song whose first section is an intro (bars 1-4) with its own figure, followed by a verse (bars 5-8) that plays a four-note theme four times, each time from the same pitch, and ends on that pitch (17 notes, so four full cells from bar 5), **When** it is analysed, **Then** the report says the metric's reference cell starts in bar 1 inside the intro.
 2. **Given** a song without an intro section, **When** it is analysed, **Then** the report says the metric's reference cell is the theme and no intro flag is shown.
 
 ---
@@ -55,7 +55,7 @@ The same person sees the first cell after the intro named as the theme, and the 
 **Acceptance Scenarios**:
 
 1. **Given** the planted song of story 1, **When** it is analysed, **Then** the report names the first cell of bar 5 as the theme, gives a mean edit distance of 0 to it for the three later statements, and counts three repeats.
-2. **Given** the same song, **When** it is analysed, **Then** the registry value of `development.motif_edit_distance` is exactly the value it had before this feature (it still measures against the intro figure), and the report says so.
+2. **Given** the same song, **When** it is analysed, **Then** the registry value of `development.motif_edit_distance` equals the mean edit distance of the later cells to the opening cell (cell 0, in the intro), as the metric has always measured it, and the report says so.
 
 ---
 
