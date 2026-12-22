@@ -10,39 +10,39 @@
 
 ## Pickup rule
 
-- [ ] CHK001 Is "pickup" defined with a decidable rule (beat, bar line, drums)? [Clarity, Spec Edge Cases, Key Entities]
-- [ ] CHK002 Is "return point" defined? [Clarity, Spec Key Entities, §FR-002]
-- [ ] CHK003 Are move and duplicate outcomes stated for both pickups? [Completeness, Spec §FR-001, §FR-002]
-- [ ] CHK004 Is the bar-1 case defined with a visible notice? [Edge Case, Spec Clarifications]
-- [ ] CHK005 Are locks stated for a pickup on a locked track? [Coverage, Spec §FR-004]
-- [ ] CHK006 Is the default behaviour for callers that do not set the rule stated, including CLI and MCP? [Consistency, Spec §FR-005, Clarifications]
-- [ ] CHK007 Is the interaction with notes "stay in place" defined? [Coverage, Spec US1 scenario 4]
-- [ ] CHK008 Are resize, split and delete explicitly out of scope? [Scope, Spec Edge Cases]
-- [ ] CHK009 Is the behaviour defined when bar s-1 has a different length from the section? [Gap]
+- [x] CHK001 Is "pickup" defined with a decidable rule (beat, bar line, drums)? [Clarity, Spec Edge Cases, Key Entities]
+- [x] CHK002 Is "return point" defined? [Clarity, Spec Key Entities, §FR-002]
+- [x] CHK003 Are move and duplicate outcomes stated for both pickups? [Completeness, Spec §FR-001, §FR-002]
+- [x] CHK004 Is the bar-1 case defined with a visible notice? [Edge Case, Spec Clarifications]
+- [x] CHK005 Are locks stated for a pickup on a locked track? [Coverage, Spec §FR-004]
+- [x] CHK006 Is the default behaviour for callers that do not set the rule stated, including CLI and MCP? [Consistency, Spec §FR-005, Clarifications]
+- [x] CHK007 Is the interaction with notes "stay in place" defined? [Coverage, Spec US1 scenario 4]
+- [x] CHK008 Are resize, split and delete explicitly out of scope? [Scope, Spec Edge Cases]
+- [x] CHK009 Is the behaviour defined when bar s-1 has a different length from the section? [Edge Case, Spec Edge Cases]
 
 ## Refrain audition
 
-- [ ] CHK010 Are the two sides and their labels defined? [Clarity, Spec §FR-006]
-- [ ] CHK011 Are the start bar and loop defined, including a chorus at bar 1? [Clarity, Spec §FR-006, Gap]
-- [ ] CHK012 Is the refrain chosen by a stated rule when there are several or none? [Completeness, Spec Edge Cases, Assumptions]
-- [ ] CHK013 Are disabled reasons listed in words? [Completeness, Spec §FR-008]
-- [ ] CHK014 Is staleness after a song change defined for the loaded pair? [Coverage, Spec §FR-007, US2 scenario 2]
-- [ ] CHK015 Is "one pair on the transport" stated against the other A/B users? [Consistency, Spec US2 scenario 4]
-- [ ] CHK016 Is it stated that listening changes nothing? [Spec §FR-007]
+- [x] CHK010 Are the two sides and their labels defined? [Clarity, Spec §FR-006]
+- [x] CHK011 Are the start bar and loop defined, including a chorus at bar 1? [Clarity, Spec §FR-006, Edge Cases]
+- [x] CHK012 Is the refrain chosen by a stated rule when there are several or none? [Completeness, Spec Edge Cases, Assumptions]
+- [x] CHK013 Are disabled reasons listed in words? [Completeness, Spec §FR-008]
+- [x] CHK014 Is staleness after a song change defined for the loaded pair? [Coverage, Spec §FR-007, US2 scenario 2]
+- [x] CHK015 Is "one pair on the transport" stated against the other A/B users? [Consistency, Spec US2 scenario 4]
+- [x] CHK016 Is it stated that listening changes nothing? [Spec §FR-007]
 
 ## Accessibility
 
-- [ ] CHK017 Are the mnemonic, Tab reachability and spoken name stated? [Spec §FR-006, Clarifications]
-- [ ] CHK018 Is "no menu item or global shortcut" stated, so keyboard.md stays unchanged and the menu-letter check still runs? [Spec §FR-006, plan.md Constraints]
-- [ ] CHK019 Is the disabled state communicated without colour alone? [Spec §FR-008]
+- [x] CHK017 Are the mnemonic, Tab reachability and spoken name stated? [Spec §FR-006, Clarifications]
+- [x] CHK018 Is "no menu item or global shortcut" stated, so keyboard.md stays unchanged and the menu-letter check still runs? [Spec §FR-006, plan.md Constraints]
+- [x] CHK019 Is the disabled state communicated without colour alone? [Spec §FR-008]
 
 ## Planted runs and acceptance
 
-- [ ] CHK020 Is a planted run defined for the pickup rule and for the audition? [Measurability, Spec §SC-005, Clarifications]
-- [ ] CHK021 Are the success criteria countable? [Measurability, Spec §SC-001..005]
+- [x] CHK020 Is a planted run defined for the pickup rule and for the audition? [Measurability, Spec §SC-005, Clarifications]
+- [x] CHK021 Are the success criteria countable? [Measurability, Spec §SC-001..005]
 
 ## Dependencies and assumptions
 
-- [ ] CHK022 Is the interpretation of the missing source text recorded as a reversible default? [Assumption, Spec Assumptions]
-- [ ] CHK023 Are MG-437, MG-1160 and the A/B audition named as dependencies? [Dependency, Spec header]
-- [ ] CHK024 Is a split proposed for the estimate over 3 hours? [Spec Notes]
+- [x] CHK022 Is the interpretation of the missing source text recorded as a reversible default? [Assumption, Spec Assumptions]
+- [x] CHK023 Are MG-437, MG-1160 and the A/B audition named as dependencies? [Dependency, Spec header]
+- [x] CHK024 Is a split proposed for the estimate over 3 hours? [Spec Notes]

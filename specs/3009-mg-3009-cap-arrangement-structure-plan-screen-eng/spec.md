@@ -65,6 +65,8 @@ Before committing a structure edit, the person presses "Audition refrain" in the
 - Duplicate copies the pickup in front of the copy; the original keeps its own.
 - Resize, split and delete are unchanged by this feature.
 - Several sections of type chorus: the first in the previewed result is auditioned.
+- The bar before the section has a different length from the section: the edit is refused with the existing metre-varies message, as for other edits over bars of different lengths.
+- A refrain that starts at bar 1 has no lead-in bar: the audition starts at bar 1 and the status says "no lead-in bar".
 
 ## Requirements *(mandatory)*
 
