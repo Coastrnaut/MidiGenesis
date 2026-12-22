@@ -20,7 +20,8 @@ Planted: `planted-earlier-rival` (ac01), `planted-changed-content` (ac02), `plan
 ## Phase 3: User Story 2 - auditioned comp becomes an ordinary, rebuildable version (P1)
 
 - [ ] T005 [US2] Mode ac02: a `MemoryWorkspaceStore` song with 3 versions on main and two draft branches (take setup as take_comp_check.cpp); copy the 3 `RevisionRecord`s from `svc.graph()`; start a `TakeComp`, refuse accept before audition (`ws.comp.not_auditioned`), audition through `transport::TransportState`, accept; then the graph's main chain has one new node whose `parents[0]` is the start head, the copied records are field-equal (id, sequence, parents, hashes), and `verifyGraph(true)` is ok with `contentChecked` and node count = previous + 1
-- [ ] T006 [US2] Planted `planted-changed-content` in ac02: `store.corruptBlobForTest(<score hash of the second version>, "x")`; `verifyGraph(true)` must report `ws.graph.content` with that revision as subject; restore nothing (the store is discarded)
+- [ ] T006 [US2] Planted `planted-changed-content` in ac02: `store.corruptBlobForTest(<RevisionRecord::envelopeHash of the second version>, "x")` (store.h:64, 616; if
+  that blob is shared with another version, use the first version whose envelope hash is unique); `verifyGraph(true)` must report `ws.graph.content` with that revision as subject; restore nothing (the store is discarded)
 
 ## Phase 4: User Story 3 - a session's plan and restart agree with the history (P2)
 

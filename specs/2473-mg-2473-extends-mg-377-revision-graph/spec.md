@@ -53,7 +53,8 @@ session refer to versions, but no test ties them to the graph. These are three p
 
 **Acceptance Scenarios**:
 
-1. **Given** a song with 3 versions and a take comp that was auditioned and accepted, **When** the history is read,
+1. **Given** a song with 3 versions on main, draft takes on their own branches, and a take comp onto main that was
+   auditioned and accepted, **When** the history is read,
    **Then** there is exactly one new version, its first parent is the head the comp started from, the three earlier
    versions are unchanged, and the full check (structure and content) finds nothing.
 2. **Given** that history, **When** every version is rebuilt from what is stored, **Then** each rebuilt version matches
