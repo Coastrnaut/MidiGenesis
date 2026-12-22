@@ -205,6 +205,71 @@ MG_TEST_MAIN_ARGS(factory_cli_effort, int argc, char** argv) {
     const Cell noneFail = oneCell(base, "planted-fail-none", QString(), "fail");
     check(replied(noneFail) && !noneFail.args.contains("--effort"), "fail/no effort: runs without --effort");
 
+    // FR-003, US2/1 (MG-3915 re-check G3): rerun and interleave refuse too, and the refusal comes before consent.
+    const QString ws = QStringLiteral(MG_WS_EXE), fake = QStringLiteral(MG_FAKE_CLAUDE);
+    const QStringList noLevel = {"FAKE_CLAUDE_HELP=no_level", "FAKE_CLAUDE_FIXTURE=" + QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"),
+                                 "FAKE_CLAUDE_RECORD=" + base + "/g3-fake-record.json"};
+    auto armFile = [&](const QString& path, const QString& level) {
+        write(path, (QStringLiteral(R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"%1",)").arg(level) +
+                     QStringLiteral(R"J("max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)"})J"))
+                        .toUtf8());
+    };
+    auto planShaOf = [](const QString& out) {
+        const qsizetype at = out.indexOf("plan sha256 ");
+        return at < 0 ? QString() : out.mid(at + 12, 64);
+    };
+    const QString g = base + "/g3";
+    QDir().mkpath(g);
+    armFile(g + "/max.json", "max");
+    armFile(g + "/high.json", "high");
+    write(g + "/pool.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1},)"
+                            R"({"number":2,"title":"Two","brief":"a second funk song","seed":2}]})");
+    {  // before consent: a planned run without consent is refused for its effort, not asked for consent
+        const QString runDir = g + "/noConsent";
+        check(run(ws, {"factory", "plan", "--arm", g + "/max.json", "--pool", g + "/pool.json", "--run", runDir}).code == 0, "before consent: plan");
+        const Out r = run(ws, {"factory", "run", "--arm", g + "/max.json", "--pool", g + "/pool.json", "--run", runDir, "--fake-claude", fake}, noLevel);
+        check(r.code != 0 && (r.err + r.out).contains("factory.cli_effort_unavailable") && !(r.err + r.out).contains("consent.required"),
+              "before consent: refused with factory.cli_effort_unavailable, not asked for consent");
+        check(!QDir(runDir + "/cells/001/attempt-1").exists() && !QFile::exists(base + "/g3-fake-record.json"), "before consent: zero sends");
+    }
+    {  // rerun: a consented run refuses the rerun of a cell with an unlisted level
+        const QString runDir = g + "/rerun";
+        const Out plan = run(ws, {"factory", "plan", "--arm", g + "/max.json", "--pool", g + "/pool.json", "--run", runDir});
+        check(plan.code == 0 && run(ws, {"factory", "consent", "--run", runDir, "--plan-sha256", planShaOf(plan.out)}).code == 0, "rerun: plan and consent");
+        check(run(ws, {"factory", "usage", "--run", runDir, "--five-hour", "10", "--weekly", "20"}).code == 0, "rerun: reading");
+        const Out r = run(ws, {"factory", "rerun", "--arm", g + "/max.json", "--pool", g + "/pool.json", "--run", runDir, "--cell", "1",
+                               "--fake-claude", fake},
+                          noLevel);
+        check(r.code != 0 && (r.err + r.out).contains("factory.cli_effort_unavailable") && (r.err + r.out).contains("does not list that level"),
+              "rerun: refused with factory.cli_effort_unavailable");
+        check(!QDir(runDir + "/cells/001/attempt-1").exists() && !QFile::exists(base + "/g3-fake-record.json"), "rerun: zero sends");
+    }
+    {  // interleave of a listed arm (high) and an unlisted one (max): refused before the first position, zero sends in all
+        write(g + "/il.json", R"({"schema":"mg.factory.interleave/1","order_seed":7,"runs":[)"
+                              R"({"name":"a","arm":"high.json","pool":"pool.json","run":"ilA"},)"
+                              R"({"name":"b","arm":"max.json","pool":"pool.json","run":"ilB"}]})");
+        const QStringList il = {"factory", "interleave", "--plan", g + "/il.json", "--out", g + "/ilOut", "--fake-claude", fake};
+        const Out dry = run(ws, QStringList(il) << "--dry-run", noLevel);
+        check(dry.code == 0, "interleave: the dry run plans both runs (it starts no program)");
+        int consented = 0;
+        for (const QString& line : dry.out.split('\n'))
+            if (line.startsWith("run ")) {
+                const QString dir = g + "/il" + line.section(' ', 1, 1).toUpper();
+                consented += run(ws, {"factory", "consent", "--run", dir, "--plan-sha256", planShaOf(line)}).code == 0 &&
+                             run(ws, {"factory", "usage", "--run", dir, "--five-hour", "10", "--weekly", "20"}).code == 0;
+            }
+        check(consented == 2, "interleave: both runs consented and read");
+        const Out r = run(ws, il, noLevel);
+        const QString said = r.err + r.out;
+        check(r.code != 0 && said.contains("factory.cli_effort_unavailable") && said.contains("run b"),
+              "interleave: refused with factory.cli_effort_unavailable for run b");
+        bool anyAttempt = false;
+        for (const char* dir : {"/ilA", "/ilB"})
+            for (const char* cell : {"/cells/001/attempt-1", "/cells/002/attempt-1"}) anyAttempt = anyAttempt || QDir(g + dir + cell).exists();
+        check(!anyAttempt && !QFile::exists(base + "/g3-fake-record.json"), "interleave: zero sends in either run (none of run a's cells went out)");
+        if (anyAttempt || r.code == 0) std::printf("factory_cli_effort: interleave exit %d: %s\n", r.code, said.left(600).toUtf8().constData());
+    }
+
     // AC-6: neither the parent nor the extra variables can bring CLAUDE_CODE_EFFORT_LEVEL into the child
     const mg::ai::EnvMap env = mg::ai::buildCliEnvironment({{"CLAUDE_CODE_EFFORT_LEVEL", "low"}, {"PATH", "x"}},
                                                            {{"CLAUDE_CODE_EFFORT_LEVEL", "low"}, {"FAKE_CLAUDE_MODE", "m"}}, 0);
