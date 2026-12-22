@@ -1,0 +1,66 @@
+# Implementation Plan: MG-1290 Rights answer record apart from send consent
+
+**Branch**: `feat/spec-ahead-3` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
+
+## Summary
+
+Add a third record list `rights_answers` to the per-user consent store (include/midigenesis/workspace/consent_store.h,
+src/workspace/consent_store.cpp), bound like song grants to the song's project id and consent anchor plus its import
+source. `serialize` (consent_store.cpp:107) writes the list only when it is not empty, so older files keep their bytes.
+The studio CLI gains `studio consent rights` (record or clear) beside `consent record` (studio_provider.cpp:593, rows
+883-900) and `consent show` (line 561) gains a `rights` block apart from `consents` and `provider_grants`. The import
+source is read from the song head by `ai::sendrights::materialOf` (src/ai/consent/send_rights.cpp:11), never from a flag.
+The Qt facade (include/midigenesis/qt/consent.h) gains read/record calls; the window dialog
+(src/gui/consentdialog.h, `requestConsent` at src/gui/consentdialog.cpp:72) asking the question is the studio-window
+split MG-1290-gui.
+
+## Technical Context
+
+**Language**: C++20. **Libraries**: mg_core (workspace store, Qt-free, no network), mg_studio_cli, mg_qt (facade),
+mg_gui (split). **Storage**: consent-store.json (schema mg.consent.store/1, unchanged id; the new list is optional).
+**Testing**: new `tests/core_standalone/mg1290_rights_answer_check.cpp` registered in tests/privacy_provider.cmake next
+to MG-2530 (lines 129-133); `cli.r6_studio_*` consent tests unchanged; `governance.interface_index` for the new command.
+**Constraints**: offline; store with planted paths (`MIDIGENESIS_CONSENT_STORE` set to a temp file); no credentials.
+
+## Constitution Check
+
+Qt-free core (store stays in mg_core; the CLI reads the source, so workspace does not link ai): PASS. Offline, consent
+before any call unchanged, no silent fallback: PASS. Stored projects and old store files unchanged: PASS. No registry
+rows: PASS. Post-design: PASS.
+
+## Design
+
+- `struct RightsAnswer {project, anchor, origin, answer ("yes"|"no"), statement (kConsentRightsStatement), actor,
+  recordedAt}`; `ConsentSnapshot::rightsAnswers`.
+- `load`: reads `rights_answers` when present (an array; a malformed entry is skipped as grants are); absent = empty.
+- `serialize`: writes `rights_answers` (sorted by project, anchor, origin) only when not empty.
+- `recordRightsAnswer(store, song, origin, answer, actor, at)`: refuses empty origin (`ws.consent.not_imported`) and an
+  answer other than yes/no (`ws.consent.rights_answer`); makes the anchor like `recordSongConsent`; replaces the one
+  record for project, anchor and origin; touches no grant.
+- `clearRightsAnswer(store, song, origin)` and `findRightsAnswer(store, song, origin)` (no anchor: nullopt, nothing
+  written).
+- `revokeAll` (consent_store.cpp:329) and `revokeProvider` keep `rightsAnswers` as they are.
+- CLI `studio consent rights (--answer yes|no | --clear) [--dry-run] --json`: origin from `materialOf(head)`; own
+  material: `studio.consent.not_imported`, exit usage; result `{outcome: recorded|cleared, origin, answer, statement,
+  actor: cli, recorded_at}`.
+- `consent show` adds `rights: {imported: bool, origin, answer: "yes"|"no"|"not_answered"|null (own material),
+  statement, actor, recorded_at, note}`; `note` = "A rights answer is not permission to send; send consent is listed
+  under consents and provider_grants." The `consents` and `provider_grants` entries are unchanged.
+- Qt facade: `ConsentStore::rightsAnswer(song, origin)` and `recordRightsAnswer(song, origin, answer)` forwarding to the
+  core calls (used by the split).
+
+## Project Structure
+
+```text
+include/midigenesis/workspace/consent_store.h, src/workspace/consent_store.cpp
+src/cli/studio/studio_provider.cpp (cmdConsentRights, cmdConsentShow, rows)
+include/midigenesis/qt/consent.h, src/qt/consent.cpp (facade calls)
+tests/core_standalone/mg1290_rights_answer_check.cpp, tests/privacy_provider.cmake
+tests/resources/generated/reference/interfaces/interface-index.json (regenerated)
+MG-1290-gui: src/gui/consentdialog.h/.cpp (rights question and write)
+```
+
+## Complexity Tracking
+
+An older build that rewrites the store drops `rights_answers` (it keeps only the lists it knows). Recorded as a known
+limit; no schema bump, so older builds still read every grant.
