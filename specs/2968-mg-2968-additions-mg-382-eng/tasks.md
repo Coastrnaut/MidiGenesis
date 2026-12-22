@@ -36,7 +36,7 @@ description: "Task list for MG-2968 (view switch without a new version, addition
 
 ## Phase 5: Polish
 
-- [ ] T008 Reconfigure, build mg_qt_tests through the build token and run `^workspace\.switch_journey$` plus `^core\.workspace_branch_switch` through the test token; fix failures
+- [X] T008 Reconfigure, build mg_qt_tests through the build token and run `^workspace\.switch_journey$` plus `^core\.workspace_branch_switch` through the test token; fix failures
 
 ## Dependencies
 
