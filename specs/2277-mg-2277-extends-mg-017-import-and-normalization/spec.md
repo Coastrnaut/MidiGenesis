@@ -10,6 +10,16 @@
 AC-1: "correct imported notation without changing timing @ import-preview". Test `backlog.r8_004.ac01`, failing when
 MG-017 behaviour is reverted.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended, reversible default, not an owner approval.
+
+- Q: When the opening meter is corrected, do later meter changes, key changes and sections keep their bar numbers or their time positions? → A: Their time positions. Each is re-anchored to the bar that starts at the same tick under the corrected meter; when that tick is not a bar start, the correction is refused.
+- Q: Does a key correction also change later key changes? → A: No. Only the opening key is corrected; later key changes stay as imported.
+- Q: Are chord labels rewritten when the key changes? → A: No. Chord events are kept exactly as imported; the outcome notes that their Roman labels follow the import.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Fix a wrong key or meter before opening an imported file (Priority: P1)
@@ -51,8 +61,11 @@ change and marked position with the import.
 - **FR-001**: The person MUST be able to correct an imported song's key (tonic and scale) and opening meter before it is
   opened.
 - **FR-002**: A correction MUST NOT change any note's start, length, pitch, velocity or track, nor any tempo change.
-- **FR-003**: A correction MUST NOT move the time position of any later meter change, key change or section; a
-  correction that would is refused with a plain reason and changes nothing.
+- **FR-003**: A correction MUST NOT move the time position of any later meter change, key change or section: each is
+  re-anchored to the bar that starts at the same tick under the corrected meter; when that tick is not a bar start the
+  correction is refused with a plain reason naming the item and changes nothing.
+- **FR-007**: A key correction changes only the opening key (and marks it declared); later key changes and chord events
+  stay as imported.
 - **FR-004**: Invalid corrections MUST be refused with a plain reason and change nothing.
 - **FR-005**: Nothing changes unless the person applies a correction; songs stored before this feature replay unchanged.
 - **FR-006**: The acceptance test MUST fail when the MG-017 import behaviour it relies on is reverted (planted control).
