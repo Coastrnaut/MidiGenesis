@@ -26,7 +26,7 @@
 
 **Independent test**: a value refused for another reason adds nothing.
 
-- [ ] T007 [US2] Add slot `otherRefusalAddsNothing` to tests/gui/test_template_screening.cpp: a number value out of range (built-in template with a number parameter) gives the core refusal in the status, and the area equals `screeningAreaText(t)` exactly (no "In the value typed") (FR-004, US2)
+- [ ] T007 [US2] Add slot `otherRefusalAddsNothing` to tests/gui/test_template_screening.cpp: the built-in ambient_soundscape with `setValue("lead", "bells {x}")` (braces: composer.template.value, which the screening does not explain; a spin box clamps numbers, so a number cannot be refused) gives the core refusal in the status, and the area equals `screeningAreaText(t)` exactly (no "In the value typed") (FR-004, US2)
 - [ ] T008 [US2] Add slot `emptyFilterEmptiesTheArea` to tests/gui/test_template_screening.cpp: a filter matching no template leaves the list empty and the area "" (Edge Cases)
 
 ## Phase 5: Polish
