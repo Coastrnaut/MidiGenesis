@@ -21,9 +21,11 @@
 #include <QSet>
 #include <QTabWidget>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 
 #include "command_palette.h"
+#include "palette_routes.h"
 #include "mainwindow.h"
 #include "review_hub.h"
 #include "studio_shell.h"
@@ -114,7 +116,7 @@ CommandPalette* openPalette(MainWindow& w) {
 }
 
 int rowOf(CommandPalette* p, const QString& id) {
-    const auto matches = mg::shell::searchPalette(p->entries(), p->query()->text().toStdString());
+    const auto matches = p->matches();
     for (int i = 0; i < static_cast<int>(matches.size()); ++i)
         if (QString::fromStdString(p->entries()[matches[static_cast<std::size_t>(i)].index].id) == id) return i;
     return -1;
@@ -139,6 +141,7 @@ private slots:
     void installedRoutesReceiveIds();
     void settingEntriesWithCommandsReachSettings();
     void rowsSpeakCategoryDescriptionKeys();
+    void everyAvailablePanelEntryOpens();  // MG-2789 backlog.r8_516.ac04_every_panel_entry_opens
 };
 
 void TestPaletteCatalogue::embeddedEqualsSource() {
@@ -229,7 +232,7 @@ void TestPaletteCatalogue::openPanelApprovalsDefaultRoute() {
     QTest::keyClicks(p->query(), QStringLiteral("region locks"));
     const int row = rowOf(p, QStringLiteral("panel:RegionLockPanel"));
     QVERIFY(row >= 0);
-    const auto matches = mg::shell::searchPalette(p->entries(), p->query()->text().toStdString());
+    const auto matches = p->matches();
     const auto& e = p->entries()[matches[static_cast<std::size_t>(row)].index];
     if (!e.available) {
         QVERIFY(!e.reason.empty());
@@ -348,6 +351,63 @@ void TestPaletteCatalogue::rowsSpeakCategoryDescriptionKeys() {
     QVERIFY(w.findChildren<QNetworkAccessManager*>().isEmpty());
     const QByteArray after = settings.open(QIODevice::ReadOnly) ? settings.readAll() : QByteArray();
     QCOMPARE(after, before);
+}
+
+// MG-2789 AC-4/AC-5: a count of catalogue entries cannot show that a panel opens, so every "Open panel" entry the
+// palette lists as available is run through the palette's default route in both shells, and its panel must be visible.
+void TestPaletteCatalogue::everyAvailablePanelEntryOpens() {
+    std::size_t opened = 0;
+    QStringList failures;
+    // a covered command must never leave a modal dialog open; close any that appears so a failure is reported, not hung
+    QTimer closer;
+    QObject::connect(&closer, &QTimer::timeout, [&] {
+        if (QWidget* m = QApplication::activeModalWidget()) {
+            failures << QStringLiteral("modal dialog opened: ") + QString::fromLatin1(m->metaObject()->className());
+            m->close();
+        }
+    });
+    closer.start(200);
+    const auto& cat = mg::shell::embeddedIaCatalogue();
+    QVERIFY(cat.ok());
+    for (const QString& shell : {QStringLiteral("studio2"), QStringLiteral("classic")}) {
+        QTemporaryDir d;
+        MainWindow w(opts(d, shell));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        CommandPalette* p = openPalette(w);
+        QVERIFY(p);
+        std::vector<mg::shell::PaletteEntry> panels;
+        for (const auto& e : p->entries())
+            if (e.kind == mg::shell::PaletteKind::Panel && e.available) panels.push_back(e);
+        QTest::keyClick(p->query(), Qt::Key_Escape);
+        QVERIFY2(!panels.empty(), qPrintable(shell));
+        for (const auto& e : panels) {
+            const QString id = QString::fromStdString(e.id);
+            p = openPalette(w);
+            QVERIFY2(p, qPrintable(id));
+            int row = -1;
+            for (int i = 0; i < static_cast<int>(p->matches().size()); ++i)
+                if (p->entries()[p->matches()[static_cast<std::size_t>(i)].index].id == e.id) row = i;
+            if (row < 0) {
+                failures << shell + QStringLiteral(": not listed: ") + id;
+                QTest::keyClick(p->query(), Qt::Key_Escape);
+                continue;
+            }
+            p->results()->setCurrentRow(row);
+            const bool ran = p->runSelected();
+            const auto* item = cat.value().find(e.catalogueId);
+            QWidget* panel = item ? panelWidget(w, *item) : nullptr;
+            QTest::qWait(1);
+            if (!ran) failures << shell + QStringLiteral(": route refused: ") + id;
+            else if (!panel) failures << shell + QStringLiteral(": no panel widget: ") + id;
+            else if (!QTest::qWaitFor([&] { return panel->isVisible(); }, 2000)) failures << shell + QStringLiteral(": not visible: ") + id;
+            else ++opened;
+            if (p->isVisible()) QTest::keyClick(p->query(), Qt::Key_Escape);
+        }
+    }
+    qInfo("palette panels opened: %d", static_cast<int>(opened));
+    QVERIFY2(failures.isEmpty(), qPrintable(failures.join(QLatin1Char('\n'))));
+    QVERIFY(opened > 0);
 }
 
 MG_QTEST_MAIN(test_palette_catalogue, TestPaletteCatalogue)
