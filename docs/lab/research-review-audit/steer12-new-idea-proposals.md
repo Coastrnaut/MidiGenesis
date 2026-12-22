@@ -93,7 +93,7 @@ Then re-export (`studio export --format mid`). Compare before and after with `st
 (`src/cli/studio_branch.cpp:502`), MCP `edit.compare` (`edit_tools.cpp:270`) and `smf diff --what notes`. Parse with
 `mg_oracle_smf`.
 - REAPER arm: import the original and edited files with `cmake/owner/reaper_import.cmake` and
-  `docs/lab/engineering/owner-tools/daw/reaper_import_check.lua`. Check the reports with
+  `docs/lab/engineering/owner-tools/daw/reaper_import_check.lua` (now `tools/daw/reaper_import_check.lua`, RP-288). Check the reports with
   `mg_repo_check daw-reaper-reports` (`tools/repo_check/checks/daw_reports.cpp:1043`).
 - Ableton arm: none. Instead, a static check against the documented import rules in
   `docs/lab/reference/guides/daw-compatibility.md`. No Live run, so no claim about Live.
