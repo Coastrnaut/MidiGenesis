@@ -1,0 +1,57 @@
+group	check	label	reads	source (a9fe87a1e0)	note
+prompt	tempo	surface	declaration	src/analysis/analysis.cpp:599	first tempo event only, within 0.5
+prompt	key	analysis-dependent	key reader	src/analysis/analysis.cpp:605-621	shared key verdict
+prompt	meter	surface	declaration	src/analysis/analysis.cpp:623	first metre event only
+prompt	duration	surface	both	src/analysis/analysis.cpp:625-627	last note end, tempo map
+prompt	genre	surface	declaration	src/analysis/analysis.cpp:629-640	preset name in the metadata, not the music
+prompt	instrument:ROLE	surface	both	src/analysis/analysis.cpp:643-644	role of a track; a MIDI import sets it from the program number
+structure	section.exists	surface	declaration	src/analysis/adherence/structure_adherence.cpp:122	by position
+structure	section.label	surface	declaration	src/analysis/adherence/structure_adherence.cpp:130	
+structure	section.bars	surface	declaration	src/analysis/adherence/structure_adherence.cpp:131	
+structure	section.energy	surface	both	src/analysis/adherence/structure_adherence.cpp:100-136	notes per bar stand for energy
+structure	section.required_role	surface	both	src/analysis/adherence/structure_adherence.cpp:140-144	
+structure	section.excluded_role	surface	both	src/analysis/adherence/structure_adherence.cpp:146-157	
+structure	section.motif_return	surface	declaration	src/analysis/adherence/structure_adherence.cpp:161-162	the motif tag of a note, not its pitches
+structure	section.key	surface	declaration	src/analysis/adherence/structure_adherence.cpp:165-168	declared key
+structure	section.key_estimate	analysis-dependent	key reader	src/analysis/adherence/structure_adherence.cpp:169-190	key of the section's own notes; a tie or a missing third does not count as open here
+structure	song.duration	surface	both	src/analysis/adherence/structure_adherence.cpp:196-199	
+structure	song.required_role	surface	both	src/analysis/adherence/structure_adherence.cpp:201-205	
+structure	song.excluded_role	surface	both	src/analysis/adherence/structure_adherence.cpp:207-217	
+structure	song.excluded_pitch_class	surface	notes	src/analysis/adherence/structure_adherence.cpp:219-233	
+findings	key.mismatch	analysis-dependent	key reader	src/analysis/findings.cpp:133-142	shared key verdict
+findings	tempo.mismatch	surface	declaration	src/analysis/findings.cpp:186-197	every tempo event, within 0.5
+findings	metre.mismatch	surface	declaration	src/analysis/findings.cpp:222-237	every metre event
+findings	register.range_summary	surface	both	src/analysis/findings.cpp:268-299	
+findings	register.out_of_range	surface	both	src/analysis/findings.cpp:302-306	
+findings	register.outside_default	surface	both	src/analysis/findings.cpp:308-317	the product's own default range, not the brief's
+findings	role.channel	surface	declaration	src/analysis/findings.cpp:319-331	
+findings	role.missing	surface	both	src/analysis/findings.cpp:334-341	
+findings	form.truncated	surface	notes	src/analysis/findings.cpp:355-377	bars from the metre events
+findings	form.extra_bars	surface	notes	src/analysis/findings.cpp:379-396	bars from the metre events
+findings	form.required_role_missing	surface	both	src/analysis/findings.cpp:399-420	bars as the brief states them
+findings	pitch.excluded_class	surface	notes	src/analysis/findings.cpp:452-456	
+findings	pitch.out_of_key	surface	notes	src/analysis/findings.cpp:432-481	scale of the stated key, no reader
+findings	pitch.chromatic_passing	surface	notes	src/analysis/findings.cpp:460-489	fixed rule on neighbouring notes
+plan against brief	tempo	surface	declaration	src/analysis/adherence/adherence_instrument.cpp:137-145	plan text
+plan against brief	metre	surface	declaration	src/analysis/adherence/adherence_instrument.cpp:147-154	plan text
+plan against brief	key	surface	declaration	src/analysis/adherence/adherence_instrument.cpp:156-168	plan text
+plan against brief	length	surface	declaration	src/analysis/adherence/adherence_instrument.cpp:169-182	plan text
+plan against brief	sections	surface	declaration	src/analysis/adherence/adherence_instrument.cpp:184-206	plan text; bars and count, a label is shown but not judged
+song against plan	tempo	surface	declaration	src/analysis/adherence/adherence_instrument.cpp:388-394	first tempo event only
+song against plan	metre	surface	declaration	src/analysis/adherence/adherence_instrument.cpp:395-401	first metre event only
+song against plan	key	analysis-dependent	key reader	src/analysis/adherence/adherence_instrument.cpp:416-435	shared key verdict
+song against plan	length	surface	both	src/analysis/adherence/adherence_instrument.cpp:446-449	
+song against plan	sections	surface	declaration	src/analysis/adherence/adherence_instrument.cpp:451-485	section marks of the file
+song against plan	chords	surface	declaration	src/analysis/adherence/adherence_instrument.cpp:490-514	declared chord map; no verdict without one
+brief form	key	surface	declaration	src/analysis/adherence/brief_form.cpp:122-124	declared key
+brief form	tempo	surface	declaration	src/analysis/adherence/brief_form.cpp:128-139	opening tempo
+brief form	meter	surface	declaration	src/analysis/adherence/brief_form.cpp:142-151	every metre
+brief form	sections	surface	declaration	src/analysis/adherence/brief_form.cpp:154-164	count only
+brief form	length	surface	both	src/analysis/adherence/brief_form.cpp:168-172	
+located limit	max_pitch	surface	notes	src/orchestration/revision_arms.cpp:58-63	
+located limit	min_pitch	surface	notes	src/orchestration/revision_arms.cpp:58-63	
+located limit	note_count	surface	notes	src/orchestration/revision_arms.cpp:58-62	
+form specialist	return	analysis-dependent	similarity threshold	src/orchestration/specialists/form_specialist.cpp:424-426	section similarity at least 0.8
+form specialist	contrast	analysis-dependent	similarity threshold	src/orchestration/specialists/form_specialist.cpp:427	section similarity at most 0.3
+form specialist	development	analysis-dependent	similarity threshold	src/orchestration/specialists/form_specialist.cpp:428	section similarity between 0.3 and 0.8
+form specialist	climax	surface	declaration	src/orchestration/specialists/form_specialist.cpp:149-160,416-418	declared energy of the sections, not the notes
