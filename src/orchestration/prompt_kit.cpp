@@ -146,7 +146,7 @@ const char* kPlanRepairV3 =
 // MG-2709: header of the optional MGL grammar reference; the grammar text (mgl::mglGrammarEbnf) follows it in the request.
 const char* kPlanGrammarV1 =
     "Reference (optional): the MGL grammar below, in EBNF, as `midigenesis mgl grammar` prints it. Use it to check the form "
-    "of your statements; it adds no rule, and the plan rules above always win.\n";
+    "of your statements; it adds no rule, the plan rules above always win, and the song stays original.\n";
 
 const char* kPlanLessonsV1 =
     "Advisory lessons (optional advice from offline notes on symbolic songs; nobody listened, and they are not shown to "
