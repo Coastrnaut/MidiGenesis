@@ -1,7 +1,8 @@
 # Contract: evaluate.diagnose `exempt` (MG-2363)
 
 Request (optional): `"exempt": {"from_bar": F, "to_bar": T}` or `"exempt": {"section": "LABEL"}`.
-- Refusals (isError, code mcp.evaluate.exempt, no figures): both forms; neither; F < 1; T < F; unknown section.
+- Refusals (isError, code mcp.evaluate.exempt, no figures): both forms; neither; only one bar bound; T < F; unknown section.
+  F or T below 1 is refused by the input schema (bars are 1..100000), also with no figures.
 
 Result additions only when `exempt` is given:
 - `"exempted": {"from_bar": F, "to_bar": T, "section": "LABEL" or "", "count": N}`.

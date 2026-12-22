@@ -203,10 +203,10 @@ set_tests_properties(backlog.r8_110.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2
 mg_test_program(mg_core_tests mg2363_evaluation_routes_check core_standalone/mg2363_evaluation_routes_check.cpp)
 target_link_libraries(mg2363_evaluation_routes_check PRIVATE mg_mcp)
 mg_apply_flags(mg2363_evaluation_routes_check)
-foreach(_ac ac01 ac02)
-    add_test(NAME backlog.r8_090.${_ac} COMMAND mg_core_tests mg2363_evaluation_routes_check ${_ac})
-    set_tests_properties(backlog.r8_090.${_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2363_evaluation_routes_check ${_ac}: OK" TIMEOUT 600)
-endforeach()
+add_test(NAME backlog.r8_090.ac01 COMMAND mg_core_tests mg2363_evaluation_routes_check ac01)
+set_tests_properties(backlog.r8_090.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2363_evaluation_routes_check ac01: OK" TIMEOUT 600)
+add_test(NAME backlog.r8_090.ac02 COMMAND mg_core_tests mg2363_evaluation_routes_check ac02)
+set_tests_properties(backlog.r8_090.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2363_evaluation_routes_check ac02: OK" TIMEOUT 600)
 
 # MG-2651 (backlog.r8_378.ac01..ac05, extends MG-680): development checks report (label check, album trace with false hits
 # within and across albums, detection error beside a seeded chance baseline, static claim, inversion class; Qt-free).
