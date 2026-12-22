@@ -12,6 +12,7 @@
 #include <QJsonObject>
 #include <QProcess>
 #include <QSaveFile>
+#include <QDirIterator>
 #include <QTemporaryDir>
 #include <QThread>
 #include <cstdio>
@@ -75,7 +76,8 @@ struct Batch {
         env.insert("MG_FACTORY_USAGE_RETRY_MS", "50");
         env.insert("FAKE_CLAUDE_FIXTURE", QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
         env.insert("FAKE_CLAUDE_USAGE_FIXTURE", report);
-        env.insert("FAKE_CLAUDE_COUNT", starts);
+        env.insert("FAKE_CLAUDE_COUNT", starts);  // only the usage reader passes it on
+        env.insert("FAKE_CLAUDE_RECORD", dir + "/received.json");  // only a send passes it on
         p.setProcessEnvironment(env);
         p.start(kWs, args);
     }
@@ -105,7 +107,13 @@ struct Batch {
         return false;
     }
     int usageReads() const { return static_cast<int>(read(starts).split('\n').count("-p /usage")); }
-    int sends() const { return static_cast<int>(read(starts).count('\n')) - usageReads(); }
+    // The songs that reached the program: the starts in the event logs, and at least one when the fake received a request.
+    int sends() const {
+        int n = 0;
+        for (QDirIterator it(dir, {"events.log"}, QDir::Files, QDirIterator::Subdirectories); it.hasNext();)
+            n += static_cast<int>(read(it.next()).count("\tstart\t"));
+        return (n > 0) == QFile::exists(dir + "/received.json") ? n : -1;
+    }
 };
 
 int finish(QProcess& p, QString& out) {
