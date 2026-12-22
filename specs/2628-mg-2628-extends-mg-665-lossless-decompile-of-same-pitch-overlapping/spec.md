@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-2628 (R8-355, rule-8 addition to the passed MG-665). `midigenesis mgl decompile` of a project or MIDI file compiled from a plan with a PICKUP writes the pickup back as `PICKUP <length>` instead of a short first METER bar plus a filler section GAP_1. AC-1: after decompile with --overlap-lanes, compile to MIDI and re-import, every original track keeps its name and position and its note multiset (with its overflow lanes). AC-2: decompile compiled pickup plan at cli-mgl-decompile-output, test backlog.r8_355.ac02. AC-3..AC-5 are covered by existing tests."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Should the pickup reading be the default output of `mgl decompile`, or need a new option? → A: Default (recommended; autonomous run, lead default). It changes only pickup-shaped scores, whose old plan had shifted bars and an empty filler section; FR-008 forbids a new option.
+- Q: Should the report say that a pickup was read? → A: No. No new diagnostic code (FR-008); the `PICKUP` line in the plan is the record. Reports of pickup scores lose only the `mgl.decompile.section_fill` note that the GAP filler caused.
+- Q: Does the pickup reading apply to a score without sections (for example a plain MIDI file)? → A: Yes. The single filler section `ALL` then starts at bar 1 and bar 0 is the pickup; a score with sections needs its first section to start at bar 1 or later.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A decompiled pickup plan reads as a pickup again (Priority: P1)
@@ -84,8 +92,9 @@ original; a planted lost note and a planted added note are each reported as a di
   followed by the remaining meters, rebuilds exactly the score's meter map; no section starts at score bar 0; no chord
   sounds in bar 0; the piece has at least two bars.
 - **FR-002**: For such a score the plan MUST write `PICKUP <length of bar 0>`, MUST NOT write a meter line for bar 0,
-  MUST number plan bars as the score does (bar 0 is the pickup, bar 1 the first full bar), MUST tile sections from bar 1,
-  and MUST write note, controller and pitch-bend patches that cover bar 0.
+  MUST number plan bars as the score does (bar 0 is the pickup, bar 1 the first full bar), MUST tile sections from bar 1
+  (a score without sections gets one filler section `ALL` from bar 1), and MUST write note, controller and pitch-bend
+  patches that cover bar 0. No report line is added for the pickup.
 - **FR-003**: Compiling the decompiled plan of a pickup score MUST give the same note events, meter map and tempo map as
   the score.
 - **FR-004**: For every other score the plan text, the result fields and the report MUST be byte-identical to the
