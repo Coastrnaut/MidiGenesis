@@ -25,7 +25,7 @@ None: the feature extends existing files.
 
 **Goal**: an uncertain attempt and no resend. **Independent test**: every write after the send fails.
 
-- [ ] T006 [US2] Test: uncertain, `factory.io`, exit code 5, the next run sends this cell no more in tests/core_standalone/factory_run_check.cpp; change src/ai/factory/factory_run.cpp only if it fails (FR-005, FR-006)
+- [ ] T006 [US2] Test: uncertain, `factory.io`, exit code 5, the next run sends this cell no more in tests/core_standalone/factory_drills_check.cpp (part of it exists: extend it); change src/ai/factory/factory_run.cpp only if it fails (FR-005, FR-006)
 
 ## Phase 5: User Story 3 - an older folder is not opened (P2)
 

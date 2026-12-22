@@ -105,7 +105,8 @@ Autonomous run: each answer is the recommended, conservative and reversible defa
 - The song was also cut off or continued (held by MG-3912): the code is `factory.reply_unsaved`, and the class still says what happened
   to the reply.
 - The call failed, was refused or timed out: its state and code stay; the lost text is in the record and the run stops.
-- There is no text to store (an empty reply) and `stream.jsonl` cannot be written: held as unsaved, because nobody can check it later.
+- There is no text to store (an empty reply) and `stream.jsonl` cannot be written: the cell stays failed as an empty reply, the record
+  names the file, and the run stops.
 - `reply-1.txt`, `reply-2.txt` and so on (MG-3912) are copies of what `stream.jsonl` holds. A failed save of one of them alone is no loss
   and changes nothing.
 - The mock route has no stream: nothing about it changes.
@@ -122,7 +123,7 @@ Autonomous run: each answer is the recommended, conservative and reversible defa
   count as finished in the counts, the bench part, the run envelope or an import.
 - **FR-002**: The record MUST name each file that could not be stored and MUST hold its text; for `stream.jsonl` the text of each reply.
 - **FR-003**: After any cell with a file that could not be stored the run MUST stop before the next send with the code
-  `factory.reply_unsaved` and exit code 5. A stop for a usage limit keeps its own code. Sends that are already under way MUST finish
+  `factory.reply_unsaved` and exit code 5; an interleaved plan stops with it. A stop for a usage limit keeps its own code. Sends that are already under way MUST finish
   and be stored.
 - **FR-004**: The number of replies and their texts MUST be taken from the answer in memory, never from a file that could not be stored.
 - **FR-005**: When the record cannot be stored either, the attempt MUST be uncertain and the run MUST stop with `factory.io` and exit code 5.
