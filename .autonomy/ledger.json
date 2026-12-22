@@ -204956,9 +204956,121 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3850",
+      "name": "MG-1616 part 3: portable archives over 4 GiB",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1616"
+      ],
+      "slug": "mg-3850-mg-1616-archives-over-4gib",
+      "spec_path": "specs/3850-mg-3850-mg-1616-archives-over-4gib",
+      "scope": "Raise the portable archive export cap and the import limit above 4 GiB together, using the in-house ZIP64 of MG-1282 and MG-3814. This reverses slice-1 FR-005 by design. The large round-trip test needs about 13 GiB of free disk and skips with a stated reason when it is short",
+      "acceptance": "AC-1: an archive over 4 GiB exports and imports with identical version hashes; with too little disk the test skips and says why; a planted 32-bit size field is caught",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T01:11:10+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (split, 2026-12-21): the parent's remaining acceptance moves here."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3851",
+      "name": "MG-1616 part 4: compact portable archive with in-house DEFLATE",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1616"
+      ],
+      "slug": "mg-3851-mg-1616-compact-archive-deflate",
+      "spec_path": "specs/3851-mg-3851-mg-1616-compact-archive-deflate",
+      "scope": "A compact archive of a long history, smaller than the snapshot, using a DEFLATE writer and reader built in-house (owner decision 321: no new dependency). Encryption is not part of this id (owner question)",
+      "acceptance": "AC-1: a compact archive of a long history is smaller than the snapshot and imports with identical version hashes; the in-house inflater reads standard DEFLATE test vectors; a planted corrupt stream is refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T01:11:40+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (split, 2026-12-21): the parent's remaining acceptance moves here."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3852",
+      "name": "MG-2208 part 2: choose the context section from the studio, CLI and MCP",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2208"
+      ],
+      "slug": "mg-3852-mg-2208-context-section-routes",
+      "spec_path": "specs/3852-mg-3852-mg-2208-context-section-routes",
+      "scope": "Routes for RegenSpec::contextSection: a studio control, a CLI flag and an MCP argument, each refused the way the library refuses (regen.context_section, regen.context_required)",
+      "acceptance": "AC-1: each route passes the chosen section and gets the library's result; each refusal is shown with its code; the studio control has a keyboard route and an accessible name",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T01:11:53+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (split, 2026-12-21): the parent's remaining acceptance moves here."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-3853",
+      "name": "MG-2012 part 2: studio view of the diverse candidate archive",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2012"
+      ],
+      "slug": "mg-3853-mg-2012-candidate-archive-view",
+      "spec_path": "specs/3853-mg-3853-mg-2012-candidate-archive-view",
+      "scope": "A studio view of orch::chooseDiverseArchive: the chosen members, their similarity, and opening each as its own draft; a fixture for the not_draft reason",
+      "acceptance": "AC-1: the view lists the members with their similarity and opens each as a draft; the not_draft reason has a fixture and is shown; keyboard route and accessible name",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T01:12:05+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Lead decision under owner decision 322 (split, 2026-12-21): the parent's remaining acceptance moves here."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-21T23:50:16+00:00",
+  "updated_utc": "2026-12-22T01:12:16+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -205186,7 +205298,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2563,
+    "count": 2567,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
