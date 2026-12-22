@@ -12,9 +12,9 @@ codex-wave-009:101 and CX015-0133. Register row b_id codex-wave-010:44 (fits).
 - The experiment statistics port (`studio stats paired`, `studio stats association`) gives the same numbers as the research
   statistics script, by design. When every paired difference is zero, the signed-rank test reports 0 usable pairs and p 1.
   That is right for the script, but a reader sees "p 1" and takes it for a measured tie.
-- Kendall's tau-b gives no number when one side does not vary. The ranking helper (MG-2989 era, `ranking.h`) already
+- Kendall's tau-b gives no number when one side does not vary. The ranking objective-conflict helper already
   says why: `too_few` or `constant`. The statistics port gives a bare "not a number".
-- The candidate comparison in the approval inbox keeps an unknown metric as unknown, never 0 (MetricDelta).
+- The candidate comparison in the approval inbox keeps an unknown metric as unknown, never 0.
 - There is no single verdict that says, for a comparison of two arms or takes: changed, not changed, or cannot be decided,
   with the reason and the number of pairs that actually count.
 
