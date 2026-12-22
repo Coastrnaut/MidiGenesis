@@ -32,7 +32,7 @@ on main; this feature adds no behaviour, only the ledger's six test names over t
 
 Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
 
-- Q: Should each test run only the part of the check that proves its AC, or the whole existing check? → A: The whole existing check, with no change to the check programs; each check already fails as a whole when its AC's behaviour is reverted, and splitting them would be new test code for no new proof.
+- Q: Should each test run only the part of the check that proves its AC, or the whole existing check? → A: The whole existing check. Corrected at the analyze step: the seam check accepts "not available" measurements on any host, so a revert of the macOS bodies would pass; the check program gets one guard (hosts with bodies, Windows, Linux and macOS, must measure, and macOS must name a CPU). No product file changes.
 - Q: Does AC-3 also cover the MCP host-config path rule (MAC-RUN-009)? → A: No. AC-3 names the quick start only; the host-config rule is a separate item and is not touched here.
 - Q: Is a POSIX folder path on Windows to be accepted too? → A: No. Windows keeps its drive and share rules; the test on Windows checks that a POSIX path is still refused there.
 
@@ -67,7 +67,7 @@ reverted on the platform that has it, its test fails.
 ### Functional Requirements
 
 - **FR-001**: The six ledger test names MUST exist and run the existing checks: `ac01`, `ac02`, `ac04`, `ac05` the platform seam check; `ac03`, `ac06` the quick-start check.
-- **FR-002**: No product behaviour, output or file changes; Windows outputs stay byte-identical.
+- **FR-002**: No product behaviour, output or file changes; Windows outputs stay byte-identical. The only code change is the guard in the seam check program (Clarifications Q1).
 - **FR-003**: Each test MUST state in its registration comment which platform proves its AC.
 - **FR-004**: Tests that run the same check MUST NOT run at the same time as each other, because the check uses a fixed lock name and folder.
 

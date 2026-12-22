@@ -5,7 +5,7 @@
 ## Summary
 
 All three asks are on main (spec "What is already on main"). The plan registers the ledger's six test names over the two
-existing checks, with no change to any product file or check program.
+existing checks and adds one guard to the seam check, so a revert of the macOS bodies is caught; no product file changes.
 
 ## Technical Context
 
@@ -26,12 +26,15 @@ II PASS (no output changes). V PASS (each test fails when its behaviour is rever
 - `tests/core/CMakeLists.txt`, after line 1967: `foreach(_ac ac01 ac02 ac04 ac05)` add `backlog.r8_504.${_ac}` with `COMMAND mg_core_tests r7_platform_seam_check`, PASS `r7_platform_seam_check: OK`, TIMEOUT 300, `RESOURCE_LOCK r7_platform_seam`; add the same `RESOURCE_LOCK` to `core.r7_platform_seam`. Comment: ac01/ac04 prove the macOS bodies on macOS CI (the check requires source `task_info` there), ac02/ac05 the special names on every platform (the macOS early return on macOS CI).
 - `tests/composer.cmake`, after line 18: `foreach(_ac ac03 ac06)` add `backlog.r8_504.${_ac}` with `COMMAND mg_core_tests composer_quickstart_check`, PASS `composer_quickstart_check: OK`, TIMEOUT 300. Comment: the POSIX acceptance is proven on Linux and macOS CI; on Windows the check proves a POSIX path is still refused.
 
+- `tests/core_standalone/r7_platform_seam_check.cpp` line 192: `measured` becomes required on hosts with bodies (`platform::kWindows`, `__linux__`, `__APPLE__`), so an "unavailable" source there fails; on `__APPLE__` also `CHECK(platform::cpuBrand().has_value())`. Other POSIX hosts keep the "not available" branch.
+
 ## Files
 
 | File | Change |
 |------|--------|
 | `tests/core/CMakeLists.txt` | four test names, `RESOURCE_LOCK` on five registrations |
 | `tests/composer.cmake` | two test names |
+| `tests/core_standalone/r7_platform_seam_check.cpp` | the guard above (test program only) |
 
 ## Tests and planted faults
 
