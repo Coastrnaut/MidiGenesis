@@ -25,9 +25,9 @@
 
 **Independent test**: `backlog.r8_261.ac03`
 
-- [ ] T007 [US2] Add `bool roleMayPropose(std::string_view role)` to include/midigenesis/orchestration/role.h and its implementation beside `findRoleProfile` (grep src/orchestration for it): false only when `findRoleProfile(role)` is non-null and `proposesChanges` is false; unknown ids return true (old route)
-- [ ] T008 [US2] In `ingestRoleResultJson` (src/orchestration/result_ingestion.cpp:651) quarantine a non-empty `patch` with issue `ingest.role_action` at path "/patch" and fixed message "this role does not propose changes" when `!roleMayPropose(scope.role)`; summary-only results unchanged
-- [ ] T009 [US2] In `propose` (src/orchestration/song_tools.cpp:597) return error `orch.songtool.not_permitted` before the sink is called when `!roleMayPropose(t.role)`
+- [X] T007 [US2] Add `bool roleMayPropose(std::string_view role)` to include/midigenesis/orchestration/role.h and its implementation beside `findRoleProfile` (grep src/orchestration for it): false only when `findRoleProfile(role)` is non-null and `proposesChanges` is false; unknown ids return true (old route)
+- [X] T008 [US2] In `ingestRoleResultJson` (src/orchestration/result_ingestion.cpp:651) quarantine a non-empty `patch` with issue `ingest.role_action` at path "/patch" and fixed message "this role does not propose changes" when `!roleMayPropose(scope.role)`; summary-only results unchanged
+- [X] T009 [US2] In `propose` (src/orchestration/song_tools.cpp:597) return error `orch.songtool.not_permitted` before the sink is called when `!roleMayPropose(t.role)`
 - [ ] T010 [US2] Case `ac03`: the independent critic with a patch in its final result (quarantined `ingest.role_action`), the critic calling `song.propose_change` through a deliberately wrong tool set via `runToolLoop` (error result, nothing staged), the critic's summary-only result (Summarized), and an unknown role "tester" proposing (old route); workspace fingerprint unchanged in the refused cases
 
 ## Phase 5: User Story 3 - two unoffered-tool layers on every route, redirects refused (P2)
