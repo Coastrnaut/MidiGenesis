@@ -18,6 +18,21 @@ request's maximum output, and the cost from the given prices) and checks it agai
 makes the dry run report that same per-call price and the session's admission verdict, computed by the same rule from
 the same request, while sending nothing and reserving nothing.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: Which request does the dry run price: the bare task request or the first request the tool loop would send? → A: The
+  first request the tool loop would send, offered tool definitions included, because the reservation estimate counts
+  them; it is built by the same code path as the real run, then not sent.
+- Q: Do user prices change what a real mock run books? → A: Yes, only when `--prices` is given: both the reservation and
+  the settled cost use them, labelled "estimate from user prices"; the answer stays `is_mock: true`, `live: false`, and no
+  price ever turns a mock into a real model. Without `--prices` nothing changes (0 USD).
+- Q: Does the dry run still need a resolvable mock or replay provider? → A: Yes; the provider is resolved and checked as
+  today (offline default refused), but never called.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Price a role call without sending it (Priority: P1)
@@ -55,11 +70,13 @@ has received 0 requests and the ledger has no new attempt.
 
 - **FR-001**: `studio role run --dry-run` MUST add a `price` block with `input_tokens`, `output_tokens`, `cost_usd` and
   `estimate_label` for one provider call, computed by the same reservation rule and from the same request (system text,
-  task, model, maximum output) as the real run's first call.
+  task, offered tool definitions, model, maximum output) as the real run's first call, built by the same code path and
+  then not sent.
 - **FR-002**: When `--session` names a session, the block MUST include the session's limits, its current use and an
   `admission` of `would_admit` or `would_refuse` (with the dimension), using the same admission rule as the real run.
 - **FR-003**: `role run` MUST accept optional user prices (`--prices`, the same shape as `studio audit export`), used
-  identically by the dry run and the real run; without them the price is 0 USD as today.
+  identically by the dry run's price and by the real run's reservation and settled cost (labelled "estimate from user
+  prices"); without them the price is 0 USD as today, and no price makes a mock count as a real model.
 - **FR-004**: The dry run MUST dispatch 0 requests and reserve 0 attempts; this is observable as the mock's request count
   and the ledger's attempt count.
 - **FR-005**: The real run's output MUST name its first reservation (tokens and cost) so the two can be compared.
