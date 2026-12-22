@@ -2267,7 +2267,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     # (AC-1..AC-5: reader-settled sends, the 100% weekly stop (MG-3907) and five-hour pause, failures pause, no flag no read, credentials
     # canaries untouched). Synthetic only; never the real claude or the network.
     mg_test_program(mg_qt_tests factory_auto_usage cli/factory/test_factory_auto_usage.cpp)
-    target_link_libraries(factory_auto_usage PRIVATE Qt6::Core)
+    target_link_libraries(factory_auto_usage PRIVATE mg_core Qt6::Core)  # MG-4108: the test writes and reads the shared usage file
     target_compile_definitions(factory_auto_usage PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_CLI_EXE="$<TARGET_FILE:midigenesis>"
         MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
     mg_apply_flags(factory_auto_usage)
