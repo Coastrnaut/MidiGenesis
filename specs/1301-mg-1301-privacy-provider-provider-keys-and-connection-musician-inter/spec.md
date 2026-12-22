@@ -26,6 +26,27 @@ ledger through the running application's data folder, while the command line bui
 can disagree. When the local model server reports several loaded chat models, the studio offers only the first one. The
 role routing table (MG-484) is read from the settings but nothing in the studio saves an edit to it.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: When both the ring and the one saved key hold a usable key, which does a send use? → A: The ring's active key
+  (with its caps and announced rollover); the one saved key is used only when the ring has no usable key. The choice is
+  announced once per connection as "Claude key: ring <label>" or "Claude key: saved key". Nothing switches silently
+  between them during a connection.
+- Q: Does saving one key in the connect dialog add it to the ring? → A: No. The two stores stay separate and are both
+  listed: `studio keys list` shows a `saved_key` entry (present or absent, never its text) beside the ring rows.
+- Q: Which loaded models are offered? → A: Every loaded chat model the server reports, in the server's order; the
+  first stays the default, and the musician can pick any other by its id. Embedding and not-loaded models are never offered.
+- Q: Where is the routing table saved? → A: In the same per-user settings group that is read today (`routing`, version
+  1); a save writes the whole table at once and is read back before it reports success.
+- Q: Which parts are studio-window work? → A: The model picker, the keys panel wiring and the routing editor in the
+  studio window are GUI splits (new ids in the studio window slot). This feature delivers the shared rules, the
+  settings and service functions they call, the command-line listing and the tests.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Pick the second of several loaded local models (Priority: P1)
@@ -139,7 +160,8 @@ the table back: equal to the edited table.
   credential-missing refusal; nothing is resent.
 - Local server list changes between offer and choice: the choice is checked against the list read at choice time.
 - More than one chat model with the same display name: offers are told apart by id.
-- A routing save that fails to write: reported with `routing.save_failed`; the table in memory is not shown as saved.
+- A routing save that fails to write or reads back different: reported with `routing.save_failed`; the table in memory
+  is not shown as saved.
 - Mock transports and mock providers are labelled mock and never count as a real connection.
 
 ## Requirements *(mandatory)*
