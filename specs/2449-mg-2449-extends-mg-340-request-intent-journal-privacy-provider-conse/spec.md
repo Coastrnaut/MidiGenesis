@@ -196,7 +196,7 @@ as tie-break), each retry directly after the attempt it retries in its chain, wi
   origin `not_recorded` (never `recovered`), and the existing MG-340/341 tests MUST pass unchanged.
 - **FR-010**: New fields and outputs MUST hold ids, codes, digests and numbers only - no prompts, responses,
   credentials, account e-mail or paths. The edit fact is `none`, `pending`, `applied` (decision, version), `rejected`
-  (decision) or `not_applied` (stale or superseded). Tests make zero outbound connections and use planted workspaces and the local
+  (decision), `not_applied` (stale or superseded) or `unknown` (decision not found within the newest 10,000). Tests make zero outbound connections and use planted workspaces and the local
   stand-in sender only.
 - **FR-011**: The studio CLI MUST offer read-only `requests history` (per task) and `budget allowance` (per session and
   role) commands; both send and change nothing.
