@@ -1346,15 +1346,17 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     MG_TRY(writeText("composition.json", toJson(c).dump(1) + "\n"));
     std::vector<std::pair<std::size_t, std::vector<std::uint8_t>>> trackBytes;
     std::vector<std::pair<std::string, midi::SmfExportReport>> trackReports;  // MG-2614: the per-track files' rewrites too
+    int heardIndex = -1;  // the part's place in the heard song, the numbering every report item uses before MG-1529 renumbers
     for (std::size_t i = 0; i < c.tracks.size(); ++i) {
         if (opt.excludeMuted && c.tracks[i].muted) continue;  // the other files keep their numbers
+        ++heardIndex;
         char idx[24]; std::snprintf(idx, sizeof idx, "%02zu", i + 1);
         const std::string rel = "tracks/" + std::string(idx) + "_" + safeFileName(c.tracks[i].name.empty() ? roleName(c.tracks[i].role) : c.tracks[i].name) + ".mid";
         midi::SmfExportReport tr;
         trackBytes.emplace_back(i, trackFile(c, i, mark, opt.licence, &tr));  // MG-2614: also read back for the fidelity block
-        // The file holds one part: name it by its place in the song, and leave the key out (the full file reports it).
-        for (auto& w : tr.rewrites) w.track = static_cast<int>(i);
-        for (auto& g : tr.tuningGaps) g.track = static_cast<int>(i);
+        // The file holds one part: number it as the full file does, and leave the key out (the full file reports it).
+        for (auto& w : tr.rewrites) w.track = heardIndex;
+        for (auto& g : tr.tuningGaps) g.track = heardIndex;
         tr.keyApprox.clear();
         trackReports.emplace_back(rel, std::move(tr));
         MG_TRY(writeBytes(rel, trackBytes.back().second));

@@ -313,10 +313,29 @@ int losses() {
     CHECK(lost.ok());
     const auto& r = lost.value();
     CHECK(r.notes == 3 && r.kept == 1 && r.f1() < 1);
-    CHECK(count(r.losses, "note_length", 1) == 1 && count(r.losses, "note_start", 2) == 1 && count(r.losses, "dynamics") == 1);
-    CHECK(count(r.losses, "tempo", 1) == 1 && count(r.losses, "articulation") == 1 && count(r.losses, "controllers") == 1);
+    // Version note (MG-2319, MG-2991, 2026-12-22): the off-grid onset at tick 1930 is now kept as a note attack offset and
+    // the legato note is written as a legato run, so the bar-2 note_start loss and the articulation loss of this song are
+    // gone; what the score still cannot carry is the length off the 1/32 grid (G4 470 -> 480 ticks, a bar-2 note_length).
+    CHECK(count(r.losses, "note_length", 1) == 1 && count(r.losses, "note_length", 2) == 1 && count(r.losses, "dynamics") == 1);
+    CHECK(count(r.losses, "note_start") == 0 && count(r.losses, "articulation") == 0);
+    CHECK(count(r.losses, "tempo", 1) == 1 && count(r.losses, "controllers") == 1);
     CHECK(std::any_of(r.losses.begin(), r.losses.end(), [](const ScoreFinding& f) { return f.detail == "C4 at tick 0 lasts 240 instead of 480 ticks"; }));
     CHECK(r.toJson()["losses"].size() == r.losses.size());
+
+    // Still not carried, so still caught: legato on a further voice of a chord (the score writes legato text per part,
+    // which cannot cover a second layer), and an onset whose attack offset is taken out of the score.
+    Composition layered = simple;
+    layered.tracks[0].notes = {{1, 0, 960, 60, 90}, {2, 0, 480, 64, 90, Articulation::Legato}};
+    const auto layeredScore = toMusicXml(layered);
+    CHECK(layeredScore.ok());
+    const auto layeredLost = musicXmlLosses(layered, layeredScore.value().xml);
+    CHECK(layeredLost.ok() && count(layeredLost.value().losses, "articulation") == 1);
+    std::string noAttack = score.value().xml;
+    const std::size_t attackAt = noAttack.find(" attack=\"");
+    CHECK(attackAt != std::string::npos);
+    noAttack.erase(attackAt, noAttack.find('"', attackAt + 9) + 1 - attackAt);
+    const auto moved = musicXmlLosses(c, noAttack);
+    CHECK(moved.ok() && count(moved.value().losses, "note_start", 2) == 1);
     return 0;
 }
 }  // namespace
