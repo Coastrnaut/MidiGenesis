@@ -22,6 +22,26 @@ Missing: the request never tells the model that an unstated value is a changeabl
 model cannot tell whether the program has a value) or, in the registered-run client, stated as a plain
 "Tempo: 120 BPM" line that reads as the person's choice.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead decision.
+
+- Q: Which clients turn the marking on in this feature? → A: Only `studio song create` (new flows). The studio window,
+  MCP and the experiment clients keep their requests unchanged; turning it on there is a later change with its own id.
+- Q: Does the marking also apply when the registered-run rule (the program's value stays, planDecides false) is in force?
+  → A: The option works the same way in both rules (the words "the plan may set another" stay true: under the registered
+  rule the plan's value is shown to the person as a divergence), but the registered-run client never turns it on.
+- Q: How does the test show that a resumed old flow keeps its old request? → A: The in-process studio test makes a flow up
+  to the brief step, removes `plan_defaults` from its stored flow record (as a record written before this feature), resumes
+  it to the plan step and checks that the plan request event has no `defaultsMarked`; a second, untouched new flow has
+  `plan_defaults: "marked"` and `defaultsMarked: true`. The byte-identical text is shown at the library level (request
+  digest with the option off equals the digest of the same brief built without the option).
+- Q: What is the planted fault? → A: The test runs its "is a default stated as if chosen?" check on a request built for an
+  unstated brief under the registered rule without the marking, which holds the plain "Tempo: 120 BPM" line; the check must
+  report it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The model sees which values are defaults (Priority: P1)
