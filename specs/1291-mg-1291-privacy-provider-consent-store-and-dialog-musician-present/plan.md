@@ -51,7 +51,8 @@ No registry rows: PASS. Post-design: PASS.
 - `answerCloudOffer(bool accept, bool consentRecorded)`: decline closes the offer and records the failure as declined
   (mode stays Fallback, no announcement). Accept goes through `requestSwitch(cloud, PersonChoice, consentRecorded)`
   (consent errors returned unchanged, offer kept open), marks the offer's disclosure acknowledged and sets `onceScope_`.
-- `sendStarted(target, feature)`: marks `onceUsed_` for the once scope. A failed or uncertain send is never resent
+- `sendStarted(target, feature, maxOutputTokens)`: marks `onceUsed_` for the once scope; `offer.limit_exceeded` (nothing
+  marked) above the offer's limit. `withdraw` clears the pending disclosure and the once scope. A failed or uncertain send is never resent
   (MG-585 `mayAutoResend` unchanged).
 
 ## Project Structure
