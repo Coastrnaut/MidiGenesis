@@ -1,3 +1,4 @@
 note Piano 64 0 200 100
 note Piano 64 100 200 90
 note Piano 67 480 480 100
+warning import.duplicate_note tick 100

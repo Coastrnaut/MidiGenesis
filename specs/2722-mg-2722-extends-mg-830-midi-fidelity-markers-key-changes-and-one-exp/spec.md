@@ -109,7 +109,9 @@ with a C major signature; a file with a doubled note; a file with a zero-length 
 
 - **SC-001**: For the planted files, import.key_untrusted appears exactly when the rule of FR-002 holds (2 positive, 3
   negative fixtures) and import.duplicate_note counts equal the planted duplicates.
-- **SC-002**: Existing goldens and import/export tests are unchanged.
+- **SC-002**: No export golden changes. The four import expectations of export.smf_contract whose fixture strikes pitch 64
+  again while it sounds (t4, t5, g14_plain, g14_running) gain one line "warning import.duplicate_note tick 100"; their notes
+  are unchanged, and the independent oracle is compared without that product-only warning.
 - **SC-003**: The split items are named in the report with a proposed new id each.
 
 ## Assumptions
