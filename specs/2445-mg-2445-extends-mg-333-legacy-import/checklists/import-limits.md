@@ -10,40 +10,42 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are both limits on the import path (project file and per-song) named with their values? [Completeness, Spec §Key Entities]
-- [ ] CHK002 Is the error code for both refusals specified, and is it the same code? [Completeness, Spec §FR-001, §FR-002]
-- [ ] CHK003 Is the exit code of the refusal specified? [Completeness, Spec §FR-007]
-- [ ] CHK004 Are the formats covered by the per-song limit listed? [Completeness, Spec §Clarifications]
+- [x] CHK001 Are both limits on the import path (project file and per-song) named with their values? [Completeness, Spec §Key Entities]
+- [x] CHK002 Is the error code for both refusals specified, and is it the same code? [Completeness, Spec §FR-001, §FR-002]
+- [x] CHK003 Is the exit code of the refusal specified? [Completeness, Spec §FR-007]
+- [x] CHK004 Are the formats covered by the per-song limit listed? [Completeness, Spec §Clarifications]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "one plain sentence" made concrete (names the limit in MiB, says nothing was imported)? [Clarity, Spec §FR-003]
-- [ ] CHK006 Is "very large" defined by a limit rather than an adjective? [Clarity, Spec §User Story 1]
-- [ ] CHK007 Is it stated whether the limit is inclusive? [Clarity, Spec §Edge Cases]
+- [x] CHK005 Is "one plain sentence" made concrete (names the limit in MiB, says nothing was imported)? [Clarity, Spec §FR-003]
+- [x] CHK006 Is "very large" defined by a limit rather than an adjective? [Clarity, Spec §User Story 1]
+- [x] CHK007 Is it stated whether the limit is inclusive? [Clarity, Spec §Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do the exit code in the spec, the plan and the contract agree? [Consistency, Spec §FR-007, contracts/import-too-large.md]
-- [ ] CHK009 Is the "no path" rule consistent with MG-333's file-name-only recording rule? [Consistency, Spec §Assumptions]
+- [x] CHK008 Do the exit code in the spec, the plan and the contract agree? [Consistency, Spec §FR-007, contracts/import-too-large.md]
+- [x] CHK009 Is the "no path" rule consistent with MG-333's file-name-only recording rule? [Consistency, Spec §Assumptions]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Can SC-001..SC-004 each be measured without knowing the implementation? [Measurability, Spec §SC]
-- [ ] CHK011 Is the planted fault for the acceptance test stated? [Acceptance, Spec §FR-006]
+- [x] CHK010 Can SC-001..SC-004 each be measured without knowing the implementation? [Measurability, Spec §SC]
+- [x] CHK011 Is the planted fault for the acceptance test stated? [Acceptance, Spec §FR-006]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Is the existing-empty-target case covered (target stays empty)? [Coverage, Spec §FR-004]
-- [ ] CHK013 Is the machine-readable (--json) output covered? [Coverage, Spec §User Story 1 scenario 2]
-- [ ] CHK014 Is the case of a companion journal file covered (unchanged, not read into a target)? [Coverage, Gap]
-- [ ] CHK015 Are imports under the limits required to be unchanged, with a measurable check (score hash)? [Coverage, Spec §FR-005, §SC-003]
+- [x] CHK012 Is the existing-empty-target case covered (target stays empty)? [Coverage, Spec §FR-004]
+- [x] CHK013 Is the machine-readable (--json) output covered? [Coverage, Spec §User Story 1 scenario 2]
+- [x] CHK014 Is the case of a companion journal file covered (unchanged, not read into a target)? [Coverage, Spec §Edge Cases]
+- [x] CHK015 Are imports under the limits required to be unchanged, with a measurable check (score hash)? [Coverage, Spec §FR-005, §SC-003]
 
 ## Non-Functional, Dependencies and Assumptions
 
-- [ ] CHK016 Is the offline / no-provider property of the path stated? [Non-Functional, Spec §Edge Cases]
-- [ ] CHK017 Is it stated that the limits themselves are not changed? [Assumption, Spec §Assumptions]
+- [x] CHK016 Is the offline / no-provider property of the path stated? [Non-Functional, Spec §Edge Cases]
+- [x] CHK017 Is it stated that the limits themselves are not changed? [Assumption, Spec §Assumptions]
 
 ## Notes
+
+- Review 2026-12-22: 17/17 met. CHK014 was a gap; an edge case for the `--journal` companion file was added to the spec.
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers

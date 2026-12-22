@@ -62,6 +62,7 @@ file limit; import it; check the code, sentence and that the target does not exi
 ### Edge Cases
 
 - A file exactly at the project limit is accepted (the limit is inclusive); one byte over is refused.
+- A `--journal` file given with an over-limit source is left unchanged, and no target is created for it.
 - A missing source still gives the existing read refusal, not the too-large refusal.
 - A non-empty target is still refused as before; the size check never touches the target.
 - Stored workspaces and earlier imports replay unchanged: the feature only changes what happens when a limit is crossed.
