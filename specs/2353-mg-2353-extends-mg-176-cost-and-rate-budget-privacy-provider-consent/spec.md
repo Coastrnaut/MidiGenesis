@@ -6,6 +6,16 @@
 **Input**: MG-2353 (R8-080), extends the passed MG-176 cost and rate budget. Part 1: AC-1 ("refuse a cost-capped
 provider call without max_tokens").
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing rule, not owner approvals.
+
+- Q: Which failure kind does the refusal carry? → A: Invalid request (the caller must state a limit; never retried), with code `budget.max_tokens_missing`.
+- Q: Does the refusal count as a cap hit of its call class? → A: No; it is not a crossing of a cap, only a request the caps cannot bound.
+- Q: Which check comes first when a billable request also has no price? → A: The existing missing-price refusal (`budget.price_missing`) keeps its place first, so earlier outcomes do not change; the new check runs next, before the cap crossings.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A capped session never admits a request with an unbounded answer (Priority: P1)
@@ -49,7 +59,7 @@ under each cap, and one with a positive limit, and count the sends.
 - **FR-001**: When a cost, output-token or total-token cap is set, a request whose output limit is not positive MUST be
   refused before sending with `budget.max_tokens_missing`.
 - **FR-002**: The refusal message MUST say the worst case cannot be bounded and that nothing was sent.
-- **FR-003**: The over-cap approver MUST NOT be asked for this refusal.
+- **FR-003**: The over-cap approver MUST NOT be asked for this refusal, and it MUST NOT count as a cap hit.
 - **FR-004**: The refusal MUST be recorded as a not-sent attempt with no charge.
 - **FR-005**: Requests with a positive output limit, and sessions without those caps, MUST behave as before.
 - **FR-006**: Every test MUST use scripted providers only: zero outbound connections, no spend.
