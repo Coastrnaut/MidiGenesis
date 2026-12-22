@@ -201,6 +201,9 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // MG-1524: also write score.abc and score.ly (toTextNotation of the song that is read as notes). Codes
                        // notation.empty and notation.meter (nothing written). Default off: bundles keep their bytes.
                        bool textNotation = false;
+                       // MG-2991: also write roundtrip_report.json (roundTripReport of the written score and full MIDI file).
+                       // Needs the score (includeMusicXml). Default off: bundles keep their bytes.
+                       bool roundTripReport = false;
                        Json revision; };  // MG-1532: the version of the song, written as "revision" to export_report.json; null = not
 // musicXmlUnsupported: the MusicXML fidelity report (MusicXmlReport::unsupported) of score.musicxml, also written to
 // quality_report.json as musicxmlUnsupported; empty when no MusicXML was written. midiRewritten: SmfExportReport::describe()
@@ -214,7 +217,8 @@ struct BundleResult { std::string directory; std::vector<std::string> files; std
                       // Empty for a normal export; callers show them.
                       std::vector<std::string> notes;
                       std::vector<ScoreFinding> notation;  // MG-1529: ScoreImport::notation of score.musicxml
-                      std::optional<TextNotation> textNotation; };  // MG-1524: set when score.abc and score.ly were written
+                      std::optional<TextNotation> textNotation;  // MG-1524: set when score.abc and score.ly were written
+                      std::string roundTrip; };  // MG-2991: RoundTripReport::summary() when roundtrip_report.json was written
 // MG-648: merges the score items, the MIDI rewrites and key approximations of each written MIDI file (target name, report)
 // and the structure check of the score (when `score` is given) into one sorted report.
 // MG-2319: with `song` (the song the score was written from) the score is also read back for the interchange level.

@@ -48,7 +48,7 @@ and says intent kept for both files.
    exported with the report, **Then** the score's and the MIDI file's diagnostics list their losses (for example the
    velocities the score cannot carry exactly) and both say intent kept, with the three checks each true.
 2. **Given** an export without the option, **When** it is written, **Then** no round-trip report is written and every
-   other file is byte-identical to an export before this feature.
+   other file is byte-identical to an export of the same build with the option (MIDI bytes as before this feature).
 
 ---
 

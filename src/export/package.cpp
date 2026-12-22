@@ -1,5 +1,6 @@
 // MG-097, MG-098, MG-100..MG-104, MG-106 rendering and production export.
 #include "midigenesis/export/package.h"
+#include "midigenesis/export/roundtrip_report.h"
 #include "midigenesis/export/soundfont_record.h"
 
 #include <algorithm>
@@ -635,9 +636,9 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                 Tick inBar = std::min(e.dur, m1 - e.start);
                 bool crosses = e.dur > inBar;
                 const bool legato = e.art == Articulation::Legato;
-                if (legato && !inLegato) {  // MG-2319: expression text at the start of each legato run (voice 1)
+                if (legato != inLegato) {  // MG-2319: text at the start of each legato run (voice 1); MG-2991: "ord." ends it
                     flushTempi(e.start, e.start + 1);
-                    x << "<direction placement=\"above\"><direction-type><words>legato</words></direction-type></direction>\n";
+                    x << "<direction placement=\"above\"><direction-type><words>" << (legato ? "legato" : "ord.") << "</words></direction-type></direction>\n";
                 }
                 inLegato = legato;
                 emitNotes(e.start, inBar, e.pitches, false, crosses, e.art, flats, 1, e.velocity, &e.attacks);
@@ -1327,7 +1328,8 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     };
     midi::SmfFile full = midi::compositionToSmf(heard, midi::SmfExportVersion::V3, &midiReport);
     if (opt.songMarks) midi::addSongMarks(heard, full);
-    MG_TRY(writeBytes("full_composition.mid", marked(full)));
+    const std::vector<std::uint8_t> fullBytes = marked(full);  // MG-2991: also read back for the round-trip report
+    MG_TRY(writeBytes("full_composition.mid", fullBytes));
     std::vector<std::string> formatNotes;
     if (opt.format0Midi) {
         auto one = midi::joinTracks(full, c.timeMap);
@@ -1419,6 +1421,13 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         if (mark) rj["aiProvenance"] = mark->text();  // MG-1225: listed only when a mark was written
         if (!opt.revision.isNull()) rj["revision"] = opt.revision;  // MG-1532
         MG_TRY(writeText("export_report.json", rj.dump(1) + "\n"));
+    }
+    // MG-2991: opt-in round-trip report: the written score and full MIDI file read back and compared with the song.
+    std::string roundTripSummary;
+    if (opt.roundTripReport && musicXml) {
+        const RoundTripReport rt = roundTripReport(heard, musicXml->xml, fullBytes);
+        roundTripSummary = rt.summary();
+        MG_TRY(writeText("roundtrip_report.json", rt.toJson().dump(1) + "\n"));
     }
     // MG-669 (R6-008): opt-in near-literal screen report (the GUI export sets it).
     if (opt.originalityScreen) {
@@ -1518,6 +1527,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     BundleResult done{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}, midiReport.describe(), std::move(dropReport), std::move(aboutEarlier),
                       musicXml ? scoreNotation(musicXml->xml) : std::vector<ScoreFinding>{}};
     done.textNotation = std::move(textNotation);
+    done.roundTrip = std::move(roundTripSummary);  // MG-2991
     return done;
 }
 

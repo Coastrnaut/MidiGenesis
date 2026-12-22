@@ -2235,3 +2235,11 @@ foreach(_mg2320_ac 1 2 3 4)
   set_tests_properties(backlog.r8_047.ac0${_mg2320_ac} PROPERTIES TIMEOUT 300
       PASS_REGULAR_EXPRESSION "mg2320_musicxml_part2_check ac${_mg2320_ac}: OK")
 endforeach()
+# MG-2991 (backlog.cap_export_roundtrip_report.ac01): the round-trip report of an export: losses listed, the intent kept in the
+# score and the MIDI file, a score without performed onsets or dynamics rejected, legato read back (Qt-free).
+mg_test_program(mg_core_tests mg2991_roundtrip_report_check core_standalone/mg2991_roundtrip_report_check.cpp)
+target_link_libraries(mg2991_roundtrip_report_check PRIVATE mg_core)
+mg_apply_flags(mg2991_roundtrip_report_check)
+add_test(NAME backlog.cap_export_roundtrip_report.ac01 COMMAND mg_core_tests mg2991_roundtrip_report_check ac1)
+set_tests_properties(backlog.cap_export_roundtrip_report.ac01 PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "mg2991_roundtrip_report_check ac1: OK")
