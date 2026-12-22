@@ -49,7 +49,7 @@ src/mcp/studio/studio_roles.cpp                                      # price blo
 src/cli/studio/studio_provider.h/.cpp                                # admissionFor exposed
 src/cli/studio/studio_audit_file.h, studio_audit.cpp                 # readPrices exposed
 tests/cli/studio/roles/roles_check.cpp, roles.cmake                  # case dry_run_price + registration
-docs/architecture/interface-index.json (regenerated)
+tests/resources/generated/reference/interfaces/interface-index.json (regenerated)
 ```
 
 ## Complexity Tracking
