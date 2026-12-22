@@ -12,6 +12,14 @@
 - The proof E sentence is read locally first (MG-3602 `localBrief`) and its personal details are flagged (MG-3450). The interpreter request still sends the whole sentence, and no log line records how much stayed local.
 - The tool loop has an output budget that caps each request's limit and withholds tools when too little is left, so a tool call is never cut off (MG-1954). No studio role task turns it on.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Does the interpreter request still carry the whole sentence? → A: yes; the model needs it, and changing the request text would change stored runs. The local reading runs first and the log line records its share; the request text is unchanged.
+- Q: Where does a role task's output budget come from? → A: a new role-task option (output budget in tokens, minimum for a tool call default 128), off by default, so requests stay byte-identical unless it is set.
+- Q: Where is the proxy option stored? → A: with the provider's connection settings, default off; settings stored before this feature read as off.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - No proxy can carry a request off the allowlist (Priority: P1)
@@ -30,7 +38,7 @@ A person's computer has HTTPS_PROXY set to a host that is not approved. A reques
 
 ### User Story 2 - The sentence is read locally first and the log says how much stayed home (Priority: P2)
 
-Before the interpreter request, the studio reads the sentence locally. The values it finds itself (tempo, metre, key, genre, lane words) stay local and are sent as values, not as words for the model to interpret. The brief log records the share of the sentence's characters that were covered locally.
+Before the interpreter request, the studio reads the sentence locally. It finds the values it can read itself (tempo, metre, key, genre, lane words). The interpreter request is unchanged, and the brief log records the share of the sentence's characters that were covered locally.
 
 **Independent Test**: the sentence "funk at 104 bpm in E minor with a slap bass" sent through a scripted interpreter. The log line shows `kept_local_chars`, `sentence_chars` and the share. A planted send with no log line fails the check.
 
@@ -69,7 +77,7 @@ A studio role task runs with a token budget. Each request's limit is set from wh
 - **FR-001**: Requests to an approved remote provider MUST NOT use a system or environment proxy unless the person turned on the per-provider proxy option. Turning it on is announced and recorded on each call.
 - **FR-002**: Redirects MUST stay refused (existing).
 - **FR-003**: Before a brief send, the sentence MUST be read locally. One log line with the locally covered characters, the total and the share MUST be written before the send. A send without that line is refused.
-- **FR-004**: Studio role tasks MUST run with an output budget and a minimum for a tool call taken from the role's budget. Request limits MUST NOT exceed what is left, and no truncated tool call MAY run.
+- **FR-004**: When the role-task output budget option is set, studio role tasks MUST run with that output budget and a minimum for a tool call (default 128). Request limits MUST NOT exceed what is left, and no truncated tool call MAY run.
 - **FR-005**: Tests use loopback fake servers and scripted providers only, and they never count as real models.
 
 ### Key Entities
