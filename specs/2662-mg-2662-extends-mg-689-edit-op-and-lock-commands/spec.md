@@ -75,7 +75,7 @@ AC-3 and AC-4 are already met by MG-689's checks; this feature names the tests t
 - **FR-003**: A check MUST seed look-alike notes and require that `remove` and `modify` by id change exactly the target id, leaving the sibling's id and content unchanged.
 - **FR-004**: A check MUST require that a targeted edit keeps all untouched note ids and content, track ids and order, and sections, and records a manual-edit version.
 - **FR-005**: A stale base revision on the look-alike fixture MUST be refused with nothing written.
-- **FR-006**: AC-3 and AC-4 MUST be proven by named existing tests (core.r6_studio_edit_ops, core.r6_studio_locks, cli.r6_studio_edit).
+- **FR-006**: AC-3 and AC-4 MUST be proven by named existing tests (core.r6_studio_edit_ops: each op changes exactly its target ids, locked units refuse naming the lock, stale base refused, a file whose second op is invalid writes nothing, CLI equals the studio path; core.r6_studio_locks; cli.r6_studio_edit on the real executable).
 - **FR-007**: No lock check, refusal or exit code of MG-689 changes; no product behaviour changes.
 
 ## Success Criteria *(mandatory)*
