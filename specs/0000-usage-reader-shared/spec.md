@@ -8,6 +8,20 @@ history and often needs more than 90 s; reads on one machine take turns, so seve
 other; one real report had Claude Code's own heading lines but no figures and was treated as a possible model reply,
 which is never retried. Extends MG-3908, MG-3773 and MG-3911.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: How long does a run wait for another run's read? → A: 330 s (the 300 s limit plus 30 s).
+- Q: What if the wait runs out (the other read is still going)? → A: The run checks the shared reading once more and,
+  if there is none it may use, reads the report itself, as before.
+- Q: How is a "figures missing" report retried? → A: With the existing retry waits of the factory reader (3 s, 30 s,
+  60 s); each try is one usage-log line.
+- Q: Does a run that used a shared reading write it again? → A: No; only a real, successful read writes it.
+- Q: Is a reading with no five-hour figure shared? → A: Yes, as five-hour not reported (never as 0%).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A slow usage report is still read (Priority: P1)
@@ -59,7 +73,7 @@ then use that fresh reading instead of reading again.
 ## Requirements *(mandatory)*
 
 - **FR-001**: The usage report read MUST be stopped after 300 s (one named limit); the wait for another run's read MUST
-  be at least that long plus a margin, so a waiting run outlasts a full read.
+  be 330 s (the limit plus 30 s), so a waiting run outlasts a full read.
 - **FR-002**: After waiting its turn, or on start, a run MUST use a shared reading when it was written at most 120 s
   before now, not in the future, for the same login, and holds valid figures; it keeps the shared reading's read time.
 - **FR-003**: Only a successful read of the report writes the shared reading, replacing it whole in one step; it holds
