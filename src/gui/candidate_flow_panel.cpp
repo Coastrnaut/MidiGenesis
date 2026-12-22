@@ -150,6 +150,8 @@ bool CandidateFlowPanel::requestApply() {
     QStringList lines;
     lines << tr("Apply candidate %1 (%2, %3):").arg(q(c->record.id.substr(0, 12)), q(orch::candidateSourceName(c->source)), q(c->record.details.tool));
     for (const auto& [track, counts] : perTrack) lines << tr("%1: %2 notes added, %3 removed").arg(track).arg(counts.first).arg(counts.second);
+    // MG-4133: a candidate may change controllers, bends or other parts and no note; say what it changes
+    if (base && result) lines << tr("Changes: %1").arg(q(edit::songChangeText(edit::songChanges(*base, *result))));
     if (!c->note.empty()) lines << q(c->note);
     lines << tr("Nothing changes until you confirm.");
     preview_->setText(lines.join("\n"));

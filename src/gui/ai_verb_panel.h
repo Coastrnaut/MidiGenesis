@@ -103,6 +103,7 @@ private:
     std::optional<Composition> base_;
     std::optional<ai::verbs::VerbCheck> check_;
     std::optional<std::string> candidate_;
+    bool notKept_ = false;  // MG-4133: the shown reply could not be kept; its one outcome ("refused") is already recorded
     std::optional<orch::CandidateFlow> flow_;
     std::string callRecordId_, cliVersion_;
     std::string preparedToken_;  // MG-3592 FR-011: the song version the preview was made on ("" = no song yet)
