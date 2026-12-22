@@ -18,6 +18,25 @@ running the local arm with a bounded reasoning setting, counting only plans that
 complete, keeping visible and reasoning usage apart, a typed reason when the limit was hit, and a side-by-side report of
 the same briefs with and without reasoning.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: What exactly is "a visible answer was produced" for the limit reason? → A: The answer text has at least one
+  character that is not white space, or the answer holds a tool call; visible output tokens alone are not used, because
+  some servers report none (FR-004).
+- Q: How is "visible tokens" computed? → A: Output tokens minus reasoning tokens, only when the server reported a
+  breakdown; reasoning greater than output marks the split "inconsistent" (FR-003, Edge Cases).
+- Q: Which reasoning levels are offered? → A: off, low, medium, high, sent as the request's reasoning value; "off" is
+  sent explicitly (not the same as absent, which sends nothing as today) so that the off side of a pair is a recorded
+  choice (FR-001).
+- Q: Does an empty arrangement count as a failed cell? → A: No. The cell keeps its status (it compiled), and the pair
+  report counts it apart as "empty arrangement", like the counted-apart song flags (FR-002).
+- Q: How is the pair report requested? → A: One studio command over two saved benchmark reports; it writes nothing and
+  sends nothing (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Same briefs, with and without bounded reasoning (Priority: P1)
@@ -77,15 +96,15 @@ cut while writing, and a healthy short answer that ended normally.
 
 ### Functional Requirements
 
-- **FR-001**: The local plan arms MUST accept a reasoning setting (off or a bounded level); absent = not sent, as today,
-  and the report then has no new field.
+- **FR-001**: The local plan arms MUST accept a reasoning setting (off, low, medium or high, each sent explicitly);
+  absent = nothing sent, as today, and the report then has no new field.
 - **FR-002**: A plan MUST count as complete only when it parses, compiles and the arrangement holds at least one note; a
   parsable plan with no notes is "empty arrangement".
 - **FR-003**: Each local cell MUST record visible and reasoning output tokens separately when the server reported a
   breakdown, and "not reported" otherwise; never a zero for an unreported value.
 - **FR-004**: Each local cell MUST record a typed limit reason: none, reasoning, output or unknown, by the rules of
   User Story 2; "reasoning" only when the limit was hit, a breakdown was reported and no visible answer was produced.
-- **FR-005**: A pair report MUST join two reports by brief and seed for the same local arm, one with reasoning off and
+- **FR-005**: One studio command, which writes and sends nothing, MUST produce a pair report that MUST join two reports by brief and seed for the same local arm, one with reasoning off and
   one bounded, and give per pair and in total: complete or not (with the empty-arrangement label), stop reason, limit
   reason and usage split.
 - **FR-006**: The pair report MUST refuse reports whose briefs, seeds, arm or reasoning settings do not form such a pair.
