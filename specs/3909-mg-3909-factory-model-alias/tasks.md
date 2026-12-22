@@ -25,7 +25,7 @@ description: "Task list for MG-3909: factory CLI arms may name a model alias"
 **Goal**: an alias arm plans, is approved and sends with `--model opus`; each record names the answering model.
 **Independent test**: core.factory_model_alias arm/args/stream cases; cli.factory_model_alias plan and first send.
 
-- [ ] T007 [US1] In src/ai/factory/factory_spec.cpp parseArm: for `route: cli`, model must be a `claude-` id or an alias, else `factory.arm` ("a cli arm's model is a full claude- id or the alias opus, sonnet or haiku"); for an alias set `a.modelAlias` and pin `"model_alias"` in the pinned JSON (label input); fixed ids unchanged
+- [ ] T007 [US1] In src/ai/factory/factory_spec.cpp parseArm: for `route: cli` with model `opus`, `sonnet` or `haiku` (other models unchanged; a non-id is refused at send with `cli.model_invalid`), for an alias set `a.modelAlias` and pin `"model_alias"` in the pinned JSON (label input); fixed ids unchanged
 - [ ] T008 [US1] In src/ai/factory/factory_run.cpp add `model_alias` and `model_resolved` (the answering model, "" when absent) to the attempt records of alias arms only
 - [ ] T009 [US1] In src/cli/factory_batch_cli.cpp print `model: alias: <alias> (the CLI resolves it at send time; each cell records the model that answered)` after the label line of `factory plan`/`--dry-run` for alias arms only
 - [ ] T010 [P] [US1] Add fixtures tests/fixtures/claude_cli/success_opus56.jsonl (success.jsonl with claude-opus-5-6) and success_sonnet56.jsonl (claude-sonnet-5-6); list them in tests/fixtures/claude_cli/README.md

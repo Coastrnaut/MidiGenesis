@@ -71,6 +71,8 @@ StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
 
     CliInvocation inv;
     inv.model = pinned;
+    const bool alias = cfg_.allowModelAlias && isCliModelAlias(pinned);  // MG-3909
+    inv.allowModelAlias = alias;
     inv.systemPrompt = req.system;
     inv.maxTurns = cfg_.maxTurns;
     inv.effort = cfg_.effort.toStdString();
@@ -80,7 +82,8 @@ StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
     const CliRunResult r = runClaudeCli(run, inv, req.turns[0].text, &cancel_);
 
     CliExpectations expect;
-    expect.model = pinned;
+    expect.model = alias ? std::string() : pinned;  // MG-3909: an alias is checked by its family, not by equality
+    if (alias) expect.modelAlias = pinned;
     CliStreamRecord stream = parseCliStream(r.out, expect, cfg_.fake);
     StructuredResponse resp;
     if (r.started) lastRecord_ = cliCellRecordJson(cfg_, r, stream);

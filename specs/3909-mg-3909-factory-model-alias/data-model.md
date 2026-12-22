@@ -4,7 +4,7 @@
 
 | Field | Rule |
 |-------|------|
-| `model` | `cli` route: a full id starting with `claude-` (letters, digits, `_`, `-`) or exactly `opus`, `sonnet`, `haiku`. Other routes: any non-empty label (unchanged). |
+| `model` | `cli` route: exactly `opus`, `sonnet` or `haiku` makes an alias arm; any other value is handled as today (a full `claude-` id; other text refused at send with `cli.model_invalid`). Other routes: any non-empty label (unchanged). |
 
 Pinned arm (in run.json and the label input): for an alias arm, `model_alias` = the alias is added. A fixed-id arm's
 pinned arm is unchanged.

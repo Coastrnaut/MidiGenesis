@@ -10,3 +10,5 @@ real prompt, reply, account or credential data. They are replayed byte for byte 
 
 `factory_two_turns.jsonl` (MG-3656): a reply in two assistant text turns, for the factory's flag-and-join rule.
 `factory_refusal.jsonl` (MG-3668): a reply that ends with stop reason `refusal` (a model-side safeguard refusal).
+`success_opus56.jsonl`, `success_sonnet56.jsonl` (MG-3909): `success.jsonl` answered by `claude-opus-5-6` and by
+`claude-sonnet-5-6`, for a model alias that resolves to a newer model mid-run and for an answer outside the alias family.

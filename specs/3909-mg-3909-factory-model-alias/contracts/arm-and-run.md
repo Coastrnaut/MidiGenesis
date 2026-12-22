@@ -2,8 +2,8 @@
 
 ## Arm validation (`factory plan|run|rerun|ask|interleave`)
 
-- `route: cli`, `model` ∈ {full `claude-…` id, `opus`, `sonnet`, `haiku`}; anything else: `factory.arm`
-  ("a cli arm's model is a full claude- id or the alias opus, sonnet or haiku").
+- `route: cli`, `model` = `opus`, `sonnet` or `haiku`: an alias arm. Any other model: unchanged handling (a non-id is
+  refused before the program starts with `cli.model_invalid`).
 - Alias arm: the pinned arm carries `"model_alias": "<alias>"`; the label and the plan sha256 therefore differ from a
   fixed-id arm. Fixed-id arms: pinned arm, label and plan bytes unchanged.
 - `factory plan` / `--dry-run` print, for alias arms only, one extra line after the label:

@@ -56,8 +56,8 @@ fake receives `--model opus`, and each record names the model the fake's init li
 2. **Given** that plan approved with `factory consent`, **When** the run sends a cell, **Then** the command line
    carries `--model opus` and the cell record holds `model_alias` `opus` and `model_resolved` equal to the init line's model (for example
    `claude-opus-5-6`).
-3. **Given** an arm with `"model": "gpt-4"` or `"model": "opus-latest"`, **When** it is planned or sent on the CLI
-   route, **Then** it is refused with `cli.model_invalid` (or `factory.arm` at planning) and nothing is started.
+3. **Given** an arm with `"model": "gpt-4"` or `"model": "opus-latest"`, **When** it is sent on the CLI route, **Then**
+   it is refused with `cli.model_invalid` and nothing is started.
 
 ---
 
@@ -130,8 +130,10 @@ is never started.
 
 ### Functional Requirements
 
-- **FR-001**: A `cli` factory arm's `model` MUST be either a full id starting with `claude-` or exactly one of the
-  aliases `opus`, `sonnet`, `haiku`; anything else is refused with `factory.arm`.
+- **FR-001**: A `cli` factory arm's `model` MAY be exactly one of the aliases `opus`, `sonnet`, `haiku`, recognised by the
+  arm parser. Any other model keeps today's handling: a full `claude-` id is pinned as before, and any other text is
+  refused before the program starts with `cli.model_invalid` (implementation finding: existing arms and tests plan cli
+  arms with placeholder models such as `m`, so planning-time refusal would change their behaviour).
 - **FR-002**: The CLI command-line builder MUST accept exactly those three aliases only when the caller allows aliases
   (the factory CLI route); every other non-id stays refused with `cli.model_invalid`, and the studio path keeps
   refusing aliases as today.
