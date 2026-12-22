@@ -74,16 +74,15 @@ provider model is `Mock-Claude-Code`; the roll's authorship of the notes added b
 A new song made with Create, a chart repair and a chart patch staged by an MCP client are all model work once applied.
 
 **Independent Test**: Create with the mock backend stores an approval naming `Mock-Claude-Code`; a chart patch staged over
-MCP and applied names `unknown-model`; a chart repair candidate applied names the repair's model label when one is given,
-else `unknown-model`.
+MCP and a chart repair candidate, each applied in the candidate list, name `unknown-model`.
 
 **Acceptance Scenarios**:
 
 1. **Given** Create in the AI panel, **When** the person applies it, **Then** the version is an approval naming the model.
 2. **Given** a chart patch staged over MCP `chart.patch`, **When** it is applied, **Then** the version names
    `unknown-model`.
-3. **Given** a chart repair candidate, **When** it is applied, **Then** the version names the repair's model label, or
-   `unknown-model` when none was given.
+3. **Given** a chart repair candidate made by `studio chart repair`, **When** it is applied in the candidate list,
+   **Then** the version names `unknown-model`.
 
 ---
 
@@ -132,8 +131,8 @@ byte-identical before and after reading.
 - **FR-002** (AC-1): The piano roll marks notes added or changed by such a version as written by a model.
 - **FR-003** (AC-2): Create in the AI panel stores an approval that names the panel backend's model label instead of a
   manual edit; the stored song is otherwise the same.
-- **FR-004** (AC-2): Chart repair candidates carry the repair's model label when the caller gives one; chart patch and
-  chart repair candidates without one are stored with `unknown-model`, also when staged over MCP.
+- **FR-004** (AC-2): Chart repair and chart patch candidates staged from the AI side (source `ai_verb`: `studio chart
+  repair` and MCP `chart.patch`) name no model today; applied, they are stored with `unknown-model`.
 - **FR-005** (AC-3): An export with the AI provenance mark on carries the mark for a song with such a version; the
   model `unknown-model` is shown as "unknown model".
 - **FR-006** (AC-4): Candidates that are not AI work are applied without a provider, as before.
@@ -159,8 +158,9 @@ byte-identical before and after reading.
 
 - `studio revision show` and the Approvals list already print the provider of an approval; showing it in
   `studio history list` belongs to MG-4147 (which adds the draft, role and model to the history).
-- Chart repair over the command line replays captured replies and names no model; it stores `unknown-model`. Naming a model
-  there is the caller's option (a field of the repair options), with no new command-line flag here.
+- Chart repair over the command line replays captured replies and names no model; its candidates store `unknown-model`.
+  Naming the repair's model is a later change (no new option or flag here).
+- A chart patch the person writes on the command line (`studio chart patch`, source `tool`) is the person's work.
 - Old Create versions (manual edits whose song names a writer) are not re-read; AC-5 covers candidate records only.
 - Undo and the candidate store's own records belong to another slot (MG-4132, MG-4133) and are not changed.
 - Offline; no provider call; no new dependency.
