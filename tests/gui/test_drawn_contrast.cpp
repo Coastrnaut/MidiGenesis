@@ -29,6 +29,7 @@
 #include <QStyleHints>
 #include <QTabBar>
 #include <QTabWidget>
+#include <QToolButton>
 #include <QTemporaryDir>
 #include <QTextStream>
 #include <QVBoxLayout>
@@ -225,7 +226,24 @@ QStringList tabFailures(QTabBar* bar, const QString& where, int* labels, bool ch
             qInfo().noquote() << QStringLiteral("%1 tab '%2' skipped: scrolled out of the bar").arg(where, bar->tabText(i));
             continue;
         }
-        const roll::PixelGrid g = grabGrid(bar, r.intersected(bar->rect()));
+        // Only the part a person sees: a tab partly under the bar's scroll buttons is measured beside them (batch P,
+        // 2026-12-22: Fusion's scroll arrows over the tab after the current one were read as its label, 4.35:1, and a
+        // disabled native arrow as 1.64:1; the buttons are not the label).
+        QRect seen = r.intersected(bar->rect());
+        bool covered = false;
+        for (QToolButton* b : bar->findChildren<QToolButton*>(Qt::FindDirectChildrenOnly)) {
+            const QRect bg = b->geometry();
+            if (!b->isVisible() || !bg.intersects(seen)) continue;
+            covered = true;
+            if (bg.left() > seen.left()) seen.setRight(bg.left() - 1);
+            else seen.setLeft(bg.right() + 1);
+        }
+        if (seen.width() < seen.height()) {  // too little of it shows to hold a label
+            qInfo().noquote() << QStringLiteral("%1 tab '%2' skipped: %3").arg(where, bar->tabText(i),
+                                     covered ? QStringLiteral("under the bar's scroll buttons") : QStringLiteral("mostly scrolled out of the bar"));
+            continue;
+        }
+        const roll::PixelGrid g = grabGrid(bar, seen);
         if (i != bar->currentIndex() && !haveUnselected) unselectedFace = roll::dominantColour(g, 3), haveUnselected = true;
         if (unselectedOnly && i == bar->currentIndex()) continue;
         if (!bar->isTabEnabled(i)) continue;
@@ -679,55 +697,64 @@ namespace {
 // 2026-12-01 capture lives since MG-596.
 QStringList composerCase(const QString& current, bool unselectedOnly, bool reviewApprovals, int* labels) {
     QStringList failures;
-    useWindows11IfPresent();
-    for (const bool dark : {true, false}) {
-        simulateSystemScheme(dark);
-        QTemporaryDir d;
-        MainWindow w(workspaceOpts(d));
-        if (!showWindow(w)) {
-            failures << "studio window not shown";
-            break;
+    // The native style, then Fusion: the studio uses Fusion where the native style would ignore the theme (the dark theme
+    // on a light Windows 11), and macOS's offscreen runs draw with it.
+    for (const QString& style : {QStringLiteral("native"), QStringLiteral("fusion")}) {
+        if (style == QLatin1String("fusion")) {
+            if (QStyle* f = QStyleFactory::create(style)) QApplication::setStyle(f);
+        } else {
+            useWindows11IfPresent();
         }
-        (void)w.studioShell()->setLevel(shell::Level::Professional);
-        settle();
-        QTabWidget* tabs = composerTabs(w);
-        if (!tabs || !tabs->isVisible()) {
-            failures << "AI composer dock not shown";
-            break;
-        }
-        const int i = shownTab(w, tabs, current);
-        if (i < 0) {
-            failures << "no " + current + " tab";
-            break;
-        }
-        tabs->setCurrentIndex(i);
-        for (const QString& theme : kThemes) {
-            w.applyTheme(theme);
-            settle();
-            const QString where = QStringLiteral("system %1, theme %2, AI composer (%3 current)").arg(dark ? "dark" : "light", theme, current);
-            failures << tabFailures(tabs->tabBar(), where, labels, true, unselectedOnly);
-        }
-        if (!reviewApprovals) continue;
-        ReviewHub* hub = w.studioShell()->reviewHub();
-        (void)w.studioShell()->switchTo(shell::Workspace::Analyze, shell::CommandSource::Script);
-        settle();
-        QTabWidget* views = hub ? hub->viewTabs(QStringLiteral("approvals")) : nullptr;
-        if (!hub || !hub->showView(QStringLiteral("approvals")) || !views) {
-            failures << "Review hub Approvals view not shown";
-            break;
-        }
-        settle();
-        for (const QString& theme : kThemes) {
-            w.applyTheme(theme);
-            settle();
-            const QString where = QStringLiteral("system %1, theme %2, Review hub Approvals views").arg(dark ? "dark" : "light", theme);
-            if (!views->isVisible()) {
-                failures << where + ": not shown";
-                continue;
+        for (const bool dark : {true, false}) {
+            simulateSystemScheme(dark);
+            QTemporaryDir d;
+            MainWindow w(workspaceOpts(d));
+            if (!showWindow(w)) {
+                failures << "studio window not shown";
+                break;
             }
-            failures << tabFailures(views->tabBar(), where, labels, views->count() > 1, false);
+            (void)w.studioShell()->setLevel(shell::Level::Professional);
+            settle();
+            QTabWidget* tabs = composerTabs(w);
+            if (!tabs || !tabs->isVisible()) {
+                failures << "AI composer dock not shown";
+                break;
+            }
+            const int i = shownTab(w, tabs, current);
+            if (i < 0) {
+                failures << "no " + current + " tab";
+                break;
+            }
+            tabs->setCurrentIndex(i);
+            for (const QString& theme : kThemes) {
+                w.applyTheme(theme);
+                settle();
+                const QString where = QStringLiteral("%4 style, system %1, theme %2, AI composer (%3 current)").arg(dark ? "dark" : "light", theme, current, style);
+                failures << tabFailures(tabs->tabBar(), where, labels, true, unselectedOnly);
+            }
+            if (!reviewApprovals) continue;
+            ReviewHub* hub = w.studioShell()->reviewHub();
+            (void)w.studioShell()->switchTo(shell::Workspace::Analyze, shell::CommandSource::Script);
+            settle();
+            QTabWidget* views = hub ? hub->viewTabs(QStringLiteral("approvals")) : nullptr;
+            if (!hub || !hub->showView(QStringLiteral("approvals")) || !views) {
+                failures << "Review hub Approvals view not shown";
+                break;
+            }
+            settle();
+            for (const QString& theme : kThemes) {
+                w.applyTheme(theme);
+                settle();
+                const QString where = QStringLiteral("%3 style, system %1, theme %2, Review hub Approvals views").arg(dark ? "dark" : "light", theme, style);
+                if (!views->isVisible()) {
+                    failures << where + ": not shown";
+                    continue;
+                }
+                failures << tabFailures(views->tabBar(), where, labels, views->count() > 1, false);
+            }
         }
     }
+    useWindows11IfPresent();  // the style the other slots expect
     restoreSystemScheme();
     return failures;
 }

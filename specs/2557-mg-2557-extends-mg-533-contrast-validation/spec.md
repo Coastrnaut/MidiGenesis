@@ -85,6 +85,10 @@ the Brief tab current).
 ### Edge Cases
 
 - A tab scrolled out of view (tab bar scroll buttons) is measured after it is made current, or counted as skipped with its name.
+- A tab partly under the bar's scroll buttons is measured only beside them; when too little of it shows to hold a label
+  it is counted as skipped with its name (review 2026-12-22, batch P: Fusion's scroll arrows, 4.35:1, and a disabled native
+  arrow, 1.64:1, were read as the labels of the tabs under them). The AI composer checks run with the native style and
+  with Fusion, which the studio uses where the native style ignores the theme and which macOS's offscreen runs draw with.
 - Elided tab text is still measured on its drawn glyphs.
 - A widget smaller than the measuring inset (under 10 px in either direction) is skipped and counted.
 - A widget with a local style sheet is measured as drawn, like any other.
