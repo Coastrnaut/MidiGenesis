@@ -111,8 +111,10 @@ static int run() {
     const auto cells = oracleCells(base, loadCandidate(song, cand.recordHash).take().envelope.score);
 
     // No summary: no checks, no marks.
+    ProposalDetail noSummary;
     {
         auto d = proposalDetail(song, cand.recordHash).take();
+        noSummary = d;
         CHECK(d.summaryChecks.empty() && d.summarySupported && d.unsupportedFindings == 0);
         CHECK(!has(d.text(), "not supported by the changed notes"));
     }
@@ -155,6 +157,75 @@ static int run() {
         none.changes.clear();
         none.summarySupported = false;
         CHECK(has(none.text(), "(The summary is not supported by the changed notes: no note changed in this result.)"));
+    }
+
+    // Byte identity (T010): the fully supported text is the marked text with exactly its mark lines removed, and the
+    // no-summary text is the same detail's text built without checks.
+    {
+        std::string stripped, line;
+        for (char ch : t) {
+            line += ch;
+            if (ch != '\n') continue;
+            if (line.rfind("  (not supported by the changed notes: ", 0) != 0 && line.rfind("Summary check: ", 0) != 0 &&
+                line.rfind("(The summary is not supported by the changed notes", 0) != 0)
+                stripped += line;
+            line.clear();
+        }
+        stripped += line;
+        ProposalDetail allOk = d;
+        for (auto& k : allOk.summaryChecks) k.supported = true;
+        allOk.unsupportedFindings = 0;
+        CHECK(allOk.text() == stripped);
+        ProposalDetail bare = noSummary;
+        bare.summaryChecks.clear();
+        CHECK(noSummary.text() == bare.text());
+    }
+
+    // The spec's fixture (T011): one Bass note added in bar 1; findings bar 1 (Bass), bar 1 (Drums), bar 4.
+    {
+        NotePatch one;
+        one.add = {NoteAdd{"Bass", 45, mgtest::kModeBar / 2, mgtest::kModeBar / 4, 90}};  // bar 1 beat 3
+        auto c1 = storePatch(song, sessions, sid, one).take();
+        const std::vector<Finding> f3 = {{"Bass", 1, "a passing note"}, {"Drums", 1, "a tighter kick"}, {"", 4, "a new fill"}};
+        CHECK(recordCandidateRationale(song, ids, {c1.recordHash, RationaleSource::Result, "Adds a passing note.", f3}, ws::UtcTime{1700000002000}).ok());
+        const std::size_t e3 = events(store);
+        auto d3 = proposalDetail(song, c1.recordHash).take();
+        CHECK(events(store) == e3);
+        CHECK(d3.summaryChecks.size() == 3 && d3.unsupportedFindings == 2 && d3.summarySupported);
+        CHECK(d3.summaryChecks[0].supported);
+        CHECK(!d3.summaryChecks[1].supported && d3.summaryChecks[1].reason == "no note changed on track Drums in bar 1");
+        CHECK(!d3.summaryChecks[2].supported && d3.summaryChecks[2].reason == "no note changed in bar 4");
+        CHECK(has(d3.text(), "Summary check: 2 of 3 finding(s) not supported by the changed notes"));
+    }
+
+    // A stored result that changes no note (T009): the whole summary and every finding are unsupported.
+    {
+        auto session = sessions.load(sid).take();
+        const auto* task = session.task("bass@s01");
+        CHECK(task != nullptr);
+        auto head = song.snapshot("main").take();
+        auto r0 = checkNotePatch(head.envelope.score, IngestScope::song(task->record.role), NotePatch{});
+        if (r0.outcome != IngestOutcome::Accepted || !r0.candidate) {
+            NoteModify same;  // a modification that leaves the note as it is
+            same.id = head.envelope.score.tracks[0].notes[0].id;
+            same.velocity = head.envelope.score.tracks[0].notes[0].velocity;
+            NotePatch noop;
+            noop.modify = {same};
+            r0 = checkNotePatch(head.envelope.score, IngestScope::song(task->record.role), noop);
+        }
+        if (r0.outcome != IngestOutcome::Accepted) std::fprintf(stderr, "no-change result refused: %s\n", r0.issues.empty() ? "?" : r0.issues.front().code.c_str());
+        CHECK(r0.outcome == IngestOutcome::Accepted);
+        auto c0 = storeIngestedCandidate(song, ws::processIdGenerator(), task->record.id,
+                                         CandidateProvenance{task->record.role, "offline", "scripted-fixture", true}, head, r0,
+                                         ws::UtcTime{1700000003000});
+        if (!c0.ok()) std::fprintf(stderr, "no-change result not stored: %s\n", c0.error().code.c_str());
+        CHECK(c0.ok());
+        const std::vector<Finding> f0 = {{"Bass", 1, "a passing note"}, {"", 2, "more space"}};
+        CHECK(recordCandidateRationale(song, ids, {c0.value().recordHash, RationaleSource::Result, "Tidies the bass.", f0}, ws::UtcTime{1700000004000}).ok());
+        auto dn = proposalDetail(song, c0.value().recordHash).take();
+        CHECK(dn.changes.empty() && !dn.summarySupported && dn.unsupportedFindings == 2);
+        for (const auto& k : dn.summaryChecks) CHECK(!k.supported);
+        CHECK(has(dn.text(), "(The summary is not supported by the changed notes: no note changed in this result.)"));
     }
 
     // Planted faults.
