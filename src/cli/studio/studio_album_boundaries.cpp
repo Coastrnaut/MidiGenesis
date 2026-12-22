@@ -109,8 +109,7 @@ CatalogInfo boundariesCatalog() {
     c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "track", "report", "note"], "properties": {
         "outcome": {"type": "string", "enum": ["reported", "selected"]},
         "album": {"type": "object"}, "track": {"type": "string"},
-        "report": {"type": "object", "description": "mg.boundary_report/1: boundaries (index, kind declared|proposed, bar, novelty or null; declared: section_before, section_after, measures, unknown, cadence; proposed: nearest_declared), curve, threshold, min_distance, bars, analysed_bars, statement",
-            "required": ["schema", "boundaries", "curve", "declared", "proposed", "threshold", "min_distance", "statement"]},
+        "report": {"type": "object", "description": "mg.boundary_report/1: boundaries (index, kind declared|proposed, bar, novelty or null; declared: section_before, section_after, measures, unknown, cadence; proposed: nearest_declared), curve, threshold, min_distance, bars, analysed_bars, statement"},
         "selection": {"type": "object", "description": "only with select: index, bar, around, first_bar, last_bar, start_tick, end_tick, start_seconds, end_seconds, clamped"},
         "excerpt": {"type": "object", "description": "only with select and out: file and sha256 of the written MIDI file"},
         "note": {"type": "string"}}})js");

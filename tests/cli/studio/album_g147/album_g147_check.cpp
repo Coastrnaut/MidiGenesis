@@ -2,10 +2,12 @@
 // Songs are synthetic MGL plans written by the test (no copied music).
 // Modes:
 //   album_g147_check boundaries <scratch>   cli.studio.album_boundaries (MG-1422 part 2; the excerpt only in <scratch>)
+//   album_g147_check lowenergy <scratch>    cli.studio.album_low_energy_profile (MG-1423 AC-3)
 // Each prints "album_g147_check: OK <mode>".
 #include "mg_test_main.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -198,11 +200,130 @@ int modeBoundaries(const fs::path& work) {
     return 0;
 }
 
+// ---------------- low energy (MG-1423 AC-3) ----------------
+void writeEnergySong(const fs::path& f, const std::string& title, const char* energy) {
+    std::ofstream(f, std::ios::binary) << "MGL 1\nCOMPOSITION \"" << title << "\"\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\n"
+                                       << "SECTION ONLY 6 BARS { TYPE VERSE; ENERGY " << energy << " }\nHARMONY main { C | F | G | C }\n"
+                                       << "THEME TUNE { MOTIF " << repeat(kMotif, 4) << "; RHYTHM " << repeat(kMotifRhythm, 4)
+                                       << " }\nTRACK LEAD { ROLE LEAD; REGISTER C4..D6; THEME TUNE; PROGRAM 0 }\n";
+}
+
+std::vector<std::string> idsOf(const Json& arr) {
+    std::vector<std::string> v;
+    if (arr.isArray())
+        for (const auto& x : arr.asArray()) v.push_back(x.asString());
+    return v;
+}
+
+// Measured energies of the album's tracks, read independently of the command (album readings).
+std::map<std::string, double> measuredEnergies(TestProject& p) {
+    std::map<std::string, double> e;
+    auto svc = ws::WorkspaceService::open(*p.store);
+    if (!svc.ok()) return e;
+    ws::AlbumService albums(svc.value());
+    auto h = albums.head();
+    if (!h.ok() || !h.value()) return e;
+    auto rd = albums.readings(h.value()->album);
+    if (!rd.ok()) return e;
+    for (const auto& r : rd.value())
+        if (r.measured) e[r.trackId] = r.energy;
+    return e;
+}
+
+// The AC-3 rule on one sequence result: the low set is the lowest measured song (three songs: one song, zone = 1), its
+// energy is the measured one, and the proposed order does not open with it. Returns the defects.
+std::vector<std::string> lowEnergyDefects(const Json& result, const std::map<std::string, double>& energy) {
+    std::vector<std::string> d;
+    std::string lowest;
+    for (const auto& [id, e] : energy)
+        if (lowest.empty() || e < energy.at(lowest)) lowest = id;
+    const Json& le = result["low_energy"];
+    if (!le.isObject()) return {"no low_energy member"};
+    const auto& low = le["low_set"].asArray();
+    if (low.size() != 1 || low[0]["id"].asString() != lowest) d.push_back("the low set is not the lowest measured song " + lowest);
+    else if (std::abs(low[0]["energy"].asDouble() - energy.at(lowest)) > 1e-9) d.push_back("the low set energy is not the measured energy");
+    const auto chosen = idsOf(result["sequence"]["chosen"]["order"]);
+    if (chosen.empty() || chosen.front() == lowest) d.push_back("the proposed order opens with the lowest-energy song");
+    if (!le["keeps_away"].asBool(false) || le["breaks"].asInt(-1) != 0) d.push_back("keeps_away or breaks wrong");
+    return d;
+}
+
+int modeLowEnergy(const fs::path& work) {
+    const fs::path albumFile = work / "album.json";
+    writeAlbum(albumFile, false);
+    const fs::path e2 = work / "e2.mgl", e5 = work / "e5.mgl", e9 = work / "e9.mgl";
+    writeEnergySong(e2, "Quiet", "0.2");
+    writeEnergySong(e5, "Middle", "0.5");
+    writeEnergySong(e9, "Loud", "0.9");
+
+    // A: the current order opens with the quietest song.
+    TestProject a;
+    a.dir = work / "a";
+    if (!makeAlbum(a, albumFile, {{"lo", e2}, {"hi", e9}, {"mid", e5}})) return 1;
+    const std::string before = albumHead(a);
+    const auto energyA = measuredEnergies(a);
+    EXPECT(energyA.size() == 3 && energyA.at("lo") < energyA.at("mid") && energyA.at("mid") < energyA.at("hi"), "measured energies follow the plan");
+    auto r = a.run({"album", "sequence", "--order-profile", "low-energy-v1"});
+    const Json res = r.env["result"];
+    EXPECT(r.code == 0 && res["outcome"].asString() == "sequenced" && res["sequence"]["profile"].asString() == "low-energy-v1",
+           "low-energy profile accepted: " + r.err + r.out);
+    for (const auto& x : lowEnergyDefects(res, energyA)) EXPECT(false, "A: " + x + " in " + res.dump());
+    EXPECT(res["low_energy"]["opener_zone"].asArray().size() == 1 && res["low_energy"]["positions"].asArray().size() == 1 &&
+               res["low_energy"]["positions"].asArray()[0]["position"].asInt() > 1,
+           "zone and position: " + res["low_energy"].dump());
+    auto again = a.run({"album", "sequence", "--order-profile", "low-energy-v1"});
+    EXPECT(again.out == r.out, "byte-identical rerun");
+
+    // Planted: an order that ignores the energies (the album order, opening with the quiet song) and a low set that
+    // names another song.
+    {
+        Json planted = res;
+        Json order = Json::array();
+        for (const char* id : {"lo", "hi", "mid"}) order.push(Json(id));
+        planted["sequence"].mutObject()["chosen"].mutObject()["order"] = order;
+        EXPECT(!lowEnergyDefects(planted, energyA).empty(), "planted: the order ignoring the energies is rejected");
+        Json wrong = res;
+        Json low = Json::array();
+        Json one = Json::object();
+        one["id"] = "hi";
+        one["energy"] = energyA.at("hi");
+        low.push(one);
+        wrong["low_energy"].mutObject()["low_set"] = low;
+        EXPECT(!lowEnergyDefects(wrong, energyA).empty(), "planted: a low set that ignores the energies is rejected");
+    }
+
+    // Without the profile and with a catalogue profile: no low_energy member, the result as before.
+    auto plain = a.run({"album", "sequence"});
+    auto rise = a.run({"album", "sequence", "--order-profile", "rise-v1"});
+    EXPECT(plain.code == 0 && !plain.env["result"].contains("low_energy") && rise.code == 0 && !rise.env["result"].contains("low_energy"),
+           "other profiles unchanged: " + plain.out);
+    auto bad = a.run({"album", "sequence", "--order-profile", "quiet-v9"});
+    EXPECT(bad.code != 0 && bad.env["error"]["message"].asString().find("low-energy-v1") != std::string::npos, "offered in the message: " + bad.out);
+    EXPECT(albumHead(a) == before, "the album is not reordered");
+
+    // B: swapped energies; the low set and the proposal follow them.
+    TestProject b;
+    b.dir = work / "b";
+    if (!makeAlbum(b, albumFile, {{"lo", e9}, {"hi", e2}, {"mid", e5}})) return 1;
+    const auto energyB = measuredEnergies(b);
+    auto rb = b.run({"album", "sequence", "--order-profile", "low-energy-v1"});
+    const Json resB = rb.env["result"];
+    for (const auto& x : lowEnergyDefects(resB, energyB)) EXPECT(false, "B: " + x + " in " + resB.dump());
+    EXPECT(resB["low_energy"]["low_set"].asArray().size() == 1 && resB["low_energy"]["low_set"].asArray()[0]["id"].asString() == "hi",
+           "B: the low set moved to the song that is now quietest");
+    // The same planted order is fine for B's energies only when it does not open with B's quietest song.
+    EXPECT(lowEnergyDefects(res, energyB).size() > 0, "A's result does not pass under B's energies");
+
+    if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
+    std::printf("album_g147_check: OK lowenergy\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(album_g147_check, int argc, char** argv) {
     if (argc != 3) {
-        std::fprintf(stderr, "usage: album_g147_check boundaries SCRATCH\n");
+        std::fprintf(stderr, "usage: album_g147_check boundaries|lowenergy SCRATCH\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -211,6 +332,7 @@ MG_TEST_MAIN_ARGS(album_g147_check, int argc, char** argv) {
         fs::remove_all(argv[2], ec);
         fs::create_directories(argv[2]);
         if (mode == "boundaries") return modeBoundaries(argv[2]);
+        if (mode == "lowenergy") return modeLowEnergy(argv[2]);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;

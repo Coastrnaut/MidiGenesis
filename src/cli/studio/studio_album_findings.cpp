@@ -71,7 +71,7 @@ CatalogInfo findingsCatalog() {
                 "track": {"type": "string"}, "position": {"type": "integer", "minimum": 1},
                 "seam": {"description": "{from, to, join} or null (seam_note)"}, "statement": {"type": "string"}}}},
             "counts": {"type": "object"}, "not_measured": {"type": "array", "items": {"type": "string"}},
-            "motifs": {"type": "array"}}},
+            "motifs": {"type": "array", "items": {"type": "object"}}}},
         "note": {"type": "string"}}})js");
     c.outcomes = {"listed"};
     c.sideEffect = "read";

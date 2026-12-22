@@ -127,7 +127,7 @@ CatalogInfo arcCatalog() {
             "order": {"type": "array", "items": {"type": "string"}}, "score": {"type": "integer", "minimum": 0},
             "applied": {"type": "boolean", "enum": [false]}, "same_as_album": {"type": "boolean"}, "statement": {"type": "string"}}},
         "deciding_pair": {"type": "object", "description": "MG-1421, only with --deciding-pair on a scored report with orders compared; next_order, next_score, rule and pair are null when no order scores above the chosen one",
-            "required": ["chosen_order", "chosen_score", "chosen_is_album", "next_order", "next_score", "rule", "pair", "statement"], "properties": {
+            "required": ["chosen_order", "chosen_score", "chosen_is_album", "statement"], "properties": {
             "chosen_order": {"type": "array", "items": {"type": "string"}}, "chosen_score": {"type": "integer", "minimum": 0},
             "chosen_is_album": {"type": "boolean"}, "statement": {"type": "string"}}},
         "note": {"type": "string"}}})js");
