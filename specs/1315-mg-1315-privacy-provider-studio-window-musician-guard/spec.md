@@ -31,6 +31,26 @@ Terms:
 - **Opening a song**: any way the studio window opens a song workspace: File > Open, the recent-songs list on the start
   screen, opening from the library, or a command-line path.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Where does the warning appear: a dialog the musician must close, or a notice? → A: A Warning notice in the studio's
+  notice center (the banner and the notice list, where save and export notices already appear), never a modal dialog, so
+  opening is never blocked (FR-007).
+- Q: Does the notice offer the export itself? → A: Yes, one notice action "Export Portable Archive..." that runs the same
+  File menu action; nothing is exported until the musician chooses a target in that action's own dialog.
+- Q: How is "once" counted when the notice center merges repeated notices with the same key? → A: By posts: the studio
+  posts the warning at most once per song per session, so the notice's repeat count stays 1; a second post (count 2) is
+  the planted defect the test rejects.
+- Q: Can the musician silence the warning for good? → A: No; the memory lasts one session (FR-008); dismissing the notice
+  only resolves it, as for any notice.
+- Q: Is a mapped network drive letter (for example `Z:`) a network share? → A: No; only a share prefix (`\\server\share`)
+  counts, the same rule as the new-song check (FR-005); asking the operating system about drive types is out of scope.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Warned once when opening a song kept in a synchronised folder (Priority: P1)
@@ -88,7 +108,8 @@ window test `test_synced_open_notice`.
   the two never disagree.
 - **FR-006**: Classic `.mgproj` files and songs that fail to open MUST NOT be warned about.
 - **FR-007**: The warning MUST NOT block, delay or change the open, the song, its region locks or any setting; it is
-  posted where the studio's other notices are posted and stays readable there.
+  posted as a Warning notice in the studio's notice center (never a modal dialog) with one action that runs File >
+  Export Portable Archive, and stays readable there.
 - **FR-008**: The memory of warned songs MUST last one studio session only and MUST NOT be stored anywhere.
 - **FR-009**: Tests MUST use planted folders only; no real sync client, network share or network connection.
 
@@ -102,8 +123,8 @@ window test `test_synced_open_notice`.
 
 ### Measurable Outcomes
 
-- **SC-001**: Opening song A twice and then song B (both in synchronised folders) gives exactly 2 warnings, one per
-  song.
+- **SC-001**: Opening song A twice and then song B (both in synchronised folders) gives exactly 2 warning notices, one
+  per song, each posted once (repeat count 1).
 - **SC-002**: 100% of warnings name the place and the "Export Portable Archive" action that exists in the File menu.
 - **SC-003**: A planted studio that warns on every open is rejected by the test (1 of 1).
 - **SC-004**: Local folders and classic `.mgproj` files give 0 warnings.
