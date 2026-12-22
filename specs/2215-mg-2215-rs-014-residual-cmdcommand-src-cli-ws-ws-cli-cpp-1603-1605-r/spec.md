@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-2215 RS-014 residual: `midigenesis_ws command <dir> --request -` and the `--request -` path of `studio` read standard input to end of input with no size or time bound before checking the 1 MiB request limit. AC-1: reading the request from standard input stops at the 1 MiB request limit and at a documented time limit, and refuses the request with a clear error instead of waiting to end of input. Test backlog.cap_0574.ac01_bound_stdin_request_read (planted fault: the command reads standard input to the end with no size or time bound before checking the limit). Oversize keeps ws.command.size (exit 4, nothing executed); a read that does not finish within the time limit is refused with a new stated code ws.command.timeout; file requests keep their bounded read; nothing is opened before the request is read and checked; goldens unchanged."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Can a person change the 30-second time limit for one run? → A: No; it is a fixed documented limit with no new option (recommended default, autonomous run).
+- Q: Is a slow producer that keeps sending data but finishes after 30 seconds refused? → A: Yes; the limit covers the whole read from its start, not the gap between bytes (recommended default).
+- Q: What happens to the bytes already read when a limit is hit? → A: They are discarded; nothing is parsed, executed or stored (recommended default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An oversize piped request is refused at the limit (Priority: P1)
@@ -46,6 +54,7 @@ A script starts the command with `--request -` but its producer stalls without s
 - A read error on standard input before the limit is treated like end of input (the partial text is then parsed and refused as invalid JSON, as today).
 - A request file (`--request <path>`) keeps its existing bounded read and codes; the time limit applies only to standard input.
 - After a timeout the command still exits promptly even though the producer may keep the pipe open.
+- A producer that keeps sending small pieces but has not finished after 30 seconds is refused with `ws.command.timeout`; the partial bytes are discarded.
 
 ## Requirements *(mandatory)*
 
