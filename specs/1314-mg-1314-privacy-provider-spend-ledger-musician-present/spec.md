@@ -110,8 +110,6 @@ reservation cost; each group reports its own unknown count and is marked a lower
 - **FR-004**: The cost and token view totals text MUST state the billed amount ("billed (from reported usage)") and
   the booked worst-case amount ("booked worst case (held at reservation)") separately, each with its attempt count,
   mark a group with unknown costs as a lower bound, and show the combined figure only as "total counted" beside them.
-- **FR-010**: The split is per budget session; per-role cap rows and per-provider share rows keep their current
-  figures.
 - **FR-005**: The studio command line budget read-out MUST add the billed and booked amounts and counts to each
   session's usage, keeping every existing field and value unchanged for older readers.
 - **FR-006**: The AI activity cost summary MUST carry the billed and booked amounts and counts beside its existing
@@ -123,6 +121,8 @@ reservation cost; each group reports its own unknown count and is marked a lower
   this feature show it and keep their existing totals (the old route).
 - **FR-009**: The displays MUST NOT show prompts, responses, credentials, account e-mail or paths; tests use planted
   ledgers and mock attempts only and make zero outbound connections.
+- **FR-010**: The split is per budget session; per-role cap rows and per-provider share rows keep their current
+  figures.
 
 ### Key Entities
 
