@@ -25,8 +25,8 @@ created; one GUI test drives all routes and compares.
 - GUI `test_new_song_routes` (tests/gui/test_new_song_routes.cpp, picked up by the tests/qt/CMakeLists.txt gui glob,
   offscreen) aliased as `backlog.cap_0542b.ac01_one_new_song_creation_path` in tests/composer.cmake with the glob test's
   ENVIRONMENT (the MG-1632 pattern in tests/workspace_saving.cmake:266-271): wizard, AI window Apply (chart from a
-  fixture string, no provider) and the `midigenesis_ws` binary (`$<TARGET_FILE:midigenesis_ws>` compile definition, run
-  with QProcess) in three temporary folders, then compare.
+  fixture string, no provider) and the `midigenesis_ws` binary (path in the `MG_WS` environment variable,
+  `$<TARGET_FILE:midigenesis_ws>`, as tests/composer.cmake:143; run with QProcess) in three temporary folders, then compare.
 - Regression: `test_quick_start_wizard`, `test_simple_mode`, `cli.pad_bass_guard_new_songs`.
 **Target Platform**: Windows x64 of record; Linux/macOS dev builds
 **Project Type**: desktop app with a Qt-free core and CLI

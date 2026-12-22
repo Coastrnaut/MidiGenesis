@@ -109,7 +109,8 @@ fails the test.
   new-song mark is reported but not compared.
 - **FR-006**: The comparison MUST name the route that differs and the field that differs (for example an extra track).
 - **FR-007**: Existing refusals (occupied folder, a song already open, unwritable folder) MUST keep their messages and
-  MUST leave nothing created.
+  MUST leave nothing created; if a folder that already holds a song still reaches the shared step, it MUST refuse and
+  never open that song as a new one.
 - **FR-008**: Creation MUST stay offline: no route contacts a provider while creating the song; the AI route's provider
   call happens before Apply under its existing consent, and creation never resends it.
 - **FR-010**: The shared step MUST mark the song's creation record as a new song and name the route (wizard, ai_window
