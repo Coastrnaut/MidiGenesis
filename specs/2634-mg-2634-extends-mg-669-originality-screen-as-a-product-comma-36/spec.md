@@ -13,7 +13,7 @@
 - **AC-4 is met on main.** MG-1242 added the commonness-weighted overlap: with a background corpus every match carries
   `weighted_overlap` (n-gram weight 1 + ln((N + 1) / (df + 1))); without one the report says the weighting is absent.
   Code: `src/analysis/originality_screen.cpp` (the `weightedOverlap` sum and the `weighting` block); tests:
-  `cli.screen_weighted` and the weighted mode of `tests/core_standalone/screen_modes_check.cpp`. This feature only adds
+  `cli.screen_weighted` and `core.screen_weighted` (the weighted mode of `tests/core_standalone/screen_modes_check.cpp`). This feature only adds
   the ledger's test name `backlog.r8_361.ac04` over that existing check; no new behaviour.
 - **AC-5 is partly met.** MG-3807 publishes, per mode, false hits and misses with their own denominators on planted pairs
   with known labels (`src/analysis/originality_error_rates.cpp`, test `backlog.r8_360.ac05_false_hits_and_misses`). The

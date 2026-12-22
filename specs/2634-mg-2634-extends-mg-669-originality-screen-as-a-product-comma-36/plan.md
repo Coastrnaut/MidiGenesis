@@ -6,7 +6,7 @@
 
 Four opt-in additions around the existing screen (`include/midigenesis/analysis/originality_screen.h`), plus one test
 name over an existing check:
-- AC-4: register `backlog.r8_361.ac04` on the existing weighted case of `tests/core_standalone/screen_modes_check.cpp`.
+- AC-4: register `backlog.r8_361.ac04` on the existing weighted case of `tests/core_standalone/screen_modes_check.cpp` (today `core.screen_weighted`, `tests/screen_modes_core.cmake`), with `mg_screen_mode_test`.
 - AC-5: `ScreenOptions::uncertainty` adds a Wilson 95% interval to every rate in `errorRatesJson`
   (`src/analysis/originality_error_rates.cpp`).
 - AC-2: `ScreenOptions::scope` (tracks, bars) filters the candidate before screening and adds `scope` to the report.
@@ -18,7 +18,7 @@ name over an existing check:
 
 **Language/Version**: C++20 | **Primary Dependencies**: `originalityScreenJson` (`src/analysis/originality_screen.cpp`; representation hit rule containment >= threshold lines 589-593; `kScreenStatement` in the header), `errorRatesJson` and `publishedErrorCounts` (`src/analysis/originality_error_rates.cpp`), `invariantFingerprint`/`compareFingerprints` (`include/midigenesis/analysis/diversity.h`), `representation`/`compareRepresentations` (`include/midigenesis/analysis/similarity_representations.h`), `kGuardRunNotes` (`include/midigenesis/analysis/reference_guard.h` line 20), `cmdScreen` and `screenCatalog` (`src/cli/studio/studio_screen.cpp` lines 121-170), MCP `screen` (`src/mcp/tools/inspection_tools.cpp` line 464, tool row line 628), `src/gui/originality_panel.cpp` (`tr(...)` texts, statement line 308) | **Storage**: none
 
-**Testing**: CTest; new `tests/core_standalone/screen_part2_check.cpp` (modes conflict, scope, terms, uncertainty, planted) registered in `tests/originality_screen.cmake`; `backlog.r8_361.ac04` added beside the screen-mode tests
+**Testing**: CTest; new `tests/core_standalone/screen_part2_check.cpp` (modes conflict, scope, terms, uncertainty, planted) registered in `tests/originality_screen.cmake` (links `mg_studio_cli`, which brings `mg_mcp` and `mg_core`, all Qt-free); `backlog.r8_361.ac04` added in `tests/screen_modes_core.cmake`
 
 **Target Platform**: Windows x64 of record; Linux, macOS | **Project Type**: Qt-free core, studio CLI, MCP
 
@@ -41,10 +41,11 @@ II PASS; V PASS (planted faults); VI PASS (the statement is required on every su
 
 | File | Change | Split |
 |------|--------|-------|
-| `tests/originality_screen.cmake` | `backlog.r8_361.ac04` on `screen_modes_check weighted`; new check and its tests | a-d |
+| `tests/screen_modes_core.cmake` | `mg_screen_mode_test(backlog.r8_361.ac04 weighted)` | a |
+| `tests/originality_screen.cmake` | new check `screen_part2_check` and its five tests | a-d |
 | `src/analysis/originality_error_rates.cpp`, `include/midigenesis/analysis/originality_error_rates.h` | `errorRatesJson(mode, threshold, bool uncertainty = false)` | a |
 | `include/midigenesis/analysis/originality_screen.h`, `src/analysis/originality_screen.cpp` | `uncertainty`, `scope`, `compareDetectors` in `ScreenOptions`; scope filter; keys | a, b, c |
-| `include/midigenesis/analysis/detector_comparison.h`, `src/analysis/detector_comparison.cpp` (new; added to the `mg_core` source list) | comparison | b |
+| `include/midigenesis/analysis/detector_comparison.h`, `src/analysis/detector_comparison.cpp` (new; picked up by the `GLOB_RECURSE` of `src/CMakeLists.txt` line 19, so re-run `cmake --preset` after adding it) | comparison | b |
 | `src/cli/studio/studio_screen.cpp` | `compare_detectors`, `tracks`, `bars`, `uncertainty` params and catalog | a, b, c |
 | `src/mcp/tools/inspection_tools.cpp` | the same optional fields on `score.screen` | a, b, c |
 | `tests/core_standalone/screen_part2_check.cpp` (new) | modes below | a-d |
@@ -55,7 +56,7 @@ II PASS; V PASS (planted faults); VI PASS (the statement is required on every su
 - `backlog.r8_361.ac01_conflict_observable` (mode conflict): exact copy (all match, no conflict), re-rhythmed copy (conflict: screen no_match vs fingerprint and interval match), unrelated (all no_match).
 - `backlog.r8_361.ac02_selected_scope` (mode scope): hit for "lead, bars 9-12", clear for "bass" and "bars 1-8"; refusal for track "nope" and bars 40-50 on a 32-bar song; report without scope byte-identical.
 - `backlog.r8_361.ac03_surface_terminology` (mode terms): passes on all surfaces.
-- `backlog.r8_361.ac04`: `mg_core_tests screen_modes_check weighted` (existing, unchanged).
+- `backlog.r8_361.ac04`: `mg_core_tests screen_modes_check weighted`, PASS `screen_modes_check weighted: OK` (existing case, unchanged).
 - `backlog.r8_361.ac05_error_uncertainty` (mode uncertainty): combined false hits 9/100 -> 0.0481..0.1623 (1e-3); every interval equals the formula (1e-9); 0/n and n/n defined.
 - `backlog.r8_361.ac01_planted` (mode planted, PASS `screen_part2_check planted: OK [(]6 rejected[)]`): a conflict flag dropped; an unknown counted as no_match; a hit outside the scope reported; a surface text without the statement; a surface text with "plagiarism-free"; an interval with low > rate.
 - Regression: `^(core\.r6_screen|mcp\.r6_screen|cli\.r6_studio_screen|cli\.screen_|cli\.r6_studio_export_originality|backlog\.r8_360\.|core\.r6_studio_catalog_|governance\.interface_index)`.
