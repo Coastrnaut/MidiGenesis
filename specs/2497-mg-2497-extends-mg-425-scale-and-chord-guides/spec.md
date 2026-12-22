@@ -63,8 +63,8 @@ A screen-reader user moves the note cursor; the spoken guide text includes the s
 ### Functional Requirements
 
 - **FR-001**: With the scale guide on, the roll MUST show one line in its top-left corner, beside the keyboard strip, naming the key in force at the view's left edge (Clarifications Q2) and its source: "the song's key" or "from the key change at bar N" (N 1-based).
-- **FR-002**: The key and source MUST follow the same rule as the scale guide (the latest change at or before the tick; a later change at the same bar wins).
-- **FR-003**: The line MUST be text with its own outline or backing so it is readable over the guides; it carries no meaning by colour.
+- **FR-002**: The key and source MUST follow the same rule as the scale guide (the latest change at or before the tick; a later change at the same bar wins). The bar number shown is the bar number the studio shows to people (the first bar is bar 1).
+- **FR-003**: The line MUST be drawn as text in the same label style as the existing guide labels (the theme's text colour, on top of the guides and notes); its meaning is in its words, not its colour.
 - **FR-004**: The roll's spoken guide text MUST add the same source after the key name when the scale guide is on; with guides off it is unchanged.
 - **FR-005**: With the scale guide off, the drawing MUST be identical to today's (the same draw list).
 - **FR-006**: Nothing in the song changes; stored songs and projects open and replay unchanged.
