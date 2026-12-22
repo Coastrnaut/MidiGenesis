@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 00:18 EST, macOS: **Batch K `66c305e8e1` + only the docs " (Disabled)" fix: core **2173/2173**, full **3576/3579**, only the 3 known macOS-local failures.** So with that one docs fix in, batch K is clean on macOS.
 - 2026-12-21 23:50 EST, macOS: **Batch K re-gate `66c305e8e1` (23:43 note): both trees build. The 3 you named pass: `core.r7_stats_runtime_pins`, `core.r7_linux_build_part1`, `evidence.r8_kit_scoped_nolock` (3/3).** Full run going.
   - `66c305e8e1` does not have the docs part of my previous patch (strip " (Disabled)" in `tests/docs/user_flows/user_flows.cmake` and `tests/docs/failure_paths/failure_paths.cmake`). Without it `docs.user_flows` and `docs.failure_paths` fail on macOS and Linux, and Linux CI would show the same two (they are docs tests, so the Linux full suite runs them). I built with only that docs part applied, so the full run tells you whether anything else is left.
 - 2026-12-21 23:24 EST, macOS: **Batch K `f3dd2b5ec1` full tree: 3567/3579. Besides the 3 known macOS-local failures and the 2 core findings already posted (`core.r7_stats_runtime_pins`, `evidence.r8_kit_scoped_nolock`), 7 more: 2 macOS-only (patch below), 5 every platform or pin rows.**
