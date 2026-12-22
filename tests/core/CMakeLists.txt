@@ -2106,6 +2106,12 @@ target_link_libraries(factory_run_check PRIVATE mg_core)
 mg_apply_flags(factory_run_check)
 add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
 set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+# MG-3910: --wait-for-reset over a planted route, readings and clock (no program, no model, no connection).
+mg_test_program(mg_core_tests factory_reset_wait_check core_standalone/factory_reset_wait_check.cpp)
+target_link_libraries(factory_reset_wait_check PRIVATE mg_core)
+mg_apply_flags(factory_reset_wait_check)
+add_test(NAME core.factory_reset_wait COMMAND mg_core_tests factory_reset_wait_check)
+set_tests_properties(core.factory_reset_wait PROPERTIES PASS_REGULAR_EXPRESSION "factory_reset_wait_check: OK" TIMEOUT 300)
 # MG-3526: the bench part of attempt records and the cells reader.
 mg_test_program(mg_core_tests factory_cells_check core_standalone/factory_cells_check.cpp)
 target_link_libraries(factory_cells_check PRIVATE mg_core)

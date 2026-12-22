@@ -58,6 +58,10 @@ const char* kUsage =
     "       factory cells --run DIR | --check FILE   (MG-3526: each cell's charge, estimate, settings and state)\n"
     "       factory interleave --plan INTERLEAVE.json --out DIR [--dry-run] [--cap-cells N] [--unattended] [--claude PATH]\n"
     "                          [--order ORDER.json] [--purpose P] [--protocol-sha256 H --pin-lock-sha256 H] [--auto-usage]\n"
+    "       (run and interleave take --wait-for-reset [--reset-poll-minutes 5..120 (default 10)]\n"
+    "        [--reset-max-wait-hours 1..192 (default 168)] with --auto-usage: when weekly usage is at 100% or five-hour usage\n"
+    "        is at the pause limit, the run waits paused, reads only the usage report at that interval, and after the reset\n"
+    "        checks plan and consent again and sends the cells it has not sent; nothing is sent twice)\n"
     "       (run and rerun take --detach in midigenesis_ws: the runner continues on its own)\n"
     "       (--auto-usage, midigenesis_ws only: read Claude Code's usage report before and after every send instead of a\n"
     "        typed `factory usage` reading; the 100% weekly stop and the five-hour pause still apply; a failed reading pauses)\n"
@@ -131,6 +135,40 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
     return 0;
 }
 
+// MG-3910: the options of --wait-for-reset; returns what is wrong with them, "" when they are fine.
+std::string readResetWait(const std::string& sub, const std::map<std::string, std::string>& opt, fac::RunOptions& ro) {
+    const bool wait = opt.count("--wait-for-reset") > 0;
+    for (const char* k : {"--wait-for-reset", "--reset-poll-minutes", "--reset-max-wait-hours", "--fake-reset-poll-seconds",
+                          "--fake-reset-max-wait-seconds"}) {
+        if (!opt.count(k)) continue;
+        if (sub != "run" && sub != "interleave") return std::string(k) + " belongs to factory run and factory interleave only";
+        if (!wait) return std::string(k) + " needs --wait-for-reset";
+    }
+    if (!wait) return "";
+    if (!opt.count("--auto-usage")) return "--wait-for-reset needs --auto-usage: without the usage report the reset cannot be seen";
+    struct Limit {
+        const char* name;
+        int low, high, unit;
+        std::int64_t& seconds;
+        bool fakeOnly;  // test seam: short times, for the fake Claude program only
+    };
+    for (const Limit& l : {Limit{"--reset-poll-minutes", fac::kResetPollMinutesLow, fac::kResetPollMinutesHigh, 60, ro.resetPollSeconds, false},
+                           Limit{"--reset-max-wait-hours", fac::kResetMaxWaitHoursLow, fac::kResetMaxWaitHoursHigh, 3600, ro.resetMaxWaitSeconds, false},
+                           Limit{"--fake-reset-poll-seconds", 1, 600, 1, ro.resetPollSeconds, true},
+                           Limit{"--fake-reset-max-wait-seconds", 1, 3600, 1, ro.resetMaxWaitSeconds, true}}) {
+        const auto given = opt.find(l.name);
+        if (given == opt.end()) continue;
+        if (l.fakeOnly && !opt.count("--fake-claude")) return std::string(l.name) + " is a test option of --fake-claude";
+        const auto n = number(given->second);
+        if (!n || *n < l.low || *n > l.high)
+            return std::string(l.name) + " is " + std::to_string(l.low) + ".." + std::to_string(l.high);
+        l.seconds = *n * l.unit;
+    }
+    if (ro.resetPollSeconds > ro.resetMaxWaitSeconds) return "the time between two usage readings is longer than the longest wait";
+    ro.waitForReset = true;
+    return "";
+}
+
 // MG-3690: `factory interleave`: the cells of 2..16 runs in one seeded order (specs/3690-mg-3690-factory-interleaved-order).
 int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out, std::ostream& err, const HostRoutes& routes,
                       const UsageReaderMaker& usageReader) {
@@ -169,6 +207,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
     if (opt.count("--gate-ref")) io.base.gateRef = opt["--gate-ref"];  // MG-3771
     io.base.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
     if (opt.count("--auto-usage")) io.base.usage = usageReader(opt, io.outDir, &io.base.usageFromReply);  // MG-3769: one usage log in --out
+    (void)readResetWait("interleave", opt, io.base);  // MG-3910: checked by runFactoryCommand
     std::set<std::string> warned;
     const fac::RunLoader loader = [&](const fac::InterleaveRun& r) -> Result<fac::LoadedRun> {
         fac::LoadedRun l;
@@ -217,9 +256,10 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
                                                  "--weekly", "--plan-sha256", "--joined-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
-                                                 "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check", "--gate-ref"};
+                                                 "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check", "--gate-ref",
+                                                 "--reset-poll-minutes", "--reset-max-wait-hours", "--fake-reset-poll-seconds", "--fake-reset-max-wait-seconds"};
     static const std::set<std::string> flags = {"--dry-run", "--json", "--detach", "--once", "--attention", "--unattended",
-                                               "--auto-usage"};
+                                               "--auto-usage", "--wait-for-reset"};
     if (const std::string twice = firstRepeatedOption(args, 1); !twice.empty())  // MG-1646: no option of the batch runner repeats
         return refuse(err, "cli.usage", repeatedOptionMessage(twice, "factory " + sub));
     std::map<std::string, std::string> opt;
@@ -233,6 +273,8 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (has("--auto-usage") && !usageReader)  // MG-3769 FR-010: the reader runs Claude Code, which this program never starts
         return refuse(err, "factory.route_unavailable",
                       "--auto-usage runs in midigenesis_ws factory (this program has the mock route only and reads no usage); nothing was sent");
+    fac::RunOptions resetWait;  // MG-3910: refused here, before anything is read or written
+    if (const std::string wrong = readResetWait(sub, opt, resetWait); !wrong.empty()) return refuse(err, "cli.usage", wrong + "; nothing was sent");
     if (has("--gate-ref")) {  // MG-3771: the gate record of this build, recorded in every attempt's build block
         const std::string& g = opt["--gate-ref"];
         if (g.empty() || g.size() > 200 || g.find_first_of("\r\n") != std::string::npos)
@@ -359,6 +401,15 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                     << (c["next_action"].asString().empty() ? "" : "  next: " + c["next_action"].asString()) << "\n";
             }
             out << "run " << st.value()["state"].asString("planned") << " " << st.value()["code"].asString() << "\n";
+            if (st.value().contains("waiting")) {  // MG-3910
+                const Json& w = st.value()["waiting"];
+                if (st.value()["runner_live"].asBool(false))
+                    out << "waiting for the usage reset since " << w["since_utc"].asString() << "; next usage reading "
+                        << w["next_poll_at_utc"].asString() << ", at the latest until " << w["until_utc"].asString() << "; "
+                        << st.value()["message"].asString() << "\n";
+                else
+                    out << "the runner that waited for the usage reset is gone; run the same command to go on\n";
+            }
         }
         return 0;
     }
@@ -449,6 +500,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     ro.attended = !has("--unattended");
     if (has("--auto-usage")) ro.usage = usageReader(opt, run, &ro.usageFromReply);  // MG-3769: before and after every send; the guard is unchanged
+    (void)readResetWait(sub, opt, ro);  // MG-3910: checked above
     ro.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
     const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };
     auto res = fac::runFactory(arm.value(), pool.value(), poolSha, resolver, ro);

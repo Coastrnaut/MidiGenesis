@@ -216,6 +216,10 @@ using RouteResolver = std::function<Result<std::unique_ptr<Route>>(const Arm&, c
 Result<std::unique_ptr<Route>> makeMockRoute(const Arm& arm);
 
 // ---- run folder and runner ----------------------------------------------------------------------------------------
+// MG-3910: the poll interval and the longest wait of --wait-for-reset (defaults and accepted ranges).
+inline constexpr int kResetPollMinutes = 10, kResetPollMinutesLow = 5, kResetPollMinutesHigh = 120;
+inline constexpr int kResetMaxWaitHours = 168, kResetMaxWaitHoursLow = 1, kResetMaxWaitHoursHigh = 192;
+
 struct RunOptions {
     std::filesystem::path runDir;
     int jobs = kDefaultJobs;              // 1..16
@@ -269,6 +273,15 @@ struct RunOptions {
     bool purposeGiven = false;
     // MG-3771: the gate record of the running build (--gate-ref); "" = not gated. Recorded in every attempt's build block.
     std::string gateRef;
+    // MG-3910 (--wait-for-reset): a reached usage limit is waited for instead of ending the run. Needs `usage` (the reader)
+    // and a subscription route. The runner stays paused (cli.usage.weekly_full or cli.usage.five_hour_pause), asks `usage`
+    // every resetPollSeconds, and goes on with the unsent cells after a drop, once plan and consent were checked again.
+    // Any poll without a valid reading, STOP, PAUSE, a takeover or resetMaxWaitSeconds ends the wait. resetTickMs: how
+    // often the files and the clock are looked at (test seam).
+    bool waitForReset = false;
+    std::int64_t resetPollSeconds = kResetPollMinutes * 60;
+    std::int64_t resetMaxWaitSeconds = kResetMaxWaitHours * 3600;
+    int resetTickMs = 1000;
 };
 // MG-3771: run-id.json, written once when a new run folder is planned; its run_id is copied into every attempt record.
 inline constexpr const char* kRunIdSchema = "mg.factory.run_id/1";
@@ -413,6 +426,9 @@ void releaseRunnerLock(const std::filesystem::path& runDir, const std::string& o
 std::optional<bool> runnerAlive(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
 // FR-003: every last attempt left `sending` becomes uncertain (never resent). Returns the cells marked.
 std::vector<int> recoverSending(const std::filesystem::path& runDir, std::int64_t now);
+// MG-3910: the `waiting` part of status.json while a live runner waits for a usage reset; null otherwise (not waiting, or
+// the runner is gone).
+Json resetWaiting(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
 // FR-004: one line UTC<TAB>kind<TAB>cell<TAB>attempt<TAB>state<TAB>code; thread safe.
 void appendEvent(const std::filesystem::path& runDir, std::int64_t now, const std::string& kind, int cell = 0,
                  int attempt = 0, const std::string& state = "", const std::string& code = "");
