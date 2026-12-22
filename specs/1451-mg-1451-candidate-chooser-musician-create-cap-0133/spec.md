@@ -10,6 +10,17 @@
 
 **Dependency**: none unpassed. Sibling parts of CAP-0133 already passed: MG-1452 (MIDI re-import candidate), MG-1454 (approval inbox); MG-1453 (section reorder) is planned in this group. Uses the existing scoped regeneration (MG-113/MG-1059), draft-branch candidates and the existing metric report. Offline engines only: no provider is called.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a reversible lead default, not an owner approval.
+
+- Q: What is a "phrase" for the phrase scope? → A: One track and a contiguous bar range that the musician selects and that lies inside one section; the same unit the phrase lineage report (MG-3048) uses. A range crossing a section boundary is refused.
+- Q: Where do the metric changes come from? → A: From the existing candidate comparison against the base version (the symbolic measures already reported, with unknown values kept unknown); no new metric and no aggregate score.
+- Q: What owns the alternatives as candidates? → A: Each request is recorded as one chooser task of the song, and its alternatives are that task's stored candidates, each on its own draft branch, so the existing inbox, compare and reject flows apply unchanged.
+- Q: How are seeds chosen? → A: Seed k of a request is the request seed plus k (k = 0..N-1); the request seed is recorded, so a request can be repeated exactly.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ask for alternatives of one scope (Priority: P1)
@@ -47,7 +58,7 @@ The musician asks to restyle the song into another feel or genre. The result is 
 ### Edge Cases
 
 - A scope that contains a locked note or a locked track is refused before anything is generated (the existing lock refusal); nothing is created.
-- A phrase scope on a track without phrase boundaries uses the section boundaries of the selected bars; a selection that is not one phrase is refused.
+- A phrase selection that crosses a section boundary is refused; nothing is created.
 - Two alternatives that come out identical are both kept, and the second is marked as a duplicate of the first.
 - An alternate engine that is not available for the track's role is refused with the list of available engines.
 - A stored song from before this feature opens and plays unchanged; nothing is stored until the musician asks.
