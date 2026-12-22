@@ -28,7 +28,7 @@
 
 - [X] T008 Register the tests in tests/mcp/CMakeLists.txt (AC-3 under the Qt host condition); core-step tsv and honesty-reasons rows as needed
 - [X] T009 Build mg_core_tests and midigenesis_ws_mcp; run `^backlog\.cap_0258\.`, `^mcp\.`, `^core\.mcp_`, ws_cli tests and `^governance\.(interface_index|r6_test_honesty)$`
-- [ ] T010 Delete specs/1713-mg-1713-mcp-and-role-tools-operator-present/RESUME.md in the last commit of MG-1713
+- [X] T010 Delete specs/1713-mg-1713-mcp-and-role-tools-operator-present/RESUME.md in the last commit of MG-1713
 
 ## Dependencies
 
