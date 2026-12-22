@@ -16,6 +16,14 @@
 - **AC-1, isolation throughout the audition**: for the chosen conflict row, the person hears only the music of that row (the one note, or the notes of the one part), never the rest of the song. This holds for the whole audition: while playing, after switching sides, and when the loop repeats.
 - **AC-2, note by note**: the person goes through the note rows one at a time, hears each side, chooses, and merges. The merged song holds exactly those choices. The test drives this through the dialog, as a person would.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which bars does the audition play and loop? → A: From the first bar any side's material of the row starts in, to the end of the last bar it sounds in (all sides together, so both sides loop the same bars), with no lead-in or lead-out bars.
+- Q: What does "Compare with base" replace? → A: The "current" side; "incoming" stays. Choosing it again goes back to current and incoming.
+- Q: Does the audition start playing by itself? → A: No. It loads paused at the first of those bars; the person plays, switches (T, as in the A/B panel) and stops.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear one conflicting note in isolation (Priority: P1)
@@ -30,7 +38,7 @@ A musician merges an alternative line into the main line. Two notes conflict. Th
 
 1. **Given** a prepared merge with note conflicts, **When** a row is selected and "Hear this conflict" is chosen, **Then** the audition holds only that row's note, on its own part's sound: "current" on one side and "incoming" on the other.
 2. **Given** that audition, **When** the person switches sides, plays and the loop repeats, **Then** every side ever loaded holds that one note and nothing else.
-3. **Given** the audition, **When** the person chooses "Compare with base", **Then** the sides are "base" and "incoming", still that note only.
+3. **Given** the audition, **When** the person chooses "Compare with base", **Then** the sides are "base" and "incoming", still that note only (Clarifications Q2).
 4. **Given** a side where the note does not exist (it was deleted there), **When** that side is heard, **Then** that side is silent and says "(absent in <side>)". The other side still plays.
 5. **Given** a row with no notes to hear (chord symbol, section, constraint, plan or lock row), **When** "Hear this conflict" is chosen, **Then** the dialog says "This conflict has no notes to hear." and nothing is loaded.
 
@@ -64,7 +72,7 @@ The musician hears row 1 and takes incoming. They then hear row 2 and keep curre
 
 - **FR-001**: The merge dialog MUST offer "Hear this conflict" for the selected row. It is reachable by keyboard and has an accessible name.
 - **FR-002**: For a note row, each side of the audition MUST hold only that row's note on that side. For a part row, each side MUST hold only that part's notes on that side. The song's timing and the part's sound are kept.
-- **FR-003**: Isolation MUST hold for the whole audition: playing, switching sides, repeating the loop, choosing "Compare with base", and stopping.
+- **FR-003**: The audition MUST load paused and loop the bars of Clarifications Q1. Isolation MUST hold for the whole audition: playing, switching sides, repeating the loop, choosing "Compare with base", and stopping.
 - **FR-004**: The sides MUST be labelled in words ("current", "incoming", "base"). A side where the material is absent MUST say so in words.
 - **FR-005**: Rows with no notes MUST give the message from scenario 5 and load nothing.
 - **FR-006**: Auditions MUST write nothing: not the song, not its versions, not the staged merge, not the row choices.
