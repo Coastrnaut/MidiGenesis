@@ -110,7 +110,7 @@ observed outcome.
 - **FR-006**: A refused edit MUST NOT be retried or rebased by the product; prepared again against the new head it MUST
   be stored.
 - **FR-007**: An ordered sequence submitted together MUST be stored completely or not at all.
-- **FR-008**: An agent edit on the main branch MUST be refused with nothing stored.
+- **FR-008**: An agent edit on the main branch MUST be refused with `ws.service.not_permitted` and nothing stored; this refusal comes before the stale check.
 - **FR-009**: A parallel batch whose base moved MUST write no merged draft, MUST report the moved base and MUST keep every
   accepted result as its own candidate.
 - **FR-010**: A check MUST prove FR-005..FR-009 on the real workspace service with one editor per surface, run
@@ -128,7 +128,7 @@ observed outcome.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In 20 concurrent repetitions of the three-surface scenario, every repetition stores exactly one version and
+- **SC-001**: In 20 concurrent repetitions of the three-surface scenario (`gui`, `cli`, `mcp`), every repetition stores exactly one version and
   refuses exactly two edits as stale.
 - **SC-002**: Every claim in the statement is matched by an observed outcome in the check (100%).
 - **SC-003**: All four planted faults are caught (4 of 4).
