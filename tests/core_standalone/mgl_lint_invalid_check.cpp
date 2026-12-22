@@ -1,6 +1,6 @@
 // MG-1710 (AC-2) backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok: mgl.lint, called through the built-in MCP registry
 // as an MCP client calls it, answers ok false with error findings (rule and line) for an unreadable plan and for a plan
-// that reads but breaks a rule (an unknown engine), and ok true with no errors for a valid plan (control). Qt-free.
+// that reads but breaks a lint rule (two themes with one name), and ok true with no errors for a valid plan (control). Qt-free.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -21,9 +21,11 @@ void check(bool ok, const std::string& what) {
 const char* kValid = "MGL 1\nCOMPOSITION \"Lint check\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\n"
                      "SECTION A 2 BARS\nHARMONY { C | G }\nTHEME T { MOTIF C5 E5 G5 R; RHYTHM 1/4 1/4 1/4 1/4 }\n"
                      "TRACK MEL { ROLE lead; THEME T }\nTRACK BASS { ENGINE bass_octave; ROLE bass }\n";
-const char* kUnknownEngine = "MGL 1\nCOMPOSITION \"Lint check\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\n"
-                             "SECTION A 2 BARS\nHARMONY { C | G }\nTHEME T { MOTIF C5 E5 G5 R; RHYTHM 1/4 1/4 1/4 1/4 }\n"
-                             "TRACK MEL { ROLE lead; THEME T }\nTRACK BASS { ENGINE no_such_engine; ROLE bass }\n";
+// Reads, but breaks a lint rule: two themes share one name (lint.names.duplicate, an error).
+const char* kRuleBreak = "MGL 1\nCOMPOSITION \"Lint check\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\n"
+                         "SECTION A 2 BARS\nHARMONY { C | G }\nTHEME T { MOTIF C5 E5 G5 R; RHYTHM 1/4 1/4 1/4 1/4 }\n"
+                         "THEME T { MOTIF E5 G5 C6 R; RHYTHM 1/4 1/4 1/4 1/4 }\n"
+                         "TRACK MEL { ROLE lead; THEME T }\nTRACK BASS { ENGINE bass_octave; ROLE bass }\n";
 const char* kUnreadable = "MGL 1\nCOMPOSITION \"Lint check\"\nTRACK {\n";
 
 Json lint(const mcp::ToolRegistry& r, const std::string& source, bool& isError) {
@@ -54,10 +56,10 @@ MG_TEST_MAIN_ARGS(mgl_lint_invalid_check, int, char**) {
     check(bad["ok"].isBool() && !bad["ok"].asBool(), "unreadable: ok false");
     check(bad["parseOk"].isBool() && !bad["parseOk"].asBool(), "unreadable: parseOk false");
     check(bad["errors"].asInt() >= 1 && errorFindingsNamed(bad), "unreadable: error findings with rule and line");
-    const Json engine = lint(registry, kUnknownEngine, err);
-    check(!err, "unknown engine: the tool answers");
-    check(engine["ok"].isBool() && !engine["ok"].asBool(), "unknown engine: ok false (got " + engine.dump().substr(0, 200) + ")");
-    check(engine["errors"].asInt() >= 1 && errorFindingsNamed(engine), "unknown engine: error findings with rule and line");
+    const Json engine = lint(registry, kRuleBreak, err);
+    check(!err, "duplicate theme: the tool answers");
+    check(engine["ok"].isBool() && !engine["ok"].asBool(), "duplicate theme: ok false (got " + engine.dump().substr(0, 200) + ")");
+    check(engine["errors"].asInt() >= 1 && errorFindingsNamed(engine), "duplicate theme: error findings with rule and line");
     const Json good = lint(registry, kValid, err);
     check(!err && good["ok"].isBool() && good["ok"].asBool() && good["errors"].asInt() == 0, "valid plan: ok true, 0 errors");
     if (failures) return 1;

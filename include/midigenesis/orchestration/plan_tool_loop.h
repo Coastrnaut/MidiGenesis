@@ -3,6 +3,7 @@
 // which runs the checks of `midigenesis mgl validate` (mgl::checkPlan) and answers one line per diagnostic, worded
 // "line <n>: <rule>: <message>" (line 0 when the diagnostic has no line). The loop ends after the turn in which a check
 // reported the plan valid and returns that plan; no further provider request is sent. Qt-free, no files, no network.
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -11,6 +12,7 @@
 namespace mg::orch {
 
 inline constexpr const char* kPlanCheckTool = "plan_check";
+inline constexpr std::size_t kPlanCheckMaxBytes = 262144;
 
 struct PlanCheckOutcome {
     bool valid = false;
@@ -19,7 +21,8 @@ struct PlanCheckOutcome {
 
 // The checker the tool runs (exposed for tests and callers that check without a loop).
 PlanCheckOutcome checkPlanForLoop(const std::string& source);
-// The tool definition and handler (strict; input {"source": string 1..262144}).
+// The tool definition and handler (strict; input {"source": string}; 1..kPlanCheckMaxBytes bytes, checked by the
+// handler because strict schemas carry no length bounds).
 ai::ClientTool planCheckClientTool();
 
 struct PlanLoopOptions {

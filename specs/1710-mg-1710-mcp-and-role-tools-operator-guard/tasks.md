@@ -11,7 +11,7 @@
 
 **Independent test**: backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok.
 
-- [ ] T002 [US1] Qt-free check tests/core_standalone/mgl_lint_invalid_check.cpp: through `mcp::builtinRegistry().call("mgl.lint", ...)`, an unreadable plan gives ok false, parseOk false, errors >= 1, findings with rule and line; a plan with an unknown engine gives ok false, errors >= 1, a finding with its rule; a valid plan gives ok true, errors 0
+- [ ] T002 [US1] Qt-free check tests/core_standalone/mgl_lint_invalid_check.cpp: through `mcp::builtinRegistry().call("mgl.lint", ...)`, an unreadable plan gives ok false, parseOk false, errors >= 1, findings with rule and line; a plan with two themes of one name gives ok false, errors >= 1, a finding with its rule; a valid plan gives ok true, errors 0
 - [ ] T003 [US1] Register backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok in tests/mcp/CMakeLists.txt
 
 ## Phase 3: User Story 2 - a merge grant names a real branch (P1)

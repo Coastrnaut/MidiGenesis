@@ -7,4 +7,4 @@
 | existing branch | as before | ready line | replies |
 
 # Contract: mgl.lint
-Invalid plan (unreadable, or lint/engine error): `ok:false`, `errors >= 1`, findings with `rule`, `severity`, `line`.
+Invalid plan (unreadable, or a lint error such as a duplicate theme name): `ok:false`, `errors >= 1`, findings with `rule`, `severity`, `line`.

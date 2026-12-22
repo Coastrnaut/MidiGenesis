@@ -39,7 +39,7 @@ severity and line.
 
 1. **Given** plan text that cannot be read (syntax error), **When** it is linted, **Then** ok is false, parseOk is false
    and at least one error finding is listed with its rule and line.
-2. **Given** a plan that reads but breaks a lint or engine rule (for example an unknown engine), **When** it is linted,
+2. **Given** a plan that reads but breaks a lint or engine rule (for example two themes with one name), **When** it is linted,
    **Then** ok is false, errors is at least 1 and the findings name the rule.
 3. **Given** a valid plan, **When** it is linted, **Then** ok is true and errors is 0 (control).
 

@@ -1,7 +1,7 @@
 # Contracts: MG-1953
 
 ## plan_check (client tool of the plan loop, strict, read-only)
-Input `{"source": string (1..262144)}`. Result text: first line `valid` or `invalid (<n> errors)`, then one line per
+Input `{"source": string}`; the handler answers `invalid` with `line 0: mgl.plan_empty: ...` or `line 0: mgl.plan_too_large: ...` outside 1..262144 bytes (strict schemas carry no length bounds). Result text: first line `valid` or `invalid (<n> messages)`, then one line per
 diagnostic `line <n>: <rule>: <message>` (errors and warnings, validation order). is_error is false either way.
 
 ## Role record

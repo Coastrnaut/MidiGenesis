@@ -157,7 +157,8 @@ int planLoop(bool planted) {
         o.loop.maxIterations = 4;
         o.stopOnValid = !planted;
         const auto r = runPlanToolLoop(provider, request("Write the plan."), o);
-        check(provider.calls() == 2, "exactly 2 requests sent (got " + std::to_string(provider.calls()) + ")");
+        check(provider.calls() == 2, "exactly 2 requests sent (got " + std::to_string(provider.calls()) + "; loop failure '" +
+                                         r.loop.failure.code + "': " + r.loop.failure.message + ")");
         check(r.ok && r.plan == kPlan && r.loop.stoppedByTool, "the loop ends ok with the valid plan");
         check(r.checks.size() == 2 && !r.checks[0].valid && r.checks[1].valid, "two checks: invalid then valid");
         check(!r.checks.empty() && !r.checks[0].messages.empty(), "the invalid check has messages");

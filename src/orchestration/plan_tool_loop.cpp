@@ -9,6 +9,12 @@ namespace mg::orch {
 
 PlanCheckOutcome checkPlanForLoop(const std::string& source) {
     PlanCheckOutcome o;
+    // The strict schema cannot carry length bounds (constrained decoding has no minLength/maxLength), so they are here.
+    if (source.empty() || source.size() > kPlanCheckMaxBytes) {
+        o.messages.push_back(std::string("line 0: ") + (source.empty() ? "mgl.plan_empty: the plan is empty"
+                                                                         : "mgl.plan_too_large: the plan is over 262144 bytes"));
+        return o;
+    }
     const mgl::PlanCheck c = mgl::checkPlan(source);
     o.valid = c.ok();
     for (const auto& d : c.diagnostics)
@@ -30,7 +36,7 @@ ai::ClientTool planCheckClientTool() {
     t.definition.description = "Checks an MGL plan with the checks of `midigenesis mgl validate`. Answers 'valid' or 'invalid' "
                                "and one line per finding: 'line <n>: <rule>: <message>'. Reads no files and changes nothing.";
     t.definition.inputSchema = Json::parse(R"js({"type":"object","additionalProperties":false,"required":["source"],
-        "properties":{"source":{"type":"string","minLength":1,"maxLength":262144,"description":"the whole MGL plan text"}}})js").value();
+        "properties":{"source":{"type":"string","description":"the whole MGL plan text (1..262144 bytes)"}}})js").value();
     t.definition.strict = true;
     t.handler = [](const Json& input) {
         const PlanCheckOutcome o = checkPlanForLoop(input["source"].asString());
