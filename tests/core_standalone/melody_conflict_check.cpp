@@ -118,6 +118,13 @@ int checkFeasible(const Context& ctx) {
     CHECK(minimalMelodyConflict(ok, ctx).kind == MelodyConflict::Kind::Feasible);
     RandomStream rng(3);
     CHECK(constrainedMelody(ok, ctx, rng).ok());
+    // Background only: with no position to fill (zero bars), even the loosest request has no melody, so no constraint
+    // set is to blame.
+    SearchConstraints none;
+    none.bars = 0;
+    CHECK(!melodyFeasible(none, ctx));
+    CHECK(minimalMelodyConflict(none, ctx).kind == MelodyConflict::Kind::BackgroundOnly);
+    CHECK(minimalMelodyConflict(none, ctx).names.empty());
     return 0;
 }
 
