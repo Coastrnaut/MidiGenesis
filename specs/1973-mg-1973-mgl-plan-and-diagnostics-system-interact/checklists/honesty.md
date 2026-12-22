@@ -10,27 +10,31 @@
 
 ## Information, not failure
 
-- [ ] CHK001 Is it stated that a song with no transition is reported as information and never as a warning, error or failed exit? [Clarity, Spec §FR-003]
-- [ ] CHK002 Are the exit conditions fully listed (when the check succeeds and the only usage errors that fail it)? [Completeness, Spec §FR-004]
-- [ ] CHK003 Is the handling of plans that fail validation defined? [Exception Flow, Spec §FR-004]
+- [x] CHK001 Is it stated that a song with no transition is reported as information and never as a warning, error or failed exit? [Clarity, Spec §FR-003]
+- [x] CHK002 Are the exit conditions fully listed (when the check succeeds and the only usage errors that fail it)? [Completeness, Spec §FR-004]
+- [x] CHK003 Is the handling of plans that fail validation defined? [Exception Flow, Spec §FR-004]
 
 ## No quality claim
 
-- [ ] CHK004 Is the absence of any quality claim stated as a requirement on the report wording? [Completeness, Spec §FR-006]
+- [x] CHK004 Is the absence of any quality claim stated as a requirement on the report wording? [Completeness, Spec §FR-006]
 
 ## Read-only and frozen record
 
-- [ ] CHK005 Are the places the check may write limited and an output path equal to an input refused? [Completeness, Spec §FR-007, §User Story 2]
-- [ ] CHK006 Is it required that the frozen E17 record is neither changed nor read by the tests? [Coverage, Spec §FR-007]
+- [x] CHK005 Are the places the check may write limited and an output path equal to an input refused? [Completeness, Spec §FR-007, §User Story 2]
+- [x] CHK006 Is it required that the frozen E17 record is neither changed nor read by the tests? [Coverage, Spec §FR-007]
 
 ## Detection rule
 
-- [ ] CHK007 Is "transition present at a section change" defined in terms of the engine category and both neighbouring sections? [Clarity, Spec §FR-002]
-- [ ] CHK008 Are muted overrides, override engines, first/last sections and one-section plans covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK009 Is the order of section changes and of reported songs fixed? [Measurability, Spec §Clarifications]
+- [x] CHK007 Is "transition present at a section change" defined in terms of the engine category and both neighbouring sections? [Clarity, Spec §FR-002]
+- [x] CHK008 Are muted overrides, override engines, first/last sections and one-section plans covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK009 Is the order of section changes and of reported songs fixed? [Measurability, Spec §Clarifications]
 
 ## Scope and scale
 
-- [ ] CHK010 Is the excluded planner part named, with its reason and a proposed split? [Scope, Spec §FR-008, §Notes]
-- [ ] CHK011 Is the scale quantified (number of plans and time)? [Non-Functional, Spec §FR-009]
-- [ ] CHK012 Are the report formats (text, versioned JSON, summary counts) specified? [Completeness, Spec §FR-005]
+- [x] CHK010 Is the excluded planner part named, with its reason and a proposed split? [Scope, Spec §FR-008, §Notes]
+- [x] CHK011 Is the scale quantified (number of plans and time)? [Non-Functional, Spec §FR-009]
+- [x] CHK012 Are the report formats (text, versioned JSON, summary counts) specified? [Completeness, Spec §FR-005]
+
+## Notes
+
+- Reviewed 2026-12-22 against spec.md and plan.md: all 12 met.
