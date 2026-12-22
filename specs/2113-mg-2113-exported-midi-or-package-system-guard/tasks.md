@@ -32,7 +32,7 @@ Every part also runs `ctest --preset agent-ninja-product` (CMake files change).
 
 - [ ] T005 [US2] src/export/package.cpp `checkMusicXmlStructure` (~724): per part track `<divisions>` and the `<time>` in force; per measure a cursor (note without `<chord/>`/`<grace/>` adds `<duration>`, `<forward>` adds, `<backup>` subtracts), keep the maximum; at `</measure>` without `implicit="yes"`, when a time is in force and max != beats*4*divisions/beat-type, add "part <id> measure <n>: length <x> divisions, <b>/<t> needs <y>"
 - [ ] T006 [US2] Write tests/core_standalone/musicxml_measure_check.cpp: hand-written 4/4 -> 3/4 score with measure 5 of four beats (exactly 1 finding naming measure 5 and 3/4), an implicit pickup (0), toMusicXml of the songs of musicxml_fidelity_check.cpp (0); planted `first-time-only` (time in force pinned to the first) must report the after-change measures; register `backlog.cap_0498.ac02_musicxml_measure_duration_check` in tests/generators/CMakeLists.txt
-- [ ] T007 [US2] Run every existing test that asserts `checkMusicXmlStructure(...).empty()` (ai_provenance_mark, musicxml_chord_symbols, musicxml_dynamics, musicxml_fidelity, musicxml_percussion, musicxml_voices checks); any new finding there is an exporter bug to report, not a reason to relax the check
+- [ ] T007 [US2] Run every existing test that asserts `checkMusicXmlStructure(...).empty()` (ai_provenance_mark, musicxml_chord_symbols, musicxml_dynamics, musicxml_fidelity, musicxml_percussion, musicxml_voices checks); any new finding there is an exporter bug: fix it in toMusicXml within this part when it is a measure-filling fix of under an hour, otherwise stop and report it to the lead as a new item; the check is never relaxed
 
 ## Phase 5: US3 / MG-2113c - Held notes stay held (P2)
 
@@ -45,7 +45,7 @@ Every part also runs `ctest --preset agent-ninja-product` (CMake files change).
 
 - [ ] T012 [US4] include/midigenesis/workspace/archive.h `ArchiveRequest`: `bool reproducible = false;` ("default false (workspace command); studio true"); src/workspace/archive.cpp (~342-392): with it, `now` = newest RevisionRecord::createdAt in the workspace (identity createdAt when none), backup name and `archiveId` = "archive-" + first 16 hex of sha256 of the sorted source list; staging and partial names unchanged
 - [ ] T013 [US4] src/cli/studio/studio_album_export.cpp: set `request.reproducible = true` (~446) and `manifest["reproducible"] = true` for every format (~471); update the export manifest schema text if it describes the field
-- [ ] T014 [US4] Write tests/cli/studio/export/export_determinism_check.cpp: every studio format exported twice into two folders with Host clocks a day apart and different id seeds; all files byte-identical; the archive opens and imports; planted `wall-clock-planted` must fail naming the file; register `backlog.cap_0498.ac04_deterministic_export_no_wall_clock` in tests/core/CMakeLists.txt next to export_take_check (link mg_studio_cli mg_core, RUN_SERIAL)
+- [ ] T014 [US4] Write tests/cli/studio/export/export_determinism_check.cpp: from two copies of one workspace folder, every studio format exported once from each into two folders with Host clocks a day apart and different id seeds; all files byte-identical; the archive opens and imports; planted `wall-clock-planted` must fail naming the file; register `backlog.cap_0498.ac04_deterministic_export_no_wall_clock` in tests/core/CMakeLists.txt next to export_take_check (link mg_studio_cli mg_core, RUN_SERIAL)
 
 ## Phase 7: US5 / MG-2113e - Whole bundles that compare (P2)
 
