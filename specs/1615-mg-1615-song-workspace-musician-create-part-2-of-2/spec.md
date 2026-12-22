@@ -44,10 +44,12 @@ made with the title shows the full title.
 ### Edge Cases
 
 - A title of only forbidden characters or spaces: the folder is "Untitled song", as today.
-- A title that becomes a reserved device name after cutting: " song" is added, as today, and the result still fits.
+- A title that becomes a reserved device name after cutting: " song" is added, as today, and the whole result is still at most 128
+  bytes and 80 characters.
 - Combining marks (a letter plus accent): the cut never splits a character's bytes; a mark may end up alone at the end, which is a valid
   name.
-- A numbered folder when the first is taken (" 2" .. " 99"): still under the platform limits.
+- A numbered folder when the first is taken (" 2" .. " 99", added by the AI new-song window): at most 131 bytes, under the 255 limit
+  of every platform.
 
 ## Requirements *(mandatory)*
 
@@ -66,7 +68,8 @@ made with the title shows the full title.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: Each of at least 6 long Unicode titles (4 scripts, emoji, combining marks) gives a folder that is created and found on the
+- **SC-001**: Each of 6 long Unicode titles of about 256 bytes (Greek, Japanese, Arabic, Devanagari, emoji, Latin letters with
+  combining accents) gives a folder that is created and found on the
   test platform; 0 failures.
 - **SC-002**: 6 of 6 songs keep their full title.
 - **SC-003**: The planted faults (byte limit removed; title replaced by the folder name) make the test fail.
