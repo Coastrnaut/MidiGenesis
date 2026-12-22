@@ -216,7 +216,8 @@ void ac03() {
     // The shuffled copy: deterministic, same onsets and pitch multiset, pitch order changed.
     const auto a = developmentShuffledCopy(dev()), b = developmentShuffledCopy(dev());
     expect(a.tracks == b.tracks, "same input, same shuffled copy");
-    const auto& orig = dev().tracks[0].notes;
+    const Composition base = dev();
+    const auto& orig = base.tracks[0].notes;
     const auto& sh = a.tracks[0].notes;
     bool sameOnsets = orig.size() == sh.size(), differs = false;
     std::vector<int> p1, p2;
