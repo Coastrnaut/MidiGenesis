@@ -69,7 +69,7 @@ B''s line names B and "rejected: <reason>". Planted fault: only the newest decis
 
 - An earlier decision with an empty rationale: shown as "no reason recorded", never invented.
 - A note with "bar" words that are not markers ("barline", "bar x"): no bar number is listed for them; the note text is still quoted verbatim.
-- A bar range written backwards ("bars 8-5") or over 64 bars wide: the note is quoted, the range is listed as written only if well formed (start <= end, width <= 64); otherwise no bars are listed for it.
+- A bar range written backwards ("bars 8-5") or over 64 bars wide: the note is quoted, the range is listed as written only if well formed (start <= end, width M - N + 1 <= 64); otherwise no bars are listed for it.
 - A damaged annotation record: reported as a summary note; the rest is summarized.
 - A successor whose original has no decision: no original-decision text (MG-475 behaviour).
 
