@@ -30,7 +30,28 @@ declaration."
 
 ## Clarifications
 
-_(filled by /speckit-clarify)_
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How large is the fixed allowance for the provider's tool-use preamble in the conservative bound? → A: A named
+  constant of 600 tokens per request whenever at least one tool is offered (above the provider's published tool-use
+  system-prompt counts of a few hundred tokens); the implementer confirms the published figure from the official
+  documentation, with no provider call, and records the source in research.md.
+- Q: Which content can the bound not measure? → A: Any content block whose type is not text, tool call, tool result or
+  thinking passed back unchanged (for example an image or a document block); such a request is refused under an input
+  or cost cap with `budget.input_bound_unknown`.
+- Q: Is plain ASCII prose also counted at one token per byte? → A: No; ASCII prose (system prompt, turn text) keeps the
+  heuristic estimate raised by the documented tolerance (x 1.25, rounded up); tool declarations, output schemas, tool
+  inputs, tool results, thinking blocks and every non-ASCII byte count one token per byte.
+- Q: Which held fixtures does the comparison use? → A: The committed MG-286 recorded requests with their reported input
+  counts (tests/fixtures/r6/spend_safety/mg286), plus committed synthetic Unicode and tool-heavy requests whose
+  reference is the byte-level worst case (labelled synthetic, not a provider count). Recording new reported counts is
+  owner/operator-run.
+- Q: Where is the source of each sent output limit recorded? → A: In the role's provenance record as an optional
+  per-request list (written only when set, so earlier records are unchanged), and the ledger attempt keeps the reserved
+  output tokens as today; no new ledger column.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -100,9 +121,10 @@ with the bound; a planted estimator that undercounts a long tool declaration mus
 
 **Acceptance Scenarios**:
 
-1. **Given** every held fixture request with its reported input tokens, **When** the conservative bound is computed,
-   **Then** the bound is at least the reported input for every request, and the comparison report lists each request's
-   estimate, bound and reported count.
+1. **Given** every held fixture request with its reference input count (provider-reported for the MG-286 records,
+   byte-level worst case for the synthetic ones), **When** the conservative bound is computed, **Then** the bound is at
+   least the reference for every request, and the comparison report lists each request's estimate, bound and
+   reference, labelled reported or synthetic.
 2. **Given** a request with a long tool declaration and mostly non-Latin text, **When** the bound is computed, **Then** it
    is at least the request's byte-based worst case for those parts.
 3. **Given** a request carrying content the bound cannot measure, **When** it is admitted under an input or cost cap,
@@ -135,18 +157,21 @@ with the bound; a planted estimator that undercounts a long tool declaration mus
   tool-loop turn) MUST carry that limit, lowered only by the provider's declared maximum or the remaining tool-loop
   output budget; no step may apply a fixed smaller constant.
 - **FR-005**: When a role has no configured limit, a step MAY use its own documented default; the record says so.
-- **FR-006**: The role's record MUST name, per request, the output limit sent and its source: configured, step default,
-  provider maximum or budget left. Older records without the field stay valid.
+- **FR-006**: The role's provenance record MUST name, per request, the output limit sent and its source: configured,
+  step default, provider maximum or budget left, in an optional list written only when set. Older records without the
+  field stay valid and read as "not recorded".
 - **FR-007**: The spend-ledger reservation of every role request MUST reserve exactly the output limit that request
   carries.
 - **FR-008**: Under an input-token or cost cap, admission MUST reserve a conservative input upper bound, not the
   heuristic estimate; the heuristic estimate stays shown, labelled as an estimate.
-- **FR-009**: The conservative bound MUST count tool declarations, output schemas and non-ASCII text at no fewer than one
-  token per byte, plus a fixed allowance for the provider's tool-use preamble when any tool is offered.
-- **FR-010**: A request carrying content the bound cannot measure MUST be refused before sending under an input or cost
-  cap with `budget.input_bound_unknown`; nothing is reserved or sent.
-- **FR-011**: A check MUST compare, for every held fixture request with a reported input count, the estimate, the bound
-  and the reported count, and fail when any reported count exceeds the bound.
+- **FR-009**: The conservative bound MUST count tool declarations, output schemas, tool inputs, tool results, thinking
+  blocks and every non-ASCII byte at one token per byte, ASCII prose at the heuristic estimate x 1.25 (rounded up), plus
+  600 tokens per request when any tool is offered; it is never lower than the heuristic estimate.
+- **FR-010**: A request carrying a content block other than text, tool call, tool result or thinking MUST be refused
+  before sending under an input or cost cap with `budget.input_bound_unknown`; nothing is reserved or sent.
+- **FR-011**: A check MUST compare, for every held fixture request (the committed MG-286 recorded requests, and the
+  committed synthetic Unicode and tool-heavy requests against their byte-level reference), the estimate, the bound and
+  the reference count, and fail when any reference exceeds the bound.
 - **FR-012**: Without an input or cost cap, admission and the estimate stay exactly as before (old route).
 - **FR-013**: Every check uses mock or replay providers and committed fixtures only: zero outbound connections, no
   credentials read or logged, mocks never counted as real models.
