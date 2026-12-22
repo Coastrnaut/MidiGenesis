@@ -17,6 +17,17 @@ A result must match exactly one shape. The lineage query shape only says "an obj
 well as its own shape: a valid write, verify or lineage write/check result matches two shapes and is refused, and an
 unrelated object such as `{"hello": 1}` is accepted.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended default (reversible lead decision), recorded here.
+
+- Q: Should the chain items' own fields be fixed too? → A: No; they stay "objects" (the lineage records' own schema
+  governs them), so a later lineage record field does not break this shape.
+- Q: Should the compare shape also forbid extra fields? → A: No; out of scope (it matches exactly one shape once
+  lineage query is fixed, because its `schema` and `mode` constants differ from the others).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each result matches exactly its own shape (Priority: P1)
