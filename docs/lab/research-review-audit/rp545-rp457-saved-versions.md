@@ -134,4 +134,39 @@ The rule counts the hash as a name, so this is a pass, but it is little help for
 
 ### B. RP-457
 
-State at 15:10 EST: still running.
+First run 14:56 to 15:34 EST; the second run is still going. Sizes are those of the database file. The folder adds a lock file of
+203 bytes and, after some reads, two side files (32 KB together).
+
+**Every changed version is kept as one full copy of the score.** Nothing is shared between two versions that differ in one note.
+
+| Song | One score | 1 version | 2 | 11 | 50 | 100 | 200 versions | Bytes per added version | In copies |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1,000 notes | 33,994 | 471,040 | 512,000 | 847,872 | 2,306,048 | 4,239,360 | 8,007,680 | 37,872 | 1.11 |
+| 10,000 notes | 349,755 | 786,432 | 1,142,784 | 4,337,664 | 18,173,952 | 35,979,264 | 71,491,584 | 355,302 | 1.02 |
+| 50,000 notes | 1,829,295 | 2,269,184 | 4,100,096 | 20,615,168 | 92,160,000 | 183,955,456 | 367,431,680 | 1,834,987 | 1.00 |
+
+- An empty song folder starts at about 0.45 MB. A small song pays up to 11% on top for page rounding and the version's own record.
+- **The 12 songs with a history** (part A; 27 added versions each): 15,625 to 51,579 bytes per added version, median 39,064.
+  That is 0.85 to 1.07 copies of the song's middle-sized score. It can be below 1 because 6 of the 27 are restores,
+  which store no new score.
+- **Rule of thumb:** a version costs about 35 bytes per note. 1,000 versions of a 1,000-note song would be about 38 MB. That
+  is a projection, not a measurement.
+
+**Time in seconds, median of 5, first run / second run.** The machine was at 99 to 100% processor load all the time, so these
+are descriptive and no speed claim.
+
+RUN2TABLE
+
+- Opening a song and reading its newest version hardly depends on the number of versions here; the differences are as large as
+  those of the program start alone.
+- `health` reads and hashes every stored object, so its time grows with the whole history.
+
+**Not planned: saving gets slower as the history grows.** While running, each one-note edit of the large song took longer and
+longer. Median of the first 20 and of the last 20 of 199 edits, first run: 0.26 and 0.47 s (1,000 notes), 0.88 and 1.63 s
+(10,000), 2.3 and 9.6 s (50,000). The likely cause, from reading the code: before each write the command line runs the
+full integrity check over all stored objects (`src/cli_ws/studio_host.cpp:172`, `src/cli_ws/ws_cli.cpp:893`,
+`src/workspace_qt/sqlite_store.cpp:236` and `:2146`). We did not check whether the studio window does this too.
+
+**Not planned: compression.** With zlib level 6, each score alone, the stored scores of the 12 songs would shrink to 20% of
+their size (10,319,633 to 2,090,604 bytes); one score of 1,000 notes to 24%, one of 10,000 to 22%. This is
+an estimate for MG-2185 AC-2, made outside the product.
