@@ -81,7 +81,10 @@ core `totalsText`, so it gets the new wording without a GUI change.
 each adds its own rows). include/midigenesis/workspace/provider_budget.h and src/workspace/provider_budget.cpp are the
 MG-485 ledger also extended by MG-2529 (specs/2529-..., `eligibility`, `uncertaintyView`, guard fields); this plan adds
 only `chargeBasis`/`spendSplit` and touches no admission code. src/cli/studio/studio_provider.cpp is also edited by
-MG-2529 (`budget check --calls`, `budget uncertainty`); this plan changes only `sessionJson`. Read the committed sibling
+MG-2529 (`budget check --calls`, `budget uncertainty`) and MG-1375 (new row `budget overruns`); this plan changes only
+`sessionJson`. MG-1374 also edits provider_budget.cpp (`admit`, `reservationFor`), not `attemptCharge`/`sumUsage`.
+MG-1336 reconciles billed, booked and held amounts of mg_evidence lane journals (tools/evidence/spend_reconcile.cpp),
+a different artifact from the studio ledger split here; the words billed and booked mean the same in both. Read the committed sibling
 folders 1374 and 1377 (key-ring files only): no function, field or test name here is planned there.
 
 ## Splits
