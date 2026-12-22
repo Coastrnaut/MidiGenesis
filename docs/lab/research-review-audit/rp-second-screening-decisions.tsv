@@ -233,3 +233,328 @@ C06-099	R	a method that uses feedback, not a test of what feedback reveals
 C06-100	X	title read: another subject, does not bear on the reason
 C06-101	I	tests or reviews LLM self-correction
 C06-102	I	measures gaming of a specified check by models
+C07-001	R	transaction or atomicity work on another question
+C07-002	X	title read: another subject, does not bear on the reason
+C07-003	R	transaction or atomicity work on another question
+C07-004	X	title read: another subject, does not bear on the reason
+C07-005	X	title read: another subject, does not bear on the reason
+C07-006	X	title read: another subject, does not bear on the reason
+C07-007	X	title read: another subject, does not bear on the reason
+C07-008	R	shared editing without a lock test
+C07-009	X	title read: another subject, does not bear on the reason
+C07-010	X	title read: another subject, does not bear on the reason
+C07-011	R	a concurrency or merge method, not a test of what a revision check misses
+C07-012	X	title read: another subject, does not bear on the reason
+C07-013	I	proves crash-safe atomic behaviour of a file system
+C07-014	X	title read: another subject, does not bear on the reason
+C07-015	R	a concurrency or merge method, not a test of what a revision check misses
+C07-016	R	a concurrency or merge method, not a test of what a revision check misses
+C07-017	I	tests detection of semantic conflicts a textual merge misses
+C07-018	X	title read: another subject, does not bear on the reason
+C07-019	R	shared editing without a lock test
+C07-020	X	title read: another subject, does not bear on the reason
+C07-021	R	a concurrency or merge method, not a test of what a revision check misses
+C07-022	X	title read: another subject, does not bear on the reason
+C07-023	R	shared editing without a lock test
+C07-024	I	compares lock granularity or lock policy, two of them in shared editing
+C07-025	X	title read: another subject, does not bear on the reason
+C07-026	X	title read: another subject, does not bear on the reason
+C07-027	X	title read: another subject, does not bear on the reason
+C07-028	X	title read: another subject, does not bear on the reason
+C07-029	X	title read: another subject, does not bear on the reason
+C07-030	C	agent recovery or policy bounds: title does not say whether commit or preservation is measured
+C07-031	X	title read: another subject, does not bear on the reason
+C07-032	R	transaction or atomicity work on another question
+C07-033	R	a concurrency or merge method, not a test of what a revision check misses
+C07-034	X	title read: another subject, does not bear on the reason
+C07-035	R	a concurrency or merge method, not a test of what a revision check misses
+C07-036	I	measures whether storage code keeps atomic updates after a crash
+C07-037	X	title read: another subject, does not bear on the reason
+C07-038	X	title read: another subject, does not bear on the reason
+C07-039	X	title read: another subject, does not bear on the reason
+C07-040	I	compares lock granularity or lock policy, two of them in shared editing
+C07-041	X	title read: another subject, does not bear on the reason
+C07-042	X	title read: another subject, does not bear on the reason
+C07-043	X	title read: another subject, does not bear on the reason
+C07-044	I	compares pessimistic and optimistic control
+C07-045	R	transaction or atomicity work on another question
+C07-046	I	measures whether storage code keeps atomic updates after a crash
+C07-047	R	a concurrency or merge method, not a test of what a revision check misses
+C07-048	R	same work as another sampled row (semantic conflict detection)
+C07-049	X	title read: another subject, does not bear on the reason
+C07-050	X	title read: another subject, does not bear on the reason
+C07-051	X	title read: another subject, does not bear on the reason
+C07-052	X	title read: another subject, does not bear on the reason
+C07-053	R	a concurrency or merge method, not a test of what a revision check misses
+C07-054	C	agent recovery or policy bounds: title does not say whether commit or preservation is measured
+C07-055	R	agent edits, sandboxing or logging beside the reason
+C07-056	X	title read: another subject, does not bear on the reason
+C07-057	R	a concurrency or merge method, not a test of what a revision check misses
+C07-058	I	shows which conflicts snapshot-based version checks let through
+C07-059	R	a concurrency or merge method, not a test of what a revision check misses
+C07-060	I	shows which conflicts snapshot-based version checks let through
+C07-061	R	transaction or atomicity work on another question
+C07-062	R	a concurrency or merge method, not a test of what a revision check misses
+C07-063	X	title read: another subject, does not bear on the reason
+C07-064	X	title read: another subject, does not bear on the reason
+C07-065	R	a concurrency or merge method, not a test of what a revision check misses
+C07-066	R	agent edits, sandboxing or logging beside the reason
+C07-067	X	title read: another subject, does not bear on the reason
+C07-068	X	title read: another subject, does not bear on the reason
+C07-069	I	compares lock granularity or lock policy, two of them in shared editing
+C07-070	X	title read: another subject, does not bear on the reason
+C07-071	X	title read: another subject, does not bear on the reason
+C07-072	R	a concurrency or merge method, not a test of what a revision check misses
+C07-073	X	title read: another subject, does not bear on the reason
+C07-074	I	measures whether storage code keeps atomic updates after a crash
+C07-075	R	transaction or atomicity work on another question
+C07-076	R	transaction or atomicity work on another question
+C07-077	R	agent edits, sandboxing or logging beside the reason
+C07-078	X	title read: another subject, does not bear on the reason
+C08-001	X	title read: another subject, does not bear on the reason
+C08-002	X	title read: another subject, does not bear on the reason
+C08-003	X	title read: another subject, does not bear on the reason
+C08-004	X	title read: another subject, does not bear on the reason
+C08-005	X	title read: another subject, does not bear on the reason
+C08-006	X	title read: another subject, does not bear on the reason
+C08-007	R	difference or similarity method, not music-file canonicalization loss
+C08-008	X	title read: another subject, does not bear on the reason
+C08-009	I	tests a lossless MIDI round trip
+C08-010	X	title read: another subject, does not bear on the reason
+C08-011	X	title read: another subject, does not bear on the reason
+C08-012	X	title read: another subject, does not bear on the reason
+C08-013	X	title read: another subject, does not bear on the reason
+C08-014	R	conversion or processing tool, no loss measured in the title
+C08-015	X	title read: another subject, does not bear on the reason
+C08-016	X	title read: another subject, does not bear on the reason
+C08-017	X	title read: another subject, does not bear on the reason
+C08-018	X	title read: another subject, does not bear on the reason
+C08-019	X	title read: another subject, does not bear on the reason
+C08-020	X	title read: another subject, does not bear on the reason
+C08-021	X	title read: another subject, does not bear on the reason
+C08-022	R	MIDI or MusicXML tool, handbook or representation, no exchange test
+C08-023	X	title read: another subject, does not bear on the reason
+C08-024	X	title read: another subject, does not bear on the reason
+C08-025	X	title read: another subject, does not bear on the reason
+C08-026	X	title read: another subject, does not bear on the reason
+C08-027	X	title read: another subject, does not bear on the reason
+C08-028	X	title read: another subject, does not bear on the reason
+C08-029	X	title read: another subject, does not bear on the reason
+C08-030	X	title read: another subject, does not bear on the reason
+C08-031	X	title read: another subject, does not bear on the reason
+C08-032	X	title read: another subject, does not bear on the reason
+C08-033	X	title read: another subject, does not bear on the reason
+C08-034	X	title read: another subject, does not bear on the reason
+C08-035	R	recovering notes or rhythm from performance, not timing kept by a file
+C08-036	R	score encoding, recognition or data, no fidelity test
+C08-037	X	title read: another subject, does not bear on the reason
+C08-038	X	title read: another subject, does not bear on the reason
+C08-039	X	title read: another subject, does not bear on the reason
+C08-040	X	title read: another subject, does not bear on the reason
+C08-041	X	title read: another subject, does not bear on the reason
+C08-042	X	title read: another subject, does not bear on the reason
+C08-043	X	title read: another subject, does not bear on the reason
+C08-044	R	recovering notes or rhythm from performance, not timing kept by a file
+C08-045	X	title read: another subject, does not bear on the reason
+C08-046	X	title read: another subject, does not bear on the reason
+C08-047	X	title read: another subject, does not bear on the reason
+C08-048	X	title read: another subject, does not bear on the reason
+C08-049	X	title read: another subject, does not bear on the reason
+C08-050	X	title read: another subject, does not bear on the reason
+C08-051	X	title read: another subject, does not bear on the reason
+C08-052	X	title read: another subject, does not bear on the reason
+C08-053	X	title read: another subject, does not bear on the reason
+C08-054	X	title read: another subject, does not bear on the reason
+C08-055	R	difference or similarity method, not music-file canonicalization loss
+C08-056	X	title read: another subject, does not bear on the reason
+C08-057	X	title read: another subject, does not bear on the reason
+C08-058	R	recovering notes or rhythm from performance, not timing kept by a file
+C08-059	R	difference or similarity method, not music-file canonicalization loss
+C08-060	X	title read: another subject, does not bear on the reason
+C08-061	X	title read: another subject, does not bear on the reason
+C08-062	X	title read: another subject, does not bear on the reason
+C08-063	X	title read: another subject, does not bear on the reason
+C08-064	X	title read: another subject, does not bear on the reason
+C08-065	X	title read: another subject, does not bear on the reason
+C08-066	R	conversion or processing tool, no loss measured in the title
+C08-067	X	title read: another subject, does not bear on the reason
+C08-068	X	title read: another subject, does not bear on the reason
+C08-069	R	difference or similarity method, not music-file canonicalization loss
+C08-070	X	title read: another subject, does not bear on the reason
+C08-071	X	title read: another subject, does not bear on the reason
+C08-072	X	title read: another subject, does not bear on the reason
+C08-073	X	title read: another subject, does not bear on the reason
+C08-074	X	title read: another subject, does not bear on the reason
+C08-075	X	title read: another subject, does not bear on the reason
+C08-076	X	title read: another subject, does not bear on the reason
+C08-077	X	title read: another subject, does not bear on the reason
+C08-078	X	title read: another subject, does not bear on the reason
+C08-079	R	score encoding, recognition or data, no fidelity test
+C08-080	R	MIDI or MusicXML tool, handbook or representation, no exchange test
+C08-081	R	MIDI or MusicXML tool, handbook or representation, no exchange test
+C08-082	X	title read: another subject, does not bear on the reason
+C08-083	X	title read: another subject, does not bear on the reason
+C08-084	R	conversion or processing tool, no loss measured in the title
+C08-085	X	title read: another subject, does not bear on the reason
+C08-086	X	title read: another subject, does not bear on the reason
+C08-087	X	title read: another subject, does not bear on the reason
+C08-088	X	title read: another subject, does not bear on the reason
+C08-089	R	difference or similarity method, not music-file canonicalization loss
+C08-090	X	title read: another subject, does not bear on the reason
+C08-091	X	title read: another subject, does not bear on the reason
+C08-092	R	score encoding, recognition or data, no fidelity test
+C08-093	X	title read: another subject, does not bear on the reason
+C08-094	X	title read: another subject, does not bear on the reason
+C08-095	X	title read: another subject, does not bear on the reason
+C08-096	I	compares music score files with a tree difference
+C08-097	X	title read: another subject, does not bear on the reason
+C08-098	C	the record has no title
+C08-099	X	title read: another subject, does not bear on the reason
+C08-100	R	score encoding, recognition or data, no fidelity test
+C08-101	X	title read: another subject, does not bear on the reason
+C08-102	X	title read: another subject, does not bear on the reason
+C08-103	X	title read: another subject, does not bear on the reason
+C08-104	X	title read: another subject, does not bear on the reason
+C08-105	X	title read: another subject, does not bear on the reason
+C08-106	R	difference or similarity method, not music-file canonicalization loss
+C08-107	R	score encoding, recognition or data, no fidelity test
+C08-108	X	title read: another subject, does not bear on the reason
+C08-109	X	title read: another subject, does not bear on the reason
+C08-110	X	title read: another subject, does not bear on the reason
+C08-111	X	title read: another subject, does not bear on the reason
+C08-112	X	title read: another subject, does not bear on the reason
+C08-113	R	recovering notes or rhythm from performance, not timing kept by a file
+C08-114	X	title read: another subject, does not bear on the reason
+C08-115	R	conversion or processing tool, no loss measured in the title
+C08-116	X	title read: another subject, does not bear on the reason
+C08-117	X	title read: another subject, does not bear on the reason
+C08-118	R	score encoding, recognition or data, no fidelity test
+C08-119	X	title read: another subject, does not bear on the reason
+C08-120	X	title read: another subject, does not bear on the reason
+C08-121	I	studies what information MIDI files really hold and how reliable it is
+C08-122	R	recovering notes or rhythm from performance, not timing kept by a file
+C08-123	R	score encoding, recognition or data, no fidelity test
+C08-124	R	score encoding, recognition or data, no fidelity test
+C08-125	X	title read: another subject, does not bear on the reason
+C08-126	X	title read: another subject, does not bear on the reason
+C08-127	R	score encoding, recognition or data, no fidelity test
+C08-128	X	title read: another subject, does not bear on the reason
+C08-129	R	difference or similarity method, not music-file canonicalization loss
+C08-130	X	title read: another subject, does not bear on the reason
+C08-131	X	title read: another subject, does not bear on the reason
+C08-132	X	title read: another subject, does not bear on the reason
+C08-133	X	title read: another subject, does not bear on the reason
+C08-134	X	title read: another subject, does not bear on the reason
+C08-135	X	title read: another subject, does not bear on the reason
+C08-136	X	title read: another subject, does not bear on the reason
+C08-137	X	title read: another subject, does not bear on the reason
+C08-138	R	score encoding, recognition or data, no fidelity test
+C08-139	X	title read: another subject, does not bear on the reason
+C08-140	X	title read: another subject, does not bear on the reason
+C08-141	X	title read: another subject, does not bear on the reason
+C08-142	X	title read: another subject, does not bear on the reason
+C08-143	X	title read: another subject, does not bear on the reason
+C08-144	R	MIDI or MusicXML tool, handbook or representation, no exchange test
+C08-145	R	MIDI or MusicXML tool, handbook or representation, no exchange test
+C08-146	X	title read: another subject, does not bear on the reason
+C08-147	R	difference or similarity method, not music-file canonicalization loss
+C08-148	X	title read: another subject, does not bear on the reason
+C08-149	X	title read: another subject, does not bear on the reason
+C08-150	X	title read: another subject, does not bear on the reason
+C08-151	R	conversion or processing tool, no loss measured in the title
+C08-152	X	title read: another subject, does not bear on the reason
+C08-153	X	title read: another subject, does not bear on the reason
+C08-154	X	title read: another subject, does not bear on the reason
+C08-155	X	title read: another subject, does not bear on the reason
+C08-156	R	conversion or processing tool, no loss measured in the title
+C08-157	X	title read: another subject, does not bear on the reason
+C08-158	X	title read: another subject, does not bear on the reason
+C08-159	X	title read: another subject, does not bear on the reason
+C08-160	X	title read: another subject, does not bear on the reason
+C08-161	X	title read: another subject, does not bear on the reason
+C08-162	X	title read: another subject, does not bear on the reason
+C09-001	I	tests detection of conflicts from parallel branches
+C09-002	R	branch practice or design exploration, no isolation test
+C09-003	X	title read: another subject, does not bear on the reason
+C09-004	X	title read: another subject, does not bear on the reason
+C09-005	I	machine-checked proof of recovery from a log
+C09-006	X	title read: another subject, does not bear on the reason
+C09-007	R	branch practice or design exploration, no isolation test
+C09-008	R	packaging, artifact or archive topic, no transfer success measured in the title
+C09-009	R	packaging, artifact or archive topic, no transfer success measured in the title
+C09-010	R	logging or recovery performance or design, not whether the guard holds
+C09-011	X	title read: another subject, does not bear on the reason
+C09-012	X	title read: another subject, does not bear on the reason
+C09-013	X	title read: another subject, does not bear on the reason
+C09-014	I	studies reproducibility loss or format obsolescence
+C09-015	X	title read: another subject, does not bear on the reason
+C09-016	I	studies reproducibility loss or format obsolescence
+C09-017	X	title read: another subject, does not bear on the reason
+C09-018	X	title read: another subject, does not bear on the reason
+C09-019	X	title read: another subject, does not bear on the reason
+C09-020	X	title read: another subject, does not bear on the reason
+C09-021	R	packaging, artifact or archive topic, no transfer success measured in the title
+C09-022	X	title read: another subject, does not bear on the reason
+C09-023	X	title read: another subject, does not bear on the reason
+C09-024	R	logging or recovery performance or design, not whether the guard holds
+C09-025	R	history or provenance tool, no rebuild success measured
+C09-026	R	history or provenance tool, no rebuild success measured
+C09-027	R	logging or recovery performance or design, not whether the guard holds
+C09-028	I	studies reproducibility loss or format obsolescence
+C09-029	X	title read: another subject, does not bear on the reason
+C09-030	R	logging or recovery performance or design, not whether the guard holds
+C09-031	R	packaging, artifact or archive topic, no transfer success measured in the title
+C09-032	X	title read: another subject, does not bear on the reason
+C09-033	X	title read: another subject, does not bear on the reason
+C09-034	C	the record has no title
+C09-035	X	title read: another subject, does not bear on the reason
+C09-036	X	title read: another subject, does not bear on the reason
+C09-037	X	title read: another subject, does not bear on the reason
+C09-038	I	tests detection of conflicts from parallel branches
+C09-039	R	logging or recovery performance or design, not whether the guard holds
+C09-040	R	history or provenance tool, no rebuild success measured
+C09-041	R	logging or recovery performance or design, not whether the guard holds
+C09-042	C	the record has no title
+C09-043	X	title read: another subject, does not bear on the reason
+C09-044	X	title read: another subject, does not bear on the reason
+C09-045	I	reports the reliability of a write-ahead log
+C09-046	C	the record has no title
+C09-047	X	title read: another subject, does not bear on the reason
+C09-048	R	logging or recovery performance or design, not whether the guard holds
+C09-049	C	general title, no source type or question visible
+C09-050	R	packaging, artifact or archive topic, no transfer success measured in the title
+C09-051	X	title read: another subject, does not bear on the reason
+C09-052	R	history or provenance tool, no rebuild success measured
+C09-053	X	title read: another subject, does not bear on the reason
+C09-054	X	title read: another subject, does not bear on the reason
+C09-055	X	title read: another subject, does not bear on the reason
+C09-056	X	title read: another subject, does not bear on the reason
+C09-057	R	packaging, artifact or archive topic, no transfer success measured in the title
+C09-058	R	packaging, artifact or archive topic, no transfer success measured in the title
+C09-059	I	studies crash recovery bugs in deployed systems
+C09-060	R	logging or recovery performance or design, not whether the guard holds
+C09-061	X	title read: another subject, does not bear on the reason
+C09-062	X	title read: another subject, does not bear on the reason
+C09-063	X	title read: another subject, does not bear on the reason
+C09-064	R	packaging, artifact or archive topic, no transfer success measured in the title
+C09-065	X	title read: another subject, does not bear on the reason
+C09-066	R	packaging, artifact or archive topic, no transfer success measured in the title
+C09-067	X	title read: another subject, does not bear on the reason
+C09-068	R	packaging, artifact or archive topic, no transfer success measured in the title
+C09-069	R	packaging, artifact or archive topic, no transfer success measured in the title
+C09-070	X	title read: another subject, does not bear on the reason
+C09-071	X	title read: another subject, does not bear on the reason
+C09-072	R	history or provenance tool, no rebuild success measured
+C09-073	X	title read: another subject, does not bear on the reason
+C09-074	X	title read: another subject, does not bear on the reason
+C09-075	R	packaging, artifact or archive topic, no transfer success measured in the title
+C09-076	X	title read: another subject, does not bear on the reason
+C09-077	X	title read: another subject, does not bear on the reason
+C09-078	R	branch practice or design exploration, no isolation test
+C09-079	R	logging or recovery performance or design, not whether the guard holds
+C09-080	X	title read: another subject, does not bear on the reason
+C09-081	R	branch practice or design exploration, no isolation test
+C09-082	I	studies crash recovery bugs in deployed systems
+C09-083	X	title read: another subject, does not bear on the reason
+C09-084	R	branch practice or design exploration, no isolation test
+C09-085	R	branch practice or design exploration, no isolation test
