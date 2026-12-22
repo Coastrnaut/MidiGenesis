@@ -67,7 +67,8 @@ before and after, the head, the note identity list and the lock map are compared
    the 31st violates the schema, **When** it is ingested, **Then** the refusal is typed, none of the 40 notes is
    applied (no partial apply of the first 30), and the song's note count and values are unchanged.
 4. **Given** a structured answer cut off by the token limit, **When** it is ingested, **Then** it is refused as
-   truncated and never repaired or applied in part.
+   truncated (`structured.truncated` on the structured route, `ingest.provider` naming the stop reason in role result
+   ingestion) and never repaired or applied in part.
 
 ---
 

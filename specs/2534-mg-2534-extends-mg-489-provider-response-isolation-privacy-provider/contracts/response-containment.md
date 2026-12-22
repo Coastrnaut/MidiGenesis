@@ -11,7 +11,7 @@ Qt-free, I/O-free functions in mg_core (names are the planned product surface; n
 | `orch.correction.decided` | correction offer | a choice on an offer already decided |
 | `orch.correction.accepted` | correction offer | the result is not quarantined; no offer |
 | `ws.service.stale` | correction offer | "ask again" after the head moved from the offer's base |
-| existing: `response.unexpected_tool`, `tool.unknown`, `ingest.tool_call`, `net.redirect`, `ingest.provider` | unchanged |
+| existing: `response.unexpected_tool`, `tool.unknown`, `ingest.tool_call`, `net.redirect`, `ingest.provider`, `structured.truncated` | unchanged |
 
 ## Functions
 - `providerRouteTable()` -> rows (data-model.md); `missingRoutes()` -> route kinds without a row (empty when complete).
