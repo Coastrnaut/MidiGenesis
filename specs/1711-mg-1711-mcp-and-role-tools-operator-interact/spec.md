@@ -54,8 +54,9 @@ skipped) fails its oracle.
 
 ### Functional Requirements
 
-- **FR-001**: Without the propose grant, the song workspace host's tool list MUST NOT contain `song.propose`.
-- **FR-002**: With the propose grant, the list MUST contain `song.propose` (unchanged).
+- **FR-001**: Without the propose grant, the song workspace host's tool list MUST NOT contain `song.propose`, nor
+  `song.compose_draft`, the other tool that needs the same candidate.write grant.
+- **FR-002**: With the propose grant, the list MUST contain `song.propose` and `song.compose_draft` (unchanged).
 - **FR-003**: A call to an unlisted tool that the host still knows MUST be refused exactly as before (permission
   refusal naming the missing capability, nothing run).
 - **FR-004**: No other server's tool list, catalogue or golden changes; offline only.
