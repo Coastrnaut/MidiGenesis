@@ -108,6 +108,7 @@ struct ExportDropReport {
     std::vector<std::string> musicxmlStructureIssues;
     InterchangeCheck interchange;  // MG-2319: written as "interchange" after "musicxmlStructure"
     Json fidelity;  // MG-2614: exportFidelity of the written files, as "fidelity" (null: not computed, not written)
+    Json length;    // MG-2276: lengthReport of the full MIDI file, as "length" (null: not asked for, not written)
     std::map<std::string, int> counts() const;
     Json toJson() const;
 };
@@ -122,6 +123,23 @@ struct LossSummary {
     std::string line() const;
 };
 LossSummary summarizeLosses(const ExportDropReport& report);
+
+// MG-2276 (extends MG-015): the arranged length of the song beside the span that sounds in a written SMF file `full`
+// (contract in specs/2276-.../contracts/length-report.md). Keys: arrangedBars, arrangedEndTick (start of the bar after
+// the last arranged bar), arrangedFrom ("sections" or "notes"), soundedStartTick, soundedStartBar, soundedEndTick,
+// soundedEndBar (bars 1-based, the end bar holds the last sounding tick), endOfTrackTick (latest end mark of the file's
+// tracks), silentLeadTicks, silentTailTicks, overrunTicks. The sounded values and the three silences are null when the
+// file has no note.
+Json lengthReport(const Composition& song, const midi::SmfFile& full);
+// MG-2318 (extends MG-101): the AI disclosure sidecar ai_disclosure.json (contract in specs/2318-.../data-model.md):
+// schema "midigenesis.ai_disclosure", version 1, ai_involvement "ai_assisted" (a mark given) or "none_recorded", the
+// mark's text, models, roles, app and revision (null and empty lists without a mark), licence ("" = none) and files: one
+// {file, sha256, carries_mark} per written MIDI file in `midiFiles` (package-relative name, written bytes), in that order.
+Json disclosureSidecar(const AiProvenanceMark* mark, const std::string& licence,
+                       const std::vector<std::pair<std::string, std::vector<std::uint8_t>>>& midiFiles);
+// "export_length: arranged_bars=<n> sounded_bars=<a>-<b> silent_lead_ticks=<x> silent_tail_ticks=<y> end_of_track_tick=<t>"
+// ("none" for null values), the line `midigenesis export --length-report` prints.
+std::string lengthReportLine(const Json& length);
 
 // ---------------- MG-1533 (CAP-0178) ----------------
 // AC-7: a chord's top note this many velocity steps above every other note of the chord is an accent (kind top_voice_accent
@@ -203,12 +221,19 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
                        // Code bundle.all_muted (nothing written) when no track with music would remain.
                        bool excludeMuted = false;
                        bool songMarks = false;  // MG-1532: midi::addSongMarks for the song file and its format 0 copy
+                       bool planMarks = false;  // MG-2723: midi::addPlanMarks for full_composition.mid only; off keeps its bytes
                        // MG-1524: also write score.abc and score.ly (toTextNotation of the song that is read as notes). Codes
                        // notation.empty and notation.meter (nothing written). Default off: bundles keep their bytes.
                        bool textNotation = false;
                        // MG-2991: also write roundtrip_report.json (roundTripReport of the written score and full MIDI file).
                        // Needs the score (includeMusicXml). Default off: bundles keep their bytes.
                        bool roundTripReport = false;
+                       // MG-2276: also write "length" (lengthReport of full_composition.mid) to export_report.json. Default
+                       // off: bundles keep their bytes.
+                       bool lengthReport = false;
+                       // MG-2318: also write ai_disclosure.json (disclosureSidecar below) and list it in manifest.json.
+                       // Default off: bundles keep their bytes.
+                       bool disclosureSidecar = false;
                        Json revision; };  // MG-1532: the version of the song, written as "revision" to export_report.json; null = not
 // musicXmlUnsupported: the MusicXML fidelity report (MusicXmlReport::unsupported) of score.musicxml, also written to
 // quality_report.json as musicxmlUnsupported; empty when no MusicXML was written. midiRewritten: SmfExportReport::describe()
@@ -223,7 +248,8 @@ struct BundleResult { std::string directory; std::vector<std::string> files; std
                       std::vector<std::string> notes;
                       std::vector<ScoreFinding> notation;  // MG-1529: ScoreImport::notation of score.musicxml
                       std::optional<TextNotation> textNotation;  // MG-1524: set when score.abc and score.ly were written
-                      std::string roundTrip; };  // MG-2991: RoundTripReport::summary() when roundtrip_report.json was written
+                      std::string roundTrip;  // MG-2991: RoundTripReport::summary() when roundtrip_report.json was written
+                      std::vector<std::string> dawWarnings; };  // MG-2318: dawExportWarnings of the written song, text lines: RoundTripReport::summary() when roundtrip_report.json was written
 // MG-648: merges the score items, the MIDI rewrites and key approximations of each written MIDI file (target name, report)
 // and the structure check of the score (when `score` is given) into one sorted report.
 // MG-2319: with `song` (the song the score was written from) the score is also read back for the interchange level.

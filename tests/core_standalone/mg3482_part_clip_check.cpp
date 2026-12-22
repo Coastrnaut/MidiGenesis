@@ -1,0 +1,186 @@
+// MG-3482 (backlog.mg3482.ac01..ac02, part 1 of 2): one part of one section as a named MIDI clip (ac01: name, notes equal
+// to the part after the shift, nothing else; unknown or ambiguous part and unknown section refused, nothing written) and an
+// audition sound file beside it (ac02: length = lead-in + section + tail to the sample for two choices; silent lead-in;
+// the part sounds; an empty part is silent; negative times refused). Original offline synthesizer only; files go to the
+// system temp folder. Qt-free (mg_core only), offline, synthetic fixture. Usage: mg3482_part_clip_check ac01|ac02.
+#include "mg_test_main.h"
+
+#include <cmath>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <string>
+#include <vector>
+
+#include "midigenesis/export/part_clip.h"
+#include "midigenesis/midi/smf.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+using namespace mg;
+namespace fs = std::filesystem;
+
+namespace {
+
+constexpr Tick B = 1920;  // 4/4 at 480 per quarter; at 120 bpm a bar lasts 2 s
+
+Composition song() {
+    Composition c;
+    c.title = "Night Drive";
+    c.timeMap.setTempo(0, 120.0);
+    for (int t = 0; t < 2; ++t) {
+        Track tr;
+        tr.id = c.allocateId();
+        tr.name = t == 0 ? "bass" : "keys";
+        tr.channel = t;
+        for (int bar = 0; bar < 4; ++bar)
+            for (int beat = 0; beat < 2; ++beat) {
+                Note n;
+                n.id = c.allocateId();
+                n.start = bar * B + beat * 960;
+                n.duration = 480 + 10 * beat;
+                n.pitch = 36 + 24 * t + bar;
+                n.velocity = 70 + bar;
+                tr.notes.push_back(n);
+            }
+        c.tracks.push_back(tr);
+    }
+    Section verse;
+    verse.label = "verse";
+    verse.startBar = 0;
+    verse.bars = 2;
+    Section chorus = verse;
+    chorus.label = "chorus";
+    chorus.startBar = 2;
+    c.sections = {verse, chorus};
+    return c;
+}
+
+fs::path freshWork(const char* name) {
+    const fs::path w = fs::temp_directory_path() / name;
+    std::error_code ec;
+    fs::remove_all(w, ec);
+    fs::create_directories(w);
+    return w;
+}
+std::vector<std::uint8_t> readBytes(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    return std::vector<std::uint8_t>((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+}
+bool same(const Note& a, const Note& b, Tick shift) {
+    return a.start == b.start + shift && a.duration == b.duration && a.pitch == b.pitch && a.velocity == b.velocity;
+}
+
+int ac01() {
+    const Composition c = song();
+    exporter::PartClipRequest q;
+    q.part = "bass";
+    q.section = "chorus";
+    auto clip = exporter::makePartClip(c, q);
+    CHECK(clip.ok());
+    const auto& p = clip.value();
+    CHECK(p.name == "Night Drive - bass - chorus");
+    CHECK(p.sectionStart == 2 * B && p.sectionEnd == 4 * B);
+    // The clip's notes are the bass notes that start in bars 3-4, moved by the chorus start; nothing else.
+    std::vector<Note> want;
+    for (const auto& n : c.tracks[0].notes)
+        if (n.start >= 2 * B && n.start < 4 * B) want.push_back(n);
+    CHECK(want.size() == 4 && p.clip.tracks.size() == 1 && p.clip.tracks[0].notes.size() == want.size());
+    for (std::size_t i = 0; i < want.size(); ++i) CHECK(same(want[i], p.clip.tracks[0].notes[i], 2 * B));
+    CHECK(p.clip.tracks[0].notes.front().start == 0);
+    // Written, read back: the same notes and the name as the sequence name.
+    const fs::path w = freshWork("mg3482_ac01");
+    auto files = exporter::writePartClip(p, w.string());
+    CHECK(files.ok() && fs::path(files.value().midi).filename() == "Night Drive - bass - chorus.mid" && fs::exists(files.value().wav));
+    auto f = midi::readSmf(readBytes(files.value().midi));
+    CHECK(f.ok());
+    midi::ImportReport rep;
+    auto back = midi::smfToComposition(f.value(), rep);
+    CHECK(back.ok() && back.value().title == p.name);
+    std::size_t notes = 0;
+    for (const auto& t : back.value().tracks) {
+        for (std::size_t i = 0; i < t.notes.size(); ++i) CHECK(same(want[i], t.notes[i], 2 * B));
+        notes += t.notes.size();
+    }
+    CHECK(notes == want.size());
+    // Planted contrasts: the keys part of the verse holds other notes; refusals write nothing.
+    q.part = "keys";
+    q.section = "verse";
+    auto keys = exporter::makePartClip(c, q);
+    CHECK(keys.ok() && keys.value().clip.tracks[0].notes.front().pitch == 60 && keys.value().clip.tracks[0].notes.size() == 4);
+    q.part = "drums";
+    auto noPart = exporter::makePartClip(c, q);
+    CHECK(!noPart.ok() && noPart.error().code == "export.part_clip.part");
+    Composition twice = c;
+    twice.tracks[1].name = "bass";
+    q.part = "bass";
+    auto ambiguous = exporter::makePartClip(twice, q);
+    CHECK(!ambiguous.ok() && ambiguous.error().code == "export.part_clip.part");
+    q.section = "bridge";
+    auto noSection = exporter::makePartClip(c, q);
+    CHECK(!noSection.ok() && noSection.error().code == "export.part_clip.section");
+    // By stable id and by start bar.
+    exporter::PartClipRequest byId;
+    byId.part = std::to_string(c.tracks[0].id);
+    byId.startBar = 3;
+    auto viaId = exporter::makePartClip(c, byId);
+    CHECK(viaId.ok() && viaId.value().name == p.name);
+    return 0;
+}
+
+int ac02() {
+    const Composition c = song();
+    exporter::PartClipRequest q;
+    q.part = "bass";
+    q.section = "chorus";  // two bars at 120 bpm: exactly 4 s
+    q.leadInSeconds = 0.5;
+    q.tailSeconds = 1.5;
+    auto a = exporter::makePartClip(c, q);
+    CHECK(a.ok());
+    const auto& p = a.value();
+    CHECK(std::abs(p.sectionSeconds - 4.0) < 1e-9);
+    CHECK(p.audio.sampleRate == 44100 && p.audio.frames() == 6 * 44100 && p.leadInFrames == 22050);
+    bool leadSilent = true, partSounds = false;
+    for (std::size_t i = 0; i < p.leadInFrames * 2; ++i) leadSilent = leadSilent && p.audio.samples[i] == 0.0f;
+    for (std::size_t i = p.leadInFrames * 2; i < p.audio.samples.size(); ++i) partSounds = partSounds || p.audio.samples[i] != 0.0f;
+    CHECK(leadSilent && partSounds);
+    // The written file has the same length.
+    const fs::path w = freshWork("mg3482_ac02");
+    auto files = exporter::writePartClip(p, w.string());
+    CHECK(files.ok());
+    auto info = audio::parseWav(readBytes(files.value().wav));
+    CHECK(info.ok() && info.value().frames == 6 * 44100 && info.value().sampleRate == 44100);
+    // Another choice: no lead-in, no tail: exactly the section.
+    q.leadInSeconds = 0;
+    q.tailSeconds = 0;
+    auto bare = exporter::makePartClip(c, q);
+    CHECK(bare.ok() && bare.value().audio.frames() == 4 * 44100 && bare.value().leadInFrames == 0);
+    // An empty part: silent, no notes.
+    Composition empty = c;
+    empty.tracks[0].notes.clear();
+    q.tailSeconds = 1.0;
+    auto quiet = exporter::makePartClip(empty, q);
+    CHECK(quiet.ok() && quiet.value().clip.tracks[0].notes.empty() && quiet.value().audio.frames() == 5 * 44100);
+    for (const float s : quiet.value().audio.samples) CHECK(s == 0.0f);
+    // Negative times are refused.
+    q.leadInSeconds = -0.1;
+    auto bad = exporter::makePartClip(c, q);
+    CHECK(!bad.ok() && bad.error().code == "export.part_clip.bad_time");
+    q.leadInSeconds = 0;
+    q.tailSeconds = -1;
+    CHECK(!exporter::makePartClip(c, q).ok());
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(mg3482_part_clip_check, int argc, char** argv) {
+    const std::string which = argc > 1 ? argv[1] : "";
+    int rc = 2;
+    if (which == "ac01") rc = ac01();
+    else if (which == "ac02") rc = ac02();
+    else std::fprintf(stderr, "usage: mg3482_part_clip_check ac01|ac02\n");
+    if (rc == 0) std::printf("mg3482_part_clip_check %s: OK\n", which.c_str());
+    return rc;
+}

@@ -81,6 +81,7 @@ struct ProductionOptions {
     bool createFolders = false;  // MG-1520: make the missing folders of parentDir; they are removed again if the export fails
     bool programChanges = true;  // MG-2246: false leaves out program changes and bank selects (controllers 0 and 32)
     bool songMarks = false;  // MG-1527: midi::addSongMarks, also in each track's own file
+    bool planMarks = false;  // MG-2723: midi::addPlanMarks for the song file only; off keeps its bytes
     // MG-3540: set for a song whose tracks are the lanes of a DAW layout (export/lane_export.h). The files are then named
     // after their lanes, hold no tempo and no metre, tempo.mid carries both, and stems.json holds this report as lane_layout.
     Json laneReport;
@@ -154,6 +155,7 @@ struct ProductionResult {
     midi::SmfExportReport midiReport;  // MG-830: export report of <name>.mid (files.front()), shown by the CLI
     std::vector<ClipRecord> clips;     // MG-1040
     std::vector<std::string> bendsCentred;  // MG-2112: ProductionSmf::bendsCentred, printed as midi_bend_centred: lines
+    std::vector<std::string> dawWarnings;   // MG-2318: dawExportWarnings of the written song, printed as daw_warning: lines
 };
 // MG-1040: the clip file of one exported track: the conductor reduced to the region (state at the start at local 0,
 // changes inside at local ticks), the track's in-region events at local ticks with tails cut at the clip end, pickups

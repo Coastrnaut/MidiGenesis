@@ -2509,3 +2509,61 @@ target_link_libraries(mgl_conflict_repair_check PRIVATE mg_core)
 mg_apply_flags(mgl_conflict_repair_check)
 add_test(NAME mgl.validate.conflict_repair_validates COMMAND mg_core_tests mgl_conflict_repair_check)
 set_tests_properties(mgl.validate.conflict_repair_validates PROPERTIES PASS_REGULAR_EXPRESSION "mgl_conflict_repair_check: OK" TIMEOUT 300)
+# MG-2276 (extends MG-015) backlog.r8_003.ac01: the opt-in length report of export_report.json (arranged length beside the
+# sounded span of the written full MIDI file); ac02: an edit of one track leaves the other event streams unchanged.
+mg_test_program(mg_core_tests mg2276_length_report_check core_standalone/mg2276_length_report_check.cpp)
+target_link_libraries(mg2276_length_report_check PRIVATE mg_core)
+mg_apply_flags(mg2276_length_report_check)
+add_test(NAME backlog.r8_003.ac01 COMMAND mg_core_tests mg2276_length_report_check)
+set_tests_properties(backlog.r8_003.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2276_length_report_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests mg2276_stream_diff_check core_standalone/mg2276_stream_diff_check.cpp)
+target_link_libraries(mg2276_stream_diff_check PRIVATE mg_core)
+mg_apply_flags(mg2276_stream_diff_check)
+add_test(NAME backlog.r8_003.ac02 COMMAND mg_core_tests mg2276_stream_diff_check)
+set_tests_properties(backlog.r8_003.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2276_stream_diff_check: OK" TIMEOUT 300)
+# MG-2318 (extends MG-101) backlog.r8_045.ac01..ac03: the opt-in AI disclosure sidecar of the export package, the lead-in
+# before the first tempo event kept in song.mid and full_composition.mid, and the DAW warning when the tempo map outlasts
+# the notes.
+mg_test_program(mg_core_tests mg2318_export_package_check core_standalone/mg2318_export_package_check.cpp)
+target_link_libraries(mg2318_export_package_check PRIVATE mg_core)
+mg_apply_flags(mg2318_export_package_check)
+foreach(_mg_case ac01 ac02 ac03)
+    add_test(NAME backlog.r8_045.${_mg_case} COMMAND mg_core_tests mg2318_export_package_check ${_mg_case})
+    set_tests_properties(backlog.r8_045.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2318_export_package_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-2723 (extends MG-830) backlog.r8_450.ac01..ac05: opt-in plan marks (sections, motifs, motif notes) come back on import
+# with the song marks' chords and roles, and the AI provenance mark and licence of exported MIDI and MusicXML read back.
+mg_test_program(mg_core_tests mg2723_plan_marks_check core_standalone/mg2723_plan_marks_check.cpp)
+target_link_libraries(mg2723_plan_marks_check PRIVATE mg_core)
+mg_apply_flags(mg2723_plan_marks_check)
+foreach(_mg_case ac01 ac02 ac03 ac04 ac05)
+    add_test(NAME backlog.r8_450.${_mg_case} COMMAND mg_core_tests mg2723_plan_marks_check ${_mg_case})
+    set_tests_properties(backlog.r8_450.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2723_plan_marks_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-3485 backlog.mg3485.ac01..ac02: the comparison of two revisions in three lists (notes, notation, expression), one
+# planted edit per kind in its own list only.
+mg_test_program(mg_core_tests mg3485_three_list_check core_standalone/mg3485_three_list_check.cpp)
+target_link_libraries(mg3485_three_list_check PRIVATE mg_core)
+mg_apply_flags(mg3485_three_list_check)
+foreach(_mg_case ac01 ac02)
+    add_test(NAME backlog.mg3485.${_mg_case} COMMAND mg_core_tests mg3485_three_list_check ${_mg_case})
+    set_tests_properties(backlog.mg3485.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg3485_three_list_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-2722 backlog.r8_449.ac03..ac06 (extends MG-830): import.key_untrusted and import.duplicate_note on import, with proofs of
+# the key approximation report, the provenance mark and plan fields. ac01..ac02 are in the proposed split.
+mg_test_program(mg_core_tests mg2722_import_trust_check core_standalone/mg2722_import_trust_check.cpp)
+target_link_libraries(mg2722_import_trust_check PRIVATE mg_core)
+mg_apply_flags(mg2722_import_trust_check)
+foreach(_mg_case ac03 ac04 ac05 ac06)
+    add_test(NAME backlog.r8_449.${_mg_case} COMMAND mg_core_tests mg2722_import_trust_check ${_mg_case})
+    set_tests_properties(backlog.r8_449.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2722_import_trust_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-3482 backlog.mg3482.ac01..ac02 (part 1 of 2): one part of one section as a named MIDI clip and an audition sound file
+# (original offline synthesizer; files in the system temp folder only).
+mg_test_program(mg_core_tests mg3482_part_clip_check core_standalone/mg3482_part_clip_check.cpp)
+target_link_libraries(mg3482_part_clip_check PRIVATE mg_core)
+mg_apply_flags(mg3482_part_clip_check)
+foreach(_mg_case ac01 ac02)
+    add_test(NAME backlog.mg3482.${_mg_case} COMMAND mg_core_tests mg3482_part_clip_check ${_mg_case})
+    set_tests_properties(backlog.mg3482.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg3482_part_clip_check ${_mg_case}: OK" TIMEOUT 300)
+endforeach()
