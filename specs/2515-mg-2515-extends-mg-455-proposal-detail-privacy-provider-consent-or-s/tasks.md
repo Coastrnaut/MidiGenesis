@@ -27,3 +27,7 @@
 ## Dependencies
 
 T001 -> T002 -> T003, T004 (same file, in order) -> T005 -> T006 -> T007. MVP: US1.
+
+## Phase 6: Convergence
+
+- [ ] T008 Replace the ac02 planted fault in tests/core_standalone/r8_242_role_model_change_check.cpp with a planted announcer (MG-455 behaviour: no lines) checked by the same US2/AC1 assertions, which must fail, per FR-005 (partial)
