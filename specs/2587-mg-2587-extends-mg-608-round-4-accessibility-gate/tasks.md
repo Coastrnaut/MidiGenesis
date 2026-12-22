@@ -23,8 +23,8 @@
 
 ## Phase 3: User Story 1 - start-screen fallback announced (P1)
 
-- [ ] T004 [US1] In src/gui/start_screen.h/.cpp give `showAnnouncement` a parameter `AlertLevel level = AlertLevel::Polite` and call `announceTo(announcement_, text, level)` after `setText`; pass `AlertLevel::Assertive` at the two failed-connection calls (lines 248 and 261); keep focus code unchanged
-- [ ] T005 [US1] Create tests/gui/test_mg2587_a11y.cpp with slot `startScreenAnnounces`: a StartScreenDialog with a MockFlow (as in tests/gui/test_start_screen.cpp) that returns Failed; `QAccessible::installUpdateHandler` collecting announcement events while `QAccessible::setActive(true)`; expect one Assertive event whose text equals the `startAnnouncement` label text, focus on the offline choice; then Compose offline gives one Polite event; with the handler removed and QAccessible inactive, no event; the mock is labelled MOCK and contacts nothing
+- [ ] T004 [US1] In src/gui/start_screen.h/.cpp give `showAnnouncement` a parameter `AlertLevel level = AlertLevel::Polite` and call `announceTo(announcement_, text, level)` after `setText`; pass `AlertLevel::Assertive` at the two failed-connection calls (lines 248 and 261); in `composeOffline` (lines 278-287) add `w_->alertCenter()->post(AlertKind::Provider, text, AlertLevel::Polite)` after `statusBar()->showMessage(text)`; keep focus code unchanged
+- [ ] T005 [US1] Create tests/gui/test_mg2587_a11y.cpp with slot `startScreenAnnounces`: a StartScreenDialog with a MockFlow (as in tests/gui/test_start_screen.cpp) that returns Failed; `QAccessible::installUpdateHandler` collecting announcement events while `QAccessible::setActive(true)`; expect one Assertive event whose text equals the `startAnnouncement` label text, focus on the offline choice; a second failed attempt with the same reason gives a second Assertive event; then Compose offline gives one Polite event from the studio window whose text equals the status-bar message; with the handler removed and QAccessible inactive, no event; the mock is labelled MOCK and contacts nothing
 
 ## Phase 4: User Story 2 - Enter in the five named views (P2)
 
@@ -32,7 +32,7 @@
 
 ## Phase 5: User Story 3 - drop-down names (P3)
 
-- [ ] T007 [P] [US3] Add slot `comboNames` to tests/gui/test_mg2587_a11y.cpp: three QComboBox in one QDialog: accessibleName "Key tonic" with current text "C" -> `spokenName` "Key tonic"; buddy QLabel "&Tempo" only -> "Tempo"; neither (current text "D") -> empty, and the naming scan reports exactly that one as unnamed (PF-4)
+- [ ] T007 [P] [US3] Add slot `comboNames` to tests/gui/test_mg2587_a11y.cpp: three QComboBox in one QDialog: accessibleName "Key tonic" with current text "C" -> `spokenName` "Key tonic"; buddy QLabel "&Tempo" only -> "Tempo"; neither (current text "D") -> empty, and `namingDefects(&dialog)` (src/gui/accessible_naming.h:45) lists exactly that one (PF-4)
 
 ## Phase 6: User Story 4 - dialog button contrast (P3)
 

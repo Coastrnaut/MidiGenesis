@@ -21,7 +21,7 @@ So the work is AC-1 (a product change) and tests under the ledger's names that p
 ### Session 2026-12-22
 
 - Q: Should this id be split? → A: No; about 3 h as one group (AC-1 about 1.5 h, the three test additions about 1.5 h). If AC-1 grows past 2 h, the lead may split AC-2..AC-7 into their own id.
-- Q: From which object is the start-screen announcement raised? → A: From the start screen's announcement line (the visible text), so the screen reader reads it in the dialog where it appears; it is raised once (not also from the main window, which would repeat it).
+- Q: From which object is the start-screen announcement raised? → A: While the start screen stays open (failed connection, hints), from its announcement line (the visible text), raised once. Compose offline closes the start screen and shows its text in the studio window's status bar, so that one is raised from the studio window's alert centre (polite), once.
 - Q: Do the AC-2 and AC-3 checks run on Windows? → A: Yes, on every platform: they pass on Windows through the toolkit's own behaviour and on macOS and Linux through the existing fixes; macos-ci and linux-ci provide those platforms' runs.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -83,7 +83,7 @@ The OK, Cancel and Close buttons of a standard dialog have text contrast of at l
 
 ### Functional Requirements
 
-- **FR-001**: Every start-screen announcement (a failed connection, before or after accepting the provider: assertive; Compose offline and the other start-screen hints such as the missing recent song: polite) MUST be raised to assistive technology with the same text as the visible line, when a client is active, without moving focus.
+- **FR-001**: Every start-screen announcement (a failed connection, before or after accepting the provider: assertive; Compose offline and the other start-screen hints such as the missing recent song: polite) MUST be raised to assistive technology with the same text as the visible line (for Compose offline: the status-bar text of the studio window, which is where it is shown), when a client is active, without moving focus.
 - **FR-002**: Return and the number pad's Enter MUST run the current item's activation in the five named views (track panel, agent findings table, role task cards, MGL diagnostics list, AI activity tree) when no cell editor is open, on Windows, Linux and macOS; with an editor open they go to the editor.
 - **FR-003**: The scan MUST read a drop-down's name from its accessible name, else its label (access-key mark removed), and report it unnamed when it has neither, on every platform.
 - **FR-004**: Standard dialog buttons (OK, Cancel, Close) MUST measure at least 4.5:1 text contrast in light, dark and high-contrast themes.
