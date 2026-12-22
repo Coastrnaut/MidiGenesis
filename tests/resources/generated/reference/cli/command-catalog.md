@@ -5841,17 +5841,13 @@ Output schema (`result`):
       "type": "string"
     },
     "report_take": {
-      "description": "the report's take_sha256",
-      "type": [
-        "string",
-        "null"
-      ]
+      "description": "the report's take_sha256; absent when there is no report or it names no take",
+      "type": "string"
     }
   },
   "required": [
     "pair",
     "midi_take",
-    "report_take",
     "report"
   ],
   "type": "object"

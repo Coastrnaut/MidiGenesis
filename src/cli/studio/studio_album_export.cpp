@@ -1317,7 +1317,7 @@ Result<Json> cmdExportVerify(Invocation& inv) {
     Json j = Json::object();
     j["pair"] = v.pair;
     j["midi_take"] = v.midiTake;
-    j["report_take"] = v.reportTake ? Json(*v.reportTake) : Json();
+    if (v.reportTake) j["report_take"] = *v.reportTake;
     j["report"] = reportName;
     return j;
 }
@@ -1326,10 +1326,10 @@ CatalogInfo exportVerifyCatalog() {
     CatalogInfo c;
     c.params = schemaOf(R"({"type": "object", "additionalProperties": false, "required": ["file"], "properties": {
         "file": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the exported MIDI file; its report is the file name plus .export_report.json beside it"}}})");
-    c.output = schemaOf(R"({"type": "object", "required": ["pair", "midi_take", "report_take", "report"], "properties": {
+    c.output = schemaOf(R"({"type": "object", "required": ["pair", "midi_take", "report"], "properties": {
         "pair": {"type": "string", "enum": ["same_take", "no_report", "unmarked_report"], "description": "same_take: the report names this MIDI file; no_report: none beside it; unmarked_report: a report written before takes were recorded"},
         "midi_take": {"type": "string", "description": "sha256 of the MIDI file"},
-        "report_take": {"type": ["string", "null"], "description": "the report's take_sha256"},
+        "report_take": {"type": "string", "description": "the report's take_sha256; absent when there is no report or it names no take"},
         "report": {"type": "string", "description": "the report's file name"}}})");
     c.outcomes = {"same_take", "no_report", "unmarked_report"};
     c.sideEffect = "read";
