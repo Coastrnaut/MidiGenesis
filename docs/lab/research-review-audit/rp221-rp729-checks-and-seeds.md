@@ -1,7 +1,7 @@
 # RP-221 and RP-729: twelve symbolic checks, and are seeds a useful choice once hooks are written?
 
 Offline, 0 USD, no model or network call. Exploratory: no registered entry, no claim that one song or engine is better, and nothing was listened to. A share of changed notes
-is not a judgement of quality. The part up to "Results" was written before the first real result (2026-12-22, 17:10 EST).
+is not a judgement of quality. The part up to "Results" was written before the first real result (2026-12-22, 17:05 EST; the paragraph "Scripts" 17:09).
 
 ## Program and inputs
 - Drop `build-proto-a9fe87a1e0` (not gated). Copies checked against its SHA256SUMS: `midigenesis.exe` `6bb82e9b845e3438...`, `midigenesis_ws.exe` `1de19ec2948aa868...`.
@@ -82,3 +82,9 @@ separate folders; a difference voids the result until it is explained. A plan th
 2. RP-729 A: pairs are counted by my script, not by 28 calls of `smf diff` per engine (8,372 calls); the formula is the same.
 3. RP-729 B: 28 songs instead of 4; the album rule stays and is reported apart. The engine kind changes an accompaniment part in the hook form, because the lead plays the
    tune there. The form without a hook and "another tune" are new, as the brief of this group asks.
+
+**Scripts** (work folder, `scripts/`): `lib16.py` `65fd561851706ec306b3cb95ce55453eb7532aa23a6c0bf085073e66b7e11fb0`, `checks.py` `1cb011c3ee6eef48f7b39637e0456f18d94948b0c65483effea07d0c0964fa2b`,
+`engines.py` `76cddb286a15fc3244d15b659360de0955bf3910f15b3f0c6c9c3f8a6a3317b2`, `kinds.py` `bb57d40d0607549d33eb5b18117b6b98b14ecd9c47f17bf7044607f55b99d21e`.
+Tried on made-up plans only. The checks script ran on another tune (D minor) with the same kinds of planted fault, so I had seen how each command answers before the real
+fixtures ran; no command or mapping was changed after that. Two mistakes of mine were mended: the raw files had no track names, and one planted change was no change.
+"Pitches change" means that the list of pitches in playing order differs, also when a note is only added or left out.
