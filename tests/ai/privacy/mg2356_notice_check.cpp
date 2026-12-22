@@ -135,10 +135,13 @@ void ac01() {
         PrivacySummaryInput logOn = local;
         logOn.localServerLog = PromptLogSetting::On;
         check(contains(noticeStaleIds(s, logOn), "local_server_log"), "flip local server log");
+        PrivacySummaryInput moved = local;
+        moved.destination = "127.0.0.1:5678";
+        check(contains(noticeStaleIds(s, moved), "recipient_header"), "flip destination: recipient header");
         PrivacySummaryInput remote = local;
         remote.remote = true;
         const auto ids = noticeStaleIds(s, remote);
-        check(contains(ids, "recipient") && contains(ids, "retention") && !contains(ids, "retention_facts"), "flip remote: recipient and retention lines, same retention facts (" + join(ids) + ")");
+        check(contains(ids, "recipient") && contains(ids, "retention") && contains(ids, "recipient_header") && !contains(ids, "retention_facts"), "flip remote: recipient, retention and header, same retention facts (" + join(ids) + ")");
     }
     std::printf("inputs flipped: %d of %zu named the matching line\n", hit, flips.size());
     // Planted fault: a notice built before the title was shared is shown after it is shared.
