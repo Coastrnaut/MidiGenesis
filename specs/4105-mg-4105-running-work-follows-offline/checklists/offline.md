@@ -25,6 +25,14 @@ Ownership: `[x]` means the reviewer judged the requirement text meets the item; 
 - [x] CHK009 Are planted faults named for both parts? [Measurability, Spec §FR-005, SC-004] Note: FR-005 and SC-004: the retire not honoured; the run not ended.
 - [x] CHK010 Is the no-network, no-key test rule stated? [Security, Spec §FR-005] Note: FR-005: scripted mocks only, no key, no network.
 
+## Added by the second run (2026-12-22)
+
+- [ ] CHK011 Is the consent state after a cancelled run stated (kept as it was; the next run asks as today)? [Gap, Consent]
+- [ ] CHK012 Is the status the person reads after the cancel specified? [Clarity, Spec §US1]
+- [ ] CHK013 Is the AI song flow's own provider explicitly in or out of this id's scope? [Scope, Gap]
+- [ ] CHK014 Is the "uncertain, may be charged" wording for a request in flight stated? [Clarity, Spec §Clarifications]
+- [ ] CHK015 Is the retired refusal's message the same in the spec and the contract? [Consistency, Spec §FR-003, contracts/route-retired.md]
+
 ## Notes
 
 - Reviewed item by item before tasks: 10/10 met, no spec change needed.
