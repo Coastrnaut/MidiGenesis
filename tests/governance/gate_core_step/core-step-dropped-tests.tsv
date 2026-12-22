@@ -1013,6 +1013,13 @@ evidence.r8_kit_recipe_promote	same test, same sources, runs in test-release	yes
 evidence.r8_kit_recipe_refusals	same test, same sources, runs in test-release	yes
 evidence.r8_kit_recipe_retire	same test, same sources, runs in test-release	yes
 evidence.r8_kit_recipe_status	same test, same sources, runs in test-release	yes
+evidence.r8_kit_scoped_dryrun	same test, same sources, runs in test-release	yes
+evidence.r8_kit_scoped_nolock	same test, same sources, runs in test-release	yes
+evidence.r8_kit_scoped_pair	same test, same sources, runs in test-release	yes
+evidence.r8_kit_scoped_records	same test, same sources, runs in test-release	yes
+evidence.r8_kit_scoped_refusal	same test, same sources, runs in test-release	yes
+evidence.r8_kit_scoped_repair	same test, same sources, runs in test-release	yes
+evidence.r8_kit_scoped_safety	same test, same sources, runs in test-release	yes
 evidence.r8_kit_ver_boundary	same test, same sources, runs in test-release	yes
 evidence.r8_kit_ver_check	same test, same sources, runs in test-release	yes
 evidence.r8_kit_ver_compare	same test, same sources, runs in test-release	yes
