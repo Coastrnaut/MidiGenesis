@@ -1,11 +1,10 @@
 # Implementation Plan: MG-2338 Close threats T01 and T20 (extends MG-150)
 
-**Branch**: `feat/spec-ahead-3` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
+**Branch**: `feat/r7-g012-privacy` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-Prove, path by path, that model-authored MGL is semantically validated before it can reach the score, add one guard where
-a path is missing it, then flip the three planned mitigations of T01 and T20 in `docs/architecture/threat-register.json`
+Prove, path by path, that model-authored MGL is semantically validated before it can reach the score, then flip the three planned mitigations of T01 and T20 in `docs/architecture/threat-register.json`
 to implemented with registered tests, regenerate `tests/resources/generated/engineering/security/threat-model.md` with
 `mg_repo_check threat-model --write`, and update the "Open threats" paragraph of `docs/guides/privacy-security.md` (line 399).
 
@@ -31,15 +30,15 @@ Post-design: PASS.
 
 ```text
 tests/core_standalone/model_mgl_validation_check.cpp   # new: one planted invalid change per model path + valid control
-tests/mgl/CMakeLists.txt                               # register backlog.r8_065.ac01 (mg_core_tests program)
-src/<path found missing a guard>                       # only if the audit finds one (one validateSemantics call)
+tests/workspace_bridges.cmake                          # register backlog.r8_065.ac01 (mg_core_tests program, links mg_mcp)
 docs/architecture/threat-register.json                 # T01 mitigation 2 and both T20 mitigations -> implemented + tests
 tests/resources/generated/engineering/security/threat-model.md  # regenerated (--write)
 docs/guides/privacy-security.md                        # "Open threats" paragraph and table rows for T01 and T20
 ```
 
-**Structure Decision**: The audit table lives in research.md (R1); the test enumerates the same paths, so a path added
-later without validation is caught by the planted reversion.
+**Structure Decision**: The audit table lives in research.md (R1); the test drives the same paths. The audit found no missing
+guard, so no product code changes. A later path that uses the two validating functions is covered by them; one that built
+a score from a plan by itself would need its own row and test.
 
 ## Complexity Tracking
 

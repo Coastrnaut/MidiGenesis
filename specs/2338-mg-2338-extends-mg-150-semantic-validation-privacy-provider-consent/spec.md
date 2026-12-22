@@ -1,6 +1,6 @@
 # Feature Specification: MG-2338 Close threats T01 and T20 with semantic validation (extends MG-150)
 
-**Feature Branch**: `feat/spec-ahead-3` (spec directory `2338-mg-2338-extends-mg-150-semantic-validation-privacy-provider-consent`)
+**Feature Branch**: `feat/r7-g012-privacy` (spec directory `2338-mg-2338-extends-mg-150-semantic-validation-privacy-provider-consent`)
 
 **Created**: 2026-12-22
 
@@ -31,6 +31,12 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
   warnings travel with the proposal.
 - Q: Which tests does the T20 entry cite? → A: The registered MG-159 transactional-patch tests and MG-166 robustness and
   fuzz tests as they exist in the test lists; the plan names them after reading the CMake registrations.
+
+- Q (checked against main before the build): Does the register sentence "every model-authored change" hold? → A: Only for
+  MGL. A model may also propose notes directly (`song.propose`); there is no plan to validate there, and those proposals
+  pass the score and lock checks of T30. The sentence is corrected to "every model-authored MGL plan or patch".
+- Q: What did the path audit find? → A: Every path uses one of two functions that already validate first; no guard is
+  missing. The feature is the proof per path, the register and the guide.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -92,8 +98,8 @@ threat model lists T01 and T20 as mitigated; a planted register that cites an un
 - **FR-002**: An invalid model-authored change MUST be refused with its diagnostics and MUST leave the score and branch
   heads unchanged.
 - **FR-003**: Valid model-authored changes MUST still become proposals only (no automatic apply).
-- **FR-004**: The register's T01 mitigation "MGL semantic validation of every model-authored change" MUST be marked
-  implemented and cite the registered tests that prove FR-001..FR-003, including `backlog.r8_065.ac01`.
+- **FR-004**: The register's T01 mitigation MUST read "MGL semantic validation of every model-authored MGL plan or patch
+  before it reaches the score" (no claim about notes proposed without a plan) and MUST be marked implemented and cite the registered tests that prove FR-001..FR-003, including `backlog.r8_065.ac01`.
 - **FR-005**: The register's T20 mitigations MUST be marked implemented and cite registered tests of MG-159 (transactional
   patches) and MG-166 (robustness fuzzing).
 - **FR-006**: The generated threat model MUST be regenerated from the register and the threat-model check MUST pass.

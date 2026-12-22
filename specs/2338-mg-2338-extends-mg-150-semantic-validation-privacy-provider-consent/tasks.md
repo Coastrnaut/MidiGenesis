@@ -21,11 +21,11 @@ Tests are requested (FR-008).
 
 - [ ] T002 [US1] For each path marked "missing" in T001, add one `mgl::validateSemantics` call before staging (error diagnostics refuse, warnings travel with the proposal); if a fix is larger than one guard, stop and propose a split id in spec Notes
 - [ ] T003 [US1] Write `tests/core_standalone/model_mgl_validation_check.cpp`: per path, a mock model change naming an unknown track and one with contradictory constraints are refused with diagnostics and leave branch heads unchanged; a valid control becomes a proposal; a stored workspace with an earlier accepted change opens and replays unchanged (FR-010); prints `model_mgl_validation_check: OK`
-- [ ] T004 [US1] Register in `tests/mgl/CMakeLists.txt`: `mg_test_program(mg_core_tests model_mgl_validation_check core_standalone/model_mgl_validation_check.cpp)`, `add_test(NAME backlog.r8_065.ac01 ...)` with `PASS_REGULAR_EXPRESSION "model_mgl_validation_check: OK"`
+- [ ] T004 [US1] Register in `tests/workspace_bridges.cmake` (beside the MCP authoring check, which links mg_mcp): `mg_test_program(mg_core_tests model_mgl_validation_check core_standalone/model_mgl_validation_check.cpp)`, `add_test(NAME backlog.r8_065.ac01 ...)` with `PASS_REGULAR_EXPRESSION "model_mgl_validation_check: OK"`
 
 ## Phase 3: User Story 2 - Register and guide report the truth (P1)
 
-- [ ] T005 [US2] In `docs/architecture/threat-register.json` set T01 mitigation "MGL semantic validation of every model-authored change before it reaches the score" to `implemented` with tests `backlog.r8_065.ac01`, `test_mgl_transaction`; set T20 "Transactional MGL patches" to `implemented` with `test_mgl_patch`, `test_mgl_transaction`, and "MGL robustness fuzzing" to `implemented` with `test_mgl_robustness`, `cli.r6_mgl_fuzz_modes`; remove their `feature` keys
+- [ ] T005 [US2] In `docs/architecture/threat-register.json` reword the T01 mitigation to "MGL semantic validation of every model-authored MGL plan or patch before it reaches the score" and set it to `implemented` with test `backlog.r8_065.ac01`; set T20 "Transactional MGL patches" to `implemented` with `test_mgl_patch`, `test_mgl_transaction`, and "MGL robustness fuzzing" to `implemented` with `test_mgl_robustness`, `cli.r6_mgl_fuzz_modes`; remove their `feature` keys
 - [ ] T006 [US2] Regenerate `tests/resources/generated/engineering/security/threat-model.md` with `mg_repo_check threat-model --root <slot> --write`
 - [ ] T007 [US2] Update `docs/guides/privacy-security.md` (the "Open threats" paragraph at line 399 and the "Threat model alignment" table rows for T01 and T20) to name them as mitigated, citing only register tests of each threat
 
