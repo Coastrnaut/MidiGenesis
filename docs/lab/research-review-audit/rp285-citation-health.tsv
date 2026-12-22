@@ -1,0 +1,1082 @@
+work	check	result	source_url	date
+arxiv:1403.5607	vor-needs-check	false match rejected: candidate doi:10.48550/arxiv.1502.05312 is Predictive Entropy Search for Bayesian Optimization with Unknown Constraints (Hernandez-Lobato, Gelbart, Hoffman, ...), a different paper with a different first author. The work's own conference version is in the UAI 2014 proceedings (OpenAlex location, PDF at auai.org returns 200); register venue note added	https://api.datacite.org/dois/10.48550/arxiv.1502.05312	2026-12-22
+arxiv:1403.5607	vor-own	UAI 2014 proceedings PDF (individuals/107.pdf) found through OpenAlex; arXiv v1 is the only arXiv version (comment: 14 pages, 3 figures, no journal_ref); conference text not read	https://www.auai.org/uai2014/proceedings/individuals/107.pdf	2026-12-22
+doi:10.1007/978-3-642-55415-5_38	vor-needs-check	false match rejected: candidate doi:10.1109/spw.2016.23 is A Critical Analysis of Privacy Design Strategies (Colesky, Hoepman, Hillen; IEEE SPW 2016), a later different paper; the register work is itself the Springer IFIP SEC 2014 chapter (OpenAlex type conference-paper, is_retracted false)	https://api.openalex.org/works/doi:10.1109/spw.2016.23	2026-12-22
+isbn:0-201-10715-5	identity-8	book (Addison-Wesley 1987), no DOI exists for the print edition; not in OpenAlex or Crossref by title; identity rests on the ISBN and the author-hosted copy (hash-verified in the register); retraction check not applicable (no index record)	https://www.microsoft.com/en-us/research/people/philbe/book/	2026-12-22
+thesis:anders2007-strasheela	identity-8	OpenAlex W2185401186 (Torsten Anders, 2007, no DOI) matches title and author; is_retracted false	https://api.openalex.org/works/W2185401186	2026-12-22
+url:colinraffel.com/publications/ismir2014mir_eval.pdf	identity-8	proceedings DOI found: doi:10.5281/zenodo.1416527 (DataCite, Zenodo ISMIR record, Raffel, McFee, Humphrey, 2014; OpenAlex W2407685581, is_retracted false). Not added to the register: adding a DOI changes the work key (RP-276 owns key merges)	https://api.datacite.org/dois/10.5281/zenodo.1416527	2026-12-22
+url:colinraffel.com/publications/ismir2016extracting.pdf	identity-8	proceedings DOI found: doi:10.5281/zenodo.1418232 (OpenAlex W2574842964, Raffel, 2016, is_retracted false). Not added (key change, RP-276)	https://api.openalex.org/works/W2574842964	2026-12-22
+url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf	identity-8	OpenAlex W2117780839 (Jim Gray, title match, no DOI) carries 1998, a reprint date; register gives the 1976 Nijssen volume. Same work; is_retracted false	https://api.openalex.org/works/W2117780839	2026-12-22
+url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf	identity-8	proceedings DOI found: doi:10.5281/zenodo.1416113 (OpenAlex W2129192849, Cuthbert, 2010, is_retracted false). Not added (key change, RP-276)	https://api.openalex.org/works/W2129192849	2026-12-22
+url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	identity-8	OpenAlex W2153649450 (Jim Gray, title match, no DOI) carries 1988-06-01; register gives VLDB 1981. OpenAlex date looks wrong for this work; title and author agree; is_retracted false	https://api.openalex.org/works/W2153649450	2026-12-22
+url:usenix.org/legacy/event/atc11/tech/final_files/guoengler.pdf	identity-8	OpenAlex W1229457308 (Philip J. Guo, 2011-06-15, no DOI; USENIX papers carry none) matches; is_retracted false	https://api.openalex.org/works/W1229457308	2026-12-22
+url:https://www.usenix.org/conference/osdi22/presentation/huang-lexiang	identity	not in OpenAlex or Crossref by title (USENIX OSDI papers have no DOI); the USENIX presentation page answers 200	https://www.usenix.org/conference/osdi22/presentation/huang-lexiang	2026-12-22
+url:music-encoding.org/conference/abstracts/abstracts_mec2019/the%20effects%20of%20translation%20between%20the%20humdrum%20%20lilypond%20%20mei%20%20and%20musicxml.pdf	identity	extended abstract, not in OpenAlex, Crossref or DataCite; the register's landing URL serves the PDF (GET 206, application/pdf) and the register copy is hash-verified; identity rests on the conference abstract page. No index record, so no retraction answer	https://music-encoding.org/conference/abstracts/abstracts_mec2019/The%20effects%20of%20translation%20between%20the%20Humdrum%20%20Lilypond%20%20MEI%20%20and%20MusicXML.pdf	2026-12-22
+url:zenodo.org/records/924191	identity	DataCite doi:10.5281/zenodo.924191 (Antila, Trevino, Weaver, 2017; title misspelt 'Algorith' in the record) and OpenAlex W2712327839 match the register work	https://api.datacite.org/dois/10.5281/zenodo.924191	2026-12-22
+paper x7 (repository experiment, not literature)	identity	repository experiment, not literature; no lookup applies		2026-12-22
+arxiv:2611.21809	lookup-21-note	was 'not returned by the index' on 2026-12-05; now found as OpenAlex W7236867966 by exact title	https://api.openalex.org/works/W7236867966	2026-12-22
+arxiv:2609.04217	arxiv-date	arXiv API: v1 published 2026-06-25T03:50:48Z, no later version, no comment or journal_ref. The September-style id with a June date stays unexplained; the register already marks identity unverified and the work is a supplementary contrary entry only. No change	https://export.arxiv.org/api/query?id_list=2609.04217	2026-12-22
+arxiv:2503.18813	vor-new	counted (C10): published version IEEE SaTML 2026, doi:10.1109/SaTML68715.2026.00040 (Crossref title and authors Debenedetti, Shumailov, Fan match); arXiv v2 read; register venue note added; text of the published version not read	https://api.crossref.org/works/10.1109/satml68715.2026.00040	2026-12-22
+arxiv:2405.15793	vor-new	counted (C05): NeurIPS 2024 proceedings doi:10.52202/079017-1601 (Crossref; Yang, Jimenez, Wettig); register already named NeurIPS 2024 from the PDF footer; DOI note added	https://api.crossref.org/works/10.52202/079017-1601	2026-12-22
+arxiv:2402.07530	vor-new	counted: Computer Science Review doi:10.1016/j.cosrev.2024.100655 (Crossref: Antunes, Hill); register named the journal from the PDF header; DOI note added; not read	https://api.crossref.org/works/10.1016/j.cosrev.2024.100655	2026-12-22
+arxiv:2609.34994	newer-version	counted (C01): HAL hal-05883447v1 (2026-11-26), same four authors (Fernandes, Briot, Barbosa, Lopes), changed title 'Toward Incremental Music Composition with a General-Purpose Instruction LLM: Persistent, Operation-Aware Editing ...'; whether it supersedes the arXiv paper is not known; not read; note added	https://hal.science/hal-05883447v1	2026-12-22
+doi:10.31234/osf.io/xck3w	vor-new	contrary entry (C17): PsyArXiv preprint published in PLOS ONE, doi:10.1371/journal.pone.0296385 (Crossref title and authors match); note added; not read	https://api.crossref.org/works/10.1371/journal.pone.0296385	2026-12-22
+arxiv:2303.11366	vor-new	contrary entry (C06): NeurIPS 2023 doi:10.52202/075280-0377 (Crossref); register venue set; not read	https://api.crossref.org/works/10.52202/075280-0377	2026-12-22
+arxiv:2305.19234	vor-new	contrary entry (C01): NeurIPS 2023 doi:10.52202/075280-2837 (Crossref); register venue set; not read	https://api.crossref.org/works/10.52202/075280-2837	2026-12-22
+arxiv:2604.05343	vor-new	contrary entry (C17): Findings of ACL 2026 doi:10.18653/v1/2026.findings-acl.1574 (Crossref). Not written into the register: the venue-type rule would then class the arXiv copy that was read as a conference paper	https://api.crossref.org/works/10.18653/v1/2026.findings-acl.1574	2026-12-22
+arxiv:2512.14629	vor-new	unreviewed link (C13): DataCite record doi:10.5281/zenodo.25466316, publisher ISMIR, 2026 (the register said no DOI of record on 2026-12-09); note added; not read	https://api.datacite.org/dois/10.5281/zenodo.25466316	2026-12-22
+arxiv:2510.27275	vor-known	published version IEEE Access doi:10.1109/access.2026.3714993 (already noted in the register by RP-384)	https://api.openalex.org/works/doi:10.48550/arxiv.2510.27275	2026-12-22
+arxiv:2404.14618	venue	counted (C11): ICLR 2024 proceedings page title matches (was 'per arXiv comment'); note added	https://proceedings.iclr.cc/paper_files/paper/2024/hash/b47d93c99fa22ac0b377578af0a1f63a-Abstract-Conference.html	2026-12-22
+arxiv:2411.17501	venue	counted: ICLR 2026 proceedings page title matches the register's ICLR 2026	https://proceedings.iclr.cc/paper_files/paper/2026/hash/95591b7557edea46ae1d90b0e9e825c5-Abstract-Conference.html	2026-12-22
+arxiv:2510.20270	venue	counted: ICLR 2026 proceedings page title matches the register's ICLR 2026	https://proceedings.iclr.cc/paper_files/paper/2026/hash/ca688eb14e29701a11bdba6633186328-Abstract-Conference.html	2026-12-22
+arxiv:2406.12045	venue	contrary entry: ICLR 2025 proceedings page title matches	https://proceedings.iclr.cc/paper_files/paper/2025/hash/1b126cc38b8638e07bef37e7b2bb72bf-Abstract-Conference.html	2026-12-22
+arxiv:2310.01798	venue	counted: OpenAlex lists the ICLR 2024 proceedings page (per PDF header in the register); agrees; page not opened	https://proceedings.iclr.cc/paper_files/paper/2024/hash/8b4add8b0aa8749d80a34ca5d941c355-Abstract-Conference.html	2026-12-22
+arxiv:2405.09901	venue	counted: OpenAlex lists the ICLR 2024 proceedings page; agrees; page not opened	https://proceedings.iclr.cc/paper_files/paper/2024/hash/39d239a30bb40536a5e4e78b5780ba82-Abstract-Conference.html	2026-12-22
+arxiv:2210.03629	venue	counted: OpenAlex lists the ICLR 2023 OpenReview forum as published version; agrees with the PDF header	https://openreview.net/forum?id=WE_vluYUL-X	2026-12-22
+arxiv:2603.01101	venue	uncounted: OpenAlex lists the ICLR 2026 proceedings page; agrees	https://proceedings.iclr.cc/paper_files/paper/2026/hash/fb8fe6b79288f3d83696a5d276f4fc9d-Abstract-Conference.html	2026-12-22
+arxiv:2606.14574	venue	uncounted: COLM 2026, proceedings doi:10.52202/087202-0735 (Crossref publisher COLM); agrees	https://api.crossref.org/works/10.52202/087202-0735	2026-12-22
+arxiv:2010.05388	venue	counted: Zenodo record doi:10.5281/zenodo.4245529 (2020, title match), consistent with ISMIR 2020 proceedings; note added	https://api.datacite.org/dois/10.5281/zenodo.4245529	2026-12-22
+arxiv:2108.05064	venue	counted: Zenodo record doi:10.5281/zenodo.5624624, IsPartOf the ismir community; agrees with ISMIR 2021; note added	https://api.datacite.org/dois/10.5281/zenodo.5624624	2026-12-22
+arxiv:2208.14345	venue	counted: Zenodo record doi:10.5281/zenodo.7316725 tagged ismir2022; agrees; note added	https://api.datacite.org/dois/10.5281/zenodo.7316725	2026-12-22
+arxiv:2209.00182	venue	counted: Zenodo record doi:10.5281/zenodo.7316747 tagged ismir2022; agrees with the register's ISMIR 2022	https://api.datacite.org/dois/10.5281/zenodo.7316747	2026-12-22
+arxiv:2210.06007	venue	counted: Zenodo record doi:10.5281/zenodo.7316627 tagged ismir2022; agrees	https://api.datacite.org/dois/10.5281/zenodo.7316627	2026-12-22
+arxiv:2307.03544	venue	uncounted: DataCite doi:10.5281/zenodo.10265356, publisher ISMIR, 2023; agrees	https://api.datacite.org/dois/10.5281/zenodo.10265356	2026-12-22
+arxiv:2407.21531	venue	uncounted: DataCite doi:10.5281/zenodo.14877277, publisher ISMIR, 2024; agrees	https://api.datacite.org/dois/10.5281/zenodo.14877277	2026-12-22
+arxiv:2409.03055	venue	uncounted: DataCite doi:10.5281/zenodo.14877506, publisher ISMIR, 2024; agrees	https://api.datacite.org/dois/10.5281/zenodo.14877506	2026-12-22
+arxiv:1907.01164	venue	counted: OpenAlex lists archives.ismir.net/ismir2019/paper/000040.pdf; agrees with ISMIR 2019	http://archives.ismir.net/ismir2019/paper/000040.pdf	2026-12-22
+arxiv:1907.05208	venue	uncounted: Zenodo record doi:10.5281/zenodo.4285261 (2019) without a community or meeting tag; MUME 2019 still rests on the arXiv comment. Open	https://api.datacite.org/dois/10.5281/zenodo.4285261	2026-12-22
+arxiv:2405.00492	venue	counted (C19): arXiv comment names ICCC 2024 proceedings; Kent Academic Repository record 105743 (OpenAlex); proceedings themselves not checked; note added. Open for the proceedings	https://kar.kent.ac.uk/105743/	2026-12-22
+arxiv:2010.06230	venue	counted (C17): arXiv v2 comment '2020 Joint Conference on AI Music Creativity'; no proceedings record found in OpenAlex or DataCite. Open	https://export.arxiv.org/api/query?id_list=2010.06230	2026-12-22
+arxiv:2010.07518	venue	counted: no published version of this paper found; the Music & Science 2024 article doi:10.1177/20592043241234758 (same authors, different title) is an extended work, not its version of record. Open for numbers (publisher bot check)	https://api.openalex.org/works/doi:10.1177/20592043241234758	2026-12-22
+arxiv:2103.03098	venue	counted: OpenAlex has only arXiv and HAL; MLSys 2021 rests on the PDF header. Open	https://hal.science/hal-03177159	2026-12-22
+arxiv:2511.19342	venue	counted: only a ResearchGate DOI (10.13140/rg.2.2.20134.79686); CMMR 2025 rests on the arXiv comment. Open	https://doi.org/10.13140/rg.2.2.20134.79686	2026-12-22
+arxiv:2608.12426	venue	counted: no venue record (ARR review cycle only); stays an arXiv preprint		2026-12-22
+arxiv:2611.29225	venue	counted: AAAI 2027 demonstration acceptance per arXiv comment; proceedings not out yet. Open		2026-12-22
+doi:10.1016/j.softx.2026.103158	numbers-vs-vor	SoftwareX version of record (open access) could not be fetched: doi.org leads to linkinghub.elsevier.com and ScienceDirect answered 403 (bot check, not bypassed). The 180/73/34-of-110 figures stay R1-manuscript figures, as the technical report already says. Open	https://doi.org/10.1016/j.softx.2026.103158	2026-12-22
+doi:10.1109/icmew68306.2025.11152218	numbers-vs-vor	M6(GPT)3: IEEE ICMEW 2025 version needs library access; arXiv 2409.12638 is the copy read. Open	https://doi.org/10.1109/icmew68306.2025.11152218	2026-12-22
+doi:10.1109/eit68936.2026.11670372	numbers-vs-vor	IEEE eIT 2026 version (6 pages) needs library access; the ablation numbers stay cited from arXiv 2602.22450 v1, as bibliography.bib already says. Open	https://doi.org/10.1109/eit68936.2026.11670372	2026-12-22
+aaai:aaai88-009	lookup-21	found by title-exact: W2166996723 (no DOI), first author Thomas L. Dean, OpenAlex date 1988-08-21, is_retracted False; register: Thomas Dean; Mark Boddy 1988	https://api.openalex.org/works/W2166996723	2026-12-22
+acl:2026.nlp4musa-1.5	lookup-21	found by title-exact: W7140073867 (https://doi.org/10.18653/v1/2026.nlp4musa-1.5), first author Deepak Kumar, OpenAlex date 2026-01-01, is_retracted False; register: Deepak Kumar; Emmanouil Karystinaios; Ge 2026	https://api.openalex.org/works/W7140073867	2026-12-22
+arxiv:2611.21809	lookup-21	found by title-exact: W7236867966 (no DOI), first author João Carlos Santana Silveira, OpenAlex date 2026-11-16, is_retracted False; register: Joao Carlos Santana Silveira; Caio Von R 2026	https://api.openalex.org/works/W7236867966	2026-12-22
+isbn:0-201-10715-5	lookup-21	not found by title in OpenAlex; see the identity row		2026-12-22
+ismir:2007-341	lookup-21	found by title-exact: W2400969690 (https://doi.org/10.5281/zenodo.1415667), first author Arthur Flexer, OpenAlex date 2007-09-23, is_retracted False; register: Arthur Flexer 2007	https://api.openalex.org/works/W2400969690	2026-12-22
+paper x7 (repository experiment, not literature)	lookup-21	not found by title in OpenAlex; see the identity row		2026-12-22
+thesis:anders2007-strasheela	lookup-21	found by title-exact: W2185401186 (no DOI), first author Torsten Anders, OpenAlex date 2007-01-01, is_retracted False; register: Torsten Anders 2007	https://api.openalex.org/works/W2185401186	2026-12-22
+url:colinraffel.com/publications/ismir2014mir_eval.pdf	lookup-21	not found by title in OpenAlex; see the identity row		2026-12-22
+url:colinraffel.com/publications/ismir2016extracting.pdf	lookup-21	found by title-exact: W2574842964 (https://doi.org/10.5281/zenodo.1418232), first author Colin Raffel, OpenAlex date 2016-08-07, is_retracted False; register: Colin Raffel; Daniel P. W. Ellis 2016	https://api.openalex.org/works/W2574842964	2026-12-22
+url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf	lookup-21	found by title-exact: W2117780839 (no DOI), first author Jim Gray, OpenAlex date 1998-07-01, is_retracted False; register: J. N. Gray; R. A. Lorie; G. R. Putzolu; 1976	https://api.openalex.org/works/W2117780839	2026-12-22
+url:hal.science/hal-01161037	lookup-21	found by title-exact: W202899842 (https://doi.org/10.5281/zenodo.849440), first author Mariella Guercio, OpenAlex date 2007-07-11, is_retracted False; register: Mariella Guercio; Jérôme Barthélemy; Ala 2007	https://api.openalex.org/works/W202899842	2026-12-22
+url:https://www.usenix.org/conference/osdi22/presentation/huang-lexiang	lookup-21	not found by title in OpenAlex; see the identity row		2026-12-22
+url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf	lookup-21	found by title-exact: W2129192849 (https://doi.org/10.5281/zenodo.1416113), first author Michael Scott Cuthbert, OpenAlex date 2010-08-09, is_retracted False; register: Michael Scott Cuthbert; Christopher Ariz 2010	https://api.openalex.org/works/W2129192849	2026-12-22
+url:ismir2018.ismir.net/doc/pdfs/148_paper.pdf	lookup-21	found by title-exact: W2903342162 (https://doi.org/10.5281/zenodo.1492338), first author Andrew McLeod, OpenAlex date 2018-09-23, is_retracted False; register: Andrew McLeod; Mark Steedman 2018	https://api.openalex.org/works/W2903342162	2026-12-22
+url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	lookup-21	found by title-exact: W2153649450 (no DOI), first author Jim Gray, OpenAlex date 1988-06-01, is_retracted False; register: Jim Gray 1981	https://api.openalex.org/works/W2153649450	2026-12-22
+url:music-encoding.org/conference/abstracts/abstracts_mec2019/the%20effects%20of%20translation%20between%20the%20humdrum%20%20lilypond%20%20mei%20%20and%20musicxml.pdf	lookup-21	not found by title in OpenAlex; see the identity row		2026-12-22
+url:usenix.org/conference/atc20/presentation/rebello	lookup-21	key changed since 2026-12-05 (the work is now held under its DOI and looked up by DOI; see its retraction row)		2026-12-22
+url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai	lookup-21	found by title-exact: W1423003888 (no DOI), first author Mai Zheng, OpenAlex date 2014-10-06, is_retracted False; register: Mai Zheng; Joseph Tucek; Dachuan Huang; 2014	https://api.openalex.org/works/W1423003888	2026-12-22
+url:usenix.org/legacy/event/atc11/tech/final_files/guoengler.pdf	lookup-21	found by title-exact: W1229457308 (no DOI), first author Philip J. Guo, OpenAlex date 2011-06-15, is_retracted False; register: Philip J. Guo; Dawson Engler 2011	https://api.openalex.org/works/W1229457308	2026-12-22
+url:zenodo.org/records/924191	lookup-21	not found by title in OpenAlex; see the identity row		2026-12-22
+zenodo:1415721	lookup-21	found by title-exact: W1608523847 (https://doi.org/10.5281/zenodo.1415721), first author Youngmoo Edmund Kim, OpenAlex date 2006-10-08, is_retracted False; register: Youngmoo E. Kim; Donald S. Williamson; S 2006	https://api.openalex.org/works/W1608523847	2026-12-22
+aaai:aaai88-009	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2166996723	2026-12-22
+acl:2026.nlp4musa-1.5	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7140073867	2026-12-22
+arxiv:1306.1461	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3102568015	2026-12-22
+arxiv:1403.5607	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W1701825639	2026-12-22
+arxiv:1504.04909	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W758372786	2026-12-22
+arxiv:1511.01844	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2099057450	2026-12-22
+arxiv:1611.02796	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2591984255	2026-12-22
+arxiv:1612.01010	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2560316200	2026-12-22
+arxiv:1612.04742	retraction-gap23	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2579406683	2026-12-22
+arxiv:1707.05589	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2739255396	2026-12-22
+arxiv:1809.04281	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4300936792	2026-12-22
+arxiv:1810.02904	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2895482461	2026-12-22
+arxiv:1810.10002	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2883116200	2026-12-22
+arxiv:1811.02549	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2900260828	2026-12-22
+arxiv:1904.09751	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2938704169	2026-12-22
+arxiv:1905.06118	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2946521317	2026-12-22
+arxiv:1907.01164	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2991421901	2026-12-22
+arxiv:1907.05208	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2962046549	2026-12-22
+arxiv:1909.06674	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2970043916	2026-12-22
+arxiv:2002.06305	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3005700362	2026-12-22
+arxiv:2007.15474	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3045523713	2026-12-22
+arxiv:2008.01046	retraction-gap23	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3047010584	2026-12-22
+arxiv:2008.01951	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3047386385	2026-12-22
+arxiv:2010.05388	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4287643030	2026-12-22
+arxiv:2010.06230	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3093153364	2026-12-22
+arxiv:2010.07518	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3093276169	2026-12-22
+arxiv:2010.12325	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3093983963	2026-12-22
+arxiv:2011.06801	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3099378280	2026-12-22
+arxiv:2103.03098	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3135261467	2026-12-22
+arxiv:2105.05241	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3191483612	2026-12-22
+arxiv:2107.09889	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4387968647	2026-12-22
+arxiv:2108.05064	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4394640856	2026-12-22
+arxiv:2108.13264	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3197485521	2026-12-22
+arxiv:2201.03544	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4226251505	2026-12-22
+arxiv:2201.10936	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4221148975	2026-12-22
+arxiv:2201.11227	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4226242393	2026-12-22
+arxiv:2206.01071	retraction	OpenAlex is_retracted False; Crossref: no update notice (DOI not in Crossref)	https://api.openalex.org/works/W4281647609	2026-12-22
+arxiv:2206.05802	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4282968607	2026-12-22
+arxiv:2207.06983	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4372259826	2026-12-22
+arxiv:2208.14345	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4293998390	2026-12-22
+arxiv:2209.00182	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4294534055	2026-12-22
+arxiv:2209.00291	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4294530677	2026-12-22
+arxiv:2210.02829	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4303647705	2026-12-22
+arxiv:2210.03629	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4304195432	2026-12-22
+arxiv:2210.06007	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4306177919	2026-12-22
+arxiv:2210.10349	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7133227705	2026-12-22
+arxiv:2210.10760	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4307001524	2026-12-22
+arxiv:2211.09110	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4378189609	2026-12-22
+arxiv:2302.00093	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4319049323	2026-12-22
+arxiv:2302.04761	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7133214447	2026-12-22
+arxiv:2303.11366	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7133222210	2026-12-22
+arxiv:2303.17651	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7133236450	2026-12-22
+arxiv:2304.05128	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4365205411	2026-12-22
+arxiv:2304.08953	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4366459490	2026-12-22
+arxiv:2305.05176	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4376122773	2026-12-22
+arxiv:2305.11738	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4377372007	2026-12-22
+arxiv:2305.14325	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4378509427	2026-12-22
+arxiv:2305.15771	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7133237860	2026-12-22
+arxiv:2305.19234	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7133240551	2026-12-22
+arxiv:2306.00110	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4379251846	2026-12-22
+arxiv:2306.09896	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4381252103	2026-12-22
+arxiv:2306.10548	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7133238265	2026-12-22
+arxiv:2307.03544	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4383860600	2026-12-22
+arxiv:2308.00352	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4385963839	2026-12-22
+arxiv:2308.03688	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4385682136	2026-12-22
+arxiv:2309.10691	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4386908092	2026-12-22
+arxiv:2310.01798	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4387355948	2026-12-22
+arxiv:2310.06770	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4387561453	2026-12-22
+arxiv:2310.07298	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W6928808459	2026-12-22
+arxiv:2310.08118	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4387635374	2026-12-22
+arxiv:2310.08497	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4387635857	2026-12-22
+arxiv:2310.11324	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4387799916	2026-12-22
+arxiv:2310.11954	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4389523849	2026-12-22
+arxiv:2310.13032	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4387891162	2026-12-22
+arxiv:2311.17371	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4389217455	2026-12-22
+arxiv:2312.06646	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4389707967	2026-12-22
+arxiv:2312.13463	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4399213603	2026-12-22
+arxiv:2401.00588	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4390529219	2026-12-22
+arxiv:2401.01879	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4390602519	2026-12-22
+arxiv:2402.01030	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4391555701	2026-12-22
+arxiv:2402.04229	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4391632167	2026-12-22
+arxiv:2402.07530	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W4391740237	2026-12-22
+arxiv:2402.08115	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4391833261	2026-12-22
+arxiv:2402.17785	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4392342200	2026-12-22
+arxiv:2402.18158	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4392340571	2026-12-22
+arxiv:2404.03602	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4394007697	2026-12-22
+arxiv:2404.06393	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4394774588	2026-12-22
+arxiv:2404.12590	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4395022135	2026-12-22
+arxiv:2404.13076	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4415797148	2026-12-22
+arxiv:2404.14618	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4395443209	2026-12-22
+arxiv:2404.16969	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4408345573	2026-12-22
+arxiv:2405.00492	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4396624257	2026-12-22
+arxiv:2405.01480	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4396653810	2026-12-22
+arxiv:2405.09901	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4397028279	2026-12-22
+arxiv:2405.14782	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4398879428	2026-12-22
+arxiv:2405.15793	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W7103754783	2026-12-22
+arxiv:2405.20625	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4399317195	2026-12-22
+arxiv:2406.03460	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4402111353	2026-12-22
+arxiv:2406.10229	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4399759481	2026-12-22
+arxiv:2406.10429	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4399794198	2026-12-22
+arxiv:2406.12045	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4399836817	2026-12-22
+arxiv:2407.00215	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4400267192	2026-12-22
+arxiv:2407.01502	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4400337927	2026-12-22
+arxiv:2407.04549	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4400434891	2026-12-22
+arxiv:2407.10462	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4415445931	2026-12-22
+arxiv:2407.11438	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4403754301	2026-12-22
+arxiv:2407.14364	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4402856492	2026-12-22
+arxiv:2407.21531	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4401306660	2026-12-22
+arxiv:2407.21787	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4402733601	2026-12-22
+arxiv:2408.03314	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4406492615	2026-12-22
+arxiv:2408.04667	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7138462561	2026-12-22
+arxiv:2409.03055	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4403589915	2026-12-22
+arxiv:2410.06084	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4403344572	2026-12-22
+arxiv:2410.06992	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4403363594	2026-12-22
+arxiv:2410.08105	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4403365335	2026-12-22
+arxiv:2410.19385	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4404311627	2026-12-22
+arxiv:2410.20247	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4404313858	2026-12-22
+arxiv:2411.00081	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4404344627	2026-12-22
+arxiv:2411.15997	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4404987014	2026-12-22
+arxiv:2411.17501	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4405031983	2026-12-22
+arxiv:2412.07948	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4405300913	2026-12-22
+arxiv:2412.21187	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4405957960	2026-12-22
+arxiv:2501.10868	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4406733450	2026-12-22
+arxiv:2502.02542	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4407186872	2026-12-22
+arxiv:2502.05227	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4407368669	2026-12-22
+arxiv:2502.07776	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4407425893	2026-12-22
+arxiv:2502.08788	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4407571050	2026-12-22
+arxiv:2502.11028	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4407690020	2026-12-22
+arxiv:2503.04697	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416365805	2026-12-22
+arxiv:2503.06346	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W6947885727	2026-12-22
+arxiv:2503.16669	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4417150325	2026-12-22
+arxiv:2503.18813	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W6891874193	2026-12-22
+arxiv:2503.21878	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416526658	2026-12-22
+arxiv:2504.04715	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416117489	2026-12-22
+arxiv:2504.08865	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W6910750859	2026-12-22
+arxiv:2504.11703	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416541023	2026-12-22
+arxiv:2504.16839	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4415067291	2026-12-22
+arxiv:2505.00212	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W6948524426	2026-12-22
+arxiv:2505.08203	retraction	OpenAlex: no record matched		2026-12-22
+arxiv:2505.18286	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4414581125	2026-12-22
+arxiv:2505.20979	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4415036566	2026-12-22
+arxiv:2506.14723	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4415312651	2026-12-22
+arxiv:2506.19085	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4408345698	2026-12-22
+arxiv:2506.23094	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416510452	2026-12-22
+arxiv:2507.01022	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4417174912	2026-12-22
+arxiv:2507.02076	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W6891926766	2026-12-22
+arxiv:2508.17536	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7196961442	2026-12-22
+arxiv:2509.00051	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416681998	2026-12-22
+arxiv:2509.00132	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416681942	2026-12-22
+arxiv:2509.03312	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416716969	2026-12-22
+arxiv:2509.05666	retraction-gap23	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4414763761	2026-12-22
+arxiv:2509.11183	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4415087895	2026-12-22
+arxiv:2509.13658	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416254766	2026-12-22
+arxiv:2509.16662	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4415251942	2026-12-22
+arxiv:2510.05881	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4414979718	2026-12-22
+arxiv:2510.08062	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416401403	2026-12-22
+arxiv:2510.11977	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4415257516	2026-12-22
+arxiv:2510.12487	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4415270561	2026-12-22
+arxiv:2510.18893	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416245600	2026-12-22
+arxiv:2510.20270	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416245187	2026-12-22
+arxiv:2510.25506	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7105974136	2026-12-22
+arxiv:2510.27275	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4415917294	2026-12-22
+arxiv:2511.05502	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7105244203	2026-12-22
+arxiv:2511.07268	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416159176	2026-12-22
+arxiv:2511.07585	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416188991	2026-12-22
+arxiv:2511.08755	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416235016	2026-12-22
+arxiv:2511.17006	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416595443	2026-12-22
+arxiv:2511.17879	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416815079	2026-12-22
+arxiv:2511.19342	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7103893863	2026-12-22
+arxiv:2512.00651	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W4416953459	2026-12-22
+arxiv:2512.03289	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4417026697	2026-12-22
+arxiv:2512.08296	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7114795442	2026-12-22
+arxiv:2512.11348	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4417462369	2026-12-22
+arxiv:2512.14629	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4417474200	2026-12-22
+arxiv:2512.16959	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7126208952	2026-12-22
+arxiv:2601.06007	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7123254368	2026-12-22
+arxiv:2601.06118	retraction-gap23	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7123666280	2026-12-22
+arxiv:2601.12307	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7125201773	2026-12-22
+arxiv:2601.13295	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7125231248	2026-12-22
+arxiv:2601.21260	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7126177688	2026-12-22
+arxiv:2603.00356	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7133360387	2026-12-22
+arxiv:2603.01101	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7133307870	2026-12-22
+arxiv:2603.04474	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7134087660	2026-12-22
+arxiv:2603.22677	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7140290433	2026-12-22
+arxiv:2603.26983	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7166518047	2026-12-22
+arxiv:2604.02460	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7150848504	2026-12-22
+arxiv:2604.05164	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7151810064	2026-12-22
+arxiv:2604.05343	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7166889606	2026-12-22
+arxiv:2604.07931	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7153279935	2026-12-22
+arxiv:2604.12064	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7154474825	2026-12-22
+arxiv:2604.15597	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7154980156	2026-12-22
+arxiv:2604.17338	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7155048949	2026-12-22
+arxiv:2604.18489	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7155094059	2026-12-22
+arxiv:2604.19532	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7155158103	2026-12-22
+arxiv:2604.24890	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7164015742	2026-12-22
+arxiv:2604.25737	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7157549293	2026-12-22
+arxiv:2605.12270	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7161014293	2026-12-22
+arxiv:2605.13431	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7161119968	2026-12-22
+arxiv:2605.29931	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7162815270	2026-12-22
+arxiv:2606.09780	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7164029129	2026-12-22
+arxiv:2606.09863	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7164201941	2026-12-22
+arxiv:2606.10173	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7164154684	2026-12-22
+arxiv:2606.14574	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7164837075	2026-12-22
+arxiv:2606.15376	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7164896787	2026-12-22
+arxiv:2606.17182	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7165002405	2026-12-22
+arxiv:2606.20536	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7165397863	2026-12-22
+arxiv:2606.22708	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7165612162	2026-12-22
+arxiv:2607.01849	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7167281211	2026-12-22
+arxiv:2607.01953	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7167279388	2026-12-22
+arxiv:2607.05316	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7167622760	2026-12-22
+arxiv:2607.08981	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7168178510	2026-12-22
+arxiv:2607.11334	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7168327706	2026-12-22
+arxiv:2607.13903	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7168773872	2026-12-22
+arxiv:2607.18261	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7170064029	2026-12-22
+arxiv:2607.24873	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7171706727	2026-12-22
+arxiv:2608.02645	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7172533695	2026-12-22
+arxiv:2608.12426	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7203474385	2026-12-22
+arxiv:2608.21678	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7204174426	2026-12-22
+arxiv:2608.23623	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7204230136	2026-12-22
+arxiv:2608.25920	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7204456034	2026-12-22
+arxiv:2608.30694	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7204946886	2026-12-22
+arxiv:2609.04217	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7211870663	2026-12-22
+arxiv:2609.05779	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7212025276	2026-12-22
+arxiv:2609.08589	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7212072227	2026-12-22
+arxiv:2609.18112	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7213496086	2026-12-22
+arxiv:2609.20812	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7213577503	2026-12-22
+arxiv:2609.23665	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7214058364	2026-12-22
+arxiv:2609.23742	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7214032064	2026-12-22
+arxiv:2609.28150	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7214178239	2026-12-22
+arxiv:2609.28585	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7214298595	2026-12-22
+arxiv:2609.29095	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7214317934	2026-12-22
+arxiv:2609.32788	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7214808661	2026-12-22
+arxiv:2609.34313	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7214774476	2026-12-22
+arxiv:2609.34994	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7214754139	2026-12-22
+arxiv:2609.35677	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7214720625	2026-12-22
+arxiv:2609.38257	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7215035846	2026-12-22
+arxiv:2609.38699	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7216595965	2026-12-22
+arxiv:2609.40126	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7215052942	2026-12-22
+arxiv:2610.02837	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7220388238	2026-12-22
+arxiv:2610.03589	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7220401283	2026-12-22
+arxiv:2610.06481	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7220709587	2026-12-22
+arxiv:2610.07261	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7220969396	2026-12-22
+arxiv:2610.09075	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7220928287	2026-12-22
+arxiv:2610.15884	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7221791355	2026-12-22
+arxiv:2610.19525	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7222057064	2026-12-22
+arxiv:2610.25768	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7223026404	2026-12-22
+arxiv:2610.29060	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7223223879	2026-12-22
+arxiv:2610.33434	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7223984953	2026-12-22
+arxiv:2610.33949	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7223812092	2026-12-22
+arxiv:2610.34477	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7223826499	2026-12-22
+arxiv:2610.36715	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7224108808	2026-12-22
+arxiv:2610.41045	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7225114540	2026-12-22
+arxiv:2611.01047	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7225194237	2026-12-22
+arxiv:2611.10063	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7225711960	2026-12-22
+arxiv:2611.10395	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7225712241	2026-12-22
+arxiv:2611.14634	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7226028398	2026-12-22
+arxiv:2611.21538	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7235414597	2026-12-22
+arxiv:2611.21809	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7236867966	2026-12-22
+arxiv:2611.23283	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7236709447	2026-12-22
+arxiv:2611.23307	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7236686456	2026-12-22
+arxiv:2611.23353	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7233992680	2026-12-22
+arxiv:2611.23558	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7236691069	2026-12-22
+arxiv:2611.25760	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7237244260	2026-12-22
+arxiv:2611.26172	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7237195458	2026-12-22
+arxiv:2611.29225	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7239380243	2026-12-22
+arxiv:2611.29283	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7239354358	2026-12-22
+arxiv:2611.33398	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7240086965	2026-12-22
+arxiv:2611.40161	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7241947349	2026-12-22
+arxiv:2612.00553	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7242029983	2026-12-22
+arxiv:2612.02313	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7242301453	2026-12-22
+doi:10.1002/cpe.3035	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2146054955	2026-12-22
+doi:10.1002/cpe.6544	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3090519803	2026-12-22
+doi:10.1002/poi3.70041	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7154972796	2026-12-22
+doi:10.1007/978-3-030-58595-2_41	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3011927872	2026-12-22
+doi:10.1007/978-3-031-03789-4_12	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4225759400	2026-12-22
+doi:10.1007/978-3-031-03789-4_22	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4225570023	2026-12-22
+doi:10.1007/978-3-031-34732-0_24	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4383900931	2026-12-22
+doi:10.1007/978-3-031-37703-7_18	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4384521943	2026-12-22
+doi:10.1007/978-3-031-56992-0_3	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4395093993	2026-12-22
+doi:10.1007/978-3-031-70552-6_4	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4402423721	2026-12-22
+doi:10.1007/978-3-031-90167-6_1	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4409637102	2026-12-22
+doi:10.1007/978-3-032-37682-4_29	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7220474426	2026-12-22
+doi:10.1007/978-3-642-55415-5_38	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2155404021	2026-12-22
+doi:10.1007/s00146-025-02601-6	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4414259901	2026-12-22
+doi:10.1007/s00521-018-3708-6	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2889880375	2026-12-22
+doi:10.1007/s00521-018-3758-9	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2885835225	2026-12-22
+doi:10.1007/s00521-018-3849-7	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2898827701	2026-12-22
+doi:10.1007/s00521-018-3868-4	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2901638613	2026-12-22
+doi:10.1007/s10032-024-00485-8	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4400957610	2026-12-22
+doi:10.1007/s10618-022-00835-2	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4280630572	2026-12-22
+doi:10.1007/s10664-021-09961-9	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3160344069	2026-12-22
+doi:10.1007/s10664-022-10117-6	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4220763157	2026-12-22
+doi:10.1007/s10664-024-10530-z	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4401140659	2026-12-22
+doi:10.1007/s10710-017-9307-y	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2621854987	2026-12-22
+doi:10.1007/s10723-006-9055-3	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2093427535	2026-12-22
+doi:10.1007/s10844-013-0249-4	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W1988273857	2026-12-22
+doi:10.1007/s10994-023-06309-w	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4328052330	2026-12-22
+doi:10.1007/s11023-007-9066-2	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2170238612	2026-12-22
+doi:10.1007/s11047-018-9685-y	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2807637204	2026-12-22
+doi:10.1007/s11081-023-09839-3	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4386579208	2026-12-22
+doi:10.1007/s11257-019-09237-4	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2945438668	2026-12-22
+doi:10.1007/s13735-019-00169-8	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2927093386	2026-12-22
+doi:10.1007/s42979-022-01220-y	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4283077020	2026-12-22
+doi:10.1016/j.cor.2022.105857	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4280585670	2026-12-22
+doi:10.1016/j.eswa.2013.05.071	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W1982673570	2026-12-22
+doi:10.1016/j.patter.2023.100804	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4385576721	2026-12-22
+doi:10.1016/j.softx.2026.103158	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7224076700	2026-12-22
+doi:10.1017/s0890060414000687	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W1968754505	2026-12-22
+doi:10.1017/s1355771806001543	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2168280064	2026-12-22
+doi:10.1023/a:1009897225381	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2153628411	2026-12-22
+doi:10.1038/s41597-022-01143-6	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3137174954	2026-12-22
+doi:10.1038/s41597-022-01710-x	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4306173528	2026-12-22
+doi:10.1038/s41597-025-04976-z	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4409781970	2026-12-22
+doi:10.1038/s41598-019-55981-3	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2997488645	2026-12-22
+doi:10.1038/s41598-021-82629-y	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3128059078	2026-12-22
+doi:10.1038/s41598-024-70027-z	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4401632680	2026-12-22
+doi:10.1038/s41598-025-16404-8	retraction	OpenAlex is_retracted False; Crossref notices: correction 10.1038/s41598-026-56064-w	https://api.openalex.org/works/W4413769233	2026-12-22
+doi:10.1038/s41598-025-27846-5	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4417465107	2026-12-22
+doi:10.1038/s41598-026-46750-0	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7154318936	2026-12-22
+doi:10.1038/s42005-022-00995-z	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4302362833	2026-12-22
+doi:10.1038/s42256-024-00857-z	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4399893156	2026-12-22
+doi:10.1038/s42256-024-00878-8	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4402057292	2026-12-22
+doi:10.1038/s43856-023-00356-z	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4387407668	2026-12-22
+doi:10.1073/pnas.2304862120	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4383753176	2026-12-22
+doi:10.1080/09298215.2017.1367010	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2751829044	2026-12-22
+doi:10.1080/09298215.2021.1873392	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3124507227	2026-12-22
+doi:10.1080/09298215.2024.2423610	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4404173950	2026-12-22
+doi:10.1093/gigascience/giad113	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4390739569	2026-12-22
+doi:10.1098/rstb.2020.0331	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3192385750	2026-12-22
+doi:10.1109/access.2021.3065831	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3137883189	2026-12-22
+doi:10.1109/access.2025.3554648	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4408859749	2026-12-22
+doi:10.1109/access.2026.3751322	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7225621952	2026-12-22
+doi:10.1109/ase63991.2025.00137	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7125984020	2026-12-22
+doi:10.1109/eit68936.2026.11670372	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7131819846	2026-12-22
+doi:10.1109/esem.2019.8870173	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2957211096	2026-12-22
+doi:10.1109/hpca68181.2026.11408569	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7133534962	2026-12-22
+doi:10.1109/icassp43922.2022.9747802	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3207149528	2026-12-22
+doi:10.1109/icassp48485.2024.10446663	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4392902957	2026-12-22
+doi:10.1109/icassp49357.2023.10095098	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4372260493	2026-12-22
+doi:10.1109/icassp49357.2023.10096398	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4372270196	2026-12-22
+doi:10.1109/icassp49660.2025.10890217	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4408354053	2026-12-22
+doi:10.1109/icassp55912.2026.11463289	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4415332383	2026-12-22
+doi:10.1109/icmew68306.2025.11152218	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4414140891	2026-12-22
+doi:10.1109/icra57147.2024.10610676	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4401415431	2026-12-22
+doi:10.1109/icra57147.2024.10610855	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4401416363	2026-12-22
+doi:10.1109/icse.2013.6606619	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2297048691	2026-12-22
+doi:10.1109/icse55347.2025.00238	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4411552880	2026-12-22
+doi:10.1109/icst.2019.00020	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2905489084	2026-12-22
+doi:10.1109/ijcnn.2019.8851988	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2977423666	2026-12-22
+doi:10.1109/mmrp.2019.00022	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2901139351	2026-12-22
+doi:10.1109/ms.2021.3073045	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3155859537	2026-12-22
+doi:10.1109/msr66628.2025.00115	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4406884784	2026-12-22
+doi:10.1109/proc.1975.9939	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2095881341	2026-12-22
+doi:10.1109/satml68715.2026.00065	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4417173002	2026-12-22
+doi:10.1109/taffc.2017.2737984	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2744457411	2026-12-22
+doi:10.1109/taslp.2022.3178203	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4285169270	2026-12-22
+doi:10.1109/taslp.2023.3270726	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4377719641	2026-12-22
+doi:10.1109/tmm.2022.3161851	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3213549365	2026-12-22
+doi:10.1109/tse.2008.88	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2293598903	2026-12-22
+doi:10.1109/tse.2013.28	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W1996993752	2026-12-22
+doi:10.1109/waspaa.2019.8937261	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2966220025	2026-12-22
+doi:10.1126/sciadv.abd1705	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3160678577	2026-12-22
+doi:10.1136/bmj.b2393	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2065974896	2026-12-22
+doi:10.1140/epjds/s13688-023-00377-7	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4319879122	2026-12-22
+doi:10.1140/epjds/s13688-025-00531-3	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4408627555	2026-12-22
+doi:10.1145/1084805.1084812	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W1994326726	2026-12-22
+doi:10.1145/1353445.1353446	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2130084210	2026-12-22
+doi:10.1145/1411204.1411257	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4253929418	2026-12-22
+doi:10.1145/192844.193011	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W1964641564	2026-12-22
+doi:10.1145/2080.357392	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2106035061	2026-12-22
+doi:10.1145/2168836.2168853	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2080345113	2026-12-22
+doi:10.1145/223784.223785	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2117917070	2026-12-22
+doi:10.1145/2429069.2429100	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2114707853	2026-12-22
+doi:10.1145/2517349.2522726	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2009404871	2026-12-22
+doi:10.1145/2723872.2723882	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W1574680346	2026-12-22
+doi:10.1145/2815400.2815402	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2073742357	2026-12-22
+doi:10.1145/289.291	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2010042648	2026-12-22
+doi:10.1145/2976749.2978363	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2510134782	2026-12-22
+doi:10.1145/3035918.3064037	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2613747361	2026-12-22
+doi:10.1145/3108242	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2758804652	2026-12-22
+doi:10.1145/319566.319567	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2133386065	2026-12-22
+doi:10.1145/32204.32220	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2102333161	2026-12-22
+doi:10.1145/3273024.3273027	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2912914588	2026-12-22
+doi:10.1145/3276535	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2898097209	2026-12-22
+doi:10.1145/3298689.3347058	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2957191877	2026-12-22
+doi:10.1145/3313831.3376739	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3031000691	2026-12-22
+doi:10.1145/3321707.3321796	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2901187833	2026-12-22
+doi:10.1145/3351095.3372873	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3001807593	2026-12-22
+doi:10.1145/3358664.3358671	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2983390797	2026-12-22
+doi:10.1145/3359591.3359737	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2979846168	2026-12-22
+doi:10.1145/3394171.3413671	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3092879656	2026-12-22
+doi:10.1145/3394171.3413721	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3092850823	2026-12-22
+doi:10.1145/3450338	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3171277139	2026-12-22
+doi:10.1145/3458723	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2795038878	2026-12-22
+doi:10.1145/3491102.3517582	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3203321135	2026-12-22
+doi:10.1145/3510003.3510163	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4220914596	2026-12-22
+doi:10.1145/3514233	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4221016682	2026-12-22
+doi:10.1145/3531146.3533116	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4223563577	2026-12-22
+doi:10.1145/3546944	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4283831104	2026-12-22
+doi:10.1145/3555756	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4308764899	2026-12-22
+doi:10.1145/3605764.3623985	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4388886073	2026-12-22
+doi:10.1145/3613904.3642385	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4396832466	2026-12-22
+doi:10.1145/3613904.3642495	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4396832255	2026-12-22
+doi:10.1145/3635636.3656195	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4399917737	2026-12-22
+doi:10.1145/3643757	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4400582844	2026-12-22
+doi:10.1145/3654777.3676450	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4403334020	2026-12-22
+doi:10.1145/3672456	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4399601909	2026-12-22
+doi:10.1145/3672459	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4399557965	2026-12-22
+doi:10.1145/3672554	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4399743538	2026-12-22
+doi:10.1145/3676151.3719372	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4410049399	2026-12-22
+doi:10.1145/3689728	retraction-gap23	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4402954209	2026-12-22
+doi:10.1145/3697010	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4402860127	2026-12-22
+doi:10.1145/3706598.3713581	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4409736285	2026-12-22
+doi:10.1145/3706598.3713701	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4409870977	2026-12-22
+doi:10.1145/3715275.3732195	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4411549886	2026-12-22
+doi:10.1145/3729274	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4411267925	2026-12-22
+doi:10.1145/3730567.3732912	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4415222863	2026-12-22
+doi:10.1145/3731120.3744592	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4412673546	2026-12-22
+doi:10.1145/3767308.3835589	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7168285269	2026-12-22
+doi:10.1145/3769106	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4414437029	2026-12-22
+doi:10.1145/3772318.3791054	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7128728122	2026-12-22
+doi:10.1145/3776739	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4416229447	2026-12-22
+doi:10.1145/3777912.3839823	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7211989406	2026-12-22
+doi:10.1145/3788097	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7140879077	2026-12-22
+doi:10.1145/3805712.3809923	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7168347507	2026-12-22
+doi:10.1145/3830418.3843901	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7125770334	2026-12-22
+doi:10.1145/3830435.3830954	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7168429309	2026-12-22
+doi:10.1145/3830454.3846660	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7165658646	2026-12-22
+doi:10.1145/3839592.3839710	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7220853014	2026-12-22
+doi:10.1145/3842650.3843171	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7214086012	2026-12-22
+doi:10.1145/568513.568515	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W1991893750	2026-12-22
+doi:10.1145/568522.568525	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2100970777	2026-12-22
+doi:10.1145/67544.66963	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4236824789	2026-12-22
+doi:10.1162/99608f92.5317da47	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4392681182	2026-12-22
+doi:10.1162/coli_a_00153	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2147528976	2026-12-22
+doi:10.1162/comj_a_00147	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W1987466178	2026-12-22
+doi:10.1162/comj_a_00359	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2275530639	2026-12-22
+doi:10.1162/tacl_a_00681	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4401208776	2026-12-22
+doi:10.1162/tacl_a_00713	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4404131920	2026-12-22
+doi:10.1177/17456916211072525	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4283008976	2026-12-22
+doi:10.1177/1948550612455931	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2143953012	2026-12-22
+doi:10.1177/1948550617697177	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2610765860	2026-12-22
+doi:10.1177/2050312118822912	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2909282283	2026-12-22
+doi:10.1371/journal.pone.0074692	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2094639192	2026-12-22
+doi:10.1371/journal.pone.0316963	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4412002690	2026-12-22
+doi:10.1371/journal.pone.0323964	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4411055731	2026-12-22
+doi:10.14722/ndss.2025.241131	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4408749928	2026-12-22
+doi:10.14778/2735508.2735509	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2209943643	2026-12-22
+doi:10.14778/2947618.2947619	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2395358760	2026-12-22
+doi:10.14778/3115404.3115417	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2605067812	2026-12-22
+doi:10.14778/3681954.3681980	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4402041843	2026-12-22
+doi:10.1525/mp.2014.31.5.397	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2028427866	2026-12-22
+doi:10.1525/mp.2021.38.5.473	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3172223392	2026-12-22
+doi:10.1561/2200000044	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2138779671	2026-12-22
+doi:10.1609/aaai.v32i1.11312	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2772474126	2026-12-22
+doi:10.1609/aaai.v32i1.11503	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2788572835	2026-12-22
+doi:10.1609/aaai.v32i1.11694	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2754517384	2026-12-22
+doi:10.1609/aaai.v39i2.32138	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4409346471	2026-12-22
+doi:10.1609/aaai.v39i22.34516	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4409362600	2026-12-22
+doi:10.1609/aaai.v40i45.41225	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4416716529	2026-12-22
+doi:10.1609/aaaiss.v7i1.36899	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7106483558	2026-12-22
+doi:10.1609/aies.v8i1.36528	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4415230193	2026-12-22
+doi:10.1609/aies.v8i3.36735	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4415195234	2026-12-22
+doi:10.1609/aies.v9i3.43269	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4405095107	2026-12-22
+doi:10.1609/aimag.v17i3.1232	retraction	OpenAlex is_retracted False; Crossref: no update notice (DOI not in Crossref)	https://api.openalex.org/works/W2163316275	2026-12-22
+doi:10.1613/jair.3908	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2103498773	2026-12-22
+doi:10.17613/qs67n-sf047	retraction	OpenAlex is_retracted False; Crossref: no update notice (DOI not in Crossref)	https://api.openalex.org/works/W6887898966	2026-12-22
+doi:10.17615/fhkk-dv90	retraction	OpenAlex is_retracted False; Crossref: no update notice (DOI not in Crossref)	https://api.openalex.org/works/W2955298743	2026-12-22
+doi:10.18653/2026.aacl-short.22	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7225608955	2026-12-22
+doi:10.18653/2026.emnlp-main.2092	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7208780365	2026-12-22
+doi:10.18653/2026.emnlp-main.2337	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4415056891	2026-12-22
+doi:10.18653/2026.emnlp-main.925	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7123625959	2026-12-22
+doi:10.18653/2026.findings-emnlp.1963	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7162761146	2026-12-22
+doi:10.18653/2026.findings-emnlp.363	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4415020634	2026-12-22
+doi:10.18653/v1/2021.eacl-main.25	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3015962271	2026-12-22
+doi:10.18653/v1/2021.emnlp-main.779	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3200285169	2026-12-22
+doi:10.18653/v1/2022.emnlp-main.815	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4385573857	2026-12-22
+doi:10.18653/v1/2023.acl-long.910	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4385570481	2026-12-22
+doi:10.18653/v1/2023.emnlp-main.614	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4389519066	2026-12-22
+doi:10.18653/v1/2023.emnlp-main.985	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4389519952	2026-12-22
+doi:10.18653/v1/2024.acl-long.269	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4402671883	2026-12-22
+doi:10.18653/v1/2024.acl-long.331	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4402672029	2026-12-22
+doi:10.18653/v1/2024.acl-long.810	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4402684050	2026-12-22
+doi:10.18653/v1/2024.acl-long.826	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4402671190	2026-12-22
+doi:10.18653/v1/2024.emnlp-industry.91	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4404783537	2026-12-22
+doi:10.18653/v1/2024.emnlp-main.637	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4404782508	2026-12-22
+doi:10.18653/v1/2024.emnlp-main.714	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4404782643	2026-12-22
+doi:10.18653/v1/2024.findings-acl.373	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4402670276	2026-12-22
+doi:10.18653/v1/2024.findings-acl.664	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4402670152	2026-12-22
+doi:10.18653/v1/2024.findings-acl.826	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4402670356	2026-12-22
+doi:10.18653/v1/2024.findings-emnlp.888	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4404792888	2026-12-22
+doi:10.18653/v1/2024.findings-emnlp.94	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4404783495	2026-12-22
+doi:10.18653/v1/2024.naacl-long.15	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4401042992	2026-12-22
+doi:10.18653/v1/2024.naacl-long.459	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4401043564	2026-12-22
+doi:10.18653/v1/2024.trustnlp-1.13	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4401042415	2026-12-22
+doi:10.18653/v1/2025.acl-long.1227	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4412889952	2026-12-22
+doi:10.18653/v1/2025.findings-acl.1274	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4412944599	2026-12-22
+doi:10.18653/v1/2025.findings-acl.1343	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4412944535	2026-12-22
+doi:10.18653/v1/2025.findings-emnlp.775	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4416034032	2026-12-22
+doi:10.18653/v1/2025.findings-naacl.282	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4411120158	2026-12-22
+doi:10.18653/v1/2025.findings-naacl.395	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4411119880	2026-12-22
+doi:10.18653/v1/2025.naacl-long.173	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4411119458	2026-12-22
+doi:10.18653/v1/2026.findings-acl.1483	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7166849343	2026-12-22
+doi:10.21203/rs.3.rs-11098237/v1	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7213976253	2026-12-22
+doi:10.21203/rs.3.rs-9096283/v1	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7135181399	2026-12-22
+doi:10.21203/rs.3.rs-9776212/v1	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7162104115	2026-12-22
+doi:10.2197/ipsjjip.34.998	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7221828731	2026-12-22
+doi:10.23919/eusipco63237.2025.11226365	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4417052235	2026-12-22
+doi:10.2478/popets-2022-0033	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3204827057	2026-12-22
+doi:10.24963/ijcai.2023/640	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4385764036	2026-12-22
+doi:10.24963/ijcai.2025/1116	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4414359313	2026-12-22
+doi:10.24963/ijcai.2025/1134	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4414359717	2026-12-22
+doi:10.2514/6.2024-4401	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4391949467	2026-12-22
+doi:10.29173/iq969	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3039166951	2026-12-22
+doi:10.30535/mto.11.4.2	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4392836682	2026-12-22
+doi:10.30535/mto.17.1.8	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W1555860499	2026-12-22
+doi:10.30535/mto.22.1.3	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2314311647	2026-12-22
+doi:10.30535/mto.23.3.4	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2757114578	2026-12-22
+doi:10.30535/mto.27.2.7	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3212606899	2026-12-22
+doi:10.30535/mto.28.2.6	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4286522597	2026-12-22
+doi:10.30535/mto.28.3.6	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4392836602	2026-12-22
+doi:10.30535/mto.28.3.8	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4392836381	2026-12-22
+doi:10.31224/7995	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7203779088	2026-12-22
+doi:10.31234/osf.io/76fmq	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3160765307	2026-12-22
+doi:10.31234/osf.io/wtd8n	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3160645827	2026-12-22
+doi:10.31234/osf.io/xck3w	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4391022185	2026-12-22
+doi:10.3233/ds-210053	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4205738517	2026-12-22
+doi:10.33621/jdsr.v3i1.54	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3126156492	2026-12-22
+doi:10.3389/fdigh.2017.00020	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2765705850	2026-12-22
+doi:10.3389/fdigh.2018.00025	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2899124505	2026-12-22
+doi:10.3389/fnhum.2017.00263	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2614716978	2026-12-22
+doi:10.3389/fninf.2015.00012	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W1979051296	2026-12-22
+doi:10.3389/fninf.2017.00076	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2789816182	2026-12-22
+doi:10.3389/fnins.2017.00147	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2599913073	2026-12-22
+doi:10.3389/fnins.2018.00121	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2790828778	2026-12-22
+doi:10.3389/fpsyg.2014.01036	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2048083433	2026-12-22
+doi:10.3389/fpsyg.2016.01487	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2528520169	2026-12-22
+doi:10.3389/fpsyg.2017.00416	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2600458274	2026-12-22
+doi:10.3389/fpsyg.2017.00639	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2609421907	2026-12-22
+doi:10.3389/fpsyg.2017.00662	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2610638948	2026-12-22
+doi:10.3389/fpsyg.2017.01337	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2739226128	2026-12-22
+doi:10.3389/fpsyg.2021.694927	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3186797135	2026-12-22
+doi:10.3389/fpsyg.2023.1158172	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4379534434	2026-12-22
+doi:10.3389/fpsyg.2023.1175682	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4388702007	2026-12-22
+doi:10.3389/frai.2020.00014	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3014731244	2026-12-22
+doi:10.3389/frobt.2016.00040	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2462548332	2026-12-22
+doi:10.3389/frobt.2021.639173	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3111726204	2026-12-22
+doi:10.3390/a7010166	retraction	OpenAlex is_retracted False; Crossref notices: correction 10.3390/a7020188	https://api.openalex.org/works/W2156900292	2026-12-22
+doi:10.3758/s13423-016-1093-7	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2468584096	2026-12-22
+doi:10.3934/aci.2023003	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4313494591	2026-12-22
+doi:10.48550/arxiv.1606.05572	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2434331562	2026-12-22
+doi:10.48550/arxiv.1810.01520	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2974397365	2026-12-22
+doi:10.48550/arxiv.2005.12729	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3032398409	2026-12-22
+doi:10.48550/arxiv.2006.14651	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3037469196	2026-12-22
+doi:10.48550/arxiv.2107.07002	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3170111948	2026-12-22
+doi:10.48550/arxiv.2204.07610	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4224280420	2026-12-22
+doi:10.48550/arxiv.2211.10435	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4309591663	2026-12-22
+doi:10.48550/arxiv.2305.04587	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4388912610	2026-12-22
+doi:10.48550/arxiv.2305.12295	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4389519818	2026-12-22
+doi:10.48550/arxiv.2305.13971	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4389520385	2026-12-22
+doi:10.48550/arxiv.2310.04269	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4387686888	2026-12-22
+doi:10.48550/arxiv.2402.01817	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4391631244	2026-12-22
+doi:10.48550/arxiv.2402.14285	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4392120655	2026-12-22
+doi:10.48550/arxiv.2407.04331	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4400434698	2026-12-22
+doi:10.48550/arxiv.2409.02038	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4402955398	2026-12-22
+doi:10.48550/arxiv.2409.12917	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4403885103	2026-12-22
+doi:10.48550/arxiv.2410.00210	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4403818828	2026-12-22
+doi:10.48550/arxiv.2505.12546	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4410529474	2026-12-22
+doi:10.48550/arxiv.2506.10488	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4417351608	2026-12-22
+doi:10.48550/arxiv.2603.03305	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7133891395	2026-12-22
+doi:10.48550/arxiv.2604.27438	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7159593765	2026-12-22
+doi:10.48550/arxiv.2606.08722	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7163990266	2026-12-22
+doi:10.48550/arxiv.2606.22528	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7165669240	2026-12-22
+doi:10.48550/arxiv.2607.04697	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7167604696	2026-12-22
+doi:10.48550/arxiv.2608.03999	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7172514056	2026-12-22
+doi:10.48550/arxiv.2608.04511	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7196938750	2026-12-22
+doi:10.48550/arxiv.2608.11899	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7202345113	2026-12-22
+doi:10.48550/arxiv.2608.14588	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7203663180	2026-12-22
+doi:10.48550/arxiv.2609.00987	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7206193159	2026-12-22
+doi:10.48550/arxiv.2609.18526	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7213530856	2026-12-22
+doi:10.48550/arxiv.2610.05586	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7220688404	2026-12-22
+doi:10.48550/arxiv.2610.28655	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7223220022	2026-12-22
+doi:10.48550/arxiv.2610.38545	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7224838453	2026-12-22
+doi:10.48550/arxiv.2611.00685	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7225158654	2026-12-22
+doi:10.48550/arxiv.2611.27090	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7238743799	2026-12-22
+doi:10.52202/068431-0687	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7133230429	2026-12-22
+doi:10.52202/068431-0884	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7133242594	2026-12-22
+doi:10.52202/068431-0988	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7133224025	2026-12-22
+doi:10.52202/075280-0740	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7133241239	2026-12-22
+doi:10.52202/075280-0943	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7133198585	2026-12-22
+doi:10.52202/075280-1608	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7133205974	2026-12-22
+doi:10.52202/075280-2106	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7133252856	2026-12-22
+doi:10.52202/075280-3187	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7133219057	2026-12-22
+doi:10.52202/075280-3275	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7133228402	2026-12-22
+doi:10.52202/075280-3459	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7133188479	2026-12-22
+doi:10.52202/079017-0774	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4415798509	2026-12-22
+doi:10.52202/079017-1053	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4415797873	2026-12-22
+doi:10.52202/079017-2636	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4415796822	2026-12-22
+doi:10.52202/085713-0793	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4417298402	2026-12-22
+doi:10.52202/085713-3757	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4407422994	2026-12-22
+doi:10.52202/085713-4082	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7196981818	2026-12-22
+doi:10.52202/085713-5547	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7197047848	2026-12-22
+doi:10.52202/085713-5653	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7196924653	2026-12-22
+doi:10.5281/zenodo.10265291	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4318752072	2026-12-22
+doi:10.5281/zenodo.1415037	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W1440818220	2026-12-22
+doi:10.5281/zenodo.1415623	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W1500744329	2026-12-22
+doi:10.5281/zenodo.1416970	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2293132876	2026-12-22
+doi:10.5281/zenodo.1417105	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2769788077	2026-12-22
+doi:10.5281/zenodo.1417134	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2407295718	2026-12-22
+doi:10.5281/zenodo.1418160	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2577032903	2026-12-22
+doi:10.5281/zenodo.14877367	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4406072155	2026-12-22
+doi:10.5281/zenodo.14877425	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4396819664	2026-12-22
+doi:10.5281/zenodo.14877451	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W6930853464	2026-12-22
+doi:10.5281/zenodo.1492519	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2902052009	2026-12-22
+doi:10.5281/zenodo.23072657	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7215030391	2026-12-22
+doi:10.5281/zenodo.23117392	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7224076700	2026-12-22
+doi:10.5281/zenodo.23371574	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7221804974	2026-12-22
+doi:10.5281/zenodo.23377447	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7221786563	2026-12-22
+doi:10.5281/zenodo.23439870	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7222831899	2026-12-22
+doi:10.5281/zenodo.3527749	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2991509031	2026-12-22
+doi:10.5281/zenodo.3527852	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2989673982	2026-12-22
+doi:10.5281/zenodo.3527870	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2990861008	2026-12-22
+doi:10.5281/zenodo.40392	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W1506810019	2026-12-22
+doi:10.5281/zenodo.4245389	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3173531154	2026-12-22
+doi:10.5281/zenodo.4245421	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3184135543	2026-12-22
+doi:10.5281/zenodo.5574609	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3196954682	2026-12-22
+doi:10.5281/zenodo.7316611	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4308860650	2026-12-22
+doi:10.5281/zenodo.8329764	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4386556390	2026-12-22
+doi:10.5281/zenodo.849479	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W1498174297	2026-12-22
+doi:10.5281/zenodo.849592	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2170096380	2026-12-22
+doi:10.5281/zenodo.849860	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3144572215	2026-12-22
+doi:10.5281/zenodo.849964	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W6894144410	2026-12-22
+doi:10.5281/zenodo.851176	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2739465709	2026-12-22
+doi:10.5334/tismir.100	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4210870666	2026-12-22
+doi:10.5334/tismir.104	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4226161442	2026-12-22
+doi:10.5334/tismir.116	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3211160470	2026-12-22
+doi:10.5334/tismir.13	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2890376498	2026-12-22
+doi:10.5334/tismir.151	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4387375972	2026-12-22
+doi:10.5334/tismir.250	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4414334851	2026-12-22
+doi:10.5334/tismir.256	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4413998965	2026-12-22
+doi:10.5334/tismir.258	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W4414836178	2026-12-22
+doi:10.5334/tismir.333	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7156140413	2026-12-22
+doi:10.5334/tismir.357	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7203642724	2026-12-22
+doi:10.5334/tismir.4	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2891814689	2026-12-22
+doi:10.5334/tismir.65	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3129917041	2026-12-22
+doi:10.5429/2079-3871(2016)v6i2.6en	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2561312372	2026-12-22
+doi:10.56553/popets-2026-0015	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7125652705	2026-12-22
+doi:10.5920/jcms.2017.12	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W2755104607	2026-12-22
+doi:10.5920/jcms.950	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W3211126108	2026-12-22
+doi:10.60588/d7ck-vb39	retraction	OpenAlex is_retracted False; Crossref: no update notice (DOI not in Crossref)	https://api.openalex.org/works/W7238744324	2026-12-22
+doi:10.7916/cm.v0i96.5312	retraction	OpenAlex is_retracted False; Crossref: no update notice (DOI not in Crossref)	https://api.openalex.org/works/W1796191994	2026-12-22
+gere2025-notationerrors	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W4416369344	2026-12-22
+hal:hal-01798672	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2589014638	2026-12-22
+isbn:0-201-10715-5	retraction-gap23	OpenAlex: no record matched		2026-12-22
+ismir:2004-000240	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W1801907668	2026-12-22
+ismir:2004-151	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W1524450315	2026-12-22
+ismir:2004-165	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W1501078361	2026-12-22
+ismir:2005-mandel	retraction	OpenAlex is_retracted False; Crossref: no update notice (DOI not in Crossref)	https://api.openalex.org/works/W1508121828	2026-12-22
+ismir:2007-341	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2400969690	2026-12-22
+ismir:2011-000023	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2136449711	2026-12-22
+ismir:2013-161	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2206284551	2026-12-22
+ismir:2013-210	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2398097552	2026-12-22
+ismir:2015-janssen	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W2106922619	2026-12-22
+ismir:2017-bittner	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2772600958	2026-12-22
+openalex:w2111087562	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2111087562	2026-12-22
+openalex:w7202357543	retraction	OpenAlex is_retracted False; Crossref: no update notice	https://api.openalex.org/works/W7202357543	2026-12-22
+openalex:w7223158108	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7223158108	2026-12-22
+openalex:w7225258514	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7225258514	2026-12-22
+openalex:w7233915691	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7233915691	2026-12-22
+openalex:w7241633487	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7241633487	2026-12-22
+openalex:w7242029918	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7242029918	2026-12-22
+openalex:w7242542668	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7242542668	2026-12-22
+openalex:w7242542998	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W7242542998	2026-12-22
+paper x7 (repository experiment, not literature)	retraction	OpenAlex: no record matched		2026-12-22
+thesis:anders2007-strasheela	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W2185401186	2026-12-22
+url:colinraffel.com/publications/ismir2014mir_eval.pdf	retraction-gap23	OpenAlex: no record matched under the URL key; by title it is W2407685581 (doi:10.5281/zenodo.1416527), is_retracted False		2026-12-22
+url:colinraffel.com/publications/ismir2016extracting.pdf	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W2574842964	2026-12-22
+url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W2117780839	2026-12-22
+url:eprints.hud.ac.uk/id/eprint/17540	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W1778950907	2026-12-22
+url:hal.science/hal-01161037	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W202899842	2026-12-22
+url:https://www.usenix.org/conference/osdi22/presentation/huang-lexiang	retraction	OpenAlex: no record matched		2026-12-22
+url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W2129192849	2026-12-22
+url:ismir2018.ismir.net/doc/pdfs/148_paper.pdf	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W2903342162	2026-12-22
+url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W2153649450	2026-12-22
+url:jmlr.org/papers/v22/20-303.html	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3192401439	2026-12-22
+url:music-encoding.org/conference/abstracts/abstracts_mec2019/the%20effects%20of%20translation%20between%20the%20humdrum%20%20lilypond%20%20mei%20%20and%20musicxml.pdf	retraction	OpenAlex: no record matched		2026-12-22
+url:proceedings.mlr.press/v119/zhang20i.html	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W3034728050	2026-12-22
+url:usenix.org/conference/fast13/technical-sessions/presentation/zheng	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W1444959585	2026-12-22
+url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W1412006679	2026-12-22
+url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W1423003888	2026-12-22
+url:usenix.org/legacy/event/atc11/tech/final_files/guoengler.pdf	retraction-gap23	OpenAlex is_retracted False	https://api.openalex.org/works/W1229457308	2026-12-22
+url:zenodo.org/records/924191	retraction	OpenAlex: no record matched		2026-12-22
+zenodo:1415721	retraction	OpenAlex is_retracted False	https://api.openalex.org/works/W1608523847	2026-12-22
+arxiv:1306.1461	forward-citations-2025on	84 citing works dated 2025 or later; newest: 2026-11-21, Beyond File-Level Splits: Rethinking Symbolic Music Evaluation via Multi-View Alignment	https://api.openalex.org/works?filter=cites:W3102568015,from_publication_date:2025-01-01	2026-12-22
+arxiv:1403.5607	forward-citations-2025on	220 citing works dated 2025 or later; newest: 2026-12-19, Constraint-Based Bayesian Optimization for Resource Limited Image Restoration Neural Netwo	https://api.openalex.org/works?filter=cites:W1701825639,from_publication_date:2025-01-01	2026-12-22
+arxiv:1504.04909	forward-citations-2025on	687 citing works dated 2025 or later; newest: 2026-12-18, Scaling N-1 Topology Control by Area Decomposition with a Bounded Interaction	https://api.openalex.org/works?filter=cites:W758372786,from_publication_date:2025-01-01	2026-12-22
+arxiv:1511.01844	forward-citations-2025on	193 citing works dated 2025 or later; newest: 2026-12-19, Cross-modal completion and robust inference for EMG-IMU/ACC signals in wearable upper-limb	https://api.openalex.org/works?filter=cites:W2099057450,from_publication_date:2025-01-01	2026-12-22
+arxiv:1611.02796	forward-citations-2025on	88 citing works dated 2025 or later; newest: 2026-12-18, LCPO: Towards Addressing Reward Degeneration in Direct Preference Optimization	https://api.openalex.org/works?filter=cites:W2591984255,from_publication_date:2025-01-01	2026-12-22
+arxiv:1612.01010	forward-citations-2025on	95 citing works dated 2025 or later; newest: 2026-12-12, Score Studio: a workbench for learning, composing and checking tonal-harmony rules	https://api.openalex.org/works?filter=cites:W2560316200,from_publication_date:2025-01-01	2026-12-22
+arxiv:1612.04742	forward-citations-2025on	12 citing works dated 2025 or later; newest: 2026-10-01, Amanous: Distribution-Switching for Superhuman Piano Density on Disklavier	https://api.openalex.org/works?filter=cites:W2579406683,from_publication_date:2025-01-01	2026-12-22
+arxiv:1707.05589	forward-citations-2025on	83 citing works dated 2025 or later; newest: 2026-12-18, A Flatter Line Is Not a Timid Forecast: What the Finding That Language Models Underestimat	https://api.openalex.org/works?filter=cites:W2739255396,from_publication_date:2025-01-01	2026-12-22
+arxiv:1905.06118	forward-citations-2025on	47 citing works dated 2025 or later; newest: 2026-12-09, Fourier Spectral Constraints for Finite-Domain Sequences	https://api.openalex.org/works?filter=cites:W2946521317,from_publication_date:2025-01-01	2026-12-22
+arxiv:1907.01164	forward-citations-2025on	20 citing works dated 2025 or later; newest: 2026-11-09, BeatEdit: Symbolic Music Generation as Explicit Editing	https://api.openalex.org/works?filter=cites:W2991421901,from_publication_date:2025-01-01	2026-12-22
+arxiv:1909.06674	forward-citations-2025on	89 citing works dated 2025 or later; newest: 2026-12-31, Bimodal Pareto Structure in Metaheuristic Tuning of Fractional-order PI Control for A DC M	https://api.openalex.org/works?filter=cites:W2970043916,from_publication_date:2025-01-01	2026-12-22
+arxiv:2002.06305	forward-citations-2025on	422 citing works dated 2025 or later; newest: 2026-12-21, A Smaller Winner Is Not a Lost Capability: What Subtask-Level Inverse Scaling in Vision-La	https://api.openalex.org/works?filter=cites:W3005700362,from_publication_date:2025-01-01	2026-12-22
+arxiv:2008.01046	forward-citations-2025on	20 citing works dated 2025 or later; newest: 2026-12-16, use-hpc: Agent-Configured, Statically Checked Slurm Pipelines for Large-Scale GPU Experime	https://api.openalex.org/works?filter=cites:W3047010584,from_publication_date:2025-01-01	2026-12-22
+arxiv:2008.01951	forward-citations-2025on	25 citing works dated 2025 or later; newest: 2026-11-16, Evaluating the Evaluation of Music Generation Models with Generative Psychometrics	https://api.openalex.org/works?filter=cites:W3047386385,from_publication_date:2025-01-01	2026-12-22
+arxiv:2010.05388	forward-citations-2025on	52 citing works dated 2025 or later; newest: 2026-11-30, Aria-Structure: Methods for Structural Reasoning in Music	https://api.openalex.org/works?filter=cites:W4287643030,from_publication_date:2025-01-01	2026-12-22
+arxiv:2010.06230	forward-citations-2025on	16 citing works dated 2025 or later; newest: 2026-11-09, Narrative Suspense as Musical Tension: Composing Film Music From Video	https://api.openalex.org/works?filter=cites:W3093153364,from_publication_date:2025-01-01	2026-12-22
+arxiv:2010.07518	forward-citations-2025on	16 citing works dated 2025 or later; newest: 2026-08-05, Helping Music Co-Creation Agents 'Listen' Well: Hierarchical Self-Supervised World Models	https://api.openalex.org/works?filter=cites:W3093276169,from_publication_date:2025-01-01	2026-12-22
+arxiv:2103.03098	forward-citations-2025on	702 citing works dated 2025 or later; newest: 2026-12-31, Eleven Detectors on Eleven Corpora: A Seeded Cross-dataset Benchmark for IoT and IIoT Intr	https://api.openalex.org/works?filter=cites:W3135261467,from_publication_date:2025-01-01	2026-12-22
+arxiv:2105.05241	forward-citations-2025on	38 citing works dated 2025 or later; newest: 2026-12-11, Fragile infrastructures, practices of care: rethinking archival futures in the AI era	https://api.openalex.org/works?filter=cites:W3191483612,from_publication_date:2025-01-01	2026-12-22
+arxiv:2107.09889	forward-citations-2025on	13 citing works dated 2025 or later; newest: 2026-09-01, Pairwise AI Model for Plagiarism Detection in AI-Generated Music	https://api.openalex.org/works?filter=cites:W4387968647,from_publication_date:2025-01-01	2026-12-22
+arxiv:2108.05064	forward-citations-2025on	5 citing works dated 2025 or later; newest: 2026-08-27, An intelligent composition system for Chinese art songs via a cascaded pipeline of symboli	https://api.openalex.org/works?filter=cites:W4394640856,from_publication_date:2025-01-01	2026-12-22
+arxiv:2108.13264	forward-citations-2025on	926 citing works dated 2025 or later; newest: 2026-12-20, An Initial Rate Is Not an Onset Time: What Pre-Training Forecasts of Reward Hacking Establ	https://api.openalex.org/works?filter=cites:W3197485521,from_publication_date:2025-01-01	2026-12-22
+arxiv:2201.03544	forward-citations-2025on	403 citing works dated 2025 or later; newest: 2026-12-20, An Initial Rate Is Not an Onset Time: What Pre-Training Forecasts of Reward Hacking Establ	https://api.openalex.org/works?filter=cites:W4226251505,from_publication_date:2025-01-01	2026-12-22
+arxiv:2201.10936	forward-citations-2025on	38 citing works dated 2025 or later; newest: 2026-12-16, Visual feature-guided thematic extraction and variation for structured music generation	https://api.openalex.org/works?filter=cites:W4221148975,from_publication_date:2025-01-01	2026-12-22
+arxiv:2201.11227	forward-citations-2025on	209 citing works dated 2025 or later; newest: 2026-12-09, Multiplicity Amnesia and Paralysis in LLM Data Agents	https://api.openalex.org/works?filter=cites:W4226242393,from_publication_date:2025-01-01	2026-12-22
+arxiv:2206.01071	forward-citations-2025on	14 citing works dated 2025 or later; newest: 2026-12-11, Tempo effects on finger kinematics and timing in piano performance: evidence from markerle	https://api.openalex.org/works?filter=cites:W4281647609,from_publication_date:2025-01-01	2026-12-22
+arxiv:2206.05802	forward-citations-2025on	302 citing works dated 2025 or later; newest: 2026-12-17, Beyond productivity: value concerns about LLMs in developer-focused forums	https://api.openalex.org/works?filter=cites:W4282968607,from_publication_date:2025-01-01	2026-12-22
+arxiv:2208.14345	forward-citations-2025on	4 citing works dated 2025 or later; newest: 2026-10-26, What makes Chinese ancient-style pop songs appealing? The roles of song quality and emotio	https://api.openalex.org/works?filter=cites:W4293998390,from_publication_date:2025-01-01	2026-12-22
+arxiv:2209.00182	forward-citations-2025on	7 citing works dated 2025 or later; newest: 2026-10-22, Experimental Practices in Academic and Popular Music: Balancing Heritage and Innovation	https://api.openalex.org/works?filter=cites:W4294534055,from_publication_date:2025-01-01	2026-12-22
+arxiv:2210.02829	forward-citations-2025on	2 citing works dated 2025 or later; newest: 2026-08-27, An intelligent composition system for Chinese art songs via a cascaded pipeline of symboli	https://api.openalex.org/works?filter=cites:W4303647705,from_publication_date:2025-01-01	2026-12-22
+arxiv:2210.03629	forward-citations-2025on	15058 citing works dated 2025 or later; newest: 2027-04-10, Sutradhara : An Intelligent Orchestrator-Engine Co-design for Tool-based Agentic Inference	https://api.openalex.org/works?filter=cites:W4304195432,from_publication_date:2025-01-01	2026-12-22
+arxiv:2210.06007	forward-citations-2025on	3 citing works dated 2025 or later; newest: 2026-01-26, Jangdan as Downbeats: Rhythm-Aware Tracking for Expressive Vocal Energy and Tempo Analysis	https://api.openalex.org/works?filter=cites:W4306177919,from_publication_date:2025-01-01	2026-12-22
+arxiv:2210.10760	forward-citations-2025on	1454 citing works dated 2025 or later; newest: 2026-12-22, Merge and Guide: Unifying Model Merging and Guided Decoding for Controllable Multi-Objecti	https://api.openalex.org/works?filter=cites:W4307001524,from_publication_date:2025-01-01	2026-12-22
+arxiv:2211.09110	forward-citations-2025on	2838 citing works dated 2025 or later; newest: 2027-01-01, Retrieval augmentation improves reliability of large language models for specialist instru	https://api.openalex.org/works?filter=cites:W4378189609,from_publication_date:2025-01-01	2026-12-22
+arxiv:2302.04761	forward-citations-2025on	8085 citing works dated 2025 or later; newest: 2027-02-02, Proposal of an AI-Based Support Assistant for the ALICE-FIT Detector Setup at CERN	https://api.openalex.org/works?filter=cites:W7133214447,from_publication_date:2025-01-01	2026-12-22
+arxiv:2303.17651	forward-citations-2025on	6882 citing works dated 2025 or later; newest: 2027-02-12, Towards Autonomous Decision-Making in Agentic AI: A Survey on Capabilities, Architectures,	https://api.openalex.org/works?filter=cites:W7133236450,from_publication_date:2025-01-01	2026-12-22
+arxiv:2304.05128	forward-citations-2025on	1193 citing works dated 2025 or later; newest: 2027-01-01, Spectroscopic Methods for Autonomous and Robotized Selective Mining	https://api.openalex.org/works?filter=cites:W4365205411,from_publication_date:2025-01-01	2026-12-22
+arxiv:2304.08953	forward-citations-2025on	4 citing works dated 2025 or later; newest: 2026-06-02, Recent advances in music generation: methods, evaluation, and challenges	https://api.openalex.org/works?filter=cites:W4366459490,from_publication_date:2025-01-01	2026-12-22
+arxiv:2305.05176	forward-citations-2025on	1847 citing works dated 2025 or later; newest: 2026-12-21, When Does an LLM Cascade Beat Replication? A Break-Even Condition and an Iso-Hardware Stud	https://api.openalex.org/works?filter=cites:W4376122773,from_publication_date:2025-01-01	2026-12-22
+arxiv:2305.11738	forward-citations-2025on	1092 citing works dated 2025 or later; newest: 2027-02-12, Towards Autonomous Decision-Making in Agentic AI: A Survey on Capabilities, Architectures,	https://api.openalex.org/works?filter=cites:W4377372007,from_publication_date:2025-01-01	2026-12-22
+arxiv:2305.15771	forward-citations-2025on	540 citing works dated 2025 or later; newest: 2027-01-28, Development Of A Web-Based Course Scheduling Information System For The Information Techno	https://api.openalex.org/works?filter=cites:W7133237860,from_publication_date:2025-01-01	2026-12-22
+arxiv:2306.00110	forward-citations-2025on	85 citing works dated 2025 or later; newest: 2027-01-01, A Survey of Generative Categories and Techniques in Multimodal Generative Models	https://api.openalex.org/works?filter=cites:W4379251846,from_publication_date:2025-01-01	2026-12-22
+arxiv:2306.09896	forward-citations-2025on	377 citing works dated 2025 or later; newest: 2026-12-18, Small Coding Agents Fail at the Edit, Not the Search: An Error Budget for Gemma 4 on Grade	https://api.openalex.org/works?filter=cites:W4381252103,from_publication_date:2025-01-01	2026-12-22
+arxiv:2308.00352	forward-citations-2025on	4469 citing works dated 2025 or later; newest: 2027-01-01, A Mathematical Review of Statistical Evaluation, Reliability, and Risk in LLM-Based Softwa	https://api.openalex.org/works?filter=cites:W4385963839,from_publication_date:2025-01-01	2026-12-22
+arxiv:2308.03688	forward-citations-2025on	3173 citing works dated 2025 or later; newest: 2027-04-10, EdgeAgent: Orchestrating On-Device LLM inference for End-User Multi-Agent Systems on CPU-G	https://api.openalex.org/works?filter=cites:W4385682136,from_publication_date:2025-01-01	2026-12-22
+arxiv:2310.01798	forward-citations-2025on	1879 citing works dated 2025 or later; newest: 2026-12-22, Deployment protocol and base model jointly determine residual risk in rule-based clinical	https://api.openalex.org/works?filter=cites:W4387355948,from_publication_date:2025-01-01	2026-12-22
+arxiv:2310.06770	forward-citations-2025on	3448 citing works dated 2025 or later; newest: 2027-02-12, Towards Autonomous Decision-Making in Agentic AI: A Survey on Capabilities, Architectures,	https://api.openalex.org/works?filter=cites:W4387561453,from_publication_date:2025-01-01	2026-12-22
+arxiv:2310.07298	forward-citations-2025on	482 citing works dated 2025 or later; newest: 2026-12-21, Corpus leak detection for power large model training: a dynamic desensitization algorithm	https://api.openalex.org/works?filter=cites:W6928808459,from_publication_date:2025-01-01	2026-12-22
+arxiv:2310.08118	forward-citations-2025on	85 citing works dated 2025 or later; newest: 2026-12-15, LOOKING HELPFUL VERSUS BEING HELPFUL: DO THINKING SKILLS HELP A MODEL FIND WHY PLANS FAIL?	https://api.openalex.org/works?filter=cites:W4387635374,from_publication_date:2025-01-01	2026-12-22
+arxiv:2310.08497	forward-citations-2025on	10 citing works dated 2025 or later; newest: 2026-11-09, BeatEdit: Symbolic Music Generation as Explicit Editing	https://api.openalex.org/works?filter=cites:W4387635857,from_publication_date:2025-01-01	2026-12-22
+arxiv:2310.13032	forward-citations-2025on	83 citing works dated 2025 or later; newest: 2026-12-18, Polyphonic Agents: Scaling Multi-Agent Automated Discovery with Directive Divergence and S	https://api.openalex.org/works?filter=cites:W4387891162,from_publication_date:2025-01-01	2026-12-22
+arxiv:2401.00588	forward-citations-2025on	143 citing works dated 2025 or later; newest: 2026-12-18, SOCR: Applying CPU and Cluster Scheduling Strategies to Recursive Self-Improvement Workflo	https://api.openalex.org/works?filter=cites:W4390529219,from_publication_date:2025-01-01	2026-12-22
+arxiv:2402.07530	forward-citations-2025on	82 citing works dated 2025 or later; newest: 2027-02-02, Towards Trustworthy Exascale Computing: Deterministic Algorithms for Reproducible, GPU-Acc	https://api.openalex.org/works?filter=cites:W4391740237,from_publication_date:2025-01-01	2026-12-22
+arxiv:2402.08115	forward-citations-2025on	248 citing works dated 2025 or later; newest: 2026-12-18, ForgeLM: a solver-grounded language model for steel frame design	https://api.openalex.org/works?filter=cites:W4391833261,from_publication_date:2025-01-01	2026-12-22
+arxiv:2404.14618	forward-citations-2025on	748 citing works dated 2025 or later; newest: 2026-12-21, When Does an LLM Cascade Beat Replication? A Break-Even Condition and an Iso-Hardware Stud	https://api.openalex.org/works?filter=cites:W4395443209,from_publication_date:2025-01-01	2026-12-22
+arxiv:2405.00492	forward-citations-2025on	372 citing works dated 2025 or later; newest: 2026-12-10, POSsteg: Part-of-Speech-Based Linguistic Steganography Using Large Language Models	https://api.openalex.org/works?filter=cites:W4396624257,from_publication_date:2025-01-01	2026-12-22
+arxiv:2405.01480	forward-citations-2025on	4 citing works dated 2025 or later; newest: 2026-12-15, Quantum and Multi-Objective Models for Deep Learning in Smart City Systems	https://api.openalex.org/works?filter=cites:W4396653810,from_publication_date:2025-01-01	2026-12-22
+arxiv:2405.09901	forward-citations-2025on	45 citing works dated 2025 or later; newest: 2026-12-10, LongCat-AudioDiT2: Unified Post-Training for Autoregressive and Non-Autoregressive Diffusi	https://api.openalex.org/works?filter=cites:W4397028279,from_publication_date:2025-01-01	2026-12-22
+arxiv:2405.14782	forward-citations-2025on	402 citing works dated 2025 or later; newest: 2026-12-20, Bilge on a Budget: Independent Evaluation and Mixed-Precision Quantization Analysis of Ope	https://api.openalex.org/works?filter=cites:W4398879428,from_publication_date:2025-01-01	2026-12-22
+arxiv:2405.15793	forward-citations-2025on	4505 citing works dated 2025 or later; newest: 2027-04-10, KAIROS: Stateful, Context-Aware Power-Efficient Agentic Inference Serving	https://api.openalex.org/works?filter=cites:W7103754783,from_publication_date:2025-01-01	2026-12-22
+arxiv:2405.20625	forward-citations-2025on	63 citing works dated 2025 or later; newest: 2026-12-09, Voyage.ai: A Local-First Multi-Agent Conversational Tour Planner with Explainable Itinerar	https://api.openalex.org/works?filter=cites:W4399317195,from_publication_date:2025-01-01	2026-12-22
+arxiv:2406.03460	forward-citations-2025on	35 citing works dated 2025 or later; newest: 2026-12-10, MOSmaxxing: On the Pitfalls of Optimizing Predicted Speech Quality Scores	https://api.openalex.org/works?filter=cites:W4402111353,from_publication_date:2025-01-01	2026-12-22
+arxiv:2406.10229	forward-citations-2025on	144 citing works dated 2025 or later; newest: 2026-12-21, A Smaller Winner Is Not a Lost Capability: What Subtask-Level Inverse Scaling in Vision-La	https://api.openalex.org/works?filter=cites:W4399759481,from_publication_date:2025-01-01	2026-12-22
+arxiv:2407.00215	forward-citations-2025on	220 citing works dated 2025 or later; newest: 2026-12-17, An agentic AI environment to support biomedical research in collaborative academic environ	https://api.openalex.org/works?filter=cites:W4400267192,from_publication_date:2025-01-01	2026-12-22
+arxiv:2407.01502	forward-citations-2025on	678 citing works dated 2025 or later; newest: 2027-01-01, A Mathematical Review of Statistical Evaluation, Reliability, and Risk in LLM-Based Softwa	https://api.openalex.org/works?filter=cites:W4400337927,from_publication_date:2025-01-01	2026-12-22
+arxiv:2407.10462	forward-citations-2025on	10 citing works dated 2025 or later; newest: 2026-11-20, SmartLooper: a Framework for Personalized Human--AI Musical Improvisation	https://api.openalex.org/works?filter=cites:W4415445931,from_publication_date:2025-01-01	2026-12-22
+arxiv:2407.11438	forward-citations-2025on	127 citing works dated 2025 or later; newest: 2026-12-15, PrivGate: On-Device Disclosure Control against Cumulative Privacy Leakage in LLM Conversat	https://api.openalex.org/works?filter=cites:W4403754301,from_publication_date:2025-01-01	2026-12-22
+arxiv:2407.14364	forward-citations-2025on	24 citing works dated 2025 or later; newest: 2026-11-08, Detection of AI-Generated Stems Within Hybrid Human-AI Music	https://api.openalex.org/works?filter=cites:W4402856492,from_publication_date:2025-01-01	2026-12-22
+arxiv:2410.08105	forward-citations-2025on	45 citing works dated 2025 or later; newest: 2026-12-14, Evolutionary Pre-Prompt Optimization for Mathematical Reasoning	https://api.openalex.org/works?filter=cites:W4403365335,from_publication_date:2025-01-01	2026-12-22
+arxiv:2410.20247	forward-citations-2025on	107 citing works dated 2025 or later; newest: 2026-12-21, Has My Model Changed? A Two-Request Check for Self-Hosted LLMs	https://api.openalex.org/works?filter=cites:W4404313858,from_publication_date:2025-01-01	2026-12-22
+arxiv:2411.15997	forward-citations-2025on	17 citing works dated 2025 or later; newest: 2026-12-11, Who Gets the Better Model? Opportunity-Aware LLM Routing Under a Shared Premium Budget	https://api.openalex.org/works?filter=cites:W4404987014,from_publication_date:2025-01-01	2026-12-22
+arxiv:2411.17501	forward-citations-2025on	140 citing works dated 2025 or later; newest: 2026-12-18, The Cost of Per-Task Audit Caps for Estimating pass@k	https://api.openalex.org/works?filter=cites:W4405031983,from_publication_date:2025-01-01	2026-12-22
+arxiv:2412.07948	forward-citations-2025on	32 citing works dated 2025 or later; newest: 2026-11-21, Beyond File-Level Splits: Rethinking Symbolic Music Evaluation via Multi-View Alignment	https://api.openalex.org/works?filter=cites:W4405300913,from_publication_date:2025-01-01	2026-12-22
+arxiv:2501.10868	forward-citations-2025on	288 citing works dated 2025 or later; newest: 2026-12-31, Fact-Grounded Generative AI Resume Engineering with Hybrid Job-Description Matching and La	https://api.openalex.org/works?filter=cites:W4406733450,from_publication_date:2025-01-01	2026-12-22
+arxiv:2502.02542	forward-citations-2025on	145 citing works dated 2025 or later; newest: 2026-12-18, Uninterrupted Retrievals: Depleting Resources in Retrieval-Augmented Generation	https://api.openalex.org/works?filter=cites:W4407186872,from_publication_date:2025-01-01	2026-12-22
+arxiv:2503.04697	forward-citations-2025on	579 citing works dated 2025 or later; newest: 2026-12-19, Latent-R1: Learning Efficient Hybrid Reasoning with Discrete Latent Codes	https://api.openalex.org/works?filter=cites:W4416365805,from_publication_date:2025-01-01	2026-12-22
+arxiv:2503.16669	forward-citations-2025on	25 citing works dated 2025 or later; newest: 2026-12-02, MORPH: Bi-Temporal Online Reinforcement Learning for Structure-Aware Music Flow Matching	https://api.openalex.org/works?filter=cites:W4417150325,from_publication_date:2025-01-01	2026-12-22
+arxiv:2503.18813	forward-citations-2025on	1195 citing works dated 2025 or later; newest: 2026-12-31, AdaptShield: Adaptive Semantic Defense for LLM Prompt Injection Attacks	https://api.openalex.org/works?filter=cites:W6891874193,from_publication_date:2025-01-01	2026-12-22
+arxiv:2504.11703	forward-citations-2025on	604 citing works dated 2025 or later; newest: 2026-12-21, Approval-Gate Visibility and Layered Defences Against Prompt Injection in Tool-Using AI Ag	https://api.openalex.org/works?filter=cites:W4416541023,from_publication_date:2025-01-01	2026-12-22
+arxiv:2505.00212	forward-citations-2025on	434 citing works dated 2025 or later; newest: 2027-02-02, Auditing LLM Multi-agent Systems via Protocolized Interaction Traces: A TradingAgents Case	https://api.openalex.org/works?filter=cites:W6948524426,from_publication_date:2025-01-01	2026-12-22
+arxiv:2507.02076	forward-citations-2025on	57 citing works dated 2025 or later; newest: 2026-12-20, Zelt-AI: Calibrated, Risk-Controlled Early Exit for Reasoning Language Models	https://api.openalex.org/works?filter=cites:W6891926766,from_publication_date:2025-01-01	2026-12-22
+arxiv:2509.00051	forward-citations-2025on	11 citing works dated 2025 or later; newest: 2026-10-28, A Tutorial on Generative Models for Music Audio	https://api.openalex.org/works?filter=cites:W4416681998,from_publication_date:2025-01-01	2026-12-22
+arxiv:2509.05666	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W4414763761,from_publication_date:2025-01-01	2026-12-22
+arxiv:2509.13658	forward-citations-2025on	3 citing works dated 2025 or later; newest: 2026-10-02, Learning Jazz Pianist Style with Cross-Attention Conditioning	https://api.openalex.org/works?filter=cites:W4416254766,from_publication_date:2025-01-01	2026-12-22
+arxiv:2509.16662	forward-citations-2025on	2 citing works dated 2025 or later; newest: 2026-07-10, Inspiração em branco: o problema da representação em IA musical entre a plataformização, o	https://api.openalex.org/works?filter=cites:W4415251942,from_publication_date:2025-01-01	2026-12-22
+arxiv:2510.05881	forward-citations-2025on	4 citing works dated 2025 or later; newest: 2026-11-30, Aria-Structure: Methods for Structural Reasoning in Music	https://api.openalex.org/works?filter=cites:W4414979718,from_publication_date:2025-01-01	2026-12-22
+arxiv:2510.11977	forward-citations-2025on	232 citing works dated 2025 or later; newest: 2026-12-18, BioVirtualCellBench: Can LLM agents predict how cells respond to genetic perturbation?	https://api.openalex.org/works?filter=cites:W4415257516,from_publication_date:2025-01-01	2026-12-22
+arxiv:2510.20270	forward-citations-2025on	217 citing works dated 2025 or later; newest: 2026-12-20, An Initial Rate Is Not an Onset Time: What Pre-Training Forecasts of Reward Hacking Establ	https://api.openalex.org/works?filter=cites:W4416245187,from_publication_date:2025-01-01	2026-12-22
+arxiv:2511.17879	forward-citations-2025on	8 citing works dated 2025 or later; newest: 2026-11-08, LiveBand: Live Accompaniment Generation in the Audio Domain	https://api.openalex.org/works?filter=cites:W4416815079,from_publication_date:2025-01-01	2026-12-22
+arxiv:2511.19342	forward-citations-2025on	1 citing works dated 2025 or later; newest: 2026-11-09, Narrative Suspense as Musical Tension: Composing Film Music From Video	https://api.openalex.org/works?filter=cites:W7103893863,from_publication_date:2025-01-01	2026-12-22
+arxiv:2512.00651	forward-citations-2025on	32 citing works dated 2025 or later; newest: 2026-12-11, A Proposal for Critical Reflection on the use of Large Language Models in Corpus Linguisti	https://api.openalex.org/works?filter=cites:W4416953459,from_publication_date:2025-01-01	2026-12-22
+arxiv:2601.06007	forward-citations-2025on	55 citing works dated 2025 or later; newest: 2026-12-17, Self-Induced Livelock in LLM Agent Harnesses	https://api.openalex.org/works?filter=cites:W7123254368,from_publication_date:2025-01-01	2026-12-22
+arxiv:2601.06118	forward-citations-2025on	21 citing works dated 2025 or later; newest: 2026-11-29, Joint Estimation of Abilities and Item Parameters for Large Language Models Using Probabil	https://api.openalex.org/works?filter=cites:W7123666280,from_publication_date:2025-01-01	2026-12-22
+arxiv:2601.13295	forward-citations-2025on	63 citing works dated 2025 or later; newest: 2027-01-01, El Agente Gráfico: a semantic execution runtime for scientific agents	https://api.openalex.org/works?filter=cites:W7125231248,from_publication_date:2025-01-01	2026-12-22
+arxiv:2603.00356	forward-citations-2025on	3 citing works dated 2025 or later; newest: 2026-07-10, Trusted Floors Under Untrusted Learners: A Runtime Assured-SLO Guard for ML Serving	https://api.openalex.org/works?filter=cites:W7133360387,from_publication_date:2025-01-01	2026-12-22
+arxiv:2604.12064	forward-citations-2025on	10 citing works dated 2025 or later; newest: 2026-12-15, Orchelio: Priority-Aware, Prompt-Blind Routing across Local and Commercial LLMs	https://api.openalex.org/works?filter=cites:W7154474825,from_publication_date:2025-01-01	2026-12-22
+arxiv:2604.17338	forward-citations-2025on	5 citing works dated 2025 or later; newest: 2026-11-25, How Much Do Coding Agents Over-Edit, and Why? An Empirical Study of Unneeded Edits in Repo	https://api.openalex.org/works?filter=cites:W7155048949,from_publication_date:2025-01-01	2026-12-22
+arxiv:2604.19532	forward-citations-2025on	3 citing works dated 2025 or later; newest: 2026-11-09, BeatEdit: Symbolic Music Generation as Explicit Editing	https://api.openalex.org/works?filter=cites:W7155158103,from_publication_date:2025-01-01	2026-12-22
+arxiv:2605.13431	forward-citations-2025on	3 citing works dated 2025 or later; newest: 2026-08-25, One Timeline, Many Renderings: A Wolfram Language Paclet for heterogeneous musical output	https://api.openalex.org/works?filter=cites:W7161119968,from_publication_date:2025-01-01	2026-12-22
+arxiv:2606.09863	forward-citations-2025on	85 citing works dated 2025 or later; newest: 2026-12-20, How AI coding agents fail, and how well their failures can be detected: a scoping review	https://api.openalex.org/works?filter=cites:W7164201941,from_publication_date:2025-01-01	2026-12-22
+arxiv:2606.20536	forward-citations-2025on	9 citing works dated 2025 or later; newest: 2026-12-05, How Many Samples Does a Generative Evaluation Need? Resolution Floors, Exact Tests and the	https://api.openalex.org/works?filter=cites:W7165397863,from_publication_date:2025-01-01	2026-12-22
+arxiv:2607.11334	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7168327706,from_publication_date:2025-01-01	2026-12-22
+arxiv:2607.13903	forward-citations-2025on	3 citing works dated 2025 or later; newest: 2026-10-28, A Tutorial on Generative Models for Music Audio	https://api.openalex.org/works?filter=cites:W7168773872,from_publication_date:2025-01-01	2026-12-22
+arxiv:2608.02645	forward-citations-2025on	38 citing works dated 2025 or later; newest: 2026-12-19, Volent: A Sealed, Attestable VM Image for LLM Agents with a Single Audited Egress Gate and	https://api.openalex.org/works?filter=cites:W7172533695,from_publication_date:2025-01-01	2026-12-22
+arxiv:2608.12426	forward-citations-2025on	8 citing works dated 2025 or later; newest: 2026-12-14, Said but Not Done: How History Format and Competing Obligations Drive Unexecuted Actions i	https://api.openalex.org/works?filter=cites:W7203474385,from_publication_date:2025-01-01	2026-12-22
+arxiv:2608.25920	forward-citations-2025on	9 citing works dated 2025 or later; newest: 2026-11-08, Replay Fidelity in LLM Agent Evaluation: Randomness, Hidden State, and Test Oracles in App	https://api.openalex.org/works?filter=cites:W7204456034,from_publication_date:2025-01-01	2026-12-22
+arxiv:2609.18112	forward-citations-2025on	4 citing works dated 2025 or later; newest: 2026-11-20, Isonomy: Isolating Every Request from Timing Side Channels at Nearly Full-Sharing Throughp	https://api.openalex.org/works?filter=cites:W7213496086,from_publication_date:2025-01-01	2026-12-22
+arxiv:2609.23665	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7214058364,from_publication_date:2025-01-01	2026-12-22
+arxiv:2609.28585	forward-citations-2025on	4 citing works dated 2025 or later; newest: 2026-12-02, From Vendor-Neutral Request to Paid Backend: Procurement Integrity at the Commitment Bound	https://api.openalex.org/works?filter=cites:W7214298595,from_publication_date:2025-01-01	2026-12-22
+arxiv:2609.29095	forward-citations-2025on	38 citing works dated 2025 or later; newest: 2026-12-19, Volent: A Sealed, Attestable VM Image for LLM Agents with a Single Audited Egress Gate and	https://api.openalex.org/works?filter=cites:W7214317934,from_publication_date:2025-01-01	2026-12-22
+arxiv:2609.32788	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7214808661,from_publication_date:2025-01-01	2026-12-22
+arxiv:2609.34994	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7214754139,from_publication_date:2025-01-01	2026-12-22
+arxiv:2609.38257	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7215035846,from_publication_date:2025-01-01	2026-12-22
+arxiv:2609.38699	forward-citations-2025on	1 citing works dated 2025 or later; newest: 2026-11-05, CascadeRec: Deployed Adaptive LLM Compute Allocation for Multi-Tenant Content Recommendati	https://api.openalex.org/works?filter=cites:W7216595965,from_publication_date:2025-01-01	2026-12-22
+arxiv:2610.02837	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7220388238,from_publication_date:2025-01-01	2026-12-22
+arxiv:2610.06481	forward-citations-2025on	1 citing works dated 2025 or later; newest: 2026-11-07, MultiTurnRoute: A Platform for Building and Evaluating Multi-Turn LLM Routers	https://api.openalex.org/works?filter=cites:W7220709587,from_publication_date:2025-01-01	2026-12-22
+arxiv:2610.07261	forward-citations-2025on	4 citing works dated 2025 or later; newest: 2026-12-19, Refuse or Resolve? Evaluating Merge Tools for Concurrent Coding Agents	https://api.openalex.org/works?filter=cites:W7220969396,from_publication_date:2025-01-01	2026-12-22
+arxiv:2610.25768	forward-citations-2025on	3 citing works dated 2025 or later; newest: 2026-12-02, Beyond Decodability: Visual-JEV for Auditing Frozen Multimodal Decisions	https://api.openalex.org/works?filter=cites:W7223026404,from_publication_date:2025-01-01	2026-12-22
+arxiv:2610.33949	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7223812092,from_publication_date:2025-01-01	2026-12-22
+arxiv:2610.34477	forward-citations-2025on	2 citing works dated 2025 or later; newest: 2026-11-24, DynaCue: Comparing Motion and Timing Between Groups of Videos	https://api.openalex.org/works?filter=cites:W7223826499,from_publication_date:2025-01-01	2026-12-22
+arxiv:2610.41045	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7225114540,from_publication_date:2025-01-01	2026-12-22
+arxiv:2611.10063	forward-citations-2025on	5 citing works dated 2025 or later; newest: 2026-12-20, How AI coding agents fail, and how well their failures can be detected: a scoping review	https://api.openalex.org/works?filter=cites:W7225711960,from_publication_date:2025-01-01	2026-12-22
+arxiv:2611.23307	forward-citations-2025on	1 citing works dated 2025 or later; newest: 2026-01-01, DidItCommit: Diagnosability Checking for Agent Tool Contracts	https://api.openalex.org/works?filter=cites:W7236686456,from_publication_date:2025-01-01	2026-12-22
+arxiv:2611.23558	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7236691069,from_publication_date:2025-01-01	2026-12-22
+arxiv:2611.29225	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7239380243,from_publication_date:2025-01-01	2026-12-22
+arxiv:2612.00553	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7242029983,from_publication_date:2025-01-01	2026-12-22
+doi:10.1002/cpe.3035	forward-citations-2025on	13 citing works dated 2025 or later; newest: 2026-11-26, EvidenceGuard: Verifying Reported Result Derivations by Offline Replay	https://api.openalex.org/works?filter=cites:W2146054955,from_publication_date:2025-01-01	2026-12-22
+doi:10.1002/cpe.6544	forward-citations-2025on	31 citing works dated 2025 or later; newest: 2026-12-11, Studyflow: an executable visual notation for designing, running, and reporting experimenta	https://api.openalex.org/works?filter=cites:W3090519803,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/978-3-030-58595-2_41	forward-citations-2025on	242 citing works dated 2025 or later; newest: 2026-12-21, Copied Baselines and Uninformative Success Criteria: Re-examining the Gains of LLM-Guided	https://api.openalex.org/works?filter=cites:W3011927872,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/978-3-031-03789-4_12	forward-citations-2025on	5 citing works dated 2025 or later; newest: 2026-06-02, Recent advances in music generation: methods, evaluation, and challenges	https://api.openalex.org/works?filter=cites:W4225759400,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/978-3-031-34732-0_24	forward-citations-2025on	7 citing works dated 2025 or later; newest: 2026-12-20, Multi-attribute expectation tensors: representations of music informed by perceptual uncer	https://api.openalex.org/works?filter=cites:W4383900931,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/978-3-031-37703-7_18	forward-citations-2025on	255 citing works dated 2025 or later; newest: 2026-12-20, Another Brick in the Loop: From Graphical Loop Invariant to Formal Proofs	https://api.openalex.org/works?filter=cites:W4384521943,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/978-3-031-70552-6_4	forward-citations-2025on	37 citing works dated 2025 or later; newest: 2026-12-08, End-to-end Optical Music Recognition on handwritten archival music: first results with Zeu	https://api.openalex.org/works?filter=cites:W4402423721,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/978-3-031-90167-6_1	forward-citations-2025on	3 citing works dated 2025 or later; newest: 2026-12-06, Mnemotif: Theme-Centric Cognitive Augmentation for Agentic Melody Development in DAWs	https://api.openalex.org/works?filter=cites:W4409637102,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/978-3-642-55415-5_38	forward-citations-2025on	108 citing works dated 2025 or later; newest: 2026-12-21, Building trustworthy European Virtual Worlds: an initial framework	https://api.openalex.org/works?filter=cites:W2155404021,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/s00521-018-3708-6	forward-citations-2025on	5 citing works dated 2025 or later; newest: 2026-07-16, Modeling the rhythmic complexity of professional drumming with an oscillation-driven reser	https://api.openalex.org/works?filter=cites:W2889880375,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/s00521-018-3758-9	forward-citations-2025on	116 citing works dated 2025 or later; newest: 2026-12-07, Recovering musical dynamics for expressive automatic music transcription	https://api.openalex.org/works?filter=cites:W2885835225,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/s00521-018-3849-7	forward-citations-2025on	106 citing works dated 2025 or later; newest: 2026-12-16, Visual feature-guided thematic extraction and variation for structured music generation	https://api.openalex.org/works?filter=cites:W2898827701,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/s10618-022-00835-2	forward-citations-2025on	19 citing works dated 2025 or later; newest: 2026-09-24, From Audio Deepfake Detection to AI-Generated Music Detection–A Pathway and Overview	https://api.openalex.org/works?filter=cites:W4280630572,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/s10664-021-09961-9	forward-citations-2025on	75 citing works dated 2025 or later; newest: 2026-12-17, Leveraging the Use of Knowledge Graphs to Extract Collections as Data: A Spanish Civil War	https://api.openalex.org/works?filter=cites:W3160344069,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/s10723-006-9055-3	forward-citations-2025on	2 citing works dated 2025 or later; newest: 2025-03-29, Scientific Workflow Provenance Management: System Requirements and a Reference Architectur	https://api.openalex.org/works?filter=cites:W2093427535,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/s10844-013-0249-4	forward-citations-2025on	5 citing works dated 2025 or later; newest: 2026-11-05, Text augmentations from music artist biographies improve performance on genre classificati	https://api.openalex.org/works?filter=cites:W1988273857,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/s10994-023-06309-w	forward-citations-2025on	49 citing works dated 2025 or later; newest: 2026-11-22, EdgeMusicTransformer: a lightweight context-aware Transformer for efficient generative AI	https://api.openalex.org/works?filter=cites:W4328052330,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/s11023-007-9066-2	forward-citations-2025on	62 citing works dated 2025 or later; newest: 2026-12-05, Toward Artificial Scientists That Wonder, Discover and Understand	https://api.openalex.org/works?filter=cites:W2170238612,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/s11047-018-9685-y	forward-citations-2025on	334 citing works dated 2025 or later; newest: 2026-12-21, Development of methodology feasibility and economic substitution in the design of overhead	https://api.openalex.org/works?filter=cites:W2807637204,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/s11081-023-09839-3	forward-citations-2025on	50 citing works dated 2025 or later; newest: 2026-12-12, An evolutionary multi-objective framework for optimizing lithium-ion battery design	https://api.openalex.org/works?filter=cites:W4386579208,from_publication_date:2025-01-01	2026-12-22
+doi:10.1007/s42979-022-01220-y	forward-citations-2025on	18 citing works dated 2025 or later; newest: 2026-12-07, Who Is AI Singing As? Singer-Timbre Misuse Detection in AI Music	https://api.openalex.org/works?filter=cites:W4283077020,from_publication_date:2025-01-01	2026-12-22
+doi:10.1016/j.eswa.2013.05.071	forward-citations-2025on	1 citing works dated 2025 or later; newest: 2025-09-01, Towards a Practical Tool for Music Composition: Using Constraint Programming to Model Chor	https://api.openalex.org/works?filter=cites:W1982673570,from_publication_date:2025-01-01	2026-12-22
+doi:10.1016/j.softx.2026.103158	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7224076700,from_publication_date:2025-01-01	2026-12-22
+doi:10.1023/a:1009897225381	forward-citations-2025on	9 citing works dated 2025 or later; newest: 2026-12-12, Score Studio: a workbench for learning, composing and checking tonal-harmony rules	https://api.openalex.org/works?filter=cites:W2153628411,from_publication_date:2025-01-01	2026-12-22
+doi:10.1038/s41597-022-01143-6	forward-citations-2025on	144 citing works dated 2025 or later; newest: 2026-12-31, Bimodal Pareto Structure in Metaheuristic Tuning of Fractional-order PI Control for A DC M	https://api.openalex.org/works?filter=cites:W3137174954,from_publication_date:2025-01-01	2026-12-22
+doi:10.1038/s41598-024-70027-z	forward-citations-2025on	7 citing works dated 2025 or later; newest: 2026-11-23, Melodic Expectancy Crossmodally Biases Social Judgement	https://api.openalex.org/works?filter=cites:W4401632680,from_publication_date:2025-01-01	2026-12-22
+doi:10.1038/s41598-025-27846-5	forward-citations-2025on	18 citing works dated 2025 or later; newest: 2026-12-17, Efficient testing of smart contracts that verify single and related transaction types	https://api.openalex.org/works?filter=cites:W4417465107,from_publication_date:2025-01-01	2026-12-22
+doi:10.1038/s42005-022-00995-z	forward-citations-2025on	10 citing works dated 2025 or later; newest: 2026-12-14, When Microtiming Matters for Groove: Song, Lead Voice, and the Pleasurable Urge to Move	https://api.openalex.org/works?filter=cites:W4302362833,from_publication_date:2025-01-01	2026-12-22
+doi:10.1038/s42256-024-00878-8	forward-citations-2025on	317 citing works dated 2025 or later; newest: 2026-12-21, Tracing Test-Recording Exposure in Synthetic Speech Augmentation for Mandarin Dysarthric S	https://api.openalex.org/works?filter=cites:W4402057292,from_publication_date:2025-01-01	2026-12-22
+doi:10.1080/09298215.2021.1873392	forward-citations-2025on	31 citing works dated 2025 or later; newest: 2026-12-06, Mnemotif: Theme-Centric Cognitive Augmentation for Agentic Melody Development in DAWs	https://api.openalex.org/works?filter=cites:W3124507227,from_publication_date:2025-01-01	2026-12-22
+doi:10.1080/09298215.2024.2423610	forward-citations-2025on	2 citing works dated 2025 or later; newest: 2025-11-17, Measuring the Stories in Contemporary Songs	https://api.openalex.org/works?filter=cites:W4404173950,from_publication_date:2025-01-01	2026-12-22
+doi:10.1093/gigascience/giad113	forward-citations-2025on	92 citing works dated 2025 or later; newest: 2026-12-01, 2026 Roadmap on digitalising materials science	https://api.openalex.org/works?filter=cites:W4390739569,from_publication_date:2025-01-01	2026-12-22
+doi:10.1109/access.2021.3065831	forward-citations-2025on	22 citing works dated 2025 or later; newest: 2026-11-21, PopMelodyGen: A Copyright-Aware Platform for Controllable Pop-Melody Generation	https://api.openalex.org/works?filter=cites:W3137883189,from_publication_date:2025-01-01	2026-12-22
+doi:10.1109/eit68936.2026.11670372	forward-citations-2025on	17 citing works dated 2025 or later; newest: 2026-12-14, From Tasks to Projects: Long-Horizon Software Engineering Agents	https://api.openalex.org/works?filter=cites:W7131819846,from_publication_date:2025-01-01	2026-12-22
+doi:10.1109/hpca68181.2026.11408569	forward-citations-2025on	90 citing works dated 2025 or later; newest: 2027-04-10, KAIROS: Stateful, Context-Aware Power-Efficient Agentic Inference Serving	https://api.openalex.org/works?filter=cites:W7133534962,from_publication_date:2025-01-01	2026-12-22
+doi:10.1109/icassp43922.2022.9747802	forward-citations-2025on	25 citing works dated 2025 or later; newest: 2026-10-10, A Systematic Overview on AI Music Generation, Arrangement, and Orchestration	https://api.openalex.org/works?filter=cites:W3207149528,from_publication_date:2025-01-01	2026-12-22
+doi:10.1109/icassp48485.2024.10446663	forward-citations-2025on	156 citing works dated 2025 or later; newest: 2026-12-20, Towards Intelligent Instruments: From One-Shot Tools to Collaborative Music AI - A Survey	https://api.openalex.org/works?filter=cites:W4392902957,from_publication_date:2025-01-01	2026-12-22
+doi:10.1109/icassp49357.2023.10095098	forward-citations-2025on	20 citing works dated 2025 or later; newest: 2026-10-11, Harmonic Representations in Symbolic Music Transformers are Localized and Controllable	https://api.openalex.org/works?filter=cites:W4372260493,from_publication_date:2025-01-01	2026-12-22
+doi:10.1109/icra57147.2024.10610676	forward-citations-2025on	254 citing works dated 2025 or later; newest: 2026-12-14, ConstructionBench: How Does Collaborative Visual Construction Scale?	https://api.openalex.org/works?filter=cites:W4401415431,from_publication_date:2025-01-01	2026-12-22
+doi:10.1109/icst.2019.00020	forward-citations-2025on	52 citing works dated 2025 or later; newest: 2026-12-21, Coverage and inspection workload under conformal calibration for spectrum based fault loca	https://api.openalex.org/works?filter=cites:W2905489084,from_publication_date:2025-01-01	2026-12-22
+doi:10.1109/ijcnn.2019.8851988	forward-citations-2025on	15 citing works dated 2025 or later; newest: 2026-11-23, MusicContainerNet: Learning Representations of Musical Artists Using Aggregation-Based Net	https://api.openalex.org/works?filter=cites:W2977423666,from_publication_date:2025-01-01	2026-12-22
+doi:10.1109/msr66628.2025.00115	forward-citations-2025on	34 citing works dated 2025 or later; newest: 2026-12-13, Independent Rebuilding of Rust Crates: An Empirical Study	https://api.openalex.org/works?filter=cites:W4406884784,from_publication_date:2025-01-01	2026-12-22
+doi:10.1109/proc.1975.9939	forward-citations-2025on	1366 citing works dated 2025 or later; newest: 2027-04-10, safeL4: Rethinking Safe-Language-Based Single Address Space Microkernels	https://api.openalex.org/works?filter=cites:W2095881341,from_publication_date:2025-01-01	2026-12-22
+doi:10.1109/taffc.2017.2737984	forward-citations-2025on	30 citing works dated 2025 or later; newest: 2026-12-21, A Mathematical Framework for Song Enumeration: Structure, Semantics and Replication	https://api.openalex.org/works?filter=cites:W2744457411,from_publication_date:2025-01-01	2026-12-22
+doi:10.1109/tmm.2022.3161851	forward-citations-2025on	104 citing works dated 2025 or later; newest: 2026-12-16, Visual feature-guided thematic extraction and variation for structured music generation	https://api.openalex.org/works?filter=cites:W3213549365,from_publication_date:2025-01-01	2026-12-22
+doi:10.1109/tse.2008.88	forward-citations-2025on	72 citing works dated 2025 or later; newest: 2026-12-17, Розробка системи підтримки прийняття рішень щодо захисту персональних даних	https://api.openalex.org/works?filter=cites:W2293598903,from_publication_date:2025-01-01	2026-12-22
+doi:10.1109/tse.2013.28	forward-citations-2025on	12 citing works dated 2025 or later; newest: 2026-10-07, Recovering Revisions of Pull Requests with Altered History	https://api.openalex.org/works?filter=cites:W1996993752,from_publication_date:2025-01-01	2026-12-22
+doi:10.1136/bmj.b2393	forward-citations-2025on	2041 citing works dated 2025 or later; newest: 2027-01-01, Perfectionism and Emotional Intelligence in Relation to Positive and Negative Affect among	https://api.openalex.org/works?filter=cites:W2065974896,from_publication_date:2025-01-01	2026-12-22
+doi:10.1140/epjds/s13688-023-00377-7	forward-citations-2025on	15 citing works dated 2025 or later; newest: 2026-12-19, Classification of Indonesian Alternative Music Popularity using Machine Learning and Shap	https://api.openalex.org/works?filter=cites:W4319879122,from_publication_date:2025-01-01	2026-12-22
+doi:10.1140/epjds/s13688-025-00531-3	forward-citations-2025on	6 citing works dated 2025 or later; newest: 2026-11-23, Scalable Explainability for Music Recommendation via Precomputed Reasoning	https://api.openalex.org/works?filter=cites:W4408627555,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/192844.193011	forward-citations-2025on	4 citing works dated 2025 or later; newest: 2026-11-19, CodeVerse: A Browser-Based Collaborative IDE with Server-Arbitrated File Locking, Hybrid R	https://api.openalex.org/works?filter=cites:W1964641564,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/2080.357392	forward-citations-2025on	77 citing works dated 2025 or later; newest: 2026-12-20, BIG-B44: What Carries an Individual Forward? Lineage, observation, and irreversible decisi	https://api.openalex.org/works?filter=cites:W2106035061,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/223784.223785	forward-citations-2025on	111 citing works dated 2025 or later; newest: 2026-12-15, Studying and Benchmarking Automated Test Generation for SQL	https://api.openalex.org/works?filter=cites:W2117917070,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/2429069.2429100	forward-citations-2025on	12 citing works dated 2025 or later; newest: 2026-11-08, Intent-Driven Transactional Computing: Ensuring Consistency and Recoverability Across Auto	https://api.openalex.org/works?filter=cites:W2114707853,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/2517349.2522726	forward-citations-2025on	32 citing works dated 2025 or later; newest: 2027-04-10, Wisdom From File Systems: Fast and Reliable Update for Graph-based Vector Search via Soft	https://api.openalex.org/works?filter=cites:W2009404871,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/289.291	forward-citations-2025on	92 citing works dated 2025 or later; newest: 2026-12-18, Cross-layer stability in learning-augmented database systems	https://api.openalex.org/works?filter=cites:W2010042648,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3108242	forward-citations-2025on	123 citing works dated 2025 or later; newest: 2026-12-20, Towards Intelligent Instruments: From One-Shot Tools to Collaborative Music AI - A Survey	https://api.openalex.org/works?filter=cites:W2758804652,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/319566.319567	forward-citations-2025on	181 citing works dated 2025 or later; newest: 2026-12-17, NVIDIA-Labs Open Computer Agent (NOCA): Secure, Scalable Computer Use	https://api.openalex.org/works?filter=cites:W2133386065,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3273024.3273027	forward-citations-2025on	2 citing works dated 2025 or later; newest: 2025-10-03, Detecting Notational Errors in Digital Music Scores	https://api.openalex.org/works?filter=cites:W2912914588,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3298689.3347058	forward-citations-2025on	349 citing works dated 2025 or later; newest: 2026-12-21, Copied Baselines and Uninformative Success Criteria: Re-examining the Gains of LLM-Guided	https://api.openalex.org/works?filter=cites:W2957191877,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3313831.3376739	forward-citations-2025on	211 citing works dated 2025 or later; newest: 2026-12-20, Towards Intelligent Instruments: From One-Shot Tools to Collaborative Music AI - A Survey	https://api.openalex.org/works?filter=cites:W3031000691,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3351095.3372873	forward-citations-2025on	2968 citing works dated 2025 or later; newest: 2027-02-02, Auditing LLM Multi-agent Systems via Protocolized Interaction Traces: A TradingAgents Case	https://api.openalex.org/works?filter=cites:W3001807593,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3358664.3358671	forward-citations-2025on	14 citing works dated 2025 or later; newest: 2026-12-16, Tree Score Model	https://api.openalex.org/works?filter=cites:W2983390797,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3359591.3359737	forward-citations-2025on	261 citing works dated 2025 or later; newest: 2026-12-18, Beyond Fragmented Authoring: Architectural Foundations for a Canonical, Local-First Schola	https://api.openalex.org/works?filter=cites:W2979846168,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3394171.3413671	forward-citations-2025on	246 citing works dated 2025 or later; newest: 2026-12-02, FrankenAMT: A deformed transformer-classifier for symbolic beat tracking	https://api.openalex.org/works?filter=cites:W3092879656,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3394171.3413721	forward-citations-2025on	68 citing works dated 2025 or later; newest: 2026-10-25, Does Notation Matter? MusicXML Tokenisation for Symbolic Music Generation and Understandin	https://api.openalex.org/works?filter=cites:W3092850823,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3458723	forward-citations-2025on	4307 citing works dated 2025 or later; newest: 2027-02-02, A Computing Education Perspective on AI Explainability	https://api.openalex.org/works?filter=cites:W2795038878,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3491102.3517582	forward-citations-2025on	545 citing works dated 2025 or later; newest: 2026-12-17, Human-LLM Co-Optimization of Graph-Structured Prompts for Generative Design	https://api.openalex.org/works?filter=cites:W3203321135,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3605764.3623985	forward-citations-2025on	4377 citing works dated 2025 or later; newest: 2027-01-03, Sound Distributed Runtime Verification under Incomplete Evidence	https://api.openalex.org/works?filter=cites:W4388886073,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3613904.3642385	forward-citations-2025on	258 citing works dated 2025 or later; newest: 2026-12-17, Supporting Parent–Child Privacy Co-Learning through Experiential Learning	https://api.openalex.org/works?filter=cites:W4396832466,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3635636.3656195	forward-citations-2025on	13 citing works dated 2025 or later; newest: 2026-11-02, Trinketry: Materializing Design Elements as Trace Anchors in AI-Assisted Visual Exploratio	https://api.openalex.org/works?filter=cites:W4399917737,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3643757	forward-citations-2025on	321 citing works dated 2025 or later; newest: 2026-12-19, Runtime Intervention for Reliable Coding Agents	https://api.openalex.org/works?filter=cites:W4400582844,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3672456	forward-citations-2025on	423 citing works dated 2025 or later; newest: 2026-12-13, VERIFICACIÓN DEL CONTENIDO GENERADO CON INTELIGENCIA ARTIFICIAL EN UN PANEL DIDÁCTICO DE I	https://api.openalex.org/works?filter=cites:W4399601909,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3672459	forward-citations-2025on	488 citing works dated 2025 or later; newest: 2026-12-16, Large Language Model-Based Agents for Software Engineering: A Survey	https://api.openalex.org/works?filter=cites:W4399557965,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3689728	forward-citations-2025on	36 citing works dated 2025 or later; newest: 2026-12-16, D6.1 – Design and Requirements for AI-enabled Design-by-contract Programming	https://api.openalex.org/works?filter=cites:W4402954209,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3730567.3732912	forward-citations-2025on	42 citing works dated 2025 or later; newest: 2026-11-14, Investigating Novice Researchers' Perceptions of Research Privacy Within LLM-Assisted Work	https://api.openalex.org/works?filter=cites:W4415222863,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3769106	forward-citations-2025on	48 citing works dated 2025 or later; newest: 2026-12-30, A systematic review of metrics and human evaluation practices for video generation models	https://api.openalex.org/works?filter=cites:W4414437029,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/3830435.3830954	forward-citations-2025on	3 citing works dated 2025 or later; newest: 2026-08-24, Composition: Building Community with Arts, Math, and Code (Experience Report)	https://api.openalex.org/works?filter=cites:W7168429309,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/568513.568515	forward-citations-2025on	1 citing works dated 2025 or later; newest: 2025-06-05, Ethnographic study of collaborative music making among professional musicians: Work practi	https://api.openalex.org/works?filter=cites:W1991893750,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/568522.568525	forward-citations-2025on	134 citing works dated 2025 or later; newest: 2026-12-18, The Continuity Harness: A Contract for Sound Re-entry into Agent Work	https://api.openalex.org/works?filter=cites:W2100970777,from_publication_date:2025-01-01	2026-12-22
+doi:10.1145/67544.66963	forward-citations-2025on	62 citing works dated 2025 or later; newest: 2026-12-18, TEMPORAL INTERPRETATION OF QUANTUM DECOHERENCE IN INFORMATION SYSTEMS	https://api.openalex.org/works?filter=cites:W4236824789,from_publication_date:2025-01-01	2026-12-22
+doi:10.1162/99608f92.5317da47	forward-citations-2025on	858 citing works dated 2025 or later; newest: 2026-12-21, Local large language models supporting descriptive coding in qualitative research – A huma	https://api.openalex.org/works?filter=cites:W4392681182,from_publication_date:2025-01-01	2026-12-22
+doi:10.1162/comj_a_00147	forward-citations-2025on	1 citing works dated 2025 or later; newest: 2026-02-24, Embedding Data into Instruments: An Ethical-Embodied Framework for Electroacoustic Practic	https://api.openalex.org/works?filter=cites:W1987466178,from_publication_date:2025-01-01	2026-12-22
+doi:10.1162/tacl_a_00713	forward-citations-2025on	615 citing works dated 2025 or later; newest: 2026-12-20, Evidence Visibility, Review Mechanisms, and Hard-Budget Routing in AI Collaboration	https://api.openalex.org/works?filter=cites:W4404131920,from_publication_date:2025-01-01	2026-12-22
+doi:10.1371/journal.pone.0316963	forward-citations-2025on	2 citing works dated 2025 or later; newest: 2026-05-31, From Storm to Stillness: The Narrative Arc of Transformation Across Cup of Joe's Silakbo A	https://api.openalex.org/works?filter=cites:W4412002690,from_publication_date:2025-01-01	2026-12-22
+doi:10.14722/ndss.2025.241131	forward-citations-2025on	290 citing works dated 2025 or later; newest: 2026-12-19, Least Authority per Work Item: Ceilings, Grants and Revocation in Gated Computation	https://api.openalex.org/works?filter=cites:W4408749928,from_publication_date:2025-01-01	2026-12-22
+doi:10.14778/2947618.2947619	forward-citations-2025on	12 citing works dated 2025 or later; newest: 2026-12-14, BranchCheck: Capability-Contract Testing for Generation-Boundary Coherence in Branchable D	https://api.openalex.org/works?filter=cites:W2395358760,from_publication_date:2025-01-01	2026-12-22
+doi:10.14778/3115404.3115417	forward-citations-2025on	14 citing works dated 2025 or later; newest: 2026-12-14, BranchCheck: Capability-Contract Testing for Generation-Boundary Coherence in Branchable D	https://api.openalex.org/works?filter=cites:W2605067812,from_publication_date:2025-01-01	2026-12-22
+doi:10.1525/mp.2014.31.5.397	forward-citations-2025on	13 citing works dated 2025 or later; newest: 2026-07-08, Cue Abstraction and Global Temporal Structure: A Perceptual-Analytical Synthesis	https://api.openalex.org/works?filter=cites:W2028427866,from_publication_date:2025-01-01	2026-12-22
+doi:10.1525/mp.2021.38.5.473	forward-citations-2025on	18 citing works dated 2025 or later; newest: 2026-12-10, A Historical, Systems Analysis of Choral Tone as Articulated in Two American Choral Journa	https://api.openalex.org/works?filter=cites:W3172223392,from_publication_date:2025-01-01	2026-12-22
+doi:10.1609/aaai.v32i1.11694	forward-citations-2025on	1162 citing works dated 2025 or later; newest: 2027-06-15, Information-Theoretic Limits of Scenario-Based Validation for Agentic Artificial Intellige	https://api.openalex.org/works?filter=cites:W2754517384,from_publication_date:2025-01-01	2026-12-22
+doi:10.1609/aies.v8i1.36528	forward-citations-2025on	19 citing works dated 2025 or later; newest: 2026-11-06, Who Gets Flagged? The Pluralistic Evaluation Gap in AI Content Watermarking	https://api.openalex.org/works?filter=cites:W4415230193,from_publication_date:2025-01-01	2026-12-22
+doi:10.1609/aies.v8i3.36735	forward-citations-2025on	35 citing works dated 2025 or later; newest: 2026-12-09, When Correct Access Control Over-Delivers: A Case Study on Measuring Information-Type Expo	https://api.openalex.org/works?filter=cites:W4415195234,from_publication_date:2025-01-01	2026-12-22
+doi:10.1609/aimag.v17i3.1232	forward-citations-2025on	134 citing works dated 2025 or later; newest: 2026-12-15, Using Metareasoning for Strategy Guidance during Troubleshooting	https://api.openalex.org/works?filter=cites:W2163316275,from_publication_date:2025-01-01	2026-12-22
+doi:10.1613/jair.3908	forward-citations-2025on	59 citing works dated 2025 or later; newest: 2026-12-21, A Mathematical Framework for Song Enumeration: Structure, Semantics and Replication	https://api.openalex.org/works?filter=cites:W2103498773,from_publication_date:2025-01-01	2026-12-22
+doi:10.17615/fhkk-dv90	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W2955298743,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/2026.emnlp-main.2092	forward-citations-2025on	8 citing works dated 2025 or later; newest: 2026-11-25, How Much Do Coding Agents Over-Edit, and Why? An Empirical Study of Unneeded Edits in Repo	https://api.openalex.org/works?filter=cites:W7208780365,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/2026.emnlp-main.2337	forward-citations-2025on	8 citing works dated 2025 or later; newest: 2026-11-24, DO LARGE LANGUAGE MODELS LEARN FROM THEIR MISTAKES?	https://api.openalex.org/works?filter=cites:W4415056891,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/2026.findings-emnlp.363	forward-citations-2025on	34 citing works dated 2025 or later; newest: 2026-12-08, Dynamic Games for Overbilling Deterrence in Token-Metered LLM Markets	https://api.openalex.org/works?filter=cites:W4415020634,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2021.emnlp-main.779	forward-citations-2025on	679 citing works dated 2025 or later; newest: 2026-12-21, Ontology-guided evidence-compatibility validation for runtime semantic memory maintenance	https://api.openalex.org/works?filter=cites:W3200285169,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2023.acl-long.910	forward-citations-2025on	612 citing works dated 2025 or later; newest: 2027-01-01, EviGraphRAG: Constraint-Verified Retrieval-Augmented Question Answering over Event Knowled	https://api.openalex.org/works?filter=cites:W4385570481,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2023.emnlp-main.614	forward-citations-2025on	349 citing works dated 2025 or later; newest: 2026-12-20, Bilge on a Budget: Independent Evaluation and Mixed-Precision Quantization Analysis of Ope	https://api.openalex.org/works?filter=cites:W4389519066,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2023.emnlp-main.985	forward-citations-2025on	163 citing works dated 2025 or later; newest: 2026-12-16, An Ontology-Guided Policy Compiler for Verifiable Agentic Security Operations	https://api.openalex.org/works?filter=cites:W4389519952,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2024.acl-long.269	forward-citations-2025on	364 citing works dated 2025 or later; newest: 2026-12-16, Large Language Model-Based Agents for Software Engineering: A Survey	https://api.openalex.org/works?filter=cites:W4402671883,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2024.acl-long.810	forward-citations-2025on	2660 citing works dated 2025 or later; newest: 2027-02-12, Towards Autonomous Decision-Making in Agentic AI: A Survey on Capabilities, Architectures,	https://api.openalex.org/works?filter=cites:W4402684050,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2024.findings-acl.373	forward-citations-2025on	103 citing works dated 2025 or later; newest: 2026-12-14, Can Text-LLMs Directly Read and Write Audio? A Cross-Domain Auditory Check-up for Frontier	https://api.openalex.org/works?filter=cites:W4402670276,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2024.findings-acl.664	forward-citations-2025on	362 citing works dated 2025 or later; newest: 2027-04-10, EdgeAgent: Orchestrating On-Device LLM inference for End-User Multi-Agent Systems on CPU-G	https://api.openalex.org/works?filter=cites:W4402670152,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2024.findings-acl.826	forward-citations-2025on	316 citing works dated 2025 or later; newest: 2026-12-16, When should a reviewer overturn a majority?	https://api.openalex.org/works?filter=cites:W4402670356,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2024.naacl-long.15	forward-citations-2025on	374 citing works dated 2025 or later; newest: 2026-12-17, What Do Additional Agents Buy? A Controlled Comparison of Single- & Multi-Agent Systems	https://api.openalex.org/works?filter=cites:W4401042992,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2025.acl-long.1227	forward-citations-2025on	205 citing works dated 2025 or later; newest: 2026-12-18, The Discreet Household: Privacy-Constrained Coordination for Family Agents	https://api.openalex.org/works?filter=cites:W4412889952,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2025.findings-acl.1274	forward-citations-2025on	542 citing works dated 2025 or later; newest: 2026-12-20, Zelt-AI: Calibrated, Risk-Controlled Early Exit for Reasoning Language Models	https://api.openalex.org/works?filter=cites:W4412944599,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2025.findings-acl.1343	forward-citations-2025on	66 citing works dated 2025 or later; newest: 2026-12-15, PrivGate: On-Device Disclosure Control against Cumulative Privacy Leakage in LLM Conversat	https://api.openalex.org/works?filter=cites:W4412944535,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2025.findings-naacl.282	forward-citations-2025on	156 citing works dated 2025 or later; newest: 2026-12-20, Концептуальные основы построения квалиметрической модели и системы метрик для оценки качес	https://api.openalex.org/works?filter=cites:W4411120158,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2025.findings-naacl.395	forward-citations-2025on	299 citing works dated 2025 or later; newest: 2026-12-31, AgentShield Hybrid Runtime Firewall Architecture for Secure Tool Governance in Agentic Lar	https://api.openalex.org/works?filter=cites:W4411119880,from_publication_date:2025-01-01	2026-12-22
+doi:10.18653/v1/2025.naacl-long.173	forward-citations-2025on	115 citing works dated 2025 or later; newest: 2026-12-18, When Secrets Reveal Themselves: Vulnerabilities of Covariant Transformations in Private LL	https://api.openalex.org/works?filter=cites:W4411119458,from_publication_date:2025-01-01	2026-12-22
+doi:10.2197/ipsjjip.34.998	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7221828731,from_publication_date:2025-01-01	2026-12-22
+doi:10.2514/6.2024-4401	forward-citations-2025on	17 citing works dated 2025 or later; newest: 2026-11-30, Random forest-guided trust-region Bayesian optimisation for constrained structural design	https://api.openalex.org/works?filter=cites:W4391949467,from_publication_date:2025-01-01	2026-12-22
+doi:10.30535/mto.17.1.8	forward-citations-2025on	9 citing works dated 2025 or later; newest: 2026-07-30, Campos Harmônicos Modais: uma abordagem funcional aplicada aos modos naturais	https://api.openalex.org/works?filter=cites:W1555860499,from_publication_date:2025-01-01	2026-12-22
+doi:10.30535/mto.22.1.3	forward-citations-2025on	18 citing works dated 2025 or later; newest: 2026-07-06, Introduction: The Spark	https://api.openalex.org/works?filter=cites:W2314311647,from_publication_date:2025-01-01	2026-12-22
+doi:10.30535/mto.28.3.6	forward-citations-2025on	48 citing works dated 2025 or later; newest: 2026-12-15, Theorizing Timbre and Orchestration	https://api.openalex.org/works?filter=cites:W4392836602,from_publication_date:2025-01-01	2026-12-22
+doi:10.30535/mto.28.3.8	forward-citations-2025on	33 citing works dated 2025 or later; newest: 2026-11-26, Spectrographic Music Theory	https://api.openalex.org/works?filter=cites:W4392836381,from_publication_date:2025-01-01	2026-12-22
+doi:10.31224/7995	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7203779088,from_publication_date:2025-01-01	2026-12-22
+doi:10.31234/osf.io/wtd8n	forward-citations-2025on	7 citing works dated 2025 or later; newest: 2026-05-28, Future AI Systems: Human–AI Collaborative Teams Outperform Human-Only Teams in Design Idea	https://api.openalex.org/works?filter=cites:W3160645827,from_publication_date:2025-01-01	2026-12-22
+doi:10.3233/ds-210053	forward-citations-2025on	314 citing works dated 2025 or later; newest: 2026-12-19, BIOLOGENCE™ Part II: The Scientific, Computational and Technological Architecture of Biolo	https://api.openalex.org/works?filter=cites:W4205738517,from_publication_date:2025-01-01	2026-12-22
+doi:10.3389/fdigh.2017.00020	forward-citations-2025on	7 citing works dated 2025 or later; newest: 2026-12-06, Studying Chord Properties from Audio: A Diachronic Analysis of Root, Bass, and Pitch-Class	https://api.openalex.org/works?filter=cites:W2765705850,from_publication_date:2025-01-01	2026-12-22
+doi:10.3389/fdigh.2018.00025	forward-citations-2025on	58 citing works dated 2025 or later; newest: 2026-12-14, Constructivist perspectives on emotional expression and technical training among Chinese f	https://api.openalex.org/works?filter=cites:W2899124505,from_publication_date:2025-01-01	2026-12-22
+doi:10.3389/fninf.2017.00076	forward-citations-2025on	117 citing works dated 2025 or later; newest: 2026-12-14, Variability-Aware Energy Consumption Evaluations for IoT Edge Nodes Using Measurements, Mo	https://api.openalex.org/works?filter=cites:W2789816182,from_publication_date:2025-01-01	2026-12-22
+doi:10.3389/fnins.2017.00147	forward-citations-2025on	41 citing works dated 2025 or later; newest: 2026-12-04, THE OBSERVER-AGENT RELATIVE PATTERN NORMALIZATION THEORY (OARPN)	https://api.openalex.org/works?filter=cites:W2599913073,from_publication_date:2025-01-01	2026-12-22
+doi:10.3389/fpsyg.2023.1158172	forward-citations-2025on	15 citing works dated 2025 or later; newest: 2026-06-12, Designing for Emotion Regulation in Popular Music Apps: Evaluation of MoodDJ, a Novel Spot	https://api.openalex.org/works?filter=cites:W4379534434,from_publication_date:2025-01-01	2026-12-22
+doi:10.3389/fpsyg.2023.1175682	forward-citations-2025on	3 citing works dated 2025 or later; newest: 2026-10-07, Preferences for pitch sequence complexity are consistent with an inverted U-shape in human	https://api.openalex.org/works?filter=cites:W4388702007,from_publication_date:2025-01-01	2026-12-22
+doi:10.3389/frobt.2016.00040	forward-citations-2025on	330 citing works dated 2025 or later; newest: 2026-12-15, Niche Tournaments and Collective Information Gain: Testing Selection Rules for AI Co-Scien	https://api.openalex.org/works?filter=cites:W2462548332,from_publication_date:2025-01-01	2026-12-22
+doi:10.3389/frobt.2021.639173	forward-citations-2025on	24 citing works dated 2025 or later; newest: 2026-11-04, From Admission to Retention: Predicting Durable Offspring in Quality-Diversity Search	https://api.openalex.org/works?filter=cites:W3111726204,from_publication_date:2025-01-01	2026-12-22
+doi:10.3758/s13423-016-1093-7	forward-citations-2025on	23 citing works dated 2025 or later; newest: 2026-12-04, Plasticity in Musical Beat Processing Driven by Body Movement and Culture	https://api.openalex.org/works?filter=cites:W2468584096,from_publication_date:2025-01-01	2026-12-22
+doi:10.48550/arxiv.2305.12295	forward-citations-2025on	790 citing works dated 2025 or later; newest: 2026-12-18, VALIDITY THREATS AND VALIDATION CONTROLS IN LLM EXPLANATION FAITHFULNESS EVALUATION: A CRI	https://api.openalex.org/works?filter=cites:W4389519818,from_publication_date:2025-01-01	2026-12-22
+doi:10.48550/arxiv.2305.13971	forward-citations-2025on	551 citing works dated 2025 or later; newest: 2026-12-19, From Cloud to Edge: A Fully Local Pipeline for Pothole Risk Assessment and Driver Warning	https://api.openalex.org/works?filter=cites:W4389520385,from_publication_date:2025-01-01	2026-12-22
+doi:10.48550/arxiv.2407.04331	forward-citations-2025on	10 citing works dated 2025 or later; newest: 2026-02-01, Exploring controllable symbolic music generation for real-time embodied interactions and p	https://api.openalex.org/works?filter=cites:W4400434698,from_publication_date:2025-01-01	2026-12-22
+doi:10.48550/arxiv.2410.00210	forward-citations-2025on	7 citing works dated 2025 or later; newest: 2026-09-08, Αυτόματη διασκευή μουσικής από ηχητικό σήμα	https://api.openalex.org/works?filter=cites:W4403818828,from_publication_date:2025-01-01	2026-12-22
+doi:10.52202/075280-2106	forward-citations-2025on	61 citing works dated 2025 or later; newest: 2026-12-11, The error of deep operator networks is the sum of its parts: Branch-trunk and mode error d	https://api.openalex.org/works?filter=cites:W7133252856,from_publication_date:2025-01-01	2026-12-22
+doi:10.52202/075280-3459	forward-citations-2025on	332 citing works dated 2025 or later; newest: 2026-12-17, Do LLMs Need a Domain? Learning Action Models for Generalized Planning	https://api.openalex.org/works?filter=cites:W7133188479,from_publication_date:2025-01-01	2026-12-22
+doi:10.52202/079017-2636	forward-citations-2025on	1951 citing works dated 2025 or later; newest: 2027-01-03, Sound Distributed Runtime Verification under Incomplete Evidence	https://api.openalex.org/works?filter=cites:W4415796822,from_publication_date:2025-01-01	2026-12-22
+doi:10.52202/085713-0793	forward-citations-2025on	35 citing works dated 2025 or later; newest: 2026-12-18, VideoTBA: Building Time Budget Awareness into Long-Video Reasoning Agents	https://api.openalex.org/works?filter=cites:W4417298402,from_publication_date:2025-01-01	2026-12-22
+doi:10.52202/085713-4082	forward-citations-2025on	1633 citing works dated 2025 or later; newest: 2027-02-12, Towards Autonomous Decision-Making in Agentic AI: A Survey on Capabilities, Architectures,	https://api.openalex.org/works?filter=cites:W7196981818,from_publication_date:2025-01-01	2026-12-22
+doi:10.52202/085713-5653	forward-citations-2025on	278 citing works dated 2025 or later; newest: 2026-12-21, A Smaller Winner Is Not a Lost Capability: What Subtask-Level Inverse Scaling in Vision-La	https://api.openalex.org/works?filter=cites:W7196924653,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.10265291	forward-citations-2025on	5 citing works dated 2025 or later; newest: 2026-10-28, A Tutorial on Generative Models for Music Audio	https://api.openalex.org/works?filter=cites:W4318752072,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.1415037	forward-citations-2025on	2 citing works dated 2025 or later; newest: 2026-05-21, The Corpus as a Model for Music Cognition and Musical Knowledge	https://api.openalex.org/works?filter=cites:W1440818220,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.1417134	forward-citations-2025on	6 citing works dated 2025 or later; newest: 2026-09-22, Standardizing the Dead Wax: A Unified Taxonomy for Phonographic Matrix Data	https://api.openalex.org/works?filter=cites:W2407295718,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.1418160	forward-citations-2025on	9 citing works dated 2025 or later; newest: 2026-12-16, Tree Score Model	https://api.openalex.org/works?filter=cites:W2577032903,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.14877425	forward-citations-2025on	50 citing works dated 2025 or later; newest: 2026-10-28, A Tutorial on Generative Models for Music Audio	https://api.openalex.org/works?filter=cites:W4396819664,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.1492519	forward-citations-2025on	8 citing works dated 2025 or later; newest: 2026-06-01, Symbolic Music Generation for Diversification of Video Game Music Excerpts through Automat	https://api.openalex.org/works?filter=cites:W2902052009,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.3527749	forward-citations-2025on	11 citing works dated 2025 or later; newest: 2026-11-14, Counting Still Wins: A Label-Free Evaluation of Melodic Representations for Carnatic Raga	https://api.openalex.org/works?filter=cites:W2991509031,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.3527870	forward-citations-2025on	38 citing works dated 2025 or later; newest: 2026-11-08, GlobalTap: Globally Diverse Beat Tracking Benchmark via Crowdsourced Tapping	https://api.openalex.org/works?filter=cites:W2990861008,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.4245389	forward-citations-2025on	38 citing works dated 2025 or later; newest: 2026-12-10, AudioMixdown: Specialize with Multi-Reward RL, Then Distill into One Video-to-Audio Genera	https://api.openalex.org/works?filter=cites:W3173531154,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.4245421	forward-citations-2025on	4 citing works dated 2025 or later; newest: 2026-01-27, Silence as Music: Controllable and Interpretable AI for Strategic Silence Placement	https://api.openalex.org/works?filter=cites:W3184135543,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.5574609	forward-citations-2025on	23 citing works dated 2025 or later; newest: 2026-11-30, Aria-Structure: Methods for Structural Reasoning in Music	https://api.openalex.org/works?filter=cites:W3196954682,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.7316611	forward-citations-2025on	7 citing works dated 2025 or later; newest: 2026-07-19, MusicExtender: Generating Polyphonic Piano Music with Long-term Structures via Similarity-	https://api.openalex.org/works?filter=cites:W4308860650,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.849479	forward-citations-2025on	5 citing works dated 2025 or later; newest: 2026-08-22, Computational Analysis of Jazz Improvisation: Integrating CREPE Pitch Detection with Langu	https://api.openalex.org/works?filter=cites:W1498174297,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.849592	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W2170096380,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.849860	forward-citations-2025on	4 citing works dated 2025 or later; newest: 2026-11-09, PAMU: Personalized Affective Music Generation Using U-Transformer with EEG-driven Multimod	https://api.openalex.org/works?filter=cites:W3144572215,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.849964	forward-citations-2025on	2 citing works dated 2025 or later; newest: 2026-06-02, Dynamic Music Harmonization via Interactive Machine Learning Methods and Genetic Algorithm	https://api.openalex.org/works?filter=cites:W6894144410,from_publication_date:2025-01-01	2026-12-22
+doi:10.5281/zenodo.851176	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W2739465709,from_publication_date:2025-01-01	2026-12-22
+doi:10.5334/tismir.116	forward-citations-2025on	6 citing works dated 2025 or later; newest: 2026-11-16, Deep learning-based model for extracting vocal characteristics and optimizing pitch accura	https://api.openalex.org/works?filter=cites:W3211160470,from_publication_date:2025-01-01	2026-12-22
+doi:10.5334/tismir.357	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7203642724,from_publication_date:2025-01-01	2026-12-22
+doi:10.5334/tismir.4	forward-citations-2025on	2 citing works dated 2025 or later; newest: 2026-09-18, Investigating the Performance and Energy Costs of Replicating Band-Split RNN for Music Sou	https://api.openalex.org/works?filter=cites:W2891814689,from_publication_date:2025-01-01	2026-12-22
+doi:10.56553/popets-2026-0015	forward-citations-2025on	6 citing works dated 2025 or later; newest: 2026-06-25, Agents That Know Too Much: A Data-Centric Survey of Privacy in LLM Agents	https://api.openalex.org/works?filter=cites:W7125652705,from_publication_date:2025-01-01	2026-12-22
+doi:10.5920/jcms.950	forward-citations-2025on	5 citing works dated 2025 or later; newest: 2026-09-22, Perspectives on roles and rewards in new cocreative systems for music-making	https://api.openalex.org/works?filter=cites:W3211126108,from_publication_date:2025-01-01	2026-12-22
+ismir:2004-000240	forward-citations-2025on	3 citing works dated 2025 or later; newest: 2026-04-11, Comparative Analysis of SVM, k-NN and Logistic Regression Methods in Classifying Turkish M	https://api.openalex.org/works?filter=cites:W1801907668,from_publication_date:2025-01-01	2026-12-22
+ismir:2004-151	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W1524450315,from_publication_date:2025-01-01	2026-12-22
+ismir:2004-165	forward-citations-2025on	4 citing works dated 2025 or later; newest: 2026-04-21, MuseTok: Symbolic Music Tokenization for Generation and Semantic Understanding	https://api.openalex.org/works?filter=cites:W1501078361,from_publication_date:2025-01-01	2026-12-22
+ismir:2005-mandel	forward-citations-2025on	7 citing works dated 2025 or later; newest: 2026-11-08, Pitch Shifting via Semantic Transformations in a Shared Audio-Symbolic Latent Space	https://api.openalex.org/works?filter=cites:W1508121828,from_publication_date:2025-01-01	2026-12-22
+ismir:2011-000023	forward-citations-2025on	2 citing works dated 2025 or later; newest: 2026-04-16, Investigation of part-level perceptual music similarity by large-scale listening test	https://api.openalex.org/works?filter=cites:W2136449711,from_publication_date:2025-01-01	2026-12-22
+ismir:2013-161	forward-citations-2025on	7 citing works dated 2025 or later; newest: 2026-12-20, Multi-attribute expectation tensors: representations of music informed by perceptual uncer	https://api.openalex.org/works?filter=cites:W2206284551,from_publication_date:2025-01-01	2026-12-22
+ismir:2013-210	forward-citations-2025on	1 citing works dated 2025 or later; newest: 2026-01-01, Song sequences, albums, statistical regularities and perceived emotions	https://api.openalex.org/works?filter=cites:W2398097552,from_publication_date:2025-01-01	2026-12-22
+ismir:2015-janssen	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W2106922619,from_publication_date:2025-01-01	2026-12-22
+ismir:2017-bittner	forward-citations-2025on	8 citing works dated 2025 or later; newest: 2026-11-08, MixWeaver: Stem-Aware Automatic DJ Transition Generation via Structured Discrete Optimizat	https://api.openalex.org/works?filter=cites:W2772600958,from_publication_date:2025-01-01	2026-12-22
+openalex:w2111087562	forward-citations-2025on	21 citing works dated 2025 or later; newest: 2026-11-27, A Comparative Formal Verification Framework for General-Purpose CPU Scheduling in Rocq	https://api.openalex.org/works?filter=cites:W2111087562,from_publication_date:2025-01-01	2026-12-22
+openalex:w7202357543	forward-citations-2025on	9 citing works dated 2025 or later; newest: 2026-12-02, Whose Voice Is the History? Ambient AI Scribes and the Framing of Emergency Department His	https://api.openalex.org/works?filter=cites:W7202357543,from_publication_date:2025-01-01	2026-12-22
+openalex:w7223158108	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7223158108,from_publication_date:2025-01-01	2026-12-22
+openalex:w7242542998	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W7242542998,from_publication_date:2025-01-01	2026-12-22
+thesis:anders2007-strasheela	forward-citations-2025on	0 citing works dated 2025 or later	https://api.openalex.org/works?filter=cites:W2185401186,from_publication_date:2025-01-01	2026-12-22
+url:colinraffel.com/publications/ismir2016extracting.pdf	forward-citations-2025on	5 citing works dated 2025 or later; newest: 2026-11-27, Phase Transition and Critical Phenomena in Learning in Generative Neural Nets-A Case Study	https://api.openalex.org/works?filter=cites:W2574842964,from_publication_date:2025-01-01	2026-12-22
+url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf	forward-citations-2025on	2 citing works dated 2025 or later; newest: 2026-01-01, Enforcing Global Usage Constraints in Distributed Systems: A Formal Model of Directed Trac	https://api.openalex.org/works?filter=cites:W2117780839,from_publication_date:2025-01-01	2026-12-22
+url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf	forward-citations-2025on	133 citing works dated 2025 or later; newest: 2026-12-20, Multi-attribute expectation tensors: representations of music informed by perceptual uncer	https://api.openalex.org/works?filter=cites:W2129192849,from_publication_date:2025-01-01	2026-12-22
+url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	forward-citations-2025on	7 citing works dated 2025 or later; newest: 2026-12-13, AtomicFaaS: Offloading Side-Effect Compensation to the Serverless Platform	https://api.openalex.org/works?filter=cites:W2153649450,from_publication_date:2025-01-01	2026-12-22
+url:jmlr.org/papers/v22/20-303.html	forward-citations-2025on	533 citing works dated 2025 or later; newest: 2027-02-02, Beyond End-to-End CNNs: A Systematic Comparison of Deep Feature–Based SVM and VGG16 for Br	https://api.openalex.org/works?filter=cites:W3192401439,from_publication_date:2025-01-01	2026-12-22
+url:usenix.org/legacy/event/atc11/tech/final_files/guoengler.pdf	forward-citations-2025on	17 citing works dated 2025 or later; newest: 2026-12-13, Fidelis: Exploiting Task Similarity for Low-overhead Audit and Replay in Distributed Workf	https://api.openalex.org/works?filter=cites:W1229457308,from_publication_date:2025-01-01	2026-12-22
