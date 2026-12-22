@@ -24,13 +24,13 @@ A composer session run is going on a local model approved under Local only. The 
 ends at once: the request in flight is stopped, what already arrived (proposals stored so far) is kept, nothing is resent, and the
 status says the network settings changed.
 
-**Independent Test**: offscreen studio window, a planted loopback model server that holds its answer; start a composer session run on
-it, choose Offline, the run ends within 10 seconds with no further request to the server.
+**Independent Test**: offscreen studio window, a scripted mock model that holds its answer until cancelled (no network at all);
+start a composer session run on it, choose Offline, the run ends within 10 seconds with no further request to the mock.
 
 **Acceptance Scenarios**:
 
 1. **Given** a composer session run is going, **When** Offline is chosen in the Models panel, **Then** the run ends within 10 seconds,
-   the server sees no further request, and stored proposals stay.
+   the mock sees no further request, and stored proposals stay.
 2. **Given** a run is going, **When** a change leaves the network settings equal, **Then** the run goes on.
 3. **Given** no run is going, **When** the network settings change, **Then** nothing happens (the next run reads the new settings).
 
@@ -67,7 +67,7 @@ prepare again; nothing is sent.
 - **FR-003**: A Claude API verb route session dropped because of a network change MUST refuse every later send with
   `route.api.retired` (message: the AI settings changed after this route was made; nothing was sent; prepare again).
 - **FR-004**: Retiring a route while it sends MUST cancel that send (no resend).
-- **FR-005**: Checks use planted loopback servers or scripted mocks only, no key and no network; a planted fault (the retire not
+- **FR-005**: Checks use scripted mocks only, no key and no network; a planted fault (the retire not
   honoured; the run not ended) is caught.
 
 ## Success Criteria *(mandatory)*

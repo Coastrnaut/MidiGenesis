@@ -533,7 +533,7 @@ void StudioAiConnection::networkSettingsChanged() {
         stale = true;
     }
     if (verbApiRoute_ && verbApiNetKey_ != now) {
-        verbApiRoute_->cancel();
+        verbApiRoute_->retire();  // MG-4105: a preview or Proof E run still holding it can never send through it again
         stale = true;
     }
     if (stale) configurationChanged();
@@ -863,7 +863,7 @@ QString StudioAiConnection::buildVerbApiRoute() {
     if (!claudeApiChosen()) return verbApiProblem_ = tr("the Claude API is not the chosen AI");
     if (verbApiRoute_) {
         if (verbApiNetKey_ == storedNetworkKey()) return QString();
-        verbApiRoute_->cancel();  // MG-4071: built with other network settings; replaced below
+        verbApiRoute_->retire();  // MG-4071, MG-4105: built with other network settings; replaced below and never sends again
         verbApiRoute_.reset();
     }
     MainWindow* w = window_.data();

@@ -30,6 +30,7 @@
 #include "context_ai_actions.h"
 #include "ai_activity_view.h"
 #include "notification_area.h"  // MG-1696
+#include "ai_connection.h"       // MG-4105: networkSettingsKey
 
 #include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/fluidsynth.h"
@@ -561,6 +562,9 @@ void MainWindow::build() {
         a.provider = std::shared_ptr<ai::ModelProvider>(std::move(chain).take());
         return a;
     });
+    // MG-4105: a run going on a provider built with other network settings ends when the Models panel changes them.
+    session_->setNetworkKeySource([this] { return networkSettingsKey(models_->networkSettings()); });
+    connect(models_, &ModelManager::providerChanged, session_, [this] { session_->networkSettingsChanged(); });
     tabifyDockWidget(m, dock(session_, tr("Composer session"), "dockComposerSession", Qt::RightDockWidgetArea));
 
     // MG-292: provider studio (offline by default; shares this window's consent store; never contacts anything by itself).
