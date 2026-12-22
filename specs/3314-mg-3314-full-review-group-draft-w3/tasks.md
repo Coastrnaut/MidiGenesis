@@ -34,3 +34,8 @@
 ## Dependencies
 
 T001 → T002 → T003 → T004 → T005; T006 and T007 are independent of T001-T005. MVP = US1 + US2.
+
+## Phase 8: Convergence
+
+- [ ] T009 Name in contracts/edit-impact.md the "changed: other" label for a note whose only differences are outside the six counted fields (motif, release velocity) per FR-001 (unrequested)
+- [ ] T010 State in contracts/edit-impact.md that the offscreen test checks the focus only when the window is active (an offscreen window may have no focus widget) per FR-007 (partial)
