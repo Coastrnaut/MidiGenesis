@@ -11,6 +11,23 @@ agent tool argument, each refused the way the library refuses (regen.context_sec
 Acceptance AC-1: each route passes the chosen section and gets the library's result; each refusal is shown with its code;
 the studio control has a keyboard route and an accessible name.
 
+## Clarifications
+
+### Session 2026-12-21 (documented defaults, no question to the owner)
+
+- Q: How is the section named on each route? → A: By its 1-based position in the song's section list, as the library
+  takes it; names are not accepted (one rule on every route).
+- Q: Which bars does the studio panel regenerate? → A: The task's bars, as before; the controls only add the context arm
+  and the section to its offline engine. A provider engine ignores them and the controls are disabled for it.
+- Q: Is the studio choice stored with the variant job? → A: No: job records keep their schema (older records stay
+  byte-identical). The engine line of the panel names the choice ("offline engine, context section 1"), and Continue uses
+  the controls as they are set.
+- Q: What does `generator.apply` do with `context: false` and no section? → A: Exactly what it did before (the plan
+  transaction); only `context: true` or a `context_section` switch it to the library's selective regeneration.
+- Q: Where do the reports name the section? → A: Command line: each version gets `context_section` and
+  `context_window` {begin, end} in ticks, only when a section is chosen. Agent tool: the result's provenance gets the same
+  two members, only then. Studio: the status line names the section and window of the first stored variant.
+
 ## User Scenarios & Testing *(mandatory)*
 
 MG-2208 taught region regeneration to read a whole chosen section of the song as context (with the context arm of
@@ -110,6 +127,8 @@ equal the library's result; a bad section shows the refused variant with `regen.
 - **FR-006**: Without the new options every route MUST behave byte for byte as before (existing goldens unchanged).
 - **FR-007**: The studio controls MUST have an accessible name and description, a buddy label with a mnemonic that
   clashes with no other mnemonic of the panel, and a tab-order place.
+- **FR-009**: The studio controls MUST be disabled while a provider engine is set or a job runs, and the engine line MUST
+  name the context choice.
 - **FR-008**: The interface index, studio action audit, parity map and command reference MUST list the new flag and
   argument.
 
