@@ -146,8 +146,10 @@ two-clean-builds job), so nobody reads a song-level "identical" as a binary-leve
   assumed value it was expected to have (`expected`). For a manifest the observations are the audit
   row the plan's origin names and the earlier completed rows of the same session with the same provider and model.
 - **FR-004**: Mock or replayed calls MUST never make a fact observed; the record MUST count them separately as mock.
-- **FR-005**: When an observation contradicts the declared or assumed value, the record MUST show both and mark the
-  fact `conflict`; it MUST change no setting and send nothing.
+- **FR-005**: When an observation contradicts the declared or assumed value (declared or assumed false, observed true),
+  the record MUST show both and mark the fact `conflict`; it MUST change no setting and send nothing. A served model id
+  that differs from the requested one is not a conflict: it is `observed` with the requested id shown beside it (US1
+  scenario 5).
 - **FR-006**: The run record MUST carry the support records next to its capability fingerprints; the capability
   fingerprint and its version MUST stay unchanged (the support record is not part of the fingerprint).
 - **FR-007**: The reproducibility manifest MUST carry the support record in its model request entry when the song's
