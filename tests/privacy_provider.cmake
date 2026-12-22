@@ -164,3 +164,17 @@ add_test(NAME backlog.r8_247.ac01 COMMAND mg_core_tests mg2520_cost_attribution_
 set_tests_properties(backlog.r8_247.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2520_cost_attribution_check: OK \\(attribution" TIMEOUT 300)
 add_test(NAME backlog.r8_247.ac02 COMMAND mg_core_tests mg2520_cost_attribution_check denominator)
 set_tests_properties(backlog.r8_247.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2520_cost_attribution_check: OK \\(denominator" TIMEOUT 300)
+
+# MG-2451 (R8-178, extends MG-341): one test per persisted state after a reopen, no automatic resend (ac02_*), the
+# restored connection keeps naming the uncertain request (ac03) and a second retry names its child (ac01)
+# (specs/2451-mg-2451-extends-mg-341-in-flight-uncertainty-privacy-provider-consen).
+mg_test_program(mg_core_tests inflight_states_check core_standalone/inflight_states_check.cpp)
+target_link_libraries(inflight_states_check PRIVATE mg_core)
+mg_apply_flags(inflight_states_check)
+add_test(NAME backlog.r8_178.ac01 COMMAND mg_core_tests inflight_states_check ac01)
+add_test(NAME backlog.r8_178.ac02_never_sent COMMAND mg_core_tests inflight_states_check never_sent)
+add_test(NAME backlog.r8_178.ac02_unknown COMMAND mg_core_tests inflight_states_check unknown)
+add_test(NAME backlog.r8_178.ac02_incomplete COMMAND mg_core_tests inflight_states_check incomplete)
+add_test(NAME backlog.r8_178.ac03 COMMAND mg_core_tests inflight_states_check ac03)
+set_tests_properties(backlog.r8_178.ac01 backlog.r8_178.ac02_never_sent backlog.r8_178.ac02_unknown backlog.r8_178.ac02_incomplete
+                     backlog.r8_178.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "inflight_states_check: OK" TIMEOUT 300)
