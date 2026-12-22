@@ -8,7 +8,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 
 | Section | Rows | Coverage |
 |---|---|---|
-| ia | 153 | none 105, studio 48 |
+| ia | 154 | none 106, studio 48 |
 | legacy | 125 | legacy 100, planned 5, studio 20 |
 | mcp | 102 | mcp 79, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
@@ -81,6 +81,7 @@ None.
 | action:actionRestoreVersion | action | Restore version | studio | revision restore |
 | action:actionRetrySave | action | Retry save | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | action:actionReturnToStart | action | Return to start | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
+| action:actionRollSoundCues | action | Piano roll sound cues | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionSave | action | Save | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | action:actionSaveLayout | action | Save layout | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionSaveRecoveryCopy | action | Save recovery copy | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |

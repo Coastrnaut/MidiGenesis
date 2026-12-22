@@ -613,6 +613,14 @@
     },
     {
       "coverage": "none",
+      "id": "action:actionRollSoundCues",
+      "kind": "action",
+      "name": "Piano roll sound cues",
+      "task": "edit",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "none",
       "id": "action:actionSave",
       "kind": "action",
       "name": "Save",
@@ -2746,7 +2754,7 @@
         "studio": 17
       },
       "ia": {
-        "none": 105,
+        "none": 106,
         "studio": 48
       },
       "legacy": {
@@ -2761,7 +2769,7 @@
       }
     },
     "experiments": 18,
-    "ia": 153,
+    "ia": 154,
     "legacy": 125,
     "mcp": 102,
     "unmapped": 0,

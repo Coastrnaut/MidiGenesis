@@ -1313,8 +1313,9 @@ class api:
         return client.call("part add", *words, **given(locals()))
 
     @staticmethod
-    def part_alternatives(client, *words, end_bar: str = None, engine: str = None, n: str = None, start_bar: str = None,
-                          track: str = None, **host) -> Result:
+    def part_alternatives(client, *words, context: bool = None, context_section: str = None, end_bar: str = None,
+                          engine: str = None, n: str = None, start_bar: str = None, track: str = None,
+                          **host) -> Result:
         return client.call("part alternatives", *words, **given(locals()))
 
     @staticmethod

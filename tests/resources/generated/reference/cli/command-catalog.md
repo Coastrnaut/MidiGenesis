@@ -11863,7 +11863,7 @@ Output schema (`result`):
 
 ## studio part alternatives
 
-write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N]); everything outside the bars stays as it is (needs --base-revision unless --dry-run)
+write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N] [--context] [--context-section N]); everything outside the bars stays as it is (needs --base-revision unless --dry-run)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision required, persistent project no
@@ -11880,6 +11880,16 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "context": {
+      "description": "--context: read the music around the bars (the context arm, MG-1061)",
+      "type": "boolean"
+    },
+    "context_section": {
+      "description": "--context-section N: with --context, read the whole section N (the first is 1) on its side instead of one bar (MG-2208)",
+      "maxLength": 8,
+      "minLength": 1,
+      "type": "string"
+    },
     "end_bar": {
       "description": "end bar, exclusive; bars without notes are filled, so a part can be carried on",
       "maxLength": 32,
@@ -11942,6 +11952,25 @@ Output schema (`result`):
           },
           "candidate_hash": {
             "type": "string"
+          },
+          "context_section": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "context_window": {
+            "properties": {
+              "begin": {
+                "type": "integer"
+              },
+              "end": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "begin",
+              "end"
+            ],
+            "type": "object"
           },
           "event_hash": {
             "type": "string"
