@@ -219,6 +219,8 @@ QStringList tabFailures(QTabBar* bar, const QString& where, int* labels, bool ch
     if (!bar || bar->count() == 0) return out;
     roll::Rgba unselectedFace{};
     bool haveUnselected = false;
+    int endSkipped = 0, measuredHere = 0;  // the skip rules may only drop the tabs at the bar's two ends
+    bool currentMeasured = false;
     for (int i = 0; i < bar->count(); ++i) {
         const QRect r = bar->tabRect(i);
         if (!bar->isTabVisible(i) || r.isEmpty()) continue;
@@ -241,6 +243,7 @@ QStringList tabFailures(QTabBar* bar, const QString& where, int* labels, bool ch
         if (seen.width() < seen.height()) {  // too little of it shows to hold a label
             qInfo().noquote() << QStringLiteral("%1 tab '%2' skipped: %3").arg(where, bar->tabText(i),
                                      covered ? QStringLiteral("under the bar's scroll buttons") : QStringLiteral("mostly scrolled out of the bar"));
+            ++endSkipped;
             continue;
         }
         const roll::PixelGrid g = grabGrid(bar, seen);
@@ -250,10 +253,18 @@ QStringList tabFailures(QTabBar* bar, const QString& where, int* labels, bool ch
         const roll::DrawnLabel m = roll::drawnLabelContrast(g, 3);
         if (!m.measured) continue;
         ++*labels;
+        ++measuredHere;
+        if (i == bar->currentIndex()) currentMeasured = true;
         if (!(m.ratio >= 4.5))
             out << QStringLiteral("%1 tab '%2'%3: %4:1 (text %5 on %6)").arg(where, bar->tabText(i), i == bar->currentIndex() ? " (current)" : "")
                        .arg(m.ratio, 0, 'f', 2).arg(hex(m.text), hex(m.face));
     }
+    // A guard on the skip rules themselves: they never drop the current tab, more than the two tabs at the bar's ends, or
+    // every label of a bar.
+    if (!unselectedOnly && bar->currentIndex() >= 0 && bar->isTabEnabled(bar->currentIndex()) && !currentMeasured)
+        out << QStringLiteral("%1 current tab '%2' not measured").arg(where, bar->tabText(bar->currentIndex()));
+    if (endSkipped > 2) out << QStringLiteral("%1: %2 tabs in view skipped, at most the 2 at the bar's ends may be").arg(where).arg(endSkipped);
+    if (measuredHere == 0) out << QStringLiteral("%1: no tab label measured").arg(where);
     if (checkMark && haveUnselected && bar->currentIndex() >= 0) {
         const QRect r = bar->tabRect(bar->currentIndex()).intersected(bar->rect());
         const roll::TabMarkMeasure mk = roll::currentTabMark(grabGrid(bar, r), unselectedFace);
