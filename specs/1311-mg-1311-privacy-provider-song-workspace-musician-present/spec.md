@@ -77,6 +77,8 @@ that hold the words. The list holds checkpoint times and reasons, never the word
 - Old songs whose entries were deleted before this feature show no list and the existing notice. Nothing is
   recomputed and nothing is guessed.
 - Parts made by a mock provider are marked kept with the mock's label, never as a real model.
+- A task switched offline and later back to a provider: each part is still marked by its own recorded origin (provider
+  parts "kept" with their label, offline parts "new (offline)"), so the marks show where a part came from, not its order.
 - The marks and the list are read-only views. They change no music, version, decision or budget.
 
 ## Requirements *(mandatory)*
