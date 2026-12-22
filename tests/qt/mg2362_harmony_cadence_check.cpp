@@ -64,12 +64,12 @@ private slots:
 };
 
 void Mg2362HarmonyCadenceCheck::ensembleCadence() {
-    mgtest::McpWorkspaceFixture f({{"a.mgl", plan("C | F | G | C")}});
+    mgtest::McpWorkspaceFixture f({{"a.mgl", plan("I | IV | V | I")}});
     const auto o = f.open("a.mgl");
     auto* s = f.ws()->session(o.session);
     plantEnsemble(*s, o.project);
     const std::string rev = s->open.at(o.project).revision;
-    auto r = f.call("harmony.apply", applyArgs(o, rev, Json(JsonArray{revision(3, {"G7"})})));
+    auto r = f.call("harmony.apply", applyArgs(o, rev, Json(JsonArray{revision(3, {"V7"})})));
     QVERIFY2(!r.isError, r.text.c_str());
     QVERIFY(r.structured["candidate_id"].isString());
     const auto& rows = r.structured["cadence"].asArray();
@@ -91,9 +91,9 @@ void Mg2362HarmonyCadenceCheck::ensembleCadence() {
     QVERIFY(r.structured["cadence_note"].asString().find("not a quality judgement") != std::string::npos);
 
     // A planned V-I that the ensemble also plays agrees (the reading is not constant).
-    mgtest::McpWorkspaceFixture g({{"a.mgl", plan("C | F | G | C")}});
+    mgtest::McpWorkspaceFixture g({{"a.mgl", plan("I | IV | V | I")}});
     const auto og = g.open("a.mgl");
-    auto ra = g.call("harmony.apply", applyArgs(og, og.revision, Json(JsonArray{revision(2, {"Dm"})})));
+    auto ra = g.call("harmony.apply", applyArgs(og, og.revision, Json(JsonArray{revision(2, {"ii"})})));
     QVERIFY2(!ra.isError, ra.text.c_str());
     const Json& b = ra.structured["cadence"].asArray()[0];
     QCOMPARE(b["planned"]["before"].asString(), std::string("authentic"));
@@ -101,11 +101,11 @@ void Mg2362HarmonyCadenceCheck::ensembleCadence() {
     QCOMPARE(b["agrees"]["before"].asBool(false), true);
 
     // Silent at the section end: unknown, reason silent, never agrees.
-    mgtest::McpWorkspaceFixture h({{"a.mgl", plan("C | F | G | C")}});
+    mgtest::McpWorkspaceFixture h({{"a.mgl", plan("I | IV | V | I")}});
     const auto oh = h.open("a.mgl");
     auto* sh = h.ws()->session(oh.session);
     plantEnsemble(*sh, oh.project, true);
-    auto rs = h.call("harmony.apply", applyArgs(oh, sh->open.at(oh.project).revision, Json(JsonArray{revision(3, {"G7"})})));
+    auto rs = h.call("harmony.apply", applyArgs(oh, sh->open.at(oh.project).revision, Json(JsonArray{revision(3, {"V7"})})));
     QVERIFY2(!rs.isError, rs.text.c_str());
     const Json& c = rs.structured["cadence"].asArray()[0];
     QVERIFY2(c["ensemble"]["before"].asString() == "unknown", c.dump().c_str());
@@ -115,11 +115,11 @@ void Mg2362HarmonyCadenceCheck::ensembleCadence() {
 
 void Mg2362HarmonyCadenceCheck::previewAgainstGoal() {
     {
-        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("C | F | G | C; CADENCE AUTHENTIC")}});
+        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("I | IV | V | I; CADENCE AUTHENTIC")}});
         const auto o = f.open("a.mgl");
         auto* s = f.ws()->session(o.session);
         const auto count = s->candidates.size();
-        auto r = f.call("harmony.apply", applyArgs(o, o.revision, Json(JsonArray{revision(4, {"Am"})}), true));
+        auto r = f.call("harmony.apply", applyArgs(o, o.revision, Json(JsonArray{revision(4, {"vi"})}), true));
         QVERIFY2(!r.isError, r.text.c_str());
         QCOMPARE(s->candidates.size(), count);
         QVERIFY(!r.structured.contains("candidate_id"));
@@ -137,34 +137,34 @@ void Mg2362HarmonyCadenceCheck::previewAgainstGoal() {
         QCOMPARE(s->open.at(o.project).revision, o.revision);
     }
     {  // no goal: goal and goal_met null
-        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("C | F | G | C")}});
+        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("I | IV | V | I")}});
         const auto o = f.open("a.mgl");
-        auto r = f.call("harmony.apply", applyArgs(o, o.revision, Json(JsonArray{revision(4, {"Am"})}), true));
+        auto r = f.call("harmony.apply", applyArgs(o, o.revision, Json(JsonArray{revision(4, {"vi"})}), true));
         QVERIFY2(!r.isError, r.text.c_str());
         const Json& a = r.structured["cadence"].asArray()[0];
         QVERIFY(a["goal"].isNull());
         QVERIFY(a["goal_met"].isNull());
     }
     {  // CADENCE ... AT BAR 2 is read at bar 2 (IV-I plagal there), not at the section end (V-I)
-        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("F | C | G | C; CADENCE AUTHENTIC AT BAR 2")}});
+        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("IV | I | V | I; CADENCE AUTHENTIC AT BAR 2")}});
         const auto o = f.open("a.mgl");
-        auto r = f.call("harmony.apply", applyArgs(o, o.revision, Json(JsonArray{revision(3, {"G7"})}), true));
+        auto r = f.call("harmony.apply", applyArgs(o, o.revision, Json(JsonArray{revision(3, {"V7"})}), true));
         QVERIFY2(!r.isError, r.text.c_str());
         const Json& a = r.structured["cadence"].asArray()[0];
         QCOMPARE(a["planned"]["before"].asString(), std::string("plagal"));
         QCOMPARE(a["goal_met"]["before"].asBool(true), false);
     }
     {  // two goals: the last one counts
-        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("C | F | G | C; CADENCE HALF; CADENCE AUTHENTIC")}});
+        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("I | IV | V | I; CADENCE HALF; CADENCE AUTHENTIC")}});
         const auto o = f.open("a.mgl");
-        auto r = f.call("harmony.apply", applyArgs(o, o.revision, Json(JsonArray{revision(2, {"Dm"})}), true));
+        auto r = f.call("harmony.apply", applyArgs(o, o.revision, Json(JsonArray{revision(2, {"ii"})}), true));
         QVERIFY2(!r.isError, r.text.c_str());
         QCOMPARE(r.structured["cadence"].asArray()[0]["goal"].asString(), std::string("authentic"));
     }
     {  // a locked bar is refused before any preview
-        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("C | F | G | C; CADENCE AUTHENTIC; LOCK BAR 4")}});
+        mgtest::McpWorkspaceFixture f({{"a.mgl", plan("I | IV | V | I; CADENCE AUTHENTIC; LOCK BAR 4")}});
         const auto o = f.open("a.mgl");
-        auto r = f.call("harmony.apply", applyArgs(o, o.revision, Json(JsonArray{revision(4, {"Am"})}), true));
+        auto r = f.call("harmony.apply", applyArgs(o, o.revision, Json(JsonArray{revision(4, {"vi"})}), true));
         QVERIFY(r.isError);
         QVERIFY2(r.text.find("mcp.harmony.locked_bar") != std::string::npos, r.text.c_str());
     }
