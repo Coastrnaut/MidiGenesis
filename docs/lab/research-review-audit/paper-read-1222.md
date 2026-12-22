@@ -2,7 +2,7 @@
 
 Group R27, 2026-12-22, 18:27 to 18:45 EST. Reading only: no program, no paid call, nothing listened to. The papers were not edited.
 
-**Answer.** 57 entries (A A 21, B 18, C 6, D 12). The worst ones came in with today's edits. One sentence now says that a commit on a locked item was
+**Answer.** 57 entries (A 21, B 18, C 6, D 12). The worst ones came in with today's edits. One sentence now says that a commit on a locked item was
 never tried, although X4 tried 80. Three sentences name the wrong build. Two limitations say "untested" or "unmeasured" where a later section gives a result.
 The papers call the repository internal, but GitHub shows it as public: that one needs the owner. No wrong count was found in a result of X1-X8 or RC1 that I checked.
 
