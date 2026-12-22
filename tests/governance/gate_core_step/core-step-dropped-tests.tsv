@@ -13,6 +13,7 @@ ai.plan_artist_scan	same test, same sources, runs in test-release	yes
 ai.plan_loop_stops_on_valid	same test, same sources, runs in test-release	yes
 ai.plan_loop_stops_on_valid_planted	same test, same sources, runs in test-release	yes
 ai.plan_value_nobody_chose	same test, same sources, runs in test-release	yes
+ai.prompt_defaults_marked	same test, same sources, runs in test-release	yes
 ai.prompt_kit_lessons	same test, same sources, runs in test-release	yes
 ai.prompt_kit_ranges	same test, same sources, runs in test-release	yes
 ai.repair_dropped_material	same test, same sources, runs in test-release	yes
