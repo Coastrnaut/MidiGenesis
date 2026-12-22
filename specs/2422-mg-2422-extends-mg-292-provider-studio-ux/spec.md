@@ -7,6 +7,27 @@
 owner decisions 311 and 323. AC-1: the complete offline journey works by keyboard and screen reader at the studio screen
 (test `backlog.r8_149.ac01`; it must fail when the MG-292 behaviour is reverted to its passed state).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which commands make up the "new song" and "generate" steps? → A: The catalogue's new song wizard (`actionNewSong`)
+  creates the song and generates it offline; "generate" is the wizard's finish, announced as generated offline. No AI
+  path is used on the offline journey.
+- Q: How are key actions counted for the 16-action bound? → A: Each key or key chord is one action; text typed into the
+  command palette or a file name field counts as one action per field; Enter and Escape each count one.
+- Q: Which export is the journey's last step? → A: The catalogue's production MIDI export (`actionExportProductionMidi`),
+  including its file name field and confirm.
+- Q: How is "MG-292 reverted to its passed state" reproduced in a test? → A: A planted copy of the catalogue in which the
+  provider studio's way in is the MG-292-era text ("Click the connection status in the header"); the check must fail
+  with `journey.no_keyboard_path` on that copy.
+- Q: Where do the announcement words come from? → A: For the provider studio, from the shared connection-state words
+  (offline mode) and the studio's status text; for the other steps, fixed words in the journey table; none of them
+  carries song content, file paths or provider text.
+
 ## Background
 
 MG-292 put the provider choice, consent, credentials, status, cost and transcript settings into the studio, offline by
@@ -74,7 +95,8 @@ access key equal to Alt+F) are each rejected with the step and the reason.
 - A missing or unreadable stored studio preference loads its default (Offline), as in MG-292.
 - A mock provider mode is not part of the offline journey; if the stored mode is Mock the journey announces "mock" in
   words and is not counted as offline.
-- An announcement must not depend on colour or sound only; it is text a screen reader reads.
+- An announcement must not depend on colour or sound only; it is text a screen reader reads, and it never carries song
+  content, file paths or provider text.
 
 ## Requirements *(mandatory)*
 
@@ -88,7 +110,8 @@ access key equal to Alt+F) are each rejected with the step and the reason.
 - **FR-003**: Every step MUST have a non-empty spoken name (`journey.unnamed`) and a non-empty announcement in words
   (`journey.silent`).
 - **FR-004**: No step's access key may equal a menu-bar access key (`journey.key_clash`).
-- **FR-005**: The whole journey MUST take at most 16 key actions (`journey.too_long`).
+- **FR-005**: The whole journey MUST take at most 16 key actions (`journey.too_long`); a key or chord counts one, a
+  typed field counts one, Enter and Escape count one each.
 - **FR-006**: The provider studio MUST be reachable by keyboard; the catalogue's way in MUST name a key sequence (the
   command palette route), and the offline mode and status MUST be spoken in words ("Offline", "nothing is contacted").
 - **FR-007**: The offline journey MUST contact nothing and MUST show no consent prompt.
