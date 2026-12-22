@@ -168,7 +168,8 @@ with the bound; a planted estimator that undercounts a long tool declaration mus
   blocks and every non-ASCII byte at one token per byte, ASCII prose at the heuristic estimate x 1.25 (rounded up), plus
   600 tokens per request when any tool is offered; it is never lower than the heuristic estimate.
 - **FR-010**: A request carrying a content block other than text, tool call, tool result or thinking MUST be refused
-  before sending under an input or cost cap with `budget.input_bound_unknown`; nothing is reserved or sent.
+  before sending under an input or cost cap with `budget.input_bound_unknown` (in-memory session budget) or
+  `ws.budget.input_bound_unknown` (workspace spend ledger); nothing is reserved or sent.
 - **FR-011**: A check MUST compare, for every held fixture request (the committed MG-286 recorded requests, and the
   committed synthetic Unicode and tool-heavy requests against their byte-level reference), the estimate, the bound and
   the reference count, and fail when any reference exceeds the bound.
