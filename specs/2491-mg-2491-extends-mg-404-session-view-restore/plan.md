@@ -70,4 +70,4 @@ tests/shell.cmake                                      # four backlog.r8_218.* t
 
 ## Complexity Tracking
 
-`readViewForBranch` makes mg_core's shell code call the workspace service; both are mg_core, so no new link edge outside mg_core.
+`readViewForBranch` makes mg_core's shell code call the workspace service; both are mg_core, so no new link edge outside mg_core. src/shell has no workspace include today; if a layering check refuses it, `readViewForBranch` moves to a new src/workspace/view_session_read.cpp with the same signature.
