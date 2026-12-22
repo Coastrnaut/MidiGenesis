@@ -101,7 +101,10 @@ refused like any other altered entry.
 
 - Archives written before this feature (no description): import unchanged; the open report says "no description" and
   still lists missing renders from what the archive holds.
-- An entry the description does not mention (from a newer writer): reported, never refused for that alone.
+- An accepted entry the description does not list (a description from another writer): reported as "not described",
+  not refused for that alone. Unknown entry names are still refused by the MG-354 rules.
+- A program from before this feature opening a new archive: refuses it as holding an unexpected entry, as it already
+  does for archives with renders from before MG-676; newer archives are not promised to open in older programs.
 - A description naming an entry that is not in the archive: the archive is refused as altered (the manifest covers the
   description).
 - No branch has a head with notes: render section lists the heads with "empty song" rather than missing.
@@ -120,10 +123,14 @@ refused like any other altered entry.
 - **FR-005**: The description MUST include a plain-text reading guide telling a reader without MidiGenesis how to get
   the notes (renders) and what each folder holds.
 - **FR-006**: The archive-open report MUST list, per branch head, whether its renders are present, and name the heads
-  whose renders are missing; it MUST say "no description" for archives without one.
+  whose renders are missing; it MUST say "no description" for archives without one. Each head is in one state:
+  present, missing, empty song (no notes) or over the render limit.
 - **FR-007**: Archives written before this feature MUST import and open unchanged; the new report section reads only
   what the archive holds.
 - **FR-008**: The hardened import rules of MG-354 MUST still refuse all their cases, including an altered description.
+- **FR-010**: The description MUST hold no file paths, keys, credentials, prompts or transcripts, and is at most 64 KiB.
+- **FR-011**: Showing the render section in the studio's archive-open view (src/gui) is a split for the studio window
+  slot; this feature gives the report values and the command-line output.
 - **FR-009**: Each acceptance test MUST include a planted case it rejects (no description; render section missing).
   Tests contact no provider.
 
