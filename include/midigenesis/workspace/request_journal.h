@@ -41,6 +41,13 @@ inline constexpr std::size_t kMaxProvenanceBytes = 4000;
 inline constexpr std::size_t kMaxMetricsBytes = 65536;
 inline constexpr std::size_t kMaxDiagnosticCode = 64;
 
+// MG-2986: the provider's own answer kept beside a native (offline) fallback result. It is validated exactly like the
+// main result and stored as a second candidate and pending proposal of the same attempt, in the same transaction.
+struct ReceiptAlternate {
+    RevisionEnvelope proposed;      // the complete proposed version of the provider's answer
+    std::string provenance = "{}";  // JSON object, <= 4000 bytes after the journal's link keys are added
+};
+
 struct ReceiptInput {
     AttemptId attempt;
     RevisionEnvelope proposed;               // the complete proposed version (validated against the task's base)
@@ -49,6 +56,10 @@ struct ReceiptInput {
     std::string provenance = "{}";           // JSON object, <= 4000 bytes: role, opaque profile id, model label, seed
     Usage usage;                             // unknown stays unknown
     std::optional<std::string> rawResponse;  // stored (kind response) only when the caller passes it explicitly
+    // MG-2986: the main result came from the native fallback (its provenance gets source=native_fallback), and the
+    // provider's answer may be kept as `alternate` (only with nativeFallback). Without both, storage is unchanged.
+    bool nativeFallback = false;
+    std::optional<ReceiptAlternate> alternate;
 };
 
 struct Receipt {
@@ -57,6 +68,8 @@ struct Receipt {
     std::string candidateHash;  // content hash of the mg.candidate/1 document (candidates.result_hash)
     std::string envelopeHash;   // content hash of the proposed version
     EventId event;
+    std::optional<CandidateId> alternateCandidate;  // MG-2986: set only when an alternate was stored
+    std::optional<ProposalId> alternateProposal;
 };
 
 struct RecoveryReport {
