@@ -11,7 +11,7 @@
 
 Autonomous run: each answer is a reversible lead default, not an owner approval.
 
-- Q: Which CLI command gains the selection? → A: The workspace command line's candidate promotion (`promote`), with new `--tracks` and `--bars` options; given either, it uses the studio's part-acceptance step (preview, then apply with the reviewed token and the preview's content hash) instead of a whole-candidate merge. Without them it behaves as today.
+- Q: Which CLI command gains the selection? → A: The workspace command line's candidate promotion (`promote`), with new `--tracks` and `--bars` options; given either, it uses the studio's part-acceptance step (preview, then apply with the reviewed token and the preview's content hash) instead of a whole-candidate merge. A `--part` flag alone takes the whole candidate through the same part-acceptance step (as the studio's A/B panel does), so the "whole" case of the parity check compares like with like. Without any of these it behaves as today (whole-candidate promotion).
 - Q: What does "the same event" compare? → A: The stored version's content hash and the decision row's kind and rationale; ids, times and the free-text label given by the caller are excluded. The CLI uses the studio panel's label "accept part of candidate" by default.
 - Q: Is the MCP song tool changed too? → A: No; MCP parity is a further split (MG-2013 part 3), so this feature changes only the workspace command line.
 

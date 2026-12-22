@@ -35,4 +35,5 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item satisfie
 ## Notes
 
 - Reviewed against spec, plan and the real code: all items met. The whole-track edge case matches `overlapCells` (src/orchestration/coordinator.cpp: a whole-track change overlaps every cell of the track), and the unrelated-bar case has no shared cell or id in `conflictsBetween`.
+- Analyze fix: the "whole" parity case uses `--part` (part acceptance of the whole candidate, as the A/B panel), so it compares the same step; plain promote is unchanged.
 - `/speckit-implement` reads checklist state but does not modify markers.

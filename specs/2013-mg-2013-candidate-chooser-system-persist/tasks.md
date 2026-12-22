@@ -13,7 +13,7 @@ description: "Task list for MG-2013 Waiting candidates survive unrelated edits; 
 - AC-1 F1 (ledger fault "refused as stale"): the driver runs only `buildApprovalInbox` (no `rebaseWaiting`) and then `decide(approve)`; it must see `ws.service.stale` and report that the rebase step was skipped.
 - AC-1 F2: an edit in bar 10 of the same track (inside the candidate's bars 9-12) must give a `write` reason "Bass@10" and no rebase; a whole-track property change on Bass must give `track:Bass`.
 - AC-1 F3: a second `rebaseWaiting()` run adds no candidate and no record.
-- AC-2 F1 (ledger fault "CLI commits the whole candidate"): the driver compares a whole-candidate CLI promote with the panel-equivalent one-track selection; the hashes must differ and the parity check must report the mismatch (proves it detects granularity drift).
+- AC-2 F1 (ledger fault "CLI commits the whole candidate"): the driver compares a plain CLI promote (no `--part`, the old whole-candidate merge) with the panel-equivalent one-track selection; the hashes must differ and the parity check must report the mismatch (proves it detects granularity drift).
 - AC-2 F2: an unsafe selection applied through the CLI is refused with `cand.partial.unsafe`; nothing is written.
 
 ## Phase 1: Setup
@@ -37,9 +37,9 @@ description: "Task list for MG-2013 Waiting candidates survive unrelated edits; 
 
 **Independent test**: `candidate.cli_gui_parity`.
 
-- [ ] T007 [US2] In src/cli_ws/ws_cli.cpp add `tracks`, `bars`, `preview-hash`, `label` value options and `chords`, `sections` flags to the `"promote"` entry of the option table; in `cmdMergeOrPromote` (promote only), when `tracks` or `bars` or `chords` or `sections` is given, parse bars with `ws::parseMergeBars`, tracks as comma-separated numbers (`ws.cli.usage` on bad input), build `orch::AcceptanceSelection` and call `orch::previewSelection(svc, into, candidate, hash, sel)`; without `--apply` print the preview JSON of contracts/cli-selection.md and write nothing
+- [ ] T007 [US2] In src/cli_ws/ws_cli.cpp add `tracks`, `bars`, `preview-hash`, `label` value options and `part`, `chords`, `sections` flags to the `"promote"` entry of the option table; in `cmdMergeOrPromote` (promote only), when `part`, `tracks`, `bars`, `chords` or `sections` is given (`--part` alone = empty `AcceptanceSelection`, the whole candidate), parse bars with `ws::parseMergeBars`, tracks as comma-separated numbers (`ws.cli.usage` on bad input), build `orch::AcceptanceSelection` and call `orch::previewSelection(svc, into, candidate, hash, sel)`; without `--apply` print the preview JSON of contracts/cli-selection.md and write nothing
 - [ ] T008 [US2] Apply path: require `--base` and `--preview-hash` (`ws.cli.usage` otherwise), attach the person `DocumentBridge` on the target as the existing promote apply does, call `orch::acceptSelection(person, preview, previewHash, label)` with default label "accept part of candidate"; map refusals through `exitCodeFor`; without selection options keep the `ws::runMergeAction` path byte-identical
-- [ ] T009 [US2] Test `cliMatchesPanel`: two copies of one project; on copy A run the CLI preview and apply for selections (whole, track 1, tracks 1,2 with bars 3-6); on copy B call `orch::previewSelection` + `orch::acceptSelection` with the same selection and the panel's label (src/gui/candidate_decisions_panel.cpp); assert equal new head envelope hashes and equal decision kind and rationale; then AC-2 F1 and F2
+- [ ] T009 [US2] Test `cliMatchesPanel`: two copies of one project; on copy A run the CLI preview and apply for selections (`--part` whole, `--tracks 1`, `--tracks 1,2 --bars 3-6`); on copy B call `orch::previewSelection` + `orch::acceptSelection` with the same selection and the panel's label (src/gui/candidate_decisions_panel.cpp); assert equal new head envelope hashes and equal decision kind and rationale; then AC-2 F1 and F2
 
 ## Phase 5: Polish
 
