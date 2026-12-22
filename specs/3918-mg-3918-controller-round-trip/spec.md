@@ -16,6 +16,21 @@ a gap."
 section "c. Controller round trip". The parts already written there are carried over here, and the parent folder is left
 unchanged.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous run, no owner question).
+
+- Q: Which MIDI file version do the round-trip checks use? → A: the current default (V3), which every export path writes. V1
+  and V2 are not changed and are checked only in that their bytes for other inputs stay the same.
+- Q: What does "the order of events at one tick" mean when the events are of different kinds? → A: the song's stored
+  (canonical) order: at one tick, events sorted by kind (program change, control change, pitch bend, channel pressure, key
+  pressure), and events of one kind in the order they were added. This is the order the piano roll keeps, and the order the
+  comparison uses.
+- Q: How dense is the imported curve in the test? → A: one controller 1 point every 10 ticks over four bars (at least 100 points),
+  with two points at one tick, written as a MIDI file by the test itself; no committed file is added.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Swells, sustain and note order come back from the file (Priority: P1)
@@ -71,8 +86,8 @@ import, export, compare; then edit one span and compare the points outside it.
 
 ### Functional Requirements
 
-- **FR-001**: Writing a song to MIDI and reading it back MUST keep every controller event of each track: tick, type, number
-  (controller, program or key), value and the order of events at one tick.
+- **FR-001**: Writing a song to MIDI (version V3) and reading it back MUST keep every controller event of each track: tick, type,
+  number (controller, program or key), value and the order of events at one tick (the stored order: by kind, then as added).
 - **FR-002**: Writing and reading back MUST keep the note order of each track (by start, then pitch) and each note's start,
   length, pitch and velocity.
 - **FR-003**: An imported controller curve exported without edits MUST be written back with every point unchanged, including two
