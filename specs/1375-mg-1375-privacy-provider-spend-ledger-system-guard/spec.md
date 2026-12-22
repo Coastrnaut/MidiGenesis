@@ -29,7 +29,25 @@ notes say "Corrected AC text pending"; this spec takes the smallest testable rea
 
 ## Clarifications
 
-_(filled by /speckit-clarify)_
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Who may set the input-growth multiple, and which values are allowed? → A: Only a person, in the role's task budget
+  (role configuration) or by a caller of the tool loop; whole numbers 1..64, absent or 0 = off; any other value is
+  refused when the configuration is saved (`orch.roleconfig.invalid`). Agents and roles cannot change it.
+- Q: What counts as "the first turn's input" that the multiple is measured against? → A: The input of the first request
+  this loop sent or replayed: reported input plus cache creation and cache read tokens, or that request's preflight
+  estimate when usage was not reported.
+- Q: Which ledger attempts does the overrun report compare? → A: Settled attempts that were sent and reported usage
+  (completed or failed after sending, usage known). Open, uncertain, refused-before-send and unknown-usage attempts are
+  counted as "not comparable"; an overrun's size is reported minus reserved tokens.
+- Q: How do people read the overrun report outside the studio window? → A: A new read-only studio command
+  `budget overruns` for one session label, printing JSON `mg.budget.overruns/1`; the studio window display is a GUI
+  split (new id).
+- Q: Does AC-2 change product code? → A: No; it is a test under the ledger's name on the existing MG-655 rule plus a
+  planted count-only comparison. A change without a declared scope keeps today's behaviour.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -125,18 +143,22 @@ frequencies and size statistics match values computed by hand.
 - **FR-001**: A tool loop MUST accept an optional input-growth multiple (off by default: byte-identical behaviour).
 - **FR-002**: With a multiple set, before each send the loop MUST add the input already sent (reported input plus cache
   creation and cache read tokens, or the turn's preflight estimate when not reported) to the next request's preflight
-  estimate and compare the total with the multiple times the first turn's input.
+  estimate and compare the total with the multiple times the first turn's input (the first request sent or replayed by this
+  loop, reported input plus cache tokens, or its preflight estimate when not reported).
 - **FR-003**: When the total would pass the limit the loop MUST stop before the journal or the provider with
   `tool.input_growth_exceeded` (limit exceeded, not retryable), naming the total so far, the next estimate and the limit;
   nothing is sent, retried or switched to another provider or key.
-- **FR-004**: Role tasks MUST be able to carry the multiple from the role's task budget; unset keeps the old route.
+- **FR-004**: Role tasks MUST be able to carry the multiple from the role's task budget (a person-set whole number
+  1..64; absent or 0 = off, old route); other values are refused when the configuration is saved.
 - **FR-005**: The AC-2 guarantee MUST be checked under the ledger's test name on the existing declared-scope rule, with a
   planted count-only comparison proven to miss a content change.
 - **FR-006**: The overrun report MUST give, for input and output tokens separately: comparable attempts, overrun count,
   frequency, every excess size sorted, largest, median and 95th percentile (nearest rank), and the count of attempts not
   comparable.
 - **FR-007**: The report MUST be read-only and contact no provider.
-- **FR-008**: The report MUST be readable outside the studio window through a read-only studio command.
+- **FR-008**: The report MUST be readable outside the studio window through the read-only studio command
+  `budget overruns` (JSON `mg.budget.overruns/1`). Comparable attempts are those sent with usage reported; overrun
+  size is reported minus reserved tokens.
 - **FR-009**: Every check uses mock or replay providers and planted ledgers only: zero outbound connections, no
   credentials read or logged, mocks never counted as real models.
 
