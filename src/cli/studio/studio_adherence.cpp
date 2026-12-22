@@ -135,7 +135,7 @@ CatalogInfo adherenceCatalog() {
         "chord_fit": {"type": "object", "description": "threshold, threshold_status uncalibrated, in_outcome false, tracks"},
         "inputs": {"type": "object", "description": "plan and brief: {file, sha256}"},
         "findings": {"type": "object", "description": "with --findings: midigenesis.findings/1 {schema, counts, findings}"},
-        "baseline": {"type": "object", "required": ["defaults", "note", "fields", "attainment"], "description": "with --baseline (MG-2632): defaults, fields [{part, field, requested, default, target_is_default, pass}], attainment {given, passed, given_beyond_default, passed_beyond_default}"},
+        "baseline": {"type": "object", "description": "with --baseline (MG-2632): defaults, fields [{part, field, requested, default, target_is_default, pass}], attainment {given, passed, given_beyond_default, passed_beyond_default}"},
         "note": {"type": "string"}}})js");
     c.outcomes = {"pass", "fail"};
     c.sideEffect = "read";  // reads the plan, brief and song; writes nothing

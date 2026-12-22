@@ -19,7 +19,7 @@ namespace {
 
 struct Out {
     int code = -1;
-    std::string out;
+    std::string out, err;
     mg::Json json() const {
         auto j = mg::Json::parse(out);
         return j.ok() ? j.value() : mg::Json();
@@ -30,7 +30,8 @@ Out ws(const std::vector<std::string>& args, std::istream& in) {
     std::ostringstream o, e;
     Out r;
     r.code = mg::wscli::run(args, o, e, in);
-    r.out = o.str() + e.str();
+    r.out = o.str();  // stdout only: the JSON document (the stderr line is kept apart)
+    r.err = e.str();
     return r;
 }
 
@@ -66,7 +67,7 @@ private slots:
             const auto took = duration_cast<milliseconds>(steady_clock::now() - t0).count();
             s.release();
             QVERIFY2(r.code == 4, r.out.c_str());
-            QVERIFY2(r.out.find("ws.command.size") != std::string::npos, r.out.c_str());
+            QVERIFY2((r.out + r.err).find("ws.command.size") != std::string::npos, (r.out + r.err).c_str());
             QVERIFY2(took < 5000, std::to_string(took).c_str());
         }
         // midigenesis_ws studio --project
