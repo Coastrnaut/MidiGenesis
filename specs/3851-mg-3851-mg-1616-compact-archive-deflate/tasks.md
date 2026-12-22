@@ -43,3 +43,7 @@ T001-T003 first; US2 and US3 need only T002-T003; US1 needs all of them.
 ## Implementation strategy
 
 MVP: the DEFLATE module and its vector and planted tests; then the archive integration.
+
+## Phase 7: Convergence
+
+- [ ] T016 Record in research.md that the writer emits one final fixed-Huffman block for the whole entry rather than one per 64 KiB (fixed blocks have no size limit; output stays deterministic) per plan: writer decision (partial)
