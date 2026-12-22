@@ -5,6 +5,18 @@
 Test `backlog.cap_0225.ac02_oversized_preference_refused_song_saved` [fail: the song save fails because of the preference].
 **Source**: ledger MG-1620 (CAP-0225). Related: MG-404 (the song's saved view: workspace, level, zoom, scroll, hidden tracks).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Should an oversized view be cut down to fit instead of refused? â†’ A: No: it is refused whole (the ledger says refused); the person keeps
+  working with the view on screen
+- Q: Where does the message appear? â†’ A: In the studio's status line and the view message the shell keeps (the existing view message
+  text "The view of this song was not saved (...); the song itself is not affected.")
+- Q: Is the size check repeated every autosave? â†’ A: Yes, but the message is shown once per oversized view text, not on every autosave tick
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A view that is too large never costs the song (Priority: P1)
@@ -33,6 +45,7 @@ is saved, and both changes are in the song; the earlier view is kept unchanged.
 - A view of exactly 4096 bytes is kept (the limit is inclusive).
 - A refused view writes no version, event or decision.
 - A read-only song (open in another window) never writes the view, as today, and shows no size message.
+- The periodic view save repeats the check; the message is shown once for the same oversized view, not on every save tick.
 
 ## Requirements *(mandatory)*
 
