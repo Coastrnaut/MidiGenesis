@@ -120,13 +120,13 @@ accepts it, the take history marks it "approved".
 - **FR-009**: The take history MUST be available through the workspace command line as the read command
   `ws take-history <project> --task <task-id> [--json]`, with a plain text and a JSON form; the JSON form MUST carry the
   schema name `mg.take_history/1`.
-- **FR-013**: Reading the largest allowed history (100 chains of 10 takes) MUST finish within 1 second on a developer machine.
 - **FR-012**: A task with several independent requests MUST show one chain per request, oldest first, with take numbers
   restarting at 1 per chain, at most 100 chains, and a truncation mark with the count left out when there are more.
 - **FR-010**: The take history MUST never contain a prompt, a response, a key, a credential or a file path; only ids,
   numbers, classes, decisions and fixed explanations.
 - **FR-011**: Tests MUST use mock or scripted providers only: no provider call, no spend, and a mock result MUST NOT be
   labelled as a real model.
+- **FR-013**: Reading the largest allowed history (100 chains of 10 takes) MUST finish within 1 second on a developer machine.
 
 ### Key Entities
 
