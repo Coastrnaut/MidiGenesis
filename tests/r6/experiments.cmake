@@ -48,6 +48,14 @@ if(TARGET mg_evidence)
         set_tests_properties(evidence.run_all_${_mg_skip_name} PROPERTIES LABELS evidence TIMEOUT 900
                              PASS_REGULAR_EXPRESSION "run_all_skips_${_mg_skip_mode}: OK")
     endforeach()
+    # MG-3927: one real output of each bundle and lineage command matches exactly one shape of
+    # evidence-bundle.schema.json; {"hello":1} and a write record without content_root match none.
+    mg_test_program(mg_core_tests bundle_schema_shapes "${PROJECT_SOURCE_DIR}/tests/evidence/bundle_schema_shapes/bundle_schema_shapes.cpp")
+    target_link_libraries(bundle_schema_shapes PRIVATE mg_test_harness hb_test_support)
+    mg_apply_flags(bundle_schema_shapes)
+    add_test(NAME evidence.bundle_schema_shapes COMMAND mg_core_tests bundle_schema_shapes ${_mg_hb_args})
+    set_tests_properties(evidence.bundle_schema_shapes PROPERTIES LABELS evidence TIMEOUT 600
+                         PASS_REGULAR_EXPRESSION "bundle_schema_shapes: OK")
 endif()
 
 # MG-776: holdout unseal (scripts/experiments/corpus.py holdout unseal) and verification (studio corpus
