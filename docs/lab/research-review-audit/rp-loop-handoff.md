@@ -129,7 +129,7 @@ on main. Please confirm it was meant, or put the count test back under MG-1126. 
 
 ## Rulings for engineering's specs (2026-12-22)
 
-By code reading at 4ed0625108; nothing was run.
+By code reading at 4ed0625108; only the MG-3373b cases were run afterwards.
 
 **MG-2269, the brief's progression field: store and check it, do not send it.** FR-007 stays as written. Every finding
 says that the field is not sent to the planner, so a differing bar is not read as the planner ignoring a request. Sending
@@ -139,15 +139,24 @@ made with the new version are labelled and not pooled with earlier ones.
 **MG-3373b, transition usage (reading of CX015-0133 as quoted in the MG-3373 spec; research has not read the source row).**
 
 - *Usage:* section boundaries with at least one device present (thinning, sweep or ramp, `analysis::transitions`), divided
-  by the boundaries where a device could be evaluated. Counts per device are given beside it.
+  by all boundaries. Counts per device, and for a ramp its kind (velocity or density), are given beside it.
 - *Contrast:* `longform.transition_smoothness`, unchanged. It needs at least three sections and sees only the note density
-  of whole sections.
+  of whole sections. A section whose density stays between its two neighbours can change without changing the value.
 - *Against what:* the same song in the other mode, paired boundary by boundary. Never another song, a genre value or a
-  target. If the boundaries differ, or none can be evaluated, the result is undefined, with the reason.
+  target. If the boundaries differ, or there is none, the result is undefined, with the reason.
 - *No direction is better,* and there is no new registry row and no CHART term.
-- *Planted cases:* (1) the same file twice: no observed change. (2) One section thinned evenly throughout: smoothness
-  changes, devices do not. (3) Only the velocities of the last bar before a boundary rise, from flat: a ramp appears,
-  smoothness is exactly the same. (4) One note moved in the middle of a section, onset count kept: neither changes.
+- *Planted cases:* (1) The same file twice: no observed change. (2) The densest section thinned at the same positions in
+  every bar, leaving no rising or falling line and no uneven bar: smoothness changes, devices do not. (3) In the last bar
+  before a boundary the average velocity over all tracks rises, from flat, over at least three beats with notes: a ramp
+  appears, smoothness is exactly the same. (4) One note moved, outside the last two bars before a boundary, onset count
+  kept: neither changes. Planted failure: a note deleted in the last bar of a section that is not between its neighbours
+  in density must be reported as a change.
+- *Known gaps:* the detectors say "evaluated" for sweep and ramp even in a silent bar or a bar of two beats, so "could not
+  happen" is not told apart from "did not happen". No command or MCP tool reports the devices yet; this feature has to
+  add one.
+- *Checked 2026-12-22, 14:33* on 22 hand-written songs (`rp640-rp641-planted-songs.md`, part A; build 49b6103a98): the four
+  cases hold under the conditions above, and the first, shorter wording of this ruling did not name them. Smoothness was
+  measured by the program; the devices came from a Python copy of the three rules.
 
 **MG-1833, wire-log field names: use the names the paid-run tool writes** (`tests/tools/real_validation.cpp:1221-1300`),
 not the kit's `attempt_id`, `model_requested` and `model_served`.
