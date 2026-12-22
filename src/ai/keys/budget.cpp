@@ -194,6 +194,7 @@ void BudgetLedger::record(AttemptRecord a) {
     } else {
         ++totals_.unknownCostAttempts;
     }
+    if (a.lateCancel) ++totals_.lateCancelledAttempts;  // MG-2648
     attempts_.push_back(std::move(a));
 }
 
@@ -256,9 +257,47 @@ Json BudgetLedger::capHitsJson() const {
     return out;
 }
 
+// ---------------- MG-2648: stop reasons per call class ----------------
+void BudgetLedger::recordStop(const std::string& callClass, StopReason r) {
+    auto& c = stops_[callClass.empty() ? std::string(kUnlabelledCallClass) : callClass];
+    ++c.sent;
+    if (r == StopReason::MaxTokens) ++c.maxTokens;
+    else if (r == StopReason::None) ++c.stopUnknown;
+}
+
+Json BudgetLedger::countersJson() const {
+    Json out = Json::object();
+    out["cap_hits"] = capHitsJson();
+    Json scope = Json::object();
+    scope["counts"] = Json("events");
+    Json ne = Json::array();
+    ne.push(Json("musical_quality"));
+    scope["not_established"] = std::move(ne);
+    out["scope"] = std::move(scope);
+    Json stops = Json::object();
+    for (const auto& [cls, c] : stops_) {
+        Json e = Json::object();
+        e["sent"] = c.sent;
+        e["max_tokens"] = c.maxTokens;
+        e["stop_unknown"] = c.stopUnknown;
+        stops[cls] = std::move(e);
+    }
+    out["stops"] = std::move(stops);
+    return out;
+}
+
 // ---------------- MG-678: plan precheck ----------------
 bool PlanPrecheck::admitted() const {
-    return std::none_of(lines.begin(), lines.end(), [](const PlanShareLine& l) { return l.over; });
+    return std::none_of(lines.begin(), lines.end(), [](const PlanShareLine& l) { return l.over; }) && !(steps && steps->over) &&
+           !(wait && wait->over);
+}
+
+std::vector<std::string> PlanPrecheck::failedChecks() const {
+    std::vector<std::string> out;
+    if (std::any_of(lines.begin(), lines.end(), [](const PlanShareLine& l) { return l.over; })) out.emplace_back(kPlanOverShareCode);
+    if (steps && steps->over) out.emplace_back(kPlanOverStepsCode);
+    if (wait && wait->over) out.emplace_back(kPlanWaitOverBoundCode);
+    return out;
 }
 
 std::string PlanPrecheck::message() const {
@@ -269,8 +308,17 @@ std::string PlanPrecheck::message() const {
         const char* f = l.dimension == BudgetDimension::Cost ? "%.6f" : "%g";
         parts += budgetDimensionName(l.dimension) + " (share " + fmt(l.share, f) + ", plan " + fmt(l.plan, f) + ")";
     }
-    if (parts.empty()) return {};
-    return "plan over the role's share: " + parts + "; nothing was sent";
+    std::string text;
+    if (!parts.empty()) text = "plan over the role's share: " + parts;
+    // MG-2648: the step allowance and the wait bound, each named on its own.
+    if (steps && steps->over)
+        text += (text.empty() ? "" : "; ") + std::string("plan over the step allowance (allowance ") + std::to_string(steps->allowance) +
+                ", plan " + std::to_string(steps->calls) + ")";
+    if (wait && wait->over)
+        text += (text.empty() ? "" : "; ") + std::string("plan waits longer than allowed (bound ") + std::to_string(wait->boundMs) +
+                " ms, pace wait " + std::to_string(wait->paceWaitMs) + " ms)";
+    if (text.empty()) return {};
+    return text + "; nothing was sent";
 }
 
 Json PlanPrecheck::toJson() const {
@@ -291,6 +339,26 @@ Json PlanPrecheck::toJson() const {
         ls.push(std::move(e));
     }
     o["lines"] = std::move(ls);
+    if (bounded) {  // MG-2648; absent without bounds, so the MG-678 JSON is unchanged
+        o["late_cancelled"] = lateCancelled;
+        if (steps) {
+            Json e = Json::object();
+            e["allowance"] = steps->allowance;
+            e["calls"] = steps->calls;
+            e["with_retries"] = steps->withRetries;
+            e["over"] = steps->over;
+            o["steps"] = std::move(e);
+        }
+        if (wait) {
+            Json e = Json::object();
+            e["bound_ms"] = wait->boundMs;
+            e["pace_wait_ms"] = wait->paceWaitMs;
+            e["retry_wait_worst_ms"] = wait->retryWaitWorstMs;
+            e["over"] = wait->over;
+            e["may_exceed"] = wait->mayExceed;
+            o["wait"] = std::move(e);
+        }
+    }
     return o;
 }
 
@@ -333,12 +401,49 @@ Result<PlanPrecheck> precheckPlanBudget(const std::vector<StructuredRequest>& pl
         // An unknown cost (no complete price, or earlier unpriced attempts) cannot be shown to fit the share.
         if (!plan.empty() && (!costKnown || used.unknownCostAttempts > 0)) l->over = true;
     }
+    p.lateCancelled = used.lateCancelledAttempts;
+    return p;
+}
+
+Result<PlanPrecheck> precheckPlanBudget(const std::vector<StructuredRequest>& plan, int rolesSharing, const BudgetLimits& limits,
+                                        const BudgetTotals& used, const PriceTable& prices, const std::string& model, const PlanBounds& bounds) {
+    if (bounds.stepAllowance && *bounds.stepAllowance < 0)
+        return Result<PlanPrecheck>::fail(kPlanInvalidCode, "the step allowance must be 0 (no check) or more (got " +
+                                                                std::to_string(*bounds.stepAllowance) + "); nothing was sent");
+    if (bounds.maxWaitMs && (*bounds.maxWaitMs < 0 || *bounds.maxWaitMs > kMaxPlanWaitBoundMs))
+        return Result<PlanPrecheck>::fail(kPlanInvalidCode, "the wait bound must be 0 (no check) or 1.." + std::to_string(kMaxPlanWaitBoundMs) +
+                                                                " ms (got " + std::to_string(*bounds.maxWaitMs) + "); nothing was sent");
+    auto r = precheckPlanBudget(plan, rolesSharing, limits, used, prices, model);
+    if (!r.ok()) return r;
+    PlanPrecheck p = r.value();
+    p.bounded = bounds.stepAllowance.has_value() || bounds.maxWaitMs.has_value();
+    const int calls = p.calls;
+    if (bounds.stepAllowance && *bounds.stepAllowance > 0) {
+        PlanStepLine s;
+        s.allowance = *bounds.stepAllowance;
+        s.calls = calls;
+        s.withRetries = calls * (1 + std::max(0, limits.maxRateLimitRetries));
+        s.over = calls > s.allowance;
+        p.steps = s;
+    }
+    if (bounds.maxWaitMs && *bounds.maxWaitMs > 0) {
+        PlanWaitLine w;
+        w.boundMs = *bounds.maxWaitMs;
+        if (limits.requestsPerMinute > 0 && calls > 1) {
+            const std::int64_t gap = (60000 + limits.requestsPerMinute - 1) / limits.requestsPerMinute;  // ceil(60000 / rpm)
+            w.paceWaitMs = static_cast<std::int64_t>(calls - 1) * gap;
+        }
+        w.retryWaitWorstMs = static_cast<std::int64_t>(calls) * std::max(0, limits.maxRateLimitRetries) * std::max(0, limits.maxRetryWaitMs);
+        w.over = w.paceWaitMs > w.boundMs;
+        w.mayExceed = w.paceWaitMs + w.retryWaitWorstMs > w.boundMs;
+        p.wait = w;
+    }
     return p;
 }
 
 Status planPrecheckGate(const PlanPrecheck& p) {
     if (p.admitted()) return okStatus();
-    return Status::fail(kPlanOverShareCode, p.message());
+    return Status::fail(p.failedChecks().front(), p.message());
 }
 
 // ---------------- decorator ----------------
@@ -375,6 +480,10 @@ std::string BudgetedProvider::pricingModel(const StructuredRequest& req, const S
 
 Result<PlanPrecheck> BudgetedProvider::precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing) const {
     return precheckPlanBudget(plan, rolesSharing, limits_, ledger_.totals(), prices_, !defaultModel_.empty() ? defaultModel_ : learnedModel_);
+}
+
+Result<PlanPrecheck> BudgetedProvider::precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing, const PlanBounds& bounds) const {
+    return precheckPlanBudget(plan, rolesSharing, limits_, ledger_.totals(), prices_, !defaultModel_.empty() ? defaultModel_ : learnedModel_, bounds);
 }
 
 void BudgetedProvider::cancel() {
@@ -486,6 +595,9 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
     a.sent = r.ok || r.usage.reported || !failedBeforeSending(r.failure);  // reported usage proves an answer
     a.usage = r.usage;
     a.usageReported = r.usage.reported;
+    a.lateCancel = a.sent && !r.ok && r.failure.kind == FailureKind::Cancelled;  // MG-2648
+    // MG-2648: stop reasons of sent attempts per call class (the request's role label, as the cap hits).
+    if (a.sent) ledger_.recordStop(req.role, r.stopReason);
     if (!a.sent) {
         a.cost = {true, 0, {}, "not sent"};
     } else if (r.usage.reported) {

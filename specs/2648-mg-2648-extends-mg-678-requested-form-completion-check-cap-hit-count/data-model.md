@@ -23,7 +23,7 @@ every failing check; `failedChecks()` lists all codes.
 
 - `AttemptRecord::lateCancel` (bool), `BudgetTotals::lateCancelledAttempts` (int).
 - `StopCount { int sent = 0, maxTokens = 0, stopUnknown = 0; }`, `stopCounts()`: class -> StopCount.
-- `countersJson()`: `{"cap_hits": <capHitsJson>, "scope": {"counts": "events", "not_established": ["musical quality"]}, "stops": {"<class>": {"max_tokens", "sent", "stop_unknown"}}}`, sorted keys.
+- `countersJson()`: `{"cap_hits": <capHitsJson>, "scope": {"counts": "events", "not_established": ["musical_quality"]}, "stops": {"<class>": {"max_tokens", "sent", "stop_unknown"}}}`, sorted keys.
 
 ## RequestedForm additions
 
