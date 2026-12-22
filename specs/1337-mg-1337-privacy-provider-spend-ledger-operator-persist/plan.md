@@ -116,7 +116,7 @@ the same shared pair. `tests/tools/real_validation.cpp` is shared with MG-1374, 
 Estimated about 5 h, over the 3 h rule (cycle-time rule 7). Proposed split (new id needed from the lead):
 
 - **MG-1337 (this id)**: AC-1, AC-3, AC-4, AC-6, AC-7, AC-8: the record, the file, the sink, the per-task summary and
-  the driver option (tasks T001-T019, T026-T029).
+  the driver option (tasks T001-T019, T026-T030).
 - **Split id (proposed "MG-1337 part 2")**: AC-2 and AC-5: the per-key reconciliation and the one shared worst case and
   charge rule in both decorators (tasks T020-T025). It touches key_ring.cpp beside MG-1377 and should follow it.
 

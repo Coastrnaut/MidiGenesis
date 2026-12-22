@@ -7,7 +7,7 @@ comparison with the provider's usage page are operator-run and never done by an 
 
 ```powershell
 cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmake --build --preset agent-ninja-release --target spend_record_check mg_core_tests real_validation
-cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -DPOOL=test -- ctest --preset agent-ninja-release -j 8 --timeout 900 -R "^(backlog\.cap_0051\.ac0[1-8]_.*|core\.r6_multikey.*|core\.budget_estimate_vs_recorded|core\.budget.*)$"
+cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -DPOOL=test -- ctest --preset agent-ninja-release -j 8 --timeout 900 -R "<the targeted regex at the top of tasks.md>"
 ```
 
 Expected: the eight `backlog.cap_0051` rows print `spend_record_check <case>: OK`; the regression rows keep passing

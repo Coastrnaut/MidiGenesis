@@ -146,6 +146,8 @@ both bookings equal an independent formula; a planted shared wrong estimator is 
 
 ### Edge Cases
 
+- A request rejected as invalid before the budget's checks (for example a malformed request): not a paid request, no
+  record.
 - A request refused before sending: one record with outcome `refused_unsent`, every amount 0 and every count absent.
 - A request cancelled or timed out after sending: outcome `uncertain`, booked at its worst case, billed absent.
 - A price missing for a class the usage reports: billed absent (`unpriced`), never 0; the worst case was already refused
@@ -166,7 +168,8 @@ both bookings equal an independent formula; a planted shared wrong estimator is 
 
 ### Functional Requirements
 
-- **FR-001**: Each sent or refused request of a paid run MUST produce exactly one cost record (`mg.spend_record/1`)
+- **FR-001**: Each request of a paid run that reaches the budget's checks (sent, or refused by a cap, pace, cancel or
+  preflight check) MUST produce exactly one cost record (`mg.spend_record/1`)
   naming request, task, role, key label, lane, attempt, outcome and mock flag.
 - **FR-002**: Every token count MUST be stored per class (input, cache read, cache write 5-minute, cache write 1-hour,
   output, reasoning) with an origin label `reported`, `estimated` or `missing`; a missing count MUST be absent, never 0.

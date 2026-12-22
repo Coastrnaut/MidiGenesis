@@ -1,7 +1,7 @@
 # Tasks: Per-request cost records of a paid run (MG-1337)
 
 **Targeted tests (cycle-time rule 2)**:
-`^(backlog\.cap_0051\.ac0[1-8]_.*|core\.uncached_equivalent|core\.r6_multikey.*|core\.budget.*|test_real_validation_budget|governance\.(interface_index|r6_test_honesty))$`
+`^(backlog\.cap_0051\.ac0[1-8]_.*|test_real_validation_spend_records|core\.uncached_equivalent|core\.r6_multikey.*|core\.budget.*|test_real_validation_budget|governance\.(interface_index|r6_test_honesty))$`
 (after the split, part 1 runs `ac0[134678]` and part 2 runs `ac0[25]` with the same regression rows)
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
@@ -70,12 +70,14 @@ worst case and charge rule in both decorators); all other tasks are MG-1337 part
 - [ ] T024 [US4] [part 2] Write sub-case `ac05`: identical roles, limits, a truncated mock answer (`response.truncated`), known and unknown usage through a ring-only chain and a budget-only chain; both bookings equal the independent formula; plant: both wired to one wrong estimator are caught by the formula
 - [ ] T025 [US4] [part 2] Re-run `core.r6_multikey*`, `core.budget*` and `test_real_validation_budget`; where an expectation encoded the old 0 booking for an HTTP >= 400 failure after sending, change it in the same commit with the reason "stricter shared charge rule (MG-1337 part 2)"; never loosen one
 
-## Phase 7: Polish and driver
+## Phase 7: Polish and driver (part 1)
 
 - [ ] T026 Add `--spend-records FILE` to tests/tools/real_validation.cpp: refuse a path outside `--out` (`spend_records.path_outside_run`) or an existing file before the first send; write the `opening` line from the ring ledger (`keys[]` spent and reserved); fill the recorder context (task = current cell label + `/` + role, lane = share name, key = `keyRingLastUsedLabel()`); at run end or stop write `FILE.summary.json` (`mg.spend_summary/1`, with `reconcileKeyRecords` once part 2 is in)
 - [ ] T027 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for `mg.spend_record/1`, `mg.spend_summary/1` and `--spend-records`; add tests/r6/end_user_paths/honesty-reasons.json rows only if `governance.r6_test_honesty` asks for them; check tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops the new rows
 - [ ] T028 Confirm the privacy rule in tests/core_standalone/spend_record_check.cpp: a record written from a mock answer whose text and failure message contain a planted secret-like string holds none of it (labels, counts, codes, hashes, amounts only)
 - [ ] T029 Build `spend_record_check mg_core_tests real_validation` and run the targeted regex above through the build and test tokens; report per sub-case
+
+- [ ] T030 Add tests/qt/test_real_validation_spend_records.cpp (mock adapter only, offscreen, no network) and link it in tests/qt/CMakeLists.txt beside test_real_validation_budget (`target_link_libraries(test_real_validation_spend_records PRIVATE mg_real_validation)`, `TIMEOUT 600`): a path outside `--out` and an existing file are refused before any send; the `opening` line is written first; a mock run writes one record per request and `FILE.summary.json`; a run without `--spend-records` writes no record file
 
 ## Dependencies
 
