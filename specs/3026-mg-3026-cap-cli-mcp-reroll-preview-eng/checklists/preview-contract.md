@@ -10,42 +10,42 @@
 
 ## Read-only guarantees
 
-- [ ] CHK001 Are all the things the preview must not change listed (candidate, file, revision, session)? [Completeness, Spec §FR-001, US1 scenario 4]
-- [ ] CHK002 Is the tool's side effect and capability stated? [Clarity, Spec §FR-007, Clarifications]
+- [x] CHK001 Are all the things the preview must not change listed (candidate, file, revision, session)? [Completeness, Spec §FR-001, US1 scenario 4]
+- [x] CHK002 Is the tool's side effect and capability stated? [Clarity, Spec §FR-007, Clarifications]
 
 ## Active parameters
 
-- [ ] CHK003 Is "active" defined so that defaults that change nothing are left out? [Clarity, Spec §FR-002, Edge Cases]
-- [ ] CHK004 Are the origin words defined and tied to the strategy resolution words? [Consistency, Spec Clarifications, data-model.md]
-- [ ] CHK005 Is the seed always listed? [Spec Edge Cases]
+- [x] CHK003 Is "active" defined so that defaults that change nothing are left out? [Clarity, Spec §FR-002, Edge Cases]
+- [x] CHK004 Are the origin words defined and tied to the strategy resolution words? [Consistency, Spec Clarifications, data-model.md]
+- [x] CHK005 Is the seed always listed? [Spec Edge Cases]
 
 ## Note families
 
-- [ ] CHK006 Is the family grouping of roles defined, including drums and other roles? [Clarity, Spec Assumptions, research.md R2]
-- [ ] CHK007 Are unchanged families listed and the left-out reasons named? [Completeness, Spec §FR-003]
+- [x] CHK006 Is the family grouping of roles defined, including drums and other roles? [Clarity, Spec Assumptions, research.md R2]
+- [x] CHK007 Are unchanged families listed and the left-out reasons named? [Completeness, Spec §FR-003]
 
 ## Parity, refusals, determinism
 
-- [ ] CHK008 Is parity with apply defined on named totals, including the guard? [Measurability, Spec §FR-004]
-- [ ] CHK009 Are refusals tied to apply's error codes, including a stale base revision? [Consistency, Spec §FR-005, Clarifications]
-- [ ] CHK010 Is determinism defined (same arguments and revision give the same bytes)? [Spec §FR-006]
-- [ ] CHK011 Is apply stated to remain byte-identical? [Spec §FR-008]
+- [x] CHK008 Is parity with apply defined on named totals, including the guard? [Measurability, Spec §FR-004]
+- [x] CHK009 Are refusals tied to apply's error codes, including a stale base revision? [Consistency, Spec §FR-005, Clarifications]
+- [x] CHK010 Is determinism defined (same arguments and revision give the same bytes)? [Spec §FR-006]
+- [x] CHK011 Is apply stated to remain byte-identical? [Spec §FR-008]
 
 ## Catalog and role subsets
 
-- [ ] CHK012 Is the tool catalog fixture change stated as explicit? [Gap, plan.md Constraints]
-- [ ] CHK013 Is "no role subset change" stated? [Spec §FR-007, Clarifications]
+- [x] CHK012 Is the tool catalog fixture change stated as explicit? [Spec §FR-008, plan.md Constraints]
+- [x] CHK013 Is "no role subset change" stated? [Spec §FR-007, Clarifications]
 
 ## CLI route
 
-- [ ] CHK014 Is the command-line route defined without a new command? [Spec US2, Assumptions]
+- [x] CHK014 Is the command-line route defined without a new command? [Spec US2, Assumptions]
 
 ## Planted runs and acceptance
 
-- [ ] CHK015 Are the planted runs (missing parameter, wrong counts) named? [Measurability, Spec §SC-004]
-- [ ] CHK016 Are the success criteria countable? [Measurability, Spec §SC-001..004]
+- [x] CHK015 Are the planted runs (missing parameter, wrong counts) named? [Measurability, Spec §SC-004]
+- [x] CHK016 Are the success criteria countable? [Measurability, Spec §SC-001..004]
 
 ## Dependencies
 
-- [ ] CHK017 Are the reused units (generator.apply, region regeneration reports) named? [Dependency, Spec header]
-- [ ] CHK018 Is the no-provider rule for tests stated? [Spec §FR-009]
+- [x] CHK017 Are the reused units (generator.apply, region regeneration reports) named? [Dependency, Spec header]
+- [x] CHK018 Is the no-provider rule for tests stated? [Spec §FR-009]

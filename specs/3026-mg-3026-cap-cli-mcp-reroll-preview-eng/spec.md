@@ -66,7 +66,7 @@ A person scripting at the command line uses the MCP stdio server the command lin
 - **FR-005**: Refusals MUST use the same error codes as apply.
 - **FR-006**: The reply MUST be deterministic for the same arguments and revision.
 - **FR-007**: The new tool MUST be read-only in the tool registry (capability score.read only, no candidate write) ; no role tool subset changes in this feature (the 20-tool cap per role is untouched).
-- **FR-008**: `generator.apply`'s arguments, reply and stored candidates stay byte-identical.
+- **FR-008**: `generator.apply`'s arguments, reply and stored candidates stay byte-identical. The tool catalog fixture gains exactly one line for the new tool, stated explicitly in the change; apply's catalog line is unchanged.
 - **FR-009**: Tests use fixture projects only; no provider calls.
 
 ### Key Entities
