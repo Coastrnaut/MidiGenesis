@@ -10,6 +10,20 @@
       "reason": "MG-3303 census of outbound network code in src/ and include/. A network token outside the two allowed files, a request manager without the manual redirect policy, another redirect policy, an unplanted copy that already has defects or a planted defect that is not caught ends the run with message(FATAL_ERROR) (non-zero exit, no OK or caught line); the OK and caught lines are printed only after every check passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "ci-workflow-separation-mg2780",
+      "programs": [
+        "ci_workflow_separation_test.cmake"
+      ],
+      "reason": "MG-2780 separate macOS CI workflow (backlog.r8_507.ac01/ac03). A planted tree that is accepted, a planting that cannot be made, or a refusal of the real workflows prints a FAIL line and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every planted tree was refused and the real folder passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "macos-deployment-target-mg2778",
+      "programs": [
+        "macos_deployment_target_test.cmake"
+      ],
+      "reason": "MG-2778 macOS deployment target in CMakePresets.json (backlog.r8_505.ac01/ac02). A planted copy that is accepted, or a refusal of the real file, prints a FAIL line and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every planted copy was refused and the real file passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "ws-export-compact-mg3851",
       "programs": [
         "ws_export_compact.cmake"

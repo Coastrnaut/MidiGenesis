@@ -252,6 +252,42 @@ mg_r7_converted_test(
 add_test(NAME governance.r6_bundle_volatile_split COMMAND mg_core_tests r6_bundle_volatile_split ${_mg_hb_args})
 set_tests_properties(governance.r6_bundle_volatile_split PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_bundle_volatile_split: OK" TIMEOUT 900)
 endif()
+# Registered again for pending MG-795 (Phase 2 D3, cf1b87619f, had retired the pair with the historical checks).
+# MG-795: clean-room rebuild check (evidence.py cleanroom): synthetic bundle pairs built from the MG-791 fixture
+# run folder, and the development clean room (detached worktree, pipeline run, bundle, compare) on a planted git root
+# with the slot binaries; offline, never of record. Tests: governance.r6_cleanroom_compare,
+# governance.r6_cleanroom_planted_diff. MG-953: with mg_evidence and the studio CLI built, each runs its cases once per
+# tool (evidence.py and `mg_evidence cleanroom`).
+# MG-970: converted to C++ programs running `mg_evidence cleanroom` (and `bundle write`, `run-all`) as subprocesses
+# (from tests/r6/pipeline/cleanroom/test_cleanroom_<name>.py); same names, labels, timeouts and pass patterns.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME governance.r6_cleanroom_compare
+    PROGRAM r6_cleanroom_compare RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/cleanroom/cleanroom_compare.cpp"
+    SUBJECT_HEADERS tools/evidence/bundle.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_zip.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/cleanroom/compare-golden.json tests/r6/pipeline/bundle/fixture-run
+    OLD_HARNESS tests/r6/pipeline/cleanroom/test_cleanroom_compare.py)
+add_test(NAME governance.r6_cleanroom_compare COMMAND mg_core_tests r6_cleanroom_compare ${_mg_hb_args})
+set_tests_properties(governance.r6_cleanroom_compare PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_cleanroom_compare: OK" TIMEOUT 900)
+mg_r7_converted_test(
+    NAME governance.r6_cleanroom_planted_diff
+    PROGRAM r6_cleanroom_planted_diff RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/cleanroom/cleanroom_planted_diff.cpp"
+    SUBJECT_HEADERS tools/evidence/bundle.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_zip.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/bundle/fixture-run tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/cleanroom/test_cleanroom_planted_diff.py)
+add_test(NAME governance.r6_cleanroom_planted_diff COMMAND mg_core_tests r6_cleanroom_planted_diff ${_mg_hb_args})
+set_tests_properties(governance.r6_cleanroom_planted_diff PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_cleanroom_planted_diff: OK" TIMEOUT 900)
+endif()
 # Check Holm correction once per claim family using planted inputs.
 if(TARGET mg_evidence)
 mg_r7_converted_test(
