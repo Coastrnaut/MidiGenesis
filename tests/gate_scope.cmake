@@ -12,6 +12,8 @@ set(MG_GATE_RUN_CHECKS
     governance.r6_bundle_canonical
     governance.r6_bundle_verify
     governance.r6_bundle_volatile_split
+    governance.r6_cleanroom_compare
+    governance.r6_cleanroom_planted_diff
     governance.r6_deviation_planted
     governance.r6_deviation_report
     governance.r6_experiment_script_lint
