@@ -54,7 +54,8 @@ outside its first bar is softer than the softest note of its first bar (arc meas
 - A one-bar section: its only bar holds the softest point.
 - Drum tracks: not humanized today; unchanged.
 - Locked notes: never changed, as today.
-- Sections that overlap or leave gaps: notes before the first section and in gaps keep today's four-bar arc.
+- Sections that overlap or leave gaps: notes before the first section and in gaps keep today's four-bar arc; where sections
+  overlap, the earliest-starting section containing the note is used.
 - Humanize turned off (`humanize` false or amount 0): no arc either way; the option changes nothing.
 
 ## Requirements *(mandatory)*
@@ -78,7 +79,7 @@ outside its first bar is softer than the softest note of its first bar (arc meas
 
 ### Measurable Outcomes
 
-- **SC-001**: In the 3-section fixture with the option on, 3 of 3 sections have their softest arc point in their first bar.
+- **SC-001**: In the fixture with sections starting on bars 1, 7 and 15 (6, 8 and 4 bars long), with the option on, 3 of 3 sections have their softest arc point in their first bar.
 - **SC-002**: With the option off, the generated MIDI file's sha256 equals the pre-feature file for the same request and seed.
 - **SC-003**: A stored request without the field regenerates byte-identically.
 

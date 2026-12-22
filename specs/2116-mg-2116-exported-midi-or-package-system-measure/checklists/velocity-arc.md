@@ -10,35 +10,35 @@
 
 ## Requirement Clarity
 
-- [ ] CHK001 Is "softest point of each arc" defined precisely enough to test, including ties? [Clarity, Spec §Clarifications]
-- [ ] CHK002 Is the arc shape inside a section stated, including the falling half? [Clarity, plan §Design 2, research R1]
-- [ ] CHK003 Are the allowed option values and the default named? [Clarity, Spec §FR-001]
+- [x] CHK001 Is "softest point of each arc" defined precisely enough to test, including ties? [Clarity, Spec §Clarifications]
+- [x] CHK002 Is the arc shape inside a section stated, including the falling half? [Clarity, plan §Design 2, research R1]
+- [x] CHK003 Are the allowed option values and the default named? [Clarity, Spec §FR-001]
 
 ## Requirement Completeness
 
-- [ ] CHK004 Is the treatment of notes before the first section and in gaps specified? [Completeness, Spec §Edge Cases]
-- [ ] CHK005 Is the rule for overlapping sections stated consistently? [Consistency, data-model.md]
-- [ ] CHK006 Are one-bar sections covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK007 Are drums, locked notes and humanize-off covered? [Coverage, Spec §Edge Cases]
-- [ ] CHK008 Is the report note for the option specified? [Completeness, Spec §FR-005]
+- [x] CHK004 Is the treatment of notes before the first section and in gaps specified? [Completeness, Spec §Edge Cases]
+- [x] CHK005 Is the rule for overlapping sections stated consistently? [Consistency, data-model.md]
+- [x] CHK006 Are one-bar sections covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK007 Are drums, locked notes and humanize-off covered? [Coverage, Spec §Edge Cases]
+- [x] CHK008 Is the report note for the option specified? [Completeness, Spec §FR-005]
 
 ## Byte identity and replay
 
-- [ ] CHK009 Is byte identity when off measurable (same request and seed, sha256)? [Measurability, Spec §SC-002]
-- [ ] CHK010 Is "no new random draw" stated as the reason the default route cannot change? [Assumption, research R2]
-- [ ] CHK011 Is the stored-field rule (written only when "section", absent = old route) stated? [Completeness, Spec §FR-004]
-- [ ] CHK012 Is the handling of an unknown stored value stated? [Edge Case, data-model.md]
+- [x] CHK009 Is byte identity when off measurable (same request and seed, sha256)? [Measurability, Spec §SC-002]
+- [x] CHK010 Is "no new random draw" stated as the reason the default route cannot change? [Assumption, research R2]
+- [x] CHK011 Is the stored-field rule (written only when "section", absent = old route) stated? [Completeness, Spec §FR-004]
+- [x] CHK012 Is the handling of an unknown stored value stated? [Edge Case, data-model.md]
 
 ## CLI
 
-- [ ] CHK013 Is the error code and exit for an invalid value specified? [Completeness, contracts/generate-velocity-arc.md]
+- [x] CHK013 Is the error code and exit for an invalid value specified? [Completeness, contracts/generate-velocity-arc.md]
 
 ## Metric boundary
 
-- [ ] CHK014 Is it stated that no metric or registry row changes (decision 325)? [Constraint, Spec §FR-006]
-- [ ] CHK015 Is the research-ruling condition for experiment-lane use recorded? [Assumption, Spec §Assumptions]
+- [x] CHK014 Is it stated that no metric or registry row changes (decision 325)? [Constraint, Spec §FR-006]
+- [x] CHK015 Is the research-ruling condition for experiment-lane use recorded? [Assumption, Spec §Assumptions]
 
 ## Acceptance and faults
 
-- [ ] CHK016 Are the two failure modes of the acceptance each matched by a planted fault? [Traceability, plan §Test]
-- [ ] CHK017 Does SC-001 fix the fixture's section layout? [Measurability, Spec §SC-001]
+- [x] CHK016 Are the two failure modes of the acceptance each matched by a planted fault? [Traceability, plan §Test]
+- [x] CHK017 Does SC-001 fix the fixture's section layout? [Measurability, Spec §SC-001]

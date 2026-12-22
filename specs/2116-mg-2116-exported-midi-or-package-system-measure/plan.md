@@ -46,7 +46,7 @@ default route is byte-identical.
    `c.sections` (`barToTick(startBar)`, `barToTick(startBar + bars)`, first bar end `barToTick(startBar + 1)`), and add the report
    note "velocity arc: per section" next to the kick-bass note (~987).
 4. src/export/package.cpp: write `j["velocityArc"] = "section"` only when it is "section" (~820); read
-   `r.velocityArc = j["velocityArc"].asString()` (absent = "", ~858).
+   `r.velocityArc = j["velocityArc"].asString()` (absent = "", ~858). Only the exact value "section" turns the route on; any other stored value takes the old route.
 5. src/cli/main.cpp: `velocity-arc` joins the generate value options (~145); `phrase` or `section`, anything else
    `cli.bad_velocity_arc` usage error (exit 2) naming the values; help line (~231) gains `[--velocity-arc phrase|section]`;
    tests/cli/help_output.cmake expectation updated if it pins the line.
