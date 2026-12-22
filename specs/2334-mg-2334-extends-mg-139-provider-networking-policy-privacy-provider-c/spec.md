@@ -8,6 +8,27 @@ policy, started under owner decisions 311 and 323. AC-1: ask consent for a non-l
 dialog (`backlog.r8_061.ac01`). AC-2: connect only to the checked address at the provider call (`backlog.r8_061.ac02`).
 Both tests must fail when the MG-139 behaviour is put back to its passed state.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which text version does the local-network consent carry? → A: A new version 3 (`kLanConsentTextVersion`), after
+  the cloud text (1) and the this-computer text (2); grants recorded under 1 or 2 for a local-network address are asked
+  for again.
+- Q: How are two addresses compared? → A: As a (scheme, host, port) triple in the consent key's normal form (lower case,
+  trailing dot removed, IPv6 without brackets, default port written out), never as raw strings; paths and queries are
+  ignored.
+- Q: Who supplies the checked address? → A: The provider chain, from its consent request, when a consent gate is used;
+  a caller may also set it directly on the provider configuration. The studio window's embedded consent path is wired
+  in a GUI split.
+- Q: Does the "unencrypted" notice apply to HTTPS local-network servers? → A: No; it appears only for HTTP. HTTPS keeps
+  MG-170's certificate checks and gets the "another computer" text without the notice.
+- Q: What does the refusal for a mismatch show? → A: Both addresses as host:port (no user name, password, path or query)
+  and the words "nothing was sent".
+
 ## Background
 
 A "local provider" is an OpenAI-compatible model server the person runs themselves, such as LM Studio. On this computer
@@ -100,13 +121,14 @@ network object; with equal addresses the request passes every check up to the co
 - **FR-002**: Its data categories MUST be those used for a server on this computer (including the plan that
   `studio critique s5a` may send), and its log note MUST say the other computer's server may keep its own prompt log,
   which MidiGenesis did not check; the note MUST NOT report this computer's LM Studio setting as the other server's.
-- **FR-003**: The consent text for such a server MUST carry its own text version, so a persistent grant given under an
-  earlier text is asked for again.
+- **FR-003**: The consent text for such a server MUST carry its own text version (3), so a persistent grant given under
+  an earlier text (1 or 2) is asked for again.
 - **FR-004**: Every request to a non-loopback local provider (chat, model listing, each tool round) MUST be refused with
   `consent.required` before any name lookup or connection unless a grant exists, under every consent policy.
 - **FR-005**: A provider request MAY carry the checked address; when it does, the request MUST be sent only if the
   destination admitted by the networking policy has the same scheme, host and port, and otherwise MUST be refused with
-  `net.unchecked_destination` before any name lookup or connection.
+  `net.unchecked_destination` before any name lookup or connection. Addresses are compared as (scheme, host, port) in
+  the consent key's normal form; the refusal names both as host:port and says nothing was sent.
 - **FR-006**: A provider chain built with a consent gate MUST give the provider the consent request's address as its
   checked address, and MUST refuse to build with `factory.consent_destination_mismatch` when that address differs from
   the provider's configured address.
