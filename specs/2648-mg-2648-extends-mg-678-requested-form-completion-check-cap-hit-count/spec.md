@@ -79,6 +79,8 @@ is never called.
    included, and attempts cancelled before sending count nothing.
 5. **Given** no step allowance and no wait bound (the MG-678 call), **When** prechecked, **Then** the result equals the
    MG-678 result (old route) and the existing MG-678 test passes unchanged.
+6. **Given** a step allowance, a wait bound and a share that the plan all fits, **When** prechecked, **Then** it is
+   admitted and the report shows all three verdicts as within.
 
 ---
 
@@ -187,7 +189,7 @@ the counts match exactly.
   nothing in this feature sends, retries or switches provider.
 - **FR-010**: All of this stays in the Qt-free, network-free core; reports hold labels, numbers and field values only
   (no prompt text, response text, credentials or paths); tests use mock providers and planted songs only, with zero
-  outbound connections; no CLI command or exit code is added.
+  outbound connections; no CLI command, exit code or GUI part is added.
 
 ### Key Entities
 
