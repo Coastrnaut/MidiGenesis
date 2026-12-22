@@ -13,7 +13,7 @@
 ## Phase 2: Foundational
 
 - [ ] T002 Add `ProviderBudget::outputLimitConfigured` (bool, default false), `OutputLimitSent {int tokens; source}` with source "`configured`, `step_default`, `provider_max`, `budget_left`", `Provenance::outputLimits` and `int stepOutputLimit(const ProviderBudget&, int stepDefault)` declarations with contract comments in include/midigenesis/orchestration/role.h
-- [ ] T003 Add `conservativeInputBound(const StructuredRequest&) -> std::optional<std::int64_t>`, `kToolPreambleAllowanceTokens = 600` and `kInputBoundUnknownCode = "budget.input_bound_unknown"` declarations in include/midigenesis/ai/budget.h
+- [ ] T003 Add `conservativeInputBound(const StructuredRequest&) -> std::optional<std::int64_t>`, `kToolPreambleAllowanceTokens = 600` (comment: MidiGenesis's own allowance; documented tool-use system prompt figures read 2026-12-22 from https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview, research.md R2), a model table `{claude-opus-4-7: 804}` used instead of 600 for that model, and `kInputBoundUnknownCode = "budget.input_bound_unknown"` declarations in include/midigenesis/ai/budget.h
 - [ ] T004 Add optional `boundInputTokens`, `boundCostMicros` ("nullopt = unknown") and `bool boundUnknown` ("unset = old route") to `ReservationRequest` in include/midigenesis/workspace/provider_budget.h
 
 ## Phase 3: User Story 1 - a cut-off tool call never changes the song (P1)

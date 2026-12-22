@@ -31,6 +31,16 @@
   (`kPreflightInputTolerance`). The provider documents a tool-use system prompt of a few hundred tokens when tools are
   offered; the implementer confirms the published figure from the official documentation (no provider call) and keeps
   600 or raises it, recording the source here.
+- Source read 2026-12-22 (lead ruling of that day; https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview,
+  pricing table "tool use system prompt tokens", read through a page fetch, no provider call): Opus 5.6 285 and Sonnet
+  5.6 285, Opus 5.5 286 and Sonnet 5.5 286 with tool_choice auto or none; the any/tool column is blank for these four.
+  Opus 5 286/406, Sonnet 5 354/474, Haiku 5.5 286/406, Opus 4.8 290/410; Opus 4.7 675/804 and Opus 4.6 497/589 are the
+  only current models above 600. Tool definitions are counted on top of these figures (the bound counts them by bytes).
+  Decision: `kToolPreambleAllowanceTokens = 600` stays as MidiGenesis's own allowance, named as such in its comment with
+  this date and URL, because the page gives no any/tool figure for the newest models; it is above every documented figure
+  for the 5.x models. For a request whose model has a documented figure above 600 (today Opus 4.7, 804, and Opus 4.6, 589
+  is below), the bound uses that documented any/tool figure instead, from a short table beside the constant with the same
+  source line; a model not in the table uses 600.
 - Alternatives: exact tokenizer (rejected: none shipped, would be a new dependency); refuse all tool-heavy requests
   (rejected: blocks normal role work).
 
