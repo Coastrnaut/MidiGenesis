@@ -1,4 +1,3 @@
-backlog.r8_359.ac02	same test, same sources, runs in test-release	yes
 test	reason	in_release_suite
 adherence.requested_vs_estimated_key	same test, same sources, runs in test-release	yes
 ai.album_bible_arm	same test, same sources, runs in test-release	yes
@@ -385,6 +384,7 @@ backlog.r8_332.ac05	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac03_every_output_carries_both	same test, same sources, runs in test-release	yes
 backlog.r8_347.ac04_two_models_per_draft_provenance	same test, same sources, runs in test-release	yes
+backlog.r8_359.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_360.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_360.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_360.ac03_approved_reference_provenance	same test, same sources, runs in test-release	yes
