@@ -37,6 +37,7 @@
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/archive_check.h"
 #include "midigenesis/workspace/archive_import.h"
+#include "midigenesis/workspace/archive_open_report.h"
 #include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/candidate_promotion.h"
@@ -757,16 +758,35 @@ int cmdRestore(Ctx& c, const Args& a) {
         if (!imported.ok()) return refuseCopy(c, imported.error());
         report = imported->restore;
     }
+    // MG-2535: what the opened song lost (music) apart from what it cannot show here (transcripts). Read-only; a failure
+    // here never undoes the restore and never changes the exit code.
+    Result<ArchiveOpenReport> opened = Error{"ws.store.open", "not opened"};
+    {
+        auto store = sqliteStoreOpener()(dbPathOf(into), true);
+        if (!store.ok()) {
+            opened = store.error();
+        } else if (auto rd = store.value()->read(); !rd.ok()) {
+            opened = rd.error();
+        } else {
+            opened = buildArchiveOpenReport(*rd.value(), archiveTranscriptPolicy(report.manifest));
+        }
+    }
     if (c.json) {
         Json j = Json::object();
         j["ok"] = true;
         j["workspace"] = report.manifest.snapshot.workspaceId;
         j["directory"] = into;
         j["versionsChecked"] = Json(static_cast<std::uint64_t>(report.versionsChecked));
+        if (opened.ok()) j["archive_open_report"] = archiveOpenReportJson(opened.value());
+        else j["archive_open_report"] = Json(std::string("not available (") + opened.error().code + ")");
         c.out << j.dump(1) << "\n";
     } else {
         c.out << "restored as a new song folder: " << into << " (" << report.versionsChecked << " versions checked)\n"
               << "the original song was not opened; the new folder is a copy with the same song identity\n";
+        if (opened.ok())
+            for (const auto& line : archiveOpenReportLines(opened.value())) c.out << line << "\n";
+        else
+            c.out << "archive-open report: not available (" << opened.error().code << ")\n";
     }
     return kExitOk;
 }

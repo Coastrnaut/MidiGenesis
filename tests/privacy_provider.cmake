@@ -57,3 +57,13 @@ mg_apply_flags(model_names_check)
 add_test(NAME backlog.r8_347.ac03_every_output_carries_both COMMAND mg_core_tests model_names_check outputs)
 add_test(NAME backlog.r8_347.ac04_two_models_per_draft_provenance COMMAND mg_core_tests model_names_check drafts)
 set_tests_properties(backlog.r8_347.ac03_every_output_carries_both backlog.r8_347.ac04_two_models_per_draft_provenance PROPERTIES TIMEOUT 300)
+
+# MG-2535 part 1 (R8-262, extends MG-490): the archive-open report states lost music apart from unavailable transcripts
+# (ac01) and the audit row links to the accepted version without private text (ac03)
+# (specs/2535-mg-2535-extends-mg-490-audit-persistence-privacy-provider-consent-or).
+mg_test_program(mg_core_tests archive_open_report_check core_standalone/archive_open_report_check.cpp)
+target_link_libraries(archive_open_report_check PRIVATE mg_core)
+mg_apply_flags(archive_open_report_check)
+add_test(NAME backlog.r8_262.ac01 COMMAND mg_core_tests archive_open_report_check ac01)
+add_test(NAME backlog.r8_262.ac03 COMMAND mg_core_tests archive_open_report_check ac03)
+set_tests_properties(backlog.r8_262.ac01 backlog.r8_262.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "archive_open_report_check: OK" TIMEOUT 300)
