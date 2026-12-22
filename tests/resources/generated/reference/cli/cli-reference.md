@@ -1224,7 +1224,7 @@ album order score under a named order profile against all other orders (--order-
 
 - Side effect: read
 - Needs: song folder, base revision optional
-- Answer fields: `album`, `album_order_profile`, `arc`, `note`, `order`, `outcome`, `suggestion`, `tracks`
+- Answer fields: `album`, `album_order_profile`, `arc`, `deciding_pair`, `note`, `order`, `outcome`, `suggestion`, `tracks`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio album timbre

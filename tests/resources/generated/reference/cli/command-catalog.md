@@ -19216,6 +19216,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "deciding_pair": {
+      "description": "MG-1421: also report the adjacent pair and rule that separate the chosen order from the next best one",
+      "type": "boolean"
+    },
     "order_profile": {
       "description": "order profile of the frozen catalogue: classic-v1, rise-v1 or arch-v1 (no default)",
       "maxLength": 64,
@@ -19304,6 +19308,38 @@ Output schema (`result`):
         }
       },
       "required": [
+        "statement"
+      ],
+      "type": "object"
+    },
+    "deciding_pair": {
+      "description": "MG-1421, only with --deciding-pair on a scored report with orders compared; next_order, next_score, rule and pair are null when no order scores above the chosen one",
+      "properties": {
+        "chosen_is_album": {
+          "type": "boolean"
+        },
+        "chosen_order": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "chosen_score": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "statement": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "chosen_order",
+        "chosen_score",
+        "chosen_is_album",
+        "next_order",
+        "next_score",
+        "rule",
+        "pair",
         "statement"
       ],
       "type": "object"

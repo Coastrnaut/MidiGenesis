@@ -749,8 +749,8 @@ class api:
         return client.call("album add-track", *words, **given(locals()))
 
     @staticmethod
-    def album_arc(client, *words, album: str = None, order_profile: str = None, rank: bool = None,
-                  suggest_order: bool = None, **host) -> Result:
+    def album_arc(client, *words, album: str = None, deciding_pair: bool = None, order_profile: str = None,
+                  rank: bool = None, suggest_order: bool = None, **host) -> Result:
         return client.call("album arc", *words, **given(locals()))
 
     @staticmethod
