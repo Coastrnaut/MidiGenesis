@@ -281,7 +281,7 @@ bool passRules(const std::vector<RuleContract>& rules, Candidate& c, EvolutionRe
     if (!bad) return true;
     if (bad->repair) {
         Composition before = c.comp;
-        const bool changed = bad->repair(c.comp) && !(c.comp == before);
+        const bool changed = bad->repair(c.comp) && !(c.comp.tracks == before.tracks);
         if (changed) {
             std::vector<Counterexample> cx2;
             const RuleContract* still = firstFail(cx2);
