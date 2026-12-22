@@ -115,8 +115,9 @@ is the append-only row file of the spend-ledger siblings. No function, command, 
 
 Estimated about 4.5 h with AC-2, over the 3 h rule. Proposed split (new id needed from the lead):
 
-- **MG-1338 (this id)**: AC-1, AC-5 (aliases), AC-3, AC-4 (about 3 h).
-- **Split id (proposed "MG-1338 part 2")**: AC-2, the per-song cost view, after MG-1376 is on main (about 1.5 h).
+- **MG-1338 (this id)**: AC-1, AC-5 (aliases), AC-3, AC-4 (about 3 h; tasks T001-T011, T016-T018).
+- **Split id (proposed "MG-1338 part 2")**: AC-2, the per-song cost view, after MG-1376 is on main (about 1.5 h; tasks
+  T012-T015).
 
 No GUI part.
 
