@@ -38,7 +38,8 @@ carries the expected verdict, and calls without a setting carry none.
 2. **Given** thinking switched off and a reply that reports reasoning tokens above 0, **When** recorded, **Then** `ignored`.
 3. **Given** any setting and a reply with no reasoning breakdown, **When** recorded, **Then** `unknown`.
 4. **Given** a reasoning effort (low, medium or high) and a reply that reports reasoning tokens above 0, **When** recorded,
-   **Then** `honoured`; with 0 reasoning tokens, `unknown` (a model may need no reasoning).
+   **Then** `honoured`; with 0 reasoning tokens, `unknown` (a model may need no reasoning). An effort level is never
+   marked `ignored`, because token counts cannot show which level the server applied.
 5. **Given** a call with no reasoning setting, a Claude call or a mock call, **When** recorded, **Then** the record carries no
    verdict and is byte-identical to before.
 
