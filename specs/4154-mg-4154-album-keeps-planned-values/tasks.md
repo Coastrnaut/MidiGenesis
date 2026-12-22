@@ -20,7 +20,7 @@ batch gate's `gate.lock` is gone; then one build of own targets through the toke
 **Independent test**: cli.studio.album_planned_cases
 
 - [ ] T006 [US1] Test mode `cases`: for each of the 14 cases of cases.json create the album from album.json, add each song with id = file stem before the first "-", collect `plan.differs` per track; expect FX-A2-F → two:[tempo], FX-A3-F → two:[key], others none; album keeps planned values; planted: an album JSON copy with the plan overwritten and no `song` field is rejected by the same defects check, in tests/cli/studio/album_planned/album_planned_check.cpp
-- [ ] T007 [US1] AlbumService::addTrack keeps planned key/tempo/energy of a planned slot and stores `song` {values of the incoming track, revision of the new song version}; a new slot gets planned = song values and `song`; update the addTrack comment, in src/workspace/album_store.cpp and include/midigenesis/workspace/album_store.h
+- [ ] T007 [US1] AlbumService::addTrack keeps planned key/tempo/energy of a planned slot and stores `song` {values of the incoming track, revision of the new song version}; the revision is the RevisionId handed to `req.alsoInTransaction`, so `song` is set inside that callback before writeAlbumRevision (validateAlbum runs before with `song` unset); a new slot gets planned = song values and `song`; update the addTrack comment, in src/workspace/album_store.cpp and include/midigenesis/workspace/album_store.h
 - [ ] T008 [US1] cmdAlbumAddTrack adds `"plan": planEntryToJson(planEntry(track))` for the added track to its result, in src/cli/studio/studio_album_export.cpp
 
 ## Phase 4: User Story 2 - Albums stored before still open (P1)
@@ -41,7 +41,7 @@ batch gate's `gate.lock` is gone; then one build of own targets through the toke
 **Independent test**: cli.studio.album_planned_together
 
 - [ ] T012 [US4] cmdAlbumStage adds `"plan"` (album order) with planEntry per track plus `current_version` from exportInputs; text output prints one `plan <id>: planned ... | song ... (rev) | differs: ...` line; record unchanged, in src/cli/studio/studio_album_stage.cpp
-- [ ] T013 [US4] Test mode `together`: album with FX-A2-F songs; `studio album stage --json` has `plan` entries with planned, song, song_version equal to the add-track song_revision and current_version; record bytes equal those built without the change (same sha256 key order); add-track result has the same entry; planted: an entry without song_version is rejected, in tests/cli/studio/album_planned/album_planned_check.cpp
+- [ ] T013 [US4] Test mode `together`: album with FX-A2-F songs; `studio album stage --json` has `plan` entries with planned, song, song_version equal to the add-track song_revision and current_version; the `record` member equals stageRecordText(buildStageRecord+addStageFacts) of the same album read back in the test (record unchanged by the `plan` list); add-track result has the same entry; planted: an entry without song_version is rejected, in tests/cli/studio/album_planned/album_planned_check.cpp
 
 ## Phase 7: Polish
 
