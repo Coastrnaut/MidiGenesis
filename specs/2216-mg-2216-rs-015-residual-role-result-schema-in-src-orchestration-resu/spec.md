@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-2216: RS-015 residual: the role result schema has no claims field. A versioned role result schema mg.role.result/2 adds an optional `claims` list (a statement the role makes about its own result, the evidence it cites, an optional bar and track), validated and cleaned like findings and returned with the ingested result; mg.role.result/1 stays byte-identical, and a /1 result that carries claims is still refused as an unknown field. Offline."
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: answers are documented reversible defaults chosen under the owner's standing instruction, not owner approvals.
+
+- Q: Do claims change the accepted result's hash? → A: No; the result hash stays the hash of the note patch, because claims change no note (FR-005).
+- Q: Are claims written into the task result event journal in this feature? → A: No; they are returned with the ingested result only; journaling them is a later change with its own id (Assumptions).
+- Q: Which test name stands for the ledger's planned `backlog.cap_0575.ac01`? → A: `core.mg2216_role_result_claims`, a Qt-free core test named for the id; the ledger's planned name is a placeholder (SC-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A role states what its change achieves, with its evidence (Priority: P1)
@@ -54,7 +64,7 @@ Existing providers, prompts and stored experiments use mg.role.result/1. Nothing
 - **FR-002**: The /1 schema text MUST stay byte-identical; a /1 result with `claims` MUST be refused as before.
 - **FR-003**: Ingestion MUST choose the schema by the result's `schema` value and validate the claims: at most 64 claims (`ingest.oversized` at `/claims`), `text` and `evidence` 1..500 bytes each, `track` at most 64 bytes, and bar and track inside the task scope like findings (`ingest.claim` at `/claims/<i>/<field>`).
 - **FR-004**: Accepted and summarized results MUST return the claims cleaned like finding messages, in order; quarantined results return none.
-- **FR-005**: A /2 result without claims MUST give the same outcome, findings, patch and result hash as the same content under /1.
+- **FR-005**: A /2 result without claims MUST give the same outcome, findings, patch and result hash as the same content under /1; claims never enter the result hash.
 - **FR-006**: Offline, Qt-free core; no provider.
 
 ### Key Entities
@@ -75,3 +85,4 @@ Existing providers, prompts and stored experiments use mg.role.result/1. Nothing
 
 - Claims are recorded and shown, not checked against the song in this feature (checking a claim's truth would be a later id).
 - Prompts and the GUI keep asking for /1; adopting /2 in a prompt is a later change with its own id.
+- Claims are not written to the task result event journal in this feature.
