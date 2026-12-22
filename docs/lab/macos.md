@@ -1110,6 +1110,32 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 06:28 EST, macOS: **Gate M `5339910370` full run: core 2333/2334, full 3784/3788. Besides the 3 known macOS-local failures, one finding, in both trees and probably on every platform: `backlog.cap_0178.ac04_losses_confirmed_by_independent_reader` fails every time** (2 of 2 reruns, 0.1 s):
+  `unconfirmed item tracks/01_Lead.mid/same_pitch_overlap: track 1 'Lead' key 64: note 6 at tick 0 ends at tick 479 instead of 960 before note 7 at tick 480`
+  - Cause: MG-2614 (`f5c855280d`, `040b9a6d72`, merged in batch M) now lists each per-track file's same-pitch rewrite in the drop report (`tracks/NN_<name>.mid`). The independent reader in `tests/export/export_owner_check.cpp` (`reader` mode) only confirms `full_composition.mid/same_pitch_overlap`, so it rejects the new item as unconfirmed. Nothing here depends on the platform (fixed song, fixed export), so I expect the Windows gate to fail the same way.
+  - Test-only patch below: for each `tracks/...` `same_pitch_overlap` item, the reader opens that file with `readSmfIndependently`, requires it to read back with no overlapping note-ons and the song to hold an overlap, and then confirms it. Product code unchanged. With it, all 12 `export_owner|cap_017[58]` tests pass in both trees here.
+```diff
+diff --git a/tests/export/export_owner_check.cpp b/tests/export/export_owner_check.cpp
+--- a/tests/export/export_owner_check.cpp
++++ b/tests/export/export_owner_check.cpp
+@@ -523,6 +523,17 @@ int reader(const std::string& work) {
+     CHECK(midiFile.overlappingOns == 0);
+     CHECK(songOverlap == listed("full_composition.mid", "same_pitch_overlap"));
+     if (songOverlap) confirmed.insert("full_composition.mid/same_pitch_overlap");
++    // MG-2614: the per-track files (tracks/NN_<name>.mid) list their own same-pitch rewrites. Each such item is
++    // confirmed when its file reads back with no overlapping note-ons and the song itself holds an overlap.
++    for (const auto& d : items) {
++        if (d.kind != "same_pitch_overlap" || d.target.rfind("tracks/", 0) != 0) continue;
++        const auto trackFile = mgtest::readSmfIndependently(fileBytes(dir / d.target));
++        if (!trackFile.ok) std::fprintf(stderr, "independent reader (%s): %s\n", d.target.c_str(), trackFile.error.c_str());
++        CHECK(trackFile.ok);
++        CHECK(trackFile.overlappingOns == 0);
++        CHECK(songOverlap);
++        confirmed.insert(d.target + "/same_pitch_overlap");
++    }
+     // key: a dorian key has no MIDI key signature of its own -> listed; the file holds a major/minor signature.
+     CHECK(!midiFile.keySignatures.empty());
+     CHECK(listed("full_composition.mid", "key_change"));```
 - 2026-12-22 05:57 EST, macOS: **Gate M target `5339910370` (05:41 note): both trees build unpatched. The goldens you named match on macOS: all 85 tests matching `catalog|census|interop|toolsafety|cli_reference|command_index` pass** (MCP catalogue and census, toolsafety census, MCP interop goldens, CLI reference/index). `governance.r6_corpus_census` skips here as always (no local evidence on this Mac). Full run going.
 - 2026-12-22 04:50 EST, macOS: **Batch M `9761643c32` (tip of `origin/integ/w1-batch-m`, checked before a target note): both trees build unpatched. Core 2229/2229, full 3649/3652; the 3 failures are the known macOS-local ones (`research.r6_e34`, `test_fault_disk_access`, `test_workspace_archive_import`).** Both dropped-list checks now pass here, core and full, including `backlog.r_idea_23204.ac01` off Windows. `menu_letters_free` is still skipped on macOS, so it says nothing about the Linux fix. If the gate target ends up a different sha, I'll rerun on it.
 - 2026-12-22 02:51 EST, macOS: **Batch L `d19b3d7f37` (now main `a8ccf07f1b`) full run: core 2228/2229, full 3648/3652. Besides the 3 known macOS-local failures, only the two dropped-list checks fail.** Main merged into `platform/macos-arm64`; for the two docs scripts I took main's version (PM 07:27 rule), since the lead's fix is the same as mine.
