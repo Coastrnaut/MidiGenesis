@@ -34,3 +34,7 @@ T001, T002 → T003 → T004-T007 (one file, in order) → T008 → T009.
 ## Implementation strategy
 
 US1 and US2 together are the MVP (the acceptance needs both).
+
+## Phase 6: Convergence
+
+- [ ] T010 Run the existing suites that call `evaluate.gate` (test_mcp_evaluation and the core checks mcp_chord_snap_gate, mcp_sent_names, mcp_usability, melody_guards, round5_journeys) through the test token, per SC-004 (partial)

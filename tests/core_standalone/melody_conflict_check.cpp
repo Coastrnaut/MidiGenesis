@@ -10,6 +10,7 @@
 // Qt-free, offline.
 #include "mg_test_main.h"
 #include <algorithm>
+#include <cstdint>
 #include <cstdio>
 #include <functional>
 #include <optional>
@@ -128,6 +129,29 @@ int checkFeasible(const Context& ctx) {
     return 0;
 }
 
+// FR-006: a failure of the beam search alone names no set. A narrow beam (width 1) can dead-end where a melody exists;
+// the first such request on a fixed grid (deterministic: fixed seeds) must be reported Feasible.
+int checkBeamOnly(const Context& ctx) {
+    for (int leap = 1; leap <= 3; ++leap)
+        for (int low = 55; low <= 70; ++low)
+            for (int width = 3; width <= 9; ++width)
+                for (int end = 0; end < 12; ++end)
+                    for (int seed = 1; seed <= 3; ++seed) {
+                        SearchConstraints c;
+                        c.bars = 2; c.notesPerBeat = 2; c.low = low; c.high = low + width; c.maxLeap = leap; c.endPitchClass = end;
+                        c.beamWidth = 1;
+                        RandomStream rng(static_cast<std::uint64_t>(seed));
+                        if (constrainedMelody(c, ctx, rng).ok() || !melodyFeasible(c, ctx)) continue;
+                        const MelodyConflict m = minimalMelodyConflict(c, ctx);
+                        CHECK(m.kind == MelodyConflict::Kind::Feasible && m.names.empty());
+                        std::printf("beam-only failure (leap %d, range %d..%d, end pc %d, seed %d): reported feasible\n", leap, low,
+                                    low + width, end, seed);
+                        return 0;
+                    }
+    std::fprintf(stderr, "no beam-only failure found on the grid\n");
+    return 1;
+}
+
 int checkPlanted(const Context& ctx) {
     const Reporter everything = [](const SearchConstraints&, const Context&) {
         MelodyConflict m;
@@ -196,7 +220,7 @@ int checkMcp() {
 
 MG_TEST_MAIN(melody_conflict_check) {
     const Context ctx = ctxDminor();
-    if (checkReporter(minimalMelodyConflict, ctx) || checkFeasible(ctx) || checkPlanted(ctx) || checkMcp()) {
+    if (checkReporter(minimalMelodyConflict, ctx) || checkFeasible(ctx) || checkBeamOnly(ctx) || checkPlanted(ctx) || checkMcp()) {
         std::printf("melody_conflict_check: FAILED\n");
         return 1;
     }
