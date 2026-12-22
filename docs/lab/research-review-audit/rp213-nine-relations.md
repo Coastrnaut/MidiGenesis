@@ -1,6 +1,6 @@
 # RP-213: nine simple relations between a song and a changed copy of it
 
-Protocol written 2026-12-22, 18:12 EST, before any relation was tried on a song named below. Exploratory: no registered entry, no claim changes.
+Protocol written 2026-12-22, 18:09 EST, before any relation was tried on a song named below. Exploratory: no registered entry, no claim changes.
 Offline, 0 USD, no model. Nothing was listened to. R08, R10 and R12 are done (`rp543-rp213-stale-edits-and-relations.md`, part B). This page takes the nine others.
 
 **Question.** A song is changed in a way that should not matter to a measure (or should matter in a known way). Does the measure do what its own definition says?
@@ -13,7 +13,7 @@ Source files are named at 37b6567bed. The program names commit ba5b5a29ad for it
 89df9f9f5ca39f4a, `judge.py` 6fa5a416ff09f824, `r09.py` 500de9725a2c9cc7, `selftest.py` e7f96cca85d35ee9, `compare.py` 5487995d8deef41f. Every command goes to `commands.jsonl`.
 
 **Commands.** `midigenesis_ws studio snapshot --input PLAN --seed S --format mgproj|mid --out F` makes the song. A script changes a copy. `midigenesis_ws studio metrics batch --list L --all --jobs 2 --out T`
-gives all 153 measures of every file. R09: `studio run --script` with `lock add`, `part alternatives` and `proposals accept`. About 1,040 files per run.
+gives all 153 measures of every file. R09: `studio run --script` with `lock add`, `part alternatives` and `proposals accept`. About 790 files per run.
 
 ## The relations
 
