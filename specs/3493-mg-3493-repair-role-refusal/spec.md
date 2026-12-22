@@ -74,6 +74,10 @@ or repair.locked / repair.outside_scope for the protected cases). Planted: a che
 
 - A request with no role named is the person's: allowed, as today (old route unchanged).
 - A role id that is not one of the known roles: refused with the permission code.
+- A role without permission and a finding with no repair preview: `repair.not_permitted` (the permission check comes
+  first, before `repair.unavailable`).
+- No studio, command-line or MCP surface changes: none lets a role ask for a repair today; a later surface passes the
+  role through the new request form.
 - The finding audition (MG-3779) is the person's and is not checked.
 - The repaired copy is never committed by this check; committing stays the caller's choice.
 

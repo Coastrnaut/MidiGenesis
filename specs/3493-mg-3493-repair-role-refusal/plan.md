@@ -41,9 +41,10 @@ tests/findings_repair.cmake                       # registers backlog.mg3493.ac0
 - Feature regex: `^backlog\.mg3493\.ac0[12]$`
 - Regression: `^core\.findings_repair$|finding_audition|^backlog\.cap_`  (MG-1057 and MG-3779 checks unchanged)
 - Planted: `planted-open-check` (a permission function that allows every role: ac01 must fail it),
-  `planted-closed-check` (one that refuses every role: ac02 must fail it). The test calls the product through a
-  test-only parameter-free path: it compares the product's results with the expected table; the planted functions are
-  test-side stand-ins run through the same comparison.
+  `planted-closed-check` (one that refuses every role: ac02 must fail it). The oracle is an expected table written in
+  the test (the 6 refused role ids, the 14 permitted ones, an unknown id). The product's results are compared with it;
+  each planted stand-in is a test-side function producing results for the same requests, run through the same
+  comparison, and the test passes only when the comparison reports it unequal. No test switch is added to product code.
 
 ## Splits
 
