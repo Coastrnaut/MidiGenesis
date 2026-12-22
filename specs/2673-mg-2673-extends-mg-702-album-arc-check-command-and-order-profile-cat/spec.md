@@ -17,6 +17,21 @@ entry of the frozen catalogue `docs/lab/engineering/rounds/round6/contracts/orde
 `arch-v1`); the **orders compared** are every order of the album's tracks (exhaustive, up to 8 tracks) or the seeded
 sample of 10,000 orders (above 8 tracks); the **score** of an order is its profile score (lower is better).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: In the sampled method, may the suggestion be the album's own order when the sample never drew it? → A: No; the
+  suggestion is only an order the report compared (from the sample), so its score always equals the reported
+  `best_score`; when the album order itself scores lower than every sampled order, `same_as_album` stays false and the
+  statement says the suggestion is the best of the sample, not of all orders.
+- Q: Does `--suggest-order` change anything for the MCP tool or other hosts? → A: No; it is a parameter of the one
+  studio command row, so every host that reads the command catalogue sees the same optional parameter; the Qt-free host
+  still refuses album commands as today.
+- Q: Which tie rule is used when the album order and another order both reach the best score? → A: The first in the
+  order of comparison; in the exhaustive method that is the album order itself (positions 1..n come first), so an
+  album already at the best score gets `same_as_album` true.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See a better order before any repair (Priority: P1)
@@ -95,8 +110,10 @@ catalogue check are each asserted by a named test.
   lexicographic order of album positions; sampled: the first sampled order reaching the best), so the output is
   deterministic.
 - Unknown profile with `--suggest-order`: the MG-702 refusal `ws.album.order_profile` (exit 5), no suggestion.
-- The suggested order equals the album order: still reported, with a statement that the album order already reaches
-  the best score.
+- The suggested order equals the album order: still reported (`same_as_album` true), with a statement that the album
+  order already reaches the best score.
+- Sampled method with the album order better than every sampled order: the suggestion is the best sampled order and
+  the statement says it is the best of the sample.
 
 ## Requirements *(mandatory)*
 
