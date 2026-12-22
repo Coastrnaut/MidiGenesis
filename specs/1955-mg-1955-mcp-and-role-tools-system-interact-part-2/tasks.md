@@ -41,8 +41,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Build mg_core_tests; run quickstart.md's tests plus the role tool, content scope and tool-safety suites; record in RESUME.md
-- [ ] T011 Remove RESUME.md
+- [x] T010 Build mg_core_tests; run quickstart.md's tests plus the role tool, content scope and tool-safety suites; record in RESUME.md
+- [x] T011 Remove RESUME.md
 
 ## Dependencies
 
