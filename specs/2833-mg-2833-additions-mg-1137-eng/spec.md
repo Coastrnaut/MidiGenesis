@@ -13,6 +13,15 @@ The words used here: the **album run id** is N of the branch `auto-album/run-N` 
 **decision log** is what `studio auto log --album-run N` prints (records, each with a step kind, and the hash chain); a
 **reopened project** is a copy of the project folder opened by a new process.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: If the album record lists more than one run place, which one is used? → A: The test makes exactly one album run, so
+  the record must list exactly one place of kind run; more than one is a failure.
+- Q: Does the original project's later read happen after the copy was read? → A: Yes; the original is read last, so the
+  copy's reads cannot have changed what the original shows.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find the run in what was saved and read its log again (Priority: P1)
