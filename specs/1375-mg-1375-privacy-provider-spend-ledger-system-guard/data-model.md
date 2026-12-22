@@ -9,8 +9,8 @@
 | ProviderBudget (role.h) | `int maxLoopInputMultiple = 0` | copied by `roleProviderBudget`; passed to the tool loop |
 | ToolLoopResult (toolloop.h) | `long long inputSentTokens` | cumulative input counted by the check (0 when off) |
 
-Refusal: `tool.input_growth_exceeded` (FailureKind::LimitExceeded, not retryable), message "the input of this tool loop
-would reach <total+next> tokens, above <multiple> x the first request's <first>; nothing more is sent".
+Refusal: `tool.input_growth_exceeded` (FailureKind::LimitExceeded, not retryable), message "this tool loop has sent <sent> input
+tokens and the next request adds about <next>, above the limit of <multiple> x <first> = <limit>; nothing more is sent".
 
 ## OverrunReport (estimate_overrun.h)
 

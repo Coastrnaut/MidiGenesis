@@ -80,10 +80,10 @@ tests/core_standalone/r6_declared_scope_check.cpp  # `planted-count` argument (a
 tests/cli/studio/budget_overruns/                  # cli.cap_0089_budget_overruns (planted workspace)
 tests/privacy_provider.cmake, tests/cli/CMakeLists.txt, tests/governance/gate_core_step/core-step-dropped-tests.tsv
 tests/resources/generated/reference/interfaces/interface-index.json   # regenerated for `budget overruns`
-CMakeLists.txt (mg_core sources)                    # add src/workspace/estimate_overrun.cpp
 ```
 
-**Structure Decision**: a new small workspace file for the report (not cost_token_view.cpp, which MG-1314 changes) and
+**Structure Decision**: mg_core sources are globbed per module (src/CMakeLists.txt:16-38), so the new file needs no
+CMake edit, only a re-run of `cmake --preset`. A new small workspace file for the report (not cost_token_view.cpp, which MG-1314 changes) and
 existing files for the loop and role settings.
 
 **Shared with**: tests/privacy_provider.cmake (every spend-ledger sibling); src/cli/studio/studio_provider.cpp (MG-1314
