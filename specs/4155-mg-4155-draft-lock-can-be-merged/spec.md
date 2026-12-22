@@ -8,6 +8,14 @@ merges the draft into the song. The preview shows no conflict and takes the trac
 refused with "lock changes need kind lock_change" (exit 7). This happened in 24 of 24 songs, and no answer or option
 gets past it. MG-3563 promises that every part a merge does not take is either taken, offered or named.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When the song and the draft both changed the same lock, but differently, what does the merge do? → A: It keeps the song's lock and names the part once, with the reason `both_changed`, as MG-3563 does for the other song-wide parts.
+- Q: Does an answer to a conflict (take the draft's value) bring the draft's lock along? → A: No. Every value taken from the draft, whether directly or by an answer, comes with the song's lock flag; the lock stays named.
+- Q: Is the lock difference counted against the common version or against the song? → A: Against the common version, as every other merge decision is; when the draft's flag equals the common version's, nothing is named.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The preview tells the truth about a merge that brings a lock (Priority: P1)
@@ -97,7 +105,8 @@ conflict with only "keep current", as today (AC-4).
   stored version, given the same versions and the token from the preview.
 - **FR-002** (AC-2): A merge MUST NOT set or clear a lock on a track, note, chord or section. Each lock difference that
   comes only from the merged-in version is named once in the report's left-out list as `lock:<kind>:<identity>` with
-  the reason `lock_not_merged`, and the item's other changes are merged as before.
+  the reason `lock_not_merged` (or `both_changed` when the song changed the same lock differently), and the item's
+  other changes are merged as before. A value taken by an answer to a conflict also comes with the song's lock flag.
 - **FR-003**: A new item that is locked in the merged-in version MUST arrive unlocked, and its lock is named.
 - **FR-004** (AC-3): The studio window, the command line, the MCP tool and a promotion MUST give the same stored version
   and the same left-out list for the same versions.
