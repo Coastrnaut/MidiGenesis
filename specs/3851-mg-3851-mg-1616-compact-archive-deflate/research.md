@@ -20,3 +20,21 @@ section 4.4.5 (method 8). Both are already the basis of the container (APPNOTE);
 - Decision: per-entry in-memory compression, entries up to 256 MiB (bounded memory); larger ones stay stored. The
   writer computes CRC over the uncompressed bytes (unchanged) and writes method 8, version needed 20.
 - Decision: the ratio limit stays 100 for import; the writer stores an entry whose ratio would exceed 100.
+
+## Results (2026-12-21, slot 1, Release Ninja build)
+
+- core.archive_deflate_vectors: pass. Hand-written stored, fixed (literals, back reference, overlapping copy, length
+  258) and dynamic blocks and a mixed three-block stream decode; the fixed vector for "abc" (4B 4C 4A 06 00) is worked
+  out by hand and rebuilt by the test's bit writer. Writer round trips of 6 inputs; 3,145,763 text bytes became 69,123.
+- core.archive_deflate_planted: pass. 8 damaged streams refused with ws.archive.deflate (reserved block type, stored
+  length check, distance too far back, bad code lengths, stream ends early, more / less data than declared, trailing
+  bytes); compressed container entries read back (300,003 bytes stored as 6,124), an incompressible entry stays
+  stored, a damaged compressed entry is refused and leaves no file; the default container bytes are unchanged.
+- test_workspace_archive_compact: pass. 200 versions on two branches: snapshot database 1,052,672 bytes, stored archive
+  1,254,457 bytes, compact archive 127,342 bytes (database entry 102,108, ratio about 10). The import has identical
+  version ids, envelope and score hashes, history digest, branches, blob digest and workspace id. A damaged compact
+  archive is refused (ws.archive.deflate) and creates nothing.
+- cli.ws_export_compact: pass. CMake's own archive reader (an independent DEFLATE reader) extracts every entry of a
+  compact archive and each matches the manifest's SHA-256; the archive restores; `--compact` with `.mid` exits 2.
+- core.workspace_archive_import_standalone: its case for a refused compression method now uses bzip2 (method 12)
+  because DEFLATE is imported (named change to an existing test).
