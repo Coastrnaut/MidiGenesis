@@ -1,0 +1,86 @@
+# Feature Specification: MG-3047 Recurrence report: exact recurrence and transformed recall labelled apart
+
+**Feature Branch**: `feat/spec-ahead-10` (spec directory `3047-mg-3047-cap-provenance-audit-motif-recurrence-report-eng`)
+
+**Created**: 2026-12-22
+
+**Status**: Draft
+
+**Input**: User description: "MG-3047: motif recurrence report: exact recurrence and transformed recall labelled apart (CX012-0079); planted run where it does not hold must be rejected."
+
+## Reading of the ledger text (smallest testable reading)
+
+The ledger names only "exact recurrence and transformed recall labelled apart". The reading used here: in the song's
+recurrence report (`studio melody recurrence`, which lists every place a recorded theme, the hook or a repeated figure is
+played), each place says whether it is an **exact recurrence** (the same pitches, the same rhythm, the same speed as the
+first place) or a **transformed recall** (it comes back changed), and for a transformed recall it names each change.
+
+## What is already on main
+
+- The development report for one given motif (MG-680, test `core.r6_development_detector`) already names a type per
+  place, with `exact` apart from the developed types. It is not changed.
+- The recurrence report counts transposed, scale-moved and half- or double-speed statements as places, and shows a
+  shift in semitones or "moved in scale", but it does not say whether a place is exact and does not name a speed
+  change. A transposed recall and an exact repeat therefore look alike apart from one number.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - See which returns are exact and which are changed (Priority: P1)
+
+The person asks for the recurrence report with labels. Every place of every theme, of the hook and of every repeated
+figure carries a label: exact recurrence or transformed recall. A transformed recall lists its changes: transposed (by
+how many semitones), moved along the scale, half speed, double speed, or timing shifted (an onset moved within the
+matching tolerance). Each theme, the hook and each figure also gives the two counts, exact and transformed.
+
+**Why this priority**: the whole of AC-1 (CX012-0079).
+
+**Independent Test**: a song whose theme is played as written in bar 1, again unchanged in bar 9, a fifth higher in bar
+17 and at half speed in bar 25 gives labels exact, exact, transformed (transposed +7), transformed (half speed) and counts
+exact 2, transformed 2.
+
+**Acceptance Scenarios**:
+
+1. **Given** the fixture song and labels requested, **When** the report is made, **Then** each place carries the label and the changes above, and the counts match.
+2. **Given** a recall that is both transposed and at double speed, **Then** both changes are listed.
+3. **Given** a place whose onsets differ from the first place within the tolerance, **Then** it is a transformed recall with "timing shifted", never exact.
+4. **Given** a planted report (an exact place labelled transformed, a transposed place labelled exact, a change missing, a wrong count), **Then** the check rejects it.
+5. **Given** no label request, **Then** the report is byte-identical to today's.
+
+### Edge Cases
+
+- The first place of each theme, the hook or a figure is the reference: it is labelled exact, with "reference" noted.
+- A theme that is not checkable has no places and no counts; its reason stays.
+- A hook in the "not declared" or "not played" state has no places to label; the counts are 0 and 0.
+- A place matched along the scale has no single semitone shift: "moved along the scale" is its change, without a number.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The recurrence report MUST offer an opt-in label request.
+- **FR-002**: With it, every place MUST carry `exact` or `transformed`; exact means equal pitches, equal onset gaps and equal durations to the reference place at the same speed.
+- **FR-003**: A transformed place MUST list each change from: transposed (with semitones), moved along the scale, half speed, double speed, timing shifted.
+- **FR-004**: Each theme, the hook and each figure MUST carry the counts of exact and transformed places.
+- **FR-005**: Without the request, the report, the place-finding rules and the metrics `longform.theme_recurrence`, `song.hook_recurrence` and `song.hook_distinctiveness` are unchanged; read-only, offline.
+
+### Key Entities
+
+- **Place label**: recall (exact or transformed), changes (list), reference (true for the first place).
+- **Recall counts**: exact, transformed, per theme, hook and figure.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: On the fixture the five places get exactly the labels and changes of User Story 1, and counts 2 and 2 (backlog.mg_3047.ac01_exact_and_transformed_apart).
+- **SC-002**: Four planted faults are each rejected (backlog.mg_3047.ac01_planted).
+- **SC-003**: The report without the request is byte-identical to the branch-base report on the existing recurrence fixtures.
+
+## Assumptions
+
+- The labels describe the notes; they are not a quality judgement and feed no score.
+- No metric and no CHART input changes; no registry row is added.
+
+## Notes
+
+- **GUI split (studio window slot)**: an exact/transformed marker in the studio's recurrence view is a separate split.
