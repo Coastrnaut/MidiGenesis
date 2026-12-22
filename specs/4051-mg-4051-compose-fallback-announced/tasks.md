@@ -31,8 +31,8 @@
 ## Phase 5: Polish
 
 - [X] T010 Update existing note readers if a substring changed (tests/unit/test_structured.cpp, tests/core_standalone/mg2570_no_resend_check.cpp): none changed; they check the code and "algorithmic fallback", both kept
-- [ ] T011 Planted fault: `announcePlanFallback` returns empty and posts nothing; the studio test fails; restore
-- [ ] T012 Build mg_studio_tests and mg_core_tests; run `^backlog\.mg4051\.` and the readers of planNote (test_streaming_studio, test_provider_entrypoints, test_structured)
+- [X] T011 Planted fault: `announcePlanFallback` returns empty and posts nothing; the studio test fails; restore (done: batch P gate fb5dd0b012 catches MG_PLANT_MG4051)
+- [X] T012 Build mg_studio_tests and mg_core_tests; run `^backlog\.mg4051\.` and the readers of planNote (test_streaming_studio, test_provider_entrypoints, test_structured) (done: batch P gate fb5dd0b012, the lead's report: the tests pass and the planted fault is caught)
 
 ## Dependencies
 
