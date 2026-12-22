@@ -57,7 +57,7 @@ description: "Task list for MG-2457 (backup and restore prove the restored song 
 
 ## Phase 6: Polish
 
-- [ ] T008 Reconfigure, then build mg_qt_tests through the build token. Run `^backlog\.r8_184\.ac0[345]$` plus `^(test_workspace_backup|test_workspace_restore|core\.workspace_backup.*|core\.workspace_restore.*)$` through the test token, and fix failures.
+- [X] T008 Reconfigure, then build mg_qt_tests through the build token. Run `^backlog\.r8_184\.ac0[345]$` plus `^(test_workspace_backup|test_workspace_restore|core\.workspace_backup.*|core\.workspace_restore.*)$` through the test token, and fix failures.
 
 ## Dependencies
 
