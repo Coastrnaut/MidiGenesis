@@ -131,6 +131,8 @@ complete second reply. It notes in a file when it starts the second reply.
    the first text is set aside; **When** it is not whole, **Then** the cell is held.
 6. **Given** the setting and a last reply that is cut off too, **When** it is recorded, **Then** the cell is held with
    `factory.reply_truncated`.
+7. **Given** an arm with effort `max` and without the setting, **When** it is planned or run dry, **Then** a warning names the result and
+   the line to add, and the plan is made with the same bytes and the same hash as without the warning.
 
 ### User Story 5 - Later steps use the whole song (Priority: P1)
 
@@ -226,11 +228,15 @@ complete second reply. It notes in a file when it starts the second reply.
   line and says "not yet accepted by a person"; the song record MUST keep the warning.
 - **FR-019**: An error result whose text says that the output token maximum was exceeded MUST get class `limit_reached`, state `failed`
   and code `factory.reply_limit_reached`. The record MUST name the number of replies, the output tokens when given and whether text
-  came. The text of the last reply that has text MUST be kept. The next action MUST name a lower effort and MUST NOT offer a rerun.
+  came. Claude Code's own error message MUST NOT count as a reply or a turn and MUST NOT be saved as one; its words stay in the record
+  only as the reason (`limit_reached.message`). The text of the last reply that has text MUST be kept. The next action MUST name a lower effort and MUST NOT offer a rerun.
 - **FR-025**: The model name `<synthetic>` MUST NOT count for the check of the pinned model, nor as a served model. Every other name that
   differs from the pinned model MUST give `cli.model_swap` as before.
 - **FR-026**: `factory post` MUST refuse the reply text of an attempt of class `limit_reached`, `truncated` or `continued` with
   `factory.reply_incomplete`.
+- **FR-027**: `factory plan`, `factory ask` and every dry run (also of an interleave) MUST warn on the error output when the arm is a
+  Claude Code arm with effort `max` and without the setting: what will happen at the first cut, and which line to add. The warning
+  MUST NOT refuse the plan or change a default, a request, `run.json` or the plan hash.
 - **FR-020**: When `reply.txt` or `joined.txt` cannot be written, the cell MUST be `held` with `factory.reply_unsaved` and
   MUST NOT count as finished. (MG-3930 adds the rest: the text in the record and the stop of the run.)
 

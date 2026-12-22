@@ -50,6 +50,8 @@
 
 - [x] CHK025 Is the exception for Claude Code's own message bounded so that a real model swap is still found? [Safety, Spec §FR-025] — FR-025: exactly `<synthetic>`; every other name counts, also in the same stream (edge case)
 - [x] CHK026 Is it stated what the record of a limit error holds and what the person is told? [Completeness, Spec §FR-019] — FR-019 and the data model: replies, tokens, text; lower effort, no rerun offer
+- [ ] CHK027 Is it stated what counts as a reply when Claude Code writes a message of its own? [Clarity, Spec §FR-019]
+- [ ] CHK028 Is the warning bounded so that a plan with it and one without it can be compared? [Measurability, Spec §FR-027]
 
 ## Notes
 

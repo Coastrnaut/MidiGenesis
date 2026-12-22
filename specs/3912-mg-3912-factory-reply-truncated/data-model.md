@@ -33,7 +33,8 @@ Record of a cell whose text could not be stored: `state` `held`, `code` `factory
 
 Record of an answer that ended with the limit error: `class` `limit_reached`, `state` `failed`, `code`
 `factory.reply_limit_reached`, `bench.state` `stopped`, `continuation.rule` `limit_reached` when it was continued, and
-`limit_reached` with `replies`, `output_tokens` (null when not given) and `text` (did any text come). Other records have no such field.
+`limit_reached` with `replies`, `output_tokens` (null when not given) `text` (did any text come) and `message` (Claude Code's own
+words, never a reply). Other records have no such field.
 
 Song record of a joined or continued cell (other songs have none of these fields):
 
