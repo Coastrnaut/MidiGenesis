@@ -24,6 +24,18 @@ by itself with the songs it has not sent yet.
 - A cell with an attempt is never sent again by `factory run`; only `factory rerun` makes a new attempt.
 - One runner holds a run folder, with a heartbeat; `factory watch` and `factory status` read the folder.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended, conservative and reversible default (lead decision).
+
+- Q: Does a poll that fails use the reader's own retries (3, 30 and 60 seconds)? → A: Yes, they belong to one use of the reader and each is its own usage-log line; the wait adds no try of its own, and a suspected model reply or a set API key is never retried.
+- Q: How far must usage drop before the run goes on? → A: Below both limits (weekly under 100%, five-hour under the arm's pause limit or not reported); no extra margin, because the next send is checked with its own fresh reading.
+- Q: Which folder shows and controls the wait of an interleaved batch? → A: The run folder of the position that is due; its status shows the wait and its STOP and PAUSE files end it. The usage log stays in the interleave's output folder.
+- Q: Does a song that Claude Code refused at the limit get sent after the reset? → A: No. It keeps its refused attempt; a person sends it again with `factory rerun`.
+- Q: Which exit code does a run have that waited and then went on? → A: The one of its final state (0 done, 3 incomplete, 4 paused, 5 stopped); the wait itself has none.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The run goes on by itself after the reset (Priority: P1)
@@ -122,6 +134,8 @@ maximum wait.
   again and sends only cells without an attempt.
 - The quiet file (`QUIET` or `gate.lock` in the quiet folder) is present when a poll is due: the poll waits until it is
   gone, so nothing is started in a quiet window.
+- In an interleaved batch the wait belongs to the run folder of the position that is due; its STOP and PAUSE files end it
+  and the interleave ends there with the same code.
 - The flag on a mock arm never waits (a mock arm has no usage).
 
 ## Requirements *(mandatory)*
