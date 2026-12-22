@@ -3682,6 +3682,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.output.inside_project | 7 |
 | studio.host.no_persistent_store | 7 |
 | studio.replay.start | 7 |
+| studio.replay.build | 7 |
 | studio.host.no_key_store | 7 |
 | studio.keys.combined_cap_fixed | 7 |
 | studio.keys.key_on_command_line | 2 |
