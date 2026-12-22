@@ -690,6 +690,15 @@ add_test(NAME cli.prompt_tempo_range COMMAND midigenesis generate --prompt "hous
 set_tests_properties(cli.prompt_tempo_range PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM [(]stated \"120-128 bpm\", midpoint of the range[)]")
 add_test(NAME cli.prompt_tempo_default COMMAND midigenesis generate --prompt "a song in a dark mood" --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_default.mid")
 set_tests_properties(cli.prompt_tempo_default PROPERTIES PASS_REGULAR_EXPRESSION "notice: tempo not stated; using [0-9]+ BPM [(]default of preset progressive_trance[)]")
+# MG-3321 (DRAFT-03e): generate --prompt names each instrument of the prompt, realised or its fallback.
+add_test(NAME cli.mg3321.instrument_realised_line COMMAND midigenesis generate --prompt "slow hymn with choir chords" --seed 1
+         --out "${MG_CLI_OUT}/mg3321_choir.mid")
+set_tests_properties(cli.mg3321.instrument_realised_line PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "prompt instrument: choir for chords: realised [(]program 53 Choir Aahs[)]")
+add_test(NAME cli.mg3321.instrument_fallback_line COMMAND midigenesis generate --prompt "a sitar lead over drums" --seed 1
+         --out "${MG_CLI_OUT}/mg3321_sitar.mid")
+set_tests_properties(cli.mg3321.instrument_fallback_line PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "prompt instrument: sitar for lead: fallback to program [0-9]+ [^:]+: no catalogued program for \"sitar\"")
 # MG-3329 (DRAFT-02a): generate --prompt --read-back shows the brief's fields with their sources and writes nothing.
 foreach(_case text json nofile needs_prompt edit)
     set(_name "cli.mg3329.read_back_${_case}")

@@ -631,6 +631,8 @@ cli.mg2341_mgl_diff	same test, same sources, runs in test-release	yes
 cli.mg2830_p001_fsharp_joined	same test, same sources, runs in test-release	yes
 cli.mg2969_prompt_key_conflicts	same test, same sources, runs in test-release	yes
 cli.mg2969_prompt_project_metadata	same test, same sources, runs in test-release	yes
+cli.mg3321.instrument_fallback_line	same test, same sources, runs in test-release	yes
+cli.mg3321.instrument_realised_line	same test, same sources, runs in test-release	yes
 cli.mgl_arrange_energy_project	same test, same sources, runs in test-release	yes
 cli.mgl_compile_a	same test, same sources, runs in test-release	yes
 cli.mgl_compile_b	same test, same sources, runs in test-release	yes

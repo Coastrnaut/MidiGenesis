@@ -875,6 +875,9 @@ int cmdGenerate(const Args& a) {
         else
             std::cout << "prompt preset: " << res.announcement << "\n";
         for (const auto& line : conflictLines) std::cout << line << "\n";  // MG-2969
+        // MG-3321: each instrument name of the prompt, realised or its fallback named (printed only, not saved).
+        for (const auto& entry : ai::instrumentReport(ai::compilePrompt(a.get("prompt")).instrumentRequests, c.value()))
+            std::cout << ai::instrumentEntryLine(entry) << "\n";
     }
     if (!brief.parts.empty()) std::cout << partsLine(req.value(), brief.parts) << "\n";  // MG-1645
     if (brief.brief.durationSeconds) {  // MG-1645: whole bars, so the length made stands beside the length asked for

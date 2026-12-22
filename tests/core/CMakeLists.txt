@@ -738,6 +738,14 @@ target_link_libraries(tempo_beat_unit_check PRIVATE mg_core)
 mg_apply_flags(tempo_beat_unit_check)
 add_test(NAME core.brief.tempo_beat_unit COMMAND mg_core_tests tempo_beat_unit_check)
 set_tests_properties(core.brief.tempo_beat_unit PROPERTIES PASS_REGULAR_EXPRESSION "tempo_beat_unit_check: OK" TIMEOUT 300)
+# MG-3321 (DRAFT-03e): an instrument named in a prompt is played by its part, or its fallback is named with the reason.
+mg_test_program(mg_core_tests instrument_request_check core_standalone/instrument_request_check.cpp)
+target_link_libraries(instrument_request_check PRIVATE mg_core)
+mg_apply_flags(instrument_request_check)
+add_test(NAME backlog.mg3321.ac01_requested_instrument_realised COMMAND mg_core_tests instrument_request_check)
+add_test(NAME backlog.mg3321.ac02_fallback_named COMMAND mg_core_tests instrument_request_check)
+set_tests_properties(backlog.mg3321.ac01_requested_instrument_realised backlog.mg3321.ac02_fallback_named PROPERTIES
+                     PASS_REGULAR_EXPRESSION "instrument_request_check: OK" TIMEOUT 300)
 # MG-3384 (DRAFT-02d): the plan keeps the beat unit; song, preview and SMF export/re-import keep the elapsed time.
 mg_test_program(mg_core_tests tempo_beat_elapsed_check core_standalone/tempo_beat_elapsed_check.cpp)
 target_link_libraries(tempo_beat_elapsed_check PRIVATE mg_core)
