@@ -1,0 +1,94 @@
+# Feature Specification: MG-3027 Phrase boundaries shown with their reasons and real durations
+
+**Feature Branch**: `feat/spec-ahead-5`
+
+**Created**: 2026-12-22
+
+**Status**: Draft
+
+**Input**: Ledger MG-3027 (capability evaluation-metrics, phrase-boundary screen). AC-1: "inferred breaks and actual durations shown" (CX012-0206). AC-2: "inferred boundaries shown; cadence without rest handled" (CX012-0201). For each, a planted run where it does not hold must be rejected.
+
+## Background
+
+The form metrics already split the melody line into phrases: a new phrase starts when a note begins at least one beat after every earlier note has ended (a rest of at least one beat). The phrase lengths feed the phrase-length metric, but nobody can see where the breaks fell, how long each phrase really lasted or how long each rest was. A phrase that ends on a cadence and runs straight into the next one with no rest is not split at all, and nothing tells the reader that.
+
+The ledger text is short. This spec takes its smallest testable reading: a read-only phrase report beside the existing analysis that lists the phrases exactly as the metric sees them, with where each starts and ends, its real duration and the rest before it, and separately lists the section ends where a cadence closes a phrase without a rest. The metric and every stored value stay exactly as they are.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - See where the phrases break and how long they last (Priority: P1)
+
+A person analysing a song sees each melody phrase with its start and end (bar and beat), its real duration in beats, and the length of the rest that started it.
+
+**Why this priority**: AC-1; without it the phrase-length metric cannot be checked by eye.
+
+**Independent Test**: a planted 8-bar melody in 4/4 with three phrases split by rests of 1 beat and 2 beats.
+
+**Acceptance Scenarios**:
+
+1. **Given** the planted melody, **When** it is analysed, **Then** the report lists 3 phrases, each with start, end and real duration, the second and third with the rest length before them (1 and 2 beats), and the phrase lengths equal the ones the phrase-length metric reads.
+2. **Given** a melody whose gap is half a beat, **When** it is analysed, **Then** no break is shown there (the gap is under one beat) and the phrase runs through it.
+
+---
+
+### User Story 2 - See cadences that close a phrase without a rest (Priority: P2)
+
+A person sees the section ends where the cadence check finds a cadence and the melody goes on with no rest, marked as a boundary of their own kind, so a phrase that closes on a cadence is not hidden inside a longer one.
+
+**Why this priority**: AC-2 ("cadence without rest handled").
+
+**Independent Test**: a planted 2-section song (A bars 1-4, B bars 5-8) whose A section ends on an authentic cadence while the melody runs into B with no rest.
+
+**Acceptance Scenarios**:
+
+1. **Given** the planted song, **When** it is analysed, **Then** the report shows one cadence boundary at bar 5 with the cadence kind, marked "no rest", inside the one rest-split phrase that spans it, and the rest-split phrases are unchanged.
+2. **Given** the same song with a one-beat rest before bar 5, **When** it is analysed, **Then** the bar-5 boundary is a rest break and the cadence is shown on it, not as a separate no-rest boundary.
+
+---
+
+### Edge Cases
+
+- No melody line or no notes with length: the report says "no melody" and lists nothing.
+- A melody with one phrase: one phrase, no rest before it.
+- Section ends where the cadence check finds no cadence, or cannot decide (its not-applicable reasons): no cadence boundary; the reason is shown.
+- A song without sections: no cadence boundaries (the check reads phrase ends from section ends); the report says so.
+- A metre change: beats are counted in the beat of the bar where they fall, as the metric does.
+- The full analysis listing (all metrics) is unchanged; the report appears only in the normal analysis view.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The analysis MUST show a phrase report listing the melody-line phrases split by the rule the phrase-length metric uses (a rest of at least one beat), in order.
+- **FR-002**: Each phrase MUST show its start and end (bar and beat), its real duration in quarter notes (end of its latest note minus its first onset), and, from the second phrase on, the rest length before it in quarter notes.
+- **FR-003**: The phrase durations MUST equal, value for value, the phrase lengths the phrase-length metric reads.
+- **FR-004**: The report MUST list each section end at which the cadence check finds a cadence (its kind), and mark it "no rest" when the first melody onset at or after that section end does not start a rest-split phrase, or "rest" when it does.
+- **FR-005**: A section end without a cadence, or where the check cannot decide, MUST show the reason and no cadence kind.
+- **FR-006**: No metric value, metric meaning, stored project or song, and no line of the full analysis listing changes; the report is read-only.
+- **FR-007**: The feature's test MUST reject planted wrong reports: a phrase duration that differs from the metric's length; a rest break shown for a gap under one beat; a no-rest cadence boundary missing on the planted song of US2.
+
+### Key Entities
+
+- **Phrase**: start, end, real duration, rest before.
+- **Cadence boundary**: section end, cadence kind or reason, rest or no rest.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: On the planted melody of US1, 3 of 3 phrases and both rests are shown with exact values.
+- **SC-002**: On the planted song of US2, exactly one no-rest cadence boundary is shown, and with the added rest it becomes a rest boundary.
+- **SC-003**: Each planted wrong report of FR-007 is rejected: 3 of 3.
+- **SC-004**: The full analysis listing and every metric value of the existing metric tests stay byte-identical.
+
+## Assumptions
+
+- "Inferred breaks" are the breaks of the existing phrase rule; the report does not invent a second rule for the metric.
+- "Cadence without rest handled" means shown as a boundary of its own kind; changing the phrase-length metric to split at cadences would change what a metric means, which needs a new metric version and a registry row: that is marked "needs research or owner ruling" and is not planned here.
+- The cadence check is the existing realised-notes check at section ends (as the seam metrics use it).
+- The window part (a phrase lane in the studio) is a later split for the studio window slot.
+
+## Notes
+
+- Size: about 2.5-3 hours. Split proposed: MG-3027a (US1, about 1.5 h) and MG-3027b (US2, about 1.5 h); MG-3027-gui for the studio window slot.
+- Ruling needed only for the optional metric change named in Assumptions.
