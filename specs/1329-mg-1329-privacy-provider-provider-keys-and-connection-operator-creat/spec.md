@@ -157,8 +157,9 @@ would fail the sweep if read.
 - **FR-009**: Files MUST NOT be skipped by name or extension; only unscannable files (size limit, unreadable) are skipped,
   each counted and named; any skip makes the result "incomplete". Every file, binary-named or not, is scanned byte for
   byte with the same key rules. Results: clean (exit 0), found, incomplete (distinct non-zero exits; found wins).
-- **FR-010**: A found secret MUST be reported by path and position only, never by its value; planted test keys are marked
-  fake and generated at run time.
+- **FR-010**: A found secret MUST be reported by path and position only, never by its value. Test keys are generated at
+  run time and never committed: keys of the connect tests are marked FAKE; the sweep's planted key is assembled at run
+  time inside a scratch repository and is not marked fake, so that the sweep must find it.
 - **FR-011**: Stored projects, songs, key-ring ledgers and settings MUST load and replay unchanged; a session with no pin
   keeps today's behaviour (no served-model check), and a missing stored field takes the old route.
 

@@ -11,4 +11,4 @@ mg_evidence secret-sweep --repo <repo> --rev <rev> [--json]
 - Text output: one line per finding "<path>:<offset>: <kind>" (never the value), one per skip, then
   "secret-sweep: <result> listed=<n> scanned=<n> skipped=<n>".
 - JSON: `mg.evidence.secret_sweep/1` (data-model.md).
-- Exit: 0 clean, 1 found, 4 incomplete (found wins), 2 usage, 3 io, 7 refused.
+- Exit: 0 clean, 1 found, 4 incomplete (found wins), 2 usage, 3 io, 7 refused (the --repo path itself contains "holdout" in any case; nothing is listed).

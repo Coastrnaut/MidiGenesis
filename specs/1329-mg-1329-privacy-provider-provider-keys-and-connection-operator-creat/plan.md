@@ -87,7 +87,7 @@ src/qt/providersettings.cpp               load/save keyRingLabel (missing = empt
 include/midigenesis/qt/key_ring_vault.h, src/qt/key_ring_vault.cpp   connectCredentialSource
 tools/evidence/hash_commands.cpp          `secret-sweep`
 tests/core/CMakeLists.txt + core_standalone/r6_pin_model_check.cpp   served-model cases
-tests/core_standalone/cap_0043_key_ring_connect_check.cpp (new, mg_qt_tests)   AC-1
+tests/qt/cap_0043_key_ring_connect_check.cpp (new, mg_add_backlog_qtest)   AC-1
 tests/evidence/CMakeLists.txt + tests/evidence/secret_sweep/secret_sweep.cmake (new)   AC-3, AC-4
 tests/cli/studio/critique/critique.cmake   AC-2 alias test
 src/gui/panels.cpp                        MG-1329-gui only
