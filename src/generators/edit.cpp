@@ -555,6 +555,8 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
     const bool hasRegister = spec.registerLow.has_value() || spec.registerHigh.has_value();
     if ((spec.motif || hasRegister) && !spec.contextAware)  // MG-1062: context-only options
         return R::fail("regen.context_required", "the motif option and a hard register need the context arm");
+    if (spec.contextSection && !spec.contextAware)  // MG-2208
+        return R::fail("regen.context_required", "a chosen context section needs the context arm");
     if (spec.songMotif && !spec.listen)  // MG-3560
         return R::fail("regen.listen_required", "the song's motif option needs the listening option");
     if (hasRegister && (!spec.registerLow || !spec.registerHigh || *spec.registerLow < 0 || *spec.registerHigh > 127 ||
@@ -588,6 +590,24 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
     std::sort(rep.scope.tracks.begin(), rep.scope.tracks.end());
     rep.scope.begin = a;
     rep.scope.end = b;
+    ContextWindows windows;  // MG-2208: the chosen section on its side
+    if (spec.contextSection) {
+        const int n = *spec.contextSection;
+        const std::string name = "context section " + std::to_string(n);
+        if (n < 1 || n > static_cast<int>(c.sections.size()) || c.sections[static_cast<std::size_t>(n - 1)].bars <= 0)
+            return R::fail("regen.context_section", name + " is not a section of this song (it has " + std::to_string(c.sections.size()) + ")");
+        const Section& s = c.sections[static_cast<std::size_t>(n - 1)];
+        const std::string what = name + " (" + s.label + ", bars " + std::to_string(s.startBar + 1) + "-" + std::to_string(s.startBar + s.bars) + ")";
+        const Tick sb = c.timeMap.barToTick(s.startBar), se = c.timeMap.barToTick(s.startBar + s.bars);
+        if (se <= a) windows.before = std::make_pair(sb, se);
+        else if (sb >= b) windows.after = std::make_pair(sb, se);
+        else
+            return R::fail("regen.context_section", what + " overlaps the regenerated bars " + std::to_string(spec.startBar + 1) + "-" +
+                                                        std::to_string(spec.endBar) + "; choose a section before or after them");
+        rep.contextSection = n;
+        rep.contextWindowBegin = sb;
+        rep.contextWindowEnd = se;
+    }
     const gen::Context ctx = gen::contextFromComposition(c, spec.startBar);  // MG-1663: the key of these bars
     RandomStream root(spec.seed);
     Composition next = c;  // FR-005: built on a copy, assigned only after the post-check
@@ -631,7 +651,7 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, cons
             candidates.push_back(n);
         }
         if (spec.contextAware) {  // MG-1061: the context step on the basic fresh notes, then the same protection
-            const RegionContext region = buildRegionContext(c, rep.scope, id);
+            const RegionContext region = buildRegionContext(c, rep.scope, id, windows);
             const int ctxLow = hasRegister ? std::max(in.low, *spec.registerLow) : in.low;
             const int ctxHigh = hasRegister ? std::min(in.high, *spec.registerHigh) : in.high;
             const ContextApplication app = applyContext(candidates, region, ctxLow, ctxHigh, kept);

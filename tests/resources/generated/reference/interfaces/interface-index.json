@@ -1796,6 +1796,15 @@
     },
     {
       "kind": "ia",
+      "name": "action:actionRollSoundCues",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
       "name": "action:actionSave",
       "owner": "MG-584",
       "owner_source": "registry",

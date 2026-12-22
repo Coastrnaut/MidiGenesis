@@ -43,7 +43,7 @@ LineHighlight highlightLine(std::string_view line, bool startsInBlockComment = f
 
 // ---------------- completion ----------------
 
-enum class CompletionKind { Keyword, Section, Track, Theme, Phrase, Harmony, Engine, Instrument, Role };
+enum class CompletionKind { Keyword, Section, Track, Theme, Phrase, Harmony, Engine, Instrument, Role, Bar, Duration };  // MG-1412: Bar, Duration
 const char* completionKindName(CompletionKind k);
 
 struct CompletionItem {
@@ -57,11 +57,15 @@ inline constexpr std::size_t kMaxCompletionItems = 200;
 struct CompletionResult {
     std::size_t replaceFrom = 0, replaceTo = 0;  // byte range of the word being completed
     std::string prefix;                          // text of that word
-    std::string context;  // keyword | engine | role | instrument | section | theme | track_theme (MG-164) | harmony | track | phrase_item | none
-    std::vector<CompletionItem> items;  // case-insensitive prefix matches, sorted by text, unique, <= kMaxCompletionItems
+    std::string context;  // keyword | engine | role | instrument | section | theme | track_theme (MG-164) | harmony | track | phrase_item | bar | duration (MG-1412) | none
+    // Case-insensitive prefix matches, unique, <= kMaxCompletionItems, sorted by text. MG-1412: bars are in number order,
+    // durations from long to short, and roles that other tracks of the plan have come before the rest.
+    std::vector<CompletionItem> items;
 };
 
-// `offset` is a byte offset (clamped to the text size). Works on invalid or incomplete text.
+// `offset` is a byte offset (clamped to the text size). Works on invalid or incomplete text. MG-1412: a bar number is one
+// that exists at the caret (the bars of the section, patch, harmony or song around it, without bars that already have such
+// an item), a duration is a whole number of ticks that fits there (plan_values.h).
 CompletionResult completeAt(std::string_view text, std::size_t offset, const gen::GeneratorRegistry* registry = nullptr);
 
 // ---------------- plan check ----------------

@@ -49,6 +49,7 @@
     "action:actionFoldLeft": "none:view",
     "action:actionFoldRight": "none:view",
     "action:actionFollowPlayhead": "none:playback",
+    "action:actionRollSoundCues": "none:playback",
     "action:actionGenerateExtension": "none:extension",
     "action:actionGuidedTour": "none:help",
     "action:actionImportArchive": "none:backup",

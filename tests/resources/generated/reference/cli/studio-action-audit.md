@@ -81,6 +81,7 @@ None.
 | action:actionRestoreVersion | action | Restore version | studio | revision restore |
 | action:actionRetrySave | action | Retry save | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | action:actionReturnToStart | action | Return to start | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
+| action:actionRollSoundCues | action | Piano roll sound cues | none | playback, transport, recording or MIDI device action; headless runs export or render instead |
 | action:actionSave | action | Save | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |
 | action:actionSaveLayout | action | Save layout | none | visual, layout, theme or navigation action of the window; no musical state to script |
 | action:actionSaveRecoveryCopy | action | Save recovery copy | none | every studio command commits atomically to the song workspace; there is nothing to save, retry or recover |

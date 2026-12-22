@@ -613,6 +613,14 @@
     },
     {
       "coverage": "none",
+      "id": "action:actionRollSoundCues",
+      "kind": "action",
+      "name": "Piano roll sound cues",
+      "task": "edit",
+      "value": "playback, transport, recording or MIDI device action; headless runs export or render instead"
+    },
+    {
+      "coverage": "none",
       "id": "action:actionSave",
       "kind": "action",
       "name": "Save",
