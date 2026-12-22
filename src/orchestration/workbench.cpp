@@ -6,12 +6,14 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/independent_critic.h"
+#include "midigenesis/orchestration/lock_check.h"
 
 namespace mg::orch::wb {
 
@@ -49,11 +51,70 @@ std::string joinChords(const std::vector<std::string>& chords) {
     return s;
 }
 
-// Applies `tx` to a copy of `p`; true when it applies and leaves every locked item unchanged.
-bool applies(const mgl::Project& p, const mgl::Transaction& tx, const std::string& locks) {
+// MG-3933: what one region lock (or locked section) protects in its bars. A time lock protects when the notes sound, an edit
+// lock what they are, a full lock both.
+Json protectedBars(const Composition& c, const RegionLock& lock, const std::string& name) {
+    Json e = Json::object();
+    e["lock"] = name;
+    e["start"] = static_cast<std::int64_t>(lock.start);
+    e["end"] = static_cast<std::int64_t>(lock.end);
+    Json notes = Json::array(), controls = Json::array(), chords = Json::array();
+    for (const Track& t : c.tracks) {
+        if (!regionLockCovers(lock, t.id)) continue;
+        for (const Note& n : t.notes) {
+            if (!(lock.kinds & kRegionNotes) || !noteSoundsIn(n, lock)) continue;
+            Json one = Json::object();
+            one["track"] = static_cast<std::int64_t>(t.id);
+            one["id"] = static_cast<std::int64_t>(n.id);
+            if (lock.aspect != "edit") {
+                one["start"] = static_cast<std::int64_t>(n.start);
+                one["duration"] = static_cast<std::int64_t>(n.duration);
+            }
+            if (lock.aspect != "time") {
+                one["pitch"] = n.pitch;
+                one["velocity"] = n.velocity;
+                one["articulation"] = static_cast<int>(n.articulation);
+                one["motif"] = n.motifId;
+            }
+            notes.push(one);
+        }
+        for (const ControlEvent& x : t.controls) {
+            if (!(lock.kinds & kRegionControls) || x.tick < lock.start || x.tick >= lock.end) continue;
+            Json one = Json::object();
+            one["track"] = static_cast<std::int64_t>(t.id);
+            one["tick"] = static_cast<std::int64_t>(x.tick);
+            one["type"] = static_cast<int>(x.type);
+            one["a"] = x.a;
+            one["b"] = x.b;
+            controls.push(one);
+        }
+    }
+    Composition sounding;  // only the chords of these bars, without their own lock mark
+    for (ChordEvent chord : c.chords) {
+        const bool inside = chord.start < lock.end && chord.start + std::max<Tick>(chord.duration, 1) > lock.start;
+        chord.locked = false;
+        if ((lock.kinds & kRegionChords) && inside) sounding.chords.push_back(std::move(chord));
+    }
+    if (!sounding.chords.empty()) chords = toJson(sounding)["chords"];
+    e["notes"] = notes;
+    e["controls"] = controls;
+    e["chords"] = chords;
+    return e;
+}
+
+// MG-3933: ok when `after` keeps everything that is locked in `before`. The rule that every save asks names the lock; the
+// record of locked material also holds the locked bars of the plan's harmony, which that rule does not know.
+Status keepsLocks(const Composition& before, const Composition& after) {
+    if (auto kept = checkLocksBeforeSaving(before, after); !kept.ok()) return kept;
+    if (lockDigest(after) != lockDigest(before)) return Status::fail("locks.refused", "the proposal would change locked material");
+    return okStatus();
+}
+
+// Applies `tx` to a copy of `p`; true when it applies and leaves every locked item of `song` unchanged.
+bool applies(const mgl::Project& p, const mgl::Transaction& tx, const Composition& song) {
     mgl::Project copy = p;
     auto r = mgl::applyTransaction(copy, tx);
-    return r.ok && lockDigest(withPlan(copy)) == locks;
+    return r.ok && keepsLocks(song, withPlan(copy)).ok();
 }
 
 const Track* scoreTrack(const Composition& c, const std::string& name) {
@@ -152,6 +213,14 @@ std::string lockSnapshot(const Composition& c) {
     j["chords"] = chords;
     j["sections"] = sections;
     j["planLocks"] = planLocks;
+    // MG-3933: only when there is something to write, so that other songs keep their recorded digests
+    Json regions = Json::array(), bars = Json::array();
+    for (const auto& key : regionLockSummaryKeys(c)) regions.push(Json(key));
+    for (const auto& lock : lockedSectionRegions(c)) bars.push(protectedBars(c, lock, "section:" + lock.reason));
+    if (const auto locks = regionLocksOf(c); locks.ok())
+        for (const auto& lock : locks.value()) bars.push(protectedBars(c, lock, "region:" + lock.id));
+    if (regions.size() > 0) j["regions"] = regions;
+    if (bars.size() > 0) j["bars"] = bars;
     return j.dump();
 }
 
@@ -214,7 +283,6 @@ ProposalSet offlineProposals(const Composition& c, std::uint64_t seed) {
     }
     const mgl::Project& p = *st.project;
     const std::string base = mgl::revisionOf(p);
-    const std::string locks = lockDigest(c);
 
     std::optional<mgl::TxOp> harmonyOp, expressionOp, rhythmOp;
     std::string harmonyTitle, expressionTitle, rhythmTitle;
@@ -232,7 +300,7 @@ ProposalSet offlineProposals(const Composition& c, std::uint64_t seed) {
                 op.harmony = h.name;
                 op.bar = bar;
                 op.chords = bars[k];
-                if (applies(p, mgl::Transaction{base, {op}}, locks)) {
+                if (applies(p, mgl::Transaction{base, {op}}, c)) {
                     harmonyOp = op;
                     harmonyTitle = "Harmony '" + h.name + "' bar " + std::to_string(bar) + ": " + joinChords(bars[b]) + " -> " + joinChords(bars[k]);
                 }
@@ -249,7 +317,7 @@ ProposalSet offlineProposals(const Composition& c, std::uint64_t seed) {
         op.kind = mgl::TxOpKind::AdjustTrack;
         op.track = t.name;
         op.velocityOffset = -8;
-        if (applies(p, mgl::Transaction{base, {op}}, locks)) {
+        if (applies(p, mgl::Transaction{base, {op}}, c)) {
             expressionOp = op;
             expressionTitle = "Soften track '" + t.name + "' (velocity -8)";
             break;
@@ -266,7 +334,7 @@ ProposalSet offlineProposals(const Composition& c, std::uint64_t seed) {
             op.track = t.name;
             op.section = sec.name;
             op.seed = seed + 101;
-            if (applies(p, mgl::Transaction{base, {op}}, locks)) {
+            if (applies(p, mgl::Transaction{base, {op}}, c)) {
                 rhythmOp = op;
                 rhythmTitle = "Regenerate '" + t.name + "' in section " + sec.name + " (seed " + std::to_string(seed + 101) + ")";
                 break;
@@ -285,7 +353,7 @@ ProposalSet offlineProposals(const Composition& c, std::uint64_t seed) {
                                              "Offer a different realisation of one engine phrase; locked notes are kept.", base, {*rhythmOp}));
     if (harmonyOp && expressionOp) {
         mgl::Transaction both{base, {*harmonyOp, *expressionOp}};
-        if (applies(p, both, locks))
+        if (applies(p, both, c))
             set.proposals.push_back(makeProposal("revision_specialist", "Combined revision: " + harmonyTitle + "; " + expressionTitle,
                                                  "One minimal patch combining the harmony and expression proposals.", base, both.ops));
     }
@@ -377,8 +445,8 @@ Preview preview(const Composition& current, const Proposal& p, bool withCritic) 
         return pv;
     }
     Composition cand = withPlan(copy);
-    if (lockDigest(cand) != lockDigest(current)) {
-        pv.diagnostics.push_back(diag("workbench.lock_changed", "the proposal would change locked material"));
+    if (auto kept = keepsLocks(current, cand); !kept.ok()) {
+        pv.diagnostics.push_back(diag("workbench.lock_changed", kept.error().message));
         return pv;
     }
     pv.diff = rec.diff;
@@ -398,8 +466,8 @@ Result<Composition> approvedComposition(const Composition& current, const Propos
     if (!pv->ok || !pv->candidate) return Result<Composition>::fail("workbench.refused_preview", "the compared proposal was refused; revise it and compare again");
     if (pv->beforeRevision != fingerprint(current) || pv->txDigest != transactionDigest(p.transaction))
         return Result<Composition>::fail("workbench.stale_preview", "the piece or the proposal changed since it was compared; compare again");
-    if (lockDigest(*pv->candidate) != lockDigest(current))
-        return Result<Composition>::fail("workbench.lock_changed", "the candidate changes locked material");
+    if (auto kept = keepsLocks(current, *pv->candidate); !kept.ok())
+        return Result<Composition>::fail("workbench.lock_changed", kept.error().message);
     return *pv->candidate;
 }
 

@@ -14,8 +14,8 @@ Nothing to set up: no new file, target or dependency.
 
 ## Phase 2: Foundational
 
-- [ ] T001 In `tests/unit/test_mgl_editor_support.cpp`, `detectsLocks`: a song with only a region lock counts as locked, and one whose stored region locks cannot be read too (FR-001)
-- [ ] T002 In `src/mgl/editor.cpp` and `include/midigenesis/mgl/editor.h`, let `compositionHasLocks` answer yes for region locks and unreadable ones; in `src/orchestration/fix_preview.cpp` remove the copy `hasLocks` and use it (FR-001, FR-009)
+- [X] T001 In `tests/unit/test_mgl_editor_support.cpp`, `detectsLocks`: a song with only a region lock counts as locked, and one whose stored region locks cannot be read too (FR-001)
+- [X] T002 In `src/mgl/editor.cpp` and `include/midigenesis/mgl/editor.h`, let `compositionHasLocks` answer yes for region locks and unreadable ones; in `src/orchestration/fix_preview.cpp` remove the copy `hasLocks` and use it (FR-001, FR-009)
 
 **Checkpoint**: plans are compiled over a song with only region locks.
 
@@ -25,10 +25,10 @@ Nothing to set up: no new file, target or dependency.
 
 **Independent Test**: a song whose only lock is a region lock on bars 5 to 8 of one track, two plans, four places.
 
-- [ ] T003 [P] [US1] In `tests/gui/test_mgl_editor.cpp` add `regionLockStopsThePlan`: classic song and song folder; the refused preview has the problem `locks.refused` with the id, bars and reason of the lock, shows the outline, and Apply is off; Apply by call changes neither song, undo steps nor versions; the second plan is applied, bars and lock are unchanged; the seed changed after an accepted preview is checked again
-- [ ] T004 [P] [US1] In `tests/gui/test_composer_workbench.cpp` add `loadPlanKeepsRegionLock`: the same two plans by Load plan in both song forms; error code `workbench.bad_plan`, the text of the rule in status and problems; the song folder case also covers the plan commands, which use the same `ws::compilePlan`
-- [ ] T005 [US1] In `src/gui/mgl_editor.h` and `src/gui/mgl_editor.cpp`, preview and Apply compile with the chosen seed over a locked song and ask `orch::checkLocksBeforeSaving` with `ControllerSource::PlanOnly` as in contracts/plan-lock-check.md; Apply of a classic song uses that one compile
-- [ ] T006 [US1] In `src/gui/composer_workbench.cpp`, `loadPlanText` asks the same rule after the compile and before the song changes
+- [X] T003 [P] [US1] In `tests/gui/test_mgl_editor.cpp` add `regionLockStopsThePlan`: classic song and song folder; the refused preview has the problem `locks.refused` with the id, bars and reason of the lock, shows the outline, and Apply is off; Apply by call changes neither song, undo steps nor versions; the second plan is applied, bars and lock are unchanged; the seed changed after an accepted preview is checked again
+- [X] T004 [P] [US1] In `tests/gui/test_composer_workbench.cpp` add `loadPlanKeepsRegionLock`: the same two plans by Load plan in both song forms; error code `workbench.bad_plan`, the text of the rule in status and problems; the song folder case also covers the plan commands, which use the same `ws::compilePlan`
+- [X] T005 [US1] In `src/gui/mgl_editor.h` and `src/gui/mgl_editor.cpp`, preview and Apply compile with the chosen seed over a locked song and ask `orch::checkLocksBeforeSaving` with `ControllerSource::PlanOnly` as in contracts/plan-lock-check.md; Apply of a classic song uses that one compile
+- [X] T006 [US1] In `src/gui/composer_workbench.cpp`, `loadPlanText` asks the same rule after the compile and before the song changes
 
 **Checkpoint**: story 1 holds in all four places.
 
@@ -38,10 +38,10 @@ Nothing to set up: no new file, target or dependency.
 
 **Independent Test**: loudness, transpose and phrase proposals over a locked section and over a region lock.
 
-- [ ] T007 [P] [US2] In `tests/unit/test_composer_workbench_core.cpp` extend `lockDigestTracksLocks` (AC-3: a note inside a locked section or region, a region lock added, changed, removed, a note outside; partial locks; unreadable locks) and add `lockedBarsRefuseProposals` (three kinds of proposal, section and region, one outside is approved, offered proposals never reach locked bars)
-- [ ] T008 [P] [US2] In `tests/core_standalone/composer_workbench_check.cpp` add the region lock case, so that every preset runs it, and a plan that ends before the locked bars (refused by the rule)
-- [ ] T009 [P] [US2] In `tests/gui/test_composer_workbench.cpp` add `comparisonNamesTheRegionLock`: a chord proposal moved to a locked bar is refused by the comparison with the lock named and Approve off; moved to another bar it is approved; both song forms
-- [ ] T010 [US2] In `src/orchestration/workbench.cpp` and `include/midigenesis/orchestration/workbench.h`: `lockSnapshot` writes `regions` and `bars` "only when not empty" (data-model.md); `applies`, `preview` and `approvedComposition` ask the rule and compare the record
+- [X] T007 [P] [US2] In `tests/unit/test_composer_workbench_core.cpp` extend `lockDigestTracksLocks` (AC-3: a note inside a locked section or region, a region lock added, changed, removed, a note outside; partial locks; unreadable locks) and add `lockedBarsRefuseProposals` (three kinds of proposal, section and region, one outside is approved, offered proposals never reach locked bars)
+- [X] T008 [P] [US2] In `tests/core_standalone/composer_workbench_check.cpp` add the region lock case, so that every preset runs it, and a plan that ends before the locked bars (refused by the rule)
+- [X] T009 [P] [US2] In `tests/gui/test_composer_workbench.cpp` add `comparisonNamesTheRegionLock`: a chord proposal moved to a locked bar is refused by the comparison with the lock named and Approve off; moved to another bar it is approved; both song forms
+- [X] T010 [US2] In `src/orchestration/workbench.cpp` and `include/midigenesis/orchestration/workbench.h`: `lockSnapshot` writes `regions` and `bars` "only when not empty" (data-model.md); `applies`, `preview` and `approvedComposition` ask the rule and compare the record
 
 **Checkpoint**: story 2 holds.
 
@@ -51,7 +51,7 @@ Nothing to set up: no new file, target or dependency.
 
 **Independent Test**: the song made from a plan equals a direct compile; the record has its five old keys.
 
-- [ ] T011 [US3] In `tests/unit/test_composer_workbench_core.cpp` add `songsWithoutBarLocksAreAsBefore`: over a song without locks the loaded plan equals a direct compile without base; with a locked track, note or chord it equals a direct compile over that song; the record of such a song has exactly the keys tracks, notes, chords, sections and planLocks
+- [X] T011 [US3] In `tests/unit/test_composer_workbench_core.cpp` add `songsWithoutBarLocksAreAsBefore`: over a song without locks the loaded plan equals a direct compile without base; with a locked track, note or chord it equals a direct compile over that song; the record of such a song has exactly the keys tracks, notes, chords, sections and planLocks
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
