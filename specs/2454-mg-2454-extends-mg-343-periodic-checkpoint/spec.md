@@ -16,6 +16,22 @@ Each test fails on a planted run with MG-343 behaviour reverted to its passed st
 **Builds on**: MG-343 (periodic checkpoint, pass), MG-346 (startup recovery scan), MG-370 (pause and resume). Rule 8:
 MG-343 itself is not reopened; this id adds the residual the full review found (r8-full-review-1:182, partial).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: recommended documented defaults under the owner's standing instruction (decisions 311 and
+323), not owner approvals. No owner blocker.
+
+- Q: Where is the per-item checkpoint time shown, in the recovery report or only after the person recovers? → A: In the
+  recovery report: every draft key of the latest checkpoint is listed with that checkpoint's id and time, so the person
+  sees it before choosing; the same list is what a recover restores.
+- Q: Which resumes write the post-resume checkpoint? → A: Only the person's resume of a paused or pausing session
+  (the pause and resume control); automatic restart rules during recovery write none, since nothing sends or resumes there.
+- Q: How precise is the draft age? → A: Whole seconds of the stored UTC times; equal to the second is "same time".
+- Q: Is the draft age measured against the saved score or against the current clock? → A: Against the saved score
+  (the head version's stored time); the age against "now" is left to the display split, which reads both stored times.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - I can tell how old the recovered draft is (Priority: P1)
@@ -101,9 +117,9 @@ checkpoint fails the test.
   time, with the difference in whole seconds.
 - **FR-003**: When no checkpoint exists the report MUST hold no draft time and no age (the old route), and the scan
   result is otherwise unchanged.
-- **FR-004**: Restoring drafts from a checkpoint MUST list every restored item (draft key) with the id and creation time
-  of the checkpoint it came from.
-- **FR-005**: Resuming a session MUST write a checkpoint of reason stage on the session's branch in the same resume,
+- **FR-004**: The recovery report MUST list every draft key of the latest checkpoint (the items a recover restores)
+  with the id and creation time of the checkpoint it came from.
+- **FR-005**: The person's resume of a paused or pausing session MUST write a checkpoint of reason stage on the session's branch in the same resume,
   after the session is marked resumed; it becomes the branch's latest checkpoint.
 - **FR-006**: A failed post-resume checkpoint MUST make the resume report the storage error; no resume is reported as
   done without its checkpoint.
