@@ -14,7 +14,7 @@ Mock provider only, planted test prices, a fresh temporary workspace per case, 0
 ## Phase 1: Foundational
 
 - [ ] T001 Add `StructuredRequest toolLoopRequest(StructuredRequest req, const std::vector<ClientTool>& tools)` to include/midigenesis/ai/toolloop.h and make `runToolLoop` (src/ai/provider/toolloop.cpp:40-51) fill `req.tools` through it; no behaviour change (existing tool-loop tests stay green)
-- [ ] T002 [P] Expose the no-reserve admission rule of src/cli/studio/studio_provider.cpp:218 as `Result<Admission> admissionFor(ws::ProviderBudgetLedger&, const ws::ReservationRequest&)` in src/cli/studio/studio_provider.h; `budget check` and `provider send` keep calling it
+- [ ] T002 [P] Expose the no-reserve admission rule of src/cli/studio/studio_provider.cpp:218 as `Result<Admission> admissionFor(ws::ProviderBudgetLedger&, const ws::ReservationRequest&)` together with its `Admission` struct (studio_provider.cpp:212) in src/cli/studio/studio_provider.h; `budget check` and `provider send` keep calling it
 - [ ] T003 [P] Declare `readPrices` (src/cli/studio/studio_audit.cpp:50) in src/cli/studio/studio_audit_file.h for reuse
 
 ## Phase 2: User Story 1 - Price without sending (P1)
@@ -23,7 +23,8 @@ Mock provider only, planted test prices, a fresh temporary workspace per case, 0
 - [ ] T005 [US1] In the dry-run branch build the binding as line 245 does and a `ws::PersistentBudgetProvider` over the resolved provider without sending; set `out["price"]` from `reservationFor(ai::toolLoopRequest(req, tools.value()))` plus `estimate_label` (`ai::kPreflightEstimateLabel`), and with `--session` the limits, use and `admissionFor` verdict (`would_admit` | `would_refuse` + dimension; `no_session` and `limits: null` without a session)
 - [ ] T006 [US1] In the charged real path (lines 236-260) pass the same prices to `PersistentBudgetProvider` and add `out["first_reservation"]` (attempt id, input/output tokens, cost) from the first collected attempt's ledger record
 - [ ] T007 [US1] Add the `prices` parameter and the `price` and `first_reservation` output properties to the `role run` row (studio_roles.cpp:379); regenerate tests/resources/generated/reference/interfaces/interface-index.json
-- [ ] T008 [US1] Add case `dry_run_price` to tests/cli/studio/roles/roles_check.cpp: dry run then real run on the same fixture copy with session limits and planted prices; assert equal tokens and cost (micro-dollar), mock count 0 and ledger attempts unchanged after the dry run, a `would_refuse` session case, a no-session case, and plants P1-P2 (`--plant P1|P2`)
+- [ ] T008 [US1] Add case `dry_run_price` to tests/cli/studio/roles/roles_check.cpp: dry run then real run on the same fixture copy with session limits and planted prices; assert equal tokens and cost (micro-dollar), mock count 0 and ledger attempts unchanged after the dry run, a `would_refuse` session case, a no-session case, and plants P1-P2 (`--plant P1|P2`, modes of the check only: P1 runs the real role run and reads its first
+  reservation as the price; P2 prices the request without tool definitions; no product flag is added)
 - [ ] T009 Register `backlog.cap_0033.ac01_price_dry_run_role_call_real_limit` in tests/cli/studio/roles/roles.cmake beside core.r6_studio_role_run (line 9): `COMMAND mg_core_tests r6_studio_roles_check dry_run_price "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_roles_price"`, `PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK dry_run_price"`, TIMEOUT 600
 
 ## Dependencies
