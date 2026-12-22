@@ -161,6 +161,16 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.r8_184.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2457_backup_restore ${_mg_case}: OK"
             TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-2458 (extends MG-348): scheduled backups keep an unpromoted edit branch (rotation guard with a planted control),
+    # and restoring a snapshot keeps the live edit (restore as a new workspace, in-song restore, undo).
+    mg_test_program(mg_qt_tests mg2458_branch_backup workspace_qt/mg2458_branch_backup.cpp)
+    target_link_libraries(mg2458_branch_backup PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg2458_branch_backup)
+    foreach(_mg_case ac01 ac02)
+        add_test(NAME backlog.r8_185.${_mg_case} COMMAND mg_qt_tests mg2458_branch_backup ${_mg_case})
+        set_tests_properties(backlog.r8_185.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2458_branch_backup ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2968 (additions to MG-382): a view switch writes nothing across sessions; undo, merge staging, restore, history
     # search, promotion and the cleanup preview land on the right branch around switches.
     mg_test_program(mg_qt_tests mg2968_switch_journey workspace_qt/mg2968_switch_journey.cpp)
