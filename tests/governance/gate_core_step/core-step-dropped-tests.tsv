@@ -715,6 +715,8 @@ catalog.mg3645_repitch_fields	same test, same sources, runs in test-release	yes
 catalog.mg3645_repitch_replay	same test, same sources, runs in test-release	yes
 catalog.semantic_diversity	same test, same sources, runs in test-release	yes
 catalog.semantic_diversity_negative	same test, same sources, runs in test-release	yes
+chart.early_note	same test, same sources, runs in test-release	yes
+chart.early_note_fixtures_identical	same test, same sources, runs in test-release	yes
 cli.additive_compare	same test, same sources, runs in test-release	yes
 cli.adherence	same test, same sources, runs in test-release	yes
 cli.adherence.unmeasured_listed	same test, same sources, runs in test-release	yes
