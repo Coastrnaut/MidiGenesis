@@ -26,7 +26,7 @@
 
 **Independent test**: `backlog.mg_3054.ac01_clean_reopen_report`.
 
-- [ ] T006 [US2] Mode `clean` in tests/core_standalone/recovery_report_check.cpp: a closed session; `scanRecovery` then `recoveryReport(..., false)`: matches, nothing outside, text says nothing was changed; also a read-only case on the dirty workspace without Recover lists the running task as active; prints `recovery_report_check: OK clean`
+- [ ] T006 [US2] Mode `clean` in tests/core_standalone/recovery_report_check.cpp: a closed session; `scanRecovery` then `recoveryReport(..., false)`: matches, nothing outside, text says nothing was changed; also a read-only case on the dirty workspace without Recover lists the running task as active; a workspace with no checkpoint matches and repeats the scan's note in reasons; a workspace with one version committed after the close checkpoint (dirty) still matches with that newest version as head; prints `recovery_report_check: OK clean`
 
 ## Phase 5: Planted rejection
 
