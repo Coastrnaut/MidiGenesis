@@ -24,6 +24,11 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item satisfie
 - [x] CHK008 Is where the planted root is written stated, so the repository is never written? [Coverage, Clarifications]
 - [x] CHK009 Is the test's placement (product guards, not only CI) stated? [Coverage, Clarifications]
 
+## Acceptance and Dependencies (Skill run, appended)
+
+- [ ] CHK010 Does the acceptance fail condition (a link to a moved file left in place) map to a stated planted defect? [Traceability, Spec Input, §FR-002]
+- [ ] CHK011 Is the dependency on the existing links section (and its owner features) recorded? [Dependency, Spec §Scope, research.md R1]
+
 ## Notes
 
 - `/speckit-implement` reads these markers and does not change them.
