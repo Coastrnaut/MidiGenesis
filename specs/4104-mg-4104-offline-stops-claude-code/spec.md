@@ -69,6 +69,9 @@ chose.
 ### Edge Cases
 
 - An invalid stored mode loads as Offline and is refused (the conservative reading).
+- Adding or removing a host or a LAN server in the Models panel stores the whole network settings, the shown mode included;
+  with nothing stored that is Offline, so Claude Code then refuses. Accepted by the lead (2026-12-22: it errs towards not
+  sending, and the refusal says so and how to go online again); MG-4110 owns "a changed host does not store a mode nobody chose".
 - Local only and Approved remote do not refuse Claude Code (unchanged); whether Local only should also stop it is left to the
   owner (named in the report).
 - The command line and tests that build a route without a studio window have no check (old route).

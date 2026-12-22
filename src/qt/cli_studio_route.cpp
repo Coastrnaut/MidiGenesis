@@ -292,7 +292,8 @@ std::optional<Error> offlineRefusal(const std::function<bool()>& offline) {
     if (!offline || !offline()) return std::nullopt;
     return Error{"net.offline",
                  "networking is off (offline mode), so Claude Code was not started and nothing was sent; to use it again choose "
-                 "Local only or Approved remote in Models > Network mode"};
+                 "Local only or Approved remote in Models > Network mode (changing a host or LAN server there also stores the "
+                 "mode shown)"};
 }
 
 Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
