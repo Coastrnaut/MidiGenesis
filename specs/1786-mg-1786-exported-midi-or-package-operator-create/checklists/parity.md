@@ -10,41 +10,41 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is "file for file" defined as the same sorted relative paths with the same sha256? [Completeness, Spec §FR-001, data-model.md]
-- [ ] CHK002 Are all files of the production folder in the comparison (song file, stems, stems.json, checklist)? [Completeness, Spec §Key Entities]
-- [ ] CHK003 Is the revision choice specified (an older revision, not only the head)? [Completeness, Spec §US1 scenario 1]
-- [ ] CHK004 Is the refusal for an unknown revision specified? [Edge Case, Spec §Edge Cases]
+- [x] CHK001 Is "file for file" defined as the same sorted relative paths with the same sha256? [Completeness, Spec §FR-001, data-model.md]
+- [x] CHK002 Are all files of the production folder in the comparison (song file, stems, stems.json, checklist)? [Completeness, Spec §Key Entities]
+- [x] CHK003 Is the revision choice specified (an older revision, not only the head)? [Completeness, Spec §US1 scenario 1]
+- [x] CHK004 Is the refusal for an unknown revision specified? [Edge Case, Spec §Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "the studio export" pinned to one route and one set of options? [Clarity, Spec §Assumptions, §Clarifications]
-- [ ] CHK006 Is the compared folder name fixed? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is "tempo map track first" defined by what the first track must hold? [Clarity, Spec §FR-003, §US1 scenario 2]
+- [x] CHK005 Is "the studio export" pinned to one route and one set of options? [Clarity, Spec §Assumptions, §Clarifications]
+- [x] CHK006 Is the compared folder name fixed? [Clarity, Spec §Clarifications]
+- [x] CHK007 Is "tempo map track first" defined by what the first track must hold? [Clarity, Spec §FR-003, §US1 scenario 2]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do FR-004 and the Notes agree on when the parity entry becomes a seam? [Consistency, Spec §FR-004, §Notes]
-- [ ] CHK009 Are the shared defaults identical to both routes' current options, so FR-006 holds? [Consistency, contracts/default-options.md]
+- [x] CHK008 Do FR-004 and the Notes agree on when the parity entry becomes a seam? [Consistency, Spec §FR-004, §Notes]
+- [x] CHK009 Are the shared defaults identical to both routes' current options, so FR-006 holds? [Consistency, contracts/default-options.md]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Can SC-001 and SC-002 be counted from the test's output? [Measurability, Spec §SC-001, §SC-002]
-- [ ] CHK011 Is SC-003 checkable by a text search of the report? [Measurability, Spec §SC-003]
+- [x] CHK010 Can SC-001 and SC-002 be counted from the test's output? [Measurability, Spec §SC-001, §SC-002]
+- [x] CHK011 Is SC-003 checkable by a text search of the report? [Measurability, Spec §SC-003]
 
 ## Scenario Coverage
 
-- [ ] CHK012 Are muted tracks and articulations addressed for the default comparison? [Coverage, Spec §Edge Cases]
-- [ ] CHK013 Is the existing-folder refusal kept for both routes? [Coverage, Spec §Edge Cases]
-- [ ] CHK014 Is AC-4's "never counted as parity" stated with how the report keeps divergent pairs apart? [Coverage, Spec §FR-005, research.md R4]
+- [x] CHK012 Are muted tracks and articulations addressed for the default comparison? [Coverage, Spec §Edge Cases]
+- [x] CHK013 Is the existing-folder refusal kept for both routes? [Coverage, Spec §Edge Cases]
+- [x] CHK014 Is AC-4's "never counted as parity" stated with how the report keeps divergent pairs apart? [Coverage, Spec §FR-005, research.md R4]
 
 ## Constraints
 
-- [ ] CHK015 Is it stated that stored projects and songs replay unchanged? [Constraint, plan §Stored data]
-- [ ] CHK016 Is the planted fault limited to the test? [Constraint, Spec §FR-007]
-- [ ] CHK017 Is it stated that no provider call is involved? [Constraint, plan §Technical Context]
+- [x] CHK015 Is it stated that stored projects and songs replay unchanged? [Constraint, plan §Stored data]
+- [x] CHK016 Is the planted fault limited to the test? [Constraint, Spec §FR-007]
+- [x] CHK017 Is it stated that no provider call is involved? [Constraint, plan §Technical Context]
 
 ## Dependencies and Split
 
-- [ ] CHK018 Is the src/gui change marked as the studio window slot's split with its own parity edit? [Dependency, Spec §Notes, plan §Design 3, 6]
-- [ ] CHK019 Are the relations to MG-1517 and MG-2246 documented? [Dependency, Spec §Input]
-- [ ] CHK020 Are the generated files that change (parity report) named? [Dependency, plan §Stored data and goldens]
+- [x] CHK018 Is the src/gui change marked as the studio window slot's split with its own parity edit? [Dependency, Spec §Notes, plan §Design 3, 6]
+- [x] CHK019 Are the relations to MG-1517 and MG-2246 documented? [Dependency, Spec §Input]
+- [x] CHK020 Are the generated files that change (parity report) named? [Dependency, plan §Stored data and goldens]
