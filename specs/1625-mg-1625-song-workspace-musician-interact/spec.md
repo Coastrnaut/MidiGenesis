@@ -16,6 +16,20 @@
 - AC-4: the Library panel's empty state always says no songs are stored, also when songs exist and only the search
   finds nothing.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Which sound does the audition use? â†’ A: The built-in offline renderer the loop audition (MG-1427) already uses; no
+  sound font download, no device needed for the test; the studio plays the rendering through its existing player
+- Q: Does "keep as a separate copy" give the copy a new identity? â†’ A: No: that would rewrite a workspace. The library
+  only records both locations (ambiguous, MG-2214 facts); giving a copy its own identity stays a later feature
+- Q: Where is the copy/relink choice offered outside the studio? â†’ A: On the workspace command line: `library resolve`
+  shows each location's facts when ambiguous, and `library relink ID PATH` applies the relink; keep-copy is the default
+  state, so it needs no command
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear each side of a conflict before choosing (Priority: P1)
