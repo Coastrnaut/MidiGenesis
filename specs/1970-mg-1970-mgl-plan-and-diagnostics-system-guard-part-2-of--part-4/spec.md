@@ -28,9 +28,9 @@ Autonomous defaults (reversible decisions under the owner's standing rule; nobod
   U+00AD soft hyphen, U+034F, U+061C, U+115F, U+1160, U+17B4, U+17B5, U+180E, U+200B..U+200F, U+202A..U+202E,
   U+2060..U+2064, U+2066..U+206F, U+3164, U+FEFF, U+FFA0, U+FE00..U+FE0F (variation selectors) and U+E0000..U+E007F
   (tags). Ordinary spaces are not invisible.
-- Q: Which names are reserved? → A: The MGL statement keywords (the language's keyword list), compared without letter
-  case, plus the selector words the tools read as more than a name (`all`, `none`, `main`, and any name starting with
-  `id:`). The list is fixed in the contract and versioned with it.
+- Q: Which names are reserved? → A: The MGL statement keywords exactly as the language writes them (upper case: `SECTION`,
+  `TRACK`, `KEY`, ...), and, in the JSON form, any name starting with `id:` (the track text form `id:<n>` of MG-3580).
+  The list is fixed in the contract and versioned with it.
 - Q: How do old `.mgl` files keep loading unchanged? → A: The rules refuse at the moment something is stored: a workspace
   commit (manual edit, MGL apply, AI plan adoption, CLI and MCP edits all go through the one commit path). A title or
   name that is already in the parent revision is kept and not refused, so an old song is never locked out. Reading a plan
@@ -41,6 +41,9 @@ Autonomous defaults (reversible decisions under the owner's standing rule; nobod
   outcome and its song hash.
 - Q: What does "the song left intact" mean? → A: A refused commit changes nothing: same revision, same plan, same notes,
   and the refusal names the code point (as U+XXXX with its name) or the reserved name and the entry it was given to.
+- Q: Is a reserved name compared without letter case? → A: No (clarify session): a lower-case word such as `rhythm`,
+  `key` or `note` is an ordinary name, because AI plans and old songs use such words for tracks and a case-blind rule would
+  refuse them. Only the exact upper-case keyword is reserved.
 - Q: Is a fix offered? → A: Yes: for an invisible code point, a fix that deletes it; for a reserved name, none (the author
   picks a new name), only a hint.
 
@@ -90,7 +93,7 @@ unchanged.
 - Several invisible code points: one diagnostic per code point kind, each with its first position, bounded by the
   diagnostic bound.
 - A tab inside a title is not invisible (it is already refused or kept by the existing title rules unchanged).
-- Names compare without letter case for reserved words (`Section`, `section` are reserved), but stored names keep their case.
+- Only the exact upper-case keyword is reserved: `Section` and `section` are ordinary names.
 - JSON-form plans follow the same rules as text plans.
 - Every version-corpus document keeps its outcome and song hash.
 
