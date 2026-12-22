@@ -10,35 +10,35 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the sources that make a tempo or metre "stated" (structured field, prose) listed? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the rule for a key that is stated only in the prose specified? [Completeness, Spec §FR-004]
-- [ ] CHK003 Is the behaviour of the registered-run client (plan does not decide) stated? [Completeness, Spec §Edge Cases]
-- [ ] CHK004 Is the planted fault named with the value it drops? [Completeness, Spec §FR-007]
+- [x] CHK001 Are the sources that make a tempo or metre "stated" (structured field, prose) listed? [Completeness, Spec §FR-001]
+- [x] CHK002 Is the rule for a key that is stated only in the prose specified? [Completeness, Spec §FR-004]
+- [x] CHK003 Is the behaviour of the registered-run client (plan does not decide) stated? [Completeness, Spec §Edge Cases]
+- [x] CHK004 Is the planted fault named with the value it drops? [Completeness, Spec §FR-007]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "sent unchanged" made concrete with exact request lines ("Tempo: 96 BPM", "Metre: 7/8")? [Clarity, Spec §US1]
-- [ ] CHK006 Is "marked stated" defined as a named value with three fields? [Clarity, Spec §Key Entities]
-- [ ] CHK007 Is a tempo word distinguished from a stated tempo? [Clarity, Spec §Clarifications]
+- [x] CHK005 Is "sent unchanged" made concrete with exact request lines ("Tempo: 96 BPM", "Metre: 7/8")? [Clarity, Spec §US1]
+- [x] CHK006 Is "marked stated" defined as a named value with three fields? [Clarity, Spec §Key Entities]
+- [x] CHK007 Is a tempo word distinguished from a stated tempo? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do the stated marks agree with the lines the request sends (no mark without a line, no line without a mark)? [Consistency, Spec §FR-003]
-- [ ] CHK009 Is FR-006 (bytes unchanged) consistent with every acceptance scenario (none needs new text)? [Consistency, Spec §FR-006]
+- [x] CHK008 Do the stated marks agree with the lines the request sends (no mark without a line, no line without a mark)? [Consistency, Spec §FR-003]
+- [x] CHK009 Is FR-006 (bytes unchanged) consistent with every acceptance scenario (none needs new text)? [Consistency, Spec §FR-006]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Are SC-001 to SC-003 countable with a pass/fail result? [Measurability, Spec §SC]
-- [ ] CHK011 Is the test name given for the acceptance? [Traceability, Spec §FR-007]
+- [x] CHK010 Are SC-001 to SC-003 countable with a pass/fail result? [Measurability, Spec §SC]
+- [x] CHK011 Is the test name given for the acceptance? [Traceability, Spec §FR-007]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Is the case "stated value equals the program's usual value" covered for tempo and metre? [Coverage, Spec §US1]
-- [ ] CHK013 Is the case "plan reply differs from a stated value" covered with its outcome? [Coverage, Spec §US3]
-- [ ] CHK014 Is the "nothing stated" case covered for all three values? [Coverage, Spec §US2]
+- [x] CHK012 Is the case "stated value equals the program's usual value" covered for tempo and metre? [Coverage, Spec §US1]
+- [x] CHK013 Is the case "plan reply differs from a stated value" covered with its outcome? [Coverage, Spec §US3]
+- [x] CHK014 Is the "nothing stated" case covered for all three values? [Coverage, Spec §US2]
 
 ## Non-Functional: Privacy and Provider
 
-- [ ] CHK015 Is it stated that no model or network is used (mock only)? [Privacy, Spec §Assumptions]
-- [ ] CHK016 Is it stated that the marks add no stored field to briefs or plans? [Privacy, Spec §Assumptions]
-- [ ] CHK017 Is the frozen prompt version rule (MG-3836) named as a constraint? [Dependency, Spec §FR-006]
+- [x] CHK015 Is it stated that no model or network is used (mock only)? [Privacy, Spec §Assumptions]
+- [x] CHK016 Is it stated that the marks add no stored field to briefs or plans? [Privacy, Spec §Assumptions]
+- [x] CHK017 Is the frozen prompt version rule (MG-3836) named as a constraint? [Dependency, Spec §FR-006]

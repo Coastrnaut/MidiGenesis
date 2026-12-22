@@ -90,7 +90,8 @@ The planner answers with a plan whose tempo or metre differs from what the music
   it equals the program's usual value (120 BPM, 4/4).
 - **FR-002**: A tempo or metre nobody stated MUST NOT be sent while the plan decides such values (MG-1288 behaviour, unchanged).
 - **FR-003**: The program MUST expose, for a plan draft, which of tempo, metre and key the person stated (the stated marks), for use
-  by the request record; key counts as stated when the prose states one or the draft carries a key.
+  by the request record; key counts as stated when the prose states one or the draft carries a key. While the plan decides
+  unchosen values, the tempo mark is set exactly when a Tempo line is sent and the metre mark exactly when a Metre line is sent.
 - **FR-004**: No Key line MUST be added to the request for a key that is only in the prose; the prose is sent unchanged.
 - **FR-005**: A plan reply's different tempo or metre MUST NOT replace a stated value; it is reported as a difference.
 - **FR-006**: The request bytes of every plan prompt version MUST stay as they are; no prompt version changes (MG-3836 rules).
