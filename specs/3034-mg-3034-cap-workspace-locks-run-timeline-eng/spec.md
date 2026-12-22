@@ -86,7 +86,7 @@ not, because part 4 was accepted. A planted timeline naming part 3, or part 8, i
 
 - **SC-001**: For the planted 12-part run, the timeline holds exactly the 7 not-accepted parts in run order with the right marks (test `backlog.mg_3034.ac01_rejected_and_stopped_listed`).
 - **SC-002**: For the planted run, part 7 is named as the earliest cascading failure with 5 parts after it; for a run ending in an accepted part, none is named (test `backlog.mg_3034.ac01_earliest_cascading_failure`).
-- **SC-003**: Planted false timelines (a missing entry, a wrong mark, part 3 or part 8 named as the cascade start) are rejected in 4 of 4, and an all-accepted compose output is byte-identical to the baseline (test `backlog.mg_3034.ac01_planted_timeline_rejected`).
+- **SC-003**: Planted false timelines (a missing entry, a wrong mark, part 3 or part 8 named as the cascade start) are rejected in 4 of 4 (test `backlog.mg_3034.ac01_planted_timeline_rejected`), and an all-accepted compose output carries no timeline while the existing compose tests pass unchanged (test `backlog.mg_3034.ac01_all_accepted_output_unchanged`).
 
 ## Assumptions
 

@@ -33,12 +33,12 @@
 
 - [ ] T008 Mode `planted`: an oracle `timelineHolds(timeline, windows)` recomputing from the windows; it rejects four planted timelines (entry 3 removed, entry 7 marked rejected, cascade at 3, cascade at 8) and accepts the real one; print `run_timeline_check: OK planted`
 - [ ] T009 Register in tests/workspace/CMakeLists.txt beside the full-song tests: `mg_test_program(mg_core_tests run_timeline_check core_standalone/run_timeline_check.cpp)`, link mg_core, `mg_apply_flags`, and `backlog.mg_3034.ac01_rejected_and_stopped_listed` (listed), `backlog.mg_3034.ac01_earliest_cascading_failure` (cascade), `backlog.mg_3034.ac01_planted_timeline_rejected` (planted), each with PASS_REGULAR_EXPRESSION `run_timeline_check: OK <mode>`
-- [ ] T010 Confirm the existing offline compose CLI tests (tests/cli/compose_*.cmake, all windows accepted) still pass unchanged, which proves FR-004's byte-identity for all-accepted runs; if none compares the whole JSON, add `backlog.mg_3034.ac01_all_accepted_output_unchanged` in tests/cli comparing an offline `midigenesis_ws compose --json` output for the absence of `run_timeline`
+- [ ] T010 Create tests/cli/compose_run_timeline.cmake (modelled on tests/cli/compose_progress.cmake, inputs -DWS= -DROOT= -DWORK=): an offline `midigenesis_ws compose --json` (all windows accepted) has no `run_timeline` key and its text output has no "timeline:" line; register it in tests/cli/CMakeLists.txt beside cli.compose_locked as `backlog.mg_3034.ac01_all_accepted_output_unchanged` with TIMEOUT 900; the existing cli.compose_* tests must still pass unchanged
 
 ## Phase 6: Polish
 
 - [ ] T011 Regenerate and check the interface index for the new schema literal "mg.run_timeline/1" (MODE=write then MODE=check, "0 defects"); honesty-reasons entry for the new driver program; core-step-dropped rows if needed
-- [ ] T012 Re-configure, build `mg_core_tests` and `midigenesis_ws` through the build token; run `ctest -R "^backlog\.mg_3034\.|^cli\.compose"`
+- [ ] T012 Re-configure, build `mg_core_tests` and `midigenesis_ws` through the build token; run `ctest -R "^backlog\.mg_3034\.|^cli\.compose_"`
 
 ## Dependencies
 
