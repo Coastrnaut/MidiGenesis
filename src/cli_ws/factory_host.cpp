@@ -54,12 +54,13 @@ mg::cli::HostRoutes factoryHostRoutes() {
         f.model = arm.model;
         f.effort = arm.effort;
         f.maxTokens = arm.maxTokens;
+        f.allowContinuation = arm.allowContinuation;
         f.timeoutMs = arm.wallLimitS * 1000;
         auto fake = opt.find("--fake-claude");
         if (fake != opt.end()) {
             f.program = fakeProgram(fake->second, arm.cliVersion,
                                     {"FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_CHILD_PID",
-                                     "FAKE_CLAUDE_HELP"});
+                                     "FAKE_CLAUDE_HELP", "FAKE_CLAUDE_SECOND_REPLY"});
             if (!arm.effort.empty()) (void)CliStudioRoute::probeHelp(f.program);  // MG-3915: the fake's listing, as the real one
             // Test seam (the fake only): a wall limit in milliseconds, so a test can see a hung call ended in seconds.
             if (const auto t = opt.find("--fake-wall-limit-ms"); t != opt.end()) {
@@ -170,6 +171,8 @@ mg::cli::UsageReaderMaker factoryUsageReader() {
                                          reading.error().message + ")";
                 else
                     failed.failureNote = "the usage report could not be read (" + reading.error().code + ": " + reading.error().message + ")";
+                // MG-3910: these two are refusals, not missing figures; a wait for the reset ends on them
+                failed.neverAskAgain = reading.error().code == "cli.usage.reader_model_reply_suspected" || reading.error().code == "cli.usage.api_key_set";
                 if (!kept.empty()) failed.failureNote += "; its text is kept in " + kept;
                 return failed;
             }

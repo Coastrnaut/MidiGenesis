@@ -43,6 +43,7 @@ std::string cliRunEndName(CliRunEnd e) {
         case CliRunEnd::OutputTooLarge: return "output_too_large";
         case CliRunEnd::StartFailed: return "start_failed";
         case CliRunEnd::Refused: return "refused";
+        case CliRunEnd::Continued: return "continued";
     }
     return "unknown";
 }
@@ -267,6 +268,20 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     p.closeWriteChannel();
 
     QByteArray out;
+    // MG-3930: the output goes into the transcript file while it arrives; a failed write is tried once more at the end.
+    const QString transcript = cfg.transcriptDir.isEmpty()
+                                   ? QString()
+                                   : QDir(cfg.transcriptDir).filePath(cfg.transcriptName.isEmpty() ? QStringLiteral("cli-stream.jsonl") : cfg.transcriptName);
+    QFile live(transcript);
+    qsizetype written = 0;
+    bool liveOk = !transcript.isEmpty() && QDir().mkpath(cfg.transcriptDir) &&
+                  live.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Unbuffered);
+    const auto writeNew = [&] {
+        const qsizetype more = out.size() - written;
+        if (!liveOk || more <= 0) return;
+        liveOk = live.write(out.constData() + written, more) == more;
+        written = out.size();
+    };
     QElapsedTimer idle;
     idle.start();
     auto stop = [&](CliRunEnd end, FailureKind kind, const char* code, const char* message) {
@@ -278,17 +293,38 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         out += p.readAllStandardOutput();
     };
     bool stopped = false;
+    qsizetype scanned = 0;  // MG-3912: the complete lines before this were looked at
+    int continuations = 0;
+    const auto continued = [&] {  // reads the new complete lines
+        const int before = continuations;
+        for (qsizetype nl = out.indexOf('\n', scanned); nl >= 0; nl = out.indexOf('\n', scanned)) {
+            const std::string_view line(out.constData() + scanned, static_cast<std::size_t>(nl - scanned));
+            scanned = nl + 1;
+            if (cliSyntheticUserLine(line)) {
+                ++continuations;
+                if (cfg.onContinuation) cfg.onContinuation(continuations);
+            }
+        }
+        return continuations > before;
+    };
     while (true) {
         const bool finished = p.state() == QProcess::NotRunning || p.waitForFinished(0);
         p.waitForReadyRead(finished ? 0 : 50);
         const QByteArray chunk = p.readAllStandardOutput();
         if (!chunk.isEmpty()) {
             out += chunk;
+            writeNew();
             idle.restart();
         }
         p.readAllStandardError();  // drained, never logged (may hold prompt echoes)
         if (finished || p.state() == QProcess::NotRunning) {
             out += p.readAllStandardOutput();
+            break;
+        }
+        if (continued() && cfg.endAtContinuation) {
+            stop(CliRunEnd::Continued, FailureKind::LimitExceeded, "cli.continued",
+                 "Claude Code continued the reply past the output limit; the run was ended");
+            stopped = true;
             break;
         }
         if (out.size() > kCliMaxOutputBytes) {
@@ -321,12 +357,17 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     r.elapsedMs = total.elapsed();
     r.out = out.toStdString();
     r.stdoutSha256 = sha256Hex(out);
-    if (!cfg.transcriptDir.isEmpty()) {
-        QDir().mkpath(cfg.transcriptDir);
-        const QString name = cfg.transcriptName.isEmpty() ? QStringLiteral("cli-stream.jsonl") : cfg.transcriptName;
-        QFile f(QDir(cfg.transcriptDir).filePath(name));
-        if (f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(out) == out.size()) {
-            r.transcriptPath = f.fileName();
+    if (!stopped) (void)continued();  // a continuation in the last piece
+    if (!transcript.isEmpty()) {
+        writeNew();
+        live.close();
+        if (!liveOk) {
+            QDir().mkpath(cfg.transcriptDir);
+            QFile again(transcript);
+            liveOk = again.open(QIODevice::WriteOnly | QIODevice::Truncate) && again.write(out) == out.size() && again.flush();
+        }
+        if (liveOk) {
+            r.transcriptPath = transcript;
             r.transcriptSha256 = r.stdoutSha256;
         }
     }

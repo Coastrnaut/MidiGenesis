@@ -1,13 +1,19 @@
 // MG-3656 (proposal 3656a): join_turns, the factory's seam rule for a reply that arrived in more than one assistant turn,
 // ported from the funk harness (factory.py join_turns). The raw turns are never edited; the join is a derivative with its
-// own hash. Seam kinds: repeat (the next turn repeats the end of the previous one: the repeated lines are taken out),
+// own hash. Seam kinds: repeat (the next turn repeats the end of the previous one: the first copy is taken out, and
+// kept in the seam),
 // line_end (the seam falls at a line end), cut_line (a line was cut in two and is joined). A seam the rule cannot decide
 // (a cut after a space or tab, where the harness glued text without knowing what was lost) is not joined: the cell is
 // held (lead decision 2026-12-17, spec Clarifications). A turn with no text is not a seam and is left out.
+#include <algorithm>
 #include <cctype>
+#include <set>
+#include <sstream>
 #include <string_view>
 
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/mgl/chart.h"
 
 namespace mg::ai::factory {
 
@@ -89,6 +95,63 @@ bool newLine(const std::string& before, const std::string& after) {
     return startsStatement(after) || (startsBars(after) && (startsBars(before) || before.rfind("SECTION", 0) == 0));
 }
 
+std::string firstWord(const std::string& line) {
+    std::istringstream words(line);
+    std::string word;
+    words >> word;
+    return word;
+}
+// The number of a BAR line, 0 for any other line.
+int barNumber(const std::string& line) {
+    std::istringstream words(line);
+    std::string word;
+    int number = 0;
+    return words >> word >> number && word == "BAR" ? number : 0;
+}
+// M, G, S and A lines are bars one after the other: the same line twice means two bars.
+bool isBarOfNotes(const std::string& line) {
+    const std::string word = firstWord(line);
+    return word == "M" || word == "G" || word == "S" || word == "A";
+}
+
+// Does the next text repeat the end of the one before? `a` and `b` are their lines. (Research's ruling of 2026-12-22, 15:45)
+struct Repeat {
+    std::optional<std::size_t> from;  // the first copy is the lines from here to the end of `a`; the second copy stays
+    std::string hold;                 // why only a person can decide
+};
+Repeat findRepeat(const std::vector<std::string>& a, const std::vector<std::string>& b, bool endsLine) {
+    const std::string& cut = a.back();
+    if (isBarOfNotes(cut) && cut == b.front())
+        return {{}, "the whole line \"" + cut.substr(0, 60) + "\" comes again; it can be a second bar"};
+    if (const int bar = barNumber(b.front()); bar > 0) {  // the last bar before the cut, written again right after it
+        std::size_t from = a.size();
+        while (from > 0 && barNumber(a[from - 1]) == 0 && firstWord(a[from - 1]) != "PAT") --from;
+        if (from > 0 && barNumber(a[from - 1]) == bar) {
+            --from;
+            std::size_t end = 1;
+            static const std::set<std::string> kNext{"BAR", "PAT", "SECTION", "END", "PART", "LAYER", "SONG"};
+            while (end < b.size() && kNext.count(firstWord(b[end])) == 0) ++end;
+            const std::string first = joinLines(a, from, a.size()) + (endsLine ? "\n" : ""), second = joinLines(b, 0, end) + "\n";
+            if (second.rfind(first, 0) == 0) return {from, {}};
+            return {{}, "BAR " + std::to_string(bar) + " comes again with other lines"};
+        }
+    }
+    for (std::size_t i = a.size() > 200 ? a.size() - 200 : 0; i < a.size(); ++i) {
+        const std::size_t tail = a.size() - i;  // lines a[i..end]
+        if (blank(a[i]) || tail > b.size()) continue;
+        const bool whole = cut == b[tail - 1];
+        if (!(whole && isBarOfNotes(cut)) && joinLines(a, i, a.size()).size() < 12) continue;  // too short to be a repeat
+        if (!std::equal(a.begin() + static_cast<std::ptrdiff_t>(i), a.end() - 1, b.begin())) continue;
+        if (!whole && (endsLine || b[tail - 1].rfind(cut, 0) != 0)) continue;  // the last line was cut off and goes on
+        for (std::size_t k = i; k < a.size(); ++k) {
+            if (barNumber(a[k]) > 0) return {{}, a[k] + " and the lines around it come again"};
+            if (whole && isBarOfNotes(a[k])) return {{}, "the whole line \"" + a[k].substr(0, 60) + "\" comes again; it can be a second bar"};
+        }
+        return {i, {}};
+    }
+    return {};
+}
+
 }  // namespace
 
 Join joinTurns(const std::vector<std::string>& all) {
@@ -104,21 +167,19 @@ Join joinTurns(const std::vector<std::string>& all) {
         const auto a = splitLines(trimEndNewlines(out));
         const auto b = splitLines(trimStartNewlines(p));
         const std::string& cut = a.back();
-        // repeat: a[i..] (all but the cut last line) equals the start of b, and b's next line continues the cut line.
-        std::optional<std::size_t> again;
-        const std::size_t from = a.size() > 200 ? a.size() - 200 : 0;
-        for (std::size_t i = from; i < a.size() && !again; ++i) {
-            const std::size_t tail = a.size() - i;  // lines a[i..end]
-            if (blank(a[i]) || tail > b.size()) continue;
-            bool same = true;
-            for (std::size_t k = 0; k + 1 < tail && same; ++k) same = a[i + k] == b[k];
-            if (same && b[tail - 1].rfind(cut, 0) == 0 && joinLines(a, i, a.size()).size() >= 12) again = i;
+        const Repeat repeat = findRepeat(a, b, !out.empty() && out.back() == '\n');
+        if (!repeat.hold.empty()) {
+            j.resolved = false;
+            j.unresolvedNote = "seam " + std::to_string(n) + ": " + repeat.hold;
+            j.seams.clear();
+            return j;
         }
-        if (again) {
-            std::vector<std::string> merged(a.begin(), a.begin() + static_cast<std::ptrdiff_t>(*again));
+        if (repeat.from) {
+            std::vector<std::string> merged(a.begin(), a.begin() + static_cast<std::ptrdiff_t>(*repeat.from));
             merged.insert(merged.end(), b.begin(), b.end());
             out = joinLines(merged, 0, merged.size());
-            j.seams.push_back({"repeat", std::to_string(a.size() - *again) + " repeated lines taken out"});
+            j.seams.push_back({"repeat", std::to_string(a.size() - *repeat.from) + " repeated lines taken out", static_cast<int>(*repeat.from) + 1,
+                               joinLines(a, *repeat.from, a.size())});
         } else if ((!out.empty() && out.back() == '\n') || (!p.empty() && p.front() == '\n') || newLine(cut, b.front())) {
             out = trimEndNewlines(out) + "\n" + joinLines(b, 0, b.size());
             j.seams.push_back({"line_end", "joined at a line end; last line before it: " + cut.substr(0, 60)});
@@ -137,6 +198,234 @@ Join joinTurns(const std::vector<std::string>& all) {
     return j;
 }
 
+namespace {
+// Does the text begin with the song header? Blank lines and "#" lines may stand before it.
+bool startsSong(const std::string& text) {
+    for (const auto& line : splitLines(text))
+        if (!blank(line) && line[0] != '#') return line.rfind("SONG ", 0) == 0;
+    return false;
+}
+// Does the line begin like a line of a chart?
+bool startsChartLine(const std::string& text) {
+    if (startsStatement(text) || startsBars(text)) return true;
+    static const std::set<std::string> words{"BAR", "BARS", "CLEAR", "DROP", "BEND", "DIP", "SWELL", "CC", "PROGRAM", "PUMP",
+                                             "SEED", "SWING", "CHORDS"};
+    const std::string word = text.substr(0, text.find_first_of(" \t\r\n"));
+    return words.count(word) || chart::dialectInfo(chart::Dialect::Funk).drum(word) || chart::dialectInfo(chart::Dialect::Industrial).drum(word);
+}
+
+int lineAtEnd(const std::string& text) { return 1 + static_cast<int>(std::count(text.begin(), text.end(), '\n')); }
+
+// The line on which two texts meet, joined exactly, with the seam marked.
+std::string seamShown(const std::string& before, const std::string& after) {
+    const std::string left = splitLines(before).back(), right = splitLines(after).front();
+    return (left.size() > 200 ? left.substr(left.size() - 200) : left) + " <<SEAM>> " + right.substr(0, 200);
+}
+
+// What the BAR lines say against a join; "" when nothing does. A PAT copied from another one may leave bars out.
+std::string barProblem(const std::string& text, const std::set<int>& seamLines) {
+    std::string pattern;
+    bool copied = false, seam = false;
+    int last = 0, length = 0, n = 0;
+    const auto endLost = [&] { return !pattern.empty() && seam && !copied && last < length; };
+    for (const auto& line : splitLines(text)) {
+        ++n;
+        seam = seam || seamLines.count(n) > 0;
+        std::istringstream words(line);
+        std::string word, next;
+        words >> word;
+        if ((word == "PAT" || word == "SECTION" || word == "END") && endLost())
+            return "the last bar of PAT " + pattern + " may be missing at the seam before line " + std::to_string(n);
+        if (word == "PAT") {
+            words >> pattern;
+            copied = false;
+            while (words >> next) copied = copied || next == "=";
+            last = length = 0;
+            seam = false;
+        } else if (word == "SECTION" || word == "END") {
+            pattern.clear();
+        } else if (word == "BARS") {
+            words >> length;
+        } else if (word == "BAR" && !pattern.empty()) {
+            int bar = 0;
+            words >> bar;
+            const std::string where = "BAR " + std::to_string(bar) + " of PAT " + pattern + " (line " + std::to_string(n) + ")";
+            if (bar <= last) return where + " repeats a bar or goes back";
+            if (seam && !copied && bar > last + 1) return "a bar may be missing at the seam before " + where;
+            last = bar;
+            seam = false;
+        }
+    }
+    return {};
+}
+bool endsSong(const std::string& text) {
+    const auto lines = splitLines(text);
+    const auto last = std::find_if(lines.rbegin(), lines.rend(), [](const std::string& l) { return !blank(l); });
+    return last != lines.rend() && last->rfind("END OF SONG", 0) == 0;
+}
+}  // namespace
+
+Join joinContinued(const std::vector<StreamReply>& replies) {
+    Join j;
+    j.rule = "undecided";
+    auto hold = [&j](std::string why) {
+        j.resolved = false;
+        j.text.clear();
+        j.seams.clear();
+        j.unresolvedNote = std::move(why);
+        return j;
+    };
+    if (replies.empty() || blank(replies.back().text)) return hold("the last reply holds no text");
+    std::vector<int> earlier;
+    for (std::size_t i = 0; i + 1 < replies.size(); ++i)
+        if (!blank(replies[i].text)) earlier.push_back(static_cast<int>(i + 1));
+    if (!earlier.empty() && startsSong(replies.back().text)) {  // never added to the earlier text
+        if (!endsSong(replies.back().text)) return hold("the last reply starts the song again and is not a whole song");
+        j.rule = "last_alone";
+        j.setAside = earlier;
+        j.text = replies.back().text;
+        return j;
+    }
+    std::string out;
+    for (const auto& r : replies) {
+        if (blank(r.text)) continue;  // only thinking
+        if (out.empty()) { out = r.text; continue; }
+        const std::string why = findRepeat(splitLines(trimEndNewlines(out)), splitLines(trimStartNewlines(r.text)), out.back() == '\n').hold;
+        if (!why.empty()) return hold("at the seam after line " + std::to_string(lineAtEnd(trimEndNewlines(out))) + ": " + why);
+        const Join two = joinTurns({out, r.text});
+        const bool repeat = two.resolved && two.seams.size() == 1 && two.seams[0].kind == "repeat";
+        const int line = lineAtEnd(out);
+        if (repeat) {
+            out = two.text;
+            j.seams.push_back(two.seams[0]);
+        } else if (out.back() == '\n' && startsChartLine(trimStartNewlines(r.text))) {
+            out += r.text;  // exactly as they came
+            j.seams.push_back({"line_end", "joined at a line end"});
+        } else {
+            return hold("the replies meet inside line " + std::to_string(line) + ": " + seamShown(out, r.text));
+        }
+        if (!repeat) j.seams.back().line = line;
+        j.joined = true;
+    }
+    if (j.joined) {  // the song may not start again or go on after its end
+        int songs = 0;
+        bool ended = false;
+        for (const auto& line : splitLines(out)) {
+            if (ended && !blank(line)) return hold("a reply goes on after the end of the song");
+            songs += line.rfind("SONG ", 0) == 0;
+            ended = ended || line.rfind("END OF SONG", 0) == 0;
+        }
+        if (songs > 1) return hold("a reply starts the song again");
+        std::set<int> seamLines;
+        for (const auto& s : j.seams) seamLines.insert(s.line);
+        if (const std::string problem = barProblem(out, seamLines); !problem.empty()) return hold(problem);
+        j.barRule = true;
+    }
+    j.rule = j.joined ? "joined" : "one_text";
+    j.text = out;
+    return j;
+}
+
+Join joinExactly(const std::vector<StreamReply>& replies) {
+    Join j;
+    for (const auto& r : replies) {
+        if (r.text.empty()) continue;
+        if (!j.text.empty()) {
+            j.joined = true;
+            j.seams.push_back({"accepted", seamShown(j.text, r.text), lineAtEnd(j.text)});
+        }
+        j.text += r.text;
+    }
+    return j;
+}
+
+StreamFacts streamFacts(std::string_view stream) {
+    StreamFacts f;
+    bool result = false, limitText = false, otherModel = false;
+    const auto namesLimit = [](const std::string& t) {
+        return t.find("exceeded") != std::string::npos && t.find("output token maximum") != std::string::npos;
+    };
+    for (std::size_t start = 0; start < stream.size();) {
+        std::size_t nl = stream.find('\n', start);
+        if (nl == std::string_view::npos) nl = stream.size();
+        const auto line = stream.substr(start, nl - start);
+        start = nl + 1;
+        if (cliSyntheticUserLine(line)) {
+            f.synthetic = true;
+            if (!f.replies.empty()) f.replies.back().cutOff = true;
+            continue;
+        }
+        if (cliRefusalRetryLine(line)) {  // MG-4119: Claude Code tries again after a safety stop; no cut, no continuation
+            if (f.refusalRetries++ == 0)
+                f.textBeforeRetry = std::any_of(f.replies.begin(), f.replies.end(), [](const StreamReply& r) { return !r.text.empty(); });
+            continue;
+        }
+        auto parsed = Json::parse(line);
+        if (!parsed.ok() || !parsed.value().isObject()) continue;
+        const Json& ev = parsed.value();
+        const std::string type = ev["type"].asString();
+        if (type == "system" && ev["subtype"].asString() == "model_refusal_no_fallback") {
+            if (f.safetyCategory.empty()) f.safetyCategory = ev["api_refusal_category"].asString();
+            f.refusalEvent = true;
+            continue;
+        }
+        if (type == "assistant") {
+            const Json& msg = ev["message"];
+            const std::string servedBy = msg["model"].asString();
+            if (servedBy == kCliSyntheticModel) continue;  // Claude Code's own error text, not a reply of the model
+            if (f.model.empty()) f.model = servedBy;
+            if (!servedBy.empty() && servedBy != f.model) otherModel = true;
+            const std::string id = msg["id"].asString();
+            if (f.replies.empty() || f.replies.back().id != id) f.replies.push_back(StreamReply{id, {}, {}, {}, false});
+            StreamReply& r = f.replies.back();
+            if (msg["content"].isArray())
+                for (const auto& c : msg["content"].asArray())
+                    if (c["type"].asString() == "text") r.text += c["text"].asString();
+            if (const std::string stop = msg["stop_reason"].asString(); !stop.empty()) {
+                r.stopReason = stop;
+                if (msg["usage"]["output_tokens"].isInt()) r.outputTokens = msg["usage"]["output_tokens"].asInt();
+            }
+        } else if (type == "result" && !result) {
+            result = true;
+            f.errorText = ev["result"].asString();
+            if (ev["is_error"].asBool(false) && ev["stop_reason"].asString() == "refusal") {  // MG-4119
+                f.safetyStop = true;
+                f.safetyTerminalReason = ev["terminal_reason"].asString();
+            }
+            if (ev["safety_stops"].isNumber()) f.safetyStops = ev["safety_stops"].asInt();
+            limitText = ev["is_error"].asBool(false) && namesLimit(f.errorText);
+            if (ev["num_turns"].isInt()) f.numTurns = ev["num_turns"].asInt();
+            if (ev["usage"]["output_tokens"].isInt()) f.outputTokens = ev["usage"]["output_tokens"].asInt();
+        }
+    }
+    f.outputLimitError = limitText && !otherModel && !f.safetyStop;
+    if (!f.outputLimitError) f.errorText.clear();
+    f.otherModel = otherModel;
+    if (f.safetyStop && f.safetyCategory.empty()) f.safetyCategory = "unknown";
+    return f;
+}
+
+Json safetyStopJson(const StreamFacts& f) {
+    if (!f.safetyStop && f.refusalRetries == 0) return Json();
+    return Json(JsonObject{{"stopped", Json(f.safetyStop)}, {"category", Json(f.safetyCategory)},
+                           {"stop_reason", Json(f.safetyStop ? "refusal" : "")}, {"terminal_reason", Json(f.safetyTerminalReason)},
+                           {"safety_stops", f.safetyStops ? Json(*f.safetyStops) : Json()},
+                           {"retries", Json(static_cast<std::int64_t>(f.refusalRetries))}});
+}
+
+std::vector<std::string> continuationSigns(const StreamFacts& f, const StructuredResponse& r, int maxTokens) {
+    const auto atLimit = [](StopReason s) { return s == StopReason::MaxTokens || s == StopReason::ContextWindowExceeded; };
+    std::vector<std::string> signs;
+    if (f.synthetic) signs.push_back("synthetic_message");
+    if (f.numTurns.value_or(0) > 1) signs.push_back("num_turns");
+    if (std::max(f.outputTokens.value_or(0), r.usage.reported ? r.usage.outputTokens : 0) > maxTokens) signs.push_back("output_tokens");
+    if (f.replies.size() > 1) signs.push_back("message_ids");
+    if (r.ok && !atLimit(r.stopReason) &&
+        std::any_of(f.replies.begin(), f.replies.end(), [&](const StreamReply& x) { return atLimit(parseStopReason(x.stopReason)); }))
+        signs.push_back("reply_stop_reason");
+    return signs;
+}
+
 std::vector<std::string> assistantTurnTexts(std::string_view stream) {
     std::vector<std::string> out;
     std::size_t start = 0;
@@ -147,6 +436,7 @@ std::vector<std::string> assistantTurnTexts(std::string_view stream) {
         start = nl + 1;
         auto ev = Json::parse(line);
         if (!ev.ok() || !ev.value().isObject() || ev.value()["type"].asString() != "assistant") continue;
+        if (ev.value()["message"]["model"].asString() == kCliSyntheticModel) continue;  // MG-3912: not a turn of the model
         std::string text;
         const Json& content = ev.value()["message"]["content"];
         if (content.isArray())

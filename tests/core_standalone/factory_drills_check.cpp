@@ -76,12 +76,14 @@ struct Planted {
     std::string cliVersion;
     std::function<SendOutcome(int cell)> answer;
     std::map<std::string, int> numberByText;
+    std::function<void(const fs::path& attemptDir)> onFolder;  // called before the answer
 };
 class PlantedSender : public RouteSender {
 public:
     explicit PlantedSender(Planted& p) : p_(p) {}
-    SendOutcome send(const StructuredRequest& req, const fs::path&) override {
+    SendOutcome send(const StructuredRequest& req, const fs::path& dir) override {
         ++p_.sends;
+        if (p_.onFolder) p_.onFolder(dir);
         std::this_thread::sleep_for(std::chrono::milliseconds(p_.delayMs));
         return p_.answer(p_.numberByText.at(req.turns.front().text));
     }
@@ -370,6 +372,18 @@ MG_TEST_MAIN(factory_drills_check) {
         check(restart.ok() && k.planted.sends == 2 && readFile(krec) == kept &&
                   fs::exists(k.run / "cells" / "001" / "attempt-1" / "recovery.json"),
               "the restart: cell 1 uncertain and not resent, cell 2 sent");
+
+        // MG-3930: neither the reply nor the record can be written after the send
+        Drill b(root / "nothing-after-send");
+        b.planted.subscription = false;
+        b.planted.onFolder = [](const fs::path& dir) { fs::create_directories(dir / "reply.txt" / "in-the-way"); };
+        auto br = b.go(arm, pool(2), seam);
+        check(br.ok() && br.value().state == "stopped" && br.value().code == "factory.io" && br.value().exitCode == 5 && b.planted.sends == 1,
+              "nothing can be written after the send: stopped, exit code 5");
+        b.planted.onFolder = nullptr;
+        auto bn = b.go(arm, pool(2));
+        check(bn.ok() && b.planted.sends == 2 && !fs::exists(b.run / "cells" / "001" / "attempt-2") && cellStates(b.run).value()[0].state == "uncertain",
+              "the next run: this cell is uncertain and not sent again");
 
         Drill w(root / "disk-full");
         w.planted.subscription = false;

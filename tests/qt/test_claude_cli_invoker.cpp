@@ -172,6 +172,41 @@ private slots:
         QVERIFY(runClaudeCli(none, basicInvocation(), "p").transcriptPath.isEmpty());
     }
 
+    // MG-3930: the file grows while the run goes on; a failed start of the file is made good at the end.
+    void transcriptWrittenWhileItArrives() {
+        QTemporaryDir tmp;
+        ClaudeCliConfig c = fakeConfig(tmp.filePath("r.json"), "factory_continued_thinking.jsonl");
+        c.transcriptDir = tmp.filePath("out");
+        c.transcriptName = "s.jsonl";
+        const QString file = tmp.filePath("out/s.jsonl");
+        QList<int> numbers;
+        QByteArray seen;
+        c.onContinuation = [&](int n) {
+            numbers << n;
+            seen = readAll(file);
+        };
+        const CliRunResult r = runClaudeCli(c, basicInvocation(), "p");
+        const QByteArray whole = readAll(fixture("factory_continued_thinking.jsonl"));
+        QCOMPARE(numbers, QList<int>{1});
+        QVERIFY2(seen.contains("isSynthetic") && whole.startsWith(seen), "the line is in the file when it is read");
+        QCOMPARE(readAll(file), whole);
+        QCOMPARE(r.transcriptPath, file);
+    }
+    void transcriptFailures() {
+        QTemporaryDir tmp;
+        const QString file = tmp.filePath("out/s.jsonl");
+        ClaudeCliConfig c = fakeConfig(tmp.filePath("r.json"), "factory_continued_thinking.jsonl");
+        c.transcriptDir = tmp.filePath("out");
+        c.transcriptName = "s.jsonl";
+        QVERIFY(QDir().mkpath(file));  // a folder of that name
+        const CliRunResult lost = runClaudeCli(c, basicInvocation(), "p");
+        QVERIFY2(lost.transcriptPath.isEmpty() && !lost.out.empty(), "not stored, but the output is complete");
+        c.onContinuation = [&](int) { QDir().rmdir(file); };
+        const CliRunResult later = runClaudeCli(c, basicInvocation(), "p");
+        QCOMPARE(later.transcriptPath, file);
+        QCOMPARE(readAll(file), readAll(fixture("factory_continued_thinking.jsonl")));
+    }
+
     // ---- US2 ----
     void wallClockTimeoutStopsChild() {
         QTemporaryDir tmp;
