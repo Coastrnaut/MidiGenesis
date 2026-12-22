@@ -1,0 +1,48 @@
+# Tasks: MG-2721 One end-user journey for the RP-178 fixes (extends MG-828)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/journey-output.md
+
+**Feature test regex**: `^(backlog\.r8_448\.ac01|backlog\.r8_448\.ac01_plants|core\.r6_online_offer_withdraw|core\.r6_lock_by_track_id|core\.r6_smf_import_markers|unit\.r6_mcp_validate_matches_cli|core\.r6_cancel_is_per_request|core\.r6_role_request_journalled|core\.r6_approval_provenance)$`
+(the predecessor tests stay green; the journey adds ac01 and ac01_plants.)
+
+**Planted faults** (research.md R3), run by `--plant <step>`; each must fail at its own step and no earlier one:
+- P1 offer: `withdraw` skipped, mode stays `accepted` (MG-828 reverted).
+- P2 markers: marker meta events stripped before import (pre-MG-830).
+- P3 locks: lock applied by name "Piano", the first Piano's edit is refused (pre-MG-829).
+- P4 validate: MCP result lines shifted by one before comparison (MG-831 parity broken).
+- P5 cancel: cancel applied to the provider, request 2 unanswered (pre-MG-832).
+- P6 spend: limit check bypassed, the scripted provider records a send over the limit (pre-MG-833).
+- P7 promote: draft head forced onto main, the main edit is lost (pre-MG-834).
+
+Tests are the deliverable (FR-005). Mocks and scripted providers only; 0 outbound connections; 0 USD.
+
+## Phase 1: Setup
+
+- [ ] T001 Create tests/r6/rp178_journey/SOURCES.md mapping each step to its predecessor id, test name and fixture path (tests/r6/midi_fidelity, tests/r6/locks_identity, tests/r6/mgl_parity/corpus, tests/r6/provider_cancel, tests/r6/spend_safety, tests/r6/drafts_provenance, tests/core_standalone/r6_online_offer_withdraw_check.cpp)
+
+## Phase 2: User Story 1 - One session exercises every fix in order (P1)
+
+- [ ] T002 [US1] Write tests/r6/rp178_journey/rp178_journey_check.cpp skeleton: arguments `<ws_mcp> <ws> <workdir> [--plant P]`, fresh workspace and copied fixtures in `<workdir>`, step runner printing `step <name>: ok|FAIL <detail>`, outbound-connection count kept at 0 (scripted providers only), final `rp178_journey_check: OK` or `rp178_journey_check plant P: OK`
+- [ ] T003 [US1] Step offer: `OnlineOfferPolicy` snapshot, `accept`, then `withdraw(before)`; expect the mode and choice equal to the snapshot (include/midigenesis/ai/online_offer.h:79-109); plant P1
+- [ ] T004 [US1] Step markers: `readSmf` (include/midigenesis/midi/smf.h:52) of the MG-830 fixture with section markers and a key change at bar 5; expect names, bars and both keys; plant P2
+- [ ] T005 [US1] Step locks: two tracks named Piano, lock the second by id (include/midigenesis/core/region_locks.h:50-59); expect an edit of the second refused, of the first accepted; plant P3
+- [ ] T006 [US1] Step validate: run `<ws>` and `<ws_mcp>` validate on one plan from tests/r6/mgl_parity/corpus as tests/r6/mgl_parity/parity_check.cpp does; expect equal ok and (code, severity, line) sets; a missing executable fails the step (FR-008); plant P4
+- [ ] T007 [US1] Step cancel: scripted slow provider as in tests/r6/provider_cancel/cancel_is_per_request_check.cpp; cancel request 1, expect request 2 sent and answered; plant P5
+- [ ] T008 [US1] Step spend: scripted priced provider and session cost limit as in tests/r6/spend_safety/role_request_journalled_check.cpp; expect the over-limit request refused before send and an intent record for each sent request; plant P6
+- [ ] T009 [US1] Step promote: draft from the session, person edits the first Piano on main, `promoteDraft` (include/midigenesis/orchestration/collaborative_mode.h:103) keeps the main edit; approval author "offline engine" as in tests/r6/drafts_provenance/approval_provenance_check.cpp; then assert the locked second Piano is byte-identical to its state after step 3 (FR-003); plant P7
+
+## Phase 3: Registration
+
+- [ ] T010 Register in tests/core/CMakeLists.txt inside `if(TARGET midigenesis_ws_mcp AND TARGET midigenesis_ws)`: `mg_test_program(mg_core_tests rp178_journey_check r6/rp178_journey/rp178_journey_check.cpp)` linked to mg_core; `add_test(NAME backlog.r8_448.ac01 COMMAND mg_core_tests rp178_journey_check $<TARGET_FILE:midigenesis_ws_mcp> $<TARGET_FILE:midigenesis_ws> ${CMAKE_CURRENT_BINARY_DIR}/r8_448)` with `PASS_REGULAR_EXPRESSION "rp178_journey_check: OK"`, TIMEOUT 300 and the MG-831 ENVIRONMENT settings (tests/mcp/CMakeLists.txt:177-181)
+- [ ] T011 Register `backlog.r8_448.ac01_plants`: a CMake script (tests/r6/rp178_journey/plants.cmake) that runs the check once per P1..P7 with `--plant` and requires each `plant P: OK` line; RUN_SERIAL not needed (own workdir per plant)
+- [ ] T012 Add a core-step-dropped-tests.tsv row only if the gate core filter drops the new tests; run the feature regex through the test token
+
+## Dependencies
+
+T001 -> T002 -> T003..T009 (in order; they share state) -> T010 -> T011 -> T012.
+
+## Implementation Strategy
+
+Split proposal (spec Notes): MG-2721a = T001-T006 + registration with steps 1-4; MG-2721b = T007-T009 + plants P5-P7;
+MG-2721-gui = studio-window split covering the not-detected sentence and the composer cancel, cost panel and promote
+dialog in one gui journey through the existing gui.r6_* harness.
