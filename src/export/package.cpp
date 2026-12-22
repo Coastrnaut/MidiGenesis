@@ -890,6 +890,7 @@ void addSeedAndPlanRecords(const Composition& c, const gen::ComposeRequest* requ
     if (recorded && !recorded->model.empty()) {
         models.insert(recorded->model);
         if (recorded->auditId) model["auditId"] = Json(*recorded->auditId);
+        if (recorded->support) model["support"] = *recorded->support;  // MG-2322: only with a readable recorded call
     } else {
         for (const auto& t : c.tracks)
             if (t.engine.rfind("llm:", 0) == 0) models.insert(t.engine.substr(4));
