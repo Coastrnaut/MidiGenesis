@@ -8,6 +8,18 @@
 
 **Input**: User description: "MG-2502: Extends passed MG-440 Motif lane. AC-1 show which derived themes were checked and which were skipped (with the reason) in the diagnose output. Test backlog.r8_229.ac01 with a planted fault reverting to MG-440 behaviour."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead, owner decisions 311 and 323): documented reversible defaults, not owner approvals.
+
+- Q: Which diagnose output carries the motif check? → A: The `evaluate.diagnose` tool (the diagnose route that the CLI and MCP clients share), with a new optional boolean input `motif_check` (default false) and an optional `motif_check` object in the result; the required inputs and the default result are unchanged.
+- Q: How is "an exact supported transformation of an earlier theme" decided for two stored definitions? → A: With the MG-440 relation rule applied to the later definition's scale steps and durations against the earlier definition, using the scale size of the key at the song start; the first matching earlier theme in song order is the source.
+- Q: What is in the unknown counts of a checked theme? → A: One count per MG-440 unknown reason text that occurs among its occurrences; reasons with zero occurrences are omitted.
+- Q: Is there a cap on listed themes? → A: No cap on entries; each text field is clipped to the diagnose tool's existing clip length, and the lineage text is shown as stored, clipped the same way.
+- Q: What is the planted fault? → A: The check program swaps in an MG-440-only listing (entries only for themes with occurrences, no skip reasons, no derived flag); case ac01 must then fail.
+
 ## User Scenarios & Testing *(mandatory)*
 
 MG-440 lists the stored motifs of a song and where they occur. When a song states themes and derives others from
