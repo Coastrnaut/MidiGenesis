@@ -12,3 +12,9 @@
 
 ## R3 Score of a rejected song
 - Decision: `std::numeric_limits<double>::lowest()`, so `bestOf` (max score) and `select` (score first) put it last.
+
+## R4 Line references (src/evolution/evolution.cpp after this change)
+- First batch scored by `generateBatch`: line 313 (rules verified right after it).
+- Children scored: line 357. Best replaced and trace entry written: line 365.
+- Test note: the trace check uses a rugged hash landscape so the best changes at least twice in 8 generations; the MG-091
+  lead-pitch landscape changed the best only once in 12.
