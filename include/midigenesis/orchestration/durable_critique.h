@@ -56,6 +56,36 @@ struct CritiqueException {
 };
 inline constexpr std::size_t kMaxCritiqueExceptions = 16;
 
+// MG-2725: one note change of a round in MG-498 order (kind added | removed | modified).
+struct RoundNoteChange {
+    std::string kind;
+    std::string track;  // shown track name (<= 64 bytes)
+    int bar = 1, beat = 1;
+    std::vector<std::string> fields;  // modified only, in MG-498 enum order (track | start | pitch | duration | velocity)
+    struct Side {
+        std::int64_t start = 0, duration = 0;
+        int velocity = 0, pitch = 0;
+        bool operator==(const Side&) const = default;
+    };
+    std::optional<Side> before, after;
+    bool operator==(const RoundNoteChange&) const = default;
+};
+// changes <= 64 in MG-498 order, cut when more; counts equal notesAdded/notesRemoved/notesModified.
+struct RoundNoteDiff {
+    std::vector<RoundNoteChange> changes;
+    bool cut = false;
+    int added = 0, removed = 0, modified = 0;
+    bool operator==(const RoundNoteDiff&) const = default;
+};
+inline constexpr std::size_t kRoundNoteChangesMax = 64;
+// SHA-256 of the exported MIDI bytes before and after the round. error = orch.critique.render => hashes empty, changed false.
+struct RoundRenderedChange {
+    std::string beforeHash, afterHash;
+    bool changed = false;
+    std::string error;
+    bool operator==(const RoundRenderedChange&) const = default;
+};
+
 struct CritiqueRoundRecord {
     std::string loop;
     int round = 0;
@@ -74,6 +104,12 @@ struct CritiqueRoundRecord {
     std::string revisionAfter;  // mgl::revisionOf of the version after the round (kept) or before (rolled back)
     std::optional<std::string> candidateBranch, candidateRevision, candidateHash;  // kept rounds only
     std::vector<CritiqueException> exceptions;  // MG-2301: the loop's exceptions; JSON "exceptions" only when non-empty
+    // MG-2725: what the round changed, for the person. Absent in MG-374-era records (readers accept that); JSON
+    // revision_count, note_diff and rendered_change only when present. revisionCount = kept rounds up to and including
+    // this one; the diff and fingerprint compare the version before the round with the version it evaluated.
+    std::optional<int> revisionCount;
+    std::optional<RoundNoteDiff> noteDiff;
+    std::optional<RoundRenderedChange> renderedChange;
     bool operator==(const CritiqueRoundRecord&) const = default;
 };
 

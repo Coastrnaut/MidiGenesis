@@ -93,6 +93,17 @@ struct UncertaintyView {
     // uncertain, retained, completed_no_result, failed, cancelled, open (this order)
     std::vector<std::pair<std::string, UncertaintyGroup>> groups;
 };
+// MG-2725: the outcome of verifyUncertain. sent is always 0 (nothing is sent).
+struct VerifyHeld {
+    ProviderAttemptId attempt;
+    std::string reason;
+    bool mock = false;
+};
+struct VerifyReport {
+    std::vector<ProviderAttemptId> reconciledCompleted, reconciledUnsent;
+    std::vector<VerifyHeld> held;
+    int sent = 0;
+};
 inline constexpr int kMaxPlanCalls = 10000;
 inline constexpr int kMaxBreakerThreshold = 1000;
 
@@ -150,6 +161,12 @@ public:
     Result<PlanEligibility> eligibility(const ReservationRequest& request, int calls);
     // MG-2529: read-only grouping of the session's attempts (see UncertaintyView). Errors: ws.budget.no_session.
     Result<UncertaintyView> uncertaintyView(std::string_view label);
+    // MG-2725: checks every uncertain attempt of the session against stored proof, in one write transaction; sends
+    // nothing; idempotent; only uncertain attempts change. A linked request-journal receipt (journal attempt completed)
+    // -> completed with the journal usage (unknown cost: charged at the reservation); a linked journal attempt still at
+    // intent (never dispatched) -> failed_unsent (charge released); anything else is held. One budget.attempt_reconciled
+    // event per change (actor system, invoked_by the caller). Errors: ws.budget.no_session, ws.store.read_only, ws.store.*.
+    Result<VerifyReport> verifyUncertain(std::string_view sessionLabel, const Actor& actor);
 
     // Totals from stored rows; an empty role means the whole session. Errors: ws.budget.no_session.
     Result<BudgetUsage> usage(std::string_view label, std::string_view role = {});
