@@ -13,7 +13,7 @@
 
 ## Phase 2: Polish
 
-- [ ] T005 Build mg_core_tests and midigenesis_mcp; run `^mcp\.`, `^core\.mcp_` and `^governance\.(interface_index|r6_test_honesty)$`
+- [X] T005 Build mg_core_tests and midigenesis_mcp; run `^mcp\.`, `^core\.mcp_` and `^governance\.(interface_index|r6_test_honesty)$`
 - [ ] T006 Delete specs/1951-mg-1951-mcp-and-role-tools-system-create/RESUME.md in the last commit of MG-1951
 
 ## Dependencies
