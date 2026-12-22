@@ -49,9 +49,9 @@ tests/workspace_alternatives.cmake                  # registers backlog.r8_274.a
 ## Test plan
 
 - Feature regex: `^backlog\.r8_274\.ac01$`
-- Regression: `workspace_candidate_promotion|^backlog\.cap_.*partial|phrase_lineage|revision_metadata`
-  (the MG-388, MG-508, MG-3048 and MG-378 programs; exact names taken from tests/workspace_alternatives.cmake and
-  tests/workspace_versions.cmake when running)
+- Regression: `^core\.workspace_candidate_promotion_standalone$|^core\.workspace_revision_metadata_standalone$|^backlog\.mg_3048\.`
+  (MG-388 promotion, MG-378 metadata, MG-3048 phrase lineage; MG-508 partial acceptance is covered inside the MG-388
+  program's neighbours in tests/workspace_alternatives.cmake and is unchanged by this diff)
 - Planted `planted-passed-promotion`: the test calls `DocumentBridge::promote` without a provider (the passed route)
   on a second copy of the song; its credit check must fail on that version.
 
