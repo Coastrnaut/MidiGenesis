@@ -23,15 +23,15 @@
 
 **Independent Test**: same test, fixture part.
 
-- [ ] T006 [US2] Produce tests/fixtures/lab/mg2830-p001-key-report.json from the built binary (prompt_id P001, seed 2026, per arm total_ticks and tracks name/role/program/ticks/fsharp_ticks) and review the values
-- [ ] T007 [US2] Part 2 of the test script: compare every arm with the fixture exactly; F# share below 0.01 overall and on every pitched track with ticks > 0
+- [X] T006 [US2] Produce tests/fixtures/lab/mg2830-p001-key-report.json from the built binary (prompt_id P001, seed 2026, per arm total_ticks and tracks name/role/program/ticks/fsharp_ticks) and review the values
+- [X] T007 [US2] Part 2 of the test script: compare every arm with the fixture exactly; F# share below 0.01 overall and on every pitched track with ticks > 0
 - [X] T008 [US2] Register cli.mg2830_p001_fsharp_joined in tests/cli/CMakeLists.txt next to cli.r6_lab_arm_minor_mode (same WS/REPO/WORK inputs, PASS_REGULAR_EXPRESSION on the OK line, TIMEOUT 900)
 
 ## Phase 5: Polish
 
-- [ ] T009 Planted faults (drum notes counted in the denominator; the last pitched track dropped from `tracks`): build each, record that the test fails, revert; write specs/2830-mg-2830-additions-mg-1108-pcps/evidence/planted-faults.md
-- [ ] T010 Gate-core and honesty rows if required (tests/governance/gate_core_step/core-step-dropped-tests.tsv, tests/r6/end_user_paths/honesty-reasons.json)
-- [ ] T011 Build midigenesis_ws and run `ctest -R "^cli\.(mg2830_p001_fsharp_joined|r6_lab_arm_minor_mode|r6_lab_arm_key_report|r6_studio_lab_commands)$"`; record in specs/2830-mg-2830-additions-mg-1108-pcps/evidence/tests.md
+- [X] T009 Planted faults (drum notes counted in the denominator; the last pitched track dropped from `tracks`): build each, record that the test fails, revert; write specs/2830-mg-2830-additions-mg-1108-pcps/evidence/planted-faults.md
+- [X] T010 Gate-core and honesty rows if required (tests/governance/gate_core_step/core-step-dropped-tests.tsv, tests/r6/end_user_paths/honesty-reasons.json)
+- [X] T011 Build midigenesis_ws and run `ctest -R "^cli\.(mg2830_p001_fsharp_joined|r6_lab_arm_minor_mode|r6_lab_arm_key_report|r6_studio_lab_commands)$"`; record in specs/2830-mg-2830-additions-mg-1108-pcps/evidence/tests.md
 
 ## Dependencies
 
