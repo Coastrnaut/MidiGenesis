@@ -118,7 +118,7 @@ private slots:
         // Sent to the dialog's window, as the keyboard does, so the shortcut map handles the mnemonic.
         QVERIFY2(QApplication::activeWindow() == dlg, qPrintable(stopName(QApplication::activeWindow())));
         QTest::keyClick(dlg->windowHandle(), Qt::Key_E, Qt::AltModifier);
-        QTest::qWaitFor([&] { return QFile::exists(out.filePath(name + "/" + name + ".mid")); }, 5000);
+        (void)QTest::qWaitFor([&] { return QFile::exists(out.filePath(name + "/" + name + ".mid")); }, 5000);
         QVERIFY2(QFile::exists(out.filePath(name + "/" + name + ".mid")), qPrintable(dlg->planText()));
         QVERIFY2(dlg->findChild<QLabel*>("exportStatus")->text().startsWith("Exported "), qPrintable(dlg->planText()));
     }
