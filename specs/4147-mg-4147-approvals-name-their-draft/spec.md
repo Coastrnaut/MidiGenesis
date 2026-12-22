@@ -31,6 +31,8 @@ Autonomous run: documented reversible defaults (lead brief), not owner approvals
 - Q: What do the two commands show? → A: For an approval naming a draft: the draft version id and hash, the draft's role
   (the agent role that wrote it), the draft's model (its provider model, when it names one) and edited yes/no. An approval
   without a draft, and every other version, shows no draft fields (never guessed).
+- Q: What if the draft version's own record cannot be read? → A: The approval still shows `draft` (id and hash, from its
+  own record) and `edited`; `draft_role` and `draft_model` are left out rather than guessed.
 - Q: What does "after reopening with transcripts off" mean? → A: The fields come from the stored version records alone: a
   workspace closed and opened again, with raw transcripts not kept (the default; they are opt-in), shows the same fields.
 - Q: Which tests go the person's way? → A: The studio document's Approve of a stored draft (the call the composer session's
@@ -79,6 +81,7 @@ commands print the same fields byte for byte.
 - An approval stored before this change names no draft: no draft fields, nothing rewritten.
 - A draft whose provider names no model: `draft_model` is left out; the role is still shown.
 - A refused approval (stale, hash mismatch) stores nothing, as before.
+- The draft version's record cannot be read: `draft` and `edited` print; `draft_role` and `draft_model` are left out.
 - The draft branch removed later: the fields still print from the approval's record.
 
 ## Requirements *(mandatory)*
