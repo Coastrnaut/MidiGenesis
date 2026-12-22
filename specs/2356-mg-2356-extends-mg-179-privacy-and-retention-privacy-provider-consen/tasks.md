@@ -4,25 +4,25 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Declare `importedMaterial` (bool, default false), `noticeStaleIds` and `noticeDisclosureGaps` in include/midigenesis/ai/privacy_summary.h per contracts/notice-checks.md
+- [X] T001 Declare `importedMaterial` (bool, default false), `noticeStaleIds` and `noticeDisclosureGaps` in include/midigenesis/ai/privacy_summary.h per contracts/notice-checks.md
 
 ## Phase 2: User Story 2 - rights line (P1)
 
 **Independent test**: the notice for imported material carries `send_rights`; own-song notices are unchanged.
 
-- [ ] T002 [US2] Add the `send_rights` line (sent=false) right after `score_context`, only when importedMaterial and the provider sends, in src/ai/consent/privacy_summary.cpp
+- [X] T002 [US2] Add the `send_rights` line (sent=false) right after `score_context`, only when importedMaterial and the provider sends, in src/ai/consent/privacy_summary.cpp
 
 ## Phase 3: User Story 1 - staleness (P1)
 
 **Independent test**: changing one input makes the old notice stale with that line's id.
 
-- [ ] T003 [US1] Implement `noticeStaleIds` (by id: text or sent flag differs, missing, extra; "retention_facts" when facts, source or date differ) in src/ai/consent/privacy_summary.cpp
+- [X] T003 [US1] Implement `noticeStaleIds` (by id: text or sent flag differs, missing, extra; "retention_facts" when facts, source or date differ) in src/ai/consent/privacy_summary.cpp
 
 ## Phase 4: User Story 3 - disclosure (P1)
 
 **Independent test**: every sent summary part is named by the notice; a planted gap is reported.
 
-- [ ] T004 [US3] Implement `noticeDisclosureGaps` over `summaryContextFields` with the research.md map (tempo, meter, key, sections, chords, "per track"; title -> `title` line starting "Sent:") in src/ai/consent/privacy_summary.cpp
+- [X] T004 [US3] Implement `noticeDisclosureGaps` over `summaryContextFields` with the research.md map (tempo, meter, key, sections, chords, "per track"; title -> `title` line starting "Sent:") in src/ai/consent/privacy_summary.cpp
 
 ## Phase 5: Tests and registration
 
