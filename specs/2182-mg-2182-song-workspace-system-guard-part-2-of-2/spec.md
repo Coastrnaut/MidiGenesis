@@ -40,6 +40,25 @@
   only because it is not registered; nothing says why a screen measure must never be optimised, and a future
   registration would let one through.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended, reversible default, recorded as a lead-style decision.
+
+- Q: Does a smaller selection (a track or bar removed) also void the confirmation, or only a larger one? → A: Any
+  difference voids it, smaller or larger; the person re-confirms the new preview.
+- Q: Which clashes count as merge-only: every clash missing from both sides, or only clashes between parts changed on
+  different sides? → A: Every clash present in the merged song and in neither the target nor the other branch; such a
+  clash can only come from material of both sides meeting.
+- Q: Does a merge-only clash stop the merge or the promotion of a draft? → A: No; it is listed for the person, who
+  decides. Conflicts and locks still refuse as today.
+- Q: Which measures are similarity-screen measures? → A: The near-literal originality screen's values and the reference
+  guard's closeness values, kept in one shared list beside those screens; within-song measures (self-similarity of form,
+  rhythm pattern similarity) are not on it.
+- Q: What codes do the new refusals carry? → A: `cand.partial.selection_changed` for a confirmation used on another
+  selection and `orch.revision.screen_objective` for a screen measure as objective or target; existing codes unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A confirmation covers only what was shown (Priority: P1)
@@ -55,13 +74,13 @@ again, and try to accept with the first confirmation; then accept the new previe
 **Acceptance Scenarios**:
 
 1. **Given** a confirmation for Lead bars 5-8, **When** the selection changes to Lead and Bass and the acceptance is
-   tried with that confirmation, **Then** it is refused with a message that the selection changed since the
-   confirmation, and nothing is written.
+   tried with that confirmation, **Then** it is refused (`cand.partial.selection_changed`) with a message that the
+   selection changed since the confirmation, and nothing is written.
 2. **Given** the person confirms the new Lead and Bass preview, **When** it is accepted, **Then** exactly that preview is
    committed.
 3. **Given** a confirmation whose selection is unchanged, **When** it is accepted, **Then** it commits as today.
-4. **Given** only the bar range changes (bars 5-8 to 5-9), **When** the old confirmation is used, **Then** it is refused
-   the same way.
+4. **Given** only the bar range changes (bars 5-8 to 5-9, or to the smaller 5-7), **When** the old confirmation is used,
+   **Then** it is refused the same way.
 
 ### User Story 2 - A timing lock keeps the groove but lets dynamics and sound change (Priority: P1)
 
@@ -111,7 +130,8 @@ and says the screen is a guard, never a target.
 **Acceptance Scenarios**:
 
 1. **Given** an objective naming a similarity-screen measure, **When** the revision loop starts, **Then** it is refused
-   with a screen-objective message that names the measure, before any work.
+   (`orch.revision.screen_objective`) with a message that names the measure and says a screen is a guard, never a
+   target, before any work.
 2. **Given** an objective naming a registered within-song measure (for example a self-similarity of form), **When** the
    loop starts, **Then** it is accepted as today.
 3. **Given** a similarity-screen measure named as a target range, **When** the loop starts, **Then** it is refused the
@@ -136,18 +156,22 @@ and says the screen is a guard, never a target.
 
 - **FR-001**: A confirmation of a selective acceptance MUST record the selection it was given for (tracks as a set, bar
   range, chords, sections) together with the previewed result.
-- **FR-002**: Acceptance MUST be refused, and nothing written, when the selection at the time of acceptance differs from
-  the confirmed one, or when the result differs from the confirmed result; the message says which.
+- **FR-002**: Acceptance MUST be refused, and nothing written, when the selection at the time of acceptance differs in
+  any way (larger or smaller) from the confirmed one (`cand.partial.selection_changed`), or when the result differs from
+  the confirmed result (the existing refusal); the message says which.
 - **FR-003**: The timing lock rule of MG-1559 MUST keep allowing velocity, pitch, articulation and controller changes in
   its range and refusing start or length changes, additions and removals; this feature adds the ledger test over it,
   including articulation and controller cases.
 - **FR-004**: Staging a branch merge MUST check the merged song as a whole for clashes between parts and list each clash
-  that exists in neither the target nor the other branch, with both parts, bar and beat.
+  that exists in neither the target nor the other branch (a merge-only clash), with both parts, bar and beat.
 - **FR-005**: The merge-only clash list MUST be shown wherever the merge result is shown (the merge command's text and
-  structured output, and the promote path's result); it MUST NOT by itself refuse the merge.
+  structured output, and the promote path's result); it MUST NOT by itself refuse the merge or the promotion; conflicts
+  and locks refuse as today.
 - **FR-006**: The revision loop and the autonomous loop MUST refuse any objective or target that names a
-  similarity-screen measure, with a dedicated refusal that names the measure, before any work.
-- **FR-007**: The set of similarity-screen measures MUST be one shared list, so every loop uses the same rule.
+  similarity-screen measure, with the refusal `orch.revision.screen_objective` that names the measure, before any work.
+- **FR-007**: The set of similarity-screen measures MUST be one shared list kept beside the screens (the near-literal
+  originality screen's values and the reference guard's closeness values), so every loop uses the same rule; within-song
+  measures are not on it.
 - **FR-008**: Everything here MUST stay offline and contact no provider; refusals write nothing.
 - **FR-009**: Existing behaviour MUST be unchanged where these rules do not apply: an unchanged selection commits as
   today, merges without new clashes report as today, registered within-song measures stay accepted.
