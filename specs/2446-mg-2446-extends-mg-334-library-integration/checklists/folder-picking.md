@@ -10,38 +10,40 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six folder kinds named, each with its own reason? [Completeness, Spec §FR-003, §FR-004]
-- [ ] CHK002 Is the outcome for a moved song (one entry, new location, found, first in recents) fully stated? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the exit codes of each wrong kind stated? [Completeness, Spec §FR-008]
-- [ ] CHK004 Is "importable files" defined by format and by where they are counted? [Completeness, Spec §Assumptions, §Clarifications]
+- [x] CHK001 Are all six folder kinds named, each with its own reason? [Completeness, Spec §FR-003, §FR-004]
+- [x] CHK002 Is the outcome for a moved song (one entry, new location, found, first in recents) fully stated? [Completeness, Spec §FR-002]
+- [x] CHK003 Are the exit codes of each wrong kind stated? [Completeness, Spec §FR-008]
+- [x] CHK004 Is "importable files" defined by format and by where they are counted? [Completeness, Spec §Assumptions, §Clarifications]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "names folders by their last name only" unambiguous about full paths? [Clarity, Spec §FR-004, §SC-003]
-- [ ] CHK006 Is "inside a song folder" bounded (how far up the search goes)? [Clarity, Spec §Assumptions]
-- [ ] CHK007 Is it clear that the check never opens or locks a song? [Clarity, Spec §FR-006]
+- [x] CHK005 Is "names folders by their last name only" unambiguous about full paths? [Clarity, Spec §FR-004, §SC-003]
+- [x] CHK006 Is "inside a song folder" bounded (how far up the search goes)? [Clarity, Spec §Assumptions]
+- [x] CHK007 Is it clear that the check never opens or locks a song? [Clarity, Spec §FR-006]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do FR-008 (no auto-open) and User Story 2 scenario 1 agree? [Consistency]
-- [ ] CHK009 Is the interrupted-session edge case consistent with MG-334 behaviour? [Consistency, Spec §Edge Cases]
+- [x] CHK008 Do FR-008 (no auto-open) and User Story 2 scenario 1 agree? [Consistency]
+- [x] CHK009 Is the interrupted-session edge case consistent with MG-334 behaviour? [Consistency, Spec §Edge Cases]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Is "library unchanged" measurable (byte-identical file)? [Measurability, Spec §SC-002]
-- [ ] CHK011 Is the planted revert named? [Acceptance, Spec §FR-007]
+- [x] CHK010 Is "library unchanged" measurable (byte-identical file)? [Measurability, Spec §SC-002]
+- [x] CHK011 Is the planted revert named? [Acceptance, Spec §FR-007]
 
 ## Scenario Coverage
 
-- [ ] CHK012 Is a never-seen song folder covered as well as a moved one? [Coverage, Spec §User Story 1]
-- [ ] CHK013 Are a missing folder and a file covered separately? [Coverage, Spec §User Story 2 scenario 3]
+- [x] CHK012 Is a never-seen song folder covered as well as a moved one? [Coverage, Spec §User Story 1]
+- [x] CHK013 Are a missing folder and a file covered separately? [Coverage, Spec §User Story 2 scenario 3]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK014 Is the dialog wiring stated as a split to another slot? [Assumption, Spec §Assumptions]
-- [ ] CHK015 Is the offline / no provider property stated? [Non-Functional, Spec §Assumptions]
+- [x] CHK014 Is the dialog wiring stated as a split to another slot? [Assumption, Spec §Assumptions]
+- [x] CHK015 Is the offline / no provider property stated? [Non-Functional, Spec §Assumptions]
 
 ## Notes
+
+- Review 2026-12-22: 15/15 met against spec.md (with the clarifications) and plan.md; no edits needed.
 
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
