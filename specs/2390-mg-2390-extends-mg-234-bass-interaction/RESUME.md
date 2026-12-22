@@ -1,2 +1,2 @@
 # RESUME MG-2390
-Done: specify, clarify, plan. Next: clarify, plan, checklist, tasks, analyze, implement, converge.
+Done: specify, clarify, plan, checklist (13 of 13 met). Next: clarify, plan, checklist, tasks, analyze, implement, converge.
