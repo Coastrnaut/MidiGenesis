@@ -65,6 +65,37 @@ notes. "Not estimable" is therefore likely. The rule is not changed.
 - Control: songs without an accepted repair are the same song analysed twice, and one file is analysed twice. Any
   difference, apart from version ids, voids the run.
 
+### Limits for RP-629, fixed before any arm ran
+
+Kind `max_pitch` for all. main-05 is left out: its first LEAD track (RIFF_GTR) plays in no section of at least 8 bars.
+That leaves 23 songs. The song in the imported workspace equals the compiled one in all 23.
+
+| Song | Track | Bars | Highest note allowed | sha256 of C.json |
+| --- | --- | --- | --- | --- |
+| main-01 | LEAD | 5-12 | 65 | `ccbb1f17211cac6ea1d158ce0785b06a41db47074f35d927c7c9175434e66201` |
+| main-02 | LEAD | 5-12 | 69 | `f144d02f2214ee94eb2d4554ee6a41258659f71bfdbc5c7ff631998fadacf7f7` |
+| main-03 | LEAD | 5-12 | 62 | `817dfd59455958ffea665bc907445f06aca8476f77cf874a0b749ca1f1081bee` |
+| main-04 | RIFF_GTR | 13-20 | 57 | `868d58190c5b495ecfc545febacb23878764c7250d8b2c0899c37cac93d1e672` |
+| main-06 | LEAD | 13-20 | 74 | `b107cd050d71bcc37abf8747e008487de493d644bd82e71edd5bc82a3eed1d3f` |
+| main-07 | HORN | 5-12 | 72 | `afa1ebb7bb2efda4c3206c52e719a679f3bf07a2603ac46dc5dfffc708dbfc6c` |
+| main-08 | LEAD | 5-12 | 75 | `762c6e824b76284ccca032638132c011086e7d63cdd2c93c150351fd11dcf6c4` |
+| main-09 | LEAD | 5-12 | 72 | `1e6cb06d163a82b57ba4b37e9753a80a0ece1e6e78ab79454d904e37954c33eb` |
+| main-10 | FIDDLE | 3-10 | 70 | `15987055b1d7ea2974451eb7abc16bb12ebf88a44b335c093e2c81bfe4212c6f` |
+| main-11 | PIPE | 1-8 | 69 | `56f295b1d160f6fbf517a580cce4f31e201f8ae6aa80bb7147125db4bf75b384` |
+| main-12 | VOICE | 1-8 | 67 | `e668bb17fc494e94c102c509c0ae68a6567780047c7b82aab1fbf1a3ac5821de` |
+| main-13 | BELL | 9-16 | 68 | `e0fb7f21076b6045f76845dd88f0d77bf00126b6ac0df461495cd8f0df68bf66` |
+| main-14 | HIGH | 9-16 | 74 | `c81b906aa33b67c8df35ff88409a56e36ef3180e0b74aba19d725d1bd03d71e1` |
+| main-15 | MELODY | 17-24 | 68 | `a565f04e50d92867177230d2cb4dd27aa17e7f2b42e36b7dcf681642607d695c` |
+| main-16 | LEAD | 17-24 | 71 | `8c8f59267505784c22a45347fc357159e0f8265c7dca377b18598675c80ebc26` |
+| main-17 | LEAD | 33-40 | 72 | `f98d2569d30589b83fd4d294188851719662eaeeb2e57838639c77a12a41561c` |
+| main-18 | LEAD | 33-40 | 79 | `500e11e57b78b51e1b4b8ce36c1dc6698482ab01e9a46fe96f1d851ff2f22aeb` |
+| main-19 | LEAD | 9-16 | 67 | `98f5f56c42a2daf6a00d7ad55fcca301f7401b0d0f411fe1383e5785c7376142` |
+| main-20 | LEAD | 21-28 | 82 | `48588f6ba95a2d683c058bdba3a53ef5b02ec25a9266df9425e3c92aab4065e1` |
+| main-21 | LEAD | 9-16 | 75 | `55a9e349d1ce7c2369f58fcfe2f102b887c2be4f8dfcd08ef123d385e9de61f4` |
+| main-22 | VIOLIN | 1-8 | 75 | `e60947f861ae8a4b27a40919e25a64881c1b354d8ff856e916d2cc709d3ef876` |
+| main-23 | LEAD | 1-8 | 77 | `2843e5b79bc9c06e1acdb1fc81064fe5b4b87562efff1e7941e9025e15cfe338` |
+| main-24 | VIOLIN | 1-8 | 69 | `87e3fe9e6e5030b511bd2ebcad06687b38a3d61850aa8f4549d794601236d20d` |
+
 ## Results
 
 Not run yet.
