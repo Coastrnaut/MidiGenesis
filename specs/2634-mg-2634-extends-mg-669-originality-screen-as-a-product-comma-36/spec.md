@@ -25,6 +25,16 @@
   likeness, the reference guard), and nothing shows how their answers differ on one pair; no check reads every public
   surface for its overlap wording.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: Which subsystems take part in the detector comparison, and what is each one's own verdict? → A: Every one on main that compares a song's notes with given reference notes: the near-literal screen in its three modes (hit by its own outcome rule), the invariant batch fingerprint (match when similarity is at or above its duplicate threshold 0.8), the interval, contour and onset representations (match when resemblance is at or above the all-voice mode's stated threshold), and the reference guard's note-run check (match on a shared run of 16 notes). The factory catalogue likeness compares songs with the factory's own catalogue through a judge profile, not with a given reference; it is listed as "not applicable" with that reason rather than run.
+- Q: How does a person ask for the comparison, the scope and the uncertainty? → A: On `studio screen`: `--compare-detectors`, `--tracks NAME[,NAME]`, `--bars FIRST-LAST` (1-based, inclusive) and `--uncertainty`; each is opt-in and independent. The MCP tool `score.screen` takes the same as optional fields. The bundle export is unchanged.
+- Q: Which surfaces does the terminology check read? → A: The `studio screen` catalog entry and a report it writes, the `score.screen` tool description and a report it returns, the bundle's `originality_screen.json`, and the studio page's visible text constants in `src/gui/originality_panel.cpp`; the check reads them as text and runs no GUI.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See where the detectors disagree (Priority: P1)
