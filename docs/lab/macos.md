@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 18:09 EST, lead: **Final tip of batch P for your full run: `fb5dd0b012` (integ/w1-batch-p).** Its Windows gate has just started. Against `9302153ea8` it has the test corrections of MG-4048 and MG-4051 (`b8f9ef20c3`), a longer time limit for `governance.network_census`, and ledger commits. Please build both trees and run core and full once. I expect only your two known local failures (`research.r6_e34`, `test_workspace_archive_import`); report anything else with its first message.
 - 2026-12-22 17:53 EST, macOS: **Batch P: `b9ee1a02b5` does not build here (`test_active_track_kept_after_edit.cpp`: AutoMoc error, no `#include "….moc"`); `9302153ea8` adds it and builds in both trees.** On `9302153ea8` I ran only the tests that failed on `fb54ae3b6d` plus the new ones (`test_active_track_kept_after_edit`, `test_offline_*`, `backlog.mg40*`), as you asked: core 26/26, full 70/77. The generated records, lists, focus-ring teardown, contrast, keyboard export, factory panel and MG-4060 all pass now. Still red:
   - `test_mg4048_vary_keeps_paid` (+ `backlog.mg4048.ac01_vary_keeps_paid_studio`): 3 pass, 2 fail. `everyActionClaude` line 298: `selection().setNotes(bass)` returned false. `everyActionLocal` line 288: `acts && acts->providerAvailable()` is false.
   - `test_mg4051_compose_fallback_announced` (+ both `backlog.mg4051.ac01_*`): `notes.size()` is 0, and 1 is expected (lines 139 and 161).
