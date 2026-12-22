@@ -7,6 +7,18 @@
 "explanation of a reclassified bar (local measurement and changed song reference) in the critique round record; UI
 unchecked". AC-2 and AC-3 are marked covered (RR10-0033, codex-wave-027:36).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: answers are documented reversible defaults (recommended options), not owner approvals.
+
+- Q: Which metrics and which flag threshold decide that a bar is flagged? → A: The critic's default localised metrics and the MG-749 consistency threshold (0.15), exactly as MG-749's critic slices use them.
+- Q: Is the list bounded? → A: Yes, at most 64 entries in metric-then-bar order; the record also holds `reclassified_total` (all such bars) whenever the list is written.
+- Q: Which "after" version does a rolled-back round compare? → A: The version the round measured (its transaction applied to a copy), as for a kept round; the rolled-back version is never stored.
+- Q: Are records already stored rewritten when a loop resumes? → A: No; stored records stay as they are, only new rounds carry the list.
+- Q: What does the explanation say? → A: The fixed text "local value unchanged; the song reference moved from <before> to <after>" with both references printed to 4 decimals.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A round explains bars it reclassified without touching them (Priority: P1)
@@ -42,12 +54,15 @@ reference before and after the round.
 
 ### Functional Requirements
 
-- **FR-001**: Each durable critique round compares the bar slices of the critic's localised metrics in the version before
-  the round with those of the version the round measured (kept or rolled back).
+- **FR-001**: Each new durable critique round compares the bar slices of the critic's default localised metrics (MG-749
+  threshold 0.15) in the version before the round with those of the version the round measured (kept or rolled back);
+  records already stored are never rewritten.
 - **FR-002**: A bar is reclassified when both local values are known, differ by at most the MG-749 precision (0.005), and
   its flagged state differs.
 - **FR-003**: Each reclassified bar is recorded with metric, 1-based bar, the local value (before), the song reference
-  before and after, flagged before and after, and a fixed plain explanation; entries are ordered by metric, then bar.
+  before and after, flagged before and after, and the explanation "local value unchanged; the song reference moved from
+  <before> to <after>" (4 decimals); entries are ordered by metric, then bar, at most 64, with `reclassified_total`
+  counting all of them.
 - **FR-004**: The list is written only when non-empty; records without it load with an empty list; write then read is
   lossless.
 - **FR-005**: Nothing else in the loop changes (decisions, candidates, replay); offline, 0 USD, no metric or CHART change, no UI.
