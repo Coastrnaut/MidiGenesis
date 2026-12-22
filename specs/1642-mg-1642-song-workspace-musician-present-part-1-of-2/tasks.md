@@ -28,7 +28,9 @@ MG-1642-gui (studio window slot) for the display. **Song kinds**: workspace song
 - [ ] T003 [US1] Write `tests/core_standalone/change_source_check.cpp` (MemoryWorkspaceStore): main v1-v3; draft "B"
   from v2 with bass change b1; merge B into main (M); search by instrument "Bass" → b1's entry has branch B and
   `mergedVia == {M on main}`; a direct main change has no link; merge main into an alternative then into main again →
-  two links in order; archive B → B still named, marked archived; `index.extend` after a new merge equals a rebuild.
+  two links in order; archive B → B still named, marked archived;
+  when the MG-389 history cleanup removes branch B, B is still named and marked removed; `index.extend` after a new merge equals a rebuild; the store's history size and event count are unchanged by the
+  searches.
   Register in `tests/workspace_alternatives.cmake` after the MG-387 block as
   `backlog.cap_0230.ac01_search_names_change_source` (`mg_test_program`, link `mg_core`, `mg_apply_flags`,
   PASS_REGULAR_EXPRESSION `change_source_check: OK`, TIMEOUT 300).
@@ -40,7 +42,7 @@ MG-1642-gui (studio window slot) for the display. **Song kinds**: workspace song
   `tests/workspace_qt/test_restored_copy_label.cpp` (real SQLite: create, back up, restore as new, 2 more edits on the
   original): labels "Original" vs "Restored copy of backup <id>, made <time>"; comparison lists every shared version once
   and exactly the 2 new versions as only-first; a never-restored song is "Original"; a second song with another id →
-  `ws.compare.unrelated`; restoring a backup of the restored copy appends ", from a restored copy". Register in
+  `ws.compare.unrelated`; label and comparison leave both songs' history and events unchanged; restoring a backup of the restored copy appends ", from a restored copy". Register in
   `tests/workspace_saving.cmake` with `mg_add_qtest(mg_qt_tests test_restored_copy_label ...)`, link
   `mg_workspace_qt Qt6::Sql`, and `add_test(NAME backlog.cap_0230.ac02_restored_copy_labelled COMMAND mg_qt_tests
   test_restored_copy_label)` with the ENVIRONMENT of the test that `mg_add_qtest` made (PATH, QT_QPA_PLATFORM=offscreen,
@@ -65,7 +67,7 @@ MG-1642-gui (studio window slot) for the display. **Song kinds**: workspace song
   pattern as `studio_branch_core_check.cpp`): 7 versions; `nameVersion(v5, "first chorus")`; `branches()` lists main;
   `diffVersions(v3id, v5id)` → `fromHash`/`toHash` equal v3's and v5's content hashes and differ from v7's; by name
   "first chorus" equals by id; `studio branch diff --from <v3> --to <v5> --json` reports the same hashes; an unknown id is
-  refused naming it (no result with v7). Register in `tests/core/CMakeLists.txt` beside `core.r6_studio_branch` as
+  refused naming it (no result with v7); history size unchanged. Register in `tests/core/CMakeLists.txt` beside `core.r6_studio_branch` as
   `backlog.cap_0230.ac05_compare_two_versions_by_id` (pass text `compare_by_id_check: OK`, TIMEOUT 300).
 
 ## Phase 6: Polish
