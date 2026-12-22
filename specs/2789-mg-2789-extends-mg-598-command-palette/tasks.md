@@ -61,3 +61,7 @@ T002-T003 before US1 and US2. US1 (T004-T008) and US2 (T009-T012) touch command_
 ## Implementation strategy
 
 MVP is US1 (the only ask MG-598 misses entirely). Then US2, US3, US4, polish.
+
+## Phase 8: Convergence
+
+- [ ] T019 Make the 15 studio2 panel entries open (dock:dockMgl, dock:dockGenerators, dock:dockFindingAudition, dock:dockRoles and its tabs catalog, cards, progress, filters, coverage, queue, findings, handoffs, conflicts, results, stages: 4 docks not visible, 6 tabs without a panel widget, 5 routes refused) or list them as unavailable with a reason in the studio2 shell, then remove the "<= 15 studio2 failures" allowance in tests/gui/test_palette_catalogue.cpp everyAvailablePanelEntryOpens per FR-008, US3/AC1 (partial)
