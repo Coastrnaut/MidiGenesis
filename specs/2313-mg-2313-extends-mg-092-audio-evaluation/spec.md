@@ -49,6 +49,16 @@ one's gain is about -6 dB, the quieter one's is 0 dB, and both labels are shown.
 - A muted track is not rendered and is reported as muted, never as silent.
 - Solo flags are ignored for the per-track report (each track is rendered alone).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which loudness measure is matched? → A: the RMS of the whole buffer in dBFS (the MG-092 descriptor); no
+  perceptual weighting is claimed.
+- Q: Is the louder side lowered or the quieter side raised? → A: the louder side is lowered, so no sample grows and no
+  new clipping can occur.
+- Q: How are the track lines ordered? → A: in the song's track order; the summary lists names in the same order.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
