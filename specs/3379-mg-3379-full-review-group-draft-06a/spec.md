@@ -43,6 +43,19 @@ The draft's four rows map as follows:
 - no reference gives unknown overlap: US3 scenario 1;
 - a real zero stays 0 and measured: US1 scenario 4.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous spec-ahead run).
+
+- Q: Which evidence does the key row use? → A: notes only, the same evidence as the adherence key verdict (MG-1054), so the
+  two views never disagree about one song.
+- Q: Does `--detail` work with `--seeds`? → A: not in this cut. `--detail --seeds` is refused with `studio.usage.detail` (exit
+  2), and per-realisation detail goes to MG-3379b.
+- Q: Can `--detail` be combined with `--smf-roundtrip`? → A: yes. The detail rows describe the head, and the round-trip block is
+  unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each metric value says measured or unknown, why, and on how many events (Priority: P1)
@@ -97,7 +110,7 @@ A musician, or an agent, asks for the detailed metric view of a song. Every metr
 
 - Metrics that keep no event count yet (outside the baseline 39 and the interval family) show eligible null with reason
   `not_counted`. That is never a 0 count. They get counts in split MG-3379b.
-- Seed means (`--seeds`): a metric unknown in some realisations shows the number of realisations that measured it.
+- Seed means (`--seeds`): `--detail` with `--seeds` is refused (`studio.usage.detail`, exit 2) until MG-3379b.
 - The default `studio metrics` output (without the detail flag) keeps its bytes. Stored projects replay unchanged, and no metric
   value changes.
 
@@ -113,7 +126,7 @@ A musician, or an agent, asks for the detailed metric view of a song. Every metr
   `no_pairs`, `no_leaps`, `all_on_or_off_beat`). The human explanation is kept beside the code.
 - **FR-003**: A value with eligible 0 MUST be `unknown`, never 0. A value that is 0 with eligible above 0 is `measured`.
 - **FR-004**: The melody metrics MUST show their source (`lead`, `theme`, `fallback` with track names, or `none`).
-- **FR-005**: The detail view MUST give `key_evidence` (`defined` with key, score and margin, or `undefined` with reason) and
+- **FR-005**: The detail view MUST give `key_evidence`, from notes only (`defined` with key, score and margin, or `undefined` with reason) and
   `defaulted` inputs (`key`, `tempo`, when the song does not declare them).
 - **FR-006**: The originality screen MUST give `max_overlap` null and `overlap {status: unknown, reason: no_reference,
   eligible_sources: 0}` when there is no reference. With references, its output is unchanged apart from the added `overlap` block
