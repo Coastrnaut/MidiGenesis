@@ -65,7 +65,7 @@ specs/3014-mg-3014-cap-workspace-locks-proposal-status-eng/
 
 ```text
 include/midigenesis/workspace/proposal_change.h   # ProposalChangeKind, ProposalChange, classifyChange, proposalChange, toJson
-src/workspace/proposal_change.cpp                 # classification over VersionDiff; listed in the mg_core sources (src/workspace CMake list)
+src/workspace/proposal_change.cpp                 # classification over VersionDiff; picked up by the MG_CORE_MODULES glob in src/CMakeLists.txt (re-run configure)
 src/cli/studio/studio_proposals.cpp               # cmdProposalsList / cmdProposalsShow add "change" per proposal
 tests/cli/studio/reports/proposal_change_check.cpp # planted song, oracle and planted-collapse rejection
 tests/cli/studio/reports/reports.cmake            # mg_reports_program + three mg_reports_test lines (backlog.mg_3014.*)
