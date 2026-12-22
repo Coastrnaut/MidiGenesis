@@ -16,6 +16,21 @@ version, and refuses on any damage, leaving nothing behind (`test_workspace_rest
 damaged song can still show an older readable version (MG-2112). Missing: a salvage restore that builds a new song from
 the versions that still read, and a list of the versions that could not be saved.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: What makes a version "intact"? → A: Its stored content reads and decodes and its recorded content hashes match
+  (the full content check the restore already uses); any failure makes it lost, with the error code as the damage code.
+- Q: Who is the author of the kept versions? → A: The person (salvage is the person's action); each kept version's
+  reason reads "Salvaged version #N" and keeps the source version id, so nothing claims to be the original record.
+- Q: Is the salvage report stored with the new song? → A: Yes, as one event in the new song's history (kind
+  `workspace.salvaged`, ids and numbers only), written in the same step as the song is published; it is also returned.
+- Q: Is there a command-line form? → A: Not in this feature; the library call is used by the acceptance check and by the
+  studio (GUI split).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Strict restore still refuses damage (Priority: P1)
