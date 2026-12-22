@@ -29,7 +29,7 @@ description: "Task list for MG-2701 near-duplicate grouping, suppression, flag r
 
 ## Phase 4: User Story 3 - flag rates (P2)
 
-- [ ] T007 [US3] Write the MGL copies of the frozen fixture songs into `tests/r6/autonomy/similarity_repr/fixtures/copies/` (transposed +5; re-timed x3/2; shuffled 4-bar blocks, no fixed block, seed 2701, songs with fewer than two blocks left out and counted; altered every fourth top-line note +2) with `fixtures/copies/README.md` naming the transforms and seed
+- [ ] T007 [US3] Write the MGL copies of the 24 frozen R6-004 songs read by `simrepr_invariance_check` (from `${MG_FIXTURE_DIR}`) into `tests/r6/autonomy/similarity_repr/fixtures/copies/` (transposed +5; re-timed x3/2; shuffled 4-bar blocks, no fixed block, seed 2701, songs with fewer than two blocks left out and counted; altered every fourth top-line note +2) with `fixtures/copies/README.md` naming the transforms and seed
 - [ ] T008 [US3] Implement the flag-rate table (rows ordered by copy type, then representation; flagged when whole-song resemblance >= 0.8; states n and threshold) in `src/analysis/near_duplicates.cpp`
 - [ ] T009 [US3] Case ac04: 12 rows; interval transposed rate 1.0; contour retimed rate 1.0; at least one rate below 1.0; rerun byte-identical
 
