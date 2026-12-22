@@ -38,6 +38,9 @@ Autonomous run: documented reversible defaults (lead brief), not owner approvals
   (`[candidate <id>]`): candidate found and AI work (rule above) → written by a model (its label or "unknown model");
   candidate found and not AI work → the person's; candidate not found → author unknown. The piano roll shows unknown as
   "?"; the export adds a mark only for model-written versions, never for unknown ones.
+- Q: How often are the kept candidates read for old versions, and what if they cannot be read? → A: Once per reader
+  refresh (the roll's history update, one export); a candidate list that cannot be opened reads every old approval
+  without a provider as author unknown, never as the person's, and the export then adds no mark for it.
 - Q: Which tests go the person's way? → A: The studio AI panel offscreen with a mock transport (Apply, Create), the kept
   candidates panel offscreen (Apply), the MCP `chart.patch` tool, and `studio export --ai-provenance` on the command line.
 
@@ -117,6 +120,7 @@ byte-identical before and after reading.
 - A label that looks like a key is never stored; `unknown-model` is stored instead.
 - An applied candidate that is refused (stale, altered) stores nothing, as before.
 - A person's edit not yet saved is the person's, as before (unchanged).
+- The kept candidates cannot be read: old approvals without a provider are shown as author unknown.
 
 ## Requirements *(mandatory)*
 
