@@ -122,6 +122,7 @@ QString orderFinding(QWidget* surface, const QString& name, bool dialogOnly) {
 // the main window's dock-area tab bars (QMainWindowTabBar, laid out by QMainWindowLayout, at times off the window).
 // The owner's Axe.Windows run (AX-R4) sees them too; they are listed in the spec as Qt bridge exceptions.
 QStringList g_qtExceptions;
+int g_offscreen = 0;  // shown widgets with no visible region (not checked for bounds)
 bool qtOwned(QAccessibleInterface* ai, QAccessibleInterface* parentAi) {
     QObject* o = ai->object();
     if (o && o->inherits("QMainWindowTabBar")) return true;
@@ -158,6 +159,12 @@ void snapshot(QAccessibleInterface* ai, int parent, const QString& parentPath, s
         if (auto* w = qobject_cast<QWidget*>(o); w && w->parentWidget() && qobject_cast<QAbstractScrollArea*>(w->parentWidget()))
             e.clipsChildren = true;  // the viewport
         if (auto* w = qobject_cast<QWidget*>(o); w && !w->isVisible()) e.visible = false;
+        // A shown widget with nothing of it on screen (a dock the Studio 2.0 shell keeps outside the window) is
+        // offscreen for UI Automation; the bounds rules apply to on-screen elements only, as in Axe.Windows. Counted.
+        if (auto* w = qobject_cast<QWidget*>(o); w && w->isVisible() && !w->isWindow() && w->visibleRegion().isEmpty()) {
+            e.visible = false;
+            ++g_offscreen;
+        }
         // A tab bar scrolls its tabs like a scroll area; Qt does not mark a scrolled-out tab offscreen, so the bar is a
         // clipping parent (the same exemption as a scroll area's viewport).
         if (qobject_cast<QTabBar*>(o)) e.clipsChildren = true;
@@ -271,7 +278,8 @@ void TestAccessibilityGateExt::uiaBridgeRules() {
         }
     }
     qInfo("bridge rules: %zu elements checked over 2 levels and every page, %d findings; %d Qt-owned elements not checked "
-          "(table corner buttons, dock-area tab bars)", elements, int(findings.size()), int(g_qtExceptions.size()));
+          "(table corner buttons, dock-area tab bars); %d offscreen widgets not checked for bounds", elements, int(findings.size()),
+          int(g_qtExceptions.size()), g_offscreen);
     QVERIFY2(findings.isEmpty(), qPrintable(findings.mid(0, 60).join('\n')));
     QVERIFY(elements > 200);
 }

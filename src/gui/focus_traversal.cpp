@@ -212,11 +212,19 @@ bool FocusNavigator::focusRegion(int delta) {
         if (regs[i].id == cur) idx = i;
     const int to = idx < 0 ? (delta > 0 ? 0 : n - 1) : ((idx + delta) % n + n) % n;
     const QList<QWidget*> seq = tabSequence();
-    for (QWidget* c : seq)
-        if (inRoot(regs[to].root, c)) {
-            c->setFocus(delta > 0 ? Qt::TabFocusReason : Qt::BacktabFocusReason);
-            return true;
-        }
+    // MG-2787: a panel's help header comes first in Tab order; F6 still lands on the panel's own first control (the
+    // header stays one Shift+Tab away), and on the header only when the panel has no other control.
+    auto inHeader = [](QWidget* c) {
+        for (QWidget* p = c; p; p = p->parentWidget())
+            if (p->objectName() == QLatin1String("panelHelpHeader")) return true;
+        return false;
+    };
+    for (const bool skipHeader : {true, false})
+        for (QWidget* c : seq)
+            if (inRoot(regs[to].root, c) && !(skipHeader && inHeader(c))) {
+                c->setFocus(delta > 0 ? Qt::TabFocusReason : Qt::BacktabFocusReason);
+                return true;
+            }
     regs[to].root->setFocus(Qt::OtherFocusReason);
     return true;
 }

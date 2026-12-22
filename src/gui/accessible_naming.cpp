@@ -172,7 +172,10 @@ QList<NamingDefect> namingDefects(QWidget* root) {
         if (auto* l = qobject_cast<QLabel*>(w)) {
             const QString text = plainText(l->text());
             const QString explicitName = l->accessibleName().simplified();
-            if (!text.isEmpty() && !explicitName.isEmpty() && !explicitName.contains(text, Qt::CaseInsensitive))
+            // MG-2787: a label over 512 characters keeps a short name with its full text as the description
+            // (capLabelName); the text is not hidden, it is read as the description.
+            const bool cappedLong = l->property("mgCappedName").toBool() && plainText(l->accessibleDescription()) == text;
+            if (!text.isEmpty() && !explicitName.isEmpty() && !explicitName.contains(text, Qt::CaseInsensitive) && !cappedLong)
                 out.append({QStringLiteral("label.hidden"), pathOf(l), explicitName,
                             QStringLiteral("the fixed name hides the label text '%1'").arg(text.left(60))});
             continue;

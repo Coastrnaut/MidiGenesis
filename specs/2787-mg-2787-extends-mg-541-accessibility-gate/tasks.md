@@ -22,27 +22,27 @@
 
 **Independent test**: backlog.r8_514.ac02, backlog.r8_514.ac02_planted.
 
-- [ ] T005 [US2] Add tests/gui/test_accessibility_gate_ext.cpp slots panelReadingOrder (every dock of the Studio 2.0 shell, each raised after each workspace page is shown; Tab cycle inside the panel; readingOrderUpMoves > 1 is a finding; 0 findings; panel count printed) and panelReadingOrderPlanted (a planted panel with a zig-zag Tab order is reported; the dialog-only passed rule misses it)
-- [ ] T006 [US2] Fix every panel the scan reports (Tab order in the panel's source under src/gui/), named in this task when found
+- [X] T005 [US2] Add tests/gui/test_accessibility_gate_ext.cpp slots panelReadingOrder (every dock of the Studio 2.0 shell, each raised after each workspace page is shown; Tab cycle inside the panel; readingOrderUpMoves > 1 is a finding; 0 findings; panel count printed) and panelReadingOrderPlanted (a planted panel with a zig-zag Tab order is reported; the dialog-only passed rule misses it)
+- [X] T006 [US2] Fix every panel the scan reports (Tab order in the panel's source under src/gui/), named in this task when found. Found: dockTracks (pages 1, 2), dockEnergyCurve, trackMixerDock (help button after the content, 2 upward moves). Fixed once for all panels in src/gui/panel_help.cpp/.h (PanelScrollArea::scheduleReadingOrder reorders the Tab stops top down when they move upward more than once, header first; rerun for controls added later from src/gui/focus_traversal.cpp Polish); F6 still lands on the panel's first own control (focus_traversal.cpp focusRegion skips the help header)
 
 ## Phase 5: User Story 3 - bridge rules (P2)
 
 **Independent test**: backlog.r8_514.ac03, backlog.r8_514.ac03_planted.
 
-- [ ] T007 [US3] Add slots uiaBridgeRules (snapshot of the QAccessible tree of the Studio 2.0 window per workspace page: role, name, description, visibility, rect, parent, viewport clipping; 0 uiaRuleFindings; element count printed) and uiaBridgeRulesPlanted (planted widgets per rule reported; the passed state with no bridge rules misses them) in tests/gui/test_accessibility_gate_ext.cpp
-- [ ] T008 [US3] Fix every element the scan reports (names, descriptions, geometry in src/gui/), named in this task when found
+- [X] T007 [US3] Add slots uiaBridgeRules (snapshot of the QAccessible tree of the Studio 2.0 window per workspace page: role, name, description, visibility, rect, parent, viewport clipping; 0 uiaRuleFindings; element count printed) and uiaBridgeRulesPlanted (planted widgets per rule reported; the passed state with no bridge rules misses them) in tests/gui/test_accessibility_gate_ext.cpp
+- [X] T008 [US3] Fix every element the scan reports (names, descriptions, geometry in src/gui/), named in this task when found. Found and fixed: names over 512 characters on studioCost (src/gui/provider_studio.cpp), qualityPlaying (src/gui/panels.cpp) and the wbTools description cells (src/gui/composer_workbench.cpp), via capLabelName in src/gui/accessible_naming.cpp/.h (label.hidden accepts a capped long label). Not product faults: Qt-owned table corner buttons and dock-area tab bars (counted, listed as Qt bridge exceptions); scrolled-out tabs (tab bars are clipping parents); floating docks (own windows); shown widgets with no visible region (offscreen)
 
 ## Phase 6: User Story 4 - refused prompt recovery (P2)
 
 **Independent test**: backlog.r8_514.ac04, backlog.r8_514.ac04_planted.
 
-- [ ] T009 [US4] Add slots promptRecovery (Compose page description with text; refusals with two different texts; text unchanged, focus in the description, Tab goes to the control that followed it) and promptRecoveryPlanted (a recovery that clears the text or drops focus fails the same oracle) in tests/gui/test_accessibility_gate_ext.cpp
-- [ ] T010 [US4] Fix the Compose page refusal path in src/gui/simple_compose_page.cpp if the scan finds focus or text lost
+- [X] T009 [US4] Add slots promptRecovery (Compose page description with text; refusals with two different texts; text unchanged, focus in the description, Tab goes to the control that followed it) and promptRecoveryPlanted (a recovery that clears the text or drops focus fails the same oracle) in tests/gui/test_accessibility_gate_ext.cpp
+- [X] T010 [US4] Fix the Compose page refusal path in src/gui/simple_compose_page.cpp if the scan finds focus or text lost. Found: focus stayed on the Brief button after brief.no_song; fixed: the description gets the focus back after the brief.no_song and ai.verb.no_song refusals
 
 ## Phase 7: Polish
 
-- [ ] T011 Register backlog.r8_514.ac02..ac04 and _planted in tests/qt/CMakeLists.txt (offscreen, TIMEOUT 600); add dropped-list rows for the core tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv
-- [ ] T012 Reconfigure, build mg_core_tests and mg_studio_tests through the token, run `^backlog\.r8_514\.`, test_accessibility_gate, test_round4_accessibility_gate, test_accessible_naming and governance interface_index, r6_test_honesty, gate_core_step_dropped_list; name any golden changed
+- [X] T011 Register backlog.r8_514.ac02..ac04 and _planted in tests/qt/CMakeLists.txt (offscreen, TIMEOUT 600); add dropped-list rows for the core tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [X] T012 Reconfigure, build mg_core_tests and mg_studio_tests through the token, run `^backlog\.r8_514\.`, test_accessibility_gate, test_round4_accessibility_gate, test_accessible_naming and governance interface_index, r6_test_honesty, gate_core_step_dropped_list; name any golden changed
 
 ## Dependencies
 

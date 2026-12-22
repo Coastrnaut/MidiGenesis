@@ -40,6 +40,11 @@ Autonomous run (group agent rules): documented reversible defaults, not owner ap
 - Q: Which parents count as clipping for "bounds outside the parent"? → A: scroll areas and their viewports, and tab bars
   (they scroll their tabs, and Qt does not mark a scrolled-out tab offscreen); a floating dock is a window of its own and
   is not compared with the main window.
+- Q: Which elements are on screen for the bounds rules? → A: elements Qt reports visible and not offscreen, whose
+  widget (when there is one) has a visible part on screen; a shown widget with nothing on screen counts as offscreen,
+  as Axe.Windows skips offscreen elements. The scan prints how many it skipped.
+- Q: Does F6 land on the panel help button now that it comes first in Tab order? → A: no; F6 lands on the panel's own
+  first control (MG-528 journeys unchanged) and the help button is one Shift+Tab away.
 - Q: What about elements Qt's bridge adds itself (no product widget behind them)? → A: two kinds are Qt-owned and
   cannot be changed without Qt's private API: a table view's corner button (a Pane with no object, 0x0 while the
   vertical header is hidden) and the main window's dock-area tab bars. They are counted and printed by the scan, not
