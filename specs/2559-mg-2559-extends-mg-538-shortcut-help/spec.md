@@ -53,7 +53,7 @@ A keyboard user is editing the bass in the roll. The AI connection failed, so th
 ### Functional Requirements
 
 - **FR-001**: When a retry of the AI connection was started while keyboard focus was on Retry, and the person had come to Retry from an editor of the studio window (Clarifications Q3), focus MUST return to that editor as soon as Retry hides (Clarifications Q1).
-- **FR-002**: When the check ends (or at once when no check runs, Clarifications Q2) and focus is still in that editor, the studio window MUST show "Back to editing: <context>" in its status line and announce it politely, where <context> is the roll's mode text for the roll and the editor's accessible name for other editors.
+- **FR-002**: When the check ends (or at once when no check runs, Clarifications Q2) and focus is still in that editor, the studio window MUST show "Back to editing: <context>" in its status line and announce it politely, where <context> is the roll's mode text for the roll and the editor's accessible name for other editors. The line stays for 10 seconds unless a newer status message replaces it; it never replaces a newer message.
 - **FR-003**: Focus MUST never be left on the hidden Retry control; when there is no editor to return to (Edge Cases), the existing focus rule of the window applies.
 - **FR-004**: The return MUST not change the song, its revision, the active track, the roll's note cursor or the selection.
 - **FR-005**: No provider behaviour changes: the same provider is checked, nothing is resent, there is no switch to another provider and no new consent; in tests the check is scripted (mock) and contacts nothing, and mocks never count as real models.
