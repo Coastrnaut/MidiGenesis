@@ -25,6 +25,30 @@ names the ledger tool (mg_ledger) as the planted place; the fenced ledger is the
 feature ledger (`.autonomy/ledger.json`), so the planted fault is put in the fence step of this feature (noted in the
 report).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: What does recording read for one attempt? → A: The attempt's own paid-client output folder (its `result.json` and
+  wire log, read only), the cell file the driver ran, and the exit code the driver saw (given as an option, since the
+  client's exit code is not stored in its folder). Tokens are the wire log's input plus output tokens over its result
+  lines.
+- Q: How is a spend refusal told apart from other failures? → A: A sent request that failed with an HTTP 400, 402 or
+  403 whose recorded (bounded, redacted) failure message contains "credit balance", "usage limit", "spend limit",
+  "spending limit" or "usage_limit" (the phrases the factory already stops on). A 429 is always `rate_limit`. The
+  client's own local cap refusals (codes starting `budget.` or `keyring.`) are `failed` with the note `local_cap`, never
+  a key switch: the lane's own cap is not an account balance.
+- Q: Where do a lane's approved keys and its ledger come from? → A: A lane key map file written by the operator (lane
+  name, key labels in order, ledger label); the fences are kept in one append-only fence file beside it. A key label
+  appears in at most one lane's map.
+- Q: When is a key "live" in a key-ring ledger? → A: When the ledger (read as plain data, never changed) lists the label
+  with `removed` false; a removed key is fenced off in that ledger.
+- Q: What are the exit codes? → A: 0 done, 5 the lane must stop (zero-token streak reached, no next key), 7 refused with
+  nothing written (existing attempt, rate-limit switch, fenced key, two writers, damaged record), 3 unreadable, 2 usage.
+
 ## Background
 
 Paid lanes run songs as cells: one cell is one row of a lane's plan (row, brief, seed, settings, order). The owner's
@@ -199,7 +223,8 @@ attempt is recorded ok; the attempt-1 record is unchanged at the end.
   `mock`), and MUST refuse to record an attempt that already has a record (no overwrite).
 - **FR-002**: The outcome class MUST be one of `ok`, `failed`, `spend_refusal`, `rate_limit`, `uncertain`, taken from the
   attempt's exit code and its request records; a spend refusal is a provider refusal whose message names a usage, credit
-  or spending limit, never a 429.
+  or spending limit on an HTTP 400, 402 or 403, never a 429 and never the client's own local cap refusal (`failed`,
+  note `local_cap`).
 - **FR-003**: `wrong_model` MUST be true when any answered request names a model other than the lane's pinned model.
 - **FR-004**: Each recorded outcome MUST also be appended to the stage's existing append-only attempt ledger with the
   matching status.
