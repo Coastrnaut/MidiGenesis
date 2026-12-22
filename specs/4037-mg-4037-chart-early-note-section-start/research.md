@@ -29,3 +29,11 @@
 - F1: the early note counted into the previous section (bar lookup by sounding time into the previous section's table).
 - F2: every outside note accepted as bar 1 (the own-late test removed).
 - F3: the first-section remark left out.
+
+Results (2026-12-22, slot 6, build of 3082541495): F1 failed `later` (section rows 3/3 against 2/4, one-note rows) and
+`first` (remark, section count); F2 failed `outside` (both layer cases accepted); F3 failed `first` (no remark). Each was
+reverted with git checkout and the clean build passed chart.early_note again.
+
+Lost songs (read only, outputs kept outside the repository): the three finished funk songs Music named (2066, 1012 and
+508) were refused by the binary of 9a930de72b and build with this change; the two whose first section opens with a
+pushed note give the `chart.note.early_start` remark.
