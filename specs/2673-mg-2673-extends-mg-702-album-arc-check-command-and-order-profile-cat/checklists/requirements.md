@@ -32,4 +32,4 @@
 ## Notes
 
 - Product-facing names (the CLI command, its flag, CTest names) are not implementation details (CLAUDE.md rule).
-- The internal function `arcBaselineToJson` named in Assumptions is moved to the plan's wording at plan time.
+- No internal function or class names appear in the spec.

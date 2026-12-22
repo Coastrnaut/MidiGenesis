@@ -144,4 +144,4 @@ catalogue check are each asserted by a named test.
 - AC-3's three assertions already exist in `cli.r6_studio_album_arc` and `governance.r6_order_profiles_frozen`; this
   feature asserts them again in its own test next to the recorded rerun and names the existing tests.
 - The tests reuse the MG-702 fixtures in `tests/r6/album_arc/fixtures/`; none is changed.
-- The core arc report (`arcBaselineToJson`) stays as it is; the suggestion is added only by the CLI when asked for.
+- The core arc report (the MG-695 arc baseline JSON) stays as it is; the suggestion is added only by the CLI when asked for.
