@@ -10,6 +10,27 @@
 under owner decisions 311 and 323 (group R7-G061, evaluation). AC-1: judge the cadence on the combined ensemble voicing
 @ diagnose output. AC-2: preview a cadence change against the section harmony @ candidate preview.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which sections does a revision touch? → A: Every section whose `harmony` names the revised harmony, in song
+  order, each listed once; sections with another or no harmony are not listed.
+- Q: Where is the planned cadence read? → A: From the chord track of the project score (before) and of the candidate
+  score (after): the roman numerals of the last two chord events starting inside the section, classified with the
+  MG-188 cadence rule (the one `harmony.cadence` reports as `formed`); fewer than two chords gives "none". With a goal
+  `AT bar`, the last two chord events up to the end of that bar of the section.
+- Q: Where is the ensemble cadence read? → A: The MG-1985 section-cadence reading (key in force) on the project score
+  (before) and the candidate score (after); its subtype is mapped for `agrees`: PAC and IAC = authentic, HC = half,
+  PC = plagal, DC = deceptive, none = none; unknown never agrees.
+- Q: Does preview still validate the revision? → A: Yes: lock refusals and the transaction run as without preview; the
+  transaction's result is kept in memory only and no candidate is stored.
+- Q: When does the "notes unchanged" note appear? → A: When the candidate score's notes are identical to the project
+  score's notes (only chord events changed); the note is a string in the row, `notes_changed` false.
+
 ## Background
 
 MG-188's harmony tools plan and revise harmony as roman numerals and chord symbols. `harmony.cadence` reports the cadence
@@ -77,8 +98,8 @@ gives `goal` authentic, `planned.after` deceptive, `goal_met.after` false.
 ### Functional Requirements
 
 - **FR-001**: `harmony.apply` MUST add a `cadence` list: per touched section its name, last bar, `planned`
-  {before, after} (the cadence spelled by the plan's last two chords), `ensemble` {before, after, reason} (the MG-1985
-  section-cadence reading on all pitched parts together) and `agrees` {before, after}.
+  {before, after} (the cadence spelled by the roman numerals of the section's last two chord events), `ensemble` {before, after, reason} (the MG-1985
+  section-cadence reading on all pitched parts together) and `agrees` {before, after} and .
 - **FR-002**: The list MUST add `goal` (declared cadence type or null) and `goal_met` {before, after} (null without a goal).
 - **FR-003**: `harmony.apply` MUST accept `preview` (default false); with it no candidate is created and the result
   carries the `cadence` list and the revision's validity only.
