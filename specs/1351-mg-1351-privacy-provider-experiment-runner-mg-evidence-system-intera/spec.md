@@ -134,7 +134,9 @@ exhausted, the request was dispatched no earlier than the stated refill time.
 - Records from two providers in one sequence: refused (one decision is for one provider).
 - A clock value that is not a valid UTC time, or a refill time more than 24 hours after now: refused (no wait longer
   than a day is ever advised).
-- Mock records are labelled mock in every answer and never counted as a real provider's evidence.
+- Mock records never count as a real provider's evidence. A wire log does not say whether its run was a mock run, so
+  the operator declares it with an option; every answer carries the label as declared (`mock`, `real` or `unknown`
+  when not given), never as read.
 - The decision never pauses, switches, resends or contacts anything itself; it only answers. What the driver does with
   "outage" (pause the lane and announce it) is the driver's existing rule.
 
@@ -194,7 +196,7 @@ exhausted, the request was dispatched no earlier than the stated refill time.
 ## Assumptions
 
 - Proposed split (new id needed): the paid-run client and the provider adapter record the provider's rate-limit values
-  (remaining requests, remaining tokens, refill time) on each answer and the driver calls the pacing decision before
+  on each answer as `ratelimit_requests_remaining`, `ratelimit_tokens_remaining` and `ratelimit_reset_utc` and the driver calls the pacing decision before
   each dispatch. That changes the paid client and the provider layer, so it is not planned here; this feature defines
   the values' names so the split can write them.
 - The status feed format is the evidence tool's own small file shape, filled by the operator from the provider's status

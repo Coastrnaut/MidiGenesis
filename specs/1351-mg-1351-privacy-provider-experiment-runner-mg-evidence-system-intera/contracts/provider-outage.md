@@ -12,7 +12,7 @@ decision (exit 0, outage or not).
 Text:
 
 ```text
-provider-outage: outage reason=consecutive_failures consecutive=3 provider=claude mock=declared
+provider-outage: outage reason=consecutive_failures consecutive=3 provider=claude mock=unknown
 provider-outage: outage reason=status_incident incident=inc-1 consecutive=1 provider=claude
 provider-outage: no_outage consecutive=1 notes=inc-2(unconfirmed) provider=claude
 ```
