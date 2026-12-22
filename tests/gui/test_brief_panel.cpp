@@ -178,7 +178,7 @@ private slots:
         {
             BriefPanel panel(&doc);
             QTest::keyClicks(child<QPlainTextEdit>(panel, "briefPrompt"), "jazz in C sharp minor");
-            QVERIFY(panel.brief().reading == 2);
+            QVERIFY(panel.brief().reading == 3);
         }
         {
             BriefPanel panel(&doc);
@@ -193,9 +193,9 @@ private slots:
         auto* prompt = child<QPlainTextEdit>(panel, "briefPrompt");
         prompt->moveCursor(QTextCursor::End);
         QTest::keyClicks(prompt, " and an outro");
-        QVERIFY(panel.brief().reading == 2);  // changed: read as a new request
+        QVERIFY(panel.brief().reading == 3);  // changed: read as a new request
         composer::SongBrief marked = stored;
-        marked.reading = 2;
+        marked.reading = 2;  // the mark of MG-3948 stays as it was stored
         panel.setBrief(marked);
         QVERIFY(panel.brief().reading == 2);  // a marked brief keeps its mark
     }

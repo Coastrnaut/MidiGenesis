@@ -4300,12 +4300,21 @@ the options above win over it. What to expect:
   with `--json`). Mood words are among them: the offline composer writes no other notes for them.
 - Instrument, mood, creativity and complexity words count as whole words: "C sharp minor" no longer asks for an arpeggio
   ("arp"). A plural counts ("guitars"), and so do bassline, subbass, synthbass, basses, arpeggiated, arpeggiator, drumbeat,
-  drumkit, drummer, drumming and guitarist. A typed `--brief TEXT` is always read this way. A brief file is read the way
-  it was stored: without the field `"reading": 2` words inside other words still count, and when that changes the song a
-  note says so ("note: this brief file has no "reading" field, so words inside other words count, as when it was stored:
-  "arp" in "sharp"; add "reading": 2 to read whole words"; `reading_note` with `--json`). The studio writes the field
-  only when it reads a new or changed text differently. Any other value of `reading` is refused
-  (`composer.brief.reading`).
+  drumkit, drummer, drumming and guitarist.
+- A note value is no metre: "techno with 1/16 hats" stays in 4/4. A fraction counts as a note value when a note word
+  follows it, directly, after a hyphen or after one describing word, and its upper number is 1 or the word is "note(s)"
+  ("3/16 notes"); "a 6/8 arp" is a metre. Note words: note, hat, hihat, hi-hat, bass line, bassline, arp, arpeggio, roll,
+  triplet, each also with "s". Describing words: straight, swung, dotted, closed, open, steady, running, fast, soft,
+  synth, bass. The metre is the first other fraction of 1 to 32 beats over 2, 4, 8 or 16; "waltz" gives 3/4 when none is
+  stated. A fraction outside 1 to 32 beats gives no metre: `generate` prints "metre 0/4 in the text is not used: a metre
+  has 1 to 32 beats" and `compose` lists it among the words with no effect. The studio's brief reads the metre by the
+  same rule.
+- A typed `--brief TEXT` is always read this way. A brief file is read the way it was stored: without the field
+  `"reading"` words inside other words still count and every fraction is a metre, and when that changes the song a note
+  says so ("note: this brief file has no "reading" field, so it is read as when it was stored: "arp" counts inside
+  "sharp"; add "reading": 3 to read it as a new request"; `reading_note` with `--json`). `"reading": 2` reads whole words
+  with the earlier metre rule, `"reading": 3` both rules. The studio writes the field only when it reads a new or changed
+  text differently. Any other value of `reading` is refused (`composer.brief.reading`).
 
 Without `--title` the song is named after the brief, else after its preset. `compose`
 needs an existing workspace: create it first (on a folder without a workspace it stops with `ws.service.no_workspace` and

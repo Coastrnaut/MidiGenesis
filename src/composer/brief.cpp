@@ -107,7 +107,10 @@ ai::RequestReading briefReading(const SongBrief& b) {
 }
 
 void markNewBrief(SongBrief& b) {
-    if (ai::requestReadingsDiffer(b.prompt, briefReading(b), ai::kNewestRequestReading)) b.reading = static_cast<int>(ai::kNewestRequestReading);
+    const ai::RequestReading now = briefReading(b), newest = ai::kNewestRequestReading;
+    // MG-3952 FR-005: also when only the studio's metre reader reads the text differently
+    if (ai::requestReadingsDiffer(b.prompt, now, newest) || meterFromText(b.prompt, now) != meterFromText(b.prompt, newest))
+        b.reading = static_cast<int>(newest);
 }
 
 std::string readingNote(const SongBrief& b) {

@@ -43,7 +43,7 @@ elseif(CASE STREQUAL "brief_mark")
     file(WRITE "${WORK}/${CASE}/old.json" "{\"schema\": \"mg.composer.brief/1\", \"prompt\": \"jazz in C sharp minor\", \"instruments\": [], \"constraints\": []}")
     file(WRITE "${WORK}/${CASE}/marked.json" "{\"schema\": \"mg.composer.brief/1\", \"prompt\": \"jazz in C sharp minor\", \"instruments\": [], \"constraints\": [], \"reading\": 2}")
     file(WRITE "${WORK}/${CASE}/unknown.json" "{\"schema\": \"mg.composer.brief/1\", \"prompt\": \"jazz\", \"instruments\": [], \"constraints\": [], \"reading\": 99}")
-    set(_note "note: this brief file has no \"reading\" field, so words inside other words count, as when it was stored: \"arp\" in \"sharp\"; add \"reading\": 2 to read whole words")
+    set(_note "note: this brief file has no \"reading\" field, so it is read as when it was stored: \"arp\" counts inside \"sharp\"; add \"reading\": 3 to read it as a new request")
     foreach(_f old marked)
         execute_process(COMMAND "${WS}" compose "${WORK}/${CASE}/song" --brief "${WORK}/${CASE}/${_f}.json" --form "A:4,B:4" --rounds 0 --json
                         RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err TIMEOUT 600)

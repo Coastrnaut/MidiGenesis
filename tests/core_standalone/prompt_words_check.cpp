@@ -5,6 +5,9 @@
 //   prompt_words_check readback  US3: 30 made-up requests name the same instruments in the plan and in the read-back
 //   prompt_words_check replay    US4: an unmarked stored brief replays with the earlier reading and gets the note; a marked
 //                                brief reads whole words; an unknown mark is refused; markNewBrief keeps every other brief
+//   prompt_words_check metre     MG-3952 US1 + US2: note values are no metre; 0/4 and 33/4 give no metre and one conflict
+//   prompt_words_check metre-agree   MG-3952 US3: the studio's and the command line's reader agree on 20 made-up requests
+//   prompt_words_check metre-replay  MG-3952 US4: an unmarked or 2-marked brief keeps 1/16 as its metre and gets the note
 //   prompt_words_check planted   each planted fault (substring search restored, plurals dropped, mood as a substring, only
 //                                the planner corrected, the new reading for a stored brief) makes its check fail
 #include "mg_test_main.h"
@@ -168,8 +171,8 @@ void replay(const std::function<std::string(const composer::SongBrief&)>& replay
     auto parsed = composer::parseBrief(R"({"schema": "mg.composer.brief/1", "prompt": "jazz in C sharp minor", "instruments": [], "constraints": []})");
     check(parsed.ok() && !parsed.value().reading, "a file without the mark parses unmarked");
     const std::string note = parsed.ok() ? composer::readingNote(parsed.value()) : "";
-    check(note == "note: this brief file has no \"reading\" field, so words inside other words count, as when it was stored: \"arp\" in \"sharp\"; "
-                  "add \"reading\": 2 to read whole words",
+    check(note == "note: this brief file has no \"reading\" field, so it is read as when it was stored: \"arp\" counts inside \"sharp\"; "
+                  "add \"reading\": 3 to read it as a new request",
           "the note: '" + note + "'");
     // A marked brief reads whole words.
     auto marked = composer::parseBrief(R"({"schema": "mg.composer.brief/1", "prompt": "jazz in C sharp minor", "instruments": [], "constraints": [], "reading": 2})");
@@ -190,6 +193,7 @@ void replay(const std::function<std::string(const composer::SongBrief&)>& replay
     fresh.prompt = "jazz in C sharp minor";
     composer::markNewBrief(fresh);
     check(fresh.reading == static_cast<int>(ai::kNewestRequestReading), "a new text with 'sharp' is marked");
+    check(composer::parseBrief(R"({"schema": "mg.composer.brief/1", "prompt": "x", "reading": 3})").ok(), "the newest mark is read");
     for (const char* text : {"jazz in D minor with piano", "", "a dark waltz in 3/4, two minutes"}) {
         composer::SongBrief b;
         b.prompt = text;
@@ -199,9 +203,103 @@ void replay(const std::function<std::string(const composer::SongBrief&)>& replay
         check(composer::readingNote(b).empty(), std::string("'") + text + "' gets no note");
     }
     // The offline plan of a draft made from the brief reads the text as the brief says.
-    check(composer::planDraftFromBrief(stored).defaults.reading == 1 && composer::planDraftFromBrief(fresh).defaults.reading == 2,
+    const int newest = static_cast<int>(ai::kNewestRequestReading);
+    check(composer::planDraftFromBrief(stored).defaults.reading == 1 && composer::planDraftFromBrief(fresh).defaults.reading == newest,
           "the plan draft carries the brief's reading");
-    check(composer::toCompositionBrief(stored).reading == 1 && composer::toCompositionBrief(fresh).reading == 2, "the lead composer brief carries it");
+    check(composer::toCompositionBrief(stored).reading == 1 && composer::toCompositionBrief(fresh).reading == newest, "the lead composer brief carries it");
+}
+
+// ---------------- MG-3952: note values are no metre ----------------
+struct MeterRow { const char* text; int n, d; const char* source; };
+std::string meterOf(const ai::ConstraintSet& c) { return c.meter ? std::to_string(c.meter->first) + "/" + std::to_string(c.meter->second) : "none"; }
+
+// US1 + US2: the metre table, and the impossible metres.
+void meterTable(const Reader& read) {
+    const std::vector<MeterRow> rows = {
+        {"techno with 1/16 hats", 0, 0, ""}, {"in 6/8", 6, 8, "explicit"}, {"7/8 with 1/8 notes in the bass", 7, 8, "explicit"},
+        {"1/8 notes over a 7/8 groove", 7, 8, "explicit"}, {"1/16-note hats", 0, 0, ""}, {"1/8 bass line", 0, 0, ""},
+        {"1/16 closed hi-hats", 0, 0, ""}, {"steady 1/8 swung hats", 0, 0, ""}, {"a 6/8 arp", 6, 8, "explicit"}, {"a 3/4 roll", 3, 4, "explicit"},
+        {"3/16 notes", 0, 0, ""}, {"1/16th notes", 0, 0, ""}, {"a 50/50 mix", 0, 0, ""}, {"on 12/25/2026", 0, 0, ""}, {"1/3 louder", 0, 0, ""},
+        {"waltz with 1/8 hats", 3, 4, "inherited"}, {"in 3/4 and later 6/8", 3, 4, "explicit"}, {"Funk at 100 BPM with 1/16 hats", 0, 0, ""},
+        {"12/8 bass line blues", 12, 8, "explicit"}, {"1/16 triplets in 5/4", 5, 4, "explicit"}, {"a jig in 6 / 8", 6, 8, "explicit"},
+    };
+    for (const auto& r : rows) {
+        const auto c = read(r.text);
+        const std::string want = r.n ? std::to_string(r.n) + "/" + std::to_string(r.d) : "none";
+        check(meterOf(c) == want && c.meterSource == r.source, std::string("'") + r.text + "' metre " + meterOf(c) + " (" + c.meterSource + "), want " + want);
+    }
+    auto plan = ai::planFromConstraints(read("techno with 1/16 hats"), 1);
+    check(plan.ok() && plan.value().meterNumerator == 4 && plan.value().meterDenominator == 4, "'techno with 1/16 hats' is planned in 4/4");
+    for (const char* text : {"a song in 0/4", "a song in 33/4"}) {
+        const auto c = read(text);
+        int named = 0;
+        for (const auto& x : c.conflicts) named += x.find(std::string(text).substr(10)) != std::string::npos ? 1 : 0;
+        check(!c.meter && named == 1, std::string("'") + text + "': metre " + meterOf(c) + ", " + std::to_string(named) + " conflict(s) naming it");
+    }
+}
+
+const std::vector<std::string>& meterRequests() {
+    static const std::vector<std::string> texts = {
+        "techno with 1/16 hats", "in 6/8", "a jig", "waltz", "waltz in 4/4", "a 1/1 pulse", "in 3/32", "7/8 with 1/8 notes", "1/8 notes in 7/8",
+        "3/16 notes in 4/4", "a 6/8 arp", "1/16 closed hi-hats", "on 12/25", "a song in 0/4", "a 50/50 mix", "12/8 shuffle", "1/2 time feel",
+        "5/4 with 1/16 swung hats", "a 3/4 roll", "plain pop"};
+    return texts;
+}
+
+// US3: the studio's reader (a new brief's metre) and the command line's reader agree. `studio` gives the studio's metre.
+void readersAgree(const std::function<std::optional<composer::Meter>(const std::string&)>& studio) {
+    int n = 0;
+    for (const auto& t : meterRequests()) {
+        const auto c = ai::compileNewPrompt(t);
+        const auto m = studio(t);
+        const std::string a = meterOf(c), b = m ? std::to_string(m->numerator) + "/" + std::to_string(m->denominator) : "none";
+        check(a == b, "'" + t + "': command line " + a + ", studio " + b);
+        ++n;
+    }
+    check(n == 20, "20 made-up requests");
+}
+
+std::optional<composer::Meter> studioMeter(const std::string& t) {
+    composer::SongBrief b;
+    b.prompt = t;
+    composer::markNewBrief(b);  // what the brief panel does with a typed text
+    const auto c = composer::toCompositionBrief(b);
+    const auto pb = composer::toPlanBrief(b);
+    const auto viaPlan = composer::meterFromText(t, composer::briefReading(b));
+    check(c.meter.has_value() == viaPlan.has_value() && (!viaPlan || (pb.meterNumerator == viaPlan->numerator && pb.meterDenominator == viaPlan->denominator)),
+          "'" + t + "': the composition brief and the plan brief agree");
+    if (!c.meter) return std::nullopt;
+    return composer::Meter{c.meter->first, c.meter->second};
+}
+
+std::string meterOfRequest(const composer::SongBrief& b) {
+    auto r = composer::requestFromBrief(b, 1);
+    if (!r.ok()) return "error " + r.error().code;
+    return r.value().meter ? std::to_string(r.value().meter->numerator) + "/" + std::to_string(r.value().meter->denominator) : "none";
+}
+
+// US4: stored briefs keep their metre rule.
+void meterReplay(const std::function<std::string(const composer::SongBrief&)>& replayed) {
+    composer::SongBrief stored;
+    stored.prompt = "techno with 1/16 hats";
+    check(replayed(stored) == requestText(stored), "the unmarked brief replays as made");
+    check(meterOfRequest(stored) == "1/16", "the unmarked brief keeps 1/16, got " + meterOfRequest(stored));
+    const std::string note = composer::readingNote(stored);
+    check(note == "note: this brief file has no \"reading\" field, so it is read as when it was stored: \"1/16\" is the metre; add \"reading\": 3 to read it as a new request",
+          "the note: '" + note + "'");
+    composer::SongBrief two = stored;
+    two.reading = 2;
+    check(meterOfRequest(two) == "1/16" && composer::readingNote(two).empty(), "a brief marked 2 keeps the metre rule it was stored with");
+    composer::SongBrief three = stored;
+    three.reading = 3;
+    check(meterOfRequest(three) == "none", "a brief marked 3 has no metre from 1/16");
+    composer::SongBrief fresh = stored;
+    composer::markNewBrief(fresh);
+    check(fresh.reading == 3, "a new text with 1/16 is marked 3");
+    composer::SongBrief studioOnly;
+    studioOnly.prompt = "in 3/32";  // only the studio's earlier reader took it
+    composer::markNewBrief(studioOnly);
+    check(studioOnly.reading == 3, "a text that only the studio's earlier reader reads differently is marked");
 }
 
 // A planted reader: whole words as the new reading, but without plurals or joined forms.
@@ -246,8 +344,23 @@ int runPlanted() {
              });
          }},
     };
+    const Reader everyFraction = [](const std::string& t) {  // the earlier pattern: every fraction counts, zero accepted
+        return ai::compilePrompt(t, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, ai::RequestReading::WholeWords);
+    };
+    std::vector<Plant> all = plants;
+    all.push_back({"every fraction counts, zero accepted (MG-3952 US1, US2)", [&] { meterTable(everyFraction); }});
+    all.push_back({"only one reader corrected (MG-3952 US3)", [&] {
+                       readersAgree([](const std::string& t) { return composer::meterFromText(t); });
+                   }});
+    all.push_back({"the new reading for a stored brief (MG-3952 US4)", [&] {
+                       meterReplay([](const composer::SongBrief& b) {
+                           composer::SongBrief newer = b;
+                           newer.reading = static_cast<int>(ai::kNewestRequestReading);
+                           return requestText(newer);
+                       });
+                   }});
     int missed = 0;
-    for (const auto& p : plants) {
+    for (const auto& p : all) {
         failures = 0;
         quiet = true;
         p.run();
@@ -289,6 +402,12 @@ MG_TEST_MAIN_ARGS(prompt_words_check, int argc, char** argv) {
         check(std::find(unused.begin(), unused.end(), "harpsichord") != unused.end(), "'harpsichord' is listed as unused");
     } else if (mode == "replay") {
         replay(requestText);
+    } else if (mode == "metre") {
+        meterTable(newest);
+    } else if (mode == "metre-agree") {
+        readersAgree(studioMeter);
+    } else if (mode == "metre-replay") {
+        meterReplay(requestText);
     } else if (mode == "planted") {
         runPlanted();
     } else {
