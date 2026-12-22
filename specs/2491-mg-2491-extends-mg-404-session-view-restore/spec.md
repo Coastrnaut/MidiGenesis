@@ -15,7 +15,7 @@
 Decided with documented defaults under the standing rule for autonomous work (no owner question).
 
 - Q: Is there a cap on how many selected notes a view stores? → A: Yes, 256 (the same cap as hidden tracks, kViewSessionMaxTracks); more is refused with shell.view.too_large, and the 4096-byte limit still applies (FR-001, Edge Cases).
-- Q: What content size does the scroll clamp use? → A: The song length in ticks and the track count, given by the caller with the viewport size in pixels; the largest valid scroll is content extent minus viewport extent, never below 0 (FR-005).
+- Q: What content size does the scroll clamp use? → A: The song length in ticks and the number of rows the roll shows, given by the caller with the viewport size in pixels (content width = ticks x zoom, content height = rows x row height); the largest valid scroll is content extent minus viewport extent, never below 0 (FR-005).
 - Q: Does a damaged saved view stop the song from opening? → A: No: the song opens with the fit-song layout and the existing "could not be read" message; nothing is written (FR-003, FR-004).
 
 ## User Scenarios & Testing *(mandatory)*
