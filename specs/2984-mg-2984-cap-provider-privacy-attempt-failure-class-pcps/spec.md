@@ -10,6 +10,19 @@
 (attempt) is classified with the served model, the runtime and the visible byte count; oracle: pass when this holds; a planted
 run where it does not must be rejected by the test. Source pending_amend CX011-0008."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Where does the attempt class appear in this id? → A: As a Qt-free record built from one response next to the provider
+  contract; wiring it into a run record, CLI output or screen is a later id, so no existing output changes.
+- Q: Does a response that stopped at the output limit but carries tool calls count as answered? → A: No, it is `truncated`;
+  the output-limit stop is decided before "answered" (FR-001 order), and the tool call count is still recorded.
+- Q: Does the record carry its own schema id? → A: No; it is an in-memory record serialised as a plain object with the fields of
+  FR-001..FR-006, so no new interface name is added until a later id writes it to a file.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every attempt says what kind of answer came back, from which model and runtime (Priority: P1)
@@ -57,6 +70,7 @@ real model's answer.
 ### Edge Cases
 
 - Hidden reasoning or thinking blocks are never read, counted or copied; only the visible answer text is counted.
+- A response cut at the output limit is `truncated` even when it has tool calls.
 - Tool calls count as an answer: a response with tool calls and no text is `answered` with visible byte count 0 and the
   number of tool calls.
 - Non-ASCII text is counted in bytes of its UTF-8 form, not characters.
