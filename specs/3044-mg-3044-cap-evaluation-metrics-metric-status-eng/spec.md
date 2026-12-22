@@ -5,6 +5,19 @@
 **Status**: Draft
 **Input**: MG-3044, capability evaluation-metrics, metric.status. AC-1: no-match, missing and invalid are shown as separate states; a planted run where they are merged must be rejected.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: When is a name "no match" rather than "invalid"? → A: No match when no track of the song has exactly that name (a `#N` value is never no match); invalid when one or more tracks have it but the pick fails (two tracks share it, or the one track is empty, drums or percussion), and for every `#N` that fails (past the last track, empty, drums or percussion).
+- Q: Where do the counts go in the summary? → A: One object `lead_states` with `mapped`, `missing`, `no_match`, `invalid` and `not_looked_up`, present only when a lead map was given.
+- Q: Does a song in the "missing" state change its row? → A: No; it is scored with the default melody line as today and its lead column stays empty; only the summary count shows it.
+- Q: Does the reason text after the state change? → A: No; the existing reason follows the state word unchanged, so "error: melody-track: " stays the prefix.
+- Q: Does the result schema in the studio command catalogue change? → A: Yes, `lead_states` is added there as an optional object, so the catalogue's check of the summary still passes.
+
 ## Background
 
 The ledger text is short. This spec takes its smallest testable reading. The all-metrics batch table (MG-3703) scores a list of songs and can take a lead map that names each song's lead line (a track name, or `#N` for the N-th track). Today three different situations are hard to tell apart: a song with no line in the lead map is scored with the default melody line and nothing says so; a name that matches no track of the song and a name or number that points at an empty, drum, ambiguous or out-of-range track give the same message. This feature gives every listed song one lead-lookup state, shows the state in the failed rows' status, and counts the states in the run summary. Metric values, the table's columns and every scored row stay byte-identical; the range profiles that read the table read only scored rows.
@@ -39,9 +52,9 @@ A person runs the batch over five songs with a lead map and sees, in the summary
 
 ### Functional Requirements
 
-- **FR-001**: With a lead map, every listed song MUST get exactly one lead-lookup state: "mapped" (the line names one sounding pitched track), "missing" (the song has no map line), "no_match" (the name matches no track, or the text is not a name of the song) or "invalid" (the name or number points at a track that is empty, drums or percussion, at two tracks, or past the last track).
-- **FR-002**: A failed row MUST show its state in its status as "error: melody-track: no_match: <reason>" or "error: melody-track: invalid: <reason>"; scored rows (mapped and missing) do not change in any byte.
-- **FR-003**: With a lead map, the run summary MUST count each of the four states and the songs not looked up (read or parse errors); without a lead map the summary does not change.
+- **FR-001**: With a lead map, every listed song MUST get exactly one lead-lookup state: "mapped" (the line names one sounding pitched track), "missing" (the song has no map line), "no_match" (no track of the song has exactly that name; a `#N` value is never no_match) or "invalid" (a name that two or more tracks share, or that names an empty, drums or percussion track; a `#N` past the last track or naming such a track).
+- **FR-002**: A failed row MUST show its state in its status as "error: melody-track: no_match: <reason>" or "error: melody-track: invalid: <reason>", with today's reason text unchanged; scored rows (mapped and missing) do not change in any byte.
+- **FR-003**: With a lead map, the run summary MUST carry `lead_states` with the counts `mapped`, `missing`, `no_match`, `invalid` and `not_looked_up` (read or parse errors); without a lead map the summary does not change. The command catalogue's result schema lists `lead_states` as optional.
 - **FR-004**: Metric values, the table's columns and their order MUST not change.
 - **FR-005**: The feature's test MUST reject two planted wrong reports: C's state shown as "invalid" (no match merged into invalid), and the summary with B counted as mapped (missing merged into mapped).
 
