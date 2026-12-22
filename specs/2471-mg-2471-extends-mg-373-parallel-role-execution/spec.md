@@ -21,6 +21,16 @@ concurrent edits from GUI, CLI, MCP and agents" (test `backlog.r8_198.ac01`).
   each surface, the transaction unit, the serialization rule, which branches the surface may write, and what happens to
   a stale edit; plus the batch rule of a parallel batch.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing instruction, not owner approvals.
+
+- Q: On which branch do the concurrent edits collide, given that agents may not write the main branch? → A: On one draft branch. The person (`gui`, `cli`) and agent (`mcp`) edits are prepared against the same head of one draft branch; the main-branch refusal for agents is checked separately.
+- Q: Does a parallel batch (`agent_batch`) ever write an existing branch head? → A: No. Its single writer stores each result and the merged draft on new draft branches started from its base; its collision rule is the moved-base check: when the head of its base branch moved while it ran (for example a `gui` edit on main), no merged draft is written and every accepted result is kept as a candidate.
+- Q: What does the `mcp` surface write as? → A: An agent actor `agent:<role>` committing an agent patch on a draft branch, the route the musical tools use for staged proposals.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Edits from several places at once never mix or get lost silently (Priority: P1)
@@ -33,14 +43,14 @@ back. Each author can prepare the edit again against the new head.
 
 **Why this priority**: this is AC-1; concurrent edits that silently overwrite or mix would lose musical work.
 
-**Independent Test**: four editors, one per surface, over one store, all prepared against the same base token and
-started at the same moment from separate threads.
+**Independent Test**: one editor per surface over one store; the `gui`, `cli` and `mcp` editors prepared against the same
+draft head and started at the same moment from separate threads; a parallel batch whose base is moved by a `gui` edit.
 
 **Acceptance Scenarios**:
 
-1. **Given** four edits from `gui`, `cli`, `mcp` and `agent_batch` prepared against the same base on the same branch,
-   **When** they are written concurrently, **Then** exactly one is stored and every other is refused as stale, and the
-   number of stored versions grows by exactly one.
+1. **Given** three edits from `gui`, `cli` and `mcp` prepared against the same head of one draft branch, **When** they
+   are written concurrently, **Then** exactly one is stored and the other two are refused as stale, and the number of
+   stored versions grows by exactly one.
 2. **Given** a refused edit, **When** its author prepares it again against the new head, **Then** it is stored.
 3. **Given** an ordered sequence of two edits submitted together, **When** the second fails a check, **Then** neither is
    stored (the sequence is one transaction unit).
@@ -94,8 +104,9 @@ observed outcome.
 - **FR-003**: The statement MUST state the batch rule: workers read one immutable snapshot, one writer records results in
   plan order, a moved head gives no merged draft (`base_moved`) and every accepted result is kept as a candidate.
 - **FR-004**: The statement MUST be deterministic: the same build gives the same bytes.
-- **FR-005**: Edits from all four surfaces prepared against the same base on one branch MUST serialize so that exactly
-  one is stored; the others MUST be refused with `ws.service.stale` and store nothing.
+- **FR-005**: Edits from the `gui`, `cli` and `mcp` surfaces prepared against the same head of one draft branch MUST
+  serialize so that exactly one is stored; the others MUST be refused with `ws.service.stale` and store nothing. The
+  `agent_batch` surface writes only new draft branches and follows FR-009.
 - **FR-006**: A refused edit MUST NOT be retried or rebased by the product; prepared again against the new head it MUST
   be stored.
 - **FR-007**: An ordered sequence submitted together MUST be stored completely or not at all.
@@ -117,8 +128,8 @@ observed outcome.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In 20 concurrent repetitions of the four-surface scenario, every repetition stores exactly one version and
-  refuses exactly three edits as stale.
+- **SC-001**: In 20 concurrent repetitions of the three-surface scenario, every repetition stores exactly one version and
+  refuses exactly two edits as stale.
 - **SC-002**: Every claim in the statement is matched by an observed outcome in the check (100%).
 - **SC-003**: All four planted faults are caught (4 of 4).
 - **SC-004**: The MG-373 parallel batch check passes unchanged.
