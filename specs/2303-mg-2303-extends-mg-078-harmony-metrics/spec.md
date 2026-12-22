@@ -142,6 +142,8 @@ share of comparable bars that agree and the bars that disagree.
   `harmony.harmonic_rhythm_regularity` (or any registry metric) read played changes is out of scope and **needs a
   research or owner ruling**; only the report is planned.
 - **FR-006**: The report is offline and deterministic; tests use planted songs only.
+- **FR-007**: The report MUST carry a note that it is descriptive (one triad read per bar from the notes) and not a
+  quality judgement; it has no pass line.
 
 ### Key Entities
 
@@ -155,6 +157,8 @@ share of comparable bars that agree and the bars that disagree.
   no groups) the tests fail.
 - **SC-002**: All existing harmony metric values and `studio adherence` per-track rows are byte-identical on the
   existing fixtures.
+
+- **SC-003**: The report of a 200-bar, 16-track song completes in under 1 second on the machine of record.
 
 ## Assumptions
 
