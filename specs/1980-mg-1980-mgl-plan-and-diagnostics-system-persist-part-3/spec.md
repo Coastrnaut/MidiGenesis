@@ -66,6 +66,7 @@ kept. A person or a researcher looking back at an attempt cannot see what was re
 - A reply that held no plan text at all (prose only): the rejected turn has codes and an empty text marked "no plan in
   the reply".
 - More codes than the reason limit: the same limit as today's reasons applies, with the count of dropped codes.
+- After a person repairs a refused plan locally (MG-624), the final model turn still shows the model's text and codes.
 - An offline fallback attempt has no repair turns and records none.
 - A provider failure on the repair request: the first rejected turn is still recorded (it was stored before the send).
 - The CLI studio song JSON lists rejected turns with codes and a text hash; it never prints the rejected text itself.

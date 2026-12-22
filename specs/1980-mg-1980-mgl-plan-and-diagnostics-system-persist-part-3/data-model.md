@@ -14,4 +14,5 @@
 
 turn, codes, droppedCodes, text, textHash, availability: present | not_in_copy | no_plan.
 `PlanAttemptView::rejectedTurns` is in turn order; the final refused turn (status Refused) is appended from the result
-event (turn = number of requests, codes = reason codes, text = refusedMgl).
+event itself (turn = number of requests, codes = its reason codes, text = its `localOnlyDraft` blob); person repairs
+(MG-624) never change it.
