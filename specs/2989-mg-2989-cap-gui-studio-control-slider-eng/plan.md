@@ -11,12 +11,12 @@ Add a Qt-free helper beside the wizard dials (`ai::wizardDialSteps`) that gives 
 **Language/Version**: C++20; Qt 6 Widgets (studio only)
 **Primary Dependencies**: `ai::applyWizardDials` (include/midigenesis/ai/ai.h:236-239, src/ai/ai.cpp:899-912); `CompositionWizard` (src/gui/panels.h:40-75; sliders built at src/gui/panels.cpp:80-91; rows at the form near line 116; `applyPrompt` at 168-181 sets the sliders; `request()` at 188-202 builds the plan through `ai::planFromConstraints` and `ai::requestFromPlan`, then applies the dials); `gen::ComposeRequest::sections` (`FormSection.energy`, include/midigenesis/generators/generators.h:192)
 **Testing**: tests/gui/test_wizard_dials.cpp (mg_studio_tests, `backlog.r8_518.ac01` at tests/qt/CMakeLists.txt:586-589) gains slots; a new Qt-free program `wizard_dial_steps_check` in tests/core_standalone registered in tests/core/CMakeLists.txt
-**Constraints**: offscreen Qt; deterministic; no provider; no menu or shortcut change (keyboard.md untouched); mg_core stays Qt-free (the helper lives in mg_ai next to applyWizardDials, which already has no Qt)
+**Constraints**: offscreen Qt; deterministic; no provider; no menu or shortcut change (keyboard.md untouched); mg_core stays Qt-free (src/ai is an mg_core module, src/CMakeLists.txt:12; the helper sits next to applyWizardDials)
 **Scale/Scope**: one helper, one dialog
 
 ## Constitution Check
 
-- Qt-free core: the helper is in the ai library beside applyWizardDials (no Qt): PASS
+- Qt-free core: the helper is in the mg_core ai module beside applyWizardDials (no Qt): PASS
 - Accessible keyboard equivalents and non-colour cues: arrow/Page/Home/End by stops; labels in words; accessible descriptions: PASS
 - Historical fixture hashes: the 50/50 request is byte-identical; dial rule unchanged: PASS
 Re-check after design: PASS.
