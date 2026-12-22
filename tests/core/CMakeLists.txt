@@ -2496,3 +2496,10 @@ target_link_libraries(mgl_conflict_repair_check PRIVATE mg_core)
 mg_apply_flags(mgl_conflict_repair_check)
 add_test(NAME mgl.validate.conflict_repair_validates COMMAND mg_core_tests mgl_conflict_repair_check)
 set_tests_properties(mgl.validate.conflict_repair_validates PROPERTIES PASS_REGULAR_EXPRESSION "mgl_conflict_repair_check: OK" TIMEOUT 300)
+# MG-2471 (extends MG-373, AC-1) backlog.r8_198.ac01: the transaction scope statement mg.edit.transaction_scope/1 and its
+# proof on the real workspace service (gui, cli, mcp concurrent edits on one draft head; agent_batch over a moved base).
+mg_test_program(mg_core_tests edit_transaction_scope_check core_standalone/edit_transaction_scope_check.cpp)
+target_link_libraries(edit_transaction_scope_check PRIVATE mg_core)
+mg_apply_flags(edit_transaction_scope_check)
+add_test(NAME backlog.r8_198.ac01 COMMAND mg_core_tests edit_transaction_scope_check)
+set_tests_properties(backlog.r8_198.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "edit_transaction_scope_check: OK" TIMEOUT 300)
