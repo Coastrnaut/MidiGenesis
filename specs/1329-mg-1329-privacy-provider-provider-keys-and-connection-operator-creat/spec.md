@@ -123,6 +123,7 @@ would fail the sweep if read.
 ### Edge Cases
 
 - A pin set but not listed by the provider: the existing refusal `connect.pinned_unavailable` holds; no fallback.
+- A stored label that is malformed (for example a pasted key): refused `connect.ring_label_invalid`, no fallback.
 - A key ring with several labels: the connect uses only the chosen label; no rollover during connect.
 - A served-model mismatch on the first reply of a run: refused before any part of the reply is kept or shown as a result.
 - "holdout" in a file name rather than a folder name: dropped too (any path containing the word).
@@ -138,6 +139,8 @@ would fail the sweep if read.
   read the plain-text key file, even when one exists.
 - **FR-002**: A missing key under the chosen label MUST refuse the connect before any request, with no fallback to the
   key file, another label or another provider.
+  A stored label that breaks the label rule (1..32 of A-Z a-z 0-9 . _ -, not starting with "sk-") MUST be refused the
+  same way with `connect.ring_label_invalid`, never repaired or echoed beyond its length.
 - **FR-003**: With a pin set, every reply MUST carry a served model exactly equal to the pinned id (no alias or prefix match); a different or missing served model
   MUST be refused with `connect.served_model_mismatch` naming the pin and the served id (or "none"), and nothing from the
   reply is kept as a result.
