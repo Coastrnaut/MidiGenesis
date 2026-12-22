@@ -2106,6 +2106,12 @@ target_link_libraries(factory_run_check PRIVATE mg_core)
 mg_apply_flags(factory_run_check)
 add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
 set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+# MG-3909: factory CLI arms that name a model alias (arm, args, stream, boundary run, package scan; planted only).
+mg_test_program(mg_core_tests factory_model_alias_check core_standalone/factory_model_alias_check.cpp)
+target_link_libraries(factory_model_alias_check PRIVATE mg_core)
+mg_apply_flags(factory_model_alias_check)
+add_test(NAME core.factory_model_alias COMMAND mg_core_tests factory_model_alias_check)
+set_tests_properties(core.factory_model_alias PROPERTIES PASS_REGULAR_EXPRESSION "factory_model_alias_check: OK" TIMEOUT 300)
 # MG-3526: the bench part of attempt records and the cells reader.
 mg_test_program(mg_core_tests factory_cells_check core_standalone/factory_cells_check.cpp)
 target_link_libraries(factory_cells_check PRIVATE mg_core)
