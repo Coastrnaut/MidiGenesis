@@ -41,8 +41,9 @@ tests/core_standalone/mg2672_unlocated_critique_check.cpp (new)
 tests/workspace/CMakeLists.txt                           # backlog.r8_399.ac01
 ```
 
-**Structure Decision**: additive optional field; a schema bump is avoided because readers of `mg.critique.round/1`
-already ignore unknown fields only if absent fields keep defaults, which the default `located = true` guarantees.
+**Structure Decision**: an additive optional field under the same schema `mg.critique.round/1`. The reader
+(`critiqueRoundFromJson`) does not refuse unknown fields, and a missing `located` defaults to true, so located records
+and all stored records keep their bytes; no schema bump is needed.
 
 ## Splits (proposed)
 

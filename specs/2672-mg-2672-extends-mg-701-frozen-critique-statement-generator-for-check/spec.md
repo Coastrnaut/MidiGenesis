@@ -82,7 +82,8 @@ target; a located round in the same loop keeps its bar and target.
   missing from the measured critique or has no valid bar range.
 - **FR-002**: An unlocated citation MUST be stored with `located: false` and without `bar` and `bars`; a located
   citation MUST be stored exactly as before (no `located` field written).
-- **FR-003**: Reading a stored citation without `located` MUST treat it as located (old route).
+- **FR-003**: Reading a stored citation without `located` MUST treat it as located (old route); a citation with `located: false`
+  MUST ignore any `bar` or `bars` it carries and re-serialise without them.
 - **FR-004**: An agent finding made from an unlocated round MUST have no bar and no navigation target, and say it is not
   located in the song.
 - **FR-005**: The citation check MUST report an unlocated citation as not located rather than compare it with bar 1.
