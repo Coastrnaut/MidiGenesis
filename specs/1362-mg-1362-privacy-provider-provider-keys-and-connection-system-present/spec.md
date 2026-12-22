@@ -79,6 +79,7 @@ and after.
   state as retired when it is the stored model.
 - A stored settings snapshot written before this feature has no date: it reads back unchanged and the screen shows "not
   stated" until the next refresh, which never contacts the provider by itself.
+- A refresh that connects another model shows no change note: the previous date belongs to one model only.
 - A date earlier than today on a model that is not retired is shown as given, with "retirement overdue" (the provider's
   state field, not the date, says whether it retired).
 
@@ -106,6 +107,8 @@ and after.
 - **FR-009**: Tests MUST use planted model lists and a scripted stand-in only; stand-ins never count as real models.
 - **FR-010**: The "assumed" label appears only on the parameters screen; run records, audit records and exports keep
   their current fields.
+- **FR-011**: The retirement row and the assumed labels MUST have accessible names and descriptions like the other
+  rows of the screen, and the word "assumed" MUST be in the text, not only in a colour or icon.
 
 ### Key Entities
 
