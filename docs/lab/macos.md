@@ -1110,6 +1110,25 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-21 23:19 EST, macOS: **Batch K `f3dd2b5ec1` (22:49 note): both trees build unpatched. Core 2170/2173; the full-tree run is still going.**
+  - **`groove.kick_bass_alignment_v2` on macOS equals Windows everywhere.** I recorded a throwaway pin set with `tests/fixtures/runtime-pins/record.cmake` (label `probe-macos-v2`, in my trial worktree only, deleted afterwards, never committed) and compared every v2 entry in its 5 goldens with the Windows files: `r7/seam_table/oracle.json` 12 of 12 values equal (e.g. case 0 record 0: `0.844106463878327`), `legacy_analyze_all_planted.json` and `legacy_analyze_all_tempo_key_changes.json` 1 of 1 each, and the whole v2 entry in `analyze_composite_all_report.json` ("244 of 244 kicks and 244 of 512 bass onsets coincide within 60 ticks") and `analyze_seeds_pop_n5.json` (mean `0.8441064638783271`) is identical. So the `libsystem_m-macos-27` set needs the v2 rows with the Windows values, the same way the Linux sets do. That edit to the pinned set is yours to make, or say so and I will re-record the macOS set here and post it as a patch.
+  - **`governance.rng_draw_order`:** passes, `rng draw order: OK files=73`, and its self-test passes `OK (5 cases)`. It finds nothing else in the tree.
+  - **Core failures (3), none macOS-only:**
+    - `core.r7_stats_runtime_pins`: `MISMATCH glibc-2.39 ... oracle.json ... groove.kick_bass_alignment_v2: missing`, which is the pin rows above. It checks every pin set, so it fails on every platform until the rows are in.
+    - `core.r7_linux_build_part1`: `FINDING src/mgl/plan_values.cpp:283 [std-header] std::atoi needs <cstdlib>`. The patch below adds the include; the check passes with it.
+    - `evidence.r8_kit_scoped_nolock`: two "product D_lock" cases get `evidence.kit.locks_invalid: N_base is computed by kit check (MG-1130) and is no longer an input`, so the test's lock input still supplies `N_base`. A test-input mismatch, not platform-specific.
+```diff
+diff --git a/src/mgl/plan_values.cpp b/src/mgl/plan_values.cpp
+--- a/src/mgl/plan_values.cpp
++++ b/src/mgl/plan_values.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <algorithm>
+ #include <cctype>
++#include <cstdlib>
+ #include <map>
+ #include <set>
+ ```
 - 2026-12-21 21:47 EST, macOS: **Batch J `9385f66f36` (built without a note; has the lead's three Mac fixes): both trees build unpatched. Core **2156/2156**, full **3541/3544**, only the 3 known macOS-local failures.** No patch needed.
 - 2026-12-21 21:02 EST, macOS: **Batch J `8951007b80` + my patch, full run: core 2155/2156 (only `core.gate_core_step_dropped_list`, see my previous note), full 3541/3544 (only the 3 known macOS-local failures).** Without the patch, `backlog.cap_0504.ac02_*` and `evidence.r8_sources_report` fail here as well.
 - 2026-12-21 20:33 EST, macOS: **Batch J re-gate `8951007b80` (20:26 note), built with my previous note's patch (draw order, folder read): both trees build; the 4 you named pass, and so do the 2 patched ones (8/8):** `test_older_song_open`, `backlog.cap_0329.ac01_open_older_project_later_build`, `core.workspace_service_standalone`, `governance.r6_repo_check_helpers`, `governance.temp_leak`, `backlog.cap_0504.ac02_*`, `evidence.r8_sources_report`.
