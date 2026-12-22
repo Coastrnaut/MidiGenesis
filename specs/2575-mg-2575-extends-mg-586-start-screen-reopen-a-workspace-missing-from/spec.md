@@ -8,6 +8,16 @@
 
 **Input**: Ledger MG-2575 (rule-8 addition to the passed MG-586 start screen; source R8-302, unit P-E-0138). AC-1: reopen a workspace no longer in the recent list @ start-screen, test backlog.r8_302.ac01, fails on a planted copy where MG-586 behaviour is reverted. AC-2: reach a playable edit through the normal entry with zero sends; a generic offline fallback notice is not enough. AC-3: the choice ordering and recommendation assertion must also observe the fallback announcement. AC-4: the guided tour belongs to MG-603. Start: owner-start.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Does the new choice change MG-586's list of three start choices? → A: No. The three MG-586 choices stay exactly as they are (the passed test checks there are three); "Open another song…" is a separate fourth entry shown after them, with mnemonic N, never recommended (FR-001, FR-005).
+- Q: What words name a refused path? → A: "No song was found at <path>." for a missing path and "<path> is not a MidiGenesis song (no song workspace or project file)." for anything else; nothing opens and the recent list is unchanged (FR-002).
+- Q: What counts as a send for AC-2? → A: Any outbound request record of the opened song: request journal rows and provider audit rows; both counts must be 0 after the open (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Open a song the recent list has forgotten (Priority: P1)
