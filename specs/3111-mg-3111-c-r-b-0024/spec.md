@@ -69,10 +69,10 @@ step removed, so the engine's notes stay as they are) reports "not met" and the 
 ### Functional Requirements
 
 - **FR-001**: A regeneration or variation request MUST accept an optional notes-per-bar range (low and high, whole numbers 1-32, low ≤ high).
-- **FR-002**: With a range, the offline engine MUST thin the fresh notes of each target track to at most high × bars note starts (strong positions kept first) and fill them to at least low × bars where free sixteenth positions allow, using MG-2582's steps.
+- **FR-002**: With a range, the offline engine MUST thin the fresh notes of each target track to at most high × bars note starts (strong positions kept first) and fill them to at least low × bars where room allows, using MG-2582's steps. Room allows while some gap between note starts holds at least two sixteenths and its middle does not sound a pitch a kept note already sounds there; then the filling stops.
 - **FR-003**: The preview report MUST show, for each target track of each changing alternative, the realised notes per bar (two decimals; every note start of the track inside the region after the change, kept notes included, over the region's bars) with the asked range and "met" when it lies within the range, otherwise "not met".
 - **FR-004**: A request without a range MUST produce byte-identical previews, stored requests, digests, records and payloads; a stored request without the range field reads as no range.
-- **FR-005**: A range with a relative density choice, a range on revise, or bounds outside FR-001 MUST be refused before anything is computed or sent.
+- **FR-005**: A range with a relative density choice, a range on revise, or bounds outside FR-001 MUST be refused before anything is computed or sent; a stored steering whose range breaks FR-001 MUST be refused when read.
 - **FR-006**: No provider is contacted by the tests; the provider route sends the range only when set and only through the existing consent and preview path (no silent switch or fallback).
 
 ### Key Entities
@@ -85,7 +85,7 @@ step removed, so the engine's notes stay as they are) reports "not met" and the 
 ### Measurable Outcomes
 
 - **SC-001**: On the two fixtures, the preview with 2-4 reports a value in [2, 4] and "met" for both (backlog.mg_3111.ac01).
-- **SC-002**: The planted run with the range step removed reports "not met" on both fixtures and the test's planted case rejects it (backlog.mg_3111.ac01_planted).
+- **SC-002**: Each planted fault is rejected (backlog.mg_3111.ac01_planted): (1) the range step removed (the busy fixture reports "not met"); (2) a report saying "met" for 8.00 per bar against 2-4; (3) the realised value counted over the new notes only, ignoring kept notes (a fixture where only the full count lies in range).
 - **SC-003**: The existing contextual action and steering tests pass unchanged (requests without a range).
 
 ## Assumptions
