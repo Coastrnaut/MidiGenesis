@@ -15,7 +15,8 @@ modulating key lookup); targeted with `^core\.r6_theory_cadence`, `^core\.r6_the
 ## Phase 1: Setup
 
 - [ ] T001 Register tests/r6/theory/cadence/mg2710_audition_check.cpp in tests/core/CMakeLists.txt after the MG-753 loop (~line 358): `mg_test_program(mg_core_tests mg2710_audition_check ...)`, link mg_core, `mg_apply_flags`, `add_test(NAME backlog.r8_437.ac02 ... ac02)` and `backlog.r8_437.ac03 ... ac03`, PASS_REGULAR_EXPRESSION "mg2710_audition_check: OK", TIMEOUT 300.
-- [ ] T002 Register tests/r6/theory/cli/theory_mg2710_cli.cmake in tests/cli/CMakeLists.txt beside the MG-2700 loop (~line 1206) as `backlog.r8_437.ac01` with `-DWS=$<TARGET_FILE:midigenesis_ws>`, the same PATH/QT_PLUGIN_PATH environment and TIMEOUT 300; add governance rows only if those checks ask.
+- [ ] T002 Register tests/r6/theory/cli/theory_mg2710_cli.cmake in tests/cli/CMakeLists.txt beside the MG-2700 loop (~line 1206) as `backlog.r8_437.ac01` with `-DWS=$<TARGET_FILE:midigenesis_ws>`, `-DRUNNER=$<TARGET_FILE:mg_core_tests>`,
+  `-DSONG=${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl`, `-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2710`, the same PATH/QT_PLUGIN_PATH environment and TIMEOUT 300; add governance rows only if those checks ask.
 
 ## Phase 2: Foundational
 
@@ -23,13 +24,13 @@ modulating key lookup); targeted with `^core\.r6_theory_cadence`, `^core\.r6_the
 
 ## Phase 3: User Story 1 - versioned route (P1)
 
-- [ ] T004 [US1] Write tests/r6/theory/cli/theory_mg2710_cli.cmake: build a recorded SMF from main-01 with onsets moved 10-20 ticks (the script writes it with `studio` export plus a planted offset file, or uses a committed small .mid fixture under tests/r6/theory/cli/); assert default output equals the plain `theory check` output byte for byte; version 1 scope `diagnostic_unquantised`; `--cadence-definitions 2 --preprocessing pre/1` gives `preprocessing` "pre/1", `off_grid_notes_after_pre1` 0, same subtypes as main-01.mgl; version 2 without `--preprocessing` gives cadence error `theory.preprocessing_missing` while the voice family still reports; `--voice-separation sep/1` gives `voice_separation`; `--preprocessing` alone gives `studio.usage.cadence_options` (PF-1, PF-2).
+- [ ] T004 [US1] Write tests/r6/theory/cli/theory_mg2710_cli.cmake: first run `RUNNER mg2710_audition_check write-performed SONG WORK/performed.mid` (a mode of the ac02/ac03 program that compiles main-01.mgl, moves every pitched onset by a fixed planted pattern of +10, -15, +20 ticks and writes SMF; no committed binary); assert default output equals the plain `theory check` output byte for byte; version 1 scope `diagnostic_unquantised`; `--cadence-definitions 2 --preprocessing pre/1` gives `preprocessing` "pre/1", `off_grid_notes_after_pre1` 0, same subtypes as main-01.mgl; version 2 without `--preprocessing` gives cadence error `theory.preprocessing_missing` while the voice family still reports; `--voice-separation sep/1` gives `voice_separation`; `--preprocessing` alone gives `studio.usage.cadence_options` (PF-1, PF-2).
 - [ ] T005 [US1] Parse and check the options in src/cli/studio/studio_theory.cpp (after the rule selection, ~line 222) and run `theory::checkCadencesDefinitionsV2` with `CadenceV2Options{base (voiceSeparation), input from realisationOf (mgl_plan = Score, else Performed), preprocessing}` in the cadence block (~line 307); version 1 keeps `theory::checkCadences(c, base)`; extend `checker_version` (line 696) only for version 2.
 - [ ] T006 [US1] Add the options to the params schema of `theory check` (~lines 729-742) and to docs/cli/README.md (theory check section).
 
 ## Phase 4: User Story 2 - two-mode audition (P1)
 
-- [ ] T007 [US2] Write ac02 in tests/r6/theory/cadence/mg2710_audition_check.cpp: planted three-phrase passage: (a) both PAC -> agree, `none`; (b) realised final span an open fifth over the chord map's I -> `realised_unlabelled`, coverage present; (c) the same notes without chord map -> `no_chord_map`; rows sorted by tick; `coverage_floor` equals the report's (PF-3).
+- [ ] T007 [US2] Write ac02 in tests/r6/theory/cadence/mg2710_audition_check.cpp (also holding the `write-performed` mode used by T004): planted three-phrase passage: (a) both PAC -> agree, `none`; (b) realised final span an open fifth over the chord map's I -> `realised_unlabelled`, coverage present; (c) the same notes without chord map -> `no_chord_map`; rows sorted by tick; `coverage_floor` equals the report's (PF-3).
 - [ ] T008 [US2] Implement src/theory/cadence_audition.cpp: union of finding ticks and tick-level not-applicable entries of both reports; read `evidence.labels.penultimate/final` (status, reason, coverage) from the realised finding; ambiguity order as spec US2 scenario 2 (realised_unlabelled, realised_low_coverage, realised_unknown, key_differs, no_chord_map, not_applicable, classification) with the clarified status/reason mapping; key_differs compares the realised key with the chord-map finding's key.
 - [ ] T009 [US2] Add `--audition` to studio_theory.cpp: `families.cadence.cadence_audition = toJson(auditionCadences(...))` for both versions (version 2 uses `CadenceV2Result::result`).
 
@@ -44,7 +45,7 @@ modulating key lookup); targeted with `^core\.r6_theory_cadence`, `^core\.r6_the
 
 ## Dependencies
 
-T001/T002 -> T003. US1 (T004-T006) needs only T002. US2 (T007-T009) and US3 (T010-T011) need T001 and T003; T009 needs T005's option parsing. T012 last.
+T001/T002 -> T003. US1 (T004-T006) needs T002 and the `write-performed` mode of the T001 program. US2 (T007-T009) and US3 (T010-T011) need T001 and T003; T009 needs T005's option parsing. T012 last.
 
 ## Parallel examples
 
