@@ -10,28 +10,28 @@
 
 ## Requirement Clarity
 
-- [ ] CHK001 Is the budget stated as a number with its statistic (which percentile, over how many frames)? [Clarity, Spec §FR-001, §SC-001]
-- [ ] CHK002 Is the scene the budget applies to named exactly, and are other scenes excluded explicitly? [Clarity, Spec §FR-001, Edge Cases]
-- [ ] CHK003 Is "raster" defined as the drawing path being measured? [Clarity, Spec §Assumptions]
+- [x] CHK001 Is the budget stated as a number with its statistic (which percentile, over how many frames)? [Clarity, Spec §FR-001, §SC-001] (met: FR-001 nearest-rank p95 of 20 warm frames under 33 ms)
+- [x] CHK002 Is the scene the budget applies to named exactly, and are other scenes excluded explicitly? [Clarity, Spec §FR-001, Edge Cases] (met: FR-001 notes100k; Edge Cases excludes the 1M scene)
+- [x] CHK003 Is "raster" defined as the drawing path being measured? [Clarity, Spec §Assumptions] (met: Assumptions: the software drawing path)
 
 ## Requirement Completeness
 
-- [ ] CHK004 Are the expected outcomes defined for both optimized and debug builds? [Completeness, Spec §FR-004, Scenario 4]
-- [ ] CHK005 Is the click-identity half of the source stated as met, with the existing tests named? [Completeness, Spec §What already exists]
-- [ ] CHK006 Is the planted fault defined and its expected failure stated? [Completeness, Spec §FR-003, Clarifications Q2]
+- [x] CHK004 Are the expected outcomes defined for both optimized and debug builds? [Completeness, Spec §FR-004, Scenario 4] (met: FR-004 and Scenario 4)
+- [x] CHK005 Is the click-identity half of the source stated as met, with the existing tests named? [Completeness, Spec §What already exists] (met: What already exists names ac01 and ac03)
+- [x] CHK006 Is the planted fault defined and its expected failure stated? [Completeness, Spec §FR-003, Clarifications Q2] (met: FR-003 and Clarifications Q2 (deferred-preparation plant, target-missed failure))
 
 ## Consistency
 
-- [ ] CHK007 Is the new test name the same in spec, plan, contract and quickstart? [Consistency, Spec §FR-005]
-- [ ] CHK008 Is the narrowing of MG-1296's host rule stated once and marked as needing a ruling? [Consistency, Spec §Assumptions, Clarifications Q1]
+- [x] CHK007 Is the new test name the same in spec, plan, contract and quickstart? [Consistency, Spec §FR-005] (met: same name in spec FR-005, plan, contract, quickstart (regex))
+- [x] CHK008 Is the narrowing of MG-1296's host rule stated once and marked as needing a ruling? [Consistency, Spec §Assumptions, Clarifications Q1] (met: Assumptions and Clarifications Q1 only)
 
 ## Host variance and failure handling
 
-- [ ] CHK009 Is it defined how the timing test is protected from other tests running at the same time? [Coverage, Spec §Edge Cases]
-- [ ] CHK010 Is it defined what a miss on the gate host means (rerun rule, product finding, who decides)? [Exception Flow, Gap]
+- [x] CHK009 Is it defined how the timing test is protected from other tests running at the same time? [Coverage, Spec §Edge Cases] (met: Edge Cases: runs alone)
+- [x] CHK010 Is it defined what a miss on the gate host means (rerun rule, product finding, who decides)? [Exception Flow, Gap] (met: Edge Cases: rerun once, known-flaky, product finding, lead decides)
 
 ## Scope and constraints
 
-- [ ] CHK011 Are the existing tests required to keep their names and behaviour? [Completeness, Spec §FR-005, §SC-003]
-- [ ] CHK012 Is it stated that no song is edited and no song kind or lock is involved? [Scope, Spec §Assumptions]
-- [ ] CHK013 Are file reads, sends and provider calls excluded? [Constraint, Spec §FR-006]
+- [x] CHK011 Are the existing tests required to keep their names and behaviour? [Completeness, Spec §FR-005, §SC-003] (met: FR-005 and SC-003)
+- [x] CHK012 Is it stated that no song is edited and no song kind or lock is involved? [Scope, Spec §Assumptions] (met: Assumptions: no song edited)
+- [x] CHK013 Are file reads, sends and provider calls excluded? [Constraint, Spec §FR-006] (met: FR-006)
