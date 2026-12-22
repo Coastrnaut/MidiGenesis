@@ -21,6 +21,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/provider_handoff.h"
+#include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/consent_store.h"
@@ -847,10 +848,28 @@ R cmdHandoffShow(Invocation& inv) {
     auto approvals = orch::handoffApprovals(inv.service.store(), sid.value());
     if (!approvals.ok()) return R(approvals.error());
     Json list = Json::array();
-    for (const auto& a : approvals.value()) list.push(orch::handoffApprovalToJson(a));
+    // FR-012: every stored result of each moved task, with its provenance (the handoff block when it carries one).
+    Json results = Json::array();
+    for (const auto& a : approvals.value()) {
+        list.push(orch::handoffApprovalToJson(a));
+        for (const auto& m : a.moved) {
+            auto stored = orch::listCandidates(inv.service, m.task);
+            if (!stored.ok()) return R(stored.error());
+            for (const auto& c : stored.value()) {
+                Json row = Json::object();
+                row["approval"] = a.approval;
+                row["task"] = m.task.str();
+                row["key"] = m.key;
+                row["record_hash"] = c.recordHash;
+                row["provenance"] = orch::candidateRecordToJson(c.record)["provenance"];
+                results.push(row);
+            }
+        }
+    }
     Json j = Json::object();
     j["session"] = sid.value().str();
     j["approvals"] = list;
+    j["results"] = results;
     return j;
 }
 
@@ -1144,11 +1163,14 @@ void addProviderCommands(Registry& r) {
                    {{{"studio", "budget", "breaker-reset", "--project", "{project}", "--session", "nosuch", "--json"}, 9,
                      "a session that does not exist is refused with studio.budget.no_session"}},
                    {"reset"})));
-    r.add(row("handoff show", "the handoffs the person approved in a session (scope, moved tasks and scope hash; reads only, sends nothing)", false, true,
+    r.add(row("handoff show", "the handoffs the person approved in a session with the moved tasks and scope hash, and the stored results of each moved task with their provenance; reads only, sends nothing", false, true,
               {0, 1, 2, 3, 4, 5, 7}, cmdHandoffShow,
               info(R"({"type": "object", "additionalProperties": false, "required": ["session"], "properties": {
                        "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "session id: ses_ and a UUID"}}})",
-                   R"({"type": "object", "required": ["session", "approvals"], "properties": {"session": {"type": "string"},
+                   R"({"type": "object", "required": ["session", "approvals", "results"], "properties": {"session": {"type": "string"},
+                       "results": {"type": "array", "items": {"type": "object", "required": ["approval", "task", "key", "record_hash", "provenance"],
+                         "properties": {"approval": {"type": "string"}, "task": {"type": "string"}, "key": {"type": "string"},
+                         "record_hash": {"type": "string"}, "provenance": {"type": "object"}}}},
                        "approvals": {"type": "array", "items": {"type": "object", "required": ["schema", "approval", "actor", "at", "scope", "scope_sha256"],
                          "properties": {"schema": {"type": "string", "enum": ["mg.handoff.approval/1"]}, "approval": {"type": "string"},
                          "actor": {"type": "string", "enum": ["user"]}, "at": {"type": "integer"}, "scope": {"type": "object"},

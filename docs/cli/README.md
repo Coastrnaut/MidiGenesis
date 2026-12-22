@@ -4442,7 +4442,8 @@ recorded as a `budget.attempt_reconciled` event. It sends nothing (`"sent": 0`),
 `mg.handoff.approval/1` record with the scope (role, keys, target route, the tasks that moved with their new assignment
 version, previous route, base revision and context hash, budget label) and the SHA-256 of that scope. It reads only.
 A result launched after a handoff names it in its candidate provenance (`provenance.handoff`: approval, assignment
-version, scope hash); the previous route is never copied there.
+version, scope hash); the previous route is never copied there. `results` lists every stored result of each moved task
+(approval, task, key, record hash and that provenance), so the handoff block of a result can be read here too.
 
 ### Sending
 
