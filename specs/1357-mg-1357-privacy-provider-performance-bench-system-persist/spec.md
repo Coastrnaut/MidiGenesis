@@ -29,7 +29,8 @@ approvals.
   the network (refused, mock, replay, offline, CLI backend) carry neither; older audits read exactly as before.
 - Q: What exactly is measured? → A: From the moment the transport starts the request (after the network policy and
   address checks, and after the key lookup that MG-1356 already excludes): `connect_ms` until the connection is ready to
-  carry the request (TCP connected, and TLS finished for HTTPS); `first_byte_ms` until the first byte of the response
+  carry the request (TCP connected, and TLS finished for HTTPS; where the connect moment itself is not observable, the
+  first moment the connection accepts request bytes, which is at most a few milliseconds later); `first_byte_ms` until the first byte of the response
   (status line or headers) arrives. Both are measured on the same clock as the total; so connect_ms <= first_byte_ms <=
   the transport's total time.
 - Q: Which routes? → A: Every request that goes through the guarded transport: the Claude route and the local
