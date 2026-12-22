@@ -116,12 +116,17 @@ std::string describeKey(const KeySignature& k, bool preferFlats = false);  // "E
 struct KeyResolution {
     bool stated = false;
     std::string matched;       // the prompt text that stated the key ("" when none)
-    std::string announcement;  // "key E major (stated "in E")" or "key not stated in the prompt" (completed by the planner)
+    std::string announcement;  // "key E minor (stated "in E minor")", "key E major (tonic stated "in E"; mode not stated,
+                               // major by default)" or "key not stated in the prompt" (completed by the planner)
+    bool modeStated = false;   // MG-3381: the prompt named the mode (mode word or short form); false for a bare tonic
+                               // and when no key was stated. The key value is unchanged: a bare tonic is still major.
 };
 // Tempo grammar (MG-064 fix after research RP-164 X8, 2026-12-03). A stated tempo is a number with a 2- or 3-digit
 // integer part (optional decimals) that does not continue a longer number or word ("1200 bpm", "a1990 bpm" state
 // none), written with a unit or after a tempo word (case-insensitive):
 //   unit after:   "120 bpm", "120BPM", "120-bpm", "~100 bpm", "92 beats per minute", "92 beats a minute";
+//   number words: (MG-3329) 10..999 in the MG-886 forms, before a unit only: "ninety beats a minute", "one hundred
+//                 twenty bpm" ("ninety people" and "one-twenty bpm" state none);
 //   word before:  "tempo 140", "tempo: 140", "tempo of 140", "a tempo of about 140", "bpm 92", "BPM: 128" (the number
 //                 must end the word: "tempo 12/8", "tempo 120s" state none);
 //   range:        "90-100 bpm", "90 - 100 bpm", "90–100 bpm", "90 to 100 BPM", "tempo 90-100": the midpoint (95; 92.5
@@ -181,7 +186,8 @@ struct ConstraintSet {
 };
 ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar = PromptKeyGrammar::Current,
                             PromptTempoGrammar tempoGrammar = PromptTempoGrammar::Current);
-// The announced key line for a plan made from c: "prompt key: E major (stated "in E")" or
+// The announced key line for a plan made from c: "prompt key: E minor (stated "in E minor")", for a bare tonic (MG-3381)
+// "prompt key: E major (tonic stated "in E"; mode not stated, major by default)" or
 // "notice: key not stated; using D minor (default of preset progressive_trance)".
 std::string keyAnnouncement(const ConstraintSet& c, const KeySignature& used, const std::string& preset);
 // The announced tempo line: "prompt tempo: 92 BPM (stated "92 bpm")", "prompt tempo: 95 BPM (stated "90-100 bpm",

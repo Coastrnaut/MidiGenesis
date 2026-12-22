@@ -1066,7 +1066,8 @@ The same prompt compiler reads the key (MG-064, widened 2026-12-03 after researc
   "music in c", "I am" and "in G-funk style" state no key; write "in A major" or "in A" for a key in A.
 - When several keys are stated the first is used and the conflict is reported.
 - `generate --prompt` always says which key it used, and stores the line as `promptKey` in a `--project` file:
-  `prompt key: E major (stated "in E")`, or, when no key is stated,
+  `prompt key: E minor (stated "in E minor")`; for a bare tonic the mode is not called stated (MG-3381):
+  `prompt key: E major (tonic stated "in E"; mode not stated, major by default)`; or, when no key is stated,
   `notice: key not stated; using D minor (default of preset progressive_trance)`.
 
 ### How the tempo is read

@@ -4329,6 +4329,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.brief_readback/1",
+      "owner": "MG-3329",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3329-mg-3329-full-review-group-draft-02a",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.budget_journal/1",
       "owner": "MG-1079",
       "owner_source": "source-header",
