@@ -50,8 +50,12 @@ struct RefusedAnswer {
 RefusedAnswer describeRefusedAnswer(const Composition& song, const Json& answer, const std::vector<IngestIssue>& issues);
 // Writes the record and its notes in one transaction. Errors: ws.store.*, ws.id.*.
 Status keepRefusedAnswer(ws::WorkspaceService& song, ws::IdGenerator& ids, const RefusedAnswer& answer, ws::UtcTime at);
-// Newest first. Errors: answer.record (an unreadable record), ws.store.*.
-Result<std::vector<RefusedAnswer>> refusedAnswers(ws::WorkspaceStore& store);
+struct RefusedAnswerList {
+    std::vector<RefusedAnswer> answers;  // newest first
+    std::size_t unreadable = 0;          // damaged records or notes; the others are still listed
+};
+// Reads only. Errors: ws.store.*.
+Result<RefusedAnswerList> refusedAnswers(ws::WorkspaceStore& store);
 
 // Where the person finds them: "The answer is kept: AI activity, Refused AI answers. Nothing was sent again." `withNotes` of
 // the `answers` have readable notes. "" for no answer.

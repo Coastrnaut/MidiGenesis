@@ -663,6 +663,8 @@ Result<VariantResult> VariantJobService::finish(const VariantWork& work, const R
         if (ir.outcome == IngestOutcome::Quarantined) {
             r.outcome = VariantOutcome::Refused;
             r.code = ir.issues.empty() ? "ingest.refused" : ir.issues.front().code;
+            auto patch = notePatchFromJson(p.roleResult["patch"]);
+            r.message = refusalText(refusalReasons(work.base.envelope.score, patch.ok() ? &patch.value() : nullptr, ir.issues));  // MG-4131
         } else if (ir.outcome == IngestOutcome::Summarized || ir.patch.empty()) {
             r.outcome = VariantOutcome::Refused;
             r.code = "ingest.no_change";

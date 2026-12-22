@@ -6,6 +6,7 @@
 |---|---|
 | `name` | instrument in this song, for example `drop_c_guitar` |
 | `low`, `high` | the wider end of the usual range and the song's range |
+
 No range (nothing is judged) for drums and for a program without an entry of its own.
 
 ## Event `answer.refused`, schema `mg.answer.refused/1`

@@ -187,7 +187,7 @@ Status keepRefusedAnswer(ws::WorkspaceService& song, ws::IdGenerator& ids, const
         const std::string bytes = notePatchToJson(*r.notes).dump();
         auto put = tx.value()->writeBlobs().put(ws::BlobKind::Patch, bytes);
         if (!put.ok()) return put.error();
-        j["notes"] = Json(put.value().hash);
+        j["notes"] = Json(put.value().ref.hash);
     }
     // The words are a help for reading; the notes themselves are complete. They are shortened rather than not kept.
     std::vector<std::string> lines = r.lines;
@@ -200,17 +200,20 @@ Status keepRefusedAnswer(ws::WorkspaceService& song, ws::IdGenerator& ids, const
     return tx.value()->commit();
 }
 
-Result<std::vector<RefusedAnswer>> refusedAnswers(ws::WorkspaceStore& store) {
+Result<RefusedAnswerList> refusedAnswers(ws::WorkspaceStore& store) {
     auto rd = store.read();
     if (!rd.ok()) return rd.error();
     auto evs = rd.value()->events(kMaxCandidateEventsScanned);
     if (!evs.ok()) return evs.error();
-    std::vector<RefusedAnswer> out;
+    RefusedAnswerList out;
     for (const auto& e : evs.value()) {
         if (e.kind != kRefusedAnswerEvent) continue;
         auto j = Json::parse(e.payload);
         auto task = ws::TaskId::parse(e.subject.value_or(""));
-        if (!j.ok() || !j.value().isObject() || !task.ok()) return Error{"answer.record", "a record of a refused answer is unreadable"};
+        if (!j.ok() || !j.value().isObject() || !task.ok()) {
+            ++out.unreadable;
+            continue;
+        }
         const Json& p = j.value();
         RefusedAnswer r;
         r.id = e.id.str();
@@ -226,14 +229,12 @@ Result<std::vector<RefusedAnswer>> refusedAnswers(ws::WorkspaceStore& store) {
         r.at = e.createdAt;
         if (p["notes"].isString()) {
             auto bytes = rd.value()->blobs().get(p["notes"].asString(), ws::BlobKind::Patch);
-            if (!bytes.ok()) return bytes.error();
-            auto pj = Json::parse(bytes.value());
-            if (!pj.ok()) return Error{"answer.record", "the notes of a refused answer are unreadable"};
-            auto patch = notePatchFromJson(pj.value());
-            if (!patch.ok()) return Error{"answer.record", "the notes of a refused answer are unreadable"};
-            r.notes = std::move(patch).take();
+            auto notes = bytes.ok() ? Json::parse(bytes.value()) : Result<Json>(bytes.error());
+            auto patch = notes.ok() ? notePatchFromJson(notes.value()) : Result<NotePatch>(notes.error());
+            if (patch.ok()) r.notes = std::move(patch).take();
+            else ++out.unreadable;
         }
-        out.push_back(std::move(r));
+        out.answers.push_back(std::move(r));
     }
     return out;
 }

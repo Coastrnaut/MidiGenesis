@@ -215,14 +215,17 @@ bool ContextActionDialog::refreshPreview() {
 // MG-4048: the status after a stored action; names an early end (stored of asked, the failure, nothing sent again).
 QString ContextActionDialog::storedStatusText(const orch::ContextActionView& view) const {
     const int n = int(view.candidates.size());
+    // MG-4131: other answers of the same action that were refused: why, and where they are kept.
+    const QString refused = view.refused > 0 ? tr(" Refused: %n answer(s). %1", nullptr, view.refused).arg(QString::fromStdString(view.refusedText()))
+                                             : QString();
     if (view.failure.empty())
-        return tr("%n candidate(s) stored; they wait in Approvals. The song has not changed.", nullptr, n);
+        return tr("%n candidate(s) stored; they wait in Approvals. The song has not changed.", nullptr, n) + refused;
     return tr("%1 of %2 alternatives stored; they wait in Approvals. The rest stopped: %3 after %4 request(s); nothing was sent again. "
               "The song has not changed.")
         .arg(n)
         .arg(view.count)
         .arg(QString::fromStdString(view.failure))
-        .arg(view.requests);
+        .arg(view.requests) + refused;
 }
 
 bool ContextActionDialog::createCandidates() {
