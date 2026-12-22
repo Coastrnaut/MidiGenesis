@@ -1480,12 +1480,13 @@ How to read the table:
 
 - **T1b, RR-1 and P3 were computed on 2026-12-13,** by the plans and the code fixed on 2026-12-10 (rulings §245, §246), after an
   earlier version of this table had left them open. Part of T1b's outcome had been seen before (next note). T1 and RR-1 pooled, descriptive, no verdict: +0.308 over 120
-  pairs, 0.218 to 0.392 by method 10. RR-1 and P3 pooled, a labelled sensitivity row: +0.322 over 180 pairs, 0.244 to 0.395. All
+  pairs, 90% interval 0.218 to 0.392 by method 10. RR-1 and P3 pooled, a labelled sensitivity row: +0.322 over 180 pairs, 90% interval 0.244 to 0.395 by method 10. All
   these studies use the same 30 development prompts and one model, so the pairs of one prompt are not independent and the
-  intervals may be too narrow. The result says which plans the validator accepts, not how the music sounds.
+  intervals may be too narrow. An exploratory recomputation that resamples whole prompts gives 90% intervals of 0.208 to
+  0.408 and 0.228 to 0.417; both still exclude zero. The result says which plans the validator accepts, not how the music sounds.
 - **Protocol O and P2 were computed on 2026-12-13** (rulings §247, §248) from the run logs, the result files and the song lists. Every interval includes
   zero, so these studies do not show a difference in completed songs, and they do not show that the arms are equal. O with
-  P2, a labelled sensitivity row: -0.035 over 115 pairs, -0.106 to 0.036. Build, model, effort and output limits were the same in all 230 rows; the briefs and the driver script differ. A song fails here when its plan fails, and the plan is made before the
+  P2, a labelled sensitivity row: -0.035 over 115 pairs, 90% interval -0.106 to 0.036 by method 10. Build, model, effort and output limits were the same in all 230 rows; the briefs and the driver script differ. A song fails here when its plan fails, and the plan is made before the
   roles are called. So completion says little about offering tools to the roles, which is the difference between O and
   O-min. The O songs cost 1.18 USD per completed song in O and 1.30 in P2, the O-min songs 0.30 and 0.39.
 - **Not computed.** The truncated-send counts need the raw request logs, which were not read. The guards and the metric
@@ -1766,12 +1767,13 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    C12-R3, C18-R3 and C19-R1; analogous or background sources fill their two-work minimum. One reason, C14-R1, has two counted works (both direct), below the planned three. The plan aimed at 2-3
    works per reason (240 links, bounds 120-300), but only the two-work minimum was enforced. Review and red-team
    rounds added links, so the 392 come from 313 distinct works; capped at three per reason they would be 239. The
-   link count is therefore not a measure of support. Proposed links with no review for the reason they sit under
-   (7 at the last regeneration) are not counted. The literature audit read every counted link at its cited source and
+   link count is therefore not a measure of support. Every proposed link now has a review for the reason it sits
+   under (2026-12-22); 109 links stay uncounted, five of them only because no archived copy was recorded. The literature audit read every counted link at its cited source and
    checked all 535 contrary entries (58 of them have no copy in the archive); it did not read the other archive PDFs in
    full, so unread works may hold contrary evidence. `search-design.md` lists, per claim, the main relevant works that
    were found but not read, and whether reading them could narrow the claim. One entry, a thesis of which only the abstract could be read, was left out
-   afterwards (owner, 2026-12-12), so the register now holds 534.
+   afterwards (owner, 2026-12-12), and one entry that was our own experiment, not literature, was moved to a separate list
+   (2026-12-22), so the register now holds 533.
 16. **Metric validity** (REV-12 audit, `research-review-audit/rev12-metric-validity.md:437` at 3a90162ba: construct
    sensitivity untested for about 116 of 124 metrics). Only 8 of the 124 metrics in the current registry (110 in the unpinned
    inventory above) have any construct evidence (a known-groups or invariance check), from the earlier metric study
@@ -1952,11 +1954,13 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
 **Analysis**
 
 14. **Newcombe interval mislabel.** The stats library and its C++ port compute Newcombe's method 8 (plain phi) under
-    the label "method 10", and their test and the engineering backlog's stats oracle repeat the same formula, so neither could catch it.
+    the label "method 10", and their test and the engineering backlog's stats oracle repeated the same formula until it was corrected on 2026-12-12
+    (MG-1129), so neither could catch it.
     No RC1 registered entry calls the function; the paired-binary entries use exact McNemar. The one affected
     interval, the post-RC1 T1 study, is re-labelled method 8, with a method-10 recomputation beside it (Section 6.4).
-    Every later line that uses the RC1 code reports method 8 under that name; a method-10 value appears only as a
-    labelled recomputation beside it.
+    Every later line that uses the RC1 code reports method 8 under that name; a method-10 value for a study appears only
+    as a labelled recomputation beside it. The three pooled rows in Section 6.4 give method 10 only, because they were
+    computed later with the corrected code.
 15. **A validity guard can stop an entry.** E52's registered guard refused the cluster bootstrap: 10 clusters
     against a minimum of 12 (item 67, Slot H). No general check compared each method's minimum with the planned n
     before sealing.
