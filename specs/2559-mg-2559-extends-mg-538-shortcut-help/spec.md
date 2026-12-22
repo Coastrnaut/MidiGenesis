@@ -29,7 +29,7 @@ A keyboard user is editing the bass in the roll. The AI connection failed, so th
 2. **Given** the same start and the check fails again, **When** it ends, **Then** the failure is announced as today, Retry shows again, and focus is still returned to the roll with the same status line (the person can Tab back to Retry).
 3. **Given** the person moved focus elsewhere while the check ran (for example into the track panel), **When** it ends, **Then** focus stays where they put it and no "Back to editing" line is shown.
 4. **Given** focus came to Retry from an editor other than the roll (for example the MGL editor or the track panel), **When** the check ends, **Then** focus returns there and the status line names that editor by its accessible name.
-5. **Given** Retry was pressed with the pointer while focus was in the roll (the button takes no focus from a click on the roll's behalf? no: it takes focus), **When** the check ends, **Then** the same rule applies: focus returns to the editor that had it before Retry.
+5. **Given** Retry was clicked with the pointer while focus was in the roll (the click moves focus to Retry), **When** the check ends, **Then** the same rule applies: focus returns to the editor that had it before Retry.
 6. **Given** MG-538 as passed (no return, no line), **When** the test runs, **Then** it fails.
 
 ### Edge Cases
@@ -61,5 +61,5 @@ A keyboard user is editing the bass in the roll. The AI connection failed, so th
 ## Assumptions
 
 - "Editor" means the roll, the track panel, the MGL editor and the other studio window panels that take keyboard focus; the status bar and its controls are not editors.
-- The keyboard reference (F1, MG-538) is unchanged; its rows already list the Retry control's place in the Tab order.
+- The keyboard reference (F1, MG-538) is unchanged by this id.
 - No metric registry rows; nothing the CHART reads. GUI parts belong to the studio window slot. About 2 h; no split.
