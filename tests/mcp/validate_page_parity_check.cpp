@@ -98,7 +98,7 @@ int validateMode(const std::string& cli, const fs::path& corpus, const fs::path&
     for (const auto& f : files) {
         const std::string name = f.filename().string();
         const std::string src = readBytes(f);
-        if (src.empty() || src.size() > 262144 || !mg::isValidUtf8(src)) {
+        if (src.empty() || src.size() > 262144 || !mg::text::isValidUtf8(src)) {
             skipped.push_back(name);
             continue;
         }
@@ -114,10 +114,14 @@ int validateMode(const std::string& cli, const fs::path& corpus, const fs::path&
         check(cliJson.value().dump() == mcp.dump(), name + ": command line and MCP results are equal");
         check((r.exitCode == 0) == mcp["ok"].asBool(), name + ": exit 0 exactly when ok");
         if (mg201Shape(mcp).dump() != mcp.dump()) ++plantedCaught;  // the old shape would not match
-        if (f == manyPath) manyCount = mcp["diagnostics"].asArray().size();
+        if (f == manyPath) {
+            manyCount = mcp["diagnostics"].asArray().size();
+            check(mcp["diagnostics"].asArray().back()["code"].asString() == "mgl.too_many_diagnostics", "the cut list ends with mgl.too_many_diagnostics");
+        }
     }
     check(compared >= 50, "at least 50 sources compared (got " + std::to_string(compared) + ")");
-    check(manyCount == 100, "the generated plan is capped at 100 diagnostics on both routes (got " + std::to_string(manyCount) + ")");
+    // The shared cap keeps 100 diagnostics and adds one mgl.too_many_diagnostics entry.
+    check(manyCount == 101, "the generated plan is cut at 100 diagnostics plus the cut notice on both routes (got " + std::to_string(manyCount) + ")");
     check(plantedCaught > 0, "the planted MG-201-era shape mismatches at least one source");
     std::string skippedList;
     for (const auto& s : skipped) skippedList += (skippedList.empty() ? "" : ",") + s;
@@ -143,6 +147,9 @@ TRACK BASS { ROLE bass; ENGINE bass_octave; FOLLOW HARMONY; REGISTER C2..C3 }
 )";
 
 enum class Pager { Faithful, Repeat, Skip };
+
+// The largest page each tool accepts (score.notes 500, the other lists 200).
+std::int64_t maxLimit(const char* tool) { return std::string(tool) == "score.notes" ? 500 : 200; }
 
 struct Reader {
     mgtest::McpWorkspaceFixture& f;
@@ -180,7 +187,7 @@ struct Reader {
 void pagingAssertions(Reader& rd, Pager pager, const std::string& label) {
     for (const char* tool : {"score.notes", "score.harmony", "score.sections"}) {
         bool end = false;
-        const auto all = rd.pages(tool, rd.base(tool), 500, Pager::Faithful, end);
+        const auto all = rd.pages(tool, rd.base(tool), maxLimit(tool), Pager::Faithful, end);
         check(!all.empty() && end, label + std::string(": ") + tool + " one-page read ends with next_offset -1");
         for (std::int64_t limit = 1; limit <= static_cast<std::int64_t>(all.size()); ++limit) {
             const auto got = rd.pages(tool, rd.base(tool), limit, pager, end);
@@ -197,14 +204,14 @@ int barWindows(Reader& rd) {
     int windows = 0;
     for (const char* tool : {"score.notes", "score.harmony"}) {
         bool end = false;
-        const auto all = rd.pages(tool, rd.base(tool), 500, Pager::Faithful, end);
+        const auto all = rd.pages(tool, rd.base(tool), maxLimit(tool), Pager::Faithful, end);
         for (int width : {1, 2, 3}) {
             std::vector<std::string> joined;
             for (int from = 1; from <= 12; from += width) {
                 Json a = rd.base(tool);
                 a["from_bar"] = Json(from);
                 a["to_bar"] = Json(std::min(12, from + width - 1));
-                const auto items = rd.pages(tool, a, 500, Pager::Faithful, end);
+                const auto items = rd.pages(tool, a, maxLimit(tool), Pager::Faithful, end);
                 ++windows;
                 check(end, std::string(tool) + " window " + std::to_string(from) + " ends with next_offset -1");
                 for (const auto& i : items) {
@@ -236,8 +243,8 @@ int pagingMode() {
     const auto o = f.open("paging.mgl");
     Reader rd{f, o.session, o.project};
     bool end = false;
-    const auto notes = rd.pages("score.notes", rd.base("score.notes"), 500, Pager::Faithful, end);
-    const auto chords = rd.pages("score.harmony", rd.base("score.harmony"), 500, Pager::Faithful, end);
+    const auto notes = rd.pages("score.notes", rd.base("score.notes"), maxLimit("score.notes"), Pager::Faithful, end);
+    const auto chords = rd.pages("score.harmony", rd.base("score.harmony"), maxLimit("score.harmony"), Pager::Faithful, end);
     check(notes.size() >= 12 && chords.size() == 12, "the fixture has notes and 12 chords (" + std::to_string(notes.size()) + " notes, " +
                                                          std::to_string(chords.size()) + " chords)");
     pagingAssertions(rd, Pager::Faithful, "faithful");
