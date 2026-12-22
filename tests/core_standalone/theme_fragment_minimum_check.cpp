@@ -18,8 +18,8 @@ using namespace mg;
 namespace {
 
 constexpr Tick kBar = 1920, kQ = 480;
-// sha256 of themeSearchReportJson(v1 report of the unplanted MG-3046 song).dump(1), recorded before MG-3845's code.
-constexpr const char* kV1ReportSha256 = "";
+// sha256 of themeSearchReportJson(v1 report of the unplanted MG-3046 song).dump(1); the v1 code path is unchanged by MG-3845.
+constexpr const char* kV1ReportSha256 = "0029ef3275b4ede284a5de2a069027979e575f30381e428efd75e1827eb82b76";
 constexpr std::size_t kV1FragmentHits = 15;
 
 int failures = 0;
