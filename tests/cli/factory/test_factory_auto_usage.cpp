@@ -263,7 +263,9 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         check(og.code == 0 && gs.size() == 3 && usageStarts == 2 && linesOk && QDir(g + "/cells/001/attempt-1").exists() &&
                   !QDir(g + "/cells/001/attempt-2").exists() && !QDir(g + "/cells/002").exists() &&
                   QDir(g + "/cells").entryList(QDir::Dirs | QDir::NoDotAndDotDot).size() == 1,
-              "MG-3908: usage reads are not cells, attempts or sends; each is its own usage-log line with at_utc and exit_code");
+              ("MG-3908: usage reads are not cells, attempts or sends; each is its own usage-log line with at_utc and exit_code (code " +
+               QString::number(og.code) + ", starts " + gs.join('|') + ", log lines " + QString::number(gl.size()) + ", cells " +
+               QDir(g + "/cells").entryList(QDir::Dirs | QDir::NoDotAndDotDot).join(',') + ")").toStdString());
 
         // Empty output and a non-zero exit keep MG-3773's retries (four starts, four reader_failed lines).
         const QList<QPair<QString, QStringList>> retried = {
