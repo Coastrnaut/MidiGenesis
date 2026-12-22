@@ -8,7 +8,7 @@ RP-708, RP-330. No builds, no binaries, no network; nothing moved; no path conta
 
 | File | Item | What it is |
 |---|---|---|
-| [stale-refs.tsv](stale-refs.tsv) | RP-288 | every reference in research `.md` files to a path missing on main, classed and with its action |
+| [stale-refs.tsv](stale-refs.tsv) | RP-288 | refreshed 2026-12-22: every docs line naming a deleted script, class a (run instruction) or b (record); see [../rp288-stale-script-refs.md](../rp288-stale-script-refs.md). The 2026-12-12 version (all missing paths) is at 0786b94713 |
 | [commit-ids.md](commit-ids.md) | RP-291 | commit ids in research frozen text: all resolve to commits on main |
 | [python-readability.md](python-readability.md) | RP-225, RP-325, RP-326 | the one script edit, its byte-for-byte check, and a disposition for every research regex site |
 | [experiments-readability.tsv](experiments-readability.tsv) | RP-226 | per-file findings for `scripts/experiments` (engineering's) |
