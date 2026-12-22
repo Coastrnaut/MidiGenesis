@@ -26,7 +26,8 @@ the studio control has a keyboard route and an accessible name.
   transaction); only `context: true` or a `context_section` switch it to the library's selective regeneration.
 - Q: Where do the reports name the section? → A: Command line: each version gets `context_section` and
   `context_window` {begin, end} in ticks, only when a section is chosen. Agent tool: the result's provenance gets the same
-  two members, only then. Studio: the status line names the section and window of the first stored variant.
+  two members, only then. Studio: the engine line and the status line name the chosen section; each stored variant's rationale (its role
+  result text) names the section and the window in ticks.
 
 ## User Scenarios & Testing *(mandatory)*
 
