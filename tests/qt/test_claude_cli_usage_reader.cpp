@@ -103,10 +103,15 @@ private slots:
 
     void weeklyStopAndFiveHourPause() {
         Rig r;
-        r.open("usage_week79.txt");
+        r.open("usage_week100.txt");  // MG-3907: the weekly stop is 100%
         auto w = r.route->readUsage();
         QVERIFY(w.ok());
         QCOMPARE(QString::fromStdString(r.route->check(r.prepare(), w.value()).code), QString("cli.usage.weekly_stop"));
+        Rig s79;
+        s79.open("usage_week79.txt");  // MG-3907: 79% no longer stops
+        auto w79 = s79.route->readUsage();
+        QVERIFY(w79.ok());
+        QCOMPARE(QString::fromStdString(s79.route->check(s79.prepare(), w79.value()).code), QString("allow"));
         Rig p;
         p.open("usage_session96.txt");
         auto s = p.route->readUsage();
