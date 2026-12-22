@@ -10,6 +10,13 @@
 
 **Dependency**: MG-625 (local reasoning setting: off, low, medium, high), MG-2620 (the effort sent is recorded per call), MG-1293 (the reasoning breakdown is marked as reported or not), MG-180 (session audit).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Does the audit export table (studio audit export) also carry the verdict? → A: No; only the session audit record. The export keeps its columns (a later id may add it), so the command catalogue is unchanged.
+- Q: Which "setting sent" counts, the request field or what the transport handed over? → A: What the transport handed over (the MG-2620 effort-sent value on a local-compatible call), so a request refused before sending gets no verdict.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See whether the local model followed the reasoning setting (Priority: P1)
@@ -47,7 +54,8 @@ carries the expected verdict, and calls without a setting carry none.
 ### Functional Requirements
 
 - **FR-001**: The session audit record MUST carry an optional `effort_accepted` field (`honoured`, `ignored` or `unknown`)
-  only on local-compatible calls whose request carried a reasoning setting to the transport.
+  only on local-compatible calls whose reasoning setting was handed over to the transport (the recorded effort sent); the
+  audit export table is unchanged.
 - **FR-002**: The verdict MUST come only from what the reply already reports (the reasoning breakdown and its count), by the
   rules of US1; no extra request and no reading of reasoning text.
 - **FR-003**: Records without a verdict MUST be written exactly as before; audits without the field MUST read back with no
