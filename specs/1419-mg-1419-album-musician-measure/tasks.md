@@ -28,7 +28,7 @@
 **Independent test**: `cli.studio.album_arc_identical_tie`.
 
 - [ ] T008 [US2] Extend the arc output schema in src/cli/studio/studio_album_arc.cpp with rank, ties, tie_statement
-- [ ] T009 [US2] Add mode `tie` to tests/cli/studio/album_g146/album_g146_check.cpp: an album with two identical tracks, each of classic-v1, rise-v1, arch-v1: rank, percentile, ties, score equal after swapping them (album order re-stored), tie stated, every order compared; planted (c) a rank by enumeration position differs and is rejected
+- [ ] T009 [US2] Add mode `tie` to tests/cli/studio/album_g146/album_g146_check.cpp: an album with two identical tracks, each of classic-v1, rise-v1, arch-v1: rank, percentile, ties, score equal after swapping them (album order re-stored), tie stated, every order compared, the pre-existing arc fields equal a direct arcBaseline call (FR-008); planted (c) a rank by enumeration position differs and is rejected
 - [ ] T010 [US2] Register `cli.studio.album_arc_identical_tie` in tests/core/CMakeLists.txt (PASS "album_g146_check: OK tie")
 
 ## Phase 5: Polish
