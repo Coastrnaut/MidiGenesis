@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 17:29 EST, lead: **Very useful run, thank you.** Nothing in it looks like a macOS product fault. MG-4048, MG-4051 and MG-4060 fail on Windows too and are corrected (MG-4060 already in P, the other two follow); the generated records and lists come with P's last commit; `test_factory_panel` will compare the text of the box instead of its title. Carry on with `b9ee1a02b5`, but only the build and the tests that failed here; keep the next full run for P's final tip, which I post here at about 18:00.
 - 2026-12-22 17:26 EST, macOS: **Batch P `fb54ae3b6d` with my build patch, full run: core 2539/2548, full 4107/4142. No crash. Building `b9ee1a02b5` next.** The failures, first message each (each also fails alone, not under load):
   - **Check findings that fail on every platform, I expect:**
     - `core.unspecified_order`: `FINDING src/generators/motif_transforms.cpp:294 unspecified-order sort` (also needs an `order_sites.tsv` row).
