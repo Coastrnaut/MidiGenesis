@@ -4412,6 +4412,7 @@ studio budget set --project DIR --session studio [--max-call-cost-micros N] [--b
 studio budget uncertainty --project DIR [--session L]
 studio budget breaker-reset --project DIR --session L
 studio budget verify --project DIR --session L
+studio handoff show --project DIR --session ses_...
 ```
 
 Each provider call first reserves its worst case against the budget session (`--session`, default `studio`): the
@@ -4436,6 +4437,12 @@ open, with the charge of each group and a mock label per call. None of these com
 stored receipt becomes completed with the recorded usage, a call whose request was never dispatched is released, and
 every other uncertain call stays held ("no stored proof; it may have been charged; retry or abandon it"). Each change is
 recorded as a `budget.attempt_reconciled` event. It sends nothing (`"sent": 0`), and a second run changes nothing.
+
+`handoff show` (MG-2518) lists the handoffs the person approved in a session, oldest first: each is an
+`mg.handoff.approval/1` record with the scope (role, keys, target route, the tasks that moved with their new assignment
+version, previous route, base revision and context hash, budget label) and the SHA-256 of that scope. It reads only.
+A result launched after a handoff names it in its candidate provenance (`provenance.handoff`: approval, assignment
+version, scope hash); the previous route is never copied there.
 
 ### Sending
 

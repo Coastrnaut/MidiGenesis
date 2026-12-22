@@ -20,6 +20,7 @@
 #include "midigenesis/ai/fault_injection_provider.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/provider_handoff.h"
 #include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/consent_store.h"
@@ -832,6 +833,27 @@ R cmdBudgetVerify(Invocation& inv) {
     return j;
 }
 
+// MG-2518: the approved handoffs of a session (orch.handoff.applied records), oldest first. Reads only; sends nothing.
+R cmdHandoffShow(Invocation& inv) {
+    auto sid = ws::SessionId::parse(inv.params["session"].asString());
+    if (!sid.ok()) return failJ("studio.usage.session", "--session must be a session id (ses_...)");
+    {
+        auto rd = inv.service.store().read();
+        if (!rd.ok()) return R(rd.error());
+        auto s = rd.value()->session(sid.value());
+        if (!s.ok()) return R(s.error());
+        if (!s.value()) return failJ("orch.session.not_found", "no session " + sid.value().str());
+    }
+    auto approvals = orch::handoffApprovals(inv.service.store(), sid.value());
+    if (!approvals.ok()) return R(approvals.error());
+    Json list = Json::array();
+    for (const auto& a : approvals.value()) list.push(orch::handoffApprovalToJson(a));
+    Json j = Json::object();
+    j["session"] = sid.value().str();
+    j["approvals"] = list;
+    return j;
+}
+
 // MG-2529: the person closes the session's call breaker; recorded as budget.breaker_reset. Sends nothing.
 R cmdBudgetBreakerReset(Invocation& inv) {
     const std::string session = inv.params["session"].asString();
@@ -1122,6 +1144,18 @@ void addProviderCommands(Registry& r) {
                    {{{"studio", "budget", "breaker-reset", "--project", "{project}", "--session", "nosuch", "--json"}, 9,
                      "a session that does not exist is refused with studio.budget.no_session"}},
                    {"reset"})));
+    r.add(row("handoff show", "the handoffs the person approved in a session (scope, moved tasks and scope hash; reads only, sends nothing)", false, true,
+              {0, 1, 2, 3, 4, 5, 7}, cmdHandoffShow,
+              info(R"({"type": "object", "additionalProperties": false, "required": ["session"], "properties": {
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "session id (ses_...)"}}})",
+                   R"({"type": "object", "required": ["session", "approvals"], "properties": {"session": {"type": "string"},
+                       "approvals": {"type": "array", "items": {"type": "object", "required": ["schema", "approval", "actor", "at", "scope", "scope_sha256"],
+                         "properties": {"schema": {"type": "string", "enum": ["mg.handoff.approval/1"]}, "approval": {"type": "string"},
+                         "actor": {"type": "string", "enum": ["user"]}, "at": {"type": "integer"}, "scope": {"type": "object"},
+                         "scope_sha256": {"type": "string"}}}}}})",
+                   "read",
+                   {{{"studio", "handoff", "show", "--project", "{project}", "--session", "nosuch", "--json"}, 2,
+                     "a value that is not a session id is refused with studio.usage.session"}})));
 }
 
 }  // namespace mg::studio
