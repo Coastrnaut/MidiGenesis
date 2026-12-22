@@ -1374,7 +1374,8 @@ Its conclusion was that every studied metric remains a diagnostic and none is a 
 optimization pressure, a proxy can rise while the target falls (Gao, Schulman and Hilton 2023a; Jaques et al. 2017).
 MG-287 applied only weak pressure (40 random single-metric mutations). So it shows that two metrics can be inflated,
 not that optimizing them harms anything. The product's evolutionary search, however, iterates selection on such
-metrics. So exploitation remains a live risk there. The unknown values above change how the remaining results can be
+metrics. So exploitation remains a live risk there. In an exploratory run on a later build (a9fe87a1e0, not gated; RP-567) a lead of two alternating
+pitches scored above at least 99% of 260 unselected songs in all six presets; the rule of the campaign guard rejects it. The unknown values above change how the remaining results can be
 read (Sterne et al. 2009). The unstable bootstrap rankings above show that point comparisons of these metrics need
 interval estimates (Agarwal et al. 2021).
 
