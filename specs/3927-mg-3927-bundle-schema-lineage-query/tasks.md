@@ -13,7 +13,7 @@
 ## Phase 2: Polish
 
 - [ ] T004 Build mg_core_tests, mg_evidence, midigenesis and midigenesis_studio_core through the build token (-j 5)
-- [ ] T005 Run `evidence.bundle_schema_shapes`, the lineage tests (`lineage`) and the untrusted text boundary check through the test token; all pass
+- [ ] T005 Run `evidence.bundle_schema_shapes`, `evidence.r7_bundle`, `governance.r6_bundle_(canonical|verify|volatile_split)` and `ai.untrusted_text_boundary` (the other reader of record-schemas.json) through the test token; all pass
 - [ ] T006 Run /speckit-converge against spec.md and record the result in this file
 
 ## Dependencies
