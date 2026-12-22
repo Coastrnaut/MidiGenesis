@@ -97,7 +97,7 @@ surplus track name it says "minimal", and the check must detect the mismatch and
 
 ### Edge Cases
 
-- A value shorter than 3 characters (for example a track named "Bs") is not measured (it would match ordinary text);
+- An empty track name is not a personal field. A value shorter than 3 characters (for example a track named "Bs") is not measured (it would match ordinary text);
   the report lists it under "not measured" with its kind and position.
 - A track name that equals its role alias or a role name ("Bass", "Drums 1") is not personal and is not measured,
   following the MG-179 alias rule.
@@ -112,6 +112,8 @@ surplus track name it says "minimal", and the check must detect the mismatch and
   cloud"; "mock" and "replay" records are listed as "mock" and never counted as a real provider's payload.
 - A record without kept request text (transcripts were off) is listed as "not measurable"; the report is then "minimal
   for the measured records" with the count of records it could not measure, never plain "minimal".
+- An audit with no cloud record at all reports `minimal_for_measured` with 0 measured records, never plain
+  `minimal`.
 - An encrypted audit file is refused with the existing audit reader's code; nothing is decrypted.
 - An older audit file (format 1) is read by the existing reader; records without the fields this report uses take the
   "not measurable" route.
