@@ -37,6 +37,7 @@ A person reads the dynamics report of a song whose strings swell by expression c
 1. **Given** the planted strings part, **When** the report is read, **Then** the part shows a swell carried by "controller".
 2. **Given** a part whose note velocities rise bar by bar (60, 75, 90, 105) with no controller, **When** read, **Then** it shows a swell carried by "velocity".
 3. **Given** a part with flat velocity and no controller moves, **When** read, **Then** it shows no swell.
+4. **Given** a part whose velocities rise 60, 75, 90, 105 and whose expression rises 40, 60, 80, 100 over the same four bars, **When** read, **Then** it shows a swell carried by "both".
 
 ---
 
@@ -61,12 +62,12 @@ A person sees, for each role with two or more parts, the spread of levels betwee
 
 **Why this priority**: AC-3.
 
-**Independent Test**: two guitar parts at mean velocity 70 and 90, and one bass part at 100.
+**Independent Test**: two guitar parts with 8 notes each at velocity 70 and 90, and one bass part with 8 notes at 100.
 
 **Acceptance Scenarios**:
 
 1. **Given** that song, **When** the report is read, **Then** the guitar role shows a within-role spread of 20, and the cross-role list shows guitar 80 and bass 100 with a cross-role spread of 20, in two separate parts of the report.
-2. **Given** a role with one part, **When** read, **Then** it has no within-role spread entry.
+2. **Given** a role with one part, **When** read, **Then** it has no within-role spread entry; a song with one role shows that role in the cross-role list with a cross-role spread of 0.
 
 ---
 
@@ -75,7 +76,7 @@ A person sees, for each role with two or more parts, the spread of levels betwee
 - A part with no notes: left out of the report and named as left out.
 - Drum and percussion parts: their velocities count for accents and levels; swells are read on them too.
 - Controller swell and velocity swell on the same part: "both".
-- Controllers that apply to no note (after the last note): ignored.
+- Controllers that apply to no note (after the last note): ignored. A part with no volume or expression events has no controller readings.
 - Songs of every kind the analysis reads (project, MGL or MIDI file) are covered; nothing is written back.
 - The full analysis listing (`--all`) is unchanged and does not show the report.
 
@@ -84,11 +85,11 @@ A person sees, for each role with two or more parts, the spread of levels betwee
 ### Functional Requirements
 
 - **FR-001**: The normal analysis output MUST gain a dynamics report when the song has a part with notes; it is not shown with the full listing (`--all`); the song-wide metric values, the full listing, the CHART, ranges and stored scores do not change.
-- **FR-002**: For each part with notes, the report MUST say whether it has a swell and what carries it: "velocity", "controller", "both" or "none".
+- **FR-002**: For each part with notes, the report MUST say whether it has a swell and what carries it: "velocity" (a velocity run only), "controller" (a controller run only), "both" (one of each) or "none".
 - **FR-003**: A velocity swell MUST be read from the part's per-bar mean velocity; a controller swell from the part's volume (7) or expression (11) controller value in force at the end of each bar; either needs a run of at least 3 consecutive readings that never moves against its direction and whose first and last readings differ by at least 16 steps (of 127). Bars without notes break a velocity run.
-- **FR-004**: For each part, the report MUST count accent steps: notes at least 12 velocity steps louder than the previous note of the same part; notes of other parts never take part.
-- **FR-005**: The report MUST show within-role levels (for each role with two or more parts: each part's mean velocity and the spread between them) and cross-role levels (each role's note-weighted mean velocity and the spread between roles) as two separate parts; a spread is the highest level minus the lowest.
-- **FR-006**: The feature's test MUST reject three planted wrong reports: the controller-carried swell of User Story 1 reported as "none"; an accent step counted across parts in User Story 2; within-role and cross-role levels merged into one list.
+- **FR-004**: For each part, the report MUST count accent steps over the part's onsets in time order (notes starting together count as one onset at the velocity of the loudest): an onset is a step when it is at least 12 velocity steps louder than the previous onset of the same part; notes of other parts never take part.
+- **FR-005**: The report MUST show within-role levels (for each role with two or more parts: each part's mean velocity and the spread between them) and cross-role levels (each role's note-weighted mean velocity, in the score model's role order, and the spread between roles) as two separate parts; a spread is the highest level minus the lowest.
+- **FR-006**: The feature's test MUST reject three planted wrong reports, each one edit of the real report: the strings swell of User Story 1 set to "none"; the piano's accent steps of User Story 2 replaced by the count over the piano and drum onsets taken together in time order; the within-role list removed and its parts listed among the cross-role entries.
 
 ### Key Entities
 
@@ -99,7 +100,7 @@ A person sees, for each role with two or more parts, the spread of levels betwee
 
 ### Measurable Outcomes
 
-- **SC-001**: On the planted songs, the swell carrier is right for 4 of 4 parts (controller, velocity, none, both).
+- **SC-001**: On the planted parts of User Story 1, the swell carrier is right for 4 of 4 (controller, velocity, none, both).
 - **SC-002**: Accent steps are right on both planted piano parts (0 and the alternating count).
 - **SC-003**: Within-role spread 20 and cross-role spread 20 are shown in separate parts on the planted song.
 - **SC-004**: Each planted wrong report of FR-006 is rejected: 3 of 3.
