@@ -3,6 +3,9 @@
 #include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -32,6 +35,7 @@ struct Rig {
         p.fake = true;
         p.environmentSource = cleanEnvironment;
         p.extraEnv = {{"FAKE_CLAUDE_RECORD", tmp.filePath("rec.json").toStdString()},
+                      {"FAKE_CLAUDE_COUNT", tmp.filePath("starts.txt").toStdString()},  // MG-3908: one line per start
                       {"FAKE_CLAUDE_FIXTURE", fixture(fixtureName).toStdString()},
                       {"FAKE_CLAUDE_MODE", mode},
                       {"FAKE_CLAUDE_USAGE_EXIT", exitCode}};
@@ -47,6 +51,21 @@ struct Rig {
         QVERIFY(route->setSettings(s).ok());
         route->setProgram(program(fixtureName, exitCode, mode));
         QVERIFY(route->recordConsent("proj-1").ok());
+    }
+    // MG-3908: the fake's starts, one line each (its arguments joined by spaces).
+    QStringList starts() const {
+        QFile f(tmp.filePath("starts.txt"));
+        if (!f.open(QIODevice::ReadOnly)) return {};
+        return QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    }
+    // The recorded argv after the fake's own name (the stand-in prefix).
+    QStringList recordedArgs() const {
+        QFile rec(tmp.filePath("rec.json"));
+        if (!rec.open(QIODevice::ReadOnly)) return {};
+        const QJsonArray a = QJsonDocument::fromJson(rec.readAll()).object().value("args").toArray();
+        QStringList out;
+        for (int i = 1; i < a.size(); ++i) out << a[i].toString();
+        return out;
     }
     QStringList logLines() const {
         QFile f(route->usageLogFile());
@@ -73,12 +92,9 @@ private slots:
         QCOMPARE(QString::fromStdString(u.value().source), QString("claude /usage"));
         QCOMPARE(u.value().readAt, r.t);
         QCOMPARE(QString::fromStdString(r.route->check(r.prepare(), u.value()).code), QString("allow"));
-        // The isolation flags were passed; never --bare.
-        QFile rec(r.tmp.filePath("rec.json"));
-        QVERIFY(rec.open(QIODevice::ReadOnly));
-        const QByteArray recText = rec.readAll();
-        QVERIFY(recText.contains("/usage") && recText.contains("--strict-mcp-config") && recText.contains("--no-session-persistence"));
-        QVERIFY(!recText.contains("--bare"));
+        // MG-3908: exactly `-p /usage` after the fake's name; no other argument (none can be read as a prompt), never --bare.
+        QCOMPARE(r.recordedArgs(), QStringList({"-p", "/usage"}));
+        QCOMPARE(r.starts().size(), 1);
         const QStringList log = r.logLines();
         QCOMPARE(log.size(), 1);
         QVERIFY(log[0].contains("mg.cli_usage_reading/1") && log[0].contains("\"delivered\""));
@@ -136,9 +152,45 @@ private slots:
         QVERIFY(!u.ok());
         QCOMPARE(QString::fromStdString(u.error().code), QString("cli.usage.api_key_set"));
         QVERIFY(!QFile::exists(r.tmp.filePath("rec.json")));  // nothing started
+        QCOMPARE(r.starts().size(), 0);  // MG-3908: zero starts
         const QStringList log = r.logLines();
         QCOMPARE(log.size(), 1);
         QVERIFY(log[0].contains("ANTHROPIC_API_KEY") && !log[0].contains("sk-planted"));
+    }
+
+    // ---- MG-3908: planted cases over the fake (never the real claude; MG_NO_LIVE_CALLS=1 lets only the stand-in start) ----
+    void plantedCasesMg3908() {
+        qputenv("MG_NO_LIVE_CALLS", "1");
+        struct Case {
+            const char* fixture;
+            const char* exitCode;
+            const char* code;  // "" = a reading
+        };
+        const Case cases[] = {
+            {"usage_week_only.txt", "0", ""},
+            {"usage_ok.txt", "0", ""},
+            {"usage_model_reply.txt", "0", "cli.usage.reader_model_reply_suspected"},
+            {"usage_empty.txt", "0", "cli.usage.reader_failed"},
+            {"usage_ok.txt", "2", "cli.usage.reader_failed"},
+        };
+        for (const Case& c : cases) {
+            Rig r;
+            r.open(c.fixture, c.exitCode);
+            auto u = r.route->readUsage();
+            QVERIFY2(QString(c.code).isEmpty() == u.ok(), c.fixture);
+            if (!u.ok()) QCOMPARE(QString::fromStdString(u.error().code), QString(c.code));
+            QCOMPARE(r.recordedArgs(), QStringList({"-p", "/usage"}));
+            QCOMPARE(r.starts().size(), 1);  // the studio route never retries
+            const QStringList log = r.logLines();
+            QCOMPARE(log.size(), 1);
+            const QJsonObject line = QJsonDocument::fromJson(log[0].toUtf8()).object();
+            QCOMPARE(line.value("auth_mode").toString(), QString("subscription"));
+            QCOMPARE(line.value("possible_send").toBool(false), QString(c.code) == "cli.usage.reader_model_reply_suspected");
+            QVERIFY(!log[0].contains("I can help"));  // never the text
+            if (QString(c.fixture) == "usage_week_only.txt")
+                QVERIFY(!u.value().fiveHourReported && u.value().weeklyPercent == 0);
+            if (u.ok() && QString(c.fixture) == "usage_ok.txt") QVERIFY(u.value().fiveHourReported);
+        }
     }
 };
 

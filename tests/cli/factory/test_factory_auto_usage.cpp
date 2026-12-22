@@ -227,6 +227,43 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
         }
     }
 
+    // ---- MG-3908: a model-like reply is started once, never retried, logged as a possible send; nothing is sent ----
+    {
+        write(d + "/modelreply.txt", "I can help you check your usage. The /usage command shows how much of your plan you have used.\n");
+        write(d + "/empty.txt", "");
+        auto startLines = [&](const QString& f) {
+            return QString::fromUtf8(read(f)).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+        };
+        const QString r = d + "/run3908";
+        const QString count = d + "/starts-3908.txt";
+        Out o = run(ws, prepared(r, d + "/pool1.json"), {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/modelreply.txt", "FAKE_CLAUDE_COUNT=" + count});
+        const auto lines = logLines(r);
+        const QStringList starts = startLines(count);
+        check(o.code == 4 && o.out.contains("factory.usage_unknown") && o.out.contains("may have been sent to the model as a prompt") &&
+                  o.out.contains("not tried again") && !QDir(r + "/cells/001/attempt-1").exists(),
+              "MG-3908: a model-like reply pauses with the plain note, nothing sent");
+        check(starts.size() == 1 && starts[0].endsWith(" -p /usage") && lines.size() == 1 &&
+                  lines[0].value("code").toString() == "cli.usage.reader_model_reply_suspected" &&
+                  lines[0].value("possible_send").toBool(false) && lines[0].value("auth_mode").toString() == "subscription" &&
+                  !read(r + "/usage-log.jsonl").contains("I can help"),
+              "MG-3908: exactly one start (`-p /usage`, no retry), one usage-log line marked possible_send");
+        // Empty output and a non-zero exit keep MG-3773's retries (four starts, four reader_failed lines).
+        const QList<QPair<QString, QStringList>> retried = {
+            {"empty", {"FAKE_CLAUDE_USAGE_FIXTURE=" + d + "/empty.txt"}},
+            {"exit2", {ok, "FAKE_CLAUDE_USAGE_EXIT=2"}},
+        };
+        for (const auto& [name, env] : retried) {
+            const QString rr = d + "/run3908-" + name;
+            const QString cc = d + "/starts-3908-" + name + ".txt";
+            Out oo = run(ws, prepared(rr, d + "/pool1.json"), QStringList(env) << "FAKE_CLAUDE_COUNT=" + cc);
+            const auto ll = logLines(rr);
+            bool allFailed = ll.size() == 4;
+            for (const auto& l : ll) allFailed = allFailed && l.value("code").toString() == "cli.usage.reader_failed" && !l.contains("possible_send");
+            check(oo.code == 4 && startLines(cc).size() == 4 && allFailed && !QDir(rr + "/cells/001/attempt-1").exists(),
+                  ("MG-3908: " + name + " stays cli.usage.reader_failed and is retried (four starts)").toStdString());
+        }
+    }
+
     // ---- AC-6 (owner decision 322): weekly-only reports ----
     {
         const QString r = d + "/run6";
