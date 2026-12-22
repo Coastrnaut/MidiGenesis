@@ -6,6 +6,7 @@
 // fingerprints recorded before each step. Plans are original (tests/fixtures/mgl/workbench/plan.mgl).
 #include "mg_test_main.h"
 #include <QAbstractButton>
+#include <QApplication>
 #include <QAction>
 #include <QComboBox>
 #include <QDockWidget>
@@ -29,6 +30,10 @@
 
 #include "composer_workbench.h"
 #include "mainwindow.h"
+#include "midigenesis/timeline/hierarchy.h"
+#include "midigenesis/timeline/range.h"
+#include "midigenesis/timeline/selection.h"
+#include "studio_shell.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/parser.h"
@@ -57,6 +62,28 @@ MainWindow::Options opts(QTemporaryDir& d) {
     return o;
 }
 std::string dump(const Composition& c) { return toJson(c).dump(); }
+// MG-3314 AC-5: what of the shared selection must survive a rejected proposal.
+struct SelectionSnapshot {
+    std::vector<StableId> tracks, notes;
+    StableId active = 0;
+    bool hasRange = false;
+    Tick begin = 0, end = 0;
+    std::vector<StableId> rangeTracks;
+    bool operator==(const SelectionSnapshot&) const = default;
+};
+SelectionSnapshot snapshotOf(const tl::SharedSelection& s) {
+    SelectionSnapshot o;
+    o.tracks = s.tracks();
+    o.notes = s.notes();
+    o.active = s.activeTrack();
+    if (s.range()) {
+        o.hasRange = true;
+        o.begin = s.range()->begin;
+        o.end = s.range()->end;
+        o.rangeTracks = s.range()->tracks;
+    }
+    return o;
+}
 int rowOfRole(ComposerWorkbench& w, const std::string& role) {
     for (std::size_t i = 0; i < w.proposals().size(); ++i)
         if (w.proposals()[i].role == role) return static_cast<int>(i);
@@ -79,6 +106,7 @@ private slots:
     void reviseFormDiscardsPreview();
     void proposalChangesDropCandidateAudio();  // MG-518
     void rejectDropsTheProposal();             // MG-568 follow-up (KJ-F3/F4)
+    void rejectKeepsTheSharedSelection();      // MG-3314 AC-5
     void outlineTellsSectionsOfOneNameApart();  // MG-3561
 };
 
@@ -447,6 +475,83 @@ void TestComposerWorkbench::rejectDropsTheProposal() {
     QVERIFY(!wbp.currentPreview().has_value());
     QVERIFY(!wbp.approveButton()->isEnabled());
     QVERIFY(wbp.statusText().contains(QStringLiteral("Rejected")));
+}
+
+// MG-3314 AC-5 (CX016-0060): a keyboard user rejects a proposal without losing the shared selection. In the Studio 2.0
+// shell (whose selection the roll and timeline write) one track, the active track, two notes and bars 1-2 are
+// selected; Reject is reached by focus and pressed with Space; the proposal goes, the selection stays identical and the
+// focus stays in the workbench. A planted changed selection is refused by the same comparison.
+void TestComposerWorkbench::rejectKeepsTheSharedSelection() {
+    QTemporaryDir d;
+    MainWindow::Options o = opts(d);
+    o.shell = QStringLiteral("studio2");
+    o.workspaceDir = d.filePath("sel.mgworkspace");
+    o.extensionDir = d.filePath("extensions");
+    MainWindow w(o);
+    QVERIFY(w.studioShell() != nullptr);
+    {
+        // A song with two tracks of four notes each (the starting song has no notes to select).
+        Composition seed = w.document()->comp();
+        for (int k = 0; k < 2; ++k) {
+            Track tr;
+            tr.id = seed.allocateId();
+            tr.name = k == 0 ? "Sel Bass" : "Sel Keys";
+            tr.role = k == 0 ? TrackRole::Bass : TrackRole::Piano;
+            tr.channel = 10 + k;
+            for (int i = 0; i < 4; ++i) {
+                Note n;
+                n.id = seed.allocateId();
+                n.start = i * 1920;
+                n.duration = 480;
+                n.pitch = 40 + 20 * k + i;
+                tr.notes.push_back(n);
+            }
+            seed.tracks.push_back(tr);
+        }
+        w.document()->setComposition(seed, "seed");
+    }
+    ComposerWorkbench& wbp = *w.composerWorkbench();
+    tl::SharedSelection& sel = w.studioShell()->selection();
+    const Composition& c = w.document()->comp();
+    QVERIFY(c.tracks.size() >= 2);
+    const Track& t0 = c.tracks[c.tracks.size() - 2];
+    const Track& t1 = c.tracks.back();
+    QVERIFY(sel.selectTrack(t0.id));
+    QVERIFY(sel.activeTrack() == t0.id || sel.setActiveTrack(t0.id));
+    QVERIFY(sel.setNotes({t0.notes[0].id, t1.notes[0].id}));
+    auto tlm = tl::Timeline::build(c);
+    QVERIFY(tlm.ok());
+    auto scope = tl::selectBars(tlm.value(), c, 0, 2);
+    QVERIFY(scope.ok());
+    QVERIFY(sel.setRange(scope.value()));
+    const SelectionSnapshot before = snapshotOf(sel);
+    QVERIFY(before.hasRange && before.notes.size() == 2 && before.active == t0.id);
+
+    QVERIFY(wbp.loadPlanText(fixtureText(), 5));
+    QVERIFY(wbp.generateProposals());
+    const int row = rowOfRole(wbp, "expression_specialist");
+    QVERIFY(row >= 0);
+    const std::string id = wbp.proposals()[std::size_t(row)].id;
+    wbp.selectProposal(row);
+    QVERIFY(wbp.compareSelected());
+    const std::size_t count = wbp.proposals().size();
+    QVERIFY(wbp.rejectButton()->isEnabled());
+    wbp.rejectButton()->setFocus(Qt::TabFocusReason);
+    // The selection the person holds when they press Reject. (Generating and comparing proposals before this narrows
+    // the range's track list to the tracks that are lanes; tracks, active track, notes and bar span are kept.)
+    const SelectionSnapshot beforeReject = snapshotOf(sel);
+    QVERIFY(beforeReject.tracks == before.tracks && beforeReject.active == before.active && beforeReject.notes == before.notes);
+    QVERIFY(beforeReject.hasRange && beforeReject.begin == before.begin && beforeReject.end == before.end);
+    QTest::keyClick(wbp.rejectButton(), Qt::Key_Space);
+    QCOMPARE(wbp.proposals().size(), count - 1);
+    for (const auto& p : wbp.proposals()) QVERIFY(p.id != id);
+    QVERIFY(snapshotOf(sel) == beforeReject);
+    QWidget* focus = QApplication::focusWidget();
+    QVERIFY(focus == nullptr || focus == &wbp || wbp.isAncestorOf(focus) || !w.isActiveWindow());
+    // Planted: a selection that lost its notes is not the same selection.
+    SelectionSnapshot lost = beforeReject;
+    lost.notes.clear();
+    QVERIFY(!(lost == beforeReject));
 }
 
 // The song holds two sections "B": the one at bar 1 is locked, the plan's own B at bar 3 is not.

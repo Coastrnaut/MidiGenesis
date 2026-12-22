@@ -88,3 +88,11 @@ add_test(NAME core.lock_metre_sustain COMMAND ${CMAKE_COMMAND}
     "-DTABLE=${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/lock_metre/protected.txt" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lock_metre_oracle"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/lock_metre/LockMetreOracle.cmake")
 set_tests_properties(core.lock_metre_sustain PROPERTIES TIMEOUT 300)
+
+# MG-2208 (CAP-0567 AC-1): a chosen context section is read whole on its side (window, last own note, motif hook), through
+# regeneration too; refusals leave the song unchanged; without a section the old windows are kept.
+mg_test_program(mg_core_tests section_context_check core_standalone/section_context_check.cpp)
+target_link_libraries(section_context_check PRIVATE mg_core)
+mg_apply_flags(section_context_check)
+add_test(NAME backlog.cap_0567.ac01_generate_with_chosen_section_context COMMAND mg_core_tests section_context_check)
+set_tests_properties(backlog.cap_0567.ac01_generate_with_chosen_section_context PROPERTIES PASS_REGULAR_EXPRESSION "section_context_check: OK" TIMEOUT 300)

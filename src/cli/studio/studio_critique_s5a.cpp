@@ -26,6 +26,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/prompt_kit.h"
+#include "midigenesis/orchestration/s5a_findings.h"
 #include "midigenesis/workspace/consent_store.h"
 
 namespace mg::studio {
@@ -171,6 +172,7 @@ R cmdCritiqueS5a(Invocation& inv) {
         out["sent"] = false;
         out["prompt_sha256"] = sha256Hex(promptBytes);
         out["facts"] = Json(static_cast<std::uint64_t>(song->facts.size()));
+        out["facts_text"] = orch::criticFactsText(song->facts);  // MG-3283
         out["segment"] = kSegmentNote;
         return out;
     }
@@ -209,6 +211,7 @@ R cmdCritiqueS5a(Invocation& inv) {
     out["model"] = model;
     out["endpoint"] = ep->origin;
     out["facts"] = Json(static_cast<std::uint64_t>(song->facts.size()));
+    out["facts_text"] = orch::criticFactsText(song->facts);  // MG-3283: the fact lines that were sent
     out["prompt_sha256"] = sha256Hex(promptBytes);
     out["cost_usd"] = Json(0);
     out["segment"] = kSegmentNote;
@@ -237,6 +240,14 @@ R cmdCritiqueS5a(Invocation& inv) {
     out["parsed"] = parsed;
     if (parsed && parsedJson.value()["findings"].isArray())
         out["findings"] = Json(static_cast<std::uint64_t>(parsedJson.value()["findings"].asArray().size()));
+    if (parsed) {  // MG-3283: only a finding with a bar or note, known facts and an uncertainty is presented as advice
+        const orch::S5aFindingsCheck checked = orch::checkS5aFindings(parsedJson.value(), song->facts);
+        out["accepted_findings"] = checked.accepted;
+        out["rejected_findings"] = checked.rejectedJson();
+        if (!checked.checks.empty() && checked.accepted < static_cast<int>(checked.checks.size()))
+            inv.warnings.push_back(std::to_string(checked.checks.size() - static_cast<std::size_t>(checked.accepted)) +
+                                   " finding(s) name no bar or note, no fact of this run or no uncertainty; they are listed in rejected_findings, not as advice");
+    }
     if (!parsed) {
         inv.errorResult = out;
         return failJ("studio.critique.reply_not_json", std::string(reply->truncated ? "the reply stopped at the output limit and " : "the reply ") +
@@ -301,6 +312,9 @@ void addCritiqueS5aCommands(Registry& r) {
             "sent": {"type": "boolean"}, "redacted": {"type": "boolean"}, "provider": {"type": "string"}, "model": {"type": "string"}, "endpoint": {"type": "string"},
             "facts": {"type": "integer"}, "prompt_sha256": {"type": "string"},
             "truncated": {"type": "boolean"}, "parsed": {"type": "boolean"}, "findings": {"type": "integer"},
+            "facts_text": {"type": "string", "description": "MG-3283: the fact lines sent, as critique facts prints them"},
+            "accepted_findings": {"type": "integer", "description": "MG-3283: findings that cite a bar or note, only facts of this run and an uncertainty"},
+            "rejected_findings": {"type": "array", "description": "MG-3283: the other findings: index and reasons (no bar or note, no fact, unknown fact <id>, no uncertainty, not an object)", "items": {"type": "object"}},
             "cost_usd": {"type": "number"}, "segment": {"type": "string"}}})J");
     s5a.catalog.sideEffect = "write";  // lead decision: the provider census contract (project, mock, replay, budget) does not apply; local:qwen loopback only, consent still required
     s5a.catalog.needsConsent = true;

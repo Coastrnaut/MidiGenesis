@@ -751,3 +751,14 @@ add_test(NAME backlog.cap_0310.ac01_backup_copy_only_listed_exclusions
                  -P "${CMAKE_CURRENT_LIST_DIR}/backup/backup.cmake")
 set_tests_properties(backlog.cap_0310.ac01_backup_copy_only_listed_exclusions PROPERTIES LABELS evidence TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "backup check: OK")
+# MG-1109: the scoped paid route as kit operations (scoped_s, scoped_w, scoped_s_nolock) on two synthetic dev briefs in
+# the no-send modes dry_run and mock only (the transport spy; no test runs mode paid or reaches mg_real_run). The nolock
+# mode compares D_lock with the MG-1102 oracle mg_oracle_lock. Exit status only.
+foreach(_mg_sc dryrun pair nolock refusal repair records safety)
+    add_test(NAME evidence.r8_kit_scoped_${_mg_sc}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DORACLE=$<TARGET_FILE:mg_oracle_lock>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DREPO=${PROJECT_SOURCE_DIR}"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_scoped_${_mg_sc}" -DMODE=${_mg_sc}
+                     -P "${CMAKE_CURRENT_LIST_DIR}/kit/scoped.cmake")
+    set_tests_properties(evidence.r8_kit_scoped_${_mg_sc} PROPERTIES LABELS evidence TIMEOUT 600)
+endforeach()

@@ -52,6 +52,11 @@ struct RegenSpec {
     // hard register 0 <= low <= high <= 127 (regen.bad_register) that is never relaxed (regen.context_conflict).
     bool motif = false;
     std::optional<int> registerLow, registerHigh;
+    // MG-2208 (context arm only: regen.context_required): read this section of the song (1-based position in
+    // Composition::sections) instead of the one bar on its side; a section ending at or before the region is the context
+    // before, one starting at or after its end the context after. Outside the list, zero bars or overlapping the region:
+    // regen.context_section. Unset: unchanged.
+    std::optional<int> contextSection;
     // MG-3560 (opt-in; off: unchanged): fresh notes fit the other tracks (listen_context.h), and with songMotif every
     // section start of the region opens with the song's motif for the track (songMotif needs listen: regen.listen_required).
     bool listen = false;
@@ -120,6 +125,9 @@ struct RegenReport {
     int delayed = 0, dropped = 0, targetSkipped = 0;
     bool contextApplied = false;    // contextAware and at least one side available for some track
     bool contextUnavailable = false;  // contextAware and both sides unavailable for some track (declared fallback)
+    // MG-2208: the chosen context section (1-based, 0 = none) and the window read on its side, [begin, end) in ticks.
+    int contextSection = 0;
+    Tick contextWindowBegin = 0, contextWindowEnd = 0;
     // MG-1062 motif and register (zero and empty unless requested).
     int motifPlaced = 0;
     std::string motifUnavailable;   // "" | no_hook | no_fresh_notes | song_start | empty_window

@@ -5,6 +5,7 @@
 // Contract: specs/1061-mg-1061-read-only-regioncontext-harmonic-rhythm/contracts/region-context.md.
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/generators/edit.h"
@@ -31,6 +32,14 @@ struct RegionContext {
 };
 
 RegionContext buildRegionContext(const Composition& c, const RegenScope& scope, StableId track);
+
+// MG-2208: a chosen context section replaces the one-bar window of its side. `before` must end at or before the scope
+// start and `after` start at or after the scope end (edit.cpp checks it); the edge chords are still read at the scope
+// edges. With neither set this is the three-argument form, byte for byte.
+struct ContextWindows {
+    std::optional<std::pair<Tick, Tick>> before, after;  // [begin, end)
+};
+RegionContext buildRegionContext(const Composition& c, const RegenScope& scope, StableId track, const ContextWindows& windows);
 
 struct JoinDiagnostic {
     // Harmonic (FR-003).

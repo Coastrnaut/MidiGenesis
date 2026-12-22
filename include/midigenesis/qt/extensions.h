@@ -32,12 +32,20 @@ public:
     // MG-2022: extensions start with network access blocked on Linux and macOS (enable() is refused with
     // worker.isolation when that cannot be set up); true when the enabled extension runs isolated.
     bool networkIsolated(const QString& id) const;
+    // MG-1741: true when the extension was enabled but its worker process no longer runs (it stopped or crashed). The
+    // studio never restarts it; the person enables it again. generate() then refuses with extension.worker_unavailable.
+    bool workerStopped(const QString& id) const;
+    // MG-1741: why the last enable of this extension failed ("" when it did not fail or was enabled since).
+    QString startProblem(const QString& id) const;
+    // MG-1741: ends the extension's worker process but keeps it enabled, the state after a crash (tests, diagnostics).
+    void endWorker(const QString& id);
     // Asks an enabled generator extension for notes in [startTick, endTick); results are validated.
     Result<std::vector<Note>> generate(const QString& id, Tick startTick, Tick endTick, int low, int high);
 
 private:
     std::map<QString, std::unique_ptr<WorkerHost>> hosts_;
     std::map<QString, bool> isolated_;
+    std::map<QString, QString> startProblems_;
 };
 
 }  // namespace mg::qt

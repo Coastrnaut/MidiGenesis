@@ -34,9 +34,9 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | In Arrange:  | 15 |
 | In Create:  | 26 |
 | In Edit:  | 12 |
-| In Header:  | 71 |
+| In Header:  | 72 |
 | In Review:  | 42 |
-| In Start:  | 21 |
+| In Start:  | 22 |
 | Panels > AI roles | 7 |
 | Panels > Create and AI composer | 3 |
 | Panels > Edit | 1 |
@@ -183,7 +183,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | View > Go submenu (`menu:View/Go`) | Go back and forward through the views of the piano roll. | composer, producer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, G | MG-596 | Return to a place you looked at before, or go forward again. |
 | Transport > Count-in submenu (`menu:Transport/Count-in`) | Count-in before recording: off, 1 bar or 2 bars, with drums optional. | composer, producer | rare | edit | no | Transport > Count-in | In Header: transport | - | Alt+N, C | MG-596 | Hear a click for one or two bars before the recording starts. |
 
-## Menu commands (78)
+## Menu commands (79)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -247,8 +247,9 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | High contrast (`action:actionThemeHighContrast`) | High-contrast colours. | new_user, composer, producer | rare | settings | no | View > High contrast | Settings > Appearance | - | Alt+V, then theme | MG-601 | Use high-contrast colours for easier reading. |
 | Reduce motion (`action:actionReducedMotion`) | Fewer animations. | new_user, composer, producer | rare | settings | no | View > Reduce motion | Settings > Appearance | - | Alt+V, R | MG-601 | Turn off moving effects such as smooth scrolling. |
 | Follow playhead (`action:actionFollowPlayhead`) | Scroll the editors with the playhead. | composer, producer | sometimes | edit | no | View > Follow playhead | In Header: transport | - | Alt+V, F | MG-596 | Keep the playhead in view while playing. |
+| Piano roll sound cues (`action:actionRollSoundCues`) | Hear a short sound for a note, a rest or a locked place when the position in the piano roll moves. | composer, producer | sometimes | edit | no | View > Piano roll sound cues | In Header: transport | - | Alt+V, E | MG-596 | Switch the short sounds of the piano roll on or off. Step with N and Shift+N. |
 | Save layout (`action:actionSaveLayout`) | Keep the panel arrangement of this page and level. | composer, producer | rare | navigate | no | View > Save layout | Command palette only | - | Alt+V, S | MG-598 | Keep the current panel arrangement for this page. |
-| Reset layout (`action:actionResetLayout`) | Restore the default panels of this page and level. | composer, producer | rare | navigate | no | View > Reset layout | Command palette only | - | Alt+V, E | MG-598 | Go back to the standard panel arrangement of this page. |
+| Reset layout (`action:actionResetLayout`) | Restore the default panels of this page and level. | composer, producer | rare | navigate | no | View > Reset layout | Command palette only | - | Alt+V, T | MG-598 | Go back to the standard panel arrangement of this page. |
 | Next panel (`action:actionNextPanel`) | Move keyboard focus to the next panel. | new_user, composer, producer | every session | navigate | no | View > Next panel | In Header: global keys | - | F6 | MG-596 | Move to the next panel with the keyboard. |
 | Previous panel (`action:actionPreviousPanel`) | Move keyboard focus to the previous panel. | new_user, composer, producer | every session | navigate | no | View > Previous panel | In Header: global keys | - | Shift+F6 | MG-596 | Move to the previous panel with the keyboard. |
 | Previous view (`action:actionViewBack`) | Show the earlier view of the piano roll. | composer, producer | sometimes | navigate | no | View > Go > Previous view | In Header: global keys | - | Alt+Left | MG-596 | Go back to the track, bars and zoom you looked at before. |
@@ -266,7 +267,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (75)
+## Dialogs (76)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -314,6 +315,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Add a drum row (`dialog:QInputDialog:Add a drum row`) | Show one more drum row while only the used rows are shown. | composer, producer | rare | song | no | Layered roll > More > Add a drum row... | In Edit: selection actions | - | Tab to More in the roll's tab row, then Enter | MG-596 | Pick a General MIDI drum to add as a row of the drum lanes. |
 | Set velocity (`dialog:QInputDialog:Set velocity`) | Give the selected notes one velocity. | composer, producer | sometimes | song | no | Layered roll > More > Set velocity... | In Edit: selection actions | - | Tab to More in the roll's tab row, then Enter | MG-596 | Type the velocity (1 to 127) for every selected note. |
 | Promote candidate (choose) (`dialog:QInputDialog:Promote candidate`) | Pick the candidate to promote. | composer, reviewer | sometimes | review | no | Edit > Promote candidate | In Review: compare | - | Alt+E, P | MG-600 | Pick the candidate to make part of the song. |
+| Restore backup (choose the copy) (`dialog:QInputDialog:Restore backup`) | Pick a copy made before a file upgrade, or choose a backup folder (MG-1394). | composer | rare | song | no | File > Restore Backup as New Workspace... | In Start: open | - | Alt+F, R | MG-586 | Shown only when the song has copies from before a file upgrade; the first row chooses a backup folder. |
 | Restore version (choose) (`dialog:QInputDialog:Restore version`) | Pick the version to restore. | composer, producer | sometimes | review | no | Edit > Restore version | In Review: history | - | Alt+E, V | MG-600 | Pick the version to bring back. |
 | Switch branch (choose) (`dialog:QInputDialog:Switch branch`) | Pick the branch to show. | composer, producer | rare | review | no | Edit > Switch branch | In Review: history | - | Ctrl+Alt+B | MG-600 | Pick the branch to show. |
 | Confirmations (general) (`dialog:QMessageBox`) | Replace files, remove a track and other yes/no questions. | new_user, composer, producer | sometimes | edit | no | Where the command runs | In Edit: confirmation | - | Enter or Escape | MG-596 | Asks before something that cannot simply be undone, such as replacing files or removing a track. |
