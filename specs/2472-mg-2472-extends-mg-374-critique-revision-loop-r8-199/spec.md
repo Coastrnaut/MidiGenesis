@@ -5,6 +5,18 @@
 five that stand alone as a read-only review over a song and the MG-374 loop records and lists the rest as a proposed
 split (see Assumptions). Tests backlog.r8_199.ac01, ac02, ac07, ac10, ac11.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Is "out of key" judged against the song's declared key or an estimate? → A: The declared key (tonic and scale of the
+  song); a song with no declared key uses C major, the score default, and the report states the key used.
+- Q: Does a later hard constraint replace an earlier soft one of the same kind? → A: Yes; only an earlier hard constraint
+  blocks replacement (then the pair is a conflict).
+- Q: What does reopening return? → A: The loaded MG-202 transaction and the round's base token, for the caller to stage
+  as a proposal; nothing is staged or applied by the review.
+- Q: Where is the review reachable? → A: As Qt-free library calls only; CLI and MCP surfacing is in the proposed split.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A diagnosis says what context it lacks (Priority: P1)
@@ -133,5 +145,5 @@ as intentional.
   deterministic repair choice, coverage and grammar of citations, broad role done-claims, fault-set differences); AC-9
   (the revision prompt payload carries the chord-tone fact for the planted bar; needs the provider prompt builder);
   AC-12 (real audio comparison of the changed passage; needs rendering and listening, outside offline tests).
-- The key for chromatic edits is the song's declared key (Composition key and scale).
+- The key for chromatic edits is the song's declared key (Composition key and scale; C major by default).
 - Surfacing these items in the CLI diagnose output is part of the split (the CLI belongs to another group).
