@@ -1,6 +1,7 @@
 // MG-223 motivic transformation library (see motif_transforms.h). Original implementation.
 #include "midigenesis/generators/motif_transforms.h"
 
+#include <tuple>
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -291,7 +292,11 @@ RF retrogradeFigure(const Figure& f) {
     if (auto st = validate(f); !st) return st.error();
     Figure out = f;
     for (auto& n : out.notes) n.onset = f.span - n.onset - n.duration;
-    std::sort(out.notes.begin(), out.notes.end(), [](const FigureNote& a, const FigureNote& b) { return a.onset < b.onset; });
+    // A valid figure has no two notes at one onset (validate: non-overlapping), so the onset alone decides; the rest of
+    // the note breaks a tie anyway, and the sort is stable, so the order never depends on the library.
+    std::stable_sort(out.notes.begin(), out.notes.end(), [](const FigureNote& a, const FigureNote& b) {
+        return std::tie(a.onset, a.degree, a.duration, a.velocity, a.locked) < std::tie(b.onset, b.degree, b.duration, b.velocity, b.locked);
+    });
     return guarded({&f}, out);
 }
 
