@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-3066 rule-8 addition to passed MG-722 (studio validity commands). AC-1 (research_a R-IDEA-32123): a --max-seconds time budget returning outcome incomplete is not asserted and no --max-seconds option exists. Add --max-seconds N (0..86400) to studio validity metamorphic: checked before each metric x relation pair; once the elapsed time reaches the budget every remaining pair is listed in result.skipped with reason time_budget and not run; the result gains a time_budget record {max_seconds, stopped, pairs_not_run}; outcome incomplete (violations take precedence). Without the option the output is byte-identical. Out-of-range refused studio.usage.max_seconds (exit 2). Catalogs regenerated. Planted fault: budget ignored."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Does the run manifest (result.manifest) also record the budget? → A: No; the manifest is unchanged and the budget is recorded only in result.time_budget (recommended default, keeps the manifest schema stable).
+- Q: Do request documents and script lines accept the option, or only the command line? → A: Every route that runs the command from its catalog accepts it as the parameter `max_seconds`, the same as the command-line option (recommended default).
+- Q: In what order are the pairs skipped for the budget listed? → A: In the order they would have run (metric order, then relation order), appended after any other skipped entries found up to that point (recommended default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A census run stops at its time budget and says so (Priority: P1)
@@ -53,6 +61,7 @@ Every existing caller (experiment scripts, goldens) that does not pass `--max-se
 
 - **FR-001**: `studio validity metamorphic` MUST accept `--max-seconds N`, N a whole number from 0 to 86400; any other value MUST be refused with `studio.usage.max_seconds` (exit 2) and nothing run.
 - **FR-002**: With the option, the elapsed time since the census started MUST be compared with N before each metric × relation pair starts; when it has reached N, that pair and every later pair MUST NOT run and MUST each be listed in `result.skipped` as `{metric, relation, reason: "time_budget"}`.
+- **FR-002a**: Pairs skipped for the budget MUST be listed in the order they would have run; request documents and script lines MUST accept the same budget as the parameter `max_seconds`.
 - **FR-003**: With the option, the result MUST contain `time_budget: {max_seconds: N, stopped: bool, pairs_not_run: int}`, where `stopped` is true when at least one pair was not run for the budget.
 - **FR-004**: When at least one pair was not run for the budget, the outcome MUST be `incomplete`, unless a violation was found (then `violations`).
 - **FR-005**: Without the option, the output MUST be byte-identical to the output before this feature.
