@@ -76,6 +76,7 @@ int usage(const std::string& why = {}) {
                  "      compares the canonical forms of two plans: 'same' (0) or the changed lines (5); layout and comments do not count\n"
                  "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
                  "      [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme] [--sound-rules 1|2|3]\n"
+                 "      [--seed-keys name|position] --seed-keys position keeps a part's notes when it is renamed (default name)\n"
                  "      --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too;\n"
                  "      --sound-rules 3 lets TENSION change no loudness in a section with an ENERGY (default 2)\n"
                  "      --song-theme draws every section of a lead track from one stream for the song and prints its phrase structure\n"
@@ -602,6 +603,12 @@ int cmdCompile(const Args& a) {
         }
     }
     o.songTheme = a.has("song-theme");  // MG-1474: one song-level stream per lead track (off by default)
+    if (a.has("seed-keys")) {  // MG-4160: MG-1271's stable mode, reachable by choice (name is the default and unchanged)
+        const std::string k = a.get("seed-keys");
+        if (k == "name") o.cellSeedKeys = mgl::CellSeedKeys::Name;
+        else if (k == "position") o.cellSeedKeys = mgl::CellSeedKeys::Position;
+        else return usage("--seed-keys must be one of name|position");
+    }
     if (a.has("sound-rules")) {  // MG-3487
         const auto rules = soundRulesOf(a.get("sound-rules"));
         if (!rules) return usage("--sound-rules must be one of 1|2|3");
@@ -633,6 +640,19 @@ int cmdCompile(const Args& a) {
     const Composition& c = *r.composition;
     if (base)
         if (int rc = refuseLocked(*base, c, orch::ControllerSource::PlanOnly); rc != 0) return rc;  // MG-3558: before the first file
+    if (base && o.cellSeedKeys == mgl::CellSeedKeys::Name) {  // MG-4160: a renamed part draws its engine notes again; say so first
+        const auto inBase = [&](const std::string& name) {
+            return std::any_of(base->tracks.begin(), base->tracks.end(), [&](const Track& t) { return t.name == name; });
+        };
+        for (std::size_t i = 0; i < doc->tracks.size() && i < base->tracks.size(); ++i) {
+            const std::string& now = doc->tracks[i].name;
+            const std::string& was = base->tracks[i].name;
+            if (now != was && !inBase(now))
+                std::cerr << "warning: [mgl.compile.part_renamed] part " << (i + 1) << " is " << now << " here but " << was
+                          << " in the base song; its engine notes are drawn again (renamed or replaced). Compile with --seed-keys"
+                             " position from the first compile to keep notes across renames.\n";
+        }
+    }
     midi::SmfExportReport midiReport;  // MG-830: the same export report as every MIDI export path (stderr)
     auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
     if (!st) {
