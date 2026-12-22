@@ -9,6 +9,14 @@ before the proposal's last bar, the proposal is refused as "made around material
 although notes are kept in ticks and a tempo change moves none of them. `studio proposals check` says the same.
 Predecessor MG-2169 (whole-song proposals merged onto a newer version when nothing around them changed).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Does a tempo change inside the bars the proposal changed still refuse it, as the MG-2169 test expects today? → A: No. A tempo change moves no note anywhere, so it is never a reason to refuse; the MG-2169 test line that expects a refusal for a tempo change inside the proposal's bars is changed to expect the merge.
+- Q: How does `studio proposals check` show a proposal whose tempo clashes with the song's? → A: As state `conflict` with code `ws.merge.conflicts`, the same way it shows a note both versions changed; not as `stale`.
+- Q: How are the two tempos written in the conflict message? → A: In beats per minute at the start of the song, as a whole number when it is one and with one decimal otherwise, plus "with N later changes" when that version has more tempo changes, for example "the song 100 bpm, the proposal 90 bpm".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A tempo change of the song does not make a proposal stale (Priority: P1)
@@ -94,6 +102,8 @@ the head, and a note naming `--merge-stale --base A --dry-run`.
 ### Edge Cases
 
 - A tempo change after the proposal's last bar: never a reason to refuse (it is not today either).
+- A tempo change inside the bars the proposal changed: not a reason to refuse either (Clarifications); MG-2169's test
+  of that case changes from a refusal to a merge.
 - A tempo change that only changes whether a tempo was declared: treated as a tempo change, never as a reason to refuse.
 - A proposal made on the version the head still is: nothing changes; no check runs (status "not_needed" with
   `--merge-stale`, nothing without it).
@@ -113,11 +123,12 @@ the head, and a note naming `--merge-stale --base A --dry-run`.
   proposal changed the tempo, in which case it takes the proposal's tempo (MG-3563 rule).
 - **FR-003**: When the proposal and the song both changed the tempo, to different values, the accept with
   `--merge-stale` MUST be refused as a conflict (`ws.merge.conflicts`, exit 7) whose message names both tempos in beats
-  per minute and says to choose in the studio; nothing is stored and the refusal is recorded as other refusals are.
+  per minute (at the start of the song, a whole number or one decimal, plus "with N later changes" when there are more)
+  and says to choose in the studio; nothing is stored and the refusal is recorded as other refusals are.
 - **FR-004**: A change of metre MUST still refuse the proposal with `ws.proposal.context_stale`, naming the metre and its
   bars; a tempo change alongside it MUST NOT be named as the reason.
 - **FR-005**: `studio proposals check` MUST give the same verdict as the accept with `--merge-stale` for each proposal
-  (fits, stale or conflict).
+  (fits, stale or conflict); a tempo clash of FR-003 is listed as state `conflict` with code `ws.merge.conflicts`.
 - **FR-006**: Accepting a proposal against the current head without `--merge-stale`, when the head moved since the
   proposal was made, MUST report `stale_check` with status `skipped`, the proposal's base, the head, and a note saying the
   check of changes around the proposal and clashes runs with `--merge-stale --base <proposal base>`; the accept itself
