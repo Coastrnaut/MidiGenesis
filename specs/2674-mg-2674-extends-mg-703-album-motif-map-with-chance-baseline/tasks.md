@@ -29,7 +29,7 @@
 
 - [X] T009 List the new test in tests/r6/autonomy/album_motif/README.md (if present) and confirm MG-703's golden planted-map.json is unchanged (git diff empty)
 - [X] T010 Build mg_core_tests through the build token; run core.album_motif_map_exact_sites and core.r6_album_motif_(map|chance) through the test token
-- [ ] T011 Delete RESUME.md in the last commit of this id
+- [X] T011 Delete RESUME.md in the last commit of this id
 
 ## Dependencies
 
