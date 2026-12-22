@@ -107,8 +107,9 @@ surplus track name it says "minimal", and the check must detect the mismatch and
   is printed from it.
 - Replacement markers already in the text ("[personal]", "[email]", "[path]", "[secret]", "<role> <n>" aliases) are
   never counted as surplus.
-- Records from local (loopback) servers and the Claude Code CLI are listed but marked "not cloud"; mock and replay
-  records are marked "mock" and never counted as a real provider's payload.
+- Records are classed by the audit record's provider class: "cloud" records (the Claude API, the Claude Code CLI and
+  approved remote compatible endpoints) are measured; "local" (loopback) and "offline" records are listed as "not
+  cloud"; "mock" and "replay" records are listed as "mock" and never counted as a real provider's payload.
 - A record without kept request text (transcripts were off) is listed as "not measurable"; the report is then "minimal
   for the measured records" with the count of records it could not measure, never plain "minimal".
 - An encrypted audit file is refused with the existing audit reader's code; nothing is decrypted.
