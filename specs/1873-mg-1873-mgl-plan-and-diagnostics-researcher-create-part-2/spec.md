@@ -11,6 +11,16 @@
 scope tracks have notes in every scope bar; at least 8 scope notes; at least 16 locked notes; each by-construction
 check fails. It returns codes only, never notes. Final inclusion still runs at the brief seed."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead decision.
+
+- Q: Which bars are "scope bars"? → A: Bars from_bar through to_bar inclusive, counted from 1, as in the kit's scope object; a note belongs to the bar its start falls in.
+- Q: How does an infeasible base show in the exit status? → A: The check always finishes with exit 0 and a result document whose `feasible` is false and whose `codes` list the failures; a malformed brief (no scoped object, unknown track, bad bars) is refused as today's kit codes are (exit 7) with no result.
+- Q: What is the input file? → A: One brief JSON object that holds the `scoped` object (as in a brief set), or the bare scoped object itself.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A base plan that cannot carry a scoped brief is caught before sealing (Priority: P1)
@@ -41,9 +51,9 @@ researcher runs one check per base before sealing the brief set and gets a list 
 ### Edge Cases
 
 - The brief's own seed is ignored by the check; the compile always uses seed 0, and the result records seed 0.
-- A lock track or scope track not in the base is `scope_invalid` (the kit's existing code), no other checks run.
-- A scope with from_bar after to_bar, or bars beyond the song, is `scope_invalid`.
-- A brief without a scoped object or base plan is `base_plan_missing` (the kit's existing code).
+- A lock track or scope track not in the base, or a scope with from_bar after to_bar or bars beyond the song, is refused
+  as `evidence.kit.scope_invalid` (exit 7), no other checks run.
+- A brief without a scoped object or base plan is refused as `evidence.kit.base_plan_missing` (exit 7).
 
 ## Requirements *(mandatory)*
 
