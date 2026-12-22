@@ -4,7 +4,8 @@
 # (tests/evidence/kit/verify/**/*.hex) turned into bytes by the test helper, pinned by verify/midi.sha256; every
 # expected value is typed from the rev10 S-1/S-2 hand tables (verify/*/expected.json) or written below by hand, never
 # taken from checker or oracle output.
-#   check      the 15 G rows of S-2 (P, D_lock, E, acceptable) and T1-T8 of S-1 (tuples, programs, flags, region)
+#   check      the 15 G rows of S-2 (P, D_lock, E, acceptable) and T1-T8 of S-1 (tuples, programs, flags, region); the
+#              computed N_base, N_scope and scope checks (MG-1130): one met and one missed target per kind, refusals
 #   roundtrip  3 tracks, 24 notes: 24 of 24 tuples equal after the product write and re-import (reimport_equal)
 #   compare    equal files pass; D_lock 3 on G02 gives exactly one mismatch; a case on one side only is listed
 #   paired     20 units, b 6, c 1, p 0.125, 2 non-ok units kept in the denominator, byte-identical reruns
@@ -143,6 +144,82 @@ if(MODE STREQUAL "check")
     string(JSON pn GET "${g20}" P_num)
     string(JSON rt GET "${g20}" round_trip_ok)
     check_eq("${op}|${pn}|${pd}|${rt}" "OFF|0|8|OFF" "check: G20 has no output (P 0/|L|, D_lock = |L| = 8, round_trip_ok false)")
+    # MG-1130 (S11-8): kit check computes N_base (every base tuple: lead 8 + pad 32 = 40), N_scope (pad tuples with
+    # onset in [3840, 7680): 10) and every verdict; 2 bars of 1920 ticks. Values typed by hand from g/base.hex.
+    file(READ "${WORK}/check-G01.json" g01)
+    set(line "")
+    foreach(f N_base N_scope E_max scope_bars scope_track_present scope_checks_failed)
+        string(JSON g ERROR_VARIABLE e GET "${g01}" ${f})
+        string(APPEND line "${f}=${g} ")
+    endforeach()
+    foreach(c sc1 sc2 sc3)
+        string(JSON g ERROR_VARIABLE e GET "${g01}" checks ${c})
+        string(APPEND line "${c}=${g} ")
+    endforeach()
+    check_eq("${line}" "N_base=40 N_scope=10 E_max=50 scope_bars=2 scope_track_present=ON scope_checks_failed=0 sc1=pass sc2=pass sc3=pass "
+             "check: G01 computes N_base 40, N_scope 10, E_max 50 over 2 bars and passes its 3 scope checks")
+    file(READ "${WORK}/check-G19.json" g19)
+    string(JSON s2 GET "${g19}" checks sc2)
+    string(JSON nf GET "${g19}" scope_checks_failed)
+    check_eq("${s2}|${nf}" "fail|1" "check: G19's planted pitch range [48, 59] fails on the output's key 60 (1 failing check)")
+    file(READ "${WORK}/check-G20.json" g20b)
+    string(JSON s1 GET "${g20b}" checks sc1)
+    string(JSON nf GET "${g20b}" scope_checks_failed)
+    check_eq("${s1}|${nf}" "fail|3" "check: with no output every scope check fails")
+    # One met and one missed target per kind on G18's output (pad in range: keys 48 52 55 60 48 52 55 60 48 52, program
+    # 48, 10 notes in 2 bars = 5 per bar; pitch classes C 5, E 3, G 2: C major by KK).
+    set(kinds
+        "met_program|{\"id\": \"c\", \"kind\": \"program\", \"value\": 48}|pass"
+        "miss_program|{\"id\": \"c\", \"kind\": \"program\", \"value\": 49}|fail"
+        "met_range|{\"id\": \"c\", \"kind\": \"pitch_range\", \"min\": 48, \"max\": 60}|pass"
+        "miss_range|{\"id\": \"c\", \"kind\": \"pitch_range\", \"min\": 49, \"max\": 60}|fail"
+        "met_density|{\"id\": \"c\", \"kind\": \"notes_per_bar\", \"min\": \"5.0\", \"max\": \"5\"}|pass"
+        "miss_density|{\"id\": \"c\", \"kind\": \"notes_per_bar\", \"min\": \"5.5\", \"max\": \"9.0\"}|fail"
+        "met_bars|{\"id\": \"c\", \"kind\": \"bar_count\", \"value\": 2}|pass"
+        "miss_bars|{\"id\": \"c\", \"kind\": \"bar_count\", \"value\": 3}|fail"
+        "met_key|{\"id\": \"c\", \"kind\": \"key\", \"tonic\": 0, \"mode\": \"major\"}|pass"
+        "miss_key|{\"id\": \"c\", \"kind\": \"key\", \"tonic\": 9, \"mode\": \"minor\"}|fail")
+    mid("g/G18/output.hex" o18)
+    mid("g/base.hex" b0)
+    foreach(row IN LISTS kinds)
+        string(REPLACE "|" ";" row "${row}")
+        list(GET row 0 nm)
+        list(GET row 1 chk)
+        list(GET row 2 want)
+        file(WRITE "${WORK}/k-${nm}.json" "{\"schema\": \"mg.kit.locks/1\", \"locks\": [{\"track\": \"lead\"}], \"scope\": {\"track\": \"pad\", \"start\": 3840, \"end\": 7680}, \"scope_checks\": [${chk}]}")
+        ev(k kit check --base "${b0}" --output "${o18}" --locks "${WORK}/k-${nm}.json" --out "${WORK}/k-${nm}.out.json" --json)
+        set(g "")
+        if(k_RC EQUAL 0)
+            file(READ "${WORK}/k-${nm}.out.json" kres)
+            string(JSON g GET "${kres}" checks c)
+        endif()
+        check_eq("${k_RC}|${g}" "0|${want}" "check: scope check ${nm} gives ${want}")
+    endforeach()
+    file(READ "${WORK}/k-met_key.out.json" kres)
+    string(JSON pc GET "${kres}" scope_checks 0 pc_counts)
+    string(REGEX REPLACE "[ \n\r\t]" "" pc "${pc}")
+    string(JSON kt GET "${kres}" scope_checks 0 key tonic_pc)
+    string(JSON km GET "${kres}" scope_checks 0 key mode)
+    check_eq("${pc}|${km}/${kt}" "[5,0,0,0,3,0,0,2,0,0,0,0]|major/0" "check: the key check reports the pitch-class counts and the KK key C major")
+    # The old inputs and unknown or partial scopes are refused (locks_invalid).
+    set(bad
+        "n_base|\"N_base\": 40, \"scope\": {\"track\": \"pad\", \"start\": 3840, \"end\": 7680}, \"scope_checks\": []"
+        "n_scope|\"N_scope\": 10, \"scope\": {\"track\": \"pad\", \"start\": 3840, \"end\": 7680}, \"scope_checks\": []"
+        "pass|\"scope\": {\"track\": \"pad\", \"start\": 3840, \"end\": 7680}, \"scope_checks\": [{\"id\": \"c\", \"kind\": \"bar_count\", \"value\": 2, \"pass\": true}]"
+        "kind|\"scope\": {\"track\": \"pad\", \"start\": 3840, \"end\": 7680}, \"scope_checks\": [{\"id\": \"c\", \"kind\": \"chord_at_bar\", \"value\": 1}]"
+        "no_track|\"scope\": {\"start\": 3840, \"end\": 7680}, \"scope_checks\": []"
+        "partial_bar|\"scope\": {\"track\": \"pad\", \"start\": 3840, \"end\": 4800}, \"scope_checks\": []"
+        "no_target|\"scope\": {\"track\": \"pad\", \"start\": 3840, \"end\": 7680}, \"scope_checks\": [{\"id\": \"c\", \"kind\": \"program\"}]")
+    foreach(row IN LISTS bad)
+        string(FIND "${row}" "|" bar)
+        string(SUBSTRING "${row}" 0 ${bar} nm)
+        math(EXPR bar1 "${bar} + 1")
+        string(SUBSTRING "${row}" ${bar1} -1 body)
+        file(WRITE "${WORK}/x-${nm}.json" "{\"schema\": \"mg.kit.locks/1\", \"locks\": [{\"track\": \"lead\"}], ${body}}")
+        ev(x kit check --base "${b0}" --output "${o18}" --locks "${WORK}/x-${nm}.json" --out "${WORK}/x-${nm}.out.json" --json)
+        err_code(x r)
+        check_eq("${r}" "5|evidence.kit.locks_invalid" "check: a lock file with ${nm} is refused")
+    endforeach()
     # T1-T8 (S-1)
     file(READ "${V}/t/expected.json" tx)
     json_len("${tx}" nt cases)

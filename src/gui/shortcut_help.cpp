@@ -20,6 +20,7 @@ QList<KeyReferenceRow> fixedKeyRows() {
     // Same operations and keys as the "Layered piano roll (MG-530)" table in tools/repo_check/data/ux/keyboard.md.
     static const char* const kRoll[][2] = {
         {"Move the note cursor (selects it)", "Ctrl+Right, Ctrl+Left; Ctrl+Up, Ctrl+Down within a chord"},
+        {"Step through the active track: says note, rest or locked (sound cues: View menu)", "N, Shift+N"},  // MG-2218
         {"Extend or toggle the selection", "Ctrl+Shift+arrows, Ctrl+Shift+Home, Ctrl+Shift+End, Ctrl+Space; Ctrl+A selects all"},
         {"Clear the selection, cancel a gesture", "Esc"},
         {"Isolate the tracks or the bars of the selection, end it", "I, Shift+I, Esc"},  // MG-1562

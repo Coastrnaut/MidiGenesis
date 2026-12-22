@@ -19,10 +19,28 @@ struct KickBassRelationship {
     int complementary = 0;
     bool identical = false;
     std::vector<Finding> findings;
+    int version = 1;  // MG-1687: 2 for kickBassRelationshipV2
 };
 
 // kickTrack / bassTrack index Composition::tracks (kick notes = pitch 35 or 36 of the kick track); span half-open.
 KickBassRelationship kickBassRelationship(const Composition& c, int kickTrack, int bassTrack, Tick spanStart, Tick spanEnd);
+
+// MG-1687 kick rule (specs/1687-mg-1687-studio-window-musician-measure-part-5/contracts/kick-rule.md). The song metadata
+// `analysis.kick_keys` declares the kit's kick keys ("24" or "24,25": whole numbers 0..127, comma-separated); an invalid
+// list is ignored as a whole (invalid = true). A kick-named track has the word "kick" or "kicks" among the lower-case
+// words of its name or group. Kick notes of a track: every note of a kick-named track, else the declared keys, else GM
+// 35 and 36.
+struct KickRule {
+    bool declared = false;
+    bool invalid = false;
+    std::vector<int> keys;  // sorted, unique
+};
+KickRule kickRuleOf(const Composition& c);
+bool isKickNamedTrack(const Track& t);
+bool isKickNote(const Track& t, const Note& n, const KickRule& rule);
+std::string kickRuleText(const KickRule& rule);  // "declared keys 24", "GM 35/36" (with the ignored-declaration note)
+// Version 2 of the check: as kickBassRelationship, with the kick track's kicks found by the kick rule; version = 2.
+KickBassRelationship kickBassRelationshipV2(const Composition& c, int kickTrack, int bassTrack, Tick spanStart, Tick spanEnd);
 
 // MG-1064 (F18-b): independent articulation oracle over the notes of one track before and after a transform, matched
 // by note id. Codes: articulation.hanging_note (two notes of one pitch overlap in the after state),

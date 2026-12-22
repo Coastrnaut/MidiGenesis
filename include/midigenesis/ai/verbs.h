@@ -16,6 +16,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/generators/edit.h"
@@ -87,6 +88,10 @@ struct VerbRequest {
     std::vector<std::string> placements;                   // section_edit: placements of the occurrence on the scope lanes
     std::string text;        // the one user turn
     std::string textSha256;
+    // MG-3449: set by buildVerbRequest from the song (imported when read from a MIDI file or song text); never by the
+    // caller. rights: the person's Yes for this request (the panel sets it); transports refuse imported material without it.
+    sendrights::Material material;
+    std::optional<sendrights::Confirmation> rights;
 };
 
 struct VerbPrepared {  // exactly one is set

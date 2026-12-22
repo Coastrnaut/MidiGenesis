@@ -360,7 +360,7 @@ the S5a first-pass critic on one MGL plan with local:qwen on a loopback server o
 
 - Side effect: write
 - Needs: consent, base revision none
-- Answer fields: `cost_usd`, `endpoint`, `facts`, `findings`, `model`, `parsed`, `prompt_sha256`, `provider`, `redacted`, `segment`, `sent`, `truncated`
+- Answer fields: `accepted_findings`, `cost_usd`, `endpoint`, `facts`, `facts_text`, `findings`, `model`, `parsed`, `prompt_sha256`, `provider`, `redacted`, `rejected_findings`, `segment`, `sent`, `truncated`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 7 refused, 8 consent_required, 10 provider_failure
 
 ### studio adherence
@@ -903,6 +903,15 @@ the song as the plain note list mg.theory.notes/1 (--passage-id, --out FILE)
 - Answer fields: `notes`, `notes_sha256`, `output`, `realisation`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
+### studio theory harmony-notes
+
+the chord of every bar judged from the sounding notes only (never the declared chords or the plan), the declared chord beside it, whether they agree, and every pitched note outside the heard chord by track, bar and beat
+
+- Side effect: read
+- Needs: base revision none
+- Answer fields: `bars`, `counts`, `non_chord_tones`, `schema`, `text`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
+
 ### studio melody expectancy
 
 the expectancy of every melody note and the inputs the model reads (MG-1647)
@@ -1422,7 +1431,7 @@ compare two Standard MIDI Files: the first differing event (--what events), the 
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `added`, `diffs`, `drop_items`, `exact`, `f1`, `identical`, `inputs`, `lost`, `metre_identical`, `notes_a`, `notes_b`, `outcome`, `reported`, `schema`, `tempo_identical`, `unreported`, `what`
+- Answer fields: `added`, `diffs`, `drop_items`, `events`, `exact`, `f1`, `identical`, `inputs`, `lost`, `metre_identical`, `notes_a`, `notes_b`, `outcome`, `reported`, `schema`, `tempo_identical`, `unreported`, `what`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation
 
 ### studio smf write
@@ -1468,6 +1477,15 @@ write an E64 graded perturbation of a song (displace, transpose-top, jitter at s
 - Side effect: read
 - Needs: base revision none
 - Answer fields: `bytes`, `input`, `kind`, `moved`, `outcome`, `schema`, `status`, `written`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
+
+### studio smf risks
+
+what the MIDI export of the song will change before it is written: notes the writer shortens or moves because the same key overlaps on one track, keys the signature cannot hold and notes without a bend channel, each by bar and beat; writes nothing
+
+- Side effect: read
+- Needs: base revision none
+- Answer fields: `counts`, `risks`, `schema`, `text`, `writer_version`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio corpus census

@@ -15,6 +15,7 @@
 #include "settings_window.h"
 #include "command_palette.h"
 #include "register_planner_dialog.h"
+#include "roll_sound_cues.h"
 #include "originality_panel.h"
 #include "panel_help.h"
 #include "text_scale.h"
@@ -86,6 +87,7 @@
 #include "midigenesis/workspace/archive_import.h"
 #include "midigenesis/workspace/lineage_check.h"
 #include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/workspace/migration_safety.h"
 #include "midigenesis/workspace/restore.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -757,9 +759,11 @@ void MainWindow::build() {
         if (b == QMessageBox::Discard) return confirmJournalDiscard(this) ? JournalOffer::Discard : JournalOffer::Keep;
         return JournalOffer::Keep;
     };
+    rollCues_ = new RollSoundCues(transport_, settingsPath(), this);  // MG-2218: off until switched on
     // MG-393 migration flag: the Studio 2.0 shell is built only on request; classic stays the default.
     if (opt_.shell == QStringLiteral("studio2")) {
         shell_ = new StudioShell(this);
+        if (LayeredRollWidget* roll = shell_->layeredRoll()) rollCues_->attach(roll);  // MG-2218
         // MG-549: a fallback of the roll's drawing to software is told once, politely, without moving focus.
         if (LayeredRollWidget* roll = shell_->layeredRoll(); roll && alerts_)
             connect(roll, &LayeredRollWidget::renderFallback, alerts_,
@@ -865,7 +869,9 @@ void MainWindow::buildMenus() {
     // MG-349: restore a verified backup into a NEW song workspace folder (the open song is never touched).
     act(file, tr("&Restore Backup as New Workspace..."), "actionRestoreBackup", QKeySequence(), [this] {
         const QString start = doc_->attached() ? QDir(doc_->workspaceFolder()).filePath(QStringLiteral("backups")) : QString();
-        const QString backup = QFileDialog::getExistingDirectory(this, tr("Choose a backup folder"), start);
+        QString backup;
+        if (!chooseUpgradeCopy(&backup)) return;
+        if (backup.isEmpty()) backup = QFileDialog::getExistingDirectory(this, tr("Choose a backup folder"), start);
         if (backup.isEmpty()) return;
         const QString target = QFileDialog::getSaveFileName(this, tr("New song workspace folder"), QString(), QString(), nullptr,
                                                             QFileDialog::DontConfirmOverwrite);
@@ -1023,9 +1029,15 @@ void MainWindow::buildMenus() {
         d->activateWindow();
     });
     act(tools, tr("&Transcripts..."), "actionTranscriptControls", QKeySequence(), [this] { openTranscriptControls(); });
+    connect(tools, &QMenu::aboutToShow, this, [this] { refreshExtensionCommand(); });  // MG-1741: read when the menu opens
     act(tools, tr("&Generate into selected track (extension)"), "actionGenerateExtension", QKeySequence(), [this] {
         QStringList ids = enabledExtensionIds();
-        if (ids.isEmpty()) { statusBar()->showMessage(tr("No extension is enabled. Enable one in Tools > Extensions first.")); return; }
+        if (ids.isEmpty()) {
+            const QStringList stopped = stoppedExtensionIds();  // MG-1741: name the worker, not "not enabled"
+            if (!stopped.isEmpty()) { statusBar()->showMessage(QString::fromStdString(generateFromExtension(stopped.front()).error().message)); return; }
+            statusBar()->showMessage(tr("No extension is enabled. Enable one in Tools > Extensions first."));
+            return;
+        }
         QString id = ids.front();
         if (ids.size() > 1) {
             bool ok = false;
@@ -1140,6 +1152,10 @@ void MainWindow::buildMenus() {
     auto* fp = act(view, tr("&Follow playhead"), "actionFollowPlayhead", QKeySequence(), [this] { setFollowPlayhead(!followPlayhead_); });
     fp->setCheckable(true);
     fp->setChecked(true);
+    // MG-2218: a short sound for a note, a rest and a locked place when the position in the layered roll moves.
+    auto* cues = act(view, tr("Piano roll sound cu&es"), "actionRollSoundCues", QKeySequence(), [this] { rollCues_->setEnabled(!rollCues_->enabled()); });
+    cues->setCheckable(true);
+    cues->setChecked(rollCues_->enabled());
     // MG-535: text size follows Windows (default) or a per-user studio choice; applied before the window is shown.
     textScale_ = new TextScaleController(settingsPath(), this);
     textScale_->load();
@@ -2278,6 +2294,31 @@ ExtensionsDialog* MainWindow::extensionsDialog() {
     return extDialog_;
 }
 
+QStringList MainWindow::stoppedExtensionIds() {
+    QStringList ids;
+    if (!extDialog_) return ids;  // nothing was ever enabled; opening a menu creates no window
+    auto* d = extDialog_;
+    for (int i = 0; i < d->rows(); ++i) if (extHost_.workerStopped(d->idAt(i))) ids << d->idAt(i);
+    return ids;
+}
+
+void MainWindow::refreshExtensionCommand() {
+    auto* a = findChild<QAction*>(QStringLiteral("actionGenerateExtension"));
+    if (!a) return;
+    const QString base = tr("&Generate into selected track (extension)");
+    const QStringList stopped = stoppedExtensionIds();
+    if (stopped.isEmpty() || !enabledExtensionIds().isEmpty()) {
+        a->setText(base);
+        a->setStatusTip(QString());
+        a->setToolTip(QString());
+        return;
+    }
+    const QString why = tr("Unavailable: the worker process of extension %1 stopped. Enable it again in Tools > Extensions.").arg(stopped.join(", "));
+    a->setText(base + tr(" - unavailable"));  // text, so it is read aloud and not shown by colour only
+    a->setStatusTip(why);
+    a->setToolTip(why);
+}
+
 QStringList MainWindow::enabledExtensionIds() {
     QStringList ids;
     auto* d = extensionsDialog();
@@ -2286,6 +2327,9 @@ QStringList MainWindow::enabledExtensionIds() {
 }
 
 Status MainWindow::generateFromExtension(const QString& id) {
+    if (extHost_.workerStopped(id))  // MG-1741: the edits go on; only this command waits for the person to enable it again
+        return Status::fail("extension.worker_unavailable", "extension '" + id.toStdString() +
+                                                                "' is unavailable: its worker process stopped; enable it again in Tools > Extensions");
     if (!extHost_.enabled(id)) return Status::fail("extension.not_enabled", "extension '" + id.toStdString() + "' is not enabled; enable it in Tools > Extensions");
     Tick a = timeline_->selectionStart(), b = timeline_->selectionEnd();
     if (b <= a) return Status::fail("ui.no_selection", "select a bar range in the timeline first");
@@ -2408,8 +2452,34 @@ QString MainWindow::exportArchive(const QString& target) {
 // MG-3814: with a progress window and Cancel.
 QString MainWindow::importArchive(const QString& archive, const QString& target) { return importArchiveWithProgress(this, archive, target); }
 
+// MG-1394: when the open song has copies from before a file upgrade, a list offers them next to choosing a backup folder.
+bool MainWindow::chooseUpgradeCopy(QString* folder) {
+    folder->clear();
+    if (!doc_->attached()) return true;
+    const auto copies = ws::listMigrationCopies(doc_->workspaceFolder().toStdString());
+    if (!copies.ok() || copies->empty()) return true;
+    QStringList rows{tr("A backup folder that I choose")};
+    for (const auto& c : copies.value()) {
+        if (c.manifest)
+            rows << tr("Copy from before the upgrade of %1 (file version %2)")
+                        .arg(QLocale().toString(QDateTime::fromMSecsSinceEpoch(c.manifest->createdAt.ms), QLocale::ShortFormat))
+                        .arg(c.manifest->fromVersion);
+        else
+            rows << tr("Copy %1 - damaged").arg(QDir(QString::fromStdString(c.directory)).dirName());
+    }
+    // Two upgrades can fall in the same minute: a repeated row gets its number, so each row names one copy.
+    for (int i = 1; i < rows.size(); ++i)
+        if (rows.indexOf(rows[i]) < i) rows[i] += QStringLiteral(" #%1").arg(i);
+    bool ok = false;
+    const QString picked = QInputDialog::getItem(this, tr("Restore backup"), tr("Restore from:"), rows, 0, false, &ok);
+    if (!ok) return false;
+    const qsizetype row = rows.indexOf(picked);
+    if (row > 0) *folder = QString::fromStdString(copies->at(static_cast<std::size_t>(row - 1)).directory);
+    return true;
+}
+
 QString MainWindow::restoreBackup(const QString& backupDir, const QString& target) {
-    auto r = ws::restoreBackupAsNewWorkspace(backupDir.toStdString(), target.toStdString(), ws::kDatabaseFileName, ws::sqliteStoreOpener());
+    auto r = ws::restoreCopyAsNewWorkspace(backupDir.toStdString(), target.toStdString(), ws::kDatabaseFileName, ws::sqliteStoreOpener());
     if (!r.ok())
         return tr("The backup was not restored (%1): %2 Nothing was created and the open song is unchanged.")
             .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));

@@ -57,6 +57,7 @@ class QTimer;
 namespace mg::gui {
 
 class StudioShell;
+class RollSoundCues;  // MG-2218
 class TextScaleController;
 class AlertCenter;
 class KeyboardReferenceDialog;
@@ -120,6 +121,7 @@ public:
     TrackMixerPanel* trackMixer() { return mixer_; }  // MG-516
     qt::MeterService* meters() { return meters_; }      // MG-517
     KeyAuditioner* keyAuditioner() { return keyAudition_; }       // MG-520
+    RollSoundCues* rollSoundCues() { return rollCues_; }          // MG-2218
     KeyAuditionStrip* pianoKeyboard() { return keyboard_; }  // MG-520
     qt::MidiInputService* midiInput() { return midiInput_; }     // MG-521 (opens nothing until a device is chosen)
     MidiDevicesDialog* midiDevicesDialog();                       // MG-521 Transport > MIDI devices... (created on demand)
@@ -267,6 +269,9 @@ public:
     // Returns one plain sentence (success with the number of versions, or the refusal reason). Used by File > Restore
     // Backup as New Workspace... after its two folder prompts.
     QString restoreBackup(const QString& backupDir, const QString& target);
+    // MG-1394: asks which copy to restore when the open song has copies from before a file upgrade; an empty folder means
+    // that the person chooses a backup folder. False: cancelled.
+    bool chooseUpgradeCopy(QString* folder);
     // MG-353: exports the open song workspace to the new .mgarchive file `target`; one plain sentence (no paths).
     QString exportArchive(const QString& target);
     // MG-354: checks the archive completely and imports it into the new folder `target`; one plain sentence (no paths).
@@ -329,6 +334,10 @@ public:
     ExtensionsDialog* extensionsDialog();
     qt::ExtensionHost& extensionHost() { return extHost_; }
     Status generateFromExtension(const QString& id);  // MG-3575: a proposal beside the selected track's notes, accepted as one step
+    // MG-1741: names Tools > Generate into selected track (extension) unavailable (text, status tip, tool tip) while every
+    // enabled extension's worker process has stopped, and restores it otherwise. Run when the Tools menu opens.
+    void refreshExtensionCommand();
+    QStringList stoppedExtensionIds();  // MG-1741: enabled extensions whose worker process no longer runs
 
     // MG-492: the open workspace's transcript port (writer-queue path); null while no workspace project is open.
     void setTranscriptPort(std::shared_ptr<mg::ws::TranscriptPort> port) { transcriptPort_ = std::move(port); }
@@ -417,6 +426,7 @@ private:
     TrackMixerPanel* mixer_ = nullptr;  // MG-516
     qt::MeterService* meters_ = nullptr;  // MG-517
     KeyAuditioner* keyAudition_ = nullptr;     // MG-520
+    RollSoundCues* rollCues_ = nullptr;        // MG-2218
     KeyAuditionStrip* keyboard_ = nullptr;  // MG-520
     qt::MidiInputService* midiInput_ = nullptr;      // MG-521
     MidiDevicesDialog* midiDevicesDialog_ = nullptr;  // MG-521

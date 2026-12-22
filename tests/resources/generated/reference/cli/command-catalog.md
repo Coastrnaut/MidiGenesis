@@ -4512,6 +4512,10 @@ Output schema (`result`):
 {
   "description": "besides the typed fields, request_sha256 (the request body sent) and reply_sha256 are strings, null when nothing was sent or received; redacted true means the text sent differs from prompt.json",
   "properties": {
+    "accepted_findings": {
+      "description": "MG-3283: findings that cite a bar or note, only facts of this run and an uncertainty",
+      "type": "integer"
+    },
     "cost_usd": {
       "type": "number"
     },
@@ -4520,6 +4524,10 @@ Output schema (`result`):
     },
     "facts": {
       "type": "integer"
+    },
+    "facts_text": {
+      "description": "MG-3283: the fact lines sent, as critique facts prints them",
+      "type": "string"
     },
     "findings": {
       "type": "integer"
@@ -4538,6 +4546,13 @@ Output schema (`result`):
     },
     "redacted": {
       "type": "boolean"
+    },
+    "rejected_findings": {
+      "description": "MG-3283: the other findings: index and reasons (no bar or note, no fact, unknown fact <id>, no uncertainty, not an object)",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "segment": {
       "type": "string"
@@ -14674,6 +14689,81 @@ Output schema (`result`):
 }
 ```
 
+## studio theory harmony-notes
+
+the chord of every bar judged from the sounding notes only (never the declared chords or the plan), the declared chord beside it, whether they agree, and every pitched note outside the heard chord by track, bar and beat
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio theory harmony-notes --input {song} --json` -> exit 0: the heard chord of every bar beside the declared one, and the notes outside it
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is read (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "bars": {
+      "items": {
+        "description": "bar (from 1), start, heard and declared ({symbol, root, pitch_classes} or null), sounding, agreement (agree, differ, unknown)",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "counts": {
+      "description": "bars, heard, agree, differ, unknown, non_chord_tones",
+      "type": "object"
+    },
+    "non_chord_tones": {
+      "items": {
+        "description": "track, track_index, bar, beat (from 1), offset, pitch, start",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.studio.harmony_notes/1"
+      ],
+      "type": "string"
+    },
+    "text": {
+      "description": "the same map, one line per bar and per non-chord tone",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "bars",
+    "non_chord_tones",
+    "counts",
+    "text"
+  ],
+  "type": "object"
+}
+```
+
 ## studio melody expectancy
 
 the expectancy of every melody note and the inputs the model reads (MG-1647)
@@ -21641,6 +21731,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "events": {
+      "description": "MG-3334: with --what notes, list every differing note as events",
+      "type": "boolean"
+    },
     "what": {
       "description": "what to compare (default events)",
       "enum": [
@@ -21676,6 +21770,13 @@ Output schema (`result`):
     },
     "drop_items": {
       "type": "integer"
+    },
+    "events": {
+      "description": "MG-3334, --events: id (smf.diff.note_lost, note_added, note_length, note_velocity), track, channel, pitch, tick, bar, beat, offset, exact, a, b",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "exact": {
       "type": "integer"
@@ -22464,6 +22565,77 @@ Output schema (`result`):
     "moved",
     "bytes",
     "written"
+  ],
+  "type": "object"
+}
+```
+
+## studio smf risks
+
+what the MIDI export of the song will change before it is written: notes the writer shortens or moves because the same key overlaps on one track, keys the signature cannot hold and notes without a bend channel, each by bar and beat; writes nothing
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio smf risks --input {song} --json` -> exit 0: what the MIDI export will shorten, move or approximate, by bar and beat
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is read (--project)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "counts": {
+      "description": "overlap_shortened, overlap_moved, key_approximated, tuning_gap",
+      "type": "object"
+    },
+    "risks": {
+      "items": {
+        "description": "id (smf.overlap_shortened, smf.overlap_moved, smf.key_approximated, smf.tuning_gap), track, track_name, pitch, bar, beat, offset, tick, from, to, ticks_lost, notes, detail",
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.smf.risks/1"
+      ],
+      "type": "string"
+    },
+    "text": {
+      "description": "one line per risk",
+      "type": "string"
+    },
+    "writer_version": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema",
+    "writer_version",
+    "risks",
+    "counts",
+    "text"
   ],
   "type": "object"
 }

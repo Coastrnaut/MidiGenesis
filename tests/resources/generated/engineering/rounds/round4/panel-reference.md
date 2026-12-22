@@ -150,6 +150,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** File > Open
 - **Moved by:** MG-586
 
+<a id="ref-dialog-qinputdialog-restore-backup"></a>
+### Restore backup (choose the copy)
+
+- **Id:** `dialog:QInputDialog:Restore backup` (window or dialog)
+- **What it does:** Pick a copy made before a file upgrade, or choose a backup folder (MG-1394).
+- **When you need it:** Rarely; task: song; for composer
+- **On the Studio tab:** The start screen; region: open
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+F, R
+- **Help line:** Shown only when the song has copies from before a file upgrade; the first row chooses a backup folder.
+- **Today:** File > Restore Backup as New Workspace...
+- **Moved by:** MG-586
+
 <a id="ref-dialog-qmessagebox-delete-composition"></a>
 ### Delete composition
 

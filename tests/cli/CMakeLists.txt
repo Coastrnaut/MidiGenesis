@@ -2099,6 +2099,10 @@ endif()
 add_test(NAME cli.export_ports COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DDUMP=$<TARGET_FILE:mg_core_tests>
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/export_ports" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/export_ports.cmake")
 set_tests_properties(cli.export_ports PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "export_ports: OK")
+# MG-2205: the role-to-instrument routing dictionary at MIDI export (written when missing, edited, used, refusals).
+add_test(NAME backlog.cap_0564.ac01_role_to_instrument_routing_dictionary COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    -DDUMP=$<TARGET_FILE:mg_core_tests> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/routing_dictionary" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/routing_dictionary.cmake")
+set_tests_properties(backlog.cap_0564.ac01_role_to_instrument_routing_dictionary PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "routing_dictionary: OK")
 # MG-3609: `midigenesis memory` (title memory and 9A rotation) end to end on synthetic digests.
 add_test(NAME cli.memory COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/memory_cli"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/memory_cli.cmake")

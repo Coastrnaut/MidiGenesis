@@ -670,7 +670,7 @@ int refuseCopy(Ctx& c, const Error& e) {
     else if (endsWith(".io") || endsWith(".root") || endsWith(".target") || endsWith(".scratch") || e.code == kArchivePathTooLong ||
              e.code == kArchiveNoSafeName || e.code == "ws.archive.too_large")
         exit = kExitIo;
-    else if (startsWith("ws.backup.") || startsWith("ws.archive.") || startsWith("ws.restore.")) exit = kExitValidation;
+    else if (startsWith("ws.backup.") || startsWith("ws.archive.") || startsWith("ws.restore.") || startsWith("ws.migration.")) exit = kExitValidation;
     return refuse(c, e, exit);
 }
 
@@ -749,7 +749,7 @@ int cmdRestore(Ctx& c, const Args& a) {
 
     RestoreReport report;
     if (folder) {
-        auto restored = restoreBackupAsNewWorkspace(source, into, kDatabaseFileName, sqliteStoreOpener());
+        auto restored = restoreCopyAsNewWorkspace(source, into, kDatabaseFileName, sqliteStoreOpener());
         if (!restored.ok()) return refuseCopy(c, restored.error());
         report = std::move(restored).take();
     } else {
