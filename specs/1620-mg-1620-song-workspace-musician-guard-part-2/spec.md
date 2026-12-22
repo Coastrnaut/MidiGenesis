@@ -67,7 +67,8 @@ is saved, and both changes are in the song; the earlier view is kept unchanged.
 
 - **SC-001**: 2 of 2 oversized views (by size, by hidden tracks) are refused with the view message; 0 are dropped without a message.
 - **SC-002**: The song gains exactly the 2 versions saved around the refusal; the earlier view reads back unchanged.
-- **SC-003**: Planted faults (refusal that fails the song save; silent drop) make the test fail.
+- **SC-003**: Planted faults (refusal that fails the song save; silent drop; trimming; an exclusive limit) make the test fail.
+- **SC-004**: In the studio (split, studio window slot), both refusal paths show the message once; proven by that slot's test.
 
 ## Assumptions
 
