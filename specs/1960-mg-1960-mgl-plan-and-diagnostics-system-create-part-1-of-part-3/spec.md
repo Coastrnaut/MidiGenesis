@@ -8,6 +8,17 @@ harmony.chord_tone_ratio is above the upper edge of the style's calibrated band 
 new numeric threshold. Bands are engine-calibrated, not a quality target, so the alarm text says so. Phrase-end marking
 follows CAP-0410 AC5."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead decision.
+
+- Q: Where does the alarm show? → A: Everywhere compile diagnostics show (mgl validate/compile, studio, MCP), since it is a compile note; no new command or flag.
+- Q: How is the value compared and printed, given 0.9705 would print as 0.97? → A: The unrounded value is compared with the edge; both are printed with three decimals (for example "1.000 is above the upper edge 0.970").
+- Q: Which computation gives the value? → A: The current catalogued metric computation of the compiled song (the one `analyze` reports), never the legacy v1 one.
+- Q: Does the alarm run on every compile, at a cost? → A: Only when GENRE names a profile with a chord-tone band whose upper edge is below 1.00; other compiles do no extra work.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A plan whose notes sit on chord tones more than its style's songs do gets an advisory note (Priority: P1)
@@ -25,7 +36,7 @@ appears, the compile succeeds and the notes are the same as without the alarm.
 **Acceptance Scenarios**:
 
 1. **Given** a GENRE pop plan with chord-tone ratio 1.0, **When** it compiles, **Then** exactly one note with code
-   `mgl.compile.chord_tone_fit` appears, its message names 1.00, 0.97 and pop and says "advisory" and "engine-calibrated,
+   `mgl.compile.chord_tone_fit` appears, its message names 1.000, 0.970 and pop and says "advisory" and "engine-calibrated,
    not a quality target", and the compile succeeds.
 2. **Given** the same plan, **When** compiled with and without the alarm logic, **Then** the compiled MIDI notes are equal.
 
@@ -56,8 +67,8 @@ edge is 1.00: no `mgl.compile.chord_tone_fit` note, and their diagnostics are un
 - **FR-001**: When a compiled plan declares GENRE and that genre's profile has a `harmony.chord_tone_ratio` band, the
   compile MUST compare the song's `harmony.chord_tone_ratio` (known values only) with the band's upper edge.
 - **FR-002**: When the value is strictly above the edge, the compile MUST add exactly one note diagnostic with the
-  registered code `mgl.compile.chord_tone_fit` at the GENRE statement, naming the value and the edge (two decimals) and the
-  genre id.
+  registered code `mgl.compile.chord_tone_fit` at the GENRE statement, naming the value and the edge (three decimals; the unrounded value is
+  compared) and the genre id. The compile measures only when the band's upper edge is below 1.00.
 - **FR-003**: The message MUST say the note is advisory and that the band is engine-calibrated, not a quality target.
 - **FR-004**: The alarm MUST NOT change the compiled song, the compile outcome or any other diagnostic.
 - **FR-005**: No alarm without GENRE, without a band, at or below the edge, for an unknown metric, or for a failed compile.
