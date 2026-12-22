@@ -22,7 +22,19 @@
 
 - [ ] T007 Build mg_core_tests and mg_studio_tests (re-configure for the new test file) and run the quickstart regex; with scratchpad planted-faults-4105.patch, MG_PLANT_4105_RUN_KEPT fails offlineEndsRun and MG_PLANT_4105_RETIRE_IGNORED fails core.api_verb_route
 - [ ] T008 Fill plan Results in specs/4105-mg-4105-running-work-follows-offline/plan.md
+- [ ] T009 Run /speckit-converge and record its requirement-by-requirement table in specs/4105-mg-4105-running-work-follows-offline/tasks.md
+
+## Requirement map (second run through the Skill tool)
+
+| Requirement | Tasks |
+|---|---|
+| FR-001, SC-001 | T002 offlineEndsRun, T003, T004, T007 |
+| FR-002, SC-002 | T002 equalSettingsKeepRun, T003 |
+| FR-003, SC-003 | T001, T005, T006 |
+| FR-004 | T001 (retire during a send), T005 (second check) |
+| FR-005, SC-004 | T007 (both planted faults) |
 
 ## Dependencies
 
-T001-T006 done by reading only; T007 when builds are allowed again; T008 last.
+T001-T006 done; T007 build and run in slot-2b (allowed 2026-12-22 ~17:15 EST); T008 and T009 after T007.
+T001 and T002 can run in parallel (different test programs).
