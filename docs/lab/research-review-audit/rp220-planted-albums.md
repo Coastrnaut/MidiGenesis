@@ -96,3 +96,78 @@ gap: deviation 001 lists `parallel` as an allowed relation, the program knows on
 free (`src/composer/autonomous_album_plan.cpp:38`). The join c>d (C major to C minor) is now `free`, so its key part is `undeclared` and not
 counted. No planned answer changes. New: make_own.py 28206b4e09bcd531, own/album.json 7b8b290d8b22e4c4; all other files as above. The own
 cases run in the new folders pass3 and pass4, because the refused try left a folder in pass1 and pass2.
+
+## Results (runs 17:07 to 17:11)
+
+**Answer. By the commands alone, 10 of the 12 cases come out as planted; the pass rule is not met.** A wrong tempo (FX-A2-F) and a wrong
+key (FX-A3-F) are not found, because adding a song replaces the planned value it should be compared with. When the plan is written
+back first, 12 of 12 are as planted, each with the right place. The two clean albums (the one of the six -P cases, and own-P)
+get no complaint from the record. A1, A3, A5 and A6 name the song, A4 the join. The command itself prints no verdict for A1, A2, A3, A5
+and A6; it only lists the facts, and a reader or script must compare them.
+
+Both planted failures of the check worked: the seven breaks were named, and FX-A6-F entered as clean was reported as NOT AS PLANTED on both
+routes. All 16 cases gave the same answers in both passes.
+
+| Case | Route 1 (as the commands leave it) | Route 2 (plan written back) | Other complaints |
+|---|---|---|---|
+| FX-A1-P to FX-A6-P (one album) | holds, 6 of 6 | holds, 6 of 6 | none |
+| FX-A1-F | violated at two, three | the same | both routes: key relation at one>two, three>four; route 2 also tempo and key of two, three |
+| FX-A2-F | **holds: missed** (110 became 114 in the plan) | violated at two | none |
+| FX-A3-F | **holds: missed** (G major became A major in the plan) | violated at two | both routes: key relation at one>two, two>three |
+| FX-A4-F, tempo part | violated at two>three | the same | none |
+| FX-A5-F | violated at two | the same | none |
+| FX-A6-F | violated at two | the same | none |
+| own-P | no complaint | no complaint | none |
+| own-F1 | A6 violated at e | the same | none |
+| own-F2 | **A3 holds: missed** | **A3 holds: missed** | none |
+| own-F3 | A3 **missed**; A4 key violated at d>e | A3 violated at e; A4 key violated at d>e | none |
+
+**Status of the measures** (protocol section 1: valid only when both its cases are right):
+
+| Measure | Route 1 | Route 2 |
+|---|---|---|
+| A1, A4 tempo part, A5, A6 | valid | valid |
+| A2 | invalid (fixture check failed) | valid |
+| A3, key of the KEY line | invalid (fixture check failed) | valid, but blind to wrong notes (own-F2) |
+| A3n, key from the notes | invalid (fixture check failed), see below | the same |
+| A4 key part, H1 | not_run | not_run |
+
+**The key from the notes.** On the clean MG-3824 album the reader takes all four songs for a key a fifth higher (C as G major, G as D major,
+twice E minor as B minor), so FX-A3-P is violated at every song and A3n is invalid there. These songs are one voice of 8 bars. In
+the own album, which was made to fit the reader, it is right on all five clean songs and names exactly song c in own-F2 and e in own-F3.
+`studio album relations`, which reads keys from the notes too, fails at the joins of the wrong song in FX-A1-F, FX-A3-F, own-F2 (b>c) and
+own-F3, and passes in all other cases: a shift that all songs share does not matter there. It is the only album command here that notices own-F2.
+
+**`studio album check` fails both clean albums**, always for its order rules, never for the palette. That is known (MG-2270 AC-2: the order result is to
+be advice). In FX-A6-F and own-F1 its palette part names the right song.
+
+## Product faults
+
+1. **The album record cannot show that a song missed its planned key or tempo.** `src/workspace/album_store.cpp:190-192` puts the song's key, tempo and
+   energy over the plan. Seen in both passes, in FX-A1-F, FX-A2-F, FX-A3-F and own-F3; the same lines are on main at baab51ea05. Command: `midigenesis_ws studio album add-track
+   --project P --mgl two-4-bpm-fast.mgl --id two`, then `studio album stage --project P --json`: `declared.tempo` is 114, the album file said 110.
+   MG-3823 promises "what the album declares, what the songs hold"; MG-3824's test does not see it, because it never adds a song through
+   the store. No open id found in main's ledger (searched: album stage, add-track, planned key, planned tempo). MG-4117 is near, but is about
+   versions and the bible. Proposed test: the 12 cases through `add-track`, with FX-A2-F and FX-A3-F as the planted failure.
+   Way round it today: `midigenesis_ws album set` with the planned values, after the last song was added.
+2. **`realised.keys` is the song's KEY line, and the help does not say so** ("key at the start of the song", under "what the stored song really holds").
+   `src/composer/album_stage.cpp:223`. Notes a whole tone too high pass (own-F2, twice). MG-3823 chose this on purpose; the help should name
+   `studio album relations` for the notes.
+3. **No `parallel` relation** (`src/composer/autonomous_album_plan.cpp:38`), although deviation 001 allows it. A gap between protocol and program, not a wrong
+   result. The program also has `step`, which the protocol would record as `not_run (relation not in list)`.
+
+## Papers
+
+I searched every line with "album" in `manuscript.md` and `technical-report.md`. Nothing is contradicted: both say the album layer is not evaluated.
+Optional addition to `technical-report.md:668`, last cell: "A later build writes an album-stage record; on 12 planted cases it showed 10 as planted, because
+adding a song replaces the planned key and tempo (rp220-planted-albums.md)."
+
+## Not checked
+
+- H1, the key part of A4 on a fixture of MG-3824, real albums (E31's list), the studio windows, and `--album` with an older revision.
+- The automatic album loop keeps the plan and should not have fault 1. Read only.
+- A song whose id is not in the plan is appended with its own title, so A1 could not fail there either (`album_store.cpp:193-197`). Read only.
+- A part without notes that has a foreign program: the record lists it, `album check` does not (ENG-3 in `rp-loop-m.md`). Read only.
+- I had read MG-3824's judge before writing mine.
+
+Work folder: `results-mg3824.txt` (1ff968dc00a67bc2), `results-own.txt` (1cd864a1df5e8033), every record under pass1 to pass4.
