@@ -5,6 +5,16 @@
 **Status**: Draft
 **Input**: Capability provenance-audit proposal-screen (source CX002-0030). AC-1: each staged change names its source role; an incomplete role is shown apart from song complete; a planted run where this does not hold must be rejected.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When is an answer "cut off"? → A: When the role's final recorded outcome reports at least one truncated response; earlier truncated turns that a later turn replaced do not count.
+- Q: Which stored status does a not-started role get? → A: "skipped" with reason "not started"; a budget-skipped role gets "skipped" with reason "step budget"; a cut-off role stays "done" with reason "answer cut off" (the stored status list is unchanged).
+- Q: Where is the roles line shown? → A: In the composer session status (after the song line) and in the AI song flow's final status; the per-role "Staged per role" list stays.
+- Q: Does the approval inbox change beyond the empty-role text? → A: No; it already has a role column. Only the empty-role wording and the accessible text change.
+- Q: Is the reason text stored in words or as a code? → A: As a short code (step_budget, not_started, answer_cut_off) shown in plain words on screen.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every staged change says which role made it (Priority: P1)
@@ -57,9 +67,9 @@ When a session ends, the person sees two separate facts: the song's state (how m
 
 - **FR-001**: Every staged-change row in the composer session proposals view, the approval inbox and the proposal detail header MUST name its source role; an empty role MUST be shown as "role not recorded" (a milestone set by the person: "person").
 - **FR-002**: The role MUST also be in each row's accessible text, so it is not carried by layout or colour.
-- **FR-003**: A role is unfinished when it was skipped by the step budget, its turn never came (cancelled or failed session), or its answer was cut off; every other role in the session's run order is finished.
+- **FR-003**: A role is unfinished when it was skipped by the step budget, its turn never came (cancelled or failed session), or its final recorded outcome reports a truncated response; every other role in the session's run order is finished.
 - **FR-004**: When a session ends, the status MUST give the song line (changes waiting) and, as a separate sentence, the roles line: "All roles finished." or "Not finished: <role> (<reason>), ...". It MUST NOT call the session completed without the roles line.
-- **FR-005**: The saved session record MUST store an unfinished role's state ("skipped" for budget or not started, "interrupted" kept as today) and its reason; a finished role stays "done" and writes no reason, so records of fully finished sessions keep their bytes.
+- **FR-005**: The saved session record MUST store an unfinished role's state ("skipped" for budget or not started; a cut-off role stays "done"; "interrupted" kept as today) and a reason code (step_budget, not_started, answer_cut_off), written only when present; a finished role stays "done" and writes no reason, so records of fully finished sessions keep their bytes.
 - **FR-006**: A stored record without reasons MUST load and show as before (missing field takes the old route).
 - **FR-007**: The AI song flow's final status MUST keep the song line and the roles line separate.
 - **FR-008**: Planted runs (offline coordinator, no provider) MUST include: a budget-skipped role, a cut-off answer, a cancelled run, an empty-role restored proposal; a build that shows an unfinished role as done, calls the session completed without the roles line, or leaves a role cell blank MUST fail the tests.
