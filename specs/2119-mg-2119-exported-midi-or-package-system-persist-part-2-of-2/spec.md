@@ -32,6 +32,23 @@ Context found in the code (2026-12-22):
   - section clip folders are numbered apart;
   - a clip list with two names for one folder is refused.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous spec-ahead run, no owner question).
+
+- Q: Are plan fields written into every MIDI export or only on request? → A: only with song marks on (the existing opt-in
+  `--song-marks` / `song_marks`); default MIDI bytes stay unchanged.
+- Q: How are plan fields carried in the file? → A: as two new mark kinds beside mg:chord and mg:role: `mg:section {...}` on the first
+  track at each section start (label, type, bars, energy, tension when declared) and `mg:motif {...}` at tick 0 (id, degrees,
+  durations, provenance); "energy curve" means the per-section energy targets.
+- Q: What does the score do with two notes of one pitch starting together on one track? → A: writes both as a chord pair with the same
+  pitch only if the reader accepts it; otherwise writes one and lists a `duplicate_note` item `dropped` with its tick and track. The
+  plan's test decides which, and the report is never silent.
+- Q: Which test name does AC-6 get? → A: provisionally `backlog.cap_0502.ac06_replace_keeps_similar_folder`; the lead confirms or
+  renames it at allocation.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The score keeps tempo, keys, doubled notes and lengths (Priority: P1)
