@@ -58,7 +58,7 @@ description: "Task list for MG-2319 (MusicXML export, part 1 of 2)"
 ## Phase 8: Polish
 
 - [ ] T017 Add the planted attack/legato song to the schema check in tests/cmake/musicxml_xsd_test.cmake (needles `attack="` and `<words>legato</words>`)
-- [ ] T018 Build mg_core_tests, midigenesis, mg_ws (ws CLI) and mg_musicxml_xsd through the token; run the quickstart regex; show one planted fault per test; record results in RESUME.md
+- [ ] T018 Build mg_core_tests, midigenesis, midigenesis_ws and mg_musicxml_xsd through the token; run the quickstart regex; show one planted fault per test; record results in RESUME.md
 - [ ] T019 Confirm the bundle MIDI hashes of T002 are unchanged and list every changed golden with old and new sha256
 
 ## Dependencies
