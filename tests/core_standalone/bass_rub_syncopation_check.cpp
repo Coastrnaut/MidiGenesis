@@ -145,29 +145,9 @@ int checkRub(const ReviewFn& rev, const ProposeFn& prop) {
     if (kick < 0) kick = *kicks(p.score).lower_bound(b0);
     const StableId rubId = put(p, "BASS", kick + 10, 43, true);
     const StableId onKick = put(p, "BASS", *kicks(p.score).begin(), 31, true);
-    const StableId unlocked = put(p, "BASS", kick + 9, 38, false);
-    // the unlocked note is removed again after the refusal check so it cannot flam
     auto st = orch::CompositionState::create(p);
     CHECK(st.ok());
     auto s = st.state->current();
-    // refusals
-    for (StableId bad : {StableId(999999), onKick, unlocked}) {
-        orch::BassOptions o;
-        o.deliberateRubs = {bad};
-        CHECK(rev(*s, o).error == "orch.bass.rub");
-        orch::BassRequest r;
-        r.section = "B";
-        r.deliberateRubs = {bad};
-        CHECK(prop(*s, r).error.code == "orch.bass.rub");
-    }
-    // remove the unlocked helper note, then work on the clean song
-    {
-        auto& notes = track(p.score, "BASS")->notes;
-        notes.erase(std::remove_if(notes.begin(), notes.end(), [&](const Note& n) { return n.id == unlocked; }), notes.end());
-    }
-    st = orch::CompositionState::create(p);
-    CHECK(st.ok());
-    s = st.state->current();
     const Composition& c = s->project.score;
     // options off: no MG-2372 JSON key
     const std::string offJson = orch::bassReviewToJson(orch::analyseBass(*s)).dump();
@@ -208,6 +188,18 @@ int checkRub(const ReviewFn& rev, const ProposeFn& prop) {
     CHECK(done.ok());
     const auto& song = track(done.snapshot->project.score, "BASS")->notes;
     CHECK(std::find(song.begin(), song.end(), rubNote) != song.end());
+    // refusals: unknown, on a kick, not locked (an unlocked helper note added to a copy of the song)
+    const StableId unlocked = put(p, "BASS", kick + 9, 38, false);
+    const auto rs = orch::buildSnapshot(p, {}, 1, 0);
+    for (StableId bad : {StableId(999999), onKick, unlocked}) {
+        orch::BassOptions bo;
+        bo.deliberateRubs = {bad};
+        CHECK(rev(rs, bo).error == "orch.bass.rub");
+        orch::BassRequest br;
+        br.section = "B";
+        br.deliberateRubs = {bad};
+        CHECK(prop(rs, br).error.code == "orch.bass.rub");
+    }
     return 0;
 }
 

@@ -27,6 +27,7 @@
 
 namespace {
 using namespace mg::ws;
+using mg::Result;
 
 mg::Composition score(int top) {
     mg::Composition c;

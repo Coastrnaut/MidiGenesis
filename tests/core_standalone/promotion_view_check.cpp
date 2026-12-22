@@ -95,12 +95,27 @@ PromotionRequest request(const Fixture& f, std::string name = "Darker") { return
 
 using PreviewFn = std::function<mg::Result<PromotionPreview>(WorkspaceService&, const PromotionRequest&, const std::optional<std::string>&)>;
 // Planted fault: MG-388's view - the hash check only (ready or refused), no delta, no other states.
-mg::Result<PromotionPreview> hashOnly(WorkspaceService& s, const PromotionRequest& r, const std::optional<std::string>&) {
+mg::Result<PromotionPreview> hashOnly(WorkspaceService& s, const PromotionRequest& r, const std::optional<std::string>& target) {
     auto snap = s.snapshotAt(r.candidate);
     if (!snap.ok()) return snap.error();
     PromotionPreview p;
     p.candidate = snap.value().revision.id;
     p.candidateHash = snap.value().revision.envelopeHash;
+    p.chosenHash = r.candidateHash;
+    p.author = snap.value().revision.author;
+    if (p.author.rfind("agent:", 0) == 0) p.role = p.author.substr(6);
+    if (!snap.value().revision.parents.empty()) {
+        auto base = s.snapshotAt(snap.value().revision.parents.front().str());
+        if (!base.ok()) return base.error();
+        p.base = base.value().revision.id;
+        p.baseHash = base.value().revision.envelopeHash;
+    }
+    if (target) {
+        auto th = s.snapshot(*target);
+        if (!th.ok()) return th.error();
+        p.targetBranch = *target;
+        p.targetHead = th.value().revision.id;
+    }
     p.state = snap.value().revision.envelopeHash == r.candidateHash ? PromotionState::Ready : PromotionState::Stale;
     return p;
 }

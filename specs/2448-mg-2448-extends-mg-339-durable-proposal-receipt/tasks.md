@@ -30,7 +30,7 @@
 ## Phase 5: Polish
 
 - [X] T009 Register backlog.r8_175.ac01, ac01_planted, ac02, ac02_planted in tests/candidate_decisions.cmake; add four rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv
-- [ ] T010 Build mg_core_tests through the token; run `-R "^(backlog\.r8_175\.|core\.workspace_receipt_standalone$)"`; record in RESUME.md
+- [X] T010 Build mg_core_tests through the token; run `-R "^(backlog\.r8_175\.|core\.workspace_receipt_standalone$)"`; record in RESUME.md
 
 ## Dependencies
 

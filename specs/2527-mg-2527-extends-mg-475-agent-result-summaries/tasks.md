@@ -32,7 +32,7 @@
 ## Phase 5: Polish
 
 - [X] T011 Register backlog.r8_254.ac01, ac01_planted, ac02, ac02_planted (planted WILL_FAIL) in tests/agent_insight.cmake and add four rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv
-- [ ] T012 Build mg_core_tests through the build token and run `-R "^(backlog\.r8_254\.|.*result_summar)"` plus `^governance\.(interface_index|r6_test_honesty)$`; record results in RESUME.md
+- [X] T012 Build mg_core_tests through the build token and run `-R "^(backlog\.r8_254\.|.*result_summar)"` plus `^governance\.(interface_index|r6_test_honesty)$`; record results in RESUME.md
 
 ## Dependencies
 

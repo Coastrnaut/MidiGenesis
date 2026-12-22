@@ -14,6 +14,7 @@
 #include <map>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 
 #include "midigenesis/orchestration/approval_inbox.h"
 #include "midigenesis/orchestration/candidate_annotations.h"
@@ -64,29 +65,31 @@ int build(Fixture& f, ResultSummary& out) {
     f.a = c1.recordHash;
     f.b = c2.recordHash;
     for (const char* k : {"bass@s01", "bass@s02"}) CHECK(move(k, TaskState::WaitingApproval).ok());
-    // An earlier decision of the person on take A, recorded before the inbox approval.
-    {
-        ModeDecision d;
-        d.id = f.ids.next<ws::IdKind::Decision>().take();
-        d.event = f.ids.next<ws::IdKind::Event>().take();
-        d.subject = DecisionSubject::Patch;
-        d.choice = DecisionChoice::Reject;
-        d.actor = "user";
-        d.rationale = "too loud at first";
-        d.task = c1.record.task;
-        d.candidate = c1.recordHash;
-        d.baseRevision = song.snapshot("main").take().revision.id;
-        auto tx = f.store.write().take();
-        CHECK(tx->appendEvent(ws::EventRecord{d.event, kModeDecisionEvent, sid.str(), modeDecisionToJson(d).dump(), f.firstRejectAt}).ok());
-        CHECK(tx->commit().ok());
-    }
+    // Take A: the person's two decisions, an earlier reject and the newest approve, stored as mode decisions in that
+    // order (the inbox offers a decided take only once, so the earlier decision is written as the record it would be).
     auto items = buildApprovalInbox(song, sessions).take().items;
     auto itemOf = [&](const std::string& rec) -> const InboxItem* {
         for (const auto& i : items)
             if (i.candidate == rec) return &i;
         return nullptr;
     };
-    CHECK(itemOf(c1.recordHash) && inbox.decide(*itemOf(c1.recordHash), DecisionChoice::Approve, TaskActor::user(), "keep the low note").ok());
+    CHECK(itemOf(c1.recordHash));
+    for (const auto& [choice, why, at] : {std::tuple{DecisionChoice::Reject, "too loud at first", f.firstRejectAt},
+                                         std::tuple{DecisionChoice::Approve, "keep the low note", ws::UtcTime{f.firstRejectAt.ms + 1000}}}) {
+        ModeDecision d;
+        d.id = f.ids.next<ws::IdKind::Decision>().take();
+        d.event = f.ids.next<ws::IdKind::Event>().take();
+        d.subject = DecisionSubject::Patch;
+        d.choice = choice;
+        d.actor = "user";
+        d.rationale = why;
+        d.task = c1.record.task;
+        d.candidate = c1.recordHash;
+        d.baseRevision = song.snapshot("main").take().revision.id;
+        auto tx = f.store.write().take();
+        CHECK(tx->appendEvent(ws::EventRecord{d.event, kModeDecisionEvent, sid.str(), modeDecisionToJson(d).dump(), at}).ok());
+        CHECK(tx->commit().ok());
+    }
     items = buildApprovalInbox(song, sessions).take().items;
     CHECK(itemOf(c2.recordHash) && inbox.decide(*itemOf(c2.recordHash), DecisionChoice::Reject, TaskActor::user(), "too busy").ok());
     // Annotations: A keeps a note with bar markers; B's note is cleared.

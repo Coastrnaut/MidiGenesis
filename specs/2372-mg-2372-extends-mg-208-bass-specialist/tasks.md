@@ -31,7 +31,7 @@
 ## Phase 5: Polish
 
 - [X] T010 Register backlog.r8_099.ac01, ac01_planted, ac02, ac02_planted in tests/agent_insight.cmake and 4 rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv
-- [ ] T011 Build mg_core_tests and the MG-208 unit test through the token; run `-R "^(backlog\.r8_099\.|.*orch_bass)"`; record in RESUME.md
+- [X] T011 Build mg_core_tests and the MG-208 unit test through the token; run `-R "^(backlog\.r8_099\.|.*orch_bass)"`; record in RESUME.md
 
 ## Dependencies
 
