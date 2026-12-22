@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 399,
+    "schema": 400,
     "sidecar": 1,
     "studio": 195,
     "trace": 2
@@ -6396,6 +6396,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3055-mg-3055-cap-arrangement-structure-role-commitment-record-eng",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.role_output_budget/1",
+      "owner": "MG-2980",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2980-mg-2980-cap-budget-cost-per-role-output-budget-pcps",
       "support": "supported"
     },
     {
