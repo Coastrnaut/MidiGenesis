@@ -20,7 +20,7 @@ approvals.
 
 ## Background
 
-The song's density metrics (rhythm.density_consistency, arrangement.density_balance, arrangement.section_contrast and texture.density_arc) count note starts only, so two held pad notes and sixty-four short hi-hat notes over the same eight bars are told apart only by count, and a part that sounds all the time can read as sparse. Those metrics are read by the CHART, so their meaning stays as it is; a changed meaning would be a new metric version with a registry row, which needs a research or owner ruling. This feature adds a separate, read-only density report next to the song analysis that gives, for each part and for each section, both the number of notes and the time in which notes sound. Numbers only; no judgement and no score.
+The song's density metrics (rhythm.density_consistency, arrangement.density_balance, arrangement.section_contrast and texture.density_arc) count note starts only, so two held pad notes and sixty-four short hi-hat notes over the same eight bars are told apart only by count, and a part that sounds all the time can read as sparse. Those metrics are read by the CHART, so their meaning stays as it is; a changed meaning would be a new metric version with a registry row, which needs a research or owner ruling. This feature adds a separate, read-only density report next to the song analysis that gives, for each part and for each section, both the number of notes and the time in which notes sound. The existing playing report already gives a sounding share, but for pitched parts only, with no note rate and no sections, and it stays as it is. Numbers only; no judgement and no score.
 
 ## User Scenarios & Testing *(mandatory)*
 
