@@ -66,6 +66,7 @@ private slots:
         w.document()->setComposition(song(70), "edit");
         QVERIFY(w.runAutosave().ok());
         QVERIFY(label->text().isEmpty());
+        QVERIFY(!w.statusBar()->currentMessage().startsWith("Autosave failed:"));
         // A new failure is a new streak: the message comes again.
         w.document()->setJournalPath(d.filePath("folder"));
         w.document()->setComposition(song(71), "edit");

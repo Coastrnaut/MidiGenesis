@@ -2886,6 +2886,8 @@ Status MainWindow::runAutosave() {
     if (!doc_->dirty()) return okStatus();
     Status st = doc_->autosave();
     if (st) {
+        // A good write ends the streak: the label and a failure message still on the status bar are cleared.
+        if (autosaveFailing_ && statusBar()->currentMessage().startsWith(tr("Autosave failed:"))) statusBar()->clearMessage();
         autosaveFailing_ = false;
         autosaveLabel_->clear();
         return st;
