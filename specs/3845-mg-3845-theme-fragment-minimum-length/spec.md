@@ -23,6 +23,8 @@ Autonomous run: each answer is the recommended, reversible default.
   separate version 2 path); the new check makes the version 1 report of the copied MG-3046 song, finds the 15 fragment
   hits MG-3046 recorded, and compares its JSON hash with a constant written into the check; the MG-1480 and MG-3046
   checks still pass unchanged.
+- Q: Does the larger minimum also apply to inverted fragments? → A: Yes: the direct and the inverted search use the same
+  minimum, so `inverted_fragmented` hits follow the same rule.
 
 ## What already exists
 
