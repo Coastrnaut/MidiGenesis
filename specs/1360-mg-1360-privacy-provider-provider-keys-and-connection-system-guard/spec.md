@@ -90,7 +90,8 @@ cut while writing, and a healthy short answer that ended normally.
 - A Claude arm asked for a local reasoning setting: refused before any send (the setting applies to local arms only).
 - An old report without the new fields: read unchanged; the pair report treats its cells as "reasoning setting not
   recorded" and refuses to pair them with a bounded run.
-- A cell that failed before any answer: no plan, limit reason from its failure only when it was the output limit.
+- A cell that failed before any answer: no plan; its limit reason is unknown when the failure was the output limit
+  without a breakdown, reasoning with one, and none for any other failure.
 
 ## Requirements *(mandatory)*
 
@@ -103,7 +104,7 @@ cut while writing, and a healthy short answer that ended normally.
 - **FR-003**: Each local cell of a run with a reasoning setting (FR-001) MUST record visible and reasoning output tokens separately when the server reported a
   breakdown, and "not reported" otherwise; never a zero for an unreported value.
 - **FR-004**: Each local cell of a run with a reasoning setting MUST record a typed limit reason: none, reasoning, output or unknown, by the rules of
-  User Story 2; "reasoning" only when the limit was hit, a breakdown was reported and no visible answer was produced.
+  User Story 2, judged on the response that ended the cell (earlier repaired turns stay visible in the stop reasons); "reasoning" only when the limit was hit, a breakdown was reported and no visible answer was produced.
 - **FR-005**: One studio command, which writes and sends nothing, MUST produce a pair report that MUST join two reports by brief and seed for the same local arm, one with reasoning off and
   one bounded, and give per pair and in total: complete or not (with the empty-arrangement label), stop reason, limit
   reason and usage split.
