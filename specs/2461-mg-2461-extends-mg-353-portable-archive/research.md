@@ -23,7 +23,11 @@
 ## R4 Open-formats list
 - Decision: fixed list: Standard MIDI File format 1 (MIDI Manufacturers Association, "Standard MIDI Files 1.0"),
   JSON (RFC 8259), SQLite database file format version 3 (sqlite.org fileformat2), UTF-8 plain text (RFC 3629), the
-  container (APPNOTE.TXT stored method, no compression).
+  container (APPNOTE.TXT, stored method; with `--compact` (MG-3851) entries use DEFLATE, RFC 1951, and the list then
+  names it).
+- The table catalogue comes from a new `WorkspaceStore::schemaCatalogue()` virtual (default ws.store.not_supported)
+  implemented in src/workspace_qt/sqlite_store.cpp with the driver's table and column lists; src/ has no SQLite catalogue
+  reader today.
 
 ## R5 Render presence
 - Decision: heads = branch heads of the opened song (StoreReader), present = `renders/index.json` names that head with

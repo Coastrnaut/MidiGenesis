@@ -9,7 +9,7 @@ like every entry: `description/archive.json` (schema `mg.archive.description/1`:
 list, writer and versions, database schema version, tables and columns with one-line meanings) and
 `description/README.txt` (plain reading guide). The entry allow list in `inspectArchive` (archive.cpp ~250-256) accepts
 the two names. A new Qt-free `archiveRenderPresence` (archive_renders.h) compares the archived branch heads with the
-render entries and index; the archive-open report gains a render section printed by `studio ws archive open`
+render entries and index; the archive-open report gains a render section printed by `midigenesis_ws restore`
 (src/cli_ws/ws_cli.cpp:776) after today's three lines. Older archives: no description entries -> "no description"; the
 snapshot, its manifest and renders keep their bytes.
 

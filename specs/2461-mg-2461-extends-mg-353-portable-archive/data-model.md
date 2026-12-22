@@ -7,7 +7,7 @@
   not on the product list
 - `entries`: [{pattern, role, format}] - roles: manifest | snapshot_manifest | database | asset | render_midi |
   render_notes | render_index | description | readme
-- `formats`: [{id, name, definition}] - ids: smf1, json, sqlite3, utf8_text, container_stored
+- `formats`: [{id, name, definition}] - ids: smf1, json, sqlite3, utf8_text, container_stored, deflate (only when the archive was written with --compact)
 - Rule: every archive entry name matches exactly one pattern; every entry's format id is in `formats`.
 
 ## RenderPresence (in-memory)

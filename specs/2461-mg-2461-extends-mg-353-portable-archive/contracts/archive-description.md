@@ -5,7 +5,7 @@
 - inspectArchive / import: accept the two names; any altered or unlisted entry still refused (ws.archive.entries,
   checksum errors) as MG-354.
 - archiveRenderPresence(inspection, reader) -> RenderPresence; read-only.
-- `studio ws archive open` output: today's three lines, then one render line ("renders: all N heads present" or
+- `midigenesis_ws restore` output: today's three lines, then one render line ("renders: all N heads present" or
   "renders missing for: <branch names>" with the reason), then "description: present" or "description: none (written
   before descriptions)". JSON output gains `renders` and `description` members.
 
