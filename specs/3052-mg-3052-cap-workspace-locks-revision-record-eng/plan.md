@@ -22,7 +22,7 @@ two optional properties. Nothing is stored, so stored projects replay unchanged.
 
 **Storage**: none added
 
-**Testing**: CTest; new Qt-free program `music_identity_check` (tests/core_standalone/music_identity_check.cpp, in-memory workspace) registered in tests/workspace/CMakeLists.txt; the `studio revision show` fields checked in the same program through the Qt-free studio command layer if it is linkable from mg_core_tests, else by a case added to tests/cli/studio/branch/test_r6_studio_branch.cpp (Qt test build)
+**Testing**: CTest; new Qt-free program `music_identity_check` (tests/core_standalone/music_identity_check.cpp, in-memory workspace) registered in tests/workspace/CMakeLists.txt; the `studio revision show` fields checked by a second program `revision_identity_check` built with `mg_reports_program` in tests/cli/studio/reports/reports.cmake (the Qt-free studio command layer, mg_studio_cli), as other studio report checks are
 
 **Target Platform**: Windows x64 record; Linux and macOS build
 
@@ -49,7 +49,9 @@ include/midigenesis/workspace/music_identity.h
 src/workspace/music_identity.cpp                   # mg_core glob (re-configure)
 src/cli/studio/studio_branch.cpp                   # revision show: music_identity, cosmetic_only
 tests/core_standalone/music_identity_check.cpp
-tests/workspace/CMakeLists.txt                     # backlog.mg_3052.* registration
+tests/workspace/CMakeLists.txt                     # backlog.mg_3052.* core registration
+tests/cli/studio/reports/revision_identity_check.cpp
+tests/cli/studio/reports/reports.cmake             # backlog.mg_3052.ac01_revision_show_fields
 ```
 
 ## Splits
