@@ -35,7 +35,8 @@ Autonomous run: each answer is the recommended, reversible default.
   time, figures from 0 to 0.69, and a time stamp.
 - Q: Which figure counts when two disagree? → A: The newest by source time, also when lower (the owner resets usage by
   hand and the reset time stays the same); an older one never replaces a newer one; at the same time the higher counts.
-- Q: What does a status other than allowed mean? → A: The weekly stop, as 100% is.
+- Q: What does a status other than allowed mean? → A: The weekly stop, as 100% is. (Superseded by the session
+  "rate-limit statuses" below: allowed_warning still sends.)
 - Q: What follows a report without figures? → A: The shared file records the attempt (time and reason, no figure); no
   run of that login starts another usage read for 60 s; a recorded failure is never a figure and never lets a send
   through.
@@ -56,6 +57,30 @@ Autonomous run: each answer is the recommended, reversible default.
 - Q: Can a test folder move the real program off the machine-wide lock? → A: No. MG_TEST_USAGE_LOCK_DIR (lock only)
   and MG_TEST_USAGE_SHARE_DIR (lock and shared reading) apply to the planted stand-in only; the real program refuses
   to read while either is set (cli.usage.test_folder_set), so its run sends nothing.
+
+### Session 2026-12-22 (lead: rate-limit statuses, research finding on a9fe87a1e0)
+
+Source: the Agent SDK reference, SDKRateLimitEvent (code.claude.com/docs/en/agent-sdk/typescript#sdkratelimitevent:
+status "allowed" | "allowed_warning" | "rejected", utilization, resetsAt) and RateLimitInfo
+(code.claude.com/docs/en/agent-sdk/python#ratelimitinfo: "allowed_warning" means approaching the limit, "rejected" means
+the limit was hit; rate_limit_type "five_hour" | "seven_day" | "seven_day_opus" | "seven_day_sonnet" | "overage";
+utilization 0.0 to 1.0). The stream's own spelling (rateLimitType, isUsingOverage, overageStatus, unifiedWindows) is
+from the recorded f200 streams (589 events), not from the reference; isUsingOverage and unifiedWindows are not in it.
+
+- Q: What do "allowed" and "allowed_warning" mean for a run? → A: Both send; the run goes by the percentage only (the
+  owner's rule: run until 100%).
+- Q: What does "rejected" mean? → A: For the weekly window (the window's status, or the event's status with a
+  seven_day type): the weekly stop (cli.usage.weekly_stop). For the five-hour window (the event's rateLimitType
+  "five_hour"): the five-hour pause until its reset (cli.usage.five_hour_pause), never the weekly stop. Rejected with
+  no readable type: no reading from the event; a normal usage reading is taken before the next send.
+- Q: And an unknown or missing status? → A: The event gives no reading and is never shared; the shared reading is
+  dropped so that a normal usage reading is taken before the next send; the run does not end.
+- Q: What does isUsingOverage true mean? → A: In any event of the reply (also one without a weekly window) it stops
+  the run with cli.usage.extra_usage: further sends could cost money. It is written to the shared file, held for 24 h
+  from its time, and no later percentage clears it (reversible lead decision on the hold).
+- Q: A utilization above 1? → A: It counts as 100% (the weekly stop). Negative or not finite: malformed, no reading.
+- Q: Does a shared file of the first schema still count? → A: No: the schema is mg.cli_usage_shared/2 and a /1 file is
+  ignored (a fresh read follows), so a limit_reached written by the earlier drop never ends a run.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -156,7 +181,17 @@ take a fresh reading the moment it is written.
   settle the receipt and update the shared reading without a usage read; no five-hour window means five-hour not
   reported, never 0; a missing or malformed event, or one without a weekly window, changes nothing; the record names
   the source and marks it undocumented.
-- **FR-009**: A status other than allowed MUST count as the weekly stop.
+- **FR-009**: A reply's rate-limit status MUST be read as the session "rate-limit statuses" states: allowed and
+  allowed_warning send by the percentage; rejected for the weekly window is cli.usage.weekly_stop; rejected for the
+  five-hour window is cli.usage.five_hour_pause until its reset; rejected with no readable type, an unknown or a missing
+  status gives no reading, is never shared and drops the shared reading, and the run does not end.
+- **FR-014**: isUsingOverage true in any rate-limit event of a reply MUST stop the run with cli.usage.extra_usage
+  (plain message: further sends could cost money), be written to the shared file, hold every run of the login for 24 h,
+  and never be cleared by a later percentage.
+- **FR-015**: A weekly utilization above 1 MUST count as 100%; a negative or non-finite one is malformed.
+- **FR-016**: The shared file schema MUST be mg.cli_usage_shared/2; a file of any other schema is ignored.
+- **FR-017**: The studio route's send guard MUST refuse with the same codes (extra usage, weekly rejected, five-hour
+  rejected) when its reading carries them.
 - **FR-010**: After a failed read that started (no answer within the limit, an exit code, no figures, a suspected
   model reply), no run of that login MUST start another usage read for 60 s.
 - **FR-011**: A waiting run MUST look at the shared file at least every 250 ms and use a valid reading as soon as one
@@ -176,6 +211,10 @@ take a fresh reading the moment it is written.
 - **SC-005**: 60 lanes, the first read hangs and the second answers: all 60 get the reading, none pauses, 2 reads
   start, no lane uses more than 2 tries.
 - **SC-006**: 60 lanes, every read fails: all 60 pause after their 4 tries, 4 reads start, and nothing is sent.
+- **SC-007**: Planted events: allowed_warning at 80% sends; weekly rejected at 80% stops (cli.usage.weekly_stop);
+  five-hour rejected pauses (cli.usage.five_hour_pause) and does not stop; isUsingOverage stops
+  (cli.usage.extra_usage), also for a second lane through the shared file; utilization 1.02 stops; an unknown status
+  sends nothing on its own figure and does not end the run; a /1 shared file is ignored.
 
 ## Assumptions
 

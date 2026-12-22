@@ -16,4 +16,6 @@
 - `setUsageShareFolder(dir)`, `setUsageFailureHoldSeconds(s)`, `MG_TEST_USAGE_SHARE_DIR` and `MG_TEST_USAGE_LOCK_DIR`
   (lock only) are test seams; a planted stand-in shares only with a share folder.
 - Factory: `FactoryOptions::usageFromReply` settles the receipt first; `checkUsage` refuses a shared reading older than
-  300 s (`factory.usage_stale`) and stops on `limitReached` (`cli.usage.weekly_stop`).
+  300 s (`factory.usage_stale`) and stops on a weekly rejection (`cli.usage.weekly_stop`), pauses on a five-hour rejection
+  (`cli.usage.five_hour_pause`) and stops on extra usage (`cli.usage.extra_usage`); allowed and allowed_warning go by the
+  percentage (spec session "rate-limit statuses").

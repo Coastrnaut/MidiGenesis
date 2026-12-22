@@ -1,8 +1,11 @@
 # Data Model: MG-3929 shared usage reading
 
-File `midigenesis-claude-usage-shared.json` beside the turn lock (schema `mg.cli_usage_shared/1`):
+File `midigenesis-claude-usage-shared.json` beside the turn lock (schema `mg.cli_usage_shared/2`; a /1 file is ignored):
 `{schema, login_sha256, reading?: {read_at, weekly_percent, five_hour_reported, five_hour_percent|null, source,
-limit_reached, status?}, failed_at?, failure_reason?}`.
+weekly_rejected, five_hour_rejected, resets_at?, status?}, extra_usage_at?, failed_at?, failure_reason?}`.
+
+- `extra_usage_at`: the time a reply's event said isUsingOverage true; while 0 <= now - extra_usage_at <= 24 h every run
+  of the login stops with cli.usage.extra_usage; a newer reading never clears it.
 
 - `login_sha256`: sha256 of "claude-config:" + the CLAUDE_CONFIG_DIR given to Claude Code, or "claude-config:default".
 - `reading` is used at `now` when: source is "claude /usage" or "claude stream rate_limit_event"; 0 <= now - read_at <= 300

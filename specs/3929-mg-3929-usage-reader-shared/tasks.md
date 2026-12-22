@@ -59,3 +59,11 @@ T001-T003 first; US1..US5 then in any order (US5 needs T002); T015 last.
 ## Phase 9: Convergence
 
 - [X] T021 Align the wording of FR-003 in spec.md (the shared file holds the last failed read that started, time and reason only) with FR-010 per FR-003 (partial)
+
+## Phase 10: Rate-limit statuses (lead, research finding)
+
+- [ ] T022 readingFromStream: allowed and allowed_warning by the percentage; rejected weekly / five-hour / no type; unknown status gives no reading; isUsingOverage in any event; utilization above 1 is 100% (src/ai/cli_usage_reader.cpp, include/midigenesis/ai/cli_usage_reader.h)
+- [ ] T023 UsageReading: weeklyRejected, fiveHourRejected, resetsAt, usingOverage replace limitReached (include/midigenesis/ai/cli_send_guard.h); factory checkUsage and the studio guard use them (src/ai/factory/factory_run.cpp, src/ai/cli_send_guard.cpp)
+- [ ] T024 Shared file schema /2 with the new fields and extra_usage_at; /1 ignored; an unknown status drops the shared reading (src/ai/cli_usage_reader.cpp, src/qt/cli_studio_route.cpp)
+- [ ] T025 Tests: tests/ai/cli_usage_reader_check.cpp (statuses, overage, 1.02, schema /1) and tests/qt/test_claude_cli_usage_reader.cpp (second lane stops through the shared file; unknown status drops the shared reading); planted fault: status != "allowed" as the stop
+- [ ] T026 Build the needed targets and run the reader, guard, factory and governance.interface_index tests
