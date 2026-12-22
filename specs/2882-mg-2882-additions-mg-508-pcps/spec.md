@@ -11,6 +11,14 @@ candidate by track and bar and propose it. Locks still refuse; staged changes st
 AC-1: compare preview hash, actual target notes, dependency failures and exactly one revision; no claim for every
 cross-boundary selection."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: What is the draft branch of a proposal called? → A: `partial-<target head sequence>` forked at the target head (the existing draft-branch naming of stored candidates, with suffix -2, -3 when taken), so several partial proposals of one song never collide.
+- Q: Is the original candidate recorded as a parent of the proposal or of the approved version? → A: No, as in MG-508: only part of it was taken; the proposal's reason names the candidate, its content identity, the selection and the preview identity instead.
+- Q: What counts as "the target moved on"? → A: The target branch's head token differs from the token the preview was staged against.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An assistant proposes part of a candidate (Priority: P1)
@@ -99,8 +107,8 @@ are each caught by the same comparisons.
   approval on the target branch; an assistant's approval MUST be refused.
 - **FR-007**: After approval the target MUST have exactly one more version, whose notes equal the target before plus only
   the selected candidate changes (independent expectation).
-- **FR-008**: The proposal MUST record the selection (tracks, bars, chords, sections) and the preview identity in its
-  reason, so the person sees what part was taken.
+- **FR-008**: The proposal MUST record the candidate, its content identity, the selection (tracks, bars, chords,
+  sections) and the preview identity in its reason, so the person sees what part was taken.
 - **FR-009**: The candidate version MUST stay unchanged and its other changes MUST stay previewable.
 - **FR-010**: No new MCP tool, command-line command or screen element is added by this feature.
 
