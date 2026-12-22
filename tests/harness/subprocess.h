@@ -20,6 +20,7 @@ struct RunSpec {
     std::string workingDir;                                // empty: inherit
     double timeoutSeconds = 120.0;
     std::string stdinText;                                 // batch run only: written, then stdin is closed
+    bool closeStdout = false;  // Session only (MG-1953): the parent closes its end of the child's stdout at start
 };
 
 struct RunResult {

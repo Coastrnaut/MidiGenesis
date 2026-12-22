@@ -33,6 +33,23 @@ if(Python3_FOUND)
     set_tests_properties(governance.r6_theory_reference_frozen PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory reference frozen: OK" TIMEOUT 300)
     # MG-974 (the platform plan HC): test-only helper library of the converted corpus, taxonomy, holdout and E13 harnesses.
     include("${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/testkit.cmake")
+    # MG-664: source census regenerated from the committed evidence equals the committed census; X8 counts (CC-002) from
+    # the pinned copy tests/fixtures/r6_corpus_census/x8-results.md (MG-1119, sha256 guard, planted count, no docs/lab/paper
+    # input), checked before the missing-local-sources skip. Registered again for the pending MG-1119 after Phase 2 D3
+    # (cf1b87619f) retired it.
+    mg_r7_converted_test(
+        NAME governance.r6_corpus_census
+        PROGRAM corpus_census_check RUNNER mg_core_tests
+        SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/corpus_census_check.cpp"
+        SUBJECT_HEADERS midigenesis/analysis/corpus.h
+        SUBJECT_LIBS mg_core
+        ALLOW_INCLUDES r6_test_util.h
+        ALLOW_LINKS mg_r6_testkit
+        OLD_HARNESS tests/r6/corpus/test_corpus_census.py)
+    add_test(NAME governance.r6_corpus_census COMMAND mg_core_tests corpus_census_check "$<TARGET_FILE:midigenesis_studio_core>"
+             "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_corpus_census")
+    set_tests_properties(governance.r6_corpus_census PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "corpus census: OK" TIMEOUT 300
+        SKIP_REGULAR_EXPRESSION "corpus census: SKIPPED \\(local evidence not available")
     # MG-739: MGL diagnostic taxonomy of the recorded attempts (corpus.py taxonomy) on a planted fixture root:
     # record counts, turns and removal, registry join, unregistered codes, determinism; canary refusal and report scan
     # MG-974 (the platform plan HC): converted from Python to C++; subject `studio corpus taxonomy` (MG-913) as a subprocess. Still
@@ -268,6 +285,8 @@ if(Python3_FOUND)
     # Round 4 and Round 5 research notes (MG-583, MG-613): tests/repo_check/batches/r6-274.cmake (MG-850).
     # MG-650 claims-code alignment checks (README, engines guide, MG-215 amendment): mg_repo_check claims-docs,
     # tests/repo_check/batches/mg-866-claims.cmake (MG-866).
+    # MG-1116: pinned-source citations recount and the counting-rule parity (tests/r6/paper/citations/citations.cmake).
+    include("${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/citations/citations.cmake")
 endif()
 
 # MG-693 operator guide command check (`cmake -P`, no Python, no built binary).
@@ -812,3 +831,13 @@ if(GIT_EXECUTABLE AND EXISTS "${PROJECT_SOURCE_DIR}/.git")
 else()
     message(STATUS "governance.hashed_files_lf is not registered: it needs git and a git checkout")
 endif()
+# MG-2220 (RS-023 residual, CAP-0579 AC-1): no file under src/ or include/ says that a measurement "measured a
+# benefit" of tool use (MG-375 measured tool calls and token cost only); the planted run proves the check refuses the
+# old sentence. File reading only: no product binary is needed.
+add_test(NAME backlog.cap_0579.ac01 COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/claims/no_benefit_claim.cmake")
+add_test(NAME backlog.cap_0579.ac01_planted COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
+    "-DPLANT=${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0579_planted"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/claims/no_benefit_claim.cmake")
+# Both pass on the script's exit code (a FATAL_ERROR on a hit, on no files read, or on a planted copy not refused).
+set_tests_properties(backlog.cap_0579.ac01 backlog.cap_0579.ac01_planted PROPERTIES TIMEOUT 300)

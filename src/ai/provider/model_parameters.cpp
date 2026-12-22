@@ -399,4 +399,60 @@ std::vector<ParameterRow> describeParameters(const DerivedParameters& p) {
 
 std::string capabilityProbeResult() { return kCapabilityProbeNotProbed; }
 
+std::string contextFitStateName(ContextFitState s) {
+    switch (s) {
+        case ContextFitState::Fits: return "fits";
+        case ContextFitState::TooSmall: return "too_small";
+        case ContextFitState::Unknown: return "unknown";
+    }
+    return "unknown";
+}
+
+ContextFit contextFit(const DerivedParameters& p, std::int64_t plannedInputTokens) {
+    ContextFit f;
+    f.context = p.contextTokens.value;
+    f.plannedInput = std::max<std::int64_t>(0, plannedInputTokens);
+    f.outputLimit = p.requestOutputTokens.value;
+    if (f.context <= 0) return f;
+    if (f.plannedInput + f.outputLimit <= f.context) {
+        f.state = ContextFitState::Fits;
+        return f;
+    }
+    f.state = ContextFitState::TooSmall;
+    f.message = "The loaded context (" + withThousands(f.context) + " tokens) is too small for one planned request: about " +
+                withThousands(f.plannedInput) + " input tokens plus the output limit of " + withThousands(f.outputLimit) +
+                " tokens. Load the model with a larger context or lower the output limit.";
+    return f;
+}
+
+std::string limitAuthorityName(LimitAuthority a) {
+    switch (a) {
+        case LimitAuthority::Provider: return "provider";
+        case LimitAuthority::YourSetting: return "your_setting";
+        case LimitAuthority::Unknown: return "unknown";
+    }
+    return "unknown";
+}
+
+std::vector<LimitView> limitsView(const DerivedParameters& p) {
+    auto one = [](std::string key, std::string label, const DerivedValue<std::int64_t>& v) {
+        LimitView l;
+        l.key = std::move(key);
+        l.label = std::move(label);
+        const bool stated = v.source == ParameterSource::ModelsApi || v.source == ParameterSource::LocalServer || v.source == ParameterSource::Override;
+        if (stated && v.value > 0) {
+            l.authority = v.source == ParameterSource::Override ? LimitAuthority::YourSetting : LimitAuthority::Provider;
+            l.value = withThousands(v.value) + " tokens";
+            l.source = parameterSourceLabel(v.source);
+        } else {
+            l.authority = LimitAuthority::Unknown;
+            l.value = "unknown";
+            l.assumption = v.value > 0 ? "working assumption " + withThousands(v.value) + " tokens (" + parameterSourceLabel(v.source) + ")" : "none";
+        }
+        return l;
+    };
+    return {one("context_tokens", "Context window", p.contextTokens),
+            one("model_max_output_tokens", "Model output maximum", p.modelMaxOutputTokens)};
+}
+
 }  // namespace mg::ai

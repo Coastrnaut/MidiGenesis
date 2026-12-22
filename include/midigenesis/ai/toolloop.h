@@ -78,6 +78,9 @@ struct ToolLoopOptions {
     // an is_error tool_result "gen.result_too_large: <size> bytes > bound <B>" (event note result_too_large) and the
     // loop goes on. 0 = the maxResultChars clipping above, byte for byte.
     std::size_t resultBoundBytes = 0;
+    // MG-1953: when set, called after each executed call of a turn; true ends the loop after that turn's results,
+    // ok and stoppedByTool, without another provider request (text stays empty; the caller owns the answer).
+    std::function<bool(const ToolCall& call, const ToolOutcome& outcome)> stopAfterTool;
 };
 // MG-1101: what happened at the provider-call limit.
 enum class FinalTurn { None, Answered, Invalid, Refused, NotSent };
@@ -113,6 +116,7 @@ struct ToolLoopResult {
     bool limitReached = false;
     FinalTurn finalTurn = FinalTurn::None;
     std::string finalTurnReason;
+    bool stoppedByTool = false;  // MG-1953: ended by ToolLoopOptions::stopAfterTool
 };
 
 // Codes: tool.unsupported, tool.definition, tool.schema_unsupported, tool.unknown, tool.bad_id, tool.too_many_calls,

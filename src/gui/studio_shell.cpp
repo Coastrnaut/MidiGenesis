@@ -1456,6 +1456,8 @@ void StudioShell::consolidateDocks() {
         w_->tabifyDockWidget(cd, compareDock);
         compareDock->hide();
         connect(cmp, &CompareDock::decisionsRequested, this, [this] { (void)w_->openCandidateDecisions(); });
+        // MG-3853: "Open as draft" in the candidate browser switches the studio to the member's own draft branch.
+        connect(cmp, &CompareDock::draftOpenRequested, this, [this](const QString& branch) { (void)w_->switchBranchInteractive(branch); });
         // MG-1382: accepting side B writes through the person's branch; unsaved edits are stored first.
         cmp->setPersonBridge([this]() -> ws::DocumentBridge* {
             auto* doc = w_->document();

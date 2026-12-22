@@ -78,6 +78,7 @@ private slots:
     void keyboardAndAccessibility();
     void noModelYet();
     void dialogShowsAdvancedAfterConnect();
+    void warnsWhenLocalContextTooSmall();  // MG-2577 AC-1
 };
 
 void TestProviderParametersPanel::everyValueVisibleWithSource() {
@@ -197,6 +198,26 @@ void TestProviderParametersPanel::dialogShowsAdvancedAfterConnect() {
     QVERIFY(!d.parametersPanel()->isHidden());
     QCOMPARE(d.parametersPanel()->valueText("request_output_tokens"), QString("8,192 tokens"));
     QCOMPARE(d.parametersPanel()->valueText("effort"), QString("medium"));
+}
+
+// MG-2577 AC-1: a local model loaded with a context too small for one planned request is warned in the message line;
+// a context that fits gives no warning, and the value rows are unchanged.
+void TestProviderParametersPanel::warnsWhenLocalContextTooSmall() {
+    for (const std::int64_t context : {std::int64_t(4096), std::int64_t(32768)}) {
+        QTemporaryDir dir;
+        auto store = std::make_shared<qt::ProviderParameterStore>(dir.filePath("s.ini"));
+        QVERIFY(store->deriveAndApply(metadataFromLocalModel("local-test-model", context)).ok());
+        ProviderParametersPanel panel(store, ProviderKind::LocalCompatible);
+        QVERIFY(panel.hasModel());
+        const bool small = context == 4096;
+        QCOMPARE(panel.message().contains("is too small for one planned request"), small);
+        if (small) {
+            QVERIFY(panel.message().contains("4,096 tokens") && panel.message().contains("2,000 input tokens"));
+            QCOMPARE(panel.valueText("context_tokens"), QString("4,096 tokens"));
+            panel.setPlannedInputTokens(1000);  // a smaller plan fits
+            QVERIFY(!panel.message().contains("too small"));
+        }
+    }
 }
 
 MG_QTEST_MAIN(test_provider_parameters_panel, TestProviderParametersPanel)

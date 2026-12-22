@@ -405,4 +405,29 @@ Json retrievalToJson(const NoteRetrieval& r) {
     return j;
 }
 
+OutputHeadroom outputHeadroom(std::optional<std::int64_t> windowTokens, std::int64_t estimatedInputTokens, std::int64_t requestedOutputTokens) {
+    OutputHeadroom h;
+    if (windowTokens && *windowTokens > 0) h.window = windowTokens;
+    h.estimatedInput = std::max<std::int64_t>(0, estimatedInputTokens);
+    h.requestedOutput = requestedOutputTokens;
+    const std::string k = std::to_string(h.estimatedInput);
+    if (!h.window) {
+        h.line = "output headroom: unknown (no context window stated); estimated input " + k + " tokens, requested " +
+                 (requestedOutputTokens > 0 ? std::to_string(requestedOutputTokens) : std::string("no output limit"));
+        return h;
+    }
+    h.left = std::max<std::int64_t>(0, *h.window - h.estimatedInput);
+    h.line = "output headroom: " + std::to_string(*h.left) + " of " + std::to_string(*h.window) +
+             " tokens left after an estimated input of " + k + "; ";
+    if (requestedOutputTokens <= 0) {
+        h.line += "no output limit stated";
+        return h;
+    }
+    h.shortfall = std::max<std::int64_t>(0, requestedOutputTokens - *h.left);
+    h.fits = h.shortfall == 0;
+    const std::string r = std::to_string(requestedOutputTokens);
+    h.line += *h.fits ? "the requested " + r + " fit" : "the requested " + r + " do not fit (short by " + std::to_string(h.shortfall) + ")";
+    return h;
+}
+
 }  // namespace mg::orch

@@ -318,6 +318,11 @@ add_test(NAME cli.exit_codes
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/exit_codes" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/exit_codes.cmake")
 set_tests_properties(cli.exit_codes PROPERTIES PASS_REGULAR_EXPRESSION "exit_codes: OK" TIMEOUT 300)
+# MG-2327 (AC-4): the troubleshooting table's exit 4 and exit 6 examples asserted as exit codes.
+add_test(NAME backlog.r8_054.ac04_documented_exit_examples
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DGUIDE=${PROJECT_SOURCE_DIR}/docs/guides/troubleshooting.md"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/documented_exit_examples" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/documented_exit_examples.cmake")
+set_tests_properties(backlog.r8_054.ac04_documented_exit_examples PROPERTIES PASS_REGULAR_EXPRESSION "documented_exit_examples: OK" TIMEOUT 300)
 # MG-3750: per-command --help, quiet stderr and stdout lines of at most 4096 bytes on the chart commands.
 add_test(NAME cli.help_output
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
@@ -1536,6 +1541,13 @@ if(TARGET midigenesis_ws)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-3066 (additions to MG-722) backlog.mg3066.ac01_max_seconds_incomplete: `studio validity metamorphic --max-seconds`
+# skips pairs not started within the budget (reason time_budget, outcome incomplete). Qt-free, in process.
+mg_test_program(mg_core_tests validity_budget_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/validity/validity_budget_check.cpp)
+target_link_libraries(validity_budget_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(validity_budget_check)
+add_test(NAME backlog.mg3066.ac01_max_seconds_incomplete COMMAND mg_core_tests validity_budget_check)
+set_tests_properties(backlog.mg3066.ac01_max_seconds_incomplete PROPERTIES PASS_REGULAR_EXPRESSION "validity_budget_check: OK" TIMEOUT 600)
 # MG-730 (R6-199) mcp.r6_metrics_catalog_validity: every metrics.catalog item carries the registry validity card
 # (Qt-free program over mg_mcp; runs in every preset).
 mg_test_program(mg_core_tests r6_metrics_catalog_validity_check ${PROJECT_SOURCE_DIR}/tests/r6/metric_cards/mcp_catalog_validity_check.cpp)
@@ -1769,6 +1781,18 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     set_tests_properties(backlog.r8_362.ac01 PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-2215 (RS-014 residual) backlog.cap_0574.ac01_bound_stdin_request_read: `command --request -` and `studio --request -`
+# stop at the 1 MiB request limit on a stalled standard input (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg2215_bound_stdin cli/studio/core/test_mg2215_bound_stdin.cpp)
+    target_link_libraries(mg2215_bound_stdin PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_compile_definitions(mg2215_bound_stdin PRIVATE MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+    set_target_properties(mg2215_bound_stdin PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg2215_bound_stdin)
+    add_test(NAME backlog.cap_0574.ac01_bound_stdin_request_read COMMAND mg_qt_tests mg2215_bound_stdin)
+    set_tests_properties(backlog.cap_0574.ac01_bound_stdin_request_read PROPERTIES TIMEOUT 120
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-3832 (extends MG-670) backlog.r8_362.ac02 to ac08: the separate answers, the trace, the labels, the seed scope, the
 # lineage, the seed distribution and a planted other build. ac06 needs real archives, the others run the command core.
 mg_test_program(mg_core_tests reproduce_identities_check core_standalone/reproduce_identities_check.cpp)
@@ -1908,6 +1932,22 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/album_arc/r6_studio_album_arc.cmake")
     set_tests_properties(cli.r6_studio_album_arc PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_album_arc: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2673: --suggest-order and a recorded execution with a separate clean rerun.
+    add_test(NAME cli.album_arc_recorded_rerun
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/album_arc"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_arc_recorded_rerun"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/album_arc/album_arc_recorded_rerun.cmake")
+    set_tests_properties(cli.album_arc_recorded_rerun PROPERTIES PASS_REGULAR_EXPRESSION "album_arc_recorded_rerun: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2667: `studio album timbre` statuses, refusals and rerun identity (values: core.album_timbre_consistency).
+    add_test(NAME cli.album_timbre
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/album_arc"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_timbre"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/album_arc/album_timbre.cmake")
+    set_tests_properties(cli.album_timbre PROPERTIES PASS_REGULAR_EXPRESSION "album_timbre: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # MG-703: `studio album motif-map` (mapped with coverage, band and verdict; occurrences with place; no_motifs;
@@ -2034,6 +2074,30 @@ if(TARGET midigenesis_ws)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/auto_log_album_run"
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/auto_log_album_run.cmake")
     set_tests_properties(cli.auto_log_album_run PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2832: a second command reads the first command's exact persisted album (separate processes, a copy of the
+    # project folder, a later run leaves --album T1 unchanged).
+    add_test(NAME cli.auto_album_persisted_handoff
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/auto_album_persisted_handoff"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/auto_album_persisted_handoff.cmake")
+    set_tests_properties(cli.auto_album_persisted_handoff PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2833: reload an album run's log by the run id the project stored (album record, branch list), on a copy of the
+    # project folder and on the original; records and step kinds equal the first read.
+    add_test(NAME cli.auto_log_album_reload
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/auto_log_album_reload"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/auto_log_album_reload.cmake")
+    set_tests_properties(cli.auto_log_album_reload PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2824: an album run leaves `auto log --run 1` byte for byte as it was (JSON and text); the album run has its own
+    # route (--album-run) and the song route stays a song route; the catalogue keeps both selectors.
+    add_test(NAME cli.auto_log_run_compat
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/auto_log_run_compat"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/auto_log_run_compat.cmake")
+    set_tests_properties(cli.auto_log_run_compat PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-765: `studio album sequence` (stored relation plan, profile, nothing_to_order, refusals, album unchanged,
@@ -2270,3 +2334,10 @@ set_tests_properties(cli.presets_unchanged_mg3743 PROPERTIES PASS_REGULAR_EXPRES
 add_test(NAME cli.kick_lock_mg3762 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/kick_lock_mg3762"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/kick_lock.cmake")
 set_tests_properties(cli.kick_lock_mg3762 PROPERTIES PASS_REGULAR_EXPRESSION "kick_lock: OK" TIMEOUT 300)
+# MG-3852: `studio part alternatives --context --context-section N` (the chosen context section, its window, the library's codes).
+if(TARGET midigenesis_studio_core)
+    add_test(NAME cli.studio_part_context_section
+        COMMAND ${CMAKE_COMMAND} "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/studio_part_context_section"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/part/context_section_cli.cmake")
+    set_tests_properties(cli.studio_part_context_section PROPERTIES TIMEOUT 600)  # judged by its exit code (FATAL_ERROR on any failure)
+endif()

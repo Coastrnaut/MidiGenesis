@@ -9,7 +9,9 @@
 # arguments, mgl, judge, listen), `midigenesis_ws` (no arguments, album), `midigenesis_mcp --help`,
 # `midigenesis_ws_mcp --help`; MCP `tools/list` over stdio (pages followed through nextCursor, at most 50) for
 # `midigenesis_mcp --quiet --root WORK/mcp-root` and, after `midigenesis_ws create WORK/ws --title "guide check"`, for
-# `midigenesis_ws_mcp --workspace WORK/ws`; `metric_tool [PROGRAM] write-docs WORK/metric-docs`; `midigenesis presets`.
+# `midigenesis_ws_mcp --workspace WORK/ws --grant-propose` (the host as the guide starts it: without the grant, MG-1711
+# leaves song.compose_draft and song.propose out of tools/list); `metric_tool [PROGRAM] write-docs WORK/metric-docs`;
+# `midigenesis presets`.
 # Each run leaves <stem>.out, <stem>.err and <stem>.rc (the exit code, or the reason it could not run).
 # WRITE=ON regenerates the guide's reference block (a person runs it on purpose; never a CTest).
 # Portable: execute_process and file() only; no cmd or powershell; offline (the tools are local and open no network).
@@ -88,7 +90,7 @@ if(all_found)
     mg849_tools_list(midigenesis_mcp "${MCP}" --quiet --root "${WORK}/mcp-root")
     mg849_run("ws-create" "${WS}" create "${WORK}/ws" --title "guide check")
     if(MG849_RC STREQUAL "0")
-        mg849_tools_list(midigenesis_ws_mcp "${WS_MCP}" --workspace "${WORK}/ws")
+        mg849_tools_list(midigenesis_ws_mcp "${WS_MCP}" --workspace "${WORK}/ws" --grant-propose)
     endif()
     set(program_arg "")
     if(PROGRAM)

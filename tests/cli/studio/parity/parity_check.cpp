@@ -6,6 +6,7 @@
 //   r6_cli_parity_check golden <root> <scratch> <transcript>                  cli.r6_parity_golden
 //   r6_cli_parity_check execute <midigenesis_ws|none> <root> <scratch>        cli.r6_parity_execute
 //   r6_cli_parity_check repeat <midigenesis_ws|none> <root> <scratch> <transcript>   cli.r6_studio_repeat_identity
+//   r6_cli_parity_check golden-planted <root> <scratch> <transcript>          backlog.r8_420.ac03 (MG-2693)
 // Prints "PARITY <kind> <detail>" per map defect and "r6_cli_parity_check: OK <mode> ..." on success; modes execute and
 // repeat print "skip: ..." first when midigenesis_ws is absent (Qt-free core build).
 #include "mg_test_main.h"
@@ -54,6 +55,9 @@ namespace ws = mg::ws;
 namespace {
 
 int g_failures = 0;
+// MG-2693: the golden-planted mode adds this to the plan-apply direct seed (0 otherwise) and reads the DIFFERENT cases.
+std::uint64_t g_plantSeedOffset = 0;
+std::vector<std::string> g_different;
 #define EXPECT(cond, what)                                                                    \
     do {                                                                                      \
         if (!(cond)) {                                                                        \
@@ -606,7 +610,7 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
                          EXPECT(r.code == 0, "plan apply through the CLI " + describe(r));
                          auto svc = b.service();
                          auto bridge = ws::DocumentBridge::attach(svc, "main");
-                         ws::CompileRequest req{readFile(mgl), static_cast<std::uint64_t>(r.result()["seed"].asInt(1)), bridge->token(),
+                         ws::CompileRequest req{readFile(mgl), static_cast<std::uint64_t>(r.result()["seed"].asInt(1)) + g_plantSeedOffset, bridge->token(),
                                                 "compile MGL plan"};
                          auto c = ws::compilePlan(bridge.value(), req);
                          return std::make_pair(r.result()["content_hash"].asString(), c.ok() ? b.hashAt(c->revision.str()) : std::string("?"));
@@ -843,6 +847,7 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
         const std::string shortDirect = direct.size() > 80 ? mg::sha256Hex(direct) : direct;
         std::printf("GOLDEN %s cli=%s direct=%s %s\n", c.command.c_str(), shortCli.c_str(), shortDirect.c_str(), equal ? "equal" : "DIFFERENT");
         t << c.command << " -> cli " << shortCli << ", direct " << shortDirect << ", " << (equal ? "equal" : "DIFFERENT") << "\n";
+        if (!equal) g_different.push_back(c.command);
         EXPECT(equal, "golden " + c.command + ": the CLI and the direct seam call give equal content");
     }
     for (const auto& [cmd, v] : map["commands"].asObject())
@@ -883,6 +888,25 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
     writeFile(transcriptFile, t.str());
     if (g_failures) return 1;
     std::printf("r6_cli_parity_check: OK golden %d\n", n);
+    return 0;
+}
+
+// MG-2693: per-command parity proven by a plant. The plan-apply direct call compiles with seed + 1 (the CLI side is
+// unchanged), so exactly plan apply must be DIFFERENT; then the planted map faults (unmapped, missing call, ...) run.
+int modeGoldenPlanted(const fs::path& root, const fs::path& scratch, const fs::path& transcriptFile) {
+    g_plantSeedOffset = 1;
+    g_different.clear();
+    std::printf("-- golden with the plan-apply direct seed + 1:\n");
+    (void)modeGolden(root, scratch / "golden", transcriptFile);
+    g_plantSeedOffset = 0;
+    const std::vector<std::string> different = g_different;
+    g_failures = 0;
+    EXPECT(different == std::vector<std::string>{"plan apply"}, "planted divergence: exactly plan apply is DIFFERENT");
+    if (g_failures) return 1;
+    std::error_code ec;
+    fs::create_directories(scratch / "map", ec);
+    if (modePlanted(root, scratch / "map") != 0) return 1;
+    std::printf("r6_cli_parity_check: OK golden-planted different=plan apply planted=map\n");
     return 0;
 }
 
@@ -1105,6 +1129,12 @@ MG_TEST_MAIN_ARGS(r6_cli_parity_check, int argc, char** argv) {
             fs::create_directories(scratch, ec);
             return modeGolden(mg::pathFromUtf8(argv[2]), scratch, mg::pathFromUtf8(argv[4]));
         }
+        if (mode == "golden-planted" && argc == 5) {
+            const fs::path scratch = mg::pathFromUtf8(argv[3]);
+            fs::remove_all(scratch, ec);
+            fs::create_directories(scratch / "golden", ec);
+            return modeGoldenPlanted(mg::pathFromUtf8(argv[2]), scratch, mg::pathFromUtf8(argv[4]));
+        }
         if ((mode == "execute" && argc == 5) || (mode == "repeat" && argc == 6)) {
             const fs::path scratch = mg::pathFromUtf8(argv[4]);
             fs::remove_all(scratch, ec);
@@ -1118,6 +1148,6 @@ MG_TEST_MAIN_ARGS(r6_cli_parity_check, int argc, char** argv) {
     }
     std::printf(
         "usage: r6_cli_parity_check map <root> [--write] | planted <root> <scratch> | golden <root> <scratch> <transcript> | execute <midigenesis_ws|none> <root> <scratch> | "
-        "repeat <midigenesis_ws|none> <root> <scratch> <transcript>\n");
+        "repeat <midigenesis_ws|none> <root> <scratch> <transcript> | golden-planted <root> <scratch> <transcript>\n");
     return 2;
 }
