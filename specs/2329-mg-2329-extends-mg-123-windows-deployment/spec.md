@@ -15,6 +15,14 @@
 
 The packaged studio opens its piano roll screen, draws a song in software, and says so, with OpenGL turned off for the whole start, so that no OpenGL context is ever made. The packaged-start check runs this start from the package with the clean path. The start ends with an error when the roll did not draw, or did not draw in software.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What are the switch and the check called? → A: The switch is `--no-gl` (a person can use it too, for example with a broken driver). The check is `--smoke-roll`. Both are command-line words only; no setting is stored.
+- Q: How long does the piano roll check wait for a drawn frame? → A: Up to 5 seconds after the window shows. With no frame by then it prints the line with frames 0 and exits 1.
+- Q: Which platforms run the new packaged start? → A: The Windows packaged-start check (the gate's package step and backlog.r8_056.ac01). The switch and the check work on Linux and macOS too, but their package smoke files are not changed by this id.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The installed studio's piano roll works on a machine without usable OpenGL (Priority: P1)
@@ -45,9 +53,9 @@ A person installs the studio on a machine whose graphics driver has no usable Op
 
 ### Functional Requirements
 
-- **FR-001**: The studio MUST accept a start switch that turns OpenGL off for the whole start. With it, the piano roll MUST draw in software whatever its preference, and MUST never try to create an OpenGL context.
+- **FR-001**: The studio MUST accept a start switch (`--no-gl`, Clarifications Q1) that turns OpenGL off for the whole start. With it, the piano roll MUST draw in software whatever its preference, and MUST never try to create an OpenGL context.
 - **FR-002**: The roll's render status MUST then give the reason "OpenGL turned off at start".
-- **FR-003**: The studio MUST offer a piano roll start check that shows the window, opens the piano roll screen on a demo song, waits for at least one drawn frame, prints one line with the path, the reason and the frame count, and exits 0 only when the roll drew in software at least once.
+- **FR-003**: The studio MUST offer a piano roll start check (`--smoke-roll`) that shows the window, opens the piano roll screen on a demo song, waits up to 5 seconds for at least one drawn frame, prints one line with the path, the reason and the frame count, and exits 0 only when the roll drew in software at least once.
 - **FR-004**: The packaged-start check MUST run that piano roll start, with OpenGL turned off, from the package with the clean path, and MUST expect exit 0. It is left out with the existing no-GUI option, like the window start.
 - **FR-005**: Starts without the switch MUST behave exactly as today.
 - **FR-006**: The test MUST fail on each planted fault: no piano roll start in the check (MG-123 as passed), a switch that does not reach the roll (accelerated is chosen), a check that exits 0 without a drawn frame, and a probe that still makes a context with the switch on.
