@@ -89,4 +89,15 @@ bool isCopyTransform(std::string_view name);
 // Errors: transform.unknown, transform.bad_level, transform.no_source, transform.no_target.
 Result<PlantResult> plantCopy(const Composition& input, const PlantRequest& request);
 
+// MG-3466: one note of a suite label or occurrence, relative to its start tick.
+struct SuiteNote {
+    Tick off;
+    Tick dur;
+    int pitch;
+    int vel;
+};
+// The notes of a label's or occurrence's JSON list (only `role` when given), ordered by onset, pitch, duration and
+// velocity. Pure.
+std::vector<SuiteNote> suiteNotesInOrder(const Json& notes, Tick base, const char* role = nullptr);
+
 }  // namespace mg::analysis

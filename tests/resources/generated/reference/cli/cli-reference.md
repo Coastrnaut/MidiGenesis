@@ -426,6 +426,15 @@ the studio's export of one revision (--format mid|musicxml|mgproj|archive|packag
 - Answer fields: `ai_provenance`, `engine_version`, `files`, `format`, `licence`, `manifest`, `notices`, `outcome`, `render`, `revision`, `written`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 6 export, 7 refused
 
+### studio export verify
+
+MG-3524: check that an exported MIDI file and its export report are from the same export (--file song.mid); read-only
+
+- Side effect: read
+- Needs: base revision none
+- Answer fields: `midi_take`, `pair`, `report`, `report_take`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation
+
 ### studio analyze
 
 registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality
@@ -1333,6 +1342,15 @@ MG-1596: anytime curve, decision log and fault counts of autonomous album run N 
 - Side effect: read
 - Needs: song folder, base revision optional
 - Answer fields: `album_id`, `curve`, `decisions`, `faults`, `outcome`, `run`
+- Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
+
+### studio auto revise
+
+MG-2720: the MG-682 bounded revision loop (located repair or resample, matched rounds) against one located constraint on a new draft branch auto/revise-N (offline only; never promotes)
+
+- Side effect: write
+- Needs: song folder, base revision optional
+- Answer fields: `arm`, `branch`, `budget`, `cost_micros`, `evaluations`, `final_distance`, `improved`, `initial_distance`, `record`, `record_sha256`, `revision`, `run`, `satisfied`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio auto stop

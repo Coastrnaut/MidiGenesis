@@ -1086,6 +1086,16 @@ add_test(NAME core.r6_studio_album COMMAND mg_core_tests r6_studio_album_export_
          "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_album")
 set_tests_properties(core.r6_studio_export_manifest core.r6_studio_album PROPERTIES
     PASS_REGULAR_EXPRESSION "r6_studio_album_export_check: OK" TIMEOUT 600)
+# MG-3524: an interrupted export leaves song.mid and song.mid.export_report.json from the same take (planted cuts through
+# the test-only export fault switches, planted mixed pairs by copying files; `studio export verify`). In process, Qt-free.
+mg_test_program(mg_core_tests export_take_check cli/studio/export/export_take_check.cpp)
+target_link_libraries(export_take_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(export_take_check)
+foreach(_mg3524 ac01 ac02)
+    add_test(NAME backlog.mg3524.${_mg3524} COMMAND mg_core_tests export_take_check ${_mg3524}
+             "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/backlog_mg3524_${_mg3524}")
+    set_tests_properties(backlog.mg3524.${_mg3524} PROPERTIES PASS_REGULAR_EXPRESSION "export_take_check: OK ${_mg3524}" TIMEOUT 600)
+endforeach()
 # MG-1417: `studio album check` reports undeclared cross-track links (written and compiled, not run).
 add_test(NAME cli.studio.album_check_undeclared_links COMMAND mg_core_tests r6_studio_album_export_check links
          "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_album_check_undeclared_links")
@@ -1974,6 +1984,14 @@ set_tests_properties(core.final_turn PROPERTIES PASS_REGULAR_EXPRESSION "final_t
 # and the comparison of note-identity receipts of two or more platforms on planted receipts. Every preset.
 add_test(NAME core.unspecified_order COMMAND mg_core_tests r7_linux_build_check order "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.unspecified_order PROPERTIES PASS_REGULAR_EXPRESSION "r7_linux_build_check: OK" TIMEOUT 300)
+# MG-3466: the seven sorts that had real ties state their order (40 planted ties each). Qt-free, every preset.
+mg_test_program(mg_core_tests tie_order_check core_standalone/tie_order_check.cpp)
+target_link_libraries(tie_order_check PRIVATE mg_core)
+mg_apply_flags(tie_order_check)
+foreach(_mg3466 motif originality suite lab semantic sections chords)
+    add_test(NAME backlog.mg3466.${_mg3466} COMMAND mg_core_tests tie_order_check ${_mg3466})
+    set_tests_properties(backlog.mg3466.${_mg3466} PROPERTIES PASS_REGULAR_EXPRESSION "tie_order_check: OK ${_mg3466}" TIMEOUT 300)
+endforeach()
 add_test(NAME core.note_identity_receipts COMMAND ${CMAKE_COMMAND} -DSELF_TEST=ON
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/note_identity_receipts"
          -P "${PROJECT_SOURCE_DIR}/tests/core_standalone/note_identity_receipts.cmake")

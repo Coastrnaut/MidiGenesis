@@ -7687,6 +7687,15 @@
     },
     {
       "kind": "studio",
+      "name": "auto revise",
+      "owner": "MG-2720",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/2720-mg-2720-extends-mg-767-studio-cli-for-autonomous-runs",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
       "name": "auto run",
       "owner": "MG-767",
       "owner_source": "spec",
@@ -8097,6 +8106,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/691-mg-691-album-export-analyze-and-metrics-commands-on-wor",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "export verify",
+      "owner": "MG-3524",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/3524-mg-3524-export-same-take",
       "support": "supported"
     },
     {
