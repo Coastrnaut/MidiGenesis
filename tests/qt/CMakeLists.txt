@@ -1365,6 +1365,11 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_op_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4048: Vary with AI keeps the answers already paid for (tests/gui/test_mg4048_vary_keeps_paid.cpp, offscreen,
+    # MOCK models list and MOCK Claude adapter behind the real chain; no network).
+    add_test(NAME backlog.mg4048.ac01_vary_keeps_paid_studio COMMAND mg_studio_tests test_mg4048_vary_keeps_paid)
+    set_tests_properties(backlog.mg4048.ac01_vary_keeps_paid_studio PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2582: steering of a regeneration, and one session for contextual edits.
     foreach(_ctx "backlog.r8_309.ac01;steering" "backlog.r8_309.ac02;oneSelectionEditsSession")
         list(GET _ctx 0 _ctx_name)

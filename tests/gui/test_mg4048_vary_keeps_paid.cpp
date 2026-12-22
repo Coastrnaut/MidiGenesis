@@ -1,0 +1,284 @@
+// MG-4048: "Vary with AI" keeps every answer that was already paid for, the person's way. An offscreen Studio 2.0 window
+// over a real song workspace folder connects Claude through the start screen (a scripted MOCK models list and a scripted
+// MOCK adapter behind the real factory chain: consent, budget, audit, privacy). The person selects Bass notes of bars
+// 5-6, opens Vary with AI, picks the provider route and three alternatives and creates them. The MOCK answers good, good,
+// then "overloaded":
+//   - while the third request is being sent, the first two answers are already stored candidates in the song folder;
+//   - two candidates wait in Approvals, the song itself is unchanged, and the dialog says "2 of 3" and names the failure;
+//   - the action's record counts three requests and names the failure;
+//   - a new window on the same folder lists both candidates and sends nothing by itself.
+// Every provider here is a MOCK, labelled as such; no network, no spend.
+#include "mg_test_main.h"
+#include <QComboBox>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <atomic>
+#include <deque>
+#include <map>
+#include <memory>
+#include <mutex>
+
+#include "../core_standalone/session_mode_fixture.h"
+#include "../support/mock_http_server.h"
+#include "ai_connection.h"
+#include "ai_connection_wiring.h"
+#include "connect_claude_dialog.h"
+#include "context_action_dialog.h"
+#include "context_ai_actions.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/orchestration/approval_inbox.h"
+#include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/contextual_actions.h"
+#include "midigenesis/orchestration/parallel_roles.h"
+#include "midigenesis/qt/providersettings.h"
+#include "start_screen.h"
+#include "studio_shell.h"
+
+using namespace mg;
+using namespace mg::gui;
+using namespace mg::orch;
+using mgtest::MockHttpServer;
+
+namespace {
+
+const QString kFakeKey = QStringLiteral("sk-ant-api03-fake-mg4048-key-000000000000000");
+
+class MemoryStore : public qt::CredentialStore {
+public:
+    std::map<QString, QString> items;
+    std::optional<QString> read(const QString& t) const override {
+        auto it = items.find(t);
+        return it == items.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    Result<bool> write(const QString& t, const QString& s) override {
+        items[t] = s;
+        return true;
+    }
+    Result<bool> remove(const QString& t) override { return items.erase(t) > 0; }
+    QString backendName() const override { return "memory (test)"; }
+};
+
+MainWindow::Options opts(QTemporaryDir& d, std::shared_ptr<qt::CredentialStore> store) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");
+    o.workspaceDir = d.filePath("vary.mgworkspace");
+    o.credentialStore = std::move(store);
+    return o;
+}
+
+QByteArray claudeList() {  // scripted MOCK model list: one MOCK Opus
+    return R"({"data":[{"id":"claude-opus-mock-8","display_name":"Claude Opus Mock 8","created_at":"2026-11-20T00:00:00Z","line":"opus",)"
+           R"("lifecycle":"active","max_input_tokens":200000,"max_tokens":64000}],"has_more":false,"last_id":null})";
+}
+struct MockModels : ai::ClaudeModelsPort {  // scripted MOCK: never a real connection
+    std::atomic<int> calls{0};
+    ai::ModelsPageResponse fetchPage(const std::string&, const std::string&, const std::atomic<bool>&) override {
+        ++calls;
+        return {ai::ProviderFailure{}, claudeList().toStdString()};
+    }
+    bool isMock() const override { return true; }
+};
+
+// Scripted MOCK Claude adapter: answers 1 and 2 are one Bass note each inside bars 5-6, answer 3 is "overloaded". At the
+// third request it reads how many candidates the song folder already holds.
+class VaryMock : public ai::ModelProvider {
+public:
+    std::function<std::size_t()> storedNow;
+    std::string name() const override { return "scripted-claude-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+        const int n = ++calls;
+        ai::StructuredResponse out;
+        out.providerName = name();
+        out.providerKind = ai::ProviderKind::Claude;
+        out.isMock = true;
+        out.model = r.model;
+        if (n == 3) {
+            if (storedNow) storedAtThird = static_cast<int>(storedNow());
+            out.failure = ai::makeFailure(ai::FailureKind::Overloaded, "mock.overloaded", "overloaded (mock 529)", 529);
+            return out;
+        }
+        if (n > 3) {
+            out.failure = ai::makeFailure(ai::FailureKind::InvalidRequest, "mock.unscripted", "no scripted reply (mock)");
+            return out;
+        }
+        NotePatch p;
+        p.add = {NoteAdd{"Bass", 40 + n, 4 * mgtest::kModeBar + mgtest::kModeBar / 2, mgtest::kModeBar / 4, 90}};
+        out.ok = true;
+        out.text = roleResultDocument("scripted mock answer", {}, p).dump();
+        out.stopReason = ai::StopReason::EndTurn;
+        out.usage.inputTokens = 500;
+        out.usage.outputTokens = 80;
+        out.usage.reported = true;
+        return out;
+    }
+    void cancel() override {}
+    std::atomic<int> calls{0};
+    std::atomic<int> storedAtThird{-1};
+};
+class Forwarder : public ai::ModelProvider {
+public:
+    explicit Forwarder(std::shared_ptr<ai::ModelProvider> p) : p_(std::move(p)) {}
+    std::string name() const override { return p_->name(); }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return p_->capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override { return p_->send(r); }
+    void cancel() override { p_->cancel(); }
+
+private:
+    std::shared_ptr<ai::ModelProvider> p_;
+};
+
+template <class T>
+T* waitForChild(QObject* root) {
+    T* found = nullptr;
+    for (int i = 0; i < 300 && !found; ++i) {
+        for (auto* c : root->findChildren<T*>())
+            if (c->isVisible()) found = c;
+        if (!found) QTest::qWait(20);
+    }
+    return found;
+}
+
+std::size_t candidateEvents(ws::WorkspaceService& svc) {
+    auto rd = svc.store().read();
+    if (!rd.ok()) return 0;
+    auto evs = rd.value()->events(100000);
+    std::size_t n = 0;
+    if (evs.ok())
+        for (const auto& e : evs.value()) n += e.kind == kCandidateStoredEvent ? 1 : 0;
+    return n;
+}
+
+std::size_t inboxPatches(ws::WorkspaceService& svc) {
+    SessionService sessions(svc.store());
+    auto inbox = buildApprovalInbox(svc, sessions);
+    std::size_t n = 0;
+    if (inbox.ok())
+        for (const auto& i : inbox.value().items) n += i.kind == InboxItemKind::Patch ? 1 : 0;
+    return n;
+}
+
+}  // namespace
+
+class TestMg4048VaryKeepsPaid : public QObject {
+    Q_OBJECT
+private slots:
+    void varyKeepsPaidAnswers();
+};
+
+void TestMg4048VaryKeepsPaid::varyKeepsPaidAnswers() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    MockHttpServer noLocal;  // MOCK loopback port without a model server (the local probe finds nothing)
+    noLocal.status = 404;
+    noLocal.reason = "Not Found";
+    noLocal.body = "{}";
+    auto models = std::make_shared<MockModels>();
+    auto adapter = std::make_shared<VaryMock>();
+
+    auto w = std::make_unique<MainWindow>(opts(d, store));
+    StudioAiConnection* conn = findStudioAiConnection(w.get());
+    QVERIFY(conn);
+    conn->setDetectPorts({static_cast<int>(noLocal.server.serverPort())});
+    conn->setModelsPortFactory([models] { return models; });
+    w->providerFactory().setAdapterBuilder([adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> {
+        return std::make_unique<Forwarder>(adapter);
+    });
+    w->show();
+    QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+
+    // The person's song: the fixture's Bass part, stored in the song folder.
+    w->document()->setComposition(mgtest::modeSong(), QStringLiteral("seed"));
+    QString why;
+    QVERIFY2(w->document()->flushAutosave(&why), qPrintable(why));
+    ws::WorkspaceService* svc = w->document()->workspaceService();
+    QVERIFY(svc);
+    const std::string head = svc->snapshot("main").value().revision.id.str();
+    adapter->storedNow = [svc] { return candidateEvents(*svc); };
+
+    // Connect Claude the person's way: start screen -> Compose with AI -> Connect Claude -> paste the key.
+    StartScreenDialog* s = w->studioShell()->openStartScreen();
+    QVERIFY(s);
+    s->composeAiButton()->click();
+    auto* connect = waitForChild<ConnectClaudeDialog>(w.get());
+    QVERIFY(connect);
+    connect->findChild<QLineEdit*>("connectClaudeKey")->setText(kFakeKey);
+    connect->startConnect();
+    QTRY_VERIFY_WITH_TIMEOUT(!s->isVisible(), 10000);
+    QCOMPARE(w->studioShell()->onlineOffer().mode(), ai::OfferMode::Connected);
+    QCOMPARE(adapter->calls.load(), 0);
+
+    // Select the Bass notes of bars 5-6 and open Vary with AI from the layered roll.
+    auto* acts = w->findChild<ContextAiActions*>("contextAiActions");
+    QVERIFY(acts && acts->providerAvailable());
+    const Composition stored = svc->snapshot("main").value().envelope.score;
+    std::vector<StableId> bass;
+    for (const auto& t : stored.tracks)
+        if (t.name == "Bass")
+            for (const auto& n : t.notes)
+                if (n.start >= 4 * mgtest::kModeBar && n.start < 6 * mgtest::kModeBar) bass.push_back(n.id);
+    QVERIFY(!bass.empty());
+    QVERIFY(w->studioShell()->selection().setNotes(bass));
+    ContextActionDialog* dlg = acts->openAction(w->studioShell()->layeredRoll(), ContextActionKind::Vary, ContextTargetKind::Selection);
+    QVERIFY(dlg);
+    dlg->routeBox()->setCurrentIndex(1);  // the AI provider (the MOCK behind the connection)
+    dlg->countBox()->setValue(3);
+    dlg->wordsBox()->setPlainText(QStringLiteral("a busier bass"));
+    QVERIFY2(dlg->createButton()->isEnabled(), qPrintable(dlg->statusText()));
+    QVERIFY2(dlg->createCandidates(), qPrintable(dlg->statusText()));
+
+    // Three requests, the first two answers stored before the third was sent.
+    QCOMPARE(adapter->calls.load(), 3);
+    QCOMPARE(adapter->storedAtThird.load(), 2);
+    QCOMPARE(inboxPatches(*svc), std::size_t(2));
+    QCOMPARE(svc->snapshot("main").value().revision.id.str(), head);  // the song itself is unchanged
+    const QString status = dlg->statusText();
+    QVERIFY2(status.contains(QStringLiteral("2 of 3")), qPrintable(status));
+    QVERIFY2(status.contains(QStringLiteral("mock.overloaded")), qPrintable(status));
+    QVERIFY2(status.contains(QStringLiteral("nothing was sent again")), qPrintable(status));
+    {
+        SessionService sessions(svc->store());
+        ContextActionService actions(*svc, sessions);
+        auto listed = actions.list();
+        QVERIFY(listed.ok() && !listed.value().empty());
+        const ContextActionView& v = listed.value().back();
+        QVERIFY(v.state == ContextActionState::Stored);
+        QCOMPARE(v.candidates.size(), std::size_t(2));
+        QCOMPARE(v.requests, std::int64_t(3));
+        QCOMPARE(QString::fromStdString(v.failure), QStringLiteral("mock.overloaded"));
+        QVERIFY(v.mock);
+    }
+    dlg->close();
+
+    // A new window on the same folder: both candidates are listed and nothing is sent by itself.
+    w.reset();
+    auto w2 = std::make_unique<MainWindow>(opts(d, store));
+    w2->providerFactory().setAdapterBuilder([adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> {
+        return std::make_unique<Forwarder>(adapter);
+    });
+    w2->show();
+    QVERIFY(QTest::qWaitForWindowExposed(w2.get()));
+    QTest::qWait(200);
+    ws::WorkspaceService* svc2 = w2->document()->workspaceService();
+    QVERIFY(svc2);
+    QCOMPARE(inboxPatches(*svc2), std::size_t(2));
+    QCOMPARE(adapter->calls.load(), 3);
+    qInfo("mg4048 ac01 studio: 3 MOCK requests (good, good, overloaded), 2 candidates stored before the third, record requests 3 "
+          "failure mock.overloaded; reopened: 2 listed, 0 requests sent");
+}
+
+MG_QTEST_MAIN(test_mg4048_vary_keeps_paid, TestMg4048VaryKeepsPaid)
+#include "test_mg4048_vary_keeps_paid.moc"
