@@ -13,3 +13,8 @@
 - The result (and the run_end summary) gains `counts` {brief, refused, limit_stop, repeat_fail_stop, repeat_fail}.
 - Brief id: SHA-256 hex of the `--brief` file text, else of the `--plan` or `--mock-script` file text.
 - Still offline or mock only; no provider, no spend. Turning the option on in a paid lane is a PM or owner decision.
+
+## Note (analysis U1)
+
+The option is a stop rule of the rule policy (`RuleStopPolicy`, the policy `auto run` uses). The fixed-iterations default
+policy has no rules and is unchanged; its runs record `repeat_fail` null.

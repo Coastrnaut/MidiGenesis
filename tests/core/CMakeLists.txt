@@ -1077,6 +1077,12 @@ target_link_libraries(r6_auto_stop_rules_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_stop_rules_check)
 add_test(NAME core.r6_auto_stop_rules COMMAND mg_core_tests r6_auto_stop_rules_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_auto_stop_rules PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_stop_rules_check: OK" TIMEOUT 600)
+# MG-1958: refused and limit-stop counts per brief and the optional repeat-fail stop (authored mock scripts, offline).
+mg_test_program(mg_core_tests loop_counts_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/stop/loop_counts_check.cpp)
+target_link_libraries(loop_counts_check PRIVATE mg_core)
+mg_apply_flags(loop_counts_check)
+add_test(NAME ai.loop_refused_limit_counts COMMAND mg_core_tests loop_counts_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(ai.loop_refused_limit_counts PROPERTIES PASS_REGULAR_EXPRESSION "loop_counts_check: OK" TIMEOUT 600)
 # MG-1257: anytime records count the re-check refusals of their iteration (breaking/regressing mock scripts).
 # MG_AUTONOMY_TEST_DIR: the MG-758/MG-764 loop and selection fixtures, shared with tests/cli (MG-1256/MG-1257 checks).
 set(MG_AUTONOMY_TEST_DIR "${PROJECT_SOURCE_DIR}/tests/r6/autonomy")

@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <iterator>
 #include <map>
+#include <set>
 #include <optional>
 #include <cmath>
 #include <cstdio>
@@ -416,6 +417,47 @@ std::vector<std::string> LoopRun::sequence() const {
     return s;
 }
 
+bool isLimitStopOutcome(const std::string& outcome) {
+    for (const char* n : {"max_iterations", "budget_requests", "budget_seconds", "budget_cost", "budget_evaluations"})
+        if (outcome == n) return true;
+    return false;
+}
+
+Json LoopCounts::toJson() const {
+    JsonObject o;
+    o["brief"] = Json(briefId);
+    o["refused"] = Json(refused);
+    o["limit_stop"] = Json(limitStop);
+    o["repeat_fail_stop"] = Json(repeatFailStop);
+    o["repeat_fail"] = repeatFail ? Json(*repeatFail) : Json();
+    return Json(std::move(o));
+}
+
+Json BriefLoopCounts::toJson() const {
+    JsonObject o;
+    o["brief"] = Json(briefId);
+    o["runs"] = Json(runs);
+    o["refused"] = Json(refused);
+    o["limit_stops"] = Json(limitStops);
+    o["repeat_fail_stops"] = Json(repeatFailStops);
+    return Json(std::move(o));
+}
+
+std::vector<BriefLoopCounts> sumLoopCountsByBrief(const std::vector<LoopRun>& runs) {
+    std::map<std::string, BriefLoopCounts> by;
+    for (const auto& r : runs) {
+        BriefLoopCounts& b = by[r.counts.briefId];
+        b.briefId = r.counts.briefId;
+        b.runs += 1;
+        b.refused += r.counts.refused;
+        b.limitStops += r.counts.limitStop;
+        b.repeatFailStops += r.counts.repeatFailStop;
+    }
+    std::vector<BriefLoopCounts> out;
+    for (auto& [k, v] : by) out.push_back(std::move(v));
+    return out;
+}
+
 Json LoopRun::toJson() const {
     JsonObject o;
     o["schema"] = Json(kAutoLoopSchema);
@@ -440,6 +482,7 @@ Json LoopRun::toJson() const {
     for (const auto& a : anytime) at.push_back(a.toJson());
     o["anytime"] = Json(std::move(at));
     if (stateCheck) o["state_check"] = stateCheck->toJson();
+    o["counts"] = counts.toJson();  // MG-1958
     return Json(std::move(o));
 }
 
@@ -557,6 +600,19 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         s.reason = outcome;
         s.code = std::move(code);
         run.outcome = std::move(outcome);
+        {  // MG-1958: counts from the run's own steps
+            LoopCounts& k = run.counts;
+            k.briefId = o.briefId;
+            k.repeatFail = stopPolicy.repeatFailOption();
+            std::set<int> refusedAt;
+            for (const auto& st : run.steps)
+                if (st.iteration >= 1 && (st.kind == "repair" || st.kind == "recheck") && !st.code.empty() &&
+                    st.code.rfind("not_admitted:", 0) != 0)
+                    refusedAt.insert(st.iteration);
+            k.refused = static_cast<int>(refusedAt.size());
+            k.limitStop = isLimitStopOutcome(run.outcome) ? 1 : 0;
+            k.repeatFailStop = run.outcome == "repeat_fail" ? 1 : 0;
+        }
         flush();
         if (logErr) return *logErr;
         if (best) {
@@ -685,7 +741,24 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
     best = &current;
 
     // ---- iterations ----
+    std::string lastFaultKey, pendingFaultKey;  // MG-1958: the fault of the previous iteration and of the run of failures
+    int repeatFailures = 0;
     for (int i = 1;; ++i) {
+        if (!pendingFaultKey.empty()) {  // iteration i - 1 located a fault: did it keep a candidate?
+            bool kept = false;
+            for (const auto& st : run.steps)
+                if (st.iteration == i - 1 && st.kind == "select" && st.code.empty()) kept = true;
+            if (kept) {
+                repeatFailures = 0;
+                lastFaultKey.clear();
+            } else if (pendingFaultKey == lastFaultKey) {
+                ++repeatFailures;
+            } else {
+                lastFaultKey = pendingFaultKey;
+                repeatFailures = 1;
+            }
+            pendingFaultKey.clear();
+        }
         run.final = current.evaluation;
         run.finalRevision = current.evaluation.revision;
         if (auto st = record(i - 1); !st.ok()) return st.error();
@@ -697,11 +770,13 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
             return finish(i - 1, "not_admitted", closed ? "orch.session.closed" : "orch.session.paused");
         }
         LoopProgress p{i, run.evaluations, run.providerRequests, &current.evaluation, o.providerRepairs, lastUsage, limits};
+        p.repeatFailures = repeatFailures;
         if (auto rule = stopPolicy.stop(p)) return finish(i - 1, *rule);
         if (current.evaluation.satisfiedHard == current.evaluation.hardTotal) return finish(i - 1, "satisfied");  // any policy
         auto fault = locator.locateIn(current.evaluation, current.project, &run.criteria);
         if (!fault) return finish(i - 1, "plan_faults_only");
         run.iterations = i;
+        pendingFaultKey = fault->checkId + "|" + fault->track + "|" + std::to_string(fault->fromBar) + ".." + std::to_string(fault->toBar);
         const std::uint64_t seed = o.seed + static_cast<std::uint64_t>(i);
         {
             LoopStep& s = addStep(i, "locate");
