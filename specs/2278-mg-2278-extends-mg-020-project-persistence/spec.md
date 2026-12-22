@@ -13,6 +13,21 @@ passed state (declining deletes the journal), so the ask fails."
 **Builds on**: MG-020 (project persistence, pass), MG-1632 (recovery offer keeps the journal on No, Escape and close;
 Discard asks again), MG-346 (song workspace recovery question). Rule 8: MG-020 is not reopened.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: recommended documented defaults under the owner's standing instruction (decisions 311 and
+323).
+
+- Q: Is "Export..." on the song workspace question a decline? → A: No; it is its own choice. It writes only the
+  exported file outside the workspace and then opens read-only, so the workspace stays unchanged; the test checks that
+  as a regression, not as one of the three decline paths.
+- Q: What does "unchanged" mean for a song workspace? → A: The song database file and the session marker keep their
+  bytes, so the next open asks the recovery question again.
+- Q: Does this feature add a new message or button? → A: No; the existing wording of MG-1632 and MG-346 stays. Any
+  decline path found writing is fixed in place.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Saying "not now" to recovery never loses my unsaved work (Priority: P1)
@@ -53,7 +68,8 @@ it.
 
 - **FR-001**: Declining recovery at the recovery screen (No, Escape, close) MUST leave the recovery journal
   byte-identical.
-- **FR-002**: Declining recovery of a song workspace (Open read-only, Escape, close) MUST write nothing in the workspace.
+- **FR-002**: Declining recovery of a song workspace (Open read-only, Escape, close) MUST write nothing in the workspace:
+  the song database file and the session marker keep their bytes. Export writes only its exported file.
 - **FR-003**: A declined journal or workspace MUST be offered again at the next start or open.
 - **FR-004**: Only a confirmed Discard MUST remove the journal.
 - **FR-005**: The acceptance test MUST include the planted MG-020 behaviour and reject it; it runs offscreen, in scratch
