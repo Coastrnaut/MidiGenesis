@@ -17,6 +17,19 @@ A factory arm names a model and an effort (low, medium, high, xhigh or max). Mus
 sent without the arm's effort is a cell of a different arm. Today every CLI cell is sent without it. This changes
 passed features MG-3588 (the CLI studio backend) and MG-3656 (the song factory), so it has its own id.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended default (reversible lead decision), recorded here.
+
+- Q: Should each failure reason get its own refusal code? → A: No; one code, `factory.cli_effort_unavailable`, with the
+  reason in the message ("could not be read", "does not list --effort", "does not list that level").
+- Q: Should an unreadable help listing make the program "not found"? → A: No; the program is still found (the studio
+  keeps working), the listing is marked unread, and only a factory arm that names an effort is refused.
+- Q: Does the help question run for an arm without effort? → A: For the real program it always runs inside the program
+  finder; for the test fake it runs only when the arm names an effort. Either way an arm without effort is never refused.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An effort arm's cells carry the effort (Priority: P1)
