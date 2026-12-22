@@ -94,7 +94,9 @@ rejects both.
 - **FR-003**: The rows MUST be in a fixed order: outside-selection rows by first bar, then private-track rows, then
   private-region rows by track order in the song and first bar.
 - **FR-004**: The system MUST give one plain text line for the preview, e.g. "Not sent: bars 1-4, 13-20 (outside the
-  selection); Bass bars 7-8 (private)", or "Every bar of the selected tracks in bars 1-20 is sent." when nothing is excluded.
+  selection); bass 1 bars 7-8 (private)." (track references as the context writes them, FR-002; a private track reads
+  "<reference> (private track, bars 5-12)"), or "Every bar of the selected tracks in bars 1-20 is sent." when nothing is
+  excluded.
 - **FR-005**: The system MUST cross-check a listing against the context bytes and the song's bar count and refuse it when an outside-selection range is
   missing or wrong, or when a listed bar carries a note of the listed track (any track for outside-selection rows) in the
   context, or when a row is out of the song's bounds or has an unknown reason.
