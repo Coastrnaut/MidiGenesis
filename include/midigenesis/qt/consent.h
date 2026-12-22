@@ -34,6 +34,10 @@ struct ConsentRequest {
     // Neither field is part of the consent key.
     QString importedOrigin;
     bool rightsConfirmed = false;  // the person confirmed they may send the imported material (recorded with the grant)
+    // MG-2334: the server is another computer on the local network, and (http) the request is not encrypted. Shown in the
+    // text; not part of the consent key.
+    bool otherComputer = false;
+    bool unencrypted = false;
 };
 
 // The categories MidiGenesis sends to a model provider (never audio, files, keys or personal data).

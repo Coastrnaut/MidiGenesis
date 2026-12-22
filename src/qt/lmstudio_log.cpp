@@ -19,6 +19,10 @@ std::vector<std::filesystem::path> lmStudioServerConfigPaths() {
 
 mg::ai::PromptLogProbe probeLmStudioPromptLogSetting() { return mg::ai::probeLmStudioPromptLog(lmStudioServerConfigPaths()); }
 
+QString lanServerLogNoteText() {
+    return QStringLiteral("The server on that computer may keep its own prompt log; MidiGenesis cannot check its settings.");
+}
+
 QString localServerLogNoticeText() {
     return QString::fromStdString(mg::ai::localServerLogNoticeWith(probeLmStudioPromptLogSetting().setting));
 }

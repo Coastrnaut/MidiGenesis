@@ -81,6 +81,13 @@ PolicyDecision checkResolvedAddresses(const PolicyDecision& allowed, const QList
 NetworkSettings loadNetworkSettings(QSettings& s);
 void saveNetworkSettings(QSettings& s, const NetworkSettings& n);
 
+// MG-2334: true only for a canonical IP literal host in 10/8, 172.16/12, 192.168/16 or fc00::/7 (the local-profile
+// ranges); no lookup.
+bool isPrivateLanHost(const QString& url);
+// MG-2334: same scheme (case ignored), host (lower case, no trailing dot or brackets) and effective port (80/443 by
+// default); path, query and user info are ignored.
+bool sameOrigin(const QString& a, const QString& b);
+
 // MG-2335: the person's current network settings, read again before every request.
 // An empty function means no live check (the old route: only the settings the work started with are judged).
 // std::nullopt means the settings could not be read; it is judged as NetworkSettings{} (offline, empty).

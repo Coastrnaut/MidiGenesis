@@ -19,5 +19,7 @@ std::vector<std::filesystem::path> lmStudioServerConfigPaths();
 mg::ai::PromptLogProbe probeLmStudioPromptLogSetting();
 // The notice plus the probed status sentence.
 QString localServerLogNoticeText();
+// MG-2334: the note for a server on another computer; its settings cannot be read from here, so nothing is probed.
+QString lanServerLogNoteText();
 
 }  // namespace mg::qt
