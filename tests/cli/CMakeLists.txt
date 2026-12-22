@@ -1961,6 +1961,14 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake")
     set_tests_properties(cli.r6_album_duplicates PROPERTIES PASS_REGULAR_EXPRESSION "r6_album_duplicates: OK" TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2704: `studio album duplicates --controls` (default output unchanged, controls section, read-only, rerun).
+    add_test(NAME cli.album_dup_controls
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DHERE=${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates"
+                "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_dup_controls"
+                -P "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/album_dup_controls.cmake")
+    set_tests_properties(cli.album_dup_controls PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_controls: OK" TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-767: the studio auto group (run arms and inspection, exit codes, 10-run batch under the offline probe,
 # no promotion); midigenesis_ws, the Qt-free host for its refusal and mg_repo_check for the probe.

@@ -19,6 +19,8 @@ constexpr std::array<SimRepr, 3> kReprs = {SimRepr::Interval, SimRepr::Contour, 
 constexpr std::array<DupProbeKind, 3> kKinds = {DupProbeKind::Transpose, DupProbeKind::TimeScale,
                                                 DupProbeKind::ModeChange};
 
+constexpr std::size_t kUnrelatedMinNotes = 16;  // enough notes for every representation's span set (kDupMinSpanSet)
+
 constexpr const char* kStatement =
     "Controls are advice about this guard on this album: planted copies, a baseline, palettes and the motif mask. They "
     "change no song and no order and are not a judgement of originality or merit.";
@@ -113,9 +115,10 @@ DupPaletteRow paletteRow(const std::string& a, const Composition& ca, const std:
     return r;
 }
 
-// The unrelated-copy control: the first span (of the first pitched track with notes of the first measured song) that
-// holds no masked note is copied at the same ticks onto a new track of a copy of the second measured song; the guard
-// runs over the album with that copy in place of the second song, with the album's motifs.
+// The unrelated-copy control: the first span of the first pitched track with notes of the first measured song that
+// holds no masked note and at least kUnrelatedMinNotes notes is copied onto a new track of a copy of the second measured
+// song, starting at the first span of that song long enough to hold it (onsets keep their offsets); the guard runs over
+// the album with that copy in place of the second song, with the album's motifs.
 Result<DupUnrelatedCopy> unrelatedCopy(const std::vector<AlbumSongInput>& songs,
                                        const std::vector<AlbumMotifInput>& motifs, const AlbumDupReport& report) {
     DupUnrelatedCopy u;
@@ -151,8 +154,15 @@ Result<DupUnrelatedCopy> unrelatedCopy(const std::vector<AlbumSongInput>& songs,
         std::vector<Note> notes;
         for (const auto& n : track->notes)
             if (n.start >= sp.start && n.start < sp.end) notes.push_back(n);
-        if (notes.empty()) continue;
+        if (notes.size() < kUnrelatedMinNotes) continue;
+        Tick extent = 0;
+        for (const auto& n : notes) extent = std::max(extent, n.start - sp.start + 1);
         Composition target = *songs[ib].song;
+        const auto targetSpans = spansOf(target);
+        const auto fit = std::find_if(targetSpans.begin(), targetSpans.end(),
+                                      [&](const Span& t) { return t.end - t.start >= extent; });
+        if (fit == targetSpans.end()) continue;
+        for (auto& n : notes) n.start = n.start - sp.start + fit->start;
         Track copy;
         copy.name = "unrelated_copy";
         copy.role = track->role;
@@ -176,7 +186,7 @@ Result<DupUnrelatedCopy> unrelatedCopy(const std::vector<AlbumSongInput>& songs,
         return u;
     }
     u.outcome = "not_applicable";
-    u.reason = "every span of the track holds a masked motif use";
+    u.reason = "no span of the track is free of masked motif uses, holds enough notes and fits a span of the target";
     return u;
 }
 

@@ -23,7 +23,7 @@ motif development plans and threshold recalibration are out of scope (proposed s
 
 - Q: How does the time-scale probe treat the tempo map and sections? → A: Note onsets and durations are doubled in ticks, tempo and meter events stay as they are, and declared sections double their start bar and length (4/4 or any meter: twice the ticks is twice the bars); the probe sounds half as fast.
 - Q: Are the album's bible motifs masked when a probe pair is compared? → A: No. Probes measure the detector alone, so a probe pair {source, probe} runs the guard with no declared motifs; only the unrelated-copy control uses the album's motifs.
-- Q: Where is the unrelated passage copied for the mask control? → A: The notes of the first span (declared section, else 8 bars) of the first pitched track of the first measured song that holds no masked note are copied, at the same ticks, into a new track appended to a copy of the second measured song; the guard then runs over the album with that copy in place of the second song.
+- Q: Where is the unrelated passage copied for the mask control? → A: The notes of the first span (declared section, else 8 bars) of the first pitched track of the first measured song that holds no masked note and at least 16 notes are copied into a new track appended to a copy of the second measured song, starting at the first span of that song long enough to hold them (onsets keep their offsets); the guard then runs over the album with that copy in place of the second song.
 - Q: How is a probe that came out equal to its source counted? → A: It is reported with outcome `probe_unchanged` and counted as missed in its kind's miss rate (the conservative reading); it is never counted as caught.
 - Q: Which songs take part in the probes when some tracks have no song version? → A: Only measured songs; songs with no pitched notes give `not_applicable` rows with a reason and are left out of the count.
 
@@ -146,8 +146,9 @@ and the planted unrelated copy is flagged after masking.
   pitched notes give `not_applicable` rows with a reason and are left out of the count.
 - **FR-007**: `mask` MUST give per measured song the notes removed by the MG-746 mask and the notes inside declared
   whole uses, and `mask_exact` = (removed == inside); and one unrelated-copy control: a passage of the first measured
-  song outside every masked span (the first span of its first pitched track that holds no masked note) copied at the
-  same ticks into a new track appended to a copy of the second measured song, run through the guard with the album's motifs, reported `caught` or `missed` (`not_applicable` with a
+  song outside every masked span (the first span of its first pitched track that holds no masked note and at least 16
+  notes) copied into a new track appended to a copy of the second measured song, starting at the first span of that
+  song long enough to hold it, run through the guard with the album's motifs, reported `caught` or `missed` (`not_applicable` with a
   reason when no such passage exists or fewer than two songs are measured).
 - **FR-008**: The controls MUST NOT change any song, album, order or workspace revision, and MUST NOT reorder tracks
   (read-only, advice only).
