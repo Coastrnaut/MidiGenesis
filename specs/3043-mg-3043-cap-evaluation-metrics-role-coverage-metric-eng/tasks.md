@@ -31,7 +31,7 @@
 
 - [ ] T007 Add case `planted`: a checker of the JSON against the rule recomputed from the song (per part bars and state, playing count, full) passes on the real report of US1 scenario 1 and rejects PF-1; print "coverage_report_check planted: OK" only then
 - [ ] T008 In src/cli/main.cpp include coverage_report.h and after line 1047 add `if (const auto cov = analysis::coverageReport(c.value()); !all && !cov.empty()) out["coverage"] = analysis::coverageReportToJson(cov);  // MG-3043`
-- [ ] T009 Create tests/cli/analyze_coverage.cmake and register `cli.analyze_coverage` in tests/cli/CMakeLists.txt (fixture cli_song): `analyze ref.mgproj` has `"coverage"` with schema mg.coverage_report/1; `analyze ref.mgproj --all` has no `"coverage"` key at the top level
+- [ ] T009 Create tests/cli/analyze_coverage.cmake and register `cli.analyze_coverage` in tests/cli/CMakeLists.txt (fixture cli_song): parse each output with `string(JSON ...)`: `analyze ref.mgproj` has a top-level `coverage` object with schema mg.coverage_report/1; `analyze ref.mgproj --all` has no top-level `coverage` key
 - [ ] T010 Run the CTest regex above through the build and test tokens; all pass (SC-003: `cli.analyze_all_metrics` unchanged)
 
 ## Dependencies
