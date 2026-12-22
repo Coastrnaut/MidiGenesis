@@ -173,6 +173,8 @@ void resets(const fs::path& root) {
         r.figures = [&](int call) -> std::optional<UsageReading> {
             if (call == 4) {  // the first poll: how the folder reads while the run waits
                 during = readJson(r.run / "status.json");
+                // The planted clock runs far ahead of the runner's real heartbeat thread, so the heartbeat is planted too.
+                (void)heartbeatRunnerLock(r.run, r.clock, readJson(r.run / "runner.lock")["owner"].asString());
                 const auto now = watchOnce(r.run, r.clock, 60, 0);  // ten minutes without a send, far past this stall limit
                 goesOn = !now.value().ended && !now.value().stalled;
                 watched = now.value().text;
@@ -197,7 +199,7 @@ void resets(const fs::path& root) {
         check(goesOn && watched.find("waiting for the usage reset") != std::string::npos, "the watch goes on during a wait, no stall");
         const std::string ev = r.events();
         check(countOf(ev, "\treset_wait\t") == 1 && countOf(ev, "\treset_poll\t") == 3 && countOf(ev, "\treset_resume\t") == 1 &&
-                  ev.find("before: five_hour=10 weekly=100 after: five_hour=10 weekly=3") != std::string::npos &&
+                  ev.find("before: five_hour=10.0 weekly=100.0 after: five_hour=10.0 weekly=3.0") != std::string::npos &&
                   ev.find("cli.usage.weekly_stop") == std::string::npos && ev.find("\tstop\t") == std::string::npos,
               "one wait, three logged polls, one boundary; never stopped");
         const auto at = [&](const std::string& s) { return ev.find(s); };
