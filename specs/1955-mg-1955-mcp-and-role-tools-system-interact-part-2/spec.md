@@ -98,6 +98,8 @@ read different versions in one run.
 
 - The named branch does not exist: tool building is refused with `mcp.roletools.branch` before any tool exists.
 - The named branch is "main": the same as no binding (byte for byte).
+- The bound head cannot be read as a song (for example an empty or unparsable score): the core song tools are not offered,
+  as for main today; the workspace song tools stay and still read the bound branch.
 - Tools that are bound to the song but can only read main (the chart tools and the critique-support measure) are not
   offered under a draft binding, so no tool can read main by accident; the role's other tools stay.
 - A propose tool under a draft binding is prepared against the draft's revision token (from the draft's song read); the
