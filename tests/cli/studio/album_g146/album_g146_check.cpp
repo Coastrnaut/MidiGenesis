@@ -6,6 +6,7 @@
 // Modes:
 //   album_g146_check findings <scratch>   cli.studio.album_finding_located (MG-1419 AC-2)
 //   album_g146_check tie <scratch>        cli.studio.album_arc_identical_tie (MG-1419 AC-3)
+//   album_g146_check motif <scratch>      cli.studio.album_motif_transposed (MG-1415 AC-4)
 // Each prints "album_g146_check: OK <mode>".
 #include "mg_test_main.h"
 
@@ -92,11 +93,11 @@ std::string repeat(const std::string& s, int n) {
 }
 
 void writeSong(const fs::path& f, const std::string& title, const std::string& key, int tempo, int program,
-               const std::string& motif, const std::string& rhythm, const std::string& harmony) {
+               const std::string& motif, const std::string& rhythm, const std::string& harmony, const std::string& extra = "") {
     std::ofstream(f, std::ios::binary) << "MGL 1\nCOMPOSITION \"" << title << "\"\nKEY " << key << "\nTEMPO " << tempo
                                        << "\nMETER 4/4\nSECTION ONLY 6 BARS { TYPE VERSE }\nHARMONY main { " << harmony
                                        << " }\nTHEME TUNE { MOTIF " << motif << "; RHYTHM " << rhythm
-                                       << " }\nTRACK LEAD { ROLE LEAD; REGISTER C4..D6; THEME TUNE; PROGRAM " << program << " }\n";
+                                       << " }\nTRACK LEAD { ROLE LEAD; REGISTER C4..D6; THEME TUNE; PROGRAM " << program << " }\n" << extra;
 }
 
 struct Songs {
@@ -367,11 +368,136 @@ int modeTie(const fs::path& work) {
     return 0;
 }
 
+
+// ---------------- motif (MG-1415 AC-4) ----------------
+const Json* cellOf(const Json& map, const std::string& song) {
+    for (const auto& c : map["motifs"].asArray()[0]["cells"].asArray())
+        if (c["song"].asString() == song) return &c;
+    return nullptr;
+}
+
+std::vector<int> leadPitches(TestProject& p, const std::string& trackId) {
+    auto svc = ws::WorkspaceService::open(*p.store);
+    ws::AlbumService albums(svc.value());
+    const auto head = albums.head().value().value();
+    auto src = albums.trackSources(head.album).value();
+    std::vector<int> out;
+    for (std::size_t i = 0; i < head.album.tracks.size(); ++i)
+        if (head.album.tracks[i].id == trackId && src[i].snapshot)
+            for (const auto& t : src[i].snapshot->envelope.score.tracks)
+                if (t.name == "LEAD")
+                    for (const auto& n : t.notes) out.push_back(n.pitch);
+    return out;
+}
+
+bool containsRun(const std::vector<int>& hay, const std::vector<int>& needle) {
+    if (needle.empty() || hay.size() < needle.size()) return false;
+    return std::search(hay.begin(), hay.end(), needle.begin(), needle.end()) != hay.end();
+}
+
+int modeMotif(const fs::path& work) {
+    const Songs s = writeSongs(work);
+    const fs::path rh = work / "three_rh.mgl", broken = work / "three_broken.mgl";
+    // t3: M five semitones higher in F major over other chords, voiced by a KEYS part (re-harmonised).
+    writeSong(rh, "Three again", "F_MAJOR", 120, 0, repeat("F5 A5 C6 D6 C6", 4), repeat(kMotifRhythm, 4), "Dm | Gm | Bb | C",
+              "TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C5; PROGRAM 0 }\n");
+    // Planted: one interval of M changed (+4 +3 +4 -4 instead of +4 +3 +2 -2).
+    writeSong(broken, "Three broken", "F_MAJOR", 120, 0, repeat("F5 A5 C6 E6 C6", 4), repeat(kMotifRhythm, 4), "Dm | Gm | Bb | C",
+              "TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C5; PROGRAM 0 }\n");
+    const fs::path albumFile = work / "album.json";
+    writeAlbum(albumFile, true);
+
+    TestProject p;
+    p.dir = work / "project";
+    if (!makeAlbum(p, albumFile, {{"t1", s.one}, {"t2", s.two}, {"t3", rh}})) return 1;
+    const std::string before = albumHead(p);
+    auto plain = p.run({"album", "motif-map"});
+    auto linked = p.run({"album", "motif-map", "--order-links"});
+    auto again = p.run({"album", "motif-map", "--order-links"});
+    EXPECT(plain.code == 0 && linked.code == 0 && plain.env["result"]["outcome"].asString() == "mapped", "motif-map runs: " + linked.err);
+    const Json& map = linked.env["result"]["map"];
+    // Found by interval pattern in t3: every whole use is +5; none in t2; t1 at 0.
+    const Json* c1 = cellOf(map, "t1");
+    const Json* c2 = cellOf(map, "t2");
+    const Json* c3 = cellOf(map, "t3");
+    EXPECT(c1 && c2 && c3, "three cells");
+    if (c1 && c2 && c3) {
+        std::size_t whole3 = 0;
+        for (const auto& o : (*c3)["occurrences"].asArray())
+            if (o["type"].asString() != "fragmented") {
+                ++whole3;
+                EXPECT(o["semitones"].asInt() == 5 && o["track"].asString() == "LEAD", "t3 use is +5 in LEAD, got " + o.dump());
+            }
+        EXPECT(whole3 >= 1 && (*c3)["whole_uses"].asInt() == static_cast<long long>(whole3),
+               "the transposed, re-harmonised motif is found in t3: " + std::to_string(whole3));
+        EXPECT((*c2)["whole_uses"].asInt(-1) == 0, "no use in t2");
+        EXPECT((*c1)["whole_uses"].asInt() >= 1, "t1 states the motif");
+    }
+    // Planted fault 1: an absolute-pitch matcher (t1's first five lead pitches searched in t3's lead) misses it.
+    {
+        const auto p1 = leadPitches(p, "t1"), p3 = leadPitches(p, "t3");
+        const std::vector<int> motifPitches(p1.begin(), p1.begin() + std::min<std::size_t>(5, p1.size()));
+        EXPECT(motifPitches.size() == 5 && containsRun(p1, motifPitches), "the motif pitches are in t1");
+        EXPECT(!containsRun(p3, motifPitches), "planted: an exact-pitch search misses the transposed motif in t3");
+    }
+    // The map member is unchanged by the option, and without it there is no order_links member.
+    EXPECT(plain.env["result"]["map"].dump() == map.dump(), "the map is byte-identical with and without --order-links");
+    EXPECT(!plain.env["result"].contains("order_links"), "no order_links without the option");
+    EXPECT(again.out == linked.out, "same seed, byte-identical output");
+    // Links: album order t1 t2 t3 has 2 pairs, 0 links; the shuffled order differs and its links follow the cells.
+    const Json& ol = linked.env["result"]["order_links"];
+    EXPECT(ol["schema"].asString() == "mg.album.motif_order_links/1" && ol["seed"].asInt() == 20261203, "order links schema and seed");
+    const Json& m0 = ol["motifs"].asArray()[0];
+    EXPECT(m0["album"]["pairs"].size() == 2 && m0["album"]["linked"].asInt(-1) == 0, "album order: 2 pairs, 0 links: " + m0.dump());
+    std::vector<std::string> sh;
+    for (const auto& id : ol["shuffled"]["order"].asArray()) sh.push_back(id.asString());
+    EXPECT(sh.size() == 3 && sh != std::vector<std::string>({"t1", "t2", "t3"}), "the shuffled order differs from the album order");
+    std::vector<std::string> sorted = sh;
+    std::sort(sorted.begin(), sorted.end());
+    EXPECT(sorted == std::vector<std::string>({"t1", "t2", "t3"}), "the shuffled order holds the same tracks");
+    {
+        const std::map<std::string, bool> carries = {{"t1", true}, {"t2", false}, {"t3", true}};
+        long long want = 0;
+        for (std::size_t i = 0; i + 1 < sh.size(); ++i) want += carries.at(sh[i]) && carries.at(sh[i + 1]);
+        EXPECT(m0["shuffled"]["linked"].asInt(-1) == want, "shuffled links recomputed from the cells: want " + std::to_string(want));
+        std::size_t i = 0;
+        for (const auto& pr : m0["shuffled"]["pairs"].asArray()) {
+            EXPECT(i + 1 < sh.size() && pr["from"].asString() == sh[i] && pr["to"].asString() == sh[i + 1], "shuffled pairs follow its order");
+            ++i;
+        }
+    }
+    auto seeded = p.run({"album", "motif-map", "--order-links", "--seed", "7"});
+    EXPECT(seeded.code == 0 && seeded.env["result"]["order_links"]["seed"].asInt() == 7, "--seed names the shuffle");
+    EXPECT(albumHead(p) == before, "the album is unchanged");
+
+    // Planted fault 2: a line that breaks the interval pattern has no whole use.
+    TestProject b;
+    b.dir = work / "project_broken";
+    if (!makeAlbum(b, albumFile, {{"t1", s.one}, {"t2", s.two}, {"t3", broken}})) return 1;
+    auto br = b.run({"album", "motif-map", "--order-links"});
+    const Json* cb = cellOf(br.env["result"]["map"], "t3");
+    EXPECT(br.code == 0 && cb && (*cb)["whole_uses"].asInt(-1) == 0, "planted: the broken pattern is not a use");
+
+    // One track: no other order.
+    TestProject o;
+    o.dir = work / "project_one";
+    if (!makeAlbum(o, albumFile, {{"solo", s.one}})) return 1;
+    auto one = o.run({"album", "motif-map", "--order-links"});
+    const Json& ool = one.env["result"]["order_links"];
+    EXPECT(one.code == 0 && ool["shuffled"].isNull() && ool["shuffled_note"].asString() == "no other order (one track)" &&
+               ool["motifs"].asArray()[0]["album"]["pairs"].size() == 0,
+           "one track: no pair and no shuffled order");
+
+    if (g_failures) return std::fprintf(stderr, "%d failure(s)\n", g_failures), 1;
+    std::printf("album_g146_check: OK motif\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(album_g146_check, int argc, char** argv) {
     if (argc != 3) {
-        std::fprintf(stderr, "usage: album_g146_check findings|tie SCRATCH\n");
+        std::fprintf(stderr, "usage: album_g146_check findings|tie|motif SCRATCH\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -381,6 +507,7 @@ MG_TEST_MAIN_ARGS(album_g146_check, int argc, char** argv) {
         fs::create_directories(argv[2]);
         if (mode == "findings") return modeFindings(argv[2]);
         if (mode == "tie") return modeTie(argv[2]);
+        if (mode == "motif") return modeMotif(argv[2]);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "exception: %s\n", e.what());
         return 1;
