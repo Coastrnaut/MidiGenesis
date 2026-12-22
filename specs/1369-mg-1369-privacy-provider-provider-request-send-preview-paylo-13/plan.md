@@ -4,7 +4,7 @@
 
 ## Summary
 
-The two HTTP adapters read the provider's rate-limit headers into a new optional field on the response. The budget
+The two per-call HTTP adapters (Claude `src/qt/claude.cpp`, compatible `OpenAiCompatibleProvider` in `src/qt/llm.cpp`; the batch route is out of scope) read the provider's rate-limit headers into a new optional field on the response. The budget
 layer (`BudgetedProvider`) keeps the last reading and, when the new limit `paceFromHeaders` is on, waits before a
 send until the window resets whenever 0 requests remain or the remaining tokens are below the call's worst case.
 Each wait goes on the attempt record with its source. With the option on, a 429 is never retried. Everything is

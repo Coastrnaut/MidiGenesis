@@ -23,15 +23,15 @@
 
 ## Phase 3: User Story 1 - wait as long as the provider says (P1) MVP
 
-- [ ] T005 [US1] In `src/qt/claude.cpp` `send` fill `out.rateLimit` / `r.rateLimit` from `res.headers` on the success, stream and error paths (convert the QByteArray map to std::string names/values first); same in the compatible adapter's send in `src/qt/llm.cpp`.
+- [ ] T005 [US1] In `src/qt/claude.cpp` `send` fill `out.rateLimit` / `r.rateLimit` from `res.headers` on the success, stream and error paths (convert the QByteArray map to std::string names/values first); same in `OpenAiCompatibleProvider::sendOnce` (`src/qt/llm.cpp:575`) on its success and error returns. The batch route (`src/qt/claude_batch.cpp`) is out of scope: batch results carry no per-call rate-limit headers.
 - [ ] T006 [US1] In `src/ai/keys/budget.cpp`: store the last reading with its receipt time (`clock_.nowMs()`) in `recordResult`; add `headerPace(req, &waited, &source)` called next to `pace()` in `sendOnce`: wait = max(local, requests, tokens) per contract step 1; worst case = `estimateInputTokensUpperBound(req) + max(req.maxTokens, 0)`; refuse with `budget.pace_header` (LimitExceeded) past `maxRetryWaitMs` or `maxDurationMs`; cancellable sleep (`budget.cancelled`); set `waitBeforeMs` and `paceSource`.
 - [ ] T007 [US1] Ledger summary in `src/ai/keys/budget.cpp:225-231`: append ` pace=<ms>(<source>)` only when `paceSource` is non-empty.
-- [ ] T008 [US1] Write `tests/ai/budget/mg1369_header_pace_check.cpp` (Qt-free, scripted inner provider returning chosen readings, `FakeClock` like `tests/unit/test_budget.cpp:19`): requests case 1500 ms; tokens case; no-wait case; past reset; local + header (longer wins, both named); too-long wait refused with 0 sends; cancel during wait; parser cases for both families and an unreadable value; PF-1, PF-2, PF-4.
+- [ ] T008 [US1] Write `tests/ai/budget/mg1369_header_pace_check.cpp` (Qt-free, scripted inner provider returning chosen readings, `FakeClock` like `tests/unit/test_budget.cpp:19`): requests case: logged `waitBeforeMs == 1500` exactly on the fake clock (SC-001); tokens case; no-wait case; past reset; local + header (longer wins, both named); too-long wait refused with 0 sends; cancel during wait; parser cases for both families and an unreadable value; PF-1, PF-2, PF-4.
 
 ## Phase 4: User Story 2 - a 429 stops the run (P1)
 
 - [ ] T009 [US2] In `sendOnce` (`src/ai/keys/budget.cpp`), when `limits_.paceFromHeaders` and `r.failure.kind == FailureKind::RateLimited`, return at once (no `decideRetry`), appending "; the provider asks to wait <n> s; not sent again" (or "no wait given").
-- [ ] T010 [US2] Extend the check: 429 with `retry-after: 20`, `maxRateLimitRetries = 2` and pacing on gives 1 send, 0 resends, failure `provider.rate_limited` whose message names 20 s; pacing off keeps MG-176/177 behaviour (retry happens); PF-3.
+- [ ] T010 [US2] Extend the check: 429 with `retry-after: 20`, `maxRateLimitRetries = 2` and pacing on gives 1 send, 0 resends, failure kind `RateLimited`, `httpStatus == 429`, the adapter's code unchanged, message naming 20 s; pacing off keeps MG-176/177 behaviour (retry happens); PF-3.
 - [ ] T011 [US2] Register in `tests/privacy_provider_r7.cmake` (outside the Qt guard): `mg_test_program(mg_core_tests mg1369_header_pace_check ai/budget/mg1369_header_pace_check.cpp)`, link mg_core, `backlog.cap_0083.ac01_pace_provider_call_rate_limit_header` with PASS "mg1369_header_pace_check: OK".
 
 ## Phase 5: Polish

@@ -42,7 +42,7 @@ A person turns on header pacing for a long run. After each answer, the program r
 
 With header pacing on, a 429 means the pacing guess was wrong. The run stops at once. The request is not sent again, the key is not switched, and the person is told the provider's wait and the next step ("try again after <time>").
 
-**Independent Test**: a scripted 429 with `retry-after: 20` and the pacing option on. Exactly 1 send happens, 0 resends and 0 key switches. The failure is `provider.rate_limited` and its message gives the 20 s wait.
+**Independent Test**: a scripted 429 with `retry-after: 20` and the pacing option on. Exactly 1 send happens, 0 resends and 0 key switches. The failure has kind rate-limited and HTTP status 429, keeps the code the adapter already gives, and its message gives the 20 s wait.
 
 **Acceptance Scenarios**:
 
