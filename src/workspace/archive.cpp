@@ -435,7 +435,9 @@ Result<ArchiveReport> exportArchive(WorkspaceStore& live, const ArchiveRequest& 
     m.writtenBy = archiveOrigin();  // MG-2645
     std::sort(m.entries.begin(), m.entries.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
     sources.insert(sources.begin(), ContainerSource{kArchiveManifestEntry, {}, archiveManifestToJson(m)});
-    if (auto s = writeContainer(pathToUtf8(partial), sources); !s.ok()) return s.error();
+    ContainerWriteOptions writeOptions;
+    writeOptions.deflate = request.compact;  // MG-3851
+    if (auto s = writeContainer(pathToUtf8(partial), sources, writeOptions); !s.ok()) return s.error();
     // Independent re-read of what was written before it gets its name.
     auto check = inspectArchive(pathToUtf8(partial), pathToUtf8(staging / "verify"), open);
     if (!check.ok()) return check.error();

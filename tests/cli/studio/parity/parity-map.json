@@ -790,6 +790,17 @@
       ],
       "golden": true
     },
+    "export verify": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_export.cpp",
+          "calls": [
+            "exporter::judgePair("
+          ]
+        }
+      ]
+    },
     "analyze": {
       "kind": "cli_only",
       "cli": [
@@ -1044,6 +1055,17 @@
           "file": "src/cli/studio/studio_auto.cpp",
           "calls": [
             "album.run("
+          ]
+        }
+      ]
+    },
+    "auto revise": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_auto.cpp",
+          "calls": [
+            "orch::runArm("
           ]
         }
       ]

@@ -372,6 +372,12 @@ target_link_libraries(prompt_kit_lessons_check PRIVATE mg_core)
 mg_apply_flags(prompt_kit_lessons_check)
 add_test(NAME ai.prompt_kit_lessons COMMAND mg_core_tests prompt_kit_lessons_check)
 set_tests_properties(ai.prompt_kit_lessons PROPERTIES PASS_REGULAR_EXPRESSION "prompt_kit_lessons_check: OK" TIMEOUT 300)
+# MG-2709: the MGL grammar as an optional plan prompt reference (plan.grammar v1 + mgl grammar EBNF).
+mg_test_program(mg_core_tests mg2709_plan_grammar_check "${CMAKE_CURRENT_LIST_DIR}/mg2709_plan_grammar_check.cpp")
+target_link_libraries(mg2709_plan_grammar_check PRIVATE mg_core)
+mg_apply_flags(mg2709_plan_grammar_check)
+add_test(NAME ai.mg2709_plan_grammar COMMAND mg_core_tests mg2709_plan_grammar_check)
+set_tests_properties(ai.mg2709_plan_grammar PROPERTIES PASS_REGULAR_EXPRESSION "mg2709_plan_grammar_check: OK" TIMEOUT 300)
 # MG-3793: the opt-in plan.ranges v1 block (role ranges, measured engine minimums) in plan and repair requests.
 mg_test_program(mg_core_tests prompt_kit_ranges_check "${CMAKE_CURRENT_LIST_DIR}/prompt_kit_ranges_check.cpp")
 target_link_libraries(prompt_kit_ranges_check PRIVATE mg_core)

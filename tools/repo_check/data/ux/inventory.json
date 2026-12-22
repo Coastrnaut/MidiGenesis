@@ -1607,6 +1607,7 @@
         "control:dockProviderStudio/studioBatchOffer",
         "control:dockProviderStudio/studioBatchSend",
         "control:dockProviderStudio/studioBatchCollect",
+        "control:dockProviderStudio/studioBatchStop",
         "control:dockProviderStudio/studioRetention",
         "control:dockProviderStudio/studioShareTitle",
         "control:dockProviderStudio/studioShareTracks",
@@ -4942,6 +4943,21 @@
       "focusable": true
     },
     {
+      "id": "control:dockProviderStudio/studioBatchStop",
+      "owner": "dock:dockProviderStudio",
+      "type": "QPushButton",
+      "kind": "button",
+      "text": "Stop the batch (Alt+W)",
+      "tool_tip": "",
+      "accessible_name": "Stop the open batch; nothing is sent again",
+      "spoken_name": "Stop the open batch; nothing is sent again",
+      "has_object_name": true,
+      "has_accessible_name": true,
+      "enabled": false,
+      "hidden": false,
+      "focusable": true
+    },
+    {
       "id": "control:dockProviderStudio/studioRetention",
       "owner": "dock:dockProviderStudio",
       "type": "QSpinBox",
@@ -6770,6 +6786,14 @@
       "context": "widget-with-children"
     },
     {
+      "id": "shortcut:dock:dockProviderStudio/Alt+W",
+      "owner": "dock:dockProviderStudio",
+      "kind": "QShortcut",
+      "sequence": "Alt+W",
+      "sequence_native": "Alt+W",
+      "context": "widget-with-children"
+    },
+    {
       "id": "shortcut:window/Ctrl+F",
       "owner": "window",
       "kind": "QShortcut",
@@ -6837,6 +6861,12 @@
       "sequence": "Alt+R",
       "ids": [
         "shortcut:dock:dockGenerators/Alt+R"
+      ]
+    },
+    {
+      "sequence": "Alt+W",
+      "ids": [
+        "shortcut:dock:dockProviderStudio/Alt+W"
       ]
     },
     {
@@ -7174,7 +7204,7 @@
     "menus": 10,
     "actions": 90,
     "docks": 16,
-    "controls": 256,
+    "controls": 257,
     "dialogs": 69
   }
 }

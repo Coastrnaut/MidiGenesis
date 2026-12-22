@@ -4,6 +4,9 @@
 // hand-written oracle table; every node of the revision graph is attributable; invalid provider details are refused
 // before anything is stored; no stored event carries a transcript-like sentinel, key-like or e-mail-like text; a
 // conflicting second commit record and a failed save are handled; payloads without the marker read as derived.
+// MG-2887: an approval may name the draft it came from; an edited and an unchanged approval are attributed to the draft
+// (version and content hash), the provider and the person, with "edited before approval" yes and no; refusals, damaged
+// records and the unchanged older rows (no draft field in any other record) are checked.
 #include "mg_test_main.h"
 #include <cstdio>
 #include <string>
@@ -150,6 +153,7 @@ int checkAllOperations() {
         CHECK(md->provider.has_value() == w.provider);
         if (w.provider) CHECK(*md->provider == qwen);
         CHECK(md->target == w.target);
+        CHECK(!md->draftSource && !md->editedBeforeApproval);  // MG-2887: no approval here names a draft
         if (w.operation == "create") {
             CHECK(!md->baseRevision && !md->baseHash && !md->recorded);
         } else {
@@ -177,6 +181,7 @@ int checkAllOperations() {
         CHECK(e.payload.find(kSentinel) == std::string::npos);
         CHECK(e.payload.find("sk-") == std::string::npos);
         CHECK(e.payload.find('@') == std::string::npos);
+        CHECK(e.payload.find("draft_source") == std::string::npos);  // MG-2887: older-shape records unchanged
     }
     // Unknown and malformed ids.
     CHECK(CODE(s.revisionMetadata(processIdGenerator().next<IdKind::Revision>()->str()), "ws.service.revision"));
@@ -292,12 +297,178 @@ int checkDriftAndFailures() {
     return 0;
 }
 
+// MG-2887: the person approves an AI draft, once unchanged and once after editing it, naming the draft each time.
+std::size_t eventCount(MemoryWorkspaceStore& store) {
+    auto rd = store.read();
+    return rd.ok() ? rd.value()->events(10000)->size() : 0;
+}
+
+int checkDraftApproval() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "Draft");
+    CHECK(svc.ok());
+    auto& s = svc.value();
+    CHECK(s.createBranch("ideas", BranchKind::Draft, "main", Actor::user()).ok());
+    const ProviderRef qwen{"prof_local_qwen", "qwen/qwen3.8-27b"};
+    const std::string prompt = std::string("Write a calmer bridge. ") + kSentinel;  // stays in the (unsent) request only
+    (void)prompt;
+    auto propose = [&](int offset) {
+        auto env = envelopeFromScore(scoreWith(offset)).value();
+        env.constraints = s.snapshot("ideas")->envelope.constraints;
+        auto req = change(s.snapshot("ideas").value(), env, ChangeKind::AgentPatch, "calmer bridge");
+        req.provider = qwen;
+        return s.commit(req, Actor::agent("harmony"));
+    };
+    auto approve = [&](RevisionEnvelope env, std::optional<RevisionId> draft) {
+        auto req = change(s.snapshot("main").value(), std::move(env), ChangeKind::Approval, "approve the bridge");
+        req.provider = qwen;
+        req.draftSource = draft;
+        return s.commit(req, Actor::user());
+    };
+    // Unchanged approval naming the draft: edited = no.
+    auto d1 = propose(2);
+    CHECK(d1.ok());
+    const std::string d1Hash = s.snapshotAt(d1->revision.str())->revision.envelopeHash;
+    auto a1 = approve(s.snapshot("ideas")->envelope, d1->revision);
+    CHECK(a1.ok());
+    auto m1 = s.revisionMetadata(a1->revision.str());
+    CHECK(m1.ok() && m1->recorded && m1->operation == "approval" && m1->authorType == ActorKind::User);
+    CHECK(m1->provider && *m1->provider == qwen);
+    CHECK(m1->draftSource && m1->draftSource->revision == d1->revision && m1->draftSource->hash == d1Hash);
+    CHECK(!m1->editedBeforeApproval && m1->resultHash == d1Hash);
+    // Edited approval: the person moves a note of the second draft before approving it; edited = yes.
+    auto d2 = propose(4);
+    CHECK(d2.ok());
+    const std::string d2Hash = s.snapshotAt(d2->revision.str())->revision.envelopeHash;
+    auto edited = s.snapshot("ideas")->envelope;
+    edited.score.tracks[0].notes[1].pitch += 3;
+    auto a2 = approve(edited, d2->revision);
+    CHECK(a2.ok());
+    auto m2 = s.revisionMetadata(a2->revision.str());
+    CHECK(m2.ok() && m2->operation == "approval" && m2->authorType == ActorKind::User && m2->role.empty());
+    CHECK(m2->author == s.snapshotAt(a2->revision.str())->revision.author);
+    CHECK(m2->provider && *m2->provider == qwen);
+    CHECK(m2->draftSource && m2->draftSource->revision == d2->revision && m2->draftSource->hash == d2Hash);
+    CHECK(m2->editedBeforeApproval && m2->resultHash != d2Hash);
+    CHECK(m2->baseRevision == a1->revision);  // the graph is unchanged: the draft is not a parent
+    // An approval naming no draft carries none.
+    auto plain = s.snapshot("main")->envelope;
+    plain.score.tracks[0].notes[0].pitch += 2;
+    auto a3 = approve(plain, std::nullopt);
+    CHECK(a3.ok());
+    auto m3 = s.revisionMetadata(a3->revision.str());
+    CHECK(m3.ok() && !m3->draftSource && !m3->editedBeforeApproval);
+    // The drafts themselves name no draft source.
+    CHECK(!s.revisionMetadata(d2->revision.str())->draftSource);
+
+    // Refusals: another kind, an agent patch, a missing version; on stage and commit; nothing stored.
+    const std::size_t before = eventCount(store);
+    {
+        auto env = s.snapshot("main")->envelope;
+        env.score.tracks[0].notes[0].pitch += 1;
+        auto req = change(s.snapshot("main").value(), env, ChangeKind::ManualEdit, "edit");
+        req.draftSource = d2->revision;
+        CHECK(CODE(s.stage(req, Actor::user()), "ws.service.draft_source"));
+        CHECK(CODE(s.commit(req, Actor::user()), "ws.service.draft_source"));
+    }
+    {
+        auto env = envelopeFromScore(scoreWith(6)).value();
+        env.constraints = s.snapshot("ideas")->envelope.constraints;
+        auto req = change(s.snapshot("ideas").value(), env, ChangeKind::AgentPatch, "again");
+        req.provider = qwen;
+        req.draftSource = d2->revision;
+        CHECK(CODE(s.commit(req, Actor::agent("harmony")), "ws.service.draft_source"));
+    }
+    {
+        auto env = s.snapshot("main")->envelope;
+        env.score.tracks[0].notes[2].pitch += 1;
+        const auto missing = processIdGenerator().next<IdKind::Revision>().value();
+        auto req = change(s.snapshot("main").value(), env, ChangeKind::Approval, "approve");
+        req.draftSource = missing;
+        CHECK(CODE(s.stage(req, Actor::user()), "ws.service.draft_source"));
+        CHECK(CODE(s.commit(req, Actor::user()), "ws.service.draft_source"));
+    }
+    CHECK(eventCount(store) == before);
+
+    // Privacy: no stored record carries the prompt; only the two named approvals carry the draft field.
+    {
+        auto rd = store.read();
+        CHECK(rd.ok());
+        int withDraft = 0;
+        for (const auto& e : rd.value()->events(10000).value()) {
+            CHECK(e.payload.find(kSentinel) == std::string::npos);
+            if (e.payload.find("draft_source") != std::string::npos) {
+                ++withDraft;
+                CHECK(e.subject == a1->revision.str() || e.subject == a2->revision.str());
+            }
+        }
+        CHECK(withDraft == 2);
+    }
+    return 0;
+}
+
+// MG-2887: damaged draft fields in a stored record are reported as damaged, never half-read.
+int checkDamagedDraftSource() {
+    auto runCase = [](const std::string& kind, const std::string& draftJson, bool damaged) -> int {
+        MemoryWorkspaceStore store;
+        auto svc = WorkspaceService::create(store, "Damaged");
+        CHECK(svc.ok());
+        auto& s = svc.value();
+        auto snap = s.snapshot("main").value();
+        auto enc = encodeEnvelope(envelopeFromScore(scoreWith(7)).value()).value();
+        auto tx = store.write();
+        CHECK(tx.ok());
+        auto& w = *tx.value();
+        for (const auto& b : enc.all()) CHECK(w.writeBlobs().put(b.kind, b.bytes).ok());
+        RevisionRecord rec;
+        rec.id = processIdGenerator().next<IdKind::Revision>().value();
+        rec.sequence = 2;
+        rec.branch = snap.branch.id;
+        rec.envelopeHash = enc.envelope.hash;
+        rec.scoreHash = enc.score.hash;
+        rec.constraintHash = enc.constraints.hash;
+        rec.lockHash = enc.locks.hash;
+        rec.author = "user";
+        rec.reason = "approve";
+        rec.createdAt = utcNow();
+        rec.parents = {snap.revision.id};
+        CHECK(w.insertRevision(rec).ok() && w.setBranchHead(snap.branch.id, rec.id).ok());
+        std::string draft = draftJson;
+        for (std::string::size_type at; (at = draft.find("@ROOT")) != std::string::npos;) draft.replace(at, 5, snap.revision.id.str());
+        for (std::string::size_type at; (at = draft.find("@HASH")) != std::string::npos;) draft.replace(at, 5, snap.revision.envelopeHash);
+        const std::string payload = R"({"actor":"user","branch":")" + snap.branch.id.str() + R"(","kind":")" + kind +
+                                    R"(","revision":")" + rec.id.str() + R"(","sequence":2,"meta":1,"author_type":"user","role":"",)" +
+                                    R"("base_revision":")" + snap.revision.id.str() + R"(","base_hash":")" + snap.revision.envelopeHash +
+                                    R"(","result_hash":")" + enc.envelope.hash + R"(","merge_parents":[],"target":null,"provider":null,)" +
+                                    R"("draft_source":)" + draft + "}";
+        EventRecord e{processIdGenerator().next<IdKind::Event>().value(), "revision.committed", rec.id.str(), payload, utcNow()};
+        CHECK(w.appendEvent(e).ok() && w.commit().ok());
+        auto md = s.revisionMetadata(rec.id.str());
+        if (damaged) {
+            CHECK(CODE(md, "ws.service.metadata"));
+        } else {
+            CHECK(md.ok() && md->draftSource && md->draftSource->revision == snap.revision.id && md->editedBeforeApproval);
+        }
+        return 0;
+    };
+    if (runCase("approval", R"({"hash":"@HASH","revision":"@ROOT"})", false)) return 1;       // well formed
+    if (runCase("approval", R"("@ROOT")", true)) return 1;                                     // not an object
+    if (runCase("approval", R"({"hash":"@HASH"})", true)) return 1;                            // missing revision
+    if (runCase("approval", R"({"hash":"@HASH","revision":"not-an-id"})", true)) return 1;     // malformed id
+    if (runCase("approval", R"({"hash":"deadbeef","revision":"@ROOT"})", true)) return 1;      // hash differs from the draft
+    if (runCase("approval", R"({"hash":"@HASH","revision":"@ROOT","x":1})", true)) return 1;   // extra field
+    if (runCase("manual_edit", R"({"hash":"@HASH","revision":"@ROOT"})", true)) return 1;     // not an approval
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_revision_metadata_core_check) {
     if (checkAllOperations()) return 1;
     if (checkProviderValidation()) return 1;
     if (checkDriftAndFailures()) return 1;
+    if (checkDraftApproval()) return 1;
+    if (checkDamagedDraftSource()) return 1;
     std::printf("workspace_revision_metadata_check: OK\n");
     return 0;
 }

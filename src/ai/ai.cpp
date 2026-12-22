@@ -1,6 +1,6 @@
 // Optional AI layer core contracts (MG-061, MG-064..MG-067, MG-069, MG-076).
 #include "midigenesis/ai/ai.h"
-#include "midigenesis/composer/brief.h"
+#include "midigenesis/ai/number_words.h"
 #include "midigenesis/ai/beat_unit.h"
 
 #include <algorithm>
@@ -533,7 +533,7 @@ std::vector<StatedTempo> currentTempi(const std::string& s) {
             }
         } else if (wordStart && (i == 0 || s[i - 1] != '-') && std::isalpha(static_cast<unsigned char>(s[i]))) {  // not "one-twenty"
             // MG-3329: number words before a tempo unit ("ninety beats a minute", "one hundred twenty bpm"), 10..999
-            if (const auto w = composer::readNumberWords(s, i); w && w->first >= 10 && w->first <= 999) {
+            if (const auto w = readNumberWords(s, i); w && w->first >= 10 && w->first <= 999) {
                 if (const auto u = tempoUnitAt(s, w->second); u != std::string::npos) {
                     out.push_back({w->first, i, s.substr(i, u - i), false, 1, 0, 0});
                     i = u - 1;

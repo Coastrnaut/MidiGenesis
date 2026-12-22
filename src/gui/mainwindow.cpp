@@ -3,6 +3,8 @@
 #include "import_preview_dialog.h"
 #include "midigenesis/analysis/import_preview.h"
 #include "dock_reach.h"  // MG-1660
+#include "lock_warning_box.h"  // MG-2213
+#include "storage_status.h"    // MG-2808
 
 #include <QDebug>
 #include <utility>
@@ -407,6 +409,8 @@ MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
 void MainWindow::build() {
     doc_ = new StudioDocument(this);
     doc_->setJournalPath(opt_.journalPath);
+    // MG-2213: a tempo, metre or key change that reaches locked material asks first (Cancel is the default).
+    doc_->setLockWarningConfirm([this](const QString& warning) { return askLockWarning(this, warning); });
     // MG-392: one shared presentation model and command dispatcher per window; it publishes the document's revision.
     presentation_ = new ShellPresentation(doc_, this);
     (void)presentation_->dispatcher().add({"actionUndo", tr("Undo").toStdString(), true, true},
@@ -728,6 +732,10 @@ void MainWindow::build() {
     backupLabel_->setFocusPolicy(Qt::TabFocus);
     statusBar()->addPermanentWidget(backupLabel_);
     connect(doc_, &StudioDocument::backupStatusChanged, this, &MainWindow::updateBackupStatus);
+    // MG-2808: free space and last saved version; the low-space warning also reaches the status message once.
+    auto* storage = new StorageStatusLabel(doc_, this);
+    statusBar()->addPermanentWidget(storage);
+    connect(storage, &StorageStatusLabel::lowSpace, this, [this](const QString& w) { statusBar()->showMessage(w); });
     backupTimer_ = new QTimer(this);
     backupTimer_->setInterval(60000);
     connect(backupTimer_, &QTimer::timeout, this, [this] { (void)doc_->tickBackups(); });

@@ -122,6 +122,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `generators.export` | Generators panel: Export MIDI... | panel:dockGenerators | Alt+X | Alt+X |
 | `generators.reset` | Generators panel: Reset parameters | panel:dockGenerators | Alt+R | Alt+R |
 | `generators.find` | Generators panel: Find strategy | panel:dockGenerators | Ctrl+F | Ctrl+F |
+| `providerStudio.stopBatch` | Provider studio: Stop the batch (MG-3847) | panel:dockProviderStudio | Alt+W | Alt+W |
 
 ## Candidate decisions window (MG-507..510)
 
@@ -347,6 +348,7 @@ and the header To start button.
 | `findingAudition.abPlay` | Finding audition: Play or pause | panel:dockFindingAudition | Ctrl+P | Ctrl+P |
 | `findingAudition.abStop` | Finding audition: Stop | panel:dockFindingAudition | Ctrl+. | Ctrl+. |
 | `compose.export` | Compose page: Export MIDI (MG-1074) | panel:composePage | Alt+X | Alt+X |
+| `providerStudio.stopBatch` | Provider studio: Stop the batch (MG-3847; a tab of the AI providers dock in this shell) | panel:dockProviders | Alt+W | Alt+W |
 
 The top-level tabs Studio | Panels (MG-597, owner decision 2026-12-02) sit left of the page tabs: Ctrl+Tab switches
 from anywhere in the window (it is the window's command, so the tabs inside a panel are changed with Left and Right on

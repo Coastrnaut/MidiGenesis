@@ -45,5 +45,8 @@ PresetResolution resolvePromptPreset(std::string_view prompt);
 // MG-1442: the genre profiles whose id, name or prompt word contains `text` ("Lo-Fi", "lofi" and "lo fi" are the same
 // text; empty = every profile) and whose metre is `meter` (as written: 6/8 is not 3/4), in the order of the full list.
 std::vector<std::string> findPresetIds(std::string_view text, std::optional<std::pair<int, int>> meter);
+// MG-3841: the cultural-scope statement of the prompt words (one fixed paragraph): what the alias table covers and what
+// happens to every other word. Shown by `midigenesis aliases --scope` and on the generated alias page.
+std::string_view promptWordScope();
 
 }  // namespace mg::gen
