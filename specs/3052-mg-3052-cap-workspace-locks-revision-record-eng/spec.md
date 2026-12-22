@@ -8,6 +8,16 @@
 
 **Input**: Ledger MG-3052: "New capability workspace-locks: revision-record. Identity kept across cosmetic renames; planted run where it does not hold (test must reject)." One acceptance sentence (AC-1, source row CX014-0209).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Are lock flags part of the music identity? → A: No: lock flags (on tracks, sections, notes and chords, and region locks) are left out of the music identity. A version is cosmetic only when its content differs from its first parent's while its music identity, lock hash, constraint hash and plan hash are all equal, so a lock change is never cosmetic only (FR-001, FR-002).
+- Q: Where is the identity shown? → A: In `studio revision show` as two added fields, music identity and cosmetic only; `history list` is unchanged (FR-004).
+- Q: How is the identity written? → A: As a content hash with its own label ("music"), so it can never be mistaken for the score hash (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A rename is shown as a rename, and the music keeps its identity (Priority: P1)
@@ -57,8 +67,8 @@ hash equals the first's.
 
 ### Functional Requirements
 
-- **FR-001** (AC-1): Every version MUST have a music identity computed from its music only: everything in the score except the song title, track names, track group labels and section labels.
-- **FR-002** (AC-1): A version MUST be marked cosmetic only when its content differs from its first parent's and its music identity equals the first parent's.
+- **FR-001** (AC-1): Every version MUST have a music identity computed from its music only: everything in the score except the song title, track names, track group labels, section labels and lock flags.
+- **FR-002** (AC-1): A version MUST be marked cosmetic only when its content differs from its first parent's while its music identity, lock hash, constraint hash and plan hash all equal the first parent's.
 - **FR-003** (AC-1): A cosmetic rename MUST keep every track id and note id; the comparison with the parent MUST show the renamed items and no note change.
 - **FR-004**: The version's facts shown to the person (the revision record view) MUST include the music identity and the cosmetic-only mark, as additions to the existing facts; nothing is stored, and stored projects replay unchanged.
 - **FR-005** (AC-1): The test MUST include planted cases the oracle rejects: a rename that re-creates the track with new ids, and an identity that wrongly includes a name.
@@ -78,5 +88,5 @@ hash equals the first's.
 
 ## Assumptions
 
-- Cosmetic fields are exactly: song title, track name, track group label, section label. Everything else (notes, chords, meter, tempo, key, programs, channels, mute and solo, controls, engines) is music.
-- Locks are part of the version (lock hash) but not of the music identity; a lock change is never marked cosmetic only because its music identity is equal and its content differs only in locks; it is reported as a lock change as today. (Resolved in Clarifications.)
+- Cosmetic fields are exactly: song title, track name, track group label, section label. Lock flags are neither (see FR-002). Everything else (notes, chords, meter, tempo, key, programs, channels, mute and solo, controls, engines) is music.
+- Locks are part of the version (lock hash) but not of the music identity; a lock change is never cosmetic only because the lock hash differs, and it is reported as a lock change as today.
