@@ -3,7 +3,7 @@
 - `struct LostVersion { std::string sourceId; std::uint64_t sequence; std::string branch; UtcTime createdAt; std::string code; }`.
 - `struct Refork { std::string branch; std::string sourceFork; std::string usedInstead; }`.
 - `struct SalvageReport { std::string sourceWorkspace, newWorkspace; std::size_t total, saved, lost;
-  std::vector<LostVersion> lostVersions; std::vector<Refork> reforks; std::vector<std::string> notCarried; bool fingerprintMismatch = false; }`; no field holds a path (the caller knows the target);
+  std::vector<LostVersion> lostVersions; std::vector<Refork> reforks; std::vector<std::string> droppedMergeParents /* source merge ids */; std::vector<std::string> notCarried; bool fingerprintMismatch = false; }`; no field holds a path (the caller knows the target);
   `fingerprintMismatch` is true only when the database's folder holds a backup manifest whose recorded SHA-256 differs
   from the database file;
   `saved + lost == total` always; `notCarried` = {"sessions", "proposals", "named versions", "checkpoints"}.
