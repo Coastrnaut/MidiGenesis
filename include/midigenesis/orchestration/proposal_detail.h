@@ -84,6 +84,16 @@ struct MetricRow {
     std::string text() const;               // "id: 0.42 -> 0.47 (+0.05)" or "id: unknown -> 0.47"
 };
 
+// MG-2516 (contract specs/2516-mg-2516-extends-mg-455-proposal-detail/contracts/summary-check.md): each finding of the
+// stated summary checked against the notes that changed. Supported when a changed note (added, removed or modified,
+// before or after) sounds in the finding's bar, on its track when it names one. This compares the summary with the
+// notes; it does not judge the music.
+struct SummaryCheck {
+    std::size_t finding = 0;  // index into rationale->findings
+    bool supported = true;
+    std::string reason;  // "" when supported; "no note changed in bar N" | "no note changed on track T in bar N"
+};
+
 struct ProposalDetail {
     std::string candidate;
     ws::TaskId task;
@@ -108,6 +118,11 @@ struct ProposalDetail {
     std::vector<std::string> audit;  // linked provider audit rows, one line each (no request text)
     // MG-471: the same linked rows as records (sequence order), so provenance badges reuse this lookup.
     std::vector<ws::ProviderAuditRecord> auditRecords;
+    // MG-2516: one check per rationale finding (same order); summarySupported is false only when a summary or findings
+    // were recorded and no note changed. text() marks only unsupported items, so a fully supported detail reads as before.
+    std::vector<SummaryCheck> summaryChecks;
+    bool summarySupported = true;
+    std::size_t unsupportedFindings = 0;
     std::string text() const;        // full readable detail
 };
 // Errors: cand.*, ws.blob.*, ws.service.*, ws.store.*.
