@@ -141,7 +141,8 @@ change is at bar 3 of the new bridge.
 
 ### Measurable Outcomes
 
-- **SC-001**: In the tuning fixture, 0 notes lose their tuning and 0 MIDI items are `dropped`.
+- **SC-001**: In the tuning fixture, 0 notes lose their tuning (each sounds within 1 cent of its tuned pitch) and 0 MIDI items
+  are `dropped`.
 - **SC-002**: In the dynamics fixture, 1 hairpin, 2 pedal marks and 1 "rit." are present; songs without controllers export
   byte-identically.
 - **SC-003**: After a round trip, 100% of controller points and the note order are equal.

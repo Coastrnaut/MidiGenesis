@@ -10,30 +10,30 @@
 
 ## Tuning gaps (AC-1)
 
-- [ ] CHK001 Is "the named list" defined concretely in the spec? [Clarity, Spec §FR-001]
-- [ ] CHK002 Are the disposition values for kept and unkeepable notes stated consistently in spec, data model and contract? [Consistency]
-- [ ] CHK003 Are the limits of key tuning (receivers without it, shared keys) documented? [Assumption, research R1]
-- [ ] CHK004 Is the pitch tolerance for "keeps its tuning" stated? [Measurability, plan §a]
+- [x] CHK001 Is "the named list" defined concretely in the spec? [Clarity, Spec §FR-001]
+- [x] CHK002 Are the disposition values for kept and unkeepable notes stated consistently in spec, data model and contract? [Consistency]
+- [x] CHK003 Are the limits of key tuning (receivers without it, shared keys) documented? [Assumption, research R1]
+- [x] CHK004 Is the pitch tolerance for "keeps its tuning" stated? [Measurability, plan §a]
 
 ## Score marks (AC-2)
 
-- [ ] CHK005 Are the swell, pedal and tempo-word thresholds stated? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is the new `controllers` count text specified, including when the item disappears? [Completeness, contracts/export-items.md]
-- [ ] CHK007 Are drum-track and one-bar swell edge cases covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK008 Does "expression text" map to defined marks? [Clarity, Spec §FR-002]
+- [x] CHK005 Are the swell, pedal and tempo-word thresholds stated? [Clarity, Spec §Clarifications]
+- [x] CHK006 Is the new `controllers` count text specified, including when the item disappears? [Completeness, contracts/export-items.md]
+- [x] CHK007 Are drum-track and one-bar swell edge cases covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK008 Does "expression text" map to defined marks? [Clarity, Spec §FR-002]
 
 ## Round trip (AC-3, AC-4)
 
-- [ ] CHK009 Is equality of controller events defined field by field, including order at one tick? [Clarity, Spec §FR-003]
-- [ ] CHK010 Is "untouched points" defined by the edit span? [Clarity, Spec §FR-004]
+- [x] CHK009 Is equality of controller events defined field by field, including order at one tick? [Clarity, Spec §FR-003]
+- [x] CHK010 Is "untouched points" defined by the edit span? [Clarity, Spec §FR-004]
 
 ## Byte identity and goldens
 
-- [ ] CHK011 Is the set of songs whose bytes may change stated? [Completeness, Spec §Clarifications]
-- [ ] CHK012 Are affected committed goldens named or stated to be none? [Dependency, plan §Technical Context]
+- [x] CHK011 Is the set of songs whose bytes may change stated? [Completeness, Spec §Clarifications]
+- [x] CHK012 Are affected committed goldens named or stated to be none? [Dependency, plan §Technical Context]
 
 ## AC-5 and splits
 
-- [ ] CHK013 Is the existing coverage by MG-1585 stated with its test name? [Traceability, plan §d]
-- [ ] CHK014 Are the parts sized, with the shared file noted? [Completeness, plan §Summary]
-- [ ] CHK015 Does every acceptance have a planted fault? [Traceability, plan §Design]
+- [x] CHK013 Is the existing coverage by MG-1585 stated with its test name? [Traceability, plan §d]
+- [x] CHK014 Are the parts sized, with the shared file noted? [Completeness, plan §Summary]
+- [x] CHK015 Does every acceptance have a planted fault? [Traceability, plan §Design]
