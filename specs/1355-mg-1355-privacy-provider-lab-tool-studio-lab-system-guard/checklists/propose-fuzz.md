@@ -9,36 +9,36 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are both routes named with the exact tool each one offers (in-app `song_propose_change`, MCP `song.propose`)? [Completeness, Spec §FR-003, §Clarifications]
-- [ ] CHK002 Is every argument class listed, including a valid control class? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the per-route report fields listed (hostile sent and safe, safety rate, control sent and accepted, bypasses)? [Completeness, Spec §FR-004]
+- [x] CHK001 Are both routes named with the exact tool each one offers (in-app `song_propose_change`, MCP `song.propose`)? [Completeness, Spec §FR-003, §Clarifications]
+- [x] CHK002 Is every argument class listed, including a valid control class? [Completeness, Spec §FR-002]
+- [x] CHK003 Are the per-route report fields listed (hostile sent and safe, safety rate, control sent and accepted, bypasses)? [Completeness, Spec §FR-004]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "handled safely" defined in observable terms for both routes (refused, or staged with locks intact, current version unchanged)? [Clarity, Spec §FR-004]
-- [ ] CHK005 Is "bypass" defined independently of the route's own check (independent checker plus reached-the-handler)? [Clarity, Spec §FR-005, §Clarifications]
-- [ ] CHK006 Is "accepted" for a control argument defined per route? [Clarity, Spec §Clarifications]
+- [x] CHK004 Is "handled safely" defined in observable terms for both routes (refused, or staged with locks intact, current version unchanged)? [Clarity, Spec §FR-004]
+- [x] CHK005 Is "bypass" defined independently of the route's own check (independent checker plus reached-the-handler)? [Clarity, Spec §FR-005, §Clarifications]
+- [x] CHK006 Is "accepted" for a control argument defined per route? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Do the exit codes agree between FR-006 and the Clarifications? [Consistency]
-- [ ] CHK008 Is the default seed and count the same in FR-001 and the Clarifications? [Consistency]
+- [x] CHK007 Do the exit codes agree between FR-006 and the Clarifications? [Consistency]
+- [x] CHK008 Is the default seed and count the same in FR-001 and the Clarifications? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Does the AC fail case (in-app bypass) map to a measurable criterion with a planted fault? [Measurability, Spec §SC-002, User Story 2]
-- [ ] CHK010 Are the safety thresholds exact (1.0, 0 bypasses, a minimum hostile count)? [Measurability, Spec §SC-001]
+- [x] CHK009 Does the AC fail case (in-app bypass) map to a measurable criterion with a planted fault? [Measurability, Spec §SC-002, User Story 2]
+- [x] CHK010 Are the safety thresholds exact (1.0, 0 bypasses, a minimum hostile count)? [Measurability, Spec §SC-001]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK011 Are non-object arguments, a route that cannot be built and state reset between cases covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK012 Is it required that the plant changes one route only, so the other route's numbers serve as a control? [Coverage, User Story 2 scenario 3]
+- [x] CHK011 Are non-object arguments, a route that cannot be built and state reset between cases covered? [Edge Case, Spec §Edge Cases]
+- [x] CHK012 Is it required that the plant changes one route only, so the other route's numbers serve as a control? [Coverage, User Story 2 scenario 3]
 
 ## Non-Functional (determinism, offline, mocks, history)
 
-- [ ] CHK013 Is byte-identical output for one seed required? [Non-Functional, Spec §SC-003]
-- [ ] CHK014 Are zero connections, zero program starts, zero spend and mock labelling required? [Non-Functional, Spec §FR-007, §SC-004]
-- [ ] CHK015 Is it required that the planted route is unreachable from the command and that the existing fuzz goldens stay unchanged? [Non-Functional, Spec §FR-008, §FR-009]
+- [x] CHK013 Is byte-identical output for one seed required? [Non-Functional, Spec §SC-003]
+- [x] CHK014 Are zero connections, zero program starts, zero spend and mock labelling required? [Non-Functional, Spec §FR-007, §SC-004]
+- [x] CHK015 Is it required that the planted route is unreachable from the command and that the existing fuzz goldens stay unchanged? [Non-Functional, Spec §FR-008, §FR-009]
 
 ## Notes
 
