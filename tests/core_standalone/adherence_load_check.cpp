@@ -5,6 +5,7 @@
 // on a second run. Planted fault: a report that pools every song into one row fails the row check.
 #include "mg_test_main.h"
 
+#include <cmath>
 #include <cstdio>
 #include <optional>
 #include <string>
