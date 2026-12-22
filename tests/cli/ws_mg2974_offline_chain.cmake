@@ -204,4 +204,5 @@ if(NOT main5 STREQUAL main3)
     message(FATAL_ERROR "mg2974: the refused stale apply moved main (${main3} -> ${main5})")
 endif()
 
-message(STATUS "mg2974 offline chain: OK ${steps} steps, 2 refusals (stale: ${stale_code}), ${nsem} semantic findings approved")
+message(STATUS "mg2974 stale token refused with ${stale_code}; ${nsem} semantic findings needed --accept-semantic")
+message(STATUS "mg2974 offline chain: OK ${steps} steps, 2 refusals")

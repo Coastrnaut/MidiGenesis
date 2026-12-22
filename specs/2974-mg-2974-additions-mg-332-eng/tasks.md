@@ -33,3 +33,7 @@ T002 before T003-T007 (one file, sequential); T006 any time after T002; T008 las
 ## Implementation strategy
 
 One script grown step by step; refusals last.
+
+## Phase 6: Convergence
+
+- [X] T009 Print the contract's last line exactly (`mg2974 offline chain: OK 11 steps, 2 refusals`) with the stale code and the approved semantic count on a line before it, in tests/cli/ws_mg2974_offline_chain.cmake, per contracts/chain.md (partial)
