@@ -11,6 +11,20 @@ A person selects a violin melody, opens Regenerate and chooses "Register: lower"
 that belongs to strings in general, down to the double bass, and then checks them against the violin. It refuses its own proposal.
 The person reads a code and "Nothing would change; there is nothing to create", which is not the reason.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults (standing rule: no question to a person for a reversible choice).
+
+- Q: Does the range count only for "lower" and "higher", or for every steering choice? → A: for every steering choice, from the first
+  note the engine writes; a contour line or a doubled note could leave the range too.
+- Q: What happens to actions that were made before this feature with the same seed? → A: nothing. Their candidates keep their notes;
+  only a new action with the same seed can give other notes.
+- Q: What does the status line say when some alternatives are refused and the others change nothing? → A: "No alternative changes the
+  song; N of M were refused: REASON".
+- Q: What if the notes that are there lie outside the instrument? → A: they stay, and the new notes go to the nearest place in the range.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A lower or higher version that the instrument can play (Priority: P1)
@@ -56,7 +70,8 @@ A person who gets a refused alternative reads the reason in words, and the line 
   their range.
 - Drums and percussion: no register, as before.
 - Existing notes outside the range of the instrument (for example in an opened song): they stay; only new notes keep to the range.
-- Steering with density or contour only: the new notes keep to the same range.
+- Steering with density or contour only: the new notes keep to the same range, from the first note the engine writes.
+- An action made before this feature: its candidates keep their notes; nothing is computed again.
 
 ## Requirements *(mandatory)*
 
@@ -68,8 +83,10 @@ A person who gets a refused alternative reads the reason in words, and the line 
 - **FR-003**: For a part whose instrument range equals its role range (a lead part), the notes MUST be the same as before.
 - **FR-004**: Without a steering choice, the notes of Regenerate and Vary MUST be the same as before.
 - **FR-005**: The range of an instrument that song building and the other checks use MUST stay as it is.
-- **FR-006**: When every alternative of a preview is refused, the status line MUST say so and give the first reason in words.
-- **FR-007**: When some alternatives are refused and none of the others changes anything, the status line MUST name the refusal too.
+- **FR-006**: When every alternative of a preview is refused, the status line MUST say "Refused: REASON" with the first reason in
+  words.
+- **FR-007**: When some alternatives are refused and none of the others changes anything, the status line MUST say "No alternative
+  changes the song; N of M were refused: REASON".
 - **FR-008**: The preview MUST keep saying whether each requested direction was reached.
 
 ## Success Criteria *(mandatory)*
