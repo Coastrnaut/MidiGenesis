@@ -88,3 +88,12 @@ add_test(NAME core.lock_metre_sustain COMMAND ${CMAKE_COMMAND}
     "-DTABLE=${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/lock_metre/protected.txt" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/lock_metre_oracle"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/lock_metre/LockMetreOracle.cmake")
 set_tests_properties(core.lock_metre_sustain PROPERTIES TIMEOUT 300)
+
+# MG-2206: the request after a one-bar edit carries only that bar (before and after) and its available neighbours plus
+# the base revision id; every field of the request a recording mock received is checked against per-bar markers, a
+# planted full-score leak is caught, and a stale base is refused at build and at send with no provider call.
+mg_test_program(mg_core_tests bar_diff_request_check core_standalone/bar_diff_request_check.cpp)
+target_link_libraries(bar_diff_request_check PRIVATE mg_core)
+mg_apply_flags(bar_diff_request_check)
+add_test(NAME core.bar_diff_request COMMAND mg_core_tests bar_diff_request_check)
+set_tests_properties(core.bar_diff_request PROPERTIES PASS_REGULAR_EXPRESSION "bar_diff_request_check: OK")
