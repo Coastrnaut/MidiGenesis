@@ -25,6 +25,16 @@ note starts: notes that start together (a chord) count once, the unit MG-2582's 
 - Relative density, register and contour steering with a per-track "reached" report (`include/midigenesis/generators/steering.h`, MG-2582), tests `backlog.r8_309.ac01` and `ac02` (studio window).
 - No absolute density request and no "met" line for one (source note, re-checked on main 2026-12-22).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: Which notes does the realised value count? → A: Every note start of the target track inside the region after the change, kept (locked) notes included, divided by the region's bar count; that is what will play there.
+- Q: Does a variation apply the range to every alternative? → A: Yes; each alternative gets its own line per target track.
+- Q: Where does the realised report live? → A: In the preview the person reads before creating (as MG-2582's reached lines do); the stored request records the asked range, so a later preview of the same request shows the same lines.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ask for 2-4 notes per bar and see whether it was met (Priority: P1)
@@ -60,7 +70,7 @@ step removed, so the engine's notes stay as they are) reports "not met" and the 
 
 - **FR-001**: A regeneration or variation request MUST accept an optional notes-per-bar range (low and high, whole numbers 1-32, low ≤ high).
 - **FR-002**: With a range, the offline engine MUST thin the fresh notes of each target track to at most high × bars note starts (strong positions kept first) and fill them to at least low × bars where free sixteenth positions allow, using MG-2582's steps.
-- **FR-003**: The preview report MUST show, for each target track of each changing alternative, the realised notes per bar (two decimals) with the asked range and "met" when it lies within the range, otherwise "not met".
+- **FR-003**: The preview report MUST show, for each target track of each changing alternative, the realised notes per bar (two decimals; every note start of the track inside the region after the change, kept notes included, over the region's bars) with the asked range and "met" when it lies within the range, otherwise "not met".
 - **FR-004**: A request without a range MUST produce byte-identical previews, stored requests, digests, records and payloads; a stored request without the range field reads as no range.
 - **FR-005**: A range with a relative density choice, a range on revise, or bounds outside FR-001 MUST be refused before anything is computed or sent.
 - **FR-006**: No provider is contacted by the tests; the provider route sends the range only when set and only through the existing consent and preview path (no silent switch or fallback).
