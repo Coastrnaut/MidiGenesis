@@ -130,8 +130,8 @@ Assistants that send score text see no difference.
 
 - **SC-001**: In the tested chain, 100% of the notes of the approved version equal those of the kept candidate, and no score text is sent by the assistant.
 - **SC-002**: All 7 wrong inputs of FR-007, the 2 stale cases and the locked case are refused, with 0 new branches and 0 new versions.
-- **SC-003**: All existing tests of the song tools pass without a change of their expected answers.
-- **SC-004**: Each of the 6 planted faults of AC-1 to AC-4 is caught by the test.
+- **SC-003**: All existing tests of the song tools pass without a change of their expected answers. The recorded list of tools (names, fields, wording) is renewed for the one entry that changes.
+- **SC-004**: Each of the 5 planted faults of AC-1 to AC-4 is caught by the test.
 
 ## Assumptions
 

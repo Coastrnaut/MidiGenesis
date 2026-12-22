@@ -38,7 +38,7 @@
 **Goal**: no change for existing callers. **Independent test**: the existing song tool checks.
 
 - [ ] T011 [US4] Add to tests/core_standalone/mcp_propose_candidate_check.cpp: the same calls by text give the same answers in both forms, the roles' entry has the wording and fields of before; planted: an empty call is accepted
-- [ ] T012 [US4] Let the audit of the tools read the entry of the song server in src/mcp/studio/studio_toolsafety_audit.cpp and renew its recorded list tests/cli/studio/toolsafety/census.golden.json
+- [ ] T012 [US4] Let the audit of the tools read the entry of the song server in src/mcp/studio/studio_toolsafety_audit.cpp and renew the one changed entry of its recorded list tests/cli/studio/toolsafety/census.golden.json
 
 ## Phase 7: Finish
 

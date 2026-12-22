@@ -27,7 +27,7 @@
 
 ## Acceptance Criteria Quality
 
-- [x] CHK011 Can each success criterion be counted? [Measurability, Spec §SC-001 to §SC-004] - 100%, 10 refusals with 0 versions, unchanged tests, 6 faults
+- [x] CHK011 Can each success criterion be counted? [Measurability, Spec §SC-001 to §SC-004] - 100%, 10 refusals with 0 versions, unchanged tests, 5 faults
 - [x] CHK012 Does each acceptance criterion of the ledger appear in a scenario with its planted fault? [Measurability, Spec §US1 to §US4] - AC-1 US1.2, AC-2 US2.1 and US2.2, AC-3 US3, AC-4 US4.1 and US4.2
 
 ## Scenario and Edge Case Coverage
