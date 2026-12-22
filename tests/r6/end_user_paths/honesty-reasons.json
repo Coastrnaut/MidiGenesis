@@ -24,6 +24,13 @@
       "reason": "MG-2778 macOS deployment target in CMakePresets.json (backlog.r8_505.ac01/ac02). A planted copy that is accepted, or a refusal of the real file, prints a FAIL line and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every planted copy was refused and the real file passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "reproduce-answers-mg2322",
+      "programs": [
+        "reproduce_answers.cmake"
+      ],
+      "reason": "MG-2322 every answer of midigenesis reproduce with its exit code on copies of the cli_bundle fixture, and the two reproduction levels in docs/cli/README.md (backlog.r8_049.ac02). Every unexpected exit code or missing answer text prints a FAIL line, and any FAIL ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when nothing failed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "ws-export-compact-mg3851",
       "programs": [
         "ws_export_compact.cmake"
