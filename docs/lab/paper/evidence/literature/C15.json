@@ -513,7 +513,7 @@
      "title": "MeloForm: Generating Melody with Musical Form based on Expert Systems and Neural Networks",
      "authors": "Peiling Lu; Xu Tan; Botao Yu; Tao Qin; Sheng Zhao; Tie-Yan Liu",
      "year": 2022,
-     "venue": "Proc. 23rd ISMIR Conference 2022 (per arXiv citation line); arXiv:2208.14345 read",
+     "venue": "Proc. 23rd ISMIR Conference 2022 (per arXiv citation line); arXiv:2208.14345 read; Zenodo ismir2022 record doi:10.5281/zenodo.7316725 (DataCite)",
      "doi": "",
      "arxiv": "2208.14345",
      "openalex": "W4293998390",
@@ -844,7 +844,7 @@
      "title": "MeloForm: Generating Melody with Musical Form based on Expert Systems and Neural Networks",
      "authors": "Peiling Lu; Xu Tan; Botao Yu; Tao Qin; Sheng Zhao; Tie-Yan Liu",
      "year": 2022,
-     "venue": "Proc. 23rd ISMIR Conference 2022 (per arXiv citation line); arXiv:2208.14345 read",
+     "venue": "Proc. 23rd ISMIR Conference 2022 (per arXiv citation line); arXiv:2208.14345 read; Zenodo ismir2022 record doi:10.5281/zenodo.7316725 (DataCite)",
      "doi": "",
      "arxiv": "2208.14345",
      "openalex": "W4293998390",
@@ -1661,7 +1661,8 @@
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.1609/aaai.v32i1.11312 version: was None; doi:10.1609/aies.v9i3.43269 openalex: was None; arxiv:2010.07518 source_url: was None; doi:10.1109/tmm.2022.3161851 source_url: was None; arxiv:2208.14345 source_url: was None; arxiv:2010.07518 source_url: was None; arxiv:2208.14345 source_url: was None",
   "2026-12-12 ruling 187: reasons[C15-R1] contrary entry cites the 2020 arXiv survey that was read; was: {\"work_key\": \"doi:10.1145/3597493\", \"title\": \"A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Evaluations, and Challenges\", \"authors\": \"Shulei Ji; Xinyu Yang; Jing Luo\", \"year\": 2023, \"venue\": \"ACM Computing Surveys 56(1)\", \"doi\": \"10.1145/3597493\", \"url\": \"https://doi.org/10.1145/3597493\", \"version\": \"arXiv preprint (earlier title, same authors)\", \"locator\": \"Sec 6 opening (arXiv p. 65), Sec 6.2 opening (p. 74), Sec 7.1 Challenges (p. 78); 96-page 2020 arXiv draft (earlier title) of the 39-page CSUR article\", \"limitations\": \"Narrative survey; the statements are unreferenced assertions with no pooled data; read in the 96-page 2020 arXiv draft, which differs from the 39-page journal text; weight as contrary context, not data.\"}",
   "2026-12-12 directness vocabulary: reasons[C15-R1] contrary doi:10.30535/mto.28.2.6 directness was: 'indirect (analytic, example-based)'",
-  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[3] doi:10.30535/mto.28.2.6 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[0].contrary[7] doi:10.1609/aies.v9i3.43269 version: was null; now 'read as arXiv v3; version of record AIES 2026' (venue field of the C03 entry)"
+  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[3] doi:10.30535/mto.28.2.6 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[0].contrary[7] doi:10.1609/aies.v9i3.43269 version: was null; now 'read as arXiv v3; version of record AIES 2026' (venue field of the C03 entry)",
+  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[1].links[1] arxiv:2208.14345 venue: was 'Proc. 23rd ISMIR Conference 2022 (per arXiv citation line); arXiv:2208.14345 read'; now 'Proc. 23rd ISMIR Conference 2022 (per arXiv citation line); arXiv:2208.14345 read; Zenodo ismir2022 record doi:10.5281/zenodo.7316725 (DataCite)'; reasons[2].links[2] arxiv:2208.14345 venue: was 'Proc. 23rd ISMIR Conference 2022 (per arXiv citation line); arXiv:2208.14345 read'; now 'Proc. 23rd ISMIR Conference 2022 (per arXiv citation line); arXiv:2208.14345 read; Zenodo ismir2022 record doi:10.5281/zenodo.7316725 (DataCite)'"
  ],
  "redteam_response": {
   "rp": "RP-152",

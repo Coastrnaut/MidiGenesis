@@ -677,7 +677,7 @@
      "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
      "authors": "John Yang; Carlos E. Jimenez; Alexander Wettig; Kilian Lieret; Shunyu Yao; Karthik Narasimhan; Ofir Press",
      "year": 2024,
-     "venue": "NeurIPS 2024 (38th Conference on Neural Information Processing Systems, per PDF footer)",
+     "venue": "NeurIPS 2024 (38th Conference on Neural Information Processing Systems, per PDF footer); proceedings doi:10.52202/079017-1601 (Crossref)",
      "doi": "",
      "arxiv": "2405.15793",
      "openalex": "W7103754783",
@@ -1034,7 +1034,7 @@
      "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
      "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
      "year": 2026,
-     "venue": "arXiv",
+     "venue": "arXiv; a later paper by the same authors with a changed title is on HAL (hal-05883447v1, 2026-11-26; not read)",
      "doi": "10.48550/arxiv.2609.34994",
      "arxiv": "2609.34994",
      "openalex": "W7214754139",
@@ -1220,7 +1220,7 @@
      "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
      "authors": "John Yang; Carlos E. Jimenez; Alexander Wettig; Kilian Lieret; Shunyu Yao; Karthik Narasimhan; Ofir Press",
      "year": 2024,
-     "venue": "NeurIPS 2024 (38th Conference on Neural Information Processing Systems, per PDF footer)",
+     "venue": "NeurIPS 2024 (38th Conference on Neural Information Processing Systems, per PDF footer); proceedings doi:10.52202/079017-1601 (Crossref)",
      "doi": "",
      "arxiv": "2405.15793",
      "openalex": "W7103754783",
@@ -2552,7 +2552,8 @@
   "2026-12-12 ruling 192 item 2: C05-R4 doi:10.1145/3706598.3713581 verdict partial recorded (review-round18-lint.json); review_status was None",
   "2026-12-12 ruling 192 item 2: C05-R4 AGDebugger finding was 'six developers' and argument_note 'developers found'; now 'participants'",
   "2026-12-12 RP-757 (owner decision): C05-R2 contrary entry openalex:W7165984335 (ScoreSpeak, abstract only) moved to removed_contrary; its clause taken out of the C05-R2 argument_note and of gaps",
-  "2026-12-12 RP-384 metadata from records on disk: reasons[1].contrary[3] doi:10.18653/v1/2026.findings-acl.1483 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name); reasons[1].contrary[5] arxiv:2605.12270 version: was null; now 'preprint' (venue field arXiv); reasons[2].contrary[5] arxiv:2605.12270 version: was null; now 'preprint' (venue field arXiv); reasons[3].contrary[2] doi:10.18653/2026.emnlp-main.925 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name); reasons[3].contrary[3] doi:10.5281/zenodo.23072657 version: was null; now 'Zenodo deposit (file of record 23072906 read)' (cache file name)"
+  "2026-12-12 RP-384 metadata from records on disk: reasons[1].contrary[3] doi:10.18653/v1/2026.findings-acl.1483 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name); reasons[1].contrary[5] arxiv:2605.12270 version: was null; now 'preprint' (venue field arXiv); reasons[2].contrary[5] arxiv:2605.12270 version: was null; now 'preprint' (venue field arXiv); reasons[3].contrary[2] doi:10.18653/2026.emnlp-main.925 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name); reasons[3].contrary[3] doi:10.5281/zenodo.23072657 version: was null; now 'Zenodo deposit (file of record 23072906 read)' (cache file name)",
+  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[1].links[0] arxiv:2405.15793 venue: was 'NeurIPS 2024 (38th Conference on Neural Information Processing Systems, per PDF footer)'; now 'NeurIPS 2024 (38th Conference on Neural Information Processing Systems, per PDF footer); proceedings doi:10.52202/079017-1601 (Crossref)'; reasons[1].contrary[7] arxiv:2609.34994 venue: was 'arXiv'; now 'arXiv; a later paper by the same authors with a changed title is on HAL (hal-05883447v1, 2026-11-26; not read)'; reasons[2].links[0] arxiv:2405.15793 venue: was 'NeurIPS 2024 (38th Conference on Neural Information Processing Systems, per PDF footer)'; now 'NeurIPS 2024 (38th Conference on Neural Information Processing Systems, per PDF footer); proceedings doi:10.52202/079017-1601 (Crossref)'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C05.json (RP-142)",

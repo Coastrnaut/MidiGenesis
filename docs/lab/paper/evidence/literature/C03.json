@@ -937,7 +937,7 @@
      "title": "MeloForm: Generating Melody with Musical Form based on Expert Systems and Neural Networks",
      "authors": "Peiling Lu; Xu Tan; Botao Yu; Tao Qin; Sheng Zhao; Tie-Yan Liu",
      "year": 2022,
-     "venue": "Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per PDF footer",
+     "venue": "Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per PDF footer; Zenodo ismir2022 record doi:10.5281/zenodo.7316725 (DataCite)",
      "doi": "",
      "arxiv": "2208.14345",
      "openalex": "W4293998390",
@@ -2685,7 +2685,8 @@
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.1609/aies.v9i3.43269 openalex: was None; doi:10.52202/085713-5653 title: was 'Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference (Yuan et al., NeurIPS 2025)'; doi:10.52202/085713-5653 version: was None; doi:10.5281/zenodo.849479 openalex: was ''; doi:10.5334/tismir.13 openalex: was None; doi:10.5334/tismir.256 openalex: was None; doi:10.1613/jair.3908 source_url: was None; doi:10.1109/taffc.2017.2737984 source_url: was None; arxiv:2208.14345 source_url: was None; doi:10.1109/taffc.2017.2737984 source_url: was None; doi:10.1609/aaai.v32i1.11694 source_url: was None; arxiv:2103.03098 source_url: was None; arxiv:2002.06305 source_url: was None",
   "2026-12-12 directness vocabulary (direct, indirect): reasons[C03-R3] contrary arxiv:2409.03055 directness was: 'mixed'; directness_note kept",
   "2026-12-12 RP-589 C03-R1 argument_note count was: 'R1 7 countable / 1 direct.' (matrix: 7 counted, 4 direct)",
-  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[6] doi:10.1609/aies.v9i3.43269 version: was null; now 'read as arXiv v3; version of record AIES 2026' (venue field of the C03 entry); reasons[0].contrary[7] doi:10.5334/tismir.13 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[0].contrary[8] doi:10.5334/tismir.256 version: was null; now 'abstract only read; no edition opened' (access field abstract_only)"
+  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[6] doi:10.1609/aies.v9i3.43269 version: was null; now 'read as arXiv v3; version of record AIES 2026' (venue field of the C03 entry); reasons[0].contrary[7] doi:10.5334/tismir.13 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[0].contrary[8] doi:10.5334/tismir.256 version: was null; now 'abstract only read; no edition opened' (access field abstract_only)",
+  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[1].links[0] arxiv:2208.14345 venue: was 'Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per PDF footer'; now 'Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per PDF footer; Zenodo ismir2022 record doi:10.5281/zenodo.7316725 (DataCite)'"
  ],
  "claim_contrary": [
   {

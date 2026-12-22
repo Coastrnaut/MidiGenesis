@@ -1108,7 +1108,7 @@
      "title": "Variable-Length Music Score Infilling via XLNet and Musically Specialized Positional Encoding",
      "authors": "Chin-Jui Chang; Chun-Yi Lee; Yi-Hsuan Yang",
      "year": 2021,
-     "venue": "Proceedings of the 22nd International Society for Music Information Retrieval Conference (ISMIR 2021), per PDF footer",
+     "venue": "Proceedings of the 22nd International Society for Music Information Retrieval Conference (ISMIR 2021), per PDF footer; Zenodo ISMIR-community record doi:10.5281/zenodo.5624624 (DataCite)",
      "doi": "",
      "arxiv": "2108.05064",
      "openalex": "W4394640856",
@@ -1684,7 +1684,7 @@
      "title": "TenseMusic: An automatic prediction model for musical tension",
      "authors": "Alice Vivien Barchet; Johanna M. Rimmele; Claire Pelofi",
      "year": 2022,
-     "venue": "PsyArXiv preprint",
+     "venue": "PsyArXiv preprint; published version doi:10.1371/journal.pone.0296385 (Crossref; not read)",
      "doi": "10.31234/osf.io/xck3w",
      "arxiv": "",
      "openalex": "W4391022185",
@@ -2022,7 +2022,8 @@
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2007.15474 version: was None; arxiv:2210.10349 title: was 'Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation (NeurIPS 2022)'; arxiv:2210.10349 openalex: was None; arxiv:2210.10349 openalex: was ''; arxiv:2512.11348 openalex: was None; arxiv:2604.05343 version: was None; arxiv:2604.05343 openalex: was None; doi:10.31234/osf.io/xck3w openalex: was ''; doi:10.5281/zenodo.4245389 source_url: was None; doi:10.1109/tmm.2022.3161851 source_url: was None; arxiv:2209.00182 source_url: was None; arxiv:2010.07518 source_url: was None; arxiv:2108.05064 source_url: was None; arxiv:2010.07518 source_url: was None; doi:10.1109/taffc.2017.2737984 source_url: was None; arxiv:2010.06230 source_url: was None",
   "2026-12-12 C17-R4 contrary arxiv:2007.15474 venue (page 1 of the archived copy): was blank",
   "2026-12-12 RP-590 gaps: current counted/direct counts appended; older count kept",
-  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[8] arxiv:2512.11348 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[0].contrary[11] arxiv:2507.01022 version: was null; now 'preprint' (venue field arXiv preprint); reasons[1].contrary[4] doi:10.30535/mto.11.4.2 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[1].contrary[5] doi:10.5334/tismir.104 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[3].contrary[6] doi:10.30535/mto.27.2.7 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition)"
+  "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[8] arxiv:2512.11348 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[0].contrary[11] arxiv:2507.01022 version: was null; now 'preprint' (venue field arXiv preprint); reasons[1].contrary[4] doi:10.30535/mto.11.4.2 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[1].contrary[5] doi:10.5334/tismir.104 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[3].contrary[6] doi:10.30535/mto.27.2.7 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition)",
+  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[2].links[0] arxiv:2108.05064 venue: was 'Proceedings of the 22nd International Society for Music Information Retrieval Conference (ISMIR 2021), per PDF footer'; now 'Proceedings of the 22nd International Society for Music Information Retrieval Conference (ISMIR 2021), per PDF footer; Zenodo ISMIR-community record doi:10.5281/zenodo.5624624 (DataCite)'; reasons[3].contrary[3] doi:10.31234/osf.io/xck3w venue: was 'PsyArXiv preprint'; now 'PsyArXiv preprint; published version doi:10.1371/journal.pone.0296385 (Crossref; not read)'"
  ],
  "redteam_response": [
   {

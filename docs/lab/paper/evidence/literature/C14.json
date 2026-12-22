@@ -1395,7 +1395,7 @@
      "title": "Bayesian Optimization with Unknown Constraints",
      "authors": "Michael A. Gelbart; Jasper Snoek; Ryan P. Adams",
      "year": 2014,
-     "venue": "arXiv preprint 1403.5607 v1 (identity from arXiv API; later conference version not resolved here)",
+     "venue": "arXiv preprint 1403.5607 v1 (identity from arXiv API; later conference version not resolved here); a conference version is in the UAI 2014 proceedings (auai.org PDF, via OpenAlex; not read)",
      "doi": "",
      "arxiv": "1403.5607",
      "openalex": "",
@@ -1734,7 +1734,8 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; the -0.22 pair, its post hoc interval and the 5-10 range are in Appendix G.7 (manuscript.md lines 1957-1973), not Sec 5.7): reasons[id=C14-R1].contrary[work_key=paper X7 (repository experiment, not literature)].locator was: 'manuscript Sec 5.7'; now: 'manuscript Sec 5.7 and Appendix G.7'",
   "2026-12-12 RP-764 link recheck (research-review-audit/counts-check.md; limit stated): reasons[C14-R4].links[work_key=doi:10.1136/bmj.b2393].entailment was: 'Dropping candidates with unknown metric values from a ranking can bias the selection, so unknowns need a declared rule and sensitivity checks.'",
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2606.09780 version: was None; doi:10.1016/j.cor.2022.105857 title: was 'What if we increase the number of objectives? Theoretical and empirical implications for many-objective combinatorial optimization (Allmendinger, Jaszkiewicz, Liefooghe, Tammer; Computers & Operations Research 145:105857, 2022)'; doi:10.1016/j.cor.2022.105857 version: was None; doi:10.5281/zenodo.849964 openalex: was ''; doi:10.5281/zenodo.849964 openalex: was ''; arxiv:2405.01480 authors: was 'Junaid Akhter; Paul David Faehrmann; Konstantin Sonntag; Sebastian Peitz; Daniel Schwietert'; doi:10.1177/2050312118822912 authors: was 'Marianne Riksheim Stavseth; Thomas Clausen; Jo Roislien'; arxiv:2405.01480 source_url: was None; arxiv:2407.01502 source_url: was None; arxiv:1504.04909 source_url: was None; doi:10.1007/s11081-023-09839-3 source_url: was None",
-  "2026-12-12 reasons[C14-R1] note was: 'Counted 2, direct 1, unchanged.'"
+  "2026-12-12 reasons[C14-R1] note was: 'Counted 2, direct 1, unchanged.'",
+  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[3].links[2] arxiv:1403.5607 venue: was 'arXiv preprint 1403.5607 v1 (identity from arXiv API; later conference version not resolved here)'; now 'arXiv preprint 1403.5607 v1 (identity from arXiv API; later conference version not resolved here); a conference version is in the UAI 2014 proceedings (auai.org PDF, via OpenAlex; not read)'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C14.json (RP-151)",
