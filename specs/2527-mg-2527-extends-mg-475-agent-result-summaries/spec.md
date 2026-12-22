@@ -15,6 +15,16 @@ the person made (MG-367..369) are already stored. This feature only reads them: 
 annotation note with the bar markers it contains, and the earlier decisions on the same take. It stores nothing, changes
 no record, version, branch or lock, and contacts no provider. MG-475's own behaviour stays as passed.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (group agent rules): documented reversible defaults, not owner approvals.
+
+- Q: Which decisions count as "earlier decisions" of a take? → A: The person's patch decisions on that candidate recorded in the same session, in storage order; the newest decides the outcome (MG-475), every one before it is an earlier decision. Decisions by agents or other sessions are not listed.
+- Q: How far back does the superseded-original context reach when a successor is itself rebased again? → A: One step: each successor line names only its direct original (the record it was rebased from) and that original's newest decision; the original's own line keeps its own earlier decisions, so a chain is readable line by line.
+- Q: Which written forms count as a bar marker? → A: The words "bar" or "bars" (any letter case) followed by a space and a positive whole number, optionally "-" and a second number (a range); other spellings ("m. 9", "b9", "measure 9") are quoted in the note but list no bars.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - My bar comments stay in the summary (Priority: P1)
@@ -68,9 +78,9 @@ B''s line names B and "rejected: <reason>". Planted fault: only the newest decis
 ### Functional Requirements
 
 - **FR-001**: Each output line MUST carry the person's latest non-empty annotation note of that candidate, copied byte for byte from the stored record; a cleared (empty) latest annotation or none MUST show no note.
-- **FR-002**: Each output line with a note MUST list the bar numbers named by the note's bar markers ("bar N", "bars N-M", case-insensitive, N and M positive whole numbers), ascending and without duplicates; the note text is never changed.
-- **FR-003**: Each output line MUST list every earlier patch decision of the person on that candidate (all but the newest), oldest first, each with choice, recorded rationale ("no reason recorded" when empty) and time.
-- **FR-004**: A line of a candidate that is the rebased successor of an original MUST name the original record and, when the original has a decision, that original's newest decision choice and recorded rationale.
+- **FR-002**: Each output line with a note MUST list the bar numbers named by the note's bar markers ("bar N" or "bars N", optionally "-M" for a range, any letter case, one space, N and M positive whole numbers; other spellings list nothing), ascending and without duplicates; the note text is never changed.
+- **FR-003**: Each output line MUST list every earlier patch decision of the person on that candidate in the session (all but the newest, storage order), oldest first, each with choice, recorded rationale ("no reason recorded" when empty) and time.
+- **FR-004**: A line of a candidate that is the rebased successor of an original MUST name its direct original record (one step back) and, when the original has a decision, that original's newest decision choice and recorded rationale.
 - **FR-005**: The line's plain text MUST add these after MG-475's text only when present; a line without note, earlier decisions or decided original MUST be byte-identical to MG-475's.
 - **FR-006**: The outcome, its precedence, counts and reasons MUST stay as MG-475 defines them; earlier decisions never change the outcome.
 - **FR-007**: A damaged annotation record MUST be reported as a summary note.
