@@ -331,6 +331,12 @@ EvolutionReport evolve(const gen::ComposeRequest& base, const EvolutionConfig& c
         if (cancel && cancel->load()) { rep.stopReason = "cancelled"; break; }
         if (cfg.timeBudgetSeconds > 0 && seconds(t0) > cfg.timeBudgetSeconds) { rep.stopReason = "budget"; break; }
         auto keep = select(pop, cfg.selection);
+        // MG-2312 T009: every song rejected and no elite kept leaves no parent; the best by score (rejected) carries on,
+        // so the run continues and its report says the best does not pass. Runs without rules are unchanged.
+        if (keep.empty() && !cfg.rules.empty())
+            keep.push_back(static_cast<std::size_t>(std::max_element(pop.begin(), pop.end(), [](const Candidate& x, const Candidate& y) {
+                                                        return x.score < y.score;
+                                                    }) - pop.begin()));
         std::vector<Candidate> next;
         for (auto i : keep) next.push_back(pop[i]);
         int child = 0;

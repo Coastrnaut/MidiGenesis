@@ -250,6 +250,15 @@ int checkRules() {
     for (const auto& line : failing.lineageLog)
         if (line.find(" rejected: rule never: bar 2, track Lead, note 7: always wrong") != std::string::npos) exact = true;
     CHECK(exact);
+
+    // every song fails and no elite is kept (T009): the run still goes on to its last generation
+    auto noEliteCfg = config(3);
+    noEliteCfg.rules = {never};
+    noEliteCfg.selection.elites = 0;
+    const auto noElite = evo::evolve(request(), noEliteCfg, landscape);
+    CHECK(!noElite.bestPassesRules);
+    CHECK(noElite.generationsRun == 3);
+    CHECK(noElite.rejected == noElite.verified && noElite.verified == noEliteCfg.population + 3 * (noEliteCfg.population - 1));  // one parent carries on
     return 0;
 }
 }  // namespace
