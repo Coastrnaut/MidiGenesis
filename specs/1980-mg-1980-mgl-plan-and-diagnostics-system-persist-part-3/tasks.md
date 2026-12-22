@@ -43,19 +43,21 @@ touched areas: the orchestration and CLI studio suites (`core\.llm_song_plan.*`,
 - [ ] T006 [US1] Cases repaired (reply 1 fails with two codes, reply 2 passes: 1 turn, codes in order, byte-equal text),
   reopen (close and reopen the workspace: same turn), provider_fails_on_repair (repair send fails: turn 1 still recorded),
   old_events (a hand-written old request event without the keys: 0 turns, view otherwise equal) in
-  tests/core_standalone/repair_turn_record_check.cpp; also assert the repair request text is byte-equal to the text
-  produced with the turn record turned off (planted switch in the test only)
+  tests/core_standalone/repair_turn_record_check.cpp; also assert the recorded repair request digest equals `llmPlanRepairRequest` +
+  `llmPlanRequestDigest` computed directly in the test from the same payload (the record changes no request)
 
 ## Phase 4: User Story 2 - refused attempt (P1)
 
 **Independent test**: cases refused, no_plan, many_codes
 
-- [ ] T007 [US2] In the reader, when the attempt's status is Refused and `refusedMgl`/reasons are present, append the final
-  turn (turn = number of requests, codes = reason codes, text = refusedMgl, availability from `refusedMglMissing`) after
-  the request-event turns, without a second blob
+- [ ] T007 [US2] In the reader's `kLlmPlanResultEvent` branch, when the stored status is Refused, append the final turn
+  from that event alone (turn = number of requests so far, codes = its reason codes, text from its `localOnlyDraft`
+  blob, `not_in_copy` when missing) after the request-event turns, without a second blob; later person repairs
+  (`kLlmPlanRepairEvent`, MG-624) change `refusedMgl` as today but never this turn
 - [ ] T008 [US2] Cases refused (two failing replies: turns 1 and 2, each with its own codes and text), no_plan (reply 1 is
   prose only: turn 1 has codes and `no_plan`), many_codes (more codes than kMaxLlmPlanReasons: limit kept, dropped count
-  recorded) in tests/core_standalone/repair_turn_record_check.cpp
+  recorded), person_repair (after a person's local repair of the refused plan, the final model turn keeps the model's
+  text and codes) in tests/core_standalone/repair_turn_record_check.cpp
 
 ## Phase 5: User Story 3 - local-only text (P2)
 
