@@ -16,8 +16,8 @@ hints and the header hints. AC-2 is the existing guide example lint check.
 
 ## Real code read
 
-- include/midigenesis/analysis/brief_adherence.h:118-127 `InstrumentPlan {targets, realised}`, `instrumentPlanFromMgl`;
-  :129-131 `adherenceInstrumentJson(brief, plan, score)`; :133-145 `adherenceBaselineJson` reads only `plan_vs_brief`
+- include/midigenesis/analysis/brief_adherence.h:120-126 `InstrumentPlan {targets, realised}`, `instrumentPlanFromMgl`;
+  :130 `adherenceInstrumentJson(brief, plan, score)`; :133-142 `adherenceBaselineJson` reads only `plan_vs_brief`
   and `score_vs_plan`.
 - src/analysis/adherence/adherence_instrument.cpp:331-366 `instrumentPlanFromMgl` (loadPlanSource, compile seed 1,
   targets from KEY, TEMPO, METER, SECTION); :367-376 the report starts with schema and interpretation and collects
