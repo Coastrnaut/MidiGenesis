@@ -377,7 +377,7 @@ guarantee is designed for turn-taking or branch-based work: agents work on draft
 branch uses a three-way merge. On a later build (37b6567bed) we tried built pairs of edits on 24 songs (RP-543). As designed, all 354
 late edits that shared no note with the first were refused. The merge brought both edits in for most such pairs, sometimes only after a question; it refused every
 pair on the same note, could not bring in a new track lock, left out a lock of bars with a notice, and accepted 22 of 24 planted semitone clashes
-without naming them. The pairs were built, so this gives no rate for real use, and no AI agent took part. At the pin, a commit that changes a locked item is untested
+without naming them. In a second study on 28 songs, a merge of the whole song also dropped a changed chord, section energy or setting without naming it, on every song (RP-399). The pairs were built, so this gives no rate for real use, and no AI agent took part. At the pin, a commit that changes a locked item is untested
 (`ws.service.locked`): lock checks at commit cover locked tracks, notes, chords, section records and bar-range regions.
 Locks bind roles, not authenticated callers: only the person may change a lock, and the command line and the GUI
 always act as the person, so a script or an agent with shell access can unlock and then edit (a fix is planned after
