@@ -5,5 +5,5 @@ Build mg_studio_tests; run `ctest --preset agent-ninja-release -R "^backlog\.mg4
   ws.health.corrupt; database bytes equal before and after.
 - `backlog.mg4049.ac02_damaged_newest_read_only` - the newest version damaged: opened read-only on the earlier version, named.
 - `backlog.mg4049.ac03_intact_song_saves` - an intact song opens writable, an edit is stored as one version; a timer on the window
-  fires while the check runs.
+  check is recorded as run on a thread other than the window's (`songDamage().checkedOffWindowThread`).
 Planted fault: `checkSongFile` returns "clean" without checking: ac01 fails (an edit is stored, the bytes change).
