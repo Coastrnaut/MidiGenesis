@@ -6,9 +6,9 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 377,
+    "schema": 381,
     "sidecar": 1,
-    "studio": 186,
+    "studio": 187,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -6323,6 +6323,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/2034-mg-2034-evaluation-form-and-tension-system-present",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.send_rights/1",
+      "owner": "MG-3449",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3449-mg-3449-send-rights-prompt",
       "support": "supported"
     },
     {

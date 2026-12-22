@@ -21,7 +21,7 @@ Present only after the person answered Yes for this request.
 
 ## Record line `mg.send_rights/1` (send-rights.jsonl)
 
-Keys, in this order: `schema`, `origin`, `score_hash`, `request_sha256`, `statement`, `route`, `at`. No notes, no
+Seven keys (the JSON writer puts them in sorted order): `at`, `origin`, `request_sha256`, `route`, `schema`, `score_hash`, `statement`. No notes, no
 request text, no key. One line per Yes that reaches a transport.
 
 ## State

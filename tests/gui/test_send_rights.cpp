@@ -107,7 +107,10 @@ v::VerbRequest importedRequest(Song& s) {
     in.verb = v::Verb::Ask;
     in.sentence = "why is the chorus weak?";
     in.song = &base;
-    return *v::buildVerbRequest(in).value().request;
+    in.scope.occurrenceId = "s2";  // as the panel's selection: a named target, so no question comes back
+    auto built = v::buildVerbRequest(in);
+    if (!built.ok() || !built.value().request) return v::VerbRequest{};
+    return *built.value().request;
 }
 }  // namespace
 

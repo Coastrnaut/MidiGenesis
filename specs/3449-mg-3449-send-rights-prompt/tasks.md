@@ -58,7 +58,7 @@ confirmation).
 - [ ] T010 [P] Core test `tests/ai/send_rights_check.cpp` registered as `core.send_rights` in `tests/core/CMakeLists.txt`
   (mg_core_tests runner): materialOf for own/smf-import/song-text-import/null; buildVerbRequest sets material for Ask
   and not for Create, request text unchanged; checkSend missing/mismatched/matching; record line keys and no text;
-  append to a read-only path fails; planted fault switch shows the check matters
+  append to a read-only path fails; a planted fault (checkSend made to pass everything, by hand, not committed) is caught
 - [ ] T011 [P] GUI test `tests/gui/test_send_rights.cpp` (offscreen, scripted mock): No -> 0 calls; Yes -> 1 call and 1
   API record; own song -> no question and no `send-rights.jsonl`; model-provider and API transports refuse an
   unconfirmed imported request with 0 calls
