@@ -78,14 +78,16 @@ arguments naming consent on the merge tools are refused with nothing written.
 ### Functional Requirements
 
 - **FR-001**: An assistant merge or promotion through the MCP song tools, followed by closing and reopening the song, MUST
-  leave every recorded song consent unchanged: same project, anchor, scope, actor and recorded time.
+  leave every recorded song consent unchanged: same project, anchor, scope, actor and recorded time; a refused merge
+  (stale token or a branch other than the granted one) leaves it unchanged too.
 - **FR-002**: The consent store file MUST be byte-identical before and after the merge and the reopen (song and provider
   grants alike); the reopened song's grants are read through the shared store's song lookup without import, so reading
   writes nothing.
 - **FR-003**: The MCP song tools MUST offer no tool that records, changes or revokes consent, with or without the merge
   grant, and MUST refuse a "consent" argument on the merge tools with nothing written.
 - **FR-004**: A song without consent MUST not gain any through a merge or reopen.
-- **FR-005**: The check MUST use no provider and no network; the song lives in memory and the store in a temporary folder.
+- **FR-005**: The check MUST use no provider and no network; the song lives in memory and the store in a fresh temporary
+  folder named explicitly, never the person's own consent store.
 - **FR-006**: CTest `backlog.r8_170.ac01` MUST check FR-001..FR-004 and catch the planted anchor change.
 
 ### Key Entities
