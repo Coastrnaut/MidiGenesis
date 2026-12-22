@@ -1,0 +1,10 @@
+# Data model: MG-1638
+
+- `enum class DraftReopenState { None, Compiles, Broken, Unreadable }`; names "none", "compiles", "broken", "unreadable".
+- `struct DraftReopenReport { DraftReopenState state; std::optional<int> line, column; std::string firstError;
+  RevisionId acceptedRevision; std::uint64_t acceptedSequence; std::string sentence; }`.
+- `Result<DraftReopenReport> draftReopenReport(WorkspaceService&, std::string_view branch = "main")`: read-only.
+  Errors: `ws.service.branch`, `ws.store.*`, `ws.blob.*` (store failures only; a damaged draft is a state, not an error).
+- Sentence (no paths): "An unsaved song-text draft was restored to the editor; it does not compile (line L: MESSAGE). The
+  song you hear is version #N." / "...; it compiles but is not accepted yet. ..." / "A saved draft could not be read and
+  was not restored. ..." / "" for none.
