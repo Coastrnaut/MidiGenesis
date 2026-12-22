@@ -29,7 +29,7 @@ copy of the project folder, a second run, and `--album T1` again. No product cha
 
 **Constraints**: offline provider only, no spend; synthetic/frozen fixtures
 
-**Scale/Scope**: one script, one registration, one honesty entry
+**Scale/Scope**: one script, one registration (exit code only, as its siblings)
 
 ## Constitution Check
 
@@ -40,7 +40,6 @@ Offline, no provider, no product change, real binary (no mock counted as a model
 ```text
 tests/cli/studio/auto_album/auto_album_persisted_handoff.cmake   # new
 tests/cli/CMakeLists.txt                                         # registration
-tests/r6/end_user_paths/honesty-reasons.json                     # cmake-scripts entry
 ```
 
 ## Complexity Tracking
