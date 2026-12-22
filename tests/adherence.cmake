@@ -86,3 +86,13 @@ foreach(_mg2376_ac ac01 ac02 ac03)
     add_test(NAME backlog.r8_103.${_mg2376_ac} COMMAND mg_core_tests mg2376_form_extensions_check ${_mg2376_ac})
     set_tests_properties(backlog.r8_103.${_mg2376_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2376_form_extensions_check: OK" TIMEOUT 300)
 endforeach()
+
+# MG-2303 (extends MG-078): the played-harmony report (ac01 changes, ac03 transitions, ac04 agreement) and the melody and
+# voicing chord-fit groups of studio adherence (ac02). Qt-free, planted songs only.
+mg_test_program(mg_core_tests mg2303_harmony_report_check core_standalone/mg2303_harmony_report_check.cpp)
+target_link_libraries(mg2303_harmony_report_check PRIVATE mg_core)
+mg_apply_flags(mg2303_harmony_report_check)
+foreach(_mg2303_ac ac01 ac02 ac03 ac04)
+    add_test(NAME backlog.r8_030.${_mg2303_ac} COMMAND mg_core_tests mg2303_harmony_report_check ${_mg2303_ac})
+    set_tests_properties(backlog.r8_030.${_mg2303_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2303_harmony_report_check: OK" TIMEOUT 300)
+endforeach()
