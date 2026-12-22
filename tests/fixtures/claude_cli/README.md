@@ -8,7 +8,11 @@ Hand-written stream-json examples in the documented Claude Code shapes (research
 real prompt, reply, account or credential data. They are replayed byte for byte by the fake claude executable
 (tests/tools/fake_claude_cli.cpp); every result made from them is a mock and never evidence.
 
-`factory_two_turns.jsonl` (MG-3656): a reply in two assistant text turns, for the factory's flag-and-join rule.
+`factory_two_turns.jsonl` (MG-3656): a reply in two assistant text turns, taken as continued by the factory (MG-3912).
 `factory_truncated.jsonl`, `factory_truncated_empty.jsonl` (MG-3912): a reply cut off at the output limit (stop reason
 `max_tokens`), with and without text. `factory_truncated_continued.jsonl`: cut off in the first turn, finished in the second.
+`factory_one_reply.jsonl` (MG-3912): one reply in two lines (thinking, then text) with one message id; a normal reply.
+`factory_continued_*.jsonl` (MG-3912): Claude Code went on by itself after the output limit, with its own `isSynthetic` message
+and a second reply. `thinking`: the first reply holds only thinking. `line_end` and `in_line`: the text is split at a line end or
+inside a line. `restart`: the second reply starts the song again. `cut_again`: the second reply is cut off too. The texts are planted words, no real song.
 `factory_refusal.jsonl` (MG-3668): a reply that ends with stop reason `refusal` (a model-side safeguard refusal).

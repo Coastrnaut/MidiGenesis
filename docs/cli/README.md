@@ -820,8 +820,24 @@ Without it a run ends when weekly usage is at 100% (`cli.usage.weekly_stop`) or 
 A reply cut off at the output limit (MG-3912). When the last stop reason of a reply is `max_tokens` or
 `model_context_window_exceeded`, the song is not finished: the cell is `held`, class `truncated`, code
 `factory.reply_truncated`, and is never sent again by itself. The text that came stays in the attempt's `reply.txt`. Read it,
-then send the song again with `factory rerun --cell N`; a higher `max_tokens` is a new arm with its own plan and consent. A
-reply that Claude Code continued to its end in a second turn is a normal reply.
+then send the song again with `factory rerun --cell N`; a higher `max_tokens` is a new arm with its own plan and consent.
+
+A reply that Claude Code continued by itself (MG-3912). At the output limit Claude Code can ask the model to go on, and a
+second request is spent. The factory ends its own Claude Code process at that moment. The cell is `held`, class `continued`,
+code `factory.cli_continued`, also when the last reply ended normally. Its record has a `continuation` block: what showed it,
+the number of turns, the rule that was used and what the stream says about each reply. The text of each reply is kept as
+`reply-1.txt`, `reply-2.txt` and so on. Nothing is sent again by itself; use `factory rerun --cell N`.
+
+To allow extra replies, put `"allow_continuation": true` into the arm (route `cli` only). Plan and consent show it, and it
+changes the plan hash. The process is then not ended. The song is replied when its last reply is complete and its text needs
+no guess (`continuation.rule`):
+
+- `one_text`: only one reply holds text; the others hold thinking only.
+- `last_alone`: the last reply starts the song again from its header and is a whole song. It is used alone; the earlier text is
+  set aside (`continuation.set_aside`) and never added to it.
+- `joined`: the next reply repeats the end of the one before, or the split is at a line end. `joined.txt` holds the song.
+
+Every other case is held with `factory.seam_unresolved` (rule `undecided`).
 
 A send the runner is still making (MG-3772). While a live runner holds `runner.lock` (the rule above: on this host its
 process with the same start time and a fresh heartbeat; on another host a fresh heartbeat; an unreadable lock counts as

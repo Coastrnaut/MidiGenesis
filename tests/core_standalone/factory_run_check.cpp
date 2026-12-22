@@ -716,6 +716,94 @@ MG_TEST_MAIN(factory_run_check) {
         check(r.planted.sends == 1, "factory rerun sends it once");
     }
 
+    // --- MG-3912: an answer that Claude Code continued by itself
+    {
+        auto line = [](const char* id, const std::string& text, const char* stop = "null") {
+            return std::string(R"({"type":"assistant","message":{"id":")") + id + R"(","content":[)" +
+                   (text.empty() ? std::string(R"({"type":"thinking","thinking":""})") : Json(JsonObject{{"type", Json("text")}, {"text", Json(text)}}).dump()) +
+                   R"(],"stop_reason":)" + stop + R"(,"usage":{"output_tokens":8}}})" + "\n";
+        };
+        const std::string synthetic = R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})" "\n";
+        auto result = [](int turns, int tokens) {
+            return R"({"type":"result","num_turns":)" + std::to_string(turns) + R"(,"usage":{"output_tokens":)" + std::to_string(tokens) + "}}\n";
+        };
+        SendOutcome normal = ok("SONG");
+        normal.response.stopReason = StopReason::EndTurn;
+        const StructuredResponse& r = normal.response;
+        auto signs = [&](const std::string& stream) {
+            std::string all;
+            for (const auto& s : continuationSigns(streamFacts(stream), r, 128000)) all += (all.empty() ? "" : " ") + s;
+            return all;
+        };
+        check(signs(line("a", "") + line("a", "SONG") + result(1, 128000)).empty(), "one reply in two lines, at the limit exactly: normal");
+        check(signs("").empty() && signs(R"({"type":"user","message":{}})" "\n" + line("a", "SONG") + result(1, 9)).empty(), "no stream, or a plain user line: normal");
+        check(signs(line("a", "") + synthetic) == "synthetic_message", "the synthetic message alone");
+        check(signs(line("a", "SONG") + result(2, 9)) == "num_turns", "two turns alone");
+        check(signs(line("a", "SONG") + result(1, 128001)) == "output_tokens", "more output tokens than the arm allows");
+        check(signs(line("a", "SONG") + line("b", "END") + result(1, 9)) == "message_ids", "two message ids alone");
+        check(signs(line("a", "SONG", "\"max_tokens\"") + result(1, 9)) == "reply_stop_reason", "a reply cut off below a normal last stop reason");
+        const std::string real = line("a", "") + synthetic + line("b", "") + line("b", "SONG") + result(2, 251204);
+        check(signs(real) == "synthetic_message num_turns output_tokens message_ids", "the shape of the real record");
+        // The planted fault: the last stop reason alone calls this answer finished; the facts of the stream hold it.
+        check(classify(r, 1).state == "replied" && classify(r, 1, true).state == "held" && classify(r, 1, true).cls == "continued",
+              "the last stop reason alone would call it finished");
+        StructuredResponse spend;
+        spend.failure = makeFailure(FailureKind::SpendLimit, "cli.usage_limit", "limit");
+        check(classify(spend, 1, true).cls == "spend", "a usage limit keeps its class and stops the run");
+
+        Runner run;
+        run.run = root / "continued";
+        run.planted.answer = [&](int) {
+            SendOutcome o = normal;
+            o.rawStream = real;
+            return o;
+        };
+        RunOptions o;
+        o.jobs = 1;
+        (void)run.go(arm, pool(2), o);
+        const Json rec = readJson(run.run / "cells" / "001" / "attempt-1" / "record.json");
+        check(rec["state"].asString() == "held" && rec["code"].asString() == "factory.cli_continued" && rec["stop_reason"].asString() == "end_turn" &&
+                  rec["continuation"]["output_tokens"].asInt() == 251204 && rec["continuation"]["replies"].asArray().size() == 2 &&
+                  rec["continuation"]["replies"].asArray()[0]["stop_reason"].isNull() && rec["continuation"]["replies"].asArray()[0]["cut_off"].asBool(),
+              "a run holds it, with its facts");
+        run.planted.sends = 0;
+        (void)run.go(arm, pool(2), o);
+        check(run.planted.sends == 0, "a continued cell is not sent again");
+
+        auto joined = [](const std::string& a, const std::string& b) {
+            std::vector<StreamReply> v(2);
+            v[0].text = a;
+            v[1].text = b;
+            return joinContinued(v);
+        };
+        const Join whole = joined("", "SONG \"a\"\nEND OF SONG");
+        check(whole.resolved && !whole.joined && whole.text == "SONG \"a\"\nEND OF SONG", "only thinking first: the second text is the song");
+        check(joined("SONG \"a\"\nTEMPO 100\n", "SECTION A\nEND OF SONG").resolved, "a split at a line end is joined");
+        check(joined("SONG \"a\"\nTEMPO 100\nG A1 B1 C", "TEMPO 100\nG A1 B1 C2 D2\nEND OF SONG").text == "SONG \"a\"\nTEMPO 100\nG A1 B1 C2 D2\nEND OF SONG",
+              "a repeated end is joined once");
+        check(!joined("SONG \"a\"\nG A1 B1 C", "#4 D2\nEND OF SONG").resolved, "a split inside a line is a guess");
+        check(!joined("SONG \"a\"\nTEMPO 100\n", "Here is the rest of it.\nSECTION A").resolved, "words outside the chart are not joined");
+        const std::string again = "# notes\nSONG \"a\"\nTEMPO 90\nEND OF SONG\n";
+        const Join alone = joined("SONG \"a\"\nTEMPO 100\n", again);
+        check(alone.resolved && !alone.joined && alone.rule == "last_alone" && alone.text == again && alone.setAside == std::vector<int>{1},
+              "a whole song that starts again is used alone; the earlier text is set aside");
+        const Join half = joined("SONG \"a\"\nTEMPO 100\n", "SONG \"a\"\nTEMPO 90\n");
+        check(!half.resolved && half.rule == "undecided" && half.text.empty(), "a song that starts again and is not whole is held");
+        check(whole.rule == "one_text" && joined("SONG \"a\"\n", "SECTION A\nEND OF SONG").rule == "joined", "the rule is named");
+        check(!joined("SONG \"a\"\nEND OF SONG\n", "SECTION B\nEND OF SONG").resolved, "text after the end of the song is not joined");
+        check(!joined("SONG \"a\"\n", "").resolved, "a last reply without text is not a finished song");
+
+        Json j(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("cli")}, {"model", Json("m")}, {"cli_version", Json("v")}});
+        const std::string plain = parseArm(j, root).value().label;
+        check(plain == "d633d42c32552fc542ca90239a865795bb7edacc5f7b1c6063eebc0033d53176", "an arm without the setting keeps its label");
+        j["allow_continuation"] = Json(true);
+        check(parseArm(j, root).ok() && parseArm(j, root).value().allowContinuation && parseArm(j, root).value().label != plain, "the setting is part of the label");
+        j["allow_continuation"] = Json(false);
+        check(!parseArm(j, root).ok(), "false is refused: leave it out");
+        Json m(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json("m")}, {"mock", Json("mock.json")}, {"allow_continuation", Json(true)}});
+        check(!parseArm(m, root).ok(), "only for the cli route");
+    }
+
     // --- join_turns
     {
         Join rep = joinTurns({"SONG \"a\"\nTEMPO 100\nG A1 B1 C", "TEMPO 100\nG A1 B1 C2 D2\nEND OF SONG"});

@@ -224,30 +224,22 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
               "no cap: nothing pinned and the plan sha256 is the one planned before");
     }
 
-    // a two-turn reply is flagged and joined
-    const QString run2 = d + "/run2";
-    QStringList two = {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2, "--fake-claude", fake};
-    Out plan2 = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run2});
-    (void)run(ws, {"factory", "consent", "--run", run2, "--plan-sha256", planSha(plan2.out)});
-    (void)run(ws, {"factory", "usage", "--run", run2, "--five-hour", "10", "--weekly", "20"});
-    Out joined = run(ws, two, "factory_two_turns.jsonl");
-    const QJsonObject r2 = record(run2, 1, 1);
-    check(joined.code == 4 && joined.out.contains("factory.usage_unsettled") && r2.value("turns").toInt() == 2 && r2.value("joined").toObject().value("resolved").toBool(),
-          "two-turn reply flagged and joined");
-    check(read(run2 + "/cells/001/attempt-1/joined.txt") == "SONG \"Two\"\nTEMPO 100\nSECTION A\nEND OF SONG\n", "joined text");
-
-    // MG-3912: the final stop reason decides: cut off with text, cut off without text, continued to its end.
-    auto oneSong = [&](const QString& name, const QString& stream) {
+    // MG-3912: cut off with text, cut off without text.
+    write(d + "/arm-more.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high",)"
+                                R"J("max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)","allow_continuation":true})J");
+    QString planText, consentText;
+    auto oneSong = [&](const QString& name, const QString& stream, const QString& armFile = QStringLiteral("/arm.json"),
+                       const QStringList& addEnv = {}) {
         const QString folder = d + "/" + name;
-        const QStringList base = {"--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", folder};
+        const QStringList base = {"--arm", d + armFile, "--pool", d + "/pool1.json", "--run", folder};
         Out plan = run(ws, QStringList{"factory", "plan"} + base);
-        (void)run(ws, {"factory", "consent", "--run", folder, "--plan-sha256", planSha(plan.out)});
+        planText = plan.out;
+        consentText = run(ws, {"factory", "consent", "--run", folder, "--plan-sha256", planSha(plan.out)}).out;
         (void)run(ws, {"factory", "usage", "--run", folder, "--five-hour", "10", "--weekly", "20"});
-        (void)run(ws, QStringList{"factory", "run"} + base + QStringList{"--fake-claude", fake}, stream);
+        (void)run(ws, QStringList{"factory", "run"} + base + QStringList{"--fake-claude", fake}, stream, {}, {}, addEnv);
         return record(folder, 1, 1);
     };
-    const QJsonObject cut = oneSong("runCut", "factory_truncated.jsonl"), cutEmpty = oneSong("runCutEmpty", "factory_truncated_empty.jsonl"),
-                      continued = oneSong("runContinued", "factory_truncated_continued.jsonl");
+    const QJsonObject cut = oneSong("runCut", "factory_truncated.jsonl"), cutEmpty = oneSong("runCutEmpty", "factory_truncated_empty.jsonl");
     for (const QJsonObject& c : {cut, cutEmpty})
         check(c.value("state").toString() == "held" && c.value("class").toString() == "truncated" &&
                   c.value("code").toString() == "factory.reply_truncated" && c.value("stop_reason").toString() == "max_tokens" &&
@@ -256,10 +248,81 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(read(d + "/runCut/cells/001/attempt-1/reply.txt") == "SONG \"Cut\"\nTEMPO 100\n" && !cut.value("reply_sha256").toString().isEmpty(),
           "the text that came is kept");
     check(!QFile::exists(d + "/runCutEmpty/cells/001/attempt-1/reply.txt") && !cutEmpty.contains("reply_sha256"), "no text: nothing is kept as a reply");
-    check(continued.value("state").toString() == "replied" && continued.value("class").toString() == "ok" && continued.value("turns").toInt() == 2 &&
-              continued.value("stop_reason").toString() == "end_turn" && continued.value("joined").toObject().value("resolved").toBool() &&
-              read(d + "/runContinued/cells/001/attempt-1/joined.txt") == "SONG \"Cut\"\nTEMPO 100\nSECTION A\nEND OF SONG\n",
-          "a reply continued to its end is replied and joined as before");
+    // MG-3912: a reply that Claude Code continued by itself. Every last stop reason below is end_turn, so a build that reads
+    // only that one would call the cells replied.
+    auto attempt = [&](const QString& name) { return d + "/" + name + "/cells/001/attempt-1"; };
+    auto heldContinued = [&](const QJsonObject& c) {
+        return c.value("state").toString() == "held" && c.value("class").toString() == "continued" &&
+               c.value("code").toString() == "factory.cli_continued" && !c.contains("joined") &&
+               c.value("next_action").toString().contains("factory rerun --cell 1") &&
+               c.value("bench").toObject().value("state").toString() == "stopped" &&
+               !c.value("continuation").toObject().value("allowed").toBool(true);
+    };
+    for (const char* stream : {"factory_truncated_continued.jsonl", "factory_two_turns.jsonl"}) {  // no synthetic message
+        const QString name = QStringLiteral("runSeen-") + QString::fromLatin1(stream).section('.', 0, 0);
+        const QJsonObject c = oneSong(name, QString::fromLatin1(stream));
+        const QJsonObject facts = c.value("continuation").toObject();
+        check(heldContinued(c) && c.value("stop_reason").toString() == "end_turn" && facts.value("num_turns").toInt() == 2 &&
+                  !facts.value("ended_by_factory").toBool(true) && facts.value("replies").toArray().size() == 2 &&
+                  facts.value("kept").toInt() == 2 && facts.value("rule").toString() == "not_allowed" &&
+                  QFile::exists(attempt(name) + "/reply-1.txt") && QFile::exists(attempt(name) + "/reply-2.txt") && QFile::exists(attempt(name) + "/reply.txt") && QFile::exists(attempt(name) + "/stream.jsonl"),
+              std::string(stream) + ": two turns are held although the last one ended normally");
+    }
+    for (const char* stream : {"factory_continued_thinking.jsonl", "factory_continued_line_end.jsonl"}) {
+        const QString name = QStringLiteral("runEnded-") + QString::fromLatin1(stream).section('.', 0, 0), second = d + "/" + name + ".second";
+        const QJsonObject c = oneSong(name, QString::fromLatin1(stream), "/arm.json", {"FAKE_CLAUDE_SECOND_REPLY=" + second});
+        QThread::msleep(4000);  // the stand-in waits 3 s before its second reply
+        const QJsonObject facts = c.value("continuation").toObject();
+        const bool text = QByteArray(stream).contains("line_end");
+        check(heldContinued(c) && !QFile::exists(second) && facts.value("ended_by_factory").toBool() && facts.value("num_turns").isNull() &&
+                  facts.value("replies").toArray().size() == 1 && facts.value("replies").toArray()[0].toObject().value("cut_off").toBool() &&
+                  c.value("send_identity").toObject().value("cell").toObject().value("run_end").toString() == "continued" &&
+                  read(attempt(name) + "/stream.jsonl").contains("isSynthetic") && QFile::exists(attempt(name) + "/reply.txt") == text &&
+                  (!text || read(attempt(name) + "/reply.txt") == "SONG \"Planted\"\nTEMPO 100\n"),
+              std::string(stream) + ": ended at the synthetic message, held, what came is kept");
+    }
+    {
+        const QString folder = d + "/runEnded-factory_continued_thinking";
+        QThread::msleep(1100);
+        (void)run(ws, {"factory", "usage", "--run", folder, "--five-hour", "10", "--weekly", "20"});
+        (void)run(ws, {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", folder, "--fake-claude", fake},
+                  "factory_one_reply.jsonl");
+        check(!QDir(folder + "/cells/001/attempt-2").exists(), "a continued cell is not sent again");
+    }
+    const QJsonObject one = oneSong("runOneReply", "factory_one_reply.jsonl");
+    check(one.value("state").toString() == "replied" && one.value("class").toString() == "ok" && !one.contains("continuation") &&
+              !one.contains("joined") && one.value("turns").toInt() == 1,
+          "one reply in two lines is a normal reply without new fields");
+    check(!planText.contains("continuation") && !consentText.contains("continuation"), "an arm without the setting shows nothing new");
+    const QString plainPlan = planSha(planText);
+
+    // the setting (owner decision 364): not ended; replied only when the song needs no guess
+    const QString more = QStringLiteral("/arm-more.json");
+    const QJsonObject think = oneSong("runMoreThinking", "factory_continued_thinking.jsonl", more);
+    check(planText.contains("continuation: allowed") && consentText.contains("continuation: allowed") && planSha(planText) != plainPlan,
+          "plan and consent show the setting; it is part of the plan hash");
+    const QJsonObject thinkFacts = think.value("continuation").toObject();
+    check(think.value("state").toString() == "replied" && think.value("class").toString() == "ok" && thinkFacts.value("allowed").toBool() &&
+              thinkFacts.value("num_turns").toInt() == 2 && thinkFacts.value("output_tokens").toInt() == 16000 && thinkFacts.value("rule").toString() == "one_text" && !think.contains("joined") &&
+              read(attempt("runMoreThinking") + "/reply.txt") == "SONG \"Planted\"\nTEMPO 100\nSECTION A\nEND OF SONG\n",
+          "allowed: a first reply with thinking only, then the song: replied");
+    const QJsonObject lineEnd = oneSong("runMoreLineEnd", "factory_continued_line_end.jsonl", more);
+    check(lineEnd.value("state").toString() == "replied" && lineEnd.value("joined").toObject().value("resolved").toBool() &&
+              read(attempt("runMoreLineEnd") + "/joined.txt") == "SONG \"Planted\"\nTEMPO 100\nSECTION A\nEND OF SONG\n",
+          "allowed: a song split at a line end is joined");
+    const QJsonObject inLine = oneSong("runMoreInLine", "factory_continued_in_line.jsonl", more);
+    check(inLine.value("state").toString() == "held" && inLine.value("code").toString() == "factory.seam_unresolved" &&
+              !QFile::exists(attempt("runMoreInLine") + "/joined.txt"),
+          "allowed: a song split inside a line is held");
+    const QJsonObject restart = oneSong("runMoreRestart", "factory_continued_restart.jsonl", more);
+    const QJsonObject restartFacts = restart.value("continuation").toObject();
+    check(restart.value("state").toString() == "replied" && restartFacts.value("rule").toString() == "last_alone" &&
+              restartFacts.value("set_aside").toArray() == QJsonArray{1} && !restart.contains("joined") &&
+              read(attempt("runMoreRestart") + "/reply.txt") == "SONG \"Planted\"\nTEMPO 100\nSECTION A\nEND OF SONG\n" &&
+              read(attempt("runMoreRestart") + "/reply-1.txt") == "SONG \"Planted\"\nTEMPO 90\n",
+          "allowed: a second reply that starts the song again is used alone and never added to the first");
+    const QJsonObject again = oneSong("runMoreCutAgain", "factory_continued_cut_again.jsonl", more);
+    check(again.value("state").toString() == "held" && again.value("code").toString() == "factory.reply_truncated", "allowed: a last reply that is cut off is held");
 
     // MG-3668: one run folder, three cells: a model refusal (held, run goes on), a malformed stream (failed, run goes on)
     // and a hung call that starts a child of its own, ended at a 2 s wall limit with that child (uncertain, timeout).
