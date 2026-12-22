@@ -159,7 +159,8 @@ of different lengths are all in the score.
 - **FR-004**: The score reader MUST apply a written performed offset, so a read-back note starts at its performed onset.
 - **FR-005**: The microtiming item of the export report MUST stay listed (the notation still moves the note) and MUST say
   that the performed onsets are kept as offsets.
-- **FR-006**: The score MUST write the text "legato" at the start of each run of legato onsets in a part; legato MUST no
+- **FR-006**: The score MUST write the text "legato" at the start of each run of legato onsets in a part (a run: consecutive
+  onsets of the part's first voice whose marking is legato; a non-legato onset ends it); legato MUST no
   longer be listed as dropped or unsupported.
 - **FR-007**: `ws reimport DIR FILE` MUST accept a score file (`.musicxml`, `.xml`, any letter case; `.mxl` refused) and store it as the next version of the
   branch with the author `import` and the reason `import musicxml <file name>`, listing what the score did not carry.
