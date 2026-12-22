@@ -121,6 +121,18 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${testname} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endfunction()
+    # MG-2362: harmony.apply cadence rows (planned, ensemble, goal) and preview; ac01 runs ensembleCadence, ac02 previewAgainstGoal.
+    mg_test_program(mg_qt_tests mg2362_harmony_cadence_check qt/mg2362_harmony_cadence_check.cpp)
+    target_link_libraries(mg2362_harmony_cadence_check PRIVATE mg_mcp mg_core Qt6::Test Qt6::Core)
+    set_target_properties(mg2362_harmony_cadence_check PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg2362_harmony_cadence_check)
+    foreach(_mg2362 IN ITEMS "ac01;ensembleCadence" "ac02;previewAgainstGoal")
+        list(GET _mg2362 0 _mg2362_ac)
+        list(GET _mg2362 1 _mg2362_fn)
+        add_test(NAME backlog.r8_089.${_mg2362_ac} COMMAND mg_qt_tests mg2362_harmony_cadence_check ${_mg2362_fn})
+        set_tests_properties(backlog.r8_089.${_mg2362_ac} PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "Totals: [0-9]+ passed, 0 failed" ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-1300: keyring unavailable or locked -> storage error, recovery offers (offline, local model), no pasted canary in
     # any file after quitting; plaintext settings fallback plant found (mock keyring and model list only).
     mg_add_backlog_qtest(backlog.cap_0014.ac01_keyring_unavailable_no_canary key_custody_recovery_check qt/key_custody_recovery_check.cpp)
