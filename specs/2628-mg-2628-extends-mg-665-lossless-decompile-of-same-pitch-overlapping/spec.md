@@ -104,7 +104,9 @@ original; a planted lost note and a planted added note are each reported as a di
 - **FR-006**: The overlap check MUST prove the MIDI route: decompile with lanes, compile, export to MIDI, re-import,
   fold lanes by name and compare per-track note multisets with the original, and catch a planted lost or added note.
 - **FR-007**: The ctest `backlog.r8_355.ac02` MUST run the CLI on a planted pickup plan (project and MIDI input) and MUST
-  fail when the pickup reading is switched off.
+  fail on the output shape the passed MG-665 gives (a `GAP_` filler and no `PICKUP`). Because the CLI has no option to
+  switch the reading off (FR-008), the planted fault itself is run in the core check `mgl.r6_decompile_overlap_lossless`
+  with `readPickup` off, which must produce exactly that shape.
 - **FR-008**: No new diagnostic code, CLI option, exit code or MGL construct; no network or provider access; the change
   stays in the Qt-free core; output is deterministic (same input, same plan text).
 - **FR-009**: AC-3, AC-4 and AC-5 of the ledger row are covered by existing tests and are named, not rebuilt:
@@ -123,7 +125,8 @@ original; a planted lost note and a planted added note are each reported as a di
 
 - **SC-001**: The planted pickup plan decompiles to a plan with `PICKUP` and 0 filler sections, and recompiles with 0
   differing note events, meters or tempos, from both the project and the MIDI file.
-- **SC-002**: With the pickup reading switched off, `backlog.r8_355.ac02` fails (the planted fault is caught).
+- **SC-002**: With the pickup reading switched off (core check), the output has the `GAP_` shape that
+  `backlog.r8_355.ac02` rejects, so the planted fault is caught.
 - **SC-003**: The MIDI-route overlap comparison finds 0 differences on the overlap fixture and reports a difference for
   each of the two planted faults (one note lost, one note added).
 - **SC-004**: Every existing decompile test (`mgl.decompile`, `mgl.r6_decompile_overlap_lossless`,
