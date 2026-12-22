@@ -56,7 +56,7 @@ A composer names the note where their motif starts; the report searches that fig
 
 **Why this priority**: a composer's own reading of the motif matters more than the automatic one, but the automatic listing already works without it.
 
-**Independent Test**: a planted melody whose 5-note figure starts on the last eighth of bar 1 (a pickup) and returns from the last eighth of bar 3.
+**Independent Test**: a planted 4/4 melody whose 5-note figure starts on the last eighth of bar 1 (a pickup) with its other four notes in bar 2, and returns the same way from the last eighth of bar 3.
 
 **Acceptance Scenarios**:
 
@@ -96,8 +96,8 @@ Every listed occurrence (place or relative) carries its bar, its bar:beat positi
 ### Functional Requirements
 
 - **FR-001**: Every place and relative MUST carry its first and last bar (1-based, the bars of its first note start and last note end) and a bar range in the form accepted by the loop player (`render --loop-bars A-B`).
-- **FR-002**: For every motif the report MUST list relatives: other spans of the same part with the same number of notes that either (a) have the same rhythm (onset offsets and durations) and the same intervals but another first pitch, labelled `transposed` with the semitones, or (b) have the same pitches but another rhythm, labelled `rhythm_changed`. Relatives MUST NOT be counted as places and MUST NOT change which figures are motifs. At most 32 relatives are listed per motif, in order of start, with a truncation flag; ostinatos get no relatives. All comparisons use the part's melody line as motif discovery reads it.
-- **FR-003**: The person MAY name a start (the `track` parameter, `start` as "BAR:BEAT" and `start_notes` from 4 to 8); the report MUST then add a chosen motif read from the first note that starts exactly at that point, with its literal places and its relatives as in FR-001 and FR-002, even when it returns only once or not at all.
+- **FR-002**: For every motif the report MUST list relatives: other spans of the same part with the same number of notes that either (a) have the same rhythm (onset offsets and durations) and the same intervals but another first pitch, labelled `transposed` with the semitones, or (b) have the same pitches but another rhythm, labelled `rhythm_changed`. Relatives MUST NOT be counted as places and MUST NOT change which figures are motifs. No two occurrences share a note: literal places win over relatives, transposed over rhythm-changed, earlier over later. At most 32 relatives are listed per motif, in order of start, with a truncation flag; ostinatos get no relatives. All comparisons use the part's melody line as motif discovery reads it.
+- **FR-003**: The person MAY name a start (the `track` parameter, `start` as "BAR:BEAT" and `start_notes` from 4 to 8, 4 when absent); the report MUST then add a chosen motif read from the first note that starts exactly at that point, with its literal places and its relatives as in FR-001 and FR-002, even when it returns only once or not at all.
 - **FR-004**: A place whose first note does not start on a bar line, and one of whose later notes starts at or after the next bar line, MUST be labelled pickup with its downbeat bar (the bar that begins at that bar line); its bar range runs from the bar of its first note.
 - **FR-005**: A chosen start that hits no note start, a figure length out of range or longer than the notes left, or a part that is not a pitched part MUST be refused with an error that names the cause; no partial result is given.
 - **FR-006**: Every occurrence MUST carry its bar, its bar:beat position and the label of the section that holds its first note (none without sections); a relative MUST also say what differs (semitones, or the counts of changed onsets and changed lengths).
@@ -118,7 +118,7 @@ Every listed occurrence (place or relative) carries its bar, its bar:beat positi
 
 - **SC-001**: For each planted melody of the user stories, the listed places, relatives, labels, bar ranges and flags match the expected ones exactly.
 - **SC-002**: Each of the 5 planted wrong reports of FR-009 is rejected: 5 of 5.
-- **SC-003**: For the existing motif test songs, every existing field of the report is unchanged (the existing motif tests pass without edits to their expectations).
+- **SC-003**: For the existing motif test songs, every existing field of the report keeps its value: `backlog.cap_0234.ac01_untagged_motif_found_ostinato_not` and `cli.studio_melody_motifs_shared` pass without edits to their expectations.
 
 ## Assumptions
 

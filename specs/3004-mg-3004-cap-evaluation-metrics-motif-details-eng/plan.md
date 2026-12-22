@@ -15,7 +15,7 @@ Extend the motif report of `studio melody motifs` (MG-1648) with occurrence deta
 **Target Platform**: Windows x64 of record; Linux and macOS development
 **Project Type**: Qt-free core library plus CLI/studio command
 **Performance Goals**: relatives search O(n x places) per motif on one part's melody line; capped at 32 listed
-**Constraints**: offline; existing JSON fields byte-for-byte equal for songs without a chosen start; no metric/registry change
+**Constraints**: offline; every existing JSON key keeps its value (new keys are only added); no metric/registry change
 **Scale/Scope**: edits in 3 source files, 1 new test file, CMake registration, interface index regeneration
 
 ## Constitution Check
