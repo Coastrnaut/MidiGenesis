@@ -327,6 +327,7 @@ private slots:
         QCOMPARE(section->value(), 1);
         QVERIFY(panel.engineText().contains("context section 1"));
         // Generate: the stored candidate equals the library's regeneration with the same options.
+        panel.findChild<QSpinBox*>("variantCount")->setValue(1);
         QVERIFY2(panel.generate(), qPrintable(panel.statusText()));
         QVERIFY(waitIdle(panel));
         QCOMPARE(panel.rowCount(), 1);
