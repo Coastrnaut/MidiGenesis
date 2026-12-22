@@ -18,9 +18,9 @@ midi round trip @ song.mid [test-addition]. Test backlog.r8_148.ac01 [fails when
   "analysis.tensions", "analysis.swing" and "analysis.style".
 - Q: Does the round trip need song marks to be switched on? → A: Yes. Declarations travel only when song marks are requested,
   like chords and part roles; a plain export stays byte-identical and its re-import has no declarations.
-- Q: Which verdicts must match after the round trip? → A: The three MG-288 exception checks that rest on declarations
-  (tensions.planned_ninths, swing.declared_reads_straight, and the declared style of the power riff), computed on the
-  re-imported songs, must equal the verdicts on the original songs (all PASS).
+- Q: Which verdicts must match after the round trip? → A: The three MG-288 exception checks (tensions.planned_ninths and
+  swing.declared_reads_straight, which rest on declarations, and style.power_riff_parallels), computed on the re-imported
+  songs, must equal the verdicts on the original songs (all PASS); the declared style is compared as text.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -45,7 +45,8 @@ same value and the exception checks give the same verdict as before the round tr
    song declares the same tensions and its chord-tone duration share is the same as before (1.0 for the planned ninths).
 2. **Given** a song declaring swing 0.666667, **When** it goes through the round trip, **Then** the swing declaration is back and
    the swing-aware rhythm metrics equal the straight-eighths reference within the library tolerance.
-3. **Given** a song declaring style "electronic", **When** it goes through the round trip, **Then** the style is back.
+3. **Given** a song declaring style "electronic", **When** it goes through the round trip, **Then** the style is back with the
+   same text, and the MG-288 power-riff verdict (which takes the style as a parameter) is unchanged.
 4. **Given** a song with no declarations, **When** it goes through the round trip, **Then** no declaration appears.
 5. **Given** an export without song marks, **When** the file is imported, **Then** no declaration is written or read (marks stay
    opt-in, as for chords and roles).
@@ -64,12 +65,13 @@ same value and the exception checks give the same verdict as before the round tr
 - **FR-001**: An export with song marks MUST write each present declaration of the three kinds (tensions, swing, style) as one
   text event "mg:declare <name> <value>" in the first track at tick 0.
 - **FR-002**: An import MUST read each valid declaration mark back into the song's declarations with the same text value.
-- **FR-003**: Only the three named declarations are carried; any other mark name is ignored with a warning; a value over 64
-  characters or with control characters is ignored with a warning.
+- **FR-003**: Only the three named declarations are carried; any other mark name, an empty value, a value over 64 characters
+  or a value with control characters is left out with the import warning `import.declaration_text_ignored`; a repeated name
+  keeps the first value.
 - **FR-004**: Without song marks, and for songs without declarations, the exported bytes MUST be unchanged.
 - **FR-005**: CTest `backlog.r8_148.ac01` MUST show, for the library's declared-exception songs, the same declarations and the
-  same exception verdicts after the round trip, and MUST reject the MG-288 state (an export that drops the declarations, which
-  makes the planned-ninths and swing checks fail after the round trip).
+  same exception verdicts after the round trip, and MUST reject the MG-288 state: the same round trip with the declaration
+  marks removed from the file must make the planned-ninths and swing checks fail, and the test reports that as caught.
 
 ### Key Entities
 
@@ -81,7 +83,8 @@ same value and the exception checks give the same verdict as before the round tr
 ### Measurable Outcomes
 
 - **SC-001**: 3 of 3 declaration kinds come back with identical values.
-- **SC-002**: The 3 library exception checks that rest on declarations give the same verdict before and after the round trip.
+- **SC-002**: The 3 MG-288 exception checks (tensions.planned_ninths and swing.declared_reads_straight, which rest on
+  declarations, and style.power_riff_parallels) give the same verdict (PASS) before and after the round trip.
 - **SC-003**: 0 byte changes in exports without song marks or without declarations.
 - **SC-004**: The planted MG-288-state round trip is rejected (1 of 1).
 
