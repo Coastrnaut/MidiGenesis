@@ -79,7 +79,7 @@ std::string entryProblem(const Composition& c, std::size_t ti, double threshold)
 }
 
 using Key = std::tuple<Tick, Tick, int, int, int>;
-Key keyOf(const Note& n) { return {n.start, n.duration, n.pitch, n.velocity, n.channel}; }
+Key keyOf(const Note& n) { return {n.start, n.duration, n.pitch, n.velocity, static_cast<int>(n.id)}; }
 std::multiset<Key> keys(const Track& t) {
     std::multiset<Key> k;
     for (const auto& n : t.notes) k.insert(keyOf(n));
