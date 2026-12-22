@@ -73,7 +73,7 @@ writable path clears it.
 - **FR-004**: Recovery time MUST stay linear in the file size for journals the product writes, where "MGJ1 " appears only
   at record starts: each verified record is read once and skipped past. Only a candidate "MGJ1 " text costs extra (its
   header line is read, and a hash is computed only when its body ends at a line break or the end of the file), so the
-  extra work is bounded by the number of such candidates times the line length (lead analyze, 2026-12-22).
+  extra work is bounded by the number of such candidates times the line length (analyze, 2026-12-22).
 - **FR-005**: The classic autosave timer MUST act on a failed autosave: one non-blocking status message per failure streak,
   and an autosave status label naming the failure until the next good autosave clears it (with the failure message, if it
   is still on the status bar). A failure streak starts at the first failed autosave after the window opened or after a

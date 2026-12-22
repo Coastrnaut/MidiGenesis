@@ -22,7 +22,7 @@ Ownership: `[x]` means the reviewer judged the requirement text meets the criter
 - [x] CHK005 - Is "failure streak" defined (when it starts and ends)? [Clarity, Spec §US2]
   - Review: Not met at first: no section said when a streak starts. Fixed: FR-005 defines start (first failure after the window opens or after a good autosave), end (next good autosave) and that skipped autosaves do neither.
 - [x] CHK006 - Is "linear in the file size" stated with the condition under which it holds? [Clarity, Spec §FR-004]
-  - Review: Met: FR-004 names the condition (journals the product writes) and the bound (each byte a fixed number of times, hashing only at record boundaries).
+  - Review: Met (re-checked after the analyze fix): FR-004 names the condition (journals the product writes, "MGJ1 " only at record starts) and the bound (each verified record read once; extra work only per candidate "MGJ1 " text, a hash only when its body ends at a line break or the end of the file).
 
 ## Edge Cases
 
