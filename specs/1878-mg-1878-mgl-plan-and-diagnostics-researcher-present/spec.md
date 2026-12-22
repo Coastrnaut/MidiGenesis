@@ -7,6 +7,18 @@
 simultaneous constraints. Test backlog.cap_0352.ac01_show_brief_adherence_constraint_load [fail: Constraint count
 ignored in the report.]"
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead decision.
+
+- Q: When a report has both a brief part and a song-versus-plan part, which one gives the load? → A: The brief part only.
+- Q: Is the rate per load counted over fields or over songs? → A: Over fields (passed / given), plus the number of songs
+  whose given fields all passed.
+- Q: How is an input recognised as an adherence instrument report? → A: Its schema is
+  `midigenesis.adherence_instrument/1`; anything else is skipped and listed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Adherence per number of simultaneous constraints (Priority: P1)
@@ -45,10 +57,11 @@ report has one row per load with the right counts.
 
 - **FR-001**: The report MUST count each song's constraint load as the number of given fields of its brief part
   (plan versus brief), or of its song-versus-plan part when it has no brief part.
-- **FR-002**: The report MUST give one row per load, ascending, with: load, songs, given, passed and rate (passed /
-  given, rounded to 6 decimals; unknown when given is 0).
+- **FR-002**: The report MUST give one row per load, ascending, with: load, songs, given, passed, songs whose given
+  fields all passed, and rate (passed / given, rounded to 6 decimals; unknown when given is 0).
 - **FR-003**: The report MUST give totals (songs, given, passed, rate) and list the part each song was read from.
-- **FR-004**: The report MUST skip inputs that are not adherence instrument reports, listing their positions.
+- **FR-004**: The report MUST skip inputs that are not adherence instrument reports (schema other than
+  `midigenesis.adherence_instrument/1`), listing their positions.
 - **FR-005**: The report MUST carry a note that the rate is descriptive: no claim that fewer constraints make better
   songs and no verdict changes.
 - **FR-006**: The report reads only; it changes no verdict, writes nothing and contacts nothing.
@@ -57,7 +70,7 @@ report has one row per load with the right counts.
 
 ### Key Entities
 
-- **Load row**: load, songs, given, passed, rate.
+- **Load row**: load, songs, given, passed, songs all passed, rate.
 - **Load report**: schema, rows, totals, per-song part and load, skipped positions, note.
 
 ## Success Criteria *(mandatory)*
