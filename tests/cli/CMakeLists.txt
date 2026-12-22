@@ -107,6 +107,11 @@ add_test(NAME cli.batch_clean COMMAND ${CMAKE_COMMAND} -E rm -rf "${MG_CLI_OUT}/
 set_tests_properties(cli.batch_clean PROPERTIES FIXTURES_SETUP cli_batch_dir)
 add_test(NAME cli.batch COMMAND midigenesis batch "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/cli_batch.json" --dir "${MG_CLI_OUT}/batch")
 set_tests_properties(cli.batch PROPERTIES FIXTURES_REQUIRED cli_batch_dir)
+# MG-2973: batch items with "av": true also write the MG-131 audiovisual package; other bundles unchanged; a refused
+# package fails its item (cmake -P on midigenesis batch; judged by exit code).
+add_test(NAME cli.mg2973_batch_av COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2973_batch_av"
+         -P "${PROJECT_SOURCE_DIR}/tests/cli/mg2973_batch_av.cmake")
+set_tests_properties(cli.mg2973_batch_av PROPERTIES TIMEOUT 600)
 # cli.bad_preset and cli.missing_file: exact exit codes, tests/r6/end_user_paths/end_user_paths.cmake (MG-835).
 set_tests_properties(cli.validate_generated cli.analyze cli.render cli.export PROPERTIES FIXTURES_REQUIRED cli_song)
 set_tests_properties(cli.export PROPERTIES FIXTURES_SETUP cli_bundle)
@@ -926,6 +931,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_migration_note"
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_paths/migration_note.cmake")
     set_tests_properties(cli.r6_compose_empty_folder cli.r6_migration_note PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
+# MG-2974 (additions to MG-332): the offline chain create..command with --json on the real midigenesis_ws, main
+# unchanged until the explicit merge apply, two planted misuses (exit 2, exit 7); judged by exit code.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.ws.mg2974_offline_chain
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2974_offline_chain"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_mg2974_offline_chain.cmake")
+    set_tests_properties(cli.ws.mg2974_offline_chain PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # MG-3700: compose on a song with a locked bar refuses with ws.service.locked naming the lock and the change, writes

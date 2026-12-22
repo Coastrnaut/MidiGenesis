@@ -751,6 +751,7 @@ cli.mg3329.read_back_json	same test, same sources, runs in test-release	yes
 cli.mg3329.read_back_needs_prompt	same test, same sources, runs in test-release	yes
 cli.mg3329.read_back_text	same test, same sources, runs in test-release	yes
 cli.mg3329.read_back_writes_nothing	same test, same sources, runs in test-release	yes
+cli.mg2973_batch_av	same test, same sources, runs in test-release	yes
 cli.mgl_arrange_energy_project	same test, same sources, runs in test-release	yes
 cli.mgl_compile_a	same test, same sources, runs in test-release	yes
 cli.mgl_compile_b	same test, same sources, runs in test-release	yes

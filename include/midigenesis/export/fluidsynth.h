@@ -58,6 +58,9 @@ inline constexpr std::uint64_t kMaxSoundFontBytes = 1ull << 30;  // 1 GiB
 // Checks existence, regular file, size 12..maxBytes and the RIFF "sfbk" header, then fingerprints the file.
 // Errors: soundfont.missing, soundfont.invalid.
 Result<SoundFontInfo> inspectSoundFont(const std::string& path, std::uint64_t maxBytes = kMaxSoundFontBytes);
+// MG-3483: the SoundFont file's format version "<major>.<minor, two digits>" from the ifil field of its INFO list (read
+// from the first 4096 bytes only), or "unknown" when the file cannot be read or has no such field. Never fails.
+std::string soundFontFileVersion(const std::string& path);
 // The approved manifest entry whose sha256 equals `sha256` (case-insensitive), or nullptr.
 const SoundFontEntry* findApproval(const std::vector<SoundFontEntry>& manifest, const std::string& sha256);
 // Loads the SoundFont into a throw-away synth (used before selecting the backend). Error: soundfont.load_failed.
@@ -79,7 +82,9 @@ public:
     // soundfont.load_failed, audio.bad_rate, audio.too_long.
     Result<audio::Buffer> render(const Composition& c, const audio::RenderOptions& opt) const override;
     std::string version() const;
-    // MG-3522: the SoundFont's file name (no folder), its SHA-256 and the configured licence text.
+    std::string rendererVersion() const override { return version(); }  // MG-3483
+    // MG-3522: the SoundFont's file name (no folder), its SHA-256 and the configured licence text; MG-3483: and the
+    // file's format version (soundFontFileVersion).
     std::optional<SoundFontUse> soundFont() const override;
     const FluidSynthConfig& config() const { return cfg_; }
 

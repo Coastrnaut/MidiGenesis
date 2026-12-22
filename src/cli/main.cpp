@@ -1421,7 +1421,17 @@ int cmdBatch(const Args& a) {
         r.guardPadBass = it["guardPadBass"].asBool(true);  // MG-1544: on for a new song; false in the item turns it off
         auto c = gen::composeSong(r);
         if (!c) { ++failures; std::cerr << "item '" << r.title << "' failed: " << c.error().message << "\n"; continue; }
-        if (exportOne(c.value(), &r, a.get("dir"), exporter::safeFileName(r.title), withoutAudio) != 0) ++failures; else ++done;
+        if (exportOne(c.value(), &r, a.get("dir"), exporter::safeFileName(r.title), withoutAudio) != 0) { ++failures; continue; }
+        // MG-2973: `"av": true` (only the JSON value true) also writes the MG-131 audiovisual package next to the bundle.
+        if (it["av"].isBool() && it["av"].asBool()) {
+            auto av = exporter::exportAudiovisual(c.value(), a.get("dir"), exporter::safeFileName(r.title) + "_av");
+            if (!av) {
+                std::cerr << "item '" << r.title << "' av package failed: [" << av.error().code << "] " << av.error().message << "\n";
+                ++failures;
+                continue;
+            }
+        }
+        ++done;
     }
     std::cout << "batch done=" << done << " failed=" << failures << "\n";
     return failures ? 6 : 0;

@@ -26,7 +26,9 @@ struct ScheduledEvent { std::size_t sample; bool noteOn; int channel; int pitch;
 std::vector<ScheduledEvent> schedule(const Composition& c, int sampleRate);
 // MG-3522: the SoundFont a backend plays, for the record beside a sound file (soundfont_record.h). name is the file name only;
 // licence is the text recorded when the SoundFont was approved (MG-294), empty when not known.
-struct SoundFontUse { std::string name, sha256, licence; };
+// MG-3483: `version` is the SoundFont file's format version ("2.01", from its ifil field) or "unknown"; it goes into the
+// bundle manifest's renderer entry only (the MG-3522 record does not carry it).
+struct SoundFontUse { std::string name, sha256, licence; std::string version = "unknown"; };
 class SynthBackend {
 public:
     virtual ~SynthBackend() = default;
@@ -37,6 +39,8 @@ public:
     virtual Result<audio::Buffer> render(const Composition& c, const audio::RenderOptions& opt) const = 0;
     // MG-3522: the SoundFont this backend plays; none (the oscillator) means no record is written and no output changes.
     virtual std::optional<SoundFontUse> soundFont() const { return std::nullopt; }
+    // MG-3483: the renderer's own version text (FluidSynth: its version string); "unknown" when the backend has none.
+    virtual std::string rendererVersion() const { return "unknown"; }
 };
 class OscillatorBackend : public SynthBackend {
 public:
@@ -274,6 +278,9 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
                              const RecordedPlan* recorded = nullptr);
 // MG-2609: every file that the bundle's manifest.json in `folder` lists has the recorded hash. OK as well when there is no
 // manifest.json, or one of another kind. Code bundle.changed, with "<file>: <reason>" in the message.
+// MG-3483: when the manifest lists preview.wav.soundfont.json (a preview made with a SoundFont), its audio.renderer entry
+// must hold name, version, soundfont.name, soundfont.sha256 and soundfont.version, and the renderer name, SoundFont name
+// and SHA-256 must equal the record's (contract specs/3483-mg-3483-bundle-renderer-identity/contracts).
 Status checkBundleFiles(const std::string& folder);
 struct ReproCheck { bool deterministic = false; bool identical = false; std::string reason; std::vector<std::string> missingAssets; };
 ReproCheck reproduce(const Json& manifest, const std::string& expectedMidiSha256);
