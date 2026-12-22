@@ -1,0 +1,6 @@
+MGL 1
+KEY C_MAJOR
+TEMPO 100
+SECTION A 3 BARS
+HARMONY main { C | F | G }
+TRACK MELODY { ENGINE expect_leap_compensation; ROLE LEAD; REGISTER C4..C6 }
