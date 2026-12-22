@@ -36,7 +36,7 @@
 
 - [x] CHK013 - Are keyboard reach (choose section, move in the list, open a row) and accessible names required? [Coverage, Spec §Scenario 2] (met: FR-008 and Scenario 2)
 - [x] CHK014 - Are archived drafts and drafts without a fork point covered? [Coverage, Spec §Edge Cases] (met: Edge Cases: archived and no fork point)
-- [x] CHK015 - Is each song kind stated (song workspace; classic .mgproj) with what happens for each? [Coverage, Spec §Edge Cases] (met: Edge Cases: song workspace lists; classic .mgproj message)
+- [x] CHK015 - Is each song kind stated (song workspace; classic .mgproj) with what happens for each? [Coverage, Spec §Edge Cases] (met: Edge Cases: song workspace lists; classic .mgproj unchanged, no panel, matching compare_dock.cpp:68-73)
 
 ## Dependencies and Assumptions
 

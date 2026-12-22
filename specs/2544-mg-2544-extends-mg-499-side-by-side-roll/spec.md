@@ -47,7 +47,7 @@ A musician made three versions of the chorus bass (bars 9-12) and two of the ver
 - A version that changes nothing (no note differs): not listed.
 - A section that was renamed or moved after the versions were made: the list uses the bars of the section in the version's own base song.
 - Archived or deleted version lines: not listed.
-- A classic `.mgproj` song (no song workspace): the panel says stored versions need a song folder, as the side-by-side panel already requires a workspace.
+- A classic `.mgproj` song (no song workspace): unchanged. The side-by-side panel is only built from a song folder's services (the Compare dock), so a classic song has no panel and no list, as today.
 - A draft line with no fork point recorded: not listed.
 - Nothing is edited: listing and showing read only. Promotion of a listed version follows FR-007.
 
