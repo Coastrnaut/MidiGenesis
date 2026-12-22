@@ -60,4 +60,4 @@ MVP = US1 (ac01). Then US2 (the product fix), then US3.
 
 ## Phase 7: Convergence
 
-- [ ] T020 In case ac01, lift the page limit and call retry() on the same open song before the writer-queue part; assert Saved once (versions + 1), paid work available again and the header Saved naming the new head, in tests/workspace_qt/mg2459_disk_failure.cpp, per US1/AC2 (partial)
+- [X] T020 In case ac01, lift the page limit and call retry() on the same open song before the writer-queue part; assert Saved once (versions + 1), paid work available again and the header Saved naming the new head, in tests/workspace_qt/mg2459_disk_failure.cpp, per US1/AC2 (partial)

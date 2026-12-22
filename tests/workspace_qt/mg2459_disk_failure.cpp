@@ -3,7 +3,7 @@
 // ac01: after a disk-full save failure the header names the last committed version as safe (never "Saved"), paid work
 //       pauses and the stored song is unchanged; a second lock attempt on the same project folder is refused; three
 //       writer-queue saves with a failing first COMMIT run one at a time in order and the head moves only to versions
-//       of the saves that succeeded; once space is back one retry stores the change once and an export loads back.
+//       of the saves that succeeded (after one retry stored the change once); an export loads back.
 // ac02: the recovery copy written while saving fails holds the unsaved notes themselves; for six fault kinds whose
 //       store messages carry a path, the fault texts, the header (text, tooltip, spoken name, drafts) and the autosave
 //       badge show no path.
@@ -198,6 +198,19 @@ int caseAc01(const QString& root) {
     CHECK(!containsRawPath(second.value().diagnosis.message));
     CHECK(first.value().lock->held());
 
+    // Space is back: one retry on the same open song stores the change once.
+    CHECK_OK(s.store->limitPagesForTest(1073741823));
+    (void)s.autosave->retry();
+    CHECK(s.tracker.view().state == SaveState::Saved);
+    CHECK(s.tracker.criticalPersistenceAvailable());  // paid work may run again
+    const auto saved = header(s);
+    CHECK(saved.save == mg::shell::HeaderSave::Saved && saved.savedRevision);
+    s.close();
+    const Stored retried = stored(db);
+    CHECK(retried.versions == before.versions + 1);
+    CHECK(*saved.savedRevision == retried.sequence && retried.sequence > before.sequence);
+    CHECK(retried.music == canon(edited) && retried.problems == 0);
+
     // Writer queue on the same file: three saves, the first COMMIT fails; one at a time, in order.
     {
         SqliteWorkspaceStore* raw = nullptr;
@@ -255,28 +268,11 @@ int caseAc01(const QString& root) {
         CHECK(results[1].ok() && results[2].ok());
         const Stored afterQueue = stored(db);
         CHECK(afterQueue.head == results[2].value());  // only a successful save's version is the head
-        CHECK(afterQueue.versions == before.versions + 2);
+        CHECK(afterQueue.versions == retried.versions + 2);
         CHECK(afterQueue.music == canon(score(102, 32)));
         CHECK(afterQueue.problems == 0);
     }
 
-    // Space is back: the open song's retry is now stale (the queue moved the head), so the person's edit is refused
-    // without a write; the document is re-attached and the edit saved once.
-    CHECK_OK(s.store->limitPagesForTest(1073741823));
-    s.close();
-    const Stored mid = stored(db);
-    Song again;
-    CHECK(again.open(db));
-    (void)again.autosave->completed(edited, "big edit", 0);
-    CHECK(again.tracker.view().state == SaveState::Saved);
-    CHECK(again.tracker.criticalPersistenceAvailable());
-    const auto saved = header(again);
-    CHECK(saved.save == mg::shell::HeaderSave::Saved && saved.savedRevision);
-    again.close();
-    const Stored after = stored(db);
-    CHECK(after.versions == mid.versions + 1);
-    CHECK(*saved.savedRevision == after.sequence);
-    CHECK(after.music == canon(edited) && after.problems == 0);
     // Export once writable: the stored song as a project file in another folder.
     QDir().mkpath(root + "/export");
     const std::string out = (root + "/export/song.mgproj").toStdString();
@@ -293,11 +289,11 @@ int caseAc01(const QString& root) {
     }
     auto loaded = mg::loadProject(out);
     CHECK_OK(loaded);
-    CHECK(canon(loaded.value()) == canon(edited));
+    CHECK(canon(loaded.value()) == canon(score(102, 32)));  // the stored head after the queued saves
     CHECK_OK(first.value().lock->release());
     std::printf("mg2459_disk_failure ac01: OK disk full kept revision %llu safe (header save_failed, retry offered, paid work "
-                "paused, stored song unchanged); second lock refused; writer queue ran 3 saves one at a time in order "
-                "(first failed, head moved only to successful versions); retry stored once; export loads back\n",
+                "paused, stored song unchanged); second lock refused; one retry stored the change once; writer queue ran 3 saves one at a time in order "
+                "(first failed, head moved only to successful versions); export loads back\n",
                 static_cast<unsigned long long>(before.sequence));
     return 0;
 }
