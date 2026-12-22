@@ -22,6 +22,20 @@ on the caller's clock; the audition keeps playing unchanged. A save that is not 
 saving) reports no confirmed time. Song kinds: workspace songs (the autosaved kind); a classic `.mgproj` has no save
 status and is not covered.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: When a later edit is still pending after a confirmed save, does the status keep the confirmed time? → A: Yes: the
+  confirmed time names the last confirmed save even while the state is pending again; it is replaced only by the next
+  confirmed save.
+- Q: Which edit time starts the delay when edits keep coming during a slow store? → A: The completion time of the
+  oldest edit in the stored batch; edits completed after the store started belong to the next save.
+- Q: What does "during audition" require of the test? → A: The audition (song or candidate playback) is playing for the
+  whole sequence; the same check also runs once with nothing playing and gives the same times.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Saves made during an audition report their confirmed time (Priority: P1)
@@ -84,6 +98,7 @@ confirmed save (or none) and never a new one.
 - **FR-004**: A save confirmed by the lost-acknowledgement read-back MUST report the read-back time and mark its
   source.
 - **FR-005**: Without a clock the save status MUST behave exactly as before (no time fields).
+- **FR-007**: The confirmed time MUST stay until the next confirmed save, also while newer edits are pending.
 - **FR-006**: The report MUST be in memory only and MUST NOT change the stored song or the badge text.
 
 ### Key Entities
