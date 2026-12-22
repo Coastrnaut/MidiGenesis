@@ -8,6 +8,17 @@
 
 **Input**: User description: "MG-2969: Rule-8 additions to the passed MG-064 prompt compiler: an explicit key in a prompt is kept, conflicts are flagged and the key is announced. AC-1: the widened key grammar and first-key-wins are asserted by a test; `midigenesis generate --prompt ... --project` stores the used key announcement as project metadata promptKey, asserted. AC-2: CLI generate with a prompt is byte-identical across runs and with or without --project, and announces how key, tempo and preset were read. AC-3: tempo words (for example andante) are read and the tempo announcement is stored as promptTempo in the project, asserted. Gap: generate computes the prompt conflicts but never prints them; each conflict becomes one `conflict: <text>` line and is stored as promptConflicts in the project. Offline, no provider. Predecessor MG-064 (pass)."
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: answers are documented reversible defaults chosen under the owner's standing instruction, not owner approvals.
+
+- Q: Are the prompt's conflict lines still printed when `--key` or `--tempo` overrides the prompt? → A: Yes; a conflict describes the prompt, so it is printed with the same text next to the existing override line (FR-002).
+- Q: Do the conflict lines go to standard output or standard error? → A: Standard output, with the other prompt announcement lines, so a person and a script read them in one place (FR-002).
+- Q: Do other surfaces (studio, MCP, GUI) get conflict lines in this feature? → A: No; only `midigenesis generate`, the surface named in the acceptance; other surfaces keep their bytes (FR-006).
+- Q: How is `promptConflicts` written when there are several conflicts? → A: The printed lines without a trailing line feed, joined with one line feed, in printed order (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A conflicting prompt is flagged, not resolved silently (Priority: P1)
@@ -66,7 +77,7 @@ A musician runs the same prompted generate twice, once with and once without `--
 ### Functional Requirements
 
 - **FR-001**: The explicit key a prompt states MUST be kept; when several keys are stated the first one MUST be used (first-key-wins, MG-064 behaviour, unchanged).
-- **FR-002**: `midigenesis generate --prompt` MUST print one line `conflict: <text>` for each conflict the prompt compiler records, in the compiler's order, after the prompt preset line and before the `wrote` line. No line is printed when there is no conflict.
+- **FR-002**: `midigenesis generate --prompt` MUST print to standard output one line `conflict: <text>` for each conflict the prompt compiler records, in the compiler's order, after the prompt preset line and before the `wrote` line, also when `--key` or `--tempo` overrides the prompt. No line is printed when there is no conflict. Only `midigenesis generate` changes; studio, MCP and GUI surfaces keep their bytes.
 - **FR-003**: With `--project`, the project's metadata MUST hold `promptKey` and `promptTempo` equal to the printed key and tempo lines (existing behaviour, now asserted) and, when at least one conflict exists, `promptConflicts` holding the printed conflict lines joined with a line feed.
 - **FR-004**: The MIDI bytes MUST be the same with or without `--project` and across repeated runs with the same arguments; printing and storing conflicts MUST NOT change any note, tempo or key of the song.
 - **FR-005**: Tempo words (for example "andante", read as moderate) MUST be announced in the tempo line and stored in `promptTempo`.
