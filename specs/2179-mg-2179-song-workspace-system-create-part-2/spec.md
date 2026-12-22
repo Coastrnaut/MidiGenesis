@@ -105,7 +105,8 @@ fails the test.
 - **FR-004**: Anything a route adds after creation (drafts, an imported chart, a plan) MUST be a later version, a draft
   or a checkpoint, never part of the first version.
 - **FR-005**: An initial-workspace summary MUST be defined (title, branch names and kinds, first version's content
-  references, plan state, author and reason, kinds of recorded events) and used to compare routes; ids and times are excluded.
+  references, plan state, author and reason, kinds of recorded events) and used to compare routes; ids, times, drafts, checkpoints and later versions are excluded, and the route named by the
+  new-song mark is reported but not compared.
 - **FR-006**: The comparison MUST name the route that differs and the field that differs (for example an extra track).
 - **FR-007**: Existing refusals (occupied folder, a song already open, unwritable folder) MUST keep their messages and
   MUST leave nothing created.
@@ -130,10 +131,10 @@ fails the test.
 - **SC-002**: A planted extra default track in any one route's first version is detected and named (3 of 3 routes).
 - **SC-003**: An empty title gives "Untitled song" in all 3 routes.
 - **SC-004**: A planted route that bypasses the shared step is detected by its missing new-song mark (1 of 1).
-- **SC-006**: `studio song create --input` with a file that has no title gives "Untitled song" (was "studio"), and the
-  command reference says so.
 - **SC-005**: The existing new-song tests (wizard, simple mode, pad/bass guard on new songs) still pass with no change to
   their expectations.
+- **SC-006**: `studio song create --input` with a file that has no title gives "Untitled song" (was "studio"), and the
+  command reference says so.
 
 ## Assumptions
 
