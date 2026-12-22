@@ -74,7 +74,7 @@ A maintainer runs the catalogue audit. Every parameter whose engine ignores the 
 
 **Why this priority**: It closes the cause, not one case.
 
-**Independent Test**: `mgl.integer_param_fraction` (audit case) over the built-in catalogue.
+**Independent Test**: `mgl.integer_param_fraction_audit` over the built-in catalogue.
 
 **Acceptance Scenarios**:
 

@@ -10,23 +10,27 @@
 
 ## Compatibility
 
-- [ ] CHK001 Is it stated that old plans and the version corpus keep their outcomes and song hashes? [Completeness, Spec §FR-006]
-- [ ] CHK002 Is the rule for marking newly found parameters defined so that no valid plan starts to fail? [Consistency, Spec §FR-004]
+- [x] CHK001 Is it stated that old plans and the version corpus keep their outcomes and song hashes? [Completeness, Spec §FR-006]
+- [x] CHK002 Is the rule for marking newly found parameters defined so that no valid plan starts to fail? [Consistency, Spec §FR-004]
 
 ## No silent truncation
 
-- [ ] CHK003 Are all five paths named, each with its refusal code? [Completeness, Spec §FR-001]
-- [ ] CHK004 Is the behaviour for rounded-down parameters defined as a message, not silence? [Clarity, Spec §FR-002]
-- [ ] CHK005 Is the content of each refusal (parameter, value, nearest whole numbers in range) specified? [Clarity, Spec §FR-005]
+- [x] CHK003 Are all five paths named, each with its refusal code? [Completeness, Spec §FR-001]
+- [x] CHK004 Is the behaviour for rounded-down parameters defined as a message, not silence? [Clarity, Spec §FR-002]
+- [x] CHK005 Is the content of each refusal (parameter, value, nearest whole numbers in range) specified? [Clarity, Spec §FR-005]
 
 ## Audit
 
-- [ ] CHK006 Is a "suspect" defined in measurable terms (probe values, identical output on all probes)? [Measurability, Spec §Clarifications]
-- [ ] CHK007 Are the allow-list's location, format and review rule specified? [Completeness, Spec §FR-007]
-- [ ] CHK008 Is the audit's time bound stated? [Non-Functional, Spec §FR-007]
-- [ ] CHK009 Are narrow ranges and opt-in parameters addressed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK010 Is a planted engine fault required, so the audit is shown to catch rounding? [Coverage, Spec §User Story 2]
+- [x] CHK006 Is a "suspect" defined in measurable terms (probe values, identical output on all probes)? [Measurability, Spec §Clarifications]
+- [x] CHK007 Are the allow-list's location, format and review rule specified? [Completeness, Spec §FR-007]
+- [x] CHK008 Is the audit's time bound stated? [Non-Functional, Spec §FR-007]
+- [x] CHK009 Are narrow ranges and opt-in parameters addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK010 Is a planted engine fault required, so the audit is shown to catch rounding? [Coverage, Spec §User Story 2]
 
 ## Traceability
 
-- [ ] CHK011 Does each story name its test and give Given/When/Then scenarios? [Traceability, Spec §User Scenarios]
+- [x] CHK011 Does each story name its test and give Given/When/Then scenarios? [Traceability, Spec §User Scenarios]
+
+## Notes
+
+- Reviewed 2026-12-22: CHK011 failed at first (story 2 named the paths test); the spec now names mgl.integer_param_fraction_audit. All 11 met.
