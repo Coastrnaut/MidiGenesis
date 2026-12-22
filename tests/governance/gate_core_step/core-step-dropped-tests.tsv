@@ -1352,6 +1352,7 @@ oracle.theory_parity	same test, same sources, runs in test-release	yes
 oracle.validity_statistics	same test, same sources, runs in test-release	yes
 oracle.visual_feed_alignment	same test, same sources, runs in test-release	yes
 oracle.visual_fixture	same test, same sources, runs in test-release	yes
+orchestration.register_blend	same test, same sources, runs in test-release	yes
 orchestration.role_change_report	same test, same sources, runs in test-release	yes
 orchestration.role_commitments	same test, same sources, runs in test-release	yes
 orchestration.role_output_budget	same test, same sources, runs in test-release	yes

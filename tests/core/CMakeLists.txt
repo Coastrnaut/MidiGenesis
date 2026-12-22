@@ -52,6 +52,12 @@ target_link_libraries(role_change_report_check PRIVATE mg_core)
 mg_apply_flags(role_change_report_check)
 add_test(NAME orchestration.role_change_report COMMAND mg_core_tests role_change_report_check)
 set_tests_properties(orchestration.role_change_report PROPERTIES PASS_REGULAR_EXPRESSION "role_change_report_check: OK" TIMEOUT 120)
+# MG-2396: intentional same-register blend in the register diagnosis (extends MG-246; oracle plus three planted diagnoses).
+mg_test_program(mg_core_tests register_blend_check core_standalone/register_blend_check.cpp)
+target_link_libraries(register_blend_check PRIVATE mg_core)
+mg_apply_flags(register_blend_check)
+add_test(NAME orchestration.register_blend COMMAND mg_core_tests register_blend_check)
+set_tests_properties(orchestration.register_blend PROPERTIES PASS_REGULAR_EXPRESSION "register_blend_check: OK" TIMEOUT 120)
 # MG-619: Qt-free MGL plan lint (rule fixtures, pilot P0/P1a classes, clean lab plans, corpus baseline; every preset).
 mg_test_program(mg_core_tests mgl_lint_check core_standalone/mgl_lint_check.cpp)
 target_link_libraries(mgl_lint_check PRIVATE mg_core)
