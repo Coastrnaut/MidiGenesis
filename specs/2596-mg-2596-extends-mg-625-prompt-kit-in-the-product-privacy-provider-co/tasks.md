@@ -4,16 +4,16 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `effortAccepted` to AuditRecord ("" | "honoured" | "ignored" | "unknown"; JSON `effort_accepted`, written only when non-empty), append "effort_accepted" to kAuditRecordOptionalFields and declare `reasoningVerdict` in include/midigenesis/ai/audit.h
+- [X] T001 Add `effortAccepted` to AuditRecord ("" | "honoured" | "ignored" | "unknown"; JSON `effort_accepted`, written only when non-empty), append "effort_accepted" to kAuditRecordOptionalFields and declare `reasoningVerdict` in include/midigenesis/ai/audit.h
 
 ## Phase 2: User Story 1 - verdict in the call record (P1)
 
 **Independent test**: planted local calls carry the expected verdict; other calls carry none.
 
-- [ ] T002 [US1] Implement `reasoningVerdict` (research.md rules) in src/ai/consent/audit.cpp
-- [ ] T003 [US1] Set `rec.effortAccepted` in RecordingProvider only when providerKind is local-compatible, the record is not mock and effortSent is non-empty, in src/ai/consent/audit.cpp
-- [ ] T004 [US1] Write `effort_accepted` only when non-empty and read it back (absent = ""), in src/ai/consent/audit.cpp
-- [ ] T005 [US1] Add `effort_accepted` to the kAuditRecordOptionalFields row and its description in docs/guides/privacy-security.md ("Recorded fields")
+- [X] T002 [US1] Implement `reasoningVerdict` (research.md rules) in src/ai/consent/audit.cpp
+- [X] T003 [US1] Set `rec.effortAccepted` in RecordingProvider only when providerKind is local-compatible, the record is not mock and effortSent is non-empty, in src/ai/consent/audit.cpp
+- [X] T004 [US1] Write `effort_accepted` only when non-empty and read it back (absent = ""), in src/ai/consent/audit.cpp
+- [X] T005 [US1] Add `effort_accepted` to the kAuditRecordOptionalFields row and its description in docs/guides/privacy-security.md ("Recorded fields")
 
 ## Phase 3: Tests and registration
 
