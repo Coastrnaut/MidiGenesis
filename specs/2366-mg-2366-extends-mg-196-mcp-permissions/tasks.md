@@ -42,7 +42,7 @@ description: "Task list for MG-2366"
 
 - [X] T010 Register `resource_grant_check` (mg_core_tests, links mg_mcp) and `backlog.r8_093.ac01` with PASS_REGULAR_EXPRESSION "resource_grant_check: OK" in tests/mcp/CMakeLists.txt; add the honesty entry in tests/r6/end_user_paths/honesty-reasons.json and the core-step-dropped row if the core filter drops it
 - [X] T011 Build `mg_core_tests midigenesis_mcp` and run `^(backlog\.r8_093\.ac01|mcp\.)` plus `^governance\.(interface_index|r6_test_honesty)$`; confirm 0 golden files changed
-- [ ] T012 Delete RESUME.md in the last commit of MG-2366
+- [X] T012 Delete RESUME.md in the last commit of MG-2366
 
 ## Dependencies
 
