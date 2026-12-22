@@ -135,7 +135,7 @@ Result<Composition> generateLikeCli(const std::string& prompt, std::uint64_t see
     // requestFrom), in the same order: plan from the prompt (no model), preset override, tempo override, seed.
     // MG-2603: requestFrom reads the prompt's tempo words before the plan, so this does too.
     auto pc = ai::compilePrompt(prompt);
-    ai::applyTempoWords(pc, prompt, route);  // MG-1405: the generate route unless the request says "earlier"
+    ai::applyTempoWords(pc, prompt, route);  // MG-1405: Ranges for a stamped (new) request, PresetBand when missing
     auto plan = ai::planFromConstraints(pc, seed);
     if (!plan) return plan.error();
     gen::ComposeRequest r = ai::requestFromPlan(plan.value(), seed);
@@ -223,9 +223,9 @@ Result<ArmOutput> runArm(const ArmRequest& q) {
         return usage<ArmOutput>("arm", "unknown arm '" + q.arm + "' (A0, A1, A2, A3, P-text, P-hint)");
     if (q.budget < 1 || q.budget > 10000) return usage<ArmOutput>("budget", "--budget must be 1..10000");
     if (q.prompt.empty()) return usage<ArmOutput>("prompt", "--prompt must not be empty");
-    if (q.tempoWords && *q.tempoWords != "earlier")  // MG-1405
-        return usage<ArmOutput>("tempo_words", "tempo_words must be \"earlier\" or absent, not '" + *q.tempoWords + "'");
-    const ai::TempoWordRoute route = q.tempoWords ? ai::TempoWordRoute::PresetBand : ai::TempoWordRoute::Ranges;
+    if (q.tempoWords && *q.tempoWords != "ranges")  // MG-1405
+        return usage<ArmOutput>("tempo_words", "tempo_words must be \"ranges\" or absent, not '" + *q.tempoWords + "'");
+    const ai::TempoWordRoute route = q.tempoWords ? ai::TempoWordRoute::Ranges : ai::TempoWordRoute::PresetBand;
     const bool parserOnly = q.arm == "P-text" || q.arm == "P-hint";
     ai::ConstraintSet cs;
     Result<Composition> comp = Result<Composition>::fail("lab.arm", "not generated");
@@ -273,6 +273,7 @@ Result<ArmOutput> runArm(const ArmRequest& q) {
     if (parserOnly) {
         m["generate_tempo"] = optNumber(tempoUsed);
         m["generate_preset"] = optString(presetUsed);
+        if (q.tempoWords) m["tempo_words"] = *q.tempoWords;  // MG-1405: only when present, so a stored request replays unchanged
     } else {
         m["critique_budget"] = q.budget;
     }
@@ -283,6 +284,23 @@ Result<ArmOutput> runArm(const ArmRequest& q) {
     j["manifest"] = m;
     out.result = std::move(j);
     return out;
+}
+
+Result<ArmRequest> armRequestFromManifest(const Json& m) {
+    using R = Result<ArmRequest>;
+    if (!m.isObject() || !m["arm"].isString() || !m["prompt"].isString() || !m["seed"].isInt() || m["seed"].asInt() < 0)
+        return R::fail("lab.request", "a stored arm manifest needs arm, prompt and a whole seed >= 0");
+    ArmRequest q;
+    q.tempoWords.reset();  // the stored request decides: a missing field is the MG-2603 reading
+    q.arm = m["arm"].asString();
+    q.prompt = m["prompt"].asString();
+    q.seed = static_cast<std::uint64_t>(m["seed"].asInt());
+    if (m["prompt_id"].isString()) q.promptId = m["prompt_id"].asString();
+    if (m["tempo_hint"].isNumber()) q.tempoHint = m["tempo_hint"].asDouble();
+    if (m["genre_hint"].isString()) q.genreHint = m["genre_hint"].asString();
+    if (m["critique_budget"].isInt()) q.budget = static_cast<int>(m["critique_budget"].asInt());
+    if (m["tempo_words"].isString()) q.tempoWords = m["tempo_words"].asString();
+    return q;
 }
 
 Result<Json> replayA0(const Json& report, const bench::PromptSet& prompts, int budget) {

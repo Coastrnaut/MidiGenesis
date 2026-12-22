@@ -808,6 +808,7 @@ int cmdGenerate(const Args& a) {
         withReq.metadata["request"] = exporter::requestToJson(req.value()).dump();
         if (!keyLine.empty()) withReq.metadata["promptKey"] = keyLine;
         if (!tempoLine.empty()) withReq.metadata["promptTempo"] = tempoLine;
+        if (a.has("prompt")) withReq.metadata["tempoWords"] = "ranges";  // MG-1405: the tempo-word route of a new brief
         if (!conflictLines.empty()) {  // MG-2969: the printed conflict lines, joined with a line feed
             std::string joined;
             for (const auto& line : conflictLines) joined += (joined.empty() ? "" : "\n") + line;

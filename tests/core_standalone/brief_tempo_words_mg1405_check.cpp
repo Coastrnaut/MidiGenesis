@@ -1,8 +1,11 @@
 // MG-1405 (AC-4, specs/1405-mg-1405-mgl-plan-and-diagnostics-musician-measure) core.brief.tempo_words: on the ranges
 // route (new briefs) "slow", "fast" and "upbeat" give a tempo inside 60-80, 130-160 and 110-130 BPM for every preset,
 // and the tempo note names the word and its range; the MG-2603 preset-band route (stored and recorded work) keeps the
-// preset low, high or default; the lab arm follows generate (ranges) unless its request says tempo_words "earlier"
-// (then the MG-2603 route), and refuses another value. Planted fault: the preset-band route used for a new brief leaves a range for at least one preset.
+// preset low, high or default. Lab arm (lead correction 2026-12-22): a new request is stamped tempo_words "ranges" and
+// equals generate --prompt; a stored request without the field (the recorded e57 P-text manifest) is the MG-2603
+// reading and replays byte-identically (pinned MIDI sha256, same manifest); other values are refused. Planted faults:
+// the preset-band route used for a new brief leaves a range for at least one preset; reading the stored request's
+// missing field as "ranges" changes its bytes.
 // Qt-free, offline.
 #include "mg_test_main.h"
 
@@ -12,8 +15,10 @@
 #include <vector>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/core/json.h"
 #include "midigenesis/evolution/lab_commands.h"
 #include "midigenesis/generators/song.h"
+#include "midigenesis/midi/smf.h"
 
 using namespace mg;
 
@@ -33,6 +38,15 @@ struct Word {
     double lo, hi;
 };
 const Word kWords[] = {{"a slow song", "slow", 60, 80}, {"a fast song", "fast", 130, 160}, {"an upbeat song", "upbeat", 110, 130}};
+
+// The recorded P-text request of tests/evidence/entries/e57/real/lab_arm.json (result.manifest, no tempo_words) and the
+// MIDI sha256 its MG-2603 replay gives on this engine (pinned 2026-12-22, before the lead correction landed).
+const char* const kStoredPrompt = "A slow piano reverie in D minor that rises to one hopeful climax and fades out";
+const char* const kStoredManifest =
+    R"({"arm":"P-text","engine_version":"midigenesis 0.1.0","generate_preset":null,"generate_tempo":null,"genre_hint":null,)"
+    R"("grammar":"current","prompt":"A slow piano reverie in D minor that rises to one hopeful climax and fades out",)"
+    R"("prompt_id":"P001","provider_calls":0,"seed":2026,"tempo_hint":null})";
+const std::string kStoredSha = "PIN";
 
 ai::ConstraintSet withWord(const std::string& preset, const char* prompt, ai::TempoWordRoute route) {
     ai::ConstraintSet c;
@@ -75,25 +89,64 @@ MG_TEST_MAIN(brief_tempo_words_mg1405_check) {
         ai::applyTempoWords(c, "slow house at 124 bpm", ai::TempoWordRoute::Ranges);
         expect(c.tempo && std::abs(*c.tempo - 124) < 1e-9 && c.tempoResolution.unusedWord == "slow", "a stated tempo did not win");
     }
-    // The lab arm: missing field = the generate (ranges) route; "earlier" = the MG-2603 route; another value refused.
+    // The lab arm (lead correction 2026-12-22): a new request is stamped "ranges" and equals generate --prompt; a stored
+    // request without tempo_words is the MG-2603 reading and replays byte-identically; any other value is refused.
     {
         const std::string prompt = "a slow lofi hip hop beat";
         const auto lofi = gen::findPreset("lofi_hiphop");
         auto oldSong = labcmd::generateLikeCli(prompt, 1, std::nullopt, std::nullopt, ai::TempoWordRoute::PresetBand);
-        auto newSong = labcmd::generateLikeCli(prompt, 1, std::nullopt, std::nullopt);
+        auto newSong = labcmd::generateLikeCli(prompt, 1, std::nullopt, std::nullopt, ai::TempoWordRoute::Ranges);
         expect(oldSong.ok() && newSong.ok(), "lab generation failed");
         if (oldSong.ok() && newSong.ok() && lofi.ok()) {
             const double o = oldSong.value().timeMap.bpmAt(0), n = newSong.value().timeMap.bpmAt(0);
-            expect(std::abs(o - lofi.value().tempoMin) < 0.01, "lab arm with earlier left the MG-2603 route: " + ai::formatBpm(o));
-            expect(n >= 60 && n <= 80, "lab arm without the field is outside 60-80: " + ai::formatBpm(n));
+            expect(std::abs(o - lofi.value().tempoMin) < 0.01, "the MG-2603 route left the preset low: " + ai::formatBpm(o));
+            expect(n >= 60 && n <= 80, "the ranges route is outside 60-80: " + ai::formatBpm(n));
         }
-        labcmd::ArmRequest q;
-        q.arm = "P-text";
-        q.prompt = prompt;
-        q.seed = 1;
-        q.tempoWords = "bands";
-        const auto r = labcmd::runArm(q);
-        expect(!r.ok() && r.error().code == "lab.usage.tempo_words", "lab arm accepted tempo_words \"bands\"");
+        labcmd::ArmRequest fresh;
+        expect(fresh.tempoWords && *fresh.tempoWords == "ranges", "a new lab arm request is not stamped tempo_words \"ranges\"");
+        fresh.arm = "P-text";
+        fresh.prompt = kStoredPrompt;
+        fresh.seed = 2026;
+        const auto fr = labcmd::runArm(fresh);
+        const auto gen = labcmd::generateLikeCli(kStoredPrompt, 2026, std::nullopt, std::nullopt, ai::TempoWordRoute::Ranges);
+        expect(fr.ok() && gen.ok(), "new P-text request failed");
+        if (fr.ok() && gen.ok()) {
+            expect(fr.value().smf == midi::writeSmf(midi::compositionToSmf(gen.value(), midi::SmfExportVersion::V3)),
+                   "a new P-text request differs from generate --prompt");
+            expect(fr.value().result["manifest"]["tempo_words"].asString() == "ranges", "the new request's manifest lacks tempo_words \"ranges\"");
+        }
+        // A stored P-text manifest (the recorded request, no tempo_words) replays byte-identically.
+        auto stored = Json::parse(kStoredManifest);
+        expect(stored.ok(), "stored manifest fixture does not parse");
+        if (stored.ok()) {
+            auto q = labcmd::armRequestFromManifest(stored.value());
+            expect(q.ok() && !q.value().tempoWords, "a stored request without tempo_words gained the field");
+            if (q.ok()) {
+                const auto r = labcmd::runArm(q.value());
+                expect(r.ok(), "stored request replay failed");
+                if (r.ok()) {
+                    const std::string sha = r.value().result["midi_sha256"].asString();
+                    expect(sha == kStoredSha, "stored request replay changed its bytes: " + sha + " (recorded " + kStoredSha + ")");
+                    expect(r.value().result["manifest"].dump() == stored.value().dump(), "stored request replay changed its manifest: " + r.value().result["manifest"].dump());
+                    // Planted fault: reading the missing field as "ranges" (the new route) changes the stored bytes.
+                    auto planted = q.value();
+                    planted.tempoWords = "ranges";
+                    const auto pr = labcmd::runArm(planted);
+                    expect(pr.ok() && pr.value().result["midi_sha256"].asString() != kStoredSha,
+                           "planted fault not caught: the ranges route gives the stored request's bytes");
+                }
+            }
+        }
+        expect(!labcmd::armRequestFromManifest(Json::parse("{\"arm\":\"P-text\"}").value()).ok(), "a manifest without prompt and seed was read");
+        for (const char* bad : {"earlier", "bands"}) {
+            labcmd::ArmRequest q;
+            q.arm = "P-text";
+            q.prompt = prompt;
+            q.seed = 1;
+            q.tempoWords = bad;
+            const auto r = labcmd::runArm(q);
+            expect(!r.ok() && r.error().code == "lab.usage.tempo_words", std::string("lab arm accepted tempo_words \"") + bad + "\"");
+        }
     }
     if (g_failures) return 1;
     std::printf("brief_tempo_words_mg1405_check: OK (%d presets)\n", presets);
