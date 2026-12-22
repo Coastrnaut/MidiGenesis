@@ -157,12 +157,15 @@ not the kit's `attempt_id`, `model_requested` and `model_served`.
 | which call | `id`, the same in the `dispatch` and the `result` row |
 | requested model | `model` in the row with `event` = `dispatch` |
 | served model | `response_model` in the row with `event` = `result` |
-| effort | not in the wire log |
+| effort | written by no version of this tool; a `dispatch` row may carry an optional `effort` |
 
 - *Effort* is checked from the recorded command line (`--effort`), like the timeout. If the command line does not state it,
-  the report says so and the rule is not passed. A later log may add an optional `effort` to the dispatch row; old logs stay
-  readable. AC-2 needs a wording note, because it says the wire log holds the effort.
+  the report says so and the rule is not passed. If a dispatch row has an `effort` (the 400-song study's reader,
+  `scripts/experiments/study400/extract_profile.py`, already accepts it), it must equal the registered value too. AC-2 needs a wording note, because it says the wire log holds the effort.
 - *Served model* must equal the registered served id exactly, without prefix matching.
 - A `result` with `ok` false and no `response_model`, or a `dispatch` without a `result`, has an unknown served model: list
   it as not checked, never as a match. `refused` rows were never sent and are counted separately. Other events are skipped.
 - `tests/fixtures/r6/spend_safety/mg286/wire.jsonl` is a committed file in this format (334 dispatch and 334 result rows).
+- *A second format has the same file name:* the full-song records also write a `wire.jsonl`
+  (`src/orchestration/fullsong_records.cpp:463-485`), without `event` and without model names. Refuse it as malformed input;
+  never read it as a log without mismatches.
