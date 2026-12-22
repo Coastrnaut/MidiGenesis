@@ -10,11 +10,11 @@ Five criteria, one of them existing:
   (`include/midigenesis/qt/transport_counters.h`, MG-292) and the new egress events before and after each state, in the
   pattern of `TestProviderStudio::offlineIsTheDefaultAndStartupIsSilent` (`tests/gui/test_provider_studio.cpp:143-160`,
   `opts()` at :62). The planted fault is a test-only guarded request in one state.
-- **AC-2**: new Qt-free `include/midigenesis/ai/timing_terms.h` + `src/ai/privacy/timing_terms.cpp`:
+- **AC-2**: new Qt-free `include/midigenesis/ai/timing_terms.h` + `src/ai/consent/timing_terms.cpp`:
   `findTimingTerms(const StructuredRequest&)` returns the whole-word, case-insensitive matches of elapsed / remaining /
   allowance with their place (system, turn n, tool result n). The check records requests from the plan request
   (`llmPlanRequest`, `src/orchestration/llm_song_plan.cpp`), the long plan outline (`src/orchestration/long_plan.cpp:100`)
-  and the sentence brief (`prepareBrief`/`sendBrief`, `src/ai/.../sentence_song.cpp:155-185`) through a scripted
+  and the sentence brief (`prepareBrief`/`sendBrief`, `src/orchestration/sentence_song.cpp:155-185`) through a scripted
   provider and scans them; a planted builder appends "remaining budget: 900 tokens" to `system`. The MG-1371 line, when
   that feature lands with its option on, is exempt by its declared category (ruling needed).
 - **AC-3**: `KeyTestResult` (`include/midigenesis/qt/ai_account.h:22-26`) gains `int httpStatus = 0` (0 = unknown).
@@ -25,7 +25,7 @@ Five criteria, one of them existing:
   code, failure_status = httpStatus, no request text, no key). The key is passed through `redactSecrets` as today and
   is never part of the entry. `StudioAiConnection::keyTester` (`src/gui/ai_connection.cpp:489-509`) fills
   `httpStatus` where its connect error carries one (GUI split).
-- **AC-4**: new Qt-free `include/midigenesis/ai/egress_events.h` + `src/ai/privacy/egress_events.cpp`: `EgressEvent`
+- **AC-4**: new Qt-free `include/midigenesis/ai/egress_events.h` + `src/ai/consent/egress_events.cpp`: `EgressEvent`
   and a thread-safe bounded `EgressEventLog` (1000, drop-oldest with a dropped count). `src/qt/transport_counters.cpp`
   holds the process-wide log (`egressEvents()` accessor in `transport_counters.h`). `guardedPostJson`
   (`src/qt/llm.cpp:310-429`) records `open` right after `detail::countNetworkObject()` (:337) and `end` at each return
@@ -67,7 +67,7 @@ Post-design: PASS.
 
 ```text
 include/midigenesis/ai/timing_terms.h, egress_events.h      (new, mg_core)
-src/ai/privacy/timing_terms.cpp, egress_events.cpp          (new, globbed)
+src/ai/consent/timing_terms.cpp, egress_events.cpp          (new, globbed)
 include/midigenesis/qt/transport_counters.h, src/qt/transport_counters.cpp
 include/midigenesis/qt/llm.h, src/qt/llm.cpp
 include/midigenesis/qt/ai_account.h, src/qt/ai_account.cpp
