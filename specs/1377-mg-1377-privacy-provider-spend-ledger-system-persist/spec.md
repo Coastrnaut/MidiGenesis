@@ -197,7 +197,9 @@ second sequence where attempt 2 times out) and compares them with the saved ledg
 - **SC-002**: In the planted timeout sequence the mock counts exactly 1 call and no carry-over exists in the saved
   ledger.
 - **SC-003**: 100% of stored amounts (per key spent and reserved, per carry-over released, reserved and charged) equal
-  the test's independent integer count after reloading the ledger from disk.
+  the test's independent integer count after reloading the ledger from disk. "Independent" means the test computes the
+  amounts from the planted token counts and prices with its own whole-number formula, without calling the product's
+  cost or rounding functions.
 - **SC-004**: A ledger written before this feature, loaded and saved without a credit refusal, is byte-identical to the
   bytes MG-871 writes for it.
 
