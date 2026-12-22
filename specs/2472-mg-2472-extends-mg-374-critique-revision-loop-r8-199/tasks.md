@@ -4,33 +4,33 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Declare the contract types and functions in include/midigenesis/orchestration/critique_loop_review.h
-- [ ] T002 Register backlog.r8_199.ac01/ac02/ac07/ac10/ac11 (mg_core_tests mg2472_critique_review_check) in tests/core/CMakeLists.txt
+- [x] T001 Declare the contract types and functions in include/midigenesis/orchestration/critique_loop_review.h
+- [x] T002 Register backlog.r8_199.ac01/ac02/ac07/ac10/ac11 (mg_core_tests mg2472_critique_review_check) in tests/core/CMakeLists.txt
 
 ## Phase 2: User Story 1 - missing context (P1)
 
-- [ ] T003 [US1] Implement criticMissingContext (cadence bars per section or song end, chord overlap) in src/orchestration/critique_loop_review.cpp
-- [ ] T004 [P] [US1] Test ac01 (bar 8 section B unmapped, full chords none, no sections last bar, no chords every cadence) in tests/core_standalone/mg2472_critique_review_check.cpp
+- [x] T003 [US1] Implement criticMissingContext (cadence bars per section or song end, chord overlap) in src/orchestration/critique_loop_review.cpp
+- [x] T004 [P] [US1] Test ac01 (bar 8 section B unmapped, full chords none, no sections last bar, no chords every cadence) in tests/core_standalone/mg2472_critique_review_check.cpp
 
 ## Phase 3: User Story 2 - superseded constraints (P1)
 
-- [ ] T005 [US2] Implement resolveIntentConstraints (later replaces earlier soft of the same kind except Other; earlier hard gives a conflict, both chosen) in src/orchestration/critique_loop_review.cpp
-- [ ] T006 [P] [US2] Test ac02 (tempo 100 -> 120 superseded, hard key conflict, different kinds all chosen, empty) in tests/core_standalone/mg2472_critique_review_check.cpp
+- [x] T005 [US2] Implement resolveIntentConstraints (later replaces earlier soft of the same kind except Other; earlier hard gives a conflict, both chosen) in src/orchestration/critique_loop_review.cpp
+- [x] T006 [P] [US2] Test ac02 (tempo 100 -> 120 superseded, hard key conflict, different kinds all chosen, empty) in tests/core_standalone/mg2472_critique_review_check.cpp
 
 ## Phase 4: User Story 3 - rejected history and reopen (P1)
 
-- [ ] T007 [US3] Implement rejectedRoundHistory and reopenRejectedRound (errors orch.critique.review.round/kept/patch, hash with ws::contentHash kind patch, never applies) in src/orchestration/critique_loop_review.cpp
-- [ ] T008 [P] [US3] Test ac07 (history of rounds 2 and 3, reopen returns the transaction and base token, wrong bytes, kept and unknown refused, song unchanged) in tests/core_standalone/mg2472_critique_review_check.cpp
+- [x] T007 [US3] Implement rejectedRoundHistory and reopenRejectedRound (errors orch.critique.review.round/kept/patch, hash with ws::contentHash kind patch, never applies) in src/orchestration/critique_loop_review.cpp
+- [x] T008 [P] [US3] Test ac07 (history of rounds 2 and 3, reopen returns the transaction and base token, wrong bytes, kept and unknown refused, song unchanged) in tests/core_standalone/mg2472_critique_review_check.cpp
 
 ## Phase 5: User Story 4 - kept and unheard statuses (P2)
 
-- [ ] T009 [US4] Implement critiqueRoundStatuses in src/orchestration/critique_loop_review.cpp
-- [ ] T010 [P] [US4] Test ac10 (kept, unheard, kept; same after critiqueRoundToJson/critiqueRoundFromJson round trip; empty) in tests/core_standalone/mg2472_critique_review_check.cpp
+- [x] T009 [US4] Implement critiqueRoundStatuses in src/orchestration/critique_loop_review.cpp
+- [x] T010 [P] [US4] Test ac10 (kept, unheard, kept; same after critiqueRoundToJson/critiqueRoundFromJson round trip; empty) in tests/core_standalone/mg2472_critique_review_check.cpp
 
 ## Phase 6: User Story 5 - false chromatic edits (P2)
 
-- [ ] T011 [US5] Implement falseChromaticEdits (declared key, pitched tracks, intentional ids or passing) in src/orchestration/critique_loop_review.cpp
-- [ ] T012 [P] [US5] Test ac11 (listed F# moved counted, in-key move not, passing counts all, none counts nothing, drums ignored) in tests/core_standalone/mg2472_critique_review_check.cpp
+- [x] T011 [US5] Implement falseChromaticEdits (declared key, pitched tracks, intentional ids or passing) in src/orchestration/critique_loop_review.cpp
+- [x] T012 [P] [US5] Test ac11 (listed F# moved counted, in-key move not, passing counts all, none counts nothing, drums ignored) in tests/core_standalone/mg2472_critique_review_check.cpp
 
 ## Phase 7: Polish
 
