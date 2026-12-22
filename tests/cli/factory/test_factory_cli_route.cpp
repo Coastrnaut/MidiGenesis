@@ -367,7 +367,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     const QJsonObject limitOne = oneSong("runLimitOne", "factory_limit_error.jsonl");
     check(limitCell(limitOne, 1, 8192, true) && read(attempt("runLimitOne") + "/reply.txt") == "SONG \"Planted\"\n",
           "one reply and the limit error: failed with its own code, its text is kept");
-    const Out limitPost = run(ws, {"factory", "post", attempt("runLimitOne") + "/reply.txt", "--dialect", "funk", "--song", d + "/limitSong"});
+    const Out limitPost = run(cli, {"factory", "post", attempt("runLimitOne") + "/reply.txt", "--dialect", "funk", "--song", d + "/limitSong"});
     check(limitPost.code != 0 && limitPost.err.contains("factory.reply_incomplete") && !QDir(d + "/limitSong").exists(), "its text is not built");
     const QJsonObject limitMore = oneSong("runLimitMore", "factory_limit_error_continued.jsonl", more);
     const QJsonObject limitFacts = limitMore.value("continuation").toObject();
