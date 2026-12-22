@@ -57,3 +57,17 @@ if(MIDIGENESIS_BUILD_QT)
     mg_add_qtest(mg_qt_tests test_comparison_journey_sqlite workspace_qt/test_comparison_journey_sqlite.cpp)
     target_link_libraries(test_comparison_journey_sqlite PRIVATE mg_workspace_qt Qt6::Sql)
 endif()
+
+# MG-2882: propose a track/bar subset of a candidate (specs/2882-mg-2882-additions-mg-508-pcps).
+mg_test_program(mg_core_tests propose_selection_check core_standalone/propose_selection_check.cpp)
+target_link_libraries(propose_selection_check PRIVATE mg_core)
+mg_apply_flags(propose_selection_check)
+add_test(NAME backlog.mg_2882.ac01_propose_selection COMMAND mg_core_tests propose_selection_check propose)
+set_tests_properties(backlog.mg_2882.ac01_propose_selection PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "propose_selection_check: OK propose \\(3 identities equal, target \\+0 then \\+1, draft \\+1, oracle notes equal\\)")
+add_test(NAME backlog.mg_2882.ac01_refusals COMMAND mg_core_tests propose_selection_check refusals)
+set_tests_properties(backlog.mg_2882.ac01_refusals PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "propose_selection_check: OK refusals \\(unsafe, preview, stale, locked, agent approval, read-only: 0 versions written\\)")
+add_test(NAME backlog.mg_2882.ac01_planted COMMAND mg_core_tests propose_selection_check planted)
+set_tests_properties(backlog.mg_2882.ac01_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "propose_selection_check: OK planted \\(2/2 caught\\)")

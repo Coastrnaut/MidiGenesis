@@ -338,6 +338,9 @@ backlog.mg_2609.ac07_two_builds	same test, same sources, runs in test-release	ye
 backlog.mg_2609.ac09_audit_build	same test, same sources, runs in test-release	yes
 backlog.mg_2802.ac01_note_origin	same test, same sources, runs in test-release	yes
 backlog.mg_2802.ac02_held_note_at_the_edge	same test, same sources, runs in test-release	yes
+backlog.mg_2882.ac01_planted	same test, same sources, runs in test-release	yes
+backlog.mg_2882.ac01_propose_selection	same test, same sources, runs in test-release	yes
+backlog.mg_2882.ac01_refusals	same test, same sources, runs in test-release	yes
 backlog.mg_2961.ac01_code_tools_refused	same test, same sources, runs in test-release	yes
 backlog.mg_2961.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.mg_2961.ac01_shipped_registries_clean	same test, same sources, runs in test-release	yes

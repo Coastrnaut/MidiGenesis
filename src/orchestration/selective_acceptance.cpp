@@ -219,4 +219,27 @@ Result<ws::CommitResult> acceptSelection(ws::DocumentBridge& person, const Selec
                                 std::move(label), preview.staged.merge.target.id, preview.staged.provider);
 }
 
+Result<ws::SavedCandidate> proposeSelection(ws::WorkspaceService& service, const SelectivePreview& preview, std::string agentRole,
+                                            std::string reason, std::optional<ws::ProviderRef> provider) {
+    if (!preview.safe())
+        return Error{"cand.partial.unsafe", std::to_string(preview.problems.size()) + " problem(s) make this partial proposal unsafe: " +
+                                                preview.problems.front().reason};
+    if (ws::envelopeHash(preview.staged.merge.proposed) != preview.previewHash)
+        return Error{"cand.partial.preview", "the result to propose is not the one that was previewed; preview again"};
+    auto head = service.snapshot(preview.target);
+    if (!head.ok()) return head.error();
+    if (head->token.str() != preview.staged.merge.currentToken)
+        return Error{"ws.service.stale", "the branch " + preview.target + " changed since the preview; preview again on " + head->token.str()};
+    const std::string selection = selectionText(preview.selection);
+    std::string text = "partial proposal of " + preview.staged.candidate.str() + " (" + preview.staged.candidateHash + "): " + selection +
+                       "; preview " + preview.previewHash;
+    if (!reason.empty()) text += ": " + reason;
+    if (text.size() > ws::kMaxReasonBytes) {  // clip on a UTF-8 character boundary
+        std::size_t n = ws::kMaxReasonBytes;
+        while (n > 0 && (static_cast<unsigned char>(text[n]) & 0xC0) == 0x80) --n;
+        text.resize(n);
+    }
+    return ws::saveCandidate(service, head.value(), "partial", preview.staged.merge.proposed, agentRole, text, selection, provider);
+}
+
 }  // namespace mg::orch
