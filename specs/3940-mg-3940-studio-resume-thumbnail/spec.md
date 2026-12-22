@@ -8,6 +8,21 @@ window part of MG-2788 AC-2 (core resume never resends, done on feat/r7-g009-pri
 shows one thumbnail per resumable item, matching the current screen size class | AC-2 the legend names every mark shown |
 AC-3 choosing resume sends nothing again (no resend), offscreen test."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (lead's standing rule: recommended option taken, recorded here, reversible).
+
+- Q: What does a thumbnail show: a preview of the song's notes, or the task's own saved state? → A: The task's saved
+  state only: its mark, name, role and attempt count, drawn when the choice opens; no note preview.
+- Q: Which screen gives the size class when the window spans two screens? → A: The screen that holds the centre of the
+  studio window.
+- Q: Is the size class read again if the window moves to another screen while the choice is open? → A: No; it is read
+  once when the choice opens, and the dialog states the size it read.
+- Q: Can the person decide an uncertain task (retry or abandon) inside the resume choice? → A: No; the choice only shows
+  and resumes. Uncertain tasks keep their existing decision flow and are never resent by the choice.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what Resume will continue before choosing it (Priority: P1)
@@ -108,15 +123,16 @@ finished task still finished, and no task gained an attempt; choose Not now and 
 - **FR-002**: A resumable item is a task of the session in one of the states queued, ready, waiting for approval,
   interrupted or uncertain. Finished, failed and cancelled tasks are not shown.
 - **FR-003**: The choice MUST show exactly one thumbnail per resumable item, in the session's task order, each labelled
-  with the task's name and state, and each drawn when the choice opens from that task's saved state (no stock picture).
+  with the task's name and state, and each drawn when the choice opens from that task's saved state (no stock picture): its mark, name, role and attempt
+  count; no preview of the song's notes.
 - **FR-004**: Each thumbnail MUST carry the mark of its task's state: not started (queued or ready), waiting for approval,
   interrupted, or uncertain (the answer may be lost; it is never resent). Each mark MUST differ by shape and text, not by
   colour alone.
-- **FR-005**: The thumbnail size MUST follow the size class of the available screen area of the screen the studio window
-  is on: compact under 1024 px wide (96 x 54), regular 1024-1919 px (160 x 90), wide 1920 px or more (240 x 135). With
+- **FR-005**: The thumbnail size MUST follow the size class of the available screen area of the screen that holds the
+  centre of the studio window, read once when the choice opens: compact under 1024 px wide (96 x 54), regular 1024-1919 px (160 x 90), wide 1920 px or more (240 x 135). With
   no screen information the regular class is used. The dialog MUST state the class and the available size it read.
 - **FR-006**: The legend MUST list exactly the marks drawn in at least one thumbnail, each with its plain meaning.
-- **FR-007**: Choosing Resume MUST run the existing session resume only; it MUST NOT start, resend or retry any provider
+- **FR-007**: Choosing Resume MUST run the existing session resume only (the choice offers no per-task retry or abandon); it MUST NOT start, resend or retry any provider
   request itself, and an uncertain task MUST stay uncertain until the person decides it.
 - **FR-008**: Choosing Not now (or closing the dialog) MUST change nothing in the session.
 - **FR-009**: Every thumbnail MUST have an accessible name with the task name and state, and the dialog's buttons MUST be
@@ -125,7 +141,7 @@ finished task still finished, and no task gained an attempt; choose Not now and 
 
 ### Key Entities
 
-- **Resumable item**: a session task in a resumable state; name, state, attempt count.
+- **Resumable item**: a session task in a resumable state; name, role, state, attempt count.
 - **Resume mark**: one of not started, waiting for approval, interrupted, uncertain; shape, text and meaning.
 - **Screen size class**: compact, regular or wide, with its thumbnail size and the available size it came from.
 
