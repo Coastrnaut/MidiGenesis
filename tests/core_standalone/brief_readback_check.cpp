@@ -87,6 +87,8 @@ int fieldsMode() {
         shape(r, "tempo word");
         const auto* t = get(r, "tempo");
         check(t && t->source == "inferred" && t->span == "slow" && t->preset == "lofi_hiphop", "tempo word inferred from 'slow', band of lofi_hiphop");
+        const auto text = mg::ai::readBackText(r);
+        check(text.find("(inferred from \"slow\", low end of preset lofi_hiphop)") != std::string::npos, "tempo word text line: " + text);
     }
     {  // stated metre, length and instruments; inferred sections
         const auto r = readBack("upbeat pop song in D minor at 3/4, 100 seconds with piano");

@@ -68,8 +68,11 @@ Result<BriefReadBack> briefReadBack(const std::string& prompt, const ReadBackEdi
 
     // tempo
     if (edits.tempo) r.fields.push_back(field("tempo", formatBpm(*edits.tempo) + " BPM", "edited", "--tempo " + formatBpm(*edits.tempo), ""));
-    else if (c.tempoResolution.stated && !c.tempoResolution.word.empty())
+    else if (c.tempoResolution.stated && !c.tempoResolution.word.empty()) {
         r.fields.push_back(field("tempo", formatBpm(plan.tempo) + " BPM", "inferred", c.tempoResolution.word, c.tempoResolution.wordPreset));
+        for (const auto& t : tempoWordsInPrompt(prompt))  // the band end the word chose (contract: low end, high end, default)
+            if (lowerText(t.word) == lowerText(c.tempoResolution.word)) { r.fields.back().band = t.kind; break; }
+    }
     else if (c.tempoResolution.stated) r.fields.push_back(field("tempo", formatBpm(plan.tempo) + " BPM", "stated", c.tempoResolution.matched, ""));
     else r.fields.push_back(field("tempo", formatBpm(plan.tempo) + " BPM", "default", "", preset));
 
@@ -158,8 +161,10 @@ std::string readBackText(const BriefReadBack& r) {
     for (const auto& f : r.fields) {
         std::string how;
         if (f.source == "stated") how = "stated \"" + f.span + "\"";
-        else if (f.source == "inferred") how = "inferred from \"" + f.span + "\"" + (f.preset.empty() ? "" : ", band of preset " + f.preset);
-        else if (f.source == "edited") how = "edited: " + f.span;
+        else if (f.source == "inferred") {
+            const std::string end = f.band == "slow" ? "low end of" : f.band == "fast" ? "high end of" : "default of";
+            how = "inferred from \"" + f.span + "\"" + (f.preset.empty() ? "" : ", " + end + " preset " + f.preset);
+        } else if (f.source == "edited") how = "edited";
         else how = "default of preset " + f.preset;
         out += "read-back " + f.field + ": " + f.value + " (" + how + ")\n";
     }
