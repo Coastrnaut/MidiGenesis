@@ -699,6 +699,21 @@ add_test(NAME backlog.cap_0566.ac01_name_unsupported_prompt_words COMMAND mg_cor
 set_tests_properties(backlog.cap_0566.ac01_name_unsupported_prompt_words PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK" TIMEOUT 300)
 # MG-3381 (DRAFT-02c): a bare tonic states the tonic only (mode not stated, major by default); a stated mode beats
 # every preset's default key.
+# MG-3329 (DRAFT-02a): the brief read-back with field sources (generate --read-back). The planted runs must fail.
+mg_test_program(mg_core_tests brief_readback_check core_standalone/brief_readback_check.cpp)
+target_link_libraries(brief_readback_check PRIVATE mg_core)
+mg_apply_flags(brief_readback_check)
+add_test(NAME backlog.mg3329.ac01_word_tempo_span COMMAND mg_core_tests brief_readback_check fields)
+add_test(NAME backlog.mg3329.ac02_omitted_fields_default COMMAND mg_core_tests brief_readback_check fields)
+add_test(NAME backlog.mg3329.ac03_edit_one_field COMMAND mg_core_tests brief_readback_check edits)
+add_test(NAME backlog.mg3329.ac04_equivalent_phrasings COMMAND mg_core_tests brief_readback_check equivalent)
+add_test(NAME backlog.mg3329.ac05_no_send COMMAND mg_core_tests brief_readback_check nosend)
+set_tests_properties(backlog.mg3329.ac01_word_tempo_span backlog.mg3329.ac02_omitted_fields_default backlog.mg3329.ac03_edit_one_field
+                     backlog.mg3329.ac04_equivalent_phrasings backlog.mg3329.ac05_no_send
+                     PROPERTIES PASS_REGULAR_EXPRESSION "brief_readback_check: OK" TIMEOUT 300)
+add_test(NAME backlog.mg3329.planted_span_caught COMMAND mg_core_tests brief_readback_check planted-span)
+add_test(NAME backlog.mg3329.planted_edit_caught COMMAND mg_core_tests brief_readback_check planted-edit)
+set_tests_properties(backlog.mg3329.planted_span_caught backlog.mg3329.planted_edit_caught PROPERTIES PASS_REGULAR_EXPRESSION "brief_readback_check: [0-9]+ failures" TIMEOUT 300)
 add_test(NAME backlog.mg3381.ac01_bare_tonic_mode_unstated COMMAND mg_core_tests prompt_key_check modesource)
 set_tests_properties(backlog.mg3381.ac01_bare_tonic_mode_unstated PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK" TIMEOUT 300)
 add_test(NAME backlog.mg3381.ac02_stated_mode_beats_preset COMMAND mg_core_tests prompt_key_check modesource presets)

@@ -670,6 +670,18 @@ add_test(NAME cli.prompt_tempo_range COMMAND midigenesis generate --prompt "hous
 set_tests_properties(cli.prompt_tempo_range PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM [(]stated \"120-128 bpm\", midpoint of the range[)]")
 add_test(NAME cli.prompt_tempo_default COMMAND midigenesis generate --prompt "a song in a dark mood" --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_default.mid")
 set_tests_properties(cli.prompt_tempo_default PROPERTIES PASS_REGULAR_EXPRESSION "notice: tempo not stated; using [0-9]+ BPM [(]default of preset progressive_trance[)]")
+# MG-3329 (DRAFT-02a): generate --prompt --read-back shows the brief's fields with their sources and writes nothing.
+foreach(_case text json nofile needs_prompt edit)
+    set(_name "cli.mg3329.read_back_${_case}")
+    if(_case STREQUAL "nofile")
+        set(_name "cli.mg3329.read_back_writes_nothing")
+    elseif(_case STREQUAL "edit")
+        set(_name "cli.mg3329.edit_used_by_generate")
+    endif()
+    add_test(NAME ${_name} COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/brief_read_back"
+        -DCASE=${_case} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/brief_read_back.cmake")
+    set_tests_properties(${_name} PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "brief_read_back: OK")
+endforeach()
 # MG-2603: every prompt field is honoured or announced: tempo words read the chosen preset's band, the metre and the length
 # get a line (stated or default), lowercase keys with a joined accidental are read, and an unknown genre is named.
 add_test(NAME cli.prompt_fields.tempo_slow COMMAND midigenesis generate --prompt "a slow lofi hip hop beat" --seed 1 --out "${MG_CLI_OUT}/prompt_fields_slow.mid")

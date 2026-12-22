@@ -446,6 +446,9 @@ bool usableTempo(double bpm) { return bpm >= kMinBriefTempo && bpm <= kMaxBriefT
 
 }  // namespace
 
+// MG-3329: the MG-886 number-word reader above, for the prompt compiler's tempo grammar (body unchanged).
+std::optional<std::pair<double, std::size_t>> readNumberWords(std::string_view text, std::size_t i) { return numberWordsAt(text, i); }
+
 // Phrases with a "bpm" unit or prefix (the forms read before MG-886) win over the new forms, so prose the reader
 // already understood keeps its result (MG-886 FR-004, US3).
 std::optional<double> tempoFromText(std::string_view t) {

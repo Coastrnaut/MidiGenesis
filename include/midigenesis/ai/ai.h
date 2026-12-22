@@ -125,6 +125,8 @@ struct KeyResolution {
 // integer part (optional decimals) that does not continue a longer number or word ("1200 bpm", "a1990 bpm" state
 // none), written with a unit or after a tempo word (case-insensitive):
 //   unit after:   "120 bpm", "120BPM", "120-bpm", "~100 bpm", "92 beats per minute", "92 beats a minute";
+//   number words: (MG-3329) 10..999 in the MG-886 forms, before a unit only: "ninety beats a minute", "one hundred
+//                 twenty bpm" ("ninety people" and "one-twenty bpm" state none);
 //   word before:  "tempo 140", "tempo: 140", "tempo of 140", "a tempo of about 140", "bpm 92", "BPM: 128" (the number
 //                 must end the word: "tempo 12/8", "tempo 120s" state none);
 //   range:        "90-100 bpm", "90 - 100 bpm", "90–100 bpm", "90 to 100 BPM", "tempo 90-100": the midpoint (95; 92.5
