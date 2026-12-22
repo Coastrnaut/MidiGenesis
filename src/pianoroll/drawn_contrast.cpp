@@ -67,10 +67,12 @@ TabMarkMeasure currentTabMark(const PixelGrid& tab, Rgba unselectedFace, double 
     if (tab.width <= 0 || tab.height <= 0 || tab.px.size() != std::size_t(tab.width) * std::size_t(tab.height)) return m;
     m.faceRatio = contrastRatio(dominantColour(tab, 0), unselectedFace);
     for (int y = 0; y < tab.height; ++y) {
-        int n = 0;
-        for (int x = 0; x < tab.width; ++x)
-            if (contrastRatio(tab.at(x, y), unselectedFace) >= target) ++n;
-        m.rowCoverage = std::max(m.rowCoverage, double(n) / double(tab.width));
+        int run = 0, best = 0;  // the longest contiguous run: glyph rows break between letters, a line does not
+        for (int x = 0; x < tab.width; ++x) {
+            run = contrastRatio(tab.at(x, y), unselectedFace) >= target ? run + 1 : 0;
+            best = std::max(best, run);
+        }
+        m.rowCoverage = std::max(m.rowCoverage, double(best) / double(tab.width));
     }
     m.marked = m.faceRatio >= target || m.rowCoverage >= 0.6;
     return m;

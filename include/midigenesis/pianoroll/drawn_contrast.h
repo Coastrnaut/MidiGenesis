@@ -38,8 +38,8 @@ struct IndicatorMeasure {
 };
 IndicatorMeasure indicatorContrast(const PixelGrid& before, const PixelGrid& after, double target = 3.0);
 
-// The current tab's mark: its face against the unselected face, and the best pixel row's share of pixels at the target
-// against the unselected face. marked when faceRatio >= target or rowCoverage >= 0.6.
+// The current tab's mark: its face against the unselected face, and the longest contiguous run of pixels at the target
+// against the unselected face in any pixel row, as a share of the tab width (glyph rows break between letters). marked when faceRatio >= target or rowCoverage >= 0.6.
 struct TabMarkMeasure {
     double faceRatio = 1.0, rowCoverage = 0.0;
     bool marked = false;

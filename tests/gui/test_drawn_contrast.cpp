@@ -212,6 +212,16 @@ int tabIndex(QTabWidget* t, const QString& label) {
         if (t->tabText(i).remove('&') == label) return i;
     return -1;
 }
+// The tab's index after making it shown: tabs of the professional level (Approvals, MG-454) need the level toggle.
+int shownTab(MainWindow& w, QTabWidget* t, const QString& label) {
+    int i = tabIndex(t, label);
+    if (i >= 0 && !t->isTabVisible(i)) {
+        if (auto* a = w.findChild<QAction*>(QStringLiteral("actionToggleLevel"))) a->trigger();
+        settle();
+        i = tabIndex(t, label);
+    }
+    return i >= 0 && t->isTabVisible(i) ? i : -1;
+}
 
 // AC-2 oracle: one state change of `c`, rendered before and after.
 struct Indicator {
@@ -453,13 +463,16 @@ void TestDrawnContrast::tabBarLabels() {
         MainWindow w(opts(d));
         QVERIFY(showWindow(w));
         (void)composerTabs(w);
+        for (int level = 0; level < 2; ++level)
         for (const QString& theme : kThemes) {
+            if (level == 1 && theme == kThemes.front())
+                if (auto* a = w.findChild<QAction*>(QStringLiteral("actionToggleLevel"))) a->trigger();
             w.applyTheme(theme);
             settle();
             for (QTabBar* bar : w.findChildren<QTabBar*>()) {
                 if (!bar->isVisible() || bar->visibleRegion().isEmpty() || bar->inherits("QMainWindowTabBar")) continue;
                 ++bars;
-                const QString where = QStringLiteral("system %1, theme %2, %3").arg(dark ? "dark" : "light", theme, name(bar));
+                const QString where = QStringLiteral("system %1, level %2, theme %3, %4").arg(dark ? "dark" : "light").arg(level).arg(theme, name(bar));
                 for (const QString& f : tabFailures(bar, where, &labels, false))
                     if (!failures.contains(f)) failures << f;
             }
@@ -506,7 +519,7 @@ QStringList composerCase(const QString& current, bool unselectedOnly, int* label
             failures << "AI composer dock not shown";
             break;
         }
-        const int i = tabIndex(tabs, current);
+        const int i = shownTab(w, tabs, current);
         if (i < 0) {
             failures << "no " + current + " tab";
             break;
@@ -549,7 +562,9 @@ void TestDrawnContrast::composerTabsUnmarkedPlanted() {
     w.applyTheme(QStringLiteral("light"));
     QTabWidget* tabs = composerTabs(w);
     QVERIFY(tabs);
-    tabs->setCurrentIndex(qMax(0, tabIndex(tabs, QStringLiteral("Approvals"))));
+    const int approvals = shownTab(w, tabs, QStringLiteral("Approvals"));
+    QVERIFY2(approvals >= 0, "the Approvals tab is not shown at either level");
+    tabs->setCurrentIndex(approvals);
     // Planted: every tab, the current one included, drawn the same (the "none selected" capture).
     tabs->tabBar()->setStyleSheet(QStringLiteral("QTabBar::tab { background: #ffffff; color: #000000; border: none; padding: 4px 10px; }"
                                                  "QTabBar::tab:selected { background: #ffffff; color: #000000; border: none; }"));
@@ -570,7 +585,8 @@ void TestDrawnContrast::composerTabsFaintPlanted() {
     w.applyTheme(QStringLiteral("dark"));
     QTabWidget* tabs = composerTabs(w);
     QVERIFY(tabs);
-    const int brief = qMax(0, tabIndex(tabs, QStringLiteral("Brief")));
+    const int brief = shownTab(w, tabs, QStringLiteral("Brief"));
+    QVERIFY(brief >= 0);
     tabs->setCurrentIndex(brief);
     for (int i = 0; i < tabs->count(); ++i)
         if (i != brief) tabs->tabBar()->setTabTextColor(i, QColor(90, 90, 90));  // planted: faint unselected tabs on dark

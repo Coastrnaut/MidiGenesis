@@ -11,7 +11,7 @@
 - Alternatives: max ratio of any changed pixel (a single anti-aliased pixel would pass); whole-perimeter rule (style dependent, too strict for line edits).
 
 ## R3 Current tab indicator
-- Decision: in the current tab's rectangle, the current tab is marked when its face differs from the unselected face by 3:1, or when some pixel row spans at least 60 % of the tab width with pixels at 3:1 against the unselected face (an underline or edge line). Text glyphs never fill 60 % of one row.
+- Decision: in the current tab's rectangle, the current tab is marked when its face differs from the unselected face by 3:1, or when some pixel row holds a contiguous run of at least 60 % of the tab width at 3:1 against the unselected face (letters break a glyph row; a summed count let a 7-letter label reach 55 %) (an underline or edge line). Text glyphs never fill 60 % of one row.
 - Alternatives: comparing the same tab rendered unselected (needs reordering tabs, changes state).
 
 ## R4 Planted variants
