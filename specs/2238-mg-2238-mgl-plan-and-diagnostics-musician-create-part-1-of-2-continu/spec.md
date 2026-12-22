@@ -112,7 +112,7 @@ are applied as byte-range edits (MG-750) and the studio editor applies them as o
   at the end.
 - **FR-003**: Every diagnostic of a JSON plan with a pointer MUST quote the value at the pointer (compact JSON, same
   clipping); diagnostics with neither position nor pointer carry no quote.
-- **FR-004**: `midigenesis mgl validate` and `mgl compile` text output MUST print the quote beside line and column
+- **FR-004**: `midigenesis mgl validate`, `mgl compile` and `mgl lint` text output MUST print the quote beside line and column
   (`<line>:<col> "<quote>": error <code>: <message>`); their JSON output MUST add an optional `quote` key.
 - **FR-005**: Compilation MUST refuse, with error `mgl.arr.instrument_role_forbidden` (name "instrument not allowed for
   this role") naming the instrument and the role, any track whose instrument the role table forbids for its role.

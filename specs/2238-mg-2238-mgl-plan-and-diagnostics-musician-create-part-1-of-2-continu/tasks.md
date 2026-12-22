@@ -40,6 +40,8 @@ touched areas: `core\.mgl_.*`, `mgl\..*`, `cli\.mgl.*`, `cli\.lanes.*`, `core\.m
 
 **Independent test**: `backlog.cap_0597.ac01_recognise_mgl_plan_by_content`
 
+- [ ] T002b Make `printDiagnostics` callers that have no source text (other mgl_cli paths) pass an empty text, so their
+  output is unchanged, in src/cli/mgl_cli.cpp
 - [ ] T003 [US1] Add include/midigenesis/mgl/input_kind.h and src/mgl/input_kind.cpp: `enum class InputKind {Midi,
   SongText, MglText, MglJson, Unknown}` and `classifyInput(bytes, path)` in the order "MThd -> Midi; BOM, blank lines and
   // comments skipped, MGL header and a parsed COMPOSITION -> MglText; JSON accepted by fromJson -> MglJson; .txt ->
@@ -86,7 +88,9 @@ touched areas: `core\.mgl_.*`, `mgl\..*`, `cli\.mgl.*`, `cli\.lanes.*`, `core\.m
 
 - [ ] T012 [US4] Mode `range`: for every seed of tests/r6/mgl/fixits/fixit_seeds.h with a text fix, `applyFix` output
   equals the input outside the edit ranges (prefix, gaps, suffix byte-equal) and holds each replacement; a planted
-  overlapping fix gives `fix.overlap`
+  overlapping fix gives `fix.overlap`. The test prints "undo: studio window split (MG-2238 notes)"
+  and the ledger note records that AC-4's undo half passes only with the studio window split; this id is not recorded as
+  meeting AC-4 in full before then
 
 ## Phase 7: Polish
 
