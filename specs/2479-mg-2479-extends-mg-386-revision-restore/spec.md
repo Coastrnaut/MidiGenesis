@@ -8,6 +8,16 @@
 
 **Input**: Ledger MG-2479 (rule-8 addition to the passed MG-386 revision restore; source R8-206, units CX013-0308, CX014-0153). AC-1: browse history while playback continues @ revision-history, test backlog.r8_206.ac01. AC-2: preview a prior revision through the transport @ revision-history, test backlog.r8_206.ac02. Each fails on a planted copy where MG-386 behaviour is reverted to its passed state.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: What is "the playback position" that must survive browsing? → A: The transport's song tick and play/stop state as the studio holds them; the library part receives and returns it as a plain value (tick, playing), so the check is a comparison of that value before and after (FR-001, FR-003).
+- Q: Does an audition count as an undo step or a version? → A: No: it is neither a version, an undo step nor a draft; the song's undo depth is part of the unchanged check (FR-002).
+- Q: Can the person edit while auditioning? → A: Edits apply to the current song, never to the auditioned version; the audition keeps playing the old version until it ends (Edge Cases).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Browse history while the song keeps playing (Priority: P1)
@@ -52,6 +62,7 @@ into the document is rejected.
 - An unknown or unreadable version: the audition is refused with the existing restore errors; the transport keeps playing the song.
 - A new commit (from the person or another front end) during an audition: the audition continues; ending it returns to the new head.
 - A read-only window: browsing and auditioning are allowed (they write nothing).
+- An edit during an audition: it applies to the current song only; the audition keeps playing the old version until it ends.
 - Stored projects replay unchanged: nothing is stored by browsing or auditioning.
 
 ## Requirements *(mandatory)*
