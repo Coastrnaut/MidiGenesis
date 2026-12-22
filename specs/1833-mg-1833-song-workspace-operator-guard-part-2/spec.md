@@ -118,7 +118,8 @@ A run whose calls, models, effort or timeout drifted from the plan is marked `no
 ### Measurable Outcomes
 
 - **SC-001**: The matching fixture gives `pass`; all input files byte-identical afterwards.
-- **SC-002**: 7 of 7 planted drifts (argument, order, extra call, missing call, served model, effort, timeout) give
+- **SC-002**: 9 of 9 planted drifts (argument, order, extra call, missing call, exit, requested model, served model,
+  effort, timeout) give
   `not_run provenance_mismatch`, each naming its own drift.
 - **SC-003**: A fixture without a wire log gives `not_run provenance_mismatch` with the model rules marked not checked.
 
@@ -130,5 +131,5 @@ A run whose calls, models, effort or timeout drifted from the plan is marked `no
   names follow the kit fidelity reader (needs research confirmation of the wire-log field names for served model and
   effort before implementation).
 - The ledger names no test for AC-2; `evidence.provenance_check` is proposed and needs a ledger wording note.
-- Hooking the check into the run finish (so a run is marked automatically) is outside this item; the run finish can
-  call it later.
+- Hooking the check into the run finish (so a run is marked automatically) is outside this item; the lead allocates a
+  later id for it if wanted.
