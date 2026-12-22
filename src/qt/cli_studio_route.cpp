@@ -212,7 +212,37 @@ std::optional<CliProgram> CliStudioRoute::findProgram(const QString& givenPath) 
     CliProgram prog;
     prog.program = QFileInfo(path).absoluteFilePath();
     prog.cliVersion = version;
+    (void)probeHelp(prog);  // MG-3915: effort support only; an unreadable help leaves it off (the factory then refuses)
     return prog;
+}
+
+bool CliStudioRoute::probeHelp(CliProgram& prog) {
+    prog.helpRead = false;
+    prog.support.effort = false;
+    prog.support.effortLevels.clear();
+    if (prog.program.isEmpty() || cliLiveCallRefusal(prog.program)) return false;
+    QProcess p;
+    p.setProgram(prog.program);
+    p.setArguments(QStringList(prog.prefixArgs) << QStringLiteral("--help"));
+    if (!prog.extraEnv.empty()) {  // the fake's replay settings (test seam); credential names never pass
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        for (const auto& [k, v] : prog.extraEnv)
+            if (!ai::isCredentialVariable(k)) env.insert(QString::fromStdString(k), QString::fromStdString(v));
+        p.setProcessEnvironment(env);
+    }
+    p.start();
+    if (!p.waitForStarted(10000) || !p.waitForFinished(20000) || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
+        p.kill();
+        p.waitForFinished(2000);
+        return false;
+    }
+    const std::string help = p.readAllStandardOutput().left(1 << 20).toStdString();
+    if (help.find_first_not_of(" \t\r\n") == std::string::npos) return false;
+    const ai::CliFlagReport report = ai::checkCliHelp(help, prog.fake);
+    prog.helpRead = true;
+    prog.support.effort = report.mayPass("--effort");
+    if (prog.support.effort) prog.support.effortLevels = ai::cliEffortLevels(help);
+    return true;
 }
 
 bool CliStudioRoute::ensureProgram() {

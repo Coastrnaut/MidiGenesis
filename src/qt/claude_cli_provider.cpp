@@ -128,6 +128,7 @@ Json cliCellRecordJson(const ClaudeCodeCliConfig& cfg, const CliRunResult& run, 
         {"max_turns", cfg.maxTurns},
         {"max_turns_control", run.maxTurnsControl},
         {"effort_control", run.effortControl},
+        {"effort", run.effortControl == "passed" ? cfg.effort.toStdString() : std::string()},  // MG-3915: the level passed
         {"void", isVoid},
         {"attempt", 1},
         {"switched_from", ""},

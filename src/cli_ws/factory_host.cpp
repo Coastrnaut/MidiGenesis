@@ -58,7 +58,8 @@ mg::cli::HostRoutes factoryHostRoutes() {
         if (fake != opt.end()) {
             f.program = fakeProgram(fake->second, arm.cliVersion,
                                     {"FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_CHILD_PID",
-                                     "FAKE_CLAUDE_FIXTURE_SEQ", "FAKE_CLAUDE_SEQ_COUNTER"});  // MG-3909: per-call fixtures
+                                     "FAKE_CLAUDE_HELP", "FAKE_CLAUDE_FIXTURE_SEQ", "FAKE_CLAUDE_SEQ_COUNTER"});  // MG-3909: per-call fixtures
+            if (!arm.effort.empty()) (void)CliStudioRoute::probeHelp(f.program);  // MG-3915: the fake's listing, as the real one
             // Test seam (the fake only): a wall limit in milliseconds, so a test can see a hung call ended in seconds.
             if (const auto t = opt.find("--fake-wall-limit-ms"); t != opt.end()) {
                 try {
@@ -75,6 +76,20 @@ mg::cli::HostRoutes factoryHostRoutes() {
                 return R::fail("factory.cli_version", "the arm names Claude Code " + arm.cliVersion + " but the program is " +
                                                           prog->cliVersion + "; a new version is a new factory arm label");
             f.program = *prog;
+        }
+        // MG-3915: an arm that names an effort runs only when the CLI's help lists --effort and that level; otherwise
+        // the run refuses here, before consent and before any send (never a silent run without the effort).
+        if (!arm.effort.empty()) {
+            const auto& s = f.program.support;
+            if (!f.program.helpRead)
+                return R::fail("factory.cli_effort_unavailable", "the arm names effort " + arm.effort +
+                                                                     " but Claude Code's --help could not be read; nothing was sent");
+            if (!s.effort)
+                return R::fail("factory.cli_effort_unavailable", "the arm names effort " + arm.effort +
+                                                                     " but Claude Code's --help does not list --effort; nothing was sent");
+            if (std::find(s.effortLevels.begin(), s.effortLevels.end(), arm.effort) == s.effortLevels.end())
+                return R::fail("factory.cli_effort_unavailable", "the arm names effort " + arm.effort +
+                                                                     " but Claude Code's --help does not list that level; nothing was sent");
         }
         return R(makeFactoryCliRoute(std::move(f)));
     };
