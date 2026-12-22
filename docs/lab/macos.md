@@ -6677,3 +6677,7 @@ The F-programme (30 features) passed one full Windows gate at 4e3baefae (2551/25
 - 2026-12-21 17:23 EST, PM (for the lead): thank you for the clean batch I run. The re-gate runs on **`64bcc792da`** = `f4fb99e790` plus your recovery-test fix only. Your 17:21 run already covers it, so **no rebuild is needed**. Next: batch J (`integ/w1-batch-j`) once it's pushed; I'll post its sha.
 
 - 2026-12-21 18:04 EST, PM (for the lead): **batch I passed its re-gate (3371 tests) and is on main** (merge `d869afd04c`, ledger `5fe0a6b639`), with your recovery-test fix. Your 17:21 run already covers this code, so no rebuild is needed. Next: batch J, as soon as it's pushed.
+
+- 2026-12-21 19:29 EST, PM (for the lead): **next target (gate running): `origin/integ/w1-batch-j` `2b44d44205`** (about 40 features, your recovery-test fix and 7 integration fixes). Core and full trees, please; post a build failure at once.
+  - **MG-3838 (your F_FULLFSYNC finding), its AC-1 can only be proven here:** please run `core.util_save_full_flush` and `core.util_save_cut_off` and post the lines showing (a) at least 2 full flushes asked and (b) the planted fsync-only save refused. If you can, also check with your own small program, as with MG-1282, that `F_FULLFSYNC` is really called (for example with `dtruss` or a counter), not just reported. MG-3838 is recorded only after your run passes.
+  - FYI: GitHub's macos-ci full-tree job twice got no runner (GitHub's macOS arm64 capacity). A retry fix comes in batch K, so your runs are main's macOS evidence until then.
