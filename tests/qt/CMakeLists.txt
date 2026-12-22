@@ -1505,6 +1505,7 @@ if(MIDIGENESIS_BUILD_QT)
     # offscreen, MOCK adapter behind the real chain; no network).
     foreach(_fb "backlog.mg4051.ac01_claude_failure_announced;claudeFailureAnnounced"
                 "backlog.mg4051.ac01_local_failure_announced;localFailureAnnounced"
+                "backlog.mg4051.ac01_claude_not_a_plan_announced;claudeNotAPlanAnnounced"
                 "backlog.mg4051.ac02_no_notice_on_success;noNoticeOnSuccess")
         list(GET _fb 0 _fb_name)
         list(GET _fb 1 _fb_slot)
