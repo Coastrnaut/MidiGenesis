@@ -16,6 +16,24 @@ Terms used here:
 - **Met dependency**: the track is in the base song the batch starts from, or it is written by another role task with
   an earlier (smaller) merge position.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (owner's standing rule: routine reversible choices take the recommended default; recorded here).
+
+- Q: Does an unmet dependency stop the batch, or only report? → A: Only report: the verdict is not ok and the findings
+  name each unmet dependency; refusing a live batch is outside this feature.
+- Q: When a dependency is in the base song and also written by earlier roles, which source is named? → A: The earlier
+  role with the largest merge position below the reader (the last writer before it); the base song only when no earlier
+  role writes the track.
+- Q: Is a dependency met when the track is in the base song but a later role rewrites it? → A: Yes, met by the base
+  song: the track exists when the role runs; the later rewrite is not a finding.
+- Q: In what order does the report list roles and findings? → A: By merge position, then role name; within a role, by
+  the declared order of its dependencies (duplicates dropped).
+- Q: Is a merge position below 1 accepted? → A: No: the record is refused with a named error (`orch.commitments.position`),
+  like the schedule's merge-order rule.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each role's declared dependencies are checked (Priority: P1)
@@ -85,8 +103,9 @@ treats a missing field as an error.
 - A dependency listed twice is checked once (duplicates are reported as one entry).
 - Track names are compared exactly (case-sensitive), the way the schedule compares them.
 - A role task that writes every track (empty write list) satisfies a later role's dependency on any track.
-- A malformed record (not an object, a role without a name, a dependency that is not text) is refused with a named error,
-  never guessed.
+- A malformed record (not an object, a role without a name, a dependency that is not text, a merge position below 1) is
+  refused with a named error, never guessed.
+- A track in the base song that a later role rewrites still meets the dependency (the base song is named).
 
 ## Requirements *(mandatory)*
 
@@ -95,10 +114,11 @@ treats a missing field as an error.
 - **FR-001**: The record MUST hold, per role task, the role, its write tracks, its merge position and, when declared, its
   cross-track dependencies.
 - **FR-002**: The check MUST class every declared dependency of every role as met (by the base song or by a role task with
-  a smaller merge position, naming which) or unmet with exactly one reason: `missing_track`, `later_writer` or
+  a smaller merge position, naming the last such writer before the reader, else the base song) or unmet with exactly one reason: `missing_track`, `later_writer` or
   `self_dependency`.
 - **FR-003**: Each unmet dependency MUST give one finding naming the role and the track; the verdict is ok only when there
-  is no finding.
+  is no finding. The check reports only; it does not refuse or run a batch. Roles are listed by merge position, then
+  role name.
 - **FR-004**: A role without the dependency field MUST be marked not declared and checked no further; the record MUST be
   written back without adding the field (stored records replay unchanged).
 - **FR-005**: A malformed record MUST be refused with a named error.
