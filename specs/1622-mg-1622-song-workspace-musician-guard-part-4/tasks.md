@@ -1,8 +1,7 @@
 # Tasks: MG-1622 an agent with shell access cannot change a lock
 
 **CTest regex**: `^backlog\.cap_0225\.ac04_agent_cannot_change_lock$`
-**Area regex**: `^(backlog\.cap_0225|core\.workspace_)` plus the CLI suites (`^(cli|ws_cli|studio)\.`) because every command-line path reaches
-the rule.
+**Area regex**: `^(backlog\.cap_0225|core\.workspace_)` plus the CLI and MCP suites (`^(cli|mcp)\.`, the real test-name prefixes) because every command-line path reaches the rule.
 
 **Planted faults** (local, reverted before any commit; each must make the test fail):
 - `planted-agent-commits` (ledger fail text): drop the agent-session condition at service.cpp:610 -> the clear with the flag commits.
@@ -39,8 +38,9 @@ keep today's results.
 
 ## Phase 3: Polish
 
-- [ ] T006 Search tests/ (holdout paths removed first) for other expectations of an agent-session lock clear ("agent-session:lock-override"
-  in CLI tests, MCP fixtures, generated reference docs) and update each with a comment naming MG-1622
+- [ ] T006 Search tests/ (holdout paths removed first) for other expectations of an agent-session lock clear; at spec time only
+  tests/core_standalone/workspace_lock_override_actor_check.cpp names `AgentSession` or "agent-session:lock-override" (T003); re-check after
+  the T001 merge and update any new one with a comment naming MG-1622
 - [ ] T007 Run the CTest regex and the area regex through the test token; apply each planted fault, confirm failure, revert
 - [ ] T008 Report, including the ruling needed on the MG-1226 narrowing
 
