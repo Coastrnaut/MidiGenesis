@@ -41,4 +41,4 @@ tests/privacy_provider.cmake, tests/governance/gate_core_step/core-step-dropped-
 
 ## Results
 
-(filled after the targeted run)
+Targeted run 2026-12-22: backlog.r8_373.ac01, backlog.r8_373.ac03, core.r6_audit_fields, cli.r6_audit_export, backlog.r8_347.* passed; governance.interface_index 0 defects. Planted faults (effort dropped, served-equals-requested forced) refused; planted key, path, prompt and hashes absent. Golden tests/ai/audit/export.golden.jsonl sha256 41bd9e1a6d70ed2616e990629b0481a2f0531b91485675d28c062fc4cb51d9ed -> 547e8d815f89174ba33c4201dee23ecba150ab9e033dfa8e7a3811e136625819 (shared with MG-2647 part 1). core.r6_audit_fields exact call and summary key sets extended. Split: per-task aggregates (AC-2 per task).
