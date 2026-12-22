@@ -19,6 +19,15 @@ check and a visible import diagnosis. AC-5: emitted overlap incidence plus integ
   MG-2319 adds the interchange level with a score read-back (counts). Nothing reads the MIDI files back, the report holds
   no per-format counts, and overlaps that reach the written files are not counted.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: What does each planted fault of the five tests take away? → A: ac01 a format left out of the block; ac02 a velocities item set to "dropped" (the passed MG-648 behaviour); ac03 a rewrite item removed from the drop report while the file still differs; ac04 the structure check or read-back block removed; ac05 a loss count that is not an integer or a missing category. Each test runs its check against the planted report and expects it to fail.
+- Q: Does the fidelity block depend on the round-trip option of MG-2991? → A: No. It is always written; MG-2991's report stays opt-in and holds the per-note detail.
+- Q: How are the per-track files counted when a song has empty tracks? → A: `files` counts written per-track files; notes are compared only for tracks with notes.
+- Q: Is "each unsupported datum reported explicitly" met by counts? → A: Each datum the score or MIDI cannot carry stays one report item (MG-648); the fidelity counts add the read-back side, so a datum missing from both is visible as a count with no item, which the ac03 test rejects.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every format read back, counted the same way (Priority: P1)
