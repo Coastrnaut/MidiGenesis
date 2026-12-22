@@ -137,8 +137,8 @@ The operator also needs the run's cost per accepted song, counting the money spe
 
 ### Measurable Outcomes
 
-- **SC-001**: On the planted run of US1-US2 every figure equals the hand-computed value (0.60, 0.30, 0.25, 1.40, 0.55,
-  0.25, 0.70).
+- **SC-001**: On the planted run of US1-US2 every figure equals the hand-computed value (cell 1 song 0.60 and accepted
+  attempt 0.30; cell 3 song 0.25; total 1.40; discards 0.55; fallbacks 0.25; per accepted song 0.70, or 1.40 with picks).
 - **SC-002**: The planted report counting only the accepted attempt is caught (0 false passes).
 - **SC-003**: 100% of unknown costs appear as unknown or "at least", 0 as zero.
 - **SC-004**: The run folder is byte-identical after every report, and 0 outbound connections are made.

@@ -10,7 +10,8 @@
   (rejected: FR-002).
 
 ## R2 Which cells are accepted
-- Decision: latest attempt state `replied` (the rule of `completion`, factory.h:304-318); with `--picks`, the cells of
+- Decision: the latest state from `cellStates` is `replied` (the rule of `completion`, factory.h:304-318,
+  src/ai/factory/factory_watch.cpp:242; cellStates applies recovery.json, so an uncertain send is never accepted); with `--picks`, the cells of
   `readPicks` that are also delivered.
 - Alternatives: the owner song ledger TSV in MidiGenesis-out (rejected: outside the repo and outside the run folder).
 
