@@ -3,6 +3,7 @@
 // cli.score_check). Planted documents and songs only.
 #include "mg_test_main.h"
 #include <QtTest>
+#include <tuple>
 
 #include <string>
 
@@ -135,6 +136,12 @@ private slots:
         QVERIFY(vel);
         QCOMPARE(vel->beat, 4);
         QCOMPARE(vel->b->velocity, std::int64_t(50));
+        // FR-001: ordered by tick, then track name, pitch and id.
+        for (std::size_t i = 1; i < e.size(); ++i)
+            QVERIFY(std::tie(e[i - 1].tick, e[i - 1].track, e[i - 1].pitch, e[i - 1].id) <=
+                    std::tie(e[i].tick, e[i].track, e[i].pitch, e[i].id));
+        QCOMPARE(e.front().id, std::string("smf.diff.note_added"));
+        QCOMPARE(e.back().id, std::string("smf.diff.note_lost"));
         const Json j = md::noteEventsJson(e);
         QCOMPARE(j.asArray().size(), std::size_t(4));
         QCOMPARE(j.asArray()[0]["id"].asString(), e[0].id);
