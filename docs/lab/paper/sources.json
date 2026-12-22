@@ -13,17 +13,17 @@
   "evidence-register.json"
  ],
  "summary": {
-  "works": 693,
+  "works": 692,
   "works_with_counted_link": 313,
   "compared_systems": 16,
   "links_total": 501,
-  "contrary_entries": 534,
+  "contrary_entries": 533,
   "counted_links": 392,
   "counted_links_with_pdf_url": 374,
   "counted_links_hash_verified": 392,
   "verdicts": {
    "counted": 392,
-   "contrary": 534,
+   "contrary": 533,
    "not_counted": 1,
    "partial": 101,
    "unreviewed": 7
@@ -32,7 +32,7 @@
   "with_pdf_url": 634,
   "pdf_url_method": {
    "manual": 33,
-   "none": 59,
+   "none": 58,
    "arxiv": 300,
    "cache-match": 231,
    "openalex-oa": 67,
@@ -42,16 +42,16 @@
    "hash-verified": 626,
    "hash-not-found": 44,
    "name-only": 7,
-   "not-cached": 16
+   "not-cached": 15
   },
   "hash_verified": 626,
   "cache_root": {
    "docs/lab/pdf": 633,
-   "none": 60
+   "none": 59
   },
   "venue_type": {
    "conference": 287,
-   "other": 60,
+   "other": 59,
    "preprint": 232,
    "journal": 108,
    "book/chapter": 6
@@ -59,7 +59,7 @@
   "preprint_share": 0.335,
   "round": {
    "1": 205,
-   "2": 488
+   "2": 487
   },
   "with_license": 362
  },
@@ -34669,47 +34669,6 @@
     }
    ],
    "round": 1,
-   "compared_system": false
-  },
-  {
-   "work_key": "paper x7 (repository experiment, not literature)",
-   "bibkey": null,
-   "authors": "",
-   "title": "MidiGenesis X7 (manuscript Sec 5.7)",
-   "year": "",
-   "venue": "",
-   "venue_type": "other",
-   "version": "",
-   "doi": "",
-   "arxiv": "",
-   "openalex": "",
-   "landing_url": "",
-   "pdf_url": "",
-   "pdf_url_method": "none",
-   "pdf_url_none_reason": "no DOI or arXiv id; landing page is not a PDF",
-   "license": "not applicable",
-   "oa_status": null,
-   "access": "abstract_only",
-   "cache_file": "",
-   "cache_root": "",
-   "cache_sha256": "",
-   "cache_sha256_all": [],
-   "sha_match": "missing",
-   "cache_status": "not-cached",
-   "expected_sha256": null,
-   "arxiv_version_check": null,
-   "source_urls": [],
-   "used_in": [
-    {
-     "claim": "C14",
-     "reason": "C14-R1",
-     "verdict": "contrary",
-     "review_verdict": null,
-     "directness": null,
-     "round": 2
-    }
-   ],
-   "round": 2,
    "compared_system": false
   },
   {
