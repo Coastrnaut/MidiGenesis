@@ -104,20 +104,22 @@ A person reading a duplicate-harmony error sees the right word.
 - A name declared three times gives one error line per later declaration (two), each once.
 - A duplicate whose lint line is missing (for example a lint rule that bails out) keeps the validation error, so a
   duplicate is never silent.
-- `--lint --json`, plain `--json`, the MCP `mgl_validate` tool and the repair-turn text keep their content; only the
-  text output of `--lint` and the harmony kind word change.
+- Every output listed in FR-005 keeps its content; only the text output of `--lint` and the harmony kind word change.
+- A phrase named like a theme gives `mgl.motif.duplicate_name` and `lint.names.duplicate` on the same line; it is
+  printed once like the other duplicates.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: In `mgl validate --lint` text output, a `mgl.sem.duplicate_name` error MUST NOT be printed when a
-  `lint.names.duplicate` finding is printed for the same line; the lint line (which names the first declaration and the
+- **FR-001**: In `mgl validate --lint` text output, a `mgl.sem.duplicate_name` error, or a `mgl.motif.duplicate_name`
+  error (a phrase with a theme's name), MUST NOT be printed when a `lint.names.duplicate` finding is printed for the
+  same line; the lint line (which names the first declaration and the
   fix) stands as the one error for that duplicate.
 - **FR-002**: The summary line's error count MUST equal the error lines printed (the MG-1723 rule).
 - **FR-003**: When two or more lint rules are skipped with the same reason, the text output MUST print one line
   `<file>: skipped N rules: <rule>, ...: <reason>`, rules in the lint's order; a reason with one rule keeps
-  `<file>: skipped <rule>: <reason>`.
+  `<file>: skipped <rule>: <reason>`; one line per reason, in the order each reason first appears.
 - **FR-004**: The duplicate-name message for harmonies MUST read `duplicate harmony name '<name>'`; the other four kinds
   keep their text.
 - **FR-005**: Plain `mgl validate` text, `--json`, `--lint --json`, the MCP `mgl_validate` tool, the studio lint JSON

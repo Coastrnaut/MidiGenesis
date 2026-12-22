@@ -9,33 +9,33 @@
 **Marker Semantics**: `[x]` means the criterion has been reviewed and satisfied for requirements quality. It does not mean implementation work is complete.
 
 ## Requirement Completeness
-- [ ] CHK001 - Are all five duplicate kinds, and the theme-versus-phrase shared-name case, covered by the pairing requirement? [Completeness, Spec Â§FR-001, Â§Key Entities]
-- [ ] CHK002 - Is the exact form of a grouped skipped line, and of a single skipped rule, specified? [Completeness, Spec Â§FR-003]
-- [ ] CHK003 - Is the order of rules inside a group and the order of groups specified? [Completeness, Spec Â§FR-003, Â§US2]
-- [ ] CHK004 - Is the corrected harmony message given word for word, with the other four kinds stated unchanged? [Completeness, Spec Â§FR-004]
+- [x] CHK001 - Are all five duplicate kinds, and the theme-versus-phrase shared-name case, covered by the pairing requirement? [Completeness, Spec Â§FR-001, Â§Key Entities] (Met: not met at first (the theme-versus-phrase code was missing); FR-001 and Edge Cases now name mgl.motif.duplicate_name)
+- [x] CHK002 - Is the exact form of a grouped skipped line, and of a single skipped rule, specified? [Completeness, Spec Â§FR-003] (Met: FR-003 gives both line forms)
+- [x] CHK003 - Is the order of rules inside a group and the order of groups specified? [Completeness, Spec Â§FR-003, Â§US2] (Met: not met at first (group order only in US2.3); FR-003 now states rule order and group order)
+- [x] CHK004 - Is the corrected harmony message given word for word, with the other four kinds stated unchanged? [Completeness, Spec Â§FR-004] (Met: FR-004 word for word; the other four kinds keep their text)
 
 ## Requirement Clarity
-- [ ] CHK005 - Is "the same line" the stated pairing condition, so a reader knows when the validation error is dropped? [Clarity, Spec Â§FR-001]
-- [ ] CHK006 - Is "root error" defined as the one line kept, with which of the two lines that is? [Clarity, Spec Â§Assumptions]
-- [ ] CHK007 - Is "cascades" defined, so the grouping scope is bounded? [Clarity, Spec Â§Assumptions]
+- [x] CHK005 - Is "the same line" the stated pairing condition, so a reader knows when the validation error is dropped? [Clarity, Spec Â§FR-001] (Met: FR-001 "for the same line")
+- [x] CHK006 - Is "root error" defined as the one line kept, with which of the two lines that is? [Clarity, Spec Â§Assumptions] (Met: Assumptions: the lint line is the one kept, following MG-1723)
+- [x] CHK007 - Is "cascades" defined, so the grouping scope is bounded? [Clarity, Spec Â§Assumptions] (Met: Assumptions: the repeated error and the skipped-rule lines)
 
 ## Requirement Consistency
-- [ ] CHK008 - Does the count rule (FR-002) agree with the MG-1723 contract it extends? [Consistency, Spec Â§FR-002, Â§Notes]
-- [ ] CHK009 - Is the list of unchanged outputs the same in FR-005, Edge Cases and Clarifications? [Consistency, Spec Â§FR-005]
+- [x] CHK008 - Does the count rule (FR-002) agree with the MG-1723 contract it extends? [Consistency, Spec Â§FR-002, Â§Notes] (Met: FR-002 restates the MG-1723 rule; Notes name MG-1723)
+- [x] CHK009 - Is the list of unchanged outputs the same in FR-005, Edge Cases and Clarifications? [Consistency, Spec Â§FR-005] (Met: not met at first (Edge Cases had a shorter list); Edge Cases now point to FR-005; Clarifications Q3 agrees)
 
 ## Acceptance Criteria Quality
-- [ ] CHK010 - Are the before and after counts in SC-001 stated for a defined plan? [Measurability, Spec Â§SC-001]
-- [ ] CHK011 - Does each planted fault of FR-006 have an acceptance scenario that names the rejection? [Acceptance Criteria, Spec Â§FR-006, Â§US1, Â§US2]
+- [x] CHK010 - Are the before and after counts in SC-001 stated for a defined plan? [Measurability, Spec Â§SC-001] (Met: SC-001: a plan with 5 duplicates and no other mistakes, 10 lines before and 5 after)
+- [x] CHK011 - Does each planted fault of FR-006 have an acceptance scenario that names the rejection? [Acceptance Criteria, Spec Â§FR-006, Â§US1, Â§US2] (Met: US1 scenario 3 and US2 scenario 4 name the rejection)
 
 ## Edge Case Coverage
-- [ ] CHK012 - Are a JSON plan without lines, a third declaration and a missing lint line each given an outcome? [Edge Case, Spec Â§Edge Cases]
+- [x] CHK012 - Are a JSON plan without lines, a third declaration and a missing lint line each given an outcome? [Edge Case, Spec Â§Edge Cases] (Met: Edge Cases: JSON plan keeps both, third declaration one line each, missing lint line keeps the validation line)
 
 ## Non-Functional Requirements
-- [ ] CHK013 - Are exit codes and output streams stated as unchanged? [Non-Functional, Spec Â§Clarifications, Â§FR-005]
+- [x] CHK013 - Are exit codes and output streams stated as unchanged? [Non-Functional, Spec Â§Clarifications, Â§FR-005] (Met: Clarifications Q1, Q2 and FR-005)
 
 ## Dependencies & Assumptions
-- [ ] CHK014 - Is the effect on repair-turn content stated, with whether a prompt-template or research ruling is needed? [Assumption, Spec Â§Assumptions]
-- [ ] CHK015 - Are the CHART and metric-row rules addressed? [Assumption, Spec Â§Assumptions]
+- [x] CHK014 - Is the effect on repair-turn content stated, with whether a prompt-template or research ruling is needed? [Assumption, Spec Â§Assumptions] (Met: Assumptions: the word reaches repair turns as content only; no template change; Notes: no ruling)
+- [x] CHK015 - Are the CHART and metric-row rules addressed? [Assumption, Spec Â§Assumptions] (Met: Assumptions: no metric row, no CHART change, the CHART does not read this output)
 
 ## Notes
 
