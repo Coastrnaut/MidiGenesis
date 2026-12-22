@@ -11611,3 +11611,19 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4042 — The description of groove.complementary_coverage says that a late double can look like an interlock
 
 **Dependency:** MG-1986. **Spec slug:** mg-4042-coverage-lag-edge-stated. **Scope:** A bass that doubles the kick 60 ticks late scores 0.333, like a true interlock; at 59 ticks it scores 0. Text only: no value, metric version, registry row or frozen hash changes. **Acceptance:** AC-1: the metric's documentation names the edge at 60 ticks with both values, and a test measures the two cases and compares them with the text [planted: the text gives another number].
+
+#### MG-4043 — A locked song refuses the AI song request before the planning request is sent
+
+**Dependency:** MG-3947. **Spec slug:** mg-4043-lock-check-before-paid-plan. **Scope:** The AI song page sends and pays for its planning request before the composer session can refuse over a locked song. **Acceptance:** AC-1: with a lock that the session would refuse, no request is sent and no budget is reserved; the message names the lock [planted: the check runs after the planning request] | AC-2: a lock set while the planning request runs is still refused before any change, and the plan is kept.
+
+#### MG-4044 — Roles that still have to run in a session know locks set or removed since its start
+
+**Dependency:** MG-3947. **Spec slug:** mg-4044-session-follows-lock-changes. **Scope:** Locking and then unlocking during a session leaves the session out of date; roles that still have to run know only the locks from the start. **Acceptance:** AC-1: each role gets the locks as they are when it starts, and the record names them [planted: the locks from the session's start are used] | AC-2: a lock set during a role's work still refuses that role's change.
+
+#### MG-4045 — When the brief session refuses, it offers the plan of the open song
+
+**Dependency:** MG-3947. **Spec slug:** mg-4045-brief-session-offers-open-plan. **Scope:** The refusal ends without a way on, although the open song has a plan. **Acceptance:** AC-1: the refusal offers the open song's plan by name; nothing is taken over or sent without a choice [planted: the offer is missing] | AC-2: a song without a plan gives the plain refusal.
+
+#### MG-4046 — The brief editor shows where it saved a refused reply
+
+**Dependency:** MG-3939. **Spec slug:** mg-4046-brief-refused-reply-location. **Scope:** The brief editor saves refused replies but does not say where. **Acceptance:** AC-1: the message names the saved reply and opens its folder [planted: the location is left out] | AC-2: when saving fails, the message says so and never names a file that is not there.

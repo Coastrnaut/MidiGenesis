@@ -218858,9 +218858,121 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4043",
+      "name": "A locked song refuses the AI song request before the planning request is sent",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3947"
+      ],
+      "slug": "mg-4043-lock-check-before-paid-plan",
+      "spec_path": "specs/4043-mg-4043-lock-check-before-paid-plan",
+      "scope": "The AI song page sends and pays for its planning request before the composer session can refuse over a locked song",
+      "acceptance": "AC-1: with a lock that the session would refuse, no request is sent and no budget is reserved; the message names the lock [planted: the check runs after the planning request] | AC-2: a lock set while the planning request runs is still refused before any change, and the plan is kept",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:57:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found while building MG-3947, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4044",
+      "name": "Roles that still have to run in a session know locks set or removed since its start",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3947"
+      ],
+      "slug": "mg-4044-session-follows-lock-changes",
+      "spec_path": "specs/4044-mg-4044-session-follows-lock-changes",
+      "scope": "Locking and then unlocking during a session leaves the session out of date; roles that still have to run know only the locks from the start",
+      "acceptance": "AC-1: each role gets the locks as they are when it starts, and the record names them [planted: the locks from the session's start are used] | AC-2: a lock set during a role's work still refuses that role's change",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:57:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found while building MG-3947, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4045",
+      "name": "When the brief session refuses, it offers the plan of the open song",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3947"
+      ],
+      "slug": "mg-4045-brief-session-offers-open-plan",
+      "spec_path": "specs/4045-mg-4045-brief-session-offers-open-plan",
+      "scope": "The refusal ends without a way on, although the open song has a plan",
+      "acceptance": "AC-1: the refusal offers the open song's plan by name; nothing is taken over or sent without a choice [planted: the offer is missing] | AC-2: a song without a plan gives the plain refusal",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:57:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found while building MG-3947, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4046",
+      "name": "The brief editor shows where it saved a refused reply",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3939"
+      ],
+      "slug": "mg-4046-brief-refused-reply-location",
+      "spec_path": "specs/4046-mg-4046-brief-refused-reply-location",
+      "scope": "The brief editor saves refused replies but does not say where",
+      "acceptance": "AC-1: the message names the saved reply and opens its folder [planted: the location is left out] | AC-2: when saving fails, the message says so and never names a file that is not there",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T19:57:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "found while building MG-3939, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T19:48:09+00:00",
+  "updated_utc": "2026-12-22T19:58:19+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -219136,7 +219248,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2756,
+    "count": 2760,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
