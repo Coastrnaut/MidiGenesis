@@ -88,7 +88,7 @@ per-song figures, tags and missing counts.
 Before an AI song run, the operator runs the dry run. For the plan stage and for the role calls it now gives, as whole
 numbers, the request bound (input tokens at most), the output bound (output tokens at most) and the money reservation
 (micro-USD at most) for each request and for the stage. After a mock run of the same song, the operator asks for the
-comparison: each mock request's reported usage, grouped by role, is set beside the bound of its stage, marked within or
+comparison: each mock request's reported usage, grouped by role, is set beside the bound of its request number in its stage, marked within or
 over the bound. The dry run and the comparison never say "charged", "spent" or "billed"; the mock run's money is shown as
 0 because a mock cannot spend.
 
@@ -104,7 +104,7 @@ comparison lists each role's reported usage against the bounds, and no field imp
    each stage shows per-request and stage totals for the request bound, output bound and reservation, as whole numbers,
    equal to the test's own count.
 2. **Given** that dry run and a later mock run of the same brief, seed and limits, **When** the comparison is read,
-   **Then** each role's reported input and output tokens appear with the bound of its stage and a `within` or `over`
+   **Then** each role's reported input and output tokens appear with the bound of their request number in their stage and a `within` or `over`
    mark, and requests without reported usage are listed as `missing`, not as 0.
 3. **Given** the comparison output, **When** it is read, **Then** it contains no charge, spend or billing field, its
    money column for the mock run is 0 with the label `mock`, and the dry-run money is labelled `reservation`.
@@ -147,7 +147,8 @@ comparison lists each role's reported usage against the bounds, and no field imp
   prices today; the existing decimal worst-case fields keep their values and meaning.
 - **FR-008**: A read-only comparison (`mg_real_run dry-compare --dry DIR --run DIR [--out FILE]`) MUST set a later mock
   run's reported usage per request, grouped by role, beside the dry run's bound for that request number in its stage,
-  marking each request `within` or `over` (a request beyond the call count is `over`), each request without reported
+  marking each request `within` (reported input and output both at most that bound) or `over` (either above it,
+  or a request beyond the call count), each request without reported
   usage `missing`, and the stage sums against the stage totals.
 - **FR-009**: The comparison MUST refuse (`real.compare_mismatch`, nothing written) when the two runs differ in command,
   brief hash, seed, provider, model, output limit, plan output limit or call count, and MUST refuse a run that is not a mock run (`real.compare_not_mock`), so no real
