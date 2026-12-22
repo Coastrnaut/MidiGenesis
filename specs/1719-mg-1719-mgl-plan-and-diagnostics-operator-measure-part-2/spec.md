@@ -15,6 +15,17 @@ standard error, exit 2). "The README" is the MGL page docs/mgl/README.md; "its u
 and `scaffold`, merges `schema`, `examples` and `coverage` into one line and drops the explanation lines. Out of scope:
 CAP-0262 row 1 (MG-1718, the audit hash chain).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Should the README carry the explanation lines too, or only the command lines? → A: All lines. "Equals" is read
+  strictly; a synopsis-only comparison would leave the notes free to drift.
+- Q: Where is the comparison done? → A: In a CMake test script that runs the built tool and reads the README; the tool
+  gets no new option and no file is generated from it.
+- Q: How is the README block found? → A: The first fenced block after the `### Commands` heading of docs/mgl/README.md;
+  the test fails when the heading or the block is missing.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The README shows exactly what the tool says (Priority: P1)
@@ -39,6 +50,7 @@ exist, or hides ones that do.
 
 - The leading `error: missing subcommand` line and the `usage:` header are not part of the usage text.
 - Line endings (CR LF on Windows) do not count; trailing spaces do.
+- A missing `### Commands` heading or block fails the test with that reason.
 - Indented explanation lines (six spaces in the tool) keep their remaining four-space indent in the README.
 
 ## Requirements *(mandatory)*
