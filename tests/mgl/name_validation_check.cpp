@@ -160,9 +160,13 @@ void nameCases() {
         check(f.size() == 1 && f[0].kind == kind && f[0].code == mgl::kNameReservedCode, std::string("planted ") + kind + " " + k.name);
         check(mgl::nameFindings(d, &d).empty(), std::string("parent keeps ") + kind);
     }
-    const std::string json = readText("reserved_json.json");
-    const auto c = commit("", json);
-    check(!c.ok && c.code == "ws.plan.name" && c.message.find("id:3") != std::string::npos, "reserved_json refuses id:3: " + c.code + " " + c.message);
+    // A name starting with id: is already refused by the identifier rule of the JSON form (mgl.schema.identifier), so the
+    // commit stops earlier, naming it; nameFindings still names it (planted above).
+    const auto c = commit("", readText("reserved_json.json"));
+    check(!c.ok && c.message.find("id:3") != std::string::npos, "reserved_json refuses id:3: " + c.code + " " + c.message);
+    const auto k = commit("", readText("reserved_keyword.json"));
+    check(!k.ok && k.code == "ws.plan.name" && k.message.find("track name PHRASE") != std::string::npos, "a JSON keyword name is refused: " + k.message);
+    check(k.unchanged, "nothing changes (JSON)");
     check(commit("", readText("clean.mgl")).ok, "a clean plan commits");
 }
 }  // namespace

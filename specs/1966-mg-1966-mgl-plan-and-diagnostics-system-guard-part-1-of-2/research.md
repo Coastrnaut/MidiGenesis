@@ -33,3 +33,18 @@
   source register (docs/lab/engineering/research/round2-musical-intelligence.md); the 1.25-beat threshold is the ledger's
   value and the contract claims no corpus fit until research names a corpus.
 - Not a metric: no registry row, no CHART read (decision 325).
+
+## Implementation notes (implement step)
+
+- T011 parity result: `mgl.precondition_parity` checked the 137 manifest plans and the lint-clean guide examples: every
+  plan that passes `checkPlan` and `lintPlan` (engine cells on) compiles at seeds 1-4 with the engine fallback off; no
+  `mgl.compile.engine_failed` was found, so no gap needed closing in src/mgl/lint.cpp. The four limit plans
+  (short tonal modulation, short second species, narrow first species, a 7/8 canon) are each refused before compile
+  with `lint.engine.precondition` or `lint.register.engine_minimum`.
+- The genre-only overload of `checkPlanAgainstBrief` is unchanged and the new overload calls it first, so MG-1959
+  output is byte-identical (same order, same codes) and the value comparison follows it.
+- Accepting the plan's key (`--accept-plan-value key`) changes the MG-1279 refusal list: `key` is a field now. The
+  MG-1279 check (tests/cli/studio/song/accept_plan_value_check.cpp) uses `keys` as its unknown name and expects the
+  field list "tempo, meter, key"; the studio song schema allows 3 items.
+- The key check is made on the draft (`checkLlmPlanReply` with a scripted reply, then `planValueDecisions` and
+  `applyPlanValueDecisions`); the song generated from a draft takes its key from `brief.key`.
