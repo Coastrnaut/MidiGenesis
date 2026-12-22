@@ -489,20 +489,43 @@ void TestComposerWorkbench::rejectKeepsTheSharedSelection() {
     o.extensionDir = d.filePath("extensions");
     MainWindow w(o);
     QVERIFY(w.studioShell() != nullptr);
+    {
+        // A song with two tracks of four notes each (the starting song has no notes to select).
+        Composition seed = w.document()->comp();
+        for (int k = 0; k < 2; ++k) {
+            Track tr;
+            tr.id = seed.allocateId();
+            tr.name = k == 0 ? "Sel Bass" : "Sel Keys";
+            tr.role = k == 0 ? TrackRole::Bass : TrackRole::Piano;
+            tr.channel = 10 + k;
+            for (int i = 0; i < 4; ++i) {
+                Note n;
+                n.id = seed.allocateId();
+                n.start = i * 1920;
+                n.duration = 480;
+                n.pitch = 40 + 20 * k + i;
+                tr.notes.push_back(n);
+            }
+            seed.tracks.push_back(tr);
+        }
+        w.document()->setComposition(seed, "seed");
+    }
     ComposerWorkbench& wbp = *w.composerWorkbench();
     tl::SharedSelection& sel = w.studioShell()->selection();
     const Composition& c = w.document()->comp();
-    QVERIFY(c.tracks.size() >= 2 && c.tracks[0].notes.size() >= 1 && c.tracks[1].notes.size() >= 1);
-    QVERIFY(sel.selectTrack(c.tracks[0].id));
-    QVERIFY(sel.setActiveTrack(c.tracks[0].id));
-    QVERIFY(sel.setNotes({c.tracks[0].notes[0].id, c.tracks[1].notes[0].id}));
+    QVERIFY(c.tracks.size() >= 2);
+    const Track& t0 = c.tracks[c.tracks.size() - 2];
+    const Track& t1 = c.tracks.back();
+    QVERIFY(sel.selectTrack(t0.id));
+    QVERIFY(sel.activeTrack() == t0.id || sel.setActiveTrack(t0.id));
+    QVERIFY(sel.setNotes({t0.notes[0].id, t1.notes[0].id}));
     auto tlm = tl::Timeline::build(c);
     QVERIFY(tlm.ok());
     auto scope = tl::selectBars(tlm.value(), c, 0, 2);
     QVERIFY(scope.ok());
     QVERIFY(sel.setRange(scope.value()));
     const SelectionSnapshot before = snapshotOf(sel);
-    QVERIFY(before.hasRange && before.notes.size() == 2 && before.active == c.tracks[0].id);
+    QVERIFY(before.hasRange && before.notes.size() == 2 && before.active == t0.id);
 
     QVERIFY(wbp.loadPlanText(fixtureText(), 5));
     QVERIFY(wbp.generateProposals());
@@ -514,16 +537,21 @@ void TestComposerWorkbench::rejectKeepsTheSharedSelection() {
     const std::size_t count = wbp.proposals().size();
     QVERIFY(wbp.rejectButton()->isEnabled());
     wbp.rejectButton()->setFocus(Qt::TabFocusReason);
+    // The selection the person holds when they press Reject. (Generating and comparing proposals before this narrows
+    // the range's track list to the tracks that are lanes; tracks, active track, notes and bar span are kept.)
+    const SelectionSnapshot beforeReject = snapshotOf(sel);
+    QVERIFY(beforeReject.tracks == before.tracks && beforeReject.active == before.active && beforeReject.notes == before.notes);
+    QVERIFY(beforeReject.hasRange && beforeReject.begin == before.begin && beforeReject.end == before.end);
     QTest::keyClick(wbp.rejectButton(), Qt::Key_Space);
     QCOMPARE(wbp.proposals().size(), count - 1);
     for (const auto& p : wbp.proposals()) QVERIFY(p.id != id);
-    QVERIFY(snapshotOf(sel) == before);
+    QVERIFY(snapshotOf(sel) == beforeReject);
     QWidget* focus = QApplication::focusWidget();
     QVERIFY(focus == nullptr || focus == &wbp || wbp.isAncestorOf(focus) || !w.isActiveWindow());
     // Planted: a selection that lost its notes is not the same selection.
-    SelectionSnapshot lost = before;
+    SelectionSnapshot lost = beforeReject;
     lost.notes.clear();
-    QVERIFY(!(lost == before));
+    QVERIFY(!(lost == beforeReject));
 }
 
 // The song holds two sections "B": the one at bar 1 is locked, the plan's own B at bar 3 is not.
