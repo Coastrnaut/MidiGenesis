@@ -10,6 +10,17 @@ serialized request. || Navigate from active failure notice to dialog on active s
 registration. || Same active-session handoff entry; user action must open working dialog with correct session. Plant
 inaccessible command."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: Which failures count as payload failures that offer the action? → A: Not approved, changed since the preview, refused because the preview's policy refuses, and every privacy-rule refusal (for example raw media); network, provider and budget failures do not (recommended default under the autonomy rule).
+- Q: What is "the session" the dialog opens on? → A: The provider session the failed request belonged to (the one named in its notice); its last request is kept in memory only, never saved, so the dialog can show it again.
+- Q: Where is the category list shown? → A: In the payload dialog above the body and in the same rendered text the dialog shows, so what is checked is what the musician reads.
+- Q: How is a category marked "sent with a value"? → A: Sent categories with nothing in this request are listed as "sent when present: none in this request", so the list never claims a value that is not there.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The preview says what leaves and what stays (Priority: P1)
@@ -79,16 +90,18 @@ action; the dialog opens, works (can be re-rendered and closed), and shows sessi
 
 - **FR-001**: The send preview MUST list each field category of the request as "sent to <destination>" or "stays on
   this computer", covering at least: instructions, song facts, title, track names, user name, computer name, file paths,
-  e-mail addresses and keys.
+  e-mail addresses and keys. A sent category with nothing in this request reads "none in this request". The list is part
+  of the rendered preview text the dialog shows.
 - **FR-002**: The list MUST be derived from the same sharing choices and privacy rules that build the sent request, so
   that the categories listed as staying are absent from the sent bytes and those listed as sent with a value are present.
 - **FR-003**: A request whose serialized bytes differ from the previewed bytes MUST NOT be sent (existing MG-487 rule),
   and the musician is told why.
-- **FR-004**: A failure notice caused by the payload (not approved, changed, refused by privacy rules) MUST offer the
+- **FR-004**: A failure notice caused by the payload (not approved, changed since the preview, refused by the preview's
+  policy, or any privacy-rule refusal) MUST offer the
   action "Show what would be sent"; other failure notices MUST NOT.
 - **FR-005**: The action MUST be one command reachable from the notice and from the command search, with the same
   checks wherever it starts, and MUST open the payload dialog for the session the failure came from.
-- **FR-006**: When that session is closed, the action MUST say so and open nothing.
+- **FR-006**: The failing session's last request is kept in memory only (never saved). When that session is closed, the action MUST say so and open nothing.
 - **FR-007**: Nothing in this feature sends a request: the dialog only shows and re-renders; sending still needs the
   musician's approval of the shown bytes.
 - **FR-008**: Stored projects, songs and settings MUST read back unchanged; sharing choices keep their stored values.
