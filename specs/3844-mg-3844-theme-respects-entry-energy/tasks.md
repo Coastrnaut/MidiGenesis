@@ -5,28 +5,28 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the earlier route's default-song MIDI hashes (59 profiles, seed 1) before any code change, from the current build, into specs/3844-mg-3844-theme-respects-entry-energy/evidence.md (scratch tool run, not committed code)
+- [X] T001 Record the earlier route's default-song MIDI hashes (59 profiles, seed 1) before any code change, from the current build, into specs/3844-mg-3844-theme-respects-entry-energy/evidence.md (scratch tool run, not committed code)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `bool themeBelowEntryEnergy = false;` (true = the earlier route: theme statements also in sections below the theme track's minimum energy) to `ComposeRequest` in include/midigenesis/generators/song.h
+- [X] T002 Add `bool themeBelowEntryEnergy = false;` (true = the earlier route: theme statements also in sections below the theme track's minimum energy) to `ComposeRequest` in include/midigenesis/generators/song.h
 
 ## Phase 3: User Story 1 - The theme track waits for its entry energy (P1)
 
-- [ ] T003 [US1] In `composeSong`, after the note-id loop and unless `themeBelowEntryEnergy`, leave out every theme-track note whose section (start + 1/8 beat) is a theme section with energy below the theme track's `minEnergy` (the lyric verse kept); count kept statements in "theme <id> recurs in N sections" and add "theme not stated in <label>: energy <e> below the <track> entry energy <m> (<k> notes)" per dropped section, in src/generators/song.cpp
-- [ ] T004 [US1] Write the check: every default song has 0 theme-track notes in a section below the threshold (MG-2964 section rule, 1/8 beat early); both routes compared: other tracks, sections, chords, tempo identical; theme track = earlier notes minus notes in sections below threshold, in tests/core_standalone/theme_entry_energy_check.cpp
-- [ ] T005 [US1] Register `core.mg3844_theme_entry_energy` (mg_core_tests, PASS_REGULAR_EXPRESSION "mg3844_theme_entry_energy_check: OK") next to core.genre_profiles.blocks_and_energy_entry in tests/core/CMakeLists.txt
+- [X] T003 [US1] In `composeSong`, after the note-id loop and unless `themeBelowEntryEnergy`, leave out every theme-track note whose section (start + 1/8 beat) is a theme section with energy below the theme track's `minEnergy` (the lyric verse kept); count kept statements in "theme <id> recurs in N sections" and add "theme not stated in <label>: energy <e> below the <track> entry energy <m> (<k> notes)" per dropped section, in src/generators/song.cpp
+- [X] T004 [US1] Write the check: every default song has 0 theme-track notes in a section below the threshold (MG-2964 section rule, 1/8 beat early); both routes compared: other tracks, sections, chords, tempo identical; theme track = earlier notes minus notes in sections below threshold, in tests/core_standalone/theme_entry_energy_check.cpp
+- [X] T005 [US1] Register `core.mg3844_theme_entry_energy` (mg_core_tests, PASS_REGULAR_EXPRESSION "mg3844_theme_entry_energy_check: OK") next to core.genre_profiles.blocks_and_energy_entry in tests/core/CMakeLists.txt
 
 ## Phase 4: User Story 2 - Every change is listed (P1)
 
-- [ ] T006 [US2] The check prints one line per changed profile (profile, track, sections, notes removed, old and new MIDI hash) and checks the count rule, in tests/core_standalone/theme_entry_energy_check.cpp
-- [ ] T007 [US2] Package key `themeBelowEntryEnergy` written only when true and read with default false; `reproduce` falls back to the earlier route for a request without the key when the new MIDI differs, reason "identical canonical MIDI (theme route before MG-3844)", in src/export/package.cpp
-- [ ] T008 [US2] The check proves the fallback: a manifest of an earlier-route song without the key reproduces identical, in tests/core_standalone/theme_entry_energy_check.cpp
-- [ ] T009 [US2] Run the song-composing test areas (names containing generat, song, genre, preset, package, repro, golden, recipe, cli. or mgl), list every changed golden with old and new value, update the goldens that change only through this rule, in specs/3844-mg-3844-theme-respects-entry-energy/evidence.md
+- [X] T006 [US2] The check prints one line per changed profile (profile, track, sections, notes removed, old and new MIDI hash) and checks the count rule, in tests/core_standalone/theme_entry_energy_check.cpp
+- [X] T007 [US2] Package key `themeBelowEntryEnergy` written only when true and read with default false; `reproduce` falls back to the earlier route for a request without the key when the new MIDI differs, reason "identical canonical MIDI (theme route before MG-3844)", in src/export/package.cpp
+- [X] T008 [US2] The check proves the fallback: a manifest of an earlier-route song without the key reproduces identical, in tests/core_standalone/theme_entry_energy_check.cpp
+- [X] T009 [US2] Run the song-composing test areas (names containing generat, song, genre, preset, package, repro, golden, recipe, cli. or mgl), list every changed golden with old and new value, update the goldens that change only through this rule, in specs/3844-mg-3844-theme-respects-entry-energy/evidence.md
 
 ## Phase 5: User Story 3 - A planted early theme is caught (P2)
 
-- [ ] T010 [US3] Plant one theme-track note into a section below the threshold of a composed song; the entry check rejects it naming track and section, in tests/core_standalone/theme_entry_energy_check.cpp
+- [X] T010 [US3] Plant one theme-track note into a section below the threshold of a composed song; the entry check rejects it naming track and section, in tests/core_standalone/theme_entry_energy_check.cpp
 
 ## Phase 6: Polish
 
