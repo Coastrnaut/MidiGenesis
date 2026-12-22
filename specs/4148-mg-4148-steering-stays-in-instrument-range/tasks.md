@@ -31,7 +31,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T010 Say in docs/guides/ai-composer.md that steering keeps to the range of the instrument
+- [ ] T010 Say in docs/guides/quickstart.md (step 9 and its reference) that steering keeps to the range of the instrument
 - [ ] T011 Run `backlog.mg_4148.*`, `backlog.r8_309.*`, `core.r6_mgl_version_corpus` and the regeneration tests (SC-004)
 - [ ] T012 Plant three faults (the role's range in the rule; the range only in the steering step; the old status sentence) and record which test catches each
 
