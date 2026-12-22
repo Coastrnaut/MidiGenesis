@@ -81,7 +81,8 @@ Everything else of the locked track stays protected, also when the same step mut
   exception holds for every locked track.
 - Two tracks have the same name: the track is found by its identity, not by its name.
 - Bars of the track are locked by a section or region lock, but not the track: mute, solo and group are no part of these locks, as before.
-- An edit was made on a version that another program has replaced meanwhile, and the person applies it again: it is the person's own edit.
+- An edit was made on a version that another program has replaced meanwhile, and the person applies it again: this merges two versions, so
+  the strict comparison of merges holds, as before.
 
 ## Requirements *(mandatory)*
 
