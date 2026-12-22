@@ -202,6 +202,14 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.r8_209.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2482_history_alternate ${_mg_case}: OK"
             TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-2445 (extends MG-333): a very large project is refused cleanly by the import command (limit named, nothing
+    # created, no path); fitting and ordinary projects import unchanged.
+    mg_test_program(mg_qt_tests mg2445_large_import workspace_qt/mg2445_large_import.cpp)
+    target_link_libraries(mg2445_large_import PRIVATE mg_core mg_workspace_qt mg_ws_cli Qt6::Core)
+    mg_apply_flags(mg2445_large_import)
+    add_test(NAME backlog.r8_172.ac01 COMMAND mg_qt_tests mg2445_large_import ac01)
+    set_tests_properties(backlog.r8_172.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2445_large_import ac01: OK" RUN_SERIAL TRUE
+        TIMEOUT 600 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2968 (additions to MG-382): a view switch writes nothing across sessions; undo, merge staging, restore, history
     # search, promotion and the cleanup preview land on the right branch around switches.
     mg_test_program(mg_qt_tests mg2968_switch_journey workspace_qt/mg2968_switch_journey.cpp)

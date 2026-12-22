@@ -51,6 +51,8 @@ struct LegacyRead {
 
 // Errors: ws.import.format, ws.import.read (legacy reader error passed through), ws.import.plan (MGL errors, with the
 // diagnostics), ws.import.journal (no complete snapshot), ws.envelope.* (score fails workspace validation).
+// MG-2445: ws.import.too_large (a project file over kMaxProjectFileBytes, or a song whose stored score text is over
+// kMaxBlobBytes, any format), one plain sentence naming the limit, no path; refused before any caller touches a target.
 // MG-891: `engineMode` is the realisation mode of an MGL plan (the --engine-mode of mgl compile); other formats ignore it.
 // MG-897: `family` is the engine family an MGL plan is realised with (ignored for other formats); Declared (the default)
 // leaves the import byte-identical to the import before MG-897.
