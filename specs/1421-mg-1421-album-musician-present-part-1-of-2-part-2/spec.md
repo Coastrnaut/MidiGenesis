@@ -26,7 +26,7 @@ A musician runs the album arc check under an order profile and asks why the chos
 
 1. **Given** a three-song album and the rise profile, **When** the arc check runs with the deciding-pair option, **Then** the report gives the chosen order, the next best order, both scores, and a deciding site: a rule and two track ids that are adjacent in the next best order, where the next best order fails that rule and the chosen order does not.
 2. **Given** the same album, **When** the arc check runs without the option, **Then** the report is exactly as before (no deciding-pair member).
-3. **Given** a planted report that gives only the two scores, or one that names a pair that also fails in the chosen order, **When** it is checked, **Then** the check rejects it.
+3. **Given** a planted report that gives only the two scores, names the pair reversed, or names a pair that does not fail the rule (or fails it in the chosen order too), **When** it is checked, **Then** the check rejects it.
 
 ### Edge Cases
 
@@ -59,7 +59,7 @@ A musician runs the album arc check under an order profile and asks why the chos
 - **SC-001**: In the test, the named pair is adjacent in the next best order, fails the named rule there and does not fail it in the chosen order (checked from the songs' own readings).
 - **SC-002**: For every order of the test album under each profile, the number of failure sites equals the profile score.
 - **SC-003**: Without the option the report is byte-identical to the report before this feature.
-- **SC-004**: 2 of 2 planted reports are rejected.
+- **SC-004**: 3 of 3 planted reports (scores only; pair reversed; a pair that does not fail the rule) are rejected.
 
 ## Assumptions
 
