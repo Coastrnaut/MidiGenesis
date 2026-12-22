@@ -1,10 +1,11 @@
 // MG-1984 (CAP-0417): album bible guard with exactly one repair turn. A candidate (an album plan and the songs of its
 // tracks) is checked against the album bible on four checks: key (each track key is a bible key and the track's song
-// has that key; major = ionian, minor = aeolian), motif (a motif a track names is a bible motif), register (every note
+// has that key; keys compared as keys: A# = Bb, major = ionian, minor = aeolian), motif (a motif a track names is a bible motif), register (every note
 // of a pitched song part lies in its instrument's playable range, theory::instrumentForTrack), name (with a non-empty
 // palette every song part name is a palette part, case ignored; every motif name a track references exists in the
 // bible). Findings are ordered by track (album order), check, item. guardBible gives a candidate with findings one
-// repair turn: the caller's repair step is called once, its candidate is checked again and never repaired a second
+// repair turn: the caller's repair step is called once, its candidate is checked again (against the original bible,
+// with the same tracks and a song for every track that had one, else "repair" findings) and never repaired a second
 // time. This feature calls no provider. Qt-free, deterministic.
 #pragma once
 
@@ -28,7 +29,7 @@ struct BibleCandidate {
 };
 
 struct BibleFinding {
-    std::string check;  // key | motif | register | name
+    std::string check;  // key | motif | register | name | repair
     std::string track;
     std::string item;
     std::string message;

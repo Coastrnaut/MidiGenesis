@@ -66,15 +66,18 @@ steps.
 ### Functional Requirements
 
 - **FR-001** (keys): each track's key MUST be one of the bible keys, and its song's key (when it has a song) MUST equal
-  the track key (major = ionian, minor = aeolian).
+  the track key. Keys are compared as keys, not as text: the same tonic pitch class (A# = Bb) and the same mode, with
+  major = ionian and minor = aeolian, so "A# major" meets a "Bb major" bible key and "C ionian" meets "C major".
 - **FR-002** (motifs): a motif a track names MUST be a bible motif.
 - **FR-003** (registers): every note of a pitched song part MUST lie in the playable range of the part's instrument.
 - **FR-004** (names): when the palette is non-empty, every song part name MUST be a palette part (case ignored); every
   motif name referenced MUST exist in the bible.
-- **FR-005**: each finding MUST give the check (key, motif, register, name), the track and the item, ordered by track
+- **FR-005**: each finding MUST give the check (key, motif, register, name, and repair for FR-006), the track and the item, ordered by track
   (album order), check, then item.
 - **FR-006**: a candidate with findings MUST get exactly one repair turn; the repaired candidate is checked again and
-  never repaired a second time. Outcomes: passed, repaired, failed_after_repair; the number of repair turns used is
+  never repaired a second time. The recheck uses the original candidate's bible, never one the repair returns, and the
+  repair MUST keep the same tracks (the same track ids in the same order) and a song for every track that had one; a
+  repair that changes the bible or the tracks, or drops a song, gives `repair` findings and failed_after_repair. Outcomes: passed, repaired, failed_after_repair; the number of repair turns used is
   reported (0 or 1).
 - **FR-007**: the repair step is supplied by the caller; this feature calls no provider and spends nothing.
 - **FR-008**: a read-only command reports the findings of a stored album with no repair (repair turns 0); the album is
