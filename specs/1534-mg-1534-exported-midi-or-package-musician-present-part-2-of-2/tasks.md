@@ -8,7 +8,7 @@ split b adds `^backlog\.cap_0179\.ac02_studio_rewrites_equal_cli$`). Touched-are
 (export-planned, midi-export), and for split b the studio suite.
 
 **Planted faults**:
-- `export-readback-program-zero` (test-only `PackageOptions::readbackFault`): program-change data becomes 0 in the written
+- `export-readback-program-zero` (test-only `BundleOptions::readbackFault`): program-change data becomes 0 in the written
   bytes; `ac03` must list program 0, proving the report reads the file, not the song.
 - Formatter drift (in the test, not product): the `rewrites` mode drops the last rewrite line of the shared formatter's
   output; the `.lines` comparison must fail on it (negative control inside the test).
@@ -43,13 +43,13 @@ split b adds `^backlog\.cap_0179\.ac02_studio_rewrites_equal_cli$`). Touched-are
 - [ ] T010 [US2] Add `writtenTracksJson(files)` to include/midigenesis/export/package.h and src/export/package.cpp per data-model.md: "firstTempoBpm: null when none", "channel: 1-based of the first channel event, or null", "firstProgram (or null)", "notes: note-on events with velocity > 0", `readbackError` = "<code>: <message>" when `midi::readSmf` fails
 - [ ] T011 [US2] Add `Json writtenTracks` to `ExportDropReport`, written by `toJson()` as `"writtenTracks"` after `"fidelity"` only when non-null (src/export/package.cpp:1061)
 - [ ] T012 [US2] Fill it in the bundle writer from `fullBytes` (`full_composition.mid`) and `trackBytes` (`tracks/<file>.mid`) next to the MG-2614 fidelity line (src/export/package.cpp ~1497)
-- [ ] T013 [US2] Add test-only `readbackFault` to `PackageOptions` (include/midigenesis/export/package.h); `export-readback-program-zero` zeroes program-change data in the bytes written and read back; no CLI flag
+- [ ] T013 [US2] Add test-only `readbackFault` to `BundleOptions` (include/midigenesis/export/package.h, next to `failAfterFile` at line 169); `export-readback-program-zero` zeroes program-change data in the bytes written and read back; no CLI flag
 - [ ] T014 [US2] Add mode `readback <dir>` to tests/export/export_owner_check.cpp: export the planted song, check every written MIDI file and track is listed with programs 33/0/null and tempo; repeat with the planted fault and require programs 0; and register `backlog.cap_0179.ac03_report_reads_back_written_file` in tests/export/export_owner.cmake
 
 ## Phase 5: Polish
 
 - [ ] T015 Check MIDI bytes: the mode `readback` also compares the sha256 of `full_composition.mid` with and without the feature's report code path (same bytes); no golden changes expected (name any that does)
-- [ ] T016 [P] Document `writtenTracks` in docs/cli/README.md where export_report.json is described
+- [ ] T016 [P] Document `writtenTracks` in docs/guides/professional.md where export_report.json is described
 - [ ] T017 Run the feature regex and touched-area tests through the test token; add rows for new tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops them; run `^governance\.(interface_index|r6_test_honesty)$`
 
 ## Dependencies

@@ -20,3 +20,8 @@
 
 ## R4 Studio part placement
 - Decision: split MG-1534b to the studio window slot (brief rule for src/gui).
+
+## R5 The other export report
+- `studio export --export-report` writes a per-file `<file>.export_report.json` (docs/guides/professional.md:691, MG-3524 pairs
+  it with the MIDI take). Decision: out of scope here; the AC names the bundle's report. Adding `writtenTracks` there is a
+  follow-up candidate (new id), so the MG-3524 pair format stays as recorded.

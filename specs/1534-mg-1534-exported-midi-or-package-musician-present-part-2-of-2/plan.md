@@ -60,7 +60,7 @@ Post-design re-check: unchanged, pass.
    non-null (so other callers of `toJson`, e.g. tests that build reports by hand, keep their bytes).
 6. The bundle writer (package.cpp ~1497, next to the MG-2614 `fidelity` line) fills it from `fullBytes` (target
    `full_composition.mid`) and `trackBytes` (targets `tracks/<file>.mid`, written order) — the exact bytes written to disk.
-7. Planted fault: `PackageOptions` gains test-only `std::string readbackFault` (empty in product). Value
+7. Planted fault: `BundleOptions` gains test-only `std::string readbackFault` (empty in product). Value
    `export-readback-program-zero` rewrites program-change data to 0 in the bytes handed to the file writer and the read-back,
    simulating a writer bug. Only tests set it (the same pattern as `failAfterFile`); no CLI flag exposes it.
 

@@ -16,4 +16,4 @@ Readers that do not know the key ignore it (version 1 readers read keys by name)
 `export-planned` and `midi-export` is unchanged byte for byte. The studio shows the same vector (split b).
 
 ## Planted fault (test only)
-`PackageOptions::readbackFault = "export-readback-program-zero"`: program-change data bytes become 0 in written files.
+`BundleOptions::readbackFault = "export-readback-program-zero"`: program-change data bytes become 0 in written files.
