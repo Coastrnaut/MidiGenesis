@@ -287,3 +287,23 @@ set_tests_properties(mcp.exit_on_closed_stdout PROPERTIES TIMEOUT 120 PASS_REGUL
 add_test(NAME mcp.exit_on_closed_stdout_planted COMMAND mg_core_tests mcp_closed_stdout_check $<TARGET_FILE:mg_core_tests> --program mcp_buffering_standin)
 set_tests_properties(mcp.exit_on_closed_stdout_planted PROPERTIES TIMEOUT 120 ENVIRONMENT "MG_MCP_STANDIN_MODE=closed-stdout-hang"
     PASS_REGULAR_EXPRESSION "FAIL: the server was still running 15 s after its stdout was closed \\(hang\\) \\[MCS-003\\]")
+
+# MG-1710 (specs/1710-mg-1710-mcp-and-role-tools-operator-guard): mgl.lint answers ok false for invalid plans (AC-2), and
+# midigenesis_ws_mcp refuses a missing or path-like --grant-merge branch at launch (AC-3; Qt builds only, own temp folder).
+mg_test_program(mg_core_tests mgl_lint_invalid_check core_standalone/mgl_lint_invalid_check.cpp)
+target_link_libraries(mgl_lint_invalid_check PRIVATE mg_mcp)
+mg_apply_flags(mgl_lint_invalid_check)
+add_test(NAME backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok COMMAND mg_core_tests mgl_lint_invalid_check)
+set_tests_properties(backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "mgl_lint_invalid_check: OK \\(2 invalid plans not ok, valid plan ok\\)")
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_workspace_qt)
+    mg_test_program(mg_qt_tests grant_merge_branch "${CMAKE_CURRENT_SOURCE_DIR}/mcp/grant_merge_branch_test.cpp")
+    target_link_libraries(grant_merge_branch PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core)
+    target_compile_definitions(grant_merge_branch PRIVATE MG_WS_MCP_EXE="$<TARGET_FILE:midigenesis_ws_mcp>")
+    set_target_properties(grant_merge_branch PROPERTIES AUTOMOC ON)
+    mg_apply_flags(grant_merge_branch)
+    add_dependencies(grant_merge_branch midigenesis_ws_mcp)
+    add_test(NAME backlog.cap_0255.ac03_grant_refuses_missing_or_pathlike_branch COMMAND mg_qt_tests grant_merge_branch)
+    set_tests_properties(backlog.cap_0255.ac03_grant_refuses_missing_or_pathlike_branch PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
