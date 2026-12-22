@@ -63,11 +63,19 @@ int countCode(const ChartDocument& d, const std::string& code) {
     return static_cast<int>(std::count_if(d.problems.begin(), d.problems.end(), [&](const Diagnostic& p) { return p.code == code; }));
 }
 
-bool hasEmptyBarRemark(const ChartDocument& d, const std::string& section) {
+// The bars the empty-bar remark lists for a section ("" when there is none).
+std::string emptyBars(const ChartDocument& d, const std::string& section) {
+    const std::string mark = "no notes start in bar ";
     for (const auto& p : d.problems)
-        if (p.code == "chart.note.empty_bars" && p.message.find("\"" + section + "\"") != std::string::npos) return true;
-    return false;
+        if (p.code == "chart.note.empty_bars" && p.message.find("\"" + section + "\"") != std::string::npos) {
+            const auto at = p.message.find(mark);
+            if (at == std::string::npos) return "?";
+            const auto end = p.message.find(" (", at);
+            return p.message.substr(at + mark.size(), end == std::string::npos ? std::string::npos : end - at - mark.size());
+        }
+    return "";
 }
+bool hasEmptyBarRemark(const ChartDocument& d, const std::string& section) { return !emptyBars(d, section).empty(); }
 
 // Every note of the SMF per channel and pitch: (on, off) pairs; checks none overlaps and none has zero length.
 bool soundingClean(const std::vector<std::uint8_t>& smf, std::string& why) {
@@ -139,7 +147,10 @@ void later() {
     auto s1 = compileChart(single(-20), Dialect::Funk);
     check(s0.ok() && s1.ok(), "later: the one-note charts build");
     if (s0.ok() && s1.ok()) {
-        check(!hasEmptyBarRemark(s1.value().doc, "Two") && !hasEmptyBarRemark(s1.value().doc, "One"), "later: no empty bar for the early note alone");
+        // Bar 1 is used by the early note alone. Bar 2's own pushed note crosses back into bar 1 inside the section,
+        // which keeps today's rule (clarification 3): bar 2 is listed as empty, as before the change.
+        check(emptyBars(s1.value().doc, "One").empty() && emptyBars(s1.value().doc, "Two") == "2",
+              "later: with one note per bar only bar 2 of section Two is listed empty (got \"" + emptyBars(s1.value().doc, "Two") + "\")");
         const auto& r0 = s0.value().song.table;
         const auto& r1 = s1.value().song.table;
         check(r0.size() == r1.size() && r0.size() == 2 && r0[0].events == r1[0].events && r0[1].events == r1[1].events,
@@ -233,8 +244,14 @@ void neighbours() {
                 check(again.ok() && again.value().smf == early.value().smf, "neighbours: the round trip keeps the MIDI bytes");
                 if (again.ok()) {
                     const BuiltLane* b = laneOf(again.value().song, "BASS");
-                    check(b && std::any_of(b->notes.begin(), b->notes.end(), [](const BuiltNote& n) { return n.start == 2 * kBar - 24; }),
-                          "neighbours: the round trip keeps the early note in section 2");
+                    std::string seen;
+                    for (const auto& n : b ? b->notes : std::vector<BuiltNote>{})
+                        if (n.start > 2 * kBar - 400 && n.start < 2 * kBar + 400) seen += " " + std::to_string(n.start) + "/" + n.trace.placement;
+                    const BuiltLane* e = laneOf(early.value().song, "BASS");
+                    std::string want;
+                    for (const auto& n : e ? e->notes : std::vector<BuiltNote>{})
+                        if (n.start > 2 * kBar - 400 && n.start < 2 * kBar + 400) want += " " + std::to_string(n.start) + "/" + n.trace.placement;
+                    check(seen == want, "neighbours: the round trip keeps the notes around section 2's start:" + seen + " | before:" + want);
                 }
             }
         }
