@@ -10,6 +10,25 @@ if the chain is only recomputed on read, the documentation states the trusting-r
 `backlog.cap_0542a.ac01_verify_revision_and_provenance_hashes` [fail: verification checks only that records exist,
 skips the first revision, or re-hashes edits on read and accepts them].
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing authorization, not owner approvals.
+
+- Q: Which saves record a fingerprint? → A: Every committed version (manual edits, MGL, agents, merges, restores of a
+  single version); checkpoints and autosave drafts that are not versions do not.
+- Q: What happens to fingerprints when a song folder is exported to a portable archive and restored as a new workspace?
+  → A: Restore copies each version's stored fingerprint unchanged when the archive has one and leaves it empty (unchained)
+  when it has none; restore never computes a fingerprint for an old version.
+- Q: Does validate stop at the first broken version? → A: No; it reports the first broken version as broken-at, checks
+  every version, and lists up to 20 broken versions (the MG-3832 listing bound) with a count of the rest.
+- Q: Which stores must keep the fingerprint? → A: Both workspace stores (the in-memory reference store and the song-folder
+  database), so the core tests and the folder tests check the same rule.
+- Q: Is a fingerprint mismatch on a version that later versions depend on reported once or for each dependant? → A: The
+  altered version is reported as `fields_changed`; each later version whose recorded parent fingerprint no longer
+  matches is reported as `parent_link_changed`, so a reader sees where the damage starts.
+
 ## Background
 
 `midigenesis_ws validate` already checks the database integrity, that every stored blob still matches its content hash,
@@ -90,6 +109,10 @@ fingerprint with the same rule is not detected, because the check trusts the fil
 - **FR-006**: The user guide's validate section MUST state the trusting-reader limit.
 - **FR-007**: Validate MUST stay read-only and offline: it never repairs, rewrites or recomputes a stored fingerprint,
   and never contacts any provider.
+- **FR-009**: Restoring a portable archive as a new workspace MUST copy each version's stored fingerprint unchanged and
+  MUST NOT compute fingerprints for versions that had none.
+- **FR-010**: Validate MUST list at most 20 broken versions in detail and count the rest; `fields_changed` names the
+  altered version and `parent_link_changed` each later version whose parent fingerprint no longer matches.
 - **FR-008**: The existing blob-hash check (content references decode to their hash) MUST still run for every version;
   the record chain is added to it, not a replacement.
 
