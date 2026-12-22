@@ -42,14 +42,14 @@ track, with notes; and every track of the round-tripped song has notes.
 ### Edge Cases
 
 - A part whose notes are all joined by ties into fewer notes still has notes and is kept.
-- A rest-only part between two parts with notes: the other parts keep their order.
+- A rest-only part first, or between two parts with notes: the other parts keep the score's part order.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: A MusicXML import MUST NOT produce a track without notes.
-- **FR-002**: A part holding only rests MUST be left out, and the other parts MUST keep their order.
+- **FR-002**: A part holding only rests MUST be left out, and the other parts MUST keep the score's part order.
 - **FR-003**: A score with no notes in any part MUST still be refused with `musicxml.no_notes`.
 - **FR-004**: The MG-1603 round-trip results (note F1 at least 0.99, ties joined) MUST stay as they are.
 - **FR-005**: Stored songs are untouched; only new imports are checked.
@@ -63,5 +63,6 @@ track, with notes; and every track of the round-tripped song has notes.
 ## Assumptions
 
 - Coverage only: today's import already leaves rest-only parts out and today's export already skips tracks without notes; the work adds the
-  missing proof to the MG-1603 test mode, whose test name is the ledger's.
+  missing proof to the MG-1603 test mode, whose test name is the ledger's. If a new check fails on main, the product fix is part of this
+  feature.
 - Offline; no provider calls or spend; no metric registry rows; Qt-free.
