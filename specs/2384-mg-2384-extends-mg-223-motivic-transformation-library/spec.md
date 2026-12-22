@@ -15,6 +15,16 @@ MG-059, MG-223, MG-224), but there is no one list that names them by the words a
 "period", "question and answer", ...). R-IDEA-30511 asks for a motif to be developed by named, deterministic
 operations including masking, inversion and retrograde; MG-223's figure transforms have neither of the three.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is the recommended option, a documented reversible default, not an owner approval.
+
+- Q: Should the alias list also name the motif operators that answer a motif (inversion answer, retrograde answer, sequences)? → A: No; it names only the 17 builders of AC-1 (6 contour, 3 phrase pairs, 8 phrase forms). The motif operators already carry plain catalogue names.
+- Q: Which inversion axis values are accepted? → A: Any scale degree from -64 to 64; outside that range the request is refused with `motif.bad_param`.
+- Q: Does resolving a word give back only the builder, or also its family? → A: Both: the builder's catalogue name and its family (contour, call and response, phrase form).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Mask, invert and reverse a motif without touching locked notes (Priority: P1)
@@ -85,8 +95,9 @@ with its own reason.
 
 - **FR-001**: The motif library MUST offer masking: given a motif and a keep/drop pattern with one entry per note, it
   returns the motif with the dropped notes removed (left as rests); the kept notes and the span are unchanged.
-- **FR-002**: The motif library MUST offer inversion around a given scale degree: each unlocked note's degree d
-  becomes 2 x axis - d; timing and velocity are unchanged; locked notes keep their degree.
+- **FR-002**: The motif library MUST offer inversion around a given scale degree (axis -64..64, otherwise
+  `motif.bad_param`): each unlocked note's degree d becomes 2 x axis - d; timing and velocity are unchanged; locked
+  notes keep their degree.
 - **FR-003**: The motif library MUST offer retrograde: the notes are played in reverse time order inside the same
   span (a note at onset o with duration d moves to span - o - d); degrees, durations and velocities travel with their
   notes.
@@ -96,8 +107,9 @@ with its own reason.
   `motif.bad_param`, and a mask that drops every note with `motif.invalid`.
 - **FR-006**: A melodic builder alias list MUST name, by plain words, each of the six contour builders, the three
   phrase-pair builders (call and response, antecedent and consequent, question and answer) and the eight phrase forms,
-  each entry with its family; every entry's builder MUST be registered in the built-in catalogue.
-- **FR-007**: Resolving a word MUST ignore letter case, spaces, hyphens and underscores, MUST accept a builder's own
+  each entry with its family; every entry's builder MUST be registered in the built-in catalogue. The list names only
+  these 17 builders.
+- **FR-007**: Resolving a word MUST give the builder's catalogue name and its family, MUST ignore letter case, spaces, hyphens and underscores, MUST accept a builder's own
   catalogue name, and MUST refuse an unknown word with `motif.unknown_builder`; no alias names two builders.
 - **FR-008**: Nothing in the strategy catalogue, its fixtures or any golden file changes: the new operations and the
   list are library functions only (stored songs replay unchanged).
