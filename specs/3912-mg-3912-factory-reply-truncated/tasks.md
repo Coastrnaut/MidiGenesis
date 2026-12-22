@@ -7,48 +7,48 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Add the planted streams factory_truncated.jsonl, factory_truncated_empty.jsonl and factory_truncated_continued.jsonl to tests/fixtures/claude_cli/ with their lines in tests/fixtures/claude_cli/README.md
+- [x] T001 [P] Add the planted streams factory_truncated.jsonl, factory_truncated_empty.jsonl and factory_truncated_continued.jsonl to tests/fixtures/claude_cli/ with their lines in tests/fixtures/claude_cli/README.md
 
 ## Phase 2: User Story 1 - a cut-off song is not taken for a finished one (P1)
 
 **Goal**: held with `factory.reply_truncated`. **Independent test**: `core.factory_run`, `cli.factory_cli_route`.
 
-- [ ] T002 [US1] In src/ai/factory/factory_run.cpp class a reply without a failure and with the final stop reason `max_tokens` or `model_context_window_exceeded` as `truncated`, held, and write its record: code `factory.reply_truncated`, reply.txt, `reply_sha256` and `turns` when there is text, no join; name the class in include/midigenesis/ai/factory.h (FR-001, FR-002, FR-003)
-- [ ] T003 [US1] In src/ai/factory/factory_cells.cpp give a held `truncated` attempt the bench state `stopped`, and in src/orchestration/factory_record.cpp refuse its import with `factory.record_attempt` (FR-004)
-- [ ] T004 [US1] Tests: with and without text, both stop reasons, envelope, not sent again and one rerun, in tests/core_standalone/factory_run_check.cpp; the fake Claude program and the refused import in tests/cli/factory/test_factory_cli_route.cpp
+- [x] T002 [US1] In src/ai/factory/factory_run.cpp class a reply without a failure and with the final stop reason `max_tokens` or `model_context_window_exceeded` as `truncated`, held, and write its record: code `factory.reply_truncated`, reply.txt, `reply_sha256` and `turns` when there is text, no join; name the class in include/midigenesis/ai/factory.h (FR-001, FR-002, FR-003)
+- [x] T003 [US1] In src/ai/factory/factory_cells.cpp give a held `truncated` attempt the bench state `stopped`, and in src/orchestration/factory_record.cpp refuse its import with `factory.record_attempt` (FR-004)
+- [x] T004 [US1] Tests: with and without text, both stop reasons, envelope, not sent again and one rerun, in tests/core_standalone/factory_run_check.cpp; the fake Claude program and the refused import in tests/cli/factory/test_factory_cli_route.cpp
 
 ## Phase 3: User Story 2 - finished replies are unchanged (P1)
 
 **Goal**: a one-reply answer is classed as before. **Independent test**: one reply in two lines is replied without new fields.
 
-- [ ] T005 [US2] Test one reply in two lines in tests/cli/factory/test_factory_cli_route.cpp and run every existing factory test, changed only where it planted a two-turn stream (FR-005, SC-003)
+- [x] T005 [US2] Test one reply in two lines in tests/cli/factory/test_factory_cli_route.cpp and run every existing factory test, changed only where it planted a two-turn stream (FR-005, SC-003)
 
 ## Phase 4: Polish
 
-- [ ] T006 Name the class, the code and what to do in docs/cli/README.md (FR-006)
+- [x] T006 Name the class, the code and what to do in docs/cli/README.md (FR-006)
 
 ## Phase 5: User Stories 3 and 4 - continued replies (P1, P2)
 
-- [ ] T007 [US3] Read the continuation facts (synthetic message, turns, tokens, replies by message id) in src/ai/factory/factory_join.cpp (FR-008)
-- [ ] T008 [US3] End the child at the synthetic message in src/qt/claude_cli.cpp, set only by src/qt/factory_cli_route.cpp (FR-010)
-- [ ] T009 [US3] Class `continued`, the record block and the refused import in src/ai/factory/factory_run.cpp, factory_cells.cpp and src/orchestration/factory_record.cpp (FR-009, FR-011)
-- [ ] T010 [US4] The arm setting `allow_continuation` in src/ai/factory/factory_spec.cpp, shown by src/cli/factory_batch_cli.cpp, and the rule without a guess, its name and each reply's file (FR-012 to FR-015)
-- [ ] T011 [US3] The fake Claude program notes the start of a second reply (tests/tools/fake_claude_cli.cpp); planted streams without song text in tests/fixtures/claude_cli/
+- [x] T007 [US3] Read the continuation facts (synthetic message, turns, tokens, replies by message id) in src/ai/factory/factory_join.cpp (FR-008)
+- [x] T008 [US3] End the child at the synthetic message in src/qt/claude_cli.cpp, set only by src/qt/factory_cli_route.cpp (FR-010)
+- [x] T009 [US3] Class `continued`, the record block and the refused import in src/ai/factory/factory_run.cpp, factory_cells.cpp and src/orchestration/factory_record.cpp (FR-009, FR-011)
+- [x] T010 [US4] The arm setting `allow_continuation` in src/ai/factory/factory_spec.cpp, shown by src/cli/factory_batch_cli.cpp, and the rule without a guess, its name and each reply's file (FR-012 to FR-015)
+- [x] T011 [US3] The fake Claude program notes the start of a second reply (tests/tools/fake_claude_cli.cpp); planted streams without song text in tests/fixtures/claude_cli/
 - [ ] T012 [US3] Tests of Stories 3 and 4 in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; include the refused import of a continued attempt (FR-009); run them once against a planted build that reads only the final stop reason (FR-007, SC-004, SC-005)
-- [ ] T013 The class, the code and the setting in docs/cli/README.md (FR-006)
+- [x] T013 The class, the code and the setting in docs/cli/README.md (FR-006)
 
 ## Phase 6: User Story 5 - later steps use the whole song (P1)
 
-- [ ] T014 [US5] One reader of an attempt's text, `deliveredText`, in src/ai/factory/factory_cells.cpp: checks the sha256 and gives the three codes (FR-016, FR-017)
-- [ ] T015 [US5] Use it in src/orchestration/factory_from_cell.cpp, src/orchestration/factory_record.cpp (attempt import), src/orchestration/factory_post.cpp and src/gui/factory_ask_view.cpp; the first-pass mark and the warning follow the song (FR-016 to FR-018, FR-021)
-- [ ] T016 [US5] The limit error and the failed save in src/ai/factory/factory_join.cpp and factory_run.cpp (FR-019, FR-020)
-- [ ] T024 [US5] `<synthetic>` is no model in src/ai/provider/claude_cli_stream.cpp; the class `limit_reached`; `factory post` refuses unfinished texts; planted faults in tests/qt/test_claude_cli_stream.cpp (FR-019, FR-025, FR-026)
-- [ ] T025 [US5] Claude Code's own error message is no reply and no turn, its words are the reason in src/ai/factory/factory_join.cpp and factory_run.cpp; tests in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp (FR-019)
-- [ ] T026 [US4] The warning for effort `max` without the setting in src/ai/factory/factory_spec.cpp and src/cli/factory_batch_cli.cpp; tests of the words, of the unchanged `run.json`, request and plan hash in the same two test files; docs/cli/README.md (FR-027)
+- [x] T014 [US5] One reader of an attempt's text, `songText`, in src/ai/factory/factory_cells.cpp: checks the sha256 and gives the three codes (FR-016, FR-017)
+- [x] T015 [US5] Use it in src/orchestration/factory_from_cell.cpp, src/orchestration/factory_record.cpp (attempt import), src/orchestration/factory_post.cpp and src/gui/factory_ask_view.cpp; the first-pass mark and the warning follow the song (FR-016 to FR-018, FR-021)
+- [x] T016 [US5] The limit error and the failed save in src/ai/factory/factory_join.cpp and factory_run.cpp (FR-019, FR-020)
+- [x] T024 [US5] `<synthetic>` is no model in src/ai/provider/claude_cli_stream.cpp; the class `limit_reached`; `factory post` refuses unfinished texts; planted faults in tests/qt/test_claude_cli_stream.cpp (FR-019, FR-025, FR-026)
+- [x] T025 [US5] Claude Code's own error message is no reply and no turn, its words are the reason in src/ai/factory/factory_join.cpp and factory_run.cpp; tests in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp (FR-019)
+- [x] T026 [US4] The warning for effort `max` without the setting in src/ai/factory/factory_spec.cpp and src/cli/factory_batch_cli.cpp; tests of the words, of the unchanged `run.json`, request and plan hash in the same two test files; docs/cli/README.md (FR-027)
 - [ ] T027 [US4] The same words in the studio's plan views: src/gui/factory_run_page.cpp and src/gui/factory_ask_view.cpp; test in tests/gui/test_factory_panel.cpp (FR-027)
 - [ ] T028 [US5] The warning for a join at a line end in src/ai/factory/factory_cells.cpp, and for a post of the imported text in src/orchestration/factory_post.cpp; tests of a line-end join, a join inside a line and a one-reply song in tests/core_standalone/factory_run_check.cpp and tests/cli/factory_from_cell.cmake (FR-021)
 - [ ] T017 [US5] Tests: import and post of a planted two-part song, three refusals, unchanged plain import in tests/cli/factory_from_cell.cmake; limit error with its own code and failed save in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; run them once against a planted build that reads reply.txt (SC-006)
-- [ ] T018 [US5] docs/cli/README.md: what an import and a post read, and the new codes (FR-006)
+- [x] T018 [US5] docs/cli/README.md: what an import and a post read, and the new codes (FR-006)
 
 ## Phase 7: The BAR rule and a person's acceptance
 
