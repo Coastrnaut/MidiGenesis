@@ -879,6 +879,15 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
     set_tests_properties(cli.r6_compose_empty_folder cli.r6_migration_note PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# MG-2974 (additions to MG-332): the offline chain create..command with --json on the real midigenesis_ws, main
+# unchanged until the explicit merge apply, two planted misuses (exit 2, exit 7); judged by exit code.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.ws.mg2974_offline_chain
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2974_offline_chain"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/ws_mg2974_offline_chain.cmake")
+    set_tests_properties(cli.ws.mg2974_offline_chain PROPERTIES TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-3700: compose on a song with a locked bar refuses with ws.service.locked naming the lock and the change, writes
 # nothing; a lock-free song composes; a planted old message fails the check (cmake -P; judged by exit code).
 if(TARGET midigenesis_ws)
