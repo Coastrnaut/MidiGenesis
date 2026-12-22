@@ -64,7 +64,7 @@ int checkPersisted() {
     tracker.failed(kLost);                       // ... but the caller was told it failed
     CHECK(!tracker.criticalPersistenceAvailable());
     const auto before = tracker.view();
-    auto res = resolveLostSave(*svc, query(base, r), tracker);
+    auto res = resolveLostSave(svc.value(), query(base, r), tracker);
     CHECK(res.ok() && res->outcome == LostSaveOutcome::Persisted && res->statusChanged);
     const auto head = svc->snapshot("main").value();
     CHECK(res->head && *res->head == head.token);
@@ -74,7 +74,7 @@ int checkPersisted() {
     CHECK(tracker.criticalPersistenceAvailable());
     CHECK(lostSaveOutcomeName(res->outcome) == "persisted");
     // Resolved twice: nothing to resolve, nothing changes.
-    auto again = resolveLostSave(*svc, query(base, r), tracker);
+    auto again = resolveLostSave(svc.value(), query(base, r), tracker);
     CHECK(again.ok() && again->outcome == LostSaveOutcome::NothingToResolve && !again->statusChanged && !again->head);
     CHECK(tracker.view().commits == v.commits);
     // The next ordinary commit clears the read-back mark.
@@ -90,7 +90,7 @@ int checkNotPersisted() {
     const auto base = svc->snapshot("main").value();
     const auto r = edit(base, 1);
     tracker.failed(kLost);  // nothing was stored
-    auto res = resolveLostSave(*svc, query(base, r), tracker);
+    auto res = resolveLostSave(svc.value(), query(base, r), tracker);
     CHECK(res.ok() && res->outcome == LostSaveOutcome::NotPersisted && !res->statusChanged);
     CHECK(res->head && *res->head == base.token);
     const auto v = tracker.view();
@@ -110,7 +110,7 @@ int checkDiverged() {
         CHECK(svc->commit(r, Actor::user()).ok());
         tracker.failed(kLost);
         CHECK(svc->commit(edit(svc->snapshot("main").value(), 3), Actor::user()).ok());
-        auto res = resolveLostSave(*svc, query(base, r), tracker);
+        auto res = resolveLostSave(svc.value(), query(base, r), tracker);
         CHECK(res.ok() && res->outcome == LostSaveOutcome::Diverged && !res->statusChanged);
         CHECK(tracker.view().state == SaveState::Failed);
     }
@@ -125,7 +125,7 @@ int checkDiverged() {
         CHECK(envelopeHash(other.proposed) == envelopeHash(r.proposed));
         CHECK(svc->commit(other, Actor::user()).ok());
         tracker.failed(kLost);
-        auto res = resolveLostSave(*svc, query(base, r), tracker);
+        auto res = resolveLostSave(svc.value(), query(base, r), tracker);
         CHECK(res.ok() && res->outcome == LostSaveOutcome::Diverged);
         CHECK(tracker.view().state == SaveState::Failed);
     }
@@ -143,14 +143,14 @@ int checkNothingAndErrors() {
         if (state == 1) tracker.markPending();
         if (state == 2) tracker.committed();
         const auto before = tracker.view();
-        auto res = resolveLostSave(*svc, query(base, r), tracker);
+        auto res = resolveLostSave(svc.value(), query(base, r), tracker);
         CHECK(res.ok() && res->outcome == LostSaveOutcome::NothingToResolve && !res->statusChanged);
         CHECK(tracker.view().state == before.state && tracker.view().commits == before.commits);
     }
     tracker.failed(kLost);
     LostSaveQuery bad = query(base, r);
     bad.branch = "no-such-branch";
-    auto res = resolveLostSave(*svc, bad, tracker);
+    auto res = resolveLostSave(svc.value(), bad, tracker);
     CHECK(!res.ok());
     CHECK(tracker.view().state == SaveState::Failed && tracker.view().error->code == "ws.store.io");
     // Planted MG-338/MG-337 behaviour: without resolution the failure is sticky, the version is lost to the person.
