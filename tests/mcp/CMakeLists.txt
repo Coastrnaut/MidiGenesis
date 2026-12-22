@@ -261,3 +261,29 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_workspace_qt
     set_tests_properties(mcp.ws_stdio_flow PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-1953 (specs/1953-mg-1953-mcp-and-role-tools-system-guard): the run's calls-per-turn setting reaches role tool loops
+# (AC-1), midigenesis_mcp exits 0 when its client closes stdout (AC-2) and the plan tool loop stops at the first valid
+# check (AC-4). Scripted mock providers and local stdio programs only. Each _planted test passes only when its oracle
+# catches the planted fault.
+mg_test_program(mg_core_tests system_guard_check core_standalone/system_guard_check.cpp)
+target_link_libraries(system_guard_check PRIVATE mg_core)
+mg_apply_flags(system_guard_check)
+add_test(NAME backlog.cap_0404.ac01_calls_per_turn_option COMMAND mg_core_tests system_guard_check calls-per-turn)
+set_tests_properties(backlog.cap_0404.ac01_calls_per_turn_option PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "system_guard_check: OK calls-per-turn")
+add_test(NAME backlog.cap_0404.ac01_calls_per_turn_option_planted COMMAND mg_core_tests system_guard_check calls-per-turn-planted)
+set_tests_properties(backlog.cap_0404.ac01_calls_per_turn_option_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "system_guard_check: OK planted \\(calls-per-turn-planted caught\\)")
+add_test(NAME ai.plan_loop_stops_on_valid COMMAND mg_core_tests system_guard_check plan-loop)
+set_tests_properties(ai.plan_loop_stops_on_valid PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "system_guard_check: OK plan-loop")
+add_test(NAME ai.plan_loop_stops_on_valid_planted COMMAND mg_core_tests system_guard_check plan-loop-planted)
+set_tests_properties(ai.plan_loop_stops_on_valid_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "system_guard_check: OK planted \\(plan-loop-planted caught\\)")
+mg_test_program(mg_core_tests mcp_closed_stdout_check "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mcp_closed_stdout_check.cpp")
+target_link_libraries(mcp_closed_stdout_check PRIVATE mg_test_harness)
+mg_apply_flags(mcp_closed_stdout_check)
+add_test(NAME mcp.exit_on_closed_stdout COMMAND mg_core_tests mcp_closed_stdout_check $<TARGET_FILE:midigenesis_mcp>)
+set_tests_properties(mcp.exit_on_closed_stdout PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "mcp_closed_stdout: OK")
+add_test(NAME mcp.exit_on_closed_stdout_planted COMMAND mg_core_tests mcp_closed_stdout_check $<TARGET_FILE:mg_core_tests> --program mcp_buffering_standin)
+set_tests_properties(mcp.exit_on_closed_stdout_planted PROPERTIES TIMEOUT 120 ENVIRONMENT "MG_MCP_STANDIN_MODE=closed-stdout-hang"
+    PASS_REGULAR_EXPRESSION "FAIL: the server was still running 15 s after its stdout was closed \\(hang\\) \\[MCS-003\\]")
