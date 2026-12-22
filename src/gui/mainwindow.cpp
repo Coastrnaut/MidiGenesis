@@ -29,6 +29,7 @@
 #include "shortcut_help.h"
 #include "context_ai_actions.h"
 #include "ai_activity_view.h"
+#include "ai_verb_panel.h"
 #include "notification_area.h"  // MG-1696
 
 #include "midigenesis/export/export_planned.h"
@@ -2873,6 +2874,13 @@ Status MainWindow::newSongCommand() {
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
+    // MG-3939: a paid AI reply that only this window holds. Asked before anything is closed, so that No leaves everything open.
+    for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())
+        if (!panel->mayLoseReply()) {
+            statusBar()->showMessage(tr("Not closed: an AI reply is only in this window."));
+            e->ignore();
+            return;
+        }
     // MG-3797: closing the studio while the guided tour is open counts as skipping it, so the next start does not repeat it.
     const auto endOpenTour = [this] {
         if (GuidedTourDialog* tour = shell_ ? shell_->guidedTour() : nullptr; tour && tour->isVisible()) tour->close();

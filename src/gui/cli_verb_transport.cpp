@@ -102,6 +102,8 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     }
     out.ok = r.response.ok;
     out.reply = r.response.text;
+    out.replyFile = r.replyPath.toStdString();  // the raw reply (MG-3588 FR-016)
+    out.replyFileComplete = !r.replyPath.isEmpty();
     if (!r.response.ok) {
         out.failureCode = r.response.failure.code.empty() ? std::string("cli.failed") : r.response.failure.code;
         out.failureText = r.response.failure.message;
