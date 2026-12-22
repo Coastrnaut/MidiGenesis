@@ -79,8 +79,10 @@ session refer to versions, but no test ties them to the graph. These are three p
 
 - Rivals saved in the same order but read with swapped arguments: same answer.
 - Two heads with no common ancestor: no merge base (MG-377, unchanged).
-- A comp equal to the head it started from: refused (no version), the history unchanged.
-- Recovery on a read-only workspace: reports what it would record, writes nothing; the history unchanged.
+- A comp equal to the head it started from: refused (no version), the history unchanged (already proven by the MG-1611
+  test, which stays in the regression set).
+- Recovery on a read-only workspace: reports what it would record, writes nothing; the history unchanged (already
+  proven by the MG-359 test, in the regression set).
 
 ## Requirements *(mandatory)*
 
@@ -95,12 +97,13 @@ session refer to versions, but no test ties them to the graph. These are three p
   fingerprints; the full check MUST name a version whose stored content was changed.
 - **FR-005**: After a session restart, the restart rule MUST mark running tasks, the history MUST be unchanged, and
   each task's base version MUST be in the history.
-- **FR-006**: No product behaviour changes; stored projects replay unchanged; no provider calls (the session test
-  counts provider calls and expects 0).
+- **FR-006**: No product behaviour changes; stored projects replay unchanged; no provider calls: the test program builds no
+  provider and the session service holds none, so the count of provider calls is 0 by construction.
 
 ### Key Entities
 
-- **Version**, **merge base**, **rival** (one of several equally near common ancestors), **take comp**, **task** (with
+- **Version**, **merge base**, **rival** (a common ancestor of the two versions that is not an ancestor of another common ancestor; when
+  there are two or more, the merge base is ambiguous and the MG-377 rule decides), **take comp**, **task** (with
   a base version), **session**.
 
 ## Success Criteria *(mandatory)*
