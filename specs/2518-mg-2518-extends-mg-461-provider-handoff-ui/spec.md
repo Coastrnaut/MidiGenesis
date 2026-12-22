@@ -94,6 +94,8 @@ of its provenance names the old profile.
    is launched under the earlier approval, **Then** the launch is refused as a stale route and nothing is sent.
 5. **Given** a task launched without any handoff (its creation assignment), **When** its result is stored, **Then** its
    provenance is exactly as before this feature (no handoff block; older records keep their bytes).
+6. **Given** a planted run in which the result is stored with the MG-461 provenance (no handoff stamp, or the route
+   taken from the old profile), **When** the test runs, **Then** it fails.
 
 ### Edge Cases
 
@@ -169,7 +171,7 @@ of its provenance names the old profile.
 ## Traceability
 
 - AC-1 → User Story 1, FR-001..FR-004, FR-011, SC-001 (test `backlog.r8_245.ac01`).
-- AC-2 → User Story 2, FR-005..FR-008, FR-010, FR-012, SC-002, SC-003 (test `backlog.r8_245.ac02`).
+- AC-2 → User Story 2, FR-005..FR-008, FR-010..FR-012, SC-002, SC-003 (test `backlog.r8_245.ac02`).
 - Old route → FR-009, SC-004.
 
 ## Assumptions
