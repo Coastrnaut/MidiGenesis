@@ -208,6 +208,14 @@ set_tests_properties(backlog.r8_090.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2
 add_test(NAME backlog.r8_090.ac02 COMMAND mg_core_tests mg2363_evaluation_routes_check ac02)
 set_tests_properties(backlog.r8_090.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2363_evaluation_routes_check ac02: OK" TIMEOUT 600)
 
+# MG-2707 (backlog.r8_434.ac01, extends MG-749/MG-374): critique round records list bars reclassified without a change of
+# their own measurement, with the song reference before and after (Qt-free, offline roles).
+mg_test_program(mg_core_tests mg2707_reclassified_check core_standalone/mg2707_reclassified_check.cpp)
+target_link_libraries(mg2707_reclassified_check PRIVATE mg_core)
+mg_apply_flags(mg2707_reclassified_check)
+add_test(NAME backlog.r8_434.ac01 COMMAND mg_core_tests mg2707_reclassified_check ac01)
+set_tests_properties(backlog.r8_434.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2707_reclassified_check ac01: OK" TIMEOUT 600)
+
 # MG-2651 (backlog.r8_378.ac01..ac05, extends MG-680): development checks report (label check, album trace with false hits
 # within and across albums, detection error beside a seeded chance baseline, static claim, inversion class; Qt-free).
 mg_test_program(mg_core_tests mg2651_development_checks_check core_standalone/mg2651_development_checks_check.cpp)

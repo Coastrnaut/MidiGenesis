@@ -22,6 +22,7 @@
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/mgl/ast.h"
+#include "midigenesis/orchestration/critique_check_consistency.h"
 #include "midigenesis/orchestration/critique_iteration.h"
 #include "midigenesis/workspace/service.h"
 
@@ -31,6 +32,7 @@ inline constexpr const char* kCritiqueRoundEvent = "critique.round";
 inline constexpr const char* kCritiqueStoppedEvent = "critique.stopped";
 inline constexpr const char* kCritiqueRoundSchema = "mg.critique.round/1";
 inline constexpr const char* kCritiqueStoppedSchema = "mg.critique.stopped/1";
+inline constexpr std::size_t kMaxReclassifiedBars = 64;  // MG-2707
 inline constexpr const char* kMeasurementBasis =
     "Symbolic measurements of registered metrics; not a judgement of musical quality or taste.";
 
@@ -62,6 +64,10 @@ struct CritiqueRoundRecord {
     std::string patchHash;      // blob (kind patch): canonical JSON of the MG-202 transaction
     std::string revisionAfter;  // mgl::revisionOf of the version after the round (kept) or before (rolled back)
     std::optional<std::string> candidateBranch, candidateRevision, candidateHash;  // kept rounds only
+    // MG-2707: bars the round reclassified although their local value did not change (first kMaxReclassifiedBars, metric
+    // then bar order) and how many there were; JSON fields written only when the total is above 0.
+    std::vector<ReclassifiedBar> reclassified;
+    std::size_t reclassifiedTotal = 0;
     bool operator==(const CritiqueRoundRecord&) const = default;
 };
 

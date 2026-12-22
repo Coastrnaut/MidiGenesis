@@ -148,6 +148,23 @@ Json critiqueRoundToJson(const CritiqueRoundRecord& r) {
     j["candidate_branch"] = optionalString(r.candidateBranch);
     j["candidate_revision"] = optionalString(r.candidateRevision);
     j["candidate_hash"] = optionalString(r.candidateHash);
+    if (r.reclassifiedTotal > 0) {  // MG-2707: absent when no bar was reclassified (records stay byte-identical)
+        Json list = Json::array();
+        for (const auto& b : r.reclassified) {
+            Json e = Json::object();
+            e["metric"] = b.metric;
+            e["bar"] = b.bar;
+            e["value"] = b.value;
+            e["reference_before"] = b.referenceBefore;
+            e["reference_after"] = b.referenceAfter;
+            e["flagged_before"] = b.flaggedBefore;
+            e["flagged_after"] = b.flaggedAfter;
+            e["explanation"] = b.explanation;
+            list.push(e);
+        }
+        j["reclassified"] = list;
+        j["reclassified_total"] = static_cast<std::int64_t>(r.reclassifiedTotal);
+    }
     j["basis"] = kMeasurementBasis;
     j["aesthetic_judgement"] = false;
     return j;
@@ -181,6 +198,12 @@ Result<CritiqueRoundRecord> critiqueRoundFromJson(const Json& j) {
     r.candidateBranch = optionalFrom(j["candidate_branch"]);
     r.candidateRevision = optionalFrom(j["candidate_revision"]);
     r.candidateHash = optionalFrom(j["candidate_hash"]);
+    if (j["reclassified"].isArray())  // MG-2707; older records have no list
+        for (const auto& e : j["reclassified"].asArray())
+            r.reclassified.push_back({e["metric"].asString(), static_cast<int>(e["bar"].asInt()), e["value"].asDouble(), e["reference_before"].asDouble(),
+                                      e["reference_after"].asDouble(), e["flagged_before"].asBool(), e["flagged_after"].asBool(),
+                                      e["explanation"].asString()});
+    r.reclassifiedTotal = static_cast<std::size_t>(j["reclassified_total"].asInt(0));
     return r;
 }
 
@@ -318,6 +341,17 @@ Result<CritiqueLoopState> DurableCritiqueLoop::run(const CritiqueLoopConfig& con
         rec.notesAdded = ir.notesAdded;
         rec.notesRemoved = ir.notesRemoved;
         rec.notesModified = ir.notesModified;
+        {  // MG-2707: bars the round reclassified without changing them (the version it measured, kept or not)
+            mgl::Project measured = current;
+            auto tx = ir.transaction;
+            tx.baseRevision = mgl::revisionOf(measured);
+            if (mgl::applyTransaction(measured, tx).ok && mgl::revisionOf(measured) == ir.after.revision) {
+                auto bars = reclassifiedBars(current.score, measured.score);
+                rec.reclassifiedTotal = bars.size();
+                if (bars.size() > kMaxReclassifiedBars) bars.resize(kMaxReclassifiedBars);
+                rec.reclassified = std::move(bars);
+            }
+        }
         if (ir.accepted) {
             mgl::Project next = current;
             auto tx = ir.transaction;
