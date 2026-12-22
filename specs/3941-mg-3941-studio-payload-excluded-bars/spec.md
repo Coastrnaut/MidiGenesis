@@ -106,13 +106,13 @@ fails; check the message and that Send is unavailable.
   sharing choices as the payload.
 - **FR-006**: Before showing a listing the inspector MUST cross-check it against the request's context with the core
   check; on a mismatch it MUST show "The list of bars left out does not match this request (<code>): nothing can be sent
-  from this preview." and make "Send this payload" unavailable, with that message as its tooltip. A listing given
+  from this preview." and make "Send this payload" unavailable, with that message as its tooltip, and list no rows. A listing given
   without the request's context counts as a mismatch (the check cannot pass).
 - **FR-007**: When the listing cannot be made the inspector MUST show "The bars left out could not be listed: <reason>"
-  and make "Send this payload" unavailable, with that message as its tooltip.
+  and make "Send this payload" unavailable, with that message as its tooltip, and list no rows.
 - **FR-008**: Without a listing source the inspector MUST look and behave exactly as before (no section).
 - **FR-009**: The section MUST NOT contain notes, song or track names beyond the track references the request itself
-  carries; it shows bar numbers, reasons and references only.
+  carries; it shows bar numbers, reasons and references only, and it is not written to any log or transcript.
 - **FR-010**: The inspector MUST still send nothing itself; the listing, the check and a refresh make no outbound
   connection and change no byte of the payload.
 - **FR-011**: The section MUST be reachable by keyboard and named for assistive technology ("Bars left out of this
@@ -135,6 +135,8 @@ fails; check the message and that Send is unavailable.
 - **SC-002**: A whole-song scope with nothing private shows the "No bars are left out" line and zero rows.
 - **SC-003**: 2 planted faults (a sent bar listed as withheld; a failing listing) each disable Send and show their message.
 - **SC-004**: The existing payload inspector checks pass unchanged (no source set).
+- **SC-006**: A planted listing of 40 private regions shows all 40 rows (none dropped) and the section appears without a
+  visible delay (under 100 ms in the offscreen test).
 - **SC-005**: No outbound connection is opened by opening the inspector, toggling sharing or re-reading the listing
   (the offscreen test uses no server).
 
