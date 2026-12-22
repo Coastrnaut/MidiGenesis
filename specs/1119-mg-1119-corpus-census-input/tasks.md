@@ -32,3 +32,7 @@ T001 -> T002 -> US1 (T003-T004) -> US2 (T005-T006) -> T007. All edits are in one
 ## Implementation strategy
 
 MVP: US1 (CC-002 reads the copy); US2 adds the pin guard and citation.
+
+## Phase 6: Convergence
+
+- [ ] T008 Register `governance.r6_corpus_census` again (the `mg_r7_converted_test` declaration of program `corpus_census_check` and its add_test in tests/governance/CMakeLists.txt, retired by Phase 2 D3 cf1b87619f while the feature was pending) and list it in tests/gate_scope.cmake MG_GATE_GOVERNANCE, so CC-002, CC-002a, CC-002p and CC-002b run per SC-001, SC-002, SC-003 (missing)
