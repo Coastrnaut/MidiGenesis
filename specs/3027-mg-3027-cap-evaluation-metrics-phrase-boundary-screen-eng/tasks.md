@@ -5,7 +5,7 @@
 **Tests**: requested (FR-007, SC-001..SC-004).
 
 **CTest regex** (feature and touched areas):
-`^(analysis\.phrase_boundaries_(rests|cadence|planted)|cli\.analyze_phrases|cli\.analyze(_all_metrics|_melody_source)?|core\.metrics_identity_w1|core\.analysis\.boundary_cadence_labels|governance\.r6_test_honesty)$`
+`^(analysis\.phrase_boundaries_(rests|cadence|planted)|cli\.analyze_phrases|cli\.analyze(_all_metrics|_melody_source)?|cli\.r6_seam_metrics_in_analyze|cli\.open_notes|mgl\.genre\.kept_and_checked|core\.metrics_identity_w1|core\.analysis\.boundary_cadence_labels|governance\.r6_test_honesty)$`
 
 **Planted faults** (each made from the real report by one edit; `analysis.phrase_boundaries_planted` must reject all three):
 - PF-1: phrase 2 of the US1 melody with `quarters` 8 instead of 7 (differs from `phraseLengths`).
@@ -38,14 +38,14 @@
 **Goal**: every section end with its cadence kind and label and its join.
 **Independent Test**: `analysis.phrase_boundaries_cadence` on the US2 song.
 
-- [ ] T008 [US2] In src/analysis/phrase_boundaries.cpp add boundaries from `boundaryCadenceLabels(c)`: per label `section`, `bar`, `kind` = subtype, `label`, `reason`, `cadence` = kind in {PAC, IAC, HC, PC, DC}; boundary tick = `c.timeMap.barToTick(bar - 1)`; `join` = "song_end" when `songEnd`, else "none" without a melody, else "rest" when the first melody onset at or after the tick is the first note of a phrase, else "no_rest" with `phrase` = the index of the phrase holding that onset
+- [ ] T008 [US2] In src/analysis/phrase_boundaries.cpp add boundaries from `boundaryCadenceLabels(c)`: per label `section`, `bar`, `kind` = subtype, `label`, `reason`, `cadence` = kind in {PAC, IAC, HC, PC, DC}; boundary tick = `c.timeMap.barToTick(bar - 1)`; `join` = "song_end" when `songEnd`, else "none" without a melody, else "rest" when the first melody onset at or after the tick is the first note of a phrase, else "no_rest" with `phrase` = the index of the phrase holding that onset (a silence of at least one beat after the boundary always starts a phrase, so it gives "rest")
 - [ ] T009 [US2] Extend `phraseBoundaryJson` with `boundaries` (section, bar, kind, label, reason, cadence, join, phrase only for no_rest) per contracts/phrase-report.md
 - [ ] T010 [US2] Add case `cadence` to tests/analysis/phrase_boundaries_check.cpp: the US2 song (C major, sections A bars 1-4 and B bars 5-8, G7 then C in bar 4, melody C from 4:3 to the end of bar 4, next melody note at 5:1): the bar-5 boundary has kind PAC, label closing, cadence true, join no_rest, phrase 1; the bar-9 boundary is song_end; the variant with a one-beat rest before bar 5 gives join rest at bar 5 and the same kind; phrases equal `phraseLengths` in both; register `analysis.phrase_boundaries_cadence` (PASS "phrase_boundaries_check cadence: OK")
 
 ## Phase 5: Polish
 
 - [ ] T011 Add case `planted` to tests/analysis/phrase_boundaries_check.cpp: a checker (phrases against `phraseLengths` and the one-beat rule, boundaries against `boundaryCadenceLabels` and the join rule) passes the real reports and rejects PF-1, PF-2, PF-3; print "phrase_boundaries_check planted: OK" only when 3 of 3 are rejected; register `analysis.phrase_boundaries_planted`
-- [ ] T012 Create tests/cli/analyze_phrases.cmake and register `cli.analyze_phrases` in tests/cli/CMakeLists.txt (fixture cli_song): `midigenesis analyze ref.mgproj` output has `"phrases": {"schema": "mg.phrase_boundaries/1"`; `analyze --all` output has no `"phrases"` key; `cli.analyze_all_metrics` and `core.metrics_identity_w1` pass unchanged (SC-004)
+- [ ] T012 Create tests/cli/analyze_phrases.cmake and register `cli.analyze_phrases` in tests/cli/CMakeLists.txt (fixture cli_song): `midigenesis analyze ref.mgproj` output has `"phrases": {"schema": "mg.phrase_boundaries/1"`; `analyze --all` output has no `"phrases"` key; `cli.analyze_all_metrics` and `core.metrics_identity_w1` pass unchanged (SC-004); the `phrases` text has no `seam.` (tests/r6/seams/seam_cli.cmake:85) and no `note: ` (tests/cli/open_notes.cmake:13)
 - [ ] T013 Run the CTest regex above through the build and test tokens; all pass
 
 ## Dependencies

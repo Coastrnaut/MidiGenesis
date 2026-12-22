@@ -14,7 +14,7 @@ A Qt-free phrase report (`phraseBoundaryReport`) built from the existing phrase 
 **Testing**: core standalone program `tests/analysis/phrase_boundaries_check.cpp` (pattern of `playing_report_check`), CLI script test for `analyze`
 **Target Platform**: Windows x64 of record; Linux and macOS development
 **Project Type**: Qt-free core plus CLI
-**Performance Goals**: one pass over the melody line plus the existing section reading
+**Performance Goals**: one pass over the melody line plus the existing section reading; `boundaryCadenceLabels` also builds the seam report (boundary_cadence.cpp:67), extra work in every plain `analyze` run, accepted for a read-only view
 **Constraints**: no metric value or meaning changes; `analyze --all` byte-identical
 **Scale/Scope**: 1 header, 1 source, main.cpp hunk, 2 tests
 
