@@ -83,8 +83,10 @@ code).
 
 - **FR-001**: `mgl format` MUST refuse an `--out` that names the input file (same file by any spelling) with exit 2
   and an error naming the input, before writing anything; the input MUST stay byte-identical.
-- **FR-002**: `mgl validate` MUST refuse a PATCH whose first bar is after the song's last bar with exit 5 and a stable
-  diagnostic code; the message names the patch bar and the last bar.
+- **FR-002**: `mgl validate` MUST refuse a PATCH whose first bar is after the song's last bar with exit 5 and the new
+  stable code `mgl.patch.beyond_song`; the message names the patch bars and the last bar. The song's length is the
+  composition being patched: the compiled plan, or the `--base` project when one is given. Because the patch stage is
+  shared, `mgl compile`, MCP mgl.validate and the studio check refuse the same plan with the same code.
 - **FR-003**: `mgl validate` MUST refuse a PATCH on a track the plan does not declare with exit 5 and a stable code
   naming the track; MCP `mgl.validate` MUST return ok false with the same code.
 - **FR-004**: Where FR-002 or FR-003 already hold in the current build, no product change is made and the named test
