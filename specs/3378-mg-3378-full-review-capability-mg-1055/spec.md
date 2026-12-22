@@ -16,6 +16,20 @@ long the sustain pedal alone holds them, and how long the arrangement (song or s
 hanging note's imported length, or pedal sustain, for the song's length. This feature reports the three as separate
 numbers, never summed into one "duration".
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: Does pedal down before a track's first note, or after a gap the report calls a rest, count as pedal-sustained time?
+  → A: Pedal-sustained time is exactly the MG-3056 `pedal_held` time (pedal down while no note sounds, in gaps and rests
+  after the first note), expressed in beats and seconds; pedal before the first note is not counted, as in MG-3056.
+- Q: Where do shortened gaps (between notes in a phrase, no pedal) go? → A: In neither: they stay the MG-3056 shortened
+  share; note time + pedal-sustained time + shortened time + rest time equals the arrangement length per track.
+- Q: Does the report's one-sentence text change? → A: Yes, it adds one clause per track ("notes sound N beats, the pedal
+  holds M more; the arrangement is K beats"); the CLI JSON only gains fields.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The playing report gives three separate lengths (Priority: P1)
@@ -72,12 +86,13 @@ separate values; the repair preview is unchanged.
 ### Functional Requirements
 
 - **FR-001**: The playing report MUST give, per pitched track, `note_beats`/`note_seconds` (time at least one note sounds
-  by its written length inside the scope) and `pedal_sustained_beats`/`pedal_sustained_seconds` (time no note sounds by its
-  written length while the pedal is down after a note of that track inside the scope).
+  by its written length inside the scope) and `pedal_sustained_beats`/`pedal_sustained_seconds` (the MG-3056 `pedal_held` time: no note sounds by its
+  written length while the pedal is down, after the track's first note, inside the scope). Per track, note + pedal-sustained
+  + shortened + rest time equals the arrangement length.
 - **FR-002**: The playing report MUST give one `arrangement_beats`/`arrangement_seconds` for the scope: from its start to
   its end, where the song end is the later of the last note end and the last section end.
-- **FR-003**: No field MUST sum note, pedal-sustained and arrangement time into one duration; the report's text names
-  them separately.
+- **FR-003**: No field MUST sum note, pedal-sustained and arrangement time into one duration; the report's text adds one
+  clause per track naming them separately ("notes sound N beats, the pedal holds M more; the arrangement is K beats").
 - **FR-004**: The `note.hanging` finding that locates its note MUST add `imported_beats`, `repaired_beats`,
   `pedal_sustained_beats` (after the proposed end, while the pedal stays down) and `arrangement_beats`; the not-located
   case MUST add only `arrangement_beats`.
