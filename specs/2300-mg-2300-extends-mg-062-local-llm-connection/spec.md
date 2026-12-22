@@ -93,7 +93,8 @@ contains no fallback wording.
 - **FR-003**: The change MUST NOT alter what is rendered or played, MIDI or audio exports, stored songs, settings,
   goldens or any other status message.
 - **FR-004**: The feature MUST make no network connection, provider call or download; the test uses a library path that
-  does not exist and no SoundFont.
+  does not exist and no SoundFont. The cause text (which may contain a local path the person chose) is shown on screen
+  only; it is not written to a log, a record or any outbound content.
 - **FR-005**: The CTest test `backlog.r8_027.ac01` MUST check FR-001 and FR-002 in an offscreen studio window and MUST
   fail when the play status shows only the renderer name on a fallback (planted fault).
 
