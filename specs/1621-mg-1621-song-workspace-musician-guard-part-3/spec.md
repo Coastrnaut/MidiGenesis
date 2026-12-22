@@ -60,7 +60,8 @@ with very many findings records the count and a visible "more" note.
 - **FR-001**: A merge whose result adds a theory finding MUST list every finding before it is applied.
 - **FR-002**: Applying such a merge without the person's approval MUST be refused and MUST store nothing.
 - **FR-003**: An approved merge MUST record the approval in the stored version: the number of findings and their keys.
-- **FR-004**: When the keys do not fit the record or the message, only whole keys MUST be kept, followed by "+<m> more" for the rest.
+- **FR-004**: When the keys do not fit the record or the message (2000 bytes each), only whole keys MUST be kept, followed by "+<m> more" for
+  the rest. When everything fits, the record and the message MUST be exactly as today.
 - **FR-005**: Stored projects replay unchanged; old records are read as they are.
 
 ### Key Entities
