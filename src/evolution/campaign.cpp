@@ -277,6 +277,8 @@ Result<CampaignConfig> campaignFromJson(const Json& j) {
             job.request.form = o["form"].asString();
             job.request.title = o["title"].asString(job.id);
             if (o.contains("tempo")) job.request.tempo = o["tempo"].asDouble();
+            // MG-3844 new songs only: a stored campaign job without the key was written before the theme entry rule.
+            job.request.themeBelowEntryEnergy = !o["themeEntryEnergy"].asBool(false);
         }
         auto jc = parseThemeCeiling(o["theme"], "job '" + job.id + "'");
         if (!jc) return jc.error();
