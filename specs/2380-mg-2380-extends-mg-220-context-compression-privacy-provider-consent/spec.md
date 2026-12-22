@@ -6,6 +6,16 @@
 **Input**: MG-2380 (R8-107), extends the passed MG-220 context compression. Part 1: AC-1 (a headroom statement for the
 request preview, core only) and AC-2 (assert the summary's schema name and version).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented reversible defaults under the owner's standing rule, not owner approvals.
+
+- Q: What are the exact preview lines for a shortfall and for an unknown window? → A: Shortfall: "output headroom: L of W tokens left after an estimated input of K; the requested R do not fit (short by S)". Unknown: "output headroom: unknown (no context window stated); estimated input K tokens, requested R". No output limit: "...; no output limit stated".
+- Q: What does the planted MG-220 behaviour look like in the check? → A: A statement that carries only the input estimate (headroom and fit unknown even with a stated window); the same assertions must refuse it.
+- Q: Does the statement round or pad the estimate? → A: No; it uses the estimate as given, integer tokens, and clamps "left" at 0.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See how much room the answer has before sending (Priority: P1)
