@@ -16,6 +16,14 @@
 
 So the work is AC-1 (a product change) and tests under the ledger's names that prove AC-2, AC-3 and AC-4 for the views and cases the sources name.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Should this id be split? → A: No; about 3 h as one group (AC-1 about 1.5 h, the three test additions about 1.5 h). If AC-1 grows past 2 h, the lead may split AC-2..AC-7 into their own id.
+- Q: From which object is the start-screen announcement raised? → A: From the start screen's announcement line (the visible text), so the screen reader reads it in the dialog where it appears; the main window's alert history also records it.
+- Q: Do the AC-2 and AC-3 checks run on Windows? → A: Yes, on every platform: they pass on Windows through the toolkit's own behaviour and on macOS and Linux through the existing fixes; macos-ci and linux-ci provide those platforms' runs.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The offline fallback is spoken on the start screen (Priority: P1)
@@ -97,4 +105,4 @@ The OK, Cancel and Close buttons of a standard dialog have text contrast of at l
 - The five views are the ones MAC-RUN-011 names (macos.md:2371). On Windows and Linux the toolkit already activates on Enter, so these tests pass there without the filter; the planted fault is a view that ignores Enter, as in MG-3525. The macOS proof comes from macos-ci.
 - AC-4 is the smallest testable reading of "Cancel button contrast is 1.49:1": the finding is the defect; the requirement is the 4.5:1 floor the audit already enforces. No product change is expected; if Linux or macOS CI still measures below 4.5:1, that is a product fix under this id.
 - No edit path, lock or song kind is involved. No metric registry rows and nothing the CHART reads.
-- GUI parts, studio window slot. About 3 h; a split is proposed in Clarifications if needed.
+- GUI parts, studio window slot. About 3 h; no split (Clarifications Q1).
