@@ -86,7 +86,7 @@ A request or brief stored before this change is read as it was then.
 ### Edge Cases
 
 - A hyphen, an apostrophe, a slash or punctuation ends a word: "piano-led" and "guitar's" name the instrument.
-- A letter outside plain English counts as a letter: "arpège" is not "arp".
+- A digit joined to a word belongs to it. A letter outside plain English counts as a letter: "arpège" is not "arp".
 - "very complex" is read before "complex"; two words apart in the text are not a phrase.
 - "darker", "sadly" and "simpler" are not the words "dark", "sad" and "simple", and are listed as unused.
 - The same instrument named twice counts once; the order of the parts stays the order of the word list.
@@ -128,4 +128,5 @@ A request or brief stored before this change is read as it was then.
 - Predecessor: MG-3321 (instrument names in a request), which already reads names as whole words and is not changed.
 - MG-1405 (tempo words) changes nearby lines on another branch; the tempo words themselves are out of scope.
 - The check of how well a song follows its request reads the request by itself and is versioned; it is not changed here.
+- The recorded experiment arms and the pinned benchmark keep the earlier reading, because they must reproduce.
 - A brief file written by hand without the mark is treated as stored before, because it cannot be told apart.
