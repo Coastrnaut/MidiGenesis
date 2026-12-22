@@ -3,6 +3,7 @@
 // Qt-free filter; Enter on a row emits the record hash; browsing stores nothing. Scripted fixtures only.
 #include "mg_test_main.h"
 #include <QAbstractButton>
+#include <QApplication>
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QLabel>
@@ -248,7 +249,9 @@ private slots:
         for (const char* menu : {"f", "e", "g", "n", "v", "h", "w"}) QVERIFY2(!letters.contains(menu), menu);
 
         // Keyboard: Alt+I chooses.
-        QTest::keyClick(&panel, Qt::Key_I, Qt::AltModifier);
+        panel.findChild<QTableWidget*>("candidateBrowserTable")->setFocus();
+        QTRY_VERIFY(QApplication::focusWidget() != nullptr);
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_I, Qt::AltModifier);
         QCOMPARE(panel.unlikeRowCount(), 7);
         QVERIFY2(panel.statusText().startsWith("Chose 4 unlike of 7 shown (limit 0.80); 3 left out."), qPrintable(panel.statusText()));
         int kept = 0, similar = 0, notDraft = 0;

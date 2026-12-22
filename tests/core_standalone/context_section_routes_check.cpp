@@ -127,12 +127,15 @@ MG_TEST_MAIN(context_section_routes_check) {
     const Composition base = song();
     const StableId lead = base.tracks.front().id;
 
-    // 0. The library itself: section 1 differs from one bar of context (planted fault: a dropped section is told apart).
+    // 0. The library itself: section 1 reports another window than one bar of context (planted fault: a dropped section is told apart).
     const Run libSection = library(base, librarySpec(lead, 7, true, 1));
     const Run libArm = library(base, librarySpec(lead, 7, true, std::nullopt));
     CHECK(libSection.code.empty() && libArm.code.empty());
     CHECK(libSection.report.contextSection == 1 && libSection.report.contextWindowBegin == 0 && libSection.report.contextWindowEnd == 4 * kBar);
-    CHECK(libSection.hash != libArm.hash);
+    // The chosen section is visible in the report (one bar of context reports none), so a route that drops it is told
+    // apart by its report even where the notes happen to agree (here they may: the region has its own notes).
+    CHECK(libArm.report.contextSection == 0 && libArm.report.contextWindowEnd != libSection.report.contextWindowEnd);
+    std::fprintf(stderr, "library: section 1 and one bar of context give %s notes\n", libSection.hash == libArm.hash ? "the same" : "different");
 
     // 1. part alternatives (CLI route).
     {

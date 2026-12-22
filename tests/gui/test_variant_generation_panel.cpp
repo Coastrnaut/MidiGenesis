@@ -11,6 +11,7 @@
 // assertion (zero bytes on the network transport) is MG-1078's follow-up.
 #include "mg_test_main.h"
 #include <QAbstractButton>
+#include <QApplication>
 #include <QCheckBox>
 #include <QLabel>
 #include <QListWidget>
@@ -290,8 +291,9 @@ private slots:
         VariantGenerationPanel panel(*w.jobs);
         panel.setTask(task, "bass, verse, bars 5-12", {"Bass"});
         panel.show();
-        panel.activateWindow();
         QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
         auto* arm = panel.contextArmBox();
         auto* section = panel.contextSectionBox();
         QVERIFY(arm && section && arm->objectName() == "variantContextArm" && section->objectName() == "variantContextSection");
@@ -309,9 +311,11 @@ private slots:
         for (const QString& x : letters) QVERIFY2(letters.count(x) == 1, qPrintable("mnemonic used twice: " + x));
         QVERIFY(letters.contains("x") && letters.contains("t") && !letters.contains("d") && !letters.contains("v"));
         // Keyboard: Alt+X ticks Read context, Alt+T moves to the section box, typing sets it.
-        QTest::keyClick(&panel, Qt::Key_X, Qt::AltModifier);
+        panel.findChild<QSpinBox*>("variantCount")->setFocus();
+        QTRY_VERIFY(QApplication::focusWidget() != nullptr);
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_X, Qt::AltModifier);
         QVERIFY(arm->isChecked());
-        QTest::keyClick(&panel, Qt::Key_T, Qt::AltModifier);
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_T, Qt::AltModifier);
         QTRY_VERIFY(section->hasFocus());
         section->selectAll();
         QTest::keyClicks(section, "1");
