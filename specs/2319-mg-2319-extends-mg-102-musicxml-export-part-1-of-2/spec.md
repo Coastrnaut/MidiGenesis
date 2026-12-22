@@ -23,6 +23,21 @@ per-note chord durations. Tests backlog.r8_046.ac01..ac05; each fails when MG-10
   checked for interchange.
 - `ws reimport` (MG-1392) brings an edited MIDI file back as the next song version; an edited score cannot come back.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Where in the score is a performed offset written, so other notation programs can play it? → A: As the standard
+  MusicXML performance attribute `attack` of the written note, in divisions (ticks), on the first written piece only.
+- Q: When is a note "off its written place"? → A: When its performed onset differs from the onset of the 1/32 group it is
+  written in; each note of a chord gets its own offset (0 is not written).
+- Q: Does the read-back check fail when the score lost something (for example velocities)? → A: No. The read-back passes
+  when the score is read without error; its losses are counted and listed, not treated as a failed check.
+- Q: Which score files does `ws reimport` take? → A: Files ending in `.musicxml` or `.xml` (any letter case); a compressed
+  `.mxl` score is refused with `ws.import.read` like any unreadable score.
+- Q: What is the "same music" test for a score reimport? → A: The current version's own score, read back by the same
+  reader, compared with the imported score as the MIDI path does (ids, title and order at one tick do not count).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See how far the score was checked (Priority: P1)
@@ -138,17 +153,18 @@ of different lengths are all in the score.
 - **FR-001**: The export report MUST hold an `interchange` block with `level` (`none`, `structure` or `read_back`), the
   checks run (`structure`: issues; `read_back`: notes, kept, losses) and `schema` stated as not checked by the product.
 - **FR-002**: The level MUST be the last check passed in the order structure, then read-back; a failed check stops it.
-- **FR-003**: The score MUST write, for each note whose performed onset is off the written place, the performed offset
-  in ticks beside the written note; notes on their written place carry none.
+  The read-back passes when the score is read without error; its losses are counted, not failed.
+- **FR-003**: The score MUST write, for each note whose performed onset differs from the onset of its 1/32 group, the
+  performed offset in ticks as the note's `attack` attribute on its first written piece; notes on their written place carry none.
 - **FR-004**: The score reader MUST apply a written performed offset, so a read-back note starts at its performed onset.
 - **FR-005**: The microtiming item of the export report MUST stay listed (the notation still moves the note) and MUST say
   that the performed onsets are kept as offsets.
 - **FR-006**: The score MUST write the text "legato" at the start of each run of legato onsets in a part; legato MUST no
   longer be listed as dropped or unsupported.
-- **FR-007**: `ws reimport DIR FILE` MUST accept a score file (`.musicxml`, `.xml`) and store it as the next version of the
+- **FR-007**: `ws reimport DIR FILE` MUST accept a score file (`.musicxml`, `.xml`, any letter case; `.mxl` refused) and store it as the next version of the
   branch with the author `import` and the reason `import musicxml <file name>`, listing what the score did not carry.
 - **FR-008**: A score reimport MUST refuse, storing nothing, a song with a lock (`ws.reimport.locked`), a score with the
-  same music as the current version (`ws.reimport.unchanged`) and an unreadable score (`ws.import.read`).
+  same music as the current version's own score read back (`ws.reimport.unchanged`) and an unreadable score (`ws.import.read`).
 - **FR-009**: The MIDI files of every export MUST stay byte-identical to their state before this feature.
 - **FR-010**: Every score written MUST stay valid against the vendored MusicXML 4.0 schema.
 - **FR-011**: Tests `backlog.r8_046.ac01` .. `backlog.r8_046.ac05` MUST hold AC-1..AC-5 and each MUST fail when the behaviour
