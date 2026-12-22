@@ -37,10 +37,13 @@
 namespace mg::orch {
 
 inline constexpr const char* kRoleResultSchemaId = "mg.role.result/1";
+// MG-2216: the /1 fields plus optional claims; /1 keeps its bytes.
+inline constexpr const char* kRoleResultSchemaIdV2 = "mg.role.result/2";
 inline constexpr const char* kTaskResultEventSchema = "mg.task.result/1";
 inline constexpr const char* kTaskResultEventKind = "task.result";
 inline constexpr std::size_t kMaxPatchOps = 512;
 inline constexpr std::size_t kMaxFindings = 64;
+inline constexpr std::size_t kMaxClaims = 64;  // MG-2216
 inline constexpr std::size_t kMaxSummaryBytes = 2000;
 inline constexpr std::size_t kMaxFindingBytes = 500;
 inline constexpr std::size_t kMaxIngestTrackNameBytes = 64;
@@ -51,6 +54,8 @@ inline constexpr Tick kMaxPatchTick = 1'000'000'000;
 // The published role result schema (closed objects, every list and string bounded). Ranges are re-checked in code
 // because provider-constrained decoding may drop numeric bounds.
 Json roleResultSchema();
+// MG-2216: mg.role.result/2, the /1 schema plus an optional closed `claims` array of {text, evidence, bar?, track?}.
+Json roleResultSchemaV2();
 
 struct NoteAdd {
     std::string track;
@@ -88,6 +93,15 @@ struct Finding {
     bool operator==(const Finding&) const = default;
 };
 
+// MG-2216: a statement a role makes about its own result and the evidence it cites (mg.role.result/2 only).
+struct Claim {
+    std::string text;
+    std::string evidence;
+    std::optional<int> bar;  // 1-based, inside the task scope when present
+    std::string track;       // may be empty
+    bool operator==(const Claim&) const = default;
+};
+
 struct IngestScope {
     std::string role;
     bool wholeSong = true;
@@ -122,6 +136,7 @@ struct IngestResult {
     std::vector<IngestIssue> issues;
     std::string summary;            // cleaned; accepted or summarized only
     std::vector<Finding> findings;  // cleaned; accepted or summarized only
+    std::vector<Claim> claims;      // MG-2216: cleaned, input order; /2 accepted or summarized only
     NotePatch patch;
     std::optional<Composition> candidate;  // accepted only
     Footprint footprint;

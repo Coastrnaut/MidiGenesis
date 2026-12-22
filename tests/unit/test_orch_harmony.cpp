@@ -123,6 +123,9 @@ private slots:
     void modulationSkipsLockedBars();
     void modulationBadBars();
     void providerCommentary();
+    void candidatesEndOnTonic();
+    void keptBarsHaveOwnReasons();
+    void modulationPivotChord();
 };
 
 void TestOrchHarmony::roleProfile() {
@@ -508,6 +511,151 @@ void TestOrchHarmony::providerCommentary() {
         QVERIFY(!r.provenance.fallbackReason.empty());
     }
     QCOMPARE(orch::harmonyReviewToJson(offline).dump(), orch::harmonyReviewToJson(orch::reviewHarmonyPlan(*st->current())).dump());
+}
+
+// MG-3073: tonic ending of candidates, kept bars with their own reasons, and the pivot chord of a modulation.
+namespace {
+bool revisesBar(const orch::HarmonyCandidate& cand, int bar) {
+    for (const auto& op : cand.transaction.ops)
+        if (op.kind == mgl::TxOpKind::ReviseChord && op.bar == bar) return true;
+    return false;
+}
+bool has(const std::vector<int>& v, int x) { return std::find(v.begin(), v.end(), x) != v.end(); }
+std::set<int> scalePcs(int tonic, const std::string& scale) {
+    std::set<int> out;
+    auto sc = theory::findScale(scale);
+    if (!sc.ok()) return out;
+    for (int i : sc.value().intervals) out.insert((tonic + i) % 12);
+    return out;
+}
+}  // namespace
+
+void TestOrchHarmony::candidatesEndOnTonic() {
+    {
+        auto st = makeState();
+        orch::HarmonyRequest req;
+        req.candidates = 8;
+        const auto res = orch::planProgressions(*st->current(), req);
+        QVERIFY2(res.ok(), res.error.message.c_str());
+        QVERIFY(!res.candidates.empty());
+        for (const auto& cand : res.candidates) {
+            const std::string last = cand.bars.back().back();
+            auto ch = theory::parseChordSymbol(last);
+            QVERIFY2(ch.ok(), last.c_str());
+            QCOMPARE(ch.value().root, 7);  // G, the tonic of G major
+            QCOMPARE(last, std::string("G"));
+            QVERIFY(cand.tonicEnding);
+        }
+    }
+    {
+        auto st = makeState();
+        orch::LockEdit e;
+        e.target = orch::LockTarget::Chord;
+        e.chordIndex = 3;  // D, the last bar
+        approveLock(*st, e);
+        orch::HarmonyRequest req;
+        req.candidates = 8;
+        const auto res = orch::planProgressions(*st->current(), req);
+        QVERIFY2(res.ok(), res.error.message.c_str());
+        QVERIFY(!res.candidates.empty());
+        for (const auto& cand : res.candidates) {
+            QCOMPARE(cand.bars.back(), std::vector<std::string>{"D"});
+            QVERIFY(has(cand.keptBars, 4));
+            QVERIFY(!revisesBar(cand, 4));
+            QVERIFY(!cand.tonicEnding);
+        }
+    }
+}
+
+void TestOrchHarmony::keptBarsHaveOwnReasons() {
+    const std::string text =
+        "MGL 1\nCOMPOSITION \"Kept bars\"\nPPQ 96\nTEMPO 92\nKEY G_MAJOR\nMETER 4/4\nSECTION A 8 BARS\n"
+        "HARMONY main { G | [ Em | C ] x2 | Am | C | D ; LOCK BAR 6 }\n"
+        "TRACK CHORDS { ENGINE vl_shortest_path; ROLE chords; CHANNEL 2; PROGRAM 0 }\n"
+        "TRACK PADS { ENGINE pad_voice_led; ROLE pad; CHANNEL 3; PROGRAM 89 }\n"
+        "TRACK BASS { ENGINE bass_root_fifth; ROLE bass; REGISTER E1..G2 }\n";
+    orch::HarmonyRequest req;
+    req.candidates = 8;
+    {
+        // plan lock and repeat group only: bar 7 is free
+        auto st = makeState(projectFrom(text));
+        const auto res = orch::planProgressions(*st->current(), req);
+        QVERIFY2(res.ok(), res.error.message.c_str());
+        QVERIFY(!res.candidates.empty());
+        for (const auto& cand : res.candidates) {
+            for (int b : {2, 3, 4, 5, 6}) QVERIFY2(has(cand.keptBars, b), (std::to_string(b) + ": " + cand.rationale).c_str());
+            QVERIFY(!has(cand.keptBars, 7));
+            QVERIFY(cand.rationale.find("bar 7 kept") == std::string::npos);
+        }
+    }
+    auto st = makeState(projectFrom(text));
+    QCOMPARE(st->current()->project.score.chords[6].symbol, std::string("C"));  // bar 7
+    orch::LockEdit e;
+    e.target = orch::LockTarget::Chord;
+    e.chordIndex = 6;
+    approveLock(*st, e);
+    const auto snap = st->current();
+    const auto before = planBars(snap->project.plan, "main");
+    QCOMPARE(before.size(), std::size_t(8));
+    const auto res = orch::planProgressions(*snap, req);
+    QVERIFY2(res.ok(), res.error.message.c_str());
+    QVERIFY(!res.candidates.empty());
+    for (const auto& cand : res.candidates) {
+        for (int b : {2, 3, 4, 5, 6, 7}) {
+            QCOMPARE(cand.bars[static_cast<std::size_t>(b - 1)], before[static_cast<std::size_t>(b - 1)]);
+            QVERIFY(has(cand.keptBars, b));
+            QVERIFY(!has(cand.changedBars, b));
+            QVERIFY(!revisesBar(cand, b));
+        }
+        QVERIFY2(cand.rationale.find("bar 2 kept: lies inside a repeat group") != std::string::npos, cand.rationale.c_str());
+        QVERIFY2(cand.rationale.find("bar 5 kept: lies inside a repeat group") != std::string::npos, cand.rationale.c_str());
+        QVERIFY2(cand.rationale.find("bar 6 kept: inside an MGL harmony lock range") != std::string::npos, cand.rationale.c_str());
+        QVERIFY2(cand.rationale.find("bar 7 kept: holds a locked chord") != std::string::npos, cand.rationale.c_str());
+        mgl::Project copy = snap->project;
+        auto rec = mgl::applyTransaction(copy, cand.transaction);
+        QVERIFY2(rec.ok, describe(rec.diagnostics).c_str());
+        QVERIFY(orch::lockViolations(snap->project.score, copy.score).empty());
+    }
+}
+
+void TestOrchHarmony::modulationPivotChord() {
+    const auto inG = scalePcs(7, "major"), inD = scalePcs(2, "major");
+    QCOMPARE(inG.size(), std::size_t(7));
+    {
+        auto st = makeState();
+        orch::ModulationRequest m;
+        m.target = KeySignature{2, "major"};
+        m.bar = 3;
+        const auto res = orch::modulationProposal(*st->current(), m);
+        QVERIFY2(res.ok(), res.error.message.c_str());
+        QVERIFY(!res.pivot.empty());
+        const auto bars = planBars(*res.proposal->plan, "main");
+        QCOMPARE(bars[1], std::vector<std::string>{res.pivot});  // the bar before the modulation bar
+        auto ch = theory::parseChordSymbol(res.pivot);
+        QVERIFY2(ch.ok(), res.pivot.c_str());
+        for (int pc : ch.value().pitchClasses()) {
+            QVERIFY2(inG.count(pc % 12), res.pivot.c_str());
+            QVERIFY2(inD.count(pc % 12), res.pivot.c_str());
+        }
+        QVERIFY(res.proposal->rationale.find("pivot " + res.pivot) != std::string::npos);
+    }
+    {
+        auto st = makeState();
+        orch::LockEdit e;
+        e.target = orch::LockTarget::Chord;
+        e.chordIndex = 1;  // Em, harmony bar 2
+        approveLock(*st, e);
+        orch::ModulationRequest m;
+        m.target = KeySignature{2, "major"};
+        m.bar = 3;
+        const auto res = orch::modulationProposal(*st->current(), m);
+        QVERIFY2(res.ok(), res.error.message.c_str());
+        QVERIFY(has(res.keptBars, 2));
+        QVERIFY(res.proposal->rationale.find("bar 2 kept") != std::string::npos);
+        const auto bars = planBars(*res.proposal->plan, "main");
+        QCOMPARE(bars[1], std::vector<std::string>{"Em"});
+        QCOMPARE(bars[2], std::vector<std::string>{"A"});
+    }
 }
 
 MG_QTEST_GUILESS_MAIN(test_orch_harmony, TestOrchHarmony)

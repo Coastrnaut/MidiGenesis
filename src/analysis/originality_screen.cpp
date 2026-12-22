@@ -414,7 +414,8 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
     }
     std::sort(rows.begin(), rows.end(), [](const Row& a, const Row& b) {
         if (a.overlap != b.overlap) return a.overlap > b.overlap;
-        return std::tie(a.source, a.refTrack, a.track) < std::tie(b.source, b.refTrack, b.track);
+        // MG-3466: then the source's position and the reference line; one row per source line and song track, so total.
+        return std::tie(a.source, a.refTrack, a.track, a.sourceIndex, a.refLine) < std::tie(b.source, b.refTrack, b.track, b.sourceIndex, b.refLine);
     });
     // MG-3806: the combined mode and the baseline read whole songs.
     const bool combined = options.mode == ScreenMode::Combined;

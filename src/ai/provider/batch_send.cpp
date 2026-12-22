@@ -130,15 +130,18 @@ std::string batchStateName(BatchState s) {
 
 Json BatchRecord::toJson() const {
     JsonArray list;
-    for (const auto& r : requests)
-        list.push_back(Json(JsonObject{{"cost", amountJson(r.cost)},
-                                       {"currency", Json(r.cost.currency)},
-                                       {"fingerprint", Json(r.fingerprint)},
-                                       {"input_tokens", Json(r.inputTokens)},
-                                       {"name", Json(r.name)},
-                                       {"output_tokens", Json(r.outputTokens)},
-                                       {"structured", Json(r.structured)},
-                                       {"uncached_cost", amountJson(r.uncached)}}));
+    for (const auto& r : requests) {
+        JsonObject o{{"cost", amountJson(r.cost)},
+                     {"currency", Json(r.cost.currency)},
+                     {"fingerprint", Json(r.fingerprint)},
+                     {"input_tokens", Json(r.inputTokens)},
+                     {"name", Json(r.name)},
+                     {"output_tokens", Json(r.outputTokens)},
+                     {"structured", Json(r.structured)},
+                     {"uncached_cost", amountJson(r.uncached)}};
+        if (r.outcome) o["outcome"] = Json(*r.outcome);  // MG-3847: stopped batches only
+        list.push_back(Json(std::move(o)));
+    }
     return Json(JsonObject{{"batch_id", Json(batchId)},
                            {"created", Json(created)},
                            {"destination", Json(destination)},
@@ -191,6 +194,11 @@ Result<BatchRecord> BatchRecord::fromJson(const Json& j) {
             cost->reason = cost->known ? "worst case kept with the batch" : "the price was unknown when the batch was sent";
         }
         q.structured = r["structured"].asBool();
+        if (r.contains("outcome")) {  // MG-3847
+            const std::string v = r["outcome"].isString() ? r["outcome"].asString() : std::string();
+            if (v != "answered" && v != "cancelled") return bad("outcome");
+            q.outcome = v;
+        }
         out.requests.push_back(std::move(q));
     }
     return out;
@@ -462,10 +470,12 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
         for (auto& [name, response] : byName) response = nullptr;
     }
     for (std::size_t n = 0; n < open.record.requests.size(); ++n) {
-        const BatchRequestRecord& r = open.record.requests[n];
+        BatchRequestRecord& r = open.record.requests[n];
         BatchItemOutcome o;
         o.name = r.name;
         const StructuredResponse* got = byName[r.name];
+        // MG-3847: what a stopped batch did with each request, kept in its record.
+        if (cancelled) r.outcome = got == nullptr || (!got->ok && got->failure.kind == FailureKind::Cancelled) ? "cancelled" : "answered";
         book(open.record.model, r, got);
         o.missing = got == nullptr;
         if (got != nullptr) {

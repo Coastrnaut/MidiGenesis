@@ -97,6 +97,9 @@ struct BatchRequestRecord {
     std::int64_t inputTokens = 0, outputTokens = 0;
     CostEstimate cost, uncached;
     bool structured = false;  // a structured answer was asked for
+    // MG-3847: on a stopped batch only (state cancelled): "answered" (the provider returned a result other than its
+    // cancelled one) or "cancelled". Absent everywhere else, so other records keep their bytes.
+    std::optional<std::string> outcome;
 };
 // Everything a later session needs to count and collect the batch
 // (specs/3802-mg-3802-batch-resume-after-restart/data-model.md).

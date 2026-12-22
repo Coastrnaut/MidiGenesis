@@ -71,6 +71,8 @@ int usage(const std::string& why = {}) {
                  "      --value-ranges lists numbers of the plan that can be changed without changing a note\n"
                  "      validate and compile print 'flag:' lines for a song without notes and the like; no flag is no proof of a good song\n"
                  "  midigenesis mgl format PLAN [--json] [--out FILE] [--check]\n"
+                 "  midigenesis mgl diff A B\n"
+                 "      compares the canonical forms of two plans: 'same' (0) or the changed lines (5); layout and comments do not count\n"
                  "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
                  "      [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme] [--sound-rules 1|2|3]\n"
                  "      --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too;\n"
@@ -402,6 +404,81 @@ int cmdValidate(const Args& a) {
     std::cout << "ok " << a.positional[0] << " warnings=" << warnings << " notes=" << notes << "\n";
     printFlags(check.flags);
     return a.has("value-ranges") ? printValueRanges(*doc) : 0;
+}
+
+// MG-2341: `mgl diff A B` compares the canonical text forms of two plans (layout, spacing, comments and line endings
+// do not count). Equal: "same: A B", exit 0. Different: a line diff ("- " only in A, "+ " only in B; removed lines
+// before added ones at each change) and "differ: N removed, M added", exit 5.
+std::vector<std::string> canonicalLines(const std::string& text) {
+    std::vector<std::string> lines;
+    std::size_t at = 0;
+    while (at < text.size()) {
+        const std::size_t nl = text.find('\n', at);
+        if (nl == std::string::npos) {
+            lines.push_back(text.substr(at));
+            break;
+        }
+        lines.push_back(text.substr(at, nl - at));
+        at = nl + 1;
+    }
+    return lines;
+}
+
+int cmdDiff(const Args& a) {
+    if (a.positional.size() != 2) return usage("diff takes exactly two plans, A and B");
+    std::string canon[2];
+    for (int i = 0; i < 2; ++i) {
+        int ec = 0;
+        if (!planSizeOk(a.positional[i], ec)) return ec;
+        auto text = readInput(a.positional[i], ec);
+        if (!text) return ec;
+        auto f = mgl::formatSource(*text, mgl::OutputForm::Text);
+        if (!f.ok()) {
+            printDiagnostics(a.positional[i], f.diagnostics);
+            return code(mgl::cliExitCode(f.diagnostics));
+        }
+        canon[i] = *f.text;
+    }
+    if (canon[0] == canon[1]) {
+        std::cout << "same: " << a.positional[0] << " " << a.positional[1] << "\n";
+        return 0;
+    }
+    const auto x = canonicalLines(canon[0]), y = canonicalLines(canon[1]);
+    std::size_t pre = 0;
+    while (pre < x.size() && pre < y.size() && x[pre] == y[pre]) ++pre;
+    std::size_t suf = 0;
+    while (suf < x.size() - pre && suf < y.size() - pre && x[x.size() - 1 - suf] == y[y.size() - 1 - suf]) ++suf;
+    const std::size_t n = x.size() - pre - suf, m = y.size() - pre - suf;
+    std::vector<std::string> out;  // "- " / "+ " lines in document order
+    std::size_t removed = 0, added = 0;
+    auto rem = [&](std::size_t i) { out.push_back("- " + x[pre + i]); ++removed; };
+    auto add = [&](std::size_t j) { out.push_back("+ " + y[pre + j]); ++added; };
+    constexpr std::size_t kMaxCells = 16'000'000;
+    if (n == 0 || m == 0 || (n + 1) * (m + 1) > kMaxCells) {
+        for (std::size_t i = 0; i < n; ++i) rem(i);
+        for (std::size_t j = 0; j < m; ++j) add(j);
+    } else {
+        // L[i][j] = LCS length of x-middle[i..] and y-middle[j..]
+        std::vector<std::uint32_t> L((n + 1) * (m + 1), 0);
+        auto at = [&](std::size_t i, std::size_t j) -> std::uint32_t& { return L[i * (m + 1) + j]; };
+        for (std::size_t i = n; i-- > 0;)
+            for (std::size_t j = m; j-- > 0;)
+                at(i, j) = x[pre + i] == y[pre + j] ? at(i + 1, j + 1) + 1 : std::max(at(i + 1, j), at(i, j + 1));
+        std::size_t i = 0, j = 0;
+        while (i < n || j < m) {
+            if (i < n && j < m && x[pre + i] == y[pre + j]) {
+                ++i;
+                ++j;
+            } else if (i < n && (j == m || at(i + 1, j) >= at(i, j + 1))) {
+                rem(i++);
+            } else {
+                add(j++);
+            }
+        }
+    }
+    for (const auto& line : out) std::cout << line << "\n";
+    std::cout << "differ: " << removed << " removed, " << added << " added\n";
+    return code(CliExit::Validation);
 }
 
 int cmdFormat(const Args& a) {
@@ -1125,6 +1202,11 @@ int runMglCommand(int argc, char** argv) {
         Args p = parseArgs(argc, argv, 3, {"problem", "bars", "base", "seed"}, {"json"});
         if (!p.error.empty()) return usage(p.error);
         return cmdFixPreview(p);
+    }
+    if (sub == "diff") {  // MG-2341
+        Args d = parseArgs(argc, argv, 3, {}, {});
+        if (!d.error.empty()) return usage(d.error);
+        return cmdDiff(d);
     }
     if (sub == "scaffold") {  // MG-3761
         Args t = parseArgs(argc, argv, 3, {"template", "key", "out"}, {});

@@ -53,12 +53,28 @@ struct ActivityCost {
     std::string label;       // budget period
     bool budgetExists = false;
     int attempts = 0, openAttempts = 0, uncertainAttempts = 0, unknownCostAttempts = 0;
+    int unknownUsageAttempts = 0;  // MG-2583: sent, not released, usage never recorded (e.g. after a restart)
+    int knownCostAttempts = 0;     // MG-2583: attempts whose cost is an estimate (reported or reserved)
     std::int64_t requests = 0, inputTokens = 0, outputTokens = 0, knownCostMicros = 0;
     std::string currency;
     std::string totals;  // MG-463 totalsText (says "lower bound" with unknown costs)
     ActivityLink link;
-    std::string text() const;  // always labels cost as an estimate from recorded attempts
+    // Always labels cost as an estimate from recorded attempts. MG-2583: when an unknown exists, appends "Unknown: cost of N
+    // attempt(s), token use of M attempt(s); they are not counted as zero." and, with no known cost, "The cost is unknown."
+    std::string text() const;
 };
+
+// MG-2583: a cancelled song session, with the provider requests by its task roles sent after the cancel (the attempt
+// records carry role and time but no session, so the count is by role and time and the text says so).
+struct ActivityCancelled {
+    std::string session, mode, label;
+    ws::UtcTime cancelledAt;            // the session record's update time, written by the cancel
+    std::vector<std::string> roles;     // distinct task roles, sorted
+    std::size_t requestsAfter = 0;      // dispatched attempts by those roles created after cancelledAt
+    ActivityLink link;
+    std::string text() const;  // "<label> - <mode>, cancelled at <utc> - no provider request was recorded after the cancel"
+};
+inline constexpr std::size_t kMaxListedCancelled = 5;
 
 struct ActivityAction {
     std::string id, label, state, stateText;
@@ -72,6 +88,8 @@ struct AiActivity {
     std::vector<ActivityApproval> approvals;
     std::optional<ActivityCost> cost;  // nullopt = nothing recorded in the provider ledger
     std::vector<ActivityAction> actions;
+    std::vector<ActivityCancelled> cancelled;  // MG-2583: newest kMaxListedCancelled by cancel time (then session id)
+    std::size_t earlierCancelled = 0;          // the other cancelled sessions, counted
     std::vector<std::string> notes;  // records that could not be read, with the reason
     bool empty() const;
     std::string summary() const;  // short, e.g. "1 working, 2 to approve" or "idle"

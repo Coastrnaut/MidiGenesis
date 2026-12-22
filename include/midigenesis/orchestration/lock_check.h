@@ -30,4 +30,25 @@ std::vector<std::string> heardOtherwiseKeys(const Composition& before, const Com
 // change the controllers in locked bars or let these be heard differently?
 bool trackHeardOtherwise(const Composition& current, const Track& incoming);
 
+// MG-2213 (contract: specs/2213-mg-2213-rs-012-residual-no-lock-warning-on-tempo-or-key-edits-in-src/contracts/
+// lock-warning.md): the locked material a tempo, metre or key change reaches, for a warning before the person commits it.
+// Listed: locked sections (song order), region locks (id order) and locked tracks with notes (track order; first note
+// start to last note end), each once, when the tempo, metre or key in force differs inside them (the timing rule above:
+// at the start and at every change point inside). Single locked notes and chords are not listed. Never refuses.
+struct LockWarningItem {
+    std::string kind;    // "section" | "region" | "track"
+    std::string name;    // section label, region lock id or track name
+    std::string reason;  // region locks only
+    int firstBar = 0, lastBar = 0;  // counted from 1
+    bool tempo = false, metre = false, key = false;
+    int fromBar = 0;  // first bar inside the range where something changes
+};
+struct LockWarning {
+    std::vector<LockWarningItem> items;
+    bool malformed = false;  // the stored region locks cannot be read
+    std::string text;        // empty when nothing is reached
+    bool empty() const { return items.empty() && !malformed; }
+};
+LockWarning tempoKeyLockWarning(const Composition& before, const Composition& after);
+
 }  // namespace mg::orch

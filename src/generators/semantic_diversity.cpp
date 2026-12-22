@@ -25,7 +25,9 @@ SemanticDescriptor semanticDescriptor(const std::vector<Note>& input, const Cont
     SemanticDescriptor d;
     std::vector<Note> notes;
     for (const auto& n : input) if (n.duration > 0) notes.push_back(n);
-    std::sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
+    // MG-3466: stable, so of notes with one onset and pitch the last in the input (the last written) gives velocity and
+    // duration on every platform.
+    std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.start != b.start ? a.start < b.start : a.pitch < b.pitch; });
     std::vector<Event> ev;
     for (const auto& n : notes) {
         if (!ev.empty() && ev.back().t == n.start) {

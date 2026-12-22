@@ -6,6 +6,13 @@
 // refuse; the CLI version equals the document bridge's edit of the same piano-roll edits on an identical copy (content
 // and score hash); file bounds and op errors; dry run; the docs schema equals the embedded one.
 // Mode `locks`: add, list and remove each lock kind (lock_change versions), the lock-override rule, refusals.
+// Mode `mg2662` (MG-2662, residual of MG-689): case `routes` runs fixed invalid examples (pitch out of range, unknown note,
+// locked track) through the CLI and the studio piano-roll edit path on identical copies: both refuse with the mapped code
+// and neither copy changes; schema-breaking files are refused by running validation. Case `sibling` seeds a look-alike
+// note (same track, start, length, pitch, velocity; other id): remove and modify by id change exactly the target, the
+// sibling, untouched notes, tracks and sections keep their identity, and a stale base is refused. AC-3/AC-4 (exact
+// targeted deletion, precisely changed ids, lock names, stale base, golden equality) are proven by mode `ops`
+// (core.r6_studio_edit_ops), mode `locks` (core.r6_studio_locks) and cli.r6_studio_edit on the real executable.
 // Offline: no provider, no network. Prints "r6_studio_edit_check: OK".
 #include "mg_test_main.h"
 #include "mg_temp_dir.h"
@@ -487,6 +494,183 @@ void schemaFile(const std::string& docsSchema) {
     EXPECT(docs.ok() && embedded.ok() && docs.value().dump() == embedded.value().dump(), "docs/cli/schema/edit-ops.schema.json == embedded schema");
 }
 
+// ---------------- mode mg2662 ----------------
+// The studio route: the piano roll's edit on the bridge's score (MultiTrack scope), committed as one gesture when valid.
+struct StudioTry {
+    std::string code;  // empty: applied and committed
+    bool scoreUnchanged = true;
+};
+StudioTry studioRoute(const std::string& proj, mg::roll::NoteEdit e) {
+    StudioTry out;
+    auto svc = WorkspaceService::open(*g_stores[proj]);
+    if (!svc.ok()) return {"open failed", false};
+    auto bridge = DocumentBridge::attach(svc.value(), "main");
+    if (!bridge.ok()) return {"attach failed", false};
+    mg::Composition c = bridge->score();
+    const std::string before = mg::toJson(c).dump();
+    mg::roll::EditScope scope;
+    scope.mode = mg::roll::EditMode::MultiTrack;
+    for (const auto& t : c.tracks) scope.tracks.push_back(t.id);
+    std::sort(scope.tracks.begin(), scope.tracks.end());
+    e.scopeToken = scope.token();
+    auto st = mg::roll::applyEdit(c, e, scope);
+    if (!st.ok()) {
+        out.code = st.error().code;
+        out.scoreUnchanged = mg::toJson(c).dump() == before;
+        return out;
+    }
+    auto committed = bridge->edit(c, "mg2662 studio route");
+    if (!committed.ok()) out.code = committed.error().code;
+    return out;
+}
+
+void routesRefuseAlike() {
+    const mg::Composition s = song();
+    const StableId lead = trackId(s, "Lead"), bass = trackId(s, "Bass");
+    const StableId leadNote = noteId(s, "Lead", 1), bassNote = noteId(s, "Bass", 1);
+    int pitch = 0;
+    for (const auto& t : s.tracks)
+        for (const auto& nn : t.notes)
+            if (nn.id == leadNote) pitch = nn.pitch;
+    const int up = 128 - pitch;  // inside the schema's -127..127, so the edit rule refuses, not the schema
+    struct Case {
+        const char* name;
+        Fixture f;
+        std::string ops;
+        mg::roll::NoteEdit studioEdit;
+        int exit;
+        const char* cliCode;
+        std::string cliSays;
+        std::vector<std::string> studioCodes;
+    };
+    mg::roll::NoteEdit range;
+    range.kind = mg::roll::EditKind::Move;
+    range.targets = {{leadNote, lead}};
+    range.deltaPitch = up;
+    mg::roll::NoteEdit missing;
+    missing.kind = mg::roll::EditKind::Delete;
+    missing.targets = {{99999, lead}};
+    mg::roll::NoteEdit locked;
+    locked.kind = mg::roll::EditKind::Move;
+    locked.targets = {{bassNote, bass}};
+    locked.deltaPitch = 1;
+    const std::vector<Case> cases = {
+        {"range", Fixture::Plain, "[{\"op\":\"transpose\",\"notes\":[" + n(leadNote) + "],\"semitones\":" + std::to_string(up) + "}]", range, 5,
+         "studio.validation.ops", "op 1", {"pianoroll.edit_out_of_range"}},
+        {"missing", Fixture::Plain, "[{\"op\":\"remove\",\"notes\":[99999]}]", missing, 5, "studio.validation.ops", "99999",
+         {"pianoroll.note_missing"}},
+        {"locked", Fixture::TrackLocked, "[{\"op\":\"transpose\",\"notes\":[" + n(bassNote) + "],\"semitones\":1}]", locked, 7,
+         "ws.service.locked", "Bass", {"pianoroll.track_locked", "ws.service.locked"}},
+    };
+    EXPECT(up >= 1 && up <= 127, "range example inside the schema bound");
+    for (const auto& c : cases) {
+        const std::string cliProj = std::string("routes-cli-") + c.name, guiProj = std::string("routes-studio-") + c.name;
+        project(cliProj, c.f);
+        project(guiProj, c.f);
+        EXPECT(headOf(cliProj).revision.envelopeHash == headOf(guiProj).revision.envelopeHash, std::string("identical copies ") + c.name);
+        const std::string cli0 = stateOf(cliProj), gui0 = stateOf(guiProj);
+        const Snapshot guiHead = headOf(guiProj);
+        auto r = studio({"edit", "apply"}, cliProj, {"--ops", writeTemp(std::string("routes-") + c.name + ".json", c.ops), "--base-revision",
+                                                     headOf(cliProj).revision.id.str()});
+        EXPECT(r.code == c.exit && code(r) == c.cliCode, std::string("CLI refuses ") + c.name + why(r));
+        EXPECT(message(r).find(c.cliSays) != std::string::npos, std::string("CLI names '") + c.cliSays + "' " + c.name + why(r));
+        EXPECT(stateOf(cliProj) == cli0, std::string("CLI copy unchanged ") + c.name);
+        const StudioTry t = studioRoute(guiProj, c.studioEdit);
+        EXPECT(std::find(c.studioCodes.begin(), c.studioCodes.end(), t.code) != c.studioCodes.end(),
+               std::string("studio route refuses ") + c.name + " with '" + t.code + "'");
+        EXPECT(t.scoreUnchanged, std::string("studio working score unchanged ") + c.name);
+        const Snapshot guiAfter = headOf(guiProj);
+        EXPECT(guiAfter.revision.id.str() == guiHead.revision.id.str() && guiAfter.revision.envelopeHash == guiHead.revision.envelopeHash,
+               std::string("studio head unchanged ") + c.name);
+        EXPECT(stateOf(guiProj) == gui0, std::string("studio copy unchanged ") + c.name);
+    }
+    // Schema-breaking files: refused by the running validation (the message names the schema), nothing written.
+    project("routes-schema", Fixture::Plain);
+    const std::string base = headOf("routes-schema").revision.id.str(), s0 = stateOf("routes-schema");
+    const std::vector<std::pair<const char*, std::string>> bad = {
+        {"pitch 200", "[{\"op\":\"modify\",\"note\":" + n(leadNote) + ",\"pitch\":200}]"},
+        {"unknown op", "[{\"op\":\"stretch\",\"notes\":[" + n(leadNote) + "]}]"},
+        {"semitones 300", "[{\"op\":\"transpose\",\"notes\":[" + n(leadNote) + "],\"semitones\":300}]"},
+    };
+    int i = 0;
+    for (const auto& [name, ops] : bad) {
+        auto r = studio({"edit", "apply"}, "routes-schema", {"--ops", writeTemp("schema-" + std::to_string(i++) + ".json", ops), "--base-revision", base});
+        EXPECT(r.code == 5 && code(r) == "studio.validation.ops" && message(r).find("schema") != std::string::npos,
+               std::string("schema refusal ") + name + why(r));
+        EXPECT(stateOf("routes-schema") == s0, std::string("schema refusal writes nothing ") + name);
+    }
+}
+
+void siblingIntact() {
+    const mg::Composition s = song();
+    const StableId a = noteId(s, "Lead", 2);
+    struct Edit {
+        const char* name;
+        bool removeA;  // remove A, or modify the sibling B
+    };
+    for (const Edit& e : {Edit{"remove", true}, Edit{"modify", false}}) {
+        const std::string proj = std::string("sibling-") + e.name;
+        project(proj, Fixture::Plain);
+        // Seed the look-alike B as the person.
+        StableId b = 0;
+        {
+            auto svc = WorkspaceService::open(*g_stores[proj]);
+            auto bridge = DocumentBridge::attach(svc.value(), "main");
+            EXPECT(bridge.ok(), "bridge for the sibling");
+            if (!bridge.ok()) continue;
+            mg::Composition c = bridge->score();
+            for (auto& t : c.tracks)
+                for (std::size_t k = 0; k < t.notes.size(); ++k)
+                    if (t.notes[k].id == a) {
+                        mg::Note copy = t.notes[k];
+                        copy.id = b = c.allocateId();
+                        t.notes.push_back(copy);
+                        break;
+                    }
+            EXPECT(b != 0 && bridge->edit(c, "look-alike sibling").ok(), "sibling seeded");
+        }
+        const Snapshot before = headOf(proj);
+        const auto& sc = before.envelope.score;
+        const mg::Note* na = nullptr;
+        const mg::Note* nb = nullptr;
+        for (const auto& t : sc.tracks)
+            for (const auto& nn : t.notes) {
+                if (nn.id == a) na = &nn;
+                if (nn.id == b) nb = &nn;
+            }
+        EXPECT(na && nb && na->start == nb->start && na->duration == nb->duration && na->pitch == nb->pitch && na->velocity == nb->velocity,
+               std::string("look-alike pair ") + e.name);
+        if (!na || !nb) continue;
+        const StableId target = e.removeA ? a : b;
+        const std::string ops = e.removeA ? "[{\"op\":\"remove\",\"notes\":[" + n(a) + "]}]"
+                                          : "[{\"op\":\"modify\",\"note\":" + n(b) + ",\"velocity\":" + std::to_string(nb->velocity == 40 ? 41 : 40) + "}]";
+        const std::string file = writeTemp(std::string("sibling-") + e.name + ".json", ops);
+        auto r = studio({"edit", "apply"}, proj, {"--ops", file, "--base-revision", before.revision.id.str()});
+        EXPECT(r.code == 0, std::string("sibling edit ") + e.name + why(r));
+        const Snapshot after = headOf(proj);
+        EXPECT(diffIds(before.envelope.score, after.envelope.score) == std::set<StableId>{target}, std::string("only the target id changed ") + e.name);
+        EXPECT(operationOf(proj, after.revision.id.str()) == "manual_edit", std::string("manual_edit ") + e.name);
+        // Identity outside the target: tracks (ids, order, names), sections, every other note by id and content.
+        const auto& x = before.envelope.score;
+        const auto& y = after.envelope.score;
+        bool same = x.tracks.size() == y.tracks.size() && x.sections.size() == y.sections.size();
+        for (std::size_t k = 0; same && k < x.tracks.size(); ++k) same = x.tracks[k].id == y.tracks[k].id && x.tracks[k].name == y.tracks[k].name;
+        for (std::size_t k = 0; same && k < x.sections.size(); ++k)
+            same = x.sections[k].label == y.sections[k].label && x.sections[k].startBar == y.sections[k].startBar && x.sections[k].bars == y.sections[k].bars;
+        EXPECT(same, std::string("tracks and sections keep their identity ") + e.name);
+        const mg::Note* sib = nullptr;
+        for (const auto& t : y.tracks)
+            for (const auto& nn : t.notes)
+                if (nn.id == (e.removeA ? b : a)) sib = &nn;
+        EXPECT(sib && *sib == *(e.removeA ? nb : na), std::string("the sibling is intact ") + e.name);
+        // The old base is now stale: refused, nothing written.
+        const std::string s1 = stateOf(proj);
+        auto stale = studio({"edit", "apply"}, proj, {"--ops", file, "--base-revision", before.revision.id.str()});
+        EXPECT(stale.code == 7 && code(stale) == "ws.service.stale", std::string("stale base ") + e.name + why(stale));
+        EXPECT(stateOf(proj) == s1, std::string("stale base writes nothing ") + e.name);
+    }
+}
+
 // ---------------- mode locks ----------------
 void locks() {
     const mg::Composition s = song();
@@ -619,8 +803,8 @@ void catalog() {
 
 MG_TEST_MAIN_ARGS(r6_studio_edit_check, int argc, char** argv) {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
-    if (argc < 3 || (std::string(argv[1]) != "ops" && std::string(argv[1]) != "locks")) {
-        std::printf("usage: r6_studio_edit_check ops|locks <docs/cli/schema/edit-ops.schema.json>\n");
+    if (argc < 3 || (std::string(argv[1]) != "ops" && std::string(argv[1]) != "locks" && std::string(argv[1]) != "mg2662")) {
+        std::printf("usage: r6_studio_edit_check ops|locks|mg2662 <docs/cli/schema/edit-ops.schema.json> [routes|sibling]\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -636,6 +820,10 @@ MG_TEST_MAIN_ARGS(r6_studio_edit_check, int argc, char** argv) {
         equalsStudioPath();
         boundsAndFiles();
         dryRun();
+    } else if (mode == "mg2662") {
+        const std::string which = argc > 3 ? argv[3] : "";
+        if (which.empty() || which == "routes") routesRefuseAlike();
+        if (which.empty() || which == "sibling") siblingIntact();
     } else {
         locks();
     }

@@ -84,6 +84,12 @@ target_link_libraries(shell_palette_check PRIVATE mg_core)
 mg_apply_flags(shell_palette_check)
 add_test(NAME core.shell_palette COMMAND mg_core_tests shell_palette_check)
 set_tests_properties(core.shell_palette PROPERTIES PASS_REGULAR_EXPRESSION "shell_palette_check: OK" TIMEOUT 300)
+# MG-2789: palette history (recent ids, use counts, history-aware ranking), Qt-free.
+mg_test_program(mg_core_tests shell_palette_history_check core_standalone/shell_palette_history_check.cpp)
+target_link_libraries(shell_palette_history_check PRIVATE mg_core)
+mg_apply_flags(shell_palette_history_check)
+add_test(NAME backlog.r8_516.ac01_core COMMAND mg_core_tests shell_palette_history_check)
+set_tests_properties(backlog.r8_516.ac01_core PROPERTIES PASS_REGULAR_EXPRESSION "shell_palette_history_check: OK" TIMEOUT 300)
 
 # MG-402: responsive layout policy (fold text round trip, auto fold/unfold planner vs brute force, critical table, keys).
 mg_test_program(mg_core_tests shell_responsive_check core_standalone/shell_responsive_check.cpp)

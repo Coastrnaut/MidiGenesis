@@ -27,6 +27,7 @@
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
+#include "midigenesis/workspace/service.h"
 #include "../music_context.h"
 #include "tool_support.h"
 
@@ -225,20 +226,45 @@ std::string severityName(Severity s) { return s == Severity::Error ? "error" : s
 
 // ---------------- evaluate.gate ----------------
 
+// MG-3848 (specs/3848-mg-3848-gate-accepts-draft-branch-candidate): the target is either a workspace-session project
+// (optionally a candidate) or a branch of the bound song workspace; never both. A branch is gated against the head of
+// main for locked material. The gate only reads: passing it promotes nothing; only the person approves in the studio.
+constexpr const char* kPromotionNote = "not promoted: only the person can approve this candidate in the studio";
+
 ToolOutcome gate(const Json& a, ToolContext& ctx) {
-    auto t = targetOf(a, ctx);
-    if (!t.ok()) return fail(t.error());
+    const bool byBranch = a.contains("branch");
+    if (byBranch && (a.contains("session_id") || a.contains("project_id") || a.contains("candidate_id")))
+        return fail("mcp.evaluate.target", "give either branch, or session_id and project_id (with an optional candidate_id), not both");
+    if (!byBranch && (!a.contains("session_id") || !a.contains("project_id")))
+        return fail("mcp.evaluate.target", "give either branch, or session_id and project_id (with an optional candidate_id)");
     analysis::GateConfig cfg;
     for (const auto& r : a["required_roles"].isArray() ? a["required_roles"].asArray() : JsonArray{}) cfg.requiredRoles.push_back(roleFromName(r.asString()).value());
     if (a.contains("exact_bars")) cfg.exactBars = static_cast<int>(a["exact_bars"].asInt());
     cfg.enforceInstrumentRanges = a["enforce_ranges"].asBool(true);
     const Composition* reference = nullptr;
-    if (t.value().candidate) {
-        Session* s = ctx.workspace->session(a["session_id"].asString());
-        reference = &s->open.at(a["project_id"].asString()).project.score;
-        cfg.lockReference = reference;
+    std::optional<ws::Snapshot> branchSnap, mainSnap;
+    Result<Target> t = Target{};
+    if (byBranch) {
+        if (!ctx.songWorkspace) return errorOutcome("mcp.song.unavailable: no song workspace is bound to this server");
+        auto snap = ctx.songWorkspace->snapshot(a["branch"].asString());
+        if (!snap.ok()) return fail(snap.error());
+        branchSnap = std::move(snap).take();
+        if (branchSnap->branch.kind != ws::BranchKind::Main) {
+            auto main = ctx.songWorkspace->snapshot("main");
+            if (!main.ok()) return fail(main.error());
+            mainSnap = std::move(main).take();
+            cfg.lockReference = &mainSnap->envelope.score;
+        }
+    } else {
+        t = targetOf(a, ctx);
+        if (!t.ok()) return fail(t.error());
+        if (t.value().candidate) {
+            Session* s = ctx.workspace->session(a["session_id"].asString());
+            reference = &s->open.at(a["project_id"].asString()).project.score;
+            cfg.lockReference = reference;
+        }
     }
-    const Composition& score = t.value().project->score;
+    const Composition& score = byBranch ? branchSnap->envelope.score : t.value().project->score;
     const ai::SentTrackNames names(score);
     const auto g = analysis::hardGate(score, cfg);
     std::int64_t errors = 0, warnings = 0;
@@ -269,13 +295,18 @@ ToolOutcome gate(const Json& a, ToolContext& ctx) {
         d.push_back(std::move(e));
     }
     Json r = Json::object();
-    r["revision"] = Json(t.value().revision);
+    r["revision"] = Json(byBranch ? branchSnap->token.str() : t.value().revision);
     r["passed"] = Json(g.passed);
     r["errors"] = Json(errors);
     r["warnings"] = Json(warnings);
     r["truncated"] = Json(g.diagnostics.size() > kMaxDiagnostics);
     r["diagnostics"] = Json(std::move(d));
-    r["lock_reference"] = Json(reference ? "project" : "none");
+    r["lock_reference"] = Json(byBranch ? "main" : reference ? "project" : "none");
+    if (byBranch) {  // MG-3848
+        r["branch"] = Json(branchSnap->branch.name);
+        r["promoted"] = Json(false);
+        r["promotion"] = Json(kPromotionNote);
+    }
     return ok(std::move(r));
 }
 
@@ -695,16 +726,27 @@ void registerEvaluationTools(ToolRegistry& r) {
     gin["properties"]["required_roles"] = std::move(roles);
     gin["properties"]["exact_bars"] = intSchema(1, 100000, "required length in bars");
     gin["properties"]["enforce_ranges"] = parse(R"J({"type":"boolean","description":"check playable ranges of the default instruments (default true)"})J");
+    // MG-3848: a branch of the bound song is the other way to name the target; session_id and project_id are then left out.
+    gin["properties"]["branch"] = parse(R"J({"type":"string","minLength":1,"maxLength":128,"description":"a branch of the bound song (for example a candidate's draft branch); instead of session_id and project_id"})J");
+    {
+        JsonObject without = gin.asObject();
+        without.erase("required");
+        gin = Json(std::move(without));
+    }
     addTool(r, "evaluate.gate", "Run the hard validation gate",
             "Runs the hard validation gate on an opened project or candidate: structural validity, optional required roles and exact "
             "length, playable ranges (optional), and for a candidate that its project's locked material is untouched. Reports pass or "
             "fail and every diagnostic with severity and location (at most 200). Range errors list every out-of-range note (32 per "
             "track, then a summary) and name the instrument range used (from the track's PROGRAM or the role default); track and "
-            "track_index give the track's name and 0-based position as in score.summary. Read only; never refuses an invalid score.",
+            "track_index give the track's name and 0-based position as in score.summary. Instead of session_id and project_id, branch "
+            "names a branch of the bound song (a candidate's draft branch): it is gated against the head of main for locked "
+            "material, and the answer says it was not promoted (only the person approves in the studio). Read only; never "
+            "refuses an invalid score.",
             std::move(gin),
             parse(R"({"type":"object","required":["revision","passed","errors","warnings","truncated","diagnostics","lock_reference"],"properties":{
               "revision":{"type":"string"},"passed":{"type":"boolean"},"errors":{"type":"integer","minimum":0},"warnings":{"type":"integer","minimum":0},
-              "truncated":{"type":"boolean"},"lock_reference":{"type":"string","enum":["project","none"]},
+              "truncated":{"type":"boolean"},"lock_reference":{"type":"string","enum":["project","none","main"]},
+              "branch":{"type":"string"},"promoted":{"type":"boolean","enum":[false]},"promotion":{"type":"string"},
               "diagnostics":{"type":"array","items":{"type":"object","required":["severity","code","message","track_id","track","track_index","note_id","tick"],"properties":{
                 "severity":{"type":"string","enum":["info","warning","error"]},"code":{"type":"string"},"message":{"type":"string"},
                 "track_id":{"type":"integer"},"track":{"type":"string"},"track_index":{"type":"integer","minimum":-1},"note_id":{"type":"integer"},"tick":{"type":"integer"}}}}}})"),
