@@ -26,8 +26,9 @@ Decided with documented defaults under the standing rule for autonomous work (no
   refused (`ws.revert.version`); only versions with exactly one parent can be reverted.
 - Q: Which kind of change is the new version? → A: A manual edit by the person (the same kind as a hand edit), so undo
   and redo treat it like any other edit; its reason text is "Revert version N".
-- Q: Which tracks does the revert look at? → A: Every track present in the version or its parent (a track the version
-  added is removed, a track it deleted comes back), using the same overlap rule as MG-1576.
+- Q: Which tracks does the revert look at? → A: Every track present in both the version and its parent, using the same
+  overlap rule as MG-1576. A version that added or removed a whole track is refused as an unsupported part ("track
+  added or removed"), because the shared merge needs the track on both sides; a track removed later is an overlap.
 - Q: Can an agent ask for a revert? → A: No; it is the person's change (agents propose, the person applies). An agent
   caller is refused with `ws.service.not_permitted`.
 
