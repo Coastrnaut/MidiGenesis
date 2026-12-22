@@ -19,7 +19,7 @@
 ## Phase 3: Polish
 
 - [X] T007 Build mg_core_tests, run `^backlog\.cap_0256\.`, `^mcp\.`, ws_cli tests and `^governance\.(interface_index|r6_test_honesty)$`
-- [ ] T008 Delete specs/1711-mg-1711-mcp-and-role-tools-operator-interact/RESUME.md in the last commit of MG-1711
+- [X] T008 Delete specs/1711-mg-1711-mcp-and-role-tools-operator-interact/RESUME.md in the last commit of MG-1711
 
 ## Dependencies
 
