@@ -8,6 +8,24 @@ artifact spend ledger, started under owner decisions 311 and 323. AC-1: show bil
 reservation: billed and booked worst-case amounts shown separately. Test
 `backlog.cap_0028.ac01_show_billed_spend_apart_booked_reser`; planted failure: the screen shows one combined spent figure.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which words does the musician see for the two amounts? → A: "billed (from reported usage)" and "booked worst
+  case (held at reservation)"; the existing note that the provider's own bill is not known here stays.
+- Q: Is the existing combined figure removed? → A: No; it stays, labelled "total counted", and is always shown
+  together with the two separate amounts, never on its own (older readers keep their field).
+- Q: At which level is the split shown? → A: Per budget session (the totals of each display); per-role cap rows and
+  per-provider share rows keep their current figures (a finer split is out of scope).
+- Q: Does the split need a new command or tool? → A: No; it is added to the existing read-only budget read-out and
+  views (no new command, so the interface index is unchanged; any tool that mirrors the read-out gets the same fields).
+- Q: Where is a failed-after-send attempt with reported usage counted? → A: Billed, at its reported cost; with no
+  reported usage it is booked at its reservation (the MG-485 charge rule decides, this feature only labels it).
+
 ## Background
 
 The studio's spend ledger (MG-485) charges every attempt in one of two ways: an attempt that finished with usage
@@ -88,8 +106,11 @@ reservation cost; each group reports its own unknown count and is marked a lower
   micro-units of the budget's currency, and the count of attempts with unknown cost.
 - **FR-003**: Billed known cost plus booked known cost MUST equal the existing combined known cost, and billed plus
   booked unknown counts MUST equal the existing unknown count, for every session (no attempt lost or counted twice).
-- **FR-004**: The cost and token view totals text MUST state the billed amount and the booked worst-case amount
-  separately, each with its attempt count, and mark a group with unknown costs as a lower bound.
+- **FR-004**: The cost and token view totals text MUST state the billed amount ("billed (from reported usage)") and
+  the booked worst-case amount ("booked worst case (held at reservation)") separately, each with its attempt count,
+  mark a group with unknown costs as a lower bound, and show the combined figure only as "total counted" beside them.
+- **FR-010**: The split is per budget session; per-role cap rows and per-provider share rows keep their current
+  figures.
 - **FR-005**: The studio command line budget read-out MUST add the billed and booked amounts and counts to each
   session's usage, keeping every existing field and value unchanged for older readers.
 - **FR-006**: The AI activity cost summary MUST carry the billed and booked amounts and counts beside its existing
@@ -121,7 +142,7 @@ reservation cost; each group reports its own unknown count and is marked a lower
 ## Traceability
 
 - AC-1 → User Story 1, FR-001..FR-006, SC-001, SC-003. Unknown-cost rule → User Story 2, FR-002, FR-004.
-  Old route and safety → FR-007..FR-009, SC-004.
+  Old route and safety → FR-007..FR-009, SC-004. Scope → FR-010.
 
 ## Assumptions
 
