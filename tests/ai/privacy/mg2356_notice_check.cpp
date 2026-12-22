@@ -138,7 +138,7 @@ void ac01() {
         PrivacySummaryInput remote = local;
         remote.remote = true;
         const auto ids = noticeStaleIds(s, remote);
-        check(contains(ids, "recipient") && contains(ids, "retention_facts"), "flip remote: recipient and retention facts (" + join(ids) + ")");
+        check(contains(ids, "recipient") && contains(ids, "retention") && !contains(ids, "retention_facts"), "flip remote: recipient and retention lines, same retention facts (" + join(ids) + ")");
     }
     std::printf("inputs flipped: %d of %zu named the matching line\n", hit, flips.size());
     // Planted fault: a notice built before the title was shared is shown after it is shared.
