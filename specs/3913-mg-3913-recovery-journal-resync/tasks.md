@@ -17,3 +17,7 @@
 ## Dependencies
 
 T001 before T002; T003 before T004; US1 and US2 independent. MVP: US1.
+
+## Phase 4: Convergence
+
+- [ ] T006 Add a step to tests/gui/test_autosave_failure_notice.cpp: during a failure streak, an autosave skipped because nothing changed keeps the label "Autosave failed" and shows no new message per FR-005 (partial)
