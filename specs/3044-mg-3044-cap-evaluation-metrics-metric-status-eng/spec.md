@@ -54,7 +54,7 @@ A person runs the batch over five songs with a lead map and sees, in the summary
 
 - **FR-001**: With a lead map, every listed song MUST get exactly one lead-lookup state: "mapped" (the line names one sounding pitched track), "missing" (the song has no map line), "no_match" (no track of the song has exactly that name; a `#N` value is never no_match) or "invalid" (a name that two or more tracks share, or that names an empty, drums or percussion track; a `#N` past the last track or naming such a track).
 - **FR-002**: A failed row MUST show its state in its status as "error: melody-track: no_match: <reason>" or "error: melody-track: invalid: <reason>", with today's reason text unchanged; scored rows (mapped and missing) do not change in any byte.
-- **FR-003**: With a lead map, the run summary MUST carry `lead_states` with the counts `mapped`, `missing`, `no_match`, `invalid` and `not_looked_up` (read or parse errors); without a lead map the summary does not change. The command catalogue's result schema lists `lead_states` as optional.
+- **FR-003**: With a lead map, the run summary MUST carry `lead_states` with the counts `mapped`, `missing`, `no_match`, `invalid` and `not_looked_up` (read or parse errors), which add up to the row count; without a lead map the summary does not change. The command catalogue's result schema lists `lead_states` as optional.
 - **FR-004**: Metric values, the table's columns and their order MUST not change.
 - **FR-005**: The feature's test MUST reject two planted wrong reports: C's state shown as "invalid" (no match merged into invalid), and the summary with B counted as mapped (missing merged into mapped).
 
