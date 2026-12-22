@@ -6,6 +6,14 @@
 **Input**: MG-2646 (R8-373), a rule-8 addition to the passed MG-677 (audit telemetry fields and audit export). Part 1:
 AC-1, AC-3 and the per-configuration part of AC-2.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: When the provider named no model (model_reported false), does served match requested? → A: It is counted as matching only in the sense that `model` holds the requested id; `served_matches_requested` is true and the existing `model_reported` false flag (MG-3798) says the served id is unknown.
+- Q: Do the new fields join the configuration key, so a mismatch splits the summary? → A: No; the configuration stays as in MG-677 (FR-004) and the mismatch is counted inside it.
+- Q: Where is the effort value cut? → A: It is copied through the same redaction as other identities (64-character cut); MG-2620 already bounds it to 16 printable characters.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The exported table says what each call sent and who answered (Priority: P1)
@@ -50,6 +58,7 @@ counts the calls whose served model differed from the asked one.
 ### Edge Cases
 
 - An audit written before the effort field existed exports `effort_sent` null for every call.
+- A call whose answer named no model keeps `served_matches_requested` true and the MG-3798 `model_reported` false flag.
 - An effort or model id holding a planted secret or a private path is redacted before export, never copied.
 - The export never contains request or response hashes, prompts, answers or keys.
 
