@@ -3,8 +3,8 @@
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/preview-outcomes.md
 **Feature regex**: `^(backlog\.mg3327\.|cli\.studio_preview_outcomes$)`
 **Touched-area tests**: `^(core\.r6_studio_catalog_schema|governance\.r6_studio_catalog_docs)$` (regenerated command catalog,
-tests/cli/studio/catalog/catalog.cmake:12, 35) and `^backlog\.mg2605\.` if the fallback_stage_check fixture is reused (read
-only).
+tests/cli/studio/catalog/catalog.cmake:12, 35) and `^backlog\.r8_332\.ac01_validation_and_compiler_codes_separate$` (fallback_stage_check, tests/core/CMakeLists.txt:108),
+whose plan text the fallback fixture copies (read only).
 
 **Planted faults** (each must make its case fail):
 - `score-equality`: labelling by a scalar (note count or mean velocity) instead of the key list must fail the "equal scores,
@@ -36,9 +36,10 @@ only).
 
 **Independent test**: the core check builds Compositions in memory and reads the labels.
 
-- [ ] T003 [US1] In src/orchestration/preview_outcomes.cpp, compute the LCM L of the available songs' `timeMap.ppq()`. If it
-  is over 2^40, return `studio.usage.resolution`. Build per song the sorted key list (track index, start x L / ppq, duration x
-  L / ppq, pitch, velocity, channel).
+- [ ] T003 [US1] In src/orchestration/preview_outcomes.cpp, compute the LCM L of the available songs' `timeMap.ppq()`. Compute it
+  step by step, and stop as soon as it would pass 2^40, returning `studio.usage.resolution`. Build per song the sorted key list (track index, start x L / ppq, duration x
+  L / ppq, pitch, velocity, channel), where the channel is the note's track's `channel`
+  (score.h:56).
 - [ ] T004 [US1] Label in the order unavailable, silent, reference, identical, changed. Number the groups by distinct key list
   in input order. Set `metadata_differs` (title, track names, text and markers, key and time signature) and
   `other_sounding_differs` (`programs`, `controllers`, `tempo`) against the reference. Build the summary counts,
@@ -53,6 +54,8 @@ only).
   - `ac02_all_failing` (CX007-0144): reference plus 3 refusals gives insufficient true;
   - `ac02_twelve_same` (CX007-0144): 12 equal previews give 1 distinct output and 11 `identical`;
   - `resolution`: 96 against 100 ppq, exact LCM;
+  - `sc001_mixed` (SC-001): one set of five inputs (reference, identical, changed, silent, unavailable) gives the five labels
+    in order, 5 of 5;
   - `repeat`: two runs give equal bytes.
 
 ## Phase 4: User Story 2 - silence and unchanged are not errors (P1)
@@ -80,7 +83,8 @@ only).
   - `ac04_fallback` (CX016-0012): plan A declares the engine that plan B's `ra_reversible_palindrome` one-bar intro falls
     back to. B's engines row shows declared `ra_reversible_palindrome` and the played engine, and the label is `identical`
     exactly when the key lists are equal (research R2);
-  - exit 0 with silent, identical and unavailable outputs (CX015-0123); exit 2 for 1 input and for a `.txt` input;
+  - exit 0 with silent, identical and unavailable outputs (CX015-0123); exit 2 for 1 input and for a `.txt` input; a truncated `.mid` (the
+    first 10 bytes of a valid file) is `unavailable` with its smf or io code, never zero change;
   - two runs give the same bytes; the work folder holds no new file.
 
 ## Dependencies
