@@ -78,7 +78,7 @@ An author compiles a plan whose song has eight bars in a row in which nothing st
 
 **Why this priority**: A silent stretch is the most audible fault a valid plan can still give.
 
-**Independent Test**: Compile a planted plan with all tracks resting in bars 9-16 and read its flags.
+**Independent Test**: `mgl.silent_span` — compile a planted plan with all tracks resting in bars 9-16 and read its flags.
 
 **Acceptance Scenarios**:
 
@@ -97,7 +97,7 @@ An author validates a plan with lint and it passes. The plan then compiles witho
 
 **Why this priority**: A repair loop that trusts a passed validation must not fail at compile.
 
-**Independent Test**: Run validate with lint and then compile on a fixed corpus of plans (guide examples, fixtures, and
+**Independent Test**: `mgl.precondition_parity` — run validate with lint and then compile on a fixed corpus of plans (guide examples, fixtures, and
 planted plans that hit engine limits) and compare.
 
 **Acceptance Scenarios**:
@@ -116,7 +116,7 @@ names the contradiction and does not go on to generate.
 
 **Why this priority**: A song in the wrong key wastes the whole generation.
 
-**Independent Test**: Run the headless AI song flow with a planted planner reply (loopback mock, no provider) whose key
+**Independent Test**: `ai.plan_brief_precheck` — run the headless AI song flow with a planted planner reply (loopback mock, no provider) whose key
 contradicts the brief.
 
 **Acceptance Scenarios**:
@@ -138,7 +138,7 @@ fall on it.
 
 **Why this priority**: Useful information for revision, but it judges nothing.
 
-**Independent Test**: Compile a planted plan with two phrases, one ending on a held tonic and one on a short note over V,
+**Independent Test**: `mgl.phrase_end_report` and `cli.mgl_phrase_ends` — compile a planted plan with two phrases, one ending on a held tonic and one on a short note over V,
 and read the report.
 
 **Acceptance Scenarios**:
@@ -158,7 +158,8 @@ and read the report.
 - A plan with KEY changes is compared with the brief by its first key only; later key changes are not contradictions.
 - A phrase end at the very end of the song has no note after it: `long_note` needs only the 1.25 beats then.
 - A phrase end on a track with no notes there gives `long_note` false with the reason "no note".
-- Old `.mgl` files load and compile byte-identically; stored song flags without the new code read unchanged.
+- Old `.mgl` files load and compile byte-identically; stored song flags without the new code read unchanged, and stored
+  plan results without a `key` divergence read and adopt exactly as before.
 
 ## Requirements *(mandatory)*
 
