@@ -9,6 +9,7 @@
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <exception>
 #include <iterator>
@@ -39,6 +40,17 @@ double landscape(const Composition& c) {
         if (t.role == TrackRole::Lead)
             for (const auto& x : t.notes) { s += 1.0 - std::min(1.0, std::abs(x.pitch - 72) / 24.0); ++n; }
     return n ? s / n : 0.0;
+}
+// A rugged deterministic landscape (a hash of every note), so the best changes several times in a short run.
+double rugged(const Composition& c) {
+    std::uint64_t h = 1469598103934665603ULL;
+    for (const auto& t : c.tracks)
+        for (const auto& n : t.notes)
+            for (std::uint64_t v : {static_cast<std::uint64_t>(n.pitch), static_cast<std::uint64_t>(n.start), static_cast<std::uint64_t>(n.duration)}) {
+                h ^= v;
+                h *= 1099511628211ULL;
+            }
+    return static_cast<double>(h % 1000003ULL) / 1000003.0;
 }
 evo::EvolutionConfig config(int generations) {
     evo::EvolutionConfig cfg;
@@ -83,22 +95,23 @@ bool same(const evo::NoteDelta& d, const Counts& c) {
 }
 
 int checkTrace() {
-    const int G = 6;
-    const auto rep = evo::evolve(request(), config(G), landscape);
+    const int G = 8;
+    const auto rep = evo::evolve(request(), config(G), rugged);
     // trace entries are exactly the generations whose best improved
     std::vector<int> improvedAt;
     for (std::size_t g = 1; g < rep.bestPerGeneration.size(); ++g)
         if (rep.bestPerGeneration[g] > rep.bestPerGeneration[g - 1] + 1e-12) improvedAt.push_back(static_cast<int>(g));
     CHECK(!improvedAt.empty());
     CHECK(rep.trace.size() == improvedAt.size());
+    std::printf("trace: %zu entries over %d generations\n", rep.trace.size(), rep.generationsRun);
     CHECK(rep.trace.size() >= 2);  // needed by the planted delta below
-    const auto first = evo::evolve(request(), config(0), landscape).best;
+    const auto first = evo::evolve(request(), config(0), rugged).best;
     bool plantCaught = false;
     for (std::size_t k = 0; k < rep.trace.size(); ++k) {
         const auto& e = rep.trace[k];
         CHECK(e.generation == improvedAt[k]);
-        const auto before = evo::evolve(request(), config(e.generation - 1), landscape).best;
-        const auto after = evo::evolve(request(), config(e.generation), landscape).best;
+        const auto before = evo::evolve(request(), config(e.generation - 1), rugged).best;
+        const auto after = evo::evolve(request(), config(e.generation), rugged).best;
         CHECK(e.from == before.id);
         CHECK(e.to == after.id);
         CHECK(e.operations == after.lineage);
@@ -116,7 +129,7 @@ int checkTrace() {
     CHECK(plantCaught);
     CHECK(rep.trace.back().to == rep.best.id);
     // the same seeded run twice: same best, scores, stop reason, log and trace ids
-    const auto again = evo::evolve(request(), config(G), landscape);
+    const auto again = evo::evolve(request(), config(G), rugged);
     CHECK(again.best.id == rep.best.id && again.bestPerGeneration == rep.bestPerGeneration);
     CHECK(again.stopReason == rep.stopReason && again.lineageLog == rep.lineageLog);
     CHECK(again.trace.size() == rep.trace.size());

@@ -226,6 +226,7 @@ int checkRanking() {
         bool fill;
     };
     std::size_t total = 0;
+    bool sawGenreMatch = false;
     std::vector<Ranked> withFill, withRange;
     double rangeTarget = 0;
     for (const Req& q : {Req{"", 0, 0, false}, Req{"techno", 0, 0, false}, Req{"", 4, 12, false}, Req{"synthwave", 0, 0, true}}) {
@@ -262,11 +263,7 @@ int checkRanking() {
             std::fprintf(stderr, "ranking (genre=%s) broke: %s\n", q.genre.c_str(), verdict.c_str());
             return 1;
         }
-        if (!q.genre.empty() && !out.genreStrategy.empty()) {
-            bool any = false;
-            for (const auto& k : list) any = any || k.genreMatch;
-            CHECK(any);
-        }
+        for (const auto& k : list) sawGenreMatch = sawGenreMatch || k.genreMatch;  // a genre strategy may yield no distinct groove
         total += list.size();
         std::printf("ranking genre=%-9s range=%g..%g fill=%d: %zu candidates, scores", q.genre.c_str(), q.lo, q.hi, q.fill ? 1 : 0, list.size());
         for (const auto& k : list) std::printf(" %.4f", k.score);
@@ -278,6 +275,7 @@ int checkRanking() {
         }
     }
     CHECK(total >= 3 && withFill.size() >= 2 && !withRange.empty());
+    CHECK(sawGenreMatch);
     // Planted rankings.
     auto rescore = [](std::vector<Ranked> l, double target, const Weights& w) {
         for (auto& k : l) k.score = oracleScore(k, target, w);

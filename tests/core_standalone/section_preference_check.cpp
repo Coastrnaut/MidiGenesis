@@ -23,9 +23,9 @@ std::size_t events(ws::WorkspaceStore& s) { return s.read().value()->events(1000
 
 // The payload of the newest candidate.preference event.
 std::string lastPreferencePayload(ws::WorkspaceStore& s) {
-    const auto evs = s.read().value()->events(100000).value();
-    for (auto it = evs.rbegin(); it != evs.rend(); ++it)
-        if (it->kind == kPreferenceEvent) return it->payload;
+    const auto evs = s.read().value()->events(100000).value();  // newest first
+    for (const auto& e : evs)
+        if (e.kind == kPreferenceEvent) return e.payload;
     return {};
 }
 
