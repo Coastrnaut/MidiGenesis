@@ -8,6 +8,8 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
+#include <QSettings>
+#include <memory>
 #include <QListWidget>
 #include <QVBoxLayout>
 
@@ -54,6 +56,29 @@ QStringList menuChain(const QAction* a) {
         menu = parent;
     }
     return path;
+}
+
+// MG-2789: the window's per-user settings (the same store as the keyboard overrides).
+std::unique_ptr<QSettings> windowSettings(MainWindow& w) {
+    const QString file = w.settingsFile();
+    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+}
+constexpr const char* kHistoryKey = "palette/history";
+
+// MG-2789: keyboard focus into an opened panel: its first focusable descendant, else the panel itself.
+void focusInto(QWidget* panel) {
+    if (!panel) return;
+    QWidget* target = nullptr;
+    if (panel->focusPolicy() != Qt::NoFocus && panel->isEnabled()) target = panel;
+    if (!target)
+        for (QWidget* c : panel->findChildren<QWidget*>())
+            if (c->isVisibleTo(panel) && c->isEnabled() && (c->focusPolicy() & Qt::TabFocus)) {
+                target = c;
+                break;
+            }
+    if (!target) target = panel;
+    target->window()->activateWindow();
+    target->setFocus(Qt::OtherFocusReason);
 }
 
 bool inMenu(const QAction* a) {
@@ -194,6 +219,7 @@ void CommandPalette::open() {
     auto built = cataloguePalette(*w_);
     entries_ = std::move(built.entries);
     catalogueOk_ = mg::shell::embeddedIaCatalogue().ok();
+    loadHistory();
     query_->clear();
     filter();
     const QRect g = w_->geometry();
@@ -205,7 +231,7 @@ void CommandPalette::open() {
 }
 
 void CommandPalette::filter() {
-    matches_ = mg::shell::searchPalette(entries_, query_->text().toStdString());
+    matches_ = mg::shell::searchPalette(entries_, query_->text().toStdString(), history_);
     list_->clear();
     for (const auto& m : matches_) {
         const auto& e = entries_[m.index];
@@ -259,26 +285,47 @@ bool CommandPalette::runSelected() {
         status_->setText(tr("%1 is unavailable: %2").arg(q(e.label), q(e.reason.empty() ? std::string("not available now") : e.reason)));
         return false;
     }
-    closePalette();
+    // MG-2789: a panel entry moves focus into the opened panel, so the previous focus is restored only for the others
+    // (and when the panel did not open).
+    const bool panel = e.kind == mg::shell::PaletteKind::Panel;
+    closePalette(!panel);
     bool done = false;
     switch (e.kind) {
         case mg::shell::PaletteKind::Command: done = runWindowCommand(*w_, q(e.id)); break;
         case mg::shell::PaletteKind::Panel: {
+            const mg::shell::IaItem* item = nullptr;
+            if (const auto& cat = mg::shell::embeddedIaCatalogue(); cat.ok()) item = cat.value().find(e.catalogueId);
             if (panelRoute_) done = panelRoute_(q(e.catalogueId));
-            else if (const auto& cat = mg::shell::embeddedIaCatalogue(); cat.ok())
-                if (const auto* item = cat.value().find(e.catalogueId)) done = openPanelDefault(*w_, *item);
+            else if (item) done = openPanelDefault(*w_, *item);
+            if (done && item) focusInto(panelWidget(*w_, *item));
+            else if (!done && returnFocus_) returnFocus_->setFocus(Qt::PopupFocusReason);
             break;
         }
         case mg::shell::PaletteKind::Setting:
             done = settingsRoute_ ? settingsRoute_(q(e.section), q(e.catalogueId)) : openSettingDefault(*w_, e);
             break;
     }
+    if (done) recordRun(e.id);
     return done;
 }
 
-void CommandPalette::closePalette() {
+void CommandPalette::loadHistory() {
+    auto st = windowSettings(*w_);
+    history_ = mg::shell::decodePaletteHistory(st->value(QString::fromLatin1(kHistoryKey)).toString().toStdString());
+}
+
+void CommandPalette::recordRun(const std::string& id) {
+    // Re-read first, so two windows sharing one settings file do not drop each other's uses.
+    loadHistory();
+    mg::shell::recordPaletteUse(history_, id);
+    auto st = windowSettings(*w_);
+    st->setValue(QString::fromLatin1(kHistoryKey), QString::fromStdString(mg::shell::encodePaletteHistory(history_)));
+    st->sync();
+}
+
+void CommandPalette::closePalette(bool restoreFocus) {
     hide();
-    if (returnFocus_) {
+    if (restoreFocus && returnFocus_) {
         returnFocus_->window()->activateWindow();
         returnFocus_->setFocus(Qt::PopupFocusReason);
     }

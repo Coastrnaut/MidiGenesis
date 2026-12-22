@@ -138,6 +138,34 @@ bool openPanelDefault(MainWindow& w, const mg::shell::IaItem& item) {
     return open();
 }
 
+QWidget* panelWidget(MainWindow& w, const mg::shell::IaItem& item) {
+    const QString local = q(item.localId());
+    if (StudioShell* sh = w.studioShell(); sh && sh->reviewHub()) {
+        if (const auto route = mg::shell::review::routeFor(item.id)) {
+            ReviewHub* hub = sh->reviewHub();
+            for (const auto v : {route->view, route->section})
+                if (!v.empty())
+                    if (QWidget* x = hub->view(q(v)); x && x->isVisible()) return x;
+            return hub;
+        }
+    }
+    // a command the panel covers opened it: find the dock or widget it shows by the same names as below
+    if (item.kind == "dock") {
+        if (auto* d = w.findChild<QDockWidget*>(local)) return d->widget() ? d->widget() : d;
+    } else if (item.kind == "tab") {
+        int index = -1;
+        if (QTabWidget* tabs = findTab(w, local.section(QLatin1Char('/'), 0, 0), local.section(QLatin1Char('/'), 1), &index))
+            return tabs->widget(index);
+    } else if (item.kind == "panel") {
+        if (QWidget* x = findPanelClass(w, local)) return x;
+    }
+    for (const auto& c : item.covers) {
+        if (std::string_view(c).rfind("dock:", 0) != 0) continue;
+        if (auto* d = w.findChild<QDockWidget*>(q(std::string_view(c).substr(5)))) return d->widget() ? d->widget() : d;
+    }
+    return nullptr;
+}
+
 bool openSettingDefault(MainWindow& w, const mg::shell::PaletteEntry& entry) {
     const auto& cat = mg::shell::embeddedIaCatalogue();
     // a settings command runs as its menu item
