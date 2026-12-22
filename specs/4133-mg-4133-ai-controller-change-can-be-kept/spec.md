@@ -78,8 +78,9 @@ panel still shows the reply with the reason, offers no Apply, and nothing is sen
 - **FR-001**: The store of kept candidates MUST keep a candidate whose result differs from its base in controllers or
   bends only (or any other part of the song), and MUST refuse with `candidate.unchanged` only a result equal to its
   base in everything; the reason then says it changes nothing in the song.
-- **FR-002**: The record of a candidate that changes no note MUST carry what tells it apart (so two such candidates with
-  the same details are not one); records whose notes change MUST keep today's record text, id and hashes.
+- **FR-002**: The record of a candidate that changes anything besides notes MUST carry a hash of its whole result (so two
+  such candidates with the same details and notes are not one); records of candidates that change notes only, and every
+  record saved before this change, MUST keep today's record text, id and hashes.
 - **FR-003**: A saved candidate of FR-001 MUST be read back from the project, checked, applied and undone like any other.
 - **FR-004**: The AI verb panel MUST name what a kept candidate changes (notes, controllers, and the other kinds of
   MG-4132 FR-002) when it says it was kept.
@@ -88,8 +89,8 @@ panel still shows the reply with the reason, offers no Apply, and nothing is sen
 
 ### Key Entities
 
-- **Kept candidate**: as in MG-4132; for a candidate that changes no note the record also carries a hash of its whole
-  result.
+- **Kept candidate**: as in MG-4132; for a candidate that changes anything besides notes the record also carries a hash
+  of its whole result.
 
 ## Success Criteria *(mandatory)*
 
@@ -98,7 +99,8 @@ panel still shows the reply with the reason, offers no Apply, and nothing is sen
 - **SC-001**: A controller-only and a bend-only stand-in reply are each kept, applied and undone (2 of 2).
 - **SC-002**: A reply that changes nothing is refused as unchanged.
 - **SC-003**: The planted fault "today's note-only comparison" makes the tests fail.
-- **SC-004**: Records of notes-changing candidates have the same id and hashes as before, byte for byte.
+- **SC-004**: Records of candidates that change notes only, and saved records from before, have the same id and hashes as
+  before, byte for byte.
 - **SC-005**: A refused reply stays readable with its reason; the number of requests sent does not grow.
 
 ## Assumptions
