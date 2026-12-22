@@ -55,6 +55,8 @@ export's files keep their bytes.
 - `--overwrite` given to both: still one at a time; the second is refused as busy, never interleaved.
 - A crashed export: the guard is released when its process ends, so the next export is not blocked forever.
 - `--dry-run`: takes no guard and writes nothing.
+- A disk that can neither rename without replacing nor hard-link: the file is written as today under the guard, and the result
+  says so (`"placed": "replace"`).
 - The same folder named two ways (relative and absolute, different letter case on Windows): treated as one folder.
 - The guard cannot be created (system refuses): the export is refused with exit 3 and `studio.io.output`, never run unguarded.
 

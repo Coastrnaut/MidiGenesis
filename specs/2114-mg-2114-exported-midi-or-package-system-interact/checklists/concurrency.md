@@ -10,34 +10,34 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are the commands that take the guard named? [Completeness, Spec §FR-001, §Clarifications]
-- [ ] CHK002 Is how long the guard is held stated (from the existing-output check to the last file)? [Completeness, Spec §FR-001]
-- [ ] CHK003 Is the case of a guard that cannot be created specified, with its exit? [Completeness, Spec §Edge Cases]
+- [x] CHK001 Are the commands that take the guard named? [Completeness, Spec §FR-001, §Clarifications]
+- [x] CHK002 Is how long the guard is held stated (from the existing-output check to the last file)? [Completeness, Spec §FR-001]
+- [x] CHK003 Is the case of a guard that cannot be created specified, with its exit? [Completeness, Spec §Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is the folder identity defined (normalized path, case folding)? [Clarity, Spec §FR-004]
-- [ ] CHK005 Is the refusal's code, exit and message stated? [Clarity, Spec §FR-002, §US1 scenario 1]
-- [ ] CHK006 Is "placed only if the name is still free" defined, including the disk that cannot do it? [Clarity, Spec §FR-003, plan §Design 4]
+- [x] CHK004 Is the folder identity defined (normalized path, case folding)? [Clarity, Spec §FR-004]
+- [x] CHK005 Is the refusal's code, exit and message stated? [Clarity, Spec §FR-002, §US1 scenario 1]
+- [x] CHK006 Is "placed only if the name is still free" defined, including the disk that cannot do it? [Clarity, Spec §FR-003, plan §Design 4]
 
 ## Requirement Consistency
 
-- [ ] CHK007 Is the refuse-at-once rule consistent between clarifications and the edge cases for --overwrite? [Consistency, Spec §Clarifications, §Edge Cases]
-- [ ] CHK008 Do the exit codes agree with the studio exit table (7 for busy/existing, 3 for I/O)? [Consistency, data-model.md]
+- [x] CHK007 Is the refuse-at-once rule consistent between clarifications and the edge cases for --overwrite? [Consistency, Spec §Clarifications, §Edge Cases]
+- [x] CHK008 Do the exit codes agree with the studio exit table (7 for busy/existing, 3 for I/O)? [Consistency, data-model.md]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Are SC-001..SC-003 countable (3 commands, files unchanged by sha256)? [Measurability, Spec §SC-001..003]
+- [x] CHK009 Are SC-001..SC-003 countable (3 commands, files unchanged by sha256)? [Measurability, Spec §SC-001..003]
 
 ## Scenario Coverage
 
-- [ ] CHK010 Is release after a crash covered? [Recovery, Spec §Edge Cases]
-- [ ] CHK011 Is `--dry-run` required to take no guard? [Coverage, Spec §Edge Cases]
-- [ ] CHK012 Are exports into different folders required not to wait? [Coverage, Spec §FR-005]
+- [x] CHK010 Is release after a crash covered? [Recovery, Spec §Edge Cases]
+- [x] CHK011 Is `--dry-run` required to take no guard? [Coverage, Spec §Edge Cases]
+- [x] CHK012 Are exports into different folders required not to wait? [Coverage, Spec §FR-005]
 
 ## Constraints
 
-- [ ] CHK013 Is the planted fault defined in the test only? [Constraint, plan §Design 7, research R4]
-- [ ] CHK014 Is the one new switch stated as test-only with no product caller? [Constraint, plan §Design 5]
-- [ ] CHK015 Is "no silent wait" stated? [Constraint, Spec §Assumptions]
-- [ ] CHK016 Are exported bytes required unchanged? [Constraint, Spec §FR-006]
+- [x] CHK013 Is the planted fault defined in the test only? [Constraint, plan §Design 7, research R4]
+- [x] CHK014 Is the one new switch stated as test-only with no product caller? [Constraint, plan §Design 5]
+- [x] CHK015 Is "no silent wait" stated? [Constraint, Spec §Assumptions]
+- [x] CHK016 Are exported bytes required unchanged? [Constraint, Spec §FR-006]
