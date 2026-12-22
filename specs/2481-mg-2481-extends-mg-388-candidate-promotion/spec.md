@@ -17,6 +17,16 @@ promotion preview and a read-only note lineage of a promoted alternative. Both r
 nothing and never promote: promotion stays the person's explicit act through MG-388. The CLI and MCP surfaces for
 promotion are another group's work and are not part of this feature.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (group agent rules): documented reversible defaults, not owner approvals.
+
+- Q: Is the delta of a stale candidate shown at all? → A: Yes, computed from the stored content but marked not current (the person chose different content); the state stays stale and the sentence says to refresh the candidate list.
+- Q: Which later edits count in the lineage? → A: Versions on the alternative's first-parent line from its head back to the promoted candidate (exclusive); the newest version that changed a note is credited.
+- Q: Are non-note changes (chords, sections, locks, settings) part of the delta? → A: No: notes only (the residual asks for the note delta); the preview gives a one-line count of other changes from the same comparison.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Know exactly what promoting will do (Priority: P1)
@@ -38,7 +48,7 @@ fails the check.
 **Acceptance Scenarios**:
 
 1. **Given** an assistant's candidate and its chosen hash, **When** the preview is made, **Then** the state is ready and the delta lists the added, removed, modified and moved notes with before/after values.
-2. **Given** a chosen hash that differs from the stored content, **When** the preview is made, **Then** the state is stale and no delta is offered as current.
+2. **Given** a chosen hash that differs from the stored content, **When** the preview is made, **Then** the state is stale and the delta is marked not current.
 3. **Given** a version authored by the person, **When** the preview is made, **Then** the state is not a candidate.
 4. **Given** an alternative name already used, **When** the preview is made, **Then** the state is name taken.
 5. **Given** a candidate already promoted, **When** the preview is made, **Then** the state is already promoted and names the alternative it became.
@@ -76,9 +86,9 @@ listed. Planted fault: crediting every note to the candidate (what the hash alon
 - **FR-001**: The preview MUST name the candidate (version, current content hash, the chosen hash, author role) and the base version it was proposed against (its first parent) with its content hash, both read verified.
 - **FR-002**: When a target branch is named, the preview MUST also name its current head version and hash.
 - **FR-003**: The preview MUST give exactly one state, checked in this order: not a candidate, stale, already promoted, name taken, ready.
-- **FR-004**: The preview MUST list the note delta from the base version to the candidate: every added, removed, modified and moved note with its before and after values.
+- **FR-004**: The preview MUST list the note delta from the base version to the candidate: every added, removed, modified and moved note with its before and after values, and a one-line count of non-note changes; for a stale candidate the delta is marked not current.
 - **FR-005**: The preview MUST store nothing and never promote; promotion stays MG-388's explicit act of the person.
-- **FR-006**: The lineage of a promoted alternative MUST list every note of its head with its origin (base, candidate, later) and the version that introduced it, plus the notes the candidate removed.
+- **FR-006**: The lineage of a promoted alternative MUST list every note of its head with its origin (base, candidate, later) and the version that introduced it, plus the notes the candidate removed; later edits are versions on the alternative's first-parent line after the candidate, the newest one that changed a note being credited.
 - **FR-007**: The lineage MUST be refused for a branch that is not a promoted alternative.
 
 ### Non-functional Requirements
