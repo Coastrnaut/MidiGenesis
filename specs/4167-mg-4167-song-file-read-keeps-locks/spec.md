@@ -13,6 +13,15 @@ the song open for writing. Another program that then closes the song takes itsel
 journal helper files; the next save is reported as saved and is lost. Shown on Linux with a made-up database
 (MidiGenesis-tmp/lockdrop/lockdrop.py); Windows is not affected.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When this program already has the song open and a read-only open of it fails, should the program still try the read-only fallback? → A: No; the first error of the read-only open stands. The fallback exists for a song nobody is writing; while this program has it open, it is being written or read through the engine already (FR-002).
+- Q: Which of the program's own connections count as "having the song open"? → A: Every connection of the storage layer that is not closed, writable or read-only (both hold record locks), except an unchangeable (immutable) read-only open, which holds none; the list is kept by the song file's canonical path (FR-002, Assumptions).
+- Q: How is the left-over index helper file removed safely after a close compaction? → A: While the program still holds the song to itself: after the switch out of write-ahead logging, the connection takes an exclusive lock, removes the left-over index file if no journal file exists, then releases and closes; a writer that wants to open in between waits for the lock (FR-006).
+- Q: What does the lock check do on Windows, where closing a handle does not drop locks? → A: It is skipped with the stated reason "Windows locks are not dropped by closing another handle"; the checks of the order and of the open-songs list run on every system (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A save made while the song is also looked at read-only is kept (Priority: P1)
@@ -96,21 +105,23 @@ check fails when a new plain open of the live song appears outside the listed pl
 - **FR-001**: The read-only fallback MUST decide by the helper files' names first (no file opened) and MUST open the song
   file with a plain file handle only when neither helper file exists.
 - **FR-002**: The read-only fallback MUST NOT open the song file with a plain file handle while this program has the same
-  song open through the storage engine (any connection, any thread); in that case the first error of the read-only open
-  stands.
+  song open through the storage engine (any connection that is not closed, writable or read-only, any thread; an
+  unchangeable read-only open does not count); in that case the first error of the read-only open stands.
 - **FR-003**: The writer's shared lock on the song file MUST still be held after a read-only open in the same program,
   checked from a second program.
 - **FR-004**: On Linux, after another program closes the song, the helper files MUST still be there, and the next save
   MUST be read by a third program.
 - **FR-005**: The read-only fallback of MG-2784 MUST still open a write-ahead song without helper files that this program
   does not have open (MG-2784 AC-2, the five cases of `workspace.mg2784_fallback_guard`).
-- **FR-006**: The close compaction MUST remove the left-over index helper file while it still has the song to itself, so
-  that no writer can open the song between its close and the removal.
+- **FR-006**: The close compaction MUST remove the left-over index helper file while it still has the song to itself (an
+  exclusive lock taken after the switch out of write-ahead logging, released before the close), so that no writer can open
+  the song between its close and the removal; with a journal file present nothing is removed.
 - **FR-007**: Every place that opens a song database with plain file functions MUST be listed (section Inventory) with the
   reason the program cannot have that file open then; a source check MUST fail when the song's first bytes are read with a
   plain handle anywhere but the one guarded place.
 - **FR-008**: The checks MUST use made-up songs in a temporary folder and real separate programs; the lock check is red
-  with today's order on Linux and macOS (planted fault) and says "not applicable" on Windows.
+  with today's order on Linux and macOS (planted fault) and is skipped on Windows with the stated reason; the checks of the order
+  and of the open-songs list run on every system.
 - **FR-009**: `test_fault_disk_access` MUST pass on Linux, Windows and macOS.
 
 ### Inventory of plain opens of song databases (FR-007)
