@@ -1898,14 +1898,27 @@ std::string_view closeCompactionOutcomeName(CloseCompactionOutcome o) {
 
 Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const std::string& path, SqliteOptions options) {
     const bool sidecarsMissing = options.readOnly && walWithoutSidecars(path);
-    auto first = openImpl(path, options, false, sidecarsMissing && options.simulateMissingSidecarFailureForTest);
+    Result<std::unique_ptr<SqliteWorkspaceStore>> first =
+        options.readOnly && !options.simulatedReadOnlyOpenFailureForTest.empty()
+            ? Result<std::unique_ptr<SqliteWorkspaceStore>>(
+                  Error{options.simulatedReadOnlyOpenFailureForTest, "cannot open the workspace database: unable to open database file"})
+            : openImpl(path, options, false, sidecarsMissing && options.simulateMissingSidecarFailureForTest);
     if (first.ok() || !options.readOnly || !sidecarsMissing) return first;
     const std::string code = first.error().code;
-    if (code != "ws.store.open" && code != "ws.store.io" && code != "ws.store.sql") return first;
+    // ws.store.permission: Apple's SQLite reports a write-ahead file whose helper files it may not create as "unable to
+    // open database file" (SQLITE_CANTOPEN). A file that cannot be read at all never gets here: its header cannot be
+    // read, so it does not count as a write-ahead file without helper files, and the permission fault is returned.
+    if (code != "ws.store.open" && code != "ws.store.io" && code != "ws.store.sql" && code != "ws.store.permission") return first;
     // MG-2784: a read-only open of a write-ahead song failed and its journal helper files are missing, so no writer is
-    // active: open it as unchangeable (no locks, no helper files). It stays read-only and refuses every write.
+    // active: open it as unchangeable (no locks, no helper files). It stays read-only and refuses every write. The
+    // helper files are checked again right before the retry and after it: a writer that opened the song meanwhile
+    // creates them, and then the first error is returned instead of an unchangeable view.
+    if (options.beforeReadOnlyFallbackCheckForTest) options.beforeReadOnlyFallbackCheckForTest();
+    if (!walWithoutSidecars(path)) return first;
+    if (options.readOnlyFallbackStartsForTest) options.readOnlyFallbackStartsForTest();
     auto fallback = openImpl(path, options, true, false);
     if (!fallback.ok()) return first;
+    if (!walWithoutSidecars(path)) return first;
     return fallback;
 }
 

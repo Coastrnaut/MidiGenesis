@@ -191,6 +191,11 @@ if(MIDIGENESIS_BUILD_QT)
     mg_test_program(mg_qt_tests mg2784_close_compaction workspace_qt/mg2784_close_compaction.cpp)
     target_link_libraries(mg2784_close_compaction PRIVATE mg_core mg_workspace_qt Qt6::Core)
     mg_apply_flags(mg2784_close_compaction)
+    # The other program for ac03 (a writer holding the song) is fault_lock_holder in the same runner (tests/fault_storage.cmake).
+    target_compile_definitions(mg2784_close_compaction PRIVATE MG_LOCK_HOLDER="$<TARGET_FILE:mg_qt_tests>" MG_LOCK_HOLDER_PROGRAM="fault_lock_holder")
+    add_test(NAME workspace.mg2784_fallback_guard COMMAND mg_qt_tests mg2784_close_compaction ac03)
+    set_tests_properties(workspace.mg2784_fallback_guard PROPERTIES PASS_REGULAR_EXPRESSION "mg2784_close_compaction ac03: OK"
+        TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     foreach(_mg_case ac01 ac02)
         add_test(NAME backlog.r8_511.${_mg_case} COMMAND mg_qt_tests mg2784_close_compaction ${_mg_case})
         set_tests_properties(backlog.r8_511.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2784_close_compaction ${_mg_case}: OK"

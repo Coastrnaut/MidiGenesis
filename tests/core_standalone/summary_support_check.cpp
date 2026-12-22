@@ -198,34 +198,29 @@ static int run() {
         CHECK(has(d3.text(), "Summary check: 2 of 3 finding(s) not supported by the changed notes"));
     }
 
-    // A stored result that changes no note (T009): the whole summary and every finding are unsupported.
+    // A result that changes no note (T009): such a result is never stored (ws.service.noop), so no stored proposal
+    // reaches the whole-summary rule; the detail built with no changes (above) is where that rule is shown.
     {
         auto session = sessions.load(sid).take();
         const auto* task = session.task("bass@s01");
         CHECK(task != nullptr);
         auto head = song.snapshot("main").take();
-        auto r0 = checkNotePatch(head.envelope.score, IngestScope::song(task->record.role), NotePatch{});
-        if (r0.outcome != IngestOutcome::Accepted || !r0.candidate) {
-            NoteModify same;  // a modification that leaves the note as it is
-            same.id = head.envelope.score.tracks[0].notes[0].id;
-            same.velocity = head.envelope.score.tracks[0].notes[0].velocity;
-            NotePatch noop;
-            noop.modify = {same};
-            r0 = checkNotePatch(head.envelope.score, IngestScope::song(task->record.role), noop);
+        NoteModify same;  // a modification that leaves the note as it is
+        same.id = head.envelope.score.tracks[0].notes[0].id;
+        same.velocity = head.envelope.score.tracks[0].notes[0].velocity;
+        NotePatch noop;
+        noop.modify = {same};
+        auto r0 = checkNotePatch(head.envelope.score, IngestScope::song(task->record.role), noop);
+        const std::size_t e4 = events(store);
+        if (r0.outcome == IngestOutcome::Accepted) {
+            auto c0 = storeIngestedCandidate(song, ws::processIdGenerator(), task->record.id,
+                                             CandidateProvenance{task->record.role, "offline", "scripted-fixture", true}, head, r0,
+                                             ws::UtcTime{1700000003000});
+            CHECK(!c0.ok() && c0.error().code == "ws.service.noop");
         }
-        if (r0.outcome != IngestOutcome::Accepted) std::fprintf(stderr, "no-change result refused: %s\n", r0.issues.empty() ? "?" : r0.issues.front().code.c_str());
-        CHECK(r0.outcome == IngestOutcome::Accepted);
-        auto c0 = storeIngestedCandidate(song, ws::processIdGenerator(), task->record.id,
-                                         CandidateProvenance{task->record.role, "offline", "scripted-fixture", true}, head, r0,
-                                         ws::UtcTime{1700000003000});
-        if (!c0.ok()) std::fprintf(stderr, "no-change result not stored: %s\n", c0.error().code.c_str());
-        CHECK(c0.ok());
-        const std::vector<Finding> f0 = {{"Bass", 1, "a passing note"}, {"", 2, "more space"}};
-        CHECK(recordCandidateRationale(song, ids, {c0.value().recordHash, RationaleSource::Result, "Tidies the bass.", f0}, ws::UtcTime{1700000004000}).ok());
-        auto dn = proposalDetail(song, c0.value().recordHash).take();
-        CHECK(dn.changes.empty() && !dn.summarySupported && dn.unsupportedFindings == 2);
-        for (const auto& k : dn.summaryChecks) CHECK(!k.supported);
-        CHECK(has(dn.text(), "(The summary is not supported by the changed notes: no note changed in this result.)"));
+        CHECK(events(store) == e4);
+        std::printf("a result that changes no note is not stored (%s)\n",
+                    r0.outcome == IngestOutcome::Accepted ? "ws.service.noop" : "refused by the proposal checks");
     }
 
     // Planted faults.

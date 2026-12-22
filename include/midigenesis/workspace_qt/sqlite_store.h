@@ -43,6 +43,13 @@ struct SqliteOptions {
     // helper files are missing ("unable to open database file"), so the read-only fallback can be proven where the
     // engine does not fail. Read-only opens only; a writable open ignores it.
     bool simulateMissingSidecarFailureForTest = false;
+    // MG-2784 test only: a read-only open's first attempt fails with this code (for example ws.store.permission, as
+    // Apple's SQLite reports a write-ahead file without its helper files), whether or not the helper files exist.
+    std::string simulatedReadOnlyOpenFailureForTest;
+    // MG-2784 test only: called after a read-only open failed and before the helper files are checked again (a test
+    // may start a writer here), and called when the unchangeable retry is about to run.
+    std::function<void()> beforeReadOnlyFallbackCheckForTest;
+    std::function<void()> readOnlyFallbackStartsForTest;
 };
 
 // MG-2784 (extends MG-344): the explicit close compaction. Contract:
