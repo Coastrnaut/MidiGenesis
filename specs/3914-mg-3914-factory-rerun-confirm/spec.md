@@ -13,7 +13,7 @@ cell that a live runner is sending as uncertain with rerun advice (the command l
 - Q: What exact words does the question use? → A: Title "Rerun an uncertain cell?"; text "Cell N started a send and has
   no outcome. The first try may already have been sent and used allowance; check the account before you rerun. Rerun
   cell N now?" with Yes and No, No the default.
-- Q: How does a live cell show in the cell table? → A: state column "live", next action "the live runner is sending this
+- Q: How does a live cell show in the cell table? → A: state column "sending" (class live, as the command line reads it), next action "the live runner is sending this
   cell; wait for its outcome (do not rerun)", the same words as the command line (MG-3772).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -45,7 +45,7 @@ Rerun off; only once the runner is gone does an unfinished send show as uncertai
 
 **Acceptance Scenarios**:
 
-1. **Given** a live runner and a cell in mid-send, **When** the page refreshes, **Then** the cell reads live, its advice
+1. **Given** a live runner and a cell in mid-send, **When** the page refreshes, **Then** the cell reads sending (class live), its advice
    says to wait, and Rerun is off for it.
 2. **Given** no live runner and the same cell, **When** the page refreshes, **Then** it reads uncertain with rerun advice.
 
