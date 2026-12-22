@@ -1243,6 +1243,20 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.r8_284.${_dc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-2558 (R8-285): MG-534's scaling suite extended (dense piano roll screen, names at every scale, boundary tie
+    # rule at 125 %), planted variants once. The glob's plain registration runs every slot at 125 %.
+    set_tests_properties(test_dpi_scaling_ext PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900 ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:1.25")
+    foreach(_ds "ac01;denseRollScreen;1;" "ac01_125;denseRollScreen;1.25;" "ac01_150;denseRollScreen;1.5;" "ac01_200;denseRollScreen;2;"
+            "ac01_planted;denseRollScreenPlanted;1;" "ac02;namesAtScale;1;" "ac02_125;namesAtScale;1.25;" "ac02_150;namesAtScale;1.5;"
+            "ac02_200;namesAtScale;2;" "ac02_planted;namesAtScalePlanted;1;" "ac03;boundaryClick;1.25;" "ac03_planted;boundaryClickPlanted;1.25;")
+        list(GET _ds 0 _ds_name)
+        list(GET _ds 1 _ds_slot)
+        list(GET _ds 2 _ds_scale)
+        add_test(NAME backlog.r8_285.${_ds_name} COMMAND mg_studio_tests test_dpi_scaling_ext ${_ds_slot})
+        set_tests_properties(backlog.r8_285.${_ds_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
+            ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:${_ds_scale}")
+    endforeach()
     # MG-3779: a located finding auditioned before and after its repair at its location (one ctest for the acceptance slot).
     add_test(NAME gui.critique.finding_audition_before_after COMMAND mg_studio_tests test_finding_audition beforeAfterAtLocation)
     set_tests_properties(gui.critique.finding_audition_before_after PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
