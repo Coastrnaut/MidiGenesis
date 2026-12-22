@@ -16,10 +16,10 @@ against the plan and the initial realisation (5) -> host store (7) -> branch + c
 | exit | codes |
 |---|---|
 | 0 | ok (verdict in `satisfied`, `improved`, `record.refused`) |
-| 2 | studio.usage.arm, studio.usage.rounds, studio.usage.seed_base, studio.usage.constraint (missing --plan or --constraint) |
+| 2 | studio.usage.params (catalog schema: missing --arm/--plan/--constraint, arm outside the enum, rounds above 8), studio.usage.rounds, studio.usage.seed_base, studio.usage.arm, studio.usage.constraint (handler, same checks for --params input) |
 | 3 | studio.io.plan, studio.io.constraint, studio.io.brief |
 | 4 | studio.parse.plan, studio.parse.constraint, studio.parse.brief |
-| 5 | revision.bad_constraint, revision.initial, revision.timeline, revision.bad_options |
+| 5 | studio.validation.revision_bad_constraint, studio.validation.revision_initial, studio.validation.revision_timeline, studio.validation.revision_bad_options (the MG-682 `revision.*` codes passed through) |
 | 7 | studio.host.no_persistent_store (Qt-free core host), ws.* refusals |
 
 8 and 10 never occur. The version reason is `auto revise N <arm> record sha256 <hex>`.

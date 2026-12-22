@@ -18,6 +18,7 @@
 - Q: Which exit code does a run get when the span cannot be regenerated or no round is accepted? → A: Exit 0; the verdict is in the result (`record.refused` = `not_located:<code>`, `improved` false), as `auto run` reports stop outcomes with exit 0 (FR-006).
 - Q: Do `auto status`, `log`, `curve` and `faults` read revise runs? → A: No; they stay song-run commands. The revise result is the record, and its sha256 in the committed version's reason ties it to the branch (FR-004).
 - Q: Which rounds default and limit? → A: Default 4, range 1..8 (the MG-682 `kMaxArmRounds`), else exit 2 `studio.usage.rounds` (FR-002).
+- Q: (Implement, 2026-12-21, reversible lead decision) Which codes do the arm's `revision.*` errors and the schema-checked flags get? → A: The arm's errors are passed through as `studio.validation.revision_<code>` (exit 5) so the shared studio code table needs no new family; flags the catalog schema already checks (missing `--arm`, `--plan` or `--constraint`, an arm outside the enum, `--rounds` above 8) are refused by the framework as `studio.usage.params` (exit 2) before the handler runs (FR-006).
 - Q: Does the matrix test count the Qt-free host refusal as a case of exit class 7? → A: Yes, plus one `ws`/`orch` refusal (stop then continue, `orch.auto.limit`); classes 8 and 10 are documented as never occurring and are asserted absent from the group's declared exits instead of run (FR-010).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -56,10 +57,10 @@ A reviewer needs proof that no `studio auto` command and no documented exit path
 ### Edge Cases
 
 - A constraint file that is not JSON or has a missing, unknown or wrongly typed field: exit 4 `studio.parse.constraint`, no branch.
-- A well-formed constraint that names a track the song does not have, bars outside the plan, an unknown kind or a bad bound: refused before anything is written (exit 5, `revision.bad_constraint`), no branch is made.
-- A plan that does not compile at seed 1: exit 5 `revision.initial`, no branch.
-- `--rounds` outside 1..8: exit 2 `studio.usage.rounds`.
-- An unknown arm: exit 2 `studio.usage.arm`.
+- A well-formed constraint that names a track the song does not have, bars outside the plan, an unknown kind or a bad bound: refused before anything is written (exit 5, `studio.validation.revision_bad_constraint`), no branch is made.
+- A plan that does not compile at seed 1: exit 5 `studio.validation.revision_initial`, no branch.
+- `--rounds` outside 1..8: exit 2 (`studio.usage.params` from the catalog schema, `studio.usage.rounds` from the handler).
+- An unknown arm: exit 2 (`studio.usage.params`).
 - No round accepted (every round refused or no better): the branch still holds the initial realisation, `result.improved` is false; exit 0 (the verdict is in the result, as for `auto run`).
 - The located span cannot be regenerated (for example a locked track): the arm-level refusal `not_located:<code>` is reported with exit 0 and the initial realisation on the branch, `rounds` empty.
 - The Qt-free core host: refuses the command with exit 7 `studio.host.no_persistent_store`, like the rest of the group.
@@ -74,7 +75,7 @@ A reviewer needs proof that no `studio auto` command and no documented exit path
 - **FR-003**: `revise` MUST create a new draft branch `auto/revise-N` from main (N one more than the highest existing revise run) and commit to it exactly one version: the best accepted song, or the initial realisation when no round was accepted.
 - **FR-004**: The result MUST hold `run`, `arm`, `branch`, `revision`, `initial_distance`, `final_distance`, `satisfied`, `improved`, `evaluations`, `budget`, `cost_micros` (0) and `record` (the MG-682 arm record JSON), and the committed version's reason MUST name the run, the arm and the sha256 of the record JSON so the record can be checked against the branch.
 - **FR-005**: Every input check (flags, files, constraint JSON, plan text, constraint against the plan) MUST happen before anything is written; a refused call MUST leave no branch.
-- **FR-006**: Exit codes MUST be the R6-061 classes in the group's documented table: 2 `studio.usage.*`, 3 `studio.io.*`, 4 `studio.parse.*` (constraint or brief file not JSON, a missing, unknown or wrongly typed constraint field, MGL parse errors), 5 `revision.*` (a well-formed constraint whose kind, bars, bound or track do not fit the plan or song; the plan not compiling at seed 1; options), 7 host refusal and `ws.*` refusals.
+- **FR-006**: Exit codes MUST be the R6-061 classes in the group's documented table: 2 `studio.usage.*`, 3 `studio.io.*`, 4 `studio.parse.*` (constraint or brief file not JSON, a missing, unknown or wrongly typed constraint field, MGL parse errors), 5 `studio.validation.revision_*` (a well-formed constraint whose kind, bars, bound or track do not fit the plan or song; the plan not compiling at seed 1; options), 7 host refusal and `ws.*` refusals.
 - **FR-007**: No `studio auto` command or flag, `revise` included, MUST promote or write to main.
 - **FR-008**: The same inputs, `--clock` and seed base on a fresh copy of the project MUST give a byte-identical result envelope.
 - **FR-009**: A test (`backlog.r8_447.ac01`) MUST run `revise` for both arms and fail when the command is absent (MG-767 behaviour reverted to its passed state).

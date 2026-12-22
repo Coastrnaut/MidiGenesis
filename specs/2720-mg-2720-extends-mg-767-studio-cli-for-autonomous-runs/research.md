@@ -15,8 +15,9 @@
 
 ## R3 Constraint input
 - Decision: a JSON file `{"track","from_bar","to_bar","kind","bound"|"lo","hi"}` parsed by a new core function
-  `locatedConstraintFromJson` (errors `revision.bad_constraint`, mapped to exit 4 for shape errors in the CLI as
-  `studio.parse.constraint`; semantic errors such as an unknown track stay `revision.bad_constraint`, exit 5).
+  `locatedConstraintFromJson` (shape errors `revision.constraint_json`, reported by the CLI as `studio.parse.constraint`,
+  exit 4; semantic errors such as an unknown track are `revision.bad_constraint`, reported as
+  `studio.validation.revision_bad_constraint`, exit 5).
 - Rationale: matches the MG-682 contract fields; a file keeps shell quoting out of tests.
 
 ## R4 Commit
@@ -36,5 +37,5 @@
 
 ## R7 Exit codes
 - Decision: 2 `studio.usage.arm|rounds|seed_base|constraint` (missing), 3 `studio.io.plan|constraint|brief`,
-  4 `studio.parse.plan|constraint|brief`, 5 `revision.bad_constraint|revision.initial|revision.timeline|revision.bad_options`,
+  4 `studio.parse.plan|constraint|brief`, 5 `studio.validation.revision_bad_constraint|_initial|_timeline|_bad_options` (the core `revision.*` codes passed through),
   7 `studio.host.no_persistent_store` and `ws.*` refusals. Declared exits {0,1,2,3,4,5,7} like the other auto rows.
