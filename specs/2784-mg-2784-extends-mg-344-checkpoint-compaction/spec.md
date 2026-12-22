@@ -12,6 +12,22 @@ storage engines keep an empty journal file and its index file after the last clo
 read-only when those helper files are missing). Tests `backlog.r8_511.ac01` and `backlog.r8_511.ac02`, each failing when
 MG-344 behaviour is reverted.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How does the close compaction know it is the only connection to the song? → A: It asks the storage engine for
+  exclusive use by switching the song out of write-ahead logging; the engine allows that only when no other connection
+  is open. If the engine refuses, the outcome is "deferred" and nothing is changed.
+- Q: In what state is the song file after a close compaction? → A: It uses the ordinary rollback journal, which needs no
+  helper files while closed; the next writable open switches it back to write-ahead logging as every writable open does
+  today. No record changes in either step.
+- Q: What kind of read-only open is the fallback? → A: An open that treats the song file as unchangeable for the length of
+  the open (no locks, no helper files). It is used only when the normal read-only open failed because the helper files
+  are missing, which means no writer is active.
+- Q: Who shows the report to the person? → A: The caller of the close compaction (the studio or a command); this
+  feature returns the report and its sentence and proves both, but does not change the studio window.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Closing a song tidies its folder without touching its history (Priority: P1)
@@ -95,7 +111,8 @@ refuses every change.
 - **Journal helper files**: the write-ahead journal file and its index file next to the song file.
 - **Close compaction report**: outcome (done, deferred, not applicable), whether helper files were removed, the number
   of journal pages folded in, and one plain sentence.
-- **Read-only fallback**: a read-only open that needs no helper files, marked so in the store's diagnostics.
+- **Read-only fallback**: a read-only open that treats the file as unchangeable and needs no helper files, marked so in the
+  store's diagnostics.
 
 ## Success Criteria *(mandatory)*
 
