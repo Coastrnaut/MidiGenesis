@@ -41,7 +41,16 @@ statement in that list is described in docs/mgl/grammar.md. The reference text i
 
 ## Clarifications
 
-(none yet)
+### Session 2026-12-22
+
+Autonomous run: each answer is the documented default, recorded as a reversible lead decision.
+
+- Q: Is the check a test only, or also a new command people can run? → A: Test only; no new command, MCP tool or output
+  field, so no public contract changes.
+- Q: Does the check read the grammar from the built-in table or from the committed grammar JSON file? → A: The built-in
+  table; `governance.r6_mgl_grammar_fresh` already keeps the committed file equal to it.
+- Q: Where is the grammar-page-only list recorded? → A: In the Qt-free core beside the model reference, as data the
+  check reads; it is not part of the reference text, so the reference bytes stay the same.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -102,16 +111,17 @@ they are on main.
 
 ### Functional Requirements
 
-- **FR-001**: A check MUST read every statement of the grammar table (the alternatives of the `statement` production)
-  and its leading keyword.
+- **FR-001**: A test-only check (no new command, MCP tool or output field) MUST read, from the built-in grammar table,
+  every statement (the alternatives of the `statement` production) and its leading keyword.
 - **FR-002**: For each statement it MUST decide `reference` when the model reference shows the keyword as a statement,
   else `grammar_page` when the statement is in the recorded grammar-page-only list and docs/mgl/grammar.md describes it,
   else fail. "Shows as a statement" means a line of an example whose first word is the keyword, or a rule line (a line
   starting `- `) whose first word, ignoring backticks, is the keyword. "Describes" means docs/mgl/grammar.md has the
   statement's grammar line: a line starting with the production name, then `=`, then the quoted keyword (as
   `channels    = "CHANNELS" "REPEAT" ;`).
-- **FR-003**: The grammar-page-only list MUST be one recorded list next to the reference (today CHANNELS, ARRANGE,
-  SCALE, TUNING), each entry with a one-line reason.
+- **FR-003**: The grammar-page-only list MUST be one recorded list in the Qt-free core beside the model reference
+  (today CHANNELS, ARRANGE, SCALE, TUNING), each entry with a one-line reason; it is data for the check, not reference
+  text.
 - **FR-004**: The check MUST fail on a list entry the reference already shows (stale) and on a list entry the grammar
   page does not describe.
 - **FR-005**: Every failure MUST name the statement, the keyword and the places searched; the check prints one line per
