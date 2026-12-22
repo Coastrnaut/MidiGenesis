@@ -58,8 +58,22 @@ std::string claudeCodeCommand(const HostConfigRequest& request);
 Json mcpJsonDocument(const HostConfigRequest& request);
 Json claudeDesktopDocument(const HostConfigRequest& request);
 
+// MG-2367 connection readiness (contract: specs/2367-mg-2367-extends-mg-198-mcp-host-configuration-privacy-provider-conse/
+// contracts/readiness-section.md). Four steps in fixed order: install, register, restart, handshake. state is one of "ready",
+// "action needed", "to do by you", "not observed". Computed from the request alone (the build-tree rule above decides the
+// install step); the handshake is always "not observed", because the generator never talks to a host.
+struct ReadinessStep {
+    int number = 0;
+    std::string name;
+    std::string state;
+    std::string action;
+};
+std::vector<ReadinessStep> connectionReadiness(const HostConfigRequest& request);
+// `// Connection readiness (...)` heading plus one `// N. <name> [<state>]: <action>` line per step, each ending in '\n'.
+std::string renderReadiness(const std::vector<ReadinessStep>& steps);
+
 // Validates the request (errors above plus mcp.hostconfig.bad_name, mcp.hostconfig.bad_grant) and renders the sections of the
-// requested host. Every JSON document is printed between `// --- begin NAME ---` and `// --- end NAME ---` lines.
+// requested host, then the MG-2367 readiness section. Every JSON document is printed between `// --- begin NAME ---` and `// --- end NAME ---` lines.
 Result<HostConfigOutput> renderHostConfig(const HostConfigRequest& request, const ToolRegistry& registry);
 
 }  // namespace mg::mcp

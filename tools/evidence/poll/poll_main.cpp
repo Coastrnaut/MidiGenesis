@@ -23,6 +23,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 
+#include <algorithm>
 #include <atomic>
 #include <fstream>
 #include <sstream>
@@ -46,6 +47,8 @@ namespace {
 constexpr int kIntervalMs = 100;        // frozen in E15
 constexpr int kBoundIntervalMs = 1000;  // research review of MG-779
 constexpr double kBoundTimeoutS = 120;
+constexpr double kChildBoundMinS = 2.5;   // the self-test's bound-only child holds its socket at least this long
+constexpr double kChildBoundMaxS = 40.0;  // and at most this long (the self-test polls each child for 60 s)
 // MG-1027: the one-shot runs (bound query, non-Windows run, exec) use the platform seam's bounded runner. Each stream
 // keeps up to 64 MiB (no recorded poller output comes near it); a timed-out run now also stops the child's descendants.
 constexpr std::size_t kStreamLimit = std::size_t{64} << 20;
@@ -396,7 +399,22 @@ int selfTest(const std::string& self) {
         checks.push(c);
     };
     check("loopback_listener", {self, "child-listen"}, "listen");
-    check("bound_only_socket", {self, "child-bound"}, "bound");
+    // The bound-only child must outlive one Bound sweep, or every sweep's snapshot lands after its socket closed.
+    // A sweep is one PowerShell Get-NetTCPConnection call, which took about 5.5 s on a loaded gate machine against the
+    // old fixed 2.5 s hold (gate N, 2026-12-22: "did not see a bound endpoint, 24 samples, 2 bound sweeps", also alone).
+    // So the hold is three measured sweeps plus 2.5 s, from 2.5 s up to 40 s (the poll's timeout is 60 s). The proof
+    // is unchanged: a sweep has to report the child's bound-only socket while the child runs.
+    double hold = kChildBoundMinS;
+    if (mg::platform::kWindows) {
+        const auto t0 = std::chrono::steady_clock::now();
+        boundRows(0, 1, 0, nullptr);
+        const double d = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        hold = std::min(kChildBoundMaxS, std::max(kChildBoundMinS, 3 * d + kChildBoundMinS));
+    }
+    std::ostringstream holdText;
+    holdText.precision(3);
+    holdText << hold;
+    check("bound_only_socket", {self, "child-bound", holdText.str()}, "bound");
     Json r = Json::object();
     r["schema"] = Json("mg.evidence.poll.selftest/1");
     r["outcome"] = Json(ok ? outcome : "failed");
@@ -416,7 +434,15 @@ int main(int argc, char** argv) {
     };
     if (args.empty()) return usage();
     if (args[0] == "child-listen") return off::childSeeded();
-    if (args[0] == "child-bound") return off::childBound(2.5);
+    if (args[0] == "child-bound") {
+        if (args.size() == 1) return off::childBound(kChildBoundMinS);
+        try {
+            const double seconds = std::stod(args[1]);
+            if (args.size() == 2 && seconds >= kChildBoundMinS && seconds <= kChildBoundMaxS) return off::childBound(seconds);
+        } catch (const std::exception&) {
+        }
+        return usage();
+    }
     if (args[0] == "self-test") return args.size() == 1 ? selfTest(off::selfPath()) : usage();
     if ((args[0] == "run" || args[0] == "exec") && args.size() == 3 && args[1] == "--spec") {
         std::vector<std::string> cmd;

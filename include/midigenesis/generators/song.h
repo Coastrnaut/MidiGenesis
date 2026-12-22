@@ -66,6 +66,8 @@ struct ComposeRequest {
     std::optional<int> totalBars;
     std::vector<TrackRole> roles;            // empty = all preset roles; roles outside the preset need a strategyOverride
     std::map<TrackRole, std::string> strategyOverride;
+    // MG-3321: instrument per role (a theory::instruments() name) for the preset roles path; empty = as before.
+    std::map<TrackRole, std::string> instrumentOverride;
     // MG-621 amendment 2026-12-03 (second): engine parameter values per role, set by AI-authored requests (the one-step
     // plan sets chord_snap = 1 on the lead). A value is passed only when the role's engine declares that parameter.
     std::map<TrackRole, std::map<std::string, double>> roleParams;
