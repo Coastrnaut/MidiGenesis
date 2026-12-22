@@ -30,11 +30,12 @@
   ledger's test name over that rule plus the timbre cases (articulation and a controller change). Classic .mgproj roll
   edits inside a region lock are skipped until MG-3928 lands (that id plans the classic roll matrix); MG-3931 plans one
   shared lock check for classic songs; neither is planned again here.
-- **Merge recheck (AC-3)**: a branch merge compares each item (note, track, chord, section) three ways and refuses
-  conflicts and locked material, but it never looks at the merged song as a whole: two branches that each add a part
-  that is fine alone can produce a clash (for example a minor second held between the two new parts) that no single
-  branch had. MG-2181 (part 1) reports such clashes between parallel role jobs in a batch; this feature does the same for
-  branch merges.
+- **Merge recheck (AC-3)**: largely on main. A branch merge compares each item (note, track, chord, section) three ways
+  and refuses conflicts and locked material, and since MG-745 it also checks the merged song as a whole against the
+  target version: register collisions, parallel fifths, parallel octaves and chord-fit drops that the merged song has and
+  the target does not are listed, and such a merge is stored only with the person's explicit approval. No check proves
+  the write-skew case, where both sides changed since their common ancestor and each side alone is clean. This feature
+  adds that proof under the ledger's test name. MG-2181 (part 1) covers clashes between parallel role jobs in a batch.
 - **Screen objectives (AC-4)**: the near-literal originality screen (and the other reference-similarity screens) is a
   guard against copying, never a quality target. The revision loop accepts objectives by metric name and refuses a name
   only because it is not registered; nothing says why a screen measure must never be optimised, and a future
@@ -48,16 +49,18 @@ Autonomous run: each answer is the recommended, reversible default, recorded as 
 
 - Q: Does a smaller selection (a track or bar removed) also void the confirmation, or only a larger one? → A: Any
   difference voids it, smaller or larger; the person re-confirms the new preview.
-- Q: Which clashes count as merge-only: every clash missing from both sides, or only clashes between parts changed on
-  different sides? → A: Every clash present in the merged song and in neither the target nor the other branch; such a
-  clash can only come from material of both sides meeting.
-- Q: Does a merge-only clash stop the merge or the promotion of a draft? → A: No; it is listed for the person, who
-  decides. Conflicts and locks still refuse as today.
+- Q: Which clashes does the whole-song recheck after a merge report? → A: The existing merge check's findings (register
+  collision, parallel fifths, parallel octaves, chord-fit drop) that the merged song has and the target version does not;
+  write skew is the case where both sides changed since their common ancestor and neither side alone has the finding.
+- Q: Does such a finding stop the merge? → A: As today: the merge is stored only with the person's explicit approval of
+  the findings; nothing new refuses, and conflicts and locks still refuse as today.
 - Q: Which measures are similarity-screen measures? → A: The near-literal originality screen's values and the reference
   guard's closeness values, kept in one shared list beside those screens; within-song measures (self-similarity of form,
   rhythm pattern similarity) are not on it.
 - Q: What codes do the new refusals carry? → A: `cand.partial.selection_changed` for a confirmation used on another
-  selection and `orch.revision.screen_objective` for a screen measure as objective or target; existing codes unchanged.
+  selection; `orch.revision.screen_objective` for a screen measure as a revision objective or target; the autonomous loop
+  keeps its options refusal code (`orch.auto.loop.options`), as it does for held-out seam guards, with a sentence naming
+  the screen measure; existing codes unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -102,21 +105,22 @@ then move and resize a note (refused).
 
 ### User Story 3 - A merge checks the merged song as a whole (Priority: P2)
 
-Two branches each add a part. Each part is fine on its own branch, but together they clash. The merge reports the clash
-between the two parts before the person commits it.
+Two branches each add a part since their common ancestor. Each part is fine on its own branch, but together they move
+in parallel fifths. The merge reports the finding between the two parts before the person commits it, and the merge is
+stored only when the person accepts the finding.
 
 **Why this priority**: per-branch checks hide the most audible merge problem.
 
-**Independent Test**: from one base, add a part on each of two branches that sound a minor second apart in bar 3;
-stage the merge.
+**Independent Test**: from one base, add a part on the target and another on the incoming branch that move a fifth
+apart through bars 2-3; check each branch alone against the base, then stage and commit the merge.
 
 **Acceptance Scenarios**:
 
-1. **Given** the two branches, **When** the merge is staged, **Then** the result lists the clash with both parts, the
-   bar and the beat, as a merge-only clash.
-2. **Given** a clash that already existed on one branch, **When** the merge is staged, **Then** it is not listed as a
-   merge-only clash.
-3. **Given** a merge with no new clash, **When** it is staged, **Then** the list is empty and the merge proceeds as today.
+1. **Given** the two branches, each clean against the base, **When** the merge is staged, **Then** the result lists the
+   finding with both parts, the bar and the beat.
+2. **Given** that finding, **When** the person commits without accepting it, **Then** the commit is refused as today;
+   **When** the person accepts it, **Then** the merge is stored and records the accepted finding.
+3. **Given** a finding that the target version already has, **When** the merge is staged, **Then** it is not listed.
 
 ### User Story 4 - A similarity screen is never a target (Priority: P2)
 
@@ -136,6 +140,8 @@ and says the screen is a guard, never a target.
    loop starts, **Then** it is accepted as today.
 3. **Given** a similarity-screen measure named as a target range, **When** the loop starts, **Then** it is refused the
    same way.
+4. **Given** the autonomous loop with a located constraint that names a similarity-screen measure, **When** it starts,
+   **Then** it is refused with its options refusal and a sentence naming the measure, before any work.
 
 ### Edge Cases
 
@@ -143,8 +149,7 @@ and says the screen is a guard, never a target.
 - Track order in the selection does not matter; the same set of tracks is the same selection.
 - Time lock with no notes in range: nothing to protect; edits elsewhere are unaffected.
 - Additions and removals of notes in a time-locked range stay refused (MG-1559 rule).
-- A merge that brings no notes (only metadata): no clash can be new; the list is empty.
-- More than 20 merge-only clashes: the first 20 are listed with a count of the rest.
+- A merge that brings no notes (only metadata): no finding can be new; the list is empty.
 - A screen measure name is compared exactly as listed; an unknown name is still refused as unregistered.
 - Song kinds: AC-1 and AC-3 apply to song folders (branches, candidates); AC-2 applies to song folders and every
   versioned path, while classic .mgproj roll edits in region locks are skipped until MG-3928; AC-4 applies wherever the
@@ -162,24 +167,26 @@ and says the screen is a guard, never a target.
 - **FR-003**: The timing lock rule of MG-1559 MUST keep allowing velocity, pitch, articulation and controller changes in
   its range and refusing start or length changes, additions and removals; this feature adds the ledger test over it,
   including articulation and controller cases.
-- **FR-004**: Staging a branch merge MUST check the merged song as a whole for clashes between parts and list each clash
-  that exists in neither the target nor the other branch (a merge-only clash), with both parts, bar and beat.
-- **FR-005**: The merge-only clash list MUST be shown wherever the merge result is shown (the merge command's text and
-  structured output, and the promote path's result); it MUST NOT by itself refuse the merge or the promotion; conflicts
-  and locks refuse as today.
-- **FR-006**: The revision loop and the autonomous loop MUST refuse any objective or target that names a
-  similarity-screen measure, with the refusal `orch.revision.screen_objective` that names the measure, before any work.
+- **FR-004**: Staging a branch merge MUST keep checking the merged song as a whole (the existing merge check) and list
+  each finding the merged song has and the target version does not, with both parts, bar and beat, also when both sides
+  changed since the common ancestor and neither side alone has it (write skew).
+- **FR-005**: A merge with such findings MUST keep being stored only with the person's explicit approval, as today;
+  conflicts and locks refuse as today.
+- **FR-006**: The revision loop MUST refuse any objective or target that names a similarity-screen measure with the
+  refusal `orch.revision.screen_objective` naming the measure, and the autonomous loop MUST refuse a located constraint
+  that names one with its options refusal and a sentence naming the measure; both before any work.
 - **FR-007**: The set of similarity-screen measures MUST be one shared list kept beside the screens (the near-literal
   originality screen's values and the reference guard's closeness values), so every loop uses the same rule; within-song
   measures are not on it.
 - **FR-008**: Everything here MUST stay offline and contact no provider; refusals write nothing.
 - **FR-009**: Existing behaviour MUST be unchanged where these rules do not apply: an unchanged selection commits as
-  today, merges without new clashes report as today, registered within-song measures stay accepted.
+  today, merges without new findings report as today, registered within-song measures stay accepted.
 
 ### Key Entities
 
 - **Confirmation**: the previewed result plus the selection it was given for.
-- **Merge-only clash**: a clash between two parts in the merged song that neither side had.
+- **Merge finding**: a musical problem between two parts (register collision, parallel fifths or octaves, chord-fit
+  drop) that the merged song has and the target version does not.
 - **Similarity-screen measure**: a measure of how close a song is to reference material (near-literal screen and the
   reference guard), as opposed to a within-song measure.
 
@@ -191,12 +198,13 @@ and says the screen is a guard, never a target.
   commits (1 of 1).
 - **SC-002**: Under a time lock, 3 of 3 allowed edit kinds (velocity, articulation, controller) are accepted and 2 of 2
   timing edit kinds (move, resize) are refused naming the lock.
-- **SC-003**: The planted write-skew merge reports exactly the one merge-only clash; a clash present on one branch is not
-  reported (0 false merge-only clashes).
-- **SC-004**: A similarity-screen measure as objective or target is refused in 2 of 2 loops; a registered within-song
+- **SC-003**: The planted write-skew merge (each side clean against the base) reports exactly one finding between the
+  two new parts; a finding already in the target is not reported (0 false findings); the commit is refused without
+  approval and stored with it (2 of 2).
+- **SC-004**: A similarity-screen measure as objective, target or located constraint is refused in 2 of 2 loops; a registered within-song
   measure is accepted.
-- **SC-005**: Existing checks for selective acceptance, time and edit locks, selective merge and the revision specialist
-  pass unchanged.
+- **SC-005**: Existing checks for selective acceptance, time and edit locks, the semantic merge check, the revision
+  specialist and the autonomous loop pass unchanged.
 
 ## Assumptions
 
@@ -205,7 +213,8 @@ and says the screen is a guard, never a target.
 - "Timbre" is read as articulation and sound-control (controller) values, the parts of a note's sound the song stores.
 - AC-2 is already built (MG-1559); only the test name and the timbre cases are new. Classic .mgproj song kinds are covered
   by MG-3928 and MG-3931, which are not planned again here.
-- The merge clash rule reuses the existing clash definition (minor second or major seventh between two parts), the one
-  MG-2181 uses for parallel jobs.
+- AC-3's whole-song recheck is MG-745's merge check; only the write-skew proof is new. Adding the minor-second line clash
+  (the rule MG-2181 uses for parallel jobs) as a merge finding would refuse more merges and change MG-745's contract, so
+  it is not done here (a possible new id).
 - The person-facing panels that show and hold a confirmation are in the studio window; their part (clearing a held
   confirmation when the selection changes) is a split for the studio window slot.

@@ -18,9 +18,9 @@
 - [x] Success criteria are measurable (note: SC-001..SC-005 give counts (2 of 2, 3 of 3, exactly one clash, 0 false))
 - [x] Success criteria are technology-agnostic (no implementation details) (note: SC-001..SC-005 speak of refusals, edits and clashes, not code)
 - [x] All acceptance scenarios are defined (note: Given/When/Then for every story: 4, 3, 3 and 3 scenarios)
-- [x] Edge cases are identified (note: Edge Cases: reverted selection, track order, empty lock range, add/remove, metadata merge, over 20 clashes, names, song kinds)
+- [x] Edge cases are identified (note: Edge Cases: reverted selection, track order, empty lock range, add/remove, metadata merge, names, song kinds)
 - [x] Scope is clearly bounded (note: Assumptions: AC-2 already built, classic songs left to MG-3928/MG-3931, GUI clearing a split, lab ranking excluded)
-- [x] Dependencies and assumptions identified (note: Assumptions name MG-1559, MG-2181, MG-3928, MG-3931 and the clash definition)
+- [x] Dependencies and assumptions identified (note: Assumptions name MG-1559, MG-745, MG-2181, MG-3928 and MG-3931)
 
 ## Feature Readiness
 
