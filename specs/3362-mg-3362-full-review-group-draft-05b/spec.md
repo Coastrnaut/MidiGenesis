@@ -101,7 +101,8 @@ The sweep fails a control that does nothing, and a control that moves a field it
   over the other verdicts.
 - **FR-004**: The exit code MUST be 0 when every swept control is `responsive`, and 5 (validation) otherwise. The report is
   given in both cases.
-- **FR-005**: The target observables are fields of the sweep report: mean note velocity and notes per bar. They are not
+- **FR-005**: The target observable of both shipped controls is mean note velocity, and notes per bar is reported beside it.
+  Both are fields of the sweep report. They are not
   metric registry rows (decision 325), and no metric read by the CHART changes meaning.
 - **FR-006**: No provider call, no network and no spend. The core part stays Qt-free. Repeated runs are byte-identical.
 
