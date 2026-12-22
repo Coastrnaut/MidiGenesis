@@ -84,6 +84,8 @@ which proves the cases would catch a bypass.
 - The list holds only the pin, or the pin is not listed: today's rules (connect, or `connect.pinned_unavailable`).
 - A later reply naming another model after a confirmed one: the session stops with the mismatch reason (MG-1329).
 - No pin set: records as today; behaviour unchanged.
+- A platform where none of the bypass forms resolves to this machine: the proof fails and names the platform; the list is
+  extended, the refusal check is never weakened.
 - A local server that is not reachable: exit 7 `studio.provider.unavailable`, nothing recorded (as on main).
 
 ## Requirements *(mandatory)*
@@ -91,8 +93,9 @@ which proves the cases would catch a bypass.
 ### Functional Requirements
 
 - **FR-001**: The connect's list check MUST NOT certify the pin: no call record and no "pin held" exists before a reply.
-- **FR-002**: A call record MUST say "pin held" only when the reply names a served model equal to the pin exactly; a reply
+- **FR-002**: A call record MUST say "pin held" only when the reply names a served model equal to the pin exactly (no alias or prefix match); a reply
   naming no model MUST record "pin not held" and "model not reported" (today it records "pin held", a false certification).
+  A failed call (no answer) keeps today's record; this feature neither certifies nor uncertifies it.
 - **FR-003**: A reply naming another model MUST stop the session with `connect.served_model_mismatch`; a reply naming no
   model MUST stop it with `connect.served_model_not_reported`.
 - **FR-004**: After a stop, nothing MUST be resent or sent to another model or provider; the operator reconnects.
@@ -124,7 +127,8 @@ which proves the cases would catch a bypass.
 
 ## Assumptions
 
-- MG-1329 (key-ring connect, served-model refusal) is built first; this feature refines its single refusal into mismatch
-  and not-reported and fixes the certification of a reply with no model.
+- MG-1329 (key-ring connect, served-model refusal) is needed only for the stop and the ring-only case (FR-003, FR-004 and
+  the ring part of US1); the certification fix (FR-002) and the bypass proof (US2) can be built before it. This feature
+  refines MG-1329's single refusal into mismatch and not-reported.
 - "Fresh process" is a new connect flow and session with no state carried over; no earlier record is read back as certification.
 - The local plan call is the existing local critique on a project (MG-1459) and the S5a plan call (MG-1196); no new command.
