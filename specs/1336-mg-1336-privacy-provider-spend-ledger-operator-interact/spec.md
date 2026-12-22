@@ -163,6 +163,9 @@ subtotals.
 - An accounting policy whose hash differs from `--policy-sha256`: refused with `spend.policy_unregistered`.
 - Any path containing `holdout`, `bin-root`, `freeze` or `reserve-build`: refused before any file is opened.
 - Amount arithmetic overflow: refused, naming the request.
+- Block reservations (MG-1150): a block is not a request; requests dispatched inside a block are reconciled like own
+  requests, and a block's unspent remainder counts in no billed, booked-for-request or held total (it is listed as the
+  lane's reserved remainder).
 
 ## Requirements *(mandatory)*
 

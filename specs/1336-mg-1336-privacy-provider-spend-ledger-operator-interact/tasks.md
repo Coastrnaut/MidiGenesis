@@ -34,7 +34,7 @@ is never a task.
 
 **Independent test**: `backlog.cap_0050.ac02_reconcile_billed_booked_held`
 
-- [ ] T013 [US2] Implement the state mapping of data-model.md and the lane line (provider total, billed rounded half up to `unit_micros`, signed difference, booked, held; `spend.provider_difference`, `spend.provider_total_missing`, `spend.usage_missing`) in tools/evidence/spend_reconcile.cpp
+- [ ] T013 [US2] Implement the state mapping of data-model.md (block requests reconciled like own requests; a block's unspent remainder listed as the lane's reserved remainder only) and the lane line (provider total, billed rounded half up to `unit_micros`, signed difference, booked, held; `spend.provider_difference`, `spend.provider_total_missing`, `spend.usage_missing`) in tools/evidence/spend_reconcile.cpp
 - [ ] T014 [US2] Test case `ac02`: two billed requests and one unresolved dispatch reconcile with held only; a differing provider total is a mismatch with the signed difference; the planted unresolved-as-billed reconciler is caught
 - [ ] T015 [US2] Register `backlog.cap_0050.ac02_reconcile_billed_booked_held` in tests/evidence/CMakeLists.txt
 
@@ -42,7 +42,7 @@ is never a task.
 
 **Independent test**: `backlog.cap_0050.ac03_unanswered_apart_replay_neutral`
 
-- [ ] T016 [US3] Emit absent billed amounts as JSON null (never 0), the `replayed` and `not_dispatched` states, `spend.replay_dispatched`, and canonical sorted report output in tools/evidence/spend_reconcile.cpp
+- [ ] T016 [US3] Emit absent billed amounts as JSON null (never 0), the `replayed` and `not_dispatched` states, `spend.replay_dispatched`, the input SHA-256 values, tariff date and policy hash (FR-012), and canonical sorted report output in tools/evidence/spend_reconcile.cpp
 - [ ] T017 [US3] Test case `ac03`: one unanswered and one billed request; two runs give byte-identical reports; the replayed-manifest run has equal totals; the planted absent-as-zero reconciler is caught
 - [ ] T018 [US3] Register `backlog.cap_0050.ac03_unanswered_apart_replay_neutral` in tests/evidence/CMakeLists.txt
 
@@ -57,7 +57,7 @@ is never a task.
 ## Phase 7: Polish & cross-cutting
 
 - [ ] T022 Implement `spendReconcileCommand()` (arguments, sealed-path refusal `spend_reconcile.forbidden_path` before any read, exit table 0/5/7/2/3, write only `--out`) in tools/evidence/spend_reconcile.cpp
-- [ ] T023 [P] Write tests/evidence/spend_reconcile/cli.cmake (first line `cmake_minimum_required(VERSION 3.25)`): exit 0 on the reconciled fixture, 5 on a mismatch, 7 on a sealed path and an unregistered policy, byte-identical rerun; register `evidence.spend_reconcile_cli` in tests/evidence/CMakeLists.txt
+- [ ] T023 [P] Write tests/evidence/spend_reconcile/cli.cmake (first line `cmake_minimum_required(VERSION 3.25)`): exit 0 on the reconciled fixture, 5 on a mismatch, 7 on a sealed path and an unregistered policy, byte-identical rerun, and the report holds none of the given input paths (FR-013); register `evidence.spend_reconcile_cli` in tests/evidence/CMakeLists.txt
 - [ ] T024 Add a reviewed entry for `mg_evidence_spend_reconcile_test` to tests/r6/end_user_paths/honesty-reasons.json and run `mg_repo_check test-honesty` (must print "test honesty: OK")
 - [ ] T025 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for the new command and the five schema literals (`tests/governance/interface_index/interface_index.cmake` MODE=write, then MODE=check prints "0 defects")
 - [ ] T026 Add rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops the new rows; check `mg_repo_check cmake-script-policy` prints OK

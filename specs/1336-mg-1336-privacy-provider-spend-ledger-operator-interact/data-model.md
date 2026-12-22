@@ -9,7 +9,7 @@ All amounts are integer micro-USD (`*_micros`); absent values are JSON `null`, n
 | id | journal reservation id |
 | request | the caller's request name (empty = unnamed) |
 | pot | the lane |
-| kind | `request` or `block` (blocks are listed, never reconciled as requests) |
+| kind | `request` or `block` (a block is never reconciled as a request; its requests are, and its unspent remainder is listed per lane) |
 | state | `reserved`, `dispatched`, `charged`, `uncertain`, `rate_limited`, `spend_refused`, `not_sent`, `released` |
 | worst_micros | the reserved worst case |
 | held_micros | dispatched and not finally settled |
