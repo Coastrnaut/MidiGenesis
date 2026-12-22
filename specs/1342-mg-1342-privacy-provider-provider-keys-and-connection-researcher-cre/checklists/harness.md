@@ -10,7 +10,7 @@
 
 - [x] CHK001 - Is "accepted check" defined by an observable outcome of the check rather than by the model's words? [Completeness, Spec §Clarifications] (met: Clarifications Q1 (the check result reports the draft accepted))
 - [x] CHK002 - Is the default of the setting, and the behaviour without it, stated? [Completeness, Spec §FR-001] (met: FR-001 (off by default, unchanged without it))
-- [x] CHK003 - Are the arms and backends on which the setting is refused named, with what happens instead? [Gap, Spec §FR-007] (met: FR-007 as amended at this review (other arms and the one-process Claude Code backend refused before any send); contracts/accept-on-check.md)
+- [x] CHK003 - Are the arms and backends on which the setting is refused named, with what happens instead? [Gap, Spec §FR-007] (met: FR-007 (other arms, no check tool, the one-process Claude Code backend: refused before any send); contracts/accept-on-check.md)
 
 ## Requirement Clarity
 

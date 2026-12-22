@@ -327,7 +327,7 @@ int checkBudgetAndGate(const Composition& reference, const std::vector<StudyWind
 }
 
 // MG-1342: a scripted model of one window. It checks a draft that is rejected, then one that is accepted, then answers
-// with other text. `rejectAll`: the second draft is rejected too.
+// with other text. When the first draft is empty, the first turn checks the second draft and the later text together.
 class CheckingMock final : public ai::ModelProvider {
 public:
     CheckingMock(std::string rejected, std::string accepted, std::string later, std::shared_ptr<int> sends)
@@ -348,9 +348,16 @@ public:
         r.providerName = name();
         r.usage.reported = true;
         if (turn < 2) {
-            Json input = Json::object();
-            input["draft"] = drafts_[turn];
-            r.toolCalls = {{"check-" + std::to_string(turn), "check_draft", input}};
+            const auto check = [&](const std::string& id, const std::string& draft) {
+                Json input = Json::object();
+                input["draft"] = draft;
+                r.toolCalls.push_back({id, "check_draft", input});
+            };
+            if (!drafts_[0].empty()) check("check-" + std::to_string(turn), drafts_[turn]);
+            else {
+                check("check-a", drafts_[1]);
+                check("check-b", later_);
+            }
             r.text = "checking draft " + std::to_string(turn + 1);
             r.stopReason = ai::StopReason::ToolUse;
         } else {
@@ -440,6 +447,10 @@ int checkAcceptOnCheck(const std::filesystem::path& work) {
     // No check accepts: the final text, never a rejected draft.
     const auto never = checkedRun(*target, rejected, rejected, later, rule);
     CHECK(never && never->sends == 3 && never->window.attempts[0].text == later && never->window.attempts[0].fromCheck == -1);
+    // Two accepted checks in one turn: the first one is the answer.
+    const auto both = checkedRun(*target, "", accepted, later, rule);
+    CHECK(both && both->sends == 1 && both->window.attempts[0].text == accepted && both->window.attempts[0].fromCheck == 1);
+    CHECK(both->window.attempts[0].toolCalls == 2);
     // The workflow's own check disagrees with the tool: the window is not merged.
     const auto disagree = checkedRun(*target, rejected, accepted, later, rule, [](const Composition&, const IngestScope&, const std::string&) {
         DraftCheck c;

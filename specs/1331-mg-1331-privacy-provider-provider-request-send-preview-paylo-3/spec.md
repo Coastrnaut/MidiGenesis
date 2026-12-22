@@ -55,6 +55,8 @@ model; no model), the record says confirmed only in the first case and shows a m
    the record says "pin not held" and "model not reported" and nothing further is sent.
 5. **Given** a build that certifies the pin from the list, or that accepts any listed model, or treats a missing id as the
    pin, **When** the check runs, **Then** it fails.
+6. **Given** a saved audit whose pinned call says "pin held" although its answer named no model, **When** it is exported,
+   **Then** the call reads "not proven" and the stored audit is unchanged (FR-010).
 
 ---
 
