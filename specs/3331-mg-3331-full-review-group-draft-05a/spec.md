@@ -46,6 +46,19 @@ The draft's own rows map as follows:
 - note count apart from velocity: US1 scenario 2;
 - the clamp shown: US2 scenario 3 and US3 scenario 1.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous spec-ahead run).
+
+- Q: Which seed is used when none is given? → A: the same default that `studio plan diff` uses, and the reply states it.
+- Q: Which status wins when several reasons apply to one track? → A: the order is `inactive`, then `overridden`, then `rounded`,
+  then `changed` or `unchanged_at_seed`. A track gets exactly one status.
+- Q: How are velocity and density measured for a bar? → A: velocity is the mean velocity of the track's notes that start in
+  that bar, and null when there are none. Density is the number of notes that start in the bar divided by its beats in the
+  bar's metre.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what one control changed, bar by bar (Priority: P1)
@@ -126,7 +139,8 @@ A value the plan cannot hold, or a plan that does not compile, gives an explicit
 - **FR-001**: `studio plan response --mgl PLAN --param P --from A --to B [--section S] [--seed N]` MUST compile the plan twice
   at the same seed: once with the control at A and once at B. It changes the plan exactly as `studio plan set` does. P is one of
   density, energy, tension, velocity or swing.
-- **FR-002**: For each track, the reply MUST give its name, its role, its engine and a status. The status is one of:
+- **FR-002**: For each track, the reply MUST give its name, its role, its engine and exactly one status (in the order of
+  precedence of the Clarifications). The status is one of:
   - `changed`;
   - `inactive` (the engine has no such parameter);
   - `overridden` (with the override named);
