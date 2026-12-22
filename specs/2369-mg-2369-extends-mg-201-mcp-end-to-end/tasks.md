@@ -42,7 +42,7 @@ description: "Task list for MG-2369"
 ## Phase 6: Polish
 
 - [X] T010 Add both tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted); build mg_core_tests and midigenesis; run `^backlog\.r8_096\.ac0[12]$`, `unit.r6_mcp_validate_matches_cli`, `mcp\.`, the cli mgl tests (`^cli\..*mgl|^r6\.mgl`); confirm 0 MCP golden files changed
-- [ ] T011 Delete RESUME.md in the last commit of MG-2369
+- [X] T011 Delete RESUME.md in the last commit of MG-2369
 
 ## Dependencies
 
