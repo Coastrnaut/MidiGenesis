@@ -14,3 +14,4 @@
 - cli.r6_lab_arm_minor_mode: overall F# share < 0.01 for A1 and A2, declared/stored D minor, notes-only D minor.
 - cli.r6_lab_arm_key_report: the option changes only the key_report field (SMF hash equal), histogram sums to 1.
 - Missing (this feature): denominator, instruments, per-instrument bound, fixture.
+- T001 result (2026-12-21): no 'denominator' or 'pc_ticks' in the key report code or the lab tests (the only hits are meter denominators in evolution).
