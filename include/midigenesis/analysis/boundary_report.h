@@ -45,7 +45,7 @@ struct BoundaryEntry {
 
 struct BoundaryReport {
     int bars = 0;           // song bars (notes and sections)
-    int analysedBars = 0;   // bars the novelty curve covers
+    int analysedBars = 0;   // the last song bar the novelty curve reads (last curve bar + 1); 0 without a curve
     std::vector<std::pair<int, double>> curve;  // (1-based bar, novelty)
     std::vector<BoundaryEntry> boundaries;      // bar order
     int declared = 0, proposed = 0;

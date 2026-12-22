@@ -83,6 +83,14 @@ Composition oneSection() {
     return c;
 }
 
+// "" when analysed_bars is the last bar the curve reads and never past the song.
+std::string analysedVerdict(const Composition& song, const BoundaryReport& r) {
+    if (r.curve.empty()) return r.analysedBars == 0 ? "" : "analysed_bars without a curve";
+    if (r.analysedBars != r.curve.back().first + 1) return "analysed_bars is not the last curve bar + 1";
+    if (r.analysedBars > song.totalBars()) return "analysed_bars lies past the song";
+    return "";
+}
+
 // The checks a report must pass on the "one" song and the "three" song. Returns "" or the first failure.
 std::string reportVerdict(const BoundaryReport& one, const BoundaryReport& three) {
     bool proposedNine = false;
@@ -193,6 +201,16 @@ int run() {
             const Json js = boundaryReportJson(rs);
             CHECK(js["boundaries"].asArray().size() == 1 && js["boundaries"].asArray()[0]["novelty"].isNull());
         }
+    }
+
+    // analysed bars (review fix 2026-12-22)
+    CHECK(r1.analysedBars == 16 && r3.analysedBars == 24);
+    CHECK(analysedVerdict(one, r1).empty() && analysedVerdict(three, r3).empty());
+    {
+        BoundaryReport planted = r1;
+        planted.analysedBars = r1.curve.back().first + 2;  // the earlier off-by-one
+        CHECK(!analysedVerdict(one, planted).empty());
+        CHECK(boundaryReportJson(r1)["analysed_bars"].asInt() == 16);
     }
 
     // planted faults

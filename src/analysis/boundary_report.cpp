@@ -19,7 +19,8 @@ BoundaryReport boundaryReport(const Composition& song) {
         r.curve.push_back({i + 1, n});
         curve[i + 1] = n;
     }
-    if (!r.curve.empty()) r.analysedBars = r.curve.back().first + 2;
+    // The novelty at curve bar b reads bars b-2 .. b+1, so the last curve bar reads one bar after it.
+    if (!r.curve.empty()) r.analysedBars = r.curve.back().first + 1;
 
     std::vector<BoundaryEntry> all;
     std::vector<int> declaredBars;
