@@ -75,8 +75,28 @@ The cell that met the limit has no song yet. It stays the same cell and waits fo
 1. **Given** a run with a cell refused by a limit, **When** the run is started again, **Then** only cells that were never sent are sent, and the run does not end as `done`.
 2. **Given** the same run, **When** the person reruns that cell, **Then** the same request is sent as the next attempt of the same cell, and the run can end as `done`.
 
+---
+
+### User Story 5 - A new error never fails a whole plan (Priority: P1)
+
+The login ends during the night, the servers have no room, or a new version of Claude Code words an error in a way that nobody
+foresaw. The run does not mark one cell after the other as failed.
+
+**Why this priority**: it is the same fault as in Story 1, with other words; the next new wording would bring it back.
+
+**Independent Test**: planted runs with an ended login, an overload, and an unknown error once, twice in a row, and with a good cell between.
+
+**Acceptance Scenarios**:
+
+1. **Given** an error result that says that the login has ended or is refused, **When** it is read, **Then** the cell is `refused`, the run is `stopped` with a code of its own, and no further cell starts.
+2. **Given** an error result that says that the servers are overloaded, **When** it is read, **Then** the cell is `refused` and the run is `paused` with a code of its own.
+3. **Given** an error that no rule knows, **When** it happens once, **Then** the cell is `failed` and the run goes on as before.
+4. **Given** the same unknown error in the next cell too, **When** it is read, **Then** the run is `stopped` and says so; in an interleave this also counts from one run to the next.
+
 ### Edge Cases
 
+- The same unknown error with another request id or time in its words is still the same error.
+- With several cells at a time, "the next cell" is the next one that ends.
 - The message of a spend limit may also name the session limit that ran out first ("· your session limit resets 3:45pm"): it is a spend limit.
 - The event and the words name different limits: the event decides the kind; the words may still give the reset text.
 - A rejected event in a reply that ended well: the song counts; the limit is found by the reading before the next send (MG-3929).
@@ -102,9 +122,11 @@ The cell that met the limit has no song yet. It stays the same cell and waits fo
 - **FR-009**: A refused cell MUST stay open: a later start sends only cells that were never sent, only a rerun sends the refused cell again, and a run or an interleave with a refused cell MUST NOT end as `done`.
 - **FR-010**: Nothing is resent, retried or switched to another provider or login by this feature, and no request text changes.
 - **FR-011**: A server throttle that says it is not the usage limit, and a rejected request (429), MUST pause the run with the rate limit code and MUST NOT be recorded as a usage limit.
-- **FR-012**: Records of cells that met no limit MUST keep their fields and values. The old wordings MUST keep the code `cli.usage_limit` when they name no kind.
-- **FR-013**: The record MUST hold no reply text, no request text and no account data because of this feature: only the kind, the source, the known words, the model family and the reset time.
+- **FR-012**: Records of cells that ended with neither a limit nor an unknown error MUST keep their fields and values. The old wordings MUST keep the code `cli.usage_limit` when they name no kind.
+- **FR-013**: The record MUST hold no reply text, no request text and no account data because of this feature: only the kind, the source, the known words, the model family, the reset time and the hash of FR-016.
 - **FR-014**: The command reference MUST describe the kinds, the codes, what the run does, and how a refused cell is sent again.
+- **FR-015**: An ended or refused login MUST stop the run, and overloaded servers MUST pause it, each with a code of its own; the cell is `refused` and stays open as in FR-009. The words are taken from the same page, each with a fixture.
+- **FR-016**: An error result that no rule knows MUST keep its code and state. When two cells in a row end with the same unknown error, the run MUST stop. Two errors are the same when their words are equal after every word that holds a digit is left out. The record keeps only a hash of these words.
 
 ### Key Entities
 
@@ -121,6 +143,7 @@ The cell that met the limit has no song yet. It stays the same cell and waits fo
 - **SC-004**: In a planted interleave of two models with three cells each, a limit of one model leaves all three cells of the other model sent.
 - **SC-005**: After a planted limit, 0 sends happen without a start or a rerun by a person, and before a known reset time 0 sends happen at all.
 - **SC-006**: A person can read the kind of limit and its reset time from the run's last message without opening another file.
+- **SC-007**: With an unknown error in every cell, at most two cells are sent.
 
 ## Assumptions
 
@@ -128,6 +151,14 @@ The cell that met the limit has no song yet. It stays the same cell and waits fo
 - A person decides about limits that cost money; the program never turns on extra usage.
 - All runs of one interleave use one login.
 - Automatic waiting for a reset is not part of this feature; it is MG-3910.
-- A login that has ended and an overloaded server are not usage limits and are not changed here.
+- Other errors of the page (network, request, tool) are not named here; they fall under the rule for unknown errors.
 
 ## Clarifications
+
+### Session 2026-12-22
+
+- Q: Does "pauses until its reset" mean that the program waits, or that it ends as paused and sends nothing before the reset? → A: It ends as `paused`; later starts are held until a reset time that was given in seconds. Waiting is MG-3910. (reversible lead decision)
+- Q: What is done with a reset time such as "3:45pm", which has no time zone? → A: It is kept as written and shown; no clock time is worked out from it. (lead, 2026-12-22: "no guessed time zone")
+- Q: Is "Server is temporarily limiting requests (not your usage limit)" a limit? → A: No; the run pauses, as for a rejected request (429). (lead, 2026-12-22: "the temporary limit is a pause")
+- Q: What are the Fable messages, which name both a limit and usage credits? → A: A limit of that model family, because other models can go on. (lead, 2026-12-22: "is right")
+- Q: What happens with an ended login, an overload and errors nobody foresaw? → A: Login stops, overload pauses, and two cells in a row with the same unknown error stop the run. (lead, 2026-12-22)
