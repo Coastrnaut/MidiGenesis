@@ -83,6 +83,30 @@ QString missingQuestion(const QString& transcript) {
     }
     return transcript.indexOf("Name [", from) < 0 ? QString("name") : QString();
 }
+struct CliRun {
+    int exit = -1;
+    QString out, err;
+};
+// Runs `midigenesis export-guided FILE --dir DIR` with `input` on standard input.
+CliRun runGuided(const QString& file, const QString& dir, const QByteArray& input) {
+    QProcess cli;
+    cli.start(MG_CLI_EXE, {"export-guided", file, "--dir", dir});
+    CliRun r;
+    if (!cli.waitForStarted(30000)) return r;
+    cli.write(input);
+    cli.closeWriteChannel();
+    if (!cli.waitForFinished(120000)) return r;
+    r.exit = cli.exitCode();
+    r.out = QString::fromUtf8(cli.readAllStandardOutput());
+    r.err = QString::fromUtf8(cli.readAllStandardError());
+    return r;
+}
+// Every answer empty (the defaults), then the name, then `tail`.
+QByteArray defaults(const QByteArray& tail = {}) {
+    QByteArray in;
+    for (std::size_t i = 0; i < exporter::assistantQuestions().size(); ++i) in += "\n";
+    return in + "\n" + tail;
+}
 }  // namespace
 
 class TestCliGuidedExport : public QObject {
@@ -170,6 +194,58 @@ private slots:
                 QCOMPARE(missingQuestion(cut), QString::fromStdString(q.key));
             }
         }
+    }
+    // FR-003, US1/AC3 and the edge cases: existing files are listed and replaced only on yes; bad answers, nothing selected,
+    // a song without sections and the end of input.
+    void cliAsksBeforeReplacingAndRefuses() {
+        QTemporaryDir work;
+        const QString proj = work.filePath("song.mgproj");
+        QVERIFY(saveProject(proj.toStdString(), song()).ok());
+        const QString dir = work.filePath("out");
+        QVERIFY(QDir().mkpath(dir));
+        CliRun first = runGuided(proj, dir, defaults());
+        QVERIFY2(first.exit == 0, qPrintable(first.out + first.err));
+        const auto before = files(dir);
+        QVERIFY(!before.isEmpty());
+        // The replace question: nothing (end of input) and "n" write nothing; the existing files are marked.
+        for (const QByteArray& answer : {QByteArray(), QByteArray("n\n")}) {
+            CliRun again = runGuided(proj, dir, defaults(answer));
+            QVERIFY2(again.exit == 1, qPrintable(again.out + again.err));
+            QVERIFY2(again.out.contains("will replace "), qPrintable(again.out));
+            QVERIFY2(again.out.contains("existing files? [y/N]"), qPrintable(again.out));
+            QVERIFY2(again.out.contains("cancelled: nothing was written"), qPrintable(again.out));
+            QCOMPARE(files(dir), before);
+        }
+        // With yes the files are replaced (the same bytes, as the answers are the same).
+        CliRun yes = runGuided(proj, dir, defaults("y\n"));
+        QVERIFY2(yes.exit == 0, qPrintable(yes.out + yes.err));
+        QVERIFY2(yes.out.contains("wrote "), qPrintable(yes.out));
+        QCOMPARE(files(dir), before);
+        // An answer that is not y, yes, n, no or empty is asked again, three times at most, then usage error and nothing written.
+        const QString empty = work.filePath("bad");
+        QVERIFY(QDir().mkpath(empty));
+        CliRun bad = runGuided(proj, empty, "maybe\nmaybe\nmaybe\n");
+        QCOMPARE(bad.exit, 2);
+        QCOMPARE(bad.out.count("please answer y or n"), 3);
+        QVERIFY(files(empty).isEmpty());
+        // Nothing selected: the studio's text, nothing written.
+        QByteArray none;
+        for (const auto& q : exporter::assistantQuestions())
+            none += (q.key == "songMidi" || q.key == "trackMidi" || q.key == "stemMetadata" || q.key == "audioPreviews" || q.key == "sectionClips") ? "n\n" : "\n";
+        CliRun nothing = runGuided(proj, empty, none + "\n");
+        QCOMPARE(nothing.exit, 1);
+        QVERIFY2(nothing.err.contains("Nothing is selected to export."), qPrintable(nothing.err));
+        QVERIFY(files(empty).isEmpty());
+        // A song without sections: the section-clips question is still asked, then answered no with a note.
+        QVERIFY(song().sections.empty());
+        QVERIFY2(first.out.contains("The song has no sections."), qPrintable(first.out));
+        QCOMPARE(missingQuestion(first.out), QString());
+        // End of input before every question: the rest take their defaults (the same files as all defaults).
+        const QString cut = work.filePath("cut");
+        QVERIFY(QDir().mkpath(cut));
+        CliRun shortInput = runGuided(proj, cut, "\n\n");
+        QVERIFY2(shortInput.exit == 0, qPrintable(shortInput.out + shortInput.err));
+        QCOMPARE(files(cut).keys(), before.keys());
     }
 };
 
