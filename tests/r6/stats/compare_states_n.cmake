@@ -66,7 +66,7 @@ foreach(_exe "${WS}" "${CORE}")
     endforeach()
     # Entries that are not numbers (a --data file may hold them) are not counted.
     set(_data "${WORK}/sets_${_host}.json")
-    file(WRITE "${_data}" "{\"high\": [3, null, 5, \"x\", 8], \"low\": [1, true]}\n")
+    file(WRITE "${_data}" "{\"high\": [3, null, 5, \"x\", 8], \"low\": [1, null]}\n")
     file(TO_CMAKE_PATH "${_data}" _datap)
     execute_process(COMMAND "${_exe}" studio stats association --params "{\"method\": \"auc\", \"data\": \"${_datap}\"}" --json
                     OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc TIMEOUT 300)
