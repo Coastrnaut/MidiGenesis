@@ -251,6 +251,7 @@ struct LlmPlanCheck {
     std::string mgl;  // extracted MGL text, with the lines that the program added (MG-3546)
     std::string sentMgl;  // the text as the AI or the person wrote it; a repair is compared with this one (MG-1982)
     std::vector<PlanReason> reasons;  // empty when ok; bounded
+    int droppedReasons = 0;           // MG-1980: reasons beyond kMaxLlmPlanReasons that were left out
     // MG-625: the MG-619 lint report of the loaded plan (absent when it did not load) and the kit rule findings.
     bool linted = false;
     std::string lintText;                 // planLintText of the report ("" when not linted)
@@ -318,6 +319,7 @@ struct LlmPlanOutcome {
     PlanDraft draft;  // proposed / offline_fallback
     std::string mgl;
     std::vector<PlanReason> reasons;
+    int droppedReasons = 0;  // MG-1980, refused: reason codes beyond kMaxLlmPlanReasons that were left out
     PlanProvenance provenance;
     std::string failureKind, failureCode;  // provider_failed
     std::string refusedMgl;  // MG-624, refused: the kept MGL text the reasons point into ("" when the reply had none)
@@ -347,6 +349,16 @@ struct StagedPlanFix {
     bool passes = false;    // the staged text passes the checks repairRefused applies
 };
 
+// MG-1980: one model reply of an attempt that the check rejected (a repaired turn, or the final turn of a refused attempt).
+// The text stays local (a Draft blob named by localOnlyDraft); a portable copy without it reads as not_in_copy.
+struct PlanRejectedTurn {
+    int turn = 0;
+    std::vector<std::string> codes;  // refusal reason codes in report order, at most kMaxLlmPlanReasons
+    int droppedCodes = 0;
+    std::string text, textHash;
+    std::string availability;  // present | not_in_copy | no_plan
+};
+
 struct PlanAttemptView {
     std::string attempt;
     LlmPlanStatus status = LlmPlanStatus::Uncertain;
@@ -372,6 +384,7 @@ struct PlanAttemptView {
     PlanRepairReport repair;
     std::vector<std::string> adoptedDivergences;  // item 11b: fields whose plan value the person adopted
     std::vector<PlanValueDecision> planValueDecisions;  // MG-674: decisions recorded at adoption (empty when none)
+    std::vector<PlanRejectedTurn> rejectedTurns;  // MG-1980: in turn order
 };
 
 struct PlanAdoption {
