@@ -5,6 +5,14 @@
 **Status**: Draft
 **Input**: Full-review group DRAFT-03b (pg RR08-0020, RR21-0007, CX007-0025, CX007-0249, CX015-0058, CX015-0154, CX015-0230, CX015-0480, CX016-0004, CX016-0038, CX016-0181): each ask amends MG-1054 with a parse/realisation staging and a coincidental-default label. Source: docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md at c16e2d982b. MG-1054 has passed; its spec folder is not edited. This feature adds the staging beside its findings.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When do two keys count as the same? → A: Same tonic pitch class and same mode; a relative major or minor is a mismatch (recommended default).
+- Q: What happens when the notes give no clear key (MG-1054 reports ambiguous or not estimable)? → A: The realisation stage is not estimable: no realisation finding, and the property is not labelled honoured or coincidental default (recommended default).
+- Q: Where does the staged result appear? → A: As its own read-only result beside MG-1054's findings (one verdict per property with its staged findings and a one-line text); MG-1054's output is untouched and no command or schema changes in this feature (recommended default).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A wrong key read from the brief is a parse-stage finding (Priority: P1)
@@ -52,7 +60,7 @@ already says F major) or whether the plan was right and the notes went elsewhere
 
 - Brief, plan and notes all agree: no mismatch finding; the key is honoured (stated in the brief).
 - Brief and plan disagree and the notes follow neither: one parse-stage and one realisation-stage finding.
-- The notes give no key (too few notes, or a tie): the realisation stage is not estimable, not a mismatch.
+- The notes give no key (too few notes, or a tie): the realisation stage is not estimable, not a mismatch, and the property is labelled not estimable (neither honoured nor coincidental default).
 - Unstated value, plan default and notes disagree: unknown from the brief; a realisation-stage finding between plan and notes; no coincidental-default label.
 - Tempo compares within 0.01 BPM at the song start; metre compares the first metre of the song.
 
@@ -71,7 +79,7 @@ already says F major) or whether the plan was right and the notes went elsewhere
 ### Key Entities
 
 - **Staged finding**: property (key, tempo, metre), stage (parse or realisation), asked or planned value, actual value, location, evidence.
-- **Property verdict**: per property, the label honoured, coincidental default, unknown, or mismatched, with its staged findings.
+- **Property verdict**: per property, the label honoured, coincidental default, unknown, mismatched or not estimable, with its staged findings and a one-line text. Keys match on tonic pitch class and mode.
 
 ## Success Criteria *(mandatory)*
 
