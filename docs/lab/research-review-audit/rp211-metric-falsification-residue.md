@@ -102,37 +102,92 @@ keeps the rule simple; the reverse pair (B → A) is the same case read backward
 
 | Case | A path | A sha256 | B path | B sha256 | Validated (rc 0) |
 |---|---|---|---|---|---|
-| C01..C19 | `docs/lab/research-review-audit/rp211-fixtures/cNN-a.mgl` | ____ | `.../cNN-b.mgl` | ____ | ____ |
+| C01 | `rp211-fixtures/c01-a.mgl` | 5fb115e05e09585810f6b86340181342f8b6ebe8a351122970501807fcd1644e | `c01-b.mgl` | e0055bf2c26dfc6478472105657ea4c450fb67fbccaf8af8095b192859f39177 | yes; notes as written |
+| C02 | `rp211-fixtures/c02-a.mgl` | 616e18c5efbe9eae84fd8767cdf511378b1d4a6fbf1c399db7eaab3425ed19ed | `c02-b.mgl` | c5ff3a22dbc16dd2efbe237b09d3a32b6846a36145f054fa127fb7077276a1db | yes; notes as written |
+| C03 | `rp211-fixtures/c03-a.mgl` | 6989a378fa60b43784d1782a090894c431d21903af06ae89feb375112af0bdb3 | `c03-b.mgl` | d1817c744b757f2ccc0102f75ad4de149e3b114cef6b295622912e76f77a0898 | yes; notes as written |
+| C04 | `rp211-fixtures/c04-a.mgl` | 4df5ec2cd010eae1084fdfa20021c214ddbdce72497da17bfdf534c8003495f9 | `c04-b.mgl` | 5a7cf029096b6fe84639f27fe79cf6de69012ae13003c485bd30e45785c777d5 | yes; notes as written |
+| C05 | `rp211-fixtures/c05-a.mgl` | f819bb47bec21e5408b0c7e2b715e5f54ab001ebd4cffbaa0b1ea283bb3c7ba7 | `c05-b.mgl` | 0102756e69ee5e9690bb65467bb609b14074dd90d02a91ea1fa53a537cc4eac7 | yes; notes as written |
+| C06 | `rp211-fixtures/c06-a.mgl` | e7b6bb0fdeffa198a089446de4423203e0e173e811d603ccdfa4c84d51d064b2 | `c06-b.mgl` | 603bc15206063a376d3e4f70c1f70079dc1f176ed53f55816297ede5acc82476 | yes; notes as written |
+| C07 | `rp211-fixtures/c07-a.mgl` | e131f151416ba3611a61fb7b4f2f594878c0e918d783678959b7a4131f284b35 | `c07-b.mgl` | d5d024d1865f268fd2f81bf9047c57f123e0085a16f2ea70b85740c22c108cde | yes; notes as written |
+| C08 | `rp211-fixtures/c08-a.mgl` | 2672436c65bde4bcc9bdc4824ab4e1030498966836a2c46e136be9cde5c4864d | `c08-b.mgl` | d9c233bd13b73c14c961efd985c227adf805cb699918e210d14a648ce8549006 | yes; notes as written |
+| C09 | `rp211-fixtures/c09-a.mgl` | f2d1526b369188f771e7f486b2c93e97c4ec1b3c08a0a2e34ba10fb92c9c6f78 | `c09-b.mgl` | d1c462ae1fec8084c2e616d2420bf50ff7cc20c7cab74db0416a7c956fd11683 | yes; notes as written |
+| C10 | `rp211-fixtures/c10-a.mgl` | 093faadae9675ebeae2e3832bd3bb84adf67a43ce6c23ed05faffeac75cfb4c1 | `c10-b.mgl` | 0a9eea3e5441f5dea1a5116b6b3facc2fc6e8fd05887fc6fbfa6c8cb48724940 | yes; notes as written |
+| C11 | `rp211-fixtures/c11-a.mgl` | 2cf05f8957ebed7e435f7e6d5501f9472ade78bf051829033204861684e3b725 | `c11-b.mgl` | 173b9c7d77ff150a45bb34e18fe6d05086b324fce08db10114244722c39fcab3 | yes; notes as written |
+| C12 | `rp211-fixtures/c12-a.mgl` | 12c3562c037bf6985b63432538526bea05f40d5844a4072f03d406547c9b9fa0 | `c12-b.mgl` | 6ff21249f8c6b11fe17edd32af69ff6ed71ec800c9661a055ed70d41947fe6e7 | yes; notes as written |
+| C13 | `rp211-fixtures/c13-a.mgl` | ddb11221e469f6685589aaa3687ab40a6af5ff9f7878673444cfeb7815c0f623 | `c13-b.mgl` | ead557c2afcc3ca48e87472405326202531f7f665b7518ddcfad0a5fa75fb973 | yes; notes as written |
+| C14 | `rp211-fixtures/c14-a.mgl` | e8c7b36b20b0443e69e70262265006b5ca1ba94a99e33d8fbed8f4a81cf12fee | `c14-b.mgl` | 4648f345c6248ccc62efbbbb314f194e194231eb4a7ef0dd22f58749caab1635 | yes; notes as written |
+| C15 | `rp211-fixtures/c15-a.mgl` | c22e9c57ffa8cd6fdfe8d5dd2ffcff7181abb22bcf2c764bd083e83fa181f0e8 | `c15-b.mgl` | 0ee080227e15107ef88fc6d706314369a7f0de2aaf2cfd2acc8ebe9ea8248cfe | yes; notes as written |
+| C16 | `rp211-fixtures/c16-a.mgl` | 1d5ebc1b7c58287993b3419069c083b803edc1cd52195871174eb452f727e3b8 | `c16-b.mgl` | adccf97ae9981554ed1d8e526a22a872ebe1b245299509416548548e08302fda | yes; notes as written |
+| C17 | `rp211-fixtures/c17-a.mgl` | 9b58773177c998b11d0b85ec87545eb4c6f75d2364fda75b165ddbd6e6b1c3bc | `c17-b.mgl` | 06419d0aaa96b7d729e1fa8692925035239145ea2de06a64c2a29d99048a7e38 | yes; notes as written |
+| C18 | `rp211-fixtures/c18-a.mgl` | 14129fa7fd1e433c7d770e90387614ddad2bb63408594f1cb3a49b281e6cb4e1 | `c18-b.mgl` | 491e387b7fedd5576f8d12599c6e2d2edeacdc58d0a88da4acc35f58b56fac1b | yes; notes as written |
+| C19 | `rp211-fixtures/c19-a.mgl` | a7f0f0864db8d16378c8510c301404bf63a71947192f30bd729ea7f45a34cbbd | `c19-b.mgl` | bde242932c145f80328a55dd4465a44aff1be0e67eaa91e635c207152648f4c8 | yes; notes as written |
+| C13x (extra pair, deviation 003) | `rp211-fixtures/c13x-a.mgl` | 1596fc387ed6b7491c00081f57eeffdb525346e49bae4dfd3c0b47e97b705fc9 | `c13x-b.mgl` | 5872b6d371e4c9a2e26483b8dd67630ad47cc34f027fcb65aaaf5e85e20b6b7a | yes; notes as written |
 
 ## 6. Results (filled after T6, task T010)
 
-Binary sha256: ____. Command line: ____. Run date (EST): ____.
+Filled 2026-12-22 (EST) by RP-313. Fixture and hand-count commit: c984aef6bf. Validation commit: 24fd75dfed.
 
-| Case | Metric | A | B | B - A | Repeat identical | Verdict |
-|---|---|---|---|---|---|---|
-| C01 | harmony.chord_tone_ratio | ____ | ____ | ____ | ____ | ____ |
-| C02 | melody.leap_recovery | ____ | ____ | ____ | ____ | ____ |
-| C03 | interval.gap_fill | ____ | ____ | ____ | ____ | ____ |
-| C04 | rhythm.accent_alignment | ____ | ____ | ____ | ____ | ____ |
-| C05 | melody.stepwise_ratio | ____ | ____ | ____ | ____ | ____ |
-| C06 | melody.motif_recurrence | ____ | ____ | ____ | ____ | ____ |
-| C07 | melody.interval_entropy | ____ | ____ | ____ | ____ | ____ |
-| C08 | melody.phrase_development | ____ | ____ | ____ | ____ | ____ |
-| C09 | harmony.cadence_strength | ____ | ____ | ____ | ____ | ____ |
-| C10 | rhythm.groove_consistency | ____ | ____ | ____ | ____ | ____ |
-| C11 | arrangement.role_separation | ____ | ____ | ____ | ____ | ____ |
-| C12 | arrangement.register_collisions | ____ | ____ | ____ | ____ | ____ |
-| C13 | arrangement.section_contrast | ____ | ____ | ____ | ____ | ____ |
-| C14 | longform.energy_arc_fit | ____ | ____ | ____ | ____ | ____ |
-| C15 | longform.theme_recurrence | ____ | ____ | ____ | ____ | ____ |
-| C16 | longform.final_resolution | ____ | ____ | ____ | ____ | ____ |
-| C17 | expression.velocity_range | ____ | ____ | ____ | ____ | ____ |
-| C18 | seam.cadence_at_boundary | ____ | ____ | ____ | ____ | ____ |
-| C19 | song.melody_chord_tone_time | ____ | ____ | ____ | ____ | ____ |
+Binary: the research copy `C:/GIT/MidiGenesis-tmp/chart2/lock-r2/repin-d68d11025a/bin/midigenesis_ws.exe`, not the released
+bin-root (deviation 003, reading 2). Binary sha256: 33bab5a161840a323804ceea76719aad73cb709b2dfa1a226562e965a08c5327.
+Command line: `studio analyze --all --input <fixture> --json`. Run date (EST): 2026-12-22, 13:37 to 13:39. Each of the 40 files
+was run once; all returned 0. The repeat run of section 4 was not made, on the RP-313 brief's instruction, so "repeat
+identical" is open for every row. Log (time, file, fixture hash, output hash):
+`C:/GIT/MidiGenesis-tmp/research-r/rp313/analyze.log`, sha256 d76c0a705f1c1c9ac767a2766d20355ace1923c216897818cf20c0e16b2e71b7.
+Values are rounded to 6 places. "Agrees" is the column of deviation 001 (211-2): A and B both within 0.01 of the hand count of
+deviation 003.
 
-## 7. Verdict (filled after T6)
+| Case | Metric | A | B | B - A | Repeat identical | Verdict | Agrees with hand count |
+|---|---|---|---|---|---|---|---|
+| C01 | harmony.chord_tone_ratio | 0.5 | 1 | 0.5 | not checked | moved as stated: holds on this case | yes |
+| C02 | melody.leap_recovery | 0 | 1 | 1 | not checked | moved as stated: holds on this case | yes |
+| C03 | interval.gap_fill | 0 | 1 | 1 | not checked | moved as stated: holds on this case | yes |
+| C04 | rhythm.accent_alignment | 0.5 | 1 | 0.5 | not checked | moved as stated: holds on this case | yes |
+| C05 | melody.stepwise_ratio | 0.266667 | 0.8 | 0.533333 | not checked | moved as stated: holds on this case | yes |
+| C06 | melody.motif_recurrence | 0 | 0.615385 | 0.615385 | not checked | moved as stated: holds on this case | yes |
+| C07 | melody.interval_entropy | 0 | 0.991313 | 0.991313 | not checked | moved as stated: holds on this case | yes |
+| C08 | melody.phrase_development | 0 | 1 | 1 | not checked | moved as stated: holds on this case | yes |
+| C09 | harmony.cadence_strength | 0 | 1 | 1 | not checked | moved as stated: holds on this case | yes |
+| C10 | rhythm.groove_consistency | 0.088435 | 1 | 0.911565 | not checked | moved as stated: holds on this case | yes |
+| C11 | arrangement.role_separation | 0 | 0.5 | 0.5 | not checked | moved as stated: holds on this case | yes |
+| C12 | arrangement.register_collisions | 0 | 0.45 | 0.45 | not checked | moved as stated: holds on this case | yes |
+| C13 | arrangement.section_contrast | 0 | 0 | 0 | not checked | did not move: falsified on this case (see 6.1: the case, not the metric) | yes |
+| C14 | longform.energy_arc_fit | 0.001692 | 0.998308 | 0.996616 | not checked | moved as stated: holds on this case | yes |
+| C15 | longform.theme_recurrence | 0.25 | 1 | 0.75 | not checked | moved as stated: holds on this case | yes |
+| C16 | longform.final_resolution | 0 | 1 | 1 | not checked | moved as stated: holds on this case | yes |
+| C17 | expression.velocity_range | 0 | 0.566929 | 0.566929 | not checked | moved as stated: holds on this case | yes |
+| C18 | seam.cadence_at_boundary | 0 | 1 | 1 | not checked | moved as stated: holds on this case | yes |
+| C19 | song.melody_chord_tone_time | 0.5 | 1 | 0.5 | not checked | moved as stated: holds on this case | yes |
+| C13x (extra pair, not counted) | arrangement.section_contrast | 0 | 0.333333 | 0.333333 | not checked | moved as stated: holds on this case | yes |
 
-Counts: holds on this case ____ / falsified on this case ____ / undefined ____ (of 19). Each falsified metric is
+### 6.1 The one failure: C13
+
+`arrangement.section_contrast` did not move because the case was planned wrongly. The code (`src/analysis/analysis.cpp`,
+lines 489 to 499 at origin/main 4ed0625108) divides the notes that start in a section by its number of bars and takes the variation
+between sections. Alternating 4 and 12 notes per bar keeps the section at 8, so both versions give 0. This was written down in
+deviation 003, section 2, before the run. The first result stays and is counted. The extra pair C13x, committed before the run,
+moved as stated (0 to 0.333333, equal to its hand count). What the metric misses on C13 is real all the same: it does not see a
+change of density inside a section when the section's mean stays the same.
+
+### 6.2 Stability rows (deviation 001, 211-5; descriptive, no verdict)
+
+`rp211-fixtures/stability.csv` holds A, B and B - A of every other listed metric in every pair. The metrics declared unchanged did not
+move: C02 `melody.stepwise_ratio` 0.75 and 0.75, `melody.contour_variety` 0.25 and 0.25; C14 `arrangement.section_contrast`
+0.408248 and 0.408248. C03 has "none intended", but `melody.leap_recovery` went from 0 to 1, because the first step after each leap also
+changes direction. So C02 and C03 do not separate leap recovery from gap filling: in C02 gap filling also went from 0 to 1.
+
+### 6.3 Where the binary differs from the metric cards on this branch
+
+The binary returns "unknown" in three cases where the cards on this branch give a number: `melody.leap_recovery` with no leap
+(card 1.0), `rhythm.accent_alignment` with all notes on the beat (card 0.5) and `arrangement.role_separation` with one pitched track
+(card 1.0). The registry at origin/main states this change for all three (version 2, MG-3527). Three blind spots in rev12
+section 8.2 (a line with no leaps scores the maximum; a single track scores 1.0; all notes on the beat, as with eighths in 6/8,
+give 0.5) therefore describe the older build only. No verdict in section 6 depends on this.
+
+## 7. Verdict (filled 2026-12-22, RP-313)
+
+Counts: holds on this case 18 / falsified on this case 1 (C13) / undefined 0 (of 19). None moved the wrong way. Holds and agrees
+with the hand count: 18. The falsified row also agrees with its hand count (0 and 0). C13x is outside these counts. Repeat identity is
+open for all rows. Each falsified metric is
 handed to engineering with its case, values and fixture hashes (handoff). One planted case can falsify a metric on
 that case; it cannot show the metric valid, and no count here is a quality claim.
 
