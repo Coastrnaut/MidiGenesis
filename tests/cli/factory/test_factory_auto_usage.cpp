@@ -433,6 +433,50 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
               "interleave --auto-usage: both positions gated and settled; four log lines in --out");
     }
 
+    // ---- MG-3929 AC-6/AC-7: a reply's rate-limit event settles the receipt and is the shared reading: no usage read
+    // around each send; a status other than allowed stops the run before its next send ----
+    {
+        const QByteArray base = read(QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
+        const auto streamWith = [&](const char* util, const char* status) {
+            // 40 s ahead: newer than the run's first usage read (a real event is stamped at the reply), within the 60 s allowance
+            const QString at = QDateTime::currentDateTimeUtc().addSecs(40).toString("yyyy-MM-dd'T'HH:mm:ss.zzz'Z'");
+            return QByteArray(R"({"type":"rate_limit_event","rate_limit_info":{"status":"allowed","resetsAt":1798146000,"unifiedWindows":{"seven_day":{"utilization":)") +
+                   util + R"(,"resetsAt":1798146000,"status":")" + status + R"("}}},"written_at":")" + at.toUtf8() + "\"}\n" + base;
+        };
+        const QString r = d + "/runShared";
+        QDir().mkpath(d + "/share6");
+        write(d + "/stream-allowed.jsonl", streamWith("0.47", "allowed"));
+        QStringList args = prepared(r, d + "/pool.json");
+        args << "--jobs" << "1";
+        Out o = run(ws, args, {ok, "FAKE_CLAUDE_FIXTURE=" + d + "/stream-allowed.jsonl", "MG_TEST_USAGE_SHARE_DIR=" + d + "/share6",
+                               "FAKE_CLAUDE_COUNT=" + d + "/count6.txt"});
+        check(o.code == 0 && o.out.contains("run done"), "MG-3929 AC-6: three cells sent");
+        int usageReads = 0;
+        for (const QByteArray& l : read(d + "/count6.txt").split('\n')) usageReads += l.contains("/usage") ? 1 : 0;
+        check(usageReads == 1, "MG-3929 AC-6: one usage read for three sends (got " + std::to_string(usageReads) + ")");
+        for (int c = 1; c <= 3; ++c) {
+            const QJsonObject b = record(r, c, 1).value("budget").toObject();
+            check(b.value("settled").toBool(false) && b.value("usage_after_source").toString() == "claude stream rate_limit_event" &&
+                      b.value("usage_after").toObject().value("weekly_percent").toDouble() > 46.9 &&
+                      b.value("usage_after").toObject().value("five_hour_percent").isNull(),
+                  "MG-3929 AC-6: cell " + std::to_string(c) + " settled by the reply's weekly figure (five-hour not reported)");
+        }
+        const QJsonObject b2 = record(r, 2, 1).value("budget").toObject();
+        check(b2.value("usage_source").toString().startsWith("shared-") && b2.value("usage_shared").toBool(false) &&
+                  !b2.value("source_documented").toBool(true),
+              "MG-3929 AC-6: the next send is gated by the shared reading, named in the record");
+
+        const QString s = d + "/runStop";
+        QDir().mkpath(d + "/share7");
+        write(d + "/stream-rejected.jsonl", streamWith("0.30", "rejected"));
+        QStringList a7 = prepared(s, d + "/pool.json");
+        a7 << "--jobs" << "1";
+        Out o7 = run(ws, a7, {ok, "FAKE_CLAUDE_FIXTURE=" + d + "/stream-rejected.jsonl", "MG_TEST_USAGE_SHARE_DIR=" + d + "/share7"});
+        check(o7.code != 0 && (o7.out + o7.err).contains("cli.usage.weekly_stop") && QFile::exists(s + "/cells/001/attempt-1/record.json") &&
+                  !QFile::exists(s + "/cells/002/attempt-1/record.json"),
+              "MG-3929 AC-7: a status other than allowed stops the run before its next send");
+    }
+
     // ---- AC-5: the credentials canaries ----
     {
         bool unchanged = true;
