@@ -289,9 +289,9 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                   "factory_one_reply.jsonl");
         check(!QDir(folder + "/cells/001/attempt-2").exists(), "a continued cell is not sent again");
     }
-    const QJsonObject one = oneSong("runOneReply", "factory_one_reply.jsonl");
-    check(one.value("state").toString() == "replied" && one.value("class").toString() == "ok" && !one.contains("continuation") &&
-              !one.contains("joined") && one.value("turns").toInt() == 1,
+    const QJsonObject oneReply = oneSong("runOneReply", "factory_one_reply.jsonl");
+    check(oneReply.value("state").toString() == "replied" && oneReply.value("class").toString() == "ok" && !oneReply.contains("continuation") &&
+              !oneReply.contains("joined") && oneReply.value("turns").toInt() == 1,
           "one reply in two lines is a normal reply without new fields");
     check(!planText.contains("continuation") && !consentText.contains("continuation"), "an arm without the setting shows nothing new");
     const QString plainPlan = planSha(planText);
