@@ -11,6 +11,14 @@ acceptance criteria: AC-1 (ambiguous brief readings listed), AC-2 (a follow-the-
 AC-4 (tempo words set a tempo inside a documented range) and AC-6 (every validation warning gives bar, tick and source
 line). This feature builds AC-4. AC-1, AC-2 and AC-6 each stand alone and are proposed as a split (see Scope).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Which commands are "new briefs" that take the ranges route? → A: Every `midigenesis generate --prompt` run (the request it builds and the tempo note it prints); the lab arm takes it only when its request says so.
+- Q: How does a lab arm request name the ranges route? → A: With the field `tempo_words: "ranges"`; any other value is refused as a usage error, and a missing field keeps the MG-2603 route (recorded experiments replay unchanged).
+- Q: Which words count as slow and fast? → A: The existing MG-2603 lists: slow = slow, slowly, laid back, laid-back, largo, adagio; fast = fast, quick, up-tempo, uptempo, allegro, presto; "upbeat" moves from fast to its own kind.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - "slow", "fast" and "upbeat" give a tempo in a known range (Priority: P1)
@@ -71,7 +79,7 @@ value; a stored project request replays byte-identically.
   that range.
 - **FR-004**: The tempo note MUST say the value came from a tempo word and name the word, its range and the preset.
 - **FR-005**: Stored requests and recorded lab prompts MUST replay with the MG-2603 reading unless their request names
-  the ranges route; a missing field means the MG-2603 route.
+  the ranges route (`tempo_words: "ranges"`); a missing field means the MG-2603 route; any other value is a usage error.
 - **FR-006**: Every golden or test whose expected output changes for new briefs MUST be named in the report with old
   and new values.
 - **FR-007**: Test `core.brief.tempo_words` MUST exist, pass and catch its planted fault (the preset tempo used for a
