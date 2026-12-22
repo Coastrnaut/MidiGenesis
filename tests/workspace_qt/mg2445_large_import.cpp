@@ -52,7 +52,8 @@ Out runCli(const std::vector<std::string>& args) {
     return r;
 }
 
-mg::Composition notes(std::size_t count) {
+// `tag` gives each note a motif id of that many characters, so a song passes the stored-song limit with few JSON elements.
+mg::Composition notes(std::size_t count, std::size_t tag = 0) {
     mg::Composition c;
     c.title = "Large";
     mg::Track t;
@@ -66,6 +67,7 @@ mg::Composition notes(std::size_t count) {
         n.duration = 60;
         n.pitch = 40 + static_cast<int>(i % 48);
         n.velocity = 40 + static_cast<int>(i % 80);
+        if (tag) n.motifId = std::string(tag, static_cast<char>('a' + i % 26));
         t.notes.push_back(std::move(n));
     }
     c.tracks.push_back(std::move(t));
@@ -145,12 +147,12 @@ int caseAc01(const QString& root) {
     std::size_t storedBytes = 0;
     qint64 fileBytes = 0;
     {
-        std::size_t count = 700000;
-        mg::Composition c = notes(count);
+        std::size_t count = 200000;
+        mg::Composition c = notes(count, 400);
         storedBytes = mg::toJson(c).dump().size();
         while (storedBytes <= kMaxBlobBytes + kMaxBlobBytes / 20) {
             count = count * 3 / 2;
-            c = notes(count);
+            c = notes(count, 400);
             storedBytes = mg::toJson(c).dump().size();
         }
         const QString src = root + "/wide.mgproj";

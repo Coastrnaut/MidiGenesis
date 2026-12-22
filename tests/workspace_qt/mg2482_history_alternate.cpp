@@ -374,6 +374,7 @@ int caseAc02(const QString& root) {
     CHECK_OK(kept);
     const std::uint64_t lastBefore = kept->lastSequence();
     const std::string headBefore = head(*s.svc);
+    const std::string headRevBefore = s.svc->snapshot("main")->revision.id.str();
     auto edit = commit(*s.svc, "main", head(*s.svc), [](mg::Composition& c) { c.tracks[0].notes[3].pitch += 2; });
     CHECK_OK(edit);
     CHECK_OK(kept->extend(*s.svc));
@@ -392,7 +393,7 @@ int caseAc02(const QString& root) {
     CHECK(after.manifest != before.manifest && after.manifest.find(edit->revision.str()) != std::string::npos);
     CHECK(after.searches.at("branch=main").front() == kept->lastSequence());
     {
-        auto d = diffVersions(*s.svc, headBefore, "main");
+        auto d = diffVersions(*s.svc, headRevBefore, "main");
         CHECK_OK(d);
         CHECK(d->count(DiffKind::Modified) == 1);
     }
