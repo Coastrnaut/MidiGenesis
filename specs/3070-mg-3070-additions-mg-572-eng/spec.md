@@ -16,8 +16,8 @@ offline, that fails when any step's documented outcome does not hold.
 
 ### Session 2026-12-22
 
-- Q: What damage does the run apply to the song folder? → A: One 4 KiB block in the middle of the song's database file
-  is overwritten, the same damage the health tests use; the file still opens, so the check reports problems instead of an
+- Q: What damage does the run apply to the song folder? → A: The 4 KiB block starting at byte 8192 of the song's
+  database file is overwritten with the byte 0x5A, the same damage the health tests use; the file still opens, so the check reports problems instead of an
   unreadable file.
 - Q: Which outcome of the rescue export must the run require? → A: Either documented outcome is accepted (a readable copy
   whose content equals a stored version, or a refusal with no output file), because the damage decides which versions
@@ -80,8 +80,8 @@ something else would only be discovered when someone needs it.
   refused and MUST NOT create the target folder.
 - **FR-006**: The restored workspace MUST validate with no problems, and its history MUST list every version the backup
   held, with the newest content equal to the backed-up content.
-- **FR-007**: Resolving the song in the library over the original and restored folders MUST list the restored copy and
-  MUST change no folder; forgetting the entry MUST remove it and MUST change no song folder.
+- **FR-007**: Resolving the song in the library over the original and restored folders MUST list the restored copy (as
+  the resolved location or as a candidate) and MUST change no folder; forgetting the entry MUST remove it and MUST change no song folder.
 - **FR-008**: The run MUST check that the procedure text still names each command it runs, so the guide and the run
   cannot drift apart unnoticed.
 - **FR-009**: The run MUST be offline, with no provider, and MUST change no product behaviour, schema or golden.
@@ -101,8 +101,10 @@ something else would only be discovered when someone needs it.
 - **SC-001**: 6 of 6 procedure steps run in one pass, and each step's documented outcome is checked.
 - **SC-002**: 0 bytes change in the damaged folder across the whole run.
 - **SC-003**: The restored song lists 100% of the backed-up versions and validates with 0 problems.
-- **SC-004**: A planted fault in any one step (a write into the damaged folder, a restore that accepts an altered backup,
-  a library resolve that does not list the restored copy, or a procedure text that no longer names a command) makes the run fail.
+- **SC-004**: A planted fault in any one step makes the run fail: a write into the damaged folder (keep), a partial
+  rescue file left behind (rescue export), a restore that accepts an altered backup (restore), a missing version in the
+  restored history (validate and history), a library resolve that does not list the restored copy (library), or a
+  procedure text that no longer names a command (guide). The check step uses fixed damage and needs no plant.
 
 ## Assumptions
 
