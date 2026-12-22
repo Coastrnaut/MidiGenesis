@@ -98,3 +98,20 @@ target_link_libraries(candidate_archive_check PRIVATE mg_core)
 mg_apply_flags(candidate_archive_check)
 add_test(NAME backlog.cap_0437.ac01_choose_diverse_candidate_archive COMMAND mg_core_tests candidate_archive_check)
 set_tests_properties(backlog.cap_0437.ac01_choose_diverse_candidate_archive PROPERTIES PASS_REGULAR_EXPRESSION "candidate_archive_check: OK" TIMEOUT 300)
+# MG-1389 (specs/1389-mg-1389-a-b-player-musician-present): the A/B player's words. AC-1: disagreeing judge orders read
+# tie with both picks; AC-2: raw and aligned renders labelled, changed settings listed. Each with a planted variant.
+mg_test_program(mg_core_tests ab_player_text_check core_standalone/ab_player_text_check.cpp)
+target_link_libraries(ab_player_text_check PRIVATE mg_core)
+mg_apply_flags(ab_player_text_check)
+add_test(NAME backlog.cap_0099.ac01_show_judge_order_disagreement_tie COMMAND mg_core_tests ab_player_text_check ac01)
+add_test(NAME backlog.cap_0099.ac01_show_judge_order_disagreement_tie_planted COMMAND mg_core_tests ab_player_text_check ac01-planted)
+add_test(NAME backlog.cap_0099.ac02_show_raw_aligned_render_comparison COMMAND mg_core_tests ab_player_text_check ac02)
+add_test(NAME backlog.cap_0099.ac02_show_raw_aligned_render_comparison_planted COMMAND mg_core_tests ab_player_text_check ac02-planted)
+set_tests_properties(backlog.cap_0099.ac01_show_judge_order_disagreement_tie PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ab_player_text_check: OK ac01 \\(")
+set_tests_properties(backlog.cap_0099.ac01_show_judge_order_disagreement_tie_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ab_player_text_check: OK planted ac01 \\(skipped disagreement step caught")
+set_tests_properties(backlog.cap_0099.ac02_show_raw_aligned_render_comparison PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ab_player_text_check: OK ac02 \\(")
+set_tests_properties(backlog.cap_0099.ac02_show_raw_aligned_render_comparison_planted PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "ab_player_text_check: OK planted ac02 \\(skipped raw/aligned labels caught")

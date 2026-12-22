@@ -89,6 +89,14 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
     state_->setAccessibleDescription(tr("Which side is playing and where"));
     state_->setWordWrap(true);
     root->addWidget(state_);
+    // MG-1389: the judge reading of this pair in words (mg::orch::judgeDecisionText); read-only, reachable by Tab.
+    judge_ = new QLabel(this);
+    judge_->setObjectName("abAuditionJudge");
+    judge_->setAccessibleName(tr("Judge reading of this pair"));
+    judge_->setWordWrap(true);
+    judge_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    judge_->setFocusPolicy(Qt::TabFocus);
+    root->addWidget(judge_);
     auto* loopForm = new QFormLayout();
     auto spin = [this](int lo, int hi, int value, const QString& name) {
         auto* sb = new QSpinBox(this);
@@ -280,8 +288,19 @@ void AbAuditionPanel::refresh() {
     }
     state_->setText(s);
     QString t;
-    if (const auto* p = ab_->pair()) {
-        if (p->aligned.empty() && p->onlyInB.empty()) t = tr("The candidate already uses the original's instruments, volumes and mix.");
+    const auto* loadedPair = ab_->pair();
+    const QString loadedKey = loadedPair ? QString::fromStdString(loadedPair->keyB) : QString();
+    if (judgeKey_ != loadedKey) {  // MG-1389: another pair is loaded: the old reading no longer applies
+        judgeKey_ = loadedKey;
+        judgeDecision_.reset();
+        judgePair_.clear();
+    }
+    judge_->setText(QString::fromStdString(
+        orch::judgeDecisionText(judgeDecision_ ? &*judgeDecision_ : nullptr, judgePair_.toStdString())));
+    if (const auto* p = loadedPair) {
+        // MG-1389: which render is raw and which aligned, then what was changed.
+        for (const auto& l : exporter::abRenderLabels(*p)) t += QString::fromStdString(l) + QLatin1Char('\n');
+        if (p->aligned.empty() && p->onlyInB.empty()) t += tr("The candidate already uses the original's instruments, volumes and mix.");
         for (const auto& l : p->aligned) t += QString::fromStdString(l) + QLatin1Char('\n');
         for (const auto& l : p->onlyInB) t += QString::fromStdString(l) + QLatin1Char('\n');
     }
@@ -311,5 +330,14 @@ QString AbAuditionPanel::outcomeText() const { return outcome_->text(); }
 QString AbAuditionPanel::keysText() const { return keys_->text(); }
 QString AbAuditionPanel::stateText() const { return state_->text(); }
 QString AbAuditionPanel::alignedText() const { return aligned_->toPlainText(); }
+QString AbAuditionPanel::judgeText() const { return judge_->text(); }
+
+void AbAuditionPanel::setJudgeDecision(std::optional<orch::PairDecision> decision, const QString& pairId) {
+    const auto* p = ab_->pair();
+    judgeKey_ = p ? QString::fromStdString(p->keyB) : QString();
+    judgeDecision_ = std::move(decision);
+    judgePair_ = pairId;
+    refresh();
+}
 
 }  // namespace mg::gui
