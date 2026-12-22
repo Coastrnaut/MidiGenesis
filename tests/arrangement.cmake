@@ -149,3 +149,19 @@ target_link_libraries(section_fill_check PRIVATE mg_core)
 mg_apply_flags(section_fill_check)
 add_test(NAME core.section_fill COMMAND mg_core_tests section_fill_check)
 set_tests_properties(core.section_fill PROPERTIES PASS_REGULAR_EXPRESSION "section_fill_check: OK" TIMEOUT 300)
+
+# MG-3021: seam edit preview - untouched, tension-only, texture-only and combined takes of one seam, each changing only
+# its own dimension in the window, all with one audition window; five planted faults refused; with the CLI, the
+# `midigenesis seam-preview` files, refusals and no overwrite.
+mg_test_program(mg_core_tests seam_preview_check core_standalone/seam_preview_check.cpp)
+target_link_libraries(seam_preview_check PRIVATE mg_core)
+mg_apply_flags(seam_preview_check)
+if(TARGET midigenesis)
+    add_test(NAME core.seam_edit_preview
+             COMMAND ${CMAKE_COMMAND} "-DCORE_TESTS=$<TARGET_FILE:mg_core_tests>" "-DCLI=$<TARGET_FILE:midigenesis>"
+                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/seam_preview" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/seam_preview.cmake")
+    set_tests_properties(core.seam_edit_preview PROPERTIES PASS_REGULAR_EXPRESSION "seam_preview: OK" TIMEOUT 300)
+else()
+    add_test(NAME core.seam_edit_preview COMMAND mg_core_tests seam_preview_check)
+    set_tests_properties(core.seam_edit_preview PROPERTIES PASS_REGULAR_EXPRESSION "seam_preview_check: OK" TIMEOUT 300)
+endif()

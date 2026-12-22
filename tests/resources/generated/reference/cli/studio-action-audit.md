@@ -9,7 +9,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 153 | none 105, studio 48 |
-| legacy | 125 | legacy 100, planned 5, studio 20 |
+| legacy | 126 | legacy 101, planned 5, studio 20 |
 | mcp | 102 | mcp 79, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
@@ -270,6 +270,7 @@ None.
 | midigenesis | review-stdio tools | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
 | midigenesis | revisions | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
 | midigenesis | score-check | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | seam-preview | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | shape | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | song-from-source | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | strategies | legacy | read-only listing of engines, presets, prompt aliases or strategies; stays available |

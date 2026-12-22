@@ -1000,6 +1000,13 @@
         "compose_unused_words.cmake"
       ],
       "reason": "MG-3110 unused words of a brief (cli.compose_unused_words): the first wrong or missing note, count or exit code calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last statement, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-task-runs)."
+    },
+    {
+      "id": "seam-preview-mg3021",
+      "programs": [
+        "seam_preview.cmake"
+      ],
+      "reason": "MG-3021 seam edit preview (core.seam_edit_preview): a failing core check stops at once with message(FATAL_ERROR); every wrong file count, schema, take, count, exit code or overwrite is counted and a non-zero count ends with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is the last statement, so the pattern adds nothing to the exit code. Reviewed 2026-12-21 (feat/g-runs-3)."
     }
   ]
 }

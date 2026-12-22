@@ -2,6 +2,8 @@
 // A drag with 50 pointer moves changes the document once (one undo step, exact undo); Escape and focus loss cancel
 // with no change; a click or drag on a context note changes nothing and explains how to edit it; Delete removes the
 // selection in one step; inactive tracks never change; a lock applied during a drag refuses the edit (stale scope).
+// MG-3061: edit a note, switch the active track with Alt+Down, Undo: the edit is undone and the active track stays
+// (Redo re-applies it, still on the new track); two planted observations must be refused by the oracle.
 #include "mg_test_main.h"
 #include <QSignalSpy>
 #include <QtTest>
@@ -38,6 +40,22 @@ struct Rig {
 
 bool sameTrack(const Composition& a, const Composition& b, std::size_t i) { return a.tracks[i] == b.tracks[i]; }
 
+// MG-3061: what one run of "edit, switch, Undo, Redo" showed.
+struct UndoTrackObservation {
+    std::string beforeEdit, afterEdit, afterUndo, afterRedo;  // song JSON
+    StableId switchedTo = 0, activeAfterUndo = 0, drawTrackAfterUndo = 0, activeAfterRedo = 0;
+    bool scopeHoldsSwitchedTo = false;
+    int activeSignalsDuringUndo = 0;
+};
+
+// The oracle: the edit is undone exactly, the switched-to track stays active everywhere, Undo reports no track change,
+// and Redo brings the edit back on the same track.
+bool undoKeptTrack(const UndoTrackObservation& o) {
+    return o.afterEdit != o.beforeEdit && o.afterUndo == o.beforeEdit && o.activeAfterUndo == o.switchedTo &&
+           o.drawTrackAfterUndo == o.switchedTo && o.scopeHoldsSwitchedTo && o.activeSignalsDuringUndo == 0 &&
+           o.afterRedo == o.afterEdit && o.activeAfterRedo == o.switchedTo;
+}
+
 }  // namespace
 
 class TestLayeredRollFocus : public QObject {
@@ -49,6 +67,7 @@ private slots:
     void deleteSelection();
     void staleScopeRefused();
     void modeTextNamesActiveTrack();
+    void undoAfterTrackSwitchKeepsTrack();
 };
 
 void TestLayeredRollFocus::dragIsOneEditWithExactUndo() {
@@ -160,6 +179,43 @@ void TestLayeredRollFocus::modeTextNamesActiveTrack() {
     layers.setActive(0);
     r.editor->setLayers(layers);
     QVERIFY(r.view.modeText().contains(QStringLiteral("no_active")));
+}
+
+void TestLayeredRollFocus::undoAfterTrackSwitchKeepsTrack() {
+    Rig r;
+    UndoTrackObservation o;
+    o.beforeEdit = r.json();
+    QTest::mousePress(&r.view, Qt::LeftButton, {}, r.at(80, 60));  // a B note (MG-413 drag above)
+    QTest::mouseMove(&r.view, r.at(88, 60) - QPoint(0, 16));
+    QTest::mouseRelease(&r.view, Qt::LeftButton, {}, r.at(88, 60) - QPoint(0, 16));
+    o.afterEdit = r.json();
+    QVERIFY(o.afterEdit != o.beforeEdit);
+    QTest::keyClick(&r.view, Qt::Key_Down, Qt::AltModifier);  // B -> C (D is hidden)
+    o.switchedTo = r.editor->layers().active();
+    QCOMPARE(o.switchedTo, r.f.c);
+    QCOMPARE(r.json(), o.afterEdit);  // a track switch is no edit
+    QSignalSpy shown(r.editor.get(), &gui::LayeredRollEditor::activeTrackShown);
+    r.doc.undo();
+    o.afterUndo = r.json();
+    o.activeSignalsDuringUndo = int(shown.count());
+    o.activeAfterUndo = r.editor->layers().active();
+    o.drawTrackAfterUndo = r.view.gesture().activeTrack();
+    o.scopeHoldsSwitchedTo = r.view.gesture().scope().contains(o.switchedTo);
+    r.doc.redo();
+    o.afterRedo = r.json();
+    o.activeAfterRedo = r.editor->layers().active();
+    QVERIFY(undoKeptTrack(o));
+    QCOMPARE(r.view.layerOrder().active, r.f.c);
+
+    // Planted: Undo moved the active track back to B; Undo left the edit in place.
+    UndoTrackObservation back = o;
+    back.activeAfterUndo = r.f.b;
+    back.drawTrackAfterUndo = r.f.b;
+    back.activeSignalsDuringUndo = 1;
+    QVERIFY(!undoKeptTrack(back));
+    UndoTrackObservation kept = o;
+    kept.afterUndo = o.afterEdit;
+    QVERIFY(!undoKeptTrack(kept));
 }
 
 MG_QTEST_MAIN(test_layered_roll_focus, TestLayeredRollFocus)

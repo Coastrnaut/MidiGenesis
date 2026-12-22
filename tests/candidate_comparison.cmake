@@ -81,3 +81,11 @@ target_link_libraries(register_fix_check PRIVATE mg_core)
 mg_apply_flags(register_fix_check)
 add_test(NAME core.findings.stage_register_fix COMMAND mg_core_tests register_fix_check)
 set_tests_properties(core.findings.stage_register_fix PROPERTIES PASS_REGULAR_EXPRESSION "register_fix_check: OK" TIMEOUT 300)
+# MG-3314: edit impact review - exact per-track counts by note field and controller event (a velocity swap is two
+# velocity changes), changes outside a declared target, lock changes, new unison/octave doublings; the oracle refuses a
+# summary-only reviewer, a missed non-target change and a missed doubling.
+mg_test_program(mg_core_tests edit_impact_check core_standalone/edit_impact_check.cpp)
+target_link_libraries(edit_impact_check PRIVATE mg_core)
+mg_apply_flags(edit_impact_check)
+add_test(NAME core.edit_impact COMMAND mg_core_tests edit_impact_check)
+set_tests_properties(core.edit_impact PROPERTIES PASS_REGULAR_EXPRESSION "edit_impact_check: OK" TIMEOUT 300)
