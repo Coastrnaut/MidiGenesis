@@ -24,8 +24,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Reconfigure, build mg_qt_tests and the studio hosts, run `^(test_smf_located|core\.musicxml_import_foreign|cli\.score_check|governance\.interface_index)$` and the cli smf and catalog tests
-- [ ] T010 Regenerate tests/resources/generated/reference/interfaces/interface-index.json (MODE=write, MODE=check 0 defects)
+- [X] T009 Reconfigure, build mg_qt_tests and the studio hosts, run `^(test_smf_located|core\.musicxml_import_foreign|cli\.score_check|governance\.interface_index)$` and the cli smf and catalog tests
+- [X] T010 Regenerate tests/resources/generated/reference/interfaces/interface-index.json (MODE=write, MODE=check 0 defects)
 
 ## Dependencies
 
