@@ -15,6 +15,22 @@ song (what playback and MIDI export use) must equal the target version's."
 **Builds on**: MG-379 (persistent undo, pass), MG-327 (one version per gesture), MG-342 and its "separate undo steps"
 amendment (the autosave stores several pending gestures in one store transaction). Rule 8: MG-379 is not reopened.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: recommended documented defaults under the owner's standing instruction (decisions 311 and
+323). No owner blocker.
+
+- Q: Is this a test addition or a behaviour change? → A: A test addition first (both ACs are tagged as residual test
+  gaps); if a test exposes a real defect in the undo or autosave path, the fix belongs to this feature; a defect
+  elsewhere gets a new id.
+- Q: What does "restart" mean in the test? → A: Every service, bridge and autosave object is destroyed and the same store
+  is reopened, as the MG-379 check does; no process kill (MG-356 covers that).
+- Q: Which export defines the playable identity? → A: The product's MIDI export used by the studio's Export (the
+  production MIDI writer), plus a field list read from the decoded song: tempo map, meter, track instruments and
+  channels, note list.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - After a restart, each undo takes back exactly one of my gestures (Priority: P1)
