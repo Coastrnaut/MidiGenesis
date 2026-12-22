@@ -10,6 +10,31 @@ recovered after a restart apart from a retry's answer. AC-3: request, response, 
 after reopen (residual of CX013-0139). AC-4: the dispatch crash test also exercises the presentation order of that
 history (residual of R-IDEA-6136); optional raw-transcript encryption is out of scope.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How does the journal know an answer crossed a restart? → A: The attempt went through the journal's own recovery
+  (MG-339/340 `recover()` marked it uncertain with an `attempt.uncertain` event). Its late answer is recorded through a
+  new explicit recovered-receipt route that accepts only such an uncertain attempt, moves it to completed and the task
+  from uncertain to waiting for review (system reconcile move of MG-357), and stores the route `recovered`. No open
+  marker is added.
+- Q: Where may a recovered answer come from? → A: Only from response bytes the caller already holds locally (a stored
+  raw response or a replay-cache entry written before the crash); the journal never fetches, resends or contacts a
+  provider, and recovery itself still records nothing but the uncertain mark.
+- Q: Is the journal limit part of the stored allowance? → A: No; it is passed per intent (MG-340), so the allowance
+  query takes it as an optional argument. Without it the journal bound is absent and only the role and session
+  remainders count.
+- Q: Which dimension does the headline reason name when several bind? → A: The reason is reported per dimension
+  (requests, input tokens, output tokens, cost); the headline names the first clamped dimension in that order, and the
+  sentence lists every clamped one.
+- Q: What does the edit fact show for a candidate that was not applied? → A: `pending` (proposal pending), `applied`
+  with the decision and resulting version, `rejected` with the decision, or `not_applied` with the proposal status
+  (stale or superseded); `none` when there is no candidate.
+
 ## Background
 
 MG-340 makes every request to a provider durable before it is sent: an intent (task, attempt id, billable flag, request
@@ -72,8 +97,9 @@ history labels each answer `recovered`, `retry` or `first`.
 
 **Acceptance Scenarios**:
 
-1. **Given** an attempt dispatched before a restart whose receipt is committed after the reopen, **When** the history
-   is read, **Then** its answer is labelled `recovered` with the restart it crossed.
+1. **Given** an attempt dispatched before a restart, marked uncertain by recovery, whose locally held answer is then
+   recorded through the recovered-receipt route, **When** the history is read, **Then** its answer is labelled
+   `recovered` and the attempt's charge follows the MG-485/340 rule for its final state.
 2. **Given** a retry attempt (linked to its predecessor), **When** its answer arrives, **Then** it is labelled `retry`
    with its number in the chain and the attempt it retries, even when the predecessor's answer was also recovered.
 3. **Given** a recovered retry (a retry whose own receipt crossed a restart), **When** the history is read, **Then** it
@@ -126,7 +152,9 @@ as tie-break), each retry directly after the attempt it retries in its chain, wi
 
 - A task with no attempts: empty history, not an error.
 - A chain longer than the MG-372 hard maximum or a cyclic chain: the history refuses with `ws.retry.chain`, as MG-372.
-- An answer received with no restart recorded between dispatch and receipt: `first` (or `retry`), never `recovered`.
+- An answer received through the ordinary route (no recovery in between): `first` (or `retry`), never `recovered`.
+- The recovered route for an attempt that is not uncertain, already has a candidate, or was abandoned by the person:
+  refused with `ws.journal.state`; nothing is written.
 - Records written before this feature (no origin field): the history derives `retry` from the retry link and `first`
   otherwise and marks the origin `not_recorded`; it never claims `recovered` for them (old route).
 - Unknown cost in a remainder: the allowance is shown as an upper bound, the reason still named.
@@ -145,9 +173,12 @@ as tie-break), each retry directly after the attempt it retries in its chain, wi
   numbers of every bound in its error message and its stored refusal event; nothing is reserved or sent.
 - **FR-003**: The role budget read-out (the cost and token view's role rows and the CLI budget view) MUST show the
   effective allowance and, when clamped, one plain sentence naming the binding bound.
-- **FR-004**: Recording a receipt MUST record the answer's origin: `first`, `retry` (with chain number and predecessor),
-  and a `recovered` mark when the attempt was dispatched before the workspace's latest recorded open and received after
-  it; the mark is stored with the receipt in the same transaction.
+- **FR-004**: Recording a receipt MUST record the answer's route in the same transaction: `dispatched` for the MG-339
+  route and `recovered` for a new explicit recovered-receipt route that accepts only an attempt marked uncertain by
+  recovery (refused otherwise with `ws.journal.state`), moves it to completed and its task through the system reconcile
+  move. The answer's origin is `first` or `retry` (chain number and predecessor, from the retry link) plus the
+  `recovered` mark when the route is `recovered`. The recovered route never fetches or sends; its bytes come from the
+  caller.
 - **FR-005**: A read-only per-task request history MUST list every attempt with its origin labels, its outcome (MG-341
   name), its charge, a mock flag, and four separate facts: request (digest, billable, dispatched time), response state,
   candidate (id or none) and edit (decision and resulting version, or none / pending).
@@ -159,7 +190,8 @@ as tie-break), each retry directly after the attempt it retries in its chain, wi
 - **FR-009**: Stored fields added by this feature MUST be optional; records without them MUST read as in MG-340 with
   origin `not_recorded` (never `recovered`), and the existing MG-340/341 tests MUST pass unchanged.
 - **FR-010**: New fields and outputs MUST hold ids, codes, digests and numbers only - no prompts, responses,
-  credentials, account e-mail or paths. Tests make zero outbound connections and use planted workspaces and the local
+  credentials, account e-mail or paths. The edit fact is `none`, `pending`, `applied` (decision, version), `rejected`
+  (decision) or `not_applied` (stale or superseded). Tests make zero outbound connections and use planted workspaces and the local
   stand-in sender only.
 - **FR-011**: The studio CLI MUST offer read-only `requests history` (per task) and `budget allowance` (per session and
   role) commands; both send and change nothing.
@@ -193,6 +225,6 @@ as tie-break), each retry directly after the attempt it retries in its chain, wi
 
 - "Take history" is the per-task list of request attempts and their answers; the studio window display is a GUI split
   for the studio window slot. This feature delivers the core read, the stored origin and a CLI read-out.
-- "Restart" means a workspace open recorded after the attempt's dispatch mark; the journal's recovery runs on open.
+- "Restart" means the attempt went through the journal's recovery on reopen (it was marked uncertain).
 - Optional raw-transcript encryption is owned by the DPAPI transcript features and is out of scope.
 - Remainders use the MG-485 charge rule, so the allowance can never disagree with admission.
