@@ -319,6 +319,24 @@ void TestComposerAccessibilityExt::refusalAnnounced() {
     bool kept = false;  // nothing changed
     for (const auto& n : w.document()->comp().tracks[2].notes) kept = kept || (n.id == s.e5 && n.duration == 1);
     QVERIFY(kept);
+    // The next step for each lock kind (review 2026-12-22): a locked track, a locked note and a region lock, through the
+    // product's announcement text, with the selected note named.
+    struct Kind {
+        const char *code, *message, *step;
+    };
+    const Kind kinds[] = {
+        {"pianoroll.track_locked", "track Bass is locked", "Unlock the track in Track controls, or choose another track with Alt+Down."},
+        {"pianoroll.note_locked", "the note is locked", "Unlock it first, or choose another note with Ctrl+Right."},
+        {"pianoroll.region_locked", "the edit would change locked material: region:rl1 (reason: Chorus is final); nothing was changed",
+         "Remove the region lock in the Region locks panel, or choose a note outside it with Ctrl+Right."},
+        {"pianoroll.apply_failed", "change alters locked material: region:rl1 (reason: Chorus is final)",
+         "Remove the region lock in the Region locks panel, or choose a note outside it with Ctrl+Right."},
+    };
+    for (const Kind& k : kinds) {
+        const QString a = rollRefusalAnnouncement(QString::fromLatin1(k.code), QString::fromLatin1(k.message), QStringLiteral("C4 (60)"));
+        qInfo().noquote() << k.code << "->" << a;
+        QVERIFY2(a.contains(QStringLiteral("Selected: C4 (60).")) && a.endsWith(QString::fromLatin1(k.step)), qPrintable(a));
+    }
 }
 
 void TestComposerAccessibilityExt::refusalAnnouncedPlanted() {
@@ -426,9 +444,45 @@ void TestComposerAccessibilityExt::approvalAndNarrowTabs() {
         if (auto* host = qobject_cast<WorkspacePanelHost*>(hub->view(QStringLiteral("approvals")))) (void)host->ensurePanel();
         auto* inbox = w.findChild<ApprovalInboxPanel*>();
         QVERIFY2(inbox, "the approval inbox was not created with a workspace open");
+        // End to end by keyboard (review 2026-12-22): a waiting plan in the window's own song workspace, decided
+        // elsewhere first; on a 320 px inbox the person selects it with the arrow keys and presses Alt+A; the studio's
+        // own wiring announces the refusal and focus stays in the inbox.
+        auto* services = w.findChild<ComposerServicesProvider*>();
+        QVERIFY(services && services->services());
+        ComposerServices& s = *services->services();
+        ws::IdGenerator ids;
+        w.document()->setComposition(mgtest::modeSong(), QStringLiteral("modes"));
+        QString err;
+        QVERIFY2(w.document()->flushAutosave(&err), qPrintable(err));
+        orch::GuidedMode guided(s.song, s.sessions, ids, mgtest::StepClock{});
+        QVERIFY(mgtest::createModeSession(s.sessions, ws::SessionMode::Guided, "main").ok());
+        inbox->refresh();
+        settle();
+        QVERIFY2(inbox->itemCount() >= 1, qPrintable(inbox->statusText()));
+        ApprovalInboxPanel elsewhere(s.song, s.sessions);
+        QVERIFY(elsewhere.selectRow(0) && elsewhere.approveSelected());
+        QVERIFY(w.studioShell()->switchTo(shell::Workspace::Analyze, shell::CommandSource::Script));
+        QVERIFY(hub->showView(QStringLiteral("approvals")));
+        inbox->setFixedWidth(320);
+        settle();
+        auto* list = inbox->findChild<QTreeWidget*>(QStringLiteral("approvalInboxList"));
+        QVERIFY(list && list->isVisible());
+        list->setFocus(Qt::TabFocusReason);
+        settle();
+        QTest::keyClick(list, Qt::Key_Home);
+        QTest::keyClick(list, Qt::Key_Down);
+        QTest::keyClick(list, Qt::Key_Up);
+        settle();
+        QVERIFY2(list->currentItem() != nullptr, "no inbox row selected by keyboard");
         const std::size_t from = w.alertCenter()->history().size();
-        emit inbox->refused(QStringLiteral("Not approved: probe. Choose Refresh to read the inbox again, then decide the items that still wait."));
-        QCOMPARE(alertsSince(w.alertCenter(), from, AlertKind::Approval).size(), qsizetype(1));
+        QTest::keyClick(list, Qt::Key_A, Qt::AltModifier);
+        settle();
+        const QStringList announced = alertsSince(w.alertCenter(), from, AlertKind::Approval);
+        qInfo().noquote() << "studio window, 320 px inbox, Alt+A:" << announced.join(" | ") << "| status:" << inbox->statusText();
+        QCOMPARE(announced.size(), qsizetype(1));
+        QVERIFY(announced.front().startsWith(QStringLiteral("Not approved: ")));
+        QVERIFY(announced.front().contains(QStringLiteral("Choose Refresh to read the inbox again")));
+        QCOMPARE(QApplication::focusWidget(), static_cast<QWidget*>(list));
     }
     // Part 2: a refused approval, with focus kept in the inbox.
     InboxRig rig;
