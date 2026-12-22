@@ -25,7 +25,7 @@
 
 ## Phase 4: User Story 2 - melody fit apart from voicing fit (P1)
 
-- [ ] T006 [P] [US2] Write ac02 in tests/core_standalone/mg2303_harmony_report_check.cpp: planted Lead with chord-tone time 0.40 and Pad 1.00 through `adherenceInstrument` JSON -> groups.melody 0.4, groups.voicing 1.0, per-track rows unchanged; no Lead -> melody null "no melody track"; no chord map -> both null "no chord map" (PF-2).
+- [ ] T006 [P] [US2] Write ac02 in tests/core_standalone/mg2303_harmony_report_check.cpp: planted Lead with chord-tone time 0.40 and Pad 1.00 through `adherenceInstrumentJson(nullptr, plan, score)` (src/analysis/adherence/adherence_instrument.cpp:367) -> groups.melody 0.4, groups.voicing 1.0, per-track rows unchanged; no Lead -> melody null "no melody track"; no chord map -> both null "no chord map" (PF-2).
 - [ ] T007 [US2] Add `chord_fit.groups` in src/analysis/adherence/adherence_instrument.cpp after the per-track loop (near line 519): melody = Lead, voicing = Chords, Pad, Piano, Strings, Guitar; share = sum(chordToneTime x coveredTicks) / sum(coveredTicks) using `spanChordFitByTrack` covered ticks; 6 decimals; leave every existing field byte-identical.
 - [ ] T008 [US2] Add `groups` to the `chord_fit` description in the schema text of src/cli/studio/studio_adherence.cpp (line ~135) and to the MCP schema string in src/mcp/tools/evaluation_tools.cpp (line ~944) as an optional property.
 
