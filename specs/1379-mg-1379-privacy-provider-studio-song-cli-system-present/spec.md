@@ -106,7 +106,7 @@ on planted projects and reads the error results.
 - **FR-004**: The prose `detail` and `fallback.reason` MUST stay as they are; the code is added, never replaces them.
 - **FR-005**: The same codes MUST appear with and without `--dry-run`.
 - **FR-006**: The change MUST NOT alter when a request is refused, sent, reserved, retried or switched: a refusal still
-  sends nothing and reserves nothing, there is no automatic resend and no switch to another provider or to offline.
+  sends nothing and reserves nothing, there is no automatic resend and no switch to another provider, another key or offline.
 - **FR-007**: The command's description of its `prerequisites` field MUST name `reason_code`.
 - **FR-008**: No reason code or detail MUST contain prompt text, a key, a credential or a file path.
 - **FR-009**: Tests MUST use the mock provider and planted projects only; zero outbound connections.

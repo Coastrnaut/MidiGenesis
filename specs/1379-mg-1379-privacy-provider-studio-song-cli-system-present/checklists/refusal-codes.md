@@ -11,47 +11,47 @@ unchanged, dry and non-dry parity, no send/reserve/resend/switch, privacy, plant
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is the source of every reason code stated (copied from the dispatch refusal, never chosen by the song flow)? [Completeness, Spec §FR-001, Clarifications]
-- [ ] CHK002 - Are all places that gain a code listed (refused item, fallback block) and all that do not (ok, not_checked, successful results)? [Completeness, Spec §FR-001..FR-003]
-- [ ] CHK003 - Are the existing codes per cause listed so a test can expect them? [Completeness, Spec §Assumptions, data-model.md]
+- [x] CHK001 - Is the source of every reason code stated (copied from the dispatch refusal, never chosen by the song flow)? [Completeness, Spec §FR-001, Clarifications] — met: FR-001 last sentence; Clarifications Q3
+- [x] CHK002 - Are all places that gain a code listed (refused item, fallback block) and all that do not (ok, not_checked, successful results)? [Completeness, Spec §FR-001..FR-003] — met: FR-001 (refused item), FR-002 (ok, not_checked), FR-003 (error result only; successful and provider-failure results unchanged)
+- [x] CHK003 - Are the existing codes per cause listed so a test can expect them? [Completeness, Spec §Assumptions, data-model.md] — met: Assumptions bullet 2; data-model.md codes table
 
 ## Requirement Clarity
 
-- [ ] CHK004 - Is "reason code" defined as a fixed dotted identifier distinct from the prose detail? [Clarity, Spec §Terms]
-- [ ] CHK005 - Is "refusal" bounded to consent and budget refusals of the plan request? [Clarity, Spec §Terms, Reading]
-- [ ] CHK006 - Is the budget-exhausted scenario planted with a concrete, offline condition? [Clarity, Spec Story 1.3]
+- [x] CHK004 - Is "reason code" defined as a fixed dotted identifier distinct from the prose detail? [Clarity, Spec §Terms] — met: Terms 'Reason code'
+- [x] CHK005 - Is "refusal" bounded to consent and budget refusals of the plan request? [Clarity, Spec §Terms, Reading] — met: Terms 'Refusal' and Reading paragraph
+- [x] CHK006 - Is the budget-exhausted scenario planted with a concrete, offline condition? [Clarity, Spec Story 1.3] — met: Story 1.3 (output-token limit below the request's output limit); research R4
 
 ## Requirement Consistency
 
-- [ ] CHK007 - Do the item code, the fallback code and the envelope's error code have one stated agreement rule? [Consistency, Spec §FR-001, FR-003]
-- [ ] CHK008 - Is FR-002 (no code on not_checked) consistent with Story 1.1 and the Clarifications? [Consistency]
-- [ ] CHK009 - Is "prose unchanged" (FR-004) consistent with the contract example and data model? [Consistency, contracts/song-launch-refusal.md]
+- [x] CHK007 - Do the item code, the fallback code and the envelope's error code have one stated agreement rule? [Consistency, Spec §FR-001, FR-003] — met: FR-001 and FR-003 both equal the envelope's error.code; contract invariants
+- [x] CHK008 - Is FR-002 (no code on not_checked) consistent with Story 1.1 and the Clarifications? [Consistency] — met: Story 1.1 says budget not_checked with no code; Clarifications Q1
+- [x] CHK009 - Is "prose unchanged" (FR-004) consistent with the contract example and data model? [Consistency, contracts/song-launch-refusal.md] — met: FR-004; contract example keeps the MG-2870 detail text; data-model 'unchanged byte for byte'
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 - Is the planted prose-only defect tied to a measurable rejection? [Measurability, Spec §SC-002, Story 1.6]
-- [ ] CHK011 - Is distinctness of codes for different causes measurable (no session versus exhausted)? [Measurability, Spec §SC-001]
+- [x] CHK010 - Is the planted prose-only defect tied to a measurable rejection? [Measurability, Spec §SC-002, Story 1.6] — met: SC-002 (1 of 1 rejected); Story 1.6; Clarifications Q5
+- [x] CHK011 - Is distinctness of codes for different causes measurable (no session versus exhausted)? [Measurability, Spec §SC-001] — met: SC-001 pairwise distinct where causes differ
 
 ## Scenario Coverage
 
-- [ ] CHK012 - Are both the dry run and the real start covered with the same codes? [Coverage, Spec §FR-005, Story 1.5]
-- [ ] CHK013 - Is the admitted (would_send) case covered as unchanged? [Coverage, Spec Story 1.4]
+- [x] CHK012 - Are both the dry run and the real start covered with the same codes? [Coverage, Spec §FR-005, Story 1.5] — met: FR-005; Story 1.5
+- [x] CHK013 - Is the admitted (would_send) case covered as unchanged? [Coverage, Spec Story 1.4] — met: Story 1.4; Clarifications Q2
 
 ## Edge Case Coverage
 
-- [ ] CHK014 - Are store errors, late budget refusals (reserve, dispatch mark), offline flows, earlier refusals and refused plans addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK014 - Are store errors, late budget refusals (reserve, dispatch mark), offline flows, earlier refusals and refused plans addressed? [Edge Case, Spec §Edge Cases] — met: Edge Cases bullets 1-5
 
 ## Non-Functional Requirements (safety and privacy)
 
-- [ ] CHK015 - Is it stated that the change does not alter refusal, sending, reservation, resend or switching (provider, key or offline)? [Safety, Spec §FR-006]
-- [ ] CHK016 - Is it stated that 0 requests and 0 reservations happen in every refusal run? [Safety, Spec §SC-003, Story 1.7]
-- [ ] CHK017 - Is it stated that no code or detail carries prompt text, a key, a credential or a path? [Privacy, Spec §FR-008]
-- [ ] CHK018 - Are tests limited to the mock provider with live runs operator-run? [Offline, Spec §FR-009, Assumptions]
+- [x] CHK015 - Is it stated that the change does not alter refusal, sending, reservation, resend or switching (provider, key or offline)? [Safety, Spec §FR-006] — met after fix: FR-006 now names provider, key or offline switching
+- [x] CHK016 - Is it stated that 0 requests and 0 reservations happen in every refusal run? [Safety, Spec §SC-003, Story 1.7] — met: SC-003; Story 1.7
+- [x] CHK017 - Is it stated that no code or detail carries prompt text, a key, a credential or a path? [Privacy, Spec §FR-008] — met: FR-008
+- [x] CHK018 - Are tests limited to the mock provider with live runs operator-run? [Offline, Spec §FR-009, Assumptions] — met: FR-009; Assumptions bullet 4
 
 ## Dependencies & Assumptions
 
-- [ ] CHK019 - Is the out-of-scope set (other studio dry runs, status command, GUI) stated with where it goes? [Scope, Spec §Assumptions, Clarifications, plan Splits]
-- [ ] CHK020 - Is the dependency on the generated command catalog and who regenerates it stated? [Dependency, Spec §Assumptions, FR-007]
+- [x] CHK019 - Is the out-of-scope set (other studio dry runs, status command, GUI) stated with where it goes? [Scope, Spec §Assumptions, Clarifications, plan Splits] — met: Assumptions bullet 3 (other dry runs), Clarifications Q4 (status), plan Splits (GUI)
+- [x] CHK020 - Is the dependency on the generated command catalog and who regenerates it stated? [Dependency, Spec §Assumptions, FR-007] — met: FR-007; Assumptions last bullet
 
 ## Notes
 
