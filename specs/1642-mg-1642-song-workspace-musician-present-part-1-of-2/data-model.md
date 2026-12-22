@@ -1,0 +1,14 @@
+# Data model: MG-1642
+
+- `struct MergeLink { std::uint64_t sequence; BranchId targetBranch; bool operator==(const MergeLink&) const = default; }`;
+  `HistoryEntry::mergedVia` : `std::vector<MergeLink>`, ascending sequence, empty for versions never merged.
+- `enum class SongOrigin { Original, Restored }`; `struct SongLabel { SongOrigin origin; std::string backupId; UtcTime
+  backupCreatedAt; bool fromRestoredCopy = false; std::string text; }` (`text` "Original" or "Restored copy of backup
+  <id>, made <time>").
+- `struct HistoryComparison { std::vector<RevisionId> shared, onlyFirst, onlySecond; }` (each ascending sequence).
+  Errors: `ws.compare.unrelated` (different workspace ids).
+- `std::vector<RevisionId> RevisionGraph::mergeBases(const RevisionId& a, const RevisionId& b) const` (ascending
+  sequence; empty when unrelated or a node is absent).
+- `struct BaseChanges { RevisionId base; VersionDiff current; VersionDiff incoming; }`; `struct MergeBaseReport {
+  std::vector<BaseChanges> bases; }`; `Result<MergeBaseReport> mergeBaseReport(WorkspaceService&, std::string_view
+  currentRef, std::string_view incomingRef)`. Errors: `ws.merge.unrelated`, the `resolveVersionRef` errors.
