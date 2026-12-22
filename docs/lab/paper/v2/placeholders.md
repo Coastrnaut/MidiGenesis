@@ -495,4 +495,4 @@ Tokens: 486.
 | `{{release.rerun_count}}` | R6-090 release-manifest.json | results re-run on the evidence build | R6-090 |
 | `{{release.reused_count}}` | R6-090 release-manifest.json | results reused on the reuse key | R6-090 |
 | `{{reproduce.first_difference}}` | R6-243 reproduce-report.json | first differing number | R6-243 |
-| `{{reproduce.outcome}}` | R6-243 reproduce-report.json | reproduced | differs | wrong_build | R6-243 |
+| `{{reproduce.outcome}}` | R6-243 reproduce-report.json | reproduced \| differs \| wrong_build | R6-243 |
