@@ -7,7 +7,7 @@ contracts/import-journal.md, quickstart.md)
 
 ## Phase 1: Setup
 
-- [ ] T001 Read tests/workspace_qt/test_ws_cli.cpp importProjectAndJournal and src/cli_ws/ws_cli.cpp cmdImport (:1027-1040) and record in a tasks.md note: the journal is written with mg::RecoveryJournal, and which code an unreadable journal gives (readFail in src/workspace/legacy_import.cpp)
+- [ ] T001 Read tests/workspace_qt/test_ws_cli.cpp importProjectAndJournal and src/cli_ws/ws_cli.cpp cmdImport (:1027-1040) and record in a tasks.md note: the journal is written with mg::RecoveryJournal, which code an unreadable journal gives (readFail in src/workspace/legacy_import.cpp), and which code a 0-byte journal gives (readText then RecoveryJournal::recoverLatest); if it is not `ws.import.journal`, T003 (c) expects the refusal and the spec edge case is corrected before T002
 
 ## Phase 2: User Story 1 - The project is imported and the report names the empty journal (P1)
 
@@ -25,7 +25,7 @@ contracts/import-journal.md, quickstart.md)
 ## Phase 4: Polish
 
 - [ ] T005 [P] docs/cli/README.md, the `--journal` paragraph (about line 4138): add that a journal with no complete snapshot beside a SOURCE gives a warning and only the SOURCE is imported, while a journal alone is refused (exit 5); name specs/4054-mg-4054-import-continues-without-journal/contracts/import-journal.md
-- [ ] T006 Build mg_qt_tests' test_ws_cli and midigenesis_ws through the build token (targets only); run `^(backlog\.mg_4054\.|test_ws_cli$)` and the touched-area tests (the workspace command-line tests registered in tests/workspace_cli.cmake) through the test token with QT_QPA_PLATFORM=offscreen; plant the product fault once (the new branch in cmdImport switched off), see the new test fail, restore, rebuild, rerun; run governance.r6_test_honesty and add an honesty entry if it asks; record outcomes in tasks.md notes
+- [ ] T006 Build mg_qt_tests' test_ws_cli and midigenesis_ws through the build token (targets only); run `^(backlog\.mg_4054\.|test_ws_cli$)` and the touched-area tests (the workspace command-line tests registered in tests/workspace_cli.cmake) through the test token with QT_QPA_PLATFORM=offscreen (the `test_ws_cli` run includes importProjectAndJournal, the MG-333 case of SC-003); plant the product fault once (the new branch in cmdImport switched off), see the new test fail, restore, rebuild, rerun; run governance.r6_test_honesty and add an honesty entry if it asks; record outcomes in tasks.md notes
 
 ## Dependencies
 
