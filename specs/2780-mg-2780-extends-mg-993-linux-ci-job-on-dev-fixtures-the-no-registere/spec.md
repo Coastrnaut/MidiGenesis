@@ -21,6 +21,14 @@ now (MAC-CI-003: the AGL link line of Qt 6.8.3's FindWrapOpenGL.cmake is deleted
 refuses a configured `-framework AGL`), and moving the CI Qt pin to a release without AGL goes to the backlog. That move
 is AC-2 and AC-4.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When does a job count as "running cmake or ctest"? → A: When a non-comment line of the job's text contains the word `cmake` or `ctest` followed by a space or the line end (so `cmake --build`, `ctest -j` count; names such as `cmake_minimum_required` or `MidiGenesisCompilerCache.cmake` do not).
+- Q: Which files are workflow files for the name rule? → A: Every `*.yml` and `*.yaml` file directly under `.github/workflows/`; the name must equal the file name without its extension.
+- Q: What is the MG-993 passed state planted for AC-3? → A: macOS work folded into another workflow: a job on a `macos-` runner added to the planted `linux-ci.yml`.
+
 ## Scope
 
 - **In scope**: AC-1 and AC-3, two checks of the workflow files.
@@ -108,7 +116,7 @@ or if two workflows share a name.
 
 - **Workflow file**: `.github/workflows/<stem>.yml`, with a top-level `name:` and a `jobs:` map.
 - **Job**: a two-space-indented key under `jobs:` with a `runs-on:` label and its step text.
-- **Control job**: a job whose steps run neither `cmake` nor `ctest`.
+- **Control job**: a job whose non-comment lines contain neither the word `cmake` nor `ctest` (Clarifications).
 
 ## Success Criteria *(mandatory)*
 
