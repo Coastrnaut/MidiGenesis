@@ -10,6 +10,27 @@
 and 323 (group R7-G062, evaluation). AC-1: compare a motif under the baseline model and the project model @ the evaluate
 (analyze) output.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How is the motif's first interval scored, given order 1 needs a previous interval? → A: By the model's unigram
+  interval distribution (the same fallback `sampleMarkov` uses when a context is unknown), with the same add-one
+  smoothing; it counts as "seen" when the unigram has the interval.
+- Q: Which notes form "the song's melody line"? → A: The MG-617 melody source analyze already reports (`melodySource`),
+  or the `--melody-track` track when given; notes in time order, the highest pitch when notes start together.
+- Q: Which notes are "the motif's own notes" left out of the project model? → A: Every note carrying that motif id, in
+  every occurrence; the remaining notes are split into runs at each left-out note, so no interval spans a gap.
+- Q: Can `--markov-compare` be combined with `--all`? → A: Yes; the block is added in both cases and nothing else
+  changes.
+- Q: Where is the test? → A: `backlog.r8_015.ac01`, a core test tests/core_standalone/mg2288_markov_compare_check.cpp
+  for the comparison function (planted motifs), plus a CLI run of `analyze --markov-compare` on a planted MGL fixture
+  checked by PASS_REGULAR_EXPRESSION on `closer_to` in the same id's second command is not possible, so the CLI run is
+  `cli.analyze_markov_compare` and is a targeted test, not the AC id.
+
 ## Background
 
 MG-037 trains interval-transition tables of order 1..4 from approved sequences and samples from them; the two catalogue
