@@ -83,9 +83,12 @@ Steps (each a function returning nonzero with a `CHECK failed` line on the first
    `midigenesis_ws export`, `midigenesis_ws validate`, `midigenesis_ws history` and `library resolve`, plus the restore
    step (`Restore Backup as New Workspace` or `midigenesis_ws restore`).
 
-**Planted faults (SC-004)**, run during implement and reverted: a write into the damaged folder before step 6, an
-altered backup that is accepted (skip the byte flip), a resolve without the r2 root, and a guide text missing one
-command. Each must make the run fail.
+**Planted faults (SC-004)**, one per step, run during implement through a `--plant NAME` argument of the program and
+never by CTest: `write-damaged` (a file is added to the damaged folder before step 6), `partial-rescue` (a stray
+`rescue.mgproj` that does not load is left behind), `accept-altered` (the byte flip is skipped, so the "altered" backup
+is accepted), `drop-version` (one backed-up version id is added to the expected list that the restore cannot have),
+`resolve-without-copy` (resolve without the r2 root) and `guide-drift` (one command is removed from the section text).
+Each must make the run fail.
 
 ## Complexity Tracking
 
