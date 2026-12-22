@@ -23,6 +23,20 @@ The other ledger items are proposed as a split and stay open. They are not part 
 - **AC-6** (scheduled backups with safe rotation and a Backup Status view) belongs to backup scheduling (MG-348 and its
   addition MG-2458).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: How is the planted changed suggestion made, given that a restore never writes the backup or the original? → A: As a
+  twin workspace built the same way with the same fixed ids and times, except that one suggestion's stored content
+  differs. Its versions, heads and counts equal the original's, and its restore is compared with the original.
+- Q: How is the planted changed note made for the track digest? → A: The same way: a twin workspace whose last version on
+  main differs from the original in one note's velocity only. Counts of versions, tracks and notes stay equal, and the
+  digest must name that track.
+- Q: Which acknowledged edits does the busy and exact-head check use? → A: Three edits on main and one on the alternative.
+  A backup is made after each acknowledgement, and each backup must hold that moment's durable heads and every version
+  acknowledged so far.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A restored workspace holds the same suggestions (Priority: P1)
@@ -42,8 +56,8 @@ were the original one.
    person's approval, **When** it is backed up and the backup is restored as a new workspace, **Then** for every version
    its stored content identity equals the original's, and for every suggestion its base version, task, proposal, proposal
    status, stored content bytes and content identity equal the original's, compared one by one.
-2. **Given** a planted restored copy in which one suggestion's stored content was changed while versions, heads and
-   counts stay the same, **When** the same comparison runs, **Then** it names that suggestion as different.
+2. **Given** a planted twin workspace, built the same way with the same fixed ids, whose one suggestion's stored content
+   differs while versions, heads and counts stay the same, **When** its restore is compared with the original, **Then** it names that suggestion as different.
 
 ---
 
@@ -65,8 +79,8 @@ changed note pass.
 2. **Given** that backup restored as a new workspace, **When** the restored workspace is opened, **Then** its main head
    version and content identity, every branch head, every named version (name, version, content identity) and the track
    digest of every head (each track's identity, name and notes) equal the original's.
-3. **Given** a planted restored workspace in which one note of one track differs while the number of versions, tracks
-   and notes is unchanged, **When** the track digest is compared, **Then** the difference is found and names that track.
+3. **Given** a planted twin workspace whose last main version differs in one note's velocity only, so the number of
+   versions, tracks and notes is unchanged, **When** the track digest is compared, **Then** the difference is found and names that track.
 
 ---
 
@@ -85,7 +99,7 @@ person was told was saved.
 
 1. **Given** an edit transaction open on the live workspace, **When** a backup is requested, **Then** it is refused with
    the typed busy error, and no backup folder and no staging folder exist afterwards.
-2. **Given** a sequence of edits, each acknowledged (the save returned success), **When** a backup is made after each
+2. **Given** three acknowledged edits on main and one on the alternative (each save returned success), **When** a backup is made after each
    acknowledgement, **Then** the backup's main head equals the live durable head at that moment and the backup contains
    every acknowledged version.
 3. **Given** a published backup whose database file has one changed byte, **When** it is verified and then restored,
