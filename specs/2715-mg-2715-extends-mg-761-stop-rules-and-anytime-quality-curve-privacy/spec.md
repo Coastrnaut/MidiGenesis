@@ -19,6 +19,21 @@ remaining budget is left unspent instead of trying fresh starting songs. This fe
 cap of three rounds, and an opt-in "fresh samples" phase that spends the remaining evaluation budget on new offline
 starting songs and keeps the best song of the whole run, never simply the last.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: Is the fixed-point rule on by default? → A: No. It is enabled by the run's stop rules (`fixed_point: true`); the
+  MG-761 default policy and the existing mock scripts are unchanged (FR-007, SC-004). The recommended experiment setting
+  is fixed point on, revision cap 3, fresh samples on.
+- Q: How are fresh-sample seeds chosen? → A: Deterministically: sample k (1-based) uses the run seed plus k, so a rerun
+  with the same options gives the same samples.
+- Q: When the best song is not the last one evaluated, what is staged on the draft? → A: Repair iterations stage as
+  before; at the end, if the best song is not the draft head, it is staged once more as the final revision with a
+  `select` step naming why (best objective); main is never touched.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The loop stops at a fixed point (Priority: P1)
@@ -85,15 +100,15 @@ anytime record and the run summary name the same rule and iteration; a planted m
 
 ### Functional Requirements
 
-- **FR-001**: A new stop rule `fixed_point` MUST fire when an iteration's repaired song has a revision already evaluated
+- **FR-001**: A new opt-in stop rule `fixed_point` (enabled by the run's stop rules, off by default) MUST fire when an iteration's repaired song has a revision already evaluated
   in the run; it is checked after `budget_evaluations` and before `patience`.
 - **FR-002**: An optional `revision_cap` (1..64; recommended 3) MUST stop the repair phase with rule `revision_cap`; when
   unset the existing `max_iterations` default (8) holds unchanged.
 - **FR-003**: An optional fresh-samples phase (off by default; requires an evaluation budget) MUST, after the repair
-  phase stops with `fixed_point`, `revision_cap` or `patience`, realise offline songs from deterministic new seeds until
+  phase stops with `fixed_point`, `revision_cap` or `patience`, realise offline songs from deterministic new seeds (run seed + k for sample k) until
   the budget is spent or a song satisfies every hard constraint.
 - **FR-004**: The kept song MUST be the best by the MG-761 lexicographic objective over every evaluated song of the run
-  (ties: earliest); only it is staged as the run's final revision.
+  (ties: earliest); when it is not the draft head at the end, it is staged once more as the final revision with a `select` step; main is never touched.
 - **FR-005**: Every fresh sample MUST have an anytime record (`phase: fresh`, seed, objective); repair records carry
   `phase: repair`.
 - **FR-006**: The run outcome MUST name the repair stop rule, and when the fresh phase ran, its end rule; the summary, the
