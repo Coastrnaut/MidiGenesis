@@ -558,3 +558,741 @@ C09-082	I	studies crash recovery bugs in deployed systems
 C09-083	X	title read: another subject, does not bear on the reason
 C09-084	R	branch practice or design exploration, no isolation test
 C09-085	R	branch practice or design exploration, no isolation test
+C10-001	X	title read: another subject, does not bear on the reason
+C10-002	R	privacy tools, risks or attitudes in general
+C10-003	I	shows a common permitted service used to carry data out
+C10-004	X	title read: another subject, does not bear on the reason
+C10-005	R	agent security or exfiltration, not an allowlist of destinations
+C10-006	X	title read: another subject, does not bear on the reason
+C10-007	X	title read: another subject, does not bear on the reason
+C10-008	X	title read: another subject, does not bear on the reason
+C10-009	X	title read: another subject, does not bear on the reason
+C10-010	X	title read: another subject, does not bear on the reason
+C10-011	R	deletion, consent or retention outside AI transcripts
+C10-012	X	title read: another subject, does not bear on the reason
+C10-013	R	deletion, consent or retention outside AI transcripts
+C10-014	X	title read: another subject, does not bear on the reason
+C10-015	X	title read: another subject, does not bear on the reason
+C10-016	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-017	R	privacy tools, risks or attitudes in general
+C10-018	R	privacy tools, risks or attitudes in general
+C10-019	X	title read: another subject, does not bear on the reason
+C10-020	X	title read: another subject, does not bear on the reason
+C10-021	R	deletion, consent or retention outside AI transcripts
+C10-022	X	title read: another subject, does not bear on the reason
+C10-023	X	title read: another subject, does not bear on the reason
+C10-024	X	title read: another subject, does not bear on the reason
+C10-025	X	title read: another subject, does not bear on the reason
+C10-026	X	title read: another subject, does not bear on the reason
+C10-027	X	title read: another subject, does not bear on the reason
+C10-028	X	title read: another subject, does not bear on the reason
+C10-029	X	title read: another subject, does not bear on the reason
+C10-030	X	title read: another subject, does not bear on the reason
+C10-031	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-032	X	title read: another subject, does not bear on the reason
+C10-033	X	title read: another subject, does not bear on the reason
+C10-034	X	title read: another subject, does not bear on the reason
+C10-035	X	title read: another subject, does not bear on the reason
+C10-036	X	title read: another subject, does not bear on the reason
+C10-037	X	title read: another subject, does not bear on the reason
+C10-038	R	deletion, consent or retention outside AI transcripts
+C10-039	X	title read: another subject, does not bear on the reason
+C10-040	X	title read: another subject, does not bear on the reason
+C10-041	R	privacy tools, risks or attitudes in general
+C10-042	R	deletion, consent or retention outside AI transcripts
+C10-043	X	title read: another subject, does not bear on the reason
+C10-044	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-045	X	title read: another subject, does not bear on the reason
+C10-046	R	client-side privacy, but no observed disclosure of an offline mode
+C10-047	R	privacy tools, risks or attitudes in general
+C10-048	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-049	X	title read: another subject, does not bear on the reason
+C10-050	X	title read: another subject, does not bear on the reason
+C10-051	R	agent security or exfiltration, not an allowlist of destinations
+C10-052	R	agent security or exfiltration, not an allowlist of destinations
+C10-053	R	agent security or exfiltration, not an allowlist of destinations
+C10-054	R	agent security or exfiltration, not an allowlist of destinations
+C10-055	X	title read: another subject, does not bear on the reason
+C10-056	X	title read: another subject, does not bear on the reason
+C10-057	R	client-side privacy, but no observed disclosure of an offline mode
+C10-058	R	privacy tools, risks or attitudes in general
+C10-059	X	title read: another subject, does not bear on the reason
+C10-060	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-061	R	deletion, consent or retention outside AI transcripts
+C10-062	R	deletion, consent or retention outside AI transcripts
+C10-063	R	deletion, consent or retention outside AI transcripts
+C10-064	R	agent security or exfiltration, not an allowlist of destinations
+C10-065	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-066	I	tests whether prompt-side sanitization keeps private input from leaking
+C10-067	X	title read: another subject, does not bear on the reason
+C10-068	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-069	X	title read: another subject, does not bear on the reason
+C10-070	X	title read: another subject, does not bear on the reason
+C10-071	X	title read: another subject, does not bear on the reason
+C10-072	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-073	R	agent security or exfiltration, not an allowlist of destinations
+C10-074	X	title read: another subject, does not bear on the reason
+C10-075	X	title read: another subject, does not bear on the reason
+C10-076	X	title read: another subject, does not bear on the reason
+C10-077	X	title read: another subject, does not bear on the reason
+C10-078	R	deletion, consent or retention outside AI transcripts
+C10-079	X	title read: another subject, does not bear on the reason
+C10-080	X	title read: another subject, does not bear on the reason
+C10-081	R	agent security or exfiltration, not an allowlist of destinations
+C10-082	X	title read: another subject, does not bear on the reason
+C10-083	R	privacy tools, risks or attitudes in general
+C10-084	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-085	R	deletion, consent or retention outside AI transcripts
+C10-086	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-087	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-088	R	agent security or exfiltration, not an allowlist of destinations
+C10-089	R	client-side privacy, but no observed disclosure of an offline mode
+C10-090	X	title read: another subject, does not bear on the reason
+C10-091	X	title read: another subject, does not bear on the reason
+C10-092	R	deletion, consent or retention outside AI transcripts
+C10-093	X	title read: another subject, does not bear on the reason
+C10-094	X	title read: another subject, does not bear on the reason
+C10-095	X	title read: another subject, does not bear on the reason
+C10-096	X	title read: another subject, does not bear on the reason
+C10-097	R	privacy tools, risks or attitudes in general
+C10-098	R	privacy tools, risks or attitudes in general
+C10-099	X	title read: another subject, does not bear on the reason
+C10-100	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-101	R	privacy tools, risks or attitudes in general
+C10-102	X	title read: another subject, does not bear on the reason
+C10-103	R	agent security or exfiltration, not an allowlist of destinations
+C10-104	X	title read: another subject, does not bear on the reason
+C10-105	X	title read: another subject, does not bear on the reason
+C10-106	R	privacy tools, risks or attitudes in general
+C10-107	X	title read: another subject, does not bear on the reason
+C10-108	X	title read: another subject, does not bear on the reason
+C10-109	X	title read: another subject, does not bear on the reason
+C10-110	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-111	X	title read: another subject, does not bear on the reason
+C10-112	X	title read: another subject, does not bear on the reason
+C10-113	X	title read: another subject, does not bear on the reason
+C10-114	I	measures how often users enter sensitive data in AI agents
+C10-115	R	client-side privacy, but no observed disclosure of an offline mode
+C10-116	X	title read: another subject, does not bear on the reason
+C10-117	X	title read: another subject, does not bear on the reason
+C10-118	X	title read: another subject, does not bear on the reason
+C10-119	X	title read: another subject, does not bear on the reason
+C10-120	X	title read: another subject, does not bear on the reason
+C10-121	X	title read: another subject, does not bear on the reason
+C10-122	R	client-side privacy, but no observed disclosure of an offline mode
+C10-123	X	title read: another subject, does not bear on the reason
+C10-124	X	title read: another subject, does not bear on the reason
+C10-125	R	deletion, consent or retention outside AI transcripts
+C10-126	X	title read: another subject, does not bear on the reason
+C10-127	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-128	X	title read: another subject, does not bear on the reason
+C10-129	X	title read: another subject, does not bear on the reason
+C10-130	X	title read: another subject, does not bear on the reason
+C10-131	X	title read: another subject, does not bear on the reason
+C10-132	R	agent security or exfiltration, not an allowlist of destinations
+C10-133	R	privacy tools, risks or attitudes in general
+C10-134	X	title read: another subject, does not bear on the reason
+C10-135	R	privacy tools, risks or attitudes in general
+C10-136	I	compares what apps declare with what they collect
+C10-137	R	privacy tools, risks or attitudes in general
+C10-138	X	title read: another subject, does not bear on the reason
+C10-139	X	title read: another subject, does not bear on the reason
+C10-140	R	deletion, consent or retention outside AI transcripts
+C10-141	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-142	I	measures how an opt-out control is used
+C10-143	X	title read: another subject, does not bear on the reason
+C10-144	X	title read: another subject, does not bear on the reason
+C10-145	R	privacy tools, risks or attitudes in general
+C10-146	R	privacy tools, risks or attitudes in general
+C10-147	X	title read: another subject, does not bear on the reason
+C10-148	X	title read: another subject, does not bear on the reason
+C10-149	R	deletion, consent or retention outside AI transcripts
+C10-150	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-151	X	title read: another subject, does not bear on the reason
+C10-152	R	client-side privacy, but no observed disclosure of an offline mode
+C10-153	X	title read: another subject, does not bear on the reason
+C10-154	X	title read: another subject, does not bear on the reason
+C10-155	R	deletion, consent or retention outside AI transcripts
+C10-156	R	privacy tools, risks or attitudes in general
+C10-157	R	anonymization or minimization in another setting, no bound on a remote payload tested
+C10-158	R	agent security or exfiltration, not an allowlist of destinations
+C10-159	X	title read: another subject, does not bear on the reason
+C10-160	X	title read: another subject, does not bear on the reason
+C10-161	I	measures exposure of tool servers meant for local or controlled use
+C10-162	X	title read: another subject, does not bear on the reason
+C10-163	I	measures re-identification from anonymized text
+C10-164	R	agent security or exfiltration, not an allowlist of destinations
+C10-165	X	title read: another subject, does not bear on the reason
+C10-166	R	privacy tools, risks or attitudes in general
+C10-167	X	title read: another subject, does not bear on the reason
+C10-168	X	title read: another subject, does not bear on the reason
+C10-169	X	title read: another subject, does not bear on the reason
+C10-170	R	deletion, consent or retention outside AI transcripts
+C10-171	X	title read: another subject, does not bear on the reason
+C10-172	R	deletion, consent or retention outside AI transcripts
+C10-173	R	deletion, consent or retention outside AI transcripts
+C10-174	X	title read: another subject, does not bear on the reason
+C11-001	R	API change or constrained decoding, no capability check tested
+C11-002	X	title read: another subject, does not bear on the reason
+C11-003	X	title read: another subject, does not bear on the reason
+C11-004	R	API change or constrained decoding, no capability check tested
+C11-005	R	model comparison or abstraction layer in another field
+C11-006	X	title read: another subject, does not bear on the reason
+C11-007	X	title read: another subject, does not bear on the reason
+C11-008	R	evaluation set-up, not a shared contract across local and remote models
+C11-009	R	inference cost or latency method, not per-call records compared
+C11-010	X	title read: another subject, does not bear on the reason
+C11-011	R	API change or constrained decoding, no capability check tested
+C11-012	X	title read: another subject, does not bear on the reason
+C11-013	R	evaluation set-up, not a shared contract across local and remote models
+C11-014	R	API change or constrained decoding, no capability check tested
+C11-015	X	title read: another subject, does not bear on the reason
+C11-016	X	title read: another subject, does not bear on the reason
+C11-017	R	model comparison or abstraction layer in another field
+C11-018	X	title read: another subject, does not bear on the reason
+C11-019	R	API change or constrained decoding, no capability check tested
+C11-020	R	API change or constrained decoding, no capability check tested
+C11-021	X	title read: another subject, does not bear on the reason
+C11-022	R	failure tracing or retries, not transport against content
+C11-023	I	measures how much one prompt form changes each model's result
+C11-024	X	title read: another subject, does not bear on the reason
+C11-025	X	title read: another subject, does not bear on the reason
+C11-026	I	measures latency and energy of models on local hardware
+C11-027	X	title read: another subject, does not bear on the reason
+C11-028	I	studies cloud API failures and their classes
+C11-029	R	API change or constrained decoding, no capability check tested
+C11-030	R	model comparison or abstraction layer in another field
+C11-031	X	title read: another subject, does not bear on the reason
+C11-032	I	measures how much one prompt form changes each model's result
+C11-033	X	title read: another subject, does not bear on the reason
+C11-034	X	title read: another subject, does not bear on the reason
+C11-035	R	evaluation set-up, not a shared contract across local and remote models
+C11-036	X	title read: another subject, does not bear on the reason
+C11-037	X	title read: another subject, does not bear on the reason
+C11-038	R	failure tracing or retries, not transport against content
+C11-039	X	title read: another subject, does not bear on the reason
+C11-040	X	title read: another subject, does not bear on the reason
+C11-041	R	model comparison or abstraction layer in another field
+C11-042	R	failure tracing or retries, not transport against content
+C11-043	X	title read: another subject, does not bear on the reason
+C11-044	R	inference cost or latency method, not per-call records compared
+C11-045	X	title read: another subject, does not bear on the reason
+C11-046	X	title read: another subject, does not bear on the reason
+C11-047	X	title read: another subject, does not bear on the reason
+C11-048	R	evaluation set-up, not a shared contract across local and remote models
+C11-049	X	title read: another subject, does not bear on the reason
+C11-050	R	inference cost or latency method, not per-call records compared
+C11-051	X	title read: another subject, does not bear on the reason
+C11-052	X	title read: another subject, does not bear on the reason
+C11-053	X	title read: another subject, does not bear on the reason
+C11-054	X	title read: another subject, does not bear on the reason
+C11-055	R	API change or constrained decoding, no capability check tested
+C11-056	I	builds and tests a failure taxonomy for LLM systems
+C11-057	X	title read: another subject, does not bear on the reason
+C11-058	I	measures how quantized local weights change results
+C11-059	X	title read: another subject, does not bear on the reason
+C11-060	X	title read: another subject, does not bear on the reason
+C11-061	X	title read: another subject, does not bear on the reason
+C11-062	X	title read: another subject, does not bear on the reason
+C11-063	X	title read: another subject, does not bear on the reason
+C11-064	X	title read: another subject, does not bear on the reason
+C11-065	R	evaluation set-up, not a shared contract across local and remote models
+C11-066	X	title read: another subject, does not bear on the reason
+C11-067	R	API change or constrained decoding, no capability check tested
+C11-068	X	title read: another subject, does not bear on the reason
+C11-069	X	title read: another subject, does not bear on the reason
+C11-070	R	model comparison or abstraction layer in another field
+C11-071	R	inference cost or latency method, not per-call records compared
+C11-072	X	title read: another subject, does not bear on the reason
+C11-073	X	title read: another subject, does not bear on the reason
+C11-074	R	evaluation set-up, not a shared contract across local and remote models
+C11-075	I	documents what a common evaluation harness does and does not control
+C11-076	X	title read: another subject, does not bear on the reason
+C11-077	X	title read: another subject, does not bear on the reason
+C11-078	R	API change or constrained decoding, no capability check tested
+C11-079	R	failure tracing or retries, not transport against content
+C11-080	C	the record has no title
+C11-081	X	title read: another subject, does not bear on the reason
+C11-082	R	evaluation set-up, not a shared contract across local and remote models
+C11-083	X	title read: another subject, does not bear on the reason
+C11-084	I	separates retries and discarded output from useful work and cost
+C11-085	X	title read: another subject, does not bear on the reason
+C11-086	R	API change or constrained decoding, no capability check tested
+C11-087	X	title read: another subject, does not bear on the reason
+C11-088	X	title read: another subject, does not bear on the reason
+C11-089	X	title read: another subject, does not bear on the reason
+C11-090	X	title read: another subject, does not bear on the reason
+C11-091	R	inference cost or latency method, not per-call records compared
+C11-092	X	title read: another subject, does not bear on the reason
+C12-001	X	title read: another subject, does not bear on the reason
+C12-002	R	token-saving or budget method or survey, no pre-dispatch reservation tested
+C12-003	X	title read: another subject, does not bear on the reason
+C12-004	I	measures false or premature reports of completed work
+C12-005	R	token-saving or budget method or survey, no pre-dispatch reservation tested
+C12-006	X	title read: another subject, does not bear on the reason
+C12-007	R	token-saving or budget method or survey, no pre-dispatch reservation tested
+C12-008	X	title read: another subject, does not bear on the reason
+C12-009	R	token-saving or budget method or survey, no pre-dispatch reservation tested
+C12-010	R	retry, log or idempotency design in another setting
+C12-011	R	confidence or trajectory study, not stop reasons
+C12-012	R	retry, log or idempotency design in another setting
+C12-013	R	token-saving or budget method or survey, no pre-dispatch reservation tested
+C12-014	X	title read: another subject, does not bear on the reason
+C12-015	X	title read: another subject, does not bear on the reason
+C12-016	X	title read: another subject, does not bear on the reason
+C12-017	R	token-saving or budget method or survey, no pre-dispatch reservation tested
+C12-018	X	title read: another subject, does not bear on the reason
+C12-019	X	title read: another subject, does not bear on the reason
+C12-020	X	title read: another subject, does not bear on the reason
+C12-021	R	token-saving or budget method or survey, no pre-dispatch reservation tested
+C12-022	X	title read: another subject, does not bear on the reason
+C12-023	I	describes and measures exactly-once delivery
+C12-024	R	retry, log or idempotency design in another setting
+C12-025	X	title read: another subject, does not bear on the reason
+C12-026	R	retry, log or idempotency design in another setting
+C12-027	R	allocation method, no fixed per-consumer limit against starvation
+C12-028	R	confidence or trajectory study, not stop reasons
+C12-029	R	confidence or trajectory study, not stop reasons
+C12-030	X	title read: another subject, does not bear on the reason
+C12-031	R	token-saving or budget method or survey, no pre-dispatch reservation tested
+C12-032	R	allocation method, no fixed per-consumer limit against starvation
+C12-033	I	measures false or premature reports of completed work
+C12-034	X	title read: another subject, does not bear on the reason
+C12-035	X	title read: another subject, does not bear on the reason
+C12-036	I	measures false or premature reports of completed work
+C12-037	R	allocation method, no fixed per-consumer limit against starvation
+C12-038	I	measures what a fixed token budget does to accuracy
+C12-039	I	compares admission approaches for performance isolation
+C12-040	R	allocation method, no fixed per-consumer limit against starvation
+C12-041	X	title read: another subject, does not bear on the reason
+C12-042	R	allocation method, no fixed per-consumer limit against starvation
+C12-043	X	title read: another subject, does not bear on the reason
+C12-044	X	title read: another subject, does not bear on the reason
+C12-045	R	token-saving or budget method or survey, no pre-dispatch reservation tested
+C12-046	X	title read: another subject, does not bear on the reason
+C12-047	X	title read: another subject, does not bear on the reason
+C12-048	X	title read: another subject, does not bear on the reason
+C12-049	X	title read: another subject, does not bear on the reason
+C12-050	R	retry, log or idempotency design in another setting
+C12-051	X	title read: another subject, does not bear on the reason
+C12-052	X	title read: another subject, does not bear on the reason
+C12-053	R	retry, log or idempotency design in another setting
+C12-054	R	retry, log or idempotency design in another setting
+C12-055	X	title read: another subject, does not bear on the reason
+C12-056	X	title read: another subject, does not bear on the reason
+C12-057	R	retry, log or idempotency design in another setting
+C12-058	R	allocation method, no fixed per-consumer limit against starvation
+C12-059	X	title read: another subject, does not bear on the reason
+C12-060	I	systematic review of retry and recovery patterns
+C12-061	R	confidence or trajectory study, not stop reasons
+C12-062	R	confidence or trajectory study, not stop reasons
+C12-063	X	title read: another subject, does not bear on the reason
+C12-064	X	title read: another subject, does not bear on the reason
+C12-065	X	title read: another subject, does not bear on the reason
+C12-066	R	allocation method, no fixed per-consumer limit against starvation
+C12-067	R	token-saving or budget method or survey, no pre-dispatch reservation tested
+C12-068	X	title read: another subject, does not bear on the reason
+C12-069	X	title read: another subject, does not bear on the reason
+C13-001	X	title read: another subject, does not bear on the reason
+C13-002	X	title read: another subject, does not bear on the reason
+C13-003	X	title read: another subject, does not bear on the reason
+C13-004	X	title read: another subject, does not bear on the reason
+C13-005	X	title read: another subject, does not bear on the reason
+C13-006	X	title read: another subject, does not bear on the reason
+C13-007	X	title read: another subject, does not bear on the reason
+C13-008	X	title read: another subject, does not bear on the reason
+C13-009	X	title read: another subject, does not bear on the reason
+C13-010	I	proposes and tests a symbolic-music metric against known changes
+C13-011	R	corpus, metric or model study beside representation or genre effects
+C13-012	X	title read: another subject, does not bear on the reason
+C13-013	X	title read: another subject, does not bear on the reason
+C13-014	X	title read: another subject, does not bear on the reason
+C13-015	R	uncertainty, missing data or stability in another field
+C13-016	X	title read: another subject, does not bear on the reason
+C13-017	X	title read: another subject, does not bear on the reason
+C13-018	X	title read: another subject, does not bear on the reason
+C13-019	X	title read: another subject, does not bear on the reason
+C13-020	X	title read: another subject, does not bear on the reason
+C13-021	X	title read: another subject, does not bear on the reason
+C13-022	R	uncertainty, missing data or stability in another field
+C13-023	X	title read: another subject, does not bear on the reason
+C13-024	X	title read: another subject, does not bear on the reason
+C13-025	X	title read: another subject, does not bear on the reason
+C13-026	R	corpus, metric or model study beside representation or genre effects
+C13-027	X	title read: another subject, does not bear on the reason
+C13-028	X	title read: another subject, does not bear on the reason
+C13-029	R	uncertainty, missing data or stability in another field
+C13-030	X	title read: another subject, does not bear on the reason
+C13-031	R	uncertainty, missing data or stability in another field
+C13-032	R	uncertainty, missing data or stability in another field
+C13-033	X	title read: another subject, does not bear on the reason
+C13-034	R	corpus, metric or model study beside representation or genre effects
+C13-035	I	studies sample-size error of a distribution metric
+C13-036	R	metric validity in text or audio, not symbolic music
+C13-037	R	uncertainty, missing data or stability in another field
+C13-038	X	title read: another subject, does not bear on the reason
+C13-039	X	title read: another subject, does not bear on the reason
+C13-040	X	title read: another subject, does not bear on the reason
+C13-041	X	title read: another subject, does not bear on the reason
+C13-042	X	title read: another subject, does not bear on the reason
+C13-043	R	uncertainty, missing data or stability in another field
+C13-044	X	title read: another subject, does not bear on the reason
+C13-045	X	title read: another subject, does not bear on the reason
+C13-046	R	uncertainty, missing data or stability in another field
+C13-047	X	title read: another subject, does not bear on the reason
+C13-048	X	title read: another subject, does not bear on the reason
+C13-049	X	title read: another subject, does not bear on the reason
+C13-050	X	title read: another subject, does not bear on the reason
+C13-051	X	title read: another subject, does not bear on the reason
+C13-052	R	reward or selection method without a music or proxy-failure test in the title
+C13-053	X	title read: another subject, does not bear on the reason
+C13-054	X	title read: another subject, does not bear on the reason
+C13-055	I	measures overoptimization of a learned reward
+C13-056	X	title read: another subject, does not bear on the reason
+C13-057	X	title read: another subject, does not bear on the reason
+C13-058	X	title read: another subject, does not bear on the reason
+C13-059	X	title read: another subject, does not bear on the reason
+C13-060	X	title read: another subject, does not bear on the reason
+C13-061	X	title read: another subject, does not bear on the reason
+C13-062	X	title read: another subject, does not bear on the reason
+C13-063	R	reward or selection method without a music or proxy-failure test in the title
+C13-064	X	title read: another subject, does not bear on the reason
+C13-065	X	title read: another subject, does not bear on the reason
+C13-066	R	uncertainty, missing data or stability in another field
+C13-067	X	title read: another subject, does not bear on the reason
+C13-068	X	title read: another subject, does not bear on the reason
+C13-069	R	uncertainty, missing data or stability in another field
+C13-070	X	title read: another subject, does not bear on the reason
+C13-071	X	title read: another subject, does not bear on the reason
+C13-072	X	title read: another subject, does not bear on the reason
+C13-073	X	title read: another subject, does not bear on the reason
+C13-074	X	title read: another subject, does not bear on the reason
+C13-075	X	title read: another subject, does not bear on the reason
+C13-076	X	title read: another subject, does not bear on the reason
+C13-077	X	title read: another subject, does not bear on the reason
+C13-078	I	tunes a symbolic music model with an aesthetic reward and reports the effect
+C13-079	R	corpus, metric or model study beside representation or genre effects
+C13-080	X	title read: another subject, does not bear on the reason
+C13-081	X	title read: another subject, does not bear on the reason
+C13-082	X	title read: another subject, does not bear on the reason
+C13-083	R	corpus, metric or model study beside representation or genre effects
+C13-084	X	title read: another subject, does not bear on the reason
+C13-085	X	title read: another subject, does not bear on the reason
+C13-086	X	title read: another subject, does not bear on the reason
+C13-087	R	reward or selection method without a music or proxy-failure test in the title
+C13-088	X	title read: another subject, does not bear on the reason
+C13-089	X	title read: another subject, does not bear on the reason
+C13-090	X	title read: another subject, does not bear on the reason
+C13-091	R	corpus, metric or model study beside representation or genre effects
+C13-092	R	metric validity in text or audio, not symbolic music
+C13-093	R	corpus, metric or model study beside representation or genre effects
+C13-094	X	title read: another subject, does not bear on the reason
+C13-095	X	title read: another subject, does not bear on the reason
+C13-096	X	title read: another subject, does not bear on the reason
+C13-097	X	title read: another subject, does not bear on the reason
+C13-098	R	metric validity in text or audio, not symbolic music
+C13-099	X	title read: another subject, does not bear on the reason
+C13-100	R	metric validity in text or audio, not symbolic music
+C13-101	X	title read: another subject, does not bear on the reason
+C13-102	R	corpus, metric or model study beside representation or genre effects
+C13-103	X	title read: another subject, does not bear on the reason
+C13-104	I	measures overoptimization of a learned reward
+C13-105	R	reward or selection method without a music or proxy-failure test in the title
+C13-106	X	title read: another subject, does not bear on the reason
+C13-107	X	title read: another subject, does not bear on the reason
+C13-108	X	title read: another subject, does not bear on the reason
+C13-109	R	uncertainty, missing data or stability in another field
+C13-110	X	title read: another subject, does not bear on the reason
+C13-111	R	uncertainty, missing data or stability in another field
+C13-112	R	metric validity in text or audio, not symbolic music
+C13-113	X	title read: another subject, does not bear on the reason
+C13-114	X	title read: another subject, does not bear on the reason
+C13-115	X	title read: another subject, does not bear on the reason
+C13-116	R	uncertainty, missing data or stability in another field
+C13-117	X	title read: another subject, does not bear on the reason
+C13-118	X	title read: another subject, does not bear on the reason
+C13-119	X	title read: another subject, does not bear on the reason
+C13-120	R	corpus, metric or model study beside representation or genre effects
+C13-121	X	title read: another subject, does not bear on the reason
+C13-122	I	shows shortcuts used by a learned music evaluator
+C13-123	R	uncertainty, missing data or stability in another field
+C13-124	X	title read: another subject, does not bear on the reason
+C13-125	R	corpus, metric or model study beside representation or genre effects
+C13-126	X	title read: another subject, does not bear on the reason
+C13-127	X	title read: another subject, does not bear on the reason
+C13-128	R	metric validity in text or audio, not symbolic music
+C13-129	X	title read: another subject, does not bear on the reason
+C13-130	X	title read: another subject, does not bear on the reason
+C13-131	X	title read: another subject, does not bear on the reason
+C13-132	X	title read: another subject, does not bear on the reason
+C13-133	X	title read: another subject, does not bear on the reason
+C13-134	X	title read: another subject, does not bear on the reason
+C13-135	X	title read: another subject, does not bear on the reason
+C13-136	X	title read: another subject, does not bear on the reason
+C13-137	R	metric validity in text or audio, not symbolic music
+C13-138	X	title read: another subject, does not bear on the reason
+C13-139	X	title read: another subject, does not bear on the reason
+C13-140	X	title read: another subject, does not bear on the reason
+C13-141	X	title read: another subject, does not bear on the reason
+C13-142	X	title read: another subject, does not bear on the reason
+C13-143	X	title read: another subject, does not bear on the reason
+C13-144	X	title read: another subject, does not bear on the reason
+C13-145	X	title read: another subject, does not bear on the reason
+C13-146	X	title read: another subject, does not bear on the reason
+C13-147	X	title read: another subject, does not bear on the reason
+C13-148	X	title read: another subject, does not bear on the reason
+C13-149	X	title read: another subject, does not bear on the reason
+C13-150	X	title read: another subject, does not bear on the reason
+C13-151	X	title read: another subject, does not bear on the reason
+C13-152	R	uncertainty, missing data or stability in another field
+C13-153	X	title read: another subject, does not bear on the reason
+C13-154	X	title read: another subject, does not bear on the reason
+C13-155	X	title read: another subject, does not bear on the reason
+C13-156	X	title read: another subject, does not bear on the reason
+C13-157	I	tests whether melodic expectation depends on style
+C13-158	X	title read: another subject, does not bear on the reason
+C13-159	R	uncertainty, missing data or stability in another field
+C13-160	X	title read: another subject, does not bear on the reason
+C13-161	I	compares objective metrics with human preference for music systems
+C13-162	X	title read: another subject, does not bear on the reason
+C13-163	R	metric validity in text or audio, not symbolic music
+C13-164	R	uncertainty, missing data or stability in another field
+C13-165	X	title read: another subject, does not bear on the reason
+C13-166	R	metric validity in text or audio, not symbolic music
+C13-167	R	reward or selection method without a music or proxy-failure test in the title
+C13-168	X	title read: another subject, does not bear on the reason
+C13-169	X	title read: another subject, does not bear on the reason
+C13-170	X	title read: another subject, does not bear on the reason
+C14-001	X	title read: another subject, does not bear on the reason
+C14-002	X	title read: another subject, does not bear on the reason
+C14-003	R	quality-diversity or deduplication method or survey
+C14-004	X	title read: another subject, does not bear on the reason
+C14-005	X	title read: another subject, does not bear on the reason
+C14-006	I	measures how the handling of missing data changes conclusions
+C14-007	R	multi-objective work, no test of whether the objectives conflict
+C14-008	R	noise, dominance variants or imputation in another field
+C14-009	X	title read: another subject, does not bear on the reason
+C14-010	R	noise, dominance variants or imputation in another field
+C14-011	R	noise, dominance variants or imputation in another field
+C14-012	R	front or scalarization method, no comparison of retained alternatives in the title
+C14-013	X	title read: another subject, does not bear on the reason
+C14-014	X	title read: another subject, does not bear on the reason
+C14-015	X	title read: another subject, does not bear on the reason
+C14-016	X	title read: another subject, does not bear on the reason
+C14-017	X	title read: another subject, does not bear on the reason
+C14-018	X	title read: another subject, does not bear on the reason
+C14-019	X	title read: another subject, does not bear on the reason
+C14-020	X	title read: another subject, does not bear on the reason
+C14-021	R	quality-diversity or deduplication method or survey
+C14-022	R	front or scalarization method, no comparison of retained alternatives in the title
+C14-023	X	title read: another subject, does not bear on the reason
+C14-024	X	title read: another subject, does not bear on the reason
+C14-025	X	title read: another subject, does not bear on the reason
+C14-026	X	title read: another subject, does not bear on the reason
+C14-027	R	quality-diversity or deduplication method or survey
+C14-028	X	title read: another subject, does not bear on the reason
+C14-029	X	title read: another subject, does not bear on the reason
+C14-030	R	front or scalarization method, no comparison of retained alternatives in the title
+C14-031	R	quality-diversity or deduplication method or survey
+C14-032	R	quality-diversity or deduplication method or survey
+C14-033	R	multi-objective work, no test of whether the objectives conflict
+C14-034	X	title read: another subject, does not bear on the reason
+C14-035	R	multi-objective work, no test of whether the objectives conflict
+C14-036	X	title read: another subject, does not bear on the reason
+C14-037	R	quality-diversity or deduplication method or survey
+C14-038	X	title read: another subject, does not bear on the reason
+C14-039	R	quality-diversity or deduplication method or survey
+C14-040	R	quality-diversity or deduplication method or survey
+C14-041	X	title read: another subject, does not bear on the reason
+C14-042	X	title read: another subject, does not bear on the reason
+C14-043	R	noise, dominance variants or imputation in another field
+C14-044	X	title read: another subject, does not bear on the reason
+C14-045	X	title read: another subject, does not bear on the reason
+C14-046	X	title read: another subject, does not bear on the reason
+C14-047	X	title read: another subject, does not bear on the reason
+C14-048	R	front or scalarization method, no comparison of retained alternatives in the title
+C14-049	R	quality-diversity or deduplication method or survey
+C14-050	X	title read: another subject, does not bear on the reason
+C14-051	R	multi-objective work, no test of whether the objectives conflict
+C14-052	X	title read: another subject, does not bear on the reason
+C14-053	X	title read: another subject, does not bear on the reason
+C14-054	X	title read: another subject, does not bear on the reason
+C14-055	X	title read: another subject, does not bear on the reason
+C14-056	X	title read: another subject, does not bear on the reason
+C14-057	X	title read: another subject, does not bear on the reason
+C14-058	X	title read: another subject, does not bear on the reason
+C14-059	R	front or scalarization method, no comparison of retained alternatives in the title
+C14-060	R	multi-objective work, no test of whether the objectives conflict
+C14-061	R	quality-diversity or deduplication method or survey
+C14-062	X	title read: another subject, does not bear on the reason
+C14-063	X	title read: another subject, does not bear on the reason
+C14-064	X	title read: another subject, does not bear on the reason
+C14-065	X	title read: another subject, does not bear on the reason
+C14-066	X	title read: another subject, does not bear on the reason
+C14-067	X	title read: another subject, does not bear on the reason
+C14-068	R	quality-diversity or deduplication method or survey
+C14-069	X	title read: another subject, does not bear on the reason
+C14-070	X	title read: another subject, does not bear on the reason
+C14-071	X	title read: another subject, does not bear on the reason
+C14-072	X	title read: another subject, does not bear on the reason
+C14-073	X	title read: another subject, does not bear on the reason
+C14-074	X	title read: another subject, does not bear on the reason
+C14-075	R	quality-diversity or deduplication method or survey
+C14-076	R	noise, dominance variants or imputation in another field
+C14-077	X	title read: another subject, does not bear on the reason
+C14-078	X	title read: another subject, does not bear on the reason
+C14-079	X	title read: another subject, does not bear on the reason
+C14-080	X	title read: another subject, does not bear on the reason
+C14-081	X	title read: another subject, does not bear on the reason
+C14-082	X	title read: another subject, does not bear on the reason
+C14-083	R	front or scalarization method, no comparison of retained alternatives in the title
+C14-084	X	title read: another subject, does not bear on the reason
+C14-085	R	front or scalarization method, no comparison of retained alternatives in the title
+C14-086	R	multi-objective work, no test of whether the objectives conflict
+C14-087	X	title read: another subject, does not bear on the reason
+C14-088	R	quality-diversity or deduplication method or survey
+C14-089	X	title read: another subject, does not bear on the reason
+C14-090	I	measures how nondominated sets behave with many objectives
+C14-091	X	title read: another subject, does not bear on the reason
+C14-092	R	noise, dominance variants or imputation in another field
+C14-093	R	quality-diversity or deduplication method or survey
+C14-094	R	front or scalarization method, no comparison of retained alternatives in the title
+C14-095	R	front or scalarization method, no comparison of retained alternatives in the title
+C14-096	R	noise, dominance variants or imputation in another field
+C14-097	R	noise, dominance variants or imputation in another field
+C14-098	R	quality-diversity or deduplication method or survey
+C14-099	R	front or scalarization method, no comparison of retained alternatives in the title
+C14-100	R	front or scalarization method, no comparison of retained alternatives in the title
+C14-101	X	title read: another subject, does not bear on the reason
+C14-102	X	title read: another subject, does not bear on the reason
+C14-103	X	title read: another subject, does not bear on the reason
+C14-104	X	title read: another subject, does not bear on the reason
+C14-105	R	noise, dominance variants or imputation in another field
+C14-106	X	title read: another subject, does not bear on the reason
+C14-107	X	title read: another subject, does not bear on the reason
+C14-108	X	title read: another subject, does not bear on the reason
+C14-109	R	front or scalarization method, no comparison of retained alternatives in the title
+C14-110	X	title read: another subject, does not bear on the reason
+C14-111	X	title read: another subject, does not bear on the reason
+C14-112	R	noise, dominance variants or imputation in another field
+C14-113	R	noise, dominance variants or imputation in another field
+C14-114	X	title read: another subject, does not bear on the reason
+C14-115	X	title read: another subject, does not bear on the reason
+C14-116	R	noise, dominance variants or imputation in another field
+C14-117	R	quality-diversity or deduplication method or survey
+C14-118	R	front or scalarization method, no comparison of retained alternatives in the title
+C14-119	I	measures how nondominated sets behave with many objectives
+C14-120	X	title read: another subject, does not bear on the reason
+C14-121	R	front or scalarization method, no comparison of retained alternatives in the title
+C14-122	R	multi-objective work, no test of whether the objectives conflict
+C14-123	R	quality-diversity or deduplication method or survey
+C14-124	R	front or scalarization method, no comparison of retained alternatives in the title
+C14-125	R	noise, dominance variants or imputation in another field
+C14-126	X	title read: another subject, does not bear on the reason
+C14-127	X	title read: another subject, does not bear on the reason
+C14-128	X	title read: another subject, does not bear on the reason
+C14-129	R	multi-objective work, no test of whether the objectives conflict
+C14-130	I	measures trade-off fronts of generative models
+C14-131	X	title read: another subject, does not bear on the reason
+C14-132	X	title read: another subject, does not bear on the reason
+C14-133	I	measures which objectives are redundant or in conflict
+C14-134	R	multi-objective work, no test of whether the objectives conflict
+C14-135	R	quality-diversity or deduplication method or survey
+C14-136	X	title read: another subject, does not bear on the reason
+C14-137	R	front or scalarization method, no comparison of retained alternatives in the title
+C15-001	X	title read: another subject, does not bear on the reason
+C15-002	X	title read: another subject, does not bear on the reason
+C15-003	X	title read: another subject, does not bear on the reason
+C15-004	X	title read: another subject, does not bear on the reason
+C15-005	X	title read: another subject, does not bear on the reason
+C15-006	X	title read: another subject, does not bear on the reason
+C15-007	X	title read: another subject, does not bear on the reason
+C15-008	X	title read: another subject, does not bear on the reason
+C15-009	X	title read: another subject, does not bear on the reason
+C15-010	X	title read: another subject, does not bear on the reason
+C15-011	X	title read: another subject, does not bear on the reason
+C15-012	X	title read: another subject, does not bear on the reason
+C15-013	X	title read: another subject, does not bear on the reason
+C15-014	X	title read: another subject, does not bear on the reason
+C15-015	X	title read: another subject, does not bear on the reason
+C15-016	X	title read: another subject, does not bear on the reason
+C15-017	R	structure in generation or analysis, no repetition measure in the title
+C15-018	X	title read: another subject, does not bear on the reason
+C15-019	X	title read: another subject, does not bear on the reason
+C15-020	X	title read: another subject, does not bear on the reason
+C15-021	R	structure in generation or analysis, no repetition measure in the title
+C15-022	X	title read: another subject, does not bear on the reason
+C15-023	X	title read: another subject, does not bear on the reason
+C15-024	X	title read: another subject, does not bear on the reason
+C15-025	C	title does not say which domain the pitch range is from
+C15-026	X	title read: another subject, does not bear on the reason
+C15-027	X	title read: another subject, does not bear on the reason
+C15-028	X	title read: another subject, does not bear on the reason
+C15-029	X	title read: another subject, does not bear on the reason
+C15-030	X	title read: another subject, does not bear on the reason
+C15-031	X	title read: another subject, does not bear on the reason
+C15-032	X	title read: another subject, does not bear on the reason
+C15-033	X	title read: another subject, does not bear on the reason
+C15-034	R	chord-conditioned or tonal work, no validity test of a chord-relative measure
+C15-035	X	title read: another subject, does not bear on the reason
+C15-036	X	title read: another subject, does not bear on the reason
+C15-037	X	title read: another subject, does not bear on the reason
+C15-038	X	title read: another subject, does not bear on the reason
+C15-039	I	studies masking between instruments in real scoring
+C15-040	X	title read: another subject, does not bear on the reason
+C15-041	X	title read: another subject, does not bear on the reason
+C15-042	X	title read: another subject, does not bear on the reason
+C15-043	X	title read: another subject, does not bear on the reason
+C15-044	X	title read: another subject, does not bear on the reason
+C15-045	R	structure in generation or analysis, no repetition measure in the title
+C15-046	R	chord-conditioned or tonal work, no validity test of a chord-relative measure
+C15-047	X	title read: another subject, does not bear on the reason
+C15-048	X	title read: another subject, does not bear on the reason
+C15-049	X	title read: another subject, does not bear on the reason
+C15-050	C	title 'Repetition (3)' gives no content
+C15-051	R	motif, repetition or similarity work, no test of motif conditioning
+C15-052	X	title read: another subject, does not bear on the reason
+C15-053	R	chord-conditioned or tonal work, no validity test of a chord-relative measure
+C15-054	X	title itself says it was withheld and excluded, so this row is not blind
+C15-055	X	title read: another subject, does not bear on the reason
+C15-056	X	title read: another subject, does not bear on the reason
+C15-057	X	title read: another subject, does not bear on the reason
+C15-058	R	motif, repetition or similarity work, no test of motif conditioning
+C15-059	X	title read: another subject, does not bear on the reason
+C15-060	X	title read: another subject, does not bear on the reason
+C15-061	X	title read: another subject, does not bear on the reason
+C15-062	R	chord-conditioned or tonal work, no validity test of a chord-relative measure
+C15-063	X	title read: another subject, does not bear on the reason
+C15-064	R	counting sounds, not musical parts
+C15-065	R	motif, repetition or similarity work, no test of motif conditioning
+C15-066	X	title read: another subject, does not bear on the reason
+C15-067	X	title read: another subject, does not bear on the reason
+C15-068	X	title read: another subject, does not bear on the reason
+C15-069	X	title read: another subject, does not bear on the reason
+C15-070	X	title read: another subject, does not bear on the reason
+C15-071	R	motif, repetition or similarity work, no test of motif conditioning
+C15-072	X	title read: another subject, does not bear on the reason
+C15-073	X	title read: another subject, does not bear on the reason
+C15-074	X	title read: another subject, does not bear on the reason
+C15-075	X	title read: another subject, does not bear on the reason
+C15-076	I	reviews evidence on how parts are heard apart
+C15-077	X	title read: another subject, does not bear on the reason
+C15-078	X	title read: another subject, does not bear on the reason
+C15-079	R	chord-conditioned or tonal work, no validity test of a chord-relative measure
+C15-080	X	title read: another subject, does not bear on the reason
+C15-081	X	title read: another subject, does not bear on the reason
+C15-082	I	measures how many voices listeners can count
+C15-083	X	title read: another subject, does not bear on the reason
+C15-084	R	motif, repetition or similarity work, no test of motif conditioning
+C15-085	R	motif, repetition or similarity work, no test of motif conditioning
+C15-086	X	title read: another subject, does not bear on the reason
+C15-087	R	structure in generation or analysis, no repetition measure in the title
+C15-088	X	title read: another subject, does not bear on the reason
+C15-089	X	title read: another subject, does not bear on the reason
+C15-090	X	title read: another subject, does not bear on the reason
+C15-091	X	title read: another subject, does not bear on the reason
+C15-092	X	title read: another subject, does not bear on the reason
+C15-093	X	title read: another subject, does not bear on the reason
+C15-094	X	title read: another subject, does not bear on the reason
+C15-095	X	title read: another subject, does not bear on the reason
+C15-096	X	title read: another subject, does not bear on the reason
