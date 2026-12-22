@@ -65,10 +65,11 @@ the job interval equals their sum plus any planted gaps, and the provider interv
 **Acceptance Scenarios**:
 
 1. **Given** planted delays queue = 0.3 s, provider = 1.2 s, write = 0.05 s, **When** the job's timing record is made,
-   **Then** queue_ms = 300, provider_ms = 1200, write_ms = 50, job_ms = 1550 (no gaps planted) and the provider interval
+   **Then** queue_ms = 300, provider_span_ms = 1200, provider_busy_ms = 1200, write_ms = 50, other_ms = 0,
+   job_ms = 1550 (no gaps planted) and the provider interval
    starts at or after the job start and ends at or before the job end.
 2. **Given** the same job with the provider delay changed and the others kept, **When** the record is made again,
-   **Then** only provider_ms and job_ms change (the fields are independent).
+   **Then** only the provider fields and job_ms change (the fields are independent).
 3. **Given** a job with several provider calls, **When** the record is made, **Then** the provider interval runs from
    the first send to the last answer, `provider_calls` counts the calls, and `provider_busy_ms` (the summed call time)
    is at most the provider interval.
@@ -131,6 +132,9 @@ its fields, is refused with the reason.
 - Durations are whole milliseconds; a planted delay under 1 ms rounds to 0 and is still recorded as measured.
 - A mock or replay provider's calls are timed the same way, and the record carries `provider_mock: true` so the time is
   never presented as a real model's latency.
+- A second record for the same job and attempt is refused (`duplicate`); the first stays as written.
+- A record that cannot be read as the record format (unknown mark, missing field, wrong type) is refused as
+  `malformed`, never shown with numbers.
 - Records written before this feature (no timing record) are presented as `timing: not_recorded`, never as zero.
 
 ## Requirements *(mandatory)*
@@ -149,7 +153,7 @@ its fields, is refused with the reason.
   total while any queue or write time is above 0 MUST be refused (`provider_copied`).
 - **FR-006**: The experiment runner MUST offer a read-only check of timing records that reports pass or the refusal
   reason per record (`provider_copied`, `provider_outside_job`, `not_monotonic`, `source_mismatch`,
-  `parts_exceed_job`, `malformed`) and a presentation of the parts per job for the operator.
+  `parts_exceed_job`, `malformed`; `duplicate` when recording) and a presentation of the parts per job for the operator.
 - **FR-007**: The timing record MUST carry no prompt, answer, request id, path or credential; only marks, counts and
   durations.
 - **FR-008**: A record missing for an older job MUST be shown as `not_recorded`, never as 0.
