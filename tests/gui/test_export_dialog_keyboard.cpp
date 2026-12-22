@@ -101,7 +101,7 @@ private slots:
         auto* dlg = w.exportAssistant();
         dlg->prepare();
         dlg->show();
-        QApplication::setActiveWindow(dlg);
+        dlg->activateWindow();
         QVERIFY(QTest::qWaitForWindowActive(dlg));
         const QStringList problems = tabWalk(dlg->findChild<QCheckBox*>("exportSongMidi"));
         QVERIFY2(problems.isEmpty(), qPrintable(problems.join("; ")));
@@ -126,7 +126,7 @@ private slots:
         dlg->setFolder(out.path());
         dlg->prepare();
         dlg->show();
-        QApplication::setActiveWindow(dlg);
+        dlg->activateWindow();
         QVERIFY(QTest::qWaitForWindowActive(dlg));
         QStringList defects;
         for (const auto& n : namingDefects(dlg)) defects << n.rule + " " + n.path + " '" + n.name + "' " + n.detail;
