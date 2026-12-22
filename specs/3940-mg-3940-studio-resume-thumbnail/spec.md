@@ -20,6 +20,8 @@ Autonomous run (lead's standing rule: recommended option taken, recorded here, r
   studio window.
 - Q: Is the size class read again if the window moves to another screen while the choice is open? → A: No; it is read
   once when the choice opens, and the dialog states the size it read.
+- Q: What is a task's attempt count, given the session keeps no attempt list per task? → A: The number of times the
+  task's saved history entered the running state ("runs started").
 - Q: Can the person decide an uncertain task (retry or abandon) inside the resume choice? → A: No; the choice only shows
   and resumes. Uncertain tasks keep their existing decision flow and are never resent by the choice.
 
@@ -95,12 +97,12 @@ request is never resent; it still waits for the person's decision. Choosing Not 
 **Why this priority**: the ledger's AC-3 and the project's no-automatic-resend rule.
 
 **Independent Test**: Offscreen, with no provider: choose Resume and check that the uncertain task is still uncertain, the
-finished task still finished, and no task gained an attempt; choose Not now and check the session is byte-for-byte unchanged.
+finished task still finished, and no task's runs-started count grew; choose Not now and check the session is byte-for-byte unchanged.
 
 **Acceptance Scenarios**:
 
 1. **Given** the choice with an uncertain task, **When** the person chooses Resume, **Then** the uncertain task stays
-   uncertain with its attempt count unchanged, and the bar status says the session resumed from the saved records.
+   uncertain with its runs-started count unchanged, and the bar status says the session resumed from the saved records.
 2. **Given** the choice, **When** the person chooses Not now, **Then** no task state changes and the status says nothing
    was resumed.
 
@@ -123,8 +125,8 @@ finished task still finished, and no task gained an attempt; choose Not now and 
 - **FR-002**: A resumable item is a task of the session in one of the states queued, ready, waiting for approval,
   interrupted or uncertain. Finished, failed and cancelled tasks are not shown.
 - **FR-003**: The choice MUST show exactly one thumbnail per resumable item, in the session's task order, each labelled
-  with the task's name and state, and each drawn when the choice opens from that task's saved state (no stock picture): its mark, name, role and attempt
-  count; no preview of the song's notes.
+  with the task's name and state, and each drawn when the choice opens from that task's saved state (no stock picture): its mark, name, role and runs-started count
+  (the times its saved history entered running); no preview of the song's notes.
 - **FR-004**: Each thumbnail MUST carry the mark of its task's state: not started (queued or ready), waiting for approval,
   interrupted, or uncertain (the answer may be lost; it is never resent). Each mark MUST differ by shape and text, not by
   colour alone.
@@ -141,7 +143,7 @@ finished task still finished, and no task gained an attempt; choose Not now and 
 
 ### Key Entities
 
-- **Resumable item**: a session task in a resumable state; name, role, state, attempt count.
+- **Resumable item**: a session task in a resumable state; name, role, state, runs-started count.
 - **Resume mark**: one of not started, waiting for approval, interrupted, uncertain; shape, text and meaning.
 - **Screen size class**: compact, regular or wide, with its thumbnail size and the available size it came from.
 
@@ -153,7 +155,7 @@ finished task still finished, and no task gained an attempt; choose Not now and 
   N = 0, 2 and 12).
 - **SC-002**: For available widths 800, 1366 and 2560 px, the thumbnails are 96 x 54, 160 x 90 and 240 x 135 px.
 - **SC-003**: For every planted state mix, the legend's entries equal the set of marks drawn (no missing, no extra entry).
-- **SC-004**: After choosing Resume, 0 tasks gained an attempt and every uncertain task is still uncertain; after Not now,
+- **SC-004**: After choosing Resume, 0 tasks have a larger runs-started count and every uncertain task is still uncertain; after Not now,
   the saved session is unchanged.
 
 ## Assumptions
