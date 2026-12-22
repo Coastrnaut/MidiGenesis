@@ -6,7 +6,8 @@
 {"schema": "mg.model_support/1", "provider": "claude", "provider_kind": "claude", "model": "<requested id>",
  "served_models": ["<id>"], "real_calls": 2, "mock_calls": 0, "hints": "recorded",
  "facts": [
-  {"name": "tool_use", "value": true, "basis": "observed", "source": "recorded calls", "observed_calls": 1},
+  {"name": "tool_use", "value": true, "basis": "observed", "source": "recorded calls", "observed_calls": 1,
+   "expected": {"value": true, "basis": "assumed"}},
   {"name": "structured_output", "value": true, "basis": "declared", "source": "model metadata"},
   {"name": "system_prompt", "value": true, "basis": "assumed", "source": "provider kind default"},
   {"name": "streaming", "value": false, "basis": "assumed", "source": "provider kind default"},
@@ -14,11 +15,14 @@
   {"name": "context_tokens", "value": null, "basis": "unknown", "source": ""},
   {"name": "reasoning", "value": null, "basis": "unknown", "source": ""},
   {"name": "effort_levels", "value": null, "basis": "unknown", "source": ""},
-  {"name": "served_model", "value": "<id>", "basis": "observed", "source": "recorded calls", "observed_calls": 2}]}
+  {"name": "served_model", "value": "<id>", "basis": "observed", "source": "recorded calls", "observed_calls": 2,
+   "expected": {"value": "<requested id>", "basis": "declared"}}]}
 ```
 
 - Facts always in this order, all nine present. `basis` ∈ declared | assumed | observed | conflict | unknown.
-- `conflict` entries add `"expected": {"value": false, "basis": "declared" | "assumed"}`.
+- `observed` and `conflict` entries add `"expected": {"value": ..., "basis": "declared" | "assumed" | "unknown"}`
+  (the value before the observation; for served_model the requested id, declared by the request). `hints` is
+  "not recorded" in manifests (no model metadata is stored per call).
 - Offline provider: every fact `{"value": "none", "basis": "declared", "source": "offline provider"}`.
 - No other members; no prompt, answer, header, host, path, request id, credential or e-mail.
 

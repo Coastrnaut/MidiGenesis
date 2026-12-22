@@ -77,11 +77,12 @@ all planted; nothing sent) give the expected basis for every fact; a manifest wi
    completed call with a requested structure, **When** the record is made, **Then** tool use and structured output are
    `observed` true with a count of 1 each, and the declared or assumed value is still shown beside it.
 4. **Given** the same calls recorded by a mock provider, **When** the record is made, **Then** nothing is observed, the
-   mock calls are counted under "mock calls (not counted)", and the basis stays declared or assumed.
+   mock calls are counted only in the record's mock call count, and the basis stays declared or assumed.
 5. **Given** a recorded call whose provider served a different model id than requested, **When** the record is made,
    **Then** the served model is `observed` with that id, and the requested id is shown too.
 6. **Given** a song version whose plan was saved with a recorded call (an audit id), **When** the bundle is exported,
-   **Then** the manifest's model request entry carries the support record; **Given** a song with no recorded call, or a
+   **Then** the manifest's model request entry carries the support record, marked "model metadata not recorded" (its
+   facts are assumed, observed or unknown, never declared, because no model metadata is stored with a recorded call); **Given** a song with no recorded call, or a
    workspace or record written before this feature, **Then** the manifest is byte-identical to what MG-106 and its later
    additions write today (old route).
 
@@ -141,7 +142,8 @@ two-clean-builds job), so nobody reads a song-level "identical" as a binary-leve
 - **FR-003**: `observed` MUST come only from completed calls of a real (non-mock) provider in the run's own records:
   tool use when a call that offered tools ended with a tool call; structured output when a call with a requested
   structure completed; served model from the reported answer model. Each observed fact carries its count of calls.
-  Observations are positive only; no other capability is ever observed. For a manifest the observations are the audit
+  Observations are positive only; no other capability is ever observed. An observed entry also shows the declared or
+  assumed value it was expected to have (`expected`). For a manifest the observations are the audit
   row the plan's origin names and the earlier completed rows of the same session with the same provider and model.
 - **FR-004**: Mock or replayed calls MUST never make a fact observed; the record MUST count them separately as mock.
 - **FR-005**: When an observation contradicts the declared or assumed value, the record MUST show both and mark the

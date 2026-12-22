@@ -10,44 +10,44 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is every capability in the record listed by name, and is the set of observable capabilities stated? [Completeness, Spec §FR-001, Clarifications]
-- [ ] CHK002 Are all five bases defined, including `conflict` and `unknown`? [Completeness, Spec §FR-001, FR-002, FR-005]
-- [ ] CHK003 Are both places the record appears (run record, manifest) specified with their conditions? [Completeness, Spec §FR-006, FR-007]
-- [ ] CHK004 Are all reproduce answers listed with their exit codes? [Completeness, Spec §US2, FR-010]
+- [x] CHK001 Is every capability in the record listed by name, and is the set of observable capabilities stated? [Completeness, Spec §FR-001, Clarifications]
+- [x] CHK002 Are all five bases defined, including `conflict` and `unknown`? [Completeness, Spec §FR-001, FR-002, FR-005]
+- [x] CHK003 Are both places the record appears (run record, manifest) specified with their conditions? [Completeness, Spec §FR-006, FR-007]
+- [x] CHK004 Are all reproduce answers listed with their exit codes? [Completeness, Spec §US2, FR-010]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the line between declared and assumed defined without overlap (model metadata versus provider kind values)? [Clarity, Spec §FR-002, Clarifications]
-- [ ] CHK006 Is "observed" defined per capability with the exact evidence a call must show? [Clarity, Spec §FR-003]
-- [ ] CHK007 Is the set of calls used for a manifest's observations bounded (which rows, which session, which model)? [Clarity, Spec §FR-003, Clarifications]
-- [ ] CHK008 Is the offline provider's record defined? [Clarity, Spec §FR-002, Edge Cases]
+- [x] CHK005 Is the line between declared and assumed defined without overlap (model metadata versus provider kind values)? [Clarity, Spec §FR-002, Clarifications]
+- [x] CHK006 Is "observed" defined per capability with the exact evidence a call must show? [Clarity, Spec §FR-003]
+- [x] CHK007 Is the set of calls used for a manifest's observations bounded (which rows, which session, which model)? [Clarity, Spec §FR-003, Clarifications]
+- [x] CHK008 Is the offline provider's record defined? [Clarity, Spec §FR-002, Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the conflict rule consistent with "observations are positive only"? [Consistency, Spec §FR-005, Clarifications, Edge Cases]
-- [ ] CHK010 Do the manifest scenarios avoid promising `declared` facts where no model metadata is stored per call? [Consistency, Spec §US1 scenario 6, Assumptions]
-- [ ] CHK011 Is the help-text statement consistent between User Story 2, FR-011 and Assumptions (docs only, help unchanged)? [Consistency, Spec §US2, FR-011]
+- [x] CHK009 Is the conflict rule consistent with "observations are positive only"? [Consistency, Spec §FR-005, Clarifications, Edge Cases]
+- [x] CHK010 Do the manifest scenarios avoid promising `declared` facts where no model metadata is stored per call? [Consistency, Spec §US1 scenario 6, Assumptions]
+- [x] CHK011 Is the help-text statement consistent between User Story 2, FR-011 and Assumptions (docs only, help unchanged)? [Consistency, Spec §US2, FR-011]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Is the revert test (MG-106 behaviour fails ac01) stated as a measurable outcome? [Measurability, Spec §SC-005]
-- [ ] CHK013 Is byte-identity of old manifests and of the fingerprint measurable? [Measurability, Spec §SC-003]
+- [x] CHK012 Is the revert test (MG-106 behaviour fails ac01) stated as a measurable outcome? [Measurability, Spec §SC-005]
+- [x] CHK013 Is byte-identity of old manifests and of the fingerprint measurable? [Measurability, Spec §SC-003]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Are mock calls, failed calls, refused calls and unreported models each excluded from observation by requirement? [Coverage, Spec §FR-003, FR-004, Edge Cases]
-- [ ] CHK015 Are older workspaces, older audits and a missing audit row covered (old route)? [Coverage, Spec §FR-007, FR-008]
-- [ ] CHK016 Are several models in one run covered (one record each, ordering)? [Coverage, Spec §Edge Cases]
+- [x] CHK014 Are mock calls, failed calls, refused calls and unreported models each excluded from observation by requirement? [Coverage, Spec §FR-003, FR-004, Edge Cases]
+- [x] CHK015 Are older workspaces, older audits and a missing audit row covered (old route)? [Coverage, Spec §FR-007, FR-008]
+- [x] CHK016 Are several models in one run covered (one record each, ordering)? [Coverage, Spec §Edge Cases]
 
 ## Non-Functional: Privacy, Offline and Safety
 
-- [ ] CHK017 Is it stated that building the record reads no credential and contacts no provider? [Privacy, Spec §FR-009]
-- [ ] CHK018 Is the record's content limited by requirement (no prompt, answer, header, host, path, e-mail)? [Privacy, Spec §FR-009]
-- [ ] CHK019 Is it stated that a conflict changes no setting and sends nothing (no silent switch or resend)? [Safety, Spec §FR-005]
-- [ ] CHK020 Is the capability fingerprint explicitly left unchanged? [Old route, Spec §FR-006]
+- [x] CHK017 Is it stated that building the record reads no credential and contacts no provider? [Privacy, Spec §FR-009]
+- [x] CHK018 Is the record's content limited by requirement (no prompt, answer, header, host, path, e-mail)? [Privacy, Spec §FR-009]
+- [x] CHK019 Is it stated that a conflict changes no setting and sends nothing (no silent switch or resend)? [Safety, Spec §FR-005]
+- [x] CHK020 Is the capability fingerprint explicitly left unchanged? [Old route, Spec §FR-006]
 
 ## Dependencies and Traceability
 
-- [ ] CHK021 Is the binary-level reproduction dependency on MG-1012/MG-3064 stated, with no duplicate job? [Dependency, Spec §Assumptions, FR-011]
-- [ ] CHK022 Is the pending MG-1155 dependency recorded with a divergence note? [Dependency, Spec §Assumptions]
-- [ ] CHK023 Does every AC map to stories, FRs and SCs, and is the GUI display marked as a split? [Traceability, Spec §Traceability, Assumptions]
+- [x] CHK021 Is the binary-level reproduction dependency on MG-1012/MG-3064 stated, with no duplicate job? [Dependency, Spec §Assumptions, FR-011]
+- [x] CHK022 Is the pending MG-1155 dependency recorded with a divergence note? [Dependency, Spec §Assumptions]
+- [x] CHK023 Does every AC map to stories, FRs and SCs, and is the GUI display marked as a split? [Traceability, Spec §Traceability, Assumptions]

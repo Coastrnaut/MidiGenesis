@@ -13,7 +13,7 @@ All in mg_core (Qt-free), built in memory; nothing new is stored in the workspac
 - `basis`: declared | assumed | observed | conflict | unknown
 - `source`: "model metadata" | "provider kind default" | "recorded calls" | "" (unknown)
 - `observedCalls`: count (observed and conflict only)
-- `expected`: {value, basis} (conflict only)
+- `expected`: {value, basis} (observed and conflict entries)
 - Rule: observable facts are only tool_use, structured_output, served_model.
 
 ## ModelSupportRecord
