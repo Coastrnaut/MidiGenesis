@@ -22,7 +22,7 @@
 
 - Q: Which bars does the audition play and loop? → A: From the first bar any side's material of the row starts in, to the end of the last bar it sounds in (all sides together, so both sides loop the same bars), with no lead-in or lead-out bars.
 - Q: What does "Compare with base" replace? → A: The "current" side; "incoming" stays. Choosing it again goes back to current and incoming.
-- Q: Does the audition start playing by itself? → A: No. It loads paused at the first of those bars; the person plays, switches (T, as in the A/B panel) and stops.
+- Q: Does the audition start playing by itself? → A: No. It loads paused at the first of those bars; the person plays, switches and stops with the dialog's own controls (FR-001).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -62,7 +62,7 @@ The musician hears row 1 and takes incoming. They then hear row 2 and keep curre
 - Choosing another row while one is playing stops the audition. Nothing of the old row sounds once the new row is chosen.
 - A note whose part does not exist on one side: that side is silent, as in scenario 4.
 - Another audition in the studio (the Compare dock or the finding audition) is stopped before the merge audition loads, so only one sound source plays.
-- An external MIDI output is chosen: the same isolated material goes to it. Stop sends the safe reset, as in MG-1073.
+- An external MIDI output is chosen: the same isolated material goes to it, starting at the first bar of Clarifications Q1 with no loop (the external output cannot loop). Stop sends the safe reset, as in MG-1073.
 - Song kinds: merging needs a song workspace, as today. A classic `.mgproj` cannot open the merge dialog, so nothing changes there.
 - Edit path: auditions write nothing. The merge still writes only through the person's merge commit, which goes through the workspace service.
 
@@ -70,15 +70,15 @@ The musician hears row 1 and takes incoming. They then hear row 2 and keep curre
 
 ### Functional Requirements
 
-- **FR-001**: The merge dialog MUST offer "Hear this conflict" for the selected row. It is reachable by keyboard and has an accessible name.
+- **FR-001**: The merge dialog MUST offer, for the selected row, "Hear this conflict" (Alt+H), "Play / pause" (Alt+Y), "Switch sides" (Alt+W), "Stop" (Alt+O) and "Compare with base" (Alt+A), each with an accessible name. No access letter may be used twice in the dialog (its existing letters are F, S, B, T, P and M).
 - **FR-002**: For a note row, each side of the audition MUST hold only that row's note on that side. For a part row, each side MUST hold only that part's notes on that side. The song's timing and the part's sound are kept.
 - **FR-003**: The audition MUST load paused and loop the bars of Clarifications Q1. Isolation MUST hold for the whole audition: playing, switching sides, repeating the loop, choosing "Compare with base", and stopping.
 - **FR-004**: The sides MUST be labelled in words ("current", "incoming", "base"). A side where the material is absent MUST say so in words.
 - **FR-005**: Rows with no notes MUST give the message from scenario 5 and load nothing.
 - **FR-006**: Auditions MUST write nothing: not the song, not its versions, not the staged merge, not the row choices.
 - **FR-007**: Choosing another row, merging, or closing the dialog MUST stop and release the audition.
-- **FR-008**: The note-by-note flow MUST give the same merged song as the MG-385 resolution with the same choices.
-- **FR-009**: The test MUST fail on each planted fault: no audition (MG-385 as passed), a side that keeps the whole song, a side that loses isolation after a switch, an audition that changes a row choice, and an audition left sounding after the dialog closes.
+- **FR-008**: The note-by-note flow MUST give the same merged song as the MG-385 merge committed from the same choices without any audition.
+- **FR-009**: The test MUST fail on each planted fault: no audition, MG-385 as passed (FR-001); a side that keeps the whole song (FR-002); a side that loses isolation after a switch (FR-003); an audition that changes a row choice (FR-006); an audition left sounding after the dialog closes (FR-007); and a merge that differs from the MG-385 result of the same choices (FR-008).
 
 ### Key Entities
 
