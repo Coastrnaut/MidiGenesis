@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 199
+Catalog version: mg.studio.catalog/1 minor 203
 
-Commands: 199. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 203. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -1688,6 +1688,12 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "calls": {
+      "description": "planned calls of this shape, default 1; read-only eligibility",
+      "maximum": 10000,
+      "minimum": 1,
+      "type": "integer"
+    },
     "max_tokens": {
       "maximum": 4096,
       "minimum": 1,
@@ -1729,6 +1735,32 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "eligibility": {
+      "properties": {
+        "binding_limit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "calls": {
+          "type": "integer"
+        },
+        "calls_that_fit": {
+          "type": "integer"
+        },
+        "eligible": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "eligible",
+        "calls",
+        "calls_that_fit",
+        "binding_limit"
+      ],
+      "type": "object"
+    },
     "outcome": {
       "enum": [
         "admitted",
@@ -1760,7 +1792,7 @@ open a named budget session with explicit limits (0 = unlimited); an existing se
 - Side effect: write
 - Needs: consent no, budget no, base revision none, persistent project yes
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
-- Outcomes (`result.outcome`): `opened`
+- Outcomes (`result.outcome`): `opened`, `guards_set`
 
 Examples:
 
@@ -1772,6 +1804,18 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "breaker_threshold": {
+      "description": "stop after this many consecutive failed or uncertain calls, 0 = none",
+      "maximum": 1000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "max_call_cost_micros": {
+      "description": "per-call worst-case cost ceiling in micro-units, 0 = none",
+      "maximum": 1000000000000000,
+      "minimum": 0,
+      "type": "integer"
+    },
     "max_cost_usd": {
       "maximum": 1000000,
       "minimum": 0,
@@ -1811,12 +1855,28 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "guards": {
+      "properties": {
+        "breaker_threshold": {
+          "type": "integer"
+        },
+        "max_call_cost_micros": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_call_cost_micros",
+        "breaker_threshold"
+      ],
+      "type": "object"
+    },
     "limits": {
       "type": "object"
     },
     "outcome": {
       "enum": [
-        "opened"
+        "opened",
+        "guards_set"
       ],
       "type": "string"
     },
@@ -1828,6 +1888,378 @@ Output schema (`result`):
     "outcome",
     "session",
     "limits"
+  ],
+  "type": "object"
+}
+```
+
+## studio budget uncertainty
+
+a budget session's attempts grouped as uncertain, retained, completed without a result, failed, cancelled and open, with each group's charge (reads only; sends nothing)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 9 (budget)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio budget uncertainty --input {song} --json` -> exit 9: a song without a budget session is refused with studio.budget.no_session
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "session": {
+      "description": "budget session label, default studio",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "groups": {
+      "additionalProperties": {
+        "properties": {
+          "attempts": {
+            "items": {
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "is_mock": {
+                  "type": "boolean"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "role",
+                "model",
+                "is_mock"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "charge": {
+            "properties": {
+              "cost_usd": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "input_tokens": {
+                "type": "integer"
+              },
+              "output_tokens": {
+                "type": "integer"
+              },
+              "requests": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "requests",
+              "input_tokens",
+              "output_tokens",
+              "cost_usd"
+            ],
+            "type": "object"
+          },
+          "count": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count",
+          "attempts",
+          "charge"
+        ],
+        "type": "object"
+      },
+      "type": "object"
+    },
+    "session": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "session",
+    "groups"
+  ],
+  "type": "object"
+}
+```
+
+## studio budget verify
+
+check a budget session's uncertain calls against stored proof: a stored receipt completes a call, a request never dispatched releases it, the rest is held (sends nothing)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 9 (budget)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio budget verify --project {project} --session nosuch --json` -> exit 9: a session that does not exist is refused with studio.budget.no_session
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "session": {
+      "description": "budget session label",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "session"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "held": {
+      "items": {
+        "properties": {
+          "attempt": {
+            "type": "string"
+          },
+          "mock": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt",
+          "reason",
+          "mock"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "reconciled": {
+      "items": {
+        "properties": {
+          "attempt": {
+            "type": "string"
+          },
+          "proof": {
+            "enum": [
+              "receipt",
+              "never_dispatched"
+            ],
+            "type": "string"
+          },
+          "to": {
+            "enum": [
+              "completed",
+              "failed_unsent"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt",
+          "to",
+          "proof"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "sent": {
+      "enum": [
+        0
+      ],
+      "type": "integer"
+    },
+    "session": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "session",
+    "reconciled",
+    "held",
+    "sent"
+  ],
+  "type": "object"
+}
+```
+
+## studio budget breaker-reset
+
+the person closes a budget session's call breaker (recorded as budget.breaker_reset; sends nothing)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision none, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 9 (budget)
+- Outcomes (`result.outcome`): `reset`
+
+Examples:
+
+- `studio budget breaker-reset --project {project} --session nosuch --json` -> exit 9: a session that does not exist is refused with studio.budget.no_session
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "session": {
+      "description": "budget session label",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "session"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "outcome": {
+      "enum": [
+        "reset"
+      ],
+      "type": "string"
+    },
+    "session": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome",
+    "session"
+  ],
+  "type": "object"
+}
+```
+
+## studio handoff show
+
+the handoffs the person approved in a session (scope, moved tasks and scope hash; reads only, sends nothing)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision none, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio handoff show --project {project} --session nosuch --json` -> exit 2: a value that is not a session id is refused with studio.usage.session
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "session": {
+      "description": "session id: ses_ and a UUID",
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "session"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "approvals": {
+      "items": {
+        "properties": {
+          "actor": {
+            "enum": [
+              "user"
+            ],
+            "type": "string"
+          },
+          "approval": {
+            "type": "string"
+          },
+          "at": {
+            "type": "integer"
+          },
+          "schema": {
+            "enum": [
+              "mg.handoff.approval/1"
+            ],
+            "type": "string"
+          },
+          "scope": {
+            "type": "object"
+          },
+          "scope_sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "approval",
+          "actor",
+          "at",
+          "scope",
+          "scope_sha256"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "session": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "session",
+    "approvals"
   ],
   "type": "object"
 }
