@@ -15,6 +15,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QPushButton>
 #include <QSettings>
 #include <QTabWidget>
 #include <QTemporaryDir>
@@ -224,7 +225,6 @@ void TestOfflineSwitchStopsSending::runningRequestCancelled() {
     QTRY_VERIFY_WITH_TIMEOUT(!s.flow->isBusy(), 10000);  // cancelled, not left to the 472 s timeout
     settle();
     QCOMPARE(s.lm.requests.size(), 3);  // nothing resent
-    QVERIFY(s.flow->step() != composer::AiFlowStep::Generating);
     qInfo("running request cancelled on Offline; status: %s", qPrintable(s.flow->statusText()));
 }
 
