@@ -218998,9 +218998,37 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4048",
+      "name": "'Vary with AI' keeps every answer that was already paid for when a later one fails",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-560"
+      ],
+      "slug": "mg-4048-vary-keeps-paid-answers",
+      "spec_path": "specs/4048-mg-4048-vary-keeps-paid-answers",
+      "scope": "StudioAiConnection::contextReply (src/gui/ai_connection.cpp:410-434) sends 2 to 8 requests one after another and keeps the answers in memory only. When a later one fails, is cut off or is no JSON, the earlier good answers are dropped, and the record says requests = 0; trying again pays again. A crash loses them the same way",
+      "acceptance": "AC-1: each answer is stored as a candidate before the next request is sent; with the answers good, good, 529 two candidates wait in Approvals, the record says three requests and names the failure [planted: return at the first failure without storing] | AC-2: after a crash during a later request the stored ones are there on reopening, and nothing is sent again by itself | AC-3: when storing fails, no further request is sent | AC-4: every other place that sends several paid requests for one action is listed, with file and line, and each keeps its answers or gets its own id",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-22T20:15:34+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of MG-560, 2026-12-22; src/gui/ai_connection.cpp:410-434, src/orchestration/contextual_actions.cpp:727-730"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-22T20:11:26+00:00",
+  "updated_utc": "2026-12-22T20:16:29+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -219276,7 +219304,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2761,
+    "count": 2762,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
