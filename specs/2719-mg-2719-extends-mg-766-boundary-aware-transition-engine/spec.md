@@ -94,7 +94,8 @@ call to a held-out function is caught.
   otherwise nothing is shaped.
 - **FR-004**: The report states the section the span is in, the section it leads into (or none), and whether and why the
   boundary was or was not shaped: "shaped", "not on a section boundary", "no following section", "no sections". A
-  section's name is its label, else its type. The log gains one line "form: <section> -> <next|none> (<reason>)".
+  section's name is its label, else its type. Each track's log line ends with "; form: <section> -> <next|none> (<reason>)" (the report keeps one
+  line for each track).
   With the flag off these fields are empty and the log is unchanged.
 - **FR-005**: The step reads only the cue, the span, the declared chord and the key; it draws no random numbers and names
   no held-out measure; the held-out guard covers the regeneration source.
