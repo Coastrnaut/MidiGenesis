@@ -163,6 +163,9 @@ the table back: equal to the edited table.
 - A routing save that fails to write or reads back different: reported with `routing.save_failed`; the table in memory
   is not shown as saved.
 - Mock transports and mock providers are labelled mock and never count as a real connection.
+- The environment variable the ledger location is built from (for example the local application data folder or the
+  home folder) is missing: the location is refused with `keyring.no_location`; neither the panel nor the command line
+  guesses another folder.
 
 ## Requirements *(mandatory)*
 
@@ -214,6 +217,9 @@ the table back: equal to the edited table.
 
 - AC-1 → User Story 1, FR-001, FR-002, SC-001. AC-2 → User Story 2, FR-003..FR-005, SC-002. AC-3 → User Story 3,
   FR-006, SC-003. AC-4 → User Story 4, FR-007, FR-008, SC-004. AC-5 → User Story 5, FR-009, SC-005. Privacy → FR-010.
+- Each test also runs its ledger failure plant: the second model not offered (AC-1), only the single stored key read
+  (AC-2), the panel writing a different ledger file (AC-3), the listing without the saved-key entry (AC-4) and an edit
+  kept only in memory (AC-5); each plant must make its test fail.
 
 ## Assumptions
 
