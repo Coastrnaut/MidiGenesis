@@ -262,7 +262,12 @@ bool start(Session::Impl& im, const RunSpec& spec) {
     CloseHandle(pi.hThread);
     im.process = pi.hProcess;
     im.stdinWrite = inW;
-    im.outReader = std::thread(readLoop, outR, &im.out);
+    if (spec.closeStdout) {  // MG-1953: the child's writes to stdout now fail
+        CloseHandle(outR);
+        im.out.close();
+    } else {
+        im.outReader = std::thread(readLoop, outR, &im.out);
+    }
     im.errReader = std::thread(readLoop, errR, &im.err);
     return true;
 }
@@ -439,7 +444,12 @@ bool start(Session::Impl& im, const RunSpec& spec) {
     }
     im.pid = pid;
     im.stdinWrite = in[1];
-    im.outReader = std::thread(readLoop, out[0], &im.out);
+    if (spec.closeStdout) {  // MG-1953: the child's writes to stdout now fail (EPIPE, or SIGPIPE if not ignored)
+        ::close(out[0]);
+        im.out.close();
+    } else {
+        im.outReader = std::thread(readLoop, out[0], &im.out);
+    }
     im.errReader = std::thread(readLoop, err[0], &im.err);
     return true;
 }

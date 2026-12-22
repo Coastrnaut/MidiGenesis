@@ -6,6 +6,10 @@
 // and kept only when inside the register, free of collisions and distinct; locked tracks and sections are refused
 // and locked notes (locked patterns) survive every dry run. Offline and deterministic; an enabled provider may add a
 // short commentary over the symbolic findings only. Part of mg_core (ADR 0003).
+// MG-2372 (specs/2372-mg-2372-extends-mg-208-bass-specialist), both opt-in: named deliberate rubs (person-locked bass
+// notes within the flam window of a kick, not on it) are reported as bass.deliberate_rub instead of flams and kept by every
+// proposal; the syncopated-kick switch measures off-beat kicks met by a bass start and adds 0.2 x that share to the
+// ranking. With both off every MG-208 output is byte-identical.
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -35,6 +39,10 @@ struct BassMeasures {
     double kickAlignment = -1;  // -1: no kick notes
     int flams = 0, collisions = 0;
     int lockedCollisions = 0;  // collisions involving user-locked bass notes (kept by the user, never disqualifying)
+    // MG-2372 (reported only when requested)
+    int deliberateRubs = 0;            // named rubs among the measured notes (not counted as flams)
+    int syncopatedKicks = 0, syncopatedMet = 0;
+    double syncopatedAlignment = -1;   // -1: no syncopated kick or the switch is off
 };
 
 struct BassFinding {
@@ -49,6 +57,8 @@ struct BassOptions {
     std::string bassTrack;  // "" = first bass-role track
     std::string kickTrack;  // "" = every drums-role or channel-10 track
     std::size_t maxFindings = 500;
+    std::vector<StableId> deliberateRubs;  // MG-2372: person-locked bass notes kept as intended timing rubs
+    bool syncopatedKicks = false;          // MG-2372: measure the off-beat kicks the bass meets
 };
 
 struct BassReview {
@@ -60,6 +70,7 @@ struct BassReview {
     Provenance provenance;
     std::string error;  // orch.bass.no_bass when no bass track
     bool truncated = false;
+    bool reportsRubs = false, reportsSyncopation = false;  // MG-2372: the options were set (JSON keys appear)
 };
 
 BassReview analyseBass(const Snapshot& snapshot, const BassOptions& options = {}, const RoleContext& ctx = {});
@@ -71,6 +82,8 @@ struct BassRequest {
     std::size_t candidates = 4;           // 1..8
     std::vector<std::string> strategies;  // optional explicit list (category bass, role bass)
     std::string kickTrack;                // optional
+    std::vector<StableId> deliberateRubs;  // MG-2372 (see BassOptions)
+    bool syncopatedKicks = false;          // MG-2372
 };
 
 struct BassCandidate {
@@ -84,10 +97,11 @@ struct BassCandidate {
     std::string rationale;
     mgl::Transaction transaction;
     std::string source = "offline";
+    std::vector<StableId> keptRubs;  // MG-2372: named rubs kept unchanged, ascending
 };
 
 struct BassError {
-    std::string code;  // orch.bass.*
+    std::string code;  // orch.bass.* (MG-2372: orch.bass.rub)
     std::string message;
 };
 

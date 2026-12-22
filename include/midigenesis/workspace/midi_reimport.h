@@ -20,6 +20,7 @@ struct MidiReimport {
     BranchRecord branch;
     LegacyRead source;             // file name, SHA-256, dropped content and warnings
     std::vector<std::string> leftOutTracks;  // tracks of the version before that a file with fewer tracks does not hold
+    std::string kind = "midi";     // MG-2319: "midi", or "musicxml" for an edited score
 };
 
 // Reads `path` as MIDI and stores it as the next version of `branch` (name or id), recorded with the author "import",
@@ -30,6 +31,8 @@ struct MidiReimport {
 // Errors, with nothing stored: ws.import.read (no readable MIDI file), ws.service.branch, ws.reimport.locked (the song
 // has a lock: a MIDI file holds no locks, so an import would clear it), ws.reimport.unchanged (the file holds the same
 // music as this version's own MIDI export), ws.service.*, ws.envelope.*, ws.store.*.
+// MG-2319: a score file (exporter::isScorePath: .musicxml, .xml; .mxl is refused with ws.import.read) is read as an edited
+// score with the reason "import musicxml <file name>"; "unchanged" then compares with this version's own score read back.
 Result<MidiReimport> reimportMidi(WorkspaceService& svc, const std::string& path, std::string_view branch, const Actor& person);
 
 // True when both songs hold the same music as far as a MIDI file can tell: the ids, the title and the order of notes

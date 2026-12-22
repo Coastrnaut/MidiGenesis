@@ -128,9 +128,9 @@ src/export/channel_plan.cpp	1	values	MG-3582: sounding notes ordered by key, sta
 src/export/fluidsynth.cpp	1	values	whole numbers	std::sort(ps.begin(), ps.end());
 src/export/lane_export.cpp	1	values	whole numbers: start, length and key	std::sort(v.begin(), v.end());
 src/export/notation_text.cpp	1	values	MG-1517: start, pitch and end, every member of GridNote	std::sort(notes.begin(), notes.end(), [](const GridNote& a, const GridNote& b) {
-src/export/package.cpp	1	values	whole numbers	for (auto& l : copies) { std::sort(l.pitches.begin(), l.pitches.end()); layers.push_back(std::move(l)); }
 src/export/package.cpp	1	values	whole numbers	std::nth_element(pitches.begin(), pitches.begin() + static_cast<std::ptrdiff_t>(pitches.size() / 2), pitches.end());
 src/export/package.cpp	1	total	the time map holds one tempo change per tick	std::sort(laterTempi.begin(), laterTempi.end(), [](const TempoChange& a, const TempoChange& b) { return a.tick < b.tick; });
+src/export/package.cpp	1	values	pairs of whole numbers (pitch, attack): equal pairs are equal values	std::sort(pa.begin(), pa.end());
 src/export/package.cpp	1	values	the two members left out follow the others: the name follows the track, the disposition the kind and detail	std::sort(r.items.begin(), r.items.end(), byPlace);
 src/generators/catalog_metadata.cpp	1	total	strategy ids are unique in the registry	std::sort(all.begin(), all.end(), [](const auto& a, const auto& b) { return a.id < b.id; });
 src/generators/catalog_metadata.cpp	1	values	names or ids (text)	std::sort(c.disabled.begin(), c.disabled.end());

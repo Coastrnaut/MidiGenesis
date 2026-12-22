@@ -5,6 +5,8 @@
 #include <tuple>
 #include <utility>
 
+#include "midigenesis/export/musicxml_import.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/midi/song_open.h"
 
 namespace mg::ws {
@@ -49,6 +51,15 @@ Result<Composition> exportedAndRead(const Composition& score) {
     if (!own.ok()) return own.error();
     return std::move(own->song);
 }
+
+// MG-2319: the version's own score, read back by the same reader as the imported score.
+Result<Composition> scoredAndRead(const Composition& score) {
+    auto xml = exporter::toMusicXml(score);
+    if (!xml.ok()) return xml.error();
+    auto back = exporter::readMusicXml(xml->xml);
+    if (!back.ok()) return back.error();
+    return std::move(back->song);
+}
 }  // namespace
 
 bool sameMidiMusic(const Composition& a, const Composition& b) {
@@ -57,22 +68,24 @@ bool sameMidiMusic(const Composition& a, const Composition& b) {
 
 Result<MidiReimport> reimportMidi(WorkspaceService& svc, const std::string& path, std::string_view branch, const Actor& person) {
     using R = Result<MidiReimport>;
-    auto read = readLegacy(path, LegacyFormat::Midi);
+    const bool score = exporter::isScorePath(path);  // MG-2319
+    auto read = readLegacy(path, score ? LegacyFormat::MusicXml : LegacyFormat::Midi);
     if (!read.ok()) return read.error();
     auto head = svc.snapshot(branch);
     if (!head.ok()) return head.error();
     const RevisionEnvelope& current = head->envelope;
     if (hasLock(current.locks))
-        return R::fail("ws.reimport.locked", "the song has locked material, and a MIDI file holds no locks; nothing was stored. Unlock it, "
+        return R::fail("ws.reimport.locked", "the song has locked material, and a MIDI file or score holds no locks; nothing was stored. Unlock it, "
                                              "or import the file into a new song and merge the parts you want");
     // A version that cannot be exported and read again has nothing to compare with; the import then goes on.
-    if (auto own = exportedAndRead(current.score); own.ok() && sameMidiMusic(own.value(), read->envelope.score))
+    if (auto own = score ? scoredAndRead(current.score) : exportedAndRead(current.score); own.ok() && sameMidiMusic(own.value(), read->envelope.score))
         return R::fail("ws.reimport.unchanged", "'" + read->fileName + "' holds the same music as version #" +
                                                     std::to_string(head->revision.sequence) + "; nothing was stored");
 
     Composition edited = read->envelope.score;
     edited.title = current.score.title;
-    const std::string reason = "import midi " + read->fileName;
+    const std::string kind = score ? "musicxml" : "midi";
+    const std::string reason = "import " + kind + " " + read->fileName;
     auto next = applyManualEdit(current, std::move(edited), reason);
     if (!next.ok()) return next.error();
     ChangeRequest request;
@@ -92,6 +105,7 @@ Result<MidiReimport> reimportMidi(WorkspaceService& svc, const std::string& path
     out.previousSequence = head->revision.sequence;
     out.branch = head->branch;
     out.leftOutTracks = leftOut(current.score, read->envelope.score);
+    out.kind = kind;
     out.source = std::move(read).take();
     return out;
 }

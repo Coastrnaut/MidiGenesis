@@ -224,6 +224,7 @@ void CommandPalette::open() {
     returnFocus_ = QApplication::focusWidget();
     auto built = cataloguePalette(*w_);
     entries_ = std::move(built.entries);
+    builtAt_ = currentRevision();
     catalogueOk_ = mg::shell::embeddedIaCatalogue().ok();
     loadHistory();
     query_->clear();
@@ -278,9 +279,22 @@ void CommandPalette::showSelection() {
     status_->setText(tr("%n result(s).", "", static_cast<int>(matches_.size())) + tr(" Selected: %1").arg(q(mg::shell::paletteTargetText(e))) + note);
 }
 
+QString CommandPalette::currentRevision() const {
+    ShellPresentation* p = w_->presentation();
+    return p ? p->revision() : QString();
+}
+
 bool CommandPalette::runSelected() {
     const int row = list_->currentRow();
     if (row < 0 || row >= static_cast<int>(matches_.size())) return false;
+    // MG-2469: a list built before the song changed is refused as a whole; rebuild it and keep the query.
+    if (auto stale = mg::shell::paletteRunCheck(builtAt_.toStdString(), currentRevision().toStdString())) {
+        entries_ = cataloguePalette(*w_).entries;
+        builtAt_ = currentRevision();
+        filter();
+        status_->setText(q(stale->reason));
+        return false;
+    }
     const mg::shell::PaletteEntry e = entries_[matches_[static_cast<std::size_t>(row)].index];
     // docs/lab/macos.md MAC-RUN-012: only Command entries run a window action. Panel and Setting entries go to their own
     // route even when they carry commandIds (for example "AI setup (Models)" and "Provider studio"), so no QAction

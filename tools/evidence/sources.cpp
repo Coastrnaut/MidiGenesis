@@ -5,6 +5,7 @@
 
 #include "canonjson.h"
 #include "files.h"
+#include "proc.h"
 #include "sources_rule_v1.h"
 
 #include <algorithm>
@@ -225,17 +226,59 @@ Rule parseRule(const std::string& bytes, const std::string& source, const std::s
 
 // ---------------------------------------------------------------------------------------------------------- inputs
 // Read-only access to the paper folder; remembers the sha256 of every file read (paths relative to the folder).
+// MG-1116 (F43-D2): with a paper pin (--paper-pins FILE) the files are read from the git objects
+// `<commit>:<path>/<rel>` under --root instead of a folder; each read file must have a pinned sha256 and match it.
+struct PaperPin {
+    fs::path root;
+    std::string commit, path;
+    std::map<std::string, std::string> sha;  // rel -> pinned sha256
+    std::set<std::string> tree;              // every file under <commit>:<path>, relative
+};
+
+EvidenceError pinError(const std::string& m) {
+    return EvidenceError(kExitValidation, "sources.validation.pin", "paper pin: " + m);
+}
+
 struct Inputs {
     fs::path paper;
     std::map<std::string, std::string> read;
+    std::optional<PaperPin> pin;
 
     fs::path path(const std::string& rel) const { return paper / pathFromUtf8(rel); }
     bool exists(const std::string& rel) const {
+        if (pin) return pin->tree.count(rel) > 0;
         std::error_code ec;
         return fs::is_regular_file(path(rel), ec);
     }
+    // File names (not paths) directly under the relative folder `dir`.
+    std::vector<std::string> list(const std::string& dir) const {
+        std::vector<std::string> names;
+        if (pin) {
+            for (const auto& f : pin->tree)
+                if (startsWith(f, dir + "/") && f.find('/', dir.size() + 1) == std::string::npos)
+                    names.push_back(f.substr(dir.size() + 1));
+            return names;
+        }
+        std::error_code ec;
+        const fs::path d = path(dir);
+        if (fs::is_directory(d, ec))
+            for (const auto& e : fs::directory_iterator(d, ec))
+                if (e.is_regular_file(ec)) names.push_back(pathToUtf8(e.path().filename()));
+        return names;
+    }
+    std::optional<std::string> bytes(const std::string& rel) const {
+        if (!pin) return readBytes(path(rel));
+        const auto want = pin->sha.find(rel);
+        if (want == pin->sha.end()) throw pinError(rel + " has no pinned sha256 (" + pin->commit + ":" + pin->path + ")");
+        const ProcResult r = runGit(pin->root, {"show", pin->commit + ":" + pin->path + "/" + rel});
+        if (r.rc != 0) throw pinError(pin->commit + ":" + pin->path + "/" + rel + " is not in the repository at " +
+                                      pathToUtf8(pin->root));
+        if (sha256(r.out) != want->second)
+            throw pinError(rel + " sha256 " + sha256(r.out) + " differs from its pin " + want->second);
+        return r.out;
+    }
     std::string text(const std::string& rel) {
-        const auto data = readBytes(path(rel));
+        const auto data = bytes(rel);
         if (!data) throw EvidenceError(kExitIo, "sources.io.read", "cannot read " + rel);
         read[rel] = sha256(*data);
         std::string_view t(*data);
@@ -287,16 +330,9 @@ struct Review {
 
 std::map<ReviewKey, Review> loadReviews(Inputs& inp, const Rule& rule) {
     std::vector<std::string> files;
-    std::error_code ec;
-    const fs::path dir = inp.paper / "evidence" / "literature";
-    if (fs::is_directory(dir, ec)) {
-        for (const auto& e : fs::directory_iterator(dir, ec)) {
-            const std::string name = pathToUtf8(e.path().filename());
-            if (startsWith(name, "review-") && name.size() > 12 && name.substr(name.size() - 5) == ".json" &&
-                e.is_regular_file(ec))
-                files.push_back("evidence/literature/" + name);
-        }
-    }
+    for (const std::string& name : inp.list("evidence/literature"))
+        if (startsWith(name, "review-") && name.size() > 12 && name.substr(name.size() - 5) == ".json")
+            files.push_back("evidence/literature/" + name);
     std::stable_sort(files.begin(), files.end(),
                      [](const std::string& a, const std::string& b) { return Rule::reviewOrder(a) < Rule::reviewOrder(b); });
     std::map<ReviewKey, Review> rev;
@@ -669,7 +705,7 @@ Json keysCheck(Inputs& inp, const Json& sources) {
     scan(inp.text("manuscript.md"), found);
     {
         std::error_code ec;  // present but not a readable file (a folder, say): an input error from text()
-        if (fs::exists(inp.path("technical-report.md"), ec)) scan(inp.text("technical-report.md"), foundReport);
+        if (inp.pin ? inp.exists("technical-report.md") : fs::exists(inp.path("technical-report.md"), ec)) scan(inp.text("technical-report.md"), foundReport);
     }
     for (const auto& [id, lineSet] : foundReport) found[id];  // report-only ids get a row with no manuscript lines
 
@@ -891,10 +927,51 @@ bool within(const fs::path& p, const fs::path& base) {
     return !r.empty() && !startsWith(pathToUtf8(r), "..");
 }
 
+bool lowerHex(const std::string& s, std::size_t n) {
+    return s.size() == n && std::all_of(s.begin(), s.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
+}
+
+// MG-1116: the pins file `{ schema mg.sources_paper_pins.v1, commit, path, files: [{ path, sha256 }] }` and the tree of
+// <commit>:<path> under the repository root.
+PaperPin loadPaperPin(const fs::path& file, const fs::path& root) {
+    const auto b = readBytes(file);
+    if (!b) throw EvidenceError(kExitIo, "sources.io.pins", "pins file not found: " + pathToUtf8(file.filename()));
+    std::string err;
+    const auto v = parseJson(crlfToLf(*b), &err);
+    if (!v || !v->isObject() || get(*v, "schema").asString() != "mg.sources_paper_pins.v1" ||
+        !lowerHex(get(*v, "commit").asString(), 40) || get(*v, "path").asString().empty() || !get(*v, "files").isArray())
+        throw pinError(pathToUtf8(file.filename()) + " is not mg.sources_paper_pins.v1 (commit, path, files)");
+    PaperPin p{root, get(*v, "commit").asString(), get(*v, "path").asString(), {}, {}};
+    for (const Json& f : get(*v, "files").asArray()) {
+        const std::string rel = get(f, "path").asString(), sha = get(f, "sha256").asString();
+        if (rel.empty() || !lowerHex(sha, 64) || !p.sha.emplace(rel, sha).second)
+            throw pinError(pathToUtf8(file.filename()) + ": a files row needs a unique path and a 64-hex sha256");
+    }
+    const ProcResult t = runGit(root, {"ls-tree", "-r", "--name-only", p.commit, "--", p.path + "/"});
+    if (t.rc != 0)
+        throw pinError("commit " + p.commit + " is not in the repository at " + pathToUtf8(root));
+    std::size_t at = 0;
+    while (at < t.out.size()) {
+        std::size_t end = t.out.find('\n', at);
+        if (end == std::string::npos) end = t.out.size();
+        const std::string line = t.out.substr(at, end - at);
+        if (startsWith(line, p.path + "/")) p.tree.insert(line.substr(p.path.size() + 1));
+        at = end + 1;
+    }
+    if (p.tree.empty()) throw pinError(p.commit + ":" + p.path + " holds no files");
+    return p;
+}
+
 Outcome runCheck(const Args& a) {
     const auto paperArg = a.value("paper-dir");
-    if (!paperArg) throw EvidenceError(kExitUsage, "sources.usage.paper_dir", "sources check needs --paper-dir DIR");
-    const fs::path paper = absPath(*paperArg);
+    const auto pinsArg = a.value("paper-pins");
+    if (!paperArg && !pinsArg)
+        throw EvidenceError(kExitUsage, "sources.usage.paper_dir", "sources check needs --paper-dir DIR or --paper-pins FILE");
+    if (paperArg && pinsArg)
+        throw EvidenceError(kExitUsage, "sources.usage.paper_dir", "give --paper-dir DIR or --paper-pins FILE, not both");
+    std::optional<PaperPin> pin;
+    if (pinsArg) pin = loadPaperPin(absPath(*pinsArg), absPath(a.value("root").value_or(".")));
+    const fs::path paper = pin ? pin->root / pathFromUtf8(pin->path) : absPath(*paperArg);
     std::optional<fs::path> out;
     if (a.value("out-dir")) {
         out = absPath(*a.value("out-dir"));
@@ -903,7 +980,7 @@ Outcome runCheck(const Args& a) {
                                 "--out-dir must not be inside the paper folder (it is read-only)");
     }
     std::error_code ec;
-    if (!fs::is_directory(paper, ec)) throw EvidenceError(kExitIo, "sources.io.paper_dir", "paper folder not found");
+    if (!pin && !fs::is_directory(paper, ec)) throw EvidenceError(kExitIo, "sources.io.paper_dir", "paper folder not found");
 
     Rule rule;
     if (const auto rf = a.value("rule")) {
@@ -914,7 +991,7 @@ Outcome runCheck(const Args& a) {
         rule = parseRule(sources::kEmbeddedRuleV1, "embedded", "rule-v1.json");
     }
 
-    Inputs inp{paper, {}};
+    Inputs inp{paper, {}, pin};
     for (const char* rel : kRequired)
         if (!inp.exists(rel)) throw EvidenceError(kExitIo, "sources.io.missing_input", std::string("missing input ") + rel);
     const Json sources = inp.json("sources.json");
@@ -986,8 +1063,8 @@ std::vector<Command> sourcesCommands() {
     c.name = "sources check";
     c.summary = "offline citation and source checks of a paper folder: keys, recount, cache, claims (MG-1017)";
     c.schema = kSchema;
-    c.usage = "--paper-dir DIR [--pdf-dir DIR]... [--rule FILE] [--out-dir DIR] [--public]";
-    c.valueOptions = {"paper-dir", "rule", "out-dir"};
+    c.usage = "--paper-dir DIR | --paper-pins FILE [--root DIR] [--pdf-dir DIR]... [--rule FILE] [--out-dir DIR] [--public]";
+    c.valueOptions = {"paper-dir", "paper-pins", "root", "rule", "out-dir"};
     c.listOptions = {"pdf-dir"};
     c.flagOptions = {"public"};
     c.run = runCheck;

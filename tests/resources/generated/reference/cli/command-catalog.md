@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 194
+Catalog version: mg.studio.catalog/1 minor 195
 
-Commands: 194. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 195. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -640,6 +640,29 @@ Parameter schema:
       },
       "maxItems": 256,
       "type": "array"
+    },
+    "reservations": {
+      "description": "MG-3080: the person's budget reservation per call, the only ceiling an unknown cost may have",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "seq": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "usd_ceiling": {
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "seq",
+          "usd_ceiling"
+        ],
+        "type": "object"
+      },
+      "maxItems": 4096,
+      "type": "array"
     }
   },
   "required": [
@@ -731,6 +754,82 @@ Output schema (`result`):
         "type": "object"
       },
       "type": "array"
+    },
+    "cost": {
+      "description": "MG-3080: known total, upper bound only from reservations, cost per approval; also usd_upper_bound, usd_per_approval and usd_per_approval_upper_bound (number, or null when undefined)",
+      "properties": {
+        "approvals": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "calls": {
+          "items": {
+            "description": "one call; also usd and usd_upper_bound (number, or null)",
+            "properties": {
+              "basis": {
+                "enum": [
+                  "known",
+                  "upper_bound",
+                  "unbounded"
+                ],
+                "type": "string"
+              },
+              "seq": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "seq",
+              "basis"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "calls_known": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "calls_unbounded": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "calls_upper_bound": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ceilings_unused": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ceilings_used": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "usd_known": {
+          "type": "number"
+        },
+        "usd_per_approval_reason": {
+          "enum": [
+            "",
+            "no approvals",
+            "cost unknown"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "usd_known",
+        "calls_known",
+        "calls_upper_bound",
+        "calls_unbounded",
+        "ceilings_used",
+        "ceilings_unused",
+        "approvals",
+        "usd_per_approval_reason",
+        "calls"
+      ],
+      "type": "object"
     },
     "outcome": {
       "enum": [
@@ -825,6 +924,7 @@ Output schema (`result`):
     "overflow",
     "calls",
     "summary",
+    "cost",
     "output"
   ],
   "type": "object"
@@ -4486,6 +4586,7 @@ per-field adherence: plan vs brief and song vs plan, notes-only key, chord fit (
 Examples:
 
 - `studio adherence --plan {song} --score {song} --json` -> exit 0: per-field adherence of a song realised from its own plan (outcome pass)
+- `studio adherence --plan {song} --score {song} --baseline --json` -> exit 0: MG-2632: the same report with the omitted-target baseline (passes on default tempo, metre and key counted apart)
 - `studio adherence --score {song} --json` -> exit 2: without --plan the command is refused with studio.usage.params
 
 Parameter schema:
@@ -4494,6 +4595,10 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "baseline": {
+      "description": "MG-2632: add the omitted-target baseline (defaults 120 BPM, 4/4, C major; passes on default-valued targets counted apart)",
+      "type": "boolean"
+    },
     "branch": {
       "description": "branch whose head is checked (--project)",
       "maxLength": 256,
@@ -4529,6 +4634,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "baseline": {
+      "description": "with --baseline (MG-2632): defaults, fields [{part, field, requested, default, target_is_default, pass}], attainment {given, passed, given_beyond_default, passed_beyond_default}",
+      "type": "object"
+    },
     "brief_source": {
       "type": "string"
     },
@@ -11948,7 +12057,7 @@ Output schema (`result`):
 
 ## studio part alternatives
 
-write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N]); everything outside the bars stays as it is (needs --base-revision unless --dry-run)
+write several versions of bars of one part, each as a proposal (--track ID --start-bar A --end-bar B [--n 3] [--engine ID] [--seed N] [--context] [--context-section N]); everything outside the bars stays as it is (needs --base-revision unless --dry-run)
 
 - Side effect: write
 - Needs: consent no, budget no, base revision required, persistent project no
@@ -11965,6 +12074,16 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "context": {
+      "description": "--context: read the music around the bars (the context arm, MG-1061)",
+      "type": "boolean"
+    },
+    "context_section": {
+      "description": "--context-section N: with --context, read the whole section N (the first is 1) on its side instead of one bar (MG-2208)",
+      "maxLength": 8,
+      "minLength": 1,
+      "type": "string"
+    },
     "end_bar": {
       "description": "end bar, exclusive; bars without notes are filled, so a part can be carried on",
       "maxLength": 32,
@@ -12027,6 +12146,25 @@ Output schema (`result`):
           },
           "candidate_hash": {
             "type": "string"
+          },
+          "context_section": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "context_window": {
+            "properties": {
+              "begin": {
+                "type": "integer"
+              },
+              "end": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "begin",
+              "end"
+            ],
+            "type": "object"
           },
           "event_hash": {
             "type": "string"
@@ -16490,6 +16628,7 @@ re-execute a script transcript (--transcript FILE) from its recorded start with 
 Examples:
 
 - `studio replay --transcript {outdir}/missing.jsonl --input {song} --json` -> exit 3: a missing transcript is an I/O error (studio.io.input)
+- `studio replay --transcript {outdir}/missing.jsonl --require-build --input {song} --json` -> exit 3: MG-2669: with --require-build a missing transcript is still an I/O error; another build is refused (studio.replay.build, 7)
 
 Parameter schema:
 
@@ -16502,6 +16641,10 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "require_build": {
+      "description": "MG-2669: refuse (studio.replay.build) unless the running build is the one that recorded the transcript",
+      "type": "boolean"
     },
     "transcript": {
       "description": "a transcript written by studio run",
@@ -17024,6 +17167,7 @@ Examples:
 - `studio validity metamorphic --component canary --out {outdir} --json` -> exit 0: harness self-check: the planted bug is found (outcome violations) and its counterexample written
 - `studio validity metamorphic --metrics harmony.scale_alignment --relation transpose --cases 20 --json` -> exit 0: one registered metric under transposition, 20 generated cases
 - `studio validity metamorphic --relation rotate --json` -> exit 2: an unknown relation is refused with studio.usage.relation
+- `studio validity metamorphic --metrics harmony.scale_alignment --max-seconds 0 --json` -> exit 0: MG-3066: a zero time budget runs no pair; every pair is skipped with reason time_budget and the outcome is incomplete
 
 Parameter schema:
 
@@ -17057,6 +17201,12 @@ Parameter schema:
         "metric",
         "canary"
       ],
+      "type": "string"
+    },
+    "max_seconds": {
+      "description": "MG-3066: time budget in whole seconds, 0..86400; checked before each metric and relation pair, pairs not started in time are skipped with reason time_budget and the outcome is incomplete",
+      "maxLength": 6,
+      "minLength": 1,
       "type": "string"
     },
     "metrics": {
@@ -17223,6 +17373,28 @@ Output schema (`result`):
         "type": "object"
       },
       "type": "array"
+    },
+    "time_budget": {
+      "description": "MG-3066: only with --max-seconds",
+      "properties": {
+        "max_seconds": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pairs_not_run": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "stopped": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "max_seconds",
+        "stopped",
+        "pairs_not_run"
+      ],
+      "type": "object"
     },
     "totals": {
       "type": "object"
@@ -19049,6 +19221,10 @@ Parameter schema:
       "maxLength": 64,
       "minLength": 1,
       "type": "string"
+    },
+    "suggest_order": {
+      "description": "MG-2673: also report an advisory order reaching the best score (never applied)",
+      "type": "boolean"
     }
   },
   "type": "object"
@@ -19130,6 +19306,41 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "suggestion": {
+      "description": "MG-2673, only with --suggest-order on a scored report with orders compared",
+      "properties": {
+        "applied": {
+          "enum": [
+            false
+          ],
+          "type": "boolean"
+        },
+        "order": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "same_as_album": {
+          "type": "boolean"
+        },
+        "score": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "statement": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "order",
+        "score",
+        "applied",
+        "same_as_album",
+        "statement"
+      ],
+      "type": "object"
+    },
     "tracks": {
       "items": {
         "properties": {
@@ -19155,6 +19366,148 @@ Output schema (`result`):
     "order",
     "tracks",
     "arc",
+    "note"
+  ],
+  "type": "object"
+}
+```
+
+## studio album timbre
+
+graded timbre consistency of the album's songs against the declared palette (exact, family, distance; a descriptor)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project yes
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): `measured`, `not_measured`, `not_applicable`
+
+Examples:
+
+- `studio album timbre --project {project} --json` -> exit 7: without an album there is no palette to read
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "album": {
+      "description": "album revision token, default the head",
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "album": {
+      "type": "object"
+    },
+    "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "measured",
+        "not_measured",
+        "not_applicable"
+      ],
+      "type": "string"
+    },
+    "timbre": {
+      "description": "mean_exact, mean_family, min_exact, max_exact and each track's exact, family and distance are always present: numbers 0..1, or null when there is no pitched part or nothing was measured (not listed as required because the schema subset has no nullable type)",
+      "properties": {
+        "measured": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "not_measured": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "palette_families": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "palette_programs": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "statement": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "not_measured",
+            "not_applicable"
+          ],
+          "type": "string"
+        },
+        "tracks": {
+          "items": {
+            "properties": {
+              "measured": {
+                "type": "boolean"
+              },
+              "parts": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "programs": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "track": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "track",
+              "measured",
+              "parts",
+              "programs"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "palette_programs",
+        "palette_families",
+        "tracks",
+        "measured",
+        "not_measured",
+        "statement"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "outcome",
+    "album",
+    "timbre",
     "note"
   ],
   "type": "object"

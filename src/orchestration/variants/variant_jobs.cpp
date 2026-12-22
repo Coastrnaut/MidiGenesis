@@ -421,6 +421,7 @@ VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options) {
         spec.motif = options.motif;
         spec.registerLow = options.registerLow;
         spec.registerHigh = options.registerHigh;
+        spec.contextSection = options.contextSection;  // MG-3852
         spec.listen = options.listen;        // MG-3560
         spec.songMotif = options.songMotif;
         spec.steering = w.steering;  // MG-2582
@@ -435,6 +436,9 @@ VariantGenerator nativeVariantGenerator(const NativeVariantOptions& options) {
             if (const auto set = copy.metadata.find(key); options.guardPadBass && set != copy.metadata.end()) p.engineRecords.insert(*set);
         std::string arm = options.contextAware ? " (native selective regeneration, context arm)." : " (native selective regeneration).";
         for (const auto& repair : rep.value().padBassRepairs) arm += " " + gen::padBassRepairText(repair) + ".";
+        if (options.contextSection)  // MG-3852: the chosen section and the window read on its side (absent: unchanged)
+            arm += " Context section " + std::to_string(rep.value().contextSection) + " read, ticks " + std::to_string(rep.value().contextWindowBegin) + "-" +
+                   std::to_string(rep.value().contextWindowEnd) + ".";
         p.roleResult = roleResultDocument("Offline variant with seed " + std::to_string(w.seed) + arm, {}, patch);
         p.requests = 0;
         p.tokens = 0;

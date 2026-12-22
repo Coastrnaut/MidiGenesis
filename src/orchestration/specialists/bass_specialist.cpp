@@ -65,8 +65,35 @@ struct Measured {
     std::vector<BassFinding> findings;
 };
 
+// MG-2372 opt-in extras of a measure.
+struct Extras {
+    std::set<StableId> rubs;  // named deliberate rubs (validated)
+    bool syncopated = false;
+};
+
+Tick flamWindowOf(const Composition& c) { return std::max<Tick>(1, c.timeMap.ppq() / 8); }
+
+// MG-2372: each named rub must be a locked note of `bass` starting within the flam window of a kick but not on it.
+// Returns "" or the refusal message.
+std::string checkRubs(const Composition& c, const Track& bass, const Kick& kick, const std::set<StableId>& rubs) {
+    const Tick w = flamWindowOf(c);
+    for (StableId id : rubs) {
+        const Note* n = nullptr;
+        for (const auto& x : bass.notes)
+            if (x.id == id) n = &x;
+        const std::string tag = "deliberate rub " + std::to_string(id);
+        if (!n) return tag + " is not a note of " + bass.name;
+        if (!n->locked) return tag + " is not locked; lock it to keep it as a rub";
+        if (kick.ticks.empty()) return tag + ": there is no kick to rub against";
+        if (kick.ticks.count(n->start)) return tag + " starts on a kick, so it is aligned, not a rub";
+        auto it = kick.ticks.lower_bound(n->start > w ? n->start - w : 0);
+        if (it == kick.ticks.end() || *it > n->start + w) return tag + " is not within " + std::to_string(w) + " ticks of a kick";
+    }
+    return {};
+}
+
 // Measures the bass notes starting in [r0, r1) against chords, kick, register and other tracks of `c`.
-Measured measure(const Composition& c, const Track& bass, const Kick& kick, std::pair<int, int> reg, Tick r0, Tick r1) {
+Measured measure(const Composition& c, const Track& bass, const Kick& kick, std::pair<int, int> reg, Tick r0, Tick r1, const Extras& extras = {}) {
     Measured out;
     BassMeasures& m = out.m;
     std::vector<const Note*> notes;
@@ -134,10 +161,16 @@ Measured measure(const Composition& c, const Track& bass, const Kick& kick, std:
     m.chordToneShare = m.chordChanges ? round4(static_cast<double>(m.chordToneAtChange) / m.chordChanges) : 0.0;
     m.rootShare = m.chordChanges ? round4(static_cast<double>(m.rootAtChange) / m.chordChanges) : 0.0;
     // kick alignment and flams
-    std::set<Tick> onsets;
-    for (const Note* n : notes) onsets.insert(n->start);
+    std::set<Tick> onsets, rubOnsets;
+    for (const Note* n : notes) {
+        onsets.insert(n->start);
+        if (extras.rubs.count(n->id)) {
+            rubOnsets.insert(n->start);
+            ++m.deliberateRubs;
+        }
+    }
     m.bassOnsets = static_cast<int>(onsets.size());
-    const Tick flamWindow = std::max<Tick>(1, c.timeMap.ppq() / 8);
+    const Tick flamWindow = flamWindowOf(c);
     if (!kick.ticks.empty()) {
         for (Tick t : onsets) {
             if (kick.ticks.count(t)) {
@@ -145,6 +178,13 @@ Measured measure(const Composition& c, const Track& bass, const Kick& kick, std:
                 continue;
             }
             auto it = kick.ticks.lower_bound(t > flamWindow ? t - flamWindow : 0);
+            if (it != kick.ticks.end() && *it <= t + flamWindow && rubOnsets.count(t)) {
+                const Tick d = *it > t ? *it - t : t - *it;
+                finding("bass.deliberate_rub", FindingSeverity::Info, t, kick.track, "", {},
+                        "a deliberate rub: the bass starts " + std::to_string(d) + " ticks " + (*it > t ? "before" : "after") + " a kick on " + kick.track +
+                            ", locked and kept as the person asked.");
+                continue;
+            }
             if (it != kick.ticks.end() && *it <= t + flamWindow) {
                 ++m.flams;
                 const Tick d = *it > t ? *it - t : t - *it;
@@ -154,6 +194,23 @@ Measured measure(const Composition& c, const Track& bass, const Kick& kick, std:
             }
         }
         m.kickAlignment = m.bassOnsets ? round4(static_cast<double>(m.alignedOnsets) / m.bassOnsets) : 0.0;
+    }
+    // MG-2372: syncopated kicks (off the beat of their bar) met by a bass start
+    if (extras.syncopated) {
+        for (Tick k : kick.ticks) {
+            if (k < r0 || k >= r1) continue;
+            const BarPosition bp = c.timeMap.tickToBar(k);
+            const Tick beat = std::max<Tick>(1, c.timeMap.ticksPerBeat(bp.bar));
+            if (bp.tickInBar % beat == 0) continue;
+            ++m.syncopatedKicks;
+            if (onsets.count(k)) {
+                ++m.syncopatedMet;
+                continue;
+            }
+            finding("bass.syncopated_kick_missed", FindingSeverity::Info, k, kick.track, "", {},
+                    "no bass start meets the off-beat kick on " + kick.track + " here.");
+        }
+        if (m.syncopatedKicks) m.syncopatedAlignment = round4(static_cast<double>(m.syncopatedMet) / m.syncopatedKicks);
     }
     // low-register collisions
     for (const Note* b : notes)
@@ -193,7 +250,17 @@ BassReview analyseBass(const Snapshot& snapshot, const BassOptions& options, con
     rv.registerHigh = reg.second;
     const Kick kick = kicksOf(c, options.kickTrack);
     rv.kickTrack = kick.ticks.empty() ? std::string() : kick.track;
-    auto measured = measure(c, *bass, kick, reg, 0, std::max<Tick>(1, c.endTick() + 1));
+    Extras extras;
+    extras.rubs.insert(options.deliberateRubs.begin(), options.deliberateRubs.end());
+    extras.syncopated = options.syncopatedKicks;
+    rv.reportsRubs = !extras.rubs.empty();
+    rv.reportsSyncopation = extras.syncopated;
+    if (const std::string why = checkRubs(c, *bass, kick, extras.rubs); !why.empty()) {
+        rv.error = "orch.bass.rub";
+        rv.summary = "Refused: " + why + ".";
+        return rv;
+    }
+    auto measured = measure(c, *bass, kick, reg, 0, std::max<Tick>(1, c.endTick() + 1), extras);
     rv.measures = measured.m;
     std::stable_sort(measured.findings.begin(), measured.findings.end(), [](const BassFinding& a, const BassFinding& b) {
         if (a.bar != b.bar) return a.bar < b.bar;
@@ -208,6 +275,13 @@ BassReview analyseBass(const Snapshot& snapshot, const BassOptions& options, con
     rv.summary = "Bass " + rv.bassTrack + ": " + std::to_string(m.notes) + " notes, register " + fmt2(m.registerCompliance) + ", chord tones at changes " +
                  fmt2(m.chordToneShare) + ", roots " + fmt2(m.rootShare) + ", kick alignment " + (m.kickAlignment < 0 ? std::string("n/a") : fmt2(m.kickAlignment)) +
                  ", " + std::to_string(m.flams) + " flams, " + std::to_string(m.collisions) + " collisions.";
+    if (rv.reportsRubs || rv.reportsSyncopation) {
+        rv.summary.pop_back();
+        if (rv.reportsRubs) rv.summary += ", " + std::to_string(m.deliberateRubs) + " deliberate rubs";
+        if (rv.reportsSyncopation)
+            rv.summary += ", syncopated kicks met " + std::to_string(m.syncopatedMet) + "/" + std::to_string(m.syncopatedKicks);
+        rv.summary += ".";
+    }
     if (ctx.provider) {
         Json brief = Json::object();
         brief["summary"] = rv.summary;
@@ -248,6 +322,12 @@ Json bassReviewToJson(const BassReview& r) {
     m["flams"] = r.measures.flams;
     m["collisions"] = r.measures.collisions;
     m["locked_collisions"] = r.measures.lockedCollisions;
+    if (r.reportsRubs) m["deliberate_rubs"] = r.measures.deliberateRubs;
+    if (r.reportsSyncopation) {
+        m["syncopated_kicks"] = r.measures.syncopatedKicks;
+        m["syncopated_met"] = r.measures.syncopatedMet;
+        m["syncopated_alignment"] = r.measures.syncopatedAlignment;
+    }
     j["measures"] = m;
     Json fs = Json::array();
     for (const auto& f : r.findings) {
@@ -291,6 +371,13 @@ BassResult proposeBassLines(const Snapshot& snapshot, const BassRequest& request
     if (!detail::engineIn(*ts, request.section)) return fail("orch.bass.bad_request", "track '" + bass->name + "' does not play in section '" + request.section + "'");
     if (bass->locked) return fail("orch.bass.locked", "track '" + bass->name + "' is locked; only the user may unlock it");
     if (sec->locked) return fail("orch.bass.locked", "section '" + request.section + "' is locked; only the user may unlock it");
+    Extras extras;
+    extras.rubs.insert(request.deliberateRubs.begin(), request.deliberateRubs.end());
+    extras.syncopated = request.syncopatedKicks;
+    if (const std::string why = checkRubs(c, *bass, kicksOf(c, request.kickTrack), extras.rubs); !why.empty()) return fail("orch.bass.rub", why);
+    std::vector<Note> rubNotes;
+    for (const auto& n : bass->notes)
+        if (extras.rubs.count(n.id)) rubNotes.push_back(n);
 
     const auto& registry = gen::GeneratorRegistry::builtin();
     auto compatible = [](const gen::StrategyInfo& s) {
@@ -369,7 +456,17 @@ BassResult proposeBassLines(const Snapshot& snapshot, const BassRequest& request
             continue;
         }
         const Kick kick = kicksOf(rc, request.kickTrack);
-        cand.measures = measure(rc, *detail::trackByName(rc, bass->name), kick, reg, s0, s1).m;
+        cand.measures = measure(rc, *detail::trackByName(rc, bass->name), kick, reg, s0, s1, extras).m;
+        if (!rubNotes.empty()) {
+            const auto& after = detail::trackByName(rc, bass->name)->notes;
+            const auto lost = std::find_if(rubNotes.begin(), rubNotes.end(), [&](const Note& r) { return std::find(after.begin(), after.end(), r) == after.end(); });
+            if (lost != rubNotes.end()) {
+                out.dropped.push_back(tag + ": lost deliberate rub " + std::to_string(lost->id));
+                continue;
+            }
+            for (const auto& r : rubNotes) cand.keptRubs.push_back(r.id);
+            std::sort(cand.keptRubs.begin(), cand.keptRubs.end());
+        }
         if (cand.measures.notesInRegister < cand.measures.notes) {
             out.dropped.push_back(tag + ": notes outside the register");
             continue;
@@ -389,11 +486,19 @@ BassResult proposeBassLines(const Snapshot& snapshot, const BassRequest& request
         }
         const auto& m = cand.measures;
         cand.score = round4(0.35 * m.chordToneShare + 0.15 * m.rootShare + 0.3 * (m.kickAlignment < 0 ? 0.5 : m.kickAlignment) + 0.2 / (1.0 + m.flams));
+        if (extras.syncopated) cand.score = round4(0.8 * cand.score + 0.2 * (m.syncopatedAlignment < 0 ? 0.5 : m.syncopatedAlignment));
         cand.transaction.baseRevision = snapshot.contentRevision;
         cand.rationale = "bass specialist: " + bass->name + " in section " + request.section + " with " + id + " (seed " + std::to_string(seed) + "): " +
                          std::to_string(m.notes) + " notes inside " + pitchName(reg.first) + ".." + pitchName(reg.second) + ", chord tones at changes " +
                          fmt2(m.chordToneShare) + ", roots " + fmt2(m.rootShare) + ", kick alignment " + (m.kickAlignment < 0 ? std::string("n/a") : fmt2(m.kickAlignment)) +
                          ", " + std::to_string(m.flams) + " flams, no collisions of new notes" + (m.lockedCollisions ? " (" + std::to_string(m.lockedCollisions) + " on user-locked notes)" : std::string()) + ". Locked notes are kept; the engine applies to the whole track and only this section is regenerated.";
+        if (!cand.keptRubs.empty()) {
+            cand.rationale += " Deliberate rubs kept: " + std::to_string(cand.keptRubs.size()) + " (notes";
+            for (StableId rid : cand.keptRubs) cand.rationale += " " + std::to_string(rid);
+            cand.rationale += "), not counted as flams.";
+        }
+        if (extras.syncopated)
+            cand.rationale += " Syncopated kicks met " + (m.syncopatedAlignment < 0 ? std::string("n/a") : fmt2(m.syncopatedAlignment)) + ".";
         out.candidates.push_back(std::move(cand));
     }
     for (std::size_t i = 0; i < out.candidates.size(); ++i)

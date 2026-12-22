@@ -80,7 +80,9 @@ QString pressAll(MainWindow& w, const QString& where) {
         w.activateWindow();
         if (!QTest::qWaitForWindowActive(&w)) return where + QStringLiteral(": the window did not become active");
         QTest::keyClick(w.windowHandle(), static_cast<Qt::Key>(letter.unicode()), Qt::AltModifier);
-        const bool open = a->menu()->isVisible();
+        // A desktop theme may roll or fade a menu in (Qt::UI_AnimateMenu on Linux): it is shown when the effect ends, so
+        // the menu gets the time a person waits for it. A letter that reaches no menu still fails after that time.
+        const bool open = QTest::qWaitFor([&] { return a->menu()->isVisible(); }, 2000);
         const QString who = open ? QString() : owners(w, letter);
         for (int i = 0; i < 4 && QApplication::activePopupWidget(); ++i) QTest::keyClick(QApplication::activePopupWidget(), Qt::Key_Escape);
         if (w.menuBar()->activeAction()) QTest::keyClick(w.menuBar(), Qt::Key_Escape);  // leaves the menu bar as a person does

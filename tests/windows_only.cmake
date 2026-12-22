@@ -21,6 +21,8 @@ mg_windows_only_tests(REASON "Windows loader path of the troubleshooting guide (
     TESTS gui.studio_missing_runtime)
 mg_windows_only_tests(REASON "Windows connection-table observer of the launched studio before AI acceptance (MG-585)"
     TESTS release.offline_pre_acceptance)
+mg_windows_only_tests(REASON "Windows connection-table observer of the MCP listener rule (MG-3079, R-IDEA-23204)"
+    TESTS backlog.r_idea_23204.ac01)
 mg_windows_only_tests(REASON "stress fixture tool built only on Windows (psapi process-memory reads of the notes1m fixture run)"
     TESTS perf.stress_fixture_tool_list perf.stress_fixture_tool_write)
 mg_windows_only_tests(REASON "Win32 private-desktop headless check of the Qt runners (user32 desktop and window enumeration)"
