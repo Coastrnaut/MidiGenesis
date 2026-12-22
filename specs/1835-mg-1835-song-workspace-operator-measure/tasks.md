@@ -2,7 +2,7 @@
 
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/save-confirm-time.md
 **Feature test regex**: `^backlog\.cap_0330\.ac01_` (ledger test `backlog.cap_0330.ac01_measure_confirmed_save_time_during_a`).
-Reruns: `^core\.workspace_autosave_standalone$` and the existing durability and lost-save checks (named in T006).
+Reruns: `^core\.workspace_autosave_standalone$|^core\.workspace_durability_standalone$|^core\.mg2447_lost_save$`.
 **Planted faults** (each must fail the test): (a) the ledger's fault: `confirmedAt` never called after a commit (the
 measure step skipped) → no confirmed time; (b) the delay measured from the newest edit instead of the oldest → 900
 becomes 500; (c) `failed()` clears the previous confirmed time; (d) the writer-thread path (`finishAsync`) does not
@@ -32,7 +32,8 @@ record the time; (e) the autosave calls the transport (any change to the snapsho
 - [ ] T004 [US1] Create `tests/core_standalone/save_confirm_time_check.cpp` (Qt-free): an in-memory workspace and
   bridge as in `workspace_autosave_check.cpp`, a simulated clock, `transport::TransportState` claimed by
   `candidate_audition` and playing; scenario 1 (edit 1000, tick 1500 → 1500/500), scenario 2 (edits 1000/1200/1400,
-  stored at 1900 → 1900/900), both on the synchronous and the async (`takeDue`/`storeEdit`/`finishAsync`) path;
+  stored at 1900 → 1900/900; default options, so the deadline is min(1400+500, 1000+2000) = 1900), the MG-563 case (a
+  save reported failed but stored, confirmed by the stale refusal at autosave.cpp:166 → time recorded), both on the synchronous and the async (`takeDue`/`storeEdit`/`finishAsync`) path;
   transport snapshot and event count identical before and after; the same run with nothing playing gives the same times;
   prints `save_confirm_time_check: OK`.
 

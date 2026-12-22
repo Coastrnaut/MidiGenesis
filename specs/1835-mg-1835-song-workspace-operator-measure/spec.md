@@ -82,7 +82,8 @@ confirmed save (or none) and never a new one.
 ### Edge Cases
 
 - A song opened without any save yet: no confirmed time.
-- The synchronous and the writer-thread store paths both report the time.
+- The synchronous and the writer-thread store paths both report the time, and so does an uncertain save later
+  confirmed by a stale refusal (the stored head holds exactly the pending music).
 - No clock supplied: no time is reported and every existing behaviour is unchanged (old route).
 - The time is in memory only; nothing new is stored in the song, so stored songs replay unchanged.
 - The badge text stays as it is (CHART and existing readers unaffected); the time is an extra field.
