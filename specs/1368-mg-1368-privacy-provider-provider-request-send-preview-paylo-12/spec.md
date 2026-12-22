@@ -11,6 +11,13 @@
 - The song context and the person's request travel in the first user turn. During a tool conversation, the model's answers and the tool results are added after it. Those added turns are the part that changes from call to call. Nothing in that first turn is marked today, so the song context is re-read in full on every call of a tool conversation.
 - The audit record has no field that says which parts of a call were marked.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Who decides which turn is the stable song context outside the tool loop? → A: the request builder, by declaring it; builders that declare nothing keep MG-1330's marking. Only the tool loop declares it in this feature.
+- Q: Does the factory batch route (MG-1330 batch) mark the song-context turn too? → A: yes when it sends tool conversations through the same request body; single-turn batch requests already have their one turn as the whole stable prompt and are marked by FR-001 only when declared.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The song context is cached across a tool conversation (Priority: P1)
