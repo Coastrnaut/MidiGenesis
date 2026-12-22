@@ -352,6 +352,7 @@ backlog.mg2871.ac03	same test, same sources, runs in test-release	yes
 backlog.mg2922.ac01	same test, same sources, runs in test-release	yes
 backlog.mg2983.ac01	same test, same sources, runs in test-release	yes
 backlog.mg2983.ac02	same test, same sources, runs in test-release	yes
+backlog.mg2984.ac01	same test, same sources, runs in test-release	yes
 backlog.mg3066.ac01_max_seconds_incomplete	same test, same sources, runs in test-release	yes
 backlog.mg3329.ac01_word_tempo_span	same test, same sources, runs in test-release	yes
 backlog.mg3329.ac02_omitted_fields_default	same test, same sources, runs in test-release	yes
