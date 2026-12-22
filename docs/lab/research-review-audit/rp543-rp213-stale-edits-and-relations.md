@@ -92,3 +92,108 @@ The list and the expected answers are those of P2 in `rp-loop-b.md` and of `afte
   end of the proposal, or chords in its bars (`src/workspace/stale_proposal.cpp`, `contextFindings`). The merge never takes locks of bars or the metre
   (`src/workspace/selective_merge.cpp`, MG-3563). A clash of a semitone after a merge is owed by MG-2182 AC-3.
 - Each run is made twice; a difference between the two voids the result until it is explained. Run: `run1` and `run2`.
+
+# Results (runs 16:53 to 17:13 EST, written after both)
+
+Both runs gave the same answers: 277 stored answers and MIDI files compared, none differs. In all 24 songs every planted damage was
+found and the good result passed. No pair was in the wrong class. The two readers never disagreed. No refusal changed a song.
+
+## A. RP-543
+
+**The late edit (way A) is always refused.** 354 of 354 separate pairs and 120 of 120 touching pairs, `ws.service.stale`, in each of 24
+songs (24/24, 95% interval 0.858 to 1). The control, one edit with the right version id, went in in 24 of 24. So no late edit was accepted
+and nothing was lost; every separate pair is an over-refusal. This is by design; it is no rate for real use.
+
+**The way out: a draft and `branch merge`.** Songs, of 24 (crossed parts: 18, six songs have no place for it). "Both" = both edits complete, nothing else changed.
+
+| Kind | Merge as it is | With the offered answer |
+| --- | --- | --- |
+| other track | 23 both, 1 held for a clash | both with `--accept-semantic` |
+| other bars | 19 both, 5 held | same |
+| same bars, other notes | 22 both, 2 held | same |
+| two new notes | 15 both, 9 held | same |
+| tempo, then notes | 23 both, 1 held | same |
+| notes, then tempo | 24 both | |
+| lock of bars, then other bars (with or without plan) | 22 both, 2 held | same |
+| track lock, then other track, no plan | 23 both, 1 held | same |
+| track lock, then other track, plan attached | **0; 24 stopped by a question about the plan** | 23 both with `plan:plan=keep_current`; 1 then held for a clash |
+| notes, then plan with a new tempo | **0; same question** | 24 both (notes and tempo; the new plan text is dropped) |
+| notes, then lock of another track | **0; 24 refused `ws.service.locked`** | **no answer helps** |
+| notes, then lock of other bars | **24 accepted, the lock is lost**; the report names it | no answer offered |
+| same note (2 kinds); note removed, then changed | 72 of 72 refused, note named | right |
+| tempo and another tempo | 24 accepted, the second is left out; the report names it | |
+| track lock, then that track | 24 refused, the locked notes named | right |
+| clash: crossed parts | 18 of 18 held and named | both with `--accept-semantic` |
+| clash: semitone | **22 accepted without a word**; 2 held for another finding | |
+
+- Over the 13 separate kinds without a planted clash (312 pairs): 193 both, 48 plan question, 24 lock refused, 24 lock left out, 23 held for a clash. Kinds
+  were chosen by me, so this total is no rate.
+- **All 23 clash holds come from the second edit alone.** The same clash is there when that edit is merged into the old version (15 songs). None comes from
+  the two edits meeting. `edit apply` stores the same edit without asking.
+- **The plan question comes from the attached plan, not from the lock.** It is also asked with one edit only (control, 24 of 24).
+- **Send again with the new version id (way R):** both edits in for every separate pair, with two exceptions. The plan is refused (`ws.plan.replace`, 24 of 24). The tempo
+  sent as an old whole score wiped out the first edit in 24 of 24, with exit 0: my planted loss, seen by the check. For the same note and
+  field, or a second tempo, the later value wins, also with exit 0. Warnings of these commands were not kept.
+
+**Proposals (program-made bars, plan detached).**
+
+| The song changed meanwhile | Old id | `--merge-stale` | New id |
+| --- | --- | --- | --- |
+| other track | 24 refused | 23 both, 1 refused for a clash (main-14) | 24 both |
+| other bars | 24 refused | 24 both | 24 both |
+| tempo | 24 refused | **24 refused** (`ws.proposal.context_stale`) | 24 both |
+| lock of another track | 24 refused | 24 both | 24 both |
+| same bars | 24 refused | 24 refused | 24 refused |
+| lock of that track | 24 refused | 24 refused | 24 refused |
+
+- The new id is no wiser choice: accepting with it does not look for clashes and does not name them (`src/workspace/merge_action.cpp`, `if (!promote)`).
+  main-14 shows it: held with `--merge-stale`, in with the new id. One case; the rest is by reading.
+- In 167 of 167 accepted proposals with a newer edit, and in 24 of 24 controls without one, the song loses the record of which engine wrote the new bars (`engines.bars.N`).
+
+## B. RP-213
+
+| Relation | Album (12) | 24 plans, added | Planted input flagged |
+| --- | --- | --- | --- |
+| R08 write, read, write | 0 violations | 0 of 24 | 12 of 12 |
+| R10 another seed, themes unchanged | 0 | 0 of 24 | 36 of 36 |
+| R12 format; comment and empty line | 0 and 0 | 0 and 0 of 24 | 12 of 12 |
+
+- R10: in 5 of the 24 plans (10, 12, 22, 23, 24) no other track changes either, so those cases say little. In the other 19 and all 12 album pairs one does.
+- **R08 starts at the file, not at the song (not planned).** The first file has shorter notes than the song in 5 of 36 cases: 02_long_watch (15, 12, 18
+  pad notes), main-13 (5), main-15 (11). Such a pad starts a pitch again while it still sounds. The number of notes stays the same.
+- My extra check "the planted file differs in one note by one tick" first said no for 02_long_watch, because it compared with the song. Compared with
+  the first file (`extra.py`, `76032bc6...`, not planned) it says yes in 12 of 12. The planned check (bytes differ) was right from the start.
+- The nine others were not run: R01 (loudness), R02 (order inside a tick), R05 (inversion), R06 (backwards): a script that changes the notes, plus a scoring run over
+  all measures with a list of which measure must hold. R03 (960 ticks), R04 (format 0 and 1), R07 (empty track): a script that rewrites the file, and the same
+  scoring. R09 (new bars beside locks): one more harness step that edits a locked note. R11 (section twice): an error bound written per measure. NC1 needs the same scoring run.
+
+## Product faults (all seen in both runs)
+
+1. **A draft that locks a track cannot be merged, and the preview says it can.** `midigenesis_ws merge DIR --from DRAFT --into BRANCH --json` lists no conflict and `taken: track:3`;
+   the same with `--base TOKEN --apply` exits 7, "lock changes need kind lock_change". Source: `src/workspace/service.cpp:613-614`, reached from `commitMerge`
+   (`selective_merge.cpp:965`), which the studio window also calls (`src/gui/document.cpp:836`; window not run). MG-3563 (pass) promises
+   that locks are kept, offered or named. Preview and message tried once by hand (main-04), refusal in 24 songs twice.
+2. **A hand edit on a draft raises a plan question though the target never changed.** `studio branch merge --branch main --from DRAFT`: `plan_not_merged`, `selective_merge.cpp:829`. Same
+   cause as MG-4112, which names only accepted parts; its acceptance should also cover `branch merge`.
+3. **`--merge-stale` refuses any proposal after a tempo change anywhere before its end**, `src/workspace/stale_proposal.cpp:137-139`. Notes are stored in ticks, so a tempo
+   change moves none. It is one rule with the metre, where refusing makes sense. Belongs to MG-2169 (pending).
+4. **Accepting with the new version id skips the clash check** (see above). Related: MG-1240 (pending). A line in the answer would do.
+5. **The engine record of accepted bars is dropped** when the song has no plan: `mergedEngineBars` gives up without a plan, and the list of parts left out has no entry for it
+   (`selective_merge.cpp`, by reading). What later commands do without it was not checked.
+6. Known, seen again: a semitone clash after a merge is not named (MG-2182 AC-3). Locks of bars are left out and named (MG-3563).
+
+## Sentences in the papers
+
+- `manuscript.md:375-377` and `:438`: "a three-way merge whose behaviour under interleaved editing is untested". Proposed: "a three-way merge. In a built test on 24 songs it brought
+  both edits in for most pairs that share no note, sometimes only after a question, and refused every pair on the same note; it could not bring in a track lock, left out a lock of bars with a notice, and did not
+  see a planted semitone clash (RP-543)."
+- `manuscript.md:438`: "False refusals were not measured here". Proposed: "By design every late edit is refused, also a separate one (E60: 40 of 40; RP-543: 354 of 354 built pairs). A rate in real use is unmeasured."
+- `technical-report.md:1885-1886` and `:2035` say that X4 has no late edit without a conflict and that one should be added. True of X4. Proposed addition: "RP-543 later sent 354; all were refused."
+- `assertionoutline.md:347` and `:391` (already noted in `rp-loop-d.md`) call that rate unmeasured. Same addition.
+
+## What stays open
+
+- The AI actor and real parallel work: they need model calls. Real edits: these pairs are built, so no rate for real use follows.
+- Album plans were not used in part A. The studio window was not run. Chord, key, metre and section edits as the first or second edit were not tried.
+- A merge that needs both answers at once (plan question and clash, main-02 and control main-19) was not tried with both.
+- RP-213: nine relations, and no bound for other plans.
