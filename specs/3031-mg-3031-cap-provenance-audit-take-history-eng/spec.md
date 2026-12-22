@@ -7,6 +7,14 @@
 CX016-0226, CX016-0255, CX016-0281. Acceptance: each attempt links its take or states its no-output reason; a planted run
 where it does not is rejected.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Is a history clean when some attempts honestly have no take (not posted, not built)? → A: Yes; only an attempt whose recorded take is missing, differs or is unreadable makes it not clean (exit 5).
+- Q: Should the take history also re-check the song's event log (the record that `factory state` checks)? → A: No; `factory state` keeps that check; the take history reads the attempt folders only and says so in its output.
+- Q: Does a built attempt that the judge held still link its take? → A: Yes; its held reasons are listed beside the link, and it stays clean.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See every attempt's take or why there is none (Priority: P1)
@@ -68,10 +76,11 @@ fingerprint, is reported as a problem, and the history is not clean.
 - **FR-004**: A take link MUST be given only when the take file exists and its fingerprint equals the one in the
   attempt's post record.
 - **FR-005**: The history MUST write nothing and change nothing in the folder; existing song folders read as they are.
-- **FR-006**: The history MUST be offered as `midigenesis factory takes SONG [--json]`, exit 0 when clean, 5 when any
-  attempt is `missing`, `differs` or `unreadable`, and the usage and I/O exits of the other factory commands otherwise.
+- **FR-006**: The history MUST be offered as `midigenesis factory takes SONG [--json]`, exit 0 when clean (attempts with `not_posted` or `not_built`
+  reasons, and built attempts held by the judge, are clean), 5 when any attempt is `missing`, `differs` or `unreadable`, and the usage and I/O exits of the other factory commands otherwise.
 - **FR-007**: Test `backlog.mg3031.ac01_attempt_take_links` MUST pass and MUST fail under a planted fault (an attempt
   given neither a link nor a reason).
+- **FR-008**: The history MUST state that it reads attempt folders only and does not check the song's event log (that is `factory state`).
 
 ### Key Entities
 
