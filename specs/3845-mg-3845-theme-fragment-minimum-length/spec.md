@@ -86,6 +86,7 @@ reference (15 fragment hits, fixed JSON hash); the MG-680 options are unchanged.
 - A theme of 2 or 3 notes: the minimum is never more than the theme length minus 1, and never less than the v1 minimum.
 - A caller asking for a larger minimum than the rule: the larger value wins.
 - Version 1 remains the default for existing callers; version 2 is chosen explicitly.
+- A report version other than 1 or 2 is refused with the error `development.bad_version`; nothing is searched.
 
 ## Requirements *(mandatory)*
 
