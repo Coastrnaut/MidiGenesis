@@ -134,6 +134,9 @@ exhausted, the request was dispatched no earlier than the stated refill time.
 - Records from two providers in one sequence: refused (one decision is for one provider).
 - A clock value that is not a valid UTC time, or a refill time more than 24 hours after now: refused (no wait longer
   than a day is ever advised).
+- The pacing check looks at one run's record at a time: the first request of a run is compared only with answers of
+  that run (a new run starts with no snapshot, as the driver does). Checking across the runs of a lane would need the
+  lane's own pacing line, part of the proposed split.
 - Mock records never count as a real provider's evidence. A wire log does not say whether its run was a mock run, so
   the operator declares it with an option; every answer carries the label as declared (`mock`, `real` or `unknown`
   when not given), never as read.
