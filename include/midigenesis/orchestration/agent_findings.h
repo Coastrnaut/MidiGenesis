@@ -62,6 +62,8 @@ struct NavigationTarget {
     bool wholeSong = false;
     // MG-2526: the immutable revision the target was resolved on (text() does not show it).
     std::string revision;
+    // MG-2672: false for a finding that names no place in the song (an unlocated critique round); text() says so.
+    bool located = true;
     std::string text() const;           // e.g. "Bass, bars 6-6 (verse), notes 12"; "Bass, whole song"
 };
 // Resolves bars (1-based first bar and count >= 1; smaller values are clamped to 1) and note ids against `score`.
@@ -84,6 +86,7 @@ struct AgentFinding {
     std::vector<StableId> noteIds;
     std::string track;
     int bar = 1, bars = 1;
+    bool located = true;    // MG-2672: false for an unlocated critique round (no bar; no navigation target)
     std::string candidate;  // result findings: the candidate record hash
     std::string record;     // the stored record (blob hash or event id)
     std::vector<std::string> caveats;
