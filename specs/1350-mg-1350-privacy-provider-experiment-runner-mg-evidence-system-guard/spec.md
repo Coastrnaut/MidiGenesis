@@ -8,6 +8,27 @@ system, capability guard, class privacy-provider-consent-spend, started under ow
 capped run equal uncapped prefix": the requests of a capped run equal the uncapped run's requests up to the cap. Test
 `backlog.cap_0064.ac01_check_capped_run_equal_uncapped_pref` [fail: a cap changing prompts before the cap point].
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: How does the check know the two runs are the same cell? → A: From the `settings` line each fullsong checkpoint
+  starts with: every field must be equal except the cap-only fields `song_cap_usd` and `budget_profile_sha256`; there is
+  no option to declare a cell by hand (conservative: an unreadable identity refuses, never passes).
+- Q: Which recorded runs can the check read? → A: Fullsong checkpoints only (the command whose checkpoint has a settings
+  line and window keys); a checkpoint of another command is refused with `evidence.cap_prefix.unsupported`.
+- Q: How is a position counted when the checkpoint and the wire log both have lines for a request? → A: The cap point is
+  counted in the wire log's result lines (1-based); the compared requests are the checkpoint's dispatch lines before
+  that position; a dispatch line at the cap point itself (the refused request) is not compared. A resumed run (more than
+  one settings line, or a replayed answer) is refused with `evidence.cap_prefix.resumed`.
+- Q: May the uncapped run carry a cap of its own? → A: Yes, if its own cap point (if any) lies after the capped run's
+  prefix; otherwise it is not long enough and the check fails with `evidence.cap_prefix.longer`.
+- Q: What are the exit codes and output forms? → A: The evidence tool's usual ones: 0 pass, 5 fail, 7 refused, 3
+  unreadable file, 2 usage; a text report, or `--json` with schema `mg.evidence.cap_prefix/1`.
+
 ## Background
 
 Paid experiment runs are given a spend cap. A cap must only decide *when* a run stops; it must never change *what* the
@@ -69,7 +90,7 @@ damaged.
 
 1. **Given** a "capped" run whose wire log has no cap refusal, **When** the check runs, **Then** it refuses (exit 7,
    `evidence.cap_prefix.no_cap_point`) and says the run did not stop on its cap.
-2. **Given** run folders whose cell identities (brief id, seed, arm) differ, **When** the check runs, **Then** it refuses
+2. **Given** checkpoints whose settings lines differ in a field other than the cap-only fields (for example the seed), **When** the check runs, **Then** it refuses
    with `evidence.cap_prefix.cell_mismatch`.
 3. **Given** an uncapped run with fewer dispatched requests than the capped run's prefix, **When** the check runs,
    **Then** it fails with `evidence.cap_prefix.longer` (the uncapped run is not long enough to compare).
@@ -84,15 +105,15 @@ damaged.
   (`prefix 0`), so a reader sees there was nothing to compare.
 - A request the capped run dispatched but has no answer for (uncertain, crash) counts as dispatched: its digest is still
   compared; an uncertain request is never resent by this check or anything it starts.
-- Replayed answers on a resumed run: dispatch lines are compared in file order after dropping exact duplicate lines of
-  the same key and digest written by a resume (a resumed run does not dispatch twice).
+- A resumed run (more than one settings line or a replayed answer in its checkpoint) is refused with
+  `evidence.cap_prefix.resumed`: only single uninterrupted runs are compared.
 - Mock records are labelled mock in the report; a mock pair proves the rule for the code path only and is never counted
   as a real model's evidence.
 - Which refusal codes count as a cap: the budget refusals (`budget.*`), the key-ring limits (`keyring.*`), the per-song
   cap and the price limit refusal (`real.prompt_over_price_limit`) and the tools-study cap (`gen.cap_exceeded`). Any other
   stop (a provider error, a content refusal, a record write failure) is not a cap point.
-- Older run folders without the identity fields: the check refuses with `cell_mismatch` unless the operator names the
-  cell with `--cell`, in which case the report says the identity was declared, not read.
+- Older checkpoints without a settings line, or another command's checkpoint: refused with
+  `evidence.cap_prefix.unsupported`; the check never declares or guesses an identity.
 
 ## Requirements *(mandatory)*
 
@@ -101,17 +122,21 @@ damaged.
 - **FR-001**: The evidence tool MUST offer a read-only check that takes a capped run and an uncapped run (each its
   checkpoint and wire log) and decides whether the capped run's dispatched requests are, in order, equal to the uncapped
   run's first requests up to the cap point.
-- **FR-002**: The cap point MUST be the first result line of the capped run whose refusal code is a cap code (Edge
-  Cases list); a capped run with no such line MUST be refused (`evidence.cap_prefix.no_cap_point`).
+- **FR-002**: The cap point MUST be the 1-based position, among the capped run's wire-log result lines, of the first one
+  whose refusal code is a cap code (Edge Cases list); the compared requests are the checkpoint dispatch lines before that
+  position; a capped run with no such line MUST be refused (`evidence.cap_prefix.no_cap_point`).
 - **FR-003**: Two requests are equal when both their window key and their request digest are equal; the digest is the
   one the run recorded (it covers model, output limit, schema, system text and turns), never recomputed from content.
 - **FR-004**: The check MUST fail (exit 5) on the first differing position (`evidence.cap_prefix.differs`) or when the
   capped prefix is longer than the uncapped run (`evidence.cap_prefix.longer`), naming the position, the keys and the
   digests, and pass (exit 0) otherwise, reporting the cap point, the prefix length, the cap refusal code and the mock
   label.
-- **FR-005**: The check MUST refuse (exit 7) a pair of different cells (`evidence.cap_prefix.cell_mismatch`) and damaged
-  records (`evidence.cap_prefix.damaged`), and every path the registered-input refusals refuse, before reading it.
-- **FR-006**: The check MUST be read-only: it writes nothing except its report to standard output (text or `--json`),
+- **FR-005**: The check MUST refuse (exit 7) a pair of different cells (`evidence.cap_prefix.cell_mismatch`: settings
+  lines differ outside `song_cap_usd` and `budget_profile_sha256`), a resumed run (`evidence.cap_prefix.resumed`), a
+  checkpoint without a settings line or of another command (`evidence.cap_prefix.unsupported`) and damaged records
+  (`evidence.cap_prefix.damaged`), and every path the registered-input refusals refuse, before reading it.
+- **FR-006**: The check MUST be read-only: it writes nothing except its report to standard output (text, or `--json`
+  with schema `mg.evidence.cap_prefix/1`; exit 0 pass, 5 fail, 7 refused, 3 unreadable, 2 usage),
   starts no program, reads no environment variable or credential, and makes no network connection.
 - **FR-007**: The report MUST hold keys, digests, positions and codes only: no prompt, response, request id, key
   label, account or absolute path.
@@ -151,5 +176,5 @@ damaged.
   feature reads them and changes neither the client nor its records.
 - Making the real capped/uncapped pairs is operator work on consented lanes (owner- or operator-run, never an agent);
   how many pairs a study needs is research's call.
-- A cell's identity is read from the run folder's recorded brief id, seed and arm; when the client does not record them,
-  the operator declares the cell (Edge Cases).
+- A cell's identity is the fullsong checkpoint's settings line (brief id and digest, seed, variant, model, windows and
+  the other recorded settings), minus the cap-only fields.
