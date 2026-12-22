@@ -24,6 +24,27 @@ exists, but no notice model decides which remedy the musician sees. Turning on t
 program with fixed flags in a work folder; the musician turns it on without being shown where it will run and what will
 be started.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Which connection does "show target workspace and command before connecting" mean? → A: The opt-in Claude Code
+  (subscription) route, whose enabling starts a local program in a work folder; "target workspace" is that work folder
+  (the parent of each call's cell folder). Reversible: if the source units name another connection, the same summary
+  rule is applied there under a new id.
+- Q: Does the new notice replace the existing advice texts? → A: No. The notice reuses the existing per-kind advice
+  for every kind except billing and overload, which get the specific remedies of AC-2; the existing advice function and
+  its callers are unchanged.
+- Q: Which failures get the billing remedy? → A: Every spend-limit failure (HTTP 402, or a stream `billing_error`);
+  key-ring cap stops (`keyring.*` codes) keep their own key-ring notices.
+- Q: What is the summary's fingerprint? → A: The SHA-256 of the summary's canonical text (folder, program, version and
+  arguments, one per line); only the fingerprint and the time are recorded, never the text of a prompt.
+- Q: Where is the confirmation kept? → A: In the route's own settings beside the other route settings, and as a line in
+  the route's settings log; a missing confirmation on a route that is already on counts as the old route.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A key without model access is a key problem, not a failed connection (Priority: P1)
@@ -114,12 +135,14 @@ confirming the summary turns it on; a changed program or folder needs a new conf
 - **FR-003**: For connection problems the dialog MUST stay open and the failure is passed to the connection status as
   today; cancelled passes nothing.
 - **FR-004**: The provider error notice MUST give, for every failure kind, a title, a remedy kind and a remedy text;
-  402 (billing) MUST give the billing remedy and 529 (overloaded) the overload remedy.
+  every spend-limit failure (402, billing error) MUST give the billing remedy and 529 (overloaded) the overload remedy;
+  other kinds reuse the existing per-kind advice text.
 - **FR-005**: Remedy texts MUST say that nothing is resent automatically where a request may have been processed or
   was refused, and MUST NOT contain key, prompt or response text.
 - **FR-006**: Turning the Claude Code route on MUST require that the musician confirmed the current setup summary
   (work folder, program path and version, exact arguments); otherwise it is refused with `cli.route.setup_not_shown`.
-- **FR-007**: The confirmation MUST be recorded with the summary's fingerprint and time in the route's settings log;
+- **FR-007**: The confirmation MUST be recorded with the summary's fingerprint (SHA-256 of its canonical text) and time
+  in the route's settings and settings log;
   any change to the summarised items makes the old confirmation invalid.
 - **FR-008**: A route already on in stored settings MUST stay on (old route); turning it off never needs a summary.
 - **FR-009**: Nothing in this feature sends a request or starts the program; the summary is computed locally.
