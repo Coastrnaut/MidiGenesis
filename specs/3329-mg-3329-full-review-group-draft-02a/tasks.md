@@ -46,3 +46,7 @@ T002 -> T003 -> T004 -> US1 (T005-T008) -> US2 (T009-T010) -> US3 (T011-T012) ->
 ## Strategy
 
 MVP is US1; US2 and US3 extend the same check.
+
+## Phase 7: Convergence
+
+- [ ] T016 Make the text read-back match contracts/read-back-cli.md: an edit reads `(edited)` and a tempo word reads `(inferred from "<word>", low end|high end|default of preset <id>)` by the word's kind, in src/ai/brief_readback.cpp, with tests/cli/brief_read_back.cmake updated per contracts/read-back-cli.md (partial)
