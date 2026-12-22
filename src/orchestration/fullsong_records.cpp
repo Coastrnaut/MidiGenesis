@@ -256,7 +256,7 @@ std::string windowClass(const WindowReport& w) {
     if (code == "real.paused") return "paused";
     if (code == "real.uncertain" || kind == ai::FailureKind::Network) return "uncertain";
     if (kind == ai::FailureKind::Timeout && !anyText) return "empty_timeout";
-    if (code == "response.truncated" || code == "tool.truncated") return "truncated";
+    if (code == "response.truncated" || code == "tool.truncated" || code == "tool.arguments_truncated") return "truncated";  // MG-1954
     if (kind == ai::FailureKind::Refusal) return "refused";
     if (code == "tool.loop_limit" || code == "tool.final_turn_invalid") return "loop_limit";
     if (w.outcome == JobOutcome::BudgetExhausted || w.outcome == JobOutcome::Cancelled) return "not_sent";
