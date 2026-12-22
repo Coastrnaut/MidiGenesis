@@ -41,4 +41,4 @@ T001 -> T002..T004 (same file, sequential) -> T005 -> T006..T008. MVP: US1 (T001
 
 ## Phase 7: Convergence
 
-- [ ] T010 Name the `recipient_header` id in the noticeStaleIds declaration comment in include/midigenesis/ai/privacy_summary.h per FR-001 (partial)
+- [X] T010 Name the `recipient_header` id in the noticeStaleIds declaration comment in include/midigenesis/ai/privacy_summary.h per FR-001 (partial)

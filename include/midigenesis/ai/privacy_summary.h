@@ -66,7 +66,8 @@ PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in);
 std::string privacySummaryText(const PrivacySummary& s);
 
 // MG-2356: the ids of the shown notice's lines that differ from the notice rebuilt from the current inputs (text or sent
-// flag differs, line missing or extra), plus "retention_facts" when the retention facts, source or date differ. Empty:
+// flag differs, line missing or extra), plus "recipient_header" when the recipient or the leaves-this-computer flag
+// differs and "retention_facts" when the retention facts, source or date differ. Empty:
 // the shown notice is current. Reads only.
 std::vector<std::string> noticeStaleIds(const PrivacySummary& shown, const PrivacySummaryInput& current);
 // MG-2356: the parts of the musical summary actually sent (MG-2480 summaryContextFields over the minimalScoreContext text)
