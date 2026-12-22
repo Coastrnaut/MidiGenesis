@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-2446. Extends the passed MG-334 Library integration. Source R8-173 (CX011-0052: move an existing song folder outside recents and open it; the folder-picker path is distinct from recent-entry suggestions). AC-1: open song folder outside recent @ open-project-dialog. Test backlog.r8_173.ac01; planted: MG-334 behaviour reverted so the ask fails. The open-project dialog window belongs to another slot: this feature delivers the folder check the dialog uses and the command-line path that records a picked folder; the dialog wiring is a split."
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When the person picks a folder inside a song folder, should the song above it open by itself? → A: No; the pick is refused with the song folder's name, so nothing opens that the person did not pick.
+- Q: Which exit codes do the wrong-folder answers give at the command line? → A: A missing folder gives the existing not-found I/O exit (3); every other wrong kind gives the refused exit (7); no new exit code.
+- Q: Are importable files counted in subfolders too? → A: No; only files directly in the picked folder are counted.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Open a song folder that is not in the recent list (Priority: P1)
@@ -70,6 +78,7 @@ unchanged.
 - **FR-005**: The "inside a song folder" answer MUST name the nearest enclosing song folder; the "importable files" answer MUST give the number of importable files and point to Import.
 - **FR-006**: The check MUST NOT open, lock or change any song.
 - **FR-007**: The test `backlog.r8_173.ac01` MUST fail when the MG-334 passed behaviour (no folder check) is restored.
+- **FR-008**: At the command line, a missing folder MUST end with exit 3 and every other wrong kind with exit 7; a folder inside a song MUST NOT open the enclosing song.
 
 ### Key Entities
 
@@ -89,6 +98,6 @@ unchanged.
 
 - The open-project dialog window belongs to another slot; it will call the same folder check and show the sentence.
   The dialog wiring is reported as a split.
-- "Importable files" are the formats `ws import` reads: old project files, MIDI files, MGL plans and song text files.
+- "Importable files" are files directly in the picked folder (not in subfolders) in the formats `ws import` reads: old project files, MIDI files, MGL plans and song text files.
 - An enclosing song folder is searched for up to 8 folder levels above the picked one.
 - Offline; no provider call.
