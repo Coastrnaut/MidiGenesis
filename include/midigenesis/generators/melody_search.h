@@ -6,6 +6,7 @@
 // Provenance: textbook concepts only (CSP formulation and forward checking, Haralick & Elliott 1980; dynamic
 // programming, Bellman 1957; bidirectional search, Pohl 1971; Fux-style melodic rules). Original implementation.
 #include <cstddef>
+#include <optional>
 #include <vector>
 
 #include "midigenesis/generators/math.h"
@@ -81,6 +82,14 @@ struct MelodyAnchor {
 // Errors: melody.anchor_invalid, melody.anchor_out_of_range, melody.anchor_overlap, melody.anchor_infeasible.
 Result<std::vector<Note>> anchoredMelody(const StrategyInput& in, const std::vector<MelodyAnchor>& anchors, int maxLeap, RandomStream& rng,
                                          double noise = 0.5);
+
+// MG-2383 (contract specs/2383-mg-2383-extends-mg-222-constrained-melody-search/contracts/oracle-and-distinctness.md):
+// a fixed bounded space of 2,064 small problems (1-3 one-beat cells; allowed sets {60} {63} {60,62} {61,65} {60,64,66}
+// or empty; leap limit 0, 1, 2 or 4; repeats allowed or not) and an exhaustive oracle that shares no code with the
+// solvers above: every assignment is tried in odometer order and checked against the neighbour rules itself.
+std::vector<MelodyProblem> boundedOracleSpace();
+bool oracleSatisfies(const MelodyProblem& p, const std::vector<int>& pitches);
+std::optional<std::vector<int>> oracleSolve(const MelodyProblem& p);  // first satisfying line, nullopt when none
 
 // Appends the seven MG-222 catalog strategies (search_*). Called at the end of registerBuiltinStrategies.
 void registerConstrainedSearchStrategies(GeneratorRegistry& r);
