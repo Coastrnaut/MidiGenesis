@@ -363,6 +363,7 @@ private slots:
             changed = doc->comp();
             changed.sections[0].locked = true;  // or sets another one
             QVERIFY(!doc->approve(changed, doc->revisionToken(), "approve", &why));
+            QCOMPARE(doc->lastErrorCode(), QStringLiteral("ws.service.locked"));
             changed = doc->comp();
             changed.tracks[1].muted = true;  // listening aids are for the person's own hand, not for a prepared result
             QVERIFY(!doc->approve(changed, doc->revisionToken(), "approve", &why));
@@ -573,6 +574,8 @@ private slots:
         panel.compareSongs(a, later, "a", "later");
         // The views draw the private copies: the longer song decides where the axis ends.
         QVERIFY(panel.afterView()->axisEnd() > panel.beforeView()->axisEnd());
+        panel.compareSongs(later, a, "later", "a");
+        QVERIFY(panel.beforeView()->axisEnd() > panel.afterView()->axisEnd());
     }
 
     // FR-007: nothing else can use the unchecked load. The key has one friend, and no other file names the function.

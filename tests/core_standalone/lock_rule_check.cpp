@@ -250,6 +250,7 @@ int unreadableRegionLocks() {
     Composition cleared = damaged;
     cleared.metadata.erase(kRegionLocksKey);
     const auto st = ws::checkPersonEdit(damaged, with(damaged, pitch(1, 1)));
+    CHECK(!st.ok());
     CHECK(answer(st) == folderAnswer(damaged, with(damaged, pitch(1, 1))));
     CHECK(answer(ws::checkPersonEdit(damaged, cleared)) == folderAnswer(damaged, cleared));
     CHECK(ws::checkLockRule(damaged, song(), ws::lockDelta(damaged, song()), ws::LockStep::GoingBack).ok());
