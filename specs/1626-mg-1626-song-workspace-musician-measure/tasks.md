@@ -8,9 +8,7 @@ updated, never the rule loosened)
 **Planted faults** (local, reverted before any commit; each must make the test fail):
 - `planted-notes-only`: chords and sections are not checked -> the chord and section entries are missing.
 - `planted-unchanged-named`: the `i != c` test is dropped -> an unchanged overlapping note is named.
-- `planted-zero-length`: the span uses the raw length -> a 0-length note at the region start - 0 ticks is missed... (fixture: a
-  0-length note 0 ticks before begin is not an overlap; a 0-length note exactly at begin-1 with span 1 tick ending at
-  begin is not either; the fault uses `>=` in the end test, naming it wrongly)
+- `planted-end-inclusive`: the end test uses `>=` -> note D (changed, ends exactly where the region starts) is wrongly named.
 - `planted-cut-at-end`: an inside note is cut to the region end -> SC-002 length check fails.
 
 ## Phase 1: Setup
@@ -34,8 +32,10 @@ unchanged overlap not named; inside note taken whole.
 - [ ] T006 [US1] Create tests/core_standalone/partial_overlap_check.cpp (header "MG-1626 backlog.cap_0227.ac01_partial_overlap_detected";
   MemoryWorkspaceStore; base song 12 bars; alternative changes: note A (starts bar 4, lasts 2 bars) pitch, chord at bar 4
   (lasts 2 bars) symbol, section starting bar 3 (4 bars) energy, note B (starts bar 7, lasts 4 bars) pitch; note C
-  (starts bar 4, sounds into bar 5) unchanged; stage region bars 5-8 with chords and sections): `left_out` contains
-  note:A, chord:<bar 4 tick>, section:3, all `partial_overlap`, not note:C; note A unchanged in `proposed`; commit, note B
+  (starts bar 4, sounds into bar 5) unchanged; note D (starts bar 4, lasts exactly 1 bar, ends at the region start) pitch
+  changed; note E (starts bar 4, sounds into bar 5, inside a time lock of the current version) pitch changed; stage region
+  bars 5-8 with chords and sections): `left_out` contains note:A, note:E (once), chord:<bar 4 tick>, section:3, all
+  `partial_overlap`, and neither note:C nor note:D; note A unchanged in `proposed`; commit, note B
   keeps its 4-bar length; same merge with region bars 1-12 has no partial_overlap entry; print `partial_overlap_check: OK`
 - [ ] T007 [US1] tests/workspace_alternatives.cmake after line 45: `mg_test_program(mg_core_tests partial_overlap_check
   core_standalone/partial_overlap_check.cpp)`, link mg_core, `mg_apply_flags`, `add_test(NAME
