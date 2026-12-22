@@ -20,7 +20,7 @@
 
 ## Phase 4: User Story 2 - Planted logs are rejected (P1)
 
-- [ ] T006 [US2] Copies of the run-1 records: stop `evaluation.run` + 1; one album_track `evaluation.track` changed; one record removed; two album_track records swapped. Each breaks `verifyDecisionChain` at the changed position; the two edits also give a non-empty `namingDiff` (FR-006)
+- [ ] T006 [US2] Copies of the run-1 records: stop `evaluation.run` + 1; one album_track `evaluation.track` changed; one record other than the last removed; two album_track records swapped. Each breaks `verifyDecisionChain` at the changed position; the two edits also give a non-empty `namingDiff` (FR-006)
 
 ## Phase 5: Polish
 

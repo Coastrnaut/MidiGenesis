@@ -54,7 +54,7 @@ for each song, the song id and its draft branch, in album order; the chain check
    naming check fails.
 2. **Given** a track record edited to name another song id, **When** checked, **Then** the chain breaks there and the
    naming check fails.
-3. **Given** a record removed, or two track records swapped, **When** checked, **Then** the chain breaks.
+3. **Given** a record other than the last removed, or two track records swapped, **When** checked, **Then** the chain breaks.
 
 ### Edge Cases
 
