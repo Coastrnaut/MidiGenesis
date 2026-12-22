@@ -22,7 +22,7 @@ description: "Task list for MG-2395 planned energy changes, section register, mi
 
 - [ ] T002 [US1] Add `include/midigenesis/analysis/energy_changes.h` and `src/analysis/energy_changes.cpp`: `sectionEnergies` (declared sections in start order; e = (d / max d + mean velocity / 127 + active tracks / tracks with notes) / 3; nullopt for a silent section) and `energyChanges` (planned = to.energy - from.energy; measured and difference null when unknown); add the source to the mg_core source list; do not edit `src/analysis/metric_song.cpp`
 - [ ] T003 [US1] `src/cli/main.cpp`: add flag `energy-changes` to the `analyze` entry (line 155); in `cmdAnalyze` add `out["energy_changes"]` (values rounded to 3 decimals, empty array for fewer than two sections) only when the flag is set
-- [ ] T004 [US1] Case ac01: verse 0.4 / chorus 0.8 / verse 0.4 fixture with only the first lift realised -> 2 boundaries, planned +0.4 and -0.4, second measured change >= 0 (missed drop shown); silent section -> null; normalising `sectionEnergies` reproduces the `song.energy_curve_fit` raw value; 200-bar 12-section timing < 100 ms (SC-007)
+- [ ] T004 [US1] Case ac01: verse 0.4 / chorus 0.8 / verse 0.4 fixture with only the first lift realised -> 2 boundaries, planned +0.4 and -0.4, second measured change >= 0 (missed drop shown); silent section -> null; all sections at 0.5 -> every planned change 0 and the view says the plan is flat; normalising `sectionEnergies` reproduces the `song.energy_curve_fit` raw value; 200-bar 12-section timing < 100 ms (SC-007)
 
 ## Phase 3: User Story 2 - section register (P2)
 

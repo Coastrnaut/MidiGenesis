@@ -56,11 +56,11 @@ before it.
 **Why this priority**: AC-2; the trace lists roles but not where they sit.
 
 **Independent Test**: a planted song whose chorus is 5 semitones higher in mean pitch than the verse before it; the
-chorus row shows the register, +5, and the "register raised" marker; the verse rows show no marker.
+chorus row shows the register, +5.0, and the "register raised" marker; the verse rows show no marker.
 
 **Acceptance Scenarios**:
 
-1. **Given** the planted song, **Then** the chorus row shows its register and "register raised (+5)".
+1. **Given** the planted song, **Then** the chorus row shows its register and "register raised (+5.0)".
 2. **Given** a section with no pitched notes, **Then** its register is "none" and no change is computed for it or the next section.
 3. **Given** the existing texture text and JSON without the register view, **Then** they are unchanged.
 
@@ -122,7 +122,7 @@ declaration and genre statistics), so it waits for a research ruling and is not 
 ### Measurable Outcomes
 
 - **SC-001**: The planted energy song lists 2 boundaries with planned +0.4 and -0.4 and the missed drop shown (backlog.r8_122.ac01).
-- **SC-002**: The planted chorus shows "register raised (+5)" and no verse shows the marker (backlog.r8_122.ac02).
+- **SC-002**: The planted chorus shows "register raised (+5.0)" and no verse shows the marker (backlog.r8_122.ac02).
 - **SC-003**: The mixed chord round-trips both articulations with no articulation loss reported (backlog.r8_122.ac03).
 - **SC-004**: backlog.r8_122.ac04 stays not built and is reported as waiting for a research ruling.
 - **SC-005**: Each built check fails with its planted fault (MG-245 behaviour: no planned change, no register, one articulation per chord).
