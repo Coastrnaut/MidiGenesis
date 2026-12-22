@@ -28,7 +28,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T010 Build mg_core_tests and the generator tests; run backlog.r8_014.* and the MG-036 tests; plant each behaviour reverted and see its test fail; restore
+- [x] T010 Build mg_core_tests and the generator tests; run backlog.r8_014.* and the MG-036 tests; plant each behaviour reverted and see its test fail; restore
 
 ## Dependencies
 

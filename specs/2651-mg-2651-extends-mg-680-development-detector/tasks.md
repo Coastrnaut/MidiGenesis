@@ -34,7 +34,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T013 Build mg_core_tests; run backlog.r8_378.* and core.r6_development_detector; plant each check disabled and see its test fail; restore; regenerate the interface index for the new schema literal
+- [x] T013 Build mg_core_tests; run backlog.r8_378.* and core.r6_development_detector; plant each check disabled and see its test fail; restore; regenerate the interface index for the new schema literal
 
 ## Dependencies
 

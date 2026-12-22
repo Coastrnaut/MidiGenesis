@@ -34,7 +34,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T013 Build mg_core_tests, run the five tests and MG-374 tests; plant each check disabled and see its test fail; restore
+- [x] T013 Build mg_core_tests, run the five tests and MG-374 tests; plant each check disabled and see its test fail; restore
 
 ## Dependencies
 
