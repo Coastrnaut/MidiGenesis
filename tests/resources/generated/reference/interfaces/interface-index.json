@@ -1,7 +1,7 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 126,
+    "cli": 127,
     "ia": 155,
     "matcher": 3,
     "mcp": 108,
@@ -310,6 +310,16 @@
       "program": "midigenesis",
       "registry": "audit",
       "spec_path": "specs/648-mg-648-package-export-fidelity-report",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "export-guided",
+      "owner": "MG-1528",
+      "owner_source": "spec",
+      "program": "midigenesis",
+      "registry": "audit",
+      "spec_path": "specs/1528-mg-1528-exported-midi-or-package-musician-create-part-2--part-7",
       "support": "supported"
     },
     {
