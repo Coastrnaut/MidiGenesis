@@ -5,7 +5,7 @@ the targeted tests:
 
 ```powershell
 cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmake --build --preset agent-ninja-release
-cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -DPOOL=test -- ctest --preset agent-ninja-release -R "^(backlog\.cap_0031\.|core\.studio_disclosure$|core\.shell_start_screen$|test_provider_profiles_store$|test_provider_studio$|test_composer_session$|test_ai_connection_e2e$|test_start_screen$)" -j 8 --timeout 900
+cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -DPOOL=test -- ctest --preset agent-ninja-release -R "^(backlog\.cap_0031\.|core\.studio_disclosure$|core\.shell_start_screen$|test_provider_profiles_store$|test_provider_studio$|test_composer_session$|test_ai_connection_e2e$|test_start_screen$|test_provider_factory$)" -j 8 --timeout 900
 ```
 
 Expected: every test passes; each backlog test also prints that its planted skip-the-step case was rejected. No test
