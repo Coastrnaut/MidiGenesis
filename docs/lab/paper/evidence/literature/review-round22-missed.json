@@ -1,0 +1,361 @@
+{
+ "reviewer": "independent-review-round22-missed",
+ "date": "2026-12-22",
+ "scope": "The 33 works named by the targeted title search in docs/lab/research-review-audit/rp-missed-works.md (C05 15, C06 10, C08 3, C18 5). Records are given for the ten that could change a reason; the sorting of all 33 is in docs/lab/research-review-audit/rp-missed-works-2.md",
+ "method": "Abstracts were read from OpenAlex, Crossref or Zenodo. Open copies of the works that could change a reason were downloaded from the URL given; 'locator_checked' says how much was read. The findings are written by the same kind of model as the first screener. Not a human expert review. All entries are proposed and not counted: no claim file, source list or count was changed. PDFs are not in the repository; 'files' lists every file downloaded, including those used only for a spot check.",
+ "links": [
+  {
+   "reason": "C05-R4",
+   "work_key": "doi:10.18653/2026.findings-emnlp.437",
+   "reviewer": "independent-review-round22-missed",
+   "identity": "ok (Crossref; also arXiv 2608.06346)",
+   "locator_checked": "main text from Sec 2.3 to Sec 9; App. A and B on agreement (Table 5); Tables 1 and 2. Prompts and case studies not read",
+   "finding_accurate": "new finding, written from the text",
+   "verdict": "partial",
+   "directness": "indirect",
+   "notes": "Agreement between people is higher than the claim says for the decisive step and lower for the type of error. Widens the recorded range of model accuracy at the top and shows that it falls on long traces.",
+   "status": "proposed, not counted",
+   "title": "TRAJDEBUG: Tracing Error Lifecycle to Identify Critical Failures in Long-Horizon Agent Trajectories",
+   "authors": "Yunjia Qi; Zehua Yin; Xintong Shi; Hao Peng; Songyuanyi Lu; Yixian Liu; Richeng Xuan; Lliu Yuhong; Zhichao Hu; Xiaozhi Wang; Lei Hou; Bin Xu; Juanzi Li",
+   "year": 2026,
+   "venue": "Findings of EMNLP 2026",
+   "url": "https://aclanthology.org/2026.findings-emnlp.437.pdf",
+   "cache_sha256": "d02db557af279826633dfd50af1cd664e4be5cf60c7894e79455be171e05d817",
+   "finding": "Three annotators labelled failed runs. For the decisive step, Fleiss kappa was 0.91 on 400 customer-service tool runs (tau2-Bench, 29 steps on average) and 0.67 on 86 coding runs (SWE-Bench Pro, 120 steps on average); for the category of the violated reference it was 0.41 and 0.38 (Table 5). In a separate 50-run analysis, kappa for marking any wrong step was 0.538 (App. A). The best of seven prompted general models named the exact step in 52.5% of tau2-Bench and 17.4% of SWE-Bench Pro runs; over seven data sets the best single model averaged 31.3%, the authors' method 34.1% (Table 1).",
+   "limitations": "The 0.67 is computed after ambiguous coding runs were left out (110 labelled, 86 kept, those where two of three agreed). Customer-service and coding runs differ in domain as well as length, so length is not isolated. Exact-step scoring; the method was compared by its authors. No music.",
+   "proposed_wording": "C05-R4, after '(Fleiss kappa 0.62 for the category, as low as 0.374 for one category)', add: '; agreement varies with the kind of trace and label (in another study Fleiss kappa for the decisive step was 0.91 on customer-service runs and 0.67 on long coding runs, the latter after ambiguous runs were left out, and 0.38-0.41 for the category of error)'. C05-R4: replace '(best step accuracy of general models 14-41%;' by '(best exact-step accuracy of general models 14-53% by data set, 17% on coding traces averaging 120 steps, and 80% only on one set whose traces have a median of three steps;'. C05 revised claim: replace 'and only moderately consistent between people' by 'and its consistency between people varies with the kind of trace'."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "doi:10.18653/2026.findings-emnlp.598",
+   "reviewer": "independent-review-round22-missed",
+   "identity": "ok (Crossref; also arXiv 2602.02475)",
+   "locator_checked": "main text Secs 2-7; Tables 3, 4, 7. Appendices not read",
+   "finding_accurate": "new finding, written from the text",
+   "verdict": "partial",
+   "directness": "indirect",
+   "notes": "A plain model judge did well only on very short runs. High agreement between people on a small sample. Gives the 80% in the proposed wording.",
+   "status": "proposed, not counted",
+   "title": "AgentRx: Diagnosing AI Agent Failures from Execution Trajectories",
+   "authors": "Shraddha Barke; Arnav Goyal; Alind Khare; Avaljot Singh; Suman Nath; Chetan Bansal",
+   "year": 2026,
+   "venue": "Findings of EMNLP 2026",
+   "url": "https://aclanthology.org/2026.findings-emnlp.598.pdf",
+   "cache_sha256": "b40c9d60c357b2f003e5809b833b6fd570f1ee70cc29dfe27a7e6ce2d099d17d",
+   "finding": "On 170 failed runs labelled by hand, a GPT-5 judge that saw only the run and the task named the exact critical step in 29.9% (tau-bench, median 36 steps), 32.6% (Magentic-One, 33), 51.9% (mixed set, 10) and 80.2% (Flash, 3) of runs; with checked constraints as evidence the figures were 42.7%, 36.4%, 61.5% and 82.5% (Tables 3, 4, 7). Three annotators agreed with a mean pairwise kappa of 0.89 on 30 runs (Sec 2.2).",
+   "limitations": "Agreement on 30 runs only, by the people who built the categories; the text does not say clearly whether the kappa covers the step, the category or both. Best settings are quoted from several. In the TRAJDEBUG comparison, with another base model, the same method scored 5.8% to 41.3%.",
+   "proposed_wording": "C05-R4: replace '(best step accuracy of general models 14-41%;' by '(best exact-step accuracy of general models 14-53% by data set, 17% on coding traces averaging 120 steps, and 80% only on one set whose traces have a median of three steps;'. (same edit as for TRAJDEBUG)"
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "arxiv:2509.25370",
+   "reviewer": "independent-review-round22-missed",
+   "identity": "ok (v1, 29 Sep 2025)",
+   "locator_checked": "main text Secs 2-5; Table 1, Figure 7. Appendix not read",
+   "finding_accurate": "new finding, written from the text",
+   "verdict": "partial",
+   "directness": "indirect",
+   "notes": "Lower agreement between people than MAST reports. Its data set is already questioned in C05-R4 by the contrary entry doi:10.5281/zenodo.23072657 (empty labels). The model figures lie inside the proposed range.",
+   "status": "proposed, not counted",
+   "title": "Where LLM Agents Fail and How They can Learn From Failures",
+   "authors": "Kunlun Zhu; Zijia Liu; Bingxuan Li; Muxin Tian; Yingxuan Yang; Jiaxun Zhang; Pengrui Han; Qipeng Xie; Fuyang Cui; Weijia Zhang; Xiaoteng Ma; Xiaodong Yu; Gowtham Ramesh; Jialian Wu; Zicheng Liu; Pan Lu; James Zou; Jiaxuan You",
+   "year": 2025,
+   "venue": "arXiv preprint",
+   "url": "https://arxiv.org/pdf/2509.25370",
+   "cache_sha256": "5dea81aa176cf3993123c46f2cef3e70c49a4fe5f2a5c6794c4b9fbc8f532a6b",
+   "finding": "Ten annotators labelled 200 failed runs with a five-module error scheme after three pilot rounds; Cohen kappa on a shared subset was 0.55 (Sec 2.2). GPT-4.1 asked directly named the exact critical step in 28.0% of runs, the authors' method in 45.0% (Table 1).",
+   "limitations": "Preprint; size of the shared subset not given in the main text; kappa 0.55 is called substantial but is usually read as moderate; the text gives 45.0% and 50.0% step accuracy for the same method in different places.",
+   "proposed_wording": "none of its own; it may be cited beside the category clause proposed for TRAJDEBUG ('0.55 for a five-module scheme in one preprint')"
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "arxiv:2606.02060",
+   "reviewer": "independent-review-round22-missed",
+   "identity": "ok (v2, 2 Jun 2026)",
+   "locator_checked": "main text Secs 2-7; Table 2. Appendices searched for agreement figures only",
+   "finding_accurate": "new finding, written from the text",
+   "verdict": "supports",
+   "directness": "indirect",
+   "notes": "Supports the clause that automated attribution to a step is unreliable. No agreement figure between people was found.",
+   "status": "proposed, not counted",
+   "title": "Where Do Deep-Research Agents Go Wrong? Span-Level Error Localization in Agent Trajectories",
+   "authors": "Jiaming Wang; Ziteng Feng; Jiangtao Wu; Ruihao Li; Qianqian Xie; Yuxiang Ren; He Zhu; Xueming Han; Fanyu Meng; Junlan Feng; Jiaheng Liu",
+   "year": 2026,
+   "venue": "arXiv preprint",
+   "url": "https://arxiv.org/pdf/2606.02060",
+   "cache_sha256": "cf501782769204615fb0333bf7e84bd07a773012b59e31b2bfa8f97133448462",
+   "finding": "On 1,000 research-agent runs (12 spans on average) four prompted models found the first wrong span in 10.3% to 15.7% of runs, the authors' method in 19.9% to 24.1% (Table 2). Among 2,790 runs, 36.9% of the successful ones also held an annotated error (Sec 3.3).",
+   "limitations": "Preprint; candidate errors were proposed by models and then checked by experts, which can favour errors that models notice.",
+   "proposed_wording": "none"
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2402.12563",
+   "reviewer": "independent-review-round22-missed",
+   "identity": "ok (v3, 13 May 2024)",
+   "locator_checked": "main text to Sec 6; Tables 2, 3, 5, 6, 8. Appendices not read",
+   "finding_accurate": "new finding, written from the text",
+   "verdict": "partial",
+   "directness": "indirect",
+   "notes": "Second source for the clause added today: the result of self-correction depends on the prompt.",
+   "status": "proposed, not counted",
+   "title": "Confidence Matters: Revisiting Intrinsic Self-Correction Capabilities of Large Language Models",
+   "authors": "Loka Li; Zhenhao Chen; Guangyi Chen; Yixuan Zhang; Yusheng Su; Eric Xing; Kun Zhang",
+   "year": 2024,
+   "venue": "arXiv preprint",
+   "url": "https://arxiv.org/pdf/2402.12563",
+   "cache_sha256": "2386c4aa8d9aa49c448355af2d53ef174de96b6a88b18191a4aeaf919ad933c1",
+   "finding": "Asked to keep an answer if very confident and otherwise update it, four models gained 0.2 to 2.7 points on average over five question sets (GPT-3.5-0613 70.3 to 73.0, GPT-3.5-1106 67.9 to 68.1, GPT-4 85.1 to 86.6, Mistral-Medium 74.8 to 75.2). Told to find problems, all four fell (66.1, 64.4, 82.5, 57.7) (Table 5).",
+   "limitations": "Preprint; the wording of the prompt was compared on GSM8K, one of the test sets; no comparison with resampling at equal budget on the full sets; some single results fell although the text says all improved (for example 82.2 to 81.9 and 41.3 to 38.7); older models.",
+   "proposed_wording": "C06-R1: replace the bracket after 'depends on the prompt' by 'and the model (in two preprints, neutral or confidence-based prompts raised average accuracy by 0.2 to 2.7 points in all eight model tests, and a prompt to find problems lowered it in seven; in a third study, asking again raised accuracy for some of 11 models and lowered it for others)'."
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "doi:10.18653/v1/2025.acl-long.203",
+   "reviewer": "independent-review-round22-missed",
+   "identity": "ok (Crossref; also arXiv 2412.19513)",
+   "locator_checked": "main text to the limitations; Tables 1, 2, 6, 7, 8. Derivations not read",
+   "finding_accurate": "new finding, written from the text",
+   "verdict": "partial",
+   "directness": "indirect",
+   "notes": "Adds the model as a second condition beside the prompt.",
+   "status": "proposed, not counted",
+   "title": "Confidence v.s. Critique: A Decomposition of Self-Correction Capability for LLMs",
+   "authors": "Zhe Yang; Yichang Zhang; Yudong Wang; Ziyao Xu; Junyang Lin; Zhifang Sui",
+   "year": 2025,
+   "venue": "ACL 2025 (long papers)",
+   "url": "https://aclanthology.org/2025.acl-long.203.pdf",
+   "cache_sha256": "670368e9f4fa4da55b09c8adbb0d88196a5134abd95ccd13a9fd2f8dddf99adb",
+   "finding": "Eleven models answered six benchmarks (GSM8K, MMLU, BoolQ, IFEval, HumanEval, CommonsenseQA), were asked again, and were scored before and after. Average changes were small and went both ways: GPT-3.5 Turbo rose on five sets, GPT-4 Turbo fell on four of six (for example CommonsenseQA 85.0 to 77.4) (Tables 1 and 6).",
+   "limitations": "At most 500 items a set; closed models sampled three times; asking again is not a detailed critique; no resampling baseline; short answers and small programs, not a longer work.",
+   "proposed_wording": "C06-R1: same replacement as for arxiv:2402.12563 (this is the third study)."
+  },
+  {
+   "reason": "C06-R2",
+   "work_key": "doi:10.18653/v1/2025.acl-long.203",
+   "reviewer": "independent-review-round22-missed",
+   "identity": "ok (Crossref; also arXiv 2412.19513)",
+   "locator_checked": "main text to the limitations; Tables 1, 2, 6, 8",
+   "finding_accurate": "new finding, written from the text",
+   "verdict": "partial",
+   "directness": "indirect",
+   "notes": "Broader basis than the single benchmark now quoted: it shows how far the loss of correct answers varies. It also shows the cost of preventing it.",
+   "status": "proposed, not counted",
+   "title": "Confidence v.s. Critique: A Decomposition of Self-Correction Capability for LLMs",
+   "authors": "Zhe Yang; Yichang Zhang; Yudong Wang; Ziyao Xu; Junyang Lin; Zhifang Sui",
+   "year": 2025,
+   "venue": "ACL 2025 (long papers)",
+   "url": "https://aclanthology.org/2025.acl-long.203.pdf",
+   "cache_sha256": "670368e9f4fa4da55b09c8adbb0d88196a5134abd95ccd13a9fd2f8dddf99adb",
+   "finding": "The share of correct answers still correct after asking again ran from 75.7% (GPT-3.5 Turbo, BoolQ) to 99.9% (Qwen2.5-72B and Qwen-Max, GSM8K), so 0.1% to 24.3% were lost (Tables 1 and 6). For Llama3-8B, a prompt that voiced doubt raised the average loss over three sets from 9.1% to 32.2% while repairs of wrong answers rose from 29.3% to 48.7%; a prompt that voiced confidence cut the loss to 3.8% and repairs to 14.6% (Table 2, prompts in Table 8).",
+   "limitations": "Loss is estimated from repeated samples, so it includes ordinary sampling noise; prompt test on one 8B model; no comparison with resampling.",
+   "proposed_wording": "C06-R2: replace the bracket '(how often depends on the prompt: 149 against 11 correct answers lost by one model on one benchmark)' by '(how often depends on the model and the prompt: asked again, 11 models lost 0.1% to 24.3% of their correct answers on six benchmarks, and for one 8B model a prompt that voiced doubt raised the average loss from 9.1% to 32.2% but also repaired more wrong answers)'."
+  },
+  {
+   "reason": "C06-R1",
+   "work_key": "arxiv:2507.02778",
+   "reviewer": "independent-review-round22-missed",
+   "identity": "ok (v3, 2 Aug 2026; published at COLM 2026)",
+   "locator_checked": "main text to Sec 6; Tables 1-3 and 7. Other appendices not read",
+   "finding_accurate": "new finding, written from the text",
+   "verdict": "partial",
+   "directness": "indirect",
+   "notes": "Limits the scope of the clause on self-generated feedback to models not trained on error-correcting text. It tests correcting while writing on, not a separate critique step.",
+   "status": "proposed, not counted",
+   "title": "Self-Correction Bench: Uncovering and Addressing the Self-Correction Blind Spot in Large Language Models",
+   "authors": "Ken Tsui",
+   "year": 2026,
+   "venue": "COLM 2026",
+   "url": "https://arxiv.org/pdf/2507.02778",
+   "cache_sha256": "90abc4f6891eca83b8d6856cd84741fe6d9b6cfcc05b82ac8827ce8983f60cc6",
+   "finding": "The same wrong step was placed either in the user's message or in the model's own answer. Fourteen non-reasoning models corrected it far less often in their own answer (mean relative gap 64.5%, Sec 4.1; Claude Sonnet 4 41.4%). Reasoning models showed a small or negative gap (Sec 4.4). Adding the word Wait cut the gap by 89.3%.",
+   "limitations": "Errors were mostly injected, so the size is not a rate in use; on the models' own errors only 4.3% to 10.8% were caught when shown from outside. A model judged the answers. Single author.",
+   "proposed_wording": "C06-R1, after the bracket on the prompt, add: '; part of this is a failure to start correcting in models not trained on error-correcting text (14 non-reasoning models fixed the same planted error much less often in their own answer than in a user message, mean relative gap 64.5%, while reasoning models showed little or no gap)'."
+  },
+  {
+   "reason": "C06-R4",
+   "work_key": "arxiv:2610.11835",
+   "reviewer": "independent-review-round22-missed",
+   "identity": "ok (v1, 8 Oct 2026)",
+   "locator_checked": "full text without the reference list; Tables 2-6",
+   "finding_accurate": "new finding, written from the text",
+   "verdict": "partial",
+   "directness": "indirect",
+   "notes": "Narrows the word tests in C06-R4: a test written by a model from the code it checks is not an independent check.",
+   "status": "proposed, not counted",
+   "title": "On the Risks of using LLM-Generated Tests for Regression Testing",
+   "authors": "Mohammadali Charoosaei; Cedric Richter; Mike Papadakis",
+   "year": 2026,
+   "venue": "arXiv preprint",
+   "url": "https://arxiv.org/pdf/2610.11835",
+   "cache_sha256": "2f925784493ff0c8842b6e9a38a7393c97ffdc39d9da9a17690f39477253abce",
+   "finding": "Faults were injected into 145 merged changes of SciPy, Qiskit and pandas, and Claude Haiku 4.5 wrote regression tests from the faulty code. 16.9%, 8.4% and 16.9% of the tests asserted the fault; 2.6%, 2.4% and 4.8% revealed it (Table 3). At the end of the studied history 82.8% to 90.9% of the fault-asserting pairs still accepted the fault (Table 4).",
+   "limitations": "Preprint; artificial faults that the existing tests missed and a model could detect; one model. The fault-revealing tests were kept only for the study: the usual rule, keep a test only if it passes, would discard them.",
+   "proposed_wording": "C06-R4: after '(an in-loop judge sharing the author's model was reward-hacked)', add: ', and tests that a model writes from the code under check are not independent of it (in one preprint with injected faults in three Python projects, 8-17% of such tests asserted the fault and 2-5% revealed it)'."
+  },
+  {
+   "reason": "C18-R3",
+   "work_key": "openalex:W7212346138",
+   "reviewer": "independent-review-round22-missed",
+   "identity": "ok by OpenAlex record (doctoral thesis, University of Jyvaskyla)",
+   "locator_checked": "abstract only (Finnish)",
+   "finding_accurate": "not judged",
+   "verdict": "not judged",
+   "directness": "not judged",
+   "notes": "Abstract only: the repository refused the file (HTTP 503 on three tries). No conclusion drawn. Its third study is on listeners and is the part to read; the first two appear to be the Neto et al. studies already in C18-R3.",
+   "status": "proposed, not counted",
+   "title": "Song sequences, albums, statistical regularities and perceived emotions",
+   "authors": "Pedro Neto",
+   "year": 2026,
+   "venue": "Doctoral thesis, University of Jyvaskyla",
+   "url": "https://jyx.jyu.fi/bitstreams/7e92dae2-6f0f-4e56-921f-6dac1752291f/download",
+   "cache_sha256": "",
+   "finding": "",
+   "limitations": "",
+   "proposed_wording": "none"
+  },
+  {
+   "reason": "C18-R3",
+   "work_key": "doi:10.1145/2948992.2949005",
+   "reviewer": "independent-review-round22-missed",
+   "identity": "ok by OpenAlex record",
+   "locator_checked": "abstract only",
+   "finding_accurate": "not judged",
+   "verdict": "not judged",
+   "directness": "not judged",
+   "notes": "Abstract only: no open copy is recorded. No conclusion drawn.",
+   "status": "proposed, not counted",
+   "title": "Music Playlist Recommendation Using Acoustic-Feature Transitions",
+   "authors": "Shobu Ikeda; Kenta Oku; Kyoji Kawagoe",
+   "year": 2016,
+   "venue": "C3S2E 2016",
+   "url": "https://doi.org/10.1145/2948992.2949005",
+   "cache_sha256": "",
+   "finding": "",
+   "limitations": "",
+   "proposed_wording": "none"
+  }
+ ],
+ "files": [
+  {
+   "table_row": "C05-192",
+   "url": "https://arxiv.org/pdf/2512.07497",
+   "sha256": "23c2c55872876d86baf9f6e6eb678b427d412263cfb5780a0386e588b9db79c8"
+  },
+  {
+   "table_row": "C05-422",
+   "url": "https://arxiv.org/pdf/2509.25370",
+   "sha256": "5dea81aa176cf3993123c46f2cef3e70c49a4fe5f2a5c6794c4b9fbc8f532a6b"
+  },
+  {
+   "table_row": "C05-480",
+   "url": "https://arxiv.org/pdf/2606.08275",
+   "sha256": "477f92f0ebe56eff5ec4e795e974ab797d651e606dc707eae64f5153d2bf6085"
+  },
+  {
+   "table_row": "C05-510",
+   "url": "https://aclanthology.org/2025.emnlp-main.1516.pdf",
+   "sha256": "bb3de3f37fbfb83ddce12f065817014f0952aed3e7258adbb298e71af21b7435"
+  },
+  {
+   "table_row": "C05-518",
+   "url": "https://aclanthology.org/2026.findings-emnlp.1636.pdf",
+   "sha256": "3a85fa35d19c70d05e994595ef75938f46f5d1e6a86999d62f3cf04b1363044f"
+  },
+  {
+   "table_row": "C05-522",
+   "url": "https://aclanthology.org/2026.findings-emnlp.598.pdf",
+   "sha256": "b40c9d60c357b2f003e5809b833b6fd570f1ee70cc29dfe27a7e6ce2d099d17d"
+  },
+  {
+   "table_row": "C05-530",
+   "url": "https://aclanthology.org/2026.findings-emnlp.437.pdf",
+   "sha256": "d02db557af279826633dfd50af1cd664e4be5cf60c7894e79455be171e05d817"
+  },
+  {
+   "table_row": "C05-536",
+   "url": "https://arxiv.org/pdf/2606.02060",
+   "sha256": "cf501782769204615fb0333bf7e84bd07a773012b59e31b2bfa8f97133448462"
+  },
+  {
+   "table_row": "C05-538",
+   "url": "https://arxiv.org/pdf/2606.14805",
+   "sha256": "44e2e5f70476a13e4ef3317efda357ea074af33e0981940b73f671a0d0f29fdb"
+  },
+  {
+   "table_row": "C05-598",
+   "url": "https://arxiv.org/pdf/2503.08679",
+   "sha256": "68a5dea2cbb694ff25571289d06337611649181805e0d7d3a14f4d2a8ee987f4"
+  },
+  {
+   "table_row": "C05-600",
+   "url": "https://arxiv.org/pdf/2505.13774",
+   "sha256": "d4a8c41972541701c4f8aa7995a16f3daa6bc2ced4b60f2342a5ae49362a449e"
+  },
+  {
+   "table_row": "C06-137",
+   "url": "https://arxiv.org/pdf/2507.02778",
+   "sha256": "90abc4f6891eca83b8d6856cd84741fe6d9b6cfcc05b82ac8827ce8983f60cc6"
+  },
+  {
+   "table_row": "C06-141",
+   "url": "https://arxiv.org/pdf/2402.12563",
+   "sha256": "2386c4aa8d9aa49c448355af2d53ef174de96b6a88b18191a4aeaf919ad933c1"
+  },
+  {
+   "table_row": "C06-177",
+   "url": "https://aclanthology.org/2024.acl-long.826.pdf",
+   "sha256": "50a5e1b2853b89cacbb3361c617bb70c516d477292ab9e9415a0d4d19df21554"
+  },
+  {
+   "table_row": "C06-270",
+   "url": "https://arxiv.org/pdf/1810.10614",
+   "sha256": "46068a06c175e8ed7e7a35b69d77398d122da91cbe1a7712d604298221396cf2"
+  },
+  {
+   "table_row": "C06-385",
+   "url": "https://aclanthology.org/2025.acl-long.203.pdf",
+   "sha256": "670368e9f4fa4da55b09c8adbb0d88196a5134abd95ccd13a9fd2f8dddf99adb"
+  },
+  {
+   "table_row": "C06-386",
+   "url": "https://arxiv.org/pdf/2401.07301",
+   "sha256": "d986de391d21fc40cd35b2a6fcf0f5d5c05abf53e1aa6bd66c84a986416c8d05"
+  },
+  {
+   "table_row": "C06-725",
+   "url": "https://arxiv.org/pdf/2610.11835",
+   "sha256": "2f925784493ff0c8842b6e9a38a7393c97ffdc39d9da9a17690f39477253abce"
+  },
+  {
+   "table_row": "C06-812",
+   "url": "https://arxiv.org/pdf/1706.09120",
+   "sha256": "5b0d11adf8777f9f3e37d303c44f85ae93606fb4c2ae0e6fb9f004f01ee60b99"
+  },
+  {
+   "table_row": "C06-97",
+   "url": "https://aclanthology.org/2024.findings-acl.924.pdf",
+   "sha256": "19a4dd2f5f33b614163c05bcf6e08eb1111295d4e5506d4143f8087b3c001609"
+  },
+  {
+   "table_row": "C08-1378",
+   "url": "https://inria.hal.science/hal-05659654v1/file/poster%20ICCCM.pdf",
+   "sha256": "65ce772674b4f01c9de33fc250fd9e01fbf6b998d909cd42017539a33f1782b6"
+  },
+  {
+   "table_row": "C08-675",
+   "url": "https://arxiv.org/pdf/2507.15991",
+   "sha256": "410d84e12fb30e2a034ee274e4979bb0c549534495d012886de218977bf7fd4b"
+  },
+  {
+   "table_row": "C18-1116",
+   "url": "https://arxiv.org/pdf/2411.07772",
+   "sha256": "125376afe1563a36128f1c9ca02e6cea5bf7cd5198677fc1dbb405b78c3a73aa"
+  },
+  {
+   "table_row": "C18-1136",
+   "url": "https://kth.diva-portal.org/smash/get/diva2:1458891/FULLTEXT01.pdf",
+   "sha256": "aa99bf59f50cb99ef7eb56aa25ba92caa98fb48b0866d111cbb7a87b3bcac45e"
+  }
+ ]
+}
