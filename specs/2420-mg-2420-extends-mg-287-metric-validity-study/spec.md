@@ -114,6 +114,8 @@ details show the unchanged combined value plus two per-track readings that diffe
 - **SC-004**: Each check fails with its planted fault (MG-287 behaviour: no direction fields, pooled ranking only, combined value only).
 - **SC-005**: All existing validity numbers (invariance, known groups, gaming, rank stability) are byte-identical apart from the added fields.
 
+- **SC-006**: Producing the extension block adds under 2 seconds to a validity run on the synthetic reference set on the Windows machine of record.
+
 ## Assumptions
 
 - Strata are prompts of the MG-286 benchmark report (the only grouping it carries).

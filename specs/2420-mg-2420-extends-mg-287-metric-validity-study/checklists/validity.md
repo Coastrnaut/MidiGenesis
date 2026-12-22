@@ -10,40 +10,40 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the full stated-direction vocabulary listed, including "none stated"? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the mapping from existing expectation words to stated directions defined for every word in use? [Completeness, Spec §Clarifications]
-- [ ] CHK003 Is the rule for the observed direction defined for both invariance and known-groups rows? [Completeness, Spec §FR-001, §Clarifications]
-- [ ] CHK004 Are the per-arm outputs of the stratified ranking (mean rank, stratum count, excluded strata) all named? [Completeness, Spec §FR-002]
-- [ ] CHK005 Is the error for a non-rhythm metric named? [Completeness, Spec §Clarifications]
+- [x] CHK001 Is the full stated-direction vocabulary listed, including "none stated"? [Completeness, Spec §FR-001]
+- [x] CHK002 Is the mapping from existing expectation words to stated directions defined for every word in use? [Completeness, Spec §Clarifications]
+- [x] CHK003 Is the rule for the observed direction defined for both invariance and known-groups rows? [Completeness, Spec §FR-001, §Clarifications]
+- [x] CHK004 Are the per-arm outputs of the stratified ranking (mean rank, stratum count, excluded strata) all named? [Completeness, Spec §FR-002]
+- [x] CHK005 Is the error for a non-rhythm metric named? [Completeness, Spec §Clarifications]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "stratum" defined concretely (which field) and is the exclusion threshold numeric? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is the tie rule for stratified ranks stated? [Clarity, Spec §Edge Cases]
-- [ ] CHK008 Is "rhythm-family metric" defined by a testable rule? [Clarity, Spec §Clarifications]
+- [x] CHK006 Is "stratum" defined concretely (which field) and is the exclusion threshold numeric? [Clarity, Spec §Clarifications]
+- [x] CHK007 Is the tie rule for stratified ranks stated? [Clarity, Spec §Edge Cases]
+- [x] CHK008 Is "rhythm-family metric" defined by a testable rule? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK009 Do FR-005, SC-005 and the Clarifications agree that the committed validity report stays byte-identical? [Consistency]
-- [ ] CHK010 Is AC-3 consistently scoped as a diagnostic in FR-003, FR-004 and the Notes? [Consistency]
+- [x] CHK009 Do FR-005, SC-005 and the Clarifications agree that the committed validity report stays byte-identical? [Consistency]
+- [x] CHK010 Is AC-3 consistently scoped as a diagnostic in FR-003, FR-004 and the Notes? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Does each success criterion name its backlog.r8_147 test? [Measurability, Spec §SC-001..SC-003]
-- [ ] CHK012 Is a planted fault stated for each of the three checks? [Measurability, Spec §SC-004]
+- [x] CHK011 Does each success criterion name its backlog.r8_147 test? [Measurability, Spec §SC-001..SC-003]
+- [x] CHK012 Is a planted fault stated for each of the three checks? [Measurability, Spec §SC-004]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Is the no-benchmark case defined for the stratified ranking? [Edge Case, Spec §US2]
-- [ ] CHK014 Is the too-few-onsets track case defined? [Edge Case, Spec §US3]
-- [ ] CHK015 Is replay of stored reports without the block defined? [Coverage, Spec §FR-005]
+- [x] CHK013 Is the no-benchmark case defined for the stratified ranking? [Edge Case, Spec §US2]
+- [x] CHK014 Is the too-few-onsets track case defined? [Edge Case, Spec §US3]
+- [x] CHK015 Is replay of stored reports without the block defined? [Coverage, Spec §FR-005]
 
 ## Non-Functional and Boundaries
 
-- [ ] CHK016 Is a time bound stated for the extension block? [Non-Functional, Gap]
-- [ ] CHK017 Is the research-or-owner-ruling boundary stated for any metric definition change? [Dependency, Spec §FR-004, §Notes]
-- [ ] CHK018 Is it stated that no human-rating claim is made? [Assumption, Spec §FR-007]
-- [ ] CHK019 Is the studio display marked as a split? [Scope, Spec §FR-006]
+- [x] CHK016 Is a time bound stated for the extension block? [Non-Functional, Spec §SC-006]
+- [x] CHK017 Is the research-or-owner-ruling boundary stated for any metric definition change? [Dependency, Spec §FR-004, §Notes]
+- [x] CHK018 Is it stated that no human-rating claim is made? [Assumption, Spec §FR-007]
+- [x] CHK019 Is the studio display marked as a split? [Scope, Spec §FR-006]
 
 ## Notes
 
