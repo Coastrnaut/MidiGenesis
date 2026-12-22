@@ -30,7 +30,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T011 Run `^core\.(mg3844_theme_entry_energy|genre_profiles\.blocks_and_energy_entry)$` and `^governance\.(interface_index|r6_test_honesty)$`; name any CHART-read metric change for a pinned file in evidence.md (lock-r2 and Music folders untouched)
+- [X] T011 Run `^core\.(mg3844_theme_entry_energy|genre_profiles\.blocks_and_energy_entry)$` and `^governance\.(interface_index|r6_test_honesty)$`; name any CHART-read metric change for a pinned file in evidence.md (lock-r2 and Music folders untouched)
 
 ## Dependencies
 
