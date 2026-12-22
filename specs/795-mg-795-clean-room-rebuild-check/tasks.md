@@ -59,3 +59,7 @@ T004 and T008 touch different files and can be written together; T005/T009/T011 
 
 MVP = US1 (comparator). Then the dev lifecycle (US2), then the registered build step (US3), whose run of record waits
 for MG-769.
+
+## Phase 7: Convergence
+
+- [ ] T017 Register governance.r6_cleanroom_compare and governance.r6_cleanroom_planted_diff again in tests/r6/experiments.cmake (removed by Phase 2 D3, cf1b87619f; C++ programs tests/r6/pipeline/cleanroom/cleanroom_{compare,planted_diff}.cpp), list both in MG_GATE_RUN_CHECKS of tests/gate_scope.cmake, and run them through the test token per SC-004 (missing)
