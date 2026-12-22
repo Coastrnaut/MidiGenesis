@@ -114,6 +114,10 @@ Cell oneCell(const QString& base, const QString& name, const QString& effort, co
     return c;
 }
 
+// One cell was sent and answered. The run then pauses (exit 4, factory.usage_unsettled) until an after-send reading is
+// entered, which this test does not need.
+bool replied(const Cell& c) { return (c.code == 0 || c.code == 4) && c.sent && c.record["state"].toString() == "replied"; }
+
 QStringList expectedArgs(const QString& system, const QString& effort) {
     QStringList v = {"-p", "--output-format", "stream-json", "--verbose", "--include-hook-events", "--model", "claude-opus-5-5",
                      "--tools", "", "--setting-sources", "project,local", "--settings", QString::fromStdString(mg::ai::cliSettingsJson()),
@@ -138,18 +142,20 @@ MG_TEST_MAIN_ARGS(factory_cli_effort, int argc, char** argv) {
 
     // AC-3: an arm without effort passes none (the baseline the effort runs are compared with)
     const Cell none = oneCell(base, "none", QString(), QString());
-    check(none.code == 0 && none.sent, "no effort: the cell is sent");
+    if (!replied(none)) std::printf("factory_cli_effort: no-effort run exit %d: %s\n", none.code, none.err.left(600).toUtf8().constData());
+    check(replied(none), "no effort: the cell is sent");
     check(!none.args.contains("--effort"), "no effort: no --effort");
     check(none.cliCell["effort_control"].toString() == "not_requested", "no effort: effort_control not_requested");
     const QString system = systemOf(none.args);
-    check(!system.isEmpty(), "the factory passes a system prompt");
+    // MG-3719: the factory sends the system text on standard input before the request (no --system-prompt), so the
+    // stdin hash below covers both the request and the system bytes.
     check(none.args == expectedArgs(system, QString()), "no effort: the exact full argument list");
 
     QString highArgv, maxArgv;
     for (const QString level : {QStringLiteral("high"), QStringLiteral("xhigh"), QStringLiteral("max")}) {
         const Cell c = oneCell(base, level, level, QString());
         const std::string L = level.toStdString();
-        check(c.code == 0 && c.sent, L + ": the cell is sent");
+        check(replied(c), L + ": the cell is sent");
         // AC-1: the full list, printed so it can be read in the test log
         std::printf("factory_cli_effort: %s argv:", L.c_str());
         for (const QString& a : c.args) std::printf(" [%s]", a.left(60).toUtf8().constData());
@@ -194,10 +200,10 @@ MG_TEST_MAIN_ARGS(factory_cli_effort, int argc, char** argv) {
     }
     // A listed level still runs under a shorter list (no_level lists low, medium, high)
     const Cell shortList = oneCell(base, "planted-no_level-high", "high", "no_level");
-    check(shortList.code == 0 && shortList.sent && shortList.args.count("--effort") == 1, "no_level/high: a listed level is sent");
+    check(replied(shortList) && shortList.args.count("--effort") == 1, "no_level/high: a listed level is sent");
     // The studio path keeps not_controlled_by_cli when the flag is missing: an arm without effort is not refused by any help
     const Cell noneFail = oneCell(base, "planted-fail-none", QString(), "fail");
-    check(noneFail.code == 0 && noneFail.sent && !noneFail.args.contains("--effort"), "fail/no effort: runs without --effort");
+    check(replied(noneFail) && !noneFail.args.contains("--effort"), "fail/no effort: runs without --effort");
 
     // AC-6: neither the parent nor the extra variables can bring CLAUDE_CODE_EFFORT_LEVEL into the child
     const mg::ai::EnvMap env = mg::ai::buildCliEnvironment({{"CLAUDE_CODE_EFFORT_LEVEL", "low"}, {"PATH", "x"}},
