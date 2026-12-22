@@ -838,8 +838,11 @@ Without it a run ends when weekly usage is at 100% (`cli.usage.weekly_stop`) or 
 - It reads Claude Code's usage report (`-p /usage`, no model call) every 10 minutes; `--reset-poll-minutes` takes 5 to
   120. Each reading is a `reset_poll` line in `events.log` and a line in `usage-log.jsonl`. A reading is never a cell, an
   attempt or a send. During a quiet window (`QUIET`, `gate.lock`) no reading starts.
-- A reading that fails or looks like a model reply ends the wait at once: `factory.usage_unknown`, exit 4. The wait never
-  tries again by itself.
+- While the usage figures are missing (a slow, failed or empty report) the run stays `paused` with `factory.usage_unknown`,
+  sends nothing and asks again at the next interval. `status.json` counts these readings in `waiting.figures_missing`. This
+  also covers a run that was refused at the limit and got no report after it.
+- An answer that looks like a model reply, or a set API-key variable, ends the wait at once: `factory.usage_unknown`, exit 4.
+  The run does not ask again.
 - When both figures are under their limits, the plan and the consent are checked again. A changed plan ends the run with
   `factory.plan_changed`, a consent that no longer holds with `consent.stale`; both exit 4 and nothing is sent. A consent
   holds for 24 hours: approve the same plan again with `factory consent` during a longer wait.

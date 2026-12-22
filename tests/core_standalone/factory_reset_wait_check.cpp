@@ -276,24 +276,61 @@ void resets(const fs::path& root) {
 
 // ---- User Story 2: waiting costs and risks nothing ----
 void safeWaiting(const fs::path& root) {
-    for (const std::string kind : {"model_reply", "nothing", "throws"}) {
-        Rig r(root, "bad_" + kind, 2);
+    {  // a refusal of the reader ends the polling
+        Rig r(root, "bad_model_reply", 2);
         r.figures = [&](int call) -> std::optional<UsageReading> {
             if (call == 1) return r.reading(100);
-            if (kind == "nothing") return std::nullopt;
-            if (kind == "throws") throw 1;
             UsageReading u;
             u.failureNote = "it looks like a model reply (cli.usage.reader_model_reply_suspected)";
+            u.neverAskAgain = true;
             return u;
         };
         const auto res = r.wait();
         check(ended(res, "paused", "factory.usage_unknown", 4) && r.readAt.size() == 2 && r.sent.empty() && r.attempts() == 0,
-              kind + ": one poll, no second try, paused, nothing sent");
+              "a suspected model reply: one poll, no second try, paused, nothing sent");
         check(res.ok() && res.value().message.find("no further usage reading is made") != std::string::npos &&
-                  (kind != "model_reply" || res.value().message.find("cli.usage.reader_model_reply_suspected") != std::string::npos),
-              kind + ": the message says that the polling stopped, and why");
+                  res.value().message.find("cli.usage.reader_model_reply_suspected") != std::string::npos,
+              "the message says that the polling stopped, and why");
         check(countOf(r.events(), "\treset_poll\t0\t0\tpaused\tno_reading") == 1 && !readJson(r.run / "status.json").contains("waiting"),
-              kind + ": the failed poll is logged; the wait is over");
+              "the failed poll is logged; the wait is over");
+    }
+    for (const std::string kind : {"failed", "nothing", "throws"}) {  // missing figures: still paused, asked again
+        Rig r(root, "missing_" + kind, 2);
+        Json seen;
+        r.figures = [&](int call) -> std::optional<UsageReading> {
+            if (call == 1) return r.reading(100);
+            if (call > 4) return r.reading(1);
+            if (call == 4) seen = readJson(r.run / "status.json");  // after two polls without figures
+            if (kind == "nothing") return std::nullopt;
+            if (kind == "throws") throw 1;
+            UsageReading u;
+            u.failureNote = "planted: no figures";
+            return u;
+        };
+        const auto res = r.wait();
+        check(ended(res, "done", "", 0) && r.sent == std::vector<int>({1, 2}), kind + ": the run goes on when the figures are back");
+        check(countOf(r.events(), "\treset_poll\t0\t0\tpaused\tno_reading") == 3 && countOf(r.events(), "\treset_resume\t") == 1,
+              kind + ": three polls without figures, one boundary");
+        check(r.readAt.size() > 4 && r.readAt[2] - r.readAt[1] >= 600 && r.readAt[3] - r.readAt[2] >= 600 && r.readAt[4] - r.readAt[3] >= 600,
+              kind + ": asked again only one interval later");
+        check(seen["state"].asString() == "paused" && seen["code"].asString() == "factory.usage_unknown" &&
+                  seen["waiting"]["figures_missing"].asInt() == 2 && seen["waiting"]["weekly_percent"].isNull() &&
+                  seen["waiting"]["five_hour_percent"].isNull() &&
+                  (kind != "failed" || seen["message"].asString().find("planted: no figures") != std::string::npos),
+              kind + ": the status says that the figures are missing, never 0%");
+    }
+    {  // no figures at all until the longest wait
+        Rig r(root, "missing_always", 1);
+        r.figures = [](int) { return std::optional<UsageReading>(); };
+        check(ended(r.wait([](RunOptions& o) { o.resetMaxWaitSeconds = 7200; }), "paused", "factory.reset_wait_expired", 4) && r.sent.empty() &&
+                  r.readAt.size() > 5,
+              "figures missing from the start: the run waits to the longest wait and sends nothing");
+    }
+    {  // the last song: nothing is left to wait for
+        Rig r(root, "missing_last", 1);
+        r.figures = [&](int call) { return call == 1 ? std::optional<UsageReading>(r.reading(20)) : std::optional<UsageReading>(); };
+        check(ended(r.wait(), "paused", "factory.usage_unsettled", 4) && r.events().find("reset_wait") == std::string::npos,
+              "no wait after the last song");
     }
     {  // earlier cells: 1 uncertain (interrupted), 2 failed; only 3 and 4 are unsent
         Rig r(root, "earlier", 4);
@@ -320,27 +357,49 @@ void safeWaiting(const fs::path& root) {
         check(ended(r.wait([&](RunOptions& o) { o.quietDir = quiet; o.quietPollMs = 1; }), "done", "", 0) && r.readAt[1] > over,
               "no usage reading starts during a quiet window");
     }
-    {  // a send without an after-send reading: no wait begins on an unknown figure
+    {  // refused at the limit and no figures right after it: the run waits; the refused song is not sent again
         Rig r(root, "unsettled", 4);
+        r.answer = [&](int n) {
+            if (n == 1) return failed(FailureKind::SpendLimit, "cli.usage_limit", "limit");
+            SendOutcome o;
+            o.response.ok = true;
+            o.response.text = "x";
+            return o;
+        };
+        r.figures = [&](int call) -> std::optional<UsageReading> {
+            if (call == 2 || call == 3) return std::nullopt;
+            return r.reading(call == 1 ? 99 : 1);
+        };
+        const auto res = r.wait();
+        check(res.ok() && r.sent == std::vector<int>({1, 2, 3, 4}) && countOf(r.events(), "\treset_resume\t") == 1 &&
+                  r.record(1)["state"].asString() == "refused" && !r.record(1)["budget"]["settled"].asBool(true),
+              "a limit refusal without figures after it: the run waits and goes on with the other songs");
+    }
+    {  // the same with a refusal of the reader: the run ends
+        Rig r(root, "unsettled_refused", 4);
         r.answer = [](int) { return failed(FailureKind::SpendLimit, "cli.usage_limit", "limit"); };
         r.figures = [&](int call) -> std::optional<UsageReading> {
-            if (call == 2) return std::nullopt;
-            return r.reading(call == 1 ? 99 : 100);
+            if (call == 1) return r.reading(99);
+            UsageReading u;
+            u.neverAskAgain = true;
+            return u;
         };
         check(ended(r.wait(), "stopped", "factory.spend_refusal", 5) && r.sent.size() == 1 && r.events().find("reset_wait") == std::string::npos,
-              "a limit refusal with an unsettled receipt stops the run; no wait begins");
+              "a limit refusal and a refusal of the reader stop the run; no wait begins");
     }
-    {  // two jobs: song 2 reaches the limit while song 1's receipt cannot be settled
+    {  // two jobs: song 2 reaches the limit while song 1 has no figures after it
         Rig r(root, "unsettled_pair", 4);
         std::atomic<int> after{0};
         r.figures = [&](int) -> std::optional<UsageReading> {
-            if (r.sent.empty()) return r.reading(20);
             if (r.attempts() < 2) return r.reading(20);
-            return after++ == 0 ? std::optional<UsageReading>() : r.reading(100);
+            const int n = after++;
+            return n == 0 ? std::optional<UsageReading>() : r.reading(n == 1 ? 100 : 1);
         };
         const auto res = r.wait([](RunOptions& o) { o.jobs = 2; });
-        check(res.ok() && res.value().code == "factory.usage_unsettled" && r.events().find("reset_wait") == std::string::npos,
-              "an unsettled receipt beside a reached limit pauses the run; no wait begins");
+        auto numbers = r.sent;
+        std::sort(numbers.begin(), numbers.end());
+        check(res.ok() && r.events().find("reset_wait") != std::string::npos && numbers == std::vector<int>({1, 2, 3, 4}),
+              "missing figures beside a reached limit: one wait, every song sent once");
     }
 }
 
