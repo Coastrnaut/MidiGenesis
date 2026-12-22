@@ -10,62 +10,62 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the storage location of a person's edit (which branch, which record) specified? [Completeness, Spec §FR-001, Clarifications]
-- [ ] CHK002 Are the validation rules an edit must pass named (range, lengths, locks)? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the fields the decision of an approved edit must carry listed? [Completeness, Spec §FR-004]
-- [ ] CHK004 Is the content of the automatic analysis summary enumerated? [Completeness, Spec §FR-006]
-- [ ] CHK005 Are the three session modes and the move set of the transition matrix named? [Completeness, Spec §FR-010]
-- [ ] CHK006 Is the policy-version-kept rule stated for tasks started before a newer version? [Completeness, Spec §FR-010, US4]
-- [ ] CHK007 Are the refusal codes for edit refusals defined? [Completeness, data-model.md]
+- [x] CHK001 Is the storage location of a person's edit (which branch, which record) specified? [Completeness, Spec §FR-001, Clarifications]
+- [x] CHK002 Are the validation rules an edit must pass named (range, lengths, locks)? [Completeness, Spec §FR-002]
+- [x] CHK003 Are the fields the decision of an approved edit must carry listed? [Completeness, Spec §FR-004]
+- [x] CHK004 Is the content of the automatic analysis summary enumerated? [Completeness, Spec §FR-006]
+- [x] CHK005 Are the three session modes and the move set of the transition matrix named? [Completeness, Spec §FR-010]
+- [x] CHK006 Is the policy-version-kept rule stated for tasks started before a newer version? [Completeness, Spec §FR-010, US4]
+- [x] CHK007 Are the refusal codes for edit refusals defined? [Completeness, data-model.md]
 
 ## Requirement Clarity
 
-- [ ] CHK008 Is "review screen" tied to a concrete studio surface? [Clarity, Spec Assumptions]
-- [ ] CHK009 Is "plan revision" defined so that a same-title change counts as a revision? [Clarity, Spec §FR-008]
-- [ ] CHK010 Is "automatically" defined by its trigger (every refresh, no user action)? [Clarity, Spec §FR-006, Clarifications]
-- [ ] CHK011 Is "main-token guard" defined by what must stay unchanged and across which steps? [Clarity, Spec §FR-009]
+- [x] CHK008 Is "review screen" tied to a concrete studio surface? [Clarity, Spec Assumptions]
+- [x] CHK009 Is "plan revision" defined so that a same-title change counts as a revision? [Clarity, Spec §FR-008]
+- [x] CHK010 Is "automatically" defined by its trigger (every refresh, no user action)? [Clarity, Spec §FR-006, Clarifications]
+- [x] CHK011 Is "main-token guard" defined by what must stay unchanged and across which steps? [Clarity, Spec §FR-009]
 
 ## Requirement Consistency
 
-- [ ] CHK012 Is the stale-base rule for edited candidates consistent with MG-367's compare-and-commit rule? [Consistency, Spec §FR-003]
-- [ ] CHK013 Is the "only the person decides" rule applied equally to editing and deciding? [Consistency, Spec §FR-005]
-- [ ] CHK014 Are the chosen keys consistent with the menu-bar letters and the inbox's existing keys? [Consistency, Clarifications, research.md R4]
-- [ ] CHK015 Does "analysis stores nothing" agree between the edge cases, FR-007 and the clarification? [Consistency]
+- [x] CHK012 Is the stale-base rule for edited candidates consistent with MG-367's compare-and-commit rule? [Consistency, Spec §FR-003]
+- [x] CHK013 Is the "only the person decides" rule applied equally to editing and deciding? [Consistency, Spec §FR-005]
+- [x] CHK014 Are the chosen keys consistent with the menu-bar letters and the inbox's existing keys? [Consistency, Clarifications, research.md R4]
+- [x] CHK015 Does "analysis stores nothing" agree between the edge cases, FR-007 and the clarification? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK016 Is every success criterion countable (versions, percent, mismatches)? [Measurability, Spec §SC-001..006]
-- [ ] CHK017 Is a planted fault defined for each acceptance criterion AC-1..AC-4? [Measurability, Spec §SC-006]
-- [ ] CHK018 Do the user stories have Given/When/Then scenarios for each story? [Acceptance Criteria, Spec US1..US4]
+- [x] CHK016 Is every success criterion countable (versions, percent, mismatches)? [Measurability, Spec §SC-001..006]
+- [x] CHK017 Is a planted fault defined for each acceptance criterion AC-1..AC-4? [Measurability, Spec §SC-006]
+- [x] CHK018 Do the user stories have Given/When/Then scenarios for each story? [Acceptance Criteria, Spec US1..US4]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK019 Are discard, stale, lock-refused and non-person paths of the edit covered? [Coverage, Spec US1]
-- [ ] CHK020 Are other modes' behaviours explicitly excluded from automatic analysis? [Coverage, Spec US2 scenario 2]
-- [ ] CHK021 Is analysis of a candidate stored before this feature (no new member) covered? [Edge Case, Spec US2 scenario 3]
-- [ ] CHK022 Are identical edits and repeated edits of one candidate covered? [Edge Case, Spec Edge Cases]
-- [ ] CHK023 Is a damaged candidate's analysis failure path covered without default approval? [Exception Flow, Spec US2 scenario 4]
+- [x] CHK019 Are discard, stale, lock-refused and non-person paths of the edit covered? [Coverage, Spec US1]
+- [x] CHK020 Are other modes' behaviours explicitly excluded from automatic analysis? [Coverage, Spec US2 scenario 2]
+- [x] CHK021 Is analysis of a candidate stored before this feature (no new member) covered? [Edge Case, Spec US2 scenario 3]
+- [x] CHK022 Are identical edits and repeated edits of one candidate covered? [Edge Case, Spec Edge Cases]
+- [x] CHK023 Is a damaged candidate's analysis failure path covered without default approval? [Exception Flow, Spec US2 scenario 4]
 
 ## Replay and Compatibility
 
-- [ ] CHK024 Is it stated that records and events without the new member replay byte-identically and take the old route? [Spec §FR-011, research.md R2]
-- [ ] CHK025 Is it stated that no schema version or migration changes? [Spec Key Entities, plan.md]
+- [x] CHK024 Is it stated that records and events without the new member replay byte-identically and take the old route? [Spec §FR-011, research.md R2]
+- [x] CHK025 Is it stated that no schema version or migration changes? [Spec Key Entities, plan.md]
 
 ## Privacy, Provider and Spend
 
-- [ ] CHK026 Is "zero provider calls" stated for analysis and for every test? [Spec §FR-007, §FR-013]
-- [ ] CHK027 Are mock candidates required to stay labelled mock and never count as real models? [Spec §FR-013]
-- [ ] CHK028 Is it stated that the feature adds no fallback, switch or resend path (consent rules unchanged)? [Gap]
+- [x] CHK026 Is "zero provider calls" stated for analysis and for every test? [Spec §FR-007, §FR-013]
+- [x] CHK027 Are mock candidates required to stay labelled mock and never count as real models? [Spec §FR-013]
+- [x] CHK028 Is it stated that the feature adds no fallback, switch or resend path (consent rules unchanged)? [Spec §FR-014]
 
 ## Accessibility
 
-- [ ] CHK029 Are keyboard equivalents specified for every new action? [Spec §FR-012, Clarifications]
-- [ ] CHK030 Are all new states required to be stated in words, not colour? [Spec §FR-012]
-- [ ] CHK031 Is focus return after the edit dialog closes specified? [Gap, contracts/inbox-edit-analysis.md]
-- [ ] CHK032 Are keyboard.md and the menu-letter check named as required updates? [Spec §FR-012]
+- [x] CHK029 Are keyboard equivalents specified for every new action? [Spec §FR-012, Clarifications]
+- [x] CHK030 Are all new states required to be stated in words, not colour? [Spec §FR-012]
+- [x] CHK031 Is focus return after the edit dialog closes specified? [Spec §FR-012, contracts/inbox-edit-analysis.md]
+- [x] CHK032 Are keyboard.md and the menu-letter check named as required updates? [Spec §FR-012]
 
 ## Dependencies and Assumptions
 
-- [ ] CHK033 Are predecessors and reused units named (MG-367, MG-363, MG-454, MG-357, MG-458)? [Dependency, Spec header]
-- [ ] CHK034 Is the "no new metric, no CHART change" assumption recorded (decision 325)? [Assumption, Spec Assumptions]
-- [ ] CHK035 Is a split proposed for an estimate over 3 hours? [Spec Notes, plan.md]
+- [x] CHK033 Are predecessors and reused units named (MG-367, MG-363, MG-454, MG-357, MG-458)? [Dependency, Spec header]
+- [x] CHK034 Is the "no new metric, no CHART change" assumption recorded (decision 325)? [Assumption, Spec Assumptions]
+- [x] CHK035 Is a split proposed for an estimate over 3 hours? [Spec Notes, plan.md]

@@ -115,7 +115,8 @@ Every ingestion of a role result in a guided session (store the candidate, list 
 - **FR-009**: Ingesting, storing, listing, analysing and editing candidates in a guided session MUST leave the main branch token and the target branch head unchanged until a person's approval.
 - **FR-010**: The task-move rules of the three session modes (guided, collaborative, autonomous) over every task-lifecycle move MUST be written down as one matrix and checked cell by cell; a task MUST keep the run policy version it started under when a newer version is saved.
 - **FR-011**: Records stored before this feature MUST load and replay unchanged; a missing "edited from" field MUST take the MG-367 route.
-- **FR-012**: The edit and analysis surfaces MUST have keyboard equivalents and accessible names, and every state (edited, stale, lock refused, analysis unavailable) MUST be stated in words, not by colour alone. Any new menu item or shortcut MUST be added to keyboard.md and pass the menu-letter checks.
+- **FR-012**: The edit and analysis surfaces MUST have keyboard equivalents and accessible names, and every state (edited, stale, lock refused, analysis unavailable) MUST be stated in words, not by colour alone. Closing the edit dialog (Save, Cancel or Escape) MUST return focus to the inbox row it was opened from. Any new menu item or shortcut MUST be added to keyboard.md and pass the menu-letter checks.
+- **FR-014**: The feature MUST add no provider path, fallback, provider switch or resend: editing, analysis and the matrix contact no provider, and the existing consent rules are unchanged.
 - **FR-013**: No test MAY make a provider call or spend; mock candidates are labelled mock and never count as real model output.
 
 ### Key Entities
