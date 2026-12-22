@@ -44,6 +44,9 @@ struct ClaudeConfig {
     // every request body without it is byte-identical to before. Invalid values refuse before anything is sent.
     QString effort;
     PayloadGate payloadGate;  // MG-487: exact payload binding, checked immediately before transmission
+    // MG-2876: name lookup for the resolved-address check of every request (the account failover's too). Empty = the system
+    // lookup; the product never sets it, so only tests plant one.
+    HostResolver resolver;
 };
 
 // MG-172: `wrkspc_` followed by 1..64 ASCII letters or digits (official API overview, verified 2026-11-30). Returns the
