@@ -36,3 +36,7 @@ T002 → T003/T004 → T005 → T006 → T007 → T008 → T009 → T010.
 ## Implementation strategy
 
 US1 first (the acceptance), US2 in the same test program.
+
+## Phase 6: Convergence
+
+- [ ] T011 Add the orch.llmplan.repair_text refusal case to tests/core_standalone/refused_plan_fix_check.cpp (a bare 65536-byte refused reply whose 1-byte engine fix exceeds 64 KiB; 0 events stored) per FR-005, SC-003 (partial)
