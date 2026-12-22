@@ -22,3 +22,6 @@ the first difference.
   - A flipped byte gives `ws.backup.hash` from verification, the restore is refused and no target exists.
   - An existing target gives `ws.restore.exists` and stays unchanged.
   - Deleting a backup leaves the live summary unchanged.
+
+All cases: after each restore, the backup still verifies with the same file hash and the original's snapshot summary is
+unchanged (FR-010).

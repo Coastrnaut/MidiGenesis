@@ -138,8 +138,9 @@ person was told was saved.
   integrity error, and the restore MUST leave no target folder.
 - **FR-009**: A restore into an existing folder MUST be refused with the typed "exists" error and leave that folder
   unchanged.
-- **FR-010**: A restore MUST never write the backup or the original workspace. Deleting a backup MUST leave the live
-  workspace's musical work unchanged.
+- **FR-010**: A restore MUST never write the backup or the original workspace: after every restore, the backup still
+  passes verification with the same file hash, and the original's snapshot summary is unchanged. Deleting a backup MUST
+  leave the live workspace's musical work unchanged: its snapshot summary is equal before and after the deletion.
 - **FR-011**: Existing workspaces, the schema and all goldens MUST stay byte-identical. The work is limited to tests
   unless a real gap in the product is found; any such gap is named in the plan.
 
