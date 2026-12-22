@@ -22,6 +22,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/core/plan_size.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
@@ -484,6 +485,10 @@ int cmdDiff(const Args& a) {
 int cmdFormat(const Args& a) {
     if (a.positional.size() != 1) return usage("format takes exactly one PLAN");
     if (a.has("check") && a.has("out")) return usage("--check and --out cannot be combined");
+    if (a.has("out") && isSameFile(pathFromUtf8(a.get("out")), pathFromUtf8(a.positional[0]))) {  // MG-1716
+        std::cerr << "error: --out names the input file '" << a.positional[0] << "'; format never overwrites the plan it reads\n";
+        return code(CliExit::Usage);
+    }
     int ec = 0;
     if (!planSizeOk(a.positional[0], ec)) return ec;  // every form (print, --check, --out), before any write
     auto text = readInput(a.positional[0], ec);

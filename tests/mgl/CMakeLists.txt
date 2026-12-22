@@ -747,3 +747,14 @@ target_link_libraries(mgl_version_migration_mg1410_check PRIVATE mg_core)
 mg_apply_flags(mgl_version_migration_mg1410_check)
 add_test(NAME mgl.load.version_migration COMMAND mg_core_tests mgl_version_migration_mg1410_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(mgl.load.version_migration PROPERTIES PASS_REGULAR_EXPRESSION "mgl_version_migration_mg1410_check: OK" TIMEOUT 300)
+# MG-1716 (operator guards): format never overwrites its source; validate refuses a patch beyond the song
+# (mgl.patch.beyond_song) and a patch on an unknown track (CLI exit 5, MCP ok false).
+if(TARGET midigenesis AND TARGET midigenesis_mcp)
+    foreach(_mg1716 ac01_refuse_mgl_format_overwriting_source ac02_refuse_patch_beyond_last_section ac03_refuse_patch_unknown_track_validate)
+        string(SUBSTRING "${_mg1716}" 0 4 _mg1716_case)
+        add_test(NAME backlog.cap_0260.${_mg1716}
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DMCP=$<TARGET_FILE:midigenesis_mcp>" "-DCASE=${_mg1716_case}"
+                         "-DDIR=${MG_MGL_OUT}/operator_guard_mg1716_${_mg1716_case}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_operator_guard_mg1716.cmake")
+        set_tests_properties(backlog.cap_0260.${_mg1716} PROPERTIES PASS_REGULAR_EXPRESSION "backlog.cap_0260.${_mg1716_case}: OK" TIMEOUT 600)
+    endforeach()
+endif()
