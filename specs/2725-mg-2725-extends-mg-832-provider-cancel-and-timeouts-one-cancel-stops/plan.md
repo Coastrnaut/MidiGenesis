@@ -105,3 +105,37 @@ tests/resources/generated/reference/interfaces/interface-index.json   # regenera
 ## Complexity Tracking
 
 None.
+
+### Converge table (read 2026-12-22, slot 1)
+
+DC = src/orchestration/durable_critique.cpp; PB = src/workspace/provider_budget.cpp; CA = tests/core_standalone/cancel_aftermath_check.cpp (ac01 rounds, ac02 verify, ac03 mute); BV = tests/cli/studio/budget_verify/budget_verify_check.cpp. "pending run" = written after converge, not built yet.
+
+| Item | Met by | Verdict |
+|---|---|---|
+| FR-001 | DC:526 revisionCount; CA ac01 roundShowsChange | met |
+| FR-002 | DC:527 roundNoteDiff (64 notes, cut flag); CA ac01 independent diff | met for loops under 64 changes. Partial: no case forces more than 64 changed notes, so the cut path (US1 AC4) is checked only by the verdict's formula |
+| FR-003 | DC:190-203 roundRenderedChange; CA ac01 fingerprints and velocity-only change; rendering-failure case through the fingerprint argument (pending run) | met by reading, run pending |
+| FR-004 | DC:332-357 optional read; CA ac01 stripped MG-374 record keeps its bytes and resumes | met |
+| FR-005 | CA ac01 cancel before round 1, and after round 1 is stored (pending run) | partial: the cancel is seen only at the start of a round (src/orchestration/critique_iteration.cpp:197). A Cancel pressed while a round is being evaluated lets that round finish, and its record is written (US1 AC6) |
+| FR-006 | PB:595 verifyUncertain reads ledger and journal only; CA ac02 0 sends | met |
+| FR-007 | PB:628 completed only with a committed receipt; CA ac02 | met |
+| FR-008 | PB:634 not sent only when the journal attempt is still at intent; CA ac02 | met |
+| FR-009 | the rest stays uncertain and charged; existing retry (acknowledgement) and abandon choices unchanged | met |
+| FR-010 | PB:650 one budget.attempt_reconciled event per change in one transaction; PB:653 nothing changed writes nothing; CA ac02 second run | met |
+| FR-011 | CLI `budget verify` (src/cli/studio/studio_provider.cpp:801, row :1142); BV | met for the CLI. The studio-window trigger is the GUI split for slot 8 |
+| FR-012 | CA ac03 50 of 50 mutes < 100 ms while a send is blocked; planted held transaction fails | met |
+| FR-013 | CA ac03 (1 send, 0 cancels, late result stored, mute kept) | met |
+| FR-014 | core.durable_critique_standalone, core.r6_cancel_is_per_request, core.r6_role_late_answer_kept pass | met |
+| FR-015 | CA planted cases in ac01, ac02, ac03 | met |
+| SC-001 | CA ac01 3-round loop | met |
+| SC-002 | CA ac01 stripped record | met |
+| SC-003, SC-004 | CA ac02 | met |
+| SC-005 | CA ac03 | met |
+| SC-006 | MG-832 and MG-374 tests pass | met |
+| US2 AC6 | verify never resends; the person's new request is a new attempt | met by reading (no dedicated case) |
+
+Gaps to carry (new ids): cancel observed inside a round's evaluation, so a stopped round writes no record (FR-005, US1 AC6); a case with more than 64 changed notes; the studio-window verify trigger (GUI split).
+
+Prepared T016 (final run, after the next build): build mg_core_tests and mg_studio_cli targets, then run
+`^(backlog\.r8_452\.ac0[1-3]|cli\.r8_452_budget_verify|core\.(durable_critique_standalone|r6_cancel_is_per_request|r6_role_late_answer_kept|provider_budget_standalone)|governance\.(interface_index|r6_test_honesty))$`,
+fill the counts here, then converge again.
