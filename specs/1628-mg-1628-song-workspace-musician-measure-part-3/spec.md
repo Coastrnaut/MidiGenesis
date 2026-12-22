@@ -58,8 +58,8 @@ record lists both roles once each, in first-touch order, and marks the person's 
   the order they first changed it.
 - **FR-002**: The record MUST also say whether a person, an import or the system changed the phrase.
 - **FR-003**: The roles MUST come only from the steps the record already lists; an open record names only what was read.
-- **FR-004**: Existing fields of the record and its checking (MG-3048) MUST stay as they are; stored versions and
-  exported records read before this change keep their meaning.
+- **FR-004**: Existing fields of the record and its existing checks (MG-3048) MUST stay as they are; one check is added,
+  for the new role summary. Stored versions keep their meaning and nothing new is stored.
 
 ### Key Entities
 
