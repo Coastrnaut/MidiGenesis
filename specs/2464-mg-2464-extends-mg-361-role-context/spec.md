@@ -81,7 +81,7 @@ A person has two songs open in one project. A role working on song A proposes a 
 
 ### Functional Requirements
 
-- **FR-001**: Every staged proposal MUST record its lineage: the call index in the run, the propose tool, and each edited track (stable id, name, and whether it was changed, added or removed), in track order, computed by comparing the candidate with its base revision.
+- **FR-001**: Every staged proposal MUST record its lineage: the call index in the run, the propose tool, and each edited track (stable id, name, and whether it was changed, added or removed), in track order, computed by comparing the candidate with its base revision. A track counts as edited when its settings change, it is added or removed, or any of its notes is added, removed, changed or moved to or from it (a note-only change marks the track "changed").
 - **FR-002**: A staged proposal that changes no track MUST be marked as a no-op with an empty track list.
 - **FR-003**: The role tool run MUST record every refused tool call name for the role, with a reason: `not_in_role_set` (the name maps to an admissible registry tool outside the role's set), `inadmissible` (a registry tool that is never offered to roles), or `unknown` (no such tool).
 - **FR-004**: The role tool report MUST list the missing operations per role (name, reason, refused-call count), at most 32 names per role, with names longer than 64 characters clipped and non-alphabet characters escaped.
