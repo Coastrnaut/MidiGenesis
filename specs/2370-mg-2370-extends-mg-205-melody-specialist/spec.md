@@ -65,20 +65,26 @@ and a test proves the score is the stated mix of expectancy, leap recovery and s
 **Why this priority**: AC-2.
 
 **Independent Test**: for hooks, phrase arcs, contrasts and revisions, every candidate carries the label "model
-estimate, not listening"; its score equals the rounded stated mix of its parts; a candidate with a recovered leap
-outranks the same candidate with the leap unrecovered when the other parts are equal.
+estimate, not listening"; the test recomputes expectancy (mean MG-225 line expectancy of notes 2..n), leap recovery (share of
+leaps over 4 semitones followed by a step of at most 2 in the opposite direction) and the stable ending (last note on
+scale degree 1, 3 or 5) from the candidate's pitches alone, and the stored parts and score equal them.
 
 **Acceptance Scenarios**:
 
 1. **Given** any candidate, **Then** its score basis reads exactly "model estimate, not listening".
 2. **Given** any candidate, **Then** score = round4(0.5 x expectancy + 0.3 x leap recovery + 0.2 x stable ending).
-3. **Given** two planted candidates differing only in leap recovery, **Then** the recovered one ranks first.
+3. **Given** the candidates of one request, **Then** their order equals the order by the independently recomputed
+   score (ties by id), and for a planted revision theme with one unrecovered leap the stored leap recovery is below 1.
 4. **Given** stored proposals and existing candidate fields, **Then** they are unchanged (the label is a new field;
    the proposal rationale text is not changed).
 
 ### Edge Cases
 
 - A candidate without pitches keeps score 0 and still carries the label.
+- In MGL JSON, `theme_transforms` without `theme` in the same override is refused with the existing override validation
+  code family `mgl.sem.override` ("transforms need a THEME"); MGL text cannot express it.
+- A transform that fails on the theme raises the same diagnostic code a failing phrase-item transform raises today,
+  with the path `/tracks/<i>/overrides/<k>/theme_transforms/<j>`.
 - Override transforms on a phrase reference apply to the whole phrase, as a phrase item's transforms do.
 - An override with an ENGINE in the same block: the ENGINE still wins and the THEME (with its transforms) warns
   `mgl.compile.no_effect` (MG-1401 rule unchanged).
