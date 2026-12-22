@@ -1,0 +1,6 @@
+MGL 1
+KEY C_MAJOR
+TEMPO 100
+SECTION A 8 BARS
+HARMONY main { C | F | G | C }
+TRACK LEAD { ENGINE first_species_counterpoint; ROLE LEAD; REGISTER C4..E4 }

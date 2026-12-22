@@ -802,3 +802,18 @@ target_link_libraries(chord_tone_fit_check PRIVATE mg_core)
 mg_apply_flags(chord_tone_fit_check)
 add_test(NAME mgl.chord_tone_fit_alarm COMMAND mg_core_tests chord_tone_fit_check)
 set_tests_properties(mgl.chord_tone_fit_alarm PROPERTIES PASS_REGULAR_EXPRESSION "chord_tone_fit_check: OK" TIMEOUT 300)
+# MG-1966: plan guards (specs/1966-mg-1966-mgl-plan-and-diagnostics-system-guard-part-1-of-2): the silent-span hint, lint
+# and compile agreeing on engine preconditions, the plan checked against the brief's values and the phrase-end report.
+mg_test_program(mg_core_tests guard_part1_check "${CMAKE_CURRENT_LIST_DIR}/guard_part1_check.cpp")
+target_link_libraries(guard_part1_check PRIVATE mg_core)
+mg_apply_flags(guard_part1_check)
+foreach(_mg1966 IN ITEMS "mgl.silent_span|silent_span" "mgl.precondition_parity|precondition_parity"
+                         "ai.plan_brief_precheck|plan_brief_precheck" "mgl.phrase_end_report|phrase_end_report")
+    string(REPLACE "|" ";" _mg1966 "${_mg1966}")
+    list(GET _mg1966 0 _mg1966_name)
+    list(GET _mg1966 1 _mg1966_case)
+    add_test(NAME ${_mg1966_name} COMMAND mg_core_tests guard_part1_check ${_mg1966_case} "${MG_MGL_FX}")
+    set_tests_properties(${_mg1966_name} PROPERTIES PASS_REGULAR_EXPRESSION "guard_part1_check ${_mg1966_case}: OK" TIMEOUT 300)
+endforeach()
+mg_mgl_cli(validate_brief_values 5 "mgl|validate|${MG_MGL_FX}/mg1966/c_major.mgl|--brief|${MG_MGL_FX}/mg1966/brief_d_minor.json" "-DREGEX=mgl.sem.brief_key_mismatch")
+mg_mgl_cli(phrase_ends 0 "mgl|phrase-ends|${MG_MGL_FX}/mg1966/two_phrases.mgl|--json" "-DREGEX=mg.phrase_ends/1")

@@ -49,6 +49,7 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/register_plan.h"
+#include "midigenesis/mgl/phrase_ends.h"
 #include "midigenesis/mgl/robustness.h"
 #include "midigenesis/mgl/scaffold.h"
 #include "midigenesis/mgl/transaction.h"
@@ -101,6 +102,8 @@ int usage(const std::string& why = {}) {
                  "  midigenesis mgl spec SPEC.json [--plan PLAN] [--prompt plan] [--json]\n"
                  "  midigenesis mgl spec --prompt spec --brief TEXT [--json]\n"
                  "      checks a song spec (form, harmony, parts, engine limits) and a plan against it, or prints the prompt texts; sends nothing\n"
+                 "  midigenesis mgl phrase-ends PLAN [--json]\n"
+                 "      says for each planned phrase end whether a long note and a harmonic arrival meet it; a report, never a score\n"
                  "  midigenesis mgl fill PLAN PROJECT.mgproj --track T --before SECTION --seed N [--bars 1..4] [--strategy S]\n"
                  "      (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
                  "  midigenesis mgl fix-preview PLAN [--problem N] [--bars A..B] [--base FILE.mgproj] [--seed N] [--json]\n"
@@ -839,6 +842,23 @@ int cmdEffects(const Args& a) {
     return 0;
 }
 
+// MG-1966: the phrase-end report (contract specs/1966-*/contracts/phrase-ends.md). Read-only; compiles with seed 1.
+int cmdPhraseEnds(const Args& a) {
+    if (a.positional.size() != 1) return usage("phrase-ends takes exactly one PLAN");
+    int ec = 0;
+    const auto doc = loadPlan(a.positional[0], ec);
+    if (!doc) return ec;
+    const auto r = mgl::compile(*doc, mgl::CompileOptions{});
+    if (!r.ok()) {
+        printDiagnostics(a.positional[0], r.diagnostics);
+        return code(mgl::cliExitCode(r.diagnostics));
+    }
+    const auto ends = mgl::phraseEnds(*doc, *r.composition);
+    if (a.has("json")) std::cout << mgl::phraseEndsJson(ends).dump(2) << "\n";
+    else std::cout << mgl::phraseEndsText(ends);
+    return 0;
+}
+
 // MG-3790: a song spec checked before the plan, the plan checked against it, and the two prompt texts. Nothing is sent.
 int cmdSpec(const Args& a) {
     const auto show = [&](const orch::PromptTexts& p) {
@@ -1214,6 +1234,11 @@ int runMglCommand(int argc, char** argv) {
         Args e = parseArgs(argc, argv, 3, {"seed", "sound-rules"}, {"json"});
         if (!e.error.empty()) return usage(e.error);
         return cmdEffects(e);
+    }
+    if (sub == "phrase-ends") {  // MG-1966
+        Args p = parseArgs(argc, argv, 3, {}, {"json"});
+        if (!p.error.empty()) return usage(p.error);
+        return cmdPhraseEnds(p);
     }
     if (sub == "fill") {  // MG-3758
         Args f = parseArgs(argc, argv, 3, {"track", "before", "seed", "bars", "strategy", "out-plan", "out-project"}, {"dry-run"});
