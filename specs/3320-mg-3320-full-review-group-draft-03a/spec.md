@@ -26,6 +26,8 @@ features (owner decision 297) and are out of scope here.
 - Q: When do a heard chord and a declared chord agree? → A: when they have the same root and the same set of pitch classes (a C triad and a C7 differ).
 - Q: Which declared chord belongs to a bar? → A: the declared chord sounding at the bar's first tick; none when no declared chord covers it.
 - Q: Where is a song read from? → A: the project branch head, as the other theory commands read it (--project, --branch); no new file input.
+- Q: Are notes in a bar with no heard chord listed as non-chord tones? → A: no; with no heard chord there are no chord tones to compare with, so that bar lists none.
+- Q: Which ids name the over-long refusal? → A: theory.harmony_notes.too_long in the core, studio.refused.harmony_notes_too_long from the command.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -76,7 +78,9 @@ mg.studio.harmony_notes/1) or as text.
 
 - A note that spans several bars is judged in the bar where it starts and located at its start.
 - The beat is counted from 1 in the bar's metre; a note between beats gives the beat it starts in, plus its offset in ticks.
-- A song longer than the estimate's bar limit (1024 bars) is refused with a stated reason; nothing is guessed.
+- A song longer than the estimate's bar limit (1024 bars) is refused with a stated reason (theory.harmony_notes.too_long;
+  the command reports studio.refused.harmony_notes_too_long); nothing is guessed.
+- A bar with no heard chord lists no non-chord tones.
 - A song with no notes gives an empty map with zero counts, not an error.
 
 ## Requirements *(mandatory)*
@@ -88,7 +92,7 @@ mg.studio.harmony_notes/1) or as text.
 - **FR-002**: Each bar row MUST give: the bar number (from 1), the heard chord (symbol, root, pitch classes) or none, the declared
   chord sounding at the bar's first tick or none, and agreement: "agree" (same root and the same set of pitch classes), "differ", or "unknown" (no heard chord or no declared chord).
 - **FR-003**: A non-chord tone is a pitched note whose pitch class is not among the heard chord's tones in the bar where it
-  starts. Each MUST be listed with track name, track index, bar, beat (from 1), offset in ticks from that beat, and pitch.
+  starts; a bar with no heard chord lists none. Each MUST be listed with track name, track index, bar, beat (from 1), offset in ticks from that beat, and pitch.
 - **FR-004**: Changing or removing the declared chords MUST NOT change any heard chord or non-chord tone.
 - **FR-005**: The studio command `theory harmony-notes` MUST print the map with schema mg.studio.harmony_notes/1, read only,
   and be deterministic (byte-identical output for the same song).
