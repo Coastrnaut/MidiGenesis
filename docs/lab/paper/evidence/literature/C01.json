@@ -1721,7 +1721,7 @@
      "id": "R3-R6-05",
      "finding": "missed_contrary: Text2Score tempo-unit translation error (p.6)",
      "answer_type": "c",
-     "response": "Recorded in the authors' terms: a 'formatting translation gap during generation', compared with Midi-LLM (75 BPM per eighth = 150 BPM per quarter, p.6); the round-6 'plan/format step' attribution was withdrawn in round 7.",
+     "response": "Recorded in the authors' terms: a 'formatting translation gap during generation', compared with Midi-LLM (75 BPM per eighth written as 150 BPM per quarter, p.6; not the same tempo); the round-6 'plan/format step' attribution was withdrawn in round 7.",
      "round": "6"
     },
     {
