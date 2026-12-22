@@ -99,3 +99,13 @@ mg_apply_flags(shared_fields_preview_check)
 add_test(NAME backlog.r8_207.ac01 COMMAND mg_core_tests shared_fields_preview_check ac01)
 add_test(NAME backlog.r8_207.ac02 COMMAND mg_core_tests shared_fields_preview_check ac02)
 set_tests_properties(backlog.r8_207.ac01 backlog.r8_207.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "shared_fields_preview_check: OK" TIMEOUT 300)
+# MG-2580 (extends MG-590, with MG-2299): a remote timeout reads "no answer in time", a connection failure "not
+# reachable", in the status and the announcement; both keep the offline fallback and Retry; the local names stay; a
+# planted MG-590 mapping (timeout shown as not reachable) is refused (ac01). The studio-window proof with the send count
+# around Retry is test_connection_timeout_status (tests/gui)
+# (specs/2580-mg-2580-extends-mg-590-connection-status-and-fallback-privacy-provid).
+mg_test_program(mg_core_tests connection_timeout_check core_standalone/connection_timeout_check.cpp)
+target_link_libraries(connection_timeout_check PRIVATE mg_core)
+mg_apply_flags(connection_timeout_check)
+add_test(NAME backlog.r8_307.ac01 COMMAND mg_core_tests connection_timeout_check)
+set_tests_properties(backlog.r8_307.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "connection_timeout_check: OK" TIMEOUT 300)
