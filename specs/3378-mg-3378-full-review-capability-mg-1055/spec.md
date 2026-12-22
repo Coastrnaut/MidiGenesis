@@ -23,8 +23,8 @@ numbers, never summed into one "duration".
 Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
 
 - Q: Does pedal down before a track's first note, or after a gap the report calls a rest, count as pedal-sustained time?
-  → A: Pedal-sustained time is exactly the MG-3056 `pedal_held` time (pedal down while no note sounds, in gaps and rests
-  after the first note), expressed in beats and seconds; pedal before the first note is not counted, as in MG-3056.
+  → A: Pedal-sustained time is exactly the MG-3056 `pedal_held` time (pedal down while no note sounds, in gaps and rests,
+  the gap before the first note included as MG-3056 counts it), expressed in beats and seconds.
 - Q: Where do shortened gaps (between notes in a phrase, no pedal) go? → A: In neither: they stay the MG-3056 shortened
   share; note time + pedal-sustained time + shortened time + rest time equals the arrangement length per track.
 - Q: Does the report's one-sentence text change? → A: Yes, it adds one clause per track ("notes sound N beats, the pedal
@@ -87,7 +87,7 @@ separate values; the repair preview is unchanged.
 
 - **FR-001**: The playing report MUST give, per pitched track, `note_beats`/`note_seconds` (time at least one note sounds
   by its written length inside the scope) and `pedal_sustained_beats`/`pedal_sustained_seconds` (the MG-3056 `pedal_held` time: no note sounds by its
-  written length while the pedal is down, after the track's first note, inside the scope). Per track, note + pedal-sustained
+  written length while the pedal is down inside the scope, as MG-3056 counts it). Per track, note + pedal-sustained
   + shortened + rest time equals the arrangement length.
 - **FR-002**: The playing report MUST give one `arrangement_beats`/`arrangement_seconds` for the scope: from its start to
   its end, where the song end is the later of the last note end and the last section end.
