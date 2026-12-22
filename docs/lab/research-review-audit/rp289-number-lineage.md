@@ -69,3 +69,11 @@ In a temporary copy, line 33 was changed from 1,766 to 1,768. The check ended wi
 
 A second copy with one Table 3 cell changed (line 489, 34.5% to 35.5%) also gave exactly one failure. The real paper
 gives exit 0.
+
+## Resolved by the research lead, 2026-12-22
+
+- **17 or 16 undefined directives:** both are right. sources.md counts 16 directives with no definition. The 17th, take.empty, is
+  defined only in an engineering specification, not in a format document, so the paper's "17 not defined by the format
+  documents" stands. The sentence now says so. The seven rows stay marked mismatch, because the source file prints 16.
+- **41 screened metrics:** the wording now says that each genre uses a subset.
+- The steer-dialogue, not-found and hand-typed rows stay as listed.

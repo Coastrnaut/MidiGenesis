@@ -804,7 +804,7 @@ and "Final - Engineering (part 1)" (frozen rules 57a2c2e7…, report target-prot
 / 18,337 all; fold 0 unread); DIALOGUE-2.md carry-over ("F (the fault rules) has 0 headroom"). Not in the brief's source
 list; numbers taken from engineering's table, not recomputed by research. -->
 
-**CHART v2 (corpus-graded): attempt 1 failed its gameability check.** The current candidate grades 41 screened metrics
+**CHART v2 (corpus-graded): attempt 1 failed its gameability check.** The current candidate draws on 41 screened metrics in all, a subset of them in each genre,
 within the human range for the song's genre, in six musical families, with no velocity or loudness term. It multiplies a
 gate by the graded mean, and a song passes at 0.90 (decision 271). This is not the O-relative CHART v2 of sections 2.4
 and 4.3, which is a different score with the same name. Before it may be targeted, it must pass the frozen gameability
@@ -977,7 +977,7 @@ reader.
 
 Building the oracle from the format documents alone exposed a gap in the documents themselves. The generator's
 manifest uses 50 distinct directive ids. **Seventeen of the 50 are not defined by the format documents in either
-dialect.** Industrial also leaves its swing and take forms undefined. Every development chart carries at least one
+dialect.** Sixteen have no written definition at all; the empty take is defined only in an engineering specification. Industrial also leaves its swing and take forms undefined. Every development chart carries at least one
 undefined directive. The only document for `TAKE` is a section of the command-line reference, which leaves its units and
 its precedence over kick lanes undefined.
 <!-- format gap settled per brief; CT-C3 (found while preparing the companion); src: reframe-mgchart-study2.md §49
