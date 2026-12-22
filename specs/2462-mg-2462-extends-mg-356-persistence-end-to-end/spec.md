@@ -107,14 +107,14 @@ song with the head id unchanged must be detected.
 
 ### Functional Requirements
 
-- **FR-001**: Every candidate stored from a request MUST record the request's idempotency key: the first attempt of its
-  retry chain in the request journal.
-- **FR-002**: The candidate list of a task MUST show one entry per idempotency key (the first stored), and report how
-  many later deliveries of the same key were folded into it.
+- **FR-001**: The idempotency key of a delivered result MUST be the first attempt of its retry chain, found by following
+  the retry links the request journal already stores; nothing new is stored.
+- **FR-002**: The candidate list (the request journal's list of results waiting for review) MUST show one entry per
+  idempotency key (the first stored), and report how many later deliveries of the same key were folded into it.
 - **FR-003**: Folded deliveries MUST stay stored and loadable by record hash; nothing is deleted; the candidate list
   offers only the listed (first stored) entry for review and approval.
-- **FR-004**: Candidates without a recorded key (stored before this feature or not from a request) MUST be listed one
-  entry each, as before; stored candidate records keep their exact bytes and hashes.
+- **FR-004**: Results whose attempt has no journal entry (stored before the journal, or not from a request) MUST be listed
+  one entry each, as before; stored records keep their exact bytes and hashes and no stored field is added.
 - **FR-005**: The end-to-end check MUST run every MG-356 stage in both endings (graceful close; process death followed by
   the person's Recover) and require equal head revision, note sequence and pending queues (pending proposals, pending
   request decisions, queued tasks).
@@ -126,7 +126,7 @@ song with the head id unchanged must be detected.
 
 ### Key Entities
 
-- **Idempotency key**: the id of the first attempt of a retry chain (journal `retryOf` followed to its root).
+- **Idempotency key**: the id of the first attempt of a retry chain (each retry's stored link to the attempt it retries, followed to the first).
 - **Folded delivery**: a stored candidate whose key already has a listed candidate.
 - **Note sequence**: the ordered list of (track, start, pitch, duration, velocity) of the head version.
 - **Pending queues**: pending proposals, pending request decisions and queued tasks.
@@ -143,8 +143,8 @@ song with the head id unchanged must be detected.
 
 ## Assumptions
 
-- The retry chain is read from the request journal (MG-340/341); a candidate's key is taken when it is stored.
-- The key is recorded in the candidate's stored event, not in the candidate record, so record hashes are unchanged.
+- The retry chain is read from the request journal (MG-340/341): each retry names the attempt it retries. Results land
+  through the journal's receipt (MG-339), which links each stored result to its attempt; that link gives the key.
 - The independent reader decodes the stored version content directly, not through the workspace service's score API.
 
 ## Notes
