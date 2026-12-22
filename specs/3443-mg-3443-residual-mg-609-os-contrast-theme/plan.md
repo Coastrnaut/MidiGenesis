@@ -28,7 +28,7 @@ II PASS (recorded evidence unchanged; old manifests valid). V PASS (planted mix-
 ## Design
 
 - **Capture tool** (`tests/tools/screenshot_inventory.cpp`, after line 1264): `root["studio_themes"] = ["dark","high-contrast","light"]` (sorted, the same three as line 408). `root["os_contrast"]`:
-  - Windows, native run: `HIGHCONTRASTW hc{}; hc.cbSize = sizeof(hc); SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(hc), &hc, 0)`; on success `{observed: true, on: (hc.dwFlags & HCF_HIGHCONTRASTON) != 0, scheme: hc.lpszDefaultScheme text or null when empty, source: "SPI_GETHIGHCONTRAST"}`; on failure `{observed: false, on: null, scheme: null, source: "unavailable", reason: "the system query failed"}`.
+  - Windows, native run: `HIGHCONTRASTW hc{}; hc.cbSize = sizeof(hc); SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(hc), &hc, 0)`; on success `{observed: true, on: (hc.dwFlags & HCF_HIGHCONTRASTON) != 0, scheme: hc.lpszDefaultScheme reduced to its last component without folders or extension (Windows may report a theme file path; the manifest's `pathLeak` rule refuses paths) or null when empty, source: "SPI_GETHIGHCONTRAST"}`; on failure `{observed: false, on: null, scheme: null, source: "unavailable", reason: "the system query failed"}`.
   - Dry run (offscreen) or off Windows: `{observed: false, on: null, scheme: null, source: "unavailable", reason: "offscreen dry run" | "not a Windows host"}`.
 - **Build** (`cmdBuild`): after the copy loop, `studio_themes` = the capture's value when present, else the sorted `kThemes`; `os_contrast` = the capture's value when present, else `{observed: false, on: null, scheme: null, source: "unavailable", reason: "not recorded by this capture"}`. `kReadme609` gains the line "Shot themes are the studio's own three themes; the Windows contrast state during the run is recorded separately in `os_contrast`."
 - **Check** (`checkManifest`), only when either key is present:
@@ -36,6 +36,8 @@ II PASS (recorded evidence unchanged; old manifests valid). V PASS (planted mix-
   - `studio_themes` is a list equal to `kThemes` as a set and as a sorted list, else "studio_themes must be exactly dark, high-contrast, light";
   - `os_contrast` is an object; `observed` a boolean; `source` "SPI_GETHIGHCONTRAST" or "unavailable"; when observed: `on` a boolean and `scheme` a string or null; when not observed: `on` and `scheme` null and `reason` a non-empty string. Otherwise "os_contrast is malformed: <what>".
 - **Self-test**: `syntheticCapture` gains `studio_themes` and an observed `os_contrast` {observed true, on false, scheme null, source "SPI_GETHIGHCONTRAST"}; three variants: "os contrast in the studio theme list" (`studio_themes` gains "os-high-contrast"), "os contrast malformed" (`os_contrast.on` = "yes"), "os contrast without studio themes" (`studio_themes` removed).
+
+Notes from analyze: both theme loops (lines 408 and 669) always apply all three studio themes, also under `--round4-only`, so the fixed list is the list each run applied. `plan-check` (`cmdPlanCheck` line 902) is unchanged and ignores the two fields in plan.json; `ux.screenshot_inventory_plan` stays the regression for the dry run.
 
 ## Files
 
