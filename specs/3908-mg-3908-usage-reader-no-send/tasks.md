@@ -1,0 +1,37 @@
+# Tasks: Usage reader never sends a prompt (MG-3908)
+
+**Input**: [plan.md](plan.md), [spec.md](spec.md), [contracts/usage-reader.md](contracts/usage-reader.md)
+
+## Phase 1: Setup
+
+- [ ] T001 Add planted fixtures `usage_model_reply.txt` (prose, no label) and `usage_week_only.txt` in tests/fixtures/claude_cli/, and give tests/fixtures/claude_cli/usage_malformed.txt a "Usage" heading so it stays a broken report
+- [ ] T002 [P] Add `FAKE_CLAUDE_COUNT` (one appended line per start, the arguments joined by spaces) to tests/tools/fake_claude_cli.cpp
+
+## Phase 2: Foundational
+
+- [ ] T003 `usageReportArgs()` returns exactly `{"-p", "/usage"}` in src/ai/cli_usage_reader.cpp; update its comment in include/midigenesis/ai/cli_usage_reader.h
+
+## Phase 3: User Story 1 - no prompt send (P1)
+
+- [ ] T004 [US1] Update tests/ai/cli_usage_reader_check.cpp argsCase: the arguments are exactly `-p /usage`, no `--bare`
+- [ ] T005 [US1] Update tests/qt/test_claude_cli_usage_reader.cpp: recorded argv after the fake's name is exactly `-p /usage`; week-only and session-and-week reports read ok; MG_NO_LIVE_CALLS=1 set
+
+## Phase 4: User Story 2 - model reply caught, not retried (P1)
+
+- [ ] T006 [US2] Classify in `parseUsageReport` (src/ai/cli_usage_reader.cpp): no "Current week (all models):" line, a non-space character and no label line (research R1) -> `cli.usage.reader_model_reply_suspected`; add `possible_send: true` for that code in `usageLogEntry`
+- [ ] T007 [US2] Factory pause note for the new code in src/cli_ws/factory_host.cpp (no retry: the loop retries only `cli.usage.reader_failed`); pass `FAKE_CLAUDE_COUNT` to the planted fake
+- [ ] T008 [US2] Tests: parser cases in tests/ai/cli_usage_reader_check.cpp; route case (one start, code, possible_send) in tests/qt/test_claude_cli_usage_reader.cpp; factory case (one start, pause note, nothing sent) plus empty output and exit 1 retried (four starts) in tests/cli/factory/test_factory_auto_usage.cpp
+
+## Phase 5: User Story 3 - protections hold (P2)
+
+- [ ] T009 [US3] `auth_mode` on every usage-log line in `usageLogEntry` (src/ai/cli_usage_reader.cpp); API-key case asserts zero starts via FAKE_CLAUDE_COUNT in tests/qt/test_claude_cli_usage_reader.cpp
+
+## Phase 6: Polish
+
+- [ ] T010 [P] Docs: docs/cli/README.md reader paragraph (plain `claude -p /usage`, the new code, no retry on it); header comments in include/midigenesis/qt/cli_studio_route.h and src/cli_ws/factory_host.cpp
+- [ ] T011 Regenerate generated files with cmake/regen_generated.cmake (BUILD=OFF) and keep only real changes
+- [ ] T012 Build the needed targets and run the quickstart.md test regex
+
+## Dependencies
+
+T001-T003 first; US1 and US2 then US3; T010 parallel; T011-T012 last. MVP: US1 + US2.
