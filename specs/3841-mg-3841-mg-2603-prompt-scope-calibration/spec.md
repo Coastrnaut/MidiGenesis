@@ -12,6 +12,18 @@ calibration examples for derived and neutral profiles". Acceptance AC-1: "the sc
 are shown; the alias page is generated and a stale page fails its check; calibration examples for derived and neutral
 profiles are tested". Part 1 is `specs/2603-mg-2603-extends-mg-634-prompt-aliases-and-analysis-profiles`.
 
+## Clarifications
+
+### Session 2026-12-21
+
+Autonomous run: each answer is the recommended, reversible default.
+
+- Q: Which part of the guide becomes generated? → A: Only the "Alias table" subsection: it is replaced by the generated block (scope statement, alias table with its total line, profile table with the basis counts). The hand-written explanation around it (how a prompt, key and tempo are read, why these aliases) stays hand-written and is not checked.
+- Q: Is the scope statement added to `aliases --resolve` or to the fallback notice? → A: No. Both outputs stay byte-identical (FR-007); the statement is shown by `aliases --scope` and on the page.
+- Q: How are weights printed and checked? → A: Three decimals, rounded to nearest; the sum check (SC-002) uses the unrounded values.
+- Q: Does the page check look outside the markers? → A: No. Only the lines between the begin and end markers are compared; the rest of the guide may change freely.
+- Q: What does the profile table on the page show? → A: One row per catalogued preset (preset, basis, with `derived:<profile>` naming the base), then one line `Profiles: <a> authored, <d> derived, <n> neutral.`; the per-metric weights are shown by `aliases --profiles`, not on the page.
+
 ## What already exists (MG-634, MG-3743, MG-2603 part 1)
 
 - `midigenesis aliases` lists `phrase<TAB>preset<TAB>origin` rows and a last line `<n> aliases`;
