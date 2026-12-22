@@ -17,6 +17,24 @@ behaviour is reverted to its passed state."
 unavailable choice fails safely with no fallback. This feature adds four residual asks on top; MG-484's selection order,
 refusal codes and records are unchanged.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: Which request parts count as "fields" in the outbound summary? → A: The fixed list system, turns (count), tools
+  (names), tool results (count), output limit, reasoning, response format; any other part is listed by its name only.
+- Q: Is the outbound summary shown again for every remote job of the same role? → A: Shown with every consent prompt; a
+  standing grant still records the summary in the call log for each job, so the person can see it afterwards.
+- Q: What does "local failure" include for the remote suggestion? → A: Any failed local dispatch of the role: unavailable,
+  provider missing, provider failure or a refused output; not a cancelled one.
+- Q: How is the kept prompt returned? → A: The dispatch result carries the unchanged request and its digest; the caller
+  keeps it in its own draft. Nothing is written to the routing table.
+- Q: Which reason classes get which next-step hint? → A: "not running" -> start the local server; "not configured" ->
+  configure the profile; "consent declined" -> grant consent or choose another route; anything else -> choose another
+  route. The text never names a key or a path.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Before a remote job, I see exactly what kinds of data and which tools it will send (Priority: P1)
@@ -121,8 +139,9 @@ failure code stays `routing.profile_unavailable`, and the hint text matches the 
 - **FR-002**: The consent prompt MUST show that summary; declining MUST result in zero sends and a "declined before send"
   call-log entry.
 - **FR-003**: The summary MUST contain no prompt text, response text, key, credential or file path.
-- **FR-004**: A remote-profile suggestion MUST appear in the provider call log only after a failed local dispatch of the
-  same role, at most once per role per session, and only when a remote profile is configured.
+- **FR-004**: A remote-profile suggestion MUST appear in the provider call log only after a failed (not cancelled) local dispatch of
+  the same role, at most once per role per session, and only when a remote profile is configured.
+- **FR-012**: For a standing grant, every remote job MUST still record its outbound summary in the call log.
 - **FR-005**: A suggestion MUST NOT switch the route, send anything or grant consent.
 - **FR-006**: A plan request routed to a local profile with no reasoning setting MUST be sent with reasoning "low"; an
   explicit setting MUST be kept; remote routes MUST NOT receive the local default.
