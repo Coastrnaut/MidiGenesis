@@ -11,8 +11,8 @@ Unchanged: all MG-183 codes and limits (title 1..80 bytes, description 1..1024 b
 
 Check program `mg_core_tests forbidden_capability_check <mode>`:
 
-- `code`: prints `forbidden_capability_check: OK code (15 names, 15 capabilities refused; 3 legal names kept; size limits 2/2)`.
-- `shipped`: prints `forbidden_capability_check: OK shipped (4 registries, <n> tools, 0 findings; merge tools only under the grant; <r> roles <= 20)`.
+- `code`: prints `forbidden_capability_check: OK code (15 names, 15 capabilities refused, 3 legal names kept, size limits 2/2)`.
+- `shipped`: prints `forbidden_capability_check: OK shipped (4 registries, <n> tools, 0 findings, merge tools only under the grant, <r> roles <= 20)`.
 - `planted`: prints `forbidden_capability_check: OK planted (2/2 caught)`.
 - Any failure prints `forbidden_capability_check: FAIL <reason>` and exits 1.
 

@@ -212,6 +212,22 @@ add_test(NAME backlog.cap_0254.ac02_plan_size_limit_parity
 set_tests_properties(backlog.cap_0254.ac02_plan_size_limit_parity PROPERTIES
     PASS_REGULAR_EXPRESSION "plan_size_parity_check: OK \\(3 cases, 12 calls, planted mismatches caught 2/2\\)" TIMEOUT 300)
 
+# MG-2961 (additions to MG-183): code-execution words are refused as tool names and capabilities; the four shipped
+# registries hold no shell, process, file, network or code tool, no approve/lock tool, and merge tools only under the
+# person's --grant-merge; two planted faults prove the scan. Qt-free, offline.
+mg_test_program(mg_core_tests forbidden_capability_check mcp/forbidden_capability_check.cpp)
+target_link_libraries(forbidden_capability_check PRIVATE mg_mcp)
+mg_apply_flags(forbidden_capability_check)
+add_test(NAME backlog.mg_2961.ac01_code_tools_refused COMMAND mg_core_tests forbidden_capability_check code)
+set_tests_properties(backlog.mg_2961.ac01_code_tools_refused PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION
+    "forbidden_capability_check: OK code \\(15 names, 15 capabilities refused, 3 legal names kept, size limits 2/2\\)")
+add_test(NAME backlog.mg_2961.ac01_shipped_registries_clean COMMAND mg_core_tests forbidden_capability_check shipped)
+set_tests_properties(backlog.mg_2961.ac01_shipped_registries_clean PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION
+    "forbidden_capability_check: OK shipped \\(4 registries, [0-9]+ tools, 0 findings")
+add_test(NAME backlog.mg_2961.ac01_planted COMMAND mg_core_tests forbidden_capability_check planted)
+set_tests_properties(backlog.mg_2961.ac01_planted PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION
+    "forbidden_capability_check: OK planted \\(2/2 caught\\)")
+
 # MG-3694: the interface index (tests/resources/generated/reference/interfaces/interface-index.json). The driver captures
 # the chart parity map above (chart_cli_parity_check --print-json) and runs `mg_repo_check interface-index`, which joins
 # it with the studio action audit, the CLI-GUI parity map, the matcher registry, the schema literals and the ledger.

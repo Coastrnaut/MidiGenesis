@@ -125,6 +125,23 @@ bool containsForbiddenToken(std::string_view text) {
     return false;
 }
 
+bool containsCodeExecutionToken(std::string_view text) {
+    // MG-2961: no code tools ever. "compile" (mgl.compile_candidate) and "run" (generator.run) are musical verbs here.
+    static const std::set<std::string, std::less<>> code{"eval", "script", "scripts", "code", "python", "lua", "javascript",
+                                                        "js", "powershell", "pwsh", "bash", "sh", "interpreter", "repl", "wasm"};
+    std::string seg;
+    const std::string t = lower(text) + ".";
+    for (char c : t) {
+        if (c == '.' || c == '_' || c == '-' || c == '/' || c == ' ') {
+            if (code.count(seg)) return true;
+            seg.clear();
+        } else {
+            seg += c;
+        }
+    }
+    return false;
+}
+
 ToolOutcome errorOutcome(const std::string& message, const std::string& path) {
     return issuesOutcome(message, {ValidationIssue{path, message}});
 }
@@ -137,6 +154,7 @@ Status ToolRegistry::add(ToolSpec spec) {
     }
     if (!isValidToolName(spec.name)) return Status::fail("mcp.registry.bad_name", "tool names are 1..64 chars of [a-z0-9_] segments joined by '.'");
     if (containsForbiddenToken(spec.name)) return Status::fail("mcp.registry.forbidden_name", "tool names may not refer to shell, process, file or network access");
+    if (containsCodeExecutionToken(spec.name)) return Status::fail("mcp.registry.forbidden_name", "tool names may not refer to code execution");
     if (!cleanText(spec.title, 80) || !cleanText(spec.description, 1024))
         return Status::fail("mcp.registry.bad_text", "title (1..80 bytes) and description (1..1024 bytes) are required, without control characters");
     if (spec.version < 1) return Status::fail("mcp.registry.bad_version", "version must be >= 1");
@@ -144,6 +162,7 @@ Status ToolRegistry::add(ToolSpec spec) {
     std::set<std::string> seen;
     for (const auto& c : spec.capabilities) {
         if (containsForbiddenToken(c)) return Status::fail("mcp.registry.forbidden_capability", "capability '" + c + "' grants shell, process, file or network access");
+        if (containsCodeExecutionToken(c)) return Status::fail("mcp.registry.forbidden_capability", "capability '" + c + "' grants code execution");
         if (std::find(capabilitySet().begin(), capabilitySet().end(), c) == capabilitySet().end())
             return Status::fail("mcp.registry.bad_capability", "unknown capability '" + c + "'");
         if (!seen.insert(c).second) return Status::fail("mcp.registry.bad_capability", "duplicate capability '" + c + "'");
