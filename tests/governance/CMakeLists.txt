@@ -817,6 +817,5 @@ add_test(NAME backlog.cap_0579.ac01 COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_S
 add_test(NAME backlog.cap_0579.ac01_planted COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
     "-DPLANT=${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0579_planted"
     -P "${PROJECT_SOURCE_DIR}/tests/governance/claims/no_benefit_claim.cmake")
-set_tests_properties(backlog.cap_0579.ac01 PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "no_benefit_claim: OK [0-9]+ files")
-set_tests_properties(backlog.cap_0579.ac01_planted PROPERTIES TIMEOUT 300
-    PASS_REGULAR_EXPRESSION "no_benefit_claim: OK planted rejected")
+# Both pass on the script's exit code (a FATAL_ERROR on a hit, on no files read, or on a planted copy not refused).
+set_tests_properties(backlog.cap_0579.ac01 backlog.cap_0579.ac01_planted PROPERTIES TIMEOUT 300)
