@@ -176,6 +176,11 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_archive workspace_qt/test_workspace_archive.cpp)
     target_link_libraries(test_workspace_archive PRIVATE mg_workspace_qt)
     set_tests_properties(test_workspace_archive PROPERTIES RUN_SERIAL TRUE)
+    # MG-3851: a compact archive (in-house DEFLATE) of a 200-version history is smaller than its snapshot and imports
+    # with identical version hashes; a damaged one is refused.
+    mg_add_qtest(mg_qt_tests test_workspace_archive_compact workspace_qt/test_workspace_archive_compact.cpp)
+    target_link_libraries(test_workspace_archive_compact PRIVATE mg_workspace_qt)
+    set_tests_properties(test_workspace_archive_compact PROPERTIES TIMEOUT 600)
 endif()
 
 # MG-354: archive import - entry-name rules and at least 20 crafted hostile archives (traversal, absolute and drive paths,
