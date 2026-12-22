@@ -111,7 +111,16 @@ repeated patterns, copies and derived lanes. MIDI by `midi-export FILE --dialect
 
 ## Scripts and programs
 
-(added after the test on made-up input, before the run)
+Work folder `C:/GIT/MidiGenesis-tmp/research-r/runs-21/`; output stays there. The planted failures were all caught on made-up input
+(`toytest.py`, 13 of 13 checks: seven endings, wrong text, text times, pieces, stops, open cell, written notes against MIDI notes).
+Times come from the stream's own time stamps. sha256:
+
+- `cells.py` `7c1b65259d6b7f4aca0676c22d1da89a83e9dbc5c0cd216aa461641f1f866145`
+- `charts.py` `effc51cd1536579386cc201d6e0ede4373b27fc34ce9e4be6745b92fc8db84ae`
+- `tables.py` `c666d6705c75f7a2665fc069edc4cf099298d2c3563d2b06fd090a8110efcd6b`
+- `groups.py` `8a0380d9c2ca505493a4bf1228fb8bbf6e76f68bdf32c1622f84c283ec7885b7`
+- `toytest.py` `ea065a79f40073ad375257a6908e4581dc0f8086fb2731dd1fd2ad845435f43f`
+- `midigenesis.exe` `728a4267b6fa8a004d562ab7742201e90dfa39c94533335e8a7a34da087f81b6`
 
 ## Results
 
