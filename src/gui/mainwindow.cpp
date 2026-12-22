@@ -38,6 +38,7 @@
 #include "midigenesis/workspace/provider_budget.h"  // MG-833
 #include "midigenesis/orchestration/role_configuration.h"  // MG-611
 #include "theme_palette.h"
+#include "play_status.h"  // MG-2300
 
 #include <QAction>
 #include <QCheckBox>
@@ -1285,9 +1286,9 @@ void MainWindow::togglePlayback() {
     if (!st) { statusBar()->showMessage(QString::fromStdString(st.error().message)); return; }
     if (mixer_->isVisible() && !meters_->measured()) measureMeters();  // MG-517 (stems of the same backend)
     st = transport_->play();
-    const QString synth = instrumentPreview_->resolution().usingFluidSynth ? tr("FluidSynth %1").arg(instrumentPreview_->resolution().fluidVersion)
-                                                                          : tr("original oscillator synth");
-    statusBar()->showMessage(st ? tr("%1 (%2)").arg(transport_->describe(), synth) : QString::fromStdString(st.error().message));
+    // MG-2300: names the sound source and, on a FluidSynth fallback, its cause.
+    statusBar()->showMessage(st ? playStatusText(transport_->describe(), instrumentPreview_->resolution())
+                                : QString::fromStdString(st.error().message));
 }
 
 Status MainWindow::measureMeters() {
