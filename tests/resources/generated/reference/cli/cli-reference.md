@@ -369,7 +369,7 @@ per-field adherence: plan vs brief and song vs plan, notes-only key, chord fit (
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `brief_source`, `chord_fit`, `declared_key`, `failed_fields`, `findings`, `inputs`, `interpretation`, `note`, `outcome`, `plan_vs_brief`, `realised_key`, `schema`, `score_vs_plan`, `shipped`
+- Answer fields: `baseline`, `brief_source`, `chord_fit`, `declared_key`, `failed_fields`, `findings`, `inputs`, `interpretation`, `note`, `outcome`, `plan_vs_brief`, `realised_key`, `schema`, `score_vs_plan`, `shipped`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio toolsafety audit
@@ -1080,7 +1080,7 @@ metamorphic relation census of registered metrics (or --component canary, the ha
 
 - Side effect: read
 - Needs: base revision none
-- Answer fields: `cases`, `component`, `manifest`, `metrics`, `outcome`, `relations`, `runs`, `schema`, `seed`, `skipped`, `totals`
+- Answer fields: `cases`, `component`, `manifest`, `metrics`, `outcome`, `relations`, `runs`, `schema`, `seed`, `skipped`, `time_budget`, `totals`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 7 refused
 
 ### studio validity levels

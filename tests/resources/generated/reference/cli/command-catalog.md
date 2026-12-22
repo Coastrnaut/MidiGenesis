@@ -4471,6 +4471,7 @@ per-field adherence: plan vs brief and song vs plan, notes-only key, chord fit (
 Examples:
 
 - `studio adherence --plan {song} --score {song} --json` -> exit 0: per-field adherence of a song realised from its own plan (outcome pass)
+- `studio adherence --plan {song} --score {song} --baseline --json` -> exit 0: MG-2632: the same report with the omitted-target baseline (passes on default tempo, metre and key counted apart)
 - `studio adherence --score {song} --json` -> exit 2: without --plan the command is refused with studio.usage.params
 
 Parameter schema:
@@ -4479,6 +4480,10 @@ Parameter schema:
 {
   "additionalProperties": false,
   "properties": {
+    "baseline": {
+      "description": "MG-2632: add the omitted-target baseline (defaults 120 BPM, 4/4, C major; passes on default-valued targets counted apart)",
+      "type": "boolean"
+    },
     "branch": {
       "description": "branch whose head is checked (--project)",
       "maxLength": 256,
@@ -4514,6 +4519,10 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "baseline": {
+      "description": "with --baseline (MG-2632): defaults, fields [{part, field, requested, default, target_is_default, pass}], attainment {given, passed, given_beyond_default, passed_beyond_default}",
+      "type": "object"
+    },
     "brief_source": {
       "type": "string"
     },
@@ -16330,6 +16339,7 @@ re-execute a script transcript (--transcript FILE) from its recorded start with 
 Examples:
 
 - `studio replay --transcript {outdir}/missing.jsonl --input {song} --json` -> exit 3: a missing transcript is an I/O error (studio.io.input)
+- `studio replay --transcript {outdir}/missing.jsonl --require-build --input {song} --json` -> exit 3: MG-2669: with --require-build a missing transcript is still an I/O error; another build is refused (studio.replay.build, 7)
 
 Parameter schema:
 
@@ -16342,6 +16352,10 @@ Parameter schema:
       "maxLength": 256,
       "minLength": 1,
       "type": "string"
+    },
+    "require_build": {
+      "description": "MG-2669: refuse (studio.replay.build) unless the running build is the one that recorded the transcript",
+      "type": "boolean"
     },
     "transcript": {
       "description": "a transcript written by studio run",
@@ -16864,6 +16878,7 @@ Examples:
 - `studio validity metamorphic --component canary --out {outdir} --json` -> exit 0: harness self-check: the planted bug is found (outcome violations) and its counterexample written
 - `studio validity metamorphic --metrics harmony.scale_alignment --relation transpose --cases 20 --json` -> exit 0: one registered metric under transposition, 20 generated cases
 - `studio validity metamorphic --relation rotate --json` -> exit 2: an unknown relation is refused with studio.usage.relation
+- `studio validity metamorphic --metrics harmony.scale_alignment --max-seconds 0 --json` -> exit 0: MG-3066: a zero time budget runs no pair; every pair is skipped with reason time_budget and the outcome is incomplete
 
 Parameter schema:
 
@@ -16897,6 +16912,12 @@ Parameter schema:
         "metric",
         "canary"
       ],
+      "type": "string"
+    },
+    "max_seconds": {
+      "description": "MG-3066: time budget in whole seconds, 0..86400; checked before each metric and relation pair, pairs not started in time are skipped with reason time_budget and the outcome is incomplete",
+      "maxLength": 6,
+      "minLength": 1,
       "type": "string"
     },
     "metrics": {
@@ -17063,6 +17084,28 @@ Output schema (`result`):
         "type": "object"
       },
       "type": "array"
+    },
+    "time_budget": {
+      "description": "MG-3066: only with --max-seconds",
+      "properties": {
+        "max_seconds": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pairs_not_run": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "stopped": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "max_seconds",
+        "stopped",
+        "pairs_not_run"
+      ],
+      "type": "object"
     },
     "totals": {
       "type": "object"
