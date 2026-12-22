@@ -229,7 +229,7 @@ Every attempt is listed, including attempts that sent nothing. Filled from the s
 | 73 | 21:29 | s2/var | var-A | P001-P030 | 0 | 164 | 10.7867 | ok | yes | c0727899d |
 
 Totals row: 73 attempts; 1878 requests sent; 71.08 USD charged, all billed (booked, not billed: 0.00); research share
-spent 59.320934 before and 130.396822 after (`RV spend-total`). Step 0 (16:27 EST) was no-send checks and is not listed.
+spent 59.320934 before and 130.396822 after (`RV spend-total`). Step 0 (16:27 EST) was no-send checks and is not listed. We found no record that the mock rehearsal registered in protocol section 8 was completed: none shows a mock brief per arm, a cap stop, an uncertain request or a key change on the frozen build. Tests of the same tool source had passed for the cap stop, the missing resend and the key change before the first paid call.
 
 ## 5. Analysis steps, in order
 

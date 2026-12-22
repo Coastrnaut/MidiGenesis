@@ -3,7 +3,7 @@
 > **Status: internal RC1 exploratory research. Not for submission.**
 > This folder records exploratory work on one release-candidate build (RC1) of MidiGenesis. The owner set this label
 > on 2026-12-09: RC1 is exploratory. The RC1 results were filled in on 2026-12-12; the Linux reproduction step is complete, Windows and macOS are still owed. This work is not peer reviewed and will
-> not be submitted. A later study, designed in [candidate-studies.md](candidate-studies.md), is the only route to a
+> not be submitted. A later study, now on hold (current design: v7.1, see manuscript section 10.3; earlier candidates: [candidate-studies.md](candidate-studies.md)), is the only route to a
 > peer-reviewed paper. That paper may cite this work as design rationale, never as evidence.
 > All reviews recorded here are simulated, AI-assisted review passes. None is an independent human review.
 > There is no human-participant study and no listening claim.

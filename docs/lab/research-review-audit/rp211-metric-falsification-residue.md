@@ -194,3 +194,9 @@ that case; it cannot show the metric valid, and no count here is a quality claim
 ## Amendments
 
 None.
+
+## 8. Repeat run (research lead, 2026-12-22 13:48 EST)
+
+All 40 files were analysed a second time with the same binary and command. All returned 0. Compared field by field with the
+first run, only the revision id differs (`revision` and `result.source.revision.id`, a new random id on every import). Every
+metric value is identical, so "repeat identical" is yes for all 20 pairs, the revision id excepted.

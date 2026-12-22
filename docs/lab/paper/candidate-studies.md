@@ -41,8 +41,7 @@ file; see section 11.)
 
 The source files stay in place until the cut.
 
-**About RC1.** RC1 means the exploratory runs on the release-candidate build. No RC1 result is stated or predicted
-here. There are none yet. Where a candidate says "what RC1 contributes", it means design rationale only: feasibility,
+**About RC1.** RC1 means the exploratory runs on the release-candidate build. RC1 ended on 2026-12-12. This file cites its measured costs (section 1.1.1) and, where a dated note says so, single exploratory results. It predicts none. Where a candidate says "what RC1 contributes", it means design rationale only: feasibility,
 mechanics, cost per cell and variance inputs for sensitivity rows. RC1 is never pooled with the new study, never used
 as confirmatory evidence, and never used to pick a question by its p value or by attractive songs.
 

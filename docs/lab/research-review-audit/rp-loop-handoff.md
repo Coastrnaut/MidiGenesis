@@ -101,3 +101,7 @@ MG-1234, 1235, 2704, 2825 and 3008.
 record exists as a test fixture, `tests/fixtures/r6/spend_safety/mg286/cells.jsonl`, sha256 838bf158..., equal to the X8 input
 hash. Its counts equal the published Claude counts (12 and 42 accepted after one and two repairs; 14 and 41 with tools; 86 tool
 calls). The Qwen half stays lost."
+
+**From groups p, u and RP-313:** the Claude keys window still shows the past end date of 2026-12-12 and does not say that only the validation tool
+uses these keys (`src/gui/keys_panel.cpp:131-134`; `rp-loop-u.md` E1, lead read it: yes). `arrangement.section_contrast` compares section averages
+only, so its card should say "density between sections, not inside them" (`rp211-metric-falsification-residue.md`, case C13).

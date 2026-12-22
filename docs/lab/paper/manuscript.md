@@ -596,7 +596,7 @@ by hand on one registered song, with no statistic computed (E32). A product test
 one registered brief during development, and only exit codes were seen (E31, E32). A core test scored 2 of 288
 registered pairs, and its logs were left unread (E47). Item 29: E32 part 2 was declared not run before the freeze. Items
 32-35 fix rules for the paid supplement and RP-031 before any paid call: a 600 s timeout with no resend, a stage-2 n
-that the margin rule can only lower, arm C admitted on measured cost, and the model pinned by id. Deviation items 36
+that the margin rule can only lower, arm C admitted on measured cost, and the model pinned by id. We found no record that the mock rehearsal registered for this run was completed; only no-send checks and tests of the same tool source are recorded before the first paid call. Deviation items 36
 (the RC1 exploratory supplement, reported apart and never pooled) and 37 (the MIDI-lane reallocation, not evidence) were
 appended on main on 2026-12-09. Items 38-40 fix the planned reproduction route and its first order (item 70 later put the Linux step first): step W, a same-host
 recomputation on Windows, then Linux Track A on the same host, then the macOS A-ind leg on a second host of the same
@@ -1780,7 +1780,9 @@ Beyond the threats above (full list of the earlier limitations in technical repo
 16. **Metric validity** (REV-12 audit, `research-review-audit/rev12-metric-validity.md:437` at 3a90162ba: construct
    sensitivity untested for about 116 of 124 metrics). Only 8 of the 124 metrics in the registry at that commit (153 on main at 39b9708ea, 2026-12-22; 110 in the unpinned
    inventory above) have any construct evidence (a known-groups or invariance check), from the earlier metric study
-   and X6. Every metric check so far used
+   and X6. On 2026-12-22 a later build was also tested on 19 made-up pairs, one planned change per metric
+   (`research-review-audit/rp211-metric-falsification-residue.md`): 18 metrics moved as planned. `arrangement.section_contrast` did not, because it compares
+   only section averages and misses changes inside a section. One pair each shows a reaction, not validity. Every metric check so far used
    the system's own outputs only, with no outside reference material. Our MIDI export does not write the chord
    map, motif records, planned section energy and tension, or track roles (Section 3.8), so metrics that read them
    lose or change their input after export and re-import. After re-import every section has the default planned
