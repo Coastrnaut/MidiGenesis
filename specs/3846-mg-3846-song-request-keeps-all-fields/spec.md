@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-3846. The stored song request (the compose request written into packages and reproducibility manifests) drops chord_snap (role engine parameter), the section tension and the end tempo (MG-2550), so a replay from the stored request differs from the original. Store them and read them back; old requests without them read as before. AC-1: a song made with chord snap, section tension and an end tempo replays byte-identically from its stored request; a request saved before this change replays as before; a planted drop of each field is caught."
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Should the stored request keep every role engine parameter, or only chord snap? → A: Only chord snap (beside the drum rules it already keeps); keeping every parameter would change what other stored requests mean and is reported as a follow-up finding (autonomous default, smallest change that meets the acceptance).
+- Q: Must an explicit chord snap of 0 be stored? → A: Yes: any chord snap value a role carries is stored, so "set to 0" and "not set" stay distinct on replay.
+- Q: Where does the "before" text for byte-identity come from? → A: The test writes a request without the three fields and compares its stored text with a literal copy of the text the earlier code wrote for it, and the existing package and manifest goldens are left unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Replay a song made with chord snap, tension and an end tempo (Priority: P1)
