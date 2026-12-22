@@ -136,8 +136,11 @@ computer only".
 - AC-3: a destination is the provider label plus host (two models on one host are one destination; a local server on
   127.0.0.1 is its own destination); a refused request (consent, budget, privacy) was not sent and is not listed;
   mock providers are listed as mock, never as a real model.
-- AC-4: a role that ran twice counts once, by its last outcome; a session with no role outcome (offline only by
-  choice) says "All roles ran offline (offline session)".
+- AC-4: a role that ran twice counts once, by its last outcome; an offline session (started with no provider, or
+  reopened, so nothing is sent) says "All roles ran offline (offline session)."; a session with a provider and no
+  offline role says "No role ran offline."
+- AC-3 scope: "this studio session" is the run of this studio window (its provider factory is the window's), from
+  opening the window to closing it.
 
 ## Requirements *(mandatory)*
 

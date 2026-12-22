@@ -83,7 +83,7 @@ Plan:
 **Primary Dependencies**: mg_core ai (context_scope, send_report pattern), mg_core orchestration (coordinator), mg_core
 shell (start_screen), mg_qt (netpolicy, provider_profiles, provider_factory), mg_gui (ai_connection, accessible_alerts,
 provider_studio, composer_session); test providers `ai::ScriptedModelProvider` (provider.h:213)
-**Storage**: none new; the destination list is in memory for the program run; settings are only read
+**Storage**: none new; the destination list is in memory for the studio window's run (spec Edge Cases, AC-3 scope); settings are only read
 **Testing**: Qt-free `studio_disclosure_check` (tests/core_standalone/studio_disclosure_check.cpp, `core.studio_disclosure`
 in tests/privacy_provider.cmake: requestShare, SendDestinations, offlineRoles); Qt-free `start_choice_contact_check`
 (tests/core_standalone/start_choice_contact_check.cpp) registered in tests/online_offer.cmake as

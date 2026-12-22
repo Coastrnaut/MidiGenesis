@@ -25,7 +25,7 @@ All in memory; nothing is stored.
 
 ## DestinationRow (mg_core ai)
 - key, `requests`, `requestsWithNotes`, `notes`, `fields` (union), `toolArguments`, `freeTextRequests`.
-- Order: first use in the program run.
+- Order: first use in this studio window's run (the factory belongs to the window; spec Edge Cases, AC-3 scope).
 - Text line: "<provider> at <host>[ (mock, not a real model)]: <n> request(s); notes in <k> (<notes> note events);
   song details: <fields or none>; tool arguments: <t>; free text only: <f>". Empty list: "Nothing was sent this session."
 
