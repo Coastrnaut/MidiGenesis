@@ -347,6 +347,7 @@ backlog.cap_export_roundtrip_report.ac01	same test, same sources, runs in test-r
 backlog.cx016_0216.ac01_stage_progress_and_time	same test, same sources, runs in test-release	yes
 backlog.mg2669.ac01_pinned_build_replay	same test, same sources, runs in test-release	yes
 backlog.mg2922.ac01	same test, same sources, runs in test-release	yes
+backlog.mg2984.ac01	same test, same sources, runs in test-release	yes
 backlog.mg3066.ac01_max_seconds_incomplete	same test, same sources, runs in test-release	yes
 backlog.mg3329.ac01_word_tempo_span	same test, same sources, runs in test-release	yes
 backlog.mg3329.ac02_omitted_fields_default	same test, same sources, runs in test-release	yes
