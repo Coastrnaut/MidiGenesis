@@ -11,6 +11,7 @@ ai.long_plan_outline	same test, same sources, runs in test-release	yes
 ai.loop_refused_limit_counts	same test, same sources, runs in test-release	yes
 ai.mg2709_plan_grammar	same test, same sources, runs in test-release	yes
 ai.plan_artist_scan	same test, same sources, runs in test-release	yes
+ai.plan_brief_precheck	same test, same sources, runs in test-release	yes
 ai.plan_loop_stops_on_valid	same test, same sources, runs in test-release	yes
 ai.plan_loop_stops_on_valid_planted	same test, same sources, runs in test-release	yes
 ai.plan_value_nobody_chose	same test, same sources, runs in test-release	yes
@@ -823,6 +824,7 @@ cli.mgl_lint_p0_final	same test, same sources, runs in test-release	yes
 cli.mgl_lint_p0_round0	same test, same sources, runs in test-release	yes
 cli.mgl_lint_warnings_only	same test, same sources, runs in test-release	yes
 cli.mgl_patch_flow	same test, same sources, runs in test-release	yes
+cli.mgl_phrase_ends	same test, same sources, runs in test-release	yes
 cli.mgl_registers	same test, same sources, runs in test-release	yes
 cli.mgl_registers_same_path	same test, same sources, runs in test-release	yes
 cli.mgl_registers_same_path_message	same test, same sources, runs in test-release	yes
@@ -841,6 +843,7 @@ cli.mgl_spec_usage	same test, same sources, runs in test-release	yes
 cli.mgl_usage_no_subcommand	same test, same sources, runs in test-release	yes
 cli.mgl_usage_unknown_option	same test, same sources, runs in test-release	yes
 cli.mgl_usage_unknown_subcommand	same test, same sources, runs in test-release	yes
+cli.mgl_validate_brief_values	same test, same sources, runs in test-release	yes
 cli.mgl_validate_decompiled	same test, same sources, runs in test-release	yes
 cli.mgl_validate_json_ok	same test, same sources, runs in test-release	yes
 cli.mgl_validate_missing_file	same test, same sources, runs in test-release	yes
@@ -1307,11 +1310,14 @@ mgl.instrument_name_follows_program	same test, same sources, runs in test-releas
 mgl.lint_pickup	same test, same sources, runs in test-release	yes
 mgl.motif.diatonic_transpose	same test, same sources, runs in test-release	yes
 mgl.motif.out_of_key_named	same test, same sources, runs in test-release	yes
+mgl.phrase_end_report	same test, same sources, runs in test-release	yes
 mgl.pitched_drum_bass_clash	same test, same sources, runs in test-release	yes
+mgl.precondition_parity	same test, same sources, runs in test-release	yes
 mgl.r6_decompile_overlap_lossless	same test, same sources, runs in test-release	yes
 mgl.repair_counterexamples	same test, same sources, runs in test-release	yes
 mgl.section_overrides	same test, same sources, runs in test-release	yes
 mgl.served_guide_examples_lint_clean	same test, same sources, runs in test-release	yes
+mgl.silent_span	same test, same sources, runs in test-release	yes
 mgl.theme.anacrusis_without_patch	same test, same sources, runs in test-release	yes
 mgl.theme.remeter_3_4	same test, same sources, runs in test-release	yes
 mgl.theme.upbeat_sections	same test, same sources, runs in test-release	yes
