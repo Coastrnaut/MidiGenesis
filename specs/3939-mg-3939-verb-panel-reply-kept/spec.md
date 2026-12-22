@@ -107,12 +107,14 @@ wanted can be deleted from the panel.
 - **FR-002**: When a reply is refused by the check, cannot be stored, or cannot be applied, the panel MUST keep its full text and offer to show
   and to copy it.
 - **FR-003**: The message MUST name the reason and the place of the text: the file, or "only in this window" when no file holds the full text.
+  A file holds the full text only when it equals the reply byte for byte.
 - **FR-004**: While a kept reply has no file with its full text, closing the window that holds it, and sending the next request, MUST ask first.
   The default answer keeps the text.
 - **FR-005**: None of this may send a request, change the song or its locks, or apply a result that was refused.
 - **FR-006**: Replies saved from the Claude API MUST be redacted as transcripts are and lie beside the call records of the song, outside the
   song folder. Files of Claude Code replies stay as MG-3588 defines them. A portable archive MUST hold neither.
-- **FR-007**: The person MUST be able to delete the kept reply and its file from the panel, after a question. The call record stays.
+- **FR-007**: The person MUST be able to delete the kept reply and its file from the panel, after a question. The call record stays. If the
+  file cannot be deleted, the panel says so and keeps both.
 - **FR-008**: All new controls MUST work by keyboard and have spoken names.
 
 ### Key Entities
