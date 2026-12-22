@@ -142,11 +142,12 @@ struct CliExpectations {
 
 inline constexpr std::size_t kCliMaxStreamBytes = std::size_t{64} << 20;
 
-// MG-4047: the usage limit that ended a reply. Taken only from Claude Code's own error result, never from the model's text.
+// MG-4047: the usage limit that ended a reply with an error result: from the reply's rejected rate-limit event (the shared
+// reader readingFromStream of MG-3929), else from Claude Code's own words. Never from the model's text.
 // Wordings: https://code.claude.com/docs/en/errors, section "Usage limits" (read 2026-12-22).
 struct CliLimit {
     std::string kind;       // "" none | session | weekly | model | credit | unknown
-    std::string source;     // text: the words of the error result
+    std::string source;     // event: a rejected rate-limit event | text: the words of the error result
     std::string words;      // the known words that were found there
     std::string model;      // kind model: the model family in lower case, for example opus
     std::string resetText;  // the reset time as Claude Code wrote it ("3:45pm"); it names no time zone
@@ -156,6 +157,9 @@ struct CliLimit {
 CliLimit cliLimitFromText(std::string_view errorText, std::string_view pinnedModel);
 // True for a throttle of the server that is no usage limit ("not your usage limit", "Request rejected (429)").
 bool cliServerThrottle(std::string_view errorText);
+// The event's rateLimitType decides the kind; the words may add the reset time as text. A type that is not known leaves the
+// kind to the words, else it is unknown.
+CliLimit cliLimitFromEvent(const std::string& rateLimitType, std::int64_t resetsAt, const CliLimit& words);
 // True when the login has ended or is refused ("Not logged in", "Failed to authenticate", "Your account is on hold").
 bool cliLoginEnded(std::string_view errorText);
 // True when the servers have no room ("Repeated 529 Overloaded errors", "Opus is experiencing high load").

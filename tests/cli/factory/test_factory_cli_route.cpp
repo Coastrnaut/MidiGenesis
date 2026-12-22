@@ -169,8 +169,9 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         for (const Limit& l : {Limit{"limit_session.jsonl", "session", "factory.session_limit", 4, "3:45pm"},
                                Limit{"limit_weekly.jsonl", "weekly", "factory.weekly_limit", 5, "Mon 12:00am"},
                                Limit{"limit_model.jsonl", "model", "factory.model_limit", 5, "3:45pm"},
-                               Limit{"limit_credit.jsonl", "credit", "factory.credit_limit", 5, ""}}) {
-            const QString runL = d + "/run-limit-" + l.kind;
+                               Limit{"limit_credit.jsonl", "credit", "factory.credit_limit", 5, ""},
+                               Limit{"limit_event.jsonl", "session", "factory.session_limit", 4, ""}}) {
+            const QString runL = d + "/run-" + QString(l.fixture).section('.', 0, 0);
             Out p = run(ws, {"factory", "plan", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", runL});
             (void)run(ws, {"factory", "consent", "--run", runL, "--plan-sha256", planSha(p.out)});
             (void)run(ws, {"factory", "usage", "--run", runL, "--five-hour", "10", "--weekly", "20"});

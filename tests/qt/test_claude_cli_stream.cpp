@@ -185,6 +185,43 @@ private slots:
         QVERIFY(cliLimitFromText("API Error: the answer exceeded the 9 output token maximum", "claude-opus-5-5").kind.empty());
     }
 
+    // MG-4047: a rejected rate-limit event names the limit before the words do, and only for an error result
+    void limitEvents() {
+        const CliStreamRecord f = parseFixture("limit_event.jsonl");
+        QCOMPARE(code(f), QString("cli.session_limit"));
+        QCOMPARE(f.limit.source, std::string("event"));
+        QCOMPARE(f.limit.resetsAt, std::int64_t(1798040700));
+        const QByteArray base = readAll(fixture("limit_event.jsonl"));
+        const auto with = [&](const char* type, const char* words, const char* status = "rejected") {
+            QByteArray b = base;
+            b.replace("five_hour", type).replace("API Error: planted words that name no limit", words).replace("\"rejected\"", QByteArray("\"") + status + "\"");
+            return parseCliStream(std::string_view(b.constData(), static_cast<std::size_t>(b.size())), pinned(), true);
+        };
+        const char* plain = "API Error: planted";
+        const std::pair<const char*, const char*> kinds[] = {{"five_hour", "session"}, {"seven_day", "weekly"}, {"seven_day_opus", "model"},
+                                                             {"seven_day_sonnet", "model"}, {"overage", "credit"}, {"new_type", "unknown"}, {"", "unknown"}};
+        for (const auto& [type, kind] : kinds) {
+            const CliStreamRecord r = with(type, plain);
+            QVERIFY2(!r.response.ok && r.limit.kind == kind && r.limit.source == "event" && !r.response.failure.retryable, type);
+        }
+        QCOMPARE(with("seven_day_opus", plain).limit.model, std::string("opus"));
+        // the event decides the kind, the words give the reset text; an unreadable type leaves the kind to the words
+        const CliStreamRecord both = with("seven_day", "You've hit your session limit \xC2\xB7 resets 3:45pm");
+        QCOMPARE(both.limit.kind, std::string("weekly"));
+        QCOMPARE(both.limit.resetText, std::string("3:45pm"));
+        QCOMPARE(with("new_type", "You've hit your weekly limit").limit.kind, std::string("weekly"));
+        // no rejection, another kind of ending, a good ending: no limit
+        QCOMPARE(code(with("five_hour", plain, "allowed_warning")), QString("cli.error_result"));
+        QCOMPARE(code(with("five_hour", "API Error: the answer exceeded the 9 output token maximum")), QString("cli.error_result"));
+        QByteArray good = base;
+        good.replace("\"is_error\":true", "\"is_error\":false");
+        const CliStreamRecord song = parseCliStream(std::string_view(good.constData(), static_cast<std::size_t>(good.size())), pinned(), true);
+        QVERIFY(song.response.ok && song.limit.kind.empty());
+        QByteArray broken = base;
+        broken.replace("\"subtype\":\"success\"", "\"subtype\":\"error_during_execution\"");
+        QCOMPARE(code(parseCliStream(std::string_view(broken.constData(), static_cast<std::size_t>(broken.size())), pinned(), true)), QString("cli.session_limit"));
+    }
+
     // ---- US3 ----
     void brokenStreams() {
         QCOMPARE(code(parseFixture("truncated.jsonl")), QString("cli.uncertain"));

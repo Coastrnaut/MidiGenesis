@@ -5,6 +5,7 @@
 #include <cctype>
 
 #include "midigenesis/ai/claude_cli.h"
+#include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/core/project.h"
 
 namespace mg::ai {
@@ -175,6 +176,21 @@ CliLimit cliLimitFromText(std::string_view errorText, std::string_view pinnedMod
     limit.source = "text";
     limit.resetText = resetWords(errorText, t);
     limit.resetsAt = resetSeconds(t);
+    return limit;
+}
+
+CliLimit cliLimitFromEvent(const std::string& type, std::int64_t resetsAt, const CliLimit& words) {
+    static const std::string kWeekOf = "seven_day_";  // seven_day_opus, seven_day_sonnet: one model family
+    CliLimit limit = words;
+    limit.source = "event";
+    if (type == "five_hour") limit.kind = "session";
+    else if (type == "seven_day") limit.kind = "weekly";
+    else if (type == "overage") limit.kind = "credit";
+    else if (type == kWeekOf + "opus" || type == kWeekOf + "sonnet") limit.kind = "model";
+    else if (words.kind.empty()) limit.kind = "unknown";
+    if (limit.kind != "model") limit.model.clear();
+    else if (type.rfind(kWeekOf, 0) == 0) limit.model = type.substr(kWeekOf.size());
+    if (resetsAt > 0) limit.resetsAt = resetsAt;
     return limit;
 }
 
@@ -361,12 +377,14 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
         return fail(FailureKind::LimitExceeded, "cli.max_turns", "the CLI stopped at its turn limit");
     if (rec.resultSubtype == "error_max_budget_usd")
         return fail(FailureKind::LimitExceeded, "cli.max_budget", "the CLI stopped at a dollar budget");
-    if (rec.resultSubtype == "error_during_execution")
-        return fail(FailureKind::ServerError, "cli.execution_error", "the CLI reported an error during execution");
     if (rec.isError || rec.resultSubtype.rfind("error", 0) == 0) {
         // MG-4047: only Claude Code's own words name a limit. A result that repeats the model's text is an answer.
         const std::string& words = resultText.empty() || resultText == modelText ? ownText : resultText;
         rec.limit = cliLimitFromText(words, pinned);
+        const std::string t = lower(words);
+        if (!has(t, "output token maximum") && !has(t, "context limit reached"))  // a limit of one request: the event is another matter
+            if (const auto event = readingFromStream(stream); event && event->rejected)
+                rec.limit = cliLimitFromEvent(event->rejectedType, event->rejectedResetsAt, rec.limit);
         if (!rec.limit.kind.empty()) {
             const std::string& k = rec.limit.kind;
             const std::string what = k == "session"  ? "the session limit of the login was reached"
@@ -379,6 +397,8 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
             resp.failure.retryable = false;
             return rec;
         }
+        if (rec.resultSubtype == "error_during_execution")
+            return fail(FailureKind::ServerError, "cli.execution_error", "the CLI reported an error during execution");
         if (cliServerThrottle(words)) {
             fail(FailureKind::RateLimited, "cli.rate_limited", "the server is limiting requests for now; the login's own limit was not reached");
             resp.failure.retryable = false;  // nothing is sent again by itself

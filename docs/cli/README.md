@@ -712,7 +712,8 @@ minutes and only until the next send starts, so each CLI send needs a new readin
 refusal stops the run; a rate limit pauses it; nothing is retried, resent or switched.
 
 When Claude Code itself ends a reply with a usage limit, no further cell starts (MG-4047). The run and the attempt's record
-(`limit`: `kind`, `source`, `words`, `model`, `reset_text`, `resets_at`) name the limit:
+(`limit`: `kind`, `source`, `words`, `model`, `reset_text`, `resets_at`) name the limit. `source` is `event` when the reply held
+a rejected rate-limit event, else `text`, the words of the error:
 
 | Limit | Record code | The run | Run code |
 | --- | --- | --- | --- |

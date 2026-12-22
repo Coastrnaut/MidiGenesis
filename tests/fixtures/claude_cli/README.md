@@ -24,3 +24,4 @@ at its top, read 2026-12-22), with the kind the parser must give it. The wording
 `throttle`, `none`, `login` and `overload` lines are no usage limits. `limit_session.jsonl`, `limit_weekly.jsonl`, `limit_model.jsonl`, `limit_credit.jsonl`:
 one of these wordings as Claude Code's own error result. `login` and `overload` lines: the page's wordings for an ended login and for
 servers without room; `login_ended.jsonl`, `overloaded.jsonl` hold one each. `error_unknown.jsonl`: a planted error that no rule knows.
+`limit_event.jsonl`: a rejected rate-limit event (documented fields of the Agent SDK) with error words that name no limit.
