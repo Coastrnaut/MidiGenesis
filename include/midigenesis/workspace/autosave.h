@@ -86,6 +86,7 @@ struct AsyncStoreJob {
     std::string branch;              // branch id of the bridge
     std::string baseToken;           // head the first step was edited from
     std::vector<GestureStep> steps;  // oldest first; songs shared with the UI (read-only on both sides)
+    ListeningAids listeningAids = ListeningAids::Strict;  // MG-3938: as the bridge that took the edits
 };
 // What the writer thread stored: the commits and the new head with its undo state (adopted by the UI bridge).
 struct StoredEdit {

@@ -399,8 +399,9 @@ bool StudioDocument::apply(const QString& label, const std::function<Status(Comp
 // MG-3931: one lock rule for both modes. A song folder checks again when it stores the step; the song shown decides here,
 // so a refusal comes at once. Views are told to read the song again, because some show the refused value already.
 bool StudioDocument::locksAllow(const Composition& next, QString* error) {
-    // A classic song lets a locked track be muted, played solo or grouped (MG-438, MG-516).
-    const auto st = ws_ ? ws::checkPersonEdit(ws_->autosave->working(), next)
+    // A locked track may be muted, played solo or grouped (MG-438, MG-516). The bridge says the same when it stores the
+    // step, so that no accepted mute is taken back later (MG-3938).
+    const auto st = ws_ ? ws::checkPersonEdit(ws_->autosave->working(), next, ws_->bridge->listeningAids())
                         : ws::checkPersonEdit(comp_, next, ws::ListeningAids::Allowed);
     if (st.ok()) return true;
     emit changed();
@@ -1064,6 +1065,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
     ws_->autosave.reset();  // refers to the bridge
     ws_->checkpoints.reset();
     ws_->bridge.emplace(std::move(bridge).take());
+    ws_->bridge->setListeningAids(ws::ListeningAids::Allowed);
     ws_->autosave.emplace(ws::EditAutosave::create(*ws_->bridge, ws_->tracker, autosaveOptions).take());
     ws_->autosave->setAsyncStore(asyncStore);
     ws_->checkpoints.emplace(std::move(cps).take());
@@ -1123,6 +1125,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     auto bridge = ws::DocumentBridge::attach(*link->service);
     if (!bridge.ok()) return bridge.error();
     link->bridge.emplace(std::move(bridge).take());
+    link->bridge->setListeningAids(ws::ListeningAids::Allowed);  // MG-3938: the person's own edits, as in a classic song
     auto autosave = ws::EditAutosave::create(*link->bridge, link->tracker, ws::AutosaveOptions{0, 0});  // MG-342: at once
     if (!autosave.ok()) return autosave.error();
     link->autosave.emplace(std::move(autosave).take());

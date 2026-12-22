@@ -40,6 +40,11 @@ public:
     bool readOnly() const { return service_->readOnly(); }
     WorkspaceService& service() { return *service_; }  // MG-329..MG-331 bridges reuse the same service
 
+    // MG-3938: Allowed on the bridge of the studio's song: edit, editSequence, undo, redo and restoreTo may mute, solo or
+    // group a locked track. Approvals, compiled plans and merges stay strict on every bridge.
+    void setListeningAids(ListeningAids aids) { listeningAids_ = aids; }
+    ListeningAids listeningAids() const { return listeningAids_; }
+
     // A completed gesture of the person, computed from score(). Kind lock_change when the lock summary differs from
     // the head, otherwise manual_edit; an attached plan becomes detached ("manual edit: <label>"), never recompiled.
     // Errors: ws.bridge.noop (nothing changed), ws.service.{stale,locked,read_only,text,not_permitted}, ws.envelope.*,
@@ -134,6 +139,7 @@ private:
     std::string branch_;
     Snapshot head_;
     UndoState undoState_;
+    ListeningAids listeningAids_ = ListeningAids::Strict;
     std::optional<Error> lastError_;
 };
 

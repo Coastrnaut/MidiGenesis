@@ -584,7 +584,11 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
             lockOverrideUsed = true;
         }
     }
-    if (auto st = checkLockRule(base->score, req.proposed.score, locks, step); !st.ok()) return st.error();
+    // MG-3938: mute, solo and group of a locked track are the person's to change, when the studio says it is their own step.
+    const bool ownStep = caller.kind == ActorKind::User && !caller.nonInteractive &&
+                         (req.kind == ChangeKind::ManualEdit || req.kind == ChangeKind::LockChange || isRestoreKind(req.kind));
+    const ListeningAids aids = ownStep ? req.listeningAids : ListeningAids::Strict;
+    if (auto st = checkLockRule(base->score, req.proposed.score, locks, step, aids); !st.ok()) return st.error();
     // MG-655 (R6-029): declared commit scope, checked with the shared scope check (also used by the selective merge).
     if (req.declaredScope) {
         if (auto st = validateDeclaredScope(*req.declaredScope, base->score, req.proposed.score); !st.ok()) return st.error();
@@ -822,7 +826,7 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
 }
 
 Result<CommitResult> WorkspaceService::restore(std::string_view branch, std::string_view baseToken, std::string_view target, ChangeKind kind,
-                                               std::string reason, const Actor& caller) {
+                                               std::string reason, const Actor& caller, ListeningAids aids) {
     using R = Result<CommitResult>;
     if (store_->readOnly()) return R::fail("ws.service.read_only", "workspace is open read-only");
     if (!isRestoreKind(kind)) return R::fail("ws.service.kind", "restore needs kind restore, undo or redo");
@@ -836,6 +840,7 @@ Result<CommitResult> WorkspaceService::restore(std::string_view branch, std::str
     req.reason = std::move(reason);
     req.scope = "restore " + t->revision.id.str();
     req.restoreTarget = t->revision.id;
+    req.listeningAids = aids;
     return commit(req, caller);
 }
 

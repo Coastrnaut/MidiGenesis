@@ -223,6 +223,7 @@ std::optional<AsyncStoreJob> EditAutosave::takeDue(std::int64_t nowMs, bool forc
     job.ticket = ++ticket_;
     job.branch = bridge_->branchId().str();
     job.baseToken = bridge_->token();
+    job.listeningAids = bridge_->listeningAids();
     job.steps = inFlight_;  // shares the immutable songs; every step becomes its own version
     return job;
 }
@@ -298,6 +299,7 @@ Result<StoredEdit> storeEdit(WorkspaceService& service, const AsyncStoreJob& job
     if (!bridge.ok()) return bridge.error();
     if (bridge.value().token() != job.baseToken)
         return Error{"ws.service.stale", "the song changed since this edit was made; it was not stored"};
+    bridge.value().setListeningAids(job.listeningAids);
     auto r = bridge.value().editSequence(job.steps);  // one version per step, one transaction
     if (!r.ok()) return r.error();
     StoredEdit out;

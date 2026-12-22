@@ -12,11 +12,11 @@ None: MG-3931 (the shared rule) comes first.
 
 ## Phase 2: Foundational
 
-- [ ] T001 `include/midigenesis/workspace/service.h`, `src/workspace/service.cpp`: `ChangeRequest::listeningAids` (`Strict` by default) and the same for
+- [X] T001 `include/midigenesis/workspace/service.h`, `src/workspace/service.cpp`: `ChangeRequest::listeningAids` (`Strict` by default) and the same for
   `restore`; honoured only for the person, in an interactive program, for the kinds of the contract
-- [ ] T002 `include/midigenesis/workspace/document_bridge.h`, `src/workspace/document_bridge.cpp`: `setListeningAids`, passed on by `edit`,
+- [X] T002 `include/midigenesis/workspace/document_bridge.h`, `src/workspace/document_bridge.cpp`: `setListeningAids`, passed on by `edit`,
   `editSequence`, `undo`, `redo` and `restoreTo` only
-- [ ] T003 `include/midigenesis/workspace/autosave.h`, `src/workspace/autosave.cpp`: the store job carries the setting to the writer thread
+- [X] T003 `include/midigenesis/workspace/autosave.h`, `src/workspace/autosave.cpp`: the store job carries the setting to the writer thread
 
 ## Phase 3: User Story 1 - listen past a locked track (P1)
 
@@ -24,11 +24,11 @@ None: MG-3931 (the shared rule) comes first.
 
 **Independent test**: `test_classic_lock_rule`, `test_track_mixer`, `test_track_manager_panel`.
 
-- [ ] T004 [US1] `tests/gui/test_classic_lock_rule.cpp`, `listeningAidsOfALockedTrack` for both kinds of song with a delay of 500 ms: three
+- [X] T004 [US1] `tests/gui/test_classic_lock_rule.cpp`, `listeningAidsOfALockedTrack` for both kinds of song with a delay of 500 ms: three
   edits, three versions, reopening, three times Undo and Redo, a lock change with a mute, Restore
-- [ ] T005 [US1] `tests/gui/test_track_mixer.cpp` and `tests/gui/test_track_manager_panel.cpp`: the cases for locked tracks in both kinds of song,
+- [X] T005 [US1] `tests/gui/test_track_mixer.cpp` and `tests/gui/test_track_manager_panel.cpp`: the cases for locked tracks in both kinds of song,
   with "solo only this track"
-- [ ] T006 [US1] `src/gui/document.cpp`: the setting after opening a folder and after switching the branch; `locksAllow` reads it from the bridge
+- [X] T006 [US1] `src/gui/document.cpp`: the setting after opening a folder and after switching the branch; `locksAllow` reads it from the bridge
 
 ## Phase 4: User Story 2 - the music of the track stays locked (P1)
 
@@ -36,7 +36,7 @@ None: MG-3931 (the shared rule) comes first.
 
 **Independent test**: `test_classic_lock_rule`.
 
-- [ ] T007 [US2] `tests/gui/test_classic_lock_rule.cpp`: name, instrument, channel, MIDI volume, MIDI pan, note and controller, each alone and
+- [X] T007 [US2] `tests/gui/test_classic_lock_rule.cpp`: name, instrument, channel, MIDI volume, MIDI pan, note and controller, each alone and
   together with mute, in both kinds of song: refused, the track named, nothing stored
 
 ## Phase 5: User Story 3 - nobody else may mute a locked track (P2)
@@ -45,7 +45,7 @@ None: MG-3931 (the shared rule) comes first.
 
 **Independent test**: `core.lock_rule`.
 
-- [ ] T008 [US3] `tests/core_standalone/lock_rule_check.cpp`: approval, agent, merge, compiled plan and command line (edit, undo, restore) refused
+- [X] T008 [US3] `tests/core_standalone/lock_rule_check.cpp`: approval, agent, merge, compiled plan and command line (edit, undo, restore) refused
   although the request declares `Allowed`; the person's edit without the declaration refused; a bridge without the setting refused.
   An MCP tool that would mute a locked track: `tests/core_standalone/lock_rule_check.cpp` through the check that the tools call
 

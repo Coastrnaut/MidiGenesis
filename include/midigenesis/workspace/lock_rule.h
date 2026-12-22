@@ -33,7 +33,8 @@ enum class LockStep {
     GoingBack     // undo, redo, restore: may change locks; not asked how locked bars are heard
 };
 
-// Whether a locked track may still be muted, played solo or grouped. These are listening aids, not music.
+// Whether a locked track may still be muted, played solo or grouped. These are listening aids, not music. Allowed for the
+// person's own steps in the studio, in both kinds of song (MG-3938); strict for approvals, agents, merges and command lines.
 enum class ListeningAids { Strict, Allowed };
 
 // ws.service.locked or ws.service.lock_change_content; the message names every lock that is touched. `delta` is

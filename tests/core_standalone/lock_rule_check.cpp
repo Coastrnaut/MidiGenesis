@@ -2,7 +2,8 @@
 // that reaches it, one that leaves it alone, a lock-only step and an unlock with an edit in one step get the same answer
 // from checkPersonEdit (what a classic song asks) and from the workspace service (what a folder asks). Also: approvals never
 // change locks, going back is not asked how bars are heard, mute, solo and group, unreadable region locks, two sections of
-// one name. Links only mg_core; the store is in memory.
+// one name. MG-3938: in a folder only the person's own step in the studio may mute a locked track; every other writer is
+// refused, also when its request says that it may. Links only mg_core; the store is in memory.
 #include "mg_test_main.h"
 #include <cstdio>
 #include <functional>
@@ -12,6 +13,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/lock_rule.h"
@@ -173,6 +175,65 @@ int listeningAids() {
     return 0;
 }
 
+// MG-3938, contracts/listening-aids.md: who may mute a locked track of a song folder.
+int whoMayMute() {
+    using ws::Actor, ws::ChangeKind, ws::ListeningAids;
+    ws::MemoryWorkspaceStore store;
+    auto svc = ws::WorkspaceService::create(store, "aids").take();
+    auto person = ws::DocumentBridge::attach(svc).take();
+    const Composition locked = with(song(), lockCases()[0].lock);
+    const Edit mute = [](Composition& c) { c.tracks[0].muted = true; };
+    CHECK(person.edit(song(), "song").ok() && person.edit(locked, "lock").ok());
+    const std::string lockedVersion = person.head().revision.id.str();
+    CHECK(svc.createBranch("draft", ws::BranchKind::Draft, "main", Actor::user()).ok());
+
+    // Refused by the lock of the track, and nothing is stored.
+    const auto refused = [&](const char* who, const Result<ws::CommitResult>& r) {
+        if (!r.ok() && r.error().code == "ws.service.locked" && has(r.error().message, "track:Lead")) return true;
+        std::fprintf(stderr, "%s: %s\n", who, r.ok() ? "accepted" : (r.error().code + " " + r.error().message).c_str());
+        return false;
+    };
+    const auto commitMute = [&](const char* branch, ChangeKind kind, const Actor& who, ListeningAids aids) {
+        ws::ChangeRequest req;
+        const auto snap = svc.snapshot(branch).take();
+        req.branch = branch;
+        req.baseToken = snap.token.str();
+        req.proposed = snap.envelope;
+        mute(req.proposed.score);
+        req.kind = kind;
+        req.reason = "mute";
+        req.listeningAids = aids;
+        if (kind == ChangeKind::Merge) req.mergeParents = {svc.history("main", 10)->back().id};
+        return svc.commit(req, who);
+    };
+    const std::size_t versions = svc.history("main", 50)->size(), drafts = svc.history("draft", 50)->size();
+    CHECK(refused("person without the setting", commitMute("main", ChangeKind::ManualEdit, Actor::user(), ListeningAids::Strict)));
+    CHECK(refused("approval", commitMute("main", ChangeKind::Approval, Actor::user(), ListeningAids::Allowed)));
+    CHECK(refused("compiled plan", commitMute("main", ChangeKind::MglCompile, Actor::user(), ListeningAids::Allowed)));
+    CHECK(refused("merge", commitMute("main", ChangeKind::Merge, Actor::user(), ListeningAids::Allowed)));
+    CHECK(refused("command line", commitMute("main", ChangeKind::ManualEdit, Actor::cli(), ListeningAids::Allowed)));
+    CHECK(refused("agent", commitMute("draft", ChangeKind::AgentPatch, Actor::agent("arranger"), ListeningAids::Allowed)));
+    CHECK(refused("bridge without the setting", person.edit(with(locked, mute), "mute")));
+    person.setListeningAids(ListeningAids::Allowed);
+    CHECK(refused("approval on the studio's bridge", person.approve(with(locked, mute), person.token(), "approve")));
+    CHECK(svc.history("main", 50)->size() == versions && svc.history("draft", 50)->size() == drafts);
+    // MCP tools ask this check before they store a candidate.
+    CHECK(answer(orch::checkLocksBeforeSaving(locked, with(locked, mute))).rfind("locks.refused ", 0) == 0);
+
+    // The studio's bridge: mute, back and forward again, and back to the version before.
+    CHECK(person.edit(with(locked, mute), "mute").ok() && person.score().tracks[0].muted);
+    for (const auto kind : {ChangeKind::Undo, ChangeKind::Redo, ChangeKind::Restore}) {
+        const auto back = [&](const Actor& who, ListeningAids aids) { return svc.restore("main", person.token(), lockedVersion, kind, "back", who, aids); };
+        CHECK(refused("command line, going back", back(Actor::cli(), ListeningAids::Allowed)));
+        CHECK(refused("person without the setting, going back", back(Actor::user(), ListeningAids::Strict)));
+    }
+    CHECK(person.undo().ok() && !person.score().tracks[0].muted);
+    CHECK(person.redo().ok() && person.score().tracks[0].muted);
+    CHECK(person.restoreTo(svc.snapshotAt(lockedVersion).take(), "back").ok() && !person.score().tracks[0].muted);
+    CHECK(refused("mute and rename", person.edit(with(locked, both(mute, [](Composition& c) { c.tracks[0].name = "Solo"; })), "both")));
+    return 0;
+}
+
 // The stored region locks cannot be read: no edit is allowed, going back is.
 int unreadableRegionLocks() {
     Composition damaged = song();
@@ -189,7 +250,7 @@ int unreadableRegionLocks() {
 }  // namespace
 
 int main() {
-    if (everyLock() || heard() || listeningAids() || unreadableRegionLocks()) return 1;
+    if (everyLock() || heard() || listeningAids() || whoMayMute() || unreadableRegionLocks()) return 1;
     std::printf("lock_rule_check: OK\n");
     return 0;
 }

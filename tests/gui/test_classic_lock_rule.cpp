@@ -3,7 +3,8 @@
 // that stores at once. Both refuse with the same code and text, and the song, its undo steps and its saved file stay. The
 // planted half makes the same edit on a plain copy, where nothing checks, and finds the locked music changed: without
 // the check of the document the table would fail. The ninth way, undo in a passage, exists in classic songs only. Then:
-// approval, lock-only steps, going back, listening aids, loading and comparing over a locked song.
+// approval, lock-only steps, going back, loading and comparing over a locked song. MG-3938: mute, solo and group of a locked
+// track in both kinds of song, the folder with the studio's delay of 500 ms, and nothing else of that track.
 #include "mg_test_main.h"
 #include <QDir>
 #include <QDirIterator>
@@ -211,6 +212,19 @@ Refusal refusedIn(StudioDocument& doc, const Way& w, const QTemporaryDir& dir) {
 
 class TestClassicLockRule : public QObject {
     Q_OBJECT
+    static void bothKinds() {
+        QTest::addColumn<bool>("folder");
+        QTest::newRow("classic song") << false;
+        QTest::newRow("song folder, stored after 500 ms") << true;
+    }
+    // The song with the pad locked; the folder stores with the studio's delay.
+    static bool openLocked(StudioDocument& doc, bool folder, const QString& dir) {
+        if (folder && !doc.attachWorkspace(dir, "Locks").ok()) return false;
+        Composition c = song();
+        c.tracks[1].locked = true;
+        if (!doc.loadSong(c, "load").ok()) return false;
+        return !folder || doc.setAutosaveOptions({500, 2000}).ok();
+    }
 private slots:
     void everyWayAgainstEveryLock_data() {
         QTest::addColumn<int>("way");
@@ -372,18 +386,122 @@ private slots:
             }
     }
 
-    // FR-009: the classic song keeps mute, solo and group of a locked track. The rest of the track is locked.
+    void listeningAidsOfALockedTrack_data() { bothKinds(); }
+
+    // MG-3938 AC-1 and AC-2 (and MG-3931 FR-009): mute, solo and group are stored, and Undo and Redo go over them.
     void listeningAidsOfALockedTrack() {
+        QFETCH(bool, folder);
+        QTemporaryDir dir;
         StudioDocument doc;
-        Composition c = song();
-        c.tracks[1].locked = true;
-        doc.loadSong(c, "load");
-        QVERIFY(doc.apply("mute", [](Composition& s) { s.tracks[1].muted = true; return okStatus(); }));
-        QVERIFY(doc.apply("solo", [](Composition& s) { s.tracks[1].solo = true; return okStatus(); }));
-        QVERIFY(doc.apply("group", [](Composition& s) { s.tracks[1].group = "Band"; return okStatus(); }));
-        QVERIFY(!doc.apply("mute and rename", [](Composition& s) { s.tracks[1].muted = false; s.tracks[1].name = "Wide pad"; return okStatus(); }));
-        QCOMPARE(doc.lastErrorCode(), QStringLiteral("ws.service.locked"));
-        QVERIFY(doc.comp().tracks[1].muted && doc.comp().tracks[1].name == "Pad");
+        QSignalSpy takenBack(&doc, &StudioDocument::editsTakenBack), undoRefused(&doc, &StudioDocument::undoRefused);
+        QVERIFY(openLocked(doc, folder, dir.path()));
+        std::vector<std::string> songs{dump(doc.comp())};
+        const auto versions = [&] { return folder ? doc.historyEntries().size() : 0; };
+        const auto before = versions();
+        const std::vector<std::pair<const char*, Op>> aids = {
+            {"mute", [](Composition& s) { s.tracks[1].muted = true; return okStatus(); }},
+            {"solo", [](Composition& s) { s.tracks[1].solo = true; return okStatus(); }},
+            {"group", [](Composition& s) { s.tracks[1].group = "Band"; return okStatus(); }},
+        };
+        QString why;
+        for (const auto& [name, op] : aids) {
+            QVERIFY2(doc.apply(name, op, &why), qPrintable(why));
+            songs.push_back(dump(doc.comp()));
+        }
+        QTRY_VERIFY_WITH_TIMEOUT(!folder || !doc.dirty(), 10000);  // the folder stores by itself, after its delay
+        QCOMPARE(dump(doc.comp()), songs.back());
+        QCOMPARE(versions(), before + (folder ? 3 : 0));  // one version for each edit
+
+        const auto backAndForward = [&](StudioDocument& d) {
+            for (std::size_t i = songs.size() - 1; i-- > 0;) {
+                d.undo();
+                if (dump(d.comp()) != songs[i]) return false;
+            }
+            for (std::size_t i = 1; i < songs.size(); ++i) {
+                d.redo();
+                if (dump(d.comp()) != songs[i]) return false;
+            }
+            return true;
+        };
+        QVERIFY(backAndForward(doc));
+        // A lock of something else and a mute in one step.
+        const std::string start = dump(doc.comp());
+        QVERIFY2(doc.apply("lock and unmute", [](Composition& s) {
+            s.sections[0].locked = true;
+            s.tracks[1].muted = false;
+            return okStatus();
+        }, &why), qPrintable(why));
+        QTRY_VERIFY_WITH_TIMEOUT(!folder || !doc.dirty(), 10000);
+        QVERIFY(!doc.comp().tracks[1].muted && doc.comp().sections[0].locked);
+        doc.undo();
+        QCOMPARE(dump(doc.comp()), start);
+        QCOMPARE(takenBack.count(), 0);
+        QCOMPARE(undoRefused.count(), 0);
+        if (!folder) return;
+
+        // Restore: the version that only has the mute, then the newest again.
+        const QString muted = doc.historyEntries().at(doc.historyEntries().size() - before - 1).revision;
+        QVERIFY2(doc.restoreVersion(muted, &why), qPrintable(why));
+        QCOMPARE(dump(doc.comp()), songs[1]);
+        doc.undo();
+        QCOMPARE(dump(doc.comp()), start);
+    }
+
+    // The three edits are in the folder when it is opened again, and Undo still goes over them.
+    void listeningAidsAfterReopening() {
+        QTemporaryDir dir;
+        std::string muted, start;
+        {
+            StudioDocument doc;
+            QVERIFY(openLocked(doc, true, dir.path()));
+            start = dump(doc.comp());
+            QVERIFY(doc.apply("mute", [](Composition& s) { s.tracks[1].muted = true; return okStatus(); }));
+            muted = dump(doc.comp());
+            QTRY_VERIFY_WITH_TIMEOUT(!doc.dirty(), 10000);
+        }
+        StudioDocument again;
+        QVERIFY(again.attachWorkspace(dir.path(), "Locks").ok());
+        QCOMPARE(dump(again.comp()), muted);
+        again.undo();
+        QCOMPARE(dump(again.comp()), start);
+        again.redo();
+        QCOMPARE(dump(again.comp()), muted);
+    }
+
+    void restOfALockedTrack_data() { bothKinds(); }
+
+    // MG-3938 AC-3: everything else of the track stays locked, alone and together with a mute.
+    void restOfALockedTrack() {
+        QFETCH(bool, folder);
+        QTemporaryDir dir;
+        StudioDocument doc;
+        QVERIFY(openLocked(doc, folder, dir.path()));
+        const std::string before = dump(doc.comp());
+        const QString token = doc.revisionToken();
+        const std::vector<std::pair<const char*, std::function<void(Track&)>>> music = {
+            {"name", [](Track& t) { t.name = "Wide pad"; }},
+            {"instrument", [](Track& t) { t.program = 5; }},
+            {"channel", [](Track& t) { t.channel = 7; }},
+            {"MIDI volume", [](Track& t) { t.controls.push_back({0, ControlType::ControlChange, 7, 40}); }},
+            {"MIDI pan", [](Track& t) { t.controls.push_back({0, ControlType::ControlChange, 10, 20}); }},
+            {"note", [](Track& t) { t.notes[0].pitch += 1; }},
+            {"controller", [](Track& t) { t.controls.push_back({kBar, ControlType::ControlChange, 11, 90}); }},
+        };
+        for (const auto& [name, change] : music)
+            for (const bool withMute : {false, true}) {
+                QString why;
+                const bool done = doc.apply(name, [&](Composition& s) {
+                    change(s.tracks[1]);
+                    if (withMute) s.tracks[1].muted = true;
+                    return okStatus();
+                }, &why);
+                QVERIFY2(!done, name);
+                QCOMPARE(doc.lastErrorCode(), QStringLiteral("ws.service.locked"));
+                QVERIFY2(why.contains("track:Pad"), qPrintable(why));
+                QCOMPARE(dump(doc.comp()), before);
+            }
+        QVERIFY(!folder || !doc.dirty());
+        QCOMPARE(doc.revisionToken(), token);
     }
 
     void loadingOverALockedSong() {
