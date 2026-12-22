@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 391,
+    "schema": 392,
     "sidecar": 1,
     "studio": 190,
     "trace": 2
@@ -4243,6 +4243,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/347-mg-347-backup-creation",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.bar_diff/1",
+      "owner": "MG-2206",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2206-mg-2206-rs-003-residual-base-revision-and-stale-refusal-exist-a-mg-1",
       "support": "supported"
     },
     {
