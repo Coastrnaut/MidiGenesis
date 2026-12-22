@@ -97,9 +97,9 @@ Result<Offered> offered(const fs::path& run, int cell) {
     auto rec = loadJsonFile(o.dir / "record.json");
     if (!rec.ok()) return R(rec.error());
     const Json& r = rec.value();
-    bool inLine = false;  // an older record that the runner joined inside a line
-    for (const auto& s : r["joined"]["seams"].isArray() ? r["joined"]["seams"].asArray() : JsonArray{}) inLine = inLine || s["kind"].asString() == "cut_line";
-    if (r["class"].asString() != "ok" || !r["joined"].isObject() || (r["joined"]["resolved"].asBool(false) && !inLine))
+    bool open = false;  // the runner joined it inside a line (older records) or at a line end; a person can still accept it
+    for (const auto& s : r["joined"]["seams"].isArray() ? r["joined"]["seams"].asArray() : JsonArray{}) open = open || s["kind"].asString() == "cut_line" || s["kind"].asString() == "line_end";
+    if (r["class"].asString() != "ok" || !r["joined"].isObject() || (r["joined"]["resolved"].asBool(false) && !open))
         return no("its last attempt has no join that waits for a person");
     auto stream = platform::readLimited(o.dir / "stream.jsonl", std::size_t{64} << 20);
     if (!stream.ok()) return no("stream.jsonl cannot be read: " + stream.error().message);
@@ -171,24 +171,31 @@ Result<SongText> songText(const fs::path& dir, const Json& record) {
     if (s.sha256 != (joined.isObject() ? joined["sha256"].asString() : s.lastReplySha256))
         return joined.isObject() ? R::fail("factory.joined_mismatch", "joined.txt does not hash to the sha256 in the attempt's record")
                                  : R::fail("factory.reply_mismatch", "reply.txt does not hash to the attempt's reply_sha256");
-    if (joined.isObject())
+    if (joined.isObject()) {
+        const std::string person = joined["accepted_by"].asString();
+        const std::string who = " of joined.txt, " + (!person.empty() ? "accepted by " + person
+                                                      : joined["bar_rule"].asBool(false) ? std::string("accepted by the BAR rule, not by a person")
+                                                                                         : std::string("not yet accepted by a person"));
         for (const auto& seam : joined["seams"].asArray()) {
             const std::string note = seam["note"].asString();
+            const auto known = seam["line"].asInt();  // the line on which the next text begins; not in older records
+            if (seam["kind"].asString() == "accepted") s.warnings.push_back("joined at line " + std::to_string(known) + who);
             if (seam["kind"].asString() == "line_end") {  // a line that is lost here shows in no count
                 std::string quoted = note.substr(std::min(note.find(": "), note.size()));
                 quoted.erase(0, 2);
                 if (!quoted.empty() && quoted.back() == '\r') quoted.pop_back();
                 const auto raw = platform::readLimited(dir / "reply.txt", std::size_t{16} << 20);
-                const int line = lineEndSeam(s.text, quoted, raw.ok() && sha256Hex(raw.value()) == s.lastReplySha256 ? raw.value() : std::string());
-                s.warnings.push_back("joined at a line end after " + (line > 0 ? "line " + std::to_string(line) : "the line \"" + quoted + "\"") +
-                                     " of joined.txt, not yet accepted by a person");
+                const auto line = known > 1 ? known - 1
+                                            : lineEndSeam(s.text, quoted, raw.ok() && sha256Hex(raw.value()) == s.lastReplySha256 ? raw.value() : std::string());
+                s.warnings.push_back("joined at a line end after " + (line > 0 ? "line " + std::to_string(line) : "the line \"" + quoted + "\"") + who);
             }
             if (seam["kind"].asString() != "cut_line") continue;
             const auto colon = note.find(": ");  // the note ends with the text around the seam
             const auto at = colon == std::string::npos ? std::string::npos : s.text.find(note.substr(colon + 2));
             const std::string where = at == std::string::npos ? "" : " " + std::to_string(1 + std::count(s.text.begin(), s.text.begin() + static_cast<std::ptrdiff_t>(at), '\n'));
-            s.warnings.push_back("joined inside line" + where + " of joined.txt, not yet accepted by a person");
+            s.warnings.push_back("joined inside line" + where + who);
         }
+    }
     return s;
 }
 

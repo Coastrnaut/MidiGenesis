@@ -261,6 +261,7 @@ Join joinContinued(const std::vector<StreamReply>& replies) {
         std::set<int> seamLines;
         for (const auto& s : j.seams) seamLines.insert(s.line);
         if (const std::string problem = barProblem(out, seamLines); !problem.empty()) return hold(problem);
+        j.barRule = true;
     }
     j.rule = j.joined ? "joined" : "one_text";
     j.text = out;

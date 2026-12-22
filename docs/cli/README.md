@@ -855,8 +855,9 @@ attempt's `reply.txt` and the studio. They refuse with `factory.joined_unresolve
 `reply-last.txt` the raw last reply. A song from several replies is never a first pass (`joined_reply`). Songs that an earlier
 version imported from such a cell can hold only the last part: import them again into a new folder. A record that was joined
 inside a line or at a line end gives a warning that names the line: nobody has accepted that seam yet, and a line that is lost at
-a line end shows in no count. `factory post` on the imported text repeats the warning. `factory accept-join` accepts a join inside a
-line.
+a line end shows in no count. `factory post` on the imported text repeats the warning. The words tell who accepted the join:
+`not yet accepted by a person`, `accepted by the BAR rule, not by a person`, or `accepted by NAME` after `factory accept-join`. The
+BAR rule sees a lost bar, but no other lost line.
 
 An answer that ends with Claude Code's output limit error is `failed`, class `limit_reached`, code
 `factory.reply_limit_reached`. The record names the number of replies, the output tokens and whether text came

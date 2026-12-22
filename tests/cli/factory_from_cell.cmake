@@ -320,7 +320,7 @@ file(SHA256 "${A}/songs/001/reply.txt" got)
 file(READ "${A}/songs/001/record.json" h)
 string(JSON who GET "${h}" from_cell text accepted_by)
 expect("the accepted song is whole and names the person: ${err}" got STREQUAL stream_sha AND who STREQUAL "Tester" AND before_accept STREQUAL after_accept
-       AND NOT err MATCHES "not yet accepted")
+       AND NOT err MATCHES "not yet accepted" AND err MATCHES "warning: joined at line ${seam_line} of joined.txt, accepted by Tester")
 run("${prc}" factory post "${A}/songs/001/reply.txt" --dialect funk --song "${A}/songs/001" --json)
 string(JSON first GET "${out}" first_pass)
 expect("an accepted song is never a first pass" first STREQUAL "OFF")

@@ -867,6 +867,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                         rec["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", Json(sha256Hex(j.text))},
                                                         {"parent_sha256", Json(replySha)}, {"seams", Json(seams)},
                                                         {"actor", Json(actor)}});
+                        if (j.barRule) rec["joined"]["bar_rule"] = Json(true);
                     }
                 }
             }

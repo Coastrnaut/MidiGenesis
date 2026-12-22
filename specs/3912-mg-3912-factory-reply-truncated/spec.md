@@ -224,7 +224,7 @@ complete second reply. It notes in a file when it starts the second reply.
 - **FR-022**: After a join the BAR numbers of each pattern MUST go up. A bar that is missing at a seam MUST hold the cell, unless the
   pattern is copied from another one. The last bars of a pattern count as missing at a seam when its last BAR number is below its
   BARS number. A pattern need not start at bar 1. The check MUST NOT look for gaps elsewhere.
-- **FR-023**: A person MUST be able to accept a join that was held, or an older one that was joined inside a line. The text is all replies
+- **FR-023**: A person MUST be able to accept a join that was held, or one that was joined inside a line or at a line end. The text is all replies
   put together exactly. The person sees every seam first and gives their name and the sha256 of that text. The acceptance MUST be
   stored apart from the attempt's record, which MUST NOT change, and only once. Later steps then use the accepted text.
 - **FR-024**: Records MUST name the line of each seam, the number of texts and the number of turns; the attempt, its bench part, the
@@ -246,7 +246,9 @@ complete second reply. It notes in a file when it starts the second reply.
   same kind of warning, because a line that is lost there shows in no count: it names the line after which the texts were joined. When
   that line cannot be found for certain, the warning quotes the text of the line and gives no number. `factory post` on the attempt's
   reply or on the imported text and the studio's "open" MUST show the same words. A repeat at the seam gives no warning, because the
-  repeated lines show that nothing is missing. A song in one reply gets no warning.
+  repeated lines show that nothing is missing. A song in one reply gets no warning. The words MUST tell who accepted the join: "not yet
+  accepted by a person" for a record without the check of FR-022; "accepted by the BAR rule, not by a person" for one that passed it;
+  "accepted by NAME" after FR-023. The BAR rule sees a lost bar; it does not see another lost line.
 - **FR-019**: An error result whose text says that the output token maximum was exceeded MUST get class `limit_reached`, state `failed`
   and code `factory.reply_limit_reached`. The record MUST name the number of replies, the output tokens when given and whether text
   came. Claude Code's own error message MUST NOT count as a reply or a turn and MUST NOT be saved as one; its words stay in the record

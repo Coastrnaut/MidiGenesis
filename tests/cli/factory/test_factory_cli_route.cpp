@@ -341,6 +341,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
           "allowed: a first reply with thinking only, then the song: replied");
     const QJsonObject lineEnd = oneSong("runMoreLineEnd", "factory_continued_line_end.jsonl", more);
     check(lineEnd.value("state").toString() == "replied" && lineEnd.value("joined").toObject().value("resolved").toBool() &&
+              lineEnd.value("joined").toObject().value("bar_rule").toBool() &&
               read(attempt("runMoreLineEnd") + "/joined.txt") == "SONG \"Planted\"\nTEMPO 100\nSECTION A\nEND OF SONG\n",
           "allowed: a song split at a line end is joined");
     check(read(d + "/runMoreLineEnd/events.log").count("\tcontinuation\t1\t1\tsending\tcontinuation 1") == 1 &&

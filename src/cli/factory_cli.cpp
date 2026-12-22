@@ -405,7 +405,7 @@ int cmdRecord(const std::vector<std::string>& args) {
             auto d = factory::resultFromAttempt(header, attempt, named, sha256Hex(bytes));
             if (!d) return factoryFail(5, d.error().code, d.error().message);
             in.data = d.value();
-            // MG-3912: a song joined inside a line is imported with a warning
+            // MG-3912: a joined song is imported with a warning that names the line and who accepted the join
             if (auto text = mg::ai::factory::songText(mg::pathFromUtf8(o.values.at("attempt")).parent_path(), attempt); text.ok())
                 for (const auto& w : text.value().warnings) std::cerr << "warning: " << w << "\n";
         } else if (o.values.count("data")) {

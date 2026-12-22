@@ -109,7 +109,7 @@ struct SongText {
     std::string lastReplySha256;     // the raw last reply (reply.txt)
     std::string rule;                // the continuation's rule, "" without a continuation
     bool severalReplies = false;     // joined, or continued by Claude Code: never a first pass
-    std::vector<std::string> warnings;  // one per seam inside a line or at a line end: its line in joined.txt; no person has accepted it yet
+    std::vector<std::string> warnings;  // one per seam inside a line or at a line end: its line in joined.txt, and who accepted it
 };
 bool severalReplies(const Json& attemptRecord);
 Result<SongText> songText(const std::filesystem::path& attemptDir, const Json& attemptRecord);
@@ -129,6 +129,7 @@ struct Join {
     std::string text;         // the joined text (empty when not resolved)
     std::vector<Seam> seams;
     std::string unresolvedNote;
+    bool barRule = false;       // joinContinued: joined, and the BAR numbers say nothing against it
     std::string rule;           // joinContinued: one_text | last_alone | joined | undecided
     std::vector<int> setAside;  // joinContinued: numbers (from 1) of the replies whose text is not used
 };

@@ -560,6 +560,18 @@ MG_TEST_MAIN(factory_run_check) {
               "a line that stands there twice and no last reply to tell: quoted, no number is guessed");
         check(planted("seam3", twice, "SONG\n", "cut_line", "a line cut in two was joined: END OF SONG") == std::vector<std::string>{"joined inside line 4" + notYet},
               "a join inside a line warns");
+        // the words tell who accepted the join: the BAR rule or a person
+        Json byRule(JsonObject{{"turns", Json(2)}, {"reply_sha256", Json(sha256Hex(std::string("END OF SONG\n")))}});
+        byRule["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", Json(sha256Hex(twice))}, {"bar_rule", Json(true)},
+                                           {"seams", Json(JsonArray{Json(JsonObject{{"kind", Json("line_end")}, {"note", Json("joined at a line end")}, {"line", Json(3)}})})}});
+        auto words = [&] {
+            const auto t = songText(root / "seam1", byRule);
+            return t.ok() && t.value().warnings.size() == 1 ? t.value().warnings[0] : std::string("none");
+        };
+        check(words() == "joined at a line end after line 2 of joined.txt, accepted by the BAR rule, not by a person", "accepted by the BAR rule: " + words());
+        byRule["joined"]["accepted_by"] = Json("Tester");
+        byRule["joined"]["seams"] = Json(JsonArray{Json(JsonObject{{"kind", Json("accepted")}, {"note", Json("a <<SEAM>> b")}, {"line", Json(3)}})});
+        check(words() == "joined at line 3 of joined.txt, accepted by Tester", "accepted by a person: " + words());
         check(planted("seam4", twice, "SONG\n", "repeat", "1 repeated lines taken out").empty(), "a repeat at the seam gives no warning");
         writeFile(root / "one" / "reply.txt", twice);
         const auto one = songText(root / "one", Json(JsonObject{{"turns", Json(1)}, {"reply_sha256", Json(sha256Hex(twice))}}));
@@ -916,7 +928,7 @@ MG_TEST_MAIN(factory_run_check) {
         const std::string head = "SONG \"a\"\nPAT p KIT\nBARS 4\nBAR 1\nkick X...\nBAR 2\nkick X...\n";
         const std::string end = "SECTION A\nEND OF SONG\n";
         const Join bars = joined(head, "BAR 3\nkick X...\nBAR 4\nkick X...\n" + end);
-        check(bars.resolved && bars.joined && bars.text == head + "BAR 3\nkick X...\nBAR 4\nkick X...\n" + end && bars.seams.size() == 1 && bars.seams[0].line == 8,
+        check(bars.resolved && bars.joined && bars.barRule && bars.text == head + "BAR 3\nkick X...\nBAR 4\nkick X...\n" + end && bars.seams.size() == 1 && bars.seams[0].line == 8,
               "a clean split between bars is joined exactly, with the seam's line");
         check(joined(head, "snare X...\nBAR 3\nkick X...\nBAR 4\n" + end).resolved, "a split inside a bar, at a line end, is joined");
         check(!joined(head, "BAR 2\nkick X...\nBAR 3\nBAR 4\n" + end).resolved, "a bar repeated at the seam is held");
