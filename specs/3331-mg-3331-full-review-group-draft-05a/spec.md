@@ -142,8 +142,10 @@ A value the plan cannot hold, or a plan that does not compile, gives an explicit
 - **FR-002**: For each track, the reply MUST give its name, its role, its engine and exactly one status (in the order of
   precedence of the Clarifications). The status is one of:
   - `changed`;
-  - `inactive` (the engine has no such parameter);
-  - `overridden` (with the override named);
+  - `inactive`: the engine has no such parameter and the track's notes are identical. A change without such a parameter
+    (for example through the section velocity ramp) is `changed`;
+  - `overridden`: the track or its IN block sets the same parameter explicitly, and the notes are identical. The override is
+    named;
   - `rounded` (requested, effective, step);
   - `unchanged_at_seed`;
   - `added` or `removed` (the track exists at only one value).
@@ -152,7 +154,8 @@ A value the plan cannot hold, or a plan that does not compile, gives an explicit
   status.
 - **FR-004**: With `--section`, each track's counts MUST be split into the bars inside the section and the bars outside it.
 - **FR-005**: A value outside the control's range MUST be refused before any compile. The reply names the requested value and
-  the range. A compile failure at either value MUST give status `unavailable` with the diagnostic.
+  the range. A compile failure at either value MUST give the report (not a track) the status `unavailable`, with the diagnostic and
+  the failing value. It exits 0, because it is a result, not a usage error.
 - **FR-006**: The reply MUST name the one control and its two values. It MUST confirm that the two plans differ only in that
   control's lines, and that both compiled songs have the same sections and the same tracks (apart from the swing probe track).
 - **FR-007**: Nothing is written. There is no provider call and no spend, and the core part stays Qt-free.
@@ -168,7 +171,8 @@ A value the plan cannot hold, or a plan that does not compile, gives an explicit
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 12 of 12 source-ask fixtures give the expected statuses and per-bar fields (one per AC in the table above).
-- **SC-002**: On the fixture plan, every status of FR-002 occurs at least once. No two statuses are given to the same track.
+- **SC-002**: On the fixture plan, every status of FR-002 except `added` and `removed` occurs at least once. Those two occur
+  only with the swing probe track, and a planted compile covers them. No two statuses are given to the same track.
 - **SC-003**: Running the report twice gives the same bytes. The project head and the files on disk are unchanged afterwards.
 
 ## Assumptions

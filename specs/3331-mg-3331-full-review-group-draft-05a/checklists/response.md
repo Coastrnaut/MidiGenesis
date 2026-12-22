@@ -10,27 +10,27 @@
 
 ## Source asks
 
-- [ ] CHK001 Does each of the 12 source asks map to a named scenario or requirement, with what it adds? [Traceability, Spec §Which source ask]
-- [ ] CHK002 Are the deviations from the draft (clamp becomes a refusal, VARIATION left out) stated with reasons? [Assumption, Spec §Assumptions, research R3]
+- [x] CHK001 Does each of the 12 source asks map to a named scenario or requirement, with what it adds? [Traceability, Spec §Which source ask] -- The spec's source-ask table maps AC-1..12 to scenarios or FRs, each with what its ask adds.
+- [x] CHK002 Are the deviations from the draft (clamp becomes a refusal, VARIATION left out) stated with reasons? [Assumption, Spec §Assumptions, research R3] -- Assumptions (VARIATION) and research R3 (clamp becomes a refusal) give the deviations with their reasons.
 
 ## Statuses
 
-- [ ] CHK003 Are the conditions of `inactive` and `overridden` stated the same way in spec and plan, including the identical-notes condition? [Consistency, Spec §FR-002, plan Design 1]
-- [ ] CHK004 Is the precedence among statuses defined, so each track gets one? [Clarity, Spec §Clarifications]
-- [ ] CHK005 Is the report-level `unavailable` state kept apart from the track statuses, with its exit code? [Clarity, Spec §FR-005, contracts]
+- [x] CHK003 Are the conditions of `inactive` and `overridden` stated the same way in spec and plan, including the identical-notes condition? [Consistency, Spec §FR-002, plan Design 1] -- Fixed: FR-002 now has the identical-notes condition for inactive and overridden, matching plan Design 1.
+- [x] CHK004 Is the precedence among statuses defined, so each track gets one? [Clarity, Spec §Clarifications] -- Clarifications give the order inactive, overridden, rounded, changed or unchanged_at_seed; FR-002 refers to it.
+- [x] CHK005 Is the report-level `unavailable` state kept apart from the track statuses, with its exit code? [Clarity, Spec §FR-005, contracts] -- Fixed: FR-005 now says the report, not a track, is unavailable, with exit 0, matching the contract.
 
 ## Per-bar fields
 
-- [ ] CHK006 Are velocity, density, articulation and at_limit each defined in a measurable way? [Measurability, Spec §Clarifications, §FR-003]
-- [ ] CHK007 Is the split of counts inside and outside a section defined? [Completeness, Spec §FR-004]
+- [x] CHK006 Are velocity, density, articulation and at_limit each defined in a measurable way? [Measurability, Spec §Clarifications, §FR-003] -- Clarifications define mean velocity and notes per beat; FR-003 defines at_limit (velocity 1 or 127); articulation is a count of changes.
+- [x] CHK007 Is the split of counts inside and outside a section defined? [Completeness, Spec §FR-004] -- FR-004 splits each track's counts into bars inside and outside the section; the data model has inside and outside.
 
 ## One control and arrangement
 
-- [ ] CHK008 Is "only one control changed" defined by a checkable condition? [Measurability, Spec §FR-006]
-- [ ] CHK009 Is the arrangement-same rule defined, including the probe-track exception? [Clarity, Spec §FR-006]
+- [x] CHK008 Is "only one control changed" defined by a checkable condition? [Measurability, Spec §FR-006] -- FR-006: the two plans differ only in the control's lines (plan_lines_changed).
+- [x] CHK009 Is the arrangement-same rule defined, including the probe-track exception? [Clarity, Spec §FR-006] -- FR-006: same section names and spans and the same track names, apart from the swing probe track.
 
 ## Success criteria and edges
 
-- [ ] CHK010 Can SC-002 ("every status occurs at least once on the fixture plan") be met for added and removed tracks? [Measurability, Spec §SC-002]
-- [ ] CHK011 Are refusals (out of range, equal values, unknown param) specified with codes? [Completeness, Spec §US3, contracts]
-- [ ] CHK012 Are the splits named, with the GUI part in the studio window slot? [Dependency, Spec §Assumptions]
+- [x] CHK010 Can SC-002 ("every status occurs at least once on the fixture plan") be met for added and removed tracks? [Measurability, Spec §SC-002] -- Fixed: SC-002 now excludes added and removed, which a planted compile covers.
+- [x] CHK011 Are refusals (out of range, equal values, unknown param) specified with codes? [Completeness, Spec §US3, contracts] -- US3 and the contract give studio.usage.value, studio.usage.same_value and studio.usage.param.
+- [x] CHK012 Are the splits named, with the GUI part in the studio window slot? [Dependency, Spec §Assumptions] -- Assumptions name MG-3331b (attribution) and MG-3331c (studio window slot).
