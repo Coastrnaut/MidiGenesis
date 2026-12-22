@@ -1073,6 +1073,9 @@ add_test(NAME core.r6_studio_core_host COMMAND mg_core_tests r6_studio_core_chec
 add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/README.md")
 set_tests_properties(core.r6_studio_envelope core.r6_studio_exit_codes core.r6_studio_dry_run core.r6_studio_core_host
                      core.r6_exit_table_unified PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK")
+# MG-2215: the standard-input request read stops at 1 MiB + 1 byte and at the 30-second limit (one case waits 30 s).
+add_test(NAME core.r6_studio_request_read COMMAND mg_core_tests r6_studio_core_check request_read "${_mg_r6_song}" "${_mg_r6_work}/request_read")
+set_tests_properties(core.r6_studio_request_read PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK request_read" TIMEOUT 300)
 # MG-2137: a renamed field in a lab output fails the contract of the analysis that reads it (in process, Qt-free).
 mg_test_program(mg_core_tests lab_output_contract_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/lab/check/lab_output_contract_check.cpp)
 target_link_libraries(lab_output_contract_check PRIVATE mg_studio_cli mg_core)

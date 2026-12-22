@@ -1694,6 +1694,18 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     set_tests_properties(backlog.r8_362.ac01 PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-2215 (RS-014 residual) backlog.cap_0574.ac01_bound_stdin_request_read: `command --request -` and `studio --request -`
+# stop at the 1 MiB request limit on a stalled standard input (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg2215_bound_stdin cli/studio/core/test_mg2215_bound_stdin.cpp)
+    target_link_libraries(mg2215_bound_stdin PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_compile_definitions(mg2215_bound_stdin PRIVATE MG_R6_SONGS_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
+    set_target_properties(mg2215_bound_stdin PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg2215_bound_stdin)
+    add_test(NAME backlog.cap_0574.ac01_bound_stdin_request_read COMMAND mg_qt_tests mg2215_bound_stdin)
+    set_tests_properties(backlog.cap_0574.ac01_bound_stdin_request_read PROPERTIES TIMEOUT 120
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-3832 (extends MG-670) backlog.r8_362.ac02 to ac08: the separate answers, the trace, the labels, the seed scope, the
 # lineage, the seed distribution and a planted other build. ac06 needs real archives, the others run the command core.
 mg_test_program(mg_core_tests reproduce_identities_check core_standalone/reproduce_identities_check.cpp)
