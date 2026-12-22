@@ -736,6 +736,7 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     }
     if (c.mood && *c.mood == "calm" && c.tempo && *c.tempo > 150) c.conflicts.push_back("calm mood requested with a fast tempo");
     if (c.tempo && (*c.tempo < 40 || *c.tempo > 200)) c.conflicts.push_back("tempo outside 40-200 BPM");
+    if (grammar == PromptKeyGrammar::Current) c.instrumentRequests = instrumentRequestsInPrompt(prompt);  // MG-3321
     return c;
 }
 
@@ -791,6 +792,8 @@ std::string promptReading(const ConstraintSet& c) {
     o << ";m=" << (c.meter ? std::to_string(c.meter->first) + "/" + std::to_string(c.meter->second) : std::string("-"));
     o << ";i=";
     for (auto r : c.instruments) o << static_cast<int>(r) << ",";
+    o << ";ir=";  // MG-3321: an instrument name is read, so the MG-2207 notice does not list it
+    for (const auto& r : c.instrumentRequests) o << r.instrument << "@" << static_cast<int>(r.role) << "/" << r.takenBy << ",";
     o << ";mood=" << c.mood.value_or("-") << ";cr=" << c.creativity << ";cx=" << c.complexity << ";c=";
     for (const auto& x : c.conflicts) o << x << "|";
     return o.str();
@@ -887,6 +890,15 @@ Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed)
         p.sections.push_back({form[i].label, form[i].type, std::max(1, bars), form[i].energy, ""});
     }
     p.tracks = partsForInstruments(preset, c.instruments);
+    for (const auto& r : c.instrumentRequests) {  // MG-3321: a catalogued instrument name gives its part that instrument
+        if (r.instrument.empty() || !r.takenBy.empty()) continue;
+        auto t = std::find_if(p.tracks.begin(), p.tracks.end(), [&](const TrackPlan& x) { return x.role == r.role; });
+        if (t == p.tracks.end()) {
+            p.tracks.push_back({r.role, defaultStrategyFor(r.role), "", "added from prompt"});
+            t = p.tracks.end() - 1;
+        }
+        t->instrument = r.instrument;
+    }
     p.themes = {"main theme: seed-derived 6-note motif recurring in high-energy sections (seed " + std::to_string(seed) + ")"};
     if (c.creativity > 0.7) p.themes.push_back("adventurous variation: wider transformations");
     p.provenance = "algorithmic";

@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/instrument_requests.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/preset_alias.h"
 #include "midigenesis/generators/song.h"
@@ -190,6 +191,9 @@ struct ConstraintSet {
     gen::PresetResolution presetResolution;  // MG-634: how the prompt's genre words resolved (genre unset on fallback)
     KeyResolution keyResolution;             // MG-064 fix: whether the prompt stated the key (never a silent default)
     TempoResolution tempoResolution;         // MG-064 tempo fix: whether the prompt stated the tempo (never silent)
+    // MG-3321: instrument names (instrument_requests.h), Current grammar only (Round1 reads none). The planner gives each
+    // untaken catalogued request's part that instrument; the report says whether the song plays it.
+    std::vector<InstrumentRequest> instrumentRequests;
 };
 ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar = PromptKeyGrammar::Current,
                             PromptTempoGrammar tempoGrammar = PromptTempoGrammar::Current);
