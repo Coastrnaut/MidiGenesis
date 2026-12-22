@@ -26,10 +26,9 @@ approvals.
   every occurrence; the remaining notes are split into runs at each left-out note, so no interval spans a gap.
 - Q: Can `--markov-compare` be combined with `--all`? → A: Yes; the block is added in both cases and nothing else
   changes.
-- Q: Where is the test? → A: `backlog.r8_015.ac01`, a core test tests/core_standalone/mg2288_markov_compare_check.cpp
-  for the comparison function (planted motifs), plus a CLI run of `analyze --markov-compare` on a planted MGL fixture
-  checked by PASS_REGULAR_EXPRESSION on `closer_to` in the same id's second command is not possible, so the CLI run is
-  `cli.analyze_markov_compare` and is a targeted test, not the AC id.
+- Q: Where is the test? → A: `backlog.r8_015.ac01` is a core test (tests/core_standalone/mg2288_markov_compare_check.cpp)
+  of the comparison on planted motifs; a CLI test `cli.analyze_markov_compare` runs `analyze --markov-compare` on a planted
+  MGL fixture and checks the block's presence and `closer_to`; it is targeted, not the AC id.
 
 ## Background
 
