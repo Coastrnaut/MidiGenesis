@@ -19,6 +19,14 @@ set_tests_properties(backlog.r8_306.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2
 add_test(NAME backlog.r8_306.ac02 COMMAND mg_core_tests mg2579_run_record_check returned)
 set_tests_properties(backlog.r8_306.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2579_run_record_check returned: OK" TIMEOUT 300)
 
+# MG-2922 (new capability under MG-1141) backlog.mg2922.ac01: the recovery view lists skipped optional roles even when complete,
+# one damaged part, the later roles never attempted and the roles to run again. Synthetic outcomes only (not evidence).
+mg_test_program(mg_core_tests mg2922_role_recovery_check core_standalone/mg2922_role_recovery_check.cpp)
+target_link_libraries(mg2922_role_recovery_check PRIVATE mg_core)
+mg_apply_flags(mg2922_role_recovery_check)
+add_test(NAME backlog.mg2922.ac01 COMMAND mg_core_tests mg2922_role_recovery_check)
+set_tests_properties(backlog.mg2922.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2922_role_recovery_check: OK" TIMEOUT 300)
+
 # MG-2421 (extends MG-288) backlog.r8_148.ac01: the declarations behind the MG-288 intentional exceptions survive a song.mid
 # round trip with song marks, so the exception verdicts are unchanged; dropping them is caught.
 mg_test_program(mg_core_tests mg2421_declared_exception_roundtrip_check core_standalone/mg2421_declared_exception_roundtrip_check.cpp)
