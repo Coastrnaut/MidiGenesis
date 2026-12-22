@@ -52,6 +52,9 @@
 - [x] CHK026 Is it stated what the record of a limit error holds and what the person is told? [Completeness, Spec §FR-019] — FR-019 and the data model: replies, tokens, text; lower effort, no rerun offer
 - [x] CHK027 Is it stated what counts as a reply when Claude Code writes a message of its own? [Clarity, Spec §FR-019] — FR-019: no reply, no turn, no file; its words only as the reason. The edge case on `<synthetic>` says the same
 - [x] CHK028 Is the warning bounded so that a plan with it and one without it can be compared? [Measurability, Spec §FR-027] — FR-027 names what stays the same: requests, run.json, plan hash, defaults; Story 4, scenario 7 compares them
+- [x] CHK029 Is it stated which gaps in the BAR numbers hold a song and which do not? [Clarity, Spec §FR-022] — FR-022: only at a seam, not in copied patterns, not elsewhere; lost last bars needed one more sentence
+- [x] CHK030 Is it stated what a person sees and gives before a join counts as accepted, and what stays unchanged? [Completeness, Spec §FR-023] — FR-023: every seam, name and sha256; the record does not change; Story 5, scenario 6 has the wrong sha256
+- [x] CHK031 Is every place named that must say that a song came in several replies? [Completeness, Spec §FR-024] — FR-024: attempt, bench part, envelope, header, index note
 - [x] CHK032 Is it stated for every kind of seam whether the person is warned, and what happens when the line number is not certain? [Coverage, Spec §FR-021] — FR-021: inside a line and at a line end warn, a repeat does not and why; without a certain number the line is quoted
 
 ## Notes

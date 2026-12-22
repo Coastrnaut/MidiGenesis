@@ -25,6 +25,9 @@ Attempt record of a continued answer (every other record has no `continuation` f
 | `continuation.max_tokens` | the arm's limit |
 | `continuation.replies[]` | `stop_reason` and `output_tokens` (null when not given), `text` (held text), `cut_off` (a synthetic message followed) |
 | `continuation.replies[].text_sha256` | the sha256 of `reply-N.txt`, the text of reply N; null without text |
+| `continued` | true, a plain mark; also in `bench.continued` |
+| `continuation.pieces` | how many replies hold text |
+| `joined.seams[].line` | the line of the seam in `joined.txt`, from 1 |
 | `continuation.rule` | `not_allowed`, `one_text`, `last_alone`, `joined`, `undecided`, `last_reply_cut_off` or `failed` |
 | `continuation.set_aside` | the numbers of the replies whose text is not used; only with `last_alone` |
 | `continuation.kept` | the number of the reply whose text is in `reply.txt`, 1 for the first; null without text |
@@ -46,6 +49,11 @@ Song record of a joined or continued cell (other songs have none of these fields
 | header `from_cell.joined_reply` | true |
 | result event `reply_sha256` | the sha256 of the text that the runner chose |
 | result event `joined_reply`, `last_reply_sha256` | true; the sha256 of the raw last reply |
+
+| header `from_cell.text.pieces`, `.num_turns`, `.accepted_by` | texts, turns, and the person who accepted the join, when one did |
+
+`acceptance.json` beside the attempt (`mg.factory.join_acceptance/1`): `cell`, `author`, `accepted_at`, `joined_sha256`, `seams[]`.
+Run envelope: the outcome of a delivered continued cell has the reason `continued`. Index note: "from several replies".
 
 Arm (`mg.factory.arm/1`): `allow_continuation`, only `true`, only route `cli`.
 

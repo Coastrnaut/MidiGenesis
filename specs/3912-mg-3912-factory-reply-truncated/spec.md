@@ -47,6 +47,10 @@ Autonomous run: each answer is the recommended, conservative and reversible defa
   (FR-014). It is joined only when that needs no guess (FR-013); else the cell is held, also with the setting.
 - Q: Is a line that was cut in two joined? → A: Not for a continued reply. Whether the next reply goes on in the same line or
   begins a new one cannot be read from the bytes, so it would be a guess.
+- Q: Can such a song still be used? → A: Yes, when a person reads the seam and accepts it. The acceptance is a file of its own; the
+  record of the attempt stays as the runner wrote it, and the run's counts keep the cell as held.
+- Q: How is a repeated or lost bar found without a guess? → A: By the BAR lines. The numbers of a pattern must go up. A gap counts
+  only at a seam, and not in a pattern that is copied from another one, because that one may leave bars out.
 - Q: What does `allow_continuation: false` mean? → A: It is refused. Leaving the setting out is the one way to say no, so the
   same plan never has two hashes.
 - Q: Does the setting work for the other routes? → A: No. Only Claude Code continues by itself; other routes refuse it.
@@ -125,8 +129,8 @@ complete second reply. It notes in a file when it starts the second reply.
    run is not ended, the cell is replied, and its record holds the number of turns and that continuation was allowed.
 3. **Given** the setting and a song split at a line end, **When** it is recorded, **Then** the cell is replied and
    `joined.txt` holds the whole song.
-4. **Given** the setting and a song split inside a line, **When** it is recorded, **Then** the cell is held with
-   `factory.seam_unresolved`.
+4. **Given** the setting and a song split inside a line, with a bar repeated or lost at the seam, **When** it is recorded, **Then**
+   the cell is held with `factory.seam_unresolved`.
 5. **Given** the setting and a second reply that starts the song again, **When** it is a whole song, **Then** it is the song and
    the first text is set aside; **When** it is not whole, **Then** the cell is held.
 6. **Given** the setting and a last reply that is cut off too, **When** it is recorded, **Then** the cell is held with
@@ -153,7 +157,9 @@ complete second reply. It notes in a file when it starts the second reply.
    is kept and not built, and the next action names a lower effort and no rerun.
 5. **Given** a reply text that cannot be stored, **When** the cell is recorded, **Then** it is held with
    `factory.reply_unsaved`, never replied.
-6. **Given** a song that was joined at a line end, **When** it is imported, posted or opened in the studio, **Then** a warning says
+6. **Given** a join that was held, **When** a person accepts it with their name and the sha256 of the shown text, **Then** the
+   import, the post and the studio use that text; with another sha256 nothing is written.
+7. **Given** a song that was joined at a line end, **When** it is imported, posted or opened in the studio, **Then** a warning says
    "joined at a line end after line N of joined.txt, not yet accepted by a person"; a song in one reply gives no warning.
 
 ### Edge Cases
@@ -213,7 +219,16 @@ complete second reply. It notes in a file when it starts the second reply.
 - **FR-013**: With the setting the process MUST NOT be ended for a continuation. The cell is replied only when the last reply
   is complete (FR-001) and the song needs no guess: one reply holds text; or the last reply starts the song again from its
   header and is a whole song (FR-014); or the next text repeats the end of the one before; or the text before ends with a line
-  end and the next one begins with a chart statement. Any other case MUST be held with `factory.seam_unresolved`.
+  end and the next one begins with a chart line. Any other case MUST be held with `factory.seam_unresolved`. For a split inside
+  a line the message MUST show that line, joined exactly, with the seam marked.
+- **FR-022**: After a join the BAR numbers of each pattern MUST go up. A bar that is missing at a seam MUST hold the cell, unless the
+  pattern is copied from another one. The last bars of a pattern count as missing at a seam when its last BAR number is below its
+  BARS number. A pattern need not start at bar 1. The check MUST NOT look for gaps elsewhere.
+- **FR-023**: A person MUST be able to accept a join that was held, or an older one that was joined inside a line. The text is all replies
+  put together exactly. The person sees every seam first and gives their name and the sha256 of that text. The acceptance MUST be
+  stored apart from the attempt's record, which MUST NOT change, and only once. Later steps then use the accepted text.
+- **FR-024**: Records MUST name the line of each seam, the number of texts and the number of turns; the attempt, its bench part, the
+  outcome in the run envelope, the song's header and the index note MUST say that the song came in several replies.
 - **FR-014**: A last reply that begins with the song header MUST NOT be added to earlier text. When it ends with the end line of
   the song it MUST be used alone and the record MUST name the earlier replies as set aside; else the cell MUST be held.
 - **FR-015**: The record of every continued answer MUST name the rule that was used, and the text of every reply MUST be kept in
@@ -240,7 +255,8 @@ complete second reply. It notes in a file when it starts the second reply.
   differs from the pinned model MUST give `cli.model_swap` as before.
 - **FR-026**: `factory post` MUST refuse the reply text of an attempt of class `limit_reached`, `truncated` or `continued` with
   `factory.reply_incomplete`.
-- **FR-027**: `factory plan`, `factory ask` and every dry run (also of an interleave) MUST warn on the error output when the arm is a
+- **FR-027**: `factory plan`, `factory ask`, every dry run (also of an interleave) and the studio's two plan views MUST warn, in the same
+  words, when the arm is a
   Claude Code arm with effort `max` and without the setting: what will happen at the first cut, and which line to add. The warning
   MUST NOT refuse the plan or change a default, a request, `run.json` or the plan hash.
 - **FR-020**: When `reply.txt` or `joined.txt` cannot be written, the cell MUST be `held` with `factory.reply_unsaved` and

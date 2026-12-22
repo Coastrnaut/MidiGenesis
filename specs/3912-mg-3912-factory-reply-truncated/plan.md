@@ -14,6 +14,11 @@ Extension: a small reader takes the continuation facts from the raw stream (`fac
 record use them. The Claude Code runner gets an option, set only by the factory route, that ends the child at the synthetic
 message. The arm gets `allow_continuation`.
 
+The whole song: `songText` in `factory_cells.cpp` is the one reader of an attempt's text for the import, the post and the studio. The
+BAR rule and the exact join are in `factory_join.cpp`. A person's acceptance is a file of its own beside the record
+(`acceptance.json`), written by `factory accept-join`. The warning for effort `max` is one function in `factory_spec.cpp`, shown by the
+command line and by the studio.
+
 ## Technical Context
 
 **Language/Version**: C++20

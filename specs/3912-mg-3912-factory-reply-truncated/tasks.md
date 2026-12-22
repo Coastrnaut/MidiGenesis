@@ -45,14 +45,24 @@
 - [ ] T024 [US5] `<synthetic>` is no model in src/ai/provider/claude_cli_stream.cpp; the class `limit_reached`; `factory post` refuses unfinished texts; planted faults in tests/qt/test_claude_cli_stream.cpp (FR-019, FR-025, FR-026)
 - [ ] T025 [US5] Claude Code's own error message is no reply and no turn, its words are the reason in src/ai/factory/factory_join.cpp and factory_run.cpp; tests in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp (FR-019)
 - [ ] T026 [US4] The warning for effort `max` without the setting in src/ai/factory/factory_spec.cpp and src/cli/factory_batch_cli.cpp; tests of the words, of the unchanged `run.json`, request and plan hash in the same two test files; docs/cli/README.md (FR-027)
+- [ ] T027 [US4] The same words in the studio's plan views: src/gui/factory_run_page.cpp and src/gui/factory_ask_view.cpp; test in tests/gui/test_factory_panel.cpp (FR-027)
 - [ ] T028 [US5] The warning for a join at a line end in src/ai/factory/factory_cells.cpp, and for a post of the imported text in src/orchestration/factory_post.cpp; tests of a line-end join, a join inside a line and a one-reply song in tests/core_standalone/factory_run_check.cpp and tests/cli/factory_from_cell.cmake (FR-021)
 - [ ] T017 [US5] Tests: import and post of a planted two-part song, three refusals, unchanged plain import in tests/cli/factory_from_cell.cmake; limit error with its own code and failed save in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; run them once against a planted build that reads reply.txt (SC-006)
 - [ ] T018 [US5] docs/cli/README.md: what an import and a post read, and the new codes (FR-006)
 
+## Phase 7: The BAR rule and a person's acceptance
+
+- [ ] T019 [US4] The BAR rule, exact joins, seam lines and the message with the marked seam in src/ai/factory/factory_join.cpp (FR-013, FR-022)
+- [ ] T020 [US5] `offerJoin`, `acceptJoin` and `withAcceptedJoin` in src/ai/factory/factory_cells.cpp; `factory accept-join` in src/cli/factory_batch_cli.cpp; used by the import, the post, the provenance record and src/gui/factory_ask_view.cpp (FR-023)
+- [ ] T021 [US5] The marks in src/ai/factory/factory_run.cpp, src/orchestration/factory_from_cell.cpp, factory_post.cpp and factory_songs.cpp (FR-024)
+- [ ] T022 Tests with synthetic charts in tests/core_standalone/factory_run_check.cpp and the acceptance in tests/cli/factory_from_cell.cmake; run once against a planted build without the BAR rule
+- [ ] T023 docs/cli/README.md: the BAR rule and `factory accept-join` (FR-006)
+
 ## Dependencies
 
-T002 → T003 → T004 → T005; T001 before T004; T006 any time. T007 → T008 → T009 → T010 → T012; T011 before T012; T013 any time. T014 → T015 → T017; T016 → T017; T018 any time.
+T002 → T003 → T004 → T005; T001 before T004; T006 any time. T007 → T008 → T009 → T010 → T012; T011 before T012; T013 any time. T014 → T015 → T017; T016 → T017; T018 any time. T019 → T020 → T021 → T022; T023 any time.
 
 ## Implementation strategy
 
-Two steps: the cut-off reply (T001 to T006), then the continued reply (T007 to T013).
+Four steps: the cut-off reply (T001 to T006), the continued reply (T007 to T013), the whole song in later steps (T014 to T018, T024 to
+T026), then the BAR rule, a person's acceptance and the studio's warning (T019 to T023, T027).
