@@ -41,7 +41,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T011 Register backlog.r8_433.ac01..ac04 in tests/core/CMakeLists.txt; reconfigure; regenerate tests/resources/generated/reference/interfaces/interface-index.json for the new schema literal
+- [x] T011 Register backlog.r8_433.ac01..ac04 in tests/core/CMakeLists.txt; reconfigure; regenerate tests/resources/generated/reference/interfaces/interface-index.json for the new schema literal
 - [x] T012 Build mg_core_tests, run backlog.r8_433., core/cli.r6_critique_counterfactual and governance.(interface_index|r6_test_honesty); plant the MG-748 revert (checks report returns an error) and record that all four ac tests fail
 
 ## Dependencies
