@@ -8,6 +8,16 @@
 
 **Input**: Ledger MG-3359 ("wrong-target asks near MG-1060": asks the full review kept that no batch row carried; predecessor MG-1060). AC-1: a verse from one candidate and a chorus from another are accepted together [pending_amend CX012-0142]. The capability belongs to selective acceptance (MG-508), where a person takes part of one candidate; MG-1060's exact-restore rule applies to undoing it.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Are parts named by section or by bars? → A: By bars (and tracks, chords, sections flags), exactly as MG-508's selection; the person's chosen section is turned into its bars by the caller. No section-name lookup is added (FR-001).
+- Q: When do two parts overlap? → A: When their bar ranges share a bar and their track sets share a track (an empty track set means every track), or when both take chords (or both take sections) in a shared bar; refused with cand.combined.overlap naming the parts, bars and tracks (FR-002).
+- Q: Must every part come from a candidate of the same target head? → A: Each part is previewed against the same target head; the combined result folds the parts over that head in the given order, and a conflict between the folded parts is a problem that blocks acceptance (FR-002, FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Take the verse of A and the chorus of B in one step (Priority: P1)
@@ -66,4 +76,4 @@ version and one decision; neither candidate changes.
 ## Assumptions
 
 - The studio window's controls for choosing two parts are a separate split (MG-3359-gui); this feature is the Qt-free acceptance and its test.
-- Sections are named in the target's song; a part given by section name is resolved to that section's bars in the target.
+- Parts are given by bars; the verse and chorus of the test are the bars of those sections in the target.
