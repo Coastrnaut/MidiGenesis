@@ -35,8 +35,8 @@ default route is byte-identical.
 ## Design
 
 1. `HumanizeOptions` (include/midigenesis/generators/generators.h:212) gains
-   `std::vector<std::pair<Tick, Tick>> sectionSpans;  // MG-2116: empty = four-bar phrase arc (today)`, each span
-   [start tick, end tick) of one section, sorted.
+   `struct ArcSpan { Tick start = 0, firstBarEnd = 0, end = 0; };` and `std::vector<ArcSpan> sectionSpans;  // MG-2116:
+   empty = four-bar phrase arc (today)`, one span [start, end) per section, sorted, with the tick where its first bar ends.
 2. `humanize`: compute `x` as today; when `sectionSpans` is non-empty and the note's original start lies in a span
    [s, e) with first-bar end f, use `x = (start - s) / (e - s)` and `xf = (f - s) / (e - s)`; the arc shape is `sin(pi*x)` for
    `x <= 0.5` and `max(sin(pi*x), sin(pi*min(xf, 0.5)))` above 0.5. Notes outside every span keep the phrase arc. No new random
