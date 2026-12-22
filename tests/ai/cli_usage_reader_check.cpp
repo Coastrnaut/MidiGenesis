@@ -202,6 +202,39 @@ void sharedCases() {
     EXPECT(held && !held->reading && held->failedAt == 2000);
     auto free = parseSharedUsage(ft, key, 2061);
     EXPECT(free && free->failedAt == 0);
+    // MG-3929 FR-016: a file of the first schema (with its limit_reached) is ignored, so it never ends a run.
+    std::string old1 = text;
+    old1.replace(old1.find("mg.cli_usage_shared/2"), 21, "mg.cli_usage_shared/1");
+    EXPECT(!parseSharedUsage(old1, key, 1100));
+    // FR-014: extra usage is kept for 24 h from its time, and a newer reading never clears it.
+    SharedUsage x;
+    x.extraUsageAt = 5000;
+    auto xs = mergeSharedReading(parseSharedUsage(sharedUsageText(x, key), key, 5100), reading(10, 5100), "allowed");
+    EXPECT(xs.extraUsageAt == 5000 && xs.reading && xs.reading->weeklyPercent == 10);
+    auto xh = parseSharedUsage(sharedUsageText(xs, key), key, 5000 + kUsageExtraUsageHoldSeconds);
+    EXPECT(xh && xh->extraUsageAt == 5000);
+    auto xf = parseSharedUsage(sharedUsageText(xs, key), key, 5001 + kUsageExtraUsageHoldSeconds);
+    EXPECT(xf && xf->extraUsageAt == 0);
+    // The failed-read number is kept past the 60 s hold (time does not decide it), with its value at the last good read.
+    SharedUsage c;
+    c.failedAt = 2000;
+    c.failedReads = 3;
+    c.failedReadsAtSuccess = 1;
+    auto cs = parseSharedUsage(sharedUsageText(c, key), key, 9000);
+    EXPECT(cs && cs->failedAt == 0 && cs->failedReads == 3 && cs->failedReadsAtSuccess == 1);
+    auto cm = mergeSharedReading(cs, reading(5, 9000), "allowed");
+    EXPECT(cm.failedReads == 3 && cm.failedReadsAtSuccess == 1);  // a reply's figure leaves the count to the reads
+    // Research point 4: a /2 file without the number (as an earlier build of this drop wrote it) counts no failure.
+    std::string noCount = sharedUsageText(c, key);
+    noCount.replace(noCount.find("\"failed_reads\""), 14, "\"unused_field\"");
+    auto nc = parseSharedUsage(noCount, key, 9000);
+    EXPECT(nc && nc->failedReads == 0 && nc->failedReadsAtSuccess == 0);
+    // A rejection is written and read back.
+    SharedUsage w;
+    w.reading = reading(80, 1000);
+    w.reading->weeklyRejected = true;
+    auto wr = parseSharedUsage(sharedUsageText(w, key), key, 1100);
+    EXPECT(wr && wr->reading && wr->reading->weeklyRejected && !wr->reading->fiveHourRejected);
 }
 
 // MG-3929 AC-6: the newest figure by source time counts, also when lower (a manual reset keeps the reset time); an
@@ -226,25 +259,64 @@ void streamCases() {
     const std::string ev = R"({"type":"rate_limit_event","rate_limit_info":{"status":"allowed","resetsAt":1798146000,"rateLimitType":"seven_day","unifiedWindows":{"seven_day":{"utilization":0.47,"resetsAt":1798146000,"status":"allowed"}}},"written_at":"2026-12-22T16:51:06.150Z"})";
     const std::string stream = "{\"type\":\"system\"}\n" + ev + "\n{\"type\":\"result\"}\n";
     auto r = readingFromStream(stream);
-    EXPECT(r && r->first.weeklyPercent > 46.99 && r->first.weeklyPercent < 47.01 && !r->first.fiveHourReported &&
-           r->first.source == std::string(kUsageStreamSource) && !r->first.limitReached && r->second == "allowed");
-    EXPECT(r && r->first.readAt == 1797958266);  // 2026-12-22T16:51:06Z
+    EXPECT(r && r->reading && r->reading->weeklyPercent > 46.99 && r->reading->weeklyPercent < 47.01 &&
+           !r->reading->fiveHourReported && r->reading->source == std::string(kUsageStreamSource) &&
+           !r->reading->weeklyRejected && !r->reading->fiveHourRejected && !r->usingOverage && r->status == "allowed");
+    EXPECT(r && r->reading && r->reading->readAt == 1797958266);  // 2026-12-22T16:51:06Z
     // The last valid event counts.
     std::string two = ev + "\n" + ev;
     two.replace(two.rfind("0.47"), 4, "0.52");
     auto r2 = readingFromStream(two);
-    EXPECT(r2 && r2->first.weeklyPercent > 51.99 && r2->first.weeklyPercent < 52.01);
-    // Not allowed counts as the stop.
-    std::string limited = ev;
-    limited.replace(limited.find("\"status\":\"allowed\"}"), 19, "\"status\":\"rejected\"}");
-    auto r3 = readingFromStream(limited);
-    EXPECT(r3 && r3->first.limitReached);
-    // Missing, malformed, or without a weekly window: nothing.
+    EXPECT(r2 && r2->reading && r2->reading->weeklyPercent > 51.99 && r2->reading->weeklyPercent < 52.01);
+    // MG-3929 FR-009 (Agent SDK SDKRateLimitEvent statuses). Planted fault: `status != "allowed"` as the stop.
+    const auto with = [&](const std::string& window, const std::string& event, const std::string& type, const char* util) {
+        std::string e = ev;
+        e.replace(e.find("\"status\":\"allowed\",\"resetsAt\""), 18, "\"status\":\"" + event + "\"");
+        e.replace(e.find("\"rateLimitType\":\"seven_day\""), 27, "\"rateLimitType\":\"" + type + "\"");
+        e.replace(e.find("\"status\":\"allowed\"}"), 19, "\"status\":\"" + window + "\"}");
+        e.replace(e.find("0.47"), 4, util);
+        return readingFromStream(e);
+    };
+    auto warn = with("allowed_warning", "allowed_warning", "seven_day", "0.80");  // warning at 80%: by the percentage
+    EXPECT(warn && warn->reading && !warn->reading->weeklyRejected && !warn->reading->fiveHourRejected &&
+           warn->reading->weeklyPercent > 79.99 && warn->reading->weeklyPercent < 80.01 && !warn->unknownStatus);
+    auto week = with("rejected", "rejected", "seven_day", "0.80");  // weekly rejected at 80%: the weekly stop
+    EXPECT(week && week->reading && week->reading->weeklyRejected && !week->reading->fiveHourRejected);
+    auto wonly = with("allowed", "rejected", "seven_day", "0.80");  // the event's seven_day type counts too
+    EXPECT(wonly && wonly->reading && wonly->reading->weeklyRejected);
+    auto five = with("allowed", "rejected", "five_hour", "0.30");  // five-hour rejected: the pause, never the weekly stop
+    EXPECT(five && five->reading && five->reading->fiveHourRejected && !five->reading->weeklyRejected &&
+           five->reading->resetsAt == 1798146000);
+    auto notype = with("allowed", "rejected", "", "0.30");  // rejected with no readable type: no reading
+    EXPECT(notype && !notype->reading && notype->unknownStatus);
+    // MG-4047: the last rejection with its type and reset, also when no reading comes of it.
+    EXPECT(notype->rejected && notype->rejectedType.empty() && notype->rejectedResetsAt == 1798146000);
+    auto opus = with("allowed", "rejected", "seven_day_opus", "0.30");
+    EXPECT(opus && opus->rejected && opus->rejectedType == "seven_day_opus" && opus->reading && !opus->reading->weeklyRejected &&
+           !opus->unknownStatus);  // one model family: by the percentage here, MG-4047 stops that model's run
+    EXPECT(five->rejected && five->rejectedType == "five_hour");
+    EXPECT(warn && !warn->rejected);
+    auto odd = with("maybe", "allowed", "seven_day", "0.30");  // an unknown status: no reading, never shared
+    EXPECT(odd && !odd->reading && odd->unknownStatus);
+    auto over = with("allowed", "allowed", "seven_day", "1.02");  // above 1 counts as 100%
+    EXPECT(over && over->reading && over->reading->weeklyPercent == 100.0);
+    auto neg = with("allowed", "allowed", "seven_day", "-0.1");  // negative: malformed
+    EXPECT(neg && !neg->reading && !neg->unknownStatus);
+    // FR-014: isUsingOverage in any event, also one without a weekly window, and never cleared by a later event.
+    const std::string overage = R"({"type":"rate_limit_event","rate_limit_info":{"status":"allowed","isUsingOverage":true},"written_at":"2026-12-22T16:51:07Z"})";
+    auto x = readingFromStream(overage + "\n" + ev + "\n");
+    EXPECT(x && x->usingOverage && x->reading && x->reading->usingOverage && x->eventAt == 1797958266);
+    auto x2 = readingFromStream(overage + "\n");
+    EXPECT(x2 && x2->usingOverage && !x2->reading);
+    // Missing, malformed, or without a weekly window: no reading.
     EXPECT(!readingFromStream("{\"type\":\"result\"}\n"));
     EXPECT(!readingFromStream("{\"type\":\"rate_limit_event\",\"rate_limit_info\":\n"));
-    EXPECT(!readingFromStream(R"({"type":"rate_limit_event","rate_limit_info":{"status":"allowed","unifiedWindows":{"five_hour":{"utilization":0.2}}},"written_at":"2026-12-22T16:51:06Z"})"));
-    EXPECT(!readingFromStream(R"({"type":"rate_limit_event","rate_limit_info":{"unifiedWindows":{"seven_day":{"utilization":1.5}}},"written_at":"2026-12-22T16:51:06Z"})"));
-    EXPECT(!readingFromStream(R"({"type":"rate_limit_event","rate_limit_info":{"unifiedWindows":{"seven_day":{"utilization":0.2}}}})"));
+    auto nw = readingFromStream(R"({"type":"rate_limit_event","rate_limit_info":{"status":"allowed","unifiedWindows":{"five_hour":{"utilization":0.2}}},"written_at":"2026-12-22T16:51:06Z"})");
+    EXPECT(nw && !nw->reading && !nw->unknownStatus);
+    auto ns = readingFromStream(R"({"type":"rate_limit_event","rate_limit_info":{"unifiedWindows":{"seven_day":{"utilization":0.2}}},"written_at":"2026-12-22T16:51:06Z"})");
+    EXPECT(ns && !ns->reading && ns->unknownStatus);  // a missing status: no reading
+    auto nt = readingFromStream(R"({"type":"rate_limit_event","rate_limit_info":{"status":"allowed","unifiedWindows":{"seven_day":{"utilization":0.2}}}})");
+    EXPECT(nt && !nt->reading);  // no time stamp
 }
 }  // namespace
 

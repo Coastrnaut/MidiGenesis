@@ -7,6 +7,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QProcess>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -94,6 +95,11 @@ class TestClaudeCliUsageReader : public QObject {
         return f.open(QIODevice::ReadOnly) ? static_cast<int>(QString::fromUtf8(f.readAll()).split('\n', Qt::SkipEmptyParts).size()) : 0;
     }
     // n lanes on the real clock, one share folder and one start count; the read limit 1.5 s, the hold 1 s.
+    // MG-3929: the share folder's start log (lane, time, reason of every read started), shown when a count is off.
+    static QByteArray startLog(QTemporaryDir& share) {
+        QFile f(share.filePath("midigenesis-claude-usage-starts.jsonl"));
+        return "starts: " + (f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("(no start log)"));
+    }
     static std::vector<Lane> runLanes(QTemporaryDir& share, const char* exitCode, int hangFirst, int n) {
         std::vector<std::unique_ptr<Rig>> rigs;
         for (int i = 0; i < n; ++i) {
@@ -105,9 +111,12 @@ class TestClaudeCliUsageReader : public QObject {
             rigs.back()->route->setProgram(p);
             rigs.back()->route->setUsageShareFolder(share.path());
             rigs.back()->route->setClock([] { return static_cast<std::int64_t>(QDateTime::currentSecsSinceEpoch()); });
-            rigs.back()->route->setUsageReadTimeoutMs(1500);
+            // 6 s: the read after the hang includes starting the fake, which can take seconds under load (a 1.5 s
+            // limit made that read time out, so a third read started; agent-guard 12-22).
+            rigs.back()->route->setUsageReadTimeoutMs(6000);
             rigs.back()->route->setUsageFailureHoldSeconds(1);
         }
+        for (auto& r : rigs) r->route->beginUsageRun();  // every lane's start: before any read can fail
         std::vector<Lane> lanes(n);
         std::vector<std::thread> threads;
         for (int i = 0; i < n; ++i)
@@ -381,7 +390,7 @@ private slots:
     void manyLanesOneHangThenAnswer() {
         QTemporaryDir share;
         const auto lanes = runLanes(share, "0", 1, 60);
-        QCOMPARE(countLines(share.filePath("starts.txt")), 2);
+        QVERIFY2(countLines(share.filePath("starts.txt")) == 2, startLog(share).constData());
         for (const auto& l : lanes) {
             QVERIFY2(l.got.ok(), l.got.ok() ? "" : l.got.error().message.c_str());
             QCOMPARE(l.got.value().weeklyPercent, 50.0);
@@ -397,7 +406,7 @@ private slots:
     void manyLanesFourFailuresAllPause() {
         QTemporaryDir share;
         const auto lanes = runLanes(share, "3", 0, 60);
-        QCOMPARE(countLines(share.filePath("starts.txt")), 4);
+        QVERIFY2(countLines(share.filePath("starts.txt")) == 4, startLog(share).constData());
         for (const auto& l : lanes) {
             QVERIFY(!l.got.ok());
             QCOMPARE(QString::fromStdString(l.got.error().code), QString("cli.usage.reader_failed"));
@@ -463,13 +472,210 @@ private slots:
         QVERIFY(u.ok() && u.value().shared && u.value().weeklyPercent < 1.1 &&
                 u.value().source == std::string(kUsageStreamSource));
         QCOMPARE(r.starts().size(), 0);  // no usage read
-        auto stop = r.route->shareReplyReading(event("0.30", "2026-12-22T16:51:09Z", "rejected"));
-        QVERIFY(stop && stop->limitReached);
+        // MG-3929 FR-009: allowed_warning goes by the percentage; the weekly window rejected is the weekly stop.
+        auto warn = r.route->shareReplyReading(event("0.80", "2026-12-22T16:51:09Z", "allowed_warning"));
+        QVERIFY(warn && !warn->weeklyRejected && warn->weeklyPercent > 79.9);
+        QCOMPARE(QString::fromStdString(r.route->check(r.prepare(), *warn).code), QString("allow"));  // warning at 80% sends
+        auto stop = r.route->shareReplyReading(event("0.80", "2026-12-22T16:51:10Z", "rejected"));
+        QVERIFY(stop && stop->weeklyRejected);
+        QCOMPARE(QString::fromStdString(r.route->check(r.prepare(), *stop).code), QString("cli.usage.weekly_stop"));
         // Older than 300 s from its source time: a fresh read.
-        r.t = 1797958269 + 301;
+        r.t = 1797958270 + 301;
         auto fresh = r.route->readUsage();
         QVERIFY(fresh.ok() && !fresh.value().shared && fresh.value().weeklyPercent == 50.0);
         QCOMPARE(r.starts().size(), 1);
+    }
+
+    // MG-3929 FR-009/FR-014: an unknown status drops the shared reading (a normal read follows, the run does not end);
+    // extra usage (isUsingOverage) stops this lane and, through the shared file, a second lane of the login, and no
+    // later percentage clears it.
+    void replyStatusesAndExtraUsage() {
+        Rig r;
+        r.open("usage_ok.txt");
+        r.route->setUsageShareFolder(r.tmp.path());
+        r.t = 1797958266 + 10;
+        const auto event = [](const char* util, const char* at, const char* status, const char* extra = "") {
+            return std::string("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"") + status +
+                   "\",\"rateLimitType\":\"seven_day\"" + extra + ",\"unifiedWindows\":{\"seven_day\":{\"utilization\":" +
+                   util + ",\"status\":\"" + status + "\"}}},\"written_at\":\"" + at + "\"}\n";
+        };
+        QVERIFY(r.route->shareReplyReading(event("0.20", "2026-12-22T16:51:06Z", "allowed")));
+        QVERIFY(!r.route->shareReplyReading(event("0.20", "2026-12-22T16:51:07Z", "unknown_status")));  // no reading
+        auto u = r.route->readUsage();  // the shared reading was dropped: a normal read is taken
+        QVERIFY(u.ok() && !u.value().shared && u.value().weeklyPercent == 50.0);
+        QCOMPARE(r.starts().size(), 1);
+        // Five-hour rejected: the pause, never the weekly stop.
+        const std::string five = "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"rejected\","
+                                 "\"rateLimitType\":\"five_hour\",\"resetsAt\":1797970000},\"written_at\":\"2026-12-22T16:51:08Z\"}\n";
+        auto f = r.route->shareReplyReading(five);
+        QVERIFY(f && f->fiveHourRejected && !f->weeklyRejected);
+        QCOMPARE(QString::fromStdString(r.route->check(r.prepare(), *f).code), QString("cli.usage.five_hour_pause"));
+        // Extra usage in one event of the reply stops this lane.
+        auto x = r.route->shareReplyReading(event("0.30", "2026-12-22T16:51:09Z", "allowed", ",\"isUsingOverage\":true"));
+        QVERIFY(x && x->usingOverage);
+        QCOMPARE(QString::fromStdString(r.route->check(r.prepare(), *x).code), QString("cli.usage.extra_usage"));
+        // A second lane of the login reads it from the shared file, also after a newer, lower percentage.
+        QVERIFY(r.route->shareReplyReading(event("0.01", "2026-12-22T16:51:11Z", "allowed")));
+        Rig second;
+        second.open("usage_ok.txt");
+        second.route->setUsageShareFolder(r.tmp.path());
+        second.t = r.t + 5;
+        auto s2 = second.route->readUsage();
+        QVERIFY(s2.ok() && s2.value().usingOverage);
+        QCOMPARE(QString::fromStdString(second.route->check(second.prepare(), s2.value()).code), QString("cli.usage.extra_usage"));
+        QCOMPARE(second.starts().size(), 0);
+    }
+
+    // MG-3929 (lead, agent-guard's finding in diagB/run-1797970559535-3): a lane is charged one try for every failed
+    // read of the login since its start, also for failures it never looked at during their hold. Planted with the rig's
+    // own clock: three failures happened while this lane was not looking and their hold is over; the lane still has
+    // only one try left, so it starts exactly one read (4 in all), never a fifth.
+    void unseenFailuresStillCostTries() {
+        Rig r;
+        r.open("usage_ok.txt", "3");
+        r.route->setUsageShareFolder(r.tmp.path());
+        r.route->beginUsageRun();  // no file yet: the run starts at 0 failures
+        SharedUsage s;
+        s.failedReads = 3;
+        s.failedAt = r.t - 100;  // past the 60 s hold: no lane looked during it
+        s.failureReason = "planted";
+        {
+            QFile f(r.tmp.filePath(kUsageSharedFileName));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            const std::string t = sharedUsageText(s, usageLoginKey(std::string()));
+            f.write(t.data(), static_cast<qint64>(t.size()));
+        }
+        int tries = 0;
+        Result<UsageReading> got = Error{"x", "x"};
+        for (int t = 0; t < 4; ++t) {  // factory_host: the first try and three retries
+            got = r.route->readUsage();
+            ++tries;
+            if (got.ok() || got.error().code != "cli.usage.reader_failed") break;
+            if (t < 2) QCOMPARE(r.starts().size(), 0);  // the three unseen failures cost tries 1-3, no read
+        }
+        QVERIFY(!got.ok());
+        QCOMPARE(tries, 4);
+        QCOMPARE(r.starts().size(), 1);  // its one own read: the login's fourth, never a fifth
+        // The file now counts four failed reads of the login (the three planted and this lane's own).
+        QFile f(r.tmp.filePath(kUsageSharedFileName));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        auto after = parseSharedUsage(f.readAll().toStdString(), usageLoginKey(std::string()), r.t, 60);
+        QVERIFY(after && after->failedReads == 4 && after->failedReadsAtSuccess == 0);
+    }
+
+    // MG-3929 (lead, research point 2): after a good read the earlier failures no longer count for any lane.
+    void goodReadResetsTheFailureCount() {
+        Rig r;
+        r.open("usage_ok.txt");
+        r.route->setUsageShareFolder(r.tmp.path());
+        r.route->beginUsageRun();
+        SharedUsage s;
+        s.failedReads = 3;
+        s.failedReadsAtSuccess = 3;  // a good read came after the three failures (its reading has since expired)
+        {
+            QFile f(r.tmp.filePath(kUsageSharedFileName));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            const std::string t = sharedUsageText(s, usageLoginKey(std::string()));
+            f.write(t.data(), static_cast<qint64>(t.size()));
+        }
+        auto u = r.route->readUsage();  // no try is charged: it reads at once
+        QVERIFY(u.ok() && !u.value().shared && u.value().weeklyPercent == 50.0);
+        QCOMPARE(r.starts().size(), 1);
+    }
+    // MG-3929 (lead, research point 3): two failed reads within the same second get different numbers.
+    void twoFailuresInOneSecondAreCountedApart() {
+        Rig a;
+        a.open("usage_ok.txt", "3");
+        Rig b;
+        b.open("usage_ok.txt", "3");
+        b.t = a.t;  // the same second
+        for (Rig* r : {&a, &b}) {
+            r->route->setUsageShareFolder(a.tmp.path());
+            r->route->setUsageFailureHoldSeconds(-1);  // no hold, so the second lane may read in the same second
+        }
+        a.route->beginUsageRun();
+        QVERIFY(!a.route->readUsage().ok());
+        b.route->beginUsageRun();  // starts after the first failure
+        QVERIFY(!b.route->readUsage().ok());
+        QCOMPARE(a.starts().size() + b.starts().size(), 2);
+        QFile f(a.tmp.filePath(kUsageSharedFileName));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        auto s = parseSharedUsage(f.readAll().toStdString(), usageLoginKey(std::string()), a.t, 60);
+        QVERIFY(s && s->failedReads == 2 && s->failedAt == a.t);
+    }
+
+    // MG-3929 (lead, research): a second process holds the shared file open while a newer, higher reading is written.
+    // Today's code lost that write silently and the next lane used the older 10% for up to 300 s; now the write
+    // retries for 2 s and, when it still fails, the file is not trusted, so the next lane reads afresh (never the 10%).
+    void heldSharedFileNeverLeavesTheOlderReading() {
+        Rig r;
+        r.open("usage_ok.txt");
+        r.route->setUsageShareFolder(r.tmp.path());
+        r.t = 1797958266 + 10;
+        const QString path = r.tmp.filePath(kUsageSharedFileName);
+        {
+            SharedUsage s;
+            UsageReading u;
+            u.weeklyPercent = 10;
+            u.fiveHourReported = false;
+            u.readAt = r.t - 20;
+            u.source = kUsageReaderSource;
+            s.reading = u;
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            const std::string t = sharedUsageText(s, usageLoginKey(std::string()));
+            f.write(t.data(), static_cast<qint64>(t.size()));
+        }
+        QProcess holder;
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        env.insert("FAKE_CLAUDE_HOLD_MS", "4000");  // longer than the writer's 2 s of retries
+        holder.setProcessEnvironment(env);
+        holder.start(fakeProgram(), {fakeName(), "--hold-file", path});
+        QVERIFY(holder.waitForReadyRead(30000));
+        QVERIFY(holder.readAll().contains("held"));
+        const std::string ev = "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\","
+                               "\"rateLimitType\":\"seven_day\",\"unifiedWindows\":{\"seven_day\":{\"utilization\":0.80,"
+                               "\"status\":\"allowed\"}}},\"written_at\":\"2026-12-22T16:51:06Z\"}\n";
+        auto mine = r.route->shareReplyReading(ev);
+        QVERIFY(mine && mine->weeklyPercent > 79.9);  // this lane settles on its own reply
+        Rig second;
+        second.open("usage_ok.txt");
+        second.route->setUsageShareFolder(r.tmp.path());
+        second.t = r.t + 5;
+        auto u = second.route->readUsage();
+        QVERIFY2(u.ok() && u.value().weeklyPercent != 10.0, "a lost write must never leave the older 10% in use");
+        holder.waitForFinished(10000);
+        // A marker left behind (a crash) is honoured for 300 s only, so it never blocks the login for ever.
+        const QString marker = path + ".invalid";
+        {
+            QFile m(marker);
+            QVERIFY(m.open(QIODevice::WriteOnly));
+            m.write("x");
+        }
+        QFile old(marker);
+        QVERIFY(old.open(QIODevice::ReadWrite));
+        QVERIFY(old.setFileTime(QDateTime::currentDateTime().addSecs(-301), QFileDevice::FileModificationTime));
+        old.close();
+        {
+            SharedUsage s;
+            UsageReading u2;
+            u2.weeklyPercent = 33;
+            u2.fiveHourReported = false;
+            u2.readAt = second.t;
+            u2.source = kUsageReaderSource;
+            s.reading = u2;
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            const std::string t = sharedUsageText(s, usageLoginKey(std::string()));
+            f.write(t.data(), static_cast<qint64>(t.size()));
+        }
+        Rig third;
+        third.open("usage_ok.txt");
+        third.route->setUsageShareFolder(r.tmp.path());
+        third.t = second.t + 1;
+        auto v = third.route->readUsage();
+        QVERIFY(v.ok() && v.value().shared && v.value().weeklyPercent == 33.0);
+        QCOMPARE(third.starts().size(), 0);
     }
 
     // AC-5: an unknown reading is never 0%: a failure's log line carries no figure, and the result holds none.

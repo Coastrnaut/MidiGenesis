@@ -451,10 +451,11 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
     // around each send; a status other than allowed stops the run before its next send ----
     {
         const QByteArray base = read(QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/success.jsonl"));
-        const auto streamWith = [&](const char* util, const char* status) {
+        const auto streamWith = [&](const char* util, const char* status, const char* extra = "") {
             // 40 s ahead: newer than the run's first usage read (a real event is stamped at the reply), within the 60 s allowance
             const QString at = QDateTime::currentDateTimeUtc().addSecs(40).toString("yyyy-MM-dd'T'HH:mm:ss.zzz'Z'");
-            return QByteArray(R"({"type":"rate_limit_event","rate_limit_info":{"status":"allowed","resetsAt":1798146000,"unifiedWindows":{"seven_day":{"utilization":)") +
+            return QByteArray(R"({"type":"rate_limit_event","rate_limit_info":{"status":"allowed","resetsAt":1798146000)") + extra +
+                   QByteArray(R"(,"unifiedWindows":{"seven_day":{"utilization":)") +
                    util + R"(,"resetsAt":1798146000,"status":")" + status + R"("}}},"written_at":")" + at.toUtf8() + "\"}\n" + base;
         };
         const QString r = d + "/runShared";
@@ -496,6 +497,28 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
               "MG-3929 AC-7: a status other than allowed stops the run before its next send");
         if (o7.code == 0 || !QFile::exists(s + "/cells/001/attempt-1/record.json") || QFile::exists(s + "/cells/002/attempt-1/record.json"))
             std::printf("AC-7 run: code %d\n%s\n%s\n", o7.code, o7.out.toUtf8().constData(), o7.err.toUtf8().constData());
+
+        // MG-3929 FR-009 (Agent SDK SDKRateLimitEvent): allowed_warning at 80% still sends; the run goes by the percentage.
+        const QString w = d + "/runWarn";
+        QDir().mkpath(d + "/share8");
+        write(d + "/stream-warning.jsonl", streamWith("0.80", "allowed_warning"));
+        QStringList a8 = prepared(w, d + "/pool.json");
+        a8 << "--jobs" << "1";
+        Out o8 = run(ws, a8, {ok, "FAKE_CLAUDE_FIXTURE=" + d + "/stream-warning.jsonl", "MG_TEST_USAGE_SHARE_DIR=" + d + "/share8"});
+        check(o8.code == 0 && o8.out.contains("run done") && QFile::exists(w + "/cells/003/attempt-1/record.json") &&
+                  !(o8.out + o8.err).contains("cli.usage.weekly_stop"),
+              "MG-3929 FR-009: allowed_warning at 80% sends every cell");
+        // FR-014: isUsingOverage stops the run before its next send with cli.usage.extra_usage.
+        const QString x = d + "/runOverage";
+        QDir().mkpath(d + "/share9");
+        write(d + "/stream-overage.jsonl", streamWith("0.30", "allowed", R"(,"isUsingOverage":true)"));
+        QStringList a9 = prepared(x, d + "/pool.json");
+        a9 << "--jobs" << "1";
+        Out o9 = run(ws, a9, {ok, "FAKE_CLAUDE_FIXTURE=" + d + "/stream-overage.jsonl", "MG_TEST_USAGE_SHARE_DIR=" + d + "/share9"});
+        check(o9.code == 5 && (o9.out + o9.err).contains("cli.usage.extra_usage") && (o9.out + o9.err).contains("could cost money") &&
+                  QFile::exists(x + "/cells/001/attempt-1/record.json") && !QFile::exists(x + "/cells/002/attempt-1/record.json"),
+              "MG-3929 FR-014: extra usage stops the run before its next send");
+        if (o9.code != 5) std::printf("FR-014 run: code %d\n%s\n%s\n", o9.code, o9.out.toUtf8().constData(), o9.err.toUtf8().constData());
     }
 
     // ---- AC-5: the credentials canaries ----
