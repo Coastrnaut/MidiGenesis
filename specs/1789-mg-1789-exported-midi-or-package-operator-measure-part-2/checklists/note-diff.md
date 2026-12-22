@@ -10,36 +10,36 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all fields of a changed-note entry listed? [Completeness, Spec §FR-001, §Key Entities]
-- [ ] CHK002 Are all fields of a bar row listed? [Completeness, Spec §FR-003, §Key Entities]
-- [ ] CHK003 Is the refusal for an unknown revision stated? [Completeness, Spec §Edge Cases]
+- [x] CHK001 Are all fields of a changed-note entry listed? [Completeness, Spec §FR-001, §Key Entities]
+- [x] CHK002 Are all fields of a bar row listed? [Completeness, Spec §FR-003, §Key Entities]
+- [x] CHK003 Is the refusal for an unknown revision stated? [Completeness, Spec §Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "matches" defined for F1 (which note properties, repeated notes)? [Clarity, Spec §FR-003, §Clarifications]
-- [ ] CHK005 Is the bar grid defined when the two revisions differ in metre or length? [Clarity, Spec §Edge Cases]
-- [ ] CHK006 Is the F1 value of an empty bar stated for both-empty and one-empty cases? [Clarity, Spec §FR-004, §Edge Cases]
-- [ ] CHK007 Is the rounding of F1 stated? [Clarity, Spec §Clarifications]
+- [x] CHK004 Is "matches" defined for F1 (which note properties, repeated notes)? [Clarity, Spec §FR-003, §Clarifications]
+- [x] CHK005 Is the bar grid defined when the two revisions differ in metre or length? [Clarity, Spec §Edge Cases]
+- [x] CHK006 Is the F1 value of an empty bar stated for both-empty and one-empty cases? [Clarity, Spec §FR-004, §Edge Cases]
+- [x] CHK007 Is the rounding of F1 stated? [Clarity, Spec §Clarifications]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do the entry kinds agree with the kinds the counts already use? [Consistency, Spec §FR-001, §FR-005]
-- [ ] CHK009 Does the velocity-only scenario agree with the F1 matching rule? [Consistency, Spec §US2 scenario 2, §FR-003]
+- [x] CHK008 Do the entry kinds agree with the kinds the counts already use? [Consistency, Spec §FR-001, §FR-005]
+- [x] CHK009 Does the velocity-only scenario agree with the F1 matching rule? [Consistency, Spec §US2 scenario 2, §FR-003]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Are the entry counts for the one-note and two-note fixtures exact numbers? [Measurability, Spec §SC-001]
-- [ ] CHK011 Is the number of bars at F1 1.0 in the fixture stated? [Measurability, Spec §SC-002]
+- [x] CHK010 Are the entry counts for the one-note and two-note fixtures exact numbers? [Measurability, Spec §SC-001]
+- [x] CHK011 Is the number of bars at F1 1.0 in the fixture stated? [Measurability, Spec §SC-002]
 
 ## Scenario Coverage
 
-- [ ] CHK012 Is the self-compare case covered? [Coverage, Spec §US1 scenario 3, §SC-003]
-- [ ] CHK013 Is a moved note's listing covered? [Coverage, Spec §Edge Cases]
+- [x] CHK012 Is the self-compare case covered? [Coverage, Spec §US1 scenario 3, §SC-003]
+- [x] CHK013 Is a moved note's listing covered? [Coverage, Spec §Edge Cases]
 
 ## Constraints
 
-- [ ] CHK014 Is unchanged output without the option required byte for byte? [Constraint, Spec §FR-006, §SC-004]
-- [ ] CHK015 Is the compare required to be read only and offline? [Constraint, Spec §FR-007]
-- [ ] CHK016 Is it stated that no metric registry row is added (decision 325)? [Constraint, Spec §Assumptions]
-- [ ] CHK017 Are the planted faults defined without a product switch? [Constraint, plan §Design 5, research R4]
-- [ ] CHK018 Is the out-of-scope comparison of exported files named, with where it already lives? [Scope, Spec §Clarifications]
+- [x] CHK014 Is unchanged output without the option required byte for byte? [Constraint, Spec §FR-006, §SC-004]
+- [x] CHK015 Is the compare required to be read only and offline? [Constraint, Spec §FR-007]
+- [x] CHK016 Is it stated that no metric registry row is added (decision 325)? [Constraint, Spec §Assumptions]
+- [x] CHK017 Are the planted faults defined without a product switch? [Constraint, plan §Design 5, research R4]
+- [x] CHK018 Is the out-of-scope comparison of exported files named, with where it already lives? [Scope, Spec §Clarifications]
