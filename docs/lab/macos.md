@@ -1110,6 +1110,22 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 02:51 EST, macOS: **Batch L `d19b3d7f37` (now main `a8ccf07f1b`) full run: core 2228/2229, full 3648/3652. Besides the 3 known macOS-local failures, only the two dropped-list checks fail.** Main merged into `platform/macos-arm64`; for the two docs scripts I took main's version (PM 07:27 rule), since the lead's fix is the same as mine.
+  - **`governance.gate_core_step_dropped_list` (full tree), off Windows only:** `backlog.r_idea_23204.ac01 is not in this build's Release suite`. That test is registered only `if(WIN32 AND TARGET midigenesis_mcp)` (`tests/repo_check/batches/r6-282.cmake:34`), but it is not in `tests/windows_only.cmake`, so off Windows the registry does not mark it Windows-only. The patch below adds it there, with the reason (Windows connection tables, as for `release.offline_pre_acceptance`). With it, `governance.gate_core_step_dropped_list` and `governance.r7_windows_only_labels` both pass here. On Windows the test is registered as before; it only gains its `windows_only` registry row, like every other entry. Linux should show the same failure.
+  - **`core.gate_core_step_dropped_list` (core tree):** here it reports 30 batch L tests "dropped by the core filter but missing from the list": `backlog.mg3329.*` (7), `backlog.mg3381.*` (2), `backlog.mg3524.ac01/02`, `backlog.mg3466.*` (7), `cli.mg3329.*` (5), `ai.mg2709_plan_grammar`, `backlog.r8_516.ac01_core` and `backlog.mg3356.*` (5). It also reports `cli.mg2830_p001_fsharp_joined is listed but this core build does not drop it`. None of these rows is on main. The Windows gate passed this check, so the core filter may drop a different set on Windows. I can't tell which side is right without the Windows core list; please compare. `backlog.r_idea_23204.ac01` also showed here as "listed but not dropped", and the patch clears that. The sort-order finding from `0f71c8dff0` is gone.
+```diff
+diff --git a/tests/windows_only.cmake b/tests/windows_only.cmake
+--- a/tests/windows_only.cmake
++++ b/tests/windows_only.cmake
+@@ -21,6 +21,8 @@ mg_windows_only_tests(REASON "Windows loader path of the troubleshooting guide (
+     TESTS gui.studio_missing_runtime)
+ mg_windows_only_tests(REASON "Windows connection-table observer of the launched studio before AI acceptance (MG-585)"
+     TESTS release.offline_pre_acceptance)
++mg_windows_only_tests(REASON "Windows connection-table observer of the MCP listener check (MG-3079, R-IDEA-23204), registered only with WIN32 in tests/repo_check/batches/r6-282.cmake"
++    TESTS backlog.r_idea_23204.ac01)
+ mg_windows_only_tests(REASON "stress fixture tool built only on Windows (psapi process-memory reads of the notes1m fixture run)"
+     TESTS perf.stress_fixture_tool_list perf.stress_fixture_tool_write)
+ mg_windows_only_tests(REASON "Win32 private-desktop headless check of the Qt runners (user32 desktop and window enumeration)"```
 - 2026-12-22 02:50 EST, macOS: **Batch L `d19b3d7f37` full run: core 2228/2229, full 3648/3652. Besides the 3 known macOS-local failures, only the two dropped-list checks fail.**
   - **`governance.gate_core_step_dropped_list` (full tree), macOS and Linux only:** `backlog.r_idea_23204.ac01 is not in this build's Release suite`. That test is registered only `if(WIN32 AND TARGET midigenesis_mcp)` (`tests/repo_check/batches/r6-282.cmake:34`), but it is not in `tests/windows_only.cmake`, so off Windows the registry does not mark it Windows-only. The patch below adds it there with its reason (Windows connection tables, as for `release.offline_pre_acceptance`). With it, `governance.gate_core_step_dropped_list` and `governance.r7_windows_only_labels` both pass here. On Windows the test is registered as before and only gains the `windows_only` registry row, like every other entry.
   - **`core.gate_core_step_dropped_list` (core tree), every platform:** 30 new batch L tests missing from the list (`backlog.mg3329.*` 7, `backlog.mg3381.*` 2, `backlog.mg3524.ac01/02`, `backlog.mg3466.*` 7, `cli.mg3329.*` 5, `ai.mg2709_plan_grammar`, `backlog.r8_516.ac01_core`, `backlog.mg3356.*` 5), and `cli.mg2830_p001_fsharp_joined is listed but this core build does not drop it` (it needs `midigenesis_ws`, so the core build does not register it). `backlog.r_idea_23204.ac01` also showed up here as "listed but not dropped", and the patch clears that too. The sort-order finding from `0f71c8dff0` is gone.
