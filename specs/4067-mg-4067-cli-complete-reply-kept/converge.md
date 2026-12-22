@@ -1,8 +1,8 @@
-# Converge: MG-4067 (speckit-converge, 2026-12-22, after batch P's gate fb5dd0b012)
+# Converge: MG-4067 (speckit-converge, 2026-12-22, after batch P's targeted run on d6683734a2; P's gate fb5dd0b012 still running)
 
 Outcome: converged; tasks.md unchanged (no Convergence phase). Checked 6 FR, 4 SC, 4 acceptance scenarios (US1 AC1,
 US2 AC1-2, US3 AC1), 4 edge cases, the plan's touch-points and constitution I-VII. Judged by reading the code at
-fb5dd0b012; no script. Gate evidence: the lead's report for fb5dd0b012 (backlog.mg4067.ac01_complete_reply_kept,
+fb5dd0b012; no script. Evidence: the lead's report of batch P's targeted run and plants on d6683734a2 (P's gate on fb5dd0b012 has no result yet) (backlog.mg4067.ac01_complete_reply_kept,
 ac02_cancel_keeps_unused and ac03_cut_off_saves_stream pass; the 4067 plant is caught). Tests are slots of
 tests/qt/test_claude_cli_mg4067_reply_kept.cpp, using the fake stand-in program only.
 
@@ -19,7 +19,7 @@ tests/qt/test_claude_cli_mg4067_reply_kept.cpp, using the fake stand-in program 
 | SC-003 | as FR-004 | `cutOffSavesStream` | none |
 | SC-004 | as FR-005 | `programStarts() == 1` | none |
 | US1 AC1, US2 AC1-2, US3 AC1 | as FR-001..004 | the three slots (US2 AC2: the truncated stream with Cancel stays a plain cancel, no reply file) | none |
-| Edge: a run that ended by itself | `keptReplyKind` returns "" when the run has no failure (:38) | by reading; the existing `^test_claude_cli` tests pass in the gate | none |
+| Edge: a run that ended by itself | `keptReplyKind` returns "" when the run has no failure (:38) | by reading; the existing `^test_claude_cli` tests pass in P's targeted run | none |
 | Edge: a complete reply the stream marks as an error | `response.ok` is false for an error result, so no kind (:38) and the failure stays | by reading (no 4067 fixture hangs after an error result) | none |
 | Edge: a run that never started | `lastRawStream` is "" (:95) and no file is written (cli_studio_route.cpp:103) | by reading | none |
 | Constitution II (no automatic resend, local data) | one start per send; files only in the song's local provider folder | as FR-004, FR-005 | none |

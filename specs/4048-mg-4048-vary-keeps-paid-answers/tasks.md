@@ -32,8 +32,8 @@
 
 ## Phase 6: Polish
 
-- [X] T011 Planted fault (contextReply returns at the first failure without storing, as before MG-4048): the studio test `backlog.mg4048.ac01_vary_keeps_paid_studio` fails; restore. The core check covers the service side (it drives the service with its own seam, so this plant does not reach it) (done: batch P gate fb5dd0b012 catches MG_PLANT_MG4048 and MG_PLANT_MG4048_PROFILE, the consent name passed again)
-- [X] T012 Build only the needed targets (-DSLOTS=6) and run `^backlog\.mg4048\.` and the context-action tests (`test_context_ai_actions`, `test_ai_connection_e2e`, `core.context*`) (done: batch P gate fb5dd0b012, the lead's report: the tests pass and the planted fault is caught)
+- [X] T011 Planted fault (contextReply returns at the first failure without storing, as before MG-4048): the studio test `backlog.mg4048.ac01_vary_keeps_paid_studio` fails; restore. The core check covers the service side (it drives the service with its own seam, so this plant does not reach it) (done: batch P's targeted run on d6683734a2 catches MG_PLANT_MG4048 and MG_PLANT_MG4048_PROFILE, the consent name passed again)
+- [X] T012 Build only the needed targets (-DSLOTS=6) and run `^backlog\.mg4048\.` and the context-action tests (`test_context_ai_actions`, `test_ai_connection_e2e`, `core.context*`) (done: batch P's targeted run and plants on d6683734a2, the lead's report: the tests pass and the planted fault is caught)
 - [X] T013 Record the AC-4 split (composer session run, tools off: answers kept only at the end of the run) for a new id in the report (done: MG-4103 in the ledger; the local-model route of the contextual actions, found by the studio test, is MG-4165)
 
 ## Dependencies

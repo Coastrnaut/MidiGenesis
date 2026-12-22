@@ -1,8 +1,8 @@
-# Converge: MG-4048 (speckit-converge, 2026-12-22, after batch P's gate fb5dd0b012)
+# Converge: MG-4048 (speckit-converge, 2026-12-22, after batch P's targeted run on d6683734a2; P's gate fb5dd0b012 still running)
 
 Outcome: one task appended (T014, Phase 7). Checked 8 FR, 4 SC, 6 acceptance scenarios (US1 AC1-3, US2 AC1-2,
 US3 AC1), the plan's touch-points and constitution I-VII. Judged by reading the code at fb5dd0b012; no script.
-Gate evidence: the lead's report for fb5dd0b012 (backlog.mg4048.ac01_answers_kept_core and
+Evidence: the lead's report of batch P's targeted run and plants on d6683734a2 (P's gate on fb5dd0b012 has no result yet) (backlog.mg4048.ac01_answers_kept_core and
 backlog.mg4048.ac01_vary_keeps_paid_studio pass; MG_PLANT_MG4048 and MG_PLANT_MG4048_PROFILE caught).
 
 | Item | Met by (code / test) | Evidence | Gap |

@@ -1,4 +1,4 @@
-# Converge: MG-4051 (speckit-converge, 2026-12-22, after batch P's gate fb5dd0b012)
+# Converge: MG-4051 (speckit-converge, 2026-12-22, after batch P's targeted run on d6683734a2; P's gate fb5dd0b012 still running)
 
 Outcome: one task appended (T013, Phase 6). Checked 6 FR, 3 SC, 3 acceptance scenarios (US1 AC1-2, US2 AC1), 4 edge
 cases, the plan's touch-points and constitution I-VII. Judged by reading the code at fb5dd0b012; no script. Gate evidence:
