@@ -133,12 +133,16 @@ struct Join {
     bool barRule = false;       // joinContinued: joined, and the BAR numbers say nothing against it
     std::string rule;           // joinContinued: one_text | last_alone | joined | undecided
     std::vector<int> setAside;  // joinContinued: numbers (from 1) of the replies whose text is not used
+    std::vector<int> seamLines;  // joinTurns (MG-3912 FR-030): each seam's line in the joined text, from 1
 };
 // The texts of the assistant messages of a stream-json run that carry text, in order.
 std::vector<std::string> assistantTurnTexts(std::string_view streamJson);
 // Joins the turns by the factory seam rule. A turn with no text (empty or blank) is not a seam and is left out; with one
 // text turn left the reply is delivered unchanged (joined false).
 Join joinTurns(const std::vector<std::string>& turns);
+// MG-3912 FR-030: "" when the joined text reads as a chart of the dialect (funk | industrial | mixed: either; unknown: not read);
+// otherwise the reader's first error line and reason, and whether that line is at a seam or away from every seam.
+std::string joinedChartProblem(const Join& j, std::string_view dialect);
 // MG-3912: a person's acceptance of a join that the runner may not make by itself. `acceptance.json` beside the attempt names the
 // person and the sha256 of joined.txt; the attempt's record.json never changes. withAcceptedJoin gives the record as later steps
 // read it: `joined` resolved, with `accepted_by`. Errors of acceptJoin: factory.accept_join.

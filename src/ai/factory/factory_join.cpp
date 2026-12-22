@@ -101,6 +101,41 @@ std::string firstWord(const std::string& line) {
     words >> word;
     return word;
 }
+
+// MG-3912 FR-029: a drum line's shape, {bars, steps}, or {0, 0} when the line is no drum line.
+bool isDrum(const std::string& word) {
+    return chart::dialectInfo(chart::Dialect::Funk).drum(word) || chart::dialectInfo(chart::Dialect::Industrial).drum(word);
+}
+std::pair<int, int> drumShape(const std::string& line) {
+    const std::string word = firstWord(line);
+    if (word.empty() || !isDrum(word)) return {0, 0};
+    const std::size_t at = line.find(word) + word.size();
+    int bars = 1, steps = 0;
+    for (std::size_t i = at; i < line.size(); ++i) {
+        if (line[i] == '|') ++bars;
+        else if (!isSpace(line[i])) ++steps;
+    }
+    return {bars, steps};
+}
+// Is the last line of `a` a whole drum line: as many bars and steps as the nearest lane line before it in the same pattern?
+bool wholeDrumLine(const std::vector<std::string>& a) {
+    const auto shape = drumShape(a.back());
+    if (shape.second == 0) return false;
+    for (std::size_t i = a.size() - 1; i-- > 0;) {
+        if (firstWord(a[i]) == "PAT" || firstWord(a[i]) == "SECTION") return false;
+        if (const auto other = drumShape(a[i]); other.second > 0) return other == shape;
+    }
+    return false;
+}
+// Does the text begin with a drum lane name followed by a grid?
+bool startsDrumLane(const std::string& line) {
+    const std::string word = firstWord(line);
+    if (word.empty() || !isDrum(word)) return false;
+    std::size_t at = line.find(word) + word.size();
+    if (at >= line.size() || !isSpace(line[at])) return false;
+    while (at < line.size() && isSpace(line[at])) ++at;
+    return at < line.size() && std::string_view("XOxogh.-").find(line[at]) != std::string_view::npos;
+}
 // The number of a BAR line, 0 for any other line.
 int barNumber(const std::string& line) {
     std::istringstream words(line);
@@ -178,11 +213,17 @@ Join joinTurns(const std::vector<std::string>& all) {
             std::vector<std::string> merged(a.begin(), a.begin() + static_cast<std::ptrdiff_t>(*repeat.from));
             merged.insert(merged.end(), b.begin(), b.end());
             out = joinLines(merged, 0, merged.size());
+            j.seamLines.push_back(static_cast<int>(*repeat.from) + 1);
             j.seams.push_back({"repeat", std::to_string(a.size() - *repeat.from) + " repeated lines taken out", static_cast<int>(*repeat.from) + 1,
                                joinLines(a, *repeat.from, a.size())});
         } else if ((!out.empty() && out.back() == '\n') || (!p.empty() && p.front() == '\n') || newLine(cut, b.front())) {
             out = trimEndNewlines(out) + "\n" + joinLines(b, 0, b.size());
             j.seams.push_back({"line_end", "joined at a line end; last line before it: " + cut.substr(0, 60)});
+            j.seamLines.push_back(static_cast<int>(a.size()) + 1);
+        } else if (wholeDrumLine(a) && startsDrumLane(b.front())) {  // FR-029: a whole drum line, then the next lane
+            out = trimEndNewlines(out) + "\n" + joinLines(b, 0, b.size());
+            j.seams.push_back({"line_end", "a missing line break was added after a whole drum line; last line before it: " + cut.substr(0, 60)});
+            j.seamLines.push_back(static_cast<int>(a.size()) + 1);
         } else if (!cut.empty() && (cut.back() == ' ' || cut.back() == '\t')) {
             j.resolved = false;
             j.unresolvedNote = "seam " + std::to_string(n) + ": the turn ends in a space inside a line; the cut cannot be read";
@@ -190,6 +231,7 @@ Join joinTurns(const std::vector<std::string>& all) {
             return j;
         } else {
             out += p;
+            j.seamLines.push_back(static_cast<int>(a.size()));
             j.seams.push_back({"cut_line", "a line cut in two was joined: " + cut.substr(cut.size() > 30 ? cut.size() - 30 : 0) +
                                                b.front().substr(0, 30)});
         }
@@ -324,6 +366,41 @@ Join joinContinued(const std::vector<StreamReply>& replies) {
     j.rule = j.joined ? "joined" : "one_text";
     j.text = out;
     return j;
+}
+
+std::string joinedChartProblem(const Join& j, std::string_view dialect) {
+    struct Found {
+        int line = 0;
+        std::string reason;
+    };
+    const auto firstError = [&](chart::Dialect d) -> std::optional<Found> {
+        const chart::ChartDocument doc = chart::readChart(j.text, d);
+        for (const auto& p : doc.problems)
+            if (p.severity == chart::Severity::Error && p.phase == chart::Phase::Read && !p.songLevel && p.span.line > 0)
+                return Found{p.span.line, p.message};
+        if (!doc.fatal.empty()) return Found{0, doc.fatal};
+        return std::nullopt;
+    };
+    if (dialect != "funk" && dialect != "industrial" && dialect != "mixed") return {};  // no dialect to read against
+    std::vector<std::pair<std::string, chart::Dialect>> tries;
+    if (dialect != "industrial") tries.push_back({"funk", chart::Dialect::Funk});
+    if (dialect != "funk") tries.push_back({"industrial", chart::Dialect::Industrial});
+    std::optional<Found> first;
+    for (const auto& [name, d] : tries) {
+        const auto found = firstError(d);
+        if (!found) return {};
+        if (!first) first = found;
+    }
+    std::vector<int> seams = j.seamLines;
+    for (const auto& s : j.seams)
+        if (s.line > 0) seams.push_back(s.line);
+    bool atSeam = false;
+    for (int s : seams) atSeam = atSeam || (first->line > 0 && first->line >= s - 1 && first->line <= s + 1);
+    const std::string as = tries.size() == 1 ? "a " + tries[0].first + " chart" : "a funk or an industrial chart";
+    const std::string where = first->line == 0 ? "the reader stopped: " + first->reason
+                                               : "line " + std::to_string(first->line) + ": " + first->reason;
+    return "the joined text cannot be read as " + as + "; " + where +
+           (atSeam ? " (at a seam: the join made this line)" : " (away from every seam: the model's own text)");
 }
 
 Join joinExactly(const std::vector<StreamReply>& replies) {

@@ -1367,6 +1367,55 @@ MG_TEST_MAIN(factory_run_check) {
                   readFile(m.run / "cells" / "001" / "attempt-1" / "reply.txt") == song, "continued, retried, allowed, no text before: an answer with a mark");
     }
 
+    // --- MG-3912 FR-029/030: a whole drum line at the seam, and the joined text read as a chart (invented funk charts)
+    {
+        const std::string head = "SONG \"Seam\"\nTEMPO 100\nMETRE 4/4\n\nPAT kitA KIT\nkick  X... .... ..x. .... | ..x. .... X.o. ....\n";
+        const std::string pedal = "pedal .... x... .... x... | .... x... .... x...";
+        const std::string tail = "open  .... .... .... ..x. | .... .... .... ..x.\n\nSECTION \"A\" bars=4\n1-4 kitA\n\nEND OF SONG\n";
+        Join whole = joinTurns({head + pedal, tail});  // planted: without the break rule this is a join inside the line
+        check(whole.resolved && whole.seams.size() == 1 && whole.seams[0].kind == "line_end" &&
+                  whole.seams[0].note.find("missing line break was added after a whole drum line") != std::string::npos &&
+                  whole.text == head + pedal + "\n" + tail && whole.seamLines == std::vector<int>{8},
+              "a whole drum line, then the next lane: the break is added and named");
+        check(joinedChartProblem(whole, "funk").empty(), "and it reads as a funk chart: " + joinedChartProblem(whole, "funk"));
+        Join inGrid = joinTurns({head + "pedal .... x... .... x... | .... x... ..", ".. x...\n" + tail});
+        check(inGrid.resolved && inGrid.seams[0].kind == "cut_line" && inGrid.text == head + pedal + "\n" + tail, "the same pair cut inside a grid is joined inside the line");
+        check(joinedChartProblem(inGrid, "funk").empty(), "and reads as a chart");
+        Join first = joinTurns({"SONG \"Seam\"\nTEMPO 100\n\nPAT kitA KIT\nkick  X... .... ..x. ....", "open  .... .... .... ..x.\n\nSECTION \"A\" bars=1\n1 kitA\n\nEND OF SONG\n"});
+        const std::string atSeam = joinedChartProblem(first, "funk");  // no lane line before it to measure: joined inside the line
+        check(first.resolved && first.seams[0].kind == "cut_line" && atSeam.find("line 5: drum grids use only") != std::string::npos &&
+                  atSeam.find("(at a seam") != std::string::npos,
+              "a join the reader cannot read is named at the seam: " + atSeam);
+        Join own = joinTurns({head + pedal, tail + ""});
+        own.text = std::string(own.text).replace(own.text.find("kick  X..."), 10, "kick  Z...");
+        const std::string away = joinedChartProblem(own, "funk");
+        check(away.find("line 6: drum grids use only") != std::string::npos && away.find("away from every seam") != std::string::npos,
+              "a fault of the model's own text, away from the seam, is named so: " + away);
+        check(joinedChartProblem(own, "unknown").empty() && !joinedChartProblem(own, "mixed").empty(), "an unknown dialect is not read; mixed reads both");
+
+        // through the runner: held with the reader's line, every turn kept, nothing sent again
+        RunOptions o;
+        o.jobs = 1;
+        o.dialect = "funk";
+        Runner bad;
+        bad.run = root / "seam-chart";
+        bad.planted.answer = [&](int) {
+            SendOutcome s = ok("");
+            s.turns = {"SONG \"Seam\"\nTEMPO 100\n\nPAT kitA KIT\nkick  X... .... ..x. ....", "open  .... .... .... ..x.\n\nSECTION \"A\" bars=1\n1 kitA\n\nEND OF SONG\n"};
+            s.response.text = s.turns[0] + s.turns[1];
+            return s;
+        };
+        (void)bad.go(mockArm(root / "seam-arm"), pool(1), o);
+        const Json held = readJson(bad.run / "cells" / "001" / "attempt-1" / "record.json");
+        check(held["state"].asString() == "held" && held["code"].asString() == "factory.seam_unresolved" && !held["joined"]["resolved"].asBool() &&
+                  held["joined"]["note"].asString().find("line 5") != std::string::npos && fs::exists(bad.run / "cells" / "001" / "attempt-1" / "reply.txt") &&
+                  !fs::exists(bad.run / "cells" / "001" / "attempt-1" / "joined.txt"),
+              "an unreadable join is held with the reader's line and reason: " + held["code"].asString() + " " + held["joined"]["note"].asString());
+        bad.planted.sends = 0;
+        (void)bad.go(mockArm(root / "seam-arm"), pool(1), o);
+        check(bad.planted.sends == 0, "and not sent again");
+    }
+
     // --- join_turns
     {
         Join rep = joinTurns({"SONG \"a\"\nTEMPO 100\nG A1 B1 C", "TEMPO 100\nG A1 B1 C2 D2\nEND OF SONG"});
