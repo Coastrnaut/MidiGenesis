@@ -789,4 +789,63 @@ void registerConstrainedSearchStrategies(GeneratorRegistry& r) {
                 rhythmConditioned);
 }
 
+// ---------------- MG-2383 bounded oracle space ----------------
+std::vector<MelodyProblem> boundedOracleSpace() {
+    const std::vector<std::vector<int>> sets = {{60}, {63}, {60, 62}, {61, 65}, {60, 64, 66}, {}};
+    const int leaps[] = {0, 1, 2, 4};
+    std::vector<MelodyProblem> out;
+    for (std::size_t n = 1; n <= 3; ++n) {
+        std::vector<std::size_t> pick(n, 0);
+        while (true) {
+            for (int leap : leaps)
+                for (bool repeats : {true, false}) {
+                    MelodyProblem p;
+                    p.maxLeap = leap;
+                    p.allowRepeats = repeats;
+                    for (std::size_t k = 0; k < n; ++k) {
+                        SearchSlot c;
+                        c.start = static_cast<Tick>(k) * 480;
+                        c.duration = 480;
+                        c.allowed = sets[pick[k]];
+                        p.cells.push_back(c);
+                    }
+                    out.push_back(p);
+                }
+            std::size_t k = n;  // odometer, last cell fastest
+            while (k > 0 && ++pick[k - 1] == sets.size()) pick[--k] = 0;
+            if (k == 0) break;
+        }
+    }
+    return out;
+}
+
+bool oracleSatisfies(const MelodyProblem& p, const std::vector<int>& pitches) {
+    if (pitches.size() != p.cells.size()) return false;
+    for (std::size_t i = 0; i < pitches.size(); ++i) {
+        const auto& a = p.cells[i].allowed;
+        if (std::find(a.begin(), a.end(), pitches[i]) == a.end()) return false;
+        if (i == 0) continue;
+        const int d = pitches[i] - pitches[i - 1];
+        if ((d < 0 ? -d : d) > p.maxLeap) return false;
+        if (!p.allowRepeats && d == 0) return false;
+    }
+    return true;
+}
+
+std::optional<std::vector<int>> oracleSolve(const MelodyProblem& p) {
+    const std::size_t n = p.cells.size();
+    if (n == 0) return std::nullopt;
+    for (const auto& c : p.cells)
+        if (c.allowed.empty()) return std::nullopt;
+    std::vector<std::size_t> idx(n, 0);
+    std::vector<int> line(n);
+    while (true) {
+        for (std::size_t k = 0; k < n; ++k) line[k] = p.cells[k].allowed[idx[k]];
+        if (oracleSatisfies(p, line)) return line;
+        std::size_t k = n;
+        while (k > 0 && ++idx[k - 1] == p.cells[k - 1].allowed.size()) idx[--k] = 0;
+        if (k == 0) return std::nullopt;
+    }
+}
+
 }  // namespace mg::gen::search
