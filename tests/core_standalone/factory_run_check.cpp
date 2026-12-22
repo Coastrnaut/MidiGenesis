@@ -167,6 +167,15 @@ MG_TEST_MAIN(factory_run_check) {
         check(!brief.ok() && brief.error().code == "factory.pool_schema" && !odd.ok() && odd.error().code == "factory.pool_schema",
               "the core reads mg.factory.cells/1 only; other schemas are refused by name (the CLI converts MG-3653 pools)");
         check(arm.label == mockArm(root).label && arm.label != mockArm(root, "other").label, "label is stable and changes with the model");
+        // MG-3912 FR-027: a warning for effort max without the setting, and for no other arm
+        Json m(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("cli")}, {"model", Json("claude-opus-5-5")}, {"effort", Json("max")}, {"cli_version", Json("2.0")}});
+        Json high = m, allowed = m;
+        high["effort"] = Json("high");
+        allowed["allow_continuation"] = Json(true);
+        const std::string w = continuationWarning(parseArm(m, root).value());
+        check(w.find("factory.cli_continued") != std::string::npos && w.find("\"allow_continuation\": true") != std::string::npos, "effort max without the setting: warned");
+        check(continuationWarning(parseArm(high, root).value()).empty() && continuationWarning(parseArm(allowed, root).value()).empty() && continuationWarning(arm).empty(),
+              "another effort, the setting or the mock route: no warning");
     }
 
     // --- dry run: no route, frozen bytes written, cell 1 shown
@@ -763,6 +772,15 @@ MG_TEST_MAIN(factory_run_check) {
         check(signs(line("a", "SONG", "\"max_tokens\"") + result(1, 9)) == "reply_stop_reason", "a reply cut off below a normal last stop reason");
         const std::string real = line("a", "") + synthetic + line("b", "") + line("b", "SONG") + result(2, 251204);
         check(signs(real) == "synthetic_message num_turns output_tokens message_ids", "the shape of the real record");
+        // Claude Code's own error message is no reply and no turn; its words are kept as the reason only.
+        const std::string own = R"({"type":"assistant","message":{"id":"z","model":"<synthetic>","content":[{"type":"text","text":"API Error: planted"}]}})" "\n";
+        const std::string failedEnd = R"({"type":"result","is_error":true,"num_turns":4,"result":"API Error: the answer exceeded the 9 output token maximum","usage":{"output_tokens":36}})" "\n";
+        const std::string four = line("a", "") + synthetic + line("b", "") + synthetic + line("c", "") + synthetic + line("d", "PART");
+        const StreamFacts limit = streamFacts(four + own + failedEnd);
+        check(limit.replies.size() == 4 && limit.replies.back().text == "PART" && limit.outputLimitError && limit.errorText.find("exceeded") != std::string::npos,
+              "four replies and Claude Code's own error message: 4 replies, not 5");
+        check(assistantTurnTexts(four + own + failedEnd) == std::vector<std::string>{"PART"}, "its error message is no turn");
+        check(streamFacts(line("a", "SONG") + result(1, 9)).errorText.empty(), "a normal answer has no error words");
         // The planted fault: the last stop reason alone calls this answer finished; the facts of the stream hold it.
         check(classify(r, 1).state == "replied" && classify(r, 1, true).state == "held" && classify(r, 1, true).cls == "continued",
               "the last stop reason alone would call it finished");

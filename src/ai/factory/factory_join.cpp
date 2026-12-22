@@ -240,12 +240,14 @@ StreamFacts streamFacts(std::string_view stream) {
             }
         } else if (type == "result" && !result) {
             result = true;
-            limitText = ev["is_error"].asBool(false) && namesLimit(ev["result"].asString());
+            f.errorText = ev["result"].asString();
+            limitText = ev["is_error"].asBool(false) && namesLimit(f.errorText);
             if (ev["num_turns"].isInt()) f.numTurns = ev["num_turns"].asInt();
             if (ev["usage"]["output_tokens"].isInt()) f.outputTokens = ev["usage"]["output_tokens"].asInt();
         }
     }
     f.outputLimitError = limitText && !otherModel;
+    if (!f.outputLimitError) f.errorText.clear();
     return f;
 }
 
@@ -272,6 +274,7 @@ std::vector<std::string> assistantTurnTexts(std::string_view stream) {
         start = nl + 1;
         auto ev = Json::parse(line);
         if (!ev.ok() || !ev.value().isObject() || ev.value()["type"].asString() != "assistant") continue;
+        if (ev.value()["message"]["model"].asString() == kCliSyntheticModel) continue;  // MG-3912: not a turn of the model
         std::string text;
         const Json& content = ev.value()["message"]["content"];
         if (content.isArray())

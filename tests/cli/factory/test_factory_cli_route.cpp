@@ -16,9 +16,11 @@
 #include <QTemporaryDir>
 #include <QThread>
 #include <cstdio>
+#include <filesystem>
 #include <string>
 
 #include "../../qt/claude_cli_test_util.h"
+#include "midigenesis/ai/factory.h"
 #include "midigenesis/qt/factory_cli_route.h"
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -296,6 +298,36 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(!planText.contains("continuation") && !consentText.contains("continuation"), "an arm without the setting shows nothing new");
     const QString plainPlan = planSha(planText);
 
+    // FR-027: effort max without the setting is warned about at the plan and the dry run; nothing else changes. "Without the
+    // warning" is the same plan made by the library, which shows no words.
+    {
+        write(d + "/arm-max.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"max",)"
+                                   R"J("max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)"})J");
+        write(d + "/arm-max-more.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"max",)"
+                                        R"J("max_tokens":8192,"cli_version":"0.0.0-fake (Claude Code)","allow_continuation":true})J");
+        auto planOf = [&](const QString& armFile, const QString& folder, const QStringList& more = {"plan"}) {
+            return run(ws, QStringList{"factory"} + more + QStringList{"--arm", d + armFile, "--pool", d + "/pool1.json", "--run", d + folder});
+        };
+        const Out shown = planOf("/arm-max.json", "/runMax"), again = planOf("/arm-max.json", "/runMax", {"run", "--dry-run"});
+        for (const Out& o : {shown, again})
+            check(o.code == 0 && o.err.contains("warning: effort max") && o.err.contains("\"allow_continuation\": true") && !o.out.contains("warning"),
+                  "effort max without the setting: plan and dry run warn and go on");
+        check(!planOf("/arm-max-more.json", "/runMaxMore").err.contains("warning") && !planOf("/arm.json", "/runHigh").err.contains("warning"),
+              "with the setting or another effort: no warning");
+        namespace fac = mg::ai::factory;
+        const auto file = [&](const QString& name) { return std::filesystem::path((d + name).toStdWString()); };
+        const auto pool = fac::parsePool(mg::Json::parse(read(d + "/pool1.json").toStdString()).value());
+        fac::RunOptions quiet;
+        quiet.runDir = file("/runMaxQuiet");
+        quiet.dryRun = true;
+        const auto silent = fac::runFactory(fac::readArm(file("/arm-max.json")).value(), pool.value(),
+                                            QCryptographicHash::hash(read(d + "/pool1.json"), QCryptographicHash::Sha256).toHex().toStdString(), {}, quiet);
+        check(silent.ok() && QString::fromStdString(silent.value().planSha256) == planSha(shown.out) && planSha(again.out) == planSha(shown.out) &&
+                  !read(d + "/runMax/run.json").isEmpty() && read(d + "/runMax/run.json") == read(d + "/runMaxQuiet/run.json") &&
+                  read(d + "/runMax/cells/001/request.txt") == read(d + "/runMaxQuiet/cells/001/request.txt"),
+              "the same run.json, request and plan hash with and without the warning");
+    }
+
     // the setting (owner decision 364): not ended; replied only when the song needs no guess
     const QString more = QStringLiteral("/arm-more.json");
     const QJsonObject think = oneSong("runMoreThinking", "factory_continued_thinking.jsonl", more);
@@ -344,6 +376,13 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
           "a continued answer and the limit error: two replies in the record, no model swap");
     // the shape of the real streams of 2026-12-22: four replies, thinking only, then the error
     const QJsonObject limitThink = oneSong("runLimitThink", "factory_limit_error_thinking.jsonl", more);
+    for (const char* name : {"runLimitOne", "runLimitMore", "runLimitThink"})  // Claude Code's error message is no reply
+        for (int n = 1; n <= 5; ++n)
+            check(!read(attempt(name) + "/reply-" + QString::number(n) + ".txt").contains("API Error"), std::string(name) + ": the error text is in no reply file");
+    check(limitThink.value("continuation").toObject().value("replies").toArray().size() == 4 && !QFile::exists(attempt("runLimitThink") + "/reply-5.txt") &&
+              limitThink.value("limit_reached").toObject().value("message").toString().contains("output token maximum") &&
+              limitOne.value("turns").toInt() == 1,
+          "four replies, not five; the error text is only the reason");
     check(limitCell(limitThink, 4, 512000, false) && !QFile::exists(attempt("runLimitThink") + "/reply.txt"),
           "four replies with thinking only and the limit error: their facts are named, no text and no model swap");
     check(heldContinued(oneSong("runLimitHeld", "factory_limit_error_continued.jsonl")), "the same without the setting: held as continued");

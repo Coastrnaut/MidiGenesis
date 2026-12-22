@@ -766,7 +766,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (!r.text.empty()) resp.text = r.text;
                 rec["limit_reached"] = Json(JsonObject{{"replies", Json(static_cast<std::int64_t>(facts.replies.size()))},
                                                        {"output_tokens", facts.outputTokens ? Json(*facts.outputTokens) : Json()},
-                                                       {"text", Json(!resp.text.empty())}});
+                                                       {"text", Json(!resp.text.empty())},
+                                                       {"message", Json(facts.errorText)}});
             }
             const std::vector<std::string> signs = continuationSigns(facts, resp, arm.maxTokens);
             if (!signs.empty()) {

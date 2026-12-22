@@ -9,6 +9,8 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/factory_brief.h"
@@ -404,7 +406,7 @@ int cmdRecord(const std::vector<std::string>& args) {
             if (!d) return factoryFail(5, d.error().code, d.error().message);
             in.data = d.value();
             // MG-3912: a song joined inside a line is imported with a warning
-            if (auto text = ai::factory::songText(pathFromUtf8(o.values.at("attempt")).parent_path(), attempt); text.ok())
+            if (auto text = mg::ai::factory::songText(mg::pathFromUtf8(o.values.at("attempt")).parent_path(), attempt); text.ok())
                 for (const auto& w : text.value().warnings) std::cerr << "warning: " << w << "\n";
         } else if (o.values.count("data")) {
             if (int rc = readJson(o.values.at("data"), in.data)) return rc;

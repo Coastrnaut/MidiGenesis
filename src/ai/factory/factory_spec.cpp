@@ -116,6 +116,13 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
     return a;
 }
 
+std::string continuationWarning(const Arm& arm) {
+    if (arm.route != "cli" || arm.effort != "max" || arm.allowContinuation) return {};
+    return "effort max without \"allow_continuation\": a song whose first reply reaches the output limit is ended there and held "
+           "(factory.cli_continued), often without any chart text; to let Claude Code go on, add \"allow_continuation\": true to the "
+           "arm file and plan again (each extra reply can cost up to max_tokens again)";
+}
+
 Result<Arm> readArm(const std::filesystem::path& file) {
     auto text = readFile(file);
     if (!text.ok()) return Result<Arm>(text.error());

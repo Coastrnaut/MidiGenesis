@@ -91,6 +91,9 @@ struct Cell {
 // Errors: factory.arm (and io.*). The mock file is read and hashed when route is mock.
 Result<Arm> readArm(const std::filesystem::path& file);
 Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir);
+// MG-3912 FR-027: what a person should know before a cli arm with effort max and without allow_continuation is approved; ""
+// for every other arm. Only shown: it changes no request, no plan and no default.
+std::string continuationWarning(const Arm& arm);
 // Errors: factory.pool (a bad cell list), factory.pool_schema (any schema other than mg.factory.cells/1; an MG-3653
 // brief pool is converted by the factory commands before this, never guessed here).
 Result<std::vector<Cell>> parsePool(const Json& j);
@@ -146,6 +149,7 @@ struct StreamFacts {
     bool synthetic = false;  // Claude Code wrote a user message by itself
     std::string model;       // the model of the replies, "" when not given
     bool outputLimitError = false;  // it ended with an error that names the output token maximum, and no other model answered
+    std::string errorText;          // the words of that error; they come from Claude Code and are no reply
     std::optional<std::int64_t> numTurns, outputTokens;  // from the result line
     std::vector<StreamReply> replies;
 };

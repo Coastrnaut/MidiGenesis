@@ -839,6 +839,9 @@ no guess (`continuation.rule`):
 
 Every other case is held with `factory.seam_unresolved` (rule `undecided`).
 
+At effort `max` a first reply often reaches the output limit before any chart text comes. `factory plan`, `factory ask` and a dry
+run therefore print a warning when an arm has effort `max` and not this setting. The plan itself does not change.
+
 Later steps use the song text that the runner chose: `joined.txt` when the record says joined, else `reply.txt`, after its
 sha256 was checked. This holds for `factory record from-cell`, `factory record event --attempt`, `factory post` on an
 attempt's `reply.txt` and the studio. They refuse with `factory.joined_unresolved`, `factory.joined_missing` or

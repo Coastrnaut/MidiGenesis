@@ -83,6 +83,9 @@ std::optional<double> percent(const std::string& s) {
 // MG-3912: shown by ask, plan and consent when the arm allows it.
 constexpr const char* kContinuationLine =
     "continuation: allowed (Claude Code may use extra replies past the output limit; each one can cost up to max_tokens again)\n";
+void warnContinuation(std::ostream& err, const fac::Arm& arm) {  // MG-3912 FR-027: words only
+    if (const std::string w = fac::continuationWarning(arm); !w.empty()) err << "warning: " << w << "\n";
+}
 
 // MG-3665 "ask for N songs", the runner half: one sentence ("make 12 funk songs with a long intro") becomes an MG-3653
 // brief pool of that kind, a cell list carrying the person's other words on every brief, and a planned run with a pilot
@@ -120,6 +123,7 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
             << "% of the week; consent before the first send\n";
     out << "worst case: " << b.count << " sends of at most " << a.maxTokens << " output tokens each; nothing is resent\n";
     if (a.allowContinuation) out << kContinuationLine;
+    warnContinuation(err, a);
     out << "plan sha256 " << plan.value().planSha256 << "\n";
     out << "nothing was sent. Approve once: factory consent --run " << opt["--run"] << " --plan-sha256 " << plan.value().planSha256
         << "\nthen: factory run --arm " << opt["--arm"] << " --pool " << (run / "cells.json").generic_string() << " --run " << opt["--run"] << "\n";
@@ -164,7 +168,8 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
     if (opt.count("--gate-ref")) io.base.gateRef = opt["--gate-ref"];  // MG-3771
     io.base.print = [&](const std::string& line) { out << line << "\n" << std::flush; };
     if (opt.count("--auto-usage")) io.base.usage = usageReader(opt, io.outDir);  // MG-3769: one usage log in --out
-    const fac::RunLoader loader = [](const fac::InterleaveRun& r) -> Result<fac::LoadedRun> {
+    std::set<std::string> warned;
+    const fac::RunLoader loader = [&](const fac::InterleaveRun& r) -> Result<fac::LoadedRun> {
         fac::LoadedRun l;
         auto arm = fac::readArm(r.arm);
         if (!arm.ok()) return Result<fac::LoadedRun>(arm.error());
@@ -172,6 +177,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
         auto pool = mg::factory::readArmCells(l.arm, r.arm, r.pool, l.poolSha256, l.poolSchema, l.dialect);
         if (!pool.ok()) return Result<fac::LoadedRun>(pool.error());
         l.cells = std::move(pool.value());
+        if (io.dryRun && warned.insert(r.arm.generic_string()).second) warnContinuation(err, l.arm);
         return l;
     };
     const fac::RouteResolver resolver = [&](const fac::Arm& a, const fs::path& dir) { return routes(a, dir, opt); };
@@ -434,6 +440,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         auto pin = fac::runStatus(run);
         out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n";
         if (arm.value().allowContinuation) out << kContinuationLine;
+        warnContinuation(err, arm.value());
         if (auto text = mg::platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())  // amendment 002
             if (auto planned = Json::parse(text.value()); planned.ok() && planned.value().contains("caps"))
                 out << "cap usd-eq " << planned.value()["caps"]["usd_eq"].dump() << " (worst case "
