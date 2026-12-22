@@ -80,7 +80,7 @@ second `X:` and nothing is written.
 
 ### Functional Requirements
 
-- **FR-001**: In an ABC import, the first empty line (nothing but spaces or tabs) after the `K:` field MUST end the tune;
+- **FR-001**: In an ABC import, the first empty line (nothing but spaces, tabs or the carriage return of a Windows line end) after the `K:` field MUST end the tune;
   nothing after it is read as notes, rests, bar lines, decorations or fields. A tune that ends before any music is refused
   as a tune without notes, with the line of the empty line.
 - **FR-002**: Each non-empty line after the end of the tune, other than comment or formatting lines and other than `X:`,
@@ -93,8 +93,8 @@ second `X:` and nothing is written.
   import inputs (the published note list) are unchanged.
 - **FR-006**: The rule MUST be stated in the import's user reference (docs/mgl/README.md, the ABC import section).
 - **FR-007**: The checks run offline, with no provider call and no spend, and include one test through the real
-  `midigenesis mgl import` command, with the planted fault `text-as-notes` (the end-of-tune rule switched off in a copy of
-  the expectation) refused.
+  `midigenesis mgl import` command, with the planted fault `text-as-notes` refused: the check is given the result the old
+  rule gives for the User Story 1 input (the tune's notes plus the ten notes of "Learned at the old band") and must fail on it.
 
 ### Key Entities
 
