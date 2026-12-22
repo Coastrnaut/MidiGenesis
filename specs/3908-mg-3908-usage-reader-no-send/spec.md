@@ -165,8 +165,8 @@ The API-key refusal, the auth-mode record, the no-live-calls switch and the no-n
 - **SC-004**: Planted week-only and session-and-week reports read ok; planted empty output and a non-zero exit fail with
   `cli.usage.reader_failed` and are retried three times in the factory.
 - **SC-005**: No reader test opens a network connection or starts anything but the planted fake.
-- **SC-006**: A planted one-cell factory run with two usage reads leaves one cell record, one attempt and no start-order
-  entry for either read, and each read's usage-log line has `at_utc` and `exit_code` (FR-009).
+- **SC-006**: A planted one-cell factory run with two usage reads leaves one cell folder and one attempt (the factory
+  keeps no separate start-order record, so cells and attempts are where a read could show up), and each read's usage-log line has `at_utc` and `exit_code` (FR-009).
 
 ## Assumptions
 
