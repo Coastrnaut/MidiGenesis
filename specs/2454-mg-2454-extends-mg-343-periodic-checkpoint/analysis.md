@@ -28,3 +28,9 @@ Run: speckit-analyze, 2026-12-22, over spec.md, plan.md, tasks.md (read-only pas
 **Metrics**: 11 FR, 5 SC, 12 tasks, coverage 100%, ambiguities 0, duplications 0, CRITICAL 0, HIGH 0.
 
 **Next actions**: apply C1, C2, U1, C3 (done in the remediation commit); then implement in a build slot.
+
+## Remediation (applied)
+
+- C1, C2: T010 extended (pausing session; closed and not-the-person refusals).
+- U1: FR-006 states the state after a failed checkpoint.
+- C3: T005 scans a workspace written without MG-2454 values.

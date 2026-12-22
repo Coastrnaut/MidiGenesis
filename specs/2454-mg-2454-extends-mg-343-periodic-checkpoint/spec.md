@@ -124,7 +124,8 @@ checkpoint fails the test.
   before the resume is recorded as done; it carries the draft text of the branch's previous latest checkpoint forward
   (none when there was none), so no draft is lost, and it becomes the branch's latest checkpoint.
 - **FR-006**: A failed post-resume checkpoint MUST make the resume report the storage error; no resume is reported as
-  done without its checkpoint.
+  done without its checkpoint. The session status and requeued tasks MG-370 already wrote stay as they are; the next
+  recovery scan classifies them from durable markers as before, and nothing is sent.
 - **FR-007**: Refused resumes (read-only, closed, running, not the person) MUST write no checkpoint.
 - **FR-008**: Stored workspaces, checkpoints and sessions written before this feature MUST read and replay unchanged;
   no stored field is added or rewritten.

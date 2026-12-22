@@ -26,7 +26,7 @@
 **Goal**: FR-001..FR-003. **Independent test**: `backlog.r8_181.ac01`.
 
 - [ ] T004 [US1] In src/workspace/startup_recovery.cpp scanRecovery(): set `headTime = s.head.revision.createdAt`; when `s.checkpoint` exists set `draftAge` with `seconds = (checkpoint createdAt ms - headTime ms) / 1000` truncated toward zero and the class from its sign; no checkpoint leaves `draftAge` empty and changes nothing else
-- [ ] T005 [US1] Mode `ac01` in tests/core_standalone/checkpoint_residual_check.cpp: head at T1, checkpoint at T1+30 s -> newer/30; versions stored after a checkpoint -> older; same second -> same; no checkpoint -> no draftAge; then the planted `planted-no-draft-time` case must fail the same assertions
+- [ ] T005 [US1] Mode `ac01` in tests/core_standalone/checkpoint_residual_check.cpp: head at T1, checkpoint at T1+30 s -> newer/30; versions stored after a checkpoint -> older; same second -> same; no checkpoint -> no draftAge; a workspace written by the MG-346 check's helper (no MG-2454 values stored, none needed) scans with condition and reasons unchanged; then the planted `planted-no-draft-time` case must fail the same assertions
 
 ## Phase 4: User Story 2 - per-item checkpoint time (P1)
 
@@ -41,7 +41,7 @@
 
 - [ ] T008 [US3] Add `std::optional<ws::CheckpointId> checkpoint` to ResumeReport in include/midigenesis/orchestration/pause_resume.h (comment: MG-2454, the post-resume stage checkpoint)
 - [ ] T009 [US3] In src/orchestration/pause_resume.cpp PauseControl::resume(): after the requeue loop and before appending `session.resumed`, read `song_->latestCheckpoint(branch)` and write `song_->checkpoint(branch, ws::CheckpointReason::Stage, <its draft or std::nullopt>, ws::Actor::user())`; on error return it (no resumed event); store the id in `report.checkpoint`; refusals above it stay unchanged and write nothing
-- [ ] T010 [US3] Mode `ac03`: pause (stage checkpoint P with a draft bundle), resume -> a new stage checkpoint later than P is the latest, its drafts equal P's, `report.checkpoint` names it; read-only and running refusals write no checkpoint; then the planted `planted-no-resume-checkpoint` sequence must be rejected
+- [ ] T010 [US3] Mode `ac03`: pause (stage checkpoint P with a draft bundle), resume -> a new stage checkpoint later than P is the latest, its drafts equal P's, `report.checkpoint` names it; resume of a pausing (pause requested, not yet settled) session also writes it; read-only, running, closed and not-the-person refusals write no checkpoint; then the planted `planted-no-resume-checkpoint` sequence must be rejected
 
 ## Phase 6: Polish
 
