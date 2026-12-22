@@ -97,8 +97,8 @@ QString heldSpaceFindings(Rig<Keyboard>& r) {
     return f.join("; ");
 }
 
-MainWindow::Options opts(QTemporaryDir& d) {
-    MainWindow::Options o;
+gui::MainWindow::Options opts(QTemporaryDir& d) {
+    gui::MainWindow::Options o;
     o.settingsFile = d.filePath("settings.ini");
     o.journalPath = d.filePath("recovery.mgj");
     o.libraryPath = d.filePath("library.sqlite");
@@ -137,7 +137,7 @@ void TestHeldSpaceStop::heldSpaceStops() {
     }
     {  // the studio's key strip (MG-520)
         QTemporaryDir d;
-        MainWindow w(opts(d));
+        gui::MainWindow w(opts(d));
         Composition c;
         c.timeMap.setTempo(0, 120);
         Track a;

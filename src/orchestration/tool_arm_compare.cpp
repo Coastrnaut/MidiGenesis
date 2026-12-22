@@ -2,6 +2,7 @@
 #include "midigenesis/orchestration/tool_arm_compare.h"
 
 #include <algorithm>
+#include <iterator>
 #include <optional>
 #include <tuple>
 
