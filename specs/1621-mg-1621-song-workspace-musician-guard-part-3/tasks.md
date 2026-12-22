@@ -25,7 +25,7 @@
   backlog.cap_0225.ac03_merge_waits_for_finding_approval"; helpers copied from semantic_merge_approval_check.cpp: `addNote`, `melody`,
   `addHarmony`, `versions`, `headScope`, branch helper): (1) harmony 7 below -> `runMergeAction` stage-only report `semantic` non-empty; apply
   without `acceptSemantic` -> ws.merge.semantic, message contains every key of `semanticFindings`, version count unchanged; with it -> +1 version,
-  scope == "merge; accept_semantic=<n>: " + all keys joined by ", "; (2) melody and harmony of 200 quarter notes moving in parallel fifths ->
+  scope == "merge; accept_semantic=<n>: " + all keys joined by ", "; (2) melody and harmony of 200 quarter notes moving in parallel fifths (assert `semanticFindings` gives at least 100 findings) ->
   approved scope size <= 2000, prefix "merge; accept_semantic=<n>:", each listed key is in `semanticFindings`, suffix " +<m> more" with m = n -
   listed; the refusal message ends the same way and is <= 2000 bytes; (3) clean branch -> scope "merge"; print `merge_finding_approval_check: OK`
 - [ ] T004 [US1] tests/core/CMakeLists.txt after line 485: comment "# MG-1621 (CAP-0225 AC-3)", `mg_test_program(mg_core_tests

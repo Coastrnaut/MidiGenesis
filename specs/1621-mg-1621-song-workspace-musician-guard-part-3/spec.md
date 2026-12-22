@@ -74,7 +74,7 @@ with very many findings records the count and a visible "more" note.
 
 - **SC-001**: In the planted merge, 100% of findings are listed in the staged report and in the refusal; 0 versions are stored without approval.
 - **SC-002**: With approval, exactly 1 version is stored and its record names the count and every key.
-- **SC-003**: With 200 findings, the record keeps the count, only whole keys, and a "+<m> more" where m equals the keys left out.
+- **SC-003**: With at least 100 findings (more keys than fit in 2000 bytes), the record keeps the count, only whole keys, and a "+<m> more" where m equals the keys left out.
 - **SC-004**: Planted faults (merge without approval stores; finding left out of the message; key cut in half) make the test fail.
 
 ## Assumptions
