@@ -11,6 +11,7 @@
 #include <QtTest>
 
 #include <memory>
+#include <set>
 #include <thread>
 #include <vector>
 
@@ -382,6 +383,11 @@ private slots:
             QCOMPARE(l.got.value().weeklyPercent, 50.0);
             QVERIFY(l.tries <= 2);
         }
+        // Research: after the one hung read, all 60 lanes share ONE new reading (one source time, one read after the hang).
+        std::set<std::int64_t> readTimes;
+        for (const auto& l : lanes) readTimes.insert(l.got.value().readAt);
+        QVERIFY2(readTimes.size() == 1 && countLines(share.filePath("starts.txt")) == 2,
+                 "after one hung read all 60 lanes share ONE new reading (one read time; one read after the hang, two starts in all)");
     }
     // Four failures in a row: every lane uses its four tries and pauses (no reading, so nothing is sent); four reads start.
     void manyLanesFourFailuresAllPause() {
