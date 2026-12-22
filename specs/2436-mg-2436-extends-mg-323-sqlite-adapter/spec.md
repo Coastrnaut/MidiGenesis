@@ -22,7 +22,7 @@ Decided with documented defaults under the standing rule for autonomous work (no
 
 ### User Story 1 - An older workspace with a non-English title opens unchanged after an upgrade (Priority: P1)
 
-A musician made a workspace with an older MidiGenesis, titled with accents, Asian script and an emoji ("Café 夜曲 🎹"). A newer
+A musician made a workspace with an older MidiGenesis, titled with accents, Asian script and an emoji ("Café 夜曲 🎹", with the accent stored as e + U+0301). A newer
 MidiGenesis upgrades the workspace file to its schema when it opens it. The title, the song and the history must come back
 exactly as they were, byte for byte.
 
