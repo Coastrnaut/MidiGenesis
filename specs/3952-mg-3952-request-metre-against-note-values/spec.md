@@ -96,7 +96,8 @@ The studio shows the metre that the command line would use for the same words.
   describing words are: straight, swung, dotted, closed, open, steady, running, fast, soft, synth and bass. Both lists MUST be published.
 - **FR-003**: The first fraction that is no note value and has 1 to 32 beats of 2, 4, 8 or 16 MUST be the metre.
 - **FR-004**: A fraction with an upper number outside 1 to 32 MUST give no metre and one note that names it: a conflict line where the command prints those, else the list of words without effect.
-- **FR-005**: The studio's brief reader and the command line's reader MUST use one rule for new requests.
+- **FR-005**: The studio's brief reader and the command line's reader MUST use one rule for new requests, the genre word
+  "waltz" (3/4 when no fraction gives the metre) included; until now only the command line read it.
 - **FR-006**: New and stored requests are told apart as in MG-3948 (FR-004 to FR-007 there); the mark has a new value for this rule, which
   includes whole words. A brief marked with the value of MG-3948 keeps the metre rule it was stored with.
 - **FR-007**: A metre set in its own field or by an option wins over the text, as before. Nothing is sent and no provider is contacted.
