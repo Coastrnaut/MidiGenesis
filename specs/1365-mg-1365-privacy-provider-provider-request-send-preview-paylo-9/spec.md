@@ -38,13 +38,13 @@ A person's computer has HTTPS_PROXY set to a host that is not approved. A reques
 
 ### User Story 2 - The sentence is read locally first and the log says how much stayed home (Priority: P2)
 
-Before the interpreter request, the studio reads the sentence locally. It finds the values it can read itself (tempo, metre, key, genre, lane words). The interpreter request is unchanged, and the brief log records the share of the sentence's characters that were covered locally.
+Before the interpreter request, the studio reads the sentence locally. It finds the values it can read itself (tempo, metre, key, genre, lane words). The interpreter request is unchanged, and the brief log records the share of brief fields that the local reading found itself (explicit fields out of all brief fields), with the sentence length.
 
-**Independent Test**: the sentence "funk at 104 bpm in E minor with a slap bass" sent through a scripted interpreter. The log line shows `kept_local_chars`, `sentence_chars` and the share. A planted send with no log line fails the check.
+**Independent Test**: the sentence "funk at 104 bpm in E minor with a slap bass" sent through a scripted interpreter. The log line shows the explicit field count, the total field count, the sentence length and the share. A planted send with no log line fails the check.
 
 **Acceptance Scenarios**:
 
-1. **Given** a sentence, **When** the brief send is prepared, **Then** one log line records the characters covered locally and the total, before anything is sent.
+1. **Given** a sentence, **When** the brief send is prepared, **Then** one log line records the fields found locally and the total, before anything is sent.
 2. **Given** the send was prepared without the local reading (planted), **When** it is checked, **Then** the check refuses the send.
 3. **Given** a sentence with nothing readable locally, **When** prepared, **Then** the share is 0 and the line is still written.
 
@@ -76,14 +76,14 @@ A studio role task runs with a token budget. Each request's limit is set from wh
 
 - **FR-001**: Requests to an approved remote provider MUST NOT use a system or environment proxy unless the person turned on the per-provider proxy option. Turning it on is announced and recorded on each call.
 - **FR-002**: Redirects MUST stay refused (existing).
-- **FR-003**: Before a brief send, the sentence MUST be read locally. One log line with the locally covered characters, the total and the share MUST be written before the send. A send without that line is refused.
+- **FR-003**: Before a brief send, the sentence MUST be read locally. One log line with the explicit field count, the total field count, the sentence length and the share MUST be written before the send. A send without that line is refused.
 - **FR-004**: When the role-task output budget option is set, studio role tasks MUST run with that output budget and a minimum for a tool call (default 128). Request limits MUST NOT exceed what is left, and no truncated tool call MAY run.
 - **FR-005**: Tests use loopback fake servers and scripted providers only, and they never count as real models.
 
 ### Key Entities
 
 - **Per-provider proxy option**: off by default; when on, the call record names it.
-- **Local-share log line**: sentence chars, chars covered locally, share; no words.
+- **Local-share log line**: explicit fields, total fields, sentence length, share; no words.
 
 ## Success Criteria *(mandatory)*
 
@@ -93,7 +93,7 @@ A studio role task runs with a token budget. Each request's limit is set from wh
 
 ## Assumptions
 
-- "Locally covered" means the characters of the words `localBrief` read as explicit values. The log holds counts only, never words (MG-3450 rule).
+- "Kept local" means the brief fields the local reading found as explicit values (the reading records fields, not character spans). The log holds counts only, never words (MG-3450 rule).
 - The proxy change reverses MG-1196's "approved remote hosts keep this computer's proxy settings". **Needs owner ruling**: the conservative default (no proxy) is taken now, under the security rule, with the opt-in as the escape hatch.
 - The request preview display belongs to G019 (agent-spec-3). This feature only writes the log line.
 - About 3 hours. No metric rows. No GUI part: the per-provider option's settings control is a split for the studio window slot (src/gui).
