@@ -8,6 +8,16 @@
 
 **Input**: Ledger MG-3060: "New capability workspace-locks: lock-check-report. Channel-only change flagged; planted run where it does not (test must reject)." One acceptance sentence (AC-1, source row codex-wave-010:2).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Which channel is meant: the playback channel or the imported source route? → A: The playback channel (the track's channel, 0..15, shown to the person as 1..16). A change of the source route (port and channel the part came from) is named as "source route" in the locked-track text and is not part of the heard-as-before rule, since it does not change what is heard (FR-002, FR-003).
+- Q: How are channel values shown? → A: As the person sees them, 1..16 (stored value + 1) (FR-002).
+- Q: Does the merge question need its own change? → A: No: it asks the same entering-bars rule, so adding the channel there covers it; the test still checks it (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A channel change to a locked track is refused and named (Priority: P1)
@@ -61,7 +71,7 @@ refused with the "another channel" text; the same change on a track with no note
 ### Functional Requirements
 
 - **FR-001** (AC-1): A change to a locked track whose only difference is its channel MUST be refused by the lock check.
-- **FR-002** (AC-1): The refusal text for a locked track MUST name each changed setting with its old and new value where it has one (channel, program, muted, solo, role, engine, group, name; controllers as a count), in that fixed order, in place of "its settings would change".
+- **FR-002** (AC-1): The refusal text for a locked track MUST name each changed setting with its old and new value where it has one (channel shown 1..16, program, muted, solo, role, engine, group, name, source route; controllers as before and after counts), in that fixed order, in place of "its settings would change".
 - **FR-003** (AC-1): A channel change of a track that sounds in the bars of a locked section or a controller-protected region lock MUST be flagged as entering those bars with another channel, in the existing "would enter bar N with another ..." form.
 - **FR-004**: The merge question (a track's incoming settings would change locked bars) MUST include the channel by the same rule.
 - **FR-005** (AC-1): The test MUST include planted cases the oracle rejects: a lock check that ignores the channel, and a report that names a setting that did not change.
