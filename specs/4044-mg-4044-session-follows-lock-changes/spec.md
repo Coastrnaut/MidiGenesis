@@ -103,6 +103,7 @@ Changes wait for approval. The person locks a track, thinks better of it and unl
   refused, because nobody can tell what is protected, and the record says so.
 - Several analysis roles run at the same time: all of them get the locks from the moment when they start together.
 - The person switches to another branch while the session runs: the session keeps the locks it has, as it belongs to the first branch.
+- Another song takes the place of the open one while the session runs: the session keeps the locks it has.
 - The person changes the music while the session runs: the later roles still get the locks; an approval is refused as out of date.
 - A saved session that is opened again after a restart: its changes are tied to the exact version of the song, as before.
 - An interrupted run is resumed: only for the exact version of the song, as before; from then on it follows the locks too.
