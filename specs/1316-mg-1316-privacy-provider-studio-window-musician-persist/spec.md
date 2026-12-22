@@ -117,7 +117,9 @@ limited once, then a valid plan; counted sends; no network).
 - **FR-005**: The retry MUST NOT save the brief, MUST NOT read the Brief tab, and MUST NOT change any stored plan
   proposal or adopted plan.
 - **FR-006**: The retry MUST go to the same provider label and model as the failed request; if the current connection
-  differs, nothing is sent and the message names both (no silent switch to another provider or key).
+  differs, nothing is sent and the message names both. The retry itself never changes the provider, model or key: it
+  uses the connection the person has set (plan requests record the provider label and model, not the key, and the
+  studio changes no key on its own).
 - **FR-007**: The retried request MUST pass through the same consent, budget and privacy chain as every plan request;
   a refusal by that chain sends nothing.
 - **FR-008**: The status text after the failure MUST say the request was rate limited, that nothing is sent
