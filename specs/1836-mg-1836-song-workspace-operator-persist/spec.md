@@ -24,6 +24,19 @@ the listed sha256. Only when every listed song is confirmed does it remove the w
 Otherwise it removes nothing and names each missing or differing file. Song kinds: experiment songs listed in a song
 index (MIDI files); songs not listed in any index are outside this check.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Which relative path is used in the backup? → A: The song's path relative to the worktree root (the entry folder's
+  path under the worktree joined with the row's path), so a backup made by `mg_evidence backup --from <worktree>` matches.
+- Q: Are the listed bytes compared too? → A: Yes: a size different from the row's `bytes` counts as "sha256 differs"
+  (the hash decides; the size is a quick first test).
+- Q: What exit codes are used? → A: 0 removed; 1 stopped on a missing or differing song (nothing removed); 2 refused
+  (bad arguments, malformed index, holdout path, overlapping or missing folders, or the normal removal refused).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cleanup stops when a song is not backed up (Priority: P1)
