@@ -99,7 +99,7 @@ gives `goal` authentic, `planned.after` deceptive, `goal_met.after` false.
 
 - **FR-001**: `harmony.apply` MUST add a `cadence` list: per touched section its name, last bar, `planned`
   {before, after} (the cadence spelled by the roman numerals of the section's last two chord events), `ensemble` {before, after, reason} (the MG-1985
-  section-cadence reading on all pitched parts together) and `agrees` {before, after} and .
+  section-cadence reading on all pitched parts together) and `agrees` {before, after} and `notes_changed`.
 - **FR-002**: The list MUST add `goal` (declared cadence type or null) and `goal_met` {before, after} (null without a goal).
 - **FR-003**: `harmony.apply` MUST accept `preview` (default false); with it no candidate is created and the result
   carries the `cadence` list and the revision's validity only.
