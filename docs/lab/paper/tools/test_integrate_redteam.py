@@ -5,6 +5,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_sources  # noqa: E402
 import integrate  # noqa: E402
 
 
@@ -22,8 +23,25 @@ def test_link_fields():
     assert integrate.shared_authors(links, works) == [("C99-R1", "a", "b", ["bo li"])]
 
 
+def test_search_text():
+    query = {"source": "crossref", "query": "music rules", "date": "2026-12-03", "examined": 20, "returned": 99}
+    record = {"scope": "rule checks", "queries": [query], "conclusion": "none found"}
+    assert integrate.search_text("plain text", "C03") == "plain text"
+    assert integrate.search_text(record, "C03") == (
+        'Looked for: rule checks. Queries: crossref "music rules" on 2026-12-03 (20 of 99 results examined). '
+        "Conclusion: none found (full record: evidence/literature/C03.json)")
+
+
+def test_cited_ids():
+    text = "See doi:10.1/a.b; arXiv:2401.01234v2. Also (https://doi.org/10.2/c), `doi:10.48550/arXiv.2402.00001`."
+    assert build_sources.cited_ids(text) == {("doi", "10.1/a.b"), ("doi", "10.2/c"), ("arxiv", "2401.01234"),
+                                             ("arxiv", "2402.00001")}
+
+
 def main():
+    test_cited_ids()
     test_link_fields()
+    test_search_text()
     d = {
         "claim_contrary": [{"work_key": "arxiv:1", "title": "T1", "stance": "mixed"}],
         "redteam_response": {

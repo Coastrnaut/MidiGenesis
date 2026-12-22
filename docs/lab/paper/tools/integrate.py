@@ -352,6 +352,16 @@ def shared_authors(counted, works):
     return pairs
 
 
+def search_text(record, claim):
+    """A "no direct study" search record as sentences; a record that is already text is returned as it is (RP-486)."""
+    if isinstance(record, str):
+        return record
+    queries = "; ".join(f'{q["source"]} "{q["query"]}" on {q["date"]} ({q["examined"]} of {q["returned"]} results examined)'
+                        for q in record["queries"])
+    return (f"Looked for: {record['scope']}. Queries: {queries}. Conclusion: {record['conclusion']} "
+            f"(full record: evidence/literature/{claim}.json)")
+
+
 def main():
     rev, rclaims, missed = load_reviews()
     field_problems = []
@@ -428,6 +438,8 @@ def main():
     with open("bibliography.bib", "w", encoding="utf-8") as f:
         for k in sorted(used, key=lambda k: keys[k]):
             f.write(bibtex(works[k], keys[k]) + "\n")
+        with open("bibliography-extra.bib", encoding="utf-8") as extra:  # entries written by hand, kept on every rebuild
+            f.write(extra.read())
 
     with open("search-log.jsonl", "w", encoding="utf-8") as out:
         for p in sorted(glob.glob("evidence/literature/search-log-C*.jsonl")):
@@ -498,7 +510,7 @@ def main():
             if r.get("argument_note"):
                 o.append(f"*Argument:* {r['argument_note']}")
             if r.get("no_direct_search"):
-                o.append(f"*No direct study found after:* {r['no_direct_search']}")
+                o.append(f"*No direct study found after:* {search_text(r['no_direct_search'], c['id'])}")
             o.append("")
         o += [f"Counterargument: {c['counterargument']}", ""]
     open("assertionoutline.md", "w", encoding="utf-8").write("\n".join(o))
