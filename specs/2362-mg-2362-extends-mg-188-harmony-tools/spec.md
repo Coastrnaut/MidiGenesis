@@ -102,7 +102,9 @@ gives `goal` authentic, `planned.after` deceptive, `goal_met.after` false.
   section-cadence reading on all pitched parts together) and `agrees` {before, after} and `notes_changed`.
 - **FR-002**: The list MUST add `goal` (declared cadence type or null) and `goal_met` {before, after} (null without a goal).
 - **FR-003**: `harmony.apply` MUST accept `preview` (default false); with it no candidate is created and the result
-  carries the `cadence` list and the revision's validity only.
+  carries `preview: true`, `project_id`, `base_revision`, `chords_changed`, `cadence`, `truncated`, `cadence_note` and
+  `provenance`, and no `candidate_id` or `revision` (contracts/harmony-apply-cadence.md); a transaction error is refused
+  exactly as without preview.
 - **FR-004**: Existing result fields, refusals and the transaction stay unchanged; the new fields are additive.
 - **FR-005**: No metric value, registry row or CHART input changes; nothing here is a quality judgement, and the result
   says the cadence readings are descriptive.
