@@ -14,7 +14,8 @@ std::vector<std::string> abRenderLabels(const AbPair& pair);
 
 Panel (`mg::gui::AbAuditionPanel`):
 - `setJudgeDecision(std::optional<orch::PairDecision>, QString pairId)`; `judgeText()` returns the label text.
-- `abAuditionJudge` QLabel: read-only, accessible name "Judge reading of this pair", word wrap.
+- `abAuditionJudge` QLabel: read-only, speaks its own text (the studio rule exposeLabelText), accessible description
+  "Judge reading of this pair", word wrap, reachable by Tab.
 - `alignedText()` starts with the two label lines, then the existing aligned and onlyInB lines.
 - Loading a different pair (another keyB) clears the decision.
 

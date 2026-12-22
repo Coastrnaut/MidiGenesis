@@ -945,7 +945,7 @@ private slots:
         AbAuditionPanel panel(&ab);
         auto* judge = panel.findChild<QLabel*>("abAuditionJudge");
         QVERIFY(judge);
-        QCOMPARE(judge->accessibleName(), QString("Judge reading of this pair"));
+        QCOMPARE(judge->accessibleDescription(), QString("Judge reading of this pair"));
         QCOMPARE(panel.judgeText(), QString("Judge: no reading loaded for this pair."));
         const Composition a = song(), b = candidateOf(a);
         QVERIFY(ab.load(a, b, {}, "tokA", "candB").ok());

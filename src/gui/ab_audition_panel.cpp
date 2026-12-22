@@ -92,7 +92,7 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
     // MG-1389: the judge reading of this pair in words (mg::orch::judgeDecisionText); read-only, reachable by Tab.
     judge_ = new QLabel(this);
     judge_->setObjectName("abAuditionJudge");
-    judge_->setAccessibleName(tr("Judge reading of this pair"));
+    judge_->setAccessibleDescription(tr("Judge reading of this pair"));  // a label speaks its own text (exposeLabelText)
     judge_->setWordWrap(true);
     judge_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     judge_->setFocusPolicy(Qt::TabFocus);
