@@ -70,6 +70,20 @@ Json healthToJson(const HealthReport& r);
 // disk_full, io, corrupt, permission (ws.store.*): failures that must stop further writes until a recheck.
 bool isStickyStoreError(std::string_view code);
 
+// MG-2808: the studio's storage status (contract: specs/2808-mg-2808-additions-mg-335-eng/contracts/storage-status.md).
+// Free space against the write guard's margin and the newest saved version. Low = free space known and below the
+// margin (the guard refuses below it, not at it). Pure: the caller supplies the figures and formats the time.
+struct SavedAt {
+    std::uint64_t version = 0;
+    std::string when;  // e.g. "14:03" or "2026-12-20 14:03"
+};
+struct StorageStatus {
+    bool low = false;
+    std::string text;        // "Space: 12.4 GB free, last saved 14:03 (version 7)"
+    std::string accessible;  // "Storage: " + text
+};
+StorageStatus describeStorage(std::optional<std::uint64_t> freeBytes, std::uint64_t minFreeBytes, const std::optional<SavedAt>& last);
+
 class HealthGuardedStore final : public WorkspaceStore {
 public:
     using SpaceProbe = std::function<std::optional<std::uint64_t>()>;  // free bytes available to the caller

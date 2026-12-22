@@ -9,6 +9,7 @@
 #include <map>
 
 #include "midigenesis/export/package.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/recovery_take.h"
 #include "midigenesis/timeline/selection_carry.h"
 #include "midigenesis/workspace/branch_switch.h"
@@ -373,6 +374,12 @@ bool StudioDocument::apply(const QString& label, const std::function<Status(Comp
     Composition next = comp();
     auto st = op(next);
     if (!st) return fail(qs(st.error().code), qs(st.error().message), error);
+    if (lockWarningConfirm_) {  // MG-2213: ask before a tempo, metre or key change reaches locked material
+        const auto w = orch::tempoKeyLockWarning(comp(), next);
+        if (!w.empty() && !lockWarningConfirm_(qs(w.text)))
+            return fail(QStringLiteral("doc.lock_warning.cancelled"),
+                        tr("Cancelled: the change would reach locked material; nothing changed."), error);
+    }
     if (ws_) return commitEdit(next, label, error);
     comp_ = std::move(next);
     history_.push(comp_, label.toStdString());

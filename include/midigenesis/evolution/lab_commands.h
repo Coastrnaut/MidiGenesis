@@ -127,4 +127,8 @@ Result<Json> qd(const Composition& song, const std::string& method, int evaluati
 // Errors: lab.script, ws.retry.limits.
 Result<Json> retry(const Json& script, int automaticAttempts, int maxAttempts);
 
+// MG-3466: the top voice of a note list (highest note per onset, onset order, zero-length notes dropped); of notes with
+// one onset and pitch the first in the input is kept. Pure.
+std::vector<Note> labTopVoice(std::vector<Note> notes);
+
 }  // namespace mg::labcmd

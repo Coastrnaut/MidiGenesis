@@ -20,6 +20,14 @@ target_link_libraries(ai_activity_check PRIVATE mg_core)
 mg_apply_flags(ai_activity_check)
 add_test(NAME core.ai_activity COMMAND mg_core_tests ai_activity_check)
 set_tests_properties(core.ai_activity PROPERTIES PASS_REGULAR_EXPRESSION "ai_activity_check: OK" TIMEOUT 300)
+# MG-2583 (backlog.r8_310.ac01, extends MG-595): a cancelled song stays visible with what was sent after the cancel, and
+# counts never recorded after a restart are named unknown
+# (specs/2583-mg-2583-extends-mg-595-ai-activity-view-privacy-provider-consent-or).
+mg_test_program(mg_core_tests ai_activity_cancel_check core_standalone/ai_activity_cancel_check.cpp)
+target_link_libraries(ai_activity_cancel_check PRIVATE mg_core)
+mg_apply_flags(ai_activity_cancel_check)
+add_test(NAME backlog.r8_310.ac01 COMMAND mg_core_tests ai_activity_cancel_check)
+set_tests_properties(backlog.r8_310.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "ai_activity_cancel_check: OK" TIMEOUT 300)
 
 if(MIDIGENESIS_BUILD_QT AND TARGET test_ai_activity_view)
     # MG-595: starts a studio window over an on-disk song workspace.

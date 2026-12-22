@@ -89,6 +89,8 @@ private slots:
     void proposalThroughState();
     void deterministicAndJson();
     void providerCommentary();
+    void staticHarmonyFinding();
+    void commentaryLengthLimit();
 };
 
 void TestOrchTheorist::everyFindingLinkedToBarAndChord() {
@@ -340,6 +342,87 @@ void TestOrchTheorist::providerCommentary() {
         QVERIFY(r.commentary.empty());
         QCOMPARE(r.provenance.source, orch::ProvenanceSource::Offline);
         QVERIFY(!r.provenance.fallbackReason.empty());
+    }
+}
+
+// MG-3075 (AC-1): theory.static_harmony on the fixture (IV | IV holds at bars 9-10 and 13-14) and on a planted hold.
+void TestOrchTheorist::staticHarmonyFinding() {
+    auto st = makeState();
+    const auto snap = st->current();
+    const auto defaults = orch::reviewHarmony(*snap);
+    auto statics = [](const orch::TheoryReview& r) {
+        std::vector<const orch::TheoryFinding*> out;
+        for (const auto& f : r.findings)
+            if (f.code == "theory.static_harmony") out.push_back(&f);
+        return out;
+    };
+    QVERIFY(statics(defaults).empty());
+    orch::TheoryOptions two;
+    two.staticBars = 2;
+    QVERIFY(statics(orch::reviewHarmony(*snap, two)).empty());  // a hold equal to the limit is not reported
+    orch::TheoryOptions one;
+    one.staticBars = 1;
+    const auto low = orch::reviewHarmony(*snap, one);
+    const auto found = statics(low);
+    QCOMPARE(found.size(), std::size_t(2));
+    const int bars[2] = {9, 13};
+    const char* ranges[2] = {"bars 9-10", "bars 13-14"};
+    for (std::size_t i = 0; i < 2; ++i) {
+        const auto& f = *found[i];
+        QCOMPARE(f.bar, bars[i]);
+        QCOMPARE(f.chord, std::string("C"));
+        QCOMPARE(f.bar, barOf(snap->project.score, f.chordIndex));
+        QCOMPARE(f.severity, orch::FindingSeverity::Info);
+        QVERIFY(!f.exception);
+        QVERIFY2(f.explanation.find("held for 2 bars") != std::string::npos, f.explanation.c_str());
+        QVERIFY2(f.explanation.find(ranges[i]) != std::string::npos, f.explanation.c_str());
+    }
+    QCOMPARE(low.warnings, defaults.warnings);  // information notes are not counted as warnings
+    QCOMPARE(low.findings.size(), defaults.findings.size() + 2);
+
+    // planted: one chord held for 9 bars (reported under the default limit of 8), then for 8 bars (not reported)
+    auto planted = [](int bars) {
+        std::string prog;
+        for (int b = 0; b < bars; ++b) prog += (b ? " | " : "") + std::string("G");
+        prog += " | D | G";
+        const std::string text = "MGL 1\nCOMPOSITION \"Static hold\"\nPPQ 96\nTEMPO 90\nKEY G_MAJOR\nMETER 4/4\nSECTION A " +
+                                 std::to_string(bars + 2) + " BARS { HARMONY hold }\nHARMONY hold { " + prog +
+                                 " }\nTRACK PADS { ENGINE pad_voice_led; ROLE pad }\n";
+        auto r = orch::CompositionState::create(projectFrom(text));
+        if (!r.ok()) qFatal("create: %s", r.error.message.c_str());
+        return orch::reviewHarmony(*r.state->current());
+    };
+    const auto nine = planted(9);
+    const auto nineFound = statics(nine);
+    QCOMPARE(nineFound.size(), std::size_t(1));
+    QCOMPARE(nineFound[0]->bar, 1);
+    QCOMPARE(nineFound[0]->chord, std::string("G"));
+    QVERIFY2(nineFound[0]->explanation.find("held for 9 bars") != std::string::npos, nineFound[0]->explanation.c_str());
+    QVERIFY2(nineFound[0]->explanation.find("bars 1-9") != std::string::npos, nineFound[0]->explanation.c_str());
+    QVERIFY(statics(planted(8)).empty());
+}
+
+// MG-3075 (AC-2): the 600-character commentary limit (bytes of an ASCII answer) with a planted 600 and 601.
+void TestOrchTheorist::commentaryLengthLimit() {
+    auto st = makeState();
+    const auto offline = orch::reviewHarmony(*st->current());
+    for (const std::size_t len : {std::size_t(600), std::size_t(601)}) {
+        const std::string text(len, 'a');
+        ai::ScriptedModelProvider mock("scripted-theory", mockCaps(), {okText(R"({"commentary":")" + text + R"("})")});
+        orch::RoleContext ctx;
+        ctx.provider = &mock;
+        const auto r = orch::reviewHarmony(*st->current(), {}, ctx);
+        QCOMPARE(mock.calls(), 1);
+        QCOMPARE(r.findings.size(), offline.findings.size());
+        QCOMPARE(orch::theoryReviewToJson(r)["findings"].dump(), orch::theoryReviewToJson(offline)["findings"].dump());
+        if (len == 600) {
+            QCOMPARE(r.commentary, text);
+            QCOMPARE(r.provenance.source, orch::ProvenanceSource::Mock);
+        } else {
+            QVERIFY(r.commentary.empty());
+            QCOMPARE(r.provenance.source, orch::ProvenanceSource::Offline);
+            QCOMPARE(r.provenance.fallbackReason, std::string("invalid commentary"));
+        }
     }
 }
 

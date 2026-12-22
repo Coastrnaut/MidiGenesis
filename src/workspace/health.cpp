@@ -2,6 +2,8 @@
 // specs/335-mg-335-workspace-health/contracts/health.md.
 #include "midigenesis/workspace/health.h"
 
+#include <cctype>
+#include <cstdio>
 #include <string>
 
 namespace mg::ws {
@@ -199,6 +201,31 @@ Result<std::unique_ptr<StoreTransaction>> HealthGuardedStore::write() {
     auto tx = inner_->write();
     if (!tx.ok()) observe(tx.error());
     return tx;
+}
+
+StorageStatus describeStorage(std::optional<std::uint64_t> freeBytes, std::uint64_t minFreeBytes, const std::optional<SavedAt>& last) {
+    auto oneDecimal = [](double v) {
+        char buf[32];
+        std::snprintf(buf, sizeof buf, "%.1f", v);
+        return std::string(buf);
+    };
+    std::string free;
+    if (!freeBytes) free = "free space unknown";
+    else if (*freeBytes >= 1000000000ull) free = oneDecimal(static_cast<double>(*freeBytes) / 1e9) + " GB free";
+    else free = oneDecimal(static_cast<double>(*freeBytes) / 1e6) + " MB free";
+    const std::string saved = last ? "last saved " + last->when + " (version " + std::to_string(last->version) + ")" : "nothing saved yet";
+    StorageStatus st;
+    st.low = freeBytes && *freeBytes < minFreeBytes;
+    if (st.low) {
+        std::string s = saved;
+        s[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(s[0])));
+        st.text = "Low space: " + free + " (needs " + oneDecimal(static_cast<double>(minFreeBytes) / (1024.0 * 1024.0)) +
+                  " MiB); saving will stop until space is freed. " + s;
+    } else {
+        st.text = "Space: " + free + ", " + saved;
+    }
+    st.accessible = "Storage: " + st.text;
+    return st;
 }
 
 }  // namespace mg::ws

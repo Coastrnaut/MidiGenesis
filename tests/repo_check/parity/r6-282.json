@@ -9,7 +9,8 @@
         "governance.offline_probe_selftest",
         "governance.offline_probe_negative",
         "release.offline_smoke",
-        "release.offline_pre_acceptance"
+        "release.offline_pre_acceptance",
+        "backlog.r_idea_23204.ac01"
       ],
       "replaces": [
         "scripts/offline_probe.py",

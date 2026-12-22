@@ -49,6 +49,16 @@ struct UnreadableLocation {
     std::string error;
 };
 
+// MG-2214: the facts of one location of an identity found in several places.
+struct LocationFacts {
+    std::string path;
+    std::uint64_t headSequence = 0;
+    std::size_t versions = 0, branches = 0;
+    std::optional<UtcTime> lastCommit;
+    bool interrupted = false;
+    std::string interruptedReason;
+};
+
 struct LibraryEntry {
     WorkspaceId id;
     std::string title;
@@ -60,6 +70,9 @@ struct LibraryEntry {
     std::optional<UtcTime> lastCommit, lastOpened;
     bool interrupted = false;
     std::string interruptedReason;
+    // MG-2214: one record per location (sorted by path) when the identity was sighted at 2 or more paths, else empty.
+    // The facts above stay those of the newest copy. JSON key "locations", written only when non-empty.
+    std::vector<LocationFacts> locations;
 };
 
 struct LibraryIndex {

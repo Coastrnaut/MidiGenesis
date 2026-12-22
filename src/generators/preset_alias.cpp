@@ -221,4 +221,13 @@ PresetResolution resolvePromptPreset(std::string_view prompt) {
     return r;
 }
 
+// MG-3841: one fixed text, kept here beside the table it describes.
+std::string_view promptWordScope() {
+    return "The prompt words are English genre, style and form names. They come mostly from Western popular, dance, jazz "
+           "and art-music traditions, because those are the traditions the preset catalogue covers. A word from any other "
+           "tradition, language or spelling selects no preset: the default preset is used and the fallback is announced. "
+           "No word is translated or guessed. The table records what the catalogue covers; it is not a judgement of any "
+           "music.";
+}
+
 }  // namespace mg::gen
