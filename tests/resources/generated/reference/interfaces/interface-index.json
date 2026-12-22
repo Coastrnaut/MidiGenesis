@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 401,
+    "schema": 402,
     "sidecar": 1,
     "studio": 195,
     "trace": 2
@@ -6216,6 +6216,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/453-mg-453-region-instructions",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.register_blend_diagnosis/1",
+      "owner": "MG-2396",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/2396-mg-2396-extends-mg-246-orchestration-textures",
       "support": "supported"
     },
     {
