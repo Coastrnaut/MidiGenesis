@@ -947,6 +947,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             const bool safetyStopped = resp.failure.code == "cli.safety_stop" || (!resp.ok && facts.safetyStop && !facts.otherModel);
             const bool afterRetry = !safetyStopped && resp.ok && facts.refusalRetries > 0;
             const bool safetyRetried = afterRetry && (!arm.allowContinuation || facts.textBeforeRetry);
+            const bool retryLimit = limitReached && facts.refusalRetries > 0;  // FR-018: the second try met the output maximum
             const std::vector<std::string> signs =
                 safetyStopped || safetyRetried ? std::vector<std::string>{} : continuationSigns(facts, resp, arm.maxTokens);
             if (!signs.empty()) {
@@ -962,6 +963,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                             " --author NAME --reply-sha256 SHA, or leave the song out";
             const Outcome oc = safetyStopped   ? Outcome{"safety_stop", "held", "", kSafetyStopNext}
                                : safetyRetried ? Outcome{"safety_retried", "held", "", retriedNext}
+                               : retryLimit
+                                   ? Outcome{"safety_retry_limit_reached", "held", "",
+                                             "Claude's safety check stopped the first answer, Claude Code tried again by itself, and the second try "
+                                             "reached the output limit; the text that came is in reply.txt and is not a song. Write the brief "
+                                             "differently in a new plan, or leave this song out."}
                                : limitReached
                                    ? Outcome{"limit_reached", "failed", "",
                                              std::string(resp.text.empty() ? "no text came" : "the text that came is in reply.txt; it is not a song") +
@@ -1007,6 +1013,17 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     block["also_continued"] = Json(facts.synthetic);  // then reply.txt is only the last part; accept-retry refuses
                 }
                 rec["safety_stop"] = block;
+            } else if (oc.cls == "safety_retry_limit_reached") {  // FR-018: both reasons are named
+                code = "factory.safety_retry_limit_reached";
+                rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
+                                                 {"message", Json("Claude's safety check stopped the first answer; the second try of Claude Code "
+                                                                  "reached the output limit after " + std::to_string(facts.replies.size()) + " replies")}});
+                if (!text.empty()) (void)keepReply();
+                Json block = safetyStopJson(facts);
+                block["text_kept"] = Json(!text.empty());
+                block["incomplete"] = Json(!text.empty());
+                block["text_before_stop"] = Json(facts.textBeforeRetry);
+                rec["safety_stop"] = block;
             } else if (oc.cls == "truncated") {  // MG-3912: part of a song, kept to read; its turns are not joined
                 code = "factory.reply_truncated";
                 rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
@@ -1030,6 +1047,16 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 code = resp.failure.code.empty() ? (oc.cls == "malformed" ? std::string("factory.empty_reply") : oc.cls) : resp.failure.code;
                 rec["failure"] = Json(JsonObject{{"kind", Json(failureKindName(resp.failure.kind))}, {"code", Json(code)},
                                                  {"message", Json(resp.failure.message)}});
+                if (!out.limit.isNull()) {  // MG-4047 FR-018: the text that came before a usage limit, kept and named incomplete
+                    JsonArray files;
+                    for (std::size_t i = 0; i < facts.replies.size(); ++i)
+                        if (!facts.replies[i].text.empty()) {
+                            const std::string file = "reply-" + std::to_string(i + 1) + ".txt";
+                            if (signs.empty()) store(file, facts.replies[i].text);  // with signs it is stored above
+                            files.push_back(Json(file));
+                        }
+                    if (!files.empty()) rec["limit_text"] = Json(JsonObject{{"incomplete", Json(true)}, {"files", Json(files)}});
+                }
             } else {
                 const std::vector<std::string> turns = keepReply();
                 const std::string replySha = rec["reply_sha256"].asString();
@@ -1042,6 +1069,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (!aside.empty()) rec["continuation"]["set_aside"] = Json(std::move(aside));
                     j.joined = j.joined || (j.resolved && j.text != text);  // the result line held only a part of the last reply
                 }
+                if (j.resolved && j.joined)  // MG-3912 FR-030: a joined text that cannot be read as a chart is held
+                    if (const std::string why = joinedChartProblem(j, opt.dialect); !why.empty()) {
+                        j.resolved = false;
+                        j.unresolvedNote = why;
+                    }
                 if ((turns.size() > 1 || !signs.empty()) && (j.joined || !j.resolved)) {  // FR-011: flagged; the raw reply stays as it came
                     if (!j.resolved) {
                         state = "held";
@@ -1084,7 +1116,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                          std::to_string(cell->number) + " sends the song again and is paid again"
                                       : state == "held" && oc.cls == "ok"
                                           ? (signs.empty() ? "read joined turns by hand or factory rerun --cell " : "read the seam, then factory accept-join --cell " + std::to_string(cell->number) + " or factory rerun --cell ") + std::to_string(cell->number)
-                                          : oc.nextAction);
+                                          : rec["limit_text"].isObject()
+                                              ? oc.nextAction + "; the text that came before the limit is in " + rec["limit_text"]["files"].asArray()[0].asString() +
+                                                    ", an incomplete song"
+                                              : oc.nextAction);
             const std::int64_t ended = now();
             rec["state"] = Json(state);
             rec["code"] = Json(code);
@@ -1150,6 +1185,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 } else if (code == "cli.weekly_limit" || code == "cli.credit_limit") {
                     halt = "stopped"; haltCode = code == "cli.weekly_limit" ? "factory.weekly_limit" : "factory.credit_limit";
                     haltMessage = at + "; the run stops" + stays;
+                    if (out.limit["resets_at"].isNumber())  // MG-4047 FR-018: the reset time of the event, not of the words
+                        haltMessage += "; the limit resets at " + iso(out.limit["resets_at"].asInt());
                 } else if (code == "cli.model_limit") {
                     halt = "stopped"; haltCode = "factory.model_limit";
                     haltMessage = at + "; the run stops" + stays + "; runs of other models can go on";

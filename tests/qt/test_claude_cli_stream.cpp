@@ -297,14 +297,35 @@ private slots:
         QVERIFY(both.contains("\"stop_reason\":\"refusal\""));
         QCOMPARE(code(parseCliStream(std::string_view(both.constData(), static_cast<std::size_t>(both.size())), pinned(), true)), QString("cli.usage_limit"));
     }
+    // MG-4047 FR-018: the real shape of a weekly limit (invented song text); a 429 with and without a rejected window.
+    void weeklyLimitShape() {
+        const QByteArray base = readAll(fixture("weekly_limit_shape.jsonl"));
+        const auto parse = [](const QByteArray& s) { return parseCliStream(s.toStdString(), pinned(), true); };
+        const CliStreamRecord w = parse(base);
+        QCOMPARE(code(w), QString("cli.weekly_limit"));  // never cli.model_swap because of <synthetic>
+        QCOMPARE(QString::fromStdString(w.limit.source), QString("event"));
+        QCOMPARE(w.limit.resetsAt, std::int64_t{1798146000});  // from resetsAt, not from the words
+        QCOMPARE(w.response.failure.kind, FailureKind::SpendLimit);
+        QVERIFY(!w.response.failure.retryable);
+        const QByteArray weekly = QByteArray("You've hit your weekly limit \xC2\xB7 resets Dec 24, 4pm (America/New_York)");
+        const QByteArray throttle = "API Error: Server is temporarily limiting requests (not your usage limit)";
+        QVERIFY(base.contains(weekly));
+        QByteArray noWindow;
+        for (const QByteArray& line : base.split('\n'))
+            if (!line.contains("rate_limit_event") && !line.isEmpty()) noWindow += line + "\n";
+        QCOMPARE(code(parse(QByteArray(noWindow).replace(weekly, throttle))), QString("cli.rate_limited"));  // 429 without a window
+        QCOMPARE(code(parse(QByteArray(base).replace(weekly, throttle).replace("\"status\":\"rejected\"", "\"status\":\"allowed_warning\""))),
+                 QString("cli.rate_limited"));
+        QCOMPARE(code(parse(QByteArray(base).replace(weekly, throttle))), QString("cli.weekly_limit"));  // 429 with a rejected window
+    }
     void retryLineIsNoContinuation() {
-        const std::string retry = R"({"type":"user","isSynthetic":true,"refusal_retry":true,"message":{"role":"user","content":[]}})";
-        const std::string cont = R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})";
+        const std::string retry = "{\"type\":\"user\",\"isSynthetic\":true,\"refusal_retry\":true,\"message\":{\"role\":\"user\",\"content\":[]}}";
+        const std::string cont = "{\"type\":\"user\",\"isSynthetic\":true,\"message\":{\"role\":\"user\",\"content\":[]}}";
         QVERIFY(!cliSyntheticUserLine(retry));  // planted: count it as a continuation and this fails
         QVERIFY(cliRefusalRetryLine(retry));
         QVERIFY(cliSyntheticUserLine(cont));
         QVERIFY(!cliRefusalRetryLine(cont));
-        QVERIFY(!cliRefusalRetryLine(R"({"type":"user","refusal_retry":true})"));
+        QVERIFY(!cliRefusalRetryLine("{\"type\":\"user\",\"refusal_retry\":true}"));
     }
     void voidRules() {
         const std::pair<const char*, const char*> cases[] = {

@@ -363,7 +363,9 @@ MG_TEST_MAIN(factory_interleave_check) {
             return std::optional<SendOutcome>(o);
         };
         auto stops = f.go(27, "safety-stop");
-        check(stops.ok() && stops.value().code.empty() && f.log.sends.size() == 6, "safety stops in every position halt nothing: " + joined(f.log.sends));
+        // held cells stay open in an interleave (incomplete, exit 3, as for any held cell); nothing stops or pauses
+        check(stops.ok() && stops.value().state == "incomplete" && stops.value().exitCode == 3 && f.log.sends.size() == 6, "safety stops in every position halt nothing: " + joined(f.log.sends) + " " +
+                  (stops.ok() ? stops.value().code + " " + stops.value().state : stops.error().code));
         f.log.sends.clear();
         (void)f.go(27, "safety-stop");
         check(f.log.sends.empty(), "an interleave does not send a safety-stopped cell again");

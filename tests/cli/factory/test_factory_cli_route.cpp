@@ -450,7 +450,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     {
         QByteArray line;
         for (const QByteArray& l : read(QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/limit_wordings.jsonl")).split('\n'))
-            if (l.contains("\"kind\":\"throttle\"")) line = l;
+            if (line.isEmpty() && l.contains("\"kind\":\"throttle\"")) line = l;  // the first: the words of FR-017
         const QString text = QJsonDocument::fromJson(line).object().value("text").toString();
         check(text.contains("not your usage limit"), "the throttle line is in the fixture");
         QJsonObject msg{{"type", "assistant"}, {"message", QJsonObject{{"id", "m"}, {"model", "<synthetic>"},

@@ -255,7 +255,7 @@ std::string benchState(const std::string& recordState, const std::string& cls) {
     if (recordState == "replied" || recordState == "delivered") return "done";
     if (recordState == "held")  // MG-4119: a safety stop is refused; a song of Claude Code's own second try waits for a person
         return cls == "refused_by_model" || cls == "safety_stop" ? "refused"
-               : cls == "truncated" || cls == "continued" || cls == "safety_retried" ? "stopped" : "done";
+               : cls == "truncated" || cls == "continued" || cls == "safety_retried" || cls == "safety_retry_limit_reached" ? "stopped" : "done";
     if (recordState == "refused") return "refused";
     return "stopped";  // failed, sending, uncertain and anything unknown: started and not finished
 }
