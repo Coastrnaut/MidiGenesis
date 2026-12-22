@@ -9,7 +9,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add the test program tests/mgl/core_standalone/mgl_diag_messages_mg2695_check.cpp (subcommands ac01, ac02, ac03, each with its planted fault) and register backlog.r8_422.ac01..ac03 in tests/mgl/CMakeLists.txt
+- [ ] T002 Add the test program tests/core_standalone/mgl_diag_messages_mg2695_check.cpp (subcommands ac01, ac02, ac03, each with its planted fault) and register backlog.r8_422.ac01..ac03 in tests/mgl/CMakeLists.txt
 
 ## Phase 3: User Story 1 - unknown key mode named as written (P1)
 
@@ -32,7 +32,7 @@
 
 ## Phase 5: User Story 3 - no_effect emission proven (P2)
 
-- [ ] T012 [US3] ac03 subcommand validates the census no_effect seed plan and fails when the warning is absent (planted: the diagnostic filtered out) in tests/mgl/core_standalone/mgl_diag_messages_mg2695_check.cpp
+- [ ] T012 [US3] ac03 subcommand validates the census no_effect seed plan and fails when the warning is absent (planted: the diagnostic filtered out) in tests/core_standalone/mgl_diag_messages_mg2695_check.cpp
 
 ## Phase 6: Polish
 
