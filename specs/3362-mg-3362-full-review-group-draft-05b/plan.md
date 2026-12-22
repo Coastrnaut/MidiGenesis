@@ -56,7 +56,7 @@ check program only.
    - target: mean velocity over all notes (and notes per bar, reported only);
    - off-target fields: key (tonic and mode), tick-0 tempo, tick-0 metre, section count.
 3. Verdicts, in this order: `off_target` (any off-target field differs within a cell), `inert` (the target is identical at
-   every setting in every cell), `undetermined` (fewer than 12 cells with a defined rho), `responsive` (median rho times sign
+   every setting in every cell), `undetermined` (fewer than half of the cells have a defined rho), `responsive` (median rho times sign
    >= 0.8), else `weak`. A failed compose marks the cell `unavailable`, and that cell counts as undefined.
 4. `shuffle`: the settings are paired with the songs in a fixed derangement (setting i is scored against the song made at
    setting (i + 2) mod 5). It is used by the check program only and is not a CLI flag.

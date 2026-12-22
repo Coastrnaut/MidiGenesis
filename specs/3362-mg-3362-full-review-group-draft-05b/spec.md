@@ -40,7 +40,7 @@ Answered with documented, reversible defaults (autonomous spec-ahead run).
 - Q: What does the `energy` control set? → A: every section's energy, set to the setting value (0, 0.25, 0.5, 0.75, 1).
   Complexity is applied through the wizard dial with Creativity held at 0.5.
 - Q: When is a control `weak` rather than `inert`? → A: `weak` means the target moves in at least one cell, but the median rho
-  is below 0.8 (with at least 12 defined cells). `inert` means it never moves.
+  is below 0.8 (with at least half of the cells defined). `inert` means it never moves.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -84,8 +84,8 @@ The sweep fails a control that does nothing, and a control that moves a field it
 ### Edge Cases
 
 - A control whose target is constant at every setting in some cells but not in others: rho is computed only where it is
-  defined. Cells with an undefined rho are counted and reported, and fewer than 12 defined cells gives `undetermined`, not a
-  pass.
+  defined. Cells with an undefined rho are counted and reported. When fewer than half of the cells have a defined rho (12
+  of 24 on the default design), the verdict is `undetermined`, not a pass.
 - A control with a stepped (non-monotone) effect, such as Creativity: it is not in the control table until research gives it a
   target observable (Assumptions). The sweep does not force a rho on it.
 - Generation failure in one cell: the cell is `unavailable` and is counted. It is never read as "no change".
@@ -110,11 +110,11 @@ The sweep fails a control that does nothing, and a control that moves a field it
 
   The default design is 5 x 8 x 3, with the presets named in the plan.
 - **FR-003**: The threshold MUST be rho >= 0.8 on the median over the cells. `weak` means the target moves somewhere, but the
-  median is below 0.8. `inert` means the target is identical at every
+  median is below 0.8. When several rules apply, the order is `off_target`, `inert`, `undetermined`, `responsive`, `weak`. `inert` means the target is identical at every
   setting in every cell. `off_target` means any off-target field differs between settings in any cell. It takes precedence
   over the other verdicts.
 - **FR-004**: The exit code MUST be 0 when every swept control is `responsive`, and 5 (validation) otherwise. The report is
-  given in both cases.
+  given in both cases. An unknown control or preset, or fewer than 3 settings, exits 2 (usage) with no report.
 - **FR-005**: The target observable of both shipped controls is mean note velocity, and notes per bar is reported beside it.
   Both are fields of the sweep report. They are not
   metric registry rows (decision 325), and no metric read by the CHART changes meaning.
