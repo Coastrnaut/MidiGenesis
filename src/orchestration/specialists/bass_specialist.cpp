@@ -494,7 +494,7 @@ BassResult proposeBassLines(const Snapshot& snapshot, const BassRequest& request
                          ", " + std::to_string(m.flams) + " flams, no collisions of new notes" + (m.lockedCollisions ? " (" + std::to_string(m.lockedCollisions) + " on user-locked notes)" : std::string()) + ". Locked notes are kept; the engine applies to the whole track and only this section is regenerated.";
         if (!cand.keptRubs.empty()) {
             cand.rationale += " Deliberate rubs kept: " + std::to_string(cand.keptRubs.size()) + " (notes";
-            for (StableId id : cand.keptRubs) cand.rationale += " " + std::to_string(id);
+            for (StableId rid : cand.keptRubs) cand.rationale += " " + std::to_string(rid);
             cand.rationale += "), not counted as flams.";
         }
         if (extras.syncopated)
