@@ -48,6 +48,11 @@ struct IterationOptions {
     std::uint64_t seed = 1;
     // MG-674 (R6-017): the brief whose satisfied constraints every round must keep (re-check gate); unset = no re-check.
     std::optional<analysis::AdherenceTargets> brief;
+    // MG-2379 opt-in policies (specs/2379-mg-2379-extends-mg-219-critique-iteration); the defaults keep MG-219 exactly.
+    int maxCollateralNotes = -1;        // -1 off, 0..10000: notes changed outside the finding's bars and track
+    double newFindingSeverity = -1.0;   // -1 off, 0..1: a new finding at or above this severity rejects the round
+    bool keepObligations = false;       // findings resolved by accepted rounds may not come back
+    bool recordPareto = false;          // record whether the used candidate is non-dominated among the round's candidates
 };
 std::optional<std::string> validateIterationOptions(const IterationOptions& options);
 
@@ -75,6 +80,17 @@ struct IterationRound {
     bool accepted = false;
     std::string reason;
     Json recheck;  // MG-674: RecheckResult::toJson() of the round's candidate (null without a brief)
+    // MG-2379 (written to JSON only while the policy is on)
+    int collateral = -1;                   // notes changed outside the finding; -1 = not measured
+    std::vector<std::string> newFindings;  // finding keys new after the round (severity policy on)
+    std::optional<bool> paretoNonDominated;
+    int paretoCompared = 0;
+};
+
+// MG-2379: a finding resolved by an accepted round (obligation policy).
+struct IterationObligation {
+    std::string finding;  // iterationFindingKey
+    int round = 0;
 };
 
 struct IterationResult {
@@ -90,8 +106,42 @@ struct IterationResult {
     std::vector<Provenance> provenance;  // one per critique
     std::uint64_t baseSequence = 0;
     std::string baseRevision;
+    std::vector<IterationObligation> obligations;  // MG-2379, in round order
+    bool obligationsRecorded = false;
     bool ok() const { return error.empty(); }
 };
+
+// ---------------- MG-2379 policies ----------------
+// Contract: specs/2379-mg-2379-extends-mg-219-critique-iteration/contracts/iteration-policies.md.
+std::string iterationFindingKey(const CriticFinding& f);  // metric|track|bar|bars
+struct RoundDecisionInput {
+    const CriticReport* before = nullptr;
+    const CriticReport* after = nullptr;
+    IterationMeasure beforeMeasure, afterMeasure;
+    double margin = 0.0;
+    std::string brokenBrief;   // MG-674 re-check: the broken fields ("" = kept)
+    int collateral = -1;       // measured collateral notes (-1 = not measured)
+    int maxCollateralNotes = -1;
+    double newFindingSeverity = -1.0;
+    const std::vector<IterationObligation>* obligations = nullptr;  // null = policy off
+};
+struct RoundDecision {
+    bool accepted = false;
+    std::string reason;
+    std::vector<std::string> newFindings;  // with the severity policy on
+    std::vector<std::string> resolved;     // keys present before and absent after
+};
+// Pure; order: brief re-check, collateral bound, new finding, prior obligation, then the MG-219 load and margin rule
+// (whose reason texts are unchanged). Reads measured reports only, never commentary.
+RoundDecision decideIterationRound(const RoundDecisionInput& in);
+// Notes (by id) added, removed or modified whose start lies outside the finding's bars [bar, bar+bars) (1-based) or,
+// for a track finding (track != ""), on another track.
+int iterationCollateralNotes(const Composition& before, const Composition& after, const std::string& track, int bar, int bars);
+// Lower is better; compares the names both carry. `chosen` is dominated when some other entry is no worse on every
+// common name and better on one.
+bool paretoNonDominated(const std::map<std::string, double>& chosen, const std::vector<std::map<std::string, double>>& all);
+// The earliest accepted round whose after-load equals the final load to 6 decimals; nullopt without accepted rounds.
+std::optional<int> minimalCandidateRound(const IterationResult& result);
 
 // ---------------- MG-674 (R6-017) brief-constraint re-check gate ----------------
 // Contract: specs/674-mg-674-brief-constraint-re-check-gate/contracts/recheck-and-decisions.md. Before a revision is
