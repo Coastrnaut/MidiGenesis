@@ -17,7 +17,7 @@ later commits.
 | protocol | state | reason |
 |---|---|---|
 | P-582 | not run on this build | `mg_core_tests --list` has no `originality_error_rates_check`; calling it gives "no test program named", exit 2 |
-| P-768 | can run | all commands, both engines and both parameters exist |
+| P-768 | run, 96 of 96 | all commands, both engines and both parameters exist |
 | P-M1 | not run on this build | `studio album duplicates` refuses `--controls` ("unknown option", exit 2); `studio album links` exists |
 
 The two missing pieces are on main. Nothing was put in their place.
@@ -49,6 +49,43 @@ The two missing pieces are on main. Nothing was put in their place.
   miss there is a finding, not a regression.
 - Script: `C:/GIT/MidiGenesis-tmp/research-r/runs-2/p768.py`, SHA-256
   `3d950433f2729a39edb7d4a9fa8136eacbe8426437002f503670f3cb105f9628`. Eight batches of 12, one program at a time.
+
+### Results of P-768
+
+96 of 96 results were produced; no call failed. Three of the eight rows pass, five fail.
+
+| engine | bars per unit | results | chord tones, mean | chord tones, lowest | recurrence, mean | recurrence, lowest | most bar copies in a row | copied bars, mean share | longest repeat, bars | rule |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `phrase_sentence` | 1 | 12 | 0.985 | 0.905 | 0.915 | 0.853 | 2 | 0.197 | 8 | fail |
+| `phrase_sentence` | 2 | 12 | 0.941 | 0.836 | 0.868 | 0.805 | 0 | 0.000 | 8 | pass |
+| `phrase_sentence` | 3 | 12 | 0.897 | 0.820 | 0.612 | 0.431 | 0 | 0.000 | 4 | fail |
+| `phrase_sentence` | 4 | 12 | 0.978 | 0.961 | 0.752 | 0.676 | 0 | 0.000 | 4 | fail |
+| `phrase_compound_period` | 1 | 12 | 0.977 | 0.838 | 0.870 | 0.783 | 1 | 0.202 | 8 | pass |
+| `phrase_compound_period` | 2 | 12 | 0.928 | 0.764 | 0.824 | 0.764 | 0 | 0.000 | 8 | pass |
+| `phrase_compound_period` | 3 | 12 | 0.874 | 0.839 | 0.637 | 0.570 | 0 | 0.000 | 4 | fail |
+| `phrase_compound_period` | 4 | 12 | 0.928 | 0.777 | 0.746 | 0.687 | 0 | 0.000 | 4 | fail |
+
+"Copied bars" are bars equal to the bar directly before.
+
+- **Size 1.** `phrase_sentence` fails on one result of 12: pop_paper_planes, seed 1, plays one bar three times in a row (2 copies).
+  The other 11 have 1. `phrase_compound_period` passes. In both, about one bar in five copies the bar before.
+- **Size 2** (the default) passes for both engines. No bar copies the bar before.
+- **Size 3.** Both engines miss the recurrence limits clearly: 11 and 10 of 12 results are under 0.70, in all four songs.
+- **Size 4.** Both miss narrowly. `phrase_sentence` passes the mean, but one result (pop_paper_planes, seed 1) is 0.676.
+  `phrase_compound_period` has a mean of 0.746 against 0.75, and one result (pop_paper_planes, seed 2) is 0.687. The technical
+  report asked only 0.85 and 0.7 of size 4; the pass rule of this protocol is stricter and was not changed.
+- Mean chord tones pass in all eight rows. No row fails on them.
+
+**What this shows.** On this build, with chord snap on, the default size does what was asked. Three-bar units repeat much less of
+their own material than the limit asks. One-bar units can repeat a bar twice more in a row.
+**What it does not show.** Nothing about how the songs sound. Four songs and three seeds are few, and the 12 results of a row are not
+independent. The limits are proposed ones, not measured against listeners. The reason for the low figures at size 3 was not
+studied. Main may behave differently: the build is older.
+**Changes to the protocol:** none. Choices the protocol left open, fixed before the first result: the metric names, unrounded values,
+and that a missing result fails a row.
+
+Outputs are in `C:/GIT/MidiGenesis-tmp/research-r/runs-2/p768/` (plans, MIDI, projects, analysis, and eight `rows-*.json` with every
+figure and MIDI hash). The list of the row files' SHA-256 sums has SHA-256 `767b25b9faaa7d5e572c689ca7af7c814f9c9a68b2c6d2e614232960e39fd9e6`.
 
 ## P-M1 (RP-539, RP-581, RP-642): not run on this build
 
