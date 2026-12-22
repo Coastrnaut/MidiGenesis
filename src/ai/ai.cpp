@@ -72,6 +72,13 @@ Json planToJson(const SongPlan& p) {
     j["genre"] = p.genre;
     j["tempo"] = p.tempo;
     if (p.tempoEnd) j["tempo_end"] = *p.tempoEnd;  // MG-2550: only for an accelerando, so other plans are unchanged
+    if (p.tempoBeat) {  // MG-3384: only for a tempo written with another note value
+        Json b = Json::object();
+        b["quarters_per_beat"] = p.tempoBeat->quartersPerBeat;
+        b["per_minute"] = p.tempoBeat->perMinute;
+        b["written"] = p.tempoBeat->written;
+        j["tempo_beat"] = b;
+    }
     Json key = Json::object(); key["tonic"] = p.key.tonic; key["scale"] = p.key.scale; j["key"] = key;
     j["meter"] = Json(JsonArray{Json(p.meterNumerator), Json(p.meterDenominator)});
     j["mood"] = p.mood;
@@ -113,6 +120,17 @@ Result<SongPlan> planFromJson(const Json& j) {
     if (j.contains("tempo_end")) {  // MG-2550
         if (!j["tempo_end"].isNumber() || j["tempo_end"].asDouble() < 40 || j["tempo_end"].asDouble() > 200) return R::fail("plan.tempo_end", "tempo_end must be 40..200");
         p.tempoEnd = j["tempo_end"].asDouble();
+    }
+    if (j.contains("tempo_beat")) {  // MG-3384: absent = no beat unit (every plan before MG-3384)
+        const Json& b = j["tempo_beat"];
+        if (!b.isObject() || !b["quarters_per_beat"].isNumber() || !b["per_minute"].isNumber() || !b["written"].isString() ||
+            b["quarters_per_beat"].asDouble() <= 0 || std::abs(b["quarters_per_beat"].asDouble() - 1) < 1e-9 ||
+            b["per_minute"].asDouble() <= 0 || b["written"].asString().empty())
+            return R::fail("plan.tempo_beat", "tempo_beat needs quarters_per_beat > 0 and not 1, per_minute > 0 and the written text");
+        TempoBeat beat{b["quarters_per_beat"].asDouble(), b["per_minute"].asDouble(), b["written"].asString().substr(0, 200)};
+        if (std::abs(std::clamp(beat.perMinute * beat.quartersPerBeat, 40.0, 200.0) - p.tempo) > 0.01)
+            return R::fail("plan.tempo_beat", "tempo_beat per_minute x quarters_per_beat does not give the plan tempo");
+        p.tempoBeat = beat;
     }
     const Json& key = j["key"];
     if (!key["tonic"].isInt() || key["tonic"].asInt() < 0 || key["tonic"].asInt() > 11 || !key["scale"].isString() || !theory::findScale(key["scale"].asString()))
@@ -846,6 +864,10 @@ Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed)
         const double start = std::clamp(*c.tempoStart, 40.0, 200.0), end = std::clamp(*c.tempoEnd, 40.0, 200.0);
         if (std::abs(end - start) > 1e-9) { p.tempo = start; p.tempoEnd = end; }
     }
+    // MG-3384: a steady tempo written with another note value keeps its unit and the number as written.
+    if (!p.tempoEnd && c.tempo && c.tempoResolution.stated && std::abs(c.tempoResolution.quartersPerBeat - 1) > 1e-9 &&
+        c.tempoResolution.quartersPerBeat > 0 && !c.tempoResolution.matched.empty())
+        p.tempoBeat = TempoBeat{c.tempoResolution.quartersPerBeat, *c.tempo / c.tempoResolution.quartersPerBeat, c.tempoResolution.matched};
     p.key = c.key.value_or(preset.defaultKey);
     if (c.meter) { p.meterNumerator = c.meter->first; p.meterDenominator = c.meter->second; }
     p.mood = c.mood.value_or("");

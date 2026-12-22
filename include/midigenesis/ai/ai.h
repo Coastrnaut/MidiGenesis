@@ -19,6 +19,9 @@ namespace mg::ai {
 // mismatch item 14), carried to gen::FormSection::tension by requestFromPlan.
 struct PlanSection { std::string label; std::string type; int bars = 8; double energy = 0.5; std::string harmony; std::optional<double> tension{}; };
 struct TrackPlan { TrackRole role = TrackRole::Lead; std::string engine; std::string instrument; std::string notes; };
+// MG-3384: the beat unit of a tempo written with another note value ("dotted quarter = 72"): quarters per beat (not 1),
+// the number as written per minute (the midpoint for a range) and the written text. Provenance only: the song reads tempo.
+struct TempoBeat { double quartersPerBeat = 1; double perMinute = 0; std::string written; };
 struct SongPlan {
     std::string title;
     std::string genre;         // preset id
@@ -26,6 +29,10 @@ struct SongPlan {
     // MG-2550: end tempo of an accelerando (JSON "tempo_end", 40..200, written only when set); the song's tempo rises
     // linearly bar by bar from tempo at the first bar to tempoEnd at the last. Unset or equal to tempo = steady.
     std::optional<double> tempoEnd;
+    // MG-3384: JSON "tempo_beat" {"quarters_per_beat", "per_minute", "written"}, written only when set (offline plan from a
+    // prompt whose first tempo has a non-quarter unit, steady tempo); on load it must agree with tempo: |clamp(per_minute x
+    // quarters_per_beat, 40, 200) - tempo| <= 0.01, else plan.tempo_beat. A plan without it is read as before.
+    std::optional<TempoBeat> tempoBeat;
     KeySignature key;
     int meterNumerator = 4, meterDenominator = 4;
     std::vector<PlanSection> sections;
