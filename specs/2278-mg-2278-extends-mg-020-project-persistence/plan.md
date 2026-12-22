@@ -1,0 +1,53 @@
+# Implementation Plan: MG-2278 Extends MG-020 Project persistence
+
+**Branch**: `feat/spec-ahead-4` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
+
+## Summary
+
+The behaviour exists (MG-1632: `recoveryOffer_` in src/gui/mainwindow.cpp ~763 returns Keep for No, Escape and close;
+`checkRecovery()` ~1479 removes the journal only on a confirmed Discard; the song workspace question ~146-167 has
+Escape = Open read-only). MG-2278 adds one acceptance test of record, `backlog.r8_005.ac01`, a new Qt Widgets test
+`tests/gui/test_recovery_decline_keeps.cpp` that drives the real dialogs of both recovery screens from a timer (same
+`Answerer` pattern as tests/gui/test_recovery_journal_kept.cpp) and compares bytes. The planted case uses the existing
+seam `MainWindow::setRecoveryOfferDecider` (mainwindow.h:209) to put back MG-020's passed behaviour (decline =
+`JournalOffer::Discard`) and requires the oracle to report it. No product change is expected; a decline path the test
+finds writing is fixed in src/gui in this feature.
+
+## Technical Context
+
+**Language/Version**: C++20, Qt 6 Widgets · **Primary Dependencies**: mg_gui (MainWindow, StudioDocument) ·
+**Storage**: recovery journal file (`recovery.mgj`), song workspace folder (database + session data) · **Testing**:
+mg_studio_tests program, offscreen (QT_QPA_PLATFORM=offscreen), scratch QTemporaryDir · **Target Platform**: Windows,
+Linux, macOS · **Project Type**: desktop app · **Performance Goals**: test under 60 s · **Constraints**: offline, no
+provider, no new UI wording · **Scale/Scope**: ~1 h
+
+## Constitution Check
+
+- Offline/no provider: test only opens local scratch files. PASS
+- Qt-free core: untouched (GUI only). PASS
+- V (tests with planted faults): planted decline-deletes case. PASS
+- Studio 2.0 recovery rules ("do not automatically contact providers on reopen"): unchanged. PASS
+Post-design: PASS.
+
+## Project Structure
+
+```text
+tests/gui/test_recovery_decline_keeps.cpp   # new: classic No/Escape/close, workspace read-only/Escape/close, planted
+tests/workspace_saving.cmake                # mg_add_studio test registration + add_test(NAME backlog.r8_005.ac01 ...)
+src/gui/mainwindow.cpp                      # only if a decline path is found writing (expected: no change)
+```
+
+## Test plan
+
+- Feature regex: `^backlog\.r8_005\.ac01$|^test_recovery_decline_keeps$`
+- Regression: `test_recovery_journal_kept|test_studio_recovery|^backlog\.cap_0228\.`
+- Planted: `planted-decline-deletes` (offer decider returns Discard for a decline; the journal goes; the oracle must flag
+  it, the test passes only when it does).
+
+## Splits
+
+The whole feature is studio-window work (tests/gui, src/gui): schedule it on the studio window slot.
+
+## Complexity Tracking
+
+None.
