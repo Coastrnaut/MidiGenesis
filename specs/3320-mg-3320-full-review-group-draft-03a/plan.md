@@ -22,6 +22,8 @@ chord located by track, bar, beat and offset. A read-only studio command `theory
 - Offline default, no provider: read-only analysis. PASS.
 - Deterministic outputs, fixture hashes preserved: new command only; nothing existing changes. PASS.
 - Spec Kit workflow per MG id: this folder. PASS.
+- Post-design re-check (2026-12-21 plan re-run): still PASS. The two new clarifications (no non-chord tones in a bar
+  with no heard chord; the refusal ids) are what the code already does, so no code change.
 
 ## Project Structure
 

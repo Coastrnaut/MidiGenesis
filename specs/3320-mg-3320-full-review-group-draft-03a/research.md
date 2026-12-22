@@ -30,3 +30,9 @@ All 14 asks (CX002-0001 .. CX016-0263) carry the same text and are met by the sa
 (US1), AC-2 non-chord tones located (US2), AC-3 readable through the studio command (US3). The MG-637 part of the ask
 ("warns at compile time from the plan, not from rendered notes") is the reason for this feature, not a change to MG-637:
 MG-637's warnings stay as they are. No ask needs a missing predecessor.
+
+## Bars with no heard chord
+
+- Decision: such a bar lists no non-chord tones.
+- Rationale: a non-chord tone is measured against the heard chord; with none, every note would be listed and the list would mean nothing.
+- Alternatives considered: listing every note of the bar (noise), or using the declared chord (breaks FR-001 and FR-004).

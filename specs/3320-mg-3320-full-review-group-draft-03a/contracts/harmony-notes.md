@@ -11,7 +11,7 @@ JSON result (keys as the core writer orders them, by name):
 ```text
 {schema: "mg.studio.harmony_notes/1",
  bars: [{bar, start, heard: null | {symbol, root, pitch_classes}, sounding: [pc...], declared: null | {symbol, root, pitch_classes}, agreement}],
- non_chord_tones: [{track, track_index, bar, beat, offset, pitch, start}],
+ non_chord_tones: [{track, track_index, bar, beat, offset, pitch, start}],   // none from a bar with no heard chord
  counts: {bars, heard, agree, differ, unknown, non_chord_tones}}
 ```
 
