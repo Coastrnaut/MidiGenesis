@@ -612,6 +612,7 @@ cli.locks_before_saving_commands	same test, same sources, runs in test-release	y
 cli.locks_before_saving_function	same test, same sources, runs in test-release	yes
 cli.memory	same test, same sources, runs in test-release	yes
 cli.metrics_batch	same test, same sources, runs in test-release	yes
+cli.mg2973_batch_av	same test, same sources, runs in test-release	yes
 cli.mgl_arrange_energy_project	same test, same sources, runs in test-release	yes
 cli.mgl_compile_a	same test, same sources, runs in test-release	yes
 cli.mgl_compile_b	same test, same sources, runs in test-release	yes
