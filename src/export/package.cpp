@@ -1022,6 +1022,7 @@ Json ExportDropReport::toJson() const {
     st["issues"] = issues;
     j["musicxmlStructure"] = st;
     j["interchange"] = interchange.toJson();  // MG-2319
+    if (!fidelity.isNull()) j["fidelity"] = fidelity;  // MG-2614
     return j;
 }
 
@@ -1424,12 +1425,13 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     // MG-648 (R6-027): one export report sidecar listing every dropped, changed or fixed detail (never silent).
     ExportDropReport dropReport = makeExportDropReport(musicXml ? &*musicXml : nullptr, midiReports, &heard);  // MG-2319: read back too
     if (opt.excludeMuted) reportMutedTracks(dropReport, c, "full_composition.mid");
+    // MG-2614: every written format read back and counted (full MIDI file, per-track files, score).
+    dropReport.fidelity = fidelityJson(exportFidelity(heard, fullBytes, trackBytes, musicXml ? &musicXml->xml : nullptr, dropReport, &c));
     {
         Json rj = dropReport.toJson();
         if (mark) rj["aiProvenance"] = mark->text();  // MG-1225: listed only when a mark was written
         if (!opt.revision.isNull()) rj["revision"] = opt.revision;  // MG-1532
-        // MG-2614: every written format read back and counted (full MIDI file, per-track files, score).
-        rj["fidelity"] = fidelityJson(exportFidelity(heard, fullBytes, trackBytes, musicXml ? &musicXml->xml : nullptr, dropReport, &c));
+
         MG_TRY(writeText("export_report.json", rj.dump(1) + "\n"));
     }
     // MG-2991: opt-in round-trip report: the written score and full MIDI file read back and compared with the song.

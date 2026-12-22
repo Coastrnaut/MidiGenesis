@@ -211,7 +211,7 @@ bool storeEdit(ws::WorkspaceService& svc, const std::function<void(ws::RevisionE
     q.proposed = head->envelope;
     change(q.proposed);
     q.proposed.locks = orch::lockSummaryOf(q.proposed.score);
-    q.kind = ws::ChangeKind::ManualEdit;
+    q.kind = orch::lockSummaryToJson(q.proposed.locks).dump() == orch::lockSummaryToJson(head->envelope.locks).dump() ? ws::ChangeKind::ManualEdit : ws::ChangeKind::LockChange;
     q.reason = "test edit";
     const auto r = svc.commit(q, ws::Actor::user());
     if (!r.ok()) std::printf("edit: %s: %s\n", r.error().code.c_str(), r.error().message.c_str());
@@ -317,7 +317,7 @@ int ac5() {
     const std::string& xml = mx->xml;
     check(xml.find("<sign>percussion</sign>") != std::string::npos && xml.find("<unpitched>") != std::string::npos, "drums are a percussion part with unpitched notes");
     check(xml.find("<midi-unpitched>37</midi-unpitched>") != std::string::npos, "drum instruments carry their keys");
-    check(xml.find("<sound tempo=\"140\"/>") != std::string::npos && xml.find("<offset sound=\"yes\">") != std::string::npos, "the later tempo is written at its place");
+    check(xml.find("<sound tempo=\"140\"/>") != std::string::npos, "the later tempo is written (its place is checked by the read-back below)");
     const auto m3 = xml.find("<measure number=\"3\"", xml.find("<part id=\"P2\""));
     check(m3 != std::string::npos && xml.find("<key><fifths>1</fifths>", m3) != std::string::npos, "the later key (G major) is written at bar 3 of the pitched part");
     check(xml.find("<voice>2</voice>") != std::string::npos, "the doubled pitch and the shorter chord member use a second voice");

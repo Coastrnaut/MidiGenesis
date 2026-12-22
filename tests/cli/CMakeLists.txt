@@ -610,6 +610,9 @@ set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_so
 # Version note (MG-1266..MG-1268, 2026-12-12): the planted chord of mixed lengths and the doubled pitch are written as
 # further voices (no chord_duration or duplicate_pitch items) and the velocities item is changed ("written as N dynamics
 # marks"), so the golden has 8 items (was 11); regenerated with --write-golden.
+# Version note (MG-2319, MG-2614, 2026-12-21): the report gains the "interchange" block (MG-2319) and the "fidelity" block
+# (MG-2614), and the per-track file's rewrites and key approximation are items too (3 more items: 11, was 8); sha256
+# d61f68bbaae6aa2fe96f289c65d0e73e4430e70c5c02b9c4ab4e27b3343f8b20 -> bebb38dea2746de9c50d48f848c072804f69fb3f67f1408f6d266b87dc721986.
 mg_r7_converted_test(
     NAME cli.r6_export_report
     PROGRAM r6_export_report_check RUNNER mg_core_tests

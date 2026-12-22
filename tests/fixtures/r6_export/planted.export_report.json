@@ -1,10 +1,93 @@
 {
  "counts": {
-  "key_change": 2,
+  "key_change": 3,
   "overlap_truncated": 1,
-  "same_pitch_overlap": 2,
+  "same_pitch_overlap": 4,
   "tempo_change": 2,
   "velocities": 1
+ },
+ "fidelity": {
+  "formats": [
+   {
+    "drop_items": 3,
+    "files": 1,
+    "losses": {
+     "articulation": 0,
+     "note_added": 0,
+     "note_length": 3,
+     "note_missing": 0,
+     "note_start": 1,
+     "velocity": 0
+    },
+    "matched_intervals": 4,
+    "notes": 7,
+    "overlaps": 0,
+    "read": 7,
+    "read_back": {
+     "error": "",
+     "ok": true
+    },
+    "target": "full_composition.mid"
+   },
+   {
+    "drop_items": 3,
+    "files": 1,
+    "losses": {
+     "articulation": 0,
+     "note_added": 0,
+     "note_length": 3,
+     "note_missing": 0,
+     "note_start": 1,
+     "velocity": 0
+    },
+    "matched_intervals": 4,
+    "notes": 7,
+    "overlaps": 0,
+    "read": 7,
+    "read_back": {
+     "error": "",
+     "ok": true
+    },
+    "target": "tracks"
+   },
+   {
+    "drop_items": 5,
+    "files": 1,
+    "losses": {
+     "articulation": 0,
+     "note_added": 0,
+     "note_length": 1,
+     "note_missing": 0,
+     "note_start": 0,
+     "velocity": 0
+    },
+    "matched_intervals": 6,
+    "notes": 7,
+    "overlaps": 1,
+    "read": 7,
+    "read_back": {
+     "error": "",
+     "ok": true
+    },
+    "target": "score.musicxml"
+   }
+  ]
+ },
+ "interchange": {
+  "level": "read_back",
+  "read_back": {
+   "error": "",
+   "kept": 6,
+   "losses": 3,
+   "notes": 7,
+   "ok": true,
+   "run": true
+  },
+  "schema": "not checked by the product",
+  "structure": {
+   "issues": 0,
+   "run": true
+  }
  },
  "items": [
   {
@@ -86,6 +169,36 @@
    "tick": 1920,
    "track": 0,
    "trackName": "piano"
+  },
+  {
+   "detail": "key D dorian at bar 2 written as a minor key signature (A minor, no sharps or flats); the exact key is kept in an mg:key text event",
+   "disposition": "changed",
+   "kind": "key_change",
+   "pitch": null,
+   "target": "tracks/01_piano.mid",
+   "tick": 1920,
+   "track": null,
+   "trackName": ""
+  },
+  {
+   "detail": "track 1 'piano' key 62: note 5 at tick 960 ends at tick 961 instead of 1440 before note 6, which restarts at tick 962 instead of 960",
+   "disposition": "fixed",
+   "kind": "same_pitch_overlap",
+   "pitch": 62,
+   "target": "tracks/01_piano.mid",
+   "tick": 960,
+   "track": 0,
+   "trackName": "piano"
+  },
+  {
+   "detail": "track 1 'piano' key 65: note 7 at tick 1920 ends at tick 2399 instead of 2880 before note 8 at tick 2400",
+   "disposition": "fixed",
+   "kind": "same_pitch_overlap",
+   "pitch": 65,
+   "target": "tracks/01_piano.mid",
+   "tick": 1920,
+   "track": 0,
+   "trackName": "piano"
   }
  ],
  "musicxmlStructure": {
@@ -93,6 +206,6 @@
   "issues": []
  },
  "schema": "midigenesis.export_report",
- "total": 8,
+ "total": 11,
  "version": 1
 }

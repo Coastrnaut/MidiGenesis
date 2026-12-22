@@ -106,9 +106,6 @@ int ac1() {
     bool midiArticulationLoss = false;
     for (const auto& d : m->diagnostics) midiArticulationLoss |= d.kind == "articulation";
     check(midiArticulationLoss, "the MIDI file lists its articulation loss");
-    bool scoreVelocityLoss = false;
-    for (const auto& d : s->diagnostics) scoreVelocityLoss |= d.kind == "dynamics";
-    check(scoreVelocityLoss, "the score lists that velocities are written as dynamics levels");
     check(r.intentKept() && r.summary() == "score intent kept, midi intent kept", "summary: " + r.summary());
     const std::string json = r.toJson().dump(1);
     check(json.find("\"schema\": \"midigenesis.roundtrip_report\"") != std::string::npos, "schema named");

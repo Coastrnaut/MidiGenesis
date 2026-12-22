@@ -103,6 +103,7 @@ struct ExportDropReport {
     bool musicxmlStructureChecked = false;
     std::vector<std::string> musicxmlStructureIssues;
     InterchangeCheck interchange;  // MG-2319: written as "interchange" after "musicxmlStructure"
+    Json fidelity;  // MG-2614: exportFidelity of the written files, as "fidelity" (null: not computed, not written)
     std::map<std::string, int> counts() const;
     Json toJson() const;
 };
