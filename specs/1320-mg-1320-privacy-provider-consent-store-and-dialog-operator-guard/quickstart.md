@@ -6,7 +6,7 @@ Prerequisite: an agent Release build (`agent-ninja-release`) of mg_core_tests.
    consent call site with complete flows (ac01), each planted defect, including the preselected consent in
    `gui.consent_dialog.main_window`, fails with its own code (ac02), review rules hold (ac03).
 2. `mg_core_tests consent_entry_points_check list <repo>` → the listing of contracts/consent-entry-points.md with
-   `pending: 8 of 8`.
+   `pending: 9 of 9`.
 3. Regression: `ctest -R "^(test_consent_dialog|core\.online_offer_consent_declined)$"` unchanged.
 4. Governance: `ctest -R "^governance\.(interface_index|r6_test_honesty)$"` (no new interface; honesty unchanged).
 

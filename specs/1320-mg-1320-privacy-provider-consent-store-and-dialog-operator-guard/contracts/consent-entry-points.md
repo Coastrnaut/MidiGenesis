@@ -13,7 +13,7 @@
 Exit codes: 0 ok; 1 a check failed (findings printed); 2 usage or unreadable root.
 
 ## Listing line (ac01 and list)
-`<id> route=<route> default=<default_action> order=<keyboard_order joined by '>'> review=<state>` then
+`<id> route=<route> default=<default_action> focus=<initial_focus> order=<keyboard_order joined by '>'> review=<state>` then
 `pending: <n> of <total>`.
 
 ## Codes
@@ -23,12 +23,13 @@ Exit codes: 0 ok; 1 a check failed (findings printed); 2 usage or unreadable roo
 
 ## Consent markers (src/ only)
 `ConsentDialog dlg(`, `ConnectClaudeDialog` construction, a `grant(` call whose line names `consent` or `ConsentScope`,
-`recordProvider(`, `recordSongConsent(`, `writeConsent(`. Files in `definitions` are skipped.
+`recordProvider(`, `recordSongConsent(`, `writeConsent(`, `recordConsent(`. Files in `definitions` are skipped.
 
 ## Registered entries (initial)
 `gui.consent_dialog.main_window` (mainwindow.cpp), `gui.consent_dialog.provider_studio`,
 `gui.consent_dialog.composer_session`, `gui.consent_dialog.ai_connection`, `gui.consent_dialog.studio_shell`,
-`gui.connect_claude`, `cli.studio_consent_record`, `factory.batch_consent`. All `review.state` = `pending`.
+`gui.connect_claude`, `gui.claude_code_consent`, `cli.studio_consent_record`, `factory.batch_consent` (9). All
+`review.state` = `pending`.
 
 ## Privacy
 No outbound connection, no credentials, prompts, names, e-mail or personal paths; reads only the repository.

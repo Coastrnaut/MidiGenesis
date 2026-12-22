@@ -8,11 +8,13 @@ Add one versioned register, `tests/resources/privacy/consent-entry-points.json` 
 that lists every consent entry point found in the code today: the network consent dialog (src/gui/consentdialog.cpp)
 at its five opening places (src/gui/mainwindow.cpp:499 and :1775, src/gui/provider_studio.cpp:889,
 src/gui/composer_session.cpp:264, src/gui/ai_connection.cpp:356, src/gui/studio_shell.cpp:322), the Connect Claude
-dialog (src/gui/connect_claude_dialog.cpp, grant in src/qt/claude_connect_service.cpp:148), `studio consent record
+dialog (src/gui/connect_claude_dialog.cpp, opened from src/gui/ai_connection.cpp:238, consent recorded through
+src/ai/provider/claude_connect.cpp:563 and src/qt/claude_connect_service.cpp:148), the Claude Code (subscription) consent
+box (src/gui/cli_send_preview.cpp:176-188, recorded by src/qt/cli_studio_route.cpp:247 in the route's own state), `studio consent record
 --i-agree` (src/cli/studio/studio_provider.cpp:600) and `factory batch consent --plan-sha256`
 (src/cli/factory_batch_cli.cpp:252, src/ai/factory/factory_run.cpp:365). A Qt-free check program,
-`consent_entry_points_check`, loads the register, validates every entry (default action is the decline, decline no later
-and no less prominent than allow, wording and text version against the compiled constants of
+`consent_entry_points_check`, loads the register, validates every entry (default action is the decline, initial focus never on allow, decline no less
+prominent than allow, wording and text version against the compiled constants of
 include/midigenesis/workspace/consent_store.h, review states), scans src/ for consent call markers so an unregistered
 or stale entry point fails, and runs planted copies (one entry point with a preselected allow, and one per other defect
 class) made in memory. Product code is unchanged (FR-011). The independent human review is operator-run; every entry is
@@ -34,7 +36,7 @@ wording, CLI flag, damaged register), `backlog.cap_0034.ac03_independent_review_
 **Performance Goals**: the scan of src/ finishes within the 300 s test timeout (it reads about 2,000 files once)
 **Constraints**: zero outbound connections; the register holds no credentials, prompts, names, e-mail or personal paths;
 no product build or runtime reads the register (it lives under tests/)
-**Scale/Scope**: about 300 lines in one test program, one register of 8 entry points, three test rows
+**Scale/Scope**: about 300 lines in one test program, one register of 9 entry points, three test rows
 
 ## Constitution Check
 

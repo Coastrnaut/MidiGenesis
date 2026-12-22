@@ -8,12 +8,15 @@
 
 ## R2 Finding consent call sites
 - Decision: a fixed marker list searched in src/**/*.cpp and src/**/*.h: `ConsentDialog dlg(`, `ConnectClaudeDialog`
-  construction, `.grant(` / `->grant(` on a consent store, `recordProvider(`, `recordSongConsent(`, `writeConsent(`.
-  The defining files (src/gui/consentdialog.cpp, src/qt/consent.cpp, src/workspace/consent_store.cpp,
-  src/ai/factory/factory_run.cpp definition line) are listed in the register's `definitions` array and are not entry
+  construction, `.grant(` / `->grant(` on a consent store, `recordProvider(`, `recordSongConsent(`, `writeConsent(`,
+  `recordConsent(`. The defining files (src/gui/consentdialog.cpp, src/qt/consent.cpp, src/workspace/consent_store.cpp,
+  src/ai/factory/factory_run.cpp, src/qt/claude_connect_service.cpp, src/qt/cli_studio_route.cpp) are listed in the register's `definitions` array and are not entry
   points. A marker in any other file must belong to an entry's `sources`.
 - Rationale: today's hits (mainwindow, provider_studio, composer_session, ai_connection, studio_shell,
-  claude_connect_service, studio_provider, factory_batch_cli) are exactly the entry points; a new grant site fails.
+  connect_claude_dialog, claude_connect, cli_send_preview, studio_provider, factory_batch_cli) are exactly the entry
+  points; a new grant site fails. A file may belong to several entries (ai_connection.cpp opens both dialogs).
+- Note: src/gui/ai_connection.cpp:83 has a check-only `recordConsent` stub that stores nothing; it is covered by the
+  file's existing entries.
 - Alternatives: parsing C++ (heavy, rejected); listing files by hand without a scan (misses new sites, rejected).
 - Note: `options.permissions.grant("project.mutate")` in src/cli_ws/mcp_main.cpp is an MCP permission, not provider
   consent; the marker for `.grant(` matches only when the line also names `consent` or a ConsentScope, so it is excluded.
@@ -26,15 +29,21 @@
 - Rationale: matches the spec edge case; a preselected scope grants nothing until Allow is pressed.
 
 ## R4 Order and prominence
-- Decision: `keyboard_order` lists control ids in focus order; `prominence` maps each control to `primary`, `equal` or
-  `secondary`. Rule: index(decline) <= index(allow) and rank(allow) <= rank(decline) with primary > equal > secondary.
-  In the consent dialog decline is added before allow (consentdialog.cpp:54-55) and is the default (primary).
-  Connect Claude: Cancel before Connect (:91-92), both `equal`.
+- Decision: `keyboard_order` lists control ids in focus order as laid out; `initial_focus` names the control focused when
+  the entry opens; `prominence` maps each control to `primary`, `equal` or `secondary`. Rule: initial_focus != the allow
+  control and rank(allow) <= rank(decline) with primary > equal > secondary. Consent dialog: decline added before allow
+  (consentdialog.cpp:54-55), default and focused (primary). Connect Claude: Cancel before Connect (:91-92), both `equal`,
+  no default. Claude Code box: QMessageBox lays out Allow (AcceptRole) before Do not allow on Windows, but
+  `setDefaultButton(deny)` (cli_send_preview.cpp:179) gives deny the focus.
+- Alternatives: requiring decline before allow in focus order (rejected: the platform orders message-box buttons by
+  role, so the rule would flag a correct box and push code away from platform conventions).
 
 ## R5 Wording and text version
 - Decision: window entries name `text_constant` `consent_text` (kConsentTextVersion 1) or `local_consent_text`
   (kLocalConsentTextVersion 2, set in src/qt/providersettings.cpp:325); the check compares `text_version` with the
-  compiled value. Wording is the shown English text, copied from the source. CLI entries record `explicit_flag`.
+  compiled value. The Claude Code box has no version constant; its route stores sha256 of the wording with each grant
+  (cli_studio_route.cpp:251), recorded as `wording_hash`. Wording is the shown English text, copied from the source. CLI
+  entries record `explicit_flag` and `text_constant` `none`.
 
 ## R6 Planted defects
 - Decision: built in memory from the loaded register (copy, change one field) so no extra planted files drift; the

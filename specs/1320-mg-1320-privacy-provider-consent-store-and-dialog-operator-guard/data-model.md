@@ -22,12 +22,13 @@ Unknown fields anywhere: `consent.entry.register` (closed objects).
 | enter / escape / close / no_input | `decline` \| `not_applicable` | window entries all `decline` |
 | scope_default | string | optional (e.g. `session`); never grants |
 | controls | {id, role: decline\|allow\|scope\|other}[] | window entries: exactly one decline and one allow |
-| keyboard_order | string[] | control ids in focus order; decline before allow (`consent.entry.order`) |
+| keyboard_order | string[] | control ids in focus order as laid out (recorded, not ruled) |
+| initial_focus | string | control id focused on open; never the allow control (`consent.entry.order`); CLI: `none` |
 | prominence | map id → primary\|equal\|secondary | allow never above decline (`consent.entry.prominence`) |
 | explicit_flag | string | command-line entries only, e.g. `--i-agree`; empty → `consent.entry.preselected` |
 | wording | string | 1..2000 chars, no control characters (`consent.entry.wording`) |
-| text_constant | `consent_text` \| `local_consent_text` \| `none` | window: not none; must match text_version |
-| text_version | integer | equals the compiled constant (`consent.entry.wording`) |
+| text_constant | `consent_text` \| `local_consent_text` \| `wording_hash` \| `none` | window: not none; `wording_hash` = the route stores a hash of the wording with each grant (Claude Code box, src/qt/cli_studio_route.cpp:251) and has no version |
+| text_version | integer | equals the compiled constant (`consent.entry.wording`); absent for `wording_hash` and `none` |
 | author_role | role | engineering\|research\|music\|pm\|owner |
 | review | Review | |
 

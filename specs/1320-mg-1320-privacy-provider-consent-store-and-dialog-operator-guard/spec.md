@@ -14,7 +14,7 @@ guard fails naming it.
 MidiGenesis asks for consent before any provider is contacted (MG-171, MG-486, MG-896). Consent can be given in several
 places: the studio window's network consent dialog (opened from the main window, the provider studio, the composer
 session, the AI connection flow and the studio shell), the Connect Claude dialog (pressing Connect with the statement
-shown is the consent), the studio CLI's `studio consent record --i-agree`, and the factory batch plan approval
+shown is the consent), the Claude Code (subscription) consent box before the first send of a project, the studio CLI's `studio consent record --i-agree`, and the factory batch plan approval
 (`factory batch consent --plan-sha256`). Each was reviewed when it was built, but there is no single list of them, no
 record of how each behaves for a keyboard user and a pointer user, and nothing stops a later change from making "allow"
 the default action of one of them. A dark pattern in one entry point (allow preselected, allow bigger or first, wording
@@ -47,8 +47,9 @@ approvals.
 - Q: Is the read-out a product command? → A: No; it is a read-only listing mode of the guard program itself, so no
   product command, MCP tool or interface-index row is added and no product build or runtime reads the register.
 - Q: How are order and prominence recorded so a guard can check them? → A: Keyboard order is the list of controls in
-  focus order (decline must come no later than allow); prominence is one of `primary`, `equal`, `secondary` per control,
-  and allow may never be more prominent than decline.
+  focus order, recorded as the platform lays them out (a platform may place Allow first); the rule is on the initial
+  focus, which must never be the allow control. Prominence is one of `primary`, `equal`, `secondary` per control, and
+  allow may never be more prominent than decline.
 - Q: How does the guard know which consent text version the code uses? → A: Each window entry names one of the
   compiled consent text constants (`consent_text` or `local_consent_text`) and the guard compares the recorded version
   with the compiled value; command-line entries record their explicit flag (`--i-agree`, `--plan-sha256`) instead.
@@ -58,7 +59,7 @@ approvals.
 ### User Story 1 - One register lists every consent entry point with its flows (Priority: P1)
 
 A reviewer opens the consent entry-point register and finds every place where consent can be given, each with the
-keyboard flow (which key moves where, what Enter and Escape do), the pointer flow (which control is clicked, what closing
+keyboard flow (initial focus, which key moves where, what Enter and Escape do), the pointer flow (which control is clicked, what closing
 the window does), the default selection, the order and prominence of the decline and allow controls, the wording shown
 and its text version, and the human review state.
 
@@ -81,8 +82,8 @@ call site in the source tree belongs to a registered entry point.
 ### User Story 2 - No entry point preselects consent (Priority: P1)
 
 For every entry point, the action taken by Enter, by Escape, by closing the window and by doing nothing must be the
-decline (nothing recorded, nothing sent). The decline control must come no later than allow in the keyboard order and be
-at least as prominent. A CLI entry point records consent only with an explicit flag.
+decline (nothing recorded, nothing sent). The control that has focus when the entry point opens must never be allow,
+and decline must be at least as prominent as allow. A CLI entry point records consent only with an explicit flag.
 
 **Why this priority**: a preselected allow is the failure the acceptance plants.
 
@@ -94,7 +95,7 @@ guard fail naming that entry point; the committed register passes.
 1. **Given** a planted register where the entry point `gui.consent_dialog.main_window` has the default action `allow`,
    **When** the guard runs on it, **Then** it fails with `consent.entry.preselected` naming
    `gui.consent_dialog.main_window`.
-2. **Given** a planted register where allow comes before decline in the keyboard order, or allow is more prominent,
+2. **Given** a planted register where allow has the initial focus, or allow is more prominent,
    **When** the guard runs, **Then** it fails with `consent.entry.order` or `consent.entry.prominence` naming the entry.
 3. **Given** a planted register where a CLI entry point records consent without its explicit flag, **When** the guard
    runs, **Then** it fails with `consent.entry.preselected` naming the entry.
@@ -149,12 +150,14 @@ passes; the read-out lists the pending count.
 - **FR-003**: A guard MUST fail with `consent.entry.preselected` naming the entry when any entry's default action, or the
   action of Enter, Escape, window close or no input, is anything other than the decline, or a command-line entry records
   consent without its explicit flag.
-- **FR-004**: The guard MUST fail with `consent.entry.order` when allow comes before decline in the keyboard order, and
-  `consent.entry.prominence` when allow is marked more prominent than decline.
+- **FR-004**: The guard MUST fail with `consent.entry.order` when the initial focus of an entry point is its allow control
+  (the full focus order is recorded as laid out), and `consent.entry.prominence` when allow is marked more prominent than
+  decline.
 - **FR-005**: The guard MUST fail with `consent.entry.unregistered` naming the file when a consent call site in the source
   tree belongs to no entry, and `consent.entry.stale` when an entry's source file has no consent call site.
-- **FR-006**: The guard MUST fail with `consent.entry.wording` when an entry has no wording, no text version, or a text
-  version that differs from the consent text version the code uses for that entry.
+- **FR-006**: The guard MUST fail with `consent.entry.wording` when an entry has no wording, no text version (unless its
+  route stores a hash of the wording with each grant instead), or a text version that differs from the consent text
+  version the code uses for that entry.
 - **FR-007**: The review state MUST be `pending` or `reviewed`; a `reviewed` entry MUST carry a reviewer role, a date and
   an outcome (`accepted` or `changes_needed`) and a reviewer role different from the author role
   (`consent.entry.review`, `consent.entry.review_not_independent`). Agents MUST NOT set `reviewed`.
@@ -183,8 +186,8 @@ passes; the read-out lists the pending count.
 - **SC-002**: The planted preselected entry point fails the guard in 100% of runs, naming exactly that entry point.
 - **SC-003**: Every planted defect class (preselected, order, prominence, wording, review, independence, unregistered,
   stale, damaged register) fails with its own code.
-- **SC-004**: A reviewer can find the flows, defaults and review state of any entry point in one read-out in under one
-  minute.
+- **SC-004**: One listing run prints the flows' default action, focus order and review state of every entry point (100%
+  of entries, none needing a second source).
 - **SC-005**: No existing consent test changes its result.
 
 ## Traceability
@@ -197,7 +200,7 @@ passes; the read-out lists the pending count.
 ## Assumptions
 
 - The entry points known today are the network consent dialog at its five opening places, the Connect Claude dialog,
-  `studio consent record`, and `factory batch consent`; the guard's call-site scan decides the final list.
+  the Claude Code consent box (src/gui/cli_send_preview.cpp), `studio consent record`, and `factory batch consent`; the guard's call-site scan decides the final list.
 - The dialogs' real keyboard and pointer behaviour is tested in the studio window's own tests; checking the register
   against the running dialogs is a GUI split for the studio window slot.
 - Author and reviewer are recorded as roles (for example `engineering`, `research`, `owner`), never as names.
