@@ -16,6 +16,15 @@
 
 This feature adds the checks the six acceptance items name. Where main already behaves as required, the item becomes a named test of the existing guard.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Where is the resend key kept? → A: as a new optional field on the call's open line in calls.jsonl, written before the first send; a line without it is never resendable by key (old route).
+- Q: Which words count as tempo and mood words? → A: a fixed, reviewed word list in the feature (tempo terms, bpm numbers, mood and style words) used by the test and the conflict count; it is not a metric and adds no registry row.
+- Q: Where is a role's payload declared? → A: next to the role's existing profile, in code; the default declaration is exactly the fields every role sends today, so no current request is refused.
+- Q: Does the 401/403 account failover of MG-493 stay? → A: yes (owner-approved, gated); AC-5 applies to every other failure kind. Listed as a ruling to confirm.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An uncertain request is resent only on purpose and only once (Priority: P1)
@@ -80,7 +89,7 @@ A brief such as "slow sad ballad for Maria at 70 bpm in Leeds" is redacted to re
 
 ### Key Entities
 
-- **Resend key**: saved with the call before the first send; used at most once.
+- **Resend key**: an optional field of the open call line, saved before the first send; used at most once (a closing line records its use).
 - **Payload declaration**: per role, the request fields it may send.
 - **Payload audit result**: pass, or the extra fields.
 
