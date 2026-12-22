@@ -164,9 +164,9 @@ every count.
 - **FR-004**: The spend totals view MUST list, for each share, every held reservation (a dispatched request without a
   result) with request id, dispatch date (UTC; `missing` when the line has none), held amount in micro-USD, role
   (empty when the line has none) and provider label, and its resolution state.
-- **FR-005**: The resolution state MUST be one of `awaiting_result` (no settle line in the share's journal),
-  `journal_settled` (the journal has the result; the existing reconcile step books it) or `journal_missing` (the journal
-  cannot be read); the view names the existing operator step for each and never resolves, resends or switches anything
+- **FR-005**: The resolution state MUST be one of `awaiting_result` (the share's journal has the request but no final
+  settle line), `journal_settled` (the journal has a final settle line; the existing reconcile step books it) or
+  `journal_missing` (the journal cannot be read or has no line for the request); the view names the existing operator step for each and never resolves, resends or switches anything
   itself.
 - **FR-006**: The view MUST show the key ring's reserved amount per key apart from the shares, list the held share
   requests it can attribute to the ring (those dispatched to the cloud provider through the ring), and show the rest as
@@ -184,12 +184,12 @@ every count.
 - **FR-011**: The views MUST NOT contact any provider, reserve, send, resend or switch a provider or key; reservation
   before send is untouched; they MUST NOT write the song store, a spend file, a journal, the key-ring ledger or a run
   folder.
+- **FR-012**: Outputs without the new data (older spend files without dates, run folders without end times) MUST be
+  read by the old route: the missing field is shown as missing, and the existing totals stay as they are.
 - **FR-013**: The duplicate diagnostic and the held lists MUST leave the exit statuses of the budget view and of the
   spend totals view unchanged; latency percentiles
   MUST use the nearest-rank rule on whole seconds; a ring/share attribution difference below zero MUST be reported as
   `overattributed_micros`, never hidden.
-- **FR-012**: Outputs without the new data (older spend files without dates, run folders without end times) MUST be
-  read by the old route: the missing field is shown as missing, and the existing totals stay as they are.
 
 ### Key Entities
 
@@ -204,14 +204,14 @@ every count.
 - **SC-001**: Every planted case (duplicate pair, held reservations, song costs) matches its answer key in 100% of
   fields.
 - **SC-002**: Each of the five planted failures (cost step skipped twice, duplicate check skipped, aggregate-only held
-  amount, attempts-only division without local compute) is caught (5 of 5).
+  amount, attempts-only division without local compute) is caught (5 of 5; 4 of 4 in part 1, the fifth with the AC-2 split).
 - **SC-003**: The two already-built checks pass under the ledger names with no change to their code.
 - **SC-004**: The checks contact no provider and cost 0 USD.
 
 ## Traceability
 
 - AC-1 → US1, FR-001. AC-5 → US1, FR-001. AC-3 → US2, FR-002, FR-003. AC-4 → US3, FR-004..FR-006. AC-2 → US4,
-  FR-007, FR-008. Shared rules → FR-009..FR-012.
+  FR-007, FR-008. Shared rules → FR-009..FR-013.
 
 ## Assumptions
 
