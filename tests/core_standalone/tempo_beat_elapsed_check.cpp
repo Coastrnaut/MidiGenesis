@@ -67,12 +67,22 @@ Result<Composition> reimport(const Composition& c) {
     midi::ImportReport report;
     return midi::smfToComposition(smf.value(), report);
 }
+// Read as a new brief, as generate --prompt does (a replayed stored brief plans as before).
+ai::ConstraintSet fresh(const std::string& prompt) {
+    auto c = ai::compilePrompt(prompt);
+    c.newBrief = true;
+    return c;
+}
 }  // namespace
 
 MG_TEST_MAIN(tempo_beat_elapsed_check) {
     const std::string jig = "a jig in 6/8, dotted quarter = 72";
-    const auto plan = ai::planFromConstraints(ai::compilePrompt(jig), 7);
+    const auto plan = ai::planFromConstraints(fresh(jig), 7);
     check(plan.ok(), "the jig plans");
+    {  // a stored brief replayed: no tempo_beat, the plan as before
+        const auto replayed = ai::planFromConstraints(ai::compilePrompt(jig), 7);
+        check(replayed.ok() && !replayed.value().tempoBeat && !ai::planToJson(replayed.value()).contains("tempo_beat"), "a replayed brief plans as before");
+    }
     if (!plan.ok()) {
         std::printf("tempo_beat_elapsed_check: %d failures\n", failures + 1);
         return 1;
@@ -98,17 +108,17 @@ MG_TEST_MAIN(tempo_beat_elapsed_check) {
     } units[] = {{"half note = 70", 2, 70}, {"eighth = 180", 0.5, 180}, {"dotted half = 50", 3, 50},
                  {"dotted quarter = 60-66 bpm", 1.5, 63}, {"sixteenth note = 400", 0.25, 400}, {"minim = 48", 2, 48}};
     for (const auto& u : units) {
-        const auto q = ai::planFromConstraints(ai::compilePrompt(std::string("a song, ") + u.text), 1);
+        const auto q = ai::planFromConstraints(fresh(std::string("a song, ") + u.text), 1);
         check(q.ok() && q.value().tempoBeat && near(q.value().tempoBeat->quartersPerBeat, u.unit, 1e-9) &&
                   near(q.value().tempoBeat->perMinute, u.perMinute, 1e-9) && ai::planFromJson(ai::planToJson(q.value())).ok(),
               std::string("'") + u.text + "' records its unit");
     }
     for (const char* text : {"a rock song at 120 bpm", "a song about the rain", "quarter note = 96 bpm", "tempo 140", "a slow ballad"}) {
-        const auto q = ai::planFromConstraints(ai::compilePrompt(text), 1);
+        const auto q = ai::planFromConstraints(fresh(text), 1);
         check(q.ok() && !q.value().tempoBeat && !ai::planToJson(q.value()).contains("tempo_beat"), std::string("'") + text + "' records no unit");
     }
     // A tempo clamped to 200 keeps the stated unit and number; the saved plan still loads.
-    const auto clamped = ai::planFromConstraints(ai::compilePrompt("a reel, half note = 130"), 1);
+    const auto clamped = ai::planFromConstraints(fresh("a reel, half note = 130"), 1);
     check(clamped.ok() && near(clamped.value().tempo, 200, 1e-9) && clamped.value().tempoBeat && near(clamped.value().tempoBeat->perMinute, 130, 1e-9) &&
               ai::planFromJson(ai::planToJson(clamped.value())).ok(),
           "a clamped tempo keeps its unit and loads");

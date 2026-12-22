@@ -31,3 +31,7 @@
 ## Dependencies
 
 T001, T002 first; T003-T004 before T005-T007; T008 last. US1 and US3 only need T002-T003.
+
+## Phase 7: Replay unchanged (lead brief rule)
+
+- [ ] T009 Set tempoBeat only for a new brief (ConstraintSet::newBrief) in src/ai/ai.cpp; check that the jig replayed as a stored brief has no "tempo_beat" in tests/core_standalone/tempo_beat_elapsed_check.cpp

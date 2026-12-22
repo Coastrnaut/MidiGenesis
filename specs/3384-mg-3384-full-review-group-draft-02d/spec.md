@@ -74,7 +74,7 @@ The musician exports the jig to a MIDI file and opens it again; three bars still
 
 ### Functional Requirements
 
-- **FR-001**: When the first stated tempo of a prompt was written with a note value other than a quarter, the offline plan MUST record the beat unit in quarters, the number as written per minute and the written text.
+- **FR-001**: When the first stated tempo of a new brief (generate --prompt; a stored request or brief replayed plans as before, without the field) was written with a note value other than a quarter, the offline plan MUST record the beat unit in quarters, the number as written per minute and the written text.
 - **FR-002**: The recorded beat unit MUST be written to the plan's saved form only when set, and read back unchanged; a saved plan without it MUST load and compose as before.
 - **FR-003**: A recorded beat unit that disagrees with the plan tempo (more than 0.01 BPM from the written number times the unit, limited to 40-200 BPM) MUST be refused when a saved plan is loaded, with a typed error.
 - **FR-004**: The composed song MUST run at the converted quarter tempo, so the elapsed time of N bars equals N bars at the converted tempo, within 1 ms, in the song's tempo map and the preview schedule.

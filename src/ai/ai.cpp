@@ -868,7 +868,7 @@ Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed)
         if (std::abs(end - start) > 1e-9) { p.tempo = start; p.tempoEnd = end; }
     }
     // MG-3384: a steady tempo written with another note value keeps its unit and the number as written.
-    if (!p.tempoEnd && c.tempo && c.tempoResolution.stated && std::abs(c.tempoResolution.quartersPerBeat - 1) > 1e-9 &&
+    if (c.newBrief && !p.tempoEnd && c.tempo && c.tempoResolution.stated && std::abs(c.tempoResolution.quartersPerBeat - 1) > 1e-9 &&
         c.tempoResolution.quartersPerBeat > 0 && !c.tempoResolution.matched.empty())
         p.tempoBeat = TempoBeat{c.tempoResolution.quartersPerBeat, *c.tempo / c.tempoResolution.quartersPerBeat, c.tempoResolution.matched};
     p.key = c.key.value_or(preset.defaultKey);

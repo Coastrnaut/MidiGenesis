@@ -31,7 +31,7 @@ struct SongPlan {
     // linearly bar by bar from tempo at the first bar to tempoEnd at the last. Unset or equal to tempo = steady.
     std::optional<double> tempoEnd;
     // MG-3384: JSON "tempo_beat" {"quarters_per_beat", "per_minute", "written"}, written only when set (offline plan from a
-    // prompt whose first tempo has a non-quarter unit, steady tempo); on load it must agree with tempo: |clamp(per_minute x
+    // new brief (ConstraintSet::newBrief) whose first tempo has a non-quarter unit, steady tempo); on load it must agree with tempo: |clamp(per_minute x
     // quarters_per_beat, 40, 200) - tempo| <= 0.01, else plan.tempo_beat. A plan without it is read as before.
     std::optional<TempoBeat> tempoBeat;
     KeySignature key;
