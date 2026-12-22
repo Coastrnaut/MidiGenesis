@@ -404,6 +404,10 @@ In a later exploratory check on another build, 36 pairs of offline engines were 
 wrong order or a tie in 17 of 149 cases in which the order over 20 other seeds was clear, and in 43 of 214 cases when the
 unclear ones are counted (`research-review-audit/rp601-rp606-rp214-seed-spread.md`; cases of one song are related). An order
 between engines that rests on one seed is therefore weak evidence.
+In another exploratory check, the parts of our own songs were paired again with parts of other songs. Of 28 comparisons of a
+metric with a pair of parts, only seven told the real pairs from the re-paired ones, six of them because one part is measured
+against the chord map; no rhythm or register measure did (14 to 26 songs each, so small effects would be missed;
+`research-review-audit/rp604-rp505-parts-against-repaired.md`). Those measures therefore do not show that parts answer each other.
 
 ### 3.8 Reproduction and export (implemented, tested-repo, tested-X1)
 
