@@ -39,7 +39,8 @@ count, the pairs left out and why, and a rank-agreement status that is never 0 f
 Autonomous run: each answer is the recommended default, recorded as a reversible lead decision.
 
 - Q: When the changed pairs are too few for the test ever to reach the threshold, what does the verdict say? → A:
-  `not_supported` with the reason `threshold_unreachable` (the smallest p the test can give is above the threshold).
+  `not_supported` with the reason `threshold_unreachable` (the smallest p the test can give is not below the threshold;
+  with the exact test at 0.05 that is 5 or fewer changed pairs).
   Otherwise the reason is `above_threshold`.
 - Q: How does the verdict know that a pair is missing rather than never planned? → A: The input may list the expected pair
   ids. An expected id with no row is `missing`. Without that list, missing is 0 and the output says `expected: not_given`.
@@ -120,6 +121,9 @@ After an edit, a metric can stop applying (the bass track was removed) or start 
 - A value of 0 on both sides is a real tie (both measured), not `both_unavailable`.
 - A non-finite number (NaN, infinity) is refused as unusable input, with the pair named.
 - Duplicate pair ids are refused.
+- Usage errors, all refused before any verdict: both or neither of the pair list and the rankings, an unknown option, a
+  value that is neither a number nor unavailable, a threshold outside 0 to 1, or an unknown mode.
+- Every verdict, `undefined` included, is a normal answer, not an error.
 - The threshold for `supported` defaults to 0.05 two-sided, and can be set.
 - Changed pairs that do not reach the threshold give `not_supported` with `above_threshold`, or `threshold_unreachable` when
   no result could have reached it.
@@ -133,7 +137,9 @@ After an edit, a metric can stop applying (the bass track was removed) or start 
   (comparable minus tied) and missing.
 - **FR-002**: The status MUST be `undefined` when there are no pairs (`no_pairs`) or no comparable pairs
   (`no_comparable_pairs`). It MUST be `no_observed_change` only when there is at least one comparable pair and every
-  comparable pair is tied. In that case the interval is `undefined` with the reason `all_differences_zero`.
+  comparable pair is tied. In that case the interval is `undefined` with the reason `all_differences_zero`. Otherwise the
+  test runs on the changed pairs: `supported` when its two-sided p is below the threshold, else `not_supported` with
+  `threshold_unreachable` (the smallest possible p is not below the threshold) or `above_threshold`.
 - **FR-003**: Each pair that is not comparable MUST be listed with its id and reason: `missing`, `a_unavailable`,
   `b_unavailable` or `both_unavailable`. In before/after mode, `b_unavailable` is shown as `applicability_lost` and
   `a_unavailable` as `applicability_gained`. A pair is `missing` only when the input lists the expected ids.
