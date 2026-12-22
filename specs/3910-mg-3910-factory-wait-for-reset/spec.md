@@ -151,6 +151,8 @@ maximum wait.
   and the interleave ends there with the same code.
 - The limit is reached, or the figures are missing, after the last song: the run does not wait, because nothing is left to
   send. It ends as it does without the flag.
+- An earlier reply named a session limit that has not reset yet: the wait makes no usage reading before that time.
+- A poll says that the login uses extra usage: the run ends stopped and sends nothing more, whatever the figures say.
 - The flag on a mock arm never waits (a mock arm has no usage).
 
 ## Requirements *(mandatory)*
@@ -182,7 +184,7 @@ maximum wait.
 - **FR-016**: The wait MUST follow what Claude Code itself reports (MG-3929, MG-4047). A window with status "rejected" counts as reached
   whatever its figure says. A cell refused by the session limit or the weekly limit begins a wait like the older wording, when the
   reading after it shows a reached limit or no figures. A session limit's own reset time MUST be waited for before the next reading, also
-  when a new command finds it in the records. Extra usage found by a poll MUST end the run as `stopped` with `cli.usage.extra_usage`.
+  when a new command finds it in the records; until that time the wait shows `factory.session_limit`. Extra usage found by a poll MUST end the run as `stopped` with `cli.usage.extra_usage`.
 - **FR-007**: When a poll shows weekly usage under 100% and five-hour usage under the pause limit (or not reported), the
   run MUST check again that the recorded plan is the approved one and that the consent covers a send (plan, CLI version,
   age, program). A changed plan ends the run paused with `factory.plan_changed`, a stale consent with `consent.stale`;

@@ -9,8 +9,8 @@
 ## Requirement Completeness
 
 - [x] CHK001 Is the only allowed way to read usage while waiting named with its exact arguments? [Completeness, Spec §FR-004] — FR-004: exactly -p /usage through the MG-3908 reader
-- [x] CHK002 Are all conditions that begin a wait listed, including a send refused at the limit? [Completeness, Spec §FR-003, Edge Cases] — FR-003 (a reading at or above a limit, or without figures); Edge Cases (cli.usage_limit confirmed or without figures)
-- [x] CHK003 Are all conditions that end a wait listed with one code and state each? [Completeness, Spec §FR-006, §FR-007, §FR-009, §FR-010] — FR-006, FR-007, FR-009, FR-010, with states in the contract's code table
+- [x] CHK002 Are all conditions that begin a wait listed, including a send refused at the limit? [Completeness, Spec §FR-003, Edge Cases] — FR-003 (a reading at or above a limit, or without figures); FR-016 (a rejected window, a named session or weekly limit); Edge Cases (cli.usage_limit confirmed or without figures)
+- [x] CHK003 Are all conditions that end a wait listed with one code and state each? [Completeness, Spec §FR-006, §FR-007, §FR-009, §FR-010] — FR-006, FR-007, FR-009, FR-010, FR-016, with states in the contract's code table (extra usage and the changed login were missing there, added)
 - [x] CHK004 Is it stated which checks are repeated before the first send after a wait? [Completeness, Spec §FR-007, §FR-008] — FR-007 plan and consent; FR-008 all per-send checks
 - [x] CHK005 Is it stated whether the cell and spend caps go on counting across a wait? [Gap, Spec §FR-008] — FR-008, last sentence
 

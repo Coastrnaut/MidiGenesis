@@ -8,7 +8,7 @@
 
 | limit_reached | an error result that names the output token maximum, all replies from the pinned model | failed (`factory.reply_limit_reached`) | goes on | the same settings may well end the same way; choose a lower effort in a new arm |
 
-Rules are tried in this order: `limit_reached`, model refusal, `continued`, `truncated`, `ok` (text), `malformed` (no text), failures.
+Rules are tried in this order: `continued` when a continued answer ends with the output limit error and the arm does not allow it, `limit_reached`, model refusal, `continued`, `truncated`, `ok` (text), `malformed` (no text), failures.
 The factory ends its Claude Code process at the synthetic message; the process result is `cli.continued`, run end `continued`.
 With `allow_continuation` the row `continued` is not used; an unclear join is held with `factory.seam_unresolved`.
 The run's arm envelope lists the cell as failed with code `factory.reply_truncated` and reason `held`.

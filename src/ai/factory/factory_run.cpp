@@ -928,7 +928,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             }
             StructuredResponse& resp = out.response;
             // FR-019: Claude Code gave up at the output limit. The text that came is part of a song at most.
-            const bool limitReached = !resp.ok && facts.outputLimitError && resp.failure.code == "cli.error_result";
+            bool limitReached = !resp.ok && facts.outputLimitError && resp.failure.code == "cli.error_result";
             if (limitReached) {
                 resp.stopReason = StopReason::MaxTokens;
                 resp.text.clear();
@@ -953,6 +953,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (!signs.empty()) {
                 rec["continued"] = Json(true);  // a plain mark for every report
                 rec["continuation"] = continuationJson(facts, signs, resp, arm);
+                if (limitReached && !arm.allowContinuation) {  // Claude Code came to its own end before the factory could end it: the same answer
+                    limitReached = false;
+                    resp.failure = makeFailure(FailureKind::LimitExceeded, "cli.continued", "Claude Code continued the reply past the output limit");
+                }
                 for (std::size_t i = 0; i < facts.replies.size(); ++i)
                     if (!facts.replies[i].text.empty())
                         store("reply-" + std::to_string(i + 1) + ".txt", facts.replies[i].text);

@@ -18,13 +18,13 @@
 - [x] Success criteria are measurable — SC-001..003 are counts, SC-004 is a test run
 - [x] Success criteria are technology-agnostic (no implementation details) — SC-001..004 speak of sends, readings, programs and texts
 - [x] All acceptance scenarios are defined — 3, 3, 1 and 1 scenarios for the four stories
-- [x] Edge cases are identified — ten cases, from an empty value to a mock arm
+- [x] Edge cases are identified — eleven cases, from an empty value to a mock arm
 - [x] Scope is clearly bounded — Assumptions: studio sends follow the variable but do not record it
 - [x] Dependencies and assumptions identified — What already exists; four assumptions
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria — FR-001..007 map to a scenario or edge case; FR-008 and FR-009 are checked by reading
+- [x] All functional requirements have clear acceptance criteria — FR-001..007 and FR-010 map to a scenario or edge case; FR-008 and FR-009 are checked by reading
 - [x] User scenarios cover primary flows — second login, refused switch, private folder, no variable
 - [x] Feature meets measurable outcomes defined in Success Criteria — SC-001 Story 1, SC-002 Story 2, SC-003 Story 3, SC-004 Story 4
 - [x] No implementation details leak into specification — reread in full; text comparison is described by its effect

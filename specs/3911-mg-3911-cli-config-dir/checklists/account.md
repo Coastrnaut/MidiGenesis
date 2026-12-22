@@ -10,13 +10,13 @@
 
 - [x] CHK001 Is it stated that sends and usage reads receive the same value? [Completeness, Spec §FR-001] — FR-001: for sends and for usage reads alike
 - [x] CHK002 Is the empty value defined? [Edge Case, Spec §FR-001] — FR-001 and the first edge case: not passed, treated as not set
-- [x] CHK003 Is it stated that no other dropped variable is let through? [Clarity, Spec §FR-001] — FR-001, last sentence
+- [x] CHK003 Is it stated that no other dropped variable is let through? [Clarity, Spec §FR-001] — FR-001: every other variable that was dropped is still dropped
 
 ## Recording and refusing
 
 - [x] CHK004 Is it stated where the folder is recorded and when? [Completeness, Spec §FR-002] — FR-002: consent.json at consent, and every attempt record
 - [x] CHK005 Are both directions of set against not set defined? [Coverage, Spec §FR-003] — FR-003 and Story 2, scenarios 1 and 2
-- [x] CHK006 Are all moments listed at which the folder is compared? [Completeness, Spec §FR-003] — FR-003: start, background runner, interleave, each send, after a wait
+- [x] CHK006 Are all moments listed at which the folder is compared? [Completeness, Spec §FR-003] — FR-003: start, background runner, interleave, each send, after a wait; FR-010 for the hold of a session limit
 - [x] CHK007 Is the comparison rule exact (slashes, dots, upper and lower case)? [Clarity, Spec §Edge Cases, Clarifications] — Edge Cases (slash, dots, case) and two clarifications
 - [x] CHK008 Does each refusal have one code and exit code? [Clarity, Spec §FR-003, §FR-004] — FR-003 and FR-004 exit 2; the pause's exit 4 is in the contract
 - [x] CHK009 Is it stated how a person changes the login on purpose? [Coverage, Spec §User Story 2] — Story 2, scenario 3 and the last clarification

@@ -271,6 +271,8 @@ complete second reply. It notes in a file when it starts the second reply.
   and code `factory.reply_limit_reached`. The record MUST name the number of replies, the output tokens when given and whether text
   came. Claude Code's own error message MUST NOT count as a reply or a turn and MUST NOT be saved as one; its words stay in the record
   only as the reason (`limit_reached.message`). The text of the last reply that has text MUST be kept. The next action MUST name a lower effort and MUST NOT offer a rerun.
+  On an arm without `allow_continuation`, a continued answer that ends with this error MUST be held as `continued`, also when
+  Claude Code reached the error before the factory could end the call; the record keeps `limit_reached`.
 - **FR-025**: The model name `<synthetic>` MUST NOT count for the check of the pinned model, nor as a served model. Every other name that
   differs from the pinned model MUST give `cli.model_swap` as before.
 - **FR-026**: `factory post` MUST refuse the reply text of an attempt of class `limit_reached`, `truncated` or `continued` with
