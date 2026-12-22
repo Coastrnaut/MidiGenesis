@@ -33,8 +33,8 @@ description: "Task list for MG-2628"
 
 ## Phase 5: Polish
 
-- [ ] T008 Build `midigenesis` and `mg_core_tests` through the build token and run quickstart.md's regex (feature tests plus mgl.decompile, cli.mgl_decompile_overlap, cli.mgl_import, cli.mgl_plan_level_roundtrip, cli.mgl_lint_summary_mg1723); record results in specs/2628-mg-2628-extends-mg-665-lossless-decompile-of-same-pitch-overlapping/evidence/tests.md
-- [ ] T009 Run governance.interface_index and governance.r6_test_honesty (add an honesty entry if the new test needs one) and governance.cmake_script_policy
+- [X] T008 Build `midigenesis` and `mg_core_tests` through the build token and run quickstart.md's regex (feature tests plus mgl.decompile, cli.mgl_decompile_overlap, cli.mgl_import, cli.mgl_plan_level_roundtrip, cli.mgl_lint_summary_mg1723); record results in specs/2628-mg-2628-extends-mg-665-lossless-decompile-of-same-pitch-overlapping/evidence/tests.md
+- [X] T009 Run governance.interface_index and governance.r6_test_honesty (add an honesty entry if the new test needs one) and governance.cmake_script_policy
 
 ## Dependencies
 
