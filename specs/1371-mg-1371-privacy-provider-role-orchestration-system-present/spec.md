@@ -68,7 +68,7 @@ The notice is off by default. With it off, every request, request hash, journal 
 
 ### Key Entities
 
-- **Budget notice**: one line of text: "Budget: <c> of <N> calls left" and optionally "; about <t> output tokens left" (or "; output tokens left unknown").
+- **Budget notice**: one line of text: "Budget: <c> of <N> calls left", optionally followed by "; about <t> output tokens left" (or "; output tokens left unknown"), and ending with ".".
 
 ## Success Criteria *(mandatory)*
 
