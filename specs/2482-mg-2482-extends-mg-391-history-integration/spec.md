@@ -12,6 +12,21 @@ MG-391). AC-2: "History integration checks protect revision integrity, not prese
 MG-391). Tests `backlog.r8_209.ac01` and `backlog.r8_209.ac02`, each failing when the MG-391 behaviour it guards is
 reverted.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What does a "refresh" of the history mean for these tests? → A: Both kinds the person can meet: closing and reopening
+  the song, which rebuilds every view from storage, and a view kept open across a change and brought up to date; the
+  brought-up-to-date view must equal one rebuilt from scratch.
+- Q: Where does the "rejected" mark of an alternate come from? → A: From the person's current rejection record of that
+  alternate (reject and retain, MG-509): rejected after a rejection, not rejected after a reinstatement. It is not a
+  decision on a proposal, so it never pins the alternate against an explicit cleanup.
+- Q: How exactly is "identical" history compared? → A: The history description is compared in its full written form,
+  byte for byte; a comparison of two versions by every listed change; a search by the ordered list of versions it
+  returns. After an import, the comparison covers the alternate's fingerprint, mark and comparison, because an import adds
+  its own record of the import.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A rejected alternate stays available (Priority: P1)
@@ -82,14 +97,15 @@ every view.
 - **FR-001**: A rejected alternate's music MUST remain loadable with its original content fingerprint after the
   rejection, after every reopen and after an export and import, until an explicitly previewed and confirmed cleanup.
 - **FR-002**: A rejected alternate MUST be listed as rejected (with the person's reason) after every reopen and after an
-  import, and MUST be reinstatable there.
+  import, and MUST be reinstatable there; the mark follows the person's latest rejection or reinstatement record.
 - **FR-003**: Comparing a rejected alternate with the current version MUST give the same result before and after a
   reopen and an import.
 - **FR-004**: Only a cleanup confirmed with its preview's code MAY remove a rejected alternate; any other path MUST
   remove nothing.
-- **FR-005**: After a reopen, the history description, chosen comparisons and history search results MUST be identical
-  to those before it.
-- **FR-006**: After a new saved change following a reopen, every history view MUST show the new version at once.
+- **FR-005**: After a reopen, the history description (compared byte for byte in its written form), chosen comparisons
+  (every listed change) and history search results (the ordered versions returned) MUST be identical to those before it.
+- **FR-006**: After a new saved change following a reopen, every history view MUST show the new version at once, and a
+  view brought up to date across the change MUST equal one rebuilt from scratch.
 - **FR-007**: A refused change after a reopen (stale approval, locked note) MUST leave every history view unchanged.
 - **FR-008**: Each acceptance test MUST fail when the MG-391 behaviour it guards is reverted (planted controls recorded).
 
@@ -116,5 +132,6 @@ every view.
 - Test-only feature: the existing reject-and-retain (MG-509), history description, comparison, search, archive and
   cleanup behaviour is expected to meet these requirements; a gap found is fixed in the smallest place and named.
 - Real song files in a temporary folder, offline, no provider; the Qt-free core is unchanged.
-- "Refresh" means closing and reopening the song (store and service), which rebuilds every read model from storage.
+- "Refresh" means closing and reopening the song (store and service), which rebuilds every view from storage, or bringing
+  an open view up to date after a change (see Clarifications).
 - Stale approvals, lock checks and atomic commits keep their MG-391 behaviour.
