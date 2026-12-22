@@ -71,6 +71,8 @@ are not still listed elsewhere as selected.
   before that step.
 - The track of the notes is deleted meanwhile: its notes are left out, the view returns as MG-3113 says.
 - Undo and redo are unchanged: restoring a selection is not an edit.
+- The remembered notes stay with that place while it is in the history: a later return to it with nothing selected
+  selects them again (accepted; no music changes, and the person can deselect).
 
 ## Requirements *(mandatory)*
 

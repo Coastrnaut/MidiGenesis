@@ -20,19 +20,19 @@
 - [ ] T005 [US1] In `StudioShell::showPlace` (src/gui/studio_shell.cpp) record `shownPlace()` with `keptNotes = roll_->gesture().selectedIds()` (FR-001).
 - [ ] T006 [US1] In `StudioShell::stepView` after the viewport restore: when `to->keptNotes` is not empty and every id in `roll_->gesture().selectedIds()` is among them, `roll_->adoptSelection(to->keptNotes)` (FR-002, FR-003, FR-008); no document call (FR-005).
 - [ ] T007 [US1] tests/gui/test_finding_audition.cpp slot `returnKeepsNotes`: two notes of the "Work" track selected (focus mode), Enter on the finding of the imported track, Alt+Left: the roll's and `s->selection().notes()` are the two ids; the song JSON and undo/redo are unchanged. Planted (comment in the test): without T005/T006 the roll holds 0 notes.
-- [ ] T008 [US1] Same file, slot `returnLeavesOutDeleted`: one of the two notes deleted through `doc->apply` while the finding is shown; Alt+Left selects the other only. Also: a note of the finding's track chosen meanwhile (FR-003) is not overridden by the remembered notes.
+- [ ] T008 [US1] Same file, slot `returnLeavesOutDeleted`: one of the two notes deleted through `doc->apply` while the finding is shown; Alt+Left selects the other only. Also (FR-003): a note of the finding's track chosen meanwhile means the remembered notes are not adopted; the roll then holds what the restored scope leaves (none).
 
 ## Phase 4: User Story 2 - the roll and the inspector agree (P1)
 
 **Independent test**: backlog.mg_4127.ac03_roll_and_inspector_agree.
 
 - [ ] T009 [US2] In `LayeredRollWidget::setEditScope` (src/gui/pianoroll_raster.cpp:844) remember `gesture_.selectedIds()` before `setScope`; when it changed, `statusText_ = selectionText()` and `emit selectionChanged()` (FR-004).
-- [ ] T010 [US2] Same test file, slot `rollAndInspectorAgree`: after Enter, the roll's selection, `s->selection().notes()` and the inspector's `currentSelection().notes` are equal (empty); after Alt+Left all three hold the two notes. Planted: without T009 the shared selection still names two notes while the roll holds none. Multi-track: opening leaves the selection unchanged.
+- [ ] T010 [US2] Same test file, slot `rollAndInspectorAgree`: after Enter, the roll's selection, `s->selection().notes()` and the inspector's `currentSelection().notes` are equal (empty); after Alt+Left all three hold the two notes. Planted: without T009 the shared selection still names two notes while the roll holds none. Same track: opening a finding of the "Work" track keeps the two notes (US2 scenario 2).
 
 ## Phase 5: Polish
 
 - [ ] T011 Register in tests/qt/CMakeLists.txt beside the MG-3113 block: backlog.mg_4127.ac01_return_keeps_notes;returnKeepsNotes, backlog.mg_4127.ac02_deleted_note_left_out;returnLeavesOutDeleted, backlog.mg_4127.ac03_roll_and_inspector_agree;rollAndInspectorAgree (RESOURCE_LOCK qt-offscreen, TIMEOUT 300, offscreen environment).
-- [ ] T012 After the gate has ended: one build `--target mg_core_tests mg_studio_tests` (-j 5, token), then tests through the test pool with the quickstart regex plus `^backlog\.mg_4127\.`; check the programs are newer than the last source edit. Plant each fault once (revert T005/T006, then T009) and record that the matching test fails.
+- [ ] T012 After the gate has ended: one build `--target mg_core_tests mg_studio_tests` (-j 5, token), then tests through the test pool with the quickstart regex plus `^backlog\.mg_4127\.`; also the tests of the touched areas by name (`^(gui\.(pianoroll|layered_roll|context_inspector|shared_selection)|core\.view_history)`, adjusted to the registered names); check the programs are newer than the last source edit. Plant each fault once (revert T005/T006, then T009) and record that the matching test fails.
 
 ## Dependencies
 
