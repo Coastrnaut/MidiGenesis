@@ -8,6 +8,16 @@
 
 **Input**: Ledger MG-3034: "New capability workspace-locks: run-timeline. Rejected and stopped windows shown with earliest cascading failure; planted run where it does not hold (test must reject)." One acceptance sentence (AC-1, source row codex-wave-009:4).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: How is a part marked rejected or stopped? → A: By its existing window class only: rejected = conflict, rejected_answer, truncated, refused, loop_limit; stopped = not_sent, paused, uncertain, empty_timeout, provider_error. Budget and cancel stops are already the class not_sent (FR-001).
+- Q: Does "no later part was accepted" count parts of later stages? → A: Yes: the chain runs across stages in run order to the end of the run (FR-003).
+- Q: Which text line is shown? → A: One line "timeline: R rejected, S stopped; cascade from <stage> <track> bars A-B (<kind>, <code>), N parts after it" or "...; no cascading failure" (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See which parts were rejected or stopped, in the order they ran (Priority: P1)
@@ -58,7 +68,7 @@ not, because part 4 was accepted. A planted timeline naming part 3, or part 8, i
 
 ### Functional Requirements
 
-- **FR-001** (AC-1): The timeline MUST list every part of the run that was not accepted, in run order, each marked rejected (an answer arrived and was not accepted: conflict, rejected answer, truncated, refused, loop limit, quarantined) or stopped (no answer: not sent, paused, uncertain, empty timeout, provider error, budget, cancel), with stage, section, track, first and last bar, kind and error code.
+- **FR-001** (AC-1): The timeline MUST list every part of the run that was not accepted, in run order, each marked by its kind as rejected (an answer arrived and was not accepted: conflict, rejected answer, truncated, refused, loop limit) or stopped (no usable answer: not sent, which includes budget and cancel stops, paused, uncertain, empty timeout, provider error), with stage, section, track, first and last bar, kind and error code.
 - **FR-002** (AC-1): Run order MUST be: stage order (foundation, rhythm, orchestration), then the even batch before the odd batch, then plan order.
 - **FR-003** (AC-1): The timeline MUST name the earliest cascading failure: the first part in run order such that no later part was accepted and the chain from it holds at least two parts, with its kind, error code and the number of parts after it; or say that there is none.
 - **FR-004**: The compose output MUST carry the timeline (data and one text line) only when at least one part was not accepted; otherwise it MUST stay byte-identical.
