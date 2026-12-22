@@ -4,8 +4,8 @@
 **Area regex**: `^(backlog\.cap_0254|mcp\.r6_promote_merge|cli\.r6_ws_promote_merge|mcp\.)`
 
 **Planted faults** (local, reverted before any commit; each must make the test fail):
-- `planted-no-base`: in `mergeOrPromote` (src/mcp/tools/song_workspace_tools.cpp:310) leave `req.baseToken` empty for
-  promote -> the stale apply goes through and main moves.
+- `planted-no-base`: in `mergeOrPromote` (src/mcp/tools/song_workspace_tools.cpp:310) pass main's current token instead
+  of `base` for promote -> the stale apply goes through and main moves.
 - `planted-base-optional`: drop the `apply && base.empty()` refusal (:299-300) -> the missing-base case is not refused.
 - `planted-wrong-code`: map the stale refusal to another code in `refusedWith` -> the "ws.service.stale" check fails.
 
@@ -22,7 +22,8 @@ nothing, then the apply with the new base works.
   (header comment "MG-1634 backlog.cap_0254.ac01_promote_refuses_stale_revision"): `Harness h(Fixture::Candidate, true)`;
   preview `song.promote` (no apply, not an error); `t0 = h.mainToken()`; `commitScore(*h.svc, "main", song(0, 3, 0,
   false))` (the person's edit in a part the candidate leaves alone); `head = h.mainHead()`, `count = h.revisionCount()`;
-  apply with `t0` -> `refusedWith(..., "ws.service.stale")`, head and count unchanged; apply without base_revision ->
+  apply with `t0` -> `refusedWith(..., "ws.service.stale")`, head and count unchanged; apply with the "idea" branch's token (`h.svc->snapshot("idea").take().token.str()`) -> `refusedWith(...,
+  "ws.service.stale")`, nothing written; apply without base_revision ->
   `refusedWith(..., "mcp.song.base_required")`, head and count unchanged; apply with `h.mainToken()` -> not an error and
   `h.mainHead() != head`
 - [ ] T003 [US1] same file: `MG_TEST_MAIN` -> `MG_TEST_MAIN_ARGS(r6_mcp_promote_merge_check, int argc, char** argv)`; no
