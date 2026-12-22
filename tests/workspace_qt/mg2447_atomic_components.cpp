@@ -109,6 +109,7 @@ mg::Result<Prepared> prepare(const std::string& path, Deterministic& det) {
     edit.reason = "edit";
     auto e = p.service->commit(edit, Actor::user());
     if (!e.ok()) return e.error();
+    {  // the writer is released before the service reads again (one open transaction per store)
     auto tx = p.store->write();
     if (!tx.ok()) return tx.error();
     auto& w = *tx.value();
@@ -126,6 +127,7 @@ mg::Result<Prepared> prepare(const std::string& path, Deterministic& det) {
         if (!r.ok()) return r.error();
     if (auto r = w.commit(); !r.ok()) return r.error();
     p.proposal = prop.id;
+    }
     auto b = p.service->snapshot("main");
     if (!b.ok()) return b.error();
     p.base = std::move(b).take();
