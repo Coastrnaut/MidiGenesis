@@ -304,10 +304,40 @@ MG_TEST_MAIN(factory_run_check) {
         r.clock += 1;
         auto five = r.go(arm, pool(3));
         check(five.ok() && five.value().code == "cli.usage.five_hour_pause" && r.planted.sends == 1, "five-hour at 96%: paused");
-        (void)writeUsage(r.run, 10, 79, r.clock);
+        (void)writeUsage(r.run, 10, 100, r.clock);
         auto week = r.go(arm, pool(3));
-        check(week.ok() && week.value().code == "cli.usage.weekly_stop" && week.value().exitCode == 5 && r.planted.sends == 1, "weekly 79%: stopped");
+        check(week.ok() && week.value().code == "cli.usage.weekly_stop" && week.value().exitCode == 5 && r.planted.sends == 1 &&
+                  week.value().message.find("100% stop") != std::string::npos,
+              "MG-3907: weekly 100%: stopped (exit 5), naming the 100% stop");
         check(!readJson(r.run / "usage.json").contains("five_hour_reported"), "MG-3770: a reading with a five-hour figure is written as before");
+    }
+
+    // --- MG-3907 (owner amendment 2026-12-22): weekly 79% and 99% send, one cell per fresh reading; 100% stops.
+    {
+        Runner r;
+        r.run = root / "weekly_to_100";
+        r.planted.subscription = true;
+        r.planted.answer = [](int) { return ok("x"); };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(3), plan);
+        check(writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "MG-3907: consent");
+        int want = 0;
+        for (const double w : {79.0, 99.0}) {
+            r.clock += 5;
+            (void)writeUsage(r.run, 10, w, r.clock);
+            r.clock += 1;
+            auto sent = r.go(arm, pool(3));
+            ++want;
+            check(sent.ok() && sent.value().code != "cli.usage.weekly_stop" && r.planted.sends == want,
+                  "MG-3907: weekly " + std::to_string(static_cast<int>(w)) + "%: one more cell sent");
+        }
+        r.clock += 5;
+        (void)writeUsage(r.run, 10, 100, r.clock);
+        r.clock += 1;
+        auto stop = r.go(arm, pool(3));
+        check(stop.ok() && stop.value().code == "cli.usage.weekly_stop" && stop.value().exitCode == 5 && r.planted.sends == 2,
+              "MG-3907: weekly 100%: stopped before the third cell");
     }
 
     // --- MG-3770: a weekly-only usage.json (five_hour_percent null, five_hour_reported false)
@@ -332,10 +362,10 @@ MG_TEST_MAIN(factory_run_check) {
         check(b["five_hour_percent"].isNull() && !b["five_hour_reported"].asBool(true) && b["weekly_percent"].asDouble() == 20.0,
               "the attempt records the five-hour figure as not reported");
         r.clock += 5;
-        (void)writeUsage(r.run, 0, 79, r.clock, false);
+        (void)writeUsage(r.run, 0, 100, r.clock, false);
         r.clock += 1;
         auto week = r.go(arm, pool(3));
-        check(week.ok() && week.value().code == "cli.usage.weekly_stop" && r.planted.sends == 1, "weekly-only at 79%: stopped");
+        check(week.ok() && week.value().code == "cli.usage.weekly_stop" && r.planted.sends == 1, "MG-3907: weekly-only at 100%: stopped");
         r.clock += 5;
         writeFile(r.run / "usage.json", "{\"five_hour_percent\":null,\"weekly_percent\":20,\"read_at\":" + std::to_string(r.clock) +
                                              ",\"source\":\"entered\",\"sends_seen\":1}");
