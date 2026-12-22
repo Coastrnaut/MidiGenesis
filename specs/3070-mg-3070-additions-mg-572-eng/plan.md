@@ -54,7 +54,7 @@ specs/3070-mg-3070-additions-mg-572-eng/
 
 ```text
 tests/workspace_qt/mg3070_rescue_procedure.cpp   # the end-to-end run
-tests/qt/CMakeLists.txt                          # registration (shared file, beside the MG-2458 block)
+tests/workspace_cli.cmake                        # registration (shared file, beside the workspace CLI checks)
 ```
 
 **Structure Decision**: same pattern as `tests/workspace_qt/test_ws_cli.cpp` (in-process `mg::wscli::run`) and the
@@ -75,7 +75,8 @@ Steps (each a function returning nonzero with a `CHECK failed` line on the first
 4. **Restore**: `restore <backup> --into r2/restored.mgworkspace` exits 0. An altered copy of the backup (one byte
    flipped in its database) restored into `r2/altered.mgworkspace` is refused and that folder does not exist.
 5. **Validate and history**: `validate NEW` prints `no problems found` (exit 0); `history NEW --json` lists every
-   version id of the backup and the newest content equals the backed-up head's.
+   version id of the backup and the newest content equals the backed-up head's (each version's score hash read with
+   `export NEW --revision ID --format json --json` into a scratch folder outside both song folders; history lists ids only).
 6. **Library**: `library resolve <id> --index lib.json --root r1 --root r2 --json` lists the restored folder in `path`
    or `candidates`; then `library forget <id> --index lib.json` exits 0 and `library list` no longer shows it. The hash
    maps of the damaged folder and of the restored folder are unchanged by both.

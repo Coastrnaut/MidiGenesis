@@ -23,7 +23,7 @@ a different name in a resumed run, and a reader cannot join the lines of one req
   `replayed` line with the same two fields, so every request appears in every process that handles it.
 - Q: Do single-turn requests in a CLI run, and API-backend runs with a checkpoint, get the fields too? → A: Yes, wherever
   a checkpoint is in use: the fields are additive and the API checkpoint keys stay unchanged; a run without a checkpoint
-  writes no `request_key` (there is no stable key to name) and is otherwise unchanged.
+  writes neither field (there is no stable key to name) and is otherwise unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
 

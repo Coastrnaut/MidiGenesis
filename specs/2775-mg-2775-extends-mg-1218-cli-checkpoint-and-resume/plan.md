@@ -64,8 +64,8 @@ tests/qt/CMakeLists.txt               # add_test backlog.r8_502.ac01 (shared fil
 ## Design
 
 - A thread-local `t_requestKey` holds the checkpoint key of the request being sent; `ReplayProvider::send` sets it
-  before the inner send and clears it after. A helper `stampRequest(Json&, key)` adds `request_key` (when the key is not
-  empty) and `attempt` (`g_attempt`).
+  before the inner send and clears it after. A helper `stampRequest(Json&, key)` adds `request_key` and `attempt`
+  (`g_attempt`) when the key is not empty; both are documented optional wire fields (header lists, privacy guide).
 - `WireGuard` stamps its `dispatch` and `result` lines with `t_requestKey`.
 - `ReplayProvider` stamps `uncertain_not_resent` and `replay_refused`, and writes `{"event":"replayed","key":...}` with
   the stamp when it serves a saved answer.

@@ -9,5 +9,7 @@
 | `uncertain_not_resent` | checkpoint key | `--attempt` | a request dispatched earlier without an answer is refused |
 | `replay_refused` | checkpoint key | `--attempt` | a saved answer belongs to a different request |
 
-Without a checkpoint: no `request_key`; `attempt` may appear on `dispatch` and `result`. The send id `id` is unchanged.
+Without a checkpoint: neither field is written. The send id `id` is unchanged. Both fields are listed in
+`kWireDispatchOptionalFields` and `kWireResultOptionalFields` (tests/tools/real_validation.h) and in "Recorded fields" of
+docs/guides/privacy-security.md (checked by docs.audit_fields).
 Test: `backlog.r8_502.ac01` (`mg_qt_tests test_real_validation_cli stableRequestIdsAcrossResume`).
