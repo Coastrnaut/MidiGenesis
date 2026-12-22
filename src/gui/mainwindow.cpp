@@ -715,6 +715,9 @@ void MainWindow::build() {
     branchBadge_->setFocusPolicy(Qt::TabFocus);
     statusBar()->addPermanentWidget(branchBadge_);
     connect(doc_, &StudioDocument::saveStateChanged, this, &MainWindow::updateSaveBadge);
+    // MG-3934: what the song folder took back; the notice list keeps every text of the status bar.
+    connect(doc_, &StudioDocument::editsTakenBack, this, [this](const QString& text) { statusBar()->showMessage(text); });
+    connect(doc_, &StudioDocument::undoRefused, this, [this](const QString& text) { statusBar()->showMessage(text); });
     // MG-345: Windows session end (logoff, restart): the same close sequence without any prompt.
     connect(qApp, &QGuiApplication::commitDataRequest, this, [this](QSessionManager&) {
         (void)doc_->shutdown([this] {

@@ -371,6 +371,10 @@ signals:
     void songLoaded();
     void journalLarge(qint64 bytes);  // MG-344: the journal stayed at or above the warning size after maintenance
     void backupStatusChanged();       // MG-348
+    // MG-3934: the song folder refused edits that waited, and took them back. Once per refused store; `text` names every edit
+    // and the reason. Not for an edit whose refusal goes back to its caller, nor for a failed save (the edits keep waiting).
+    void editsTakenBack(const QString& text);
+    void undoRefused(const QString& text);  // the song folder refused the undo or redo itself
 
 private:
     LockWarningConfirm lockWarningConfirm_;  // MG-2213
@@ -385,6 +389,8 @@ private:
     void takeClassic(Composition c, const QString& label);     // legacy mode: `c` is the song now, one undo step
     Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer);  // MG-346, MG-550
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
+    void tellTakenBack(const ws::FlushResult& refused);  // MG-3934
+    void stepHistory(bool redo);                         // undo or redo in a song folder
     void armSaveTimer();
     void onSaveTimer();
     void pumpStore();                              // MG-547: hands a due copy to the writer thread

@@ -185,7 +185,12 @@ bool StudioDocument::commitEdit(const Composition& next, const QString& label, Q
     const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "the edit was not stored"};
     if (e.code == "ws.service.stale") ws_->bridge->refresh();
     tellChanged();
+    if (r.takenBack.size() > 1) tellTakenBack(r);  // the caller tells its own edit; edits waited beside it after a failed save
     return fail(qs(e.code), qs(e.message), error);
+}
+
+void StudioDocument::tellTakenBack(const ws::FlushResult& refused) {
+    if (const std::string text = ws::takenBackText(refused); !text.empty()) emit editsTakenBack(qs(text));
 }
 
 bool StudioDocument::flushPending(QString* error) {
@@ -211,6 +216,7 @@ bool StudioDocument::flushPending(QString* error) {
     const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "pending edits were not stored"};
     if (e.code == "ws.service.stale") ws_->bridge->refresh();
     tellChanged();
+    tellTakenBack(r);
     return fail(qs(e.code), qs(e.message), error);
 }
 
@@ -253,6 +259,7 @@ ws::FlushResult StudioDocument::settleStore(bool fromFlush) {
         lastErrorCode_ = qs(r.error->code);
     }
     if (r.shownReplaced) tellChanged();
+    tellTakenBack(r);
     return r;
 }
 
@@ -291,6 +298,7 @@ void StudioDocument::onSaveTimer() {
         lastErrorCode_ = qs(r.error->code);
     }
     tellChanged();
+    tellTakenBack(r);
 }
 
 Status StudioDocument::setAutosaveOptions(const ws::AutosaveOptions& options) {
@@ -342,6 +350,7 @@ bool StudioDocument::retrySave(QString* error) {
     }
     const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "pending edits were not stored"};
     tellChanged();
+    tellTakenBack(r);
     return fail(qs(e.code), qs(e.message), error);
 }
 
@@ -515,37 +524,34 @@ bool StudioDocument::undoScoped(const roll::UndoScope& scope, QString* message) 
     return fail(QStringLiteral("pianoroll.undo_nothing_in_scope"), tr("No earlier change touched that track or passage."), message);
 }
 
-void StudioDocument::undo() {
-    if (ws_) {
-        if (!flushPending(nullptr)) return;
-        if (!ws_->bridge->canUndo()) return;
-        auto r = ws_->bridge->undo();
-        if (!r.ok()) {
-            fail(qs(r.error().code), qs(r.error().message), nullptr);
-            return;
-        }
+// Undo or redo in a song folder. Edits that wait are stored first; when the folder refuses these, the song shown has just
+// become another one, so nothing further is undone.
+void StudioDocument::stepHistory(bool redo) {
+    if (!flushPending(nullptr)) return;
+    if (!(redo ? ws_->bridge->canRedo() : ws_->bridge->canUndo())) return;
+    auto r = redo ? ws_->bridge->redo() : ws_->bridge->undo();
+    if (r.ok()) {
         ok();
         emit changed();
         tellWhenOtherSong();
         return;
     }
+    if (r.error().code == "ws.service.stale") {  // MG-3934: another writer's song, as after a refused edit
+        ws_->bridge->refresh();
+        tellChanged();
+    }
+    fail(qs(r.error().code), qs(r.error().message), nullptr);
+    const QString reason = qs(ws::refusalReason(r.error()));
+    emit undoRefused(redo ? tr("Nothing was redone: %1.").arg(reason) : tr("Nothing was undone: %1.").arg(reason));
+}
+
+void StudioDocument::undo() {
+    if (ws_) return stepHistory(false);
     if (auto* c = history_.undo()) { comp_ = *c; dirty_ = true; ++legacySeq_; emit changed(); tellWhenOtherSong(); }
 }
 
 void StudioDocument::redo() {
-    if (ws_) {
-        if (!flushPending(nullptr)) return;
-        if (!ws_->bridge->canRedo()) return;
-        auto r = ws_->bridge->redo();
-        if (!r.ok()) {
-            fail(qs(r.error().code), qs(r.error().message), nullptr);
-            return;
-        }
-        ok();
-        emit changed();
-        tellWhenOtherSong();
-        return;
-    }
+    if (ws_) return stepHistory(true);
     if (auto* c = history_.redo()) { comp_ = *c; dirty_ = true; ++legacySeq_; emit changed(); tellWhenOtherSong(); }
 }
 
