@@ -8,6 +8,17 @@
 
 **Input**: User description: "MG-2994: the theory check report names, for each finding, the rule's convention, the definitions version and the located notes; rules that cannot apply are marked; planted runs where this does not hold must be rejected."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each answer is a documented, reversible default chosen by the agent, not an owner approval.
+
+- Q: How is the report asked for? → A: A new boolean option `--report` on `studio theory check` (like MG-2700's `--details`); the result then carries one added field `report` (schema `mg.theory.check_report/1`) and every other field is unchanged.
+- Q: Which version does a metric-reading finding name? → A: Its formula version ("voice.* formulas version 1") and no definitions hash, because the metric reading has none; its scope is "metric".
+- Q: Where do located notes come from? → A: From the finding's own fields and evidence (voices, tracks, `from`/`to` pitches and ticks, or the single pitch and tick); bar and beat are computed from the tick and the song's meter, as the finding's own bar and beat are. A finding whose evidence holds no pitch gives one located note per voice with the finding's tick and no pitch, marked "pitch not recorded".
+- Q: How are pitch names spelled? → A: Sharps with octave, middle C = C4 (the product's existing note-name helper).
+
 ## User Scenarios & Testing *(mandatory)*
 
 `studio theory check` (MG-757) returns the canonical checker reports: each located finding carries its rule id, the
@@ -57,13 +68,14 @@ key, input out of scope with its cause, and so on); rules that ran and found not
 - `--rules` selects a subset: only the selected rules are listed.
 - A checker refusal (for example a voice that is not monophonic): the report carries the refusal and lists no rules for that family.
 - Note lists (`--notes`) carry no part names: the voice names of the list are used.
+- A finding whose evidence holds no pitch: one located note per voice at the finding's tick, marked "pitch not recorded".
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The report is opt-in on the theory check; without it the check's output is byte-identical to today.
-- **FR-002**: Each finding entry MUST name: rule id, convention (definitions document, version and section, with the section title), scope (sourced | convention | metric | classification), definitions version and hash, and the located notes.
+- **FR-001**: The report is opt-in on the theory check (`--report`); without it the check's output is byte-identical to today.
+- **FR-002**: Each finding entry MUST name: rule id, convention (definitions document, version and section, with the section title), scope (sourced | convention | metric | classification), definitions version and hash (metric findings: formula version, no hash), and the located notes.
 - **FR-003**: A located note MUST give part (voice name and track), pitch (number and name), tick, bar and beat, taken from the finding's own evidence; nothing is re-measured.
 - **FR-004**: Each selected rule MUST appear in a rule list with outcome findings, clean or not applicable; not applicable carries the checker's reason and cause.
 - **FR-005**: The report changes no checker result, finding, metric value or stored song, and contacts no provider.
