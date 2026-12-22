@@ -16,6 +16,20 @@ can recognise: each kind of stored song content (notes and tracks, version recor
 listening copies of each branch's newest version, and each file the person attached to the archive. "Dominate" means
 the parts that take at least a fifth of the estimate (at most three), or the largest part when none does.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (no owner question needed).
+
+- Q: Where is the estimate asked for? → A: In the studio's archive export: a dry run gives the estimate, and a real
+  export also reports the estimate it made before writing beside the real size; the studio window shows it before the
+  save dialog (window slot)
+- Q: How are the archive's own records counted? → A: As one part, "Archive records", a fixed allowance plus a small
+  share of the content, so the breakdown still sums exactly to the estimate
+- Q: Is the estimate kept anywhere? → A: No: it is worked out each time from the song and the export choices; nothing
+  is stored
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Know the archive size before making it (Priority: P1)
