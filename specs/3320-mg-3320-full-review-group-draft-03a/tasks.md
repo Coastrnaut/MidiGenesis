@@ -23,8 +23,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T008 Re-run `cmake --preset windows-msvc-ninja`, build mg_qt_tests, mg_core_tests, mg_repo_check and the studio hosts, run `^(test_harmony_notes|governance\.interface_index|governance\.r6_test_honesty)$` and the studio catalog tests
-- [ ] T009 Regenerate tests/resources/generated/reference/interfaces/interface-index.json (MODE=write, then MODE=check: 0 defects)
+- [X] T008 Re-run `cmake --preset windows-msvc-ninja`, build mg_qt_tests, mg_core_tests, mg_repo_check and the studio hosts, run `^(test_harmony_notes|governance\.interface_index|governance\.r6_test_honesty)$` and the studio catalog tests
+- [X] T009 Regenerate tests/resources/generated/reference/interfaces/interface-index.json (MODE=write, then MODE=check: 0 defects)
 
 ## Dependencies
 
