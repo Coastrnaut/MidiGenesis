@@ -36,7 +36,7 @@
 ## Phase 4: Polish
 
 - [X] T005 Register `mg2458_branch_backup` in tests/qt/CMakeLists.txt beside the MG-2457 block. Use backlog.r8_185.ac01/ac02, PASS_REGULAR_EXPRESSION `mg2458_branch_backup ${case}: OK`, TIMEOUT 300, and the offscreen ENVIRONMENT.
-- [ ] T006 Reconfigure, build `mg_qt_tests` through the build token, and run `^backlog\.r8_185\.ac0[12]$` together with the backup, restore and schedule suites and `^backlog\.r8_184\.`. All must pass.
+- [X] T006 Reconfigure, build `mg_qt_tests` through the build token, and run `^backlog\.r8_185\.ac0[12]$` together with the backup, restore and schedule suites and `^backlog\.r8_184\.`. All must pass.
 
 ## Dependencies
 
