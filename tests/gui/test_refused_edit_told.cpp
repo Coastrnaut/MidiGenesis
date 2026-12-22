@@ -370,7 +370,12 @@ void TestRefusedEditTold::anotherWriterTakesEditsBack() {
     QCOMPARE(w.statusBar()->currentMessage(), QString(text));
     QCOMPARE(dump(doc->comp()), theirs);     // the other writer's song, and nothing undone in it
     QCOMPARE(other.versions(), versions);
-    if (how != "retry") QVERIFY(doc->saveBadge().state != ws::BadgeState::Failed);  // the earlier fault of "retry" was real
+    // A refusal is no failed save. The earlier fault of "retry" was one, and stays shown until something is stored.
+    QCOMPARE(doc->saveBadge().state == ws::BadgeState::Failed, how == "retry");
+    QVERIFY(move(doc, 2, 1).ok());
+    QVERIFY(doc->flushAutosave());
+    QVERIFY(doc->saveBadge().state != ws::BadgeState::Failed);
+    QCOMPARE(other.versions(), versions + 1);
 }
 
 void TestRefusedEditTold::readOnlyFolderSaysSo() {
