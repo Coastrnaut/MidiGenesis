@@ -153,7 +153,8 @@ static DecompileResult decompileImpl(const Composition& c, const DecompileOption
         probe.sections.push_back(one);
         auto built = buildTimeline(probe);
         if (!built.ok()) return false;
-        const auto& rebuilt = built.timeline->timeMap().meters();
+        const TimeMap rebuiltMap = built.timeline->timeMap();  // keep the map alive: meters() is a reference into it
+        const auto& rebuilt = rebuiltMap.meters();
         if (rebuilt.size() != ms.size()) return false;
         for (std::size_t i = 0; i < ms.size(); ++i)
             if (rebuilt[i].bar != ms[i].bar || rebuilt[i].numerator != ms[i].numerator || rebuilt[i].denominator != ms[i].denominator) return false;
