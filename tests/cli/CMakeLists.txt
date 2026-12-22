@@ -1063,6 +1063,21 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
     set_tests_properties(cli.r6_studio_analyze_seeds PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze_seeds: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-2630 (extends MG-667): studio analyze seeds-compare and studio analyze leaps through both hosts (cmake -P, offline).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    foreach(_mg2630 IN ITEMS seeds_compare leaps)
+        set(_mg2630_dir analyze_seeds)
+        if(_mg2630 STREQUAL "leaps")
+            set(_mg2630_dir analyze_leaps)
+        endif()
+        add_test(NAME cli.r8_357_analyze_${_mg2630}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                    "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r8_357_analyze_${_mg2630}"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/${_mg2630_dir}/r8_357_analyze_${_mg2630}.cmake")
+        set_tests_properties(cli.r8_357_analyze_${_mg2630} PROPERTIES PASS_REGULAR_EXPRESSION "r8_357_analyze_${_mg2630}: OK" TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
 # MG-1282: a deep-path archive export works or is refused up front with ws.archive.path_too_long, never midway
 # (cmake -P, offline): short, deep export folder with short TEMP, both deep, and a depth sweep across the limit.
 if(TARGET midigenesis_ws)
