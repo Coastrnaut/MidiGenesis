@@ -16,6 +16,19 @@ export-lanes`) check whether a planned file exists and then write it. Two runs s
 check, and the later writer replaces the earlier one's files while both report success. A machine-wide named lock and a
 "place only if the name is free" file step already exist in the product.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered with documented, reversible defaults (autonomous spec-ahead run, no owner question).
+
+- Q: Does the second export wait for the folder or refuse at once? → A: Refuse at once with exit 7 (`studio.output.busy`); no
+  silent wait, the caller decides whether to retry.
+- Q: Are the workspace CLI exports in scope? → A: No. `midigenesis_ws export` writes one file and already refuses an existing
+  one; `midigenesis_ws album export` is a follow-up candidate. Only the three studio folder exports are in scope.
+- Q: Does `--overwrite` change the rule? → A: No; with `--overwrite` the guard still lets one export at a time, and the
+  existing replace step is used as today.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Two exports into one folder at the same moment (Priority: P1)
@@ -76,8 +89,6 @@ export's files keep their bytes.
 
 ## Assumptions
 
-- Scope: the three studio folder exports. `midigenesis_ws export` writes one file through an atomic replace and is covered by
-  FR-003-style placement only where it already refuses an existing file; `midigenesis_ws album export` is noted as a follow-up
-  candidate.
+- Scope: the three studio folder exports (see Clarifications); `midigenesis_ws album export` is a follow-up candidate.
 - Waiting for the folder instead of refusing is not offered (a refusal is announced and immediate; no silent wait).
 - Stored projects and songs are untouched; no provider is involved.
