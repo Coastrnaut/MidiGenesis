@@ -7,6 +7,7 @@
 // (chord-only), multi-bar, private-only and empty-base refusals; determinism.
 #include "mg_test_main.h"
 #include <cctype>
+#include <initializer_list>
 #include <cstdio>
 #include <set>
 #include <string>
@@ -220,7 +221,7 @@ int refusals() {
     Composition chordOnly = base;
     chordOnly.chords[5].symbol = "Am";
     chordOnly.chords[5].root = 9;
-    for (const Composition* c : {&base, &chordOnly}) {
+    for (const Composition* c : std::initializer_list<const Composition*>{&base, &chordOnly}) {
         auto x = buildBarDiffRequest(input(base, *c));
         CHECK(!x.ok() && x.error().code == "ai.bar_diff.no_change");
     }
