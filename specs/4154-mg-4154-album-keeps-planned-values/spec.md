@@ -98,6 +98,8 @@ the plan, stores 114 as the song's value, and the add-track result says: tempo 1
 - Tempo: the song's tempo is its first TEMPO line; a later tempo change is not compared here (the stage record shows the
   end tempo).
 - A track whose slot already holds a song is refused as today; nothing is stored.
+- The song changes after add-track (a newer version on its branch): the stored song values and their version stay as
+  read; `studio album stage` also shows the branch's current version, so a reader sees that the values are older.
 
 ## Requirements *(mandatory)*
 
@@ -116,26 +118,31 @@ the plan, stores 114 as the song's value, and the add-track result says: tempo 1
 - **FR-006** (AC-4): `studio album stage` MUST show, in a "plan" list beside the record, per track the planned values
   (or unknown), the song version and the song values together; the stage record itself (mg.album.stage/2) is unchanged
   (MG-4117 owns record versions).
-- **FR-007**: Each acceptance test MUST reject its planted fault (today's overwrite; the help without the sentence; the
-  output without the song version).
+- **FR-007**: Each acceptance test MUST reject its planted fault (AC-1 today's overwrite; AC-2 a planned value claimed
+  for an old filled track; AC-3 the help without the sentence; AC-4 the output without the song version).
 - **FR-008**: Tests run offline on synthetic fixtures; no provider is involved.
 
 ### Key Entities
 
 - **Planned values**: key, tempo, energy of a slot as the album plan says.
-- **Song values**: key (the song's KEY line), tempo (its first TEMPO line), energy (plan estimate) read when the song
-  was added; stored only from this change on.
+- **Song values**: read when the song was added and stored only from this change on. From an MGL plan (`--mgl`, or
+  a song file with an attached plan): key = its KEY line, tempo = its first TEMPO line, energy = plan estimate. From a
+  song file without a plan (`--song` .mgproj or .mid): key = the song's declared key, tempo = its tempo at the start,
+  energy 0.5.
 - **Plan line**: track id, planned values or "unknown", song version, song values, named differences.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: In 14 of 14 planted cases the named differences equal the fixture's planted differences (FX-A2-F names
-  tempo of two, FX-A3-F names key of two, pass cases name none).
+- **SC-001**: In 14 of 14 planted cases the named differences equal the expected ones: FX-A2-F names the tempo of
+  two, FX-A3-F names the key of two, and the other 12 cases name none.
 - **SC-002**: An album stored before opens byte for byte; 100% of its tracks with songs show planned "unknown".
-- **SC-003**: The three planted faults are rejected (3 of 3).
+- **SC-003**: The four planted faults are rejected (4 of 4).
 
 ## Assumptions
 
 - "Shown" means the add-track result and the `studio album stage` output (JSON and text); no new command.
 - The song values are those add-track already reads today (KEY line, first TEMPO line, plan energy).
 - The stage record format is not changed here; MG-4117 adds versions and bibles to its receipts.
+- Song kinds covered: every song added through the album store, i.e. MGL plans and song files from `studio album
+  add-track`, the workspace CLI's album add and the studio window's album panel (all call the same store function).
+  Albums created whole with `studio album create --file` are planned values only and are not changed.
