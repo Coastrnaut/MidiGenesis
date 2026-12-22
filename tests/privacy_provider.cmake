@@ -109,3 +109,17 @@ target_link_libraries(connection_timeout_check PRIVATE mg_core)
 mg_apply_flags(connection_timeout_check)
 add_test(NAME backlog.r8_307.ac01 COMMAND mg_core_tests connection_timeout_check)
 set_tests_properties(backlog.r8_307.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "connection_timeout_check: OK" TIMEOUT 300)
+# MG-2646 (extends MG-677): the content-free audit export carries the effort actually sent and the served identity per
+# call and counts them per configuration (ac01), and served versus requested model per call (ac03). MG-2647 part 1:
+# every exported call field is a value or named in `unavailable`, with fingerprint, build, selection and pin state
+# (ac07). Planted keys, paths, prompts and hashes never appear; planted export faults are caught
+# (specs/2646-mg-2646-extends-mg-677-audit-export-sent-effort-served-identity,
+#  specs/2647-mg-2647-extends-mg-677-audit-export-per-call-values-or-unavailable).
+mg_test_program(mg_core_tests audit_export_identity_check ai/audit/audit_export_identity_check.cpp)
+target_link_libraries(audit_export_identity_check PRIVATE mg_core)
+mg_apply_flags(audit_export_identity_check)
+add_test(NAME backlog.r8_373.ac01 COMMAND mg_core_tests audit_export_identity_check ac01)
+add_test(NAME backlog.r8_373.ac03 COMMAND mg_core_tests audit_export_identity_check ac03)
+add_test(NAME backlog.r8_374.ac07 COMMAND mg_core_tests audit_export_identity_check ac07)
+set_tests_properties(backlog.r8_373.ac01 backlog.r8_373.ac03 backlog.r8_374.ac07 PROPERTIES
+    PASS_REGULAR_EXPRESSION "audit_export_identity_check: OK" TIMEOUT 300)

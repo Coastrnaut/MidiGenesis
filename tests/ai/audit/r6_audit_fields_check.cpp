@@ -280,10 +280,13 @@ void checkExport() {
         if (!r.responseHash.empty()) check(e1.jsonl.find(r.responseHash) == std::string::npos, "no response hash exported");
     }
     const std::set<std::string> callKeys = {"seq", "provider", "class", "model", "pinned_model", "runtime", "weight_format", "quantisation", "stop_reason",
-                                            "stop_reason_raw", "failure_code", "failure_kind", "tokens", "usd", "millis", "tool_count"};
+                                            "stop_reason_raw", "failure_code", "failure_kind", "tokens", "usd", "millis", "tool_count",
+                                            // MG-2646 and MG-2647 part 1
+                                            "effort_sent", "requested_model", "served_matches_requested", "capability_fingerprint",
+                                            "app_version", "selection", "pin_held", "unavailable"};
     const std::set<std::string> tokenKeys = {"input", "output", "cache_creation", "cache_read", "reasoning", "reported"};
     const std::set<std::string> sumKeys = {"configuration", "calls", "failures", "tokens", "usd", "usd_unknown_calls", "millis_total",
-                                           "millis_known_calls", "stop_reasons"};
+                                           "millis_known_calls", "stop_reasons", "effort_sent", "served_mismatch_calls"};  // + MG-2646
     check(e1.calls.size() == 5, "five call objects");
     std::int64_t prev = 0;
     for (const auto& c : e1.calls.asArray()) {

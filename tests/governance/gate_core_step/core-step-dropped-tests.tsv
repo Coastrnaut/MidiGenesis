@@ -418,6 +418,9 @@ backlog.r8_371.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_371.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_371.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_371.ac04	same test, same sources, runs in test-release	yes
+backlog.r8_373.ac01	same test, same sources, runs in test-release	yes
+backlog.r8_373.ac03	same test, same sources, runs in test-release	yes
+backlog.r8_374.ac07	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_441.ac03	same test, same sources, runs in test-release	yes
 backlog.r8_492.ac01	same test, same sources, runs in test-release	yes
