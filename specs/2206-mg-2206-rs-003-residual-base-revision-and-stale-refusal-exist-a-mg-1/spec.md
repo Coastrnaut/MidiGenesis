@@ -17,6 +17,15 @@ after the musician changes one bar carries the whole song (or a region chosen by
 the edit, and the request itself does not say which version it was prepared against. Local region application
 (MG-1061) only proves that the reply lands inside the region, not what was sent.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: Does a change to a chord or a section label alone count as a one-bar edit? → A: No; only notes and controller events count (FR-001); a chord- or section-only change gives `ai.bar_diff.no_change`, and the window's chords and sections are shared as context.
+- Q: When two or more bars changed, is the window widened or the request refused? → A: Refused with `ai.bar_diff.not_one_bar` naming the changed bars; nothing is silently widened (the MG-488 region request stays the route for wider edits).
+- Q: Where is the stale check made, at build time or just before the send? → A: Both: the build refuses when the given head differs from the base, and a separate send check (`sendBarDiff`-style gate) re-checks against the head at send time and sends nothing when it differs (FR-005).
+- Q: How is the "before" side of the changed bar shared? → A: As note rows in the same form as the after side, under a separate `before` key of the diff; neighbours appear once (after side only), since they are unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The next request after a one-bar edit carries only that bar and its neighbours (Priority: P1)
