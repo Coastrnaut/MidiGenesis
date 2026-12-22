@@ -1,0 +1,91 @@
+# R7-G006 (privacy and provider, local models). Included by tests/CMakeLists.txt, so CMAKE_CURRENT_SOURCE_DIR is tests/.
+# Qt-free checks link only mg_core and run in every preset; the Qt tests are inside the Qt guard below.
+
+# MG-2355 (extends MG-178) backlog.r8_082.ac01: the privacy notice states recipient, retention and who controls what the
+# recipient keeps (statement retention_control), for every recipient kind.
+mg_test_program(mg_core_tests mg2355_retention_role_check ai/privacy/mg2355_retention_role_check.cpp)
+target_link_libraries(mg2355_retention_role_check PRIVATE mg_core)
+mg_apply_flags(mg2355_retention_role_check)
+add_test(NAME backlog.r8_082.ac01 COMMAND mg_core_tests mg2355_retention_role_check)
+set_tests_properties(backlog.r8_082.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2355_retention_role_check: OK" TIMEOUT 300)
+
+# MG-2579 (extends MG-589) backlog.r8_306.ac01/ac02: the routed run record names the server that received the brief beside the
+# requested instance id (instance) and keeps the model id the answer returned as reported (returned).
+mg_test_program(mg_core_tests mg2579_run_record_check ai/privacy/mg2579_run_record_check.cpp)
+target_link_libraries(mg2579_run_record_check PRIVATE mg_core)
+mg_apply_flags(mg2579_run_record_check)
+add_test(NAME backlog.r8_306.ac01 COMMAND mg_core_tests mg2579_run_record_check instance)
+set_tests_properties(backlog.r8_306.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2579_run_record_check instance: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_306.ac02 COMMAND mg_core_tests mg2579_run_record_check returned)
+set_tests_properties(backlog.r8_306.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2579_run_record_check returned: OK" TIMEOUT 300)
+
+# MG-2922 (new capability under MG-1141) backlog.mg2922.ac01: the recovery view lists skipped optional roles even when complete,
+# one damaged part, the later roles never attempted and the roles to run again. Synthetic outcomes only (not evidence).
+mg_test_program(mg_core_tests mg2922_role_recovery_check core_standalone/mg2922_role_recovery_check.cpp)
+target_link_libraries(mg2922_role_recovery_check PRIVATE mg_core)
+mg_apply_flags(mg2922_role_recovery_check)
+add_test(NAME backlog.mg2922.ac01 COMMAND mg_core_tests mg2922_role_recovery_check)
+set_tests_properties(backlog.mg2922.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2922_role_recovery_check: OK" TIMEOUT 300)
+
+# MG-2421 (extends MG-288) backlog.r8_148.ac01: the declarations behind the MG-288 intentional exceptions survive a song.mid
+# round trip with song marks, so the exception verdicts are unchanged; dropping them is caught.
+mg_test_program(mg_core_tests mg2421_declared_exception_roundtrip_check core_standalone/mg2421_declared_exception_roundtrip_check.cpp)
+target_link_libraries(mg2421_declared_exception_roundtrip_check PRIVATE mg_core)
+mg_apply_flags(mg2421_declared_exception_roundtrip_check)
+add_test(NAME backlog.r8_148.ac01 COMMAND mg_core_tests mg2421_declared_exception_roundtrip_check)
+set_tests_properties(backlog.r8_148.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2421_declared_exception_roundtrip_check: OK" TIMEOUT 300)
+
+# MG-2302 (extends MG-071) backlog.r8_029.ac01: the phrase outcome record says mock, model or fallback; only a model's notes
+# count as model validation; a mock result is marked "mock result: not model validation". Scripted providers only.
+mg_test_program(mg_core_tests mg2302_mock_phrase_record_check ai/privacy/mg2302_mock_phrase_record_check.cpp)
+target_link_libraries(mg2302_mock_phrase_record_check PRIVATE mg_core)
+mg_apply_flags(mg2302_mock_phrase_record_check)
+add_test(NAME backlog.r8_029.ac01 COMMAND mg_core_tests mg2302_mock_phrase_record_check)
+set_tests_properties(backlog.r8_029.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2302_mock_phrase_record_check: OK" TIMEOUT 300)
+
+# MG-2443 (extends MG-331) backlog.r8_170.ac01: an assistant merge or promotion through the MCP song tools, then a reopen,
+# leaves the person's recorded song consent unchanged (grants, anchor, store bytes); no consent tool. Links mg_mcp.
+mg_test_program(mg_core_tests mg2443_consent_merge_check mcp/mg2443_consent_merge_check.cpp)
+target_link_libraries(mg2443_consent_merge_check PRIVATE mg_mcp)
+mg_apply_flags(mg2443_consent_merge_check)
+add_test(NAME backlog.r8_170.ac01 COMMAND mg_core_tests mg2443_consent_merge_check)
+set_tests_properties(backlog.r8_170.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2443_consent_merge_check: OK" TIMEOUT 300)
+
+# MG-2300 (extends MG-062) backlog.r8_027.ac01: the Play status names the sound source and the FluidSynth fallback cause.
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
+    mg_test_program(mg_studio_tests mg2300_play_fallback_reason "${CMAKE_CURRENT_SOURCE_DIR}/gui/mg2300_play_fallback_reason_test.cpp")
+    target_link_libraries(mg2300_play_fallback_reason PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets)
+    set_target_properties(mg2300_play_fallback_reason PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg2300_play_fallback_reason)
+    add_test(NAME backlog.r8_027.ac01 COMMAND mg_studio_tests mg2300_play_fallback_reason)
+    set_tests_properties(backlog.r8_027.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+
+    # MG-2562 (extends MG-545) backlog.r8_289.ac01: panning a dense chord passage (real wheel events, real paint path) stays
+    # within the 100 ms budget at p95; writes mg2562_pan_dense_chord.json into the working folder. RUN_SERIAL: it times.
+    mg_test_program(mg_studio_tests mg2562_pan_dense_chord "${CMAKE_CURRENT_SOURCE_DIR}/gui/mg2562_pan_dense_chord_test.cpp")
+    target_link_libraries(mg2562_pan_dense_chord PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets)
+    set_target_properties(mg2562_pan_dense_chord PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg2562_pan_dense_chord)
+    add_test(NAME backlog.r8_289.ac01 COMMAND mg_studio_tests mg2562_pan_dense_chord)
+    set_tests_properties(backlog.r8_289.ac01 PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+
+    # MG-2798 (extends MG-117) backlog.r8_525.ac01: the Models dock shows no licence-blocked local Qwen entry; the local
+    # OpenAI-compatible provider choice is enabled; no network object; both planted faults caught. Temporary settings only.
+    mg_test_program(mg_studio_tests mg2798_models_dock_state "${CMAKE_CURRENT_SOURCE_DIR}/gui/mg2798_models_dock_state_test.cpp")
+    target_link_libraries(mg2798_models_dock_state PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets)
+    set_target_properties(mg2798_models_dock_state PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg2798_models_dock_state)
+    add_test(NAME backlog.r8_525.ac01 COMMAND mg_studio_tests mg2798_models_dock_state)
+    set_tests_properties(backlog.r8_525.ac01 PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-2367 (extends MG-198) backlog.r8_094.ac01: `--print-config` ends with the four-step connection readiness section; install
+# step "action needed" for a build-tree executable, handshake never marked ready; both planted faults caught. Links mg_mcp.
+mg_test_program(mg_core_tests mg2367_readiness_check mcp/mg2367_readiness_check.cpp)
+target_link_libraries(mg2367_readiness_check PRIVATE mg_mcp)
+mg_apply_flags(mg2367_readiness_check)
+add_test(NAME backlog.r8_094.ac01 COMMAND mg_core_tests mg2367_readiness_check)
+set_tests_properties(backlog.r8_094.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2367_readiness_check: OK" TIMEOUT 300)

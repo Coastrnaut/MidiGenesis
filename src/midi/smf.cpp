@@ -998,6 +998,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
         }
     }
     readChordMarks(smf, c, rep);
+    readDeclarationMarks(smf, c, rep);  // MG-2421
     c.metadata["source"] = "smf-import";
     // MG-879: bars from the start to the last event tick (a tick on a bar line ends the bar before it).
     if (fileEnd > 0) {

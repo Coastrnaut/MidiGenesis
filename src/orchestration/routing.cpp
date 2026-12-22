@@ -154,6 +154,7 @@ Json dispatchRecordToJson(const DispatchRecord& r) {
     j["source"] = routeSourceName(r.source);
     j["offline"] = r.offline;
     j["profileId"] = r.profileId;
+    j["origin"] = r.origin;  // MG-2579
     j["kind"] = ai::providerKindName(r.kind);
     j["requestedModel"] = r.requestedModel;
     j["responseModel"] = r.responseModel;
@@ -199,6 +200,7 @@ DispatchResult RoutedDispatcher::dispatch(std::string_view roleId, std::string_v
                                 "this role to another provider or to offline; nothing was sent and no other provider was used.";
         return finish(ai::FailureKind::Unsupported, "routing.profile_missing", msg);
     }
+    rec.origin = profile->origin;  // MG-2579: which server receives the brief
     rec.kind = profile->kind;
     rec.requestedModel = profile->model;
     const ProfileAvailability avail = availability_ ? availability_(*profile) : ProfileAvailability{false, "no availability check was supplied"};

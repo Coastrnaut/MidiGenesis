@@ -267,6 +267,7 @@ endif()
 
 # MG-3840: window user flows (gui.window_user_flows, gui.studio_missing_runtime).
 include("${CMAKE_CURRENT_SOURCE_DIR}/gui/window_user_flows.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/privacy_provider_r7.cmake")  # R7-G006 (privacy and provider, local models)
 
 # Link every mg_test_program into its runner (mg_core_tests, mg_qt_tests, mg_studio_tests).
 # MG-1035 (refactor group F25): native fixtures replacing recorded entry archives (pilot E07); declares a core-runner program, so

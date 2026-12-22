@@ -41,7 +41,7 @@ inline constexpr const char* kStatisticsOnlyStatement =
     "offered to the model.";
 
 struct PrivacyStatement {
-    std::string id;    // stable: recipient, score_context, title, track_names, metadata, redaction, caps, raw_media, credential, local_critic (local server on this computer only), local_server_log, retention, transcripts
+    std::string id;    // stable: recipient, score_context, title, track_names, metadata, redaction, caps, raw_media, credential, local_critic (local server on this computer only), local_server_log, retention, retention_control (MG-2355), transcripts
     std::string text;  // one sentence for the person
     bool sent = false; // true when the statement describes something that leaves this program
 };

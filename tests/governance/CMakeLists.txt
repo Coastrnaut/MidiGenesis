@@ -597,6 +597,17 @@ add_test(NAME governance.temp_leak_selftest COMMAND ${CMAKE_COMMAND} "-DCTEST=${
          -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak_selftest.cmake")
 set_tests_properties(governance.temp_leak_selftest PROPERTIES LABELS governance TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "temp_leak_selftest: OK")
+# MG-3303 (residual near MG-660): only the guarded transport creates network objects and its managers never follow a
+# redirect; the two planted copies (a socket in another file, a manager without the manual policy) must be caught.
+add_test(NAME governance.network_census COMMAND ${CMAKE_COMMAND} "-DROOT=${CMAKE_SOURCE_DIR}"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/network_census/network_census.cmake")
+foreach(_mg_nc_mode plant_file plant_policy)
+    add_test(NAME governance.network_census_${_mg_nc_mode} COMMAND ${CMAKE_COMMAND} "-DROOT=${CMAKE_SOURCE_DIR}" "-DMODE=${_mg_nc_mode}"
+             "-DWORK=${CMAKE_BINARY_DIR}/network_census" -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/network_census/network_census.cmake")
+    set_tests_properties(governance.network_census_${_mg_nc_mode} PROPERTIES LABELS governance TIMEOUT 120
+                         PASS_REGULAR_EXPRESSION "network_census: planted caught")
+endforeach()
+set_tests_properties(governance.network_census PROPERTIES LABELS governance TIMEOUT 120 PASS_REGULAR_EXPRESSION "network_census: OK")
 # MG-963 T015: tests whose old side loads the pre-MG-963 run_experiment.py from the evidence.r7_oracle_runner export. The
 # deferred call below gives each registered one the fixture and MG_R7_ORACLE_RUNNER; a name that is not registered is skipped.
 set_property(GLOBAL PROPERTY MG963_ORACLE_RUNNER_TESTS research.r6_e02 research.r6_e03 research.r6_e17 research.r6_e32

@@ -79,6 +79,7 @@ struct DispatchRecord {
     RouteSource source = RouteSource::Default;
     bool offline = true;
     std::string profileId;
+    std::string origin;  // MG-2579: the found profile's canonical origin (the server that received it); "" offline or not found
     ai::ProviderKind kind = ai::ProviderKind::Offline;
     std::string requestedModel;  // the profile's model (sent)
     std::string responseModel;   // as reported by the provider

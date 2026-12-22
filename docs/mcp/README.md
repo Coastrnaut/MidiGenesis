@@ -43,6 +43,17 @@ Copy-Item build\windows-msvc\Release\midigenesis_mcp.exe $dest
 The executable links only the Qt-free core, so it needs no other file. Repeat the copy (with the host stopped or the
 server disconnected) to update.
 
+Installing the copy is a step you do yourself; no test runs it.
+
+### Connection readiness
+
+`--print-config` ends with a "Connection readiness" list of four steps: 1 install a copy outside the build tree,
+2 register with the host, 3 restart or reload the host, 4 confirm the handshake. Each step has a state in brackets:
+`ready`, `action needed` (step 1 when the executable lies in a build tree), `to do by you` (steps 2 and 3) or
+`not observed`. Step 4 is always `not observed`: the server never connects to a host, so only you can see the handshake
+(`claude mcp list` shows the server connected, or the server's tools appear in Claude Desktop). Feature MG-2367;
+test `backlog.r8_094.ac01`.
+
 ### 2. Print the configuration
 
 The server prints the host configuration for you. It never edits a host configuration file; you paste or merge the
