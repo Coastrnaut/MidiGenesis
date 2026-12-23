@@ -72,3 +72,10 @@ Runs A and B were equal in all 123 trials. They raise questions that need 21 mor
 - A new chord by `workspace.revise_song` and `edit.apply`: do the notes stay there too?
 - Drum patterns on LEAD and a melody engine on DRUMS. Three voices for a chord of four tones. A muted part in `export.midi` and `export.lanes`.
 - `song.propose` with most notes of a part gone; a MIDI file with doubled notes in `chart.import_midi`; `chart.morph` with one note number that is not there.
+
+## Third set, planned at 02:26 EST after the first two and before its own first run (not blind)
+
+`plan.replay` names a second loss: when an engine cannot use a part's register, the program writes the part with ANOTHER engine ("section written by
+fallback engine tresillo_bass"). 11 trials (10 broken, 1 good; `plan52.py` now bc0dcbea4b8faeb3) ask for `bass_walking` on a bass with REGISTER C2..G2 (under an octave), or
+`phrase_sentence` on a lead with C5..F5, through `generator.apply`, `edit.apply`, `candidate.create`, `workspace.open_project`, `workspace.create_song`,
+`mgl.compile_candidate`, `mgl.validate`, `score.summary` and `evolve.search`. Lost = the notes are exactly those of the other engine, asked for by its own name with the same seed.
