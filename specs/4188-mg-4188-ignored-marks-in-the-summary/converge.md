@@ -35,12 +35,10 @@ yet. Their planted patch, factory_panel_mg4188_planted.patch in the same folder,
 | ledger AC-3 | as FR-006 | as US3 |
 
 Gaps:
-- FR-001 still names four MG-4187 codes "once MG-4187 is merged": `chart.mark.exact_ignored`, `chart.option.len_unused`,
-  `chart.option.copy_unused` and `chart.swing.compound_metre`. Under the lead's decision 1 of 23 December (MG-4187 FR-012)
-  these are notes, not unplayed controls. The code reads isUnplayedControlCode, so it will collect only the five codes after
-  the merge. The spec sentence should drop that clause in a clarify step, if the lead agrees.
-- Both branches edit src/mgl/chart_check.cpp and src/orchestration/factory_post.cpp. The merge with MG-4187 has to be
-  resolved by hand once, in one go.
+- Settled: FR-001 once named four MG-4187 codes "once MG-4187 is merged". They are notes under the lead's decision 1, and
+  the clarify step dropped them; the code reads isUnplayedControlCode, so it collects the five codes of FR-001.
+- Both branches edit src/mgl/chart_check.cpp and src/orchestration/factory_post.cpp. The exact resolution is in
+  C:/GIT/MidiGenesis-tmp/rechecks/merge-4187-4188.md.
 - Still open: T011 (built, run and planted), T018 (governance.r6_test_honesty in the integration build), T021 and T022.
   The reader's boxes CHK006 and CHK011 (design.md) and the requirements.md item also stay open. CHK011 still asks about
   the 20-entry limit the spec dropped.
