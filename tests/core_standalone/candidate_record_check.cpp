@@ -386,6 +386,53 @@ int recordsKeptBefore() {
 
 }  // namespace
 
+// MG-4133 US1/US2: a candidate that changes only a controller curve or only a bend is kept, with a whole-result hash and
+// its own id; one that changes nothing but the id counter is refused as unchanged; a notes-only one keeps today's text.
+edit::ScopedProposal proposalOf(const Composition& base, Composition result) {
+    edit::ScopedProposal p;  // as the AI verb path builds it (VerbCheck::proposal)
+    p.baseToken = "rev-1";
+    p.base = base;
+    p.result = std::move(result);
+    p.scope = scopeOf(base);
+    p.report.scope = p.scope;
+    p.report.eventHash = edit::canonicalEventHash(p.result, p.scope.tracks);
+    return p;
+}
+
+int keepsEveryChange() {
+    const Composition base = song();
+    Composition curve = base;
+    curve.tracks[0].controls.push_back({kBar, ControlType::ControlChange, 11, 40});
+    curve.tracks[0].controls.push_back({kBar + 480, ControlType::ControlChange, 11, 100});
+    Composition bend = base;
+    bend.tracks[0].controls.push_back({kBar, ControlType::PitchBend, 0, 2000});
+    edit::CandidateStore store;
+    auto c = store.keep(proposalOf(base, curve), details("ai.verb.section_edit", 1));
+    if (!c.ok()) std::fprintf(stderr, "controller keep: %s %s\n", c.error().code.c_str(), c.error().message.c_str());
+    CHECK(c.ok());
+    auto b = store.keep(proposalOf(base, bend), details("ai.verb.section_edit", 1));
+    CHECK(b.ok());
+    CHECK(c.value() != b.value());  // the notes are equal, the ids are not
+    CHECK(!store.find(c.value())->resultContent.empty() && !store.find(b.value())->resultContent.empty());
+    CHECK(edit::songChangeText(edit::songChanges(base, curve)) == "controllers");
+    CHECK(edit::songChangeText(edit::songChanges(base, bend)) == "controllers");  // bends count as controllers
+    Composition moved = base;
+    moved.nextId += 5;
+    auto none = store.keep(proposalOf(base, moved), details("ai.verb.section_edit", 1));
+    CHECK(CODE(none, "candidate.unchanged"));
+    CHECK(none.error().message == "this candidate changes nothing in the song; nothing was changed");
+    auto notes = edit::makeScopedProposal(base, "rev-1", raised(base, 1), scopeOf(base));
+    CHECK(notes.ok());
+    auto n = store.keep(notes.value(), details("generator.apply", 2));
+    CHECK(n.ok() && store.find(n.value())->resultContent.empty());
+    // applied and undone like any candidate
+    auto applied = approveNow(store, c.value(), base, "rev-1", "person", "Use");
+    CHECK(applied.ok() && edit::songChanges(applied.value(), curve).empty());
+    auto back = store.undo(c.value(), applied.value());
+    CHECK(back.ok() && edit::songChanges(back.value(), base).empty());
+    return 0;
+}
+
 MG_TEST_MAIN(candidate_record_core_check) {
     if (int r = run()) return r;
     if (int r = twoStep()) return r;
@@ -394,6 +441,7 @@ MG_TEST_MAIN(candidate_record_core_check) {
     if (int r = undoSeesEveryChange()) return r;
     if (int r = applySameRule()) return r;
     if (int r = recordsKeptBefore()) return r;
+    if (int r = keepsEveryChange()) return r;
     std::printf("candidate_record_check: OK\n");
     return 0;
 }
