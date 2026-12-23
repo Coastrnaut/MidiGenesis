@@ -1,6 +1,6 @@
 # What does a MusicXML score lose, are the export reports true, and three checks of records (RP-318, RP-490)
 
-Protocol written 2026-12-22, 20:17 EST, before any song below was exported here. Only a made-up song (`made.mgl`) and one
+Protocol written 2026-12-22, 20:14 EST, before any song below was exported here. Only a made-up song (`made.mgl`) and one
 four-note exercise (`ex05_triplets`, which is also in the set) had been used to try the scripts. Everything is exploratory. Nothing was listened to.
 Results are added below the protocol; the protocol is not changed after a result.
 
