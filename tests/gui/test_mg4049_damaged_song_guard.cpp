@@ -7,6 +7,8 @@
 // file are not damage: they open writable, upgraded after their safety copy, checked after the upgrade (ac04, ac05); an
 // old file that is also damaged is refused, neither upgraded nor changed (ac06). A recent song opened from the start
 // screen takes the same way and shows the same notice, and a second open while one runs is refused (ac07).
+// Round 3 (reader K): a New Song way (the document's attach) is refused too while an open's check runs (ac09); once an
+// older file has been upgraded no Cancel is shown or honoured, and the open is never reported cancelled (ac10).
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QDir>
@@ -22,6 +24,7 @@
 #include <QTimer>
 #include <QtTest>
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <mutex>
@@ -496,6 +499,125 @@ private slots:
         QVERIFY(!QDir(song).exists(QString::fromLatin1(ws::kMigrationBackupDirectoryName)));  // no safety copy
         qInfo("mg4049 ac08: during the check: '%s' [%s], %d event ticks, second open: %s; open: %s", qPrintable(label),
               qPrintable(cancelText), ticks, second.error().code.c_str(), st.error().code.c_str());
+    }
+
+    // Reader K: the New Song ways (quick start, the AI new song window) attach a song through the document, not through
+    // the window's open; while an open's check runs they are refused too, and nothing is created.
+    void newSongWayBusy() {
+        QTemporaryDir d;
+        const QString song = d.filePath("song.mgworkspace");
+        makeSong(d, song);
+        std::mutex m;
+        std::condition_variable cv;
+        bool release = false;
+        auto letGo = [&] {
+            {
+                std::lock_guard<std::mutex> g(m);
+                release = true;
+            }
+            cv.notify_all();
+        };
+        StudioDocument::setSongCheckHoldForTest([&] {
+            std::unique_lock<std::mutex> l(m);
+            cv.wait_for(l, std::chrono::seconds(20), [&] { return release; });
+        });
+        struct Unhold {
+            ~Unhold() { StudioDocument::setSongCheckHoldForTest({}); }
+        } unhold;
+        MainWindow w(opts(d, QString()));
+        settle();
+        const QString fresh = d.filePath("new-song");
+        bool tried = false;
+        Status during = okStatus();
+        QTimer poll;
+        poll.setInterval(50);
+        QObject::connect(&poll, &QTimer::timeout, &w, [&] {
+            if (tried) return;
+            for (QWidget* top : QApplication::topLevelWidgets()) {
+                auto* dlg = qobject_cast<QProgressDialog*>(top);
+                if (!dlg || !dlg->isVisible()) continue;
+                // The call a New Song way makes (quick_start_wizard.cpp, ai_new_song_window.cpp).
+                during = w.document()->attachWorkspace(fresh, QStringLiteral("New"));
+                tried = true;
+                letGo();
+                return;
+            }
+        });
+        poll.start();
+        const Status st = w.openSongWorkspace(song, QStringLiteral("Song"));
+        poll.stop();
+        letGo();
+        QVERIFY2(tried, "no progress dialog appeared during the check");
+        QVERIFY(!during.ok());
+        QCOMPARE(QString::fromStdString(during.error().code), QStringLiteral("doc.open.busy"));
+        QVERIFY2(!QFileInfo::exists(fresh), "the New Song way created a song while another was being opened");
+        QVERIFY2(st.ok(), st.ok() ? "" : st.error().message.c_str());
+        QVERIFY(w.document()->attached());
+        QCOMPARE(QDir(w.document()->workspaceFolder()).absolutePath(), QDir(song).absolutePath());
+        qInfo("mg4049 ac09: a New Song attach during the open's check: %s; the open went on and attached the song", during.error().code.c_str());
+    }
+
+    // Reader K: once the open has upgraded an older song file, Cancel is gone for the rest of the open: during the check
+    // after the upgrade the dialog shows none, Escape and closing the dialog do not end the open, and it never says
+    // "cancelled; nothing was changed" (the file was written).
+    void upgradeNotCancelled() {
+        QTemporaryDir d;
+        const QString song = d.filePath("old.mgworkspace");
+        QVERIFY(plantOldSong(song));
+        std::mutex m;
+        std::condition_variable cv;
+        bool release = false;
+        std::atomic<int> checks{0};
+        auto letGo = [&] {
+            {
+                std::lock_guard<std::mutex> g(m);
+                release = true;
+            }
+            cv.notify_all();
+        };
+        StudioDocument::setSongCheckHoldForTest([&] {
+            if (++checks < 2) return;  // hold only the check after the upgrade
+            std::unique_lock<std::mutex> l(m);
+            cv.wait_for(l, std::chrono::seconds(20), [&] { return release; });
+        });
+        struct Unhold {
+            ~Unhold() { StudioDocument::setSongCheckHoldForTest({}); }
+        } unhold;
+        MainWindow w(opts(d, QString()));
+        settle();
+        bool acted = false, cancelShown = true;
+        QString label;
+        QTimer poll;
+        poll.setInterval(50);
+        QObject::connect(&poll, &QTimer::timeout, &w, [&] {
+            if (acted || checks.load() < 2) return;
+            for (QWidget* top : QApplication::topLevelWidgets()) {
+                auto* dlg = qobject_cast<QProgressDialog*>(top);
+                if (!dlg || !dlg->isVisible()) continue;
+                label = dlg->labelText();
+                QPushButton* cancel = dlg->findChild<QPushButton*>();
+                cancelShown = cancel && cancel->isVisible();
+                QTest::keyClick(dlg, Qt::Key_Escape);  // the person presses Escape ...
+                dlg->cancel();                         // ... and closes the dialog (what its X and Cancel do)
+                acted = true;
+                letGo();
+                return;
+            }
+        });
+        poll.start();
+        const Status st = w.openSongWorkspace(song, QStringLiteral("Old"));
+        poll.stop();
+        letGo();
+        QVERIFY2(acted, "no progress dialog appeared during the check after the upgrade");
+        QVERIFY2(!cancelShown, "Cancel was offered after the song file was upgraded");
+        QVERIFY2(label.contains(QStringLiteral("Checking the song file")), qPrintable(label));
+        QVERIFY2(st.ok(), st.ok() ? "" : (st.error().code + ": " + st.error().message).c_str());
+        QVERIFY(w.document()->attached());
+        QVERIFY(!w.document()->workspaceReadOnly());
+        QVERIFY2(!w.statusBar()->currentMessage().contains(QStringLiteral("cancelled")), qPrintable(w.statusBar()->currentMessage()));
+        QVERIFY(userVersion(song) > 10);
+        qInfo("mg4049 ac10: after the upgrade no Cancel was offered; Escape and closing the dialog left the open going; "
+              "opened writable at schema %d", userVersion(song));
     }
 };
 

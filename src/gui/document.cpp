@@ -812,6 +812,15 @@ void StudioDocument::onCheckpointTimer() {
 }
 
 Status StudioDocument::attachWorkspace(const QString& dir, const QString& title, ws::OpenObserver observer) {
+    // MG-4049 (reader K): one open at a time, whichever way it comes (the window's open, a New Song way): while an open
+    // waits for its check and handles events, a second one is refused instead of attaching another song first.
+    if (opening_) return Status::fail("doc.open.busy", tr("A song is being opened; wait until it is open.").toStdString());
+    opening_ = true;
+    upgradedInOpen_ = false;
+    struct Done {
+        bool& flag;
+        ~Done() { flag = false; }
+    } done{opening_};
     return attachImpl(dir, title, false, observer);
 }
 
@@ -1077,7 +1086,8 @@ QString StudioDocument::recoverySummary() const {
 Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer) {
     if (ws_) return Status::fail("doc.ws.attached", "a workspace is already attached");
     // MG-550: each phase is reported before it starts; a cancel request is honoured only before anything is written.
-    auto proceed = [&](ws::OpenPhase p) { return !observer || observer(p) || !ws::openPhaseCancellable(p); };
+    // MG-4049 (reader K): once this open has upgraded the song file, Cancel is no longer honoured (the file was written).
+    auto proceed = [&](ws::OpenPhase p) { return !observer || observer(p) || !ws::openPhaseCancellable(p) || upgradedInOpen_; };
     const Status cancelled = Status::fail("doc.open.cancelled", "opening the song workspace was cancelled; nothing was changed");
     if (!proceed(ws::OpenPhase::Lock)) return cancelled;
     if (!QDir().mkpath(dir)) return Status::fail("ws.lock.dir", "the workspace folder cannot be created");
@@ -1103,6 +1113,8 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     }
     ws::SqliteOptions opt;
     opt.readOnly = link->lock == nullptr;  // another instance holds the project: read-only second opener (MG-325)
+    // MG-4049 (reader K): the store open below upgrades an older file (after its safety copy): no Cancel from here on.
+    if (damage_.beforeUpgrade && !opt.readOnly) upgradedInOpen_ = true;
     auto store = ws::SqliteWorkspaceStore::open((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), opt);
     if (!store.ok()) return store.error();
     link->store = std::move(store).take();

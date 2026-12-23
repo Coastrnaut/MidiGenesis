@@ -139,6 +139,8 @@ public:
     // check as doc.open.cancelled, nothing stored. The open phases are still reported once each (MG-550).
     using OpenWait = std::function<bool(bool cancellable)>;  // cancellable: false for the check after an upgrade
     void setOpenWait(OpenWait wait) { openWait_ = std::move(wait); }
+    // MG-4049: false once the open in progress has upgraded the song file (the window then offers no Cancel).
+    bool openCancelAllowed() const { return !upgradedInOpen_; }
     // Test seam: runs on the check's own thread before the check (a test holds the check open with it).
     static void setSongCheckHoldForTest(std::function<void()> hold);
     // Exact revision token of what comp() shows: "w1-<sequence>-<hash>" attached, "legacy-<n>" otherwise.
@@ -385,6 +387,8 @@ private:
     bool guardNewSongs_ = true;
     std::vector<gen::PadBassRepair> padBassRepairs_;
     OpenWait openWait_;  // MG-4049
+    bool opening_ = false;         // MG-4049: an open runs (a second one is refused, doc.open.busy)
+    bool upgradedInOpen_ = false;  // MG-4049: this open upgraded the song file; Cancel is no longer offered
     struct WorkspaceLink;
     bool fail(const QString& code, const QString& message, QString* error);
     void ok();
