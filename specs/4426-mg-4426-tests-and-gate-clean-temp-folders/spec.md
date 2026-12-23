@@ -20,6 +20,24 @@ Words used here:
   run and its child programs put into "the temporary folder" lands in it.
 - **left-over**: a run folder whose run has ended without removing it (killed, crashed, power cut).
 
+## Clarifications
+
+### Session 2026-12-23
+
+Autonomous run: each question was answered with the recommended default.
+
+- Q: Is the folder of a failed test kept for a look? → A: No, only with `MG_KEEP_TEMP=1`; a failure is repeated with that
+  setting (FR-002, FR-007).
+- Q: May a run remove left-overs of other test programs too, so that the folder gets clean faster? → A: No, only its own;
+  the gate's run folder and the 24 hour rule cover the rest (FR-003, FR-005).
+- Q: How long does the folder of a failed or broken-off gate stay? → A: Until the first gate that starts an hour or more
+  after its last use; the logs of the gate lie elsewhere and stay (FR-012).
+- Q: What counts as "still used" when the run itself was killed but a program it started goes on? → A: A test program
+  started by it keeps the folder. Another kind of program doesn't; on Windows its open files can't be removed, and the
+  runner ends such programs together with the test (FR-004).
+- Q: Does the 24 hour rule of the gate, which once removed folders of other sessions, stay? → A: Yes, but it leaves work
+  folders of Git and protected names alone (FR-013).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A test leaves nothing behind (Priority: P1)
