@@ -272,7 +272,7 @@ void wordsOfTheSong() {
     c.metadata.erase(mg::midi::lyricEntryKey(c.tracks[1].id));
     c.metadata[mg::midi::lyricEntryKey(c.tracks[0].id)] = *mg::midi::encodeLyricEntry({longWords, {{0, "one"}}});
     const std::string cut = mg::midi::fittedWordsText(c);
-    EXPECT(cut.rfind("Lead: \"one two, \xC3\xA9", 0) == 0 && cut.size() < 90 && cut.substr(cut.size() - 4) == "...\"" && mg::isValidUtf8(cut), "FR-007: long words: " + cut);
+    EXPECT(cut.rfind("Lead: \"one two, \xC3\xA9", 0) == 0 && cut.size() < 90 && cut.substr(cut.size() - 4) == "...\"" && mg::text::isValidUtf8(cut), "FR-007: long words: " + cut);
     // An entry that cannot be read holds no words to name; an entry of a part that is gone is still named.
     c.metadata[mg::midi::lyricEntryKey(c.tracks[0].id)] = "{not json";
     EXPECT(mg::midi::fittedWordsText(c).empty(), "FR-007: an entry that cannot be read");
