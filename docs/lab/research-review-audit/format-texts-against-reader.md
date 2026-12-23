@@ -169,7 +169,7 @@ Read by hand, to see whether the counted places are real (seven texts):
 - **D4:** `f200/f200-funk`, cell 44: STRINGS swell from 50 to 115; ORGAN, derived from it, does not. Whether the writer wanted that is not known.
 - **D5:** in `e13-funk`, cell 1, the writer put the same DIP into the copy again, so the bar has it twice and sounds the same.
 - **D6:** in `c1958-funk`, cell 2, the bends sit inside held notes; the shift is about 10 ticks at swing 54.
-- **D1:** in 688 of the places one `-` follows, in 271 two or more, up to eleven.
+- **D1:** counted as written, before repeat groups are written out: one `-` follows in 688 places, two or more in 271, up to eleven.
 
 ## What to change first (proposals; engineering and Music decide)
 
