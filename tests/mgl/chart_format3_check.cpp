@@ -236,12 +236,12 @@ MG_TEST_MAIN_ARGS(chart_format3_check, int argc, char** argv) {
         };
         const ChartCheck c3 = checkChart(chartOf("3", true, true, "SOUND EP 5 vol=100"), Dialect::Funk);
         CK(c3.accepted && c3.errors == 0 && (lines(c3) == std::vector<int>{6, 8}) && hasCode(c3, "chart.note.program"));
-        CK(checkJson(c3)["rules"].asString() == std::string("mgchart-check/9"));
+        CK(checkJson(c3)["rules"].asString() == std::string("mgchart-check/12"));
         const ChartCheck bad3 = checkChart(chartOf("3", true, false, "SOUND EP 200"), Dialect::Funk);
         CK(hasCode(bad3, "chart.range.value") && lines(bad3).empty());
         const ChartCheck c2 = checkChart(chartOf("2", true, true, "SOUND EP 5 vol=100"), Dialect::Funk);
         CK(c2.accepted && lines(c2).empty() && hasCode(c2, "chart.note.program"));
-        CK(checkJson(c2)["rules"].asString() == std::string("mgchart-check/8"));
+        CK(checkJson(c2)["rules"].asString() == std::string("mgchart-check/11"));
         for (const char* v : {"2", "3"}) {
             auto with = compileChart(chartOf(v, true, true, "SOUND EP 5 vol=100"), Dialect::Funk);
             auto without = compileChart(chartOf(v, false, false, ""), Dialect::Funk);

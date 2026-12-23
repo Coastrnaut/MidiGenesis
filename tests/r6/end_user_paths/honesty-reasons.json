@@ -35,7 +35,7 @@
       "programs": [
         "chart_marks.cmake"
       ],
-      "reason": "MG-4187 cli.chart_marks and cli.chart_marks_planted through midigenesis midi-export, chart lint and midigenesis_ws studio chart check. A failed export, a MIDI SHA-256 that differs from the base table, a missing warning or note line, a wrong unplayed-control count, a chart not accepted, or findings that differ from expected.tsv end the script with message(FATAL_ERROR) (non-zero exit, no OK line); in the planted run every twin without its mark must miss its expectations or the script fails the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
+      "reason": "MG-4187 cli.chart_marks and cli.chart_marks_planted through midigenesis midi-export, chart lint and midigenesis_ws studio chart check. A failed export, a MIDI SHA-256 that differs from the base table, a missing note line, a warning count or --strict-warnings exit code that differs between a fire chart and its twin without the mark, a wrong unplayed-control count, a chart not accepted, or findings that differ from expected.tsv end the script with message(FATAL_ERROR) (non-zero exit, no OK line); in the planted run every twin without its mark must miss its expectations or the script fails the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
     },
     {
       "id": "network-census-mg3303",

@@ -556,7 +556,21 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         o.keymap = resolve(plan.base, it["keymap"]);
         o.requireSound = it["require_sound"].asBool(false);
         o.joinedReply = post["joined_reply"].asBool(false);
-        o.wholeDrumRows = !chart::rulesFillDrumRows(post["check"]["rules"].asString());  // MG-4253: the reading of the archive
+        // MG-4253 and MG-4187: the reading and the check of the archive, by its own rules; an id this build does not know is
+        // refused by name, never read as the newest
+        if (post["check"].isObject() && post["check"].contains("rules")) {
+            const std::string id = post["check"]["rules"].asString();
+            const chart::CheckRulesVersion* v = chart::findCheckRules(id);
+            if (!v) {
+                addCode(r, "reprove.input_mismatch", "post.json names the check rules '" + id + "', which this build does not know");
+                results.push(r);
+                continue;
+            }
+            o.wholeDrumRows = !v->fillsDrumRows;
+            o.checkMarks = v->marks;
+        } else {
+            o.wholeDrumRows = true;  // no check ran (no chart in the reply): read as before MG-4253
+        }
         if (it["pins"].isObject())
             for (const auto& [n, p] : it["pins"].asObject()) o.pins.emplace_back(n, resolve(plan.base, p));
         std::optional<int> parent;

@@ -232,13 +232,31 @@ void chordFit(const ChartDocument& doc, const BuiltSong& song, ChartCheck& out) 
 
 }  // namespace
 
+const std::vector<CheckRulesVersion>& checkRulesVersions() {
+    static const std::vector<CheckRulesVersion> v = {
+        {"mgchart-check/3", 1, false, false},  {"mgchart-check/4", 2, false, false},  {"mgchart-check/6", 3, false, false},
+        {"mgchart-check/7", 1, true, false},   {"mgchart-check/8", 2, true, false},   {"mgchart-check/9", 3, true, false},
+        {kCheckRules, 1, false, true},         {kCheckRulesV2, 2, false, true},       {kCheckRulesV3, 3, false, true},
+        {kCheckRulesFilled, 1, true, true},    {kCheckRulesFilledV2, 2, true, true},  {kCheckRulesFilledV3, 3, true, true}};
+    return v;
+}
+
+const CheckRulesVersion* findCheckRules(std::string_view id) {
+    for (const auto& r : checkRulesVersions())
+        if (id == r.id) return &r;
+    return nullptr;
+}
+
 bool rulesFillDrumRows(std::string_view rules) {
-    return rules == kCheckRulesFilled || rules == kCheckRulesFilledV2 || rules == kCheckRulesFilledV3;
+    const CheckRulesVersion* r = findCheckRules(rules);
+    return r && r->fillsDrumRows;
 }
 
 const char* ChartCheck::rules() const {
-    if (!newDrumRule) return version >= 3 ? kCheckRulesV3 : version == 2 ? kCheckRulesV2 : kCheckRules;
-    return version >= 3 ? kCheckRulesFilledV3 : version == 2 ? kCheckRulesFilledV2 : kCheckRulesFilled;
+    const int v = version >= 3 ? 3 : version == 2 ? 2 : 1;
+    for (const auto& r : checkRulesVersions())
+        if (r.chartVersion == v && r.fillsDrumRows == newDrumRule && r.marks == marks) return r.id;
+    return kCheckRules;  // not reached: the table has every combination
 }
 
 ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions& options) {
@@ -247,6 +265,7 @@ ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions
     ChartDocument doc = readChart(text, dialect, {options.wholeDrumRows});
     out.filledRows = doc.filledRows;
     out.newDrumRule = doc.newDrumRule;
+    out.marks = options.marks;
     std::optional<BuiltSong> song;
     if (!doc.fatal.empty()) {
         out.findings = doc.problems;
@@ -260,7 +279,10 @@ ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions
         else if (built.error().code != "chart.expand.incompatible_reader")
             out.findings.push_back(finding(doc, 0, Phase::Expand, built.error().code, Severity::Error, built.error().message));
     }
-    mergeReaderDiagnostics(readerDiagnostics(doc), out.findings);  // MG-3620: empty after a fatal reading
+    if (!options.marks)  // MG-4187: a check as before it leaves out the expander's two notes
+        out.findings.erase(std::remove_if(out.findings.begin(), out.findings.end(), [](const Diagnostic& d) { return isMarksNoteCode(d.code); }),
+                           out.findings.end());
+    mergeReaderDiagnostics(readerDiagnostics(doc, options.marks), out.findings);  // MG-3620: empty after a fatal reading
     if (song && (options.lanes || options.layout)) laneChecks(doc, *song, options, out);
     out.version = doc.version;
     if (song && doc.version >= 2) chordFit(doc, *song, out);

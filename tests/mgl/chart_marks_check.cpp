@@ -7,9 +7,13 @@
 //            before MG-4187: the remarks change no note, no controller and no byte;
 //   taught   one row per mark and option of research R30's table (funk, no version line): the mark changes the MIDI, or
 //            the chart gets the row's remark (ledger AC-1);
+//   counts   every chart of the test data (tests/fixtures, read as funk and as industrial) is accepted or refused as by the
+//            check without MG-4187's notes (CheckOptions::marks off), with the same counts of errors and warnings, the
+//            same unplayed authored controls and so the same exit codes and --strict-warnings result (lead's decision 1
+//            of 23 December: a new remark on existing charts is a note);
 //   planted  each check above catches its planted fault: a count that also counts KIT notes, a LAYER note for a played
-//            LAYER, each warning made also without its mark, the late-@ line not listed, and the taught table without
-//            chart.mark.short_ignored (the short mark on a G line without CHART 3).
+//            LAYER, each note made also without its mark, the late-@ line not listed, the taught table without
+//            chart.mark.short_ignored (the short mark on a G line without CHART 3), and one remark back to a warning.
 // Reads only. No provider, no network.
 #include "mg_test_main.h"
 
@@ -60,7 +64,7 @@ std::vector<std::vector<std::string>> rows(const fs::path& p) {
 
 const std::set<std::string> kCodes = {"chart.note.over_kit",      "chart.note.layer_skipped", "chart.mark.exact_ignored",
                                       "chart.option.len_unused",  "chart.option.copy_unused", "chart.swing.compound_metre",
-                                      "chart.velocity.not_carried"};
+                                      "chart.velocity.not_carried", "chart.velocity.late_at"};
 
 // The line as a person sees it: reader warnings carry "line N: " in the message, the expander's notes get it from text().
 std::string shown(const Diagnostic& d) { return d.message.rfind("line ", 0) == 0 ? d.message : d.text(); }
@@ -113,11 +117,13 @@ std::string detailProblem(const std::string& file, const std::vector<Diagnostic>
         return exactly(findCode(findings, "chart.note.over_kit"), {"1 note(s) of pattern hand on CONGA", "in bar 2"}) ? "" : "over_kit steps count";
     if (file == "funk.layer_skipped.fire.mgchart") {
         const Diagnostic* d = findCode(findings, "chart.note.layer_skipped");
-        return contains(d, "LAYER into SAX") && contains(d, "section \"B\"") && contains(d, "pattern alto") ? "" : "layer note names the wrong place";
+        return contains(d, "LAYER into SAX on line 6") && contains(d, "section \"B\"") && contains(d, "pattern alto (its use on line 14, bar 1)")
+                   ? ""
+                   : "layer note names the wrong place";
     }
     if (file == "funk.at_late.fire.mgchart") {
-        const Diagnostic* d = findCode(findings, "chart.velocity.not_carried");
-        return contains(d, "line(s) 8 play at 100") && contains(d, "last @60 on line 7") ? "" : "late @ line not listed";
+        const Diagnostic* d = findCode(findings, "chart.velocity.late_at");
+        return contains(d, "line(s) 8 have their @ after their first note") && contains(d, "last @60 on line 7") ? "" : "late @ line not listed";
     }
     if (file == "funk.copy_unused.fire.mgchart")
         return contains(findCode(findings, "chart.option.copy_unused"), "Write vel= on the section's use") ? "" : "copy remark says nothing to do";
@@ -146,6 +152,48 @@ int remarkRows(const fs::path& root, const Tamper& tamper, bool loud, int& fires
         }
         ++(r[2] == "-" ? cleans : fires);
     }
+    return bad;
+}
+
+// ---- counts (lead's decision 1): the notes change no count, no exit code, no --strict-warnings result ----
+// Returns the charts whose acceptance, counts or unplayed controls differ; `plant` turns one note back into a warning.
+int countDiffs(const fs::path& root, bool plant, int& charts, int& notesAdded) {
+    std::vector<fs::path> files;
+    for (const auto& e : fs::recursive_directory_iterator(root))
+        if (e.is_regular_file() && e.path().extension() == ".mgchart") files.push_back(e.path());
+    std::sort(files.begin(), files.end());
+    int bad = 0;
+    charts = notesAdded = 0;
+    for (const auto& f : files)
+        for (const auto d : {Dialect::Funk, Dialect::Industrial}) {
+            const std::string text = slurp(f);
+            CheckOptions before;
+            before.marks = false;
+            const ChartCheck a = checkChart(text, d, before);
+            ChartCheck b = checkChart(text, d);
+            if (plant)
+                for (auto& x : b.findings)
+                    if (isMarksNoteCode(x.code) && x.severity == Severity::Note) {
+                        x.severity = Severity::Warning;
+                        ++b.warnings;
+                        --b.notes;
+                        break;
+                    }
+            std::size_t ua = 0, ub = 0;
+            if (auto built = compileChart(text, d, {}); built.ok()) {
+                ua = unplayedControls(readerDiagnostics(built.value().doc, false)).size();
+                ub = unplayedControls(readerDiagnostics(built.value().doc, true)).size();
+            }
+            const auto strict = [](const ChartCheck& c) { return !c.accepted ? 4 : c.warnings > 0 ? 5 : 0; };
+            if (a.accepted != b.accepted || a.errors != b.errors || a.warnings != b.warnings || ua != ub || strict(a) != strict(b)) {
+                ++bad;
+                if (!plant)
+                    std::printf("chart_marks_check: %s (%s): accepted %d/%d errors %d/%d warnings %d/%d unplayed %zu/%zu\n", f.filename().string().c_str(),
+                                dialectName(d), a.accepted, b.accepted, a.errors, b.errors, a.warnings, b.warnings, ua, ub);
+            }
+            notesAdded += b.notes - a.notes;
+            ++charts;
+        }
     return bad;
 }
 
@@ -275,14 +323,22 @@ MG_TEST_MAIN_ARGS(chart_marks_check, int argc, char** argv) {
         bool note = false;
         for (const Json& f : checkJson(c)["findings"].asArray())
             note = note || (f["code"].asString() == "chart.note.over_kit" && f["severity"].asString() == "note");
-        CK(note && checkJson(c)["rules"].asString() == std::string("mgchart-check/7"));
+        CK(note && checkJson(c)["rules"].asString() == std::string("mgchart-check/10"));
         const ChartCheck v3 = checkChart(slurp(root / "chart_marks" / "funk.exact_marks_v3.fire.mgchart"), Dialect::Funk);
-        CK(checkJson(v3)["rules"].asString() == std::string("mgchart-check/9"));
-        // the four new warnings count as unplayed authored controls; the two notes do not
-        for (const char* code : {"chart.mark.exact_ignored", "chart.option.len_unused", "chart.option.copy_unused", "chart.swing.compound_metre"})
-            CK(isUnplayedControlCode(code));
-        CK(!isUnplayedControlCode("chart.note.over_kit") && !isUnplayedControlCode("chart.note.layer_skipped"));
+        CK(checkJson(v3)["rules"].asString() == std::string("mgchart-check/12"));
+        // the seven notes are notes and no unplayed authored control (lead's decision 1 of 23 December)
+        for (const char* code : {"chart.note.over_kit", "chart.note.layer_skipped", "chart.mark.exact_ignored", "chart.option.len_unused",
+                                 "chart.option.copy_unused", "chart.swing.compound_metre", "chart.velocity.late_at"})
+            CK(isMarksNoteCode(code) && !isUnplayedControlCode(code));
+        CK(!isMarksNoteCode("chart.velocity.not_carried") && isUnplayedControlCode("chart.velocity.not_carried"));
         std::printf("chart_marks_check remarks: %d fire, %d no-fire\nchart_marks_check remarks: OK\n", fires, cleans);
+        return 0;
+    }
+    if (mode == "counts") {
+        int charts = 0, added = 0;
+        CK(countDiffs(root, false, charts, added) == 0);
+        CK(charts >= 100 && added > 0);  // the notes do appear, and change no count
+        std::printf("chart_marks_check counts: %d charts, %d notes added, no count changed\nchart_marks_check counts: OK\n", charts, added);
         return 0;
     }
     if (mode == "bytes") {
@@ -330,18 +386,18 @@ MG_TEST_MAIN_ARGS(chart_marks_check, int argc, char** argv) {
         CK(remarkRows(root, [&](const std::string& f, std::vector<Diagnostic>& fs) {
                if (f == "funk.layer_skipped.clean.mgchart") add(fs, "chart.note.layer_skipped", 6, Severity::Note);
            }, false, fires, cleans) == 1);
-        // 3. each warning made also without its mark
+        // 3. each note made also without its mark
         const std::vector<std::pair<const char*, const char*>> without = {{"funk.exact_marks.clean.mgchart", "chart.mark.exact_ignored"},
                                                                           {"funk.len_unused.clean.mgchart", "chart.option.len_unused"},
                                                                           {"funk.copy_unused.clean.mgchart", "chart.option.copy_unused"},
                                                                           {"funk.swing_compound.clean.mgchart", "chart.swing.compound_metre"}};
         for (const auto& [file, code] : without)
             CK(remarkRows(root, [&](const std::string& f, std::vector<Diagnostic>& fs) {
-                   if (f == file) add(fs, code, 6, Severity::Warning);
+                   if (f == file) add(fs, code, 6, Severity::Note);
                }, false, fires, cleans) == 1);
         // 4. the late-@ line not listed
         CK(remarkRows(root, [](const std::string& f, std::vector<Diagnostic>& fs) {
-               if (f == "funk.at_late.fire.mgchart") std::erase_if(fs, [](const Diagnostic& d) { return d.code == "chart.velocity.not_carried"; });
+               if (f == "funk.at_late.fire.mgchart") std::erase_if(fs, [](const Diagnostic& d) { return d.code == "chart.velocity.late_at"; });
            }, false, fires, cleans) == 1);
         // 5. the taught table without the short-mark warning: the ' rows on G and S lines fail
         const int dropped = taughtFails([](std::vector<Diagnostic>& fs) {
@@ -352,6 +408,9 @@ MG_TEST_MAIN_ARGS(chart_marks_check, int argc, char** argv) {
         CK(taughtFails([](std::vector<Diagnostic>& fs) {
                std::erase_if(fs, [](const Diagnostic& d) { return d.code == "chart.note.over_kit"; });
            }, false) == 1);
+        // 7. one remark back to a warning: a count changes
+        int charts = 0, added = 0;
+        CK(countDiffs(root, true, charts, added) > 0);
         std::printf("chart_marks_check planted: every planted fault is caught\nchart_marks_check planted: OK\n");
         return 0;
     }

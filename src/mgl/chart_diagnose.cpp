@@ -201,8 +201,9 @@ std::string patOption(const ChartDocument& doc, const Pattern& p, const char* na
     return {};
 }
 
-// MG-4187: marks and options the format teaches that change nothing where they are written. Warnings in every version (the
-// reader and the expander treat these the same in CHART 3); they describe the chart and change nothing in it.
+// MG-4187: marks and options the format teaches that change nothing where they are written. Notes in every version (the
+// reader and the expander treat these the same in CHART 3): they describe the chart and change nothing in it, and no count of
+// errors or warnings, exit code or --strict-warnings result (lead's decision of 23 December after research's MG-4221 ruling).
 void markEffects(const ChartDocument& doc, const Problems& probs, const std::vector<LineView>& lines, std::vector<Diagnostic>& out) {
     const DialectInfo& info = dialectInfo(doc.dialect);
     const auto clean = [&](int n) { return !probs.errorLines.count(n); };
@@ -229,7 +230,7 @@ void markEffects(const ChartDocument& doc, const Problems& probs, const std::vec
         }
         if (!loud && !shortMark) continue;
         const std::string marks = loud && shortMark ? "! (louder) and ' (short) have" : loud ? "! (louder) has" : "' (short) has";
-        out.push_back(make(doc, v.n, Severity::Warning, Phase::Check, "chart.mark.exact_ignored",
+        out.push_back(make(doc, v.n, Severity::Note, Phase::Check, "chart.mark.exact_ignored",
                            marks + " no effect on an N line: an N line plays the length and the loudness written in its own fields "
                                    "(step:length:notes:loudness). Write a higher loudness in the last field or a shorter length in the "
                                    "second instead."));
@@ -242,7 +243,7 @@ void markEffects(const ChartDocument& doc, const Problems& probs, const std::vec
         if (!p.copiedFrom.empty()) {
             if (l.any || (len.empty() && vel.empty())) continue;
             const std::string opts = vel + (!vel.empty() && !len.empty() ? " and " : "") + len;
-            out.push_back(make(doc, p.line, Severity::Warning, Phase::Check, "chart.option.copy_unused",
+            out.push_back(make(doc, p.line, Severity::Note, Phase::Check, "chart.option.copy_unused",
                                opts + " on the copy " + p.name + " = " + p.copiedFrom + (!vel.empty() && !len.empty() ? " have" : " has") +
                                    " no effect: the copied notes keep the loudness and the length they have in " + p.copiedFrom +
                                    ", and the copy has no lines of its own. Write vel= on the section's use instead (as in 1 " + p.name +
@@ -250,7 +251,7 @@ void markEffects(const ChartDocument& doc, const Problems& probs, const std::vec
             continue;
         }
         if (!len.empty() && l.any && !l.reach)
-            out.push_back(make(doc, p.line, Severity::Warning, Phase::Check, "chart.option.len_unused",
+            out.push_back(make(doc, p.line, Severity::Note, Phase::Check, "chart.option.len_unused",
                                len + " on pattern " + p.name + " has no effect: len= sets the length of G hits and S lines only, and this " +
                                    "pattern has none (M and N lines carry their own lengths, drum rows theirs). Write the lengths on its " +
                                    "lines instead, or leave len= out."));
@@ -260,7 +261,7 @@ void markEffects(const ChartDocument& doc, const Problems& probs, const std::vec
     const auto swingWarning = [&](int n, const std::string& what, const std::set<std::string>& metres) {
         std::string list;
         for (const auto& m : metres) list += (list.empty() ? "" : ", ") + m;
-        out.push_back(make(doc, n, Severity::Warning, Phase::Check, "chart.swing.compound_metre",
+        out.push_back(make(doc, n, Severity::Note, Phase::Check, "chart.swing.compound_metre",
                            what + " has no effect: swing is not played in 6/8, 9/8 or 12/8, and the music it reaches here is in " + list +
                                ". Leave it out, or write the music in a metre that swings, such as 3/4 or 4/4."));
     };
@@ -300,21 +301,22 @@ void markEffects(const ChartDocument& doc, const Problems& probs, const std::vec
 
 }  // namespace
 
-std::vector<Diagnostic> readerDiagnostics(const ChartDocument& doc) {
+std::vector<Diagnostic> readerDiagnostics(const ChartDocument& doc, bool marks) {
     std::vector<Diagnostic> out;
     if (!doc.fatal.empty()) return out;
     const Problems probs = problemsOf(doc);
     controls(doc, out);
     struct Carry {
         int at = 0, line = 0;
-        int namedAt = 0, namedLine = 0;  // the last @ before the first listed line
         std::vector<int> lines;
+        int lateAt = 0, lateLine = 0;  // MG-4187: the last @ before the first line whose own @ comes after its first note
+        std::vector<int> late;
     };
     std::map<const Pattern*, Carry> carry;
     std::vector<const Pattern*> carryOrder;
     const bool v3 = doc.version >= 3;  // MG-3620 step 2: CHART 3 gives these lines their written meaning
     const auto lines = walk(doc);
-    markEffects(doc, probs, lines, out);  // MG-4187
+    if (marks) markEffects(doc, probs, lines, out);  // MG-4187
     for (const auto& v : lines) {
         const bool clean = !probs.errorLines.count(v.n);
         if (v3) {
@@ -430,30 +432,40 @@ std::vector<Diagnostic> readerDiagnostics(const ChartDocument& doc) {
             continue;
         }
         if (!notes) continue;
-        // MG-4187: a line whose own @ comes after its first note plays those first notes at 100, as a line without @ does
-        if (!lead && c.line > 0 && std::abs(c.at - 100) >= 10) {
-            if (c.lines.empty()) {
-                c.namedAt = c.at;
-                c.namedLine = c.line;
-            }
-            c.lines.push_back(v.n);
-        }
         if (at) {
+            // MG-4187: a line whose own @ comes after its first note plays those first notes at 100 (a note of its own)
+            if (marks && !lead && c.line > 0 && std::abs(c.at - 100) >= 10) {
+                if (c.late.empty()) {
+                    c.lateAt = c.at;
+                    c.lateLine = c.line;
+                }
+                c.late.push_back(v.n);
+            }
             c.at = *at;
             c.line = v.n;
+        } else if (c.line > 0 && std::abs(c.at - 100) >= 10) {
+            c.lines.push_back(v.n);
         }
     }
+    const auto joined = [](const std::vector<int>& v) {
+        std::string list;
+        for (std::size_t i = 0; i < v.size(); ++i) list += (i ? ", " : "") + std::to_string(v[i]);
+        return list;
+    };
     for (const Pattern* p : carryOrder) {
         const Carry& c = carry[p];
-        if (c.lines.empty()) continue;
-        std::string list;
-        for (std::size_t i = 0; i < c.lines.size(); ++i) list += (i ? ", " : "") + std::to_string(c.lines[i]);
-        // The carrier named is the last @ before the first listed line.
-        out.push_back(make(doc, c.lines.front(), Severity::Warning, Phase::Check, "chart.velocity.not_carried",
-                           "pattern '" + p->name + "': line(s) " + list + " play at 100 because they have no @ of their own before their first note; an @ on an earlier M line (last @" +
-                               std::to_string(c.namedAt) + " on line " + std::to_string(c.namedLine) +
-                               ") lasts only to the end of that line. If they should play at that loudness, start each of them with its @, for example @" +
-                               std::to_string(c.namedAt) + "."));
+        if (!c.lines.empty())
+            out.push_back(make(doc, c.lines.front(), Severity::Warning, Phase::Check, "chart.velocity.not_carried",
+                               "pattern '" + p->name + "': line(s) " + joined(c.lines) + " play at 100 because they have no @ of their own; an @ on an earlier M line (last @" +
+                                   std::to_string(c.at) + " on line " + std::to_string(c.line) +
+                                   ") lasts only to the end of that line. If they should play at that loudness, start each of them with its @, for example @" +
+                                   std::to_string(c.at) + "."));
+        if (!c.late.empty())  // MG-4187: a note, so the warning above counts exactly the lines it counted before
+            out.push_back(make(doc, c.late.front(), Severity::Note, Phase::Check, "chart.velocity.late_at",
+                               "pattern '" + p->name + "': line(s) " + joined(c.late) + " have their @ after their first note, so the notes before it play at 100; an @ on an earlier M line (last @" +
+                                   std::to_string(c.lateAt) + " on line " + std::to_string(c.lateLine) +
+                                   ") lasts only to the end of that line. If they should play at that loudness, put the @ at the start of each of them, for example @" +
+                                   std::to_string(c.lateAt) + "."));
     }
     std::stable_sort(out.begin(), out.end(), [](const Diagnostic& a, const Diagnostic& b) { return a.span.line < b.span.line; });
     return out;
@@ -491,11 +503,15 @@ std::string diagnosticLine(const Diagnostic& d) { return std::string(severityNam
 
 const std::vector<std::string>& unplayedControlCodes() {  // MG-3742
     static const std::vector<std::string> codes = {"chart.control.outside", "chart.control.ramp_past_end", "chart.velocity.not_carried",
-                                                   "chart.velocity.rest_only", "chart.mark.short_ignored",
-                                                   // MG-4187: marks and options that change nothing where they are written
-                                                   "chart.mark.exact_ignored", "chart.option.len_unused", "chart.option.copy_unused",
-                                                   "chart.swing.compound_metre"};
+                                                   "chart.velocity.rest_only", "chart.mark.short_ignored"};
     return codes;
+}
+
+bool isMarksNoteCode(std::string_view code) {  // MG-4187
+    for (const char* c : {"chart.note.over_kit", "chart.note.layer_skipped", "chart.mark.exact_ignored", "chart.option.len_unused",
+                          "chart.option.copy_unused", "chart.swing.compound_metre", "chart.velocity.late_at"})
+        if (code == c) return true;
+    return false;
 }
 
 bool isUnplayedControlCode(std::string_view code) {

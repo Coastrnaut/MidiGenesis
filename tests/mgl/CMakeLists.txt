@@ -523,7 +523,7 @@ set_tests_properties(core.chart_format3 PROPERTIES PASS_REGULAR_EXPRESSION "char
 mg_test_program(mg_core_tests chart_marks_check mgl/chart_marks_check.cpp)
 target_link_libraries(chart_marks_check PRIVATE mg_core)
 mg_apply_flags(chart_marks_check)
-foreach(_mg4187 remarks bytes taught planted)
+foreach(_mg4187 remarks counts bytes taught planted)
     add_test(NAME core.chart_marks_${_mg4187} COMMAND mg_core_tests chart_marks_check ${_mg4187} "${MG_FIXTURE_DIR}")
     set_tests_properties(core.chart_marks_${_mg4187} PROPERTIES PASS_REGULAR_EXPRESSION "chart_marks_check ${_mg4187}: OK" TIMEOUT 120)
 endforeach()

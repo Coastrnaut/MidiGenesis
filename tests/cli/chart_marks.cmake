@@ -1,8 +1,10 @@
 cmake_minimum_required(VERSION 3.25)
 # MG-4187: on the user's way, every chart of tests/fixtures/chart_marks (made up for MG-4187):
 #   - `midigenesis midi-export` writes the MIDI bytes of midi-golden.tsv (as before MG-4187) and prints each expected
-#     warning as "warning <code>: line N: " and each expected note as "line N: note: KIT over removes" or "LAYER into";
-#   - `midigenesis chart lint` counts the four new warnings as unplayed authored controls (exit 5) and the notes not;
+#     note as "note <code>: line N: " (the expander's as "line N: note: KIT over removes" or "LAYER into");
+#   - the notes change no count (lead's decision 1 of 23 December): a fire chart and its twin without the mark print the
+#     same "warnings=W" and give the same `--strict-warnings` exit code, and `midigenesis chart lint` counts no note as an
+#     unplayed authored control;
 #   - `midigenesis_ws studio chart check --json` (when WS is given) lists exactly the expected MG-4187 findings with their
 #     lines and severities, and the chart stays accepted.
 # Planted (PLANT=1): the expectations of each fire chart are checked against its twin without the mark; every twin must
@@ -19,9 +21,8 @@ macro(miss text)
 endmacro()
 file(MAKE_DIRECTORY "${DIR}")
 set(codes chart.note.over_kit chart.note.layer_skipped chart.mark.exact_ignored chart.option.len_unused chart.option.copy_unused
-          chart.swing.compound_metre chart.velocity.not_carried)
-set(unplayed chart.mark.exact_ignored chart.option.len_unused chart.option.copy_unused chart.swing.compound_metre
-              chart.velocity.not_carried)
+          chart.swing.compound_metre chart.velocity.not_carried chart.velocity.late_at)
+set(unplayed chart.velocity.not_carried)
 file(STRINGS "${FIXTURES}/chart_marks/midi-golden.tsv" golden)
 file(STRINGS "${FIXTURES}/chart_marks/expected.tsv" expected)
 set(count 0)
@@ -78,12 +79,12 @@ foreach(e IN LISTS expected)
         if(NOT f MATCHES "^([a-z_.]+)@([0-9]+):(warning|note)$")
             message(FATAL_ERROR "bad expected entry ${f}")
         endif()
-        if(CMAKE_MATCH_3 STREQUAL "warning")
-            set(line "warning ${CMAKE_MATCH_1}: line ${CMAKE_MATCH_2}: ")
-        elseif(CMAKE_MATCH_1 STREQUAL "chart.note.over_kit")  # the expander's notes print as the builder's problem lines
+        if(CMAKE_MATCH_1 STREQUAL "chart.note.over_kit")  # the expander's notes print as the builder's problem lines
             set(line "line ${CMAKE_MATCH_2}: note: KIT over removes ")
-        else()
+        elseif(CMAKE_MATCH_1 STREQUAL "chart.note.layer_skipped")
             set(line "line ${CMAKE_MATCH_2}: note: LAYER into ")
+        else()
+            set(line "${CMAKE_MATCH_3} ${CMAKE_MATCH_1}: line ${CMAKE_MATCH_2}: ")
         endif()
         string(FIND "${err}" "${line}" at)
         if(at EQUAL -1)
@@ -93,6 +94,22 @@ foreach(e IN LISTS expected)
             math(EXPR lintWant "${lintWant} + 1")
         endif()
     endforeach()
+    string(REPLACE ".fire." ".clean." twin "${chart}")
+    if(NOT PLANT AND chart MATCHES "\\.fire\\.mgchart$" AND EXISTS "${FIXTURES}/chart_marks/${twin}")
+        set(seen "")
+        foreach(p "${path}" "${FIXTURES}/chart_marks/${twin}")
+            execute_process(COMMAND "${EXE}" midi-export "${p}" --dialect ${dialect} --out "${DIR}/y.mid" OUTPUT_VARIABLE o ERROR_QUIET)
+            execute_process(COMMAND "${EXE}" midi-export "${p}" --dialect ${dialect} --out "${DIR}/z.mid" --strict-warnings
+                            RESULT_VARIABLE strict OUTPUT_QUIET ERROR_QUIET)
+            string(REGEX MATCH "warnings=[0-9]+" w "${o}")
+            list(APPEND seen "${w} strict=${strict}")
+        endforeach()
+        list(GET seen 0 a)
+        list(GET seen 1 b)
+        if(NOT a STREQUAL b OR a STREQUAL "")
+            message(FATAL_ERROR "${chart}: a note changed a count: '${a}' with the mark, '${b}' without")
+        endif()
+    endif()
     execute_process(COMMAND "${EXE}" chart lint "${path}" --dialect ${dialect} RESULT_VARIABLE status OUTPUT_VARIABLE out ERROR_VARIABLE err)
     string(REGEX MATCH "lint: unplayed_controls=([0-9]+)" m "${out}")
     if(NOT m OR NOT CMAKE_MATCH_1 EQUAL lintWant)

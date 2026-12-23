@@ -444,15 +444,20 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         const auto& l = d_.layers[j];
         if (!l.sections || std::find(l.sections->begin(), l.sections->end(), sec.name) != l.sections->end()) {
             jobs.push_back({0, sec.bars - 1, &l.derive, !own.count(l.derive.to), "L" + std::to_string(j)});
-            if (!jobs.back().go) {  // MG-4187: name the LAYER this section leaves out
-                std::string who;
+            if (!jobs.back().go) {  // MG-4187: name the LAYER this section leaves out, and the use that cancels it (MG-4268)
+                std::string who, where;
                 for (const auto& x : placed)
                     if (x.lane == l.derive.to) {
                         who = x.pattern;
+                        for (const Use& u : sec.uses)
+                            if (u.id == x.useId && u.line > 0)
+                                where = " (its use on line " + std::to_string(u.line) + ", bar" +
+                                        (u.a == u.b ? " " + std::to_string(u.a + 1) : "s " + std::to_string(u.a + 1) + "-" + std::to_string(u.b + 1)) + ")";
                         break;
                     }
-                say(l.line, "note: LAYER into " + l.derive.to + " is left out of section \"" + sec.name + "\": pattern " + who +
-                                " already plays on " + l.derive.to + " there. To hear both, write the derived line in the section (" +
+                say(l.line, "note: LAYER into " + l.derive.to + " on line " + std::to_string(l.line) + " is left out of section \"" + sec.name +
+                                "\": pattern " + who + where + " already plays on " + l.derive.to +
+                                " there, and one use on the lane leaves the layer out of the whole section. To hear both, write the derived line in the section (" +
                                 l.derive.to + " from " + l.derive.from + ") or move that pattern to another lane.");
             }
         }

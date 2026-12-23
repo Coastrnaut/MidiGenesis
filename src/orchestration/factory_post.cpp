@@ -516,6 +516,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         const bool wholeDrumRows = o.wholeDrumRows || joinedReply;
         chart::CheckOptions checkOptions;
         checkOptions.wholeDrumRows = wholeDrumRows;
+        checkOptions.marks = o.checkMarks;  // MG-4187
         const auto check = chart::checkChart(chartText, o.dialect, checkOptions);
         filledRows = filledRowRemarks(check);
         Json c = Json::object();
