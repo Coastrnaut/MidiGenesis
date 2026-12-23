@@ -11,6 +11,8 @@
 // rawMediaViolation detects raw audio or file content in a request (data: and file: URIs, long base64 runs, audio and
 // MIDI file signatures, NUL bytes); the shared privacy layer (PrivacyFilteredProvider) refuses such requests with
 // privacy.raw_media before anything is sent unless PrivacyPolicy::allowRawMedia is set.
+// The private tracks and regions of this file are those the calling code names. The private marks that a person sets are
+// another thing: ai/private_gate.h keeps such a song away from every AI as a whole (MG-4338).
 #include <cstddef>
 #include <cstdint>
 #include <map>

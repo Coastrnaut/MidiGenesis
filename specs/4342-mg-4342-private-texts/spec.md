@@ -15,7 +15,7 @@ The table "Public texts" of [MG-4303](../4303-mg-4303-private-marks/spec.md) lis
 ### Session 2026-12-23
 
 - Q: May a page describe stage 2 as planned? → A: No. The pages say what the program does now and nothing more.
-- Q: What happens to the unused parts that were written for an earlier idea of private bars? → A: They are removed where nothing uses them. A check in the same file that is in use stays.
+- Q: What happens to the parts of the library that were written for an earlier idea of private bars and that no window or command uses? → A: They stay. The open item MG-3941 (the payload window lists the bars left out) names them as its core, and an open item is preserved. No page and no text of the program names them as the protection of private parts.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -43,7 +43,7 @@ A person reads the privacy page before marking a track and knows what is protect
 
 - **FR-001**: Each page of the table MUST state the behaviour after stage 1 and the limits of MG-4303 FR-004, FR-008 and FR-034, and MUST NOT announce stage 2.
 - **FR-002**: Program texts on private parts (settings, consent question, introduction of the servers) MUST say the same.
-- **FR-003**: Unused code for private bars and its tests MUST be removed after a search for every use; what is in use stays.
+- **FR-003**: No page, program text or entry of the threat register MUST name the unused library parts for private bars (`context_scope`, `excluded_bars`, `bar_diff_request`) as the protection of private parts. Their headers MUST say that private marks are held by another part of the program. They stay for the open item MG-3941.
 - **FR-004**: A test MUST fail when a page returns to a promise that isn't kept.
 
 ## Success Criteria *(mandatory)*

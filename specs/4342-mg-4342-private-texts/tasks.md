@@ -14,7 +14,7 @@
 
 ## Phase 2: Closing
 
-- [ ] T004 Search for each use, then remove the unused parts of `src/ai/consent/context_scope.cpp`, `src/ai/consent/excluded_bars.cpp`, `src/ai/bar_diff_request.cpp` and their tests
+- [ ] T004 Search for each use of `context_scope`, `excluded_bars` and `bar_diff_request`; they stay for the open item MG-3941, and each header says that private marks are held by `private_gate`
 - [ ] T005 Run this test and the docs, policy and governance tests; name the logs here
 - [ ] T006 Apply the PF, run, name log and line here
 - [ ] T007 Converge: FR and SC with file and line or test
@@ -27,4 +27,4 @@
 |---|---|---|
 | FR-001, FR-004, SC-001, SC-002, SC-003 | T001, T002, T006 | `private.docs` |
 | FR-002 | T003 | `private.docs` |
-| FR-003 | T004 | build and existing tests |
+| FR-003 | T001, T004 | `private.docs` |

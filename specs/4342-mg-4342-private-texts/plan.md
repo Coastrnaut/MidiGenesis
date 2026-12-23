@@ -11,7 +11,7 @@ Shared documents, not repeated here: [research](../4303-mg-4303-private-marks/re
 ## Summary
 
 The pages of the table are changed after the routes obey, in the same batch. A check over all public pages fails when a page returns to the old promise or
-announces stage 2. Unused code goes after a search for each use.
+announces stage 2. The unused library parts for private bars stay for the open item MG-3941; their headers say what they are not.
 
 ## Technical Context
 
@@ -30,7 +30,7 @@ MG-4342 in the same batch.
 | `docs/guides/privacy-security.md`, `docs/guides/ai-composer.md`, `docs/mcp/README.md`, `docs/cli/README.md` | what a mark does and its limits |
 | `docs/architecture/threat-register.json` | the named defence is the gate |
 | `src/ai/consent/privacy_summary.cpp`, `src/qt/consent.cpp`, introduction of both servers | the same words |
-| `src/ai/consent/context_scope.cpp`, `excluded_bars.cpp`, `src/ai/bar_diff_request.cpp` and tests | removed where unused |
+| `src/ai/consent/context_scope.cpp`, `excluded_bars.cpp`, `src/ai/bar_diff_request.cpp` | stay (MG-3941); a sentence in each header |
 | `tests/core_standalone/private_docs_check.cpp` | the check |
 
 ## Complexity Tracking

@@ -148,7 +148,7 @@ private:
     // window knows the path; it goes into no record.
     struct SavedReply {
         QString file;
-        bool complete = false;  // the file equals the reply; otherwise private parts were removed
+        bool complete = false;  // the file equals the reply; otherwise paths, addresses and keys were removed
         QString text;           // MG-3939: the reply itself, shown when the route stores none (onlyHere)
         bool onlyHere = false;  // the route stores no text by itself (Claude API): this window holds the only copy
     };

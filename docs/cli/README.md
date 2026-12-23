@@ -3240,7 +3240,7 @@ no or more than 32 candidates), 3 unreadable file, 4 invalid file.
 | `merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name | only with `--apply` |
 | `promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name | only with `--apply` |
 | `import [SOURCE] --into DIR ...` | Imports a `.mgproj`, MIDI file or MGL plan into a new workspace. A plan is a new song: it has the pad and bass guard unless `--no-guard-pad-bass` is given | creates it |
-| `reimport DIR FILE.mid [--branch B]` | Brings a MIDI file you changed in a DAW back as a new version of this song | yes, one new version |
+| `reimport DIR FILE.mid [--branch B] [--mark-private]` | Brings a MIDI file you changed in a DAW back as a new version of this song | yes, one new version |
 | `reference DIR [--add ...]` | Lists the song's reference licence declarations, or records one ([all options](#reference-song-workspace-command-line)) | one version with `--add` |
 | `library rebuild\|list\|resolve\|opened\|forget ...` | Maintains the song library index. `rebuild` first keeps a damaged library file as `FILE.damaged-DATE-TIME` (UTC) and prints that name | no (index only) |
 | `health DIR [--min-free-mb N]` | Whether the data is intact, the history included, and new changes can be saved | no |
@@ -3268,7 +3268,36 @@ constraints stay. Markers come back as sections, with their label and place only
 articulations, chord names, or which tracks are muted or solo, so the new version does not have them. A file made with
 `midi-export --exclude-muted` gives a version without the muted tracks; the command names them, and the version before keeps
 them. Refused with exit 7 and nothing stored: a song with locked material (`ws.reimport.locked`) and a file with the
-same music as the current version (`ws.reimport.unchanged`).
+same music as the current version (`ws.reimport.unchanged`). A song with [private parts](#private-parts) is refused as well
+(`private.import`), because a MIDI file cannot say which notes they are; add `--mark-private` to store the file and mark the whole
+song private.
+
+### Private parts
+
+A mark on a track, a section, a range of bars or the whole song keeps the song away from every AI feature
+([what a mark does and does not do](../guides/privacy-security.md#private-parts)).
+
+```text
+midigenesis_ws studio private list --project out/song1
+midigenesis_ws studio private add --project out/song1 --kind track --tracks 3
+midigenesis_ws studio private add --project out/song1 --kind section --section chorus
+midigenesis_ws studio private add --project out/song1 --kind bars --start-bar 0 --end-bar 8 --tracks 1,2
+midigenesis_ws studio private add --project out/song1 --kind song
+midigenesis_ws studio private remove --project out/song1 --mark pm1 --confirm-visible-to-ai
+midigenesis_ws studio private settle --project out/song1
+```
+
+- Bars count from 0 and the end bar is not included. Without `--tracks`, `--kind bars` marks these bars on all tracks.
+- A mark holds at once for every version and branch of the song; no `--base-revision` is needed.
+- `remove` without `--confirm-visible-to-ai` changes nothing. It says what AI features could see afterwards and ends with exit 7
+  (`private.confirm_required`).
+- `settle` is for marks that cannot be read or that lost their place. They become one mark on the whole song.
+- `remove` and `settle` are refused in a session of an assistant (`private.not_a_person`, exit 7), as far as MidiGenesis can
+  tell from its environment. An assistant may set a mark.
+- A command that asks an AI about a marked song ends with exit 7 and one of `private.part`, `private.whole_song`,
+  `private.unsettled` and `private.unreadable`. Nothing is sent.
+- A command that writes a file from such a song says that the file holds private parts. The JSON form of a plan has no place for
+  this, so it is refused (`private.no_json`); write `.mgl` text instead.
 
 ### Safety rules
 
@@ -3724,6 +3753,10 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio lock add` | lock a track (--track ID), section (--section LABEL), region (--kind region [--scope section, track, chord, note or range] with --section LABEL or --start-bar A --end-bar B [--tracks IDS], --reason TEXT, as the Region Lock panel), notes (--notes IDS) or chord (--chord INDEX) as one lock_change version (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-add) |
 | `studio lock remove` | unlock a track, section, region lock (--lock ID), notes or chord as one lock_change version; a command line clears a lock only with --allow-lock-override | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lock-remove) |
 | `studio lyric fit` | fit marked words (--lyrics TEXT) to the notes of one part (--track ID) and keep them as one version; no note changes; shows the stress share and the left-out syllables (needs --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lyric-fit) |
+| `studio private list` | the private marks of a song (track, bars, section or whole song) and whether AI features get it | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-private-list) |
+| `studio private add` | mark a part private: --kind song, --kind track --tracks IDS, --kind section --section LABEL, or --kind bars --start-bar A --end-bar B [--tracks IDS] (bars from 0, end not included); no AI feature gets a song with a mark | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-private-add) |
+| `studio private remove` | remove a private mark (--mark ID, see studio private list); --confirm-visible-to-ai says that AI features may get the part again; refused in a session of an assistant | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-private-remove) |
+| `studio private settle` | settle marks that can't be read or lost their place: they become one mark on the whole song; refused in a session of an assistant | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-private-settle) |
 | `studio reproduce` | re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) and compare the SMF with --recorded FILE.mid and/or --expect-sha256 per track | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-reproduce) |
 | `studio lab arm` | experimental research command: an MG-286 offline arm (A0-A3) or a parser-only stand-in (P-text, P-hint) for a prompt and seed, or --replay of a recorded report's A0 cells | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-arm) |
 | `studio lab plant` | experimental research command: plant one R6-018 transform into a song (--song F --transform T --level L --seed N) and print its labels | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-lab-plant) |

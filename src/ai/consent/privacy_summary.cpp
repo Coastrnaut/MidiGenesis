@@ -69,6 +69,8 @@ PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {
                         " characters and each message at " + std::to_string(p.maxTurnChars) + " characters" +
                         (localServer ? " (the studio critique s5a message at " + std::to_string(kLocalCriticMessageChars) + " characters)." : "."),
             false);
+        add("private_parts", "Not sent: a song in which a part is marked private. AI work on such a song is refused as a whole, also with a model on this computer.",
+            false);  // MG-4342
         add("raw_media", p.allowRawMedia ? "Allowed by your setting: raw audio or file content in requests."
                                          : "Refused: raw audio, MIDI or file content is never sent.",
             p.allowRawMedia);

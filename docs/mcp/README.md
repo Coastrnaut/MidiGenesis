@@ -208,6 +208,24 @@ of the songs you give it access to. MidiGenesis does not ask you first and does 
 on, for example to the provider of its model, is decided by its own program. What the studio's own AI actions send is in the
 [privacy guide](../guides/privacy-security.md#what-is-sent-and-what-is-not).
 
+### Songs with private parts
+
+A person can mark parts of a song private ([how, and what it does not protect](../guides/privacy-security.md#private-parts)). An
+assistant gets nothing from such a song through these servers:
+
+- `midigenesis_ws_mcp`: every tool that can hold song content is refused, and so are the resources of the song. The answer is always
+  `private.refused: This isn't available for this song.` It does not say what is marked.
+- `midigenesis_mcp`: a plan file that was written from such a song is missing from `workspace.list_projects`, and
+  `workspace.open_project` refuses it. If an open file becomes private, every tool that can hold song content is refused in that
+  session.
+- The marks are read again before and after each call. A mark that is set while a tool works holds its answer back.
+- The fixed pages (the MGL guide, the schema, the engine catalog) stay readable.
+- No tool sets, shows or removes a mark.
+
+This covers these two servers only. An assistant that can also read your files or run commands can open the song without them.
+
+### Texts that are given as they are
+
 Many tools replace file paths and e-mail addresses in names. These give the text as it is:
 
 - `workspace.list_projects` gives the names of all `.mgl` projects below your roots, with the folders they are in, before you
