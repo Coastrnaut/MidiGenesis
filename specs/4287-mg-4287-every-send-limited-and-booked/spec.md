@@ -133,7 +133,8 @@ where they are counted.
 ### Key Entities
 
 - **Limits**: requests, tokens and cost, set in the Provider studio (Cost and budget).
-- **Song's cost record**: one entry per request, written before it is sent; shown in "Cost and tokens".
+- **Song's cost record**: one entry per request, written before it is sent; shown in "Cost and tokens". An entry holds the page, the
+  kind of provider, the model, tokens and cost; never a text of the person or a key.
 - **Batch record**: the Provider studio's own durable record of a batch, kept in the song's folder and counted at the highest possible
   cost until its results are read.
 
