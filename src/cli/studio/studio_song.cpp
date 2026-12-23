@@ -539,7 +539,8 @@ R cmdSongCreate(Invocation& inv) {
                     inv.errorResult = er;
                     return fail("studio.song.uncertain", "plan request " + prev.value()->attempt +
                                                              " has a stored answer that this song flow did not take up; nothing was resent. Add "
-                                                             "--abandon-uncertain to record it as abandoned and ask again");
+                                                             "--abandon-uncertain to record it as abandoned and ask again (a new request, "
+                                                             "booked and paid again; the stored answer cannot be taken up yet)");
                 }
                 rec["abandoned"].push(prev.value()->attempt);
             }
