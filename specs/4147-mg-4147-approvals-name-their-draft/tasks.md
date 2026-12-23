@@ -6,7 +6,7 @@ offline). Run folder for planted-fault logs: `C:/GIT/MidiGenesis-tmp/slot-4/mg41
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the test in tests/qt/CMakeLists.txt: link `test_mg4147_approval_draft` with `mg_studio_cli`, timeout 300; backlog names `backlog.mg_4147.ac01` (approveNamesDraft partialNamesDraftEdited), `.ac02` (commandsShowDraft), `.ac03` (reopenShowsSame), offscreen environment, RESOURCE_LOCK qt-offscreen
+- [X] T001 Register the test in tests/qt/CMakeLists.txt: link `test_mg4147_approval_draft` with `mg_studio_cli`, timeout 300; backlog names `backlog.mg_4147.ac01` (approveNamesDraft partialNamesDraftEdited), `.ac02` (commandsShowDraft), `.ac03` (reopenShowsSame), offscreen environment, RESOURCE_LOCK qt-offscreen
 
 ## Phase 2: User Story 1 - An approval remembers its draft (P1)
 
@@ -14,27 +14,27 @@ offline). Run folder for planted-fault logs: `C:/GIT/MidiGenesis-tmp/slot-4/mg41
 temporary folder, a seed song by the person, drafts stored by `orch::storeIngestedCandidate` with provenance role
 `bass_specialist`, model `qwen-label`.
 
-- [ ] T002 [US1] Write slot `approveNamesDraft` (the document's Approve of a stored draft, the call the composer session's Approve makes: head metadata `draftSource` = the draft revision and hash, `editedBeforeApproval` false) and slot `partialNamesDraftEdited` (the candidate decisions panel's Accept part on a draft that adds notes in bars 3 and 5, bars 3-3 chosen: `draftSource` names the draft, `editedBeforeApproval` true) in tests/gui/test_mg4147_approval_draft.cpp
-- [ ] T003 [US1] Add `draftSource` (default none) to `DocumentBridge::commitEnvelope` and set `req.draftSource = candidate` in `acceptPartial` (include/midigenesis/workspace/document_bridge.h, src/workspace/document_bridge.cpp); pass the draft revision from `acceptStoredCandidate` (src/workspace/workbench_bridge.cpp)
+- [X] T002 [US1] Write slot `approveNamesDraft` (the document's Approve of a stored draft, the call the composer session's Approve makes: head metadata `draftSource` = the draft revision and hash, `editedBeforeApproval` false) and slot `partialNamesDraftEdited` (the candidate decisions panel's Accept part on a draft that adds notes in bars 3 and 5, bars 3-3 chosen: `draftSource` names the draft, `editedBeforeApproval` true) in tests/gui/test_mg4147_approval_draft.cpp
+- [X] T003 [US1] Add `draftSource` (default none) to `DocumentBridge::commitEnvelope` and set `req.draftSource = candidate` in `acceptPartial` (include/midigenesis/workspace/document_bridge.h, src/workspace/document_bridge.cpp); pass the draft revision from `acceptStoredCandidate` (src/workspace/workbench_bridge.cpp)
 
 ## Phase 3: User Story 2 - The version shows its draft (P1)
 
 **Independent test**: slot `commandsShowDraft` (AC-2).
 
-- [ ] T004 [US2] Write slot `commandsShowDraft` in tests/gui/test_mg4147_approval_draft.cpp: `studio revision show` of both approvals prints `draft` {revision, hash}, `draft_role` "bass_specialist", `draft_model` "qwen-label", `edited` false / true; `studio history list` rows of the two approvals carry the same four fields and the seed's row none
-- [ ] T005 [US2] Add the draft fields to `studio revision show` and `studio history list` and their output schemas in src/cli/studio/studio_branch.cpp ("`draft_role` left out when the draft's record cannot be read or names none; `draft_model` left out when none")
+- [X] T004 [US2] Write slot `commandsShowDraft` in tests/gui/test_mg4147_approval_draft.cpp: `studio revision show` of both approvals prints `draft` {revision, hash}, `draft_role` "bass_specialist", `draft_model` "qwen-label", `edited` false / true; `studio history list` rows of the two approvals carry the same four fields and the seed's row none
+- [X] T005 [US2] Add the draft fields to `studio revision show` and `studio history list` and their output schemas in src/cli/studio/studio_branch.cpp ("`draft_role` left out when the draft's record cannot be read or names none; `draft_model` left out when none")
 
 ## Phase 4: User Story 3 - Still so after reopening (P2)
 
 **Independent test**: slot `reopenShowsSame` (AC-3).
 
-- [ ] T006 [US3] Write slot `reopenShowsSame` in tests/gui/test_mg4147_approval_draft.cpp: capture both commands' output, destroy the document, attach a new one to the same folder (raw transcripts not kept), the output is byte-identical
+- [X] T006 [US3] Write slot `reopenShowsSame` in tests/gui/test_mg4147_approval_draft.cpp: capture both commands' output, destroy the document, attach a new one to the same folder (raw transcripts not kept), the output is byte-identical
 
 ## Phase 5: Polish
 
-- [ ] T007 Build `mg_studio_tests` only; run the new slots and the targeted areas (`test_candidate_decisions_panel`, selective acceptance, workbench and branch CLI tests)
-- [ ] T008 Planted faults (one build): (a) no draft on Approve → ac01 approve, ac02, ac03 fail; (b) no draft on partial → ac01 partial fails; (c) fields not printed → ac02 fails; restore, rebuild, all pass; logs in the run folder
-- [ ] T009 Record the FR/SC/AC table with file:line and test names in specs/4147-mg-4147-approvals-name-their-draft/tasks.md (converge)
+- [X] T007 Build `mg_studio_tests` only; run the new slots and the targeted areas (`test_candidate_decisions_panel`, selective acceptance, workbench and branch CLI tests)
+- [X] T008 Planted faults (one build): (a) no draft on Approve → ac01 approve, ac02, ac03 fail; (b) no draft on partial → ac01 partial fails; (c) fields not printed → ac02 fails; restore, rebuild, all pass; logs in the run folder
+- [X] T009 Record the FR/SC/AC table with file:line and test names in specs/4147-mg-4147-approvals-name-their-draft/tasks.md (converge)
 
 ## Dependencies
 
@@ -43,3 +43,24 @@ T001 first; US1 before US2 (the commands show what US1 stores) and US3. All test
 ## Strategy
 
 MVP is US1. Tests first, then code, one build, then one planted-fault build.
+
+## Record (T007-T009, branch fix/mg-4146-4147-authorship)
+
+Build: `mg_studio_tests` (Release, slot 4). Green run at 8412157d88: backlog.mg_4147.ac01..ac03 and the targeted areas
+(test_candidate_decisions_panel, test_composer_*, test_factory_ask, test_session_workspace, test_simple_mode); logs in
+MidiGenesis-tmp/slot-4/mg4147/ (test2.log, test4.log). T008 as directed by the lead on 2026-12-23: all planted faults in
+one build behind environment switches (MG_PLANT_<key>), one test run per switch, the patch reverted with no second build;
+logs in MidiGenesis-tmp/slot-4/mg4147/planted/ (summary.txt, one log per switch; "none" passes 9 of 9).
+
+| Id | Code (file:line) | Test (slot) | Planted fault, noticed by |
+|----|------------------|-------------|---------------------------|
+| FR-001 / AC-1 / SC-001 | src/workspace/workbench_bridge.cpp:128 (acceptStoredCandidate passes the draft) | ac01 approveNamesDraft | 4147A: approveNamesDraft, composerApproveNamesDraft, commandsShowDraft, reopenShowsSame |
+| FR-002 / AC-1 / SC-001 | src/workspace/document_bridge.cpp:245 (acceptPartial) | ac01 partialNamesDraftEdited | 4147B: partialNamesDraftEdited, commandsShowDraft |
+| FR-003 / AC-2 / SC-002 | src/cli/studio/studio_branch.cpp:310 (addDraft), :354 (revision show) | ac02 commandsShowDraft | 4147C: commandsShowDraft, reopenShowsSame |
+| FR-004 / AC-2 / SC-002 | src/cli/studio/studio_branch.cpp:380 (history list) | ac02 commandsShowDraft | 4147C (as above) |
+| FR-005 / AC-3 / SC-003 | the fields are read from the stored records only (studio_branch.cpp:310) | ac03 reopenShowsSame | 4147A, 4147C |
+| FR-006 / SC-004 | old records unchanged; every AC above has its planted fault | all slots | 10 of 10 switches noticed (with MG-4146) |
+| FR-007 / AC-1 | src/gui/composer_session.cpp:56 (sameDraft), :558 (the draft only when it is the music shown) | ac01 composerApproveNamesDraft, resumedOtherNotesNamesNoDraft | 4147D (draft never taken): composerApproveNamesDraft; 4147F (no comparison): resumedOtherNotesNamesNoDraft ("the version names the old draft") |
+| FR-008 / AC-2 | src/gui/composer_session.cpp:50 (draftRole), :808 (saveCandidate with the role) | ac01 composerApproveNamesDraft | 4147E: composerApproveNamesDraft |
+| Not covered | change walk approval (change_walk.cpp:199) has no window or command yet (spec, Not covered) | none | none |
+
