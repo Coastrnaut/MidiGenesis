@@ -3373,7 +3373,8 @@ plan request: `turn` (0 the first reply, 1 the repair reply), `stop_reason` and 
 taken off). A plan reply cut at the output limit (stop reason `max_tokens`) is never taken as a finished plan: the
 command exits 10 with `studio.provider.reply_cut`. The result returns the received text once as `received` (`text`,
 `bytes`, `sha256`, `stop_reason`, `turn`); without `--json` the text is printed on standard output between two lines
-that say it is cut off and not used, also when a later step of the command fails. Save that output to keep it. The song keeps only the facts as `cut_reply`
+that say it is cut off and not used, also when a later step of the command fails with an error of its own. One case is
+not covered yet: after an unexpected internal error the text is lost (MG-4363). Save that output to keep it. The song keeps only the facts as `cut_reply`
 (`cut`, `stop_reason`, `bytes`, `sha256`, `turn`), which `song status` shows; the raw reply is never stored in the song
 (MG-4131 FR-014; the studio command line has no transcript store). With
 `--fallback offline` the built-in plan follows, announced with the reason `the plan request failed
