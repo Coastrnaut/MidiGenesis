@@ -1080,9 +1080,9 @@ docs/lab/round6/prompts.md	17567	command with a pattern	keep	generated prompts o
 docs/lab/round6/prompts.md	17642	command with a pattern	keep	generated prompts of a finished plan, cited by hash
 docs/lab/round6/prompts.md	17716	command with a pattern	keep	generated prompts of a finished plan, cited by hash
 docs/lab/round6/prompts.md	17791	command with a pattern	keep	generated prompts of a finished plan, cited by hash
-docs/lab/paper/tools/number_lineage.py	25	typed pattern	replace	live tool, newer than the first count; 84 rows of its table also hold patterns
-docs/lab/paper/tools/number_lineage.py	26	typed pattern	replace	live tool, newer than the first count; 84 rows of its table also hold patterns
-docs/lab/paper/tools/number_lineage.py	64	re.search	replace	live tool, newer than the first count; 84 rows of its table also hold patterns
-docs/lab/paper/tools/number_lineage.py	82	re.fullmatch	replace	live tool, newer than the first count; 84 rows of its table also hold patterns
-docs/lab/paper/tools/number_lineage.py	83	re.sub (two)	replace	live tool, newer than the first count; 84 rows of its table also hold patterns
-docs/lab/paper/tools/number_lineage.py	86	re.finditer	replace	live tool, newer than the first count; 84 rows of its table also hold patterns
+docs/lab/paper/tools/number_lineage.py	25	typed pattern	replaced	live tool; plain text handling since 23 December, and no row of its table holds a pattern
+docs/lab/paper/tools/number_lineage.py	26	typed pattern	replaced	live tool; plain text handling since 23 December, and no row of its table holds a pattern
+docs/lab/paper/tools/number_lineage.py	64	re.search	replaced	live tool; plain text handling since 23 December, and no row of its table holds a pattern
+docs/lab/paper/tools/number_lineage.py	82	re.fullmatch	replaced	live tool; plain text handling since 23 December, and no row of its table holds a pattern
+docs/lab/paper/tools/number_lineage.py	83	re.sub (two)	replaced	live tool; plain text handling since 23 December, and no row of its table holds a pattern
+docs/lab/paper/tools/number_lineage.py	86	re.finditer	replaced	live tool; plain text handling since 23 December, and no row of its table holds a pattern

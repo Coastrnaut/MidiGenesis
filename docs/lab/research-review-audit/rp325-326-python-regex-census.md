@@ -315,5 +315,43 @@ is no longer needed to read the script (811 lines, sha256 0928900c9bdecf71…).
 One case differs on purpose and was left out of the comparison: a field name that ends in a line end. The old patterns accepted it, the new
 functions do not. No record has such a name.
 
-**Still open:** `number_lineage.py`, which is newer than the first count. It has a few patterns of its own, and 84 of the 591 rows of its table
-read their number with a pattern.
+One script was still open then: `number_lineage.py`, which is newer than the first count. The next section closes it.
+
+## number_lineage.py, 23 December 2026
+
+`docs/lab/paper/tools/number_lineage.py` checks that the numbers in the MGChart paper still equal the files they came from. It and its table
+`rp289-number-lineage.tsv` now hold no pattern. It was the last live research script with one.
+
+**The table.** 84 of the 591 rows read their number with a pattern. They now use three helpers:
+
+| Helper | What it gives | When it stops |
+|---|---|---|
+| `number('refused ', ' of 1000')` | the number between these two texts | unless exactly one place fits |
+| `lines('-failed')` | all lines that hold this text | if there is none, because a wrong text would otherwise pass as a count of 0 |
+| `cells('step \| silent_new')` | the rows of the table whose heading row begins so | unless one table fits |
+
+**The place in the paper.** The script writes 0 for every whole number and one blank for every run of blanks and line ends, in the paper and in
+the anchor text. Then it looks for the one in the other with a plain text search.
+
+| Check | Result |
+|---|---|
+| Old against new expression, 84 rows | same value and same type of number in all 84 |
+| Other columns, row order, line ends of the table | unchanged |
+| Place and number found for all 591 rows, in the paper | the same |
+| The same on 20 changed copies (1, 5 or 30 in 100 digits exchanged, lines joined and split) | the same; all 591 anchors are found in each copy |
+| Printed output of the whole script | the same: 531 match, 7 known mismatches, 0 failures |
+| Nine planted faults | each gives exactly one failure |
+
+The planted faults are: a changed number in the paper, a changed source copy, a source in which the text stands twice, a wrong text, a text that
+is too short, a wrong and a too short table heading, and a wrong text for `lines`, once where the right answer is 0.
+
+**Texts that stand twice.** Three rows needed a longer text to be the only one. In two of them (table lines 357 and 591, the 48 titles above 90)
+the old pattern fitted two places and silently took the first. That was the right one. In the third (line 157, +7.5 points) only the plain
+text would have fitted twice.
+
+**Where old and new differ.** On 20 more copies digits were also added, removed and wrongly grouped, as in 6.1,234 or 1,2345. There 208 of 35,460
+comparisons differ. In most of them the new script says "not found" where the old one found something. This happens when a comma and three
+digits stand directly behind a number, or in a wrongly written number. It never accepted a number that the old script would have refused,
+so the difference can only give a false alarm. The present paper has no such place.
+
+The scripts, the value list (`values-84.tsv`) and the outputs are in `C:/GIT/MidiGenesis-tmp/research-r/runs119/`.
