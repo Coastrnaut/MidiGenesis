@@ -1,0 +1,105 @@
+# Feature Specification: Common patterns are labelled common, apart from near-copies (MG-3383)
+
+**Feature Branch**: `feat/spec-ahead-9` (spec ahead; no implementation on this branch)
+**Created**: 2026-12-22
+**Status**: Draft
+**Input**: Ledger MG-3383, full-review group DRAFT-07d (owner decision 297, group R7-G098): "Common idioms labelled
+common, apart from near-copies" (CX012-0047, CX012-0247; docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md).
+
+## Background: what exists on main
+
+- `studio screen` compares the song's lines with reference lines by shared 6-note sequences (pitch intervals and
+  duration ratios) and calls a match row a hit when its overlap reaches the threshold or it shares a run of 8 notes over
+  8 beats (MG-669, MG-1243).
+- With a declared background corpus (MG-1242, at most 64 pieces with provenance) each match row also carries a
+  weighted overlap, in which sequences found in many background pieces count less. No row says whether its shared
+  material is a common pattern or a near-copy, and none names the background pieces that hold the pattern.
+
+## Which source ask each criterion stands for
+
+| AC | Source ask | What it adds | Covered by |
+|----|-----------|--------------|------------|
+| AC-1 | CX012-0047 | A genre idiom is labelled common with its source. | US1 |
+| AC-2 | CX012-0247 | A real near-copy is not hidden as common. | US2 |
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A common pattern is labelled common with its source (Priority: P1)
+
+A musician screens a song whose bass walks a twelve-bar blues pattern that the reference also uses. With a background
+corpus of other pieces that use the same pattern, the hit row says "common pattern" and names the background pieces
+that hold it.
+
+**Independent Test**: synthetic, project-written material: a twelve-bar blues walking bass (one pattern per chord,
+I-IV-V) in the song, the reference and three of five background pieces. The song's bass row against the reference is
+a hit and its classification is `common_pattern`, with those three pieces as sources.
+
+**Acceptance Scenarios**:
+
+1. **Given** a hit row whose shared 6-note sequences are, at a share of at least 0.8, each found in at least 2
+   background pieces, **When** the song is screened with that background, **Then** the row's classification label is
+   `common_pattern`, with its common share and the background pieces holding its shared sequences (label and count).
+2. **Given** the same hit, **When** it is screened, **Then** the row's `hit`, `run_hit` and the report's outcome are
+   the same as without the classification.
+
+---
+
+### User Story 2 - A near-copy is never hidden as common (Priority: P1)
+
+**Independent Test**: a distinctive 16-note motif (not in any background piece) copied from the reference, with its
+first 6 notes forming one sequence that two background pieces share. The row is labelled `near_copy`. Planted fault
+"common when any shared sequence is common": that rule labels this row common and the test rejects it.
+
+**Acceptance Scenarios**:
+
+1. **Given** a hit row whose common share is under 0.8, **When** it is screened, **Then** its label is `near_copy`
+   with its common share.
+2. **Given** a row that is not a hit, **When** it is screened with a background, **Then** its label is `no_hit`.
+
+### Edge Cases
+
+- No background corpus: no row gains a classification and the report bytes are unchanged (the weighting block already
+  says "no background corpus declared").
+- A hit row with no shared 6-note sequence (a run hit only is impossible without shared sequences; a hit on overlap
+  needs them): not reachable; a row with none is labelled by its hit flag (`no_hit` or `near_copy` with share 0).
+- Combined mode: the classification uses the row's final hit flags (after the minimum-span rule of MG-3806).
+- Many background pieces hold the pattern: at most 8 are listed, by count of shared sequences held, then label order;
+  `sources_dropped` counts the rest.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: With a declared background corpus, every match row MUST carry a classification: `label`
+  (`common_pattern`, `near_copy` or `no_hit`), `common_share`, `sources` and `rule`.
+- **FR-002**: `common_share` MUST be the share of the row's distinct shared 6-note sequences that are found in at least
+  2 background pieces; a hit row is `common_pattern` when the share is at least 0.8 and `near_copy` otherwise; a row
+  that is not a hit (neither `hit` nor `run_hit`) is `no_hit`.
+- **FR-003**: `sources` MUST list the background pieces holding at least one of the row's shared sequences, each with
+  its label and the number of shared sequences it holds, at most 8, by that number and then label order, with
+  `sources_dropped`.
+- **FR-004**: The classification MUST NOT change `hit`, `run_hit`, `max_overlap` or the outcome. A row labelled
+  `common_pattern` stays a hit.
+- **FR-005**: Without a background corpus, the report MUST be byte-identical to today's (the golden
+  tests/fixtures/r6_screen/golden_screen.json unchanged).
+- **FR-006**: The rule text MUST say that the label describes how common the shared material is in the declared
+  background only, and is no legal or merit judgement.
+- **FR-007**: The screen stays read-only, offline and deterministic. Tests use synthetic, project-written material only.
+
+### Key Entities
+
+- **Classification**: label, common share, sources (label, sequences held), sources dropped, rule.
+
+## Success Criteria *(mandatory)*
+
+- **SC-001**: The blues fixture: `common_pattern`, sources the three background pieces.
+- **SC-002**: The distinctive motif: `near_copy`; the planted fault "any common sequence" fails the test.
+- **SC-003**: Hit flags and outcome are equal with and without the background for every fixture row.
+- **SC-004**: The golden_screen.json run is byte-identical.
+
+## Assumptions
+
+- The background corpus is the one of MG-1242 (labels, provenance, at most 64 pieces); its document frequencies are
+  reused.
+- Combined-mode spans (`spans.entries`) are not classified here: a proposed later split.
+- Out of scope: legal claims.
