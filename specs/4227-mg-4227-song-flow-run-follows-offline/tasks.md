@@ -17,8 +17,8 @@
 - [ ] T003 [US1] Tests `equalSettingsKeepHandedInRun` and `otherChangeEndsHandedInRun` (an allowlist host removed: "The network
   settings changed while the run was going.") in tests/gui/test_running_work_follows_offline.cpp
 - [ ] T004 [US1] Note the network key on the handed-in branch of `ComposerSessionService::chooseProvider` in
-  src/gui/composer_session.cpp, behind the planted switch `MG_PLANT_4227_OVERRIDE_OPEN` (kept only in the slot's planted patch,
-  never committed)
+  src/gui/composer_session.cpp (committed); the planted switches `MG_PLANT_4227_OVERRIDE_OPEN` and `MG_PLANT_4227_BEFORE_FIX`
+  exist only in the slot's uncommitted planted patch
 - [ ] T005 [US1] Add `setOfflineSource` to src/gui/composer_session.h (service and panel) and the Offline wording in
   `networkSettingsChanged()` in src/gui/composer_session.cpp; wire it in src/gui/mainwindow.cpp from the Models panel's stored mode
 
@@ -58,7 +58,7 @@
 
 ## Dependencies
 
-- T002-T005 and T006-T008 are independent of each other (disjoint files except none shared); T009-T011 wait for MG-2335.
+- T002-T005 and T006-T008 touch disjoint files and are independent of each other; T009-T011 wait for MG-2335.
 - Runs T012-T015 need T002-T008; T016 needs T009-T011.
 
 ## Parallel example

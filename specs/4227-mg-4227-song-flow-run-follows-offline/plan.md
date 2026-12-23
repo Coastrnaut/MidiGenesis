@@ -8,7 +8,8 @@
 - Layer 1a (US1): `ComposerSessionService::chooseProvider` notes the network key on the handed-in branch too (today only the
   window's supplier branch does), so `networkSettingsChanged()` ends such a run with MG-4105's cancel. A second source,
   `setOfflineSource`, wired in MainWindow from the Models panel's stored mode, lets the status say "Offline stopped the run; the
-  results that arrived are kept." Planted fault `MG_PLANT_4227_OVERRIDE_OPEN` leaves the handed-in branch out.
+  results that arrived are kept." Planted fault `MG_PLANT_4227_OVERRIDE_OPEN` leaves the handed-in branch out;
+  `MG_PLANT_4227_BEFORE_FIX` undoes layer 1 for the red run. Both live only in the slot's uncommitted planted patch.
 - Layer 1b (US3): `FactoryCliRouteFacts` gains an optional offline check; `CliSender::send` refuses `net.offline` (policy refused)
   before building the chain, so no program starts. The two studio resolvers (studio_shell.cpp Run page, factory_ask_view.cpp Ask
   view) pass the studio route's `offlineCheck()`; the command line (factory_host) passes none and is unchanged.
