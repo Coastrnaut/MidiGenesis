@@ -40,3 +40,11 @@ T002 -> T003 -> T004..T007 (tests read the new rule) -> T008 -> T009 (needs the 
 ## Implementation strategy
 
 US1 is the reported fault and the MVP; US2 makes the rule general and carries the planted present choice.
+
+## Notes from implement (2026-12-23)
+
+- State: T001-T008 are written and committed but not compiled or run (no build in this run). Their boxes stay open until
+  the combined drop has built them and the tests of quickstart.md have passed.
+- The CLI driver has its own test-honesty reason (tests/r6/end_user_paths/honesty-reasons.json, id
+  mg-4194-4195-export-drivers).
+- The guide sentence went into docs/guides/professional.md (SMF export version 3), which docs.jargon_check reads.
