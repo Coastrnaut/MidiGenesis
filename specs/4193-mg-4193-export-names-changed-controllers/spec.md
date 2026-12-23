@@ -21,7 +21,19 @@ project files do not run that check first.
 - Q: What does a line look like? → A: `midi_value_limited: track 2 'GTR': controller 7 200 at tick 0 (1.1.0) written as 127`; for a note, `note <id> key <k> velocity 200 at tick T (b.b.t) written as 127`; under the file's `export_report:` header, with `export_drop: value_limited=N` (FR-002, FR-003).
 - Q: Does a valid song's export report change? → A: No: no line, no count and the same item count (FR-004).
 - Q: How many lines for a file with many limited values? → A: 100, then `midi_value_limited: N more values limited` (FR-005).
-- Q: Are note keys out of range in scope? → A: No; a project file refuses them on load, and they stay an open point for the lead.
+- Q: Are note keys out of range in scope? → A: Yes, as the writer's last guard (changed with T016; the first answer was no): a
+  project file refuses them on load, so only a song built in memory can bring one (FR-001, Edge Cases).
+
+### Session 2026-12-23
+
+An independent reader found two commands that limited values without a line. Decided unattended with the recommended
+defaults (reversible).
+
+- Q: Do `midigenesis pipeline --out` and `midigenesis preview --out` name the values they limit? → A: Yes, with the same
+  export report on the error output as the other exports (FR-007).
+- Q: How is that shown for `preview`, whose notes come from one engine and stay in range? → A: By the report's other kind: a
+  key a MIDI file cannot name (D dorian) gives its line. The report is one text for all kinds, so a limited value would stand
+  in it too (FR-007, SC-004).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -107,6 +119,9 @@ the gated programs of fb5dd0b012 wrote for the same project.
 - **FR-004**: The bytes of a file whose values are all in range MUST stay as they are.
 - **FR-005**: At most 100 lines per file; when there are more, one more line gives the count of the rest.
 - **FR-006**: The test MUST reject the planted writer that cuts values to seven bits.
+- **FR-007**: `midigenesis pipeline --out` and `midigenesis preview --out` MUST print the same export report on the error
+  output as `midigenesis export`: every limited value, rewritten overlap and approximated key; nothing when the file
+  changed nothing. Standard output, the exit code and the bytes of the file stay as they are.
 
 ### Key Entities
 
@@ -121,12 +136,15 @@ the gated programs of fb5dd0b012 wrote for the same project.
   in the file; the planted seven-bit cut is rejected.
 - **SC-002**: The valid twin exports to the same SHA-256 as on the base programs, with no limit line.
 - **SC-003**: All existing export tests pass unchanged.
+- **SC-004**: `pipeline --project` on the planted project gives the four lines of SC-001 and the count 4, on its valid twin
+  none; `preview` in D dorian gives one approximated-key line. With the two print lines taken out (planted) the test fails.
 
 ## Assumptions
 
 - Limiting (not refusing) is chosen: an export of a song from another program should still give a file, and the song
   check already refuses such values where songs are stored.
-- Note keys out of range are not in this item (a project file refuses them on load); they stay an open point.
+- Note keys out of range are limited and named by the writer (FR-001), although a project file refuses them on load and no
+  command read so far brings one (Edge Cases).
 - Note velocity and key are checked when a project file is read, so a velocity out of range reaches the writer only from a
   song in memory (generators, the program interface); the tests cover it in memory.
 - The lines sit in the same export report as agent-spec-2's muted-part note (MG-4195) and beside its lyric events (MG-4123);

@@ -33,7 +33,7 @@
 ## Edge Case Coverage
 
 - [ ] CHK013 Is the cap on lines (100 per file and one count line) stated with the wording of the count line? [Edge Case, Spec §FR-005, Clarifications]
-- [ ] CHK014 Are values reaching the writer only from songs in memory (velocity, keys) addressed, and are note keys explicitly left out with a reason? [Coverage, Spec §Assumptions]
+- [ ] CHK014 Are values reaching the writer only from songs in memory (velocity, keys) addressed, and is it said how note keys are treated and why? [Coverage, Spec §Assumptions]
 - [ ] CHK015 Is the exit code of an export with limited values stated? [Edge Case, Spec §Edge Cases]
 
 ## Dependencies & Assumptions

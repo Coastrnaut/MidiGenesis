@@ -11,4 +11,7 @@ Under the file's header `export_report: <file> items=<N>` (N counts rewrites, ke
 - after 100 lines: `midi_value_limited: 42 more values limited`
 - `export_drop: value_limited=<count>`
 
+`midigenesis pipeline --out` and `midigenesis preview --out` print the same block (FR-007), after their own lines on standard
+output; the block itself goes to the error output.
+
 A valid song prints none of these, and its header and counts are as today.
