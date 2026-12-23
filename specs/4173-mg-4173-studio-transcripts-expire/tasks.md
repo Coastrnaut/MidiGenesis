@@ -1,0 +1,58 @@
+# Tasks: Studio transcripts are deleted when their time is over (MG-4173)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/transcript-expiry.md
+**Tests**: requested by the ledger acceptance (planted fault: no caller); written alongside the code.
+**Runs**: no build or test run now (lead, 2026-12-22: machine at 100%; one combined build later). T013 is owed to that
+build. Test regex: `^(test_privacy_payload|test_provider_studio)$`.
+
+## Phase 1: Setup
+
+- [ ] T001 Confirm both test files are picked up by the existing globs in tests/qt/CMakeLists.txt (qt/test_*.cpp, gui/test_*.cpp); no CMake change
+
+## Phase 2: Foundational (store; blocks all stories)
+
+- [ ] T002 Add `TranscriptExpiry` (entriesRemoved, filesDeleted, filesShortened, failed, undated, foreign; changedNothing(), text()) and declare `planExpiry(now) const`, `expire(now)` in include/midigenesis/qt/transcripts.h; keep `purgeExpired(now)` returning `expire(now).entriesRemoved`
+- [ ] T003 In src/qt/transcripts.cpp classify each listed file: list only `QDir::Files | QDir::NoSymLinks` `*.json` directly in the folder; studio transcript = JSON object with `"version": 1`, `"session"` equal to the file stem (a safe id `[A-Za-z0-9_-]{1,64}`) and an `"entries"` array; otherwise "not a studio transcript"; a file that cannot be opened is "could not be read"
+- [ ] T004 Implement one expiry routine in src/qt/transcripts.cpp used by `planExpiry` (no writes) and `expire`: entry expires when `at < now - days` (retention 0: every entry); undated entries stay while days > 0 and their file goes to `undated`; empty result file deleted (failure -> `failed`, entries not counted); shortened file rewritten with QSaveFile (failure -> `failed`, entries not counted); foreign -> `foreign`, untouched
+- [ ] T005 In src/qt/transcripts.cpp make `deleteSession` and `deleteAll` delete only studio transcript files, and make `append` refuse (`transcript.io`, "a file with this name is not a studio transcript; it was left in place") when `<id>.json` exists and is not a studio transcript (FR-010)
+- [ ] T006 `TranscriptExpiry::text()` in src/qt/transcripts.cpp: counts sentence plus named lists ("could not be read, deleted or shortened", "kept, date not readable", "not studio transcripts, left in place"); file names and counts only (FR-005)
+
+## Phase 3: User Story 1 - old transcripts go without the person asking (P1) MVP
+
+**Independent test**: plant 8-day and 1-day entries at retention 7; create the studio; the old entry is gone, the note says so.
+
+- [ ] T007 [US1] In src/gui/provider_studio.h/.cpp add `expireTranscripts()`, `setTranscriptClock()`, `transcriptNoteText()`, members `expiryNote_`, `clock_`, a 60-minute QTimer `studioTranscriptExpiryTimer`; call expiry at the end of the constructor, in `setTranscriptDirectory`, and after every `recordTranscript` (success or failure); the note shows the latest non-empty result after the retention sentence
+- [ ] T008 [P] [US1] Store tests in tests/qt/test_privacy_payload.cpp: expiry removes 8-day entry, keeps 1-day and cut-off entries, keeps future entries, deletes a file left empty, returns exact counts; `planExpiry` deletes nothing and gives the same counts
+- [ ] T009 [P] [US1] Studio test in tests/gui/test_provider_studio.cpp: retention 7 in settings.ini and planted files in `<tmp>/transcripts`; after MainWindow creation the expired file is gone, the recent one stays, `transcriptNoteText()` names the removal; one more write removes an entry that the planted clock moved past its time
+
+## Phase 4: User Story 2 - a shorter time or off says first what it deletes (P1)
+
+**Independent test**: files 2, 10 and 40 days old at retention 30; set 3: question names 2 files; decline keeps all; agree deletes 2; set 0 deletes the last.
+
+- [ ] T010 [US2] In src/gui/provider_studio.cpp `setTranscriptRetention(days)`: when `days` is lower and `planExpiry` with `days` is not empty, ask through `confirmDelete_` (default QMessageBox Yes/No, No default; seam `setTranscriptDeleteConfirmation`) with files deleted whole, files shortened and entries; decline -> refresh (box shows old value), return false; agree -> apply, persist, expire, refresh; no question otherwise; set `retention_->setKeyboardTracking(false)`
+- [ ] T011 [P] [US2] Studio test in tests/gui/test_provider_studio.cpp: question text holds "2" files; decline keeps retention 30 and three files; agree deletes exactly two; 0 deletes the last; a lower value that deletes nothing and a higher value ask nothing
+
+## Phase 5: User Story 3 - nothing passed over, nothing else touched (P1)
+
+**Independent test**: planted undeletable, undated, foreign `.json`, `.mid`, sub-folder and outside file.
+
+- [ ] T012 [P] [US3] Store tests in tests/qt/test_privacy_payload.cpp: undated entry stays and is named (days > 0) and goes at 0; `notes.json` (other shape), unparsable `x.json` and `bad name.json` stay byte-identical and are named; `.mid`, a sub-folder `y.json/` and a file outside the folder stay byte-identical; `deleteAll` leaves the foreign files; `append` refuses over a foreign `<id>.json`; an undeletable expired file is named in `failed` and not counted (Windows: read-only attribute; POSIX: read-only folder, skipped when running as root)
+
+## Phase 6: Polish
+
+- [ ] T013 Owed to the combined build: build `test_privacy_payload test_provider_studio` and run `ctest -R "^(test_privacy_payload|test_provider_studio)$"` (quickstart.md); report results to the lead
+- [ ] T014 Update the comment in include/midigenesis/qt/transcripts.h (MG-179 header) to say who calls the expiry and what it never touches
+
+## Dependencies
+
+T002 -> T003 -> T004 -> T005, T006 -> US1 (T007) -> US2 (T010). Tests T008, T012 depend on T002-T006; T009 on T007;
+T011 on T010. US3 has no GUI task: its rules live in the store.
+
+## Parallel examples
+
+T008 and T012 (same file, different test functions) can be written together after Phase 2; T009 and T011 after their
+code tasks.
+
+## Implementation strategy
+
+MVP: Phase 2 plus US1 (the planted fault). Then US2 (confirmation), then the US3 tests. One commit per phase.
