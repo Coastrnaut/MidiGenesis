@@ -871,7 +871,7 @@ R cmdBudgetSet(Invocation& inv) {
 }
 
 // ---------------- catalog records ----------------
-const char* kManifestProps = R"("format": {"type": "string"}, "version": {"type": "integer"},
+const char* kManifestProps = R"js("format": {"type": "string"}, "version": {"type": "integer"},
     "provider_class": {"type": "string", "enum": ["offline", "mock", "replay"]}, "provider": {"type": "string"},
     "is_mock": {"type": "boolean"}, "live": {"type": "boolean", "enum": [false]}, "cost_usd": {"type": "number"},
     "provider_calls": {"type": "integer", "minimum": 0, "maximum": 1}, "resent": {"type": "boolean", "enum": [false]},
@@ -885,7 +885,7 @@ const char* kManifestProps = R"("format": {"type": "string"}, "version": {"type"
     "cut": {"type": "boolean", "description": "MG-4205: the reply stopped at the output limit; a cut reply is refused (studio.provider.reply_cut)"},
     "fence_removed": {"type": "boolean", "description": "MG-4205: one code fence around the JSON object was taken off"},
     "received_bytes": {"type": "integer", "minimum": 0, "description": "MG-4205: size of a refused reply's text (the text itself is never in the run file)"},
-    "received_sha256": {"type": "string", "description": "MG-4205: SHA-256 of a refused reply's text"})";
+    "received_sha256": {"type": "string", "description": "MG-4205: SHA-256 of a refused reply's text"})js";
 
 CatalogInfo info(const char* params, const std::string& output, const char* side, std::vector<CatalogExample> examples,
                  std::vector<std::string> outcomes = {}) {
