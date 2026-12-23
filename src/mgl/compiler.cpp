@@ -489,6 +489,13 @@ std::optional<Diagnostic> chordToneFitAlarm(const std::string& genre, double cho
 const char* cellSeedKeysName(CellSeedKeys k) { return k == CellSeedKeys::Position ? "position" : "name"; }
 
 // MG-166: every compile result carries bounded, sanitized diagnostics.
+std::vector<gen::EngineSwap> engineSwaps(const CompileResult& compiled) {  // MG-4274
+    std::vector<gen::EngineSwap> out;
+    for (const FamilyFallback& f : compiled.familyCounts.fallbacks)
+        out.push_back({f.track, f.section, f.fromBar, f.toBar, f.requested, f.used, f.code, f.reason});
+    return out;
+}
+
 CompileResult compile(const Document& doc, const CompileOptions& options) {
     CompileResult r = compileImpl(doc, options);
     locateAtTokens(doc, r.diagnostics);  // MG-881
@@ -808,7 +815,8 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                 ++out.familyCounts.fallback;
                 out.familyCounts.fallbacks.push_back({at.name, sec.name, cellEngine, run.fallback->used, run.fallback->code,
                                                       familyPick.has_value() || options.engineFamily == gen::EngineFamily::Declared,
-                                                      run.fallback->stage});  // MG-2605
+                                                      run.fallback->stage,  // MG-2605
+                                                      run.fallback->message, sec.startBar, sec.startBar + sec.bars - 1});  // MG-4274
             } else if (familyPick || options.engineFamily == gen::EngineFamily::Declared) {
                 ++out.familyCounts.ownEngine;
             }

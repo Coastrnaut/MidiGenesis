@@ -694,6 +694,14 @@ R cmdSongCreate(Invocation& inv) {
             inv.warnings.push_back("tempo phrase '" + p.text + "' not used (outside " + std::to_string(static_cast<int>(composer::kMinBriefTempo)) + ".." +
                                    std::to_string(static_cast<int>(composer::kMaxBriefTempo)) + " BPM); the plan uses " +
                                    std::to_string(view->draft->brief.tempoBpm) + " BPM");
+    // MG-4264: the words that the built-in planner could not use; what a model made of the text is not known here.
+    if (source == orch::kPlanSourceOffline && in.source == "brief")
+        if (const auto words = composer::unusedBriefWords(in.brief); !words.empty()) {
+            Json list = Json::array();
+            for (const auto& w : words) list.push(Json(w));
+            out["unused_words"] = list;
+            inv.warnings.push_back(composer::unusedWordsText(words));
+        }
     if (untilIdx == 1) return finish("plan", "reached");
 
     // ---- 3. review: the person's brief values on the plan; the generation plan must validate ----
@@ -985,6 +993,7 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
         "requested": {"type": "string"}, "used": {"type": "string"}, "fallback_announced": {"type": "boolean"}, "default": {"type": "string"},
         "available": {"type": "array", "items": {"type": "string"}}}},
     "abandoned": {"type": "array", "items": {"type": "string"}},
+    "unused_words": {"type": "array", "items": {"type": "string"}, "description": "from plan on, when the built-in planner made the plan: the words of the brief that had no effect on the song"},
     "flags": {"type": "array", "items": {"type": "object"}, "description": "from generate on, when the finished song has no notes, a silent section or the like; counts_apart true: not a success; no flag is no proof of a good song"},
     "shared_channels": {"type": "string", "description": "once the song is made, when tracks with different instruments share a MIDI channel: a sentence that names the first two"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"},

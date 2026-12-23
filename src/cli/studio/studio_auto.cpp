@@ -418,6 +418,7 @@ R cmdAutoRun(Invocation& inv) {
     o.stop = &rulePolicy;
     o.selector = &archive;
     std::vector<Json> candidates;  // best-of-n records
+    std::optional<std::uint64_t> bestSeed;  // best-of-n only: a version was made
     if (arm == "greedy") o.selector = &greedy;
     else if (arm == "resample") o.arm = orch::LoopArm::Resample;
     else if (arm == "single") o.stop = &single;
@@ -426,7 +427,6 @@ R cmdAutoRun(Invocation& inv) {
         // through a single-arm run at its seed.
         const std::string text = script ? planTextOfScript(*script) : planText;
         auto parsed = mgl::parseText(text);
-        std::optional<std::uint64_t> bestSeed;
         std::optional<orch::LoopEvaluation> bestEval;
         if (parsed.ok()) {
             analysis::AdherenceTargets targets;
@@ -448,6 +448,7 @@ R cmdAutoRun(Invocation& inv) {
                 rec["satisfied"] = e.value().satisfiedHard;
                 rec["hard_total"] = e.value().hardTotal;
                 rec["revision"] = e.value().revision;
+                gen::addEngineSwaps(rec, mgl::engineSwaps(c));
                 candidates.push_back(rec);
                 if (!bestEval || orch::betterLexicographic(e.value(), *bestEval)) {
                     bestEval = e.value();
@@ -472,6 +473,12 @@ R cmdAutoRun(Invocation& inv) {
 
     // ---- closing record: best-of-n candidates, then run_end ----
     const auto counts = runFaultCounts(lr);
+    // MG-4262: the swaps of the final song, in every arm. Best-of-n gives their number too, also 0 (MG-4274);
+    // the other arms do not, because the registered experiment E29 records their answers.
+    const auto addSwaps = [&](Json& j) {
+        if (bestSeed) gen::addEngineSwaps(j, lr.engineSwaps);
+        else gen::addEngineSwapList(j, lr.engineSwaps);
+    };
     if (lr.logRun > 0) {
         int seq = static_cast<int>(lr.steps.size());
         for (const auto& c : candidates) {
@@ -497,6 +504,7 @@ R cmdAutoRun(Invocation& inv) {
         Json summary = runResult(n, arm, lr, outcome, branch);
         summary["faults"] = orch::faultCountsJson(counts);
         summary["curve"] = curveJson(lr);
+        addSwaps(summary);
         end.evaluation = summary;
         if (auto a = S.log->append(session, lr.logRun, end, lr.providerLabel,
                                    Json(JsonObject{{"evaluations", Json(lr.evaluations)}, {"provider_requests", Json(lr.providerRequests)}, {"cost_micros", Json(0)}}));
@@ -531,6 +539,8 @@ R cmdAutoRun(Invocation& inv) {
         for (auto& c : candidates) cj.push(c);
         out["candidates"] = cj;
     }
+    addSwaps(out);
+    for (auto& w : lr.songWarnings()) inv.warnings.push_back(std::move(w));
     return out;
 }
 
@@ -917,6 +927,7 @@ R cmdAutoAlbum(Invocation& inv) {
     if (!keyRecheck.ok()) return R(keyRecheck.error());
     o.keyRecheck = keyRecheck.value();
     if (auto v = composer::validateAlbumRunOptions(o); !v.ok()) return R(v.error());
+    if (auto v = composer::checkTrackPlans(o); !v.ok()) return R(v.error());  // MG-4262
 
     auto sv = services(inv);
     if (!sv.ok()) return R(sv.error());
@@ -928,6 +939,7 @@ R cmdAutoAlbum(Invocation& inv) {
     auto run = album.run(o);
     if (!run.ok()) return R(run.error());
     for (const auto& h : run.value().keyHints) keyHint(inv, h);  // MG-4237: standard error only, never recorded or answered
+    for (auto& note : run.value().notes()) inv.warnings.push_back(std::move(note));  // MG-4262
     Json j = run.value().toJson();
     j["provider"] = provider;
     const std::string mainAfter = inv.service.snapshot("main").ok() ? inv.service.snapshot("main").value().token.str() : std::string();
@@ -951,6 +963,8 @@ const char* kAlbumOutput = R"js({"type": "object", "required": ["schema", "outco
     "held", "repairs", "branch", "final_revision", "run", "log_run", "evaluations", "provider_requests", "cost_micros"], "properties": {
     "schema": {"type": "string", "enum": ["mg.auto.album_run/1"]}, "outcome": {"type": "string"}, "passes": {"type": "integer", "minimum": 0},
     "track_runs": {"type": "array", "items": {"type": "integer"}}, "track_branches": {"type": "array", "items": {"type": "string"}},
+    "missing_tracks": {"type": "array", "items": {"type": "object"}, "description": "when a track got no song: track, title and code (why); track_branches has an empty text there, and the saved album has the track without a song"},
+    "track_warnings": {"type": "array", "items": {"type": "object"}, "description": "when the compiler warned about a song: track, warnings, and engine_swaps when another engine wrote a part or it is silent"},
     "budget_split": {"type": "array", "items": {"type": "object"}}, "checks": {"type": "array", "items": {"type": "object"}},
     "held": {"type": "array", "items": {"type": "string"}}, "repairs": {"type": "array", "items": {"type": "object"}}, "branch": {"type": "string"}, "final_revision": {"type": "string"},
     "run": {"type": "integer", "minimum": 1, "description": "MG-1137: album run number, the N of auto-album/run-N (`auto log --album-run N`)"},
@@ -985,6 +999,7 @@ const char* kRunOutput = R"js({"type": "object", "description": "final_revision 
     "log_run": {"type": "integer", "minimum": 0}, "main_unchanged": {"type": "boolean"},
     "counts": {"type": "object", "description": "MG-1958: brief (SHA-256 of the brief, plan or mock-script file), refused, limit_stop, repeat_fail_stop, repeat_fail (null when off)"},
     "candidates": {"type": "array", "items": {"type": "object"}}, "stopped_by_person": {"type": "boolean"},
+    "engine_swaps": {"type": "array", "items": {"type": "object"}, "description": "when another engine wrote a part of the final song, or a part is silent: track, section, asked, played, silent, code, reason, message"},
     "novelty_guard": {"type": "string", "enum": ["off", "on"]}, "selection_decided_by_novelty": {"type": "boolean"},
     "archive": {"type": "array", "description": "MG-1256 rows: revision, satisfied, hard_total, chebyshev, novelty (development.novelty_ratio, null when unknown), novelty_decided", "items": {"type": "object"}}}})js";
 
@@ -1049,7 +1064,7 @@ void addAutoCommands(Registry& r) {
                 "any provider but offline and mock is refused before anything is written"}}));
     r.add(row("auto album", "autonomous album run on draft branches auto-album/run-N (offline or mock only; verdict in result.outcome)", true,
               {0, 1, 2, 3, 4, 5, 7, 9}, cmdAutoAlbum, kAlbumParams, kAlbumOutput,
-              {"satisfied", "patience", "max_album_passes", "budget_requests", "budget_seconds", "budget_cost", "budget_evaluations", "cancelled",
+              {"satisfied", "tracks_missing", "patience", "max_album_passes", "budget_requests", "budget_seconds", "budget_cost", "budget_evaluations", "cancelled",
                "no_tracks"},
               "write",
               {{{"studio", "auto", "album", "--project", "{project}", "--album-brief", "{song}", "--provider", "offline", "--seed", "1", "--json"},
@@ -1090,6 +1105,8 @@ void addAutoCommands(Registry& r) {
               R"js({"type": "object", "required": ["run", "curve", "decisions", "faults", "outcome"], "properties": {"run": {"type": "integer"},
                   "curve": {"type": "array", "items": {"type": "object"}}, "decisions": {"type": "array", "items": {"type": "object"}},
                   "faults": {"type": "object"}, "outcome": {"type": "string"},
+                  "missing_tracks": {"type": "array", "items": {"type": "object"}, "description": "when a track got no song: track, title and code (why), as the run said it"},
+                  "track_warnings": {"type": "array", "items": {"type": "object"}, "description": "when the compiler warned about a song: track, warnings, and engine_swaps when another engine wrote a part or it is silent, as the run said it"},
                   "album_id": {"type": "string", "description": "MG-3038: the id of the workspace's album, when it has one"}}})js",
               {}, "read", {{{"studio", "auto", "album-status", "--project", "{project}", "--album-run", "1", "--json"}, 5, "an unknown album run number is refused"}}));
     r.add(row("auto revise", "MG-2720: the MG-682 bounded revision loop (located repair or resample, matched rounds) against one located constraint on a new draft branch auto/revise-N (offline only; never promotes)", true,

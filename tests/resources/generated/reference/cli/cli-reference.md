@@ -468,7 +468,7 @@ add a track from an MGL plan (--mgl FILE) or a song file (--song FILE) as its ow
 
 - Side effect: write
 - Needs: song folder, base revision optional
-- Answer fields: `album`, `branch`, `branch_id`, `outcome`, `song_revision`
+- Answer fields: `album`, `branch`, `branch_id`, `engine_swaps`, `outcome`, `song_revision`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio album order
@@ -1089,7 +1089,7 @@ the studio's AI song flow headless (brief, plan, review, generate, approve) on t
 
 - Side effect: write
 - Needs: consent, budget, base revision none
-- Answer fields: `abandoned`, `attempts`, `brief_file`, `brief_sha256`, `calls`, `draft`, `fallback`, `flags`, `generation_plan_sha256`, `genre`, `lane`, `layers`, `outcome`, `output`, `pad_bass_repairs`, `plan`, `plan_output`, `plan_prompt`, `prerequisites`, `provider`, `received`, `refused_plan`, `replies`, `resumed`, `review`, `revision`, `seed`, `shared_channels`, `specialists`, `step`
+- Answer fields: `abandoned`, `attempts`, `brief_file`, `brief_sha256`, `calls`, `draft`, `fallback`, `flags`, `generation_plan_sha256`, `genre`, `lane`, `layers`, `outcome`, `output`, `pad_bass_repairs`, `plan`, `plan_output`, `plan_prompt`, `prerequisites`, `provider`, `received`, `refused_plan`, `replies`, `resumed`, `review`, `revision`, `seed`, `shared_channels`, `specialists`, `step`, `unused_words`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 8 consent_required, 9 budget, 10 provider_failure
 
 ### studio song status
@@ -1341,7 +1341,7 @@ autonomous loop run on a new draft branch auto/run-N (offline or mock only; verd
 
 - Side effect: write
 - Needs: song folder, base revision optional
-- Answer fields: `archive`, `arm`, `branch`, `candidates`, `cost_micros`, `counts`, `evaluations`, `iterations`, `log_run`, `main_unchanged`, `novelty_guard`, `outcome`, `provider`, `provider_requests`, `run`, `selection_decided_by_novelty`, `stopped_by_person`
+- Answer fields: `archive`, `arm`, `branch`, `candidates`, `cost_micros`, `counts`, `engine_swaps`, `evaluations`, `iterations`, `log_run`, `main_unchanged`, `novelty_guard`, `outcome`, `provider`, `provider_requests`, `run`, `selection_decided_by_novelty`, `stopped_by_person`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 9 budget
 
 ### studio auto album
@@ -1350,7 +1350,7 @@ autonomous album run on draft branches auto-album/run-N (offline or mock only; v
 
 - Side effect: write
 - Needs: song folder, base revision optional
-- Answer fields: `album`, `branch`, `budget_split`, `checks`, `cost_micros`, `evaluations`, `final_revision`, `guard`, `held`, `log_run`, `main_unchanged`, `outcome`, `passes`, `provider`, `provider_requests`, `repairs`, `run`, `schema`, `track_branches`, `track_runs`
+- Answer fields: `album`, `branch`, `budget_split`, `checks`, `cost_micros`, `evaluations`, `final_revision`, `guard`, `held`, `log_run`, `main_unchanged`, `missing_tracks`, `outcome`, `passes`, `provider`, `provider_requests`, `repairs`, `run`, `schema`, `track_branches`, `track_runs`, `track_warnings`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 9 budget
 
 ### studio auto status
@@ -1359,7 +1359,7 @@ outcome, counters, branch and state check of autonomous run N
 
 - Side effect: read
 - Needs: song folder, base revision optional
-- Answer fields: `archive`, `arm`, `branch`, `candidates`, `cost_micros`, `counts`, `evaluations`, `iterations`, `log_run`, `main_unchanged`, `novelty_guard`, `outcome`, `provider`, `provider_requests`, `run`, `selection_decided_by_novelty`, `stopped_by_person`
+- Answer fields: `archive`, `arm`, `branch`, `candidates`, `cost_micros`, `counts`, `engine_swaps`, `evaluations`, `iterations`, `log_run`, `main_unchanged`, `novelty_guard`, `outcome`, `provider`, `provider_requests`, `run`, `selection_decided_by_novelty`, `stopped_by_person`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio auto log
@@ -1395,7 +1395,7 @@ MG-1596: anytime curve, decision log and fault counts of autonomous album run N 
 
 - Side effect: read
 - Needs: song folder, base revision optional
-- Answer fields: `album_id`, `curve`, `decisions`, `faults`, `outcome`, `run`
+- Answer fields: `album_id`, `curve`, `decisions`, `faults`, `missing_tracks`, `outcome`, `run`, `track_warnings`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio auto revise

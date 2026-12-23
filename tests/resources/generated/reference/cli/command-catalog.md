@@ -6726,6 +6726,13 @@ Output schema (`result`):
     "branch_id": {
       "type": "string"
     },
+    "engine_swaps": {
+      "description": "when another engine wrote a part of the song, or a part is silent: track, section, asked, played, silent, code, reason, message",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "outcome": {
       "enum": [
         "added"
@@ -17257,6 +17264,13 @@ Output schema (`result`):
         "approve"
       ],
       "type": "string"
+    },
+    "unused_words": {
+      "description": "from plan on, when the built-in planner made the plan: the words of the brief that had no effect on the song",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     }
   },
   "required": [
@@ -20989,6 +21003,13 @@ Output schema (`result`):
       "description": "MG-1958: brief (SHA-256 of the brief, plan or mock-script file), refused, limit_stop, repeat_fail_stop, repeat_fail (null when off)",
       "type": "object"
     },
+    "engine_swaps": {
+      "description": "when another engine wrote a part of the final song, or a part is silent: track, section, asked, played, silent, code, reason, message",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "evaluations": {
       "minimum": 0,
       "type": "integer"
@@ -21059,7 +21080,7 @@ autonomous album run on draft branches auto-album/run-N (offline or mock only; v
 - Side effect: write
 - Needs: consent no, budget no, base revision optional, persistent project yes
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 9 (budget)
-- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_album_passes`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `no_tracks`
+- Outcomes (`result.outcome`): `satisfied`, `tracks_missing`, `patience`, `max_album_passes`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `no_tracks`
 
 Examples:
 
@@ -21206,6 +21227,13 @@ Output schema (`result`):
     "main_unchanged": {
       "type": "boolean"
     },
+    "missing_tracks": {
+      "description": "when a track got no song: track, title and code (why); track_branches has an empty text there, and the saved album has the track without a song",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "outcome": {
       "type": "string"
     },
@@ -21246,6 +21274,13 @@ Output schema (`result`):
     "track_runs": {
       "items": {
         "type": "integer"
+      },
+      "type": "array"
+    },
+    "track_warnings": {
+      "description": "when the compiler warned about a song: track, warnings, and engine_swaps when another engine wrote a part or it is silent",
+      "items": {
+        "type": "object"
       },
       "type": "array"
     }
@@ -21336,6 +21371,13 @@ Output schema (`result`):
     "counts": {
       "description": "MG-1958: brief (SHA-256 of the brief, plan or mock-script file), refused, limit_stop, repeat_fail_stop, repeat_fail (null when off)",
       "type": "object"
+    },
+    "engine_swaps": {
+      "description": "when another engine wrote a part of the final song, or a part is silent: track, section, asked, played, silent, code, reason, message",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "evaluations": {
       "minimum": 0,
@@ -21673,11 +21715,25 @@ Output schema (`result`):
     "faults": {
       "type": "object"
     },
+    "missing_tracks": {
+      "description": "when a track got no song: track, title and code (why), as the run said it",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "outcome": {
       "type": "string"
     },
     "run": {
       "type": "integer"
+    },
+    "track_warnings": {
+      "description": "when the compiler warned about a song: track, warnings, and engine_swaps when another engine wrote a part or it is silent, as the run said it",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     }
   },
   "required": [

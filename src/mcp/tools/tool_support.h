@@ -15,6 +15,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/lanes.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mcp/music_tools.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
@@ -256,6 +257,20 @@ inline Json heardSchema() {
 }
 inline Json withHeard(Json answerSchema) {
     answerSchema["properties"]["heard"] = heardSchema();
+    return answerSchema;
+}
+
+// MG-4274: which engine really played, in every answer of a tool that compiles or edits. Without a swap the answer has no such field.
+inline constexpr std::size_t kMostEngineSwaps = 200;
+inline void noteEngineSwaps(Json& answer, const std::vector<gen::EngineSwap>& swaps) { gen::addEngineSwaps(answer, swaps, kMostEngineSwaps); }
+inline Json withEngineSwaps(Json answerSchema) {
+    answerSchema["properties"]["engine_swaps"] = parse(R"({"type":"array","maxItems":200,
+        "description":"parts that the asked engine could not write: another engine played, or the part is silent; tell the person","items":{"type":"object",
+        "required":["track","section","asked","silent","message"],"properties":{"track":{"type":"string"},"section":{"type":"string"},
+        "from_bar":{"type":"integer","minimum":1},"to_bar":{"type":"integer","minimum":1},"asked":{"type":"string"},
+        "played":{"type":"string","description":"absent when silent"},"silent":{"type":"boolean"},"code":{"type":"string"},
+        "reason":{"type":"string"},"message":{"type":"string"}}}})");
+    answerSchema["properties"]["engine_swap_count"] = parse(R"({"type":"integer","minimum":0,"description":"how many such parts there are; 0: every asked engine played; absent: not looked for"})");
     return answerSchema;
 }
 

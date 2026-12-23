@@ -1804,9 +1804,16 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         t.energy = env.plan ? album::planEnergyOf(*env.plan).value_or(0.5) : 0.5;
         auto added = albums.addTrack(a.get("base"), t, env, "add track " + t.id + " from " + read->fileName, person);
         if (!added.ok()) return refuse(c, added.error());
+        const std::vector<std::string> warnings = songWarnings(read.value());  // MG-4262
         if (c.json) {
             Json j = Json::object();
             j["ok"] = true;
+            if (!warnings.empty()) {
+                Json list = Json::array();
+                for (const auto& w : warnings) list.push(Json(w));
+                j["warnings"] = list;
+            }
+            gen::addEngineSwaps(j, read->engineSwaps);
             j["revision"] = albumRevisionJson(added->album);
             j["branch"] = added->branch.name;
             j["branchId"] = added->branch.id.str();
@@ -1815,6 +1822,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         } else {
             c.out << "added track " << t.id << " as branch " << added->branch.name << " (version " << added->song.revision.str() << ")\n";
             printRevision(c.out, added->album);
+            for (const auto& w : warnings) c.out << "warning: " << w << "\n";
         }
         return kExitOk;
     }
@@ -2034,15 +2042,6 @@ Json progressJson(const std::vector<orch::StageProgress>& stages) {
     return out;
 }
 
-// MG-3110: "note: no effect on this song: bagpipes, dark"; at most 12 words, then the number of the others.
-std::string unusedWordsLine(const std::vector<std::string>& words) {
-    constexpr std::size_t kShown = 12;
-    std::string line = "note: no effect on this song: ";
-    for (std::size_t i = 0; i < words.size() && i < kShown; ++i) line += (i ? ", " : "") + words[i];
-    if (words.size() > kShown) line += " and " + std::to_string(words.size() - kShown) + " more";
-    return line;
-}
-
 int cmdCompose(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
     orch::FullSongOptions o;
@@ -2182,7 +2181,7 @@ int cmdCompose(Ctx& c, const Args& a) {
             c.out << "; " << rep.roundsRun << " of " << o.critiqueRounds << " rounds ran; " << rep.critiqueDetail;
         c.out << ")\n";
         if (!tempoNote.empty()) c.out << "note: " << tempoNote << "\n";
-        if (!unusedWords.empty()) c.out << unusedWordsLine(unusedWords) << "\n";
+        if (!unusedWords.empty()) c.out << "note: " << composer::unusedWordsText(unusedWords) << "\n";
         c.out << "proposal on draft branch " << review << " (" << reviewHash.substr(0, 12) << "); main "
               << (mainUnchanged ? "unchanged" : "CHANGED") << "; no provider was contacted\n"
               << "listen: midigenesis_ws export " << dir << " --branch " << review << " --out FILE.mid; approve it in the studio to make it main\n";

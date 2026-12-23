@@ -144,6 +144,7 @@ ToolOutcome preview(const Json& args, ToolContext& ctx) {
     }
     r["summary"] = summaryJson(receipt.ok ? receipt.diff : mgl::ScoreDiff{});
     if (receipt.ok) addHeard(r, receipt.diagnostics);
+    if (receipt.ok) noteEngineSwaps(r, receipt.engineSwaps);
     return ok(std::move(r));
 }
 
@@ -171,6 +172,7 @@ ToolOutcome apply(const Json& args, ToolContext& ctx) {
     r["revision"] = Json(cand.revision);
     r["summary"] = summaryJson(cand.diff);
     addHeard(r, cand.notes);
+    noteEngineSwaps(r, cand.engineSwaps);
     r["project_changed"] = Json(false);
     r["approval"] = Json(kApproval);
     return ok(std::move(r));
@@ -239,7 +241,7 @@ void registerEditTools(ToolRegistry& r) {
             "the revision it would produce and the change summary, or the refusal (stale base revision, locked material, invalid "
             "operation). Nothing is stored and nothing changes.",
             objectSchema({{"session_id", sid}, {"project_id", pid}, {"candidate_id", cid}, {"patch", patchSchema()}}, {"session_id", "project_id", "patch"}),
-            std::move(previewOut), {"score.read"}, SideEffect::ReadOnly, preview);
+            withEngineSwaps(std::move(previewOut)), {"score.read"}, SideEffect::ReadOnly, preview);
 
     Json applyOut = parse(R"({"type":"object","required":["candidate_id","parent_candidate_id","base_revision","revision","summary","project_changed","approval"],
         "properties":{"candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"parent_candidate_id":{"type":"string","maxLength":34,
@@ -255,7 +257,7 @@ void registerEditTools(ToolRegistry& r) {
             "candidate storage is full, nothing is stored. The project and its file are never changed; applying a candidate to "
             "the project is a user action in the studio.",
             objectSchema({{"session_id", sid}, {"project_id", pid}, {"candidate_id", cid}, {"patch", patchSchema()}}, {"session_id", "project_id", "patch"}),
-            std::move(applyOut), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, apply);
+            withEngineSwaps(std::move(applyOut)), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, apply);
 
     Json undoOut = parse(R"({"type":"object","required":["undone_candidate_id","restored","project_changed"],"properties":{
         "undone_candidate_id":{"type":"string"},"restored":{"type":"object","required":["candidate_id","revision"],"properties":{
