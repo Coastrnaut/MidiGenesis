@@ -27,8 +27,9 @@ Planted faults (each must make a test fail):
 
 - [ ] T003 [US1] Declare `void finished(const LoopCandidate& kept) override;` in
   include/midigenesis/orchestration/autonomy_select.h and define it in src/orchestration/autonomy/autonomy_select.cpp:
-  when `held_` is empty (no selection ran) and the settings are valid, `last_ = buildArchive({&kept}, s_, &prints_, 0,
-  &novelty_)`; `held_` is not changed
+  when no selection ran (a flag set by `select`; `held_` can be empty after a selection whose candidates were all
+  rejected by the recurrence guard, so it is not the test) and the settings are valid, `last_ = buildArchive({&kept},
+  s_, &prints_, 0, &novelty_)`; `held_` is not changed
 - [ ] T004 [US1] Core case in tests/core_standalone/auto_novelty_guard_check.cpp: a fresh `ArchiveSelector(on)` told
   `finished(current)` reports one entry (revision of `current`, novelty a number, `noveltyDecided` false); with the
   guard off the entry has no novelty; after `select` (the existing on case) a later `finished(current)` leaves the two
@@ -37,7 +38,7 @@ Planted faults (each must make a test fail):
   --provider offline --plan ${FIXTURES}/album/01_ignition.mgl --novelty-guard on --stop {"max_iterations":2} --seed 1
   --clock 2026-01-01T00:00:00Z --json`: outcome `satisfied`, exactly one row, its revision equal to the result's
   `final_revision`, novelty NUMBER, `novelty_decided` false, `selection_decided_by_novelty` false; then with `off`: one
-  row, novelty NULL; PF-1 applied to the same output (REMOVE every archive row) must fail the same checks
+  row, novelty NULL; a second `on` run on a fresh import gives the same rows (edge case: same run, same rows); PF-1 applied to the same output (REMOVE every archive row) must fail the same checks
 - [ ] T006 [US1] Update the comment at the archive rows in src/cli/studio/studio_auto.cpp:487 (rows of the last archive,
   or of the kept song when no selection ran)
 
