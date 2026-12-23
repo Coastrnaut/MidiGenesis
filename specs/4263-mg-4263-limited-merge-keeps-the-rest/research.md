@@ -56,3 +56,38 @@
   that only adds merge.numbers detaches the plan today. Named finding for the lead; merge.decided is kept out (D5).
 - Musical change: MG-4159's settings list leaves merge.numbers out (selective_merge.cpp:860), so it is never a setting;
   merge.decided is added to that list.
+
+## Exit code of a missing track or bars (lead, 2026-12-23)
+
+`ws.merge.scope` is mapped to exit 2 (usage) since MG-654 (src/cli/studio/studio_core.cpp:237; src/cli_ws/ws_cli.cpp
+`exitCodeFor`, specs/654-mg-654-cli-and-mcp-promote-and-merge/plan.md:78 and tasks.md T003); MG-4263 adds no mapping.
+What changes is the code a missing track or bars get: before, `--track 99` took nothing and ended exit 7
+`ws.merge.nothing_taken` (dry run: exit 0 with nothing_taken true); now exit 2 `ws.merge.scope`. Places that state or
+expect a code for this case:
+
+| Place | Today | After MG-4263 |
+|---|---|---|
+| docs/cli/README.md:3548 (command table) | "a merge that takes nothing: exit 7 ws.merge.nothing_taken" | still true; no missing-track case named; unchanged |
+| docs/cli/README.md:4554 (merge guide) | no missing-track case | sentence added (exit 2, the old exit 7 named) |
+| tests/resources/generated/reference/cli/command-catalog.md:9426, cli-reference.md | the help text of src/cli/studio/studio_branch.cpp | unchanged unless the help text changes (T027 regenerates) |
+| tests/cli/studio/branch/studio_branch_core_check.cpp:658-661 | `--bars 3-3` (an existing bar): exit 7 nothing_taken or ws.merge.nothing | unchanged: bar 3 exists |
+| tests/cli/studio/branch/studio_branch_core_check.cpp:666-674 | usage errors exit 2 studio.usage.merge_options | unchanged |
+| tests/cli/studio/branch/merge_drops.cmake ac04 | `--track 2` (an existing track): exit 7 | unchanged |
+| tests/core_standalone/workspace_selective_merge_check.cpp:143 | ws.merge.scope from mergeEnvelopes (bad region) | unchanged |
+
+No test or document expects exit 7 for a track or bars that neither song has.
+
+## Tests that read merge parents after a merge (lead, 2026-12-23)
+
+| Test | Scope | Expects | After MG-4263 |
+|---|---|---|---|
+| tests/core_standalone/workspace_selective_merge_check.cpp:250 | whole song | one merge parent, operation merge | unchanged (no rest) |
+| tests/gui/test_studio_merge.cpp:95 | whole song | one merge parent, operation merge | unchanged |
+| tests/core_standalone/selective_acceptance_check.cpp:185 | partial acceptance | one parent | unchanged |
+| tests/core_standalone/workspace_storage_budget_check.cpp:269 | promotion, whole | merge_parent reason | unchanged |
+| tests/cli/studio/branch/studio_branch_stock_check.cpp:275-296 | whole merge | parents count in the facts | unchanged |
+| tests/core_standalone/mg4120_title_merge_check.cpp:246 | whole song | commit ok | unchanged |
+| tests/gui/test_studio_merge.cpp:126-131, :188-210 | bars 1-8, active track, bars 1-2 | status text, applied, left_out; no parent check | commit now has one parent when a rest stays; no assertion changes; the status may list more `outside_scope` items (notes), the checks use contains |
+| tests/cli/studio/branch/studio_branch_core_check.cpp:653-664 | --track, --bars 2-2 | applied, pitches | one parent when a rest stays; no assertion reads parents |
+
+No existing test expects two parents after a limited merge; none is changed. Checked again by the build run (RESUME).
