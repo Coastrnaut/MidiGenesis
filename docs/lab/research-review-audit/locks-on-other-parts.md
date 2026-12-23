@@ -70,6 +70,7 @@ Not tried: the window, the MCP tools, chart files (they hold no locks), `pipelin
 - The 28 songs of RP-397 (24 plans of `tests/fixtures/r6/main`, 4 of the album fixture), copied by the earlier run. They are taken in an
   order drawn with seed 102. No new song is started after 09:28 EST and no program after 09:35 (times moved
   by the research lead before the first run; the first version of this plan said 09:45 to 10:20). The number of songs is reported.
+  (09:14 EST, with 8 songs done: the lead lifted the stop at 09:35. The remaining songs of the same order follow; no new song after 10:15.)
 - Build: `MidiGenesis-tmp/check-751711186f/bin` (main `c5a5429958` merged with work that is not yet gated). Findings are read again in
   the code of `c5a5429958`.
 - Script: `MidiGenesis-tmp/research-r/runs-102/locks.py`, sha256 `24d197fc4f9882c1…` before the first run. Its own functions were tried on
