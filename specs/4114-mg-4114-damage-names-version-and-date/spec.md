@@ -12,6 +12,18 @@ When a stored object of a song no longer matches its hash, every report names on
 does not match its hash` (sqlite_store.cpp:222); the studio's "Could not open project: ..." and the MCP tools' errors pass
 the same text on. A person cannot tell which version of their song is hurt, when it was saved, or what part of it.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: What is a version's number? → A: Its place in the song's history, counted from 1 in commit order over all branches (the order `history` lists), so the same version always has the same number.
+- Q: Which version is "the newest" when several use the object? → A: The one with the highest number (latest commit), whatever its branch.
+- Q: Which date and which name are shown? → A: The commit date in UTC, written `YYYY-MM-DD HH:MM:SS UTC`; every name the person gave that version, in the order given, quoted; no name part when there is none.
+- Q: When does a version "use" an object? → A: When the object is the version record itself or one of the parts it names (music, plan, intent constraints, locks); the part shown is the one that matches.
+- Q: Which MCP replies carry the words? → A: Every workspace tool reply whose error code starts with `ws.blob.` or comes from reading a damaged version; the reply's code and existing text stay, the words are appended to its message.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The message says which version is hurt (Priority: P1)
@@ -55,8 +67,9 @@ named it, and what part is damaged (the music, the plan, the intent constraints,
 - **FR-001**: Every report of a damaged stored object (code `ws.blob.*`, or a version's decode failure caused by one) on
   the command line (`validate`, `health`, and any command refusal carrying such an error), in the studio (opening a song
   or a version) and in MCP (workspace tool errors) MUST add, next to the hash, the newest version that uses the object:
-  its number, id, saved date (UTC), its name when it has one, and the damaged part.
-- **FR-002**: When more than one version uses the object, the message MUST name the newest and the number of versions; when
+  its number (place in history, from 1), id, commit date (`YYYY-MM-DD HH:MM:SS UTC`), every name it was given, and the
+  damaged part (the version record, or the music, plan, intent constraints or locks it names).
+- **FR-002**: When more than one version uses the object, the message MUST name the newest (highest number) and the number of versions; when
   none uses it, it MUST say so.
 - **FR-003**: Codes, exit values, JSON keys already present and the existing text before the added words MUST stay as they
   are (the words are appended).
