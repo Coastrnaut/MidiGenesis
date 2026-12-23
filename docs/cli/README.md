@@ -4294,6 +4294,10 @@ the options above win over it. What to expect:
 - The `genre` field of a brief file takes any style that `midigenesis presets` lists (letter case does not matter), and so
   do `generate --preset` with a brief option and the studio's brief. Any other style is refused with the list of styles
   ("'polka-trance' is not a known genre profile; known: ...").
+- The offline plan of a new brief takes the length from its text when the brief has no length field: "90 seconds" and
+  "3 minutes" become the plan's target, "32 bars" scales the sections to 32 bars, and the plan's translation names it in a
+  `length` row. "8 bars of intro" or "a 4 bar fill" is the length of a part, not of the song. A stored brief without a
+  `reading` field keeps its plan, and its note says `its plan keeps the default length, not "..."`.
 - With `--preset` the preset replaces the genre only: tempo, key, metre, length and the instruments named in the text still
   count. What the text does not say is left to the preset, its form included.
 - `--tempo` together with a stated length changes the number of bars, so that the song keeps the length.

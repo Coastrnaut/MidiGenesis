@@ -991,6 +991,22 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
         set_tests_properties(${_name} PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "${_pass}"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
+    # MG-4136: the offline plan follows a length given in the text (studio song create --until plan); the planted run (today's
+    # fixed 20 bars) must fail.
+    foreach(_plant OFF ON)
+        set(_name "cli.plan_length")
+        set(_pass "plan_length: OK")
+        if(_plant)
+            set(_name "cli.plan_length_planted")
+            set(_pass "plan_length: [0-9]+ failure")
+        endif()
+        add_test(NAME ${_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/plan_length_${_plant}" -DPLANT=${_plant}
+                    -P "${PROJECT_SOURCE_DIR}/tests/cli/plan_length.cmake")
+        set_tests_properties(${_name} PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "${_pass}"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
 endif()
 # MG-2974 (additions to MG-332): the offline chain create..command with --json on the real midigenesis_ws, main
 # unchanged until the explicit merge apply, two planted misuses (exit 2, exit 7); judged by exit code.
