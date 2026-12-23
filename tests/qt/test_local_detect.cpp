@@ -84,6 +84,7 @@ private slots:
     void severalCompatibleModelsNeedAChoice();
     void embeddingsNeverOffered();
     void everyRequestIsLoopback();
+    void redirectIsNeverFollowed();
     void noServerIsTyped();
     void silentServerTimesOut();
     void tokenRequiredIsRedacted();
@@ -250,6 +251,27 @@ void TestLocalDetect::everyRequestIsLoopback() {
     for (const auto& u : r.probed) QVERIFY2(u.startsWith("http://127.0.0.1:"), qPrintable(u));
     for (const auto& raw : a.requests + b.requests)
         QVERIFY2(mgtest::hostHeader(raw).startsWith("127.0.0.1:"), raw.left(300).constData());
+}
+
+// MG-4227 (lead decision 23-12): the search for a model on this computer refuses a redirect off this computer and never
+// follows one, not even to another loopback server that has a model. 203.0.113.5 is a documentation address (never contacted).
+void TestLocalDetect::redirectIsNeverFollowed() {
+    MockHttpServer target;  // a loopback server with a model: reached only if a redirect were followed
+    target.body = kOwnerV1;
+    for (const QByteArray& to : {QByteArray("http://203.0.113.5/api/v1/models"),
+                                 QByteArray("http://127.0.0.1:") + QByteArray::number(port(target)) + "/api/v1/models"}) {
+        MockHttpServer a;
+        a.status = 302;
+        a.reason = "Found";
+        a.extraHeaders = "Location: " + to + "\r\n";
+        std::atomic<bool> cancel{false};
+        const auto r = detectLocalModels(opts({port(a)}), cancel);
+        QVERIFY2(r.state != DetectState::Found, to.constData());
+        QVERIFY(!r.offer);
+        QCOMPARE(int(a.requests.size()), r.requests);  // every request went to the probed loopback port
+        for (const auto& u : r.probed) QVERIFY2(u.startsWith("http://127.0.0.1:"), qPrintable(u));
+    }
+    QCOMPARE(int(target.requests.size()), 0);  // no redirect was followed
 }
 
 void TestLocalDetect::noServerIsTyped() {
