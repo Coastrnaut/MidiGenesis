@@ -21,6 +21,9 @@ namespace mg::orch {
 struct CriticReport;
 
 inline constexpr const char* kCritiqueCheckSchema = "mg.critique.check/1";
+// The rules that choose the fact and the label, named in new critic reports that hold marks or checked claims. Raise it when
+// a rule changes. 2 (MG-4291): the finding at the sentence's own bars. A report without a version was made by version 1.
+inline constexpr int kCritiqueCheckerVersion = 2;
 
 struct CritiqueCounts {
     std::size_t supported = 0, contradicted = 0, unsupported = 0, notCheckable = 0, total = 0;
@@ -33,9 +36,8 @@ struct CritiqueCheck {
     std::string outcome;  // all_supported | unsupported_present
 };
 
-// Splits and matches. A located statement is compared with the located fact of its metric in the section it names (or
-// whose bars hold its bar span) when there is one; otherwise as the MG-741 matcher does (the first located fact). Without
-// options.extraSectionNames the fact set's section names are passed to the splitter.
+// Splits and matches (see matchCritique for how a place is compared). Without options.extraSectionNames the fact set's
+// section names are passed to the splitter.
 CritiqueCheck checkCritique(const std::string& text, const CritiqueFactSet& facts, const CritiqueSplitOptions& options = {});
 
 // The text with " [contradicted: <reason>]" or " [unsupported: <reason>]" inserted right after each such statement.
@@ -47,7 +49,7 @@ Json critiqueCountsJson(const CritiqueCounts& counts);
 
 // Facts of a score as the critique saw it: registered metric values (registry report, id "M-<metric>"), the score's
 // sections (name = label upper-cased, spaces as '_', bars 1-based inclusive) and the critic's findings as located facts
-// (id "F<n>" in finding order, the section holding the finding's first bar, value = the slice value).
+// (id "F<n>" in finding order, the finding's bars and track, the section holding its first bar, value = the slice value).
 CritiqueFactSet critiqueFactsFromScore(const Composition& score, const CriticReport& report);
 // Canonical JSON of a fact set in the MG-701 per-song shape ({facts, sections}).
 Json critiqueFactSetJson(const CritiqueFactSet& facts);

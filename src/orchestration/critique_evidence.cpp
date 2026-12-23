@@ -74,15 +74,19 @@ const CritiqueFact* factById(const CritiqueFactSet& set, const std::string& id) 
     return nullptr;
 }
 
-std::string sourceText(const CritiqueSource& s) {
+// beyondSection: the fact was measured over more bars than the section it starts in.
+std::string sourceText(const CritiqueSource& s, bool beyondSection) {
     if (s.note == kOutsideTheScore) return "No fact: this is about audio production, which a score does not hold.";
     if (s.factId.empty())
         return s.label == "not_checkable" ? "No fact is needed: the statement cannot be measured."
                                           : "No measured fact was found for this statement.";
     std::string t = "Fact " + s.factId + ": " + s.metric + " measured " + shortNumber(s.measured.value_or(0.0));
-    if (s.section.empty()) return t + ", whole song.";
-    if (s.firstBar && s.lastBar) t += ", bars " + std::to_string(*s.firstBar) + "-" + std::to_string(*s.lastBar);
-    return t + " (" + s.section + ").";
+    if (s.section.empty() && !s.firstBar) return t + ", whole song.";
+    if (s.firstBar && s.lastBar)
+        t += *s.firstBar == *s.lastBar ? ", bar " + std::to_string(*s.firstBar)
+                                       : ", bars " + std::to_string(*s.firstBar) + "-" + std::to_string(*s.lastBar);
+    if (s.section.empty()) return t + ".";
+    return t + (beyondSection ? " (from " : " (") + s.section + ").";
 }
 
 Json textList(const std::vector<std::string>& items) {
@@ -134,22 +138,32 @@ std::vector<CritiqueSource> critiqueSources(const CritiqueCheck& check, const Cr
         s.statement = check.statements[i].index;
         s.label = m.label;
         s.reason = m.reason;
+        bool beyondSection = false;
         if (const CritiqueFact* f = m.factId.empty() ? nullptr : factById(facts, m.factId)) {
             s.factId = f->id;
             s.metric = f->metric;
             s.kind = f->kind;
             s.measured = f->value;
             s.section = f->section;
-            for (const CritiqueSection& section : facts.sections)
-                if (!s.section.empty() && upperName(section.name) == upperName(s.section)) {
+            if (f->firstBar > 0) {  // MG-4291: the bars of the fact itself
+                s.firstBar = f->firstBar;
+                s.lastBar = f->lastBar;
+            }
+            for (const CritiqueSection& section : facts.sections) {
+                if (s.section.empty() || upperName(section.name) != upperName(s.section)) continue;
+                if (f->firstBar > 0) {
+                    if (f->firstBar < section.startBar || section.endBar < f->firstBar) continue;  // another section of that name
+                    beyondSection = section.endBar < f->lastBar;
+                } else {
                     s.firstBar = section.startBar;
                     s.lastBar = section.endBar;
-                    break;
                 }
+                break;
+            }
         } else if (check.statements[i].metric.empty() && namesAudioProduction(check.statements[i].text)) {
             s.note = kOutsideTheScore;
         }
-        s.text = sourceText(s);
+        s.text = sourceText(s, beyondSection);
         out.push_back(std::move(s));
     }
     return out;

@@ -1,6 +1,7 @@
 // MG-741 (R6-210): critique fact matcher. See include/midigenesis/orchestration/critique_check_match.h.
 #include "midigenesis/orchestration/critique_check_match.h"
 
+#include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <regex>
@@ -26,10 +27,52 @@ const CritiqueFact* findFact(const std::vector<CritiqueFact>& facts, const std::
     return nullptr;
 }
 
-const CritiqueSection* findSection(const CritiqueFactSet& set, const std::string& name) {
-    for (const auto& s : set.sections)
-        if (upperCopy(s.name) == upperCopy(name)) return &s;
-    return nullptr;
+// Section names are compared without case, a space as '_'.
+bool sameSectionName(std::string a, std::string b) {
+    std::replace(a.begin(), a.end(), ' ', '_');
+    std::replace(b.begin(), b.end(), ' ', '_');
+    return upperCopy(a) == upperCopy(b);
+}
+
+// Do all these bars lie in one section of that name?
+bool barsInSection(const CritiqueFactSet& set, const std::string& name, int first, int last) {
+    return std::any_of(set.sections.begin(), set.sections.end(), [&](const CritiqueSection& s) {
+        return sameSectionName(s.name, name) && s.startBar <= first && last <= s.endBar;
+    });
+}
+
+// The splitter reads one word of letters, digits, '_' and '-' after "track", so only that part of a track's name is compared.
+bool namesTrackOf(const CritiqueStatement& st, const CritiqueFact& f) {
+    const auto end = std::find_if(f.track.begin(), f.track.end(), [](char c) { return !std::isalnum(static_cast<unsigned char>(c)) && c != '_' && c != '-'; });
+    const std::string word(f.track.begin(), end);
+    return !word.empty() && upperCopy(st.locator.track) == upperCopy(word);
+}
+
+// Is this located fact at the place the statement names?
+bool atPlace(const CritiqueFact& f, const CritiqueStatement& st, const CritiqueFactSet& set) {
+    const std::string& section = st.locator.section;
+    const auto& bars = st.locator.bars;
+    if (f.firstBar <= 0) return section.empty() ? barsInSection(set, f.section, bars->first, bars->second) : sameSectionName(section, f.section);
+    if (bars && (bars->first != f.firstBar || bars->second != f.lastBar)) return false;
+    return section.empty() || barsInSection(set, section, f.firstBar, f.lastBar);
+}
+
+bool numberFits(const CritiqueStatement& st, const CritiqueFact& f) {
+    return !st.number || !st.precision || std::fabs(*st.number - f.value) <= *st.precision + 1e-9;
+}
+
+// The located fact a statement is about: the place first, then the number. Null when no fact is at the place.
+const CritiqueFact* factAtPlace(const CritiqueStatement& st, const std::vector<CritiqueFact>& facts, const CritiqueFactSet& set) {
+    // A word after "track" that is no fact's track ("the BASS track is ...") is not judged.
+    const bool knownTrack = std::any_of(facts.begin(), facts.end(), [&](const CritiqueFact& f) { return namesTrackOf(st, f); });
+    const CritiqueFact* first = nullptr;
+    for (const auto& f : facts) {
+        if (f.kind != "located" || f.metric != st.metric || !atPlace(f, st, set)) continue;
+        if (knownTrack && !f.track.empty() && !namesTrackOf(st, f)) continue;
+        if (numberFits(st, f)) return &f;
+        if (!first) first = &f;
+    }
+    return first;
 }
 
 std::string locatorText(const CritiqueStatement& st) {
@@ -76,24 +119,17 @@ CritiqueMatch matchOne(const CritiqueStatement& st, const CritiqueFactSet& set) 
     else
         fact = findFact(pool, "metric", st.metric);
     if (!fact) return label("unsupported", "no_fact");
+    // 4. locator: the fact at the named place, else the first of the metric is shown as what was measured
+    const CritiqueFact* there = located && !prediction ? factAtPlace(st, pool, set) : fact;
+    if (there) fact = there;
     m.factId = fact->id;
     m.measured = fact->value;
-    // 4. locator
-    if (located && !prediction) {
-        bool same = false;
-        if (!st.locator.section.empty()) {
-            same = upperCopy(st.locator.section) == upperCopy(fact->section);
-        } else if (const CritiqueSection* s = findSection(set, fact->section)) {
-            same = s->startBar <= st.locator.bars->first && st.locator.bars->second <= s->endBar;
-        }
-        if (!same) return label("contradicted", "locator");
-    }
+    if (!there) return label("contradicted", "locator");
     // 5. direction
     if (aboveBelow && !prediction && fact->kind == "direction" && st.direction != fact->direction)
         return label("contradicted", "direction");
     // 6. number at the stated precision
-    if (st.number && st.precision && std::fabs(*st.number - fact->value) > *st.precision + 1e-9)
-        return label("contradicted", "number");
+    if (!numberFits(st, *fact)) return label("contradicted", "number");
     return label("supported", "");
 }
 
@@ -134,6 +170,9 @@ CritiqueFactSet critiqueFactSetFromJson(const mg::Json& song) {
         c.direction = f["direction"].asString();
         c.value = f["value"].asDouble();
         c.median = f["median"].asDouble();
+        c.track = f["track"].asString();
+        c.firstBar = static_cast<int>(f["first_bar"].asInt());
+        c.lastBar = std::max(c.firstBar, static_cast<int>(f["last_bar"].asInt()));
         set.facts.push_back(std::move(c));
     }
     for (const auto& s : song["sections"].asArray()) {

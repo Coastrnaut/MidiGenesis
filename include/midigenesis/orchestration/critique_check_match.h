@@ -22,6 +22,11 @@ struct CritiqueFact {
     std::string direction;  // direction facts: above | below
     double value = 0.0;
     double median = 0.0;  // direction facts
+    // MG-4291, located facts: the bars the value was measured over (from 1, both included) and the track of a track finding.
+    // firstBar 0: the fact has no bars and is judged by its section. Last, so that a list of values may leave them out.
+    std::string track{};
+    int firstBar = 0;
+    int lastBar = 0;
 };
 
 struct CritiqueSection {
@@ -48,12 +53,16 @@ struct CritiqueMatch {
     std::string locator;  // as the statement named it (section id or "bars a-b")
 };
 
+// A sentence with a place is compared with the located facts of its metric at that place: the same first and last bar; for a
+// section name, all bars inside a section of that name; the same track, when the sentence names a track that a fact has. It
+// is supported when its number fits one of them. A fact without bars is judged by its section (MG-4291).
 std::vector<CritiqueMatch> matchCritique(const std::vector<CritiqueStatement>& statements, const CritiqueFactSet& facts);
 
 // Canonical JSON (mg.critique.match/1 per statement, sorted keys): byte-stable for the same input.
 std::string critiqueMatchesJson(const std::vector<CritiqueMatch>& matches);
 
-// One song entry of the MG-701 facts.json shape ({facts: [...], sections: [...]}).
+// One song entry of the MG-701 facts.json shape ({facts: [...], sections: [...]}); a located fact may hold first_bar,
+// last_bar and track.
 CritiqueFactSet critiqueFactSetFromJson(const mg::Json& song);
 
 }  // namespace mg::orch
