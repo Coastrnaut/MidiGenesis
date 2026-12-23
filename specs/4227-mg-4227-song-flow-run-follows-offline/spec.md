@@ -111,9 +111,11 @@ is refused net.offline and the stand-in is never started.
 - **FR-004**: When the new mode is Offline, the status MUST say "Offline stopped the run; the results that arrived are kept."
   followed by the cancel status; for any other network change it MUST say "The network settings changed while the run was going."
   (MG-4105's wording) followed by the cancel status.
-- **FR-005**: Every AI provider the studio window makes (for the AI connection, the composer session, the window's other AI
-  features and the Provider Studio's check) MUST hand over the person's current network settings so that each request
-  is judged against them right before it is sent (MG-2335's live source).
+- **FR-005**: Every AI provider the studio window makes MUST hand over the person's current network settings so that each request
+  is judged against them right before it is sent (MG-2335's live source), and a request judged Offline MUST be refused net.offline
+  (MG-4104's message), sent nowhere and never resent by itself. The studio's providers are those of: the AI connection (compose,
+  the verbs, the song flow), the composer session, compose with a provider and compose with the local model (the composition
+  wizard), the Models panel's connection test, and the Provider Studio's check.
 - **FR-006**: A factory route made by the studio (the Factory tab's Ask view and Run page) MUST check the studio's stored network
   mode before every send and refuse net.offline, starting no program, while Offline is stored; a factory route made without the
   studio MUST keep today's behaviour.
@@ -127,7 +129,7 @@ is refused net.offline and the stand-in is never started.
 - **SC-003**: The status after Offline names Offline and says the results that arrived are kept (1 of 1).
 - **SC-004**: An old studio provider used after Offline was stored with no signal sends 0 requests (1 of 1).
 - **SC-005**: A studio factory route sends after Offline: refused net.offline, 0 program starts (1 of 1).
-- **SC-006**: The planted fault of FR-007 is caught.
+- **SC-006**: The planted fault of FR-007 is caught (1 of 1).
 
 ## Assumptions
 
