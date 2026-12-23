@@ -193,6 +193,15 @@ were drawn in both seeds, so the intervals are a little too narrow.
 This fits the table above (52% and 7%). The table's columns for the final rule were also counted again from the raw verdicts and are equal. The five checks and
 B5 were not built into the program and not repeated.
 
+### The three needlessly held songs, read line by line (22:44 EST)
+
+- **w391-001:** four M lines of 16 steps each around the cut, then BAR 4. Nothing is missing.
+- **w2063-001:** "BAR 3" stands twice, with nothing between. Nothing is missing.
+- **w740-001:** the cut left a trace that the checks did not name. In a part written in octaves the chord at the cut reads `[E4` + `]`; it is the only bracket with one note
+  among the 84 of this song. The upper note is missing there. Three lines later the writer adds it: `BAR 3`, `N 11:5:E5:93`, the same place, length and nearly the same loudness. In the
+  exported MIDI both notes start together. So the music is complete, and this is a third small sign that text can go astray at a cut.
+- The metre of w740 is 7/8 and one M line there lasts 28 steps, so **two** bars. A rule that counts M lines must count their length, not the lines.
+
 ## What was not checked
 
 - Header cuts lie at character 42 or later, so TEMPO and SWING lines are hardly tested, and check H was never put to work.
