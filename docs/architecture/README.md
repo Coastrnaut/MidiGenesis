@@ -449,6 +449,11 @@ consent-grant-user-sites-only. It is not a provider consent site: it grants only
 only from the person's own `midigenesis_ws_mcp --grant-merge BRANCH` launch flag, so that `song.merge` and `song.promote`
 can merge into that branch as the person. Without the flag nothing is granted.
 
+MG-4036 amendment (lead decision 2026-12-23): `src/gui/context_action_dialog.cpp` and `src/cli/studio/studio_critique.cpp`
+may each hold exactly one `ai::sendrights::rightsBook().grant(...)` (`allow_one` of consent-grant-user-sites-only), which
+records the person's right to send an imported song after their Yes in the question or their `--send-rights-confirmed`. It is
+not a provider consent, and a second or any other grant in one of these files makes the check fail.
+
 #### Rules
 - provider-adapter-factory-only
 - network-objects-transport-only
