@@ -76,3 +76,7 @@ Logs: C:/GIT/MidiGenesis-tmp/mg4119-logs/.
 
 MVP is User Story 1 (T002 to T009): it closes the race. User Story 2 adds one assertion. Everything is one commit group on
 the branch, one commit per step.
+
+## Phase 7: Convergence
+
+- [ ] T020 After T013: run every test that uses the changed host server and runner, not only test_cli_tool_loop: `ctest -R "^(test_cli_tool_loop|test_cli_bridge_host|test_cli_bridge_server|test_cli_tool_census|test_real_validation_cli)$"` through the test token (`-DPOOL=test` before `-P`), all green; log mg4433-tests-1.log (replaces T014's regex) per SC-003, US2/AC1 (partial)
