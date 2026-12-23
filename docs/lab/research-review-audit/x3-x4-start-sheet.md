@@ -49,7 +49,7 @@ cd $R4; $B factory interleave $X4 --dry-run
 > **Version and model.** The approval of 18 December 2026 and L357 and L569 name Claude Code 2.1.332 and Opus 5.5. Decision 314 of 19 December 2026 replaced the version: it is not fixed, it is recorded per song. Decision 354 of
 > 22 December 2026 replaced the model: Opus 5.6. L71 and L388 now mean claude-opus-5-6. The other conditions of 18 December stay: attended, no resend, no silent switch, QUIET checked first. That approval does not cover the new
 > plan hashes; the owner's yes of [date, words] does. The version is read right before the first song. Another version means a new dry run and new hashes for the owner. A change during the batch stops it (L72).
-> **Settings.** Effort "high" is really passed. The weekly stop is 100% (instead of 79%, L63). `allow_continuation` is left out. Old and new X3 replies are checked with the same midigenesis.exe (210ecea6…). "Accepted" means no error in that check; the rules version is reported.
+> **Settings.** Effort "high" is really passed. The weekly stop is 100% (instead of 79%, L63). `allow_continuation` is left out. Old and new X3 replies are checked with the same midigenesis_ws.exe (5564728a…). "Accepted" means no error in that check; the rules version is reported.
 > 1. **Several pieces.** A reply joined by the program without a continuation is judged like any other, on `joined.txt`, whose hash must equal `joined.sha256`. A held join is not accepted. Nobody joins by hand. Second reading: only one-piece replies count as accepted.
 > 2. **Complete reply after the time limit** (`reply_kept = complete_after_end`): uncertain, no song, although the program says "replied". Second reading: these replies are judged.
 > 3. **Cut at the length limit** (class `truncated`, `continued` or `limit_reached`): `cutoff`, not accepted, stays in the denominator. Second reading: without these songs (in X4 without their pairs). If the conclusions differ, the length limit decides the result.
@@ -105,7 +105,7 @@ The first line that fits decides. "No" means: not accepted, stays in the denomin
 - **Script:** `python -I x34_analysis.py x3 TABLE` and `… x4 TABLE` in `research-r/xplans` (8117388b…, equal to the pin lock). X3 table: dialect, cell, status, check_accepted, hist_check_accepted. X4 table: pair, arm, status, check_accepted, export_errors.
 - **X3:** accepted share for funk and for industrial with its exact 95% interval, the archived share, and the two-by-two table of new against archived. No test (L297-306). Only "similar" or "different", never why.
 - **X4:** two-by-two table of failed ideas, difference CHART 3 minus CHART 2 with its Newcombe interval, and the rule: CHART 2 only if it fails strictly less often, a tie goes to CHART 3 (L503-508).
-- **Check, for new and archived replies:** `$S/bin/midigenesis.exe studio chart check FILE --dialect funk --json` (or industrial), field `accepted`. The 36 archived replies are in `f-programme/parity400b/parity-400.songs/<genre>/<song>/attempt-1/reply.txt`.
+- **Check, for new and archived replies:** `$S/bin/midigenesis_ws.exe studio chart check FILE --dialect funk --json` (or industrial), field `accepted`. (Corrected 2026-12-23: `midigenesis.exe` has no `studio` command. The exports use `midigenesis.exe`, 210ecea6….) The 36 archived replies are in `f-programme/parity400b/parity-400.songs/<genre>/<song>/attempt-1/reply.txt`.
 
 **Missing:**
 1. Done: `x34_tables.py`, see `x34-tables-script.md`. Its hash goes into the addendum. Still missing: the small script that makes its check and export files.
