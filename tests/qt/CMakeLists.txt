@@ -1629,6 +1629,22 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4287_every_send_booked)  # the glob's whole-program test opens every window of the file in one run
         set_tests_properties(test_mg4287_every_send_booked PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+    # MG-4318: a settings page changes only what the person changed there
+    # (tests/gui/test_mg4318_settings_keep_newer.cpp, offscreen, invented keys, a second program played by writing the settings file).
+    foreach(_kn "ai_settings_keep_newer;aiSettingsKeepNewer" "local_save_changed_field_only;localSaveChangedFieldOnly" "detected_limit_must_fit;detectedLimitMustFit"
+                "models_panel_keeps_newer;modelsPanelKeepsNewer" "host_lists_keep_newer;hostListsKeepNewer" "model_for_the_provider_shown;modelForTheProviderShown"
+                "newer_account_used;newerAccountUsed" "local_values_survive_typing;localValuesSurviveTyping" "parameters_shown_in_models_panel;parametersShownInModelsPanel"
+                "parameters_keep_newer;parametersKeepNewer" "reset_sets_all_limits;resetSetsAllLimits" "provider_studio_keeps_newer;providerStudioKeepsNewer"
+                "last_press_wins;lastPressWins")
+        list(GET _kn 0 _kn_name)
+        list(GET _kn 1 _kn_slot)
+        add_test(NAME backlog.mg_4318.${_kn_name} COMMAND mg_studio_tests test_mg4318_settings_keep_newer ${_kn_slot})
+        set_tests_properties(backlog.mg_4318.${_kn_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4318_settings_keep_newer)  # the glob's whole-program test opens every window of the file in one run
+        set_tests_properties(test_mg4318_settings_keep_newer PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
     # MG-2582: steering of a regeneration, and one session for contextual edits.
     foreach(_ctx "backlog.r8_309.ac01;steering" "backlog.r8_309.ac02;oneSelectionEditsSession")
         list(GET _ctx 0 _ctx_name)
