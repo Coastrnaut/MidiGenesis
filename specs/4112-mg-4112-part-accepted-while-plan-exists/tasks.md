@@ -64,7 +64,7 @@ plan is shown as detached.
 
 ## Phase 6: Polish
 
-- [ ] T012 Build (with MG-4053 and the lead's other targets: mg_studio_tests, mg_core_tests) and run `^backlog\.mg4112\.`
+- [X] T012 Build (with MG-4053 and the lead's other targets: mg_studio_tests, mg_core_tests) and run `^backlog\.mg4112\.`
   plus the neighbours of quickstart.md; apply `slot7-plant-4112.patch`, rebuild, confirm the ac01 slots fail, revert it
 - [X] T013 Commit tests and code in scoped commits; no ledger write
 

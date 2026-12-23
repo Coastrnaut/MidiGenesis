@@ -33,7 +33,7 @@ on this branch until the lead assigns one.
 ## Phase 6: Polish
 
 - [X] T012 Planted fault (scratch patch, not committed): with `MG_PLANT_MG4113` set, `checkWriteScope` also runs `store.integrityProblems()`, adds its problems and counts every stored object; ac01 and ac02 must fail
-- [ ] T013 Build `mg_qt_tests` test_mg4113_save_check and `midigenesis_ws` (when the lead assigns the build) and run `^backlog\.mg4113\.`, `^test_ws_cli$`, `^test_fault_corruption$`, `^cli\.r6_studio_edit$`, `^core\.workspace_health` and `^governance\.(interface_index|r6_test_honesty)$`
+- [X] T013 Build `mg_qt_tests` test_mg4113_save_check and `midigenesis_ws` (when the lead assigns the build) and run `^backlog\.mg4113\.`, `^test_ws_cli$`, `^test_fault_corruption$`, `^cli\.r6_studio_edit$`, `^core\.workspace_health` and `^governance\.(interface_index|r6_test_honesty)$`
 
 ## Dependencies
 

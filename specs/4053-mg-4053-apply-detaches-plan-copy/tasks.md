@@ -71,7 +71,7 @@ same rule; old stored versions are unchanged.
 
 ## Phase 6: Polish
 
-- [ ] T013 Build (one combined build with the lead's other targets: mg_studio_tests, mg_core_tests) and run
+- [X] T013 Build (one combined build with the lead's other targets: mg_studio_tests, mg_core_tests) and run
   `^backlog\.mg4053\.` plus the neighbours of quickstart.md; apply `slot7-plant-4053.patch`, rebuild, confirm ac01 and ac03
   fail, revert it
 - [X] T014 Commit tests and code in scoped commits; no ledger write
