@@ -25,3 +25,11 @@ X = tests/cli/studio/branch/mg4161_branch_diff_check.cpp.
 
 Planted faults (T012): comparison by number only, no release_velocity field, no setting compare in the diff, the
 whole-song branch of MG-4159 (`wholeSong` false), no outside-scope naming.
+
+## Addendum 2026-12-22: self-move in the renumbering step (lead, from the Mac)
+
+- `src/workspace/version_diff.cpp` (renumbering block of diffEnvelopes): `d.notes[keep++] = std::move(d.notes[i])` with
+  keep == i moved a change onto itself and emptied its fields on libc++ (Mac). Now the kept changes go into a new list.
+  Searched the rest of this id's code (`git diff fb5dd0b012..HEAD -- src include`) and all of src for the same indexed
+  self-move: none left. Windows does not show it (see spec, Assumptions); the Mac run of
+  core.workspace_version_diff_standalone and backlog.r8_208.ac01 is the check. Not built here (second shared round).

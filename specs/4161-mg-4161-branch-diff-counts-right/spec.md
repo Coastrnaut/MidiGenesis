@@ -136,6 +136,12 @@ names it as left out; nothing is dropped without a word.
 
 ## Assumptions
 
+- Found on the Mac (lead, 2026-12-22): the renumbering step moved each kept change onto itself while nothing before it
+  was paired, which empties its list of changed fields with the Mac's (and probably Linux's) standard library, in the
+  comparison and in the promotion preview. The kept changes now go into a new list, so no change is moved onto itself.
+  Windows' standard library leaves a self-moved list as it was, so only the Mac and Linux show the old fault: on Windows
+  the tests (core.workspace_version_diff_standalone, backlog.r8_208.ac01, core.mg4161.branch_diff) pass with and without
+  it, and no Windows check can catch it without changing the change record's type.
 - The window's merge preview text is outside this id (merge_action.cpp and the window are owned by other agents); the
   report the window reads gains the left-out entries automatically.
 - Making a whole-song merge also take chords and sections needs merge_action.cpp:150 and is reported to the lead.

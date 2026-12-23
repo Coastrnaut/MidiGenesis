@@ -226,10 +226,12 @@ VersionDiff diffEnvelopes(const RevisionEnvelope& from, const RevisionEnvelope& 
                 break;
             }
         }
-        std::size_t keep = 0;
+        // Into a new list: moving an entry onto itself (keep == i) empties its fields on some standard libraries.
+        std::vector<NoteChange> kept;
+        kept.reserve(d.notes.size());
         for (std::size_t i = 0; i < d.notes.size(); ++i)
-            if (!paired[i]) d.notes[keep++] = std::move(d.notes[i]);
-        d.notes.resize(keep);
+            if (!paired[i]) kept.push_back(std::move(d.notes[i]));
+        d.notes = std::move(kept);
     }
 
     // Tracks by stable id.
