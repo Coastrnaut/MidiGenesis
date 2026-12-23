@@ -106,7 +106,7 @@ can write it, so it is silent; or another engine wrote it. They want to read tha
 
 ### Edge Cases
 
-- A text that is no music language at all, or is empty, or names no part: refused like a text with a mistake.
+- A text that is no music language at all, or names no part: refused like a text with a mistake. An empty text: the album brief itself is refused before the texts are compiled, with the name of the first such track; the command ends with the exit code for a file that can't be read (4, `studio.parse.album_brief`), and nothing is written.
 - Every text has a mistake: all are named.
 - No track of an album produced a song: the outcome is `tracks_missing`, every track is named, and the album has no songs.
 - The run stopped for another reason (time, budget, a cancel) and a track is also missing: the reason of the stop stays as the outcome, and the
