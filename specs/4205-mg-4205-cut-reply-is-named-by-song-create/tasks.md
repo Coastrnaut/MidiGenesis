@@ -96,7 +96,7 @@ stays open until the build has run.
 - [X] T027 Return the text also when a later step of the command fails, in both modes (`withCutReply` in src/cli/studio/studio_core.cpp) per FR-007 and US1/AC5 (partial: written)
 - [X] T028 Tests without `--json` in tests/cli/studio/song/song_flow_check.cpp (song create, provider send, empty cut, malformed reply, offline fallback, later error) and in tests/cli/studio/song/song_launch_check.cpp (no byte in the song folder) per SC-005 (partial: written)
 - [X] T029 Build, run the regex of converge.md, then apply each patch planted-4205-plain-error-silent.patch and planted-4205-later-error-loses-text.patch (C:/GIT/MidiGenesis-tmp/spec-handover) and see core.mg4205.cut_reply fail per FR-007 (missing)
-- [ ] T030 Decide whether the album bible, which refuses a cut reply through the same dispatch, gives its text back too (mock and replay only today; a lead decision, probably an own id) per the Assumptions (partial)
+- [X] T030 (Closed: carried by MG-4296 (lead decision 2026-12-23).) Decide whether the album bible, which refuses a cut reply through the same dispatch, gives its text back too (mock and replay only today; a lead decision, probably an own id) per the Assumptions (partial)
 
-T020 and T026 to T029 run on 2026-12-23 in trial/reader-fixes-1 (4b33fa6408): converge.md, "Run". T030: the lead said on
-2026-12-23 to note it only; it stays open for an own id.
+T020 and T026 to T029 run on 2026-12-23 in trial/reader-fixes-1 (4b33fa6408): converge.md, "Run". T030: carried
+by MG-4296 (lead decision 2026-12-23).

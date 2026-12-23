@@ -54,7 +54,7 @@ stop reasons, exits, planted-fault tests).
 ## Non-Functional Requirements
 
 - [ ] CHK022 Are no-resend, no-continuation and no-switch-to-another-provider stated for every cut case, with one call per turn? [Non-Functional, Spec §FR-005, §SC-004, §Edge Cases]
-- [ ] CHK023 Is the privacy of the kept text stated (in the person's workspace and result only; logs and run record keep size and hash)? [Non-Functional, Spec §FR-003]
+- [ ] CHK023 Is the privacy of the kept text stated (in the command's output only, never in the song; logs, flow record and run record keep size and hash)? [Non-Functional, Spec §FR-003]
 - [ ] CHK024 Are the exit codes of every outcome named (10 cut or malformed, 0 with fallback, 8 and 9 unchanged)? [Non-Functional, Spec §US1, §US2, contracts/cut-reply.md]
 
 ## Dependencies & Assumptions

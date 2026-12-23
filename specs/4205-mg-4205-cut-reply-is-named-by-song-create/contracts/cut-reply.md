@@ -34,7 +34,8 @@
 - 0 bytes: one line `----- cut-off reply without any text (stop reason max_tokens, 0 bytes, SHA-256 H) -----`.
 - `response.truncated`: no block; the message ends `The provider returned no text of the cut reply`.
 - A later error of the same command (for example `studio.output.exists` after the offline plan): the same block, and with
-  `--json` `received` in the error result; the exit code is that of the later error.
+  `--json` `received` in the error result; the exit code is that of the later error. An unexpected failure inside the
+  program (an exception, `studio.internal`) is not covered yet: the text is lost there (MG-4363).
 - Any other error: standard output stays empty, as before.
 - A command that succeeds with `--fallback offline` prints its result as before, with `received` in it, and one more
   warning says that the plan reply was cut off and not used.

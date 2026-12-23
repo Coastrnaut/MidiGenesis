@@ -56,6 +56,8 @@ with the recommended defaults (reversible).
 - Q: What happens to the text when a later step of the same command fails with another error (for example the output file is
   already there after the offline fallback)? → A: It is shown all the same, in both modes: `received` in the error result, or
   between the marker lines (FR-007).
+- Q: And after an unexpected failure inside the program (an exception)? → A: That is not covered yet: the command answers
+  `studio.internal` without the text. MG-4363 owns it (lead, 2026-12-23).
 - Q: What is printed when the cut reply has no text? → A: For 0 bytes, one line that says so. For a provider failure
   `response.truncated`, which brings no text to the command, the error message says that the provider returned none.
 
@@ -116,7 +118,7 @@ the text it received and names where it is.
    is read as if it were bare and the result says that a fence was taken off.
 2. **Given** the plan with prose around the fence, or two fences, **When** song create runs, **Then** it is refused as
    today ("not a JSON object").
-3. **Given** a broken plan inside one fence, **When** song create runs, **Then** it gets the plan's own error and the
+3. **Given** a plan that is a JSON object but breaks a rule of the plan, inside one fence, **When** song create runs, **Then** it gets the plan's own error and the
    repair turn, as a bare broken plan does.
 
 ### Edge Cases
@@ -153,8 +155,8 @@ the text it received and names where it is.
   come before any send and are unchanged.
 - **FR-006**: The offline fallback after a cut follows today's rule for a provider failure (only with `--fallback
   offline`, always announced): the run record's outcome `cut` counts as a provider failure for that rule.
-- **FR-007**: When song create or provider send ends with an error after it received a cut reply, whatever that error is, the
-  text MUST be returned: with `--json` as `received` in the error result; without it on standard output, exactly as received,
+- **FR-007**: When song create or provider send ends with an error of its own or of a later step after it received a cut
+  reply, the text MUST be returned (an unexpected failure inside the program, an exception, is not covered yet: MG-4363): with `--json` as `received` in the error result; without it on standard output, exactly as received,
   between a line that says it is cut off, not complete and not used (stop reason, bytes, SHA-256) and a line that says it is
   not stored in the song. The text MUST NOT appear on standard error, and the song MUST NOT hold it (FR-003).
 
