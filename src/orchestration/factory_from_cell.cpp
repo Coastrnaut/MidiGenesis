@@ -154,6 +154,14 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     if (!pool.ok()) return R::fail("factory.from_cell_pool", "the pool cannot be read: " + pool.error().message + "; nothing was written");
     if (pool.value()["schema"].asString() != kPoolSchema)
         return R::fail("factory.from_cell_pool", pathToUtf8(poolPath) + " is not a mg.factory.pool/1 pool; nothing was written");
+    const std::string planList = arm["sent_briefs"].asString();
+    if (!planList.empty()) {  // MG-4228 FR-014: the request holds only the stored text, so it doesn't prove the pool; the plan's hash does
+        auto bytes = readText(poolPath);
+        if (!bytes.ok()) return R(bytes.error());
+        if (const std::string have = sha256Hex(bytes.value()), want = pin["pool_sha256"].asString(); have != want)
+            return R::fail("factory.from_cell_pool", "cell " + std::to_string(in.cell) + ": the pool " + pathToUtf8(poolPath) + " has sha256 " + have + ", not the plan's " + want +
+                                                         "; name the pool that the plan was made with (--pool FILE); nothing was written");
+    }
     const Json* bj = nullptr;
     for (const auto& b : pool.value()["briefs"].asArray())
         if (b["number"].asInt() == in.cell) bj = &b;
@@ -174,7 +182,6 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     // MG-4228: a plan with stored briefs sent this cell's stored text, never the pool's; it is proved by the plan's hash of the list.
     const std::string cellName = "cell " + std::to_string(in.cell);
     const auto badBrief = [](const std::string& m) { return R::fail("factory.from_cell_brief", m + "; nothing was written"); };
-    const std::string planList = arm["sent_briefs"].asString();
     std::optional<StoredBrief> stored;
     if (planList.empty() && !in.sentBriefsPath.empty())
         return badBrief("--sent-briefs names a list, but the plan of " + cellName + " has no stored briefs; leave the option out");
@@ -189,7 +196,7 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
         auto briefs = readStoredBriefs(list, in.cell);
         if (!briefs.ok()) return badBrief(cellName + ": " + briefs.error().message);
         const auto own = briefs.value().find(in.cell);
-        if (own == briefs.value().end()) return badBrief("the plan's list of stored briefs has no entry for " + cellName);
+        if (own == briefs.value().end()) return badBrief("the plan's list of stored briefs has no entry for " + cellName + ": use the run folder and the list as they were planned");
         stored = own->second;
     }
     Result<AssembledPrompt> prompt = Result<AssembledPrompt>::fail("factory.from_cell_prompt", "");
