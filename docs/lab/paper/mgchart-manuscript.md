@@ -4,7 +4,7 @@
 (research-r7-d-v2.md §1.3, sha256 585a8c84…, owner decision 211). Nothing here is a result of record. Every number that
 comes from the CHART scorer and is not yet settled carries "[after parity]": it becomes citable only after research's
 parity proof on a gated E1 build (decisions 180, 182, 203); E1 passed its gate on 2026-12-18, and that proof has not been run yet. Every number from the parity run over the 400
-(parity400b) carries "[pending the gated run]": the comparison tool passed its gate on 2026-12-18 on planted cases only, and we have no record of the 400 being run again on a gated build. Cited works were checked against the cached texts
+(parity400b) comes from a prototype build and was repeated on a gated build on 2026-12-23 with the same result (section 2.2). Cited works were checked against the cached texts
 in docs/lab/pdf and entered in bibliography.bib. "[cite]" marks a reference still missing. Many cited works are
 preprints, and none has been checked against its version of record.
 
@@ -188,7 +188,7 @@ layer. The harness's own Python builder made their MIDI at generation time, and 
 port (MG-3571) was checked against the delivered songs later (MG-3572). Second, the layer has been checked against the
 delivered 400 as a whole, on a prototype build. The parity run over the 400 (MG-3666 amendment 002, prototype d94d66ce6; the report itself names the earlier commit 79f420d9c,
 report parity400b/parity-400.json, sha256 7853e87f…) was rerun after a counting fix; its log names both
-commits. Every figure from it is [pending the gated run]:
+commits. On 2026-12-23 it was repeated on the gated build 5a4c65af3e with the same song versions: all 400 rows are equal, and all 400 generated MIDI files have the same bytes (`research-review-audit/parity-400-gated.md`):
 - Funk: 199 agree and 1 differs (073, which today's judge holds); all 400 songs were delivered ones, so "agree" means only that today's judge does not hold them. MIDI is equal on 200 of 200, apart from the credit text.
 - Industrial: 193 agree and 7 are held by today's judge. MIDI is equal on 17, and 182 have equal notes with a different
   conductor track. Industrial 067 was not built: today's chart check refuses its chart, so the port made no MIDI. It is
@@ -377,7 +377,7 @@ system text and prompt template are to be added to the repository with fingerpri
 
 The harness judge held or passed songs when they were made. A later judge, applied to the same 400 during the parity
 run of the product port (MG-3666), holds 8 of them: funk 073 and industrial 007, 019, 067, 111, 143, 173 and 174
-[pending the gated run]. In the rerun (parity400b), funk 073 has equal MIDI, apart from the credit text that differs on every funk song. For 067 the
+(the same 8 on the gated build 5a4c65af3e). In the rerun (parity400b), funk 073 has equal MIDI, apart from the credit text that differs on every funk song. For 067 the
 hold is a refusal of the chart itself, so it has no MIDI (section 2.2). All 8 stay delivered and are marked "held by
 today's judge-400" (owner decision 219).
 <!-- CT-A9; src: reframe-mgchart-study2.md §49 (parity-400.json; decision 219) and "parity400 rerun after the 067 fix"
@@ -1252,7 +1252,7 @@ revisers (owner decision 228e).
 | 1,766/3,376 in 235/386; funk 150/402 in 58/200; industrial 1,616/2,974 in 177/186; 46 lines | a-strata.tsv b7a6f025 via research-r/r5codex/answers.md | defensible (simulation) |
 | 0 of 2,184 scripted lines; 719/7/60 writers | a-strata.tsv b7a6f025; steps.tsv snapshot f1ecb3c2 (786 steps) | defensible (simulation) |
 | Joined 164/259 in 17; repaired 15/23 in 2 | a-strata.tsv b7a6f025 | defensible |
-| parity400b: funk 199 agree, MIDI equal 200/200; industrial 193 agree, 7 held, MIDI equal 17, conductor-only 182, 067 refused; no note-level difference | f-programme/parity400b/parity-400.json 7853e87f… (MG-3666 amendment 002, prototype d94d66ce6) via reframe-mgchart-study2.md | [pending the gated run]; research's event-level check done 2026-12-23 (the 182 differ in key signature and text only) |
+| parity400b: funk 199 agree, MIDI equal 200/200; industrial 193 agree, 7 held, MIDI equal 17, conductor-only 182, 067 refused; no note-level difference | f-programme/parity400b/parity-400.json 7853e87f… (MG-3666 amendment 002, prototype d94d66ce6) via reframe-mgchart-study2.md | repeated on gated build 5a4c65af3e on 2026-12-23, equal in all 400 rows (parity-400-gated.md); research's event-level check done 2026-12-23 (the 182 differ in key signature and text only) |
 | Sent provenance: guide, template, system, example per song; 397/400 residual; 14 early songs with no pinned guide | eng-sent-provenance.tsv 966b9928… and .md | engineering derivation, read by research |
 | 70 industrial twist songs, 24/23/23 | eng-twist-flags.tsv 9b1ff2c5… | engineering derivation, read by research |
 | Rule versions; MG-3676 and MG-3628 0 verdict changes over 1,032 steps; what-if 10 + 68 refused under every version | f-programme/mg3676-rule-version.md; mg3628-t014-side-by-side.md, via reframe-mgchart-study2.md | settled as engineering's side-by-side, read by research |

@@ -374,7 +374,7 @@ holds by the code's design, *measured* means an experiment counted it, *hypothes
 | 5. Engines | `mgl::Document` plus a 64-bit seed (`compiler.h:30-35`) | `CompileResult`: composition, diagnostics, a source map from note ids to plan paths (`compiler.h:40-61`) | Exit 6: `mgl.compile.engine_failed`, `mgl.compile.invalid_score`, `mgl.compile.too_large` (more than 1,000,000 notes, `compiler.h:26-28`; `exit_codes.cpp:13-14`) | Compile run (X1: 72 generation and 60 MGL repeat pairs, Section 6.1; X8: 183 plans, two runs each) | measured (X1, X8 byte identity on one build) |
 | 6. Score | `Composition`: notes with start and duration in ticks (int64, `time.h:13`), pitch 0..127, velocity 1..127 (`score.h:18-29`), 480 PPQ by default (`score.h:115`). Commit input: `ChangeRequest` (`service.h:75-87`) | `CommitResult`: revision id, sequence, token, event (`service.h:98-104`). Command-line path: a `.mgproj` file (`mgl_cli.cpp:294-299`) | `ws.service.stale`, `ws.service.locked`, `ws.service.not_permitted`, `ws.service.read_only`, `ws.service.noop` and others (`service.h:217-220`); exit 7 (`ws_cli.cpp:34, 976`) | X4 edit case (320 cases in 8 workspaces, Table T4); the X1-X8 compile path writes files and does not commit | construction (tested-repo); X4 measured one command-line principal |
 | 7. MIDI export | `Composition` | SMF bytes, format 1, division 480 PPQ (`smf.h:27-31`); export version 2 by default at the pin, version 1 kept for historical files (`smf.h:52-61`) | No class for musical loss. Same-pitch overlaps are rewritten in version 2 (`smf.h:54-57`); on re-import the decompiler drops them with `mgl.decompile.overlap` (`decompiler.cpp:44, 382`). I/O failure: exit 3 (`mgl_cli.cpp:290-293`) | File (X5: 24 projects, 57,529 note events, Section 6.5; X8: 183 files) | measured (X5, X8; the X8 hashes were recorded at version 1 on an earlier build) |
-| 8. Metrics | `Composition` loaded from a project or MIDI file (`main.cpp:187`) | Per metric: value 0..1, confidence 0..1, `unknown` flag, explanation (`analysis.h:29-36`) | Unknown values are flagged and never scored as zero (`analysis.h:34`). Load failure: exit 3 or 4 (`main.cpp:188`). The command line reports the baseline catalogue only (`main.cpp:189`) | Metric x perturbation (X6); candidate set (X7) | construction for the arithmetic; validity per metric is a hypothesis (X6, X7 measured behaviour only) |
+| 8. Metrics | `Composition` loaded from a project or MIDI file (`main.cpp:187`) | Per metric: value 0..1, confidence 0..1, `unknown` flag, explanation (`analysis.h:29-36`) | Unknown values are flagged and left out of the composite score (`analysis.cpp:625`); the header says never to score them as zero (`analysis.h:34`), but the diversity search counts them as 0 (Section 2.7). Load failure: exit 3 or 4 (`main.cpp:188`). The command line reports the baseline catalogue only (`main.cpp:189`) | Metric x perturbation (X6); candidate set (X7) | construction for the arithmetic; validity per metric is a hypothesis (X6, X7 measured behaviour only) |
 | 9. Evidence record | Command records: argv, exit code, stdout, stderr (`exp/x8_run.py:35-51`), and the files above | JSON lines per cell or case; a manifest with sha256 of binaries, scripts and inputs (`exp/x8_run.py:166-170`); `artifact-manifest.json` | Binary hash mismatch stops the run (`exp/x8_run.py:62-65`); plan hash mismatch is recorded per row (`exp/x8_run.py:95`); timeout after 600 s, recorded and not retried (`exp/x8_run.py:41-44`); lost raw record (deviation 23) | Row per cell or case | measured; a same-team record, not an independent reproduction |
 
 The offline path skips stages 2-4: a rule parser turns the prompt into a `ConstraintSet`, and the plan is built from
@@ -446,12 +446,12 @@ It did not cover the content of tool results. So track names, which the prompt w
 provider through the `song.summary` and `song.notes` tool results. `song.notes` also sent each note's bar, tick,
 duration, pitch and velocity, up to 200 notes per call. Nothing checks that the local server binds to loopback.
 
-On the shipped paths, automatic resend after a provider failure does not follow a rate-limit refusal (the studio sets those retries to 0), but it happens in two other cases.
+On the shipped paths, the provider layer does not resend after a rate-limit refusal (the studio sets those retries to 0), but an automatic resend happens in two cases.
 With a key file of several accounts, a 401 or 403 rejection resends the same request with the next account's key
-(`src/ai/keyfile.cpp:373-392`, wired through `src/qt/provider_factory.cpp:258` and `src/gui/mainwindow.cpp:1344`).
-A 401 or 403 is a known refusal. The second case can follow an uncertain outcome: Generate > Compose asks a local model once more after any failed call, a timeout included (`src/ai/ai.cpp:266`; fixed later by MG-2570). The
+(`src/ai/keyfile.cpp:373-392`, wired through `src/qt/provider_factory.cpp:257` and `src/gui/mainwindow.cpp:1344`).
+A 401 or 403 is a known refusal. The second case can follow an uncertain outcome: Generate > Compose asks a local model once more after any failed call, with no exception for a timeout or a rate limit (`src/ai/ai.cpp:266`; fixed later by MG-2570). The
 workspace library has a durable retry policy. It would retry HTTP 500, 502 and 503 (and a 408 or an unresolved host
-name) at most twice. It hands timeouts, 504 and network errors to the person (`src/workspace/retry_policy.cpp:60-76`,
+name) at most twice. It hands timeouts, 504 and network errors to the person (`src/workspace/retry_policy.cpp:54-76`,
 `:94`). But only tests call it.
 
 The product's per-call records (in memory only; the validation tool saves them) held token usage, cache counts, a cost estimate from user-entered prices and a
@@ -2149,7 +2149,7 @@ which we did not read (rulings §243).
 
 **Counting rule, link count and unreviewed links** (added 2026-12-09 from
 `docs/lab/research-review-audit/rev09-evidence-separation.md`, sections 8-10). Counts are those of the literature
-register, not of the works cited in this report.
+register, not of the works cited in this report. Line numbers of `integrate.py` are those at 3190b5597.
 - *Rule as applied.* A link counts when it was read in full text, an independent link review under that reason
   records identity ok, locator checked, finding accurate and verdict `supports`, the work is not already counted under
   the reason, and, for links merged at revision 3 or later, a source URL and cache sha256 are recorded
@@ -2368,7 +2368,7 @@ status note (old Appendix J.1) was cut in the split. Its text stays in git.
   pass 3 because no passage cites it.
 
 - 2.2 Roles and multiple agents (first revision): bib: Khatua2026cooperbench (counted link C04-R4). Tran and Kiela (2026, arXiv:2604.02460) and Xu et al. (2026, OneFlow, arXiv:2601.12307) are evidence/literature/C04.json C04-R1 contrary entries, not counted links, so uncited (RP-002 T060d).
-- 5.8 Earlier negative results (first revision): verified at pin f30c9b8d (RP-002 T060f): coordinator.cpp:629-646 calls proposeRevisions once per session; DurableCritiqueLoop::run is called only from full_song_workflow.cpp:431, and runFullSongWorkflow only from tests (full_song_check, test_composer_journey, tests/tools/real_validation.cpp:1446); revision_specialist.cpp and localization.cpp identical to origin/main
+- 5.8 Earlier negative results (first revision): verified at pin f30c9b8d (RP-002 T060f): coordinator.cpp:629-646 calls proposeRevisions once per session; in the product DurableCritiqueLoop::run is called only from full_song_workflow.cpp:431, and runFullSongWorkflow only from tests (full_song_check, test_composer_journey, tests/tools/real_validation.cpp:1446); revision_specialist.cpp and localization.cpp identical to origin/main
 
 ### 12.3 Pass-2 placement of X8
 
@@ -2763,12 +2763,12 @@ Status words as defined above. File:line points at the entry function or the gua
 | C11 | Provider-neutral factory, Claude + local Qwen | `src/ai/provider.cpp`, ADR 0007; `src/ai/claude_connect.cpp` | **observed** in logs (MG-607 connect, MG-375, MG-286) | Single model versions: `claude-opus-5-5`, `qwen/qwen3.8-27b` |
 | C12 | Budget reservation, worst-case preflight, caps | `src/ai/budget.cpp:237`; `src/workspace/provider_budget.cpp:195`; harness hard cap `tests/tools/real_validation.cpp:115` | **observed** in logs (spend.jsonl: 0 cap refusals in real runs; one MG-286 in-memory budget refusal before send), tested (`test_budget`, `core.provider_budget_standalone`) | |
 | C13 | Metric registry and validity tooling | `src/analysis/metric_registry.cpp`; `src/analysis/metric_validity.cpp`; `include/midigenesis/analysis/metric_validity.h` | **observed** (110 metrics), tested (`metrics.validity_report`, `oracle.validity_statistics`) | MG-287 negative results, section 4 |
-| C14 | Pareto ranking (non-dominated sorting, crowding) | `src/analysis/ranking.cpp:1`; `src/evolution/diversity_search.cpp` | tested (`test_ranking`, `oracle.multiobjective_ranking`) | No Pareto-vs-scalar experiment exists |
+| C14 | Pareto ranking (non-dominated sorting, crowding) | `src/analysis/ranking.cpp:57`; `src/evolution/diversity_search.cpp` | tested (`test_ranking`, `oracle.multiobjective_ranking`) | No Pareto-vs-scalar experiment exists |
 | C15 | Harmony context, motifs, themes | `src/mgl/harmony.cpp`, `src/mgl/motif.cpp`; `src/analysis/analysis.cpp:86` `melodyLine` | implemented, tested (`test_mgl_harmony`, `test_mgl_motif`, `test_motif_transforms`) | The melody metrics read only the first LEAD track (the highest pitched track if there is no lead); `longform.theme_recurrence` is unknown for MGL songs (its value field shows 0; themes not tagged) |
 | C16 | Groove, rhythm and expression engines/metrics | `src/generators/`, `src/analysis/metric_groove.cpp`, `metric_expressive.cpp` | tested (`test_groove_algorithms`, `test_expression_generation`, `test_metric_groove`) | |
 | C17 | Full-song workflow, AI song flow, plan from brief | `src/orchestration/full_song_workflow.cpp:287`; `src/composer/ai_song_flow.cpp`; `src/orchestration/plan_editing.cpp:427` `planBriefText` | observed in logs (MG-375, MG-607, P1a), tested (`core.full_song_standalone`) | P1a: default `Tempo: 120 BPM` line overrides a prose tempo |
 | C18 | Album layer | none in product | **planned** (lab proposal only); lab prototype checks in `docs/lab/ep-pilot/build.py` | "No album, setlist or collection concept exists" (pipeline-map) |
-| C19 | Originality screening (MG-085) and diversity fingerprints (MG-270) | `src/analysis/analysis.cpp:530-565`; `src/analysis/diversity.cpp:32`; `include/midigenesis/analysis/diversity.h` | implemented, tested (`test_diversity`) | Disclaimer in code: not a legal determination; refuses unapproved references |
+| C19 | Originality screening (MG-085) and diversity fingerprints (MG-270) | `src/analysis/analysis.cpp:530-565`; `src/analysis/diversity.cpp:45`; `include/midigenesis/analysis/diversity.h` | implemented, tested (`test_diversity`) | Disclaimer in code: not a legal determination; refuses unapproved references |
 | C20 | Seeded reproduction, bundles, governance | `src/export/package.cpp:456`; `src/cli/main.cpp:335` `reproduce` | **observed**: `generate --preset progressive_trance --seed 2026` gave the README's line exactly (160 bars, 7 tracks, 6970 notes); `export` + `reproduce` said "identical canonical MIDI" | Bundle has 18 files here vs README "files=19" (README elides with `...`; not a defect by itself) |
 
 Architecture ADRs: `docs/architecture/adr/0001..0008` (Qt-free network-free core; MGL in core; orchestration state in

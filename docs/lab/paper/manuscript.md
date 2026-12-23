@@ -566,7 +566,7 @@ and what happens on failure. The bracket gives the counting unit our statistics 
    |  no failure class for musical loss: plan fields not written,
    |  same-pitch overlaps rewritten or dropped on decompile (counted warning)
    v
- Metrics: value 0-1, confidence, "unknown" flag (never scored as zero)   [metric x perturbation]
+ Metrics: value 0-1, confidence, "unknown" flag (not in the composite)   [metric x perturbation]
    v
  Evidence record: rows per cell or case, sha256 of binaries, scripts, inputs, plans and MIDI files
 ```

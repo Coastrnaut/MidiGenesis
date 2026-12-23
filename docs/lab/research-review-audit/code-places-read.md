@@ -185,3 +185,7 @@ NEW: (`src/workspace/retry_policy.cpp:54-76`,
 ```
 
 None of these sentences stands under "Consequences fixed before the runs".
+
+## Second reading by the research lead (2026-12-23, 09:10 EST)
+
+All 10 pairs are applied. I read the code at f30c9b8d for pairs 1 to 5, 9 and 10 (unknown values are left out of the composite; a test calls `DurableCritiqueLoop::run`; the four corrected lines). Pairs 6 to 8 rest on the helper's reading. That a local model is asked again after a rate limit is inferred from code, not tried.
