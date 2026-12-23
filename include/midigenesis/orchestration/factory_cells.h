@@ -4,6 +4,8 @@
 // whose Create sentence is MG-3654's brief block). It lives in orchestration because it joins the brief pool
 // (orchestration) to the runner's cells (ai), an edge that already exists in that direction.
 #include <filesystem>
+#include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -25,5 +27,15 @@ Result<std::vector<ai::factory::Cell>> readCellsOrBriefPool(const std::filesyste
 Result<std::vector<ai::factory::Cell>> readArmCells(const ai::factory::Arm& arm, const std::filesystem::path& armFile,
                                                     const std::filesystem::path& poolFile, std::string& sha, std::string& schema,
                                                     std::string& dialect);
+
+// MG-3654 amendment 007: one stored brief of a plan's list (mg.factory.sent-briefs/1): the text as it was sent, its sha256, the sha256
+// of the whole request, and the twist (0..3).
+struct StoredBrief {
+    std::string text, sha256, promptSha256;
+    int twist = 0;
+};
+// Reads the list; the brief files are found relative to it. With `only` (MG-4228) just that number's brief file is opened, so another
+// brief's change does not matter; the list itself is always checked whole. Errors: factory.sent_brief, and a file that cannot be read.
+Result<std::map<int, StoredBrief>> readStoredBriefs(const std::filesystem::path& file, std::optional<int> only = std::nullopt);
 
 }  // namespace mg::factory
