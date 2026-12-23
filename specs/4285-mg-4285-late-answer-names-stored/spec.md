@@ -181,6 +181,7 @@ stays right.
 - **SC-004**: In 4 of 4 tested ways to lose the answer of a stored `song.merge` (time, size, form, error), the answer holds the revision token
   that the branch has afterwards.
 - **SC-005**: No tested answer that names something stored holds the word "retry".
+- **SC-006**: The recorded tool lists differ only by the texts of MG-4283.
 
 ## Assumptions
 

@@ -55,6 +55,7 @@
 
 - [ ] T015 Planted fault: lost answers without what was stored, as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4285-stored-not-named.patch; T010 and T011 must fail with it
 - [ ] T008 Planted fault: the late refusal for every tool again, as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4285-late-answer-dropped.patch; T002 and T005 must fail with it
+- [ ] T016 Compare both recorded tool lists before and after (quickstart.md of MG-4283, step 2): only its nine descriptions differ, tests/fixtures/mcp/interop/tools.catalog.txt and tests/cli/studio/toolsafety/census.golden.json
 - [ ] T009 Run the tests of quickstart.md, specs/4285-mg-4285-late-answer-names-stored/quickstart.md
 
 ## Dependencies & Execution Order

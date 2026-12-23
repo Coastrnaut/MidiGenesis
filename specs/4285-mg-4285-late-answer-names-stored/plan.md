@@ -65,7 +65,7 @@ tests/core_standalone/mcp_late_answer_check.cpp      new
 tests/mcp/CMakeLists.txt                             its registrations
 ```
 
-**Structure Decision**: the shared place, not each of the 24 storing tools.
+**Structure Decision**: the shared place, not each of the 23 storing tools.
 
 ## Complexity Tracking
 

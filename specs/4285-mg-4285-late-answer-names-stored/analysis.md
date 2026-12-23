@@ -1,9 +1,9 @@
 # Analysis and convergence: MG-4285 (2026-12-23)
 
-**Analyze**: 10 of 10 FR and 5 of 5 SC have a task; no conflict with the constitution. One finding, repaired: the first plan let only the merge
+**Analyze**: 10 of 10 FR and 6 of 6 SC have a task; no conflict with the constitution. One finding, repaired: the first plan let only the merge
 tool name a version that cannot be read back. Now one rule covers every storing tool (FR-008).
 
-**Converge**: the state of the code, read. Nothing was compiled or run. The faults themselves were also only read, not tried.
+**Converge**: the state of the code, read (line numbers as on 4c41c8219a, before the merge of acc3e44409). Nothing was compiled or run. The faults themselves were also only read, not tried.
 
 | Item | Where | Test |
 |------|-------|------|
@@ -21,11 +21,12 @@ tool name a version that cannot be read back. Now one rule covers every storing 
 | SC-003 | `planted-4285-late-answer-dropped.patch` and `planted-4285-stored-not-named.patch` apply | open: not built |
 | SC-004 | as FR-001, FR-006 | `stored_merge`: 4 of 4 |
 | SC-005 | as FR-006 | every check of a named item in both tests |
+| SC-006 | as FR-005 | `mcp.stdio_modern`, `mcp.stdio_legacy`, `cli.r6_toolsafety_audit` after both lists are made anew |
 | Story 1, 1 and 2 | as FR-001, FR-004 | as there |
 | Story 2, 1 to 3 | as FR-001, FR-002 | as there |
 | Story 3, 1 | as FR-003 | as there |
 | Story 4, 1 to 3 and 5 | as FR-001, FR-006, FR-007, FR-009 | as there |
 | Story 4, 4 | as FR-008 | `lost_answers`: a copy of `song.propose` that refuses after storing; the draft of a whole song itself is only read |
 
-**Gap**: no build and no run yet. T001 to T015 stay open until a log shows them. Not tested by an own case: `song.promote` (it shares the code of
+**Gap**: no build and no run yet. T001 to T016 stay open until a log shows them. Not tested by an own case: `song.promote` (it shares the code of
 `song.merge`), open projects and proposals as named items.

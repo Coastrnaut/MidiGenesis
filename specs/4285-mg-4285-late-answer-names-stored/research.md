@@ -33,7 +33,7 @@
 
 - **Decision**: compare. Before a storing tool runs, the server notes the ids in the session and the head of each branch of the song. When the
   answer is lost, it looks again and names the difference.
-- **Rationale**: one place for all 24 tools; it also covers an unexpected error in the middle of a tool, and a draft of a whole song that fails
+- **Rationale**: one place for all 23 tools; it also covers an unexpected error in the middle of a tool, and a draft of a whole song that fails
   after its first stage. A tool that stores and removes again leaves no difference, so nothing wrong is claimed.
 - **Alternatives considered**: (a) each tool reports what it stored: about 20 places, and a new tool can forget it. (b) take the ids from the
   lost answer: there is none after an unexpected error. (c) undo everything: see R2.
