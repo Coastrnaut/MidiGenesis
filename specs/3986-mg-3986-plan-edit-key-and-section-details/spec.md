@@ -122,7 +122,7 @@ A person starts `studio song create` with a brief file that has a key.
 - A plan was approved before this change with a key that was ignored then, such as `E`: when the song is opened, the plan is shown in E major,
   because that is what its key field says. If the text can't be read, the reason is shown. Music that was made from it doesn't change.
 - A section name with a space or another character that a plan can't have, such as `my verse`: refused with the row number and a name that
-  works (`my_verse`). A name can have letters, digits and `_`, and it can't start with a digit.
+  works (`my_verse`). A name can have letters, digits and `_`, it can't start with a digit, and it has at most 64 characters.
 - A row without a name: refused with the row number.
 - A brief file has two sections with the same name: the plan's own sections are kept as before, and the warning gives this reason.
 - The button for a new row suggests a name that is allowed and not yet used.
@@ -146,7 +146,7 @@ A person starts `studio song create` with a brief file that has a key.
   message MUST name the field, repeat the text and give the examples `F#m`, `F# minor` and `E`.
 - **FR-004**: An empty key field MUST keep the plan's key.
 - **FR-005**: The key of a brief file MUST follow FR-001 to FR-003. It MUST be read before a plan is asked for, and the message MUST name
-  `key.value`.
+  `key.value`. An empty `key.value` is refused in the same way; a brief that leaves the key open leaves the field out.
 - **FR-014**: The report on brief and plan MUST compare keys as they are read, not as they are written. It MUST show the person's own text.
 
 **Sections**

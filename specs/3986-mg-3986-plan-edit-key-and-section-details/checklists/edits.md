@@ -19,11 +19,11 @@ and doesn't change them.
 - [ ] CHK005 Is "read in full" clear for a text that holds more than a key? [Clarity, Spec FR-003, Edge Cases]
 - [ ] CHK006 Is the meaning of a tonic without a mode given, also for a small letter? [Clarity, Spec FR-002, Edge Cases]
 - [ ] CHK007 Is it clear when two names count as the same? [Clarity, Spec FR-008]
-- [ ] CHK008 Is it clear which names a plan can have? [Clarity, Contract]
+- [ ] CHK008 Is it clear which names a plan can have? [Clarity, Contract] -> wrong on reader MM at records/gate-1, C:/GIT/MidiGenesis-tmp/rechecks/read-mm-gate1.md: a name has at most 64 characters (ast.h:54, notation.cpp:111); edge case and contract row now say so; text in MM's words, open for a second look
 
 ## Requirement Consistency
 
-- [ ] CHK009 Do the window and the brief file follow the same rules for a key? [Consistency, Spec FR-005]
+- [ ] CHK009 Do the window and the brief file follow the same rules for a key? [Consistency, Spec FR-005] -> wrong on reader MM at records/gate-1, C:/GIT/MidiGenesis-tmp/rechecks/read-mm-gate1.md: a brief file with an empty key.value is refused (studio_song.cpp:124-127), the window keeps the plan's key; FR-005 now says so; no test has it yet; text in MM's words, open for a second look
 - [ ] CHK010 Do the table, the scenarios and the clarifications agree about exchanged names and about a removed name that is used again? [Consistency, Spec US3, FR-008]
 - [ ] CHK011 Do "same bytes" and the changed reading of `E` agree, that is, is it clear which texts were used correctly before? [Consistency, Spec FR-010]
 
