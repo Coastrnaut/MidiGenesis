@@ -10,6 +10,18 @@ that for a plan conflict. It concerns every song that still has its plan. Way ro
 Research note: "studio branch merge asks the plan question too when the target never changed (selective_merge.cpp:829),
 same cause."
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: When the incoming side only detached the plan it started from, and the current side compiled a different plan after the
+  branch was made, is that a plan conflict? → A: No. The incoming side did not change the plan, so the target keeps its own
+  plan with no question; the merged version's state then follows MG-4053's rule (detached when the music changed).
+- Q: What does the plan question of a real plan conflict offer? → A: The same as today: the target keeps its own plan (the
+  answer plan=keep_current); plans are never merged, and no new answer is added.
+- Q: Does a dry run of the acceptance follow the same rule? → A: Yes: a dry run reports the same clean result (or the same
+  plan conflict) and writes nothing.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A new part is accepted on a song that still has its plan (Priority: P1)
@@ -76,6 +88,9 @@ After the acceptance of User Story 1, the list of proposals shows that proposal 
 - The part alternative touches locked material, or the reviewed head is not the head: refused as today (locked, stale).
 - The accepted music is the same as the current music: the plan stays attached (MG-4053's rule).
 - The workaround answer plan=keep_current still works where a real plan conflict is reported.
+- The current side compiled a different plan after the branch was made, and the incoming side only detached the plan it
+  started from: no plan conflict; the target keeps its own plan.
+- A dry run of the acceptance reports the same result and writes nothing.
 
 ## Requirements *(mandatory)*
 
@@ -89,7 +104,8 @@ After the acceptance of User Story 1, the list of proposals shows that proposal 
 - **FR-003**: After that acceptance the song's plan MUST be shown as detached with a reason when the accepted music differs
   from the current music, following MG-4053's rule.
 - **FR-004**: Plans MUST still never be merged: a real plan change on the incoming side (with or without a change on the
-  current side) MUST stay a plan conflict with its question, and the target MUST keep its own plan.
+  current side) MUST stay a plan conflict with its question (the target keeps its own plan, answer plan=keep_current), and
+  the target MUST keep its own plan.
 - **FR-005**: The accepted proposal MUST be listed as accepted, not as staged.
 - **FR-006**: Locked material and stale bases MUST still be refused as today.
 - **FR-007**: The acceptance test MUST go the person's way: the studio command line run in process and the studio window
