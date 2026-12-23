@@ -85,4 +85,4 @@ MVP is US1. US2 guards the rule that plans are never merged. US3 needs no code.
 
 - [X] T014 When the window promotes a candidate and its accepted proposal record cannot be written, tell the person: the document keeps a note (StudioDocument::acceptPromotion) and the window's status after the promotion says the music was accepted but the proposal is still listed as staged and why (src/gui/document.cpp, src/gui/mainwindow.cpp) per FR-005 (partial)
 - [X] T015 A studio test on the person's way: a test seam makes the record write fail; the promotion stores the version and the status names the unwritten record (tests/gui/test_mg4112_part_accepted_with_plan.cpp), with a planted fault that drops the note and turns it red per FR-005, FR-007 (missing)
-- [ ] T016 Build, run `^backlog\.mg4112\.` and core.mg4112_* with full logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/; plant, run, revert per SC-004 (partial)
+- [X] T016 Build, run `^backlog\.mg4112\.` and core.mg4112_* with full logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/; plant, run, revert per SC-004 (partial)
