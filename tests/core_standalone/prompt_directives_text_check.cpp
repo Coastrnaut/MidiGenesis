@@ -108,6 +108,47 @@ std::string denied(const std::string& text) {
     return {};
 }
 
+// What main sent for the role comments before this feature (copied from prompt_kit.cpp at c5a5429958; the title is "Part").
+const std::string kSentHead =
+    "You are the Part role of an offline-first MIDI composition tool. Write a short commentary (at most 600 characters) on "
+    "the findings given as JSON. Answer with one JSON object only: {\"commentary\": string}. Do not mention artists or "
+    "existing songs; write original music only.\n"
+    "Songwriter rules for your part (measured in song trials; the guard facts are alarms with bands, not goals, and you "
+    "have not heard the song):\n"
+    "";
+const std::pair<const char*, const char*> kSentRules[] = {
+    {"bass_specialist",
+     "- The bass never goes below E1 (the gate checks the bass range whatever REGISTER says).\n"
+     "- A bi_* bass engine needs at least 15 semitones of REGISTER.\n"
+     "- Plan the band against the whole mix; a measured layout: bass A1..A2, pad and chords C3..G4, lead C4..C6, arpeggio "
+     "A5..A6. Leave the band above the bass to the harmony parts."},
+    {"form_specialist",
+     "- Sections play in order from bar 1; every section is 8 to 16 bars and a multiple of its 4-bar harmony loop; only an "
+     "intro or outro may be 4 bars. Repeat sections instead of padding one long section.\n"
+     "- Algorithmic form engines (af_*) fail on sections shorter than 5 bars.\n"
+     "- Contrast between sections comes from harmony, register and density; ENERGY ... TO, VARIATION, DEVELOPMENT and "
+     "FOLLOW are recorded but not realised, so do not rely on them."},
+    {"melody_specialist",
+     "- A THEME lasts exactly its harmony loop (or a whole multiple): it loops verbatim at a fixed pitch and does not "
+     "follow chord changes, so a shorter hook drifts off the chords.\n"
+     "- Strong-beat notes (1 and 3 in 4/4, 1 in 3/4) are chord tones of the chord sounding there; weak beats take steps, "
+     "passing and neighbour tones.\n"
+     "- About 60-75% of moves are steps (chord outlines near 0.3 are too jumpy, near 0.9 is dull); keep interval entropy at "
+     "least 0.5. Every bar sums to the metre. The chorus peak is above every verse note.\n"
+     "- An engine melody always has a REGISTER; motif and phrase engines ignore chords."},
+    {"orchestrator",
+     "- Plan registers for the whole mix (measured layout: bass A1..A2, pad and chords C3..G4, lead C4..C6, arpeggio "
+     "A5..A6); two sustained harmony parts never share a band, only the lead may overlap one accompaniment part.\n"
+     "- Accompaniment parts span at least 24 semitones (gv_ghost_variation and at_ostinato_development too).\n"
+     "- Contrast comes from register, density and muting per section.\n"
+     "- Avoid cpx_contrary_motion, vl_register_aware, vl_contrary_outer, cnf_fugal_exposition and expect_phrase_arch."},
+    {"rhythm_specialist",
+     "- Mute the drums in the intro (IN INTRO { MUTE }).\n"
+     "- Lift a chorus by switching the drum engine per section (IN CHORUS { ENGINE drums_rock }) or by DENSITY, not by "
+     "filling every beat.\n"
+     "- Keep the groove steady inside a section; drums need no REGISTER."},
+};
+
 int texts() {
     // Planted: the rule finds the older texts and leaves the true statements alone.
     for (const auto& c : kCorrected)
@@ -125,7 +166,29 @@ int texts() {
     };
     for (const auto& e : promptCatalogue())
         if (findPrompt(e.id) == &e) expectRight(e.id + " v" + std::to_string(e.version), e.text);
-    for (const auto& role : songwriterGuideRoles()) expectRight(role, roleCommentarySystem("Part", role));
+    // The role comments send main's text, byte for byte: the corrected rules are registered, but nobody approved sending them.
+    PD_CHECK(songwriterGuideRoles().size() == std::size(kSentRules));
+    for (const auto& [role, rules] : kSentRules) {
+        const std::string sent = roleCommentarySystem("Part", role), main = kSentHead + rules;
+        if (sent != main) std::printf("prompt_directives_text_check: the comment of %s is not the text of main:\n%s\n", role, sent.c_str());
+        PD_CHECK(sent == main);
+    }
+    // Planted: one more version of every part is registered; the text that is sent stays the same, although the newest is another.
+    auto more = promptCatalogue();
+    for (const auto& role : songwriterGuideRoles()) {
+        PromptEntry next = *findPrompt("songwriter.role." + role);
+        ++next.version;
+        next.text += " Planted.";
+        more.push_back(next);
+    }
+    for (const auto& [role, rules] : kSentRules) {
+        const PromptEntry* sent = songwriterRoleExcerpt(role, more);
+        PD_CHECK(sent != nullptr && sent->text == rules);
+        const PromptEntry* newest = nullptr;
+        for (const auto& e : more)
+            if (e.id == "songwriter.role." + std::string(role) && (!newest || e.version > newest->version)) newest = &e;
+        PD_CHECK(newest != nullptr && newest->text != rules);
+    }
     for (int v : {kPlanPromptVersionKitDirections, kPlanPromptVersionGuideDirections, kPlanPromptVersionRangesDirections}) {
         PD_CHECK(isPlanPromptVersion(v) && planPromptAllowsDirections(v) && !planPromptAllowsDirections(v - 3));
         const std::string text = composedPlanSystemPrompt(v);

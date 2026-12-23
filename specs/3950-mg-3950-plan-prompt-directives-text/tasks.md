@@ -43,6 +43,7 @@
 
 - [X] T012 Describe versions 8 to 10 and `--prompt-version` in docs/cli/README.md, src/cli/studio/studio_song.cpp and the usage text of src/cli/mgl_cli.cpp
 - [ ] T013 Build the touched targets, write the rows of the new tests to tests/test-audit.tsv from the build (test_audit.cmake -DBLESS=ON) and run the tests of quickstart.md with `governance.interface_index`
+- [ ] T014 Role comments send the texts of main again (form 2, melody 1; lead decision 2026-12-23, pending research) by a named number per role: run core.prompt_directives_text with its byte comparison and its planted newer versions
 
 ## Dependencies
 

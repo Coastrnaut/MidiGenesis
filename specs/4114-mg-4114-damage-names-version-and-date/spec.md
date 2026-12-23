@@ -23,6 +23,9 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 - Q: Which date and which name are shown? → A: The commit date in UTC, written `YYYY-MM-DD HH:MM:SS UTC`; every name the person gave that version, in the order given, quoted; no name part when there is none.
 - Q: When does a version "use" an object? → A: When the object is the version record itself or one of the parts it names (music, plan, intent constraints, locks); the part shown is the one that matches.
 - Q: Which MCP replies carry the words? → A: The song tools of `midigenesis_ws_mcp --workspace DIR`, the MCP server bound to one stored song (song.info, song.read, song.history, song.export, song.propose and the granted merge tools), when the error code starts with `ws.blob.` or `ws.envelope.`. The reply's code and existing text stay; the words are appended to its message. (Corrected 2026-12-23 after the independent reading: this answer first said MCP songs are in memory only and reach stored songs through the studio tools; no MCP server calls the studio command core.)
+- Q: MG-4036 (FR-008) lets the MCP server refuse a song with a version that cannot be read, before any song tool answers. Does that
+  refusal carry the words? → A: Yes (lead, 2026-12-23): both refusals of the server, at its start (error stream, exit 2) and before a
+  later request (error reply), end with "; CODE: message; words" when stored-object damage is the reason. Nothing is served in either.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -66,7 +69,7 @@ named it, and what part is damaged (the music, the plan, the intent constraints,
 
 - **FR-001**: Every report of a damaged stored object (codes starting `ws.blob.` or `ws.envelope.` whose message names the
   object's hash) on the command line (`validate`, `health`, any command refusal carrying such an error, including the answer of `midigenesis_ws command` and the `album` commands), in the studio
-  window (opening a song) and in MCP (the song tools of `midigenesis_ws_mcp --workspace DIR` on its stored song) MUST add, next to the hash, the newest version that uses the object:
+  window (opening a song) and in MCP (the song tools of `midigenesis_ws_mcp --workspace DIR` on its stored song, and that server's refusal to serve it) MUST add, next to the hash, the newest version that uses the object:
   its number (place in history, from 1), id, commit date (`YYYY-MM-DD HH:MM:SS UTC`), every name it was given, and the
   damaged part (its whole version record, or the music, plan, intent constraints or locks it names). In the studio
   window this covers opening a song only (see Assumptions).

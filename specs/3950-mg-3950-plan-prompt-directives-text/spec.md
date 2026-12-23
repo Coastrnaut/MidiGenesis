@@ -17,7 +17,7 @@ Autonomous run: each answer is the recommended, reversible default.
 
 - Q: Does a corrected version keep an advice for uses without effect? → A: Yes, but not under `plan.kit.unrealised`: the plan report already warns `lint.directive.no_effect` for exactly those uses, so the kit rules stay silent for versions 8 to 10.
 - Q: Which rules apply to a plan that a person repairs by hand? → A: The ones of today. No text was sent for that edit, and the stored attempt does not say which version it came from.
-- Q: Which version do role comments use? → A: The newest rules of a part, as MG-3829 decided; the form part's and the melody part's rules get a new version.
+- Q: Which version do role comments use? → A (lead decision 2026-12-23, pending research; it replaces "the newest rules of a part"): the texts main sent before this feature, form version 2 and melody version 1, byte for byte. Form version 3 and melody version 2 are registered but no role comment sends them until that is approved.
 - Q: Does the plan from a song spec switch to the corrected text by itself? → A: No. Version 1 stays the one given without a choice; version 2 is chosen by number.
 - Q: May a plan from a song spec use ENERGY a TO b when the spec states one energy? → A: Yes with version 2, when the start value is the energy of the spec.
 
