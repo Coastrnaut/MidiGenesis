@@ -192,8 +192,7 @@ When the last session of a song did not close normally, the studio checks it bef
 Recovery is tested by stopping the process abruptly (killing it), not with a real power cut.
 
 Classic `.mgproj` projects use a recovery journal instead: on start the studio asks *A recovery journal was found.
-Restore the last autosaved state?* **Yes** restores the newest valid snapshot; **No** keeps it and asks again
-at the next start; **Discard** deletes it after a second question. More in
+Restore the last autosaved state?* **Yes** restores the newest valid snapshot; **No** discards the journal. More in
 [troubleshooting](troubleshooting.md).
 
 ## Alternatives
