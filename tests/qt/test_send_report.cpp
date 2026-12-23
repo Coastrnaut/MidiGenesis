@@ -1,6 +1,6 @@
 // MG-3799 (R8-350, AC-3 and AC-4): the input limit holds before each request on the Claude and the local route, and the
-// send report keeps, per route, the replaced texts, the bind check and the started network requests apart, with cut
-// requests per model. Stand-in servers on 127.0.0.1 or scripted answers only.
+// send report keeps, per route, the replaced texts, the bind check and the started network requests apart, with the
+// requests refused for a text that is too long (MG-4314) per model. Stand-in servers on 127.0.0.1 or scripted answers only.
 #include "mg_test_main.h"
 #include <QtTest>
 #include <atomic>
@@ -132,7 +132,7 @@ private slots:
     }
 
     // US2 scenarios 3 and 4.
-    void cutRequestsAreCountedPerModel() {
+    void refusedRequestsAreCountedPerModel() {
         ProviderFactory f;
         answerInside(f);
         auto o = options(Kind::Claude, "http://127.0.0.1:1");
@@ -143,13 +143,16 @@ private slots:
         QVERIFY(chain.ok());
         const std::string longText = words(500);
         QVERIFY(chain.value()->send(request("short", "a")).ok);
-        QVERIFY(chain.value()->send(request(longText, "a")).ok);
+        const auto tooLong = chain.value()->send(request(longText, "a"));  // MG-4314: refused, never cut
+        QVERIFY(!tooLong.ok);
+        QCOMPARE(tooLong.failure.code, std::string("privacy.text_too_long"));
         QVERIFY(chain.value()->send(request("short", "a")).ok);
         QVERIFY(chain.value()->send(request("short", "b")).ok);
         const Json route = routeOf(f, "claude_api");
-        QCOMPARE(route["models"].dump(), std::string(R"([{"cut":1,"model":"a","prepared":3},{"cut":0,"model":"b","prepared":1}])"));
-        for (const char* total : {"cut", "prepared", "total"}) QVERIFY2(!route.contains(total), total);
-        QVERIFY(f.sendReport().text().find("a 1 of 3 requests, b 0 of 1 request.") != std::string::npos);
+        QCOMPARE(route["models"].dump(), std::string(R"([{"model":"a","prepared":2,"too_long":1},{"model":"b","prepared":1,"too_long":0}])"));
+        for (const char* total : {"too_long", "prepared", "total"}) QVERIFY2(!route.contains(total), total);
+        QVERIFY(f.sendReport().text().find("Not sent because a text was too long: a 1 request.") != std::string::npos);
+        QVERIFY(f.sendReport().text().find("cut") == std::string::npos);
 
         auto limited = options(Kind::Claude, "http://127.0.0.1:1");
         limited.privacy = policy;
@@ -160,7 +163,7 @@ private slots:
         QVERIFY(refused.ok());
         QVERIFY(!refused.value()->send(request(longText, "c")).ok);
         const Json after = routeOf(f, "claude_api");
-        QCOMPARE(after["models"].asArray().at(2).dump(), std::string(R"({"cut":1,"model":"c","prepared":1})"));
+        QCOMPARE(after["models"].asArray().at(2).dump(), std::string(R"({"model":"c","prepared":0,"too_long":1})"));
         QCOMPARE(after["network_requests"].asInt(-1), std::int64_t(0));
     }
 
@@ -258,7 +261,7 @@ private slots:
         const auto r = chain.value()->send(request("hello"));
         QVERIFY2(r.ok, r.failure.message.c_str());
         const Json c = routeOf(f, "claude_api");
-        QCOMPARE(c["models"].dump(), std::string(R"([{"cut":0,"model":"test-model","prepared":1}])"));
+        QCOMPARE(c["models"].dump(), std::string(R"([{"model":"test-model","prepared":1,"too_long":0}])"));
         QCOMPARE(c["network_requests"].asInt(-1), std::int64_t(2));
     }
 
