@@ -29,7 +29,7 @@
 
 ## Acceptance Criteria Quality
 
-- [x] CHK013 Can "every way to edit against every kind of lock" be counted? [Measurability, Spec §SC-001] - met: SC-001: nine ways (FR-001) by five kinds of lock where the way can reach it
+- [ ] CHK013 Can "every way to edit against every kind of lock" be counted? [Measurability, Spec §SC-001] - met: SC-001: nine ways (FR-001) by five kinds of lock where the way can reach it; undo in a passage counts in a classic song only (Opened again 2026-12-23: wrong in rechecks/round3-boxes-n.md; the text is corrected, a reader judges it again.)
 - [x] CHK014 Does each planted fault name the test that must fail? [Measurability, Spec §SC-003] - met: SC-003: table, approval test, comparison test, passage undo test
 - [x] CHK015 Can "the same project file as before" be measured without the old build? [Measurability, Spec §SC-004] - met: SC-004 compares with the same edit on a plain copy (reworded in this review)
 

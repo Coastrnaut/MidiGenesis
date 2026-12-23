@@ -15,7 +15,7 @@
 
 - [x] No [NEEDS CLARIFICATION] markers remain - none; the open points were ruled by the lead (Input)
 - [x] Requirements are testable and unambiguous - FR-001..011 each name an observable answer; "every edit" is bounded by the edit path in FR-001 and the table in SC-001
-- [x] Success criteria are measurable - SC-001, 002 and 004 give percentages or counts, SC-003 names four planted faults
+- [ ] Success criteria are measurable - SC-001, 002 and 004 give percentages or counts, SC-003 names four planted faults (Opened again 2026-12-23: same cause as CHK013 in rechecks/round3-boxes-n.md; the text is corrected, a reader judges it again.)
 - [x] Success criteria are technology-agnostic (no implementation details) - they speak of edits, refusals and project files
 - [x] All acceptance scenarios are defined - stories 1 to 4, Given/When/Then
 - [x] Edge cases are identified - unreadable locks, same-named sections, heard-differently, own refusal, no locks
