@@ -3,12 +3,17 @@
 // sets the material for Ask and not for Create, and the request text does not depend on it; checkSend refuses imported
 // material with no confirmation, another request's hash or another statement version, and passes a matching one; the
 // record line holds only hashes, origin, statement, route and time; a record that cannot be written is refused.
+// MG-4036: any non-empty source is imported (an unknown origin too); the song key; the run's rights book covers only the
+// same song, origin and statement (planted: a book that ignores the song key lets a grant for A cover B); checkRequest;
+// the song record line; the tagging provider puts the material on every forwarded request.
 #include "mg_test_main.h"
 
 #include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <memory>
+#include <optional>
 #include <sstream>
 #include <string>
 
@@ -55,7 +60,7 @@ void materialCase() {
     const Composition other = song("generator");
     EXPECT(!sr::materialOf(nullptr).imported());
     EXPECT(!sr::materialOf(&own).imported());
-    EXPECT(!sr::materialOf(&other).imported());
+    EXPECT(sr::materialOf(&other).imported() && sr::materialOf(&other).origin == "generator");  // MG-4036: unknown origin = imported
     EXPECT(sr::materialOf(&smf, "h").origin == "smf-import" && sr::materialOf(&smf, "h").scoreHash == "h");
     EXPECT(sr::materialOf(&text).origin == "song-text-import");
     // a study rights marking is not a send confirmation: still imported
@@ -148,6 +153,79 @@ void recordCase(const fs::path& work) {
     EXPECT(sr::questionText(sr::Material{"smf-import", ""}, "r", "s").find("MIDI file") != std::string::npos);
 }
 
+// ---- MG-4036 ----
+
+// The rule a book must keep: a grant covers only its own song (and origin and statement).
+template <typename Covers>
+bool keepsSongsApart(Covers covers) {
+    const sr::Material a{"smf-import", "ha", "song:A"}, b{"smf-import", "hb", "song:B"}, aText{"song-text-import", "ha", "song:A"};
+    return covers(a) && !covers(b) && !covers(aText);
+}
+
+void bookCase(const fs::path& work) {
+    const Composition smf = song("smf-import");
+    const sr::Material byId = sr::materialOf(&smf, "h", "W1");
+    EXPECT(byId.songKey == "song:W1");
+    EXPECT(sr::materialOf(&smf, "h").songKey == "score:h");
+    EXPECT(sr::materialOf(&smf).songKey.empty());
+    const Composition mine = song("");
+    EXPECT(sr::materialOf(&mine, "h", "W1").songKey.empty());
+
+    sr::RightsBook book;
+    const sr::Material a{"smf-import", "ha", "song:A"}, b{"smf-import", "hb", "song:B"}, own{"", "h", "song:O"};
+    EXPECT(book.covers(own) && !book.covers(a));
+    book.grant(a, "Claude API", 1);
+    EXPECT(book.size() == 1);
+    EXPECT(keepsSongsApart([&](const sr::Material& m) { return book.covers(m); }));
+    const sr::Material noKey{"smf-import", "h", ""};
+    book.grant(noKey, "r", 1);  // nothing to tie it to: not kept, never covers
+    book.grant(own, "r", 1);    // own material needs no grant
+    EXPECT(book.size() == 1 && !book.covers(noKey));
+    // Planted fault: a book that compares the origin only lets a grant for A cover B.
+    const auto originOnly = [&](const sr::Material& m) { return !m.imported() || m.origin == a.origin; };
+    const bool caught = !keepsSongsApart(originOnly);
+    EXPECT(caught);
+    std::printf("planted fault (a grant for song A covers song B): %s\n", caught ? "caught" : "MISSED");
+
+    EXPECT(sr::checkRequest(std::nullopt, book).ok());
+    EXPECT(sr::checkRequest(own, book).ok());
+    EXPECT(sr::checkRequest(a, book).ok());
+    const auto refused = sr::checkRequest(b, book);
+    EXPECT(!refused.ok() && refused.error().code == sr::kUnconfirmedCode);
+    EXPECT(!sr::checkRequest(noKey, book).ok());
+    book.clear();
+    EXPECT(!sr::checkRequest(a, book).ok());
+
+    const std::string line = sr::songRecordLine(a, "Claude API", 7).dump();
+    EXPECT(line.find("\"schema\":\"mg.send_rights/1\"") != std::string::npos && line.find("\"song_key\":\"song:A\"") != std::string::npos &&
+           line.find("\"score_hash\":\"ha\"") != std::string::npos && line.find("\"route\":\"Claude API\"") != std::string::npos &&
+           line.find("\"statement\":\"send-rights-v1\"") != std::string::npos);
+    const fs::path dir = work / "song_records";
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    EXPECT(sr::appendSongRecord(dir, a, "r", 1).ok());
+    std::ifstream in(dir / "send-rights.jsonl");
+    std::stringstream ss;
+    ss << in.rdbuf();
+    EXPECT(ss.str().find("song:A") != std::string::npos);
+    fs::create_directories(work, ec);
+    { std::ofstream(work / "blocker2") << "x"; }
+    const auto bad = sr::appendSongRecord(work / "blocker2" / "sub", a, "r", 1);
+    EXPECT(!bad.ok() && bad.error().code == sr::kRecordFailedCode);
+
+    // The tagging provider: every forwarded request carries the material; the inner request text is unchanged.
+    auto inner = std::make_shared<ai::ScriptedModelProvider>("stand-in", ai::ProviderCapabilities{},
+                                                             std::vector<ai::StructuredResponse>(2));
+    sr::MaterialTaggingProvider tag(inner, a);
+    ai::StructuredRequest req;
+    req.system = "sys";
+    req.turns.push_back(ai::ChatTurn{"user", "notes", {}, {}});
+    (void)tag.send(req);
+    EXPECT(inner->calls() == 1 && inner->lastRequest().material && inner->lastRequest().material->songKey == "song:A");
+    EXPECT(inner->lastRequest().system == "sys" && inner->lastRequest().turns.size() == 1 && inner->lastRequest().turns[0].text == "notes");
+    EXPECT(!req.material);
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(send_rights_check, int argc, char** argv) {
@@ -161,6 +239,7 @@ MG_TEST_MAIN_ARGS(send_rights_check, int argc, char** argv) {
     requestCase();
     checkCase();
     recordCase(work);
+    bookCase(work);
     if (g_fail) return 1;
     std::printf("send_rights_check: OK (%s)\n", which.c_str());
     return 0;
