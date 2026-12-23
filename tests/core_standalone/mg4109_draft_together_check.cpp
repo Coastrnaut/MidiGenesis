@@ -1,7 +1,7 @@
 // MG-4109: a refused suggestion leaves no draft branch behind. saveCandidate writes a new draft branch, its branch.created event
-// and the candidate's version in one transaction (WorkspaceService::commitOnNewBranch): a version refused by the version check
-// (a lock mark the caller's lock list does not name, AC-1) or a failed store write (AC-2) leaves the branch and event counts as
-// they were and reports no saved candidate. An empty draft left by the old order stays listed, readable and reused (AC-4).
+// and the candidate's version in one transaction (WorkspaceService::commitOnNewBranch): a refused version (a lock mark the
+// caller's lock list does not name, AC-1, refused by the early check as before MG-4109) or a failed store write (AC-2) leaves
+// the branch and event counts as they were and reports no saved candidate. An empty draft left by the old order stays listed, readable and reused (AC-4).
 // Contract: specs/4109-mg-4109-draft-and-first-version-together/contracts/draft-together.md. Qt-free: links only mg_core.
 // Planted fault PF-1 ("branch before the commit"): oldOrder() runs the two old steps (createBranch, then commit) on the same
 // candidate; it must leave one branch and one event more.
