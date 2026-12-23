@@ -1,0 +1,182 @@
+# Feature Specification: Every taught chart mark has an effect or a remark
+
+**Feature Branch**: `feat/mg-4187-4188-chart-marks` (spec folder `specs/4187-mg-4187-taught-marks-have-an-effect`)
+
+**Created**: 2026-12-23
+
+**Status**: Draft
+
+**Input**: User description: ledger row MG-4187, "Every chart mark the song instructions teach has an effect in the format they
+ask for", with research R30 (docs/lab/research-review-audit/sheet-marks-audit.md on research/paper 0f0beba2be, section "Program
+faults"): seven places where a written MG Chart instruction changes nothing in the MIDI while the chart check says the chart is
+accepted with no finding. Wanted: a remark for each, with no note changed.
+
+## User Scenarios & Testing *(mandatory)*
+
+The people here are the songwriter (a person or a model) who writes an MG Chart text from the song sheet, and the person who
+reads the check before a song is filed. Today, seven kinds of written instruction do nothing, and nothing says so: the writer
+believes the song has hand drums, softer copies or a swing that it does not have.
+
+### User Story 1 - A KIT "over" that also silences the hand drums is named (Priority: P1)
+
+A writer places a CONGA or PERC pattern in a section and then, lower in the same section, a KIT pattern with `over`. The KIT
+`over` clears all seven funk drum lanes in its bars, the hand drums too, so the CONGA and PERC notes above it are gone. The check
+names this: which line, which patterns, which lanes and how many notes are removed. Whether `over` should clear the hand drums is
+an open question of the format: the remark only names what happens today.
+
+**Why this priority**: it is the largest case (research counted 67 finished songs and about 3,850 of 42,273 hand-drum notes).
+
+**Independent Test**: check a small made-up chart with a CONGA pattern and then a KIT pattern with `over` in one section; the
+check lists the remark, the chart stays accepted, and the exported MIDI bytes are the same as before this feature.
+
+**Acceptance Scenarios**:
+
+1. **Given** a funk chart whose section uses a CONGA pattern and then a KIT pattern with `over` over the same bars, **When** the
+   person runs `midigenesis_ws studio chart check <chart> --dialect funk --json`, **Then** the findings hold one remark that
+   names the KIT use's line, the CONGA pattern, the lane CONGA and the number of its notes removed, and `accepted` is true.
+2. **Given** the same chart with the KIT pattern placed first and the CONGA pattern after it, **When** it is checked, **Then**
+   there is no such remark (the hand drums play).
+3. **Given** a KIT `over` that replaces only another KIT pattern, **When** it is checked, **Then** there is no such remark.
+
+---
+
+### User Story 2 - A mark or option that does nothing is named (Priority: P2)
+
+A writer uses a mark or option the song sheet teaches in a place where it does nothing: `!` (louder) or `'` (short) on an N
+line; `len=` on a pattern that has only M lines or only drum rows; `vel=` or `len=` on a copy of a pattern that adds no lines of
+its own (the copied notes keep their loudness and length); SWING in a compound metre (6/8, 9/8, 12/8), where no swing is played;
+an M line whose own `@` stands later in the line, so its first notes play at 100 after an earlier `@` lower than 100. The check
+names each with its line, says that it has no effect, and says what to write instead.
+
+**Why this priority**: each is a silent instruction the writer cannot see in the check; together they cover the remaining
+"silent" findings of R30 apart from LAYER.
+
+**Independent Test**: check one small made-up chart per case; each gives its remark, stays accepted, and its MIDI bytes are
+unchanged.
+
+**Acceptance Scenarios**:
+
+1. **Given** an N line `N 1:2:C4!:80` (or with `'`), **When** it is checked, **Then** a warning names the line and says that `!`
+   and `'` do nothing on N lines and that the loudness and the length are written in the N line's own fields.
+2. **Given** `PAT m SYNB len=0.5` with only M lines, or `PAT d KIT len=0.5` with only drum rows, **When** it is checked, **Then**
+   a warning names the PAT line and says that `len=` reaches only G hits and S lines.
+3. **Given** `PAT b = a vel=-8` (or `len=0.5`) with no lines of its own, **When** it is checked, **Then** a warning names the copy
+   and says that the copied notes keep their loudness (length), and that `vel=` in the section's use reaches them.
+4. **Given** `METRE 6/8` and a SWING line (song or section), **When** it is checked, **Then** a warning says that swing is not
+   played in 6/8, 9/8 or 12/8.
+5. **Given** a pattern with `M @60 C4 1 D4 1` followed by `M C4 1 D4 1 @60 E4 1`, **When** it is checked, **Then** the existing
+   `chart.velocity.not_carried` warning lists the second line, as it already does for a line with no `@`.
+6. **Given** each case's chart without the mark or option, **When** it is checked, **Then** there is no such warning.
+
+---
+
+### User Story 3 - A LAYER skipped in a section is named (Priority: P2)
+
+A writer adds a LAYER (a lane derived from another lane for whole sections). In a section where any pattern already plays on the
+target lane, even one note, the LAYER is left out there. The check names the LAYER line, the section and the pattern that keeps it
+out.
+
+**Why this priority**: rare in finished songs (research found one section), but silent today.
+
+**Independent Test**: a chart with a LAYER into SAX and a section that also uses a SAX pattern; the check names it, the chart stays
+accepted and the MIDI is unchanged.
+
+**Acceptance Scenarios**:
+
+1. **Given** a LAYER into a lane and a section that uses a pattern on that lane, **When** it is checked, **Then** a note names the
+   LAYER line, the section and the pattern on the lane.
+2. **Given** the same chart without that pattern, **When** it is checked, **Then** there is no such note and the LAYER plays.
+
+---
+
+### User Story 4 - Each taught mark is compared with and without it (Priority: P3)
+
+A test holds, for every mark and option the song sheet teaches (as listed in R30's table), a small chart with it and one without
+it in the format the sheet asks for (no version line today). It fails when the two give the same MIDI and the check gives no
+remark for the mark. The marks that work only with `CHART 3` (`'` on G and S lines, an `@` that should last) already have the
+warnings `chart.mark.short_ignored` and `chart.velocity.not_carried`, so they pass by their remark until research changes the
+sheet (ledger AC-2).
+
+**Why this priority**: it keeps every future mark honest, but it needs the remarks of stories 1 to 3 first.
+
+**Independent Test**: run the comparison table; plant a reader that drops the remark for `'` on a G line without `CHART 3`, and
+the test fails.
+
+**Acceptance Scenarios**:
+
+1. **Given** the table of taught marks, **When** the test runs, **Then** every row either changes the MIDI or has its remark.
+2. **Given** the planted check without the short-mark remark, **When** the test runs, **Then** the G-line `'` row fails.
+
+### Edge Cases
+
+- A KIT `over` limited to steps (`4:13-16 kit over`) removes hand-drum notes only in those steps: the count is of the notes really
+  removed, and no remark comes when none are.
+- A KIT `over` whose own pattern plays CONGA: the CONGA notes above are still removed and named; the remark says which pattern
+  removed them.
+- A copy that adds lines of its own: its new lines get `vel=` and `len=`, so there is no copy remark (only copies without lines).
+- `len=` on a pattern that has M lines and G lines: `len=` reaches the G hits, so there is no remark.
+- SWING in 3/4, 5/4, 7/8 and 3/8+4/8 plays: no remark there.
+- A CHART 3 chart: the remarks of stories 1 to 3 describe behaviour that CHART 3 keeps (research tested both), so they appear in
+  CHART 3 charts too; `@` carries on in CHART 3, so story 2's `@` case is version 1 and 2 only, as `chart.velocity.not_carried` is.
+- A chart that is refused for another reason: the remarks are added only where the reader read the line (as for the existing
+  reader diagnostics).
+- Industrial charts: there are no CONGA or PERC lanes and no SWING, so stories 1 and 2's swing case do not apply; the N-line,
+  `len=`, copy, LAYER and `@` remarks apply to both dialects.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The chart check MUST name every KIT use with `over` that removes notes of a pattern on a lane of its own (CONGA, PERC
+  or another single drum lane) placed above it in the section: the use's line, each removed pattern with its lane, and the number of
+  notes removed. Severity: note.
+- **FR-002**: The chart check MUST warn on each N line that carries `!` or `'` on a note: both do nothing there.
+- **FR-003**: The chart check MUST warn on a PAT with `len=` whose lines are only M lines, only drum rows, or both: `len=` reaches
+  only G hits and S lines.
+- **FR-004**: The chart check MUST warn on a pattern copy with `vel=` or `len=` that adds no lines of its own: the copied notes keep
+  their loudness and length.
+- **FR-005**: The chart check MUST warn when SWING is written for a song or section whose metre is 6/8, 9/8 or 12/8.
+- **FR-006**: `chart.velocity.not_carried` MUST also list an M line whose own `@` comes after its first note, when an earlier `@`
+  of the pattern differs from 100 by 10 or more (as for lines without `@`).
+- **FR-007**: The chart check MUST note each section where a LAYER is left out because a pattern plays on its target lane,
+  naming the LAYER line, the section and that pattern.
+- **FR-008**: No remark of this feature MAY change a note, a controller, the MIDI bytes or the chart's acceptance: an accepted chart
+  stays accepted (no remark is an error), and `--strict-warnings` behaves for the new warnings as for the existing reader warnings.
+- **FR-009**: Each remark MUST have a stable code, start with "line N: ", and say what to write instead where the format has a
+  way (as the existing reader diagnostics do); the check's rules version MUST change, since codes are added.
+- **FR-010**: A test MUST compare each mark and option the song sheet teaches with and without it, and fail when neither the MIDI
+  nor the check's findings differ (ledger AC-1).
+- **FR-011**: Approved plans, filed songs and their records MUST stay as they are (ledger AC-3): the remarks appear in checks run
+  from now on, and nothing already stored is rewritten.
+
+### Key Entities
+
+- **Remark**: a check finding with a code, a severity (note or warning), a line and a message; it describes the chart and changes
+  nothing.
+- **Taught mark**: a mark, option or line form the song sheet's format part teaches, with the place it belongs (lane kind, line
+  kind, version).
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: Each of R30's seven silent cases, written as a small made-up chart, gives its remark, and the same chart without the
+  mark gives none (14 checks).
+- **SC-002**: For every chart of the tests, the exported MIDI bytes are identical before and after this feature (byte comparison
+  with the build before it), and every chart accepted before is accepted after.
+- **SC-003**: The taught-mark comparison covers every mark and option of R30's table of the format part; 0 rows have neither an
+  effect nor a remark; the planted check without the short-mark remark fails at least 1 row.
+- **SC-004**: The research run folder and the song sheet stay unchanged; no stored record changes.
+
+## Assumptions
+
+- The remarks describe today's behaviour; whether KIT `over` should spare the hand drums, and whether the sheet should ask for
+  `CHART 3` (ledger AC-2), are research's and the format owner's choices and are not made here. AC-2 stays open for research.
+- The new remarks join the check's findings like the existing reader diagnostics (MG-3620); whether the song's record and the run's
+  summary show them is MG-4188.
+- "Lane of its own" for a KIT `over`: any pattern whose lane is not KIT; research measured CONGA and PERC, the rule names any such
+  pattern.
+- Tests use small made-up charts only; the research folder `MidiGenesis-tmp/research-r/runs-30` is read only and no real song name
+  is used.
+- Scope border: if the seven cases do not fit one feature, the LAYER case (story 3) and the late `@` case are the first to move to a
+  new id, as they are the rarest.
