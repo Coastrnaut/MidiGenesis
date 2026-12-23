@@ -1,0 +1,32 @@
+# Tasks: Unicode title survives a workspace schema migration (MG-2436)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/test-contract.md
+
+**Test regex**: `^backlog\.r8_163\.` (new) plus the rerun `^test_workspace_sqlite$`
+
+**Start**: the ledger marks MG-2436 owner-start; implement only after the owner's start.
+
+## Phase 1: Setup
+
+- [ ] T001 Read tests/workspace_qt/test_workspace_sqlite.cpp: the `Raw` connection class (~63), `dbPath`/`utf8` helpers (~99) and the schema-4 downgrade statements in `upgradesVersionFourWorkspaceInPlace` (~507-521)
+
+## Phase 2: Foundational
+
+- [ ] T002 Create tests/qt/sqlite_unicode_migration_check.cpp (QtTest, QTemporaryDir) with a local `Raw` connection, the two titles from data-model.md ("Cafe\u0301 夜曲 🎹" and 64 x U+1F3B9 = 256 bytes, the ids.h `kMaxTitleBytes` limit), a `RecordSnapshot` (title bytes, head token, version sequence to content hash) and `compareRecord(expected, actual)` returning the differences in plain words
+- [ ] T003 Copy the schema-4 downgrade statements into a `downgradeToSchema4(path)` function with a comment naming the source test and asking that any new migration be added to both; it asserts `PRAGMA user_version` reads 4 afterwards
+
+## Phase 3: User Story 1 - Title unchanged across the upgrade (P1)
+
+**Independent test**: `backlog.r8_163.ac01_unicode_title_after_migration`
+
+- [ ] T004 [US1] Slot `titleSurvivesUpgrade` (data-driven over both titles): create the workspace with the title, commit 3 versions whose track names hold Unicode, take the RecordSnapshot, close, `downgradeToSchema4`, reopen: `diagnostics().userVersion == kSchemaVersion`, `compareRecord` empty, `integrityProblems()` empty; close and reopen again, `compareRecord` empty (FR-001, FR-002, SC-001)
+- [ ] T005 [US1] Slot `plantedLossyTitleRejected`: on a copy of an upgraded file, `UPDATE workspace SET title = 'Caf? ?? ?'` through `Raw`; `compareRecord` must name the title (FR-003, SC-002)
+- [ ] T006 [US1] If T004 fails on the real path, fix the loss in src/workspace_qt/sqlite_store.cpp so stored workspaces still open unchanged, and rerun `^test_workspace_sqlite$` (FR-004); otherwise no product change
+
+## Phase 4: Polish
+
+- [ ] T007 Register in tests/qt/CMakeLists.txt after the MG-323 block (~131): `mg_add_backlog_qtest(backlog.r8_163.ac01_unicode_title_after_migration sqlite_unicode_migration_check qt/sqlite_unicode_migration_check.cpp)` and `target_link_libraries(sqlite_unicode_migration_check PRIVATE mg_workspace_qt Qt6::Sql)`; save the source as UTF-8; re-configure; build through the build token; run `^backlog\.r8_163\.` and `^test_workspace_sqlite$`
+
+## Dependencies
+
+T001 → T002 → T003 → T004 → T005 → (T006 only on a finding) → T007. Single file; no parallel tasks.
