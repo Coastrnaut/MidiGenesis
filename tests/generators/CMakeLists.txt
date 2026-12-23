@@ -128,6 +128,10 @@ add_test(NAME cli.midi_export.exclude_muted_song_file COMMAND ${CMAKE_COMMAND} "
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_exclude_muted.cmake")
 set_tests_properties(cli.midi_export.exclude_muted_song_file PROPERTIES TIMEOUT 120
     PASS_REGULAR_EXPRESSION "midi_export_exclude_muted: OK")
+# MG-4194: A minor_pentatonic and A blues are written with A minor's key signature and named; the file reads back.
+add_test(NAME cli.mg4194.key_signature COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4194_key_signature_cli" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mg4194_key_signature_cli.cmake")
+set_tests_properties(cli.mg4194.key_signature PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "mg4194_key_signature_cli: OK")
 # MG-1520: missing folders of --dir are made; a refused export leaves none behind.
 add_test(NAME cli.midi_export.creates_folders COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_export_creates_folders"
