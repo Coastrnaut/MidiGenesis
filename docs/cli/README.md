@@ -4586,6 +4586,15 @@ you start the host with `--grant-merge BRANCH` does it also open as the writer a
 `song.promote`, the MCP form of `merge` and `promote` (preview by default, `apply` with `base_revision`), which merge
 only into the branch you named (`mcp.song.merge_target` otherwise) and store the version as yours. The legacy `midigenesis_mcp` server is unchanged.
 
+A damaged song (MG-4384) is opened read-only even with a grant. Before it starts and again before every song-writing
+tool (`song.propose`, `song.compose_draft`, `song.merge`, `song.promote`), the server runs the same check that
+`midigenesis_ws` runs before a write. While the check fails, each of these tools is refused with that check's code
+and words, the same text `midigenesis_ws` prints after `error: `, followed by `Nothing was run.`, and nothing is
+written. For example, `ws.health.corrupt` means a stored object no longer matches its hash. The start-up line ends
+with `read-only (saving stopped: CODE: words)`. `song.read`, `song.history` and `song.export` still answer, and
+`song.info` adds `saving_stopped` with the `code` and the `message`; without a grant `song.info` names the damage too.
+Run `midigenesis_ws health DIR` to see the problems and the ways out.
+
 ## Reference: Provider state from the command line
 
 The studio command family can set and show the provider state of a song: which provider a command uses, whether

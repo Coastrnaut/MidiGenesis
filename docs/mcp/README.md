@@ -208,7 +208,9 @@ refusal says `locks.refused` (or the narrower code of the step that found it) wi
 `generate --drums-follow-parts` composes). Without the grant it opens the workspace read-only and
 takes no lock. No tool approves proposals or changes locks: you approve proposals in the studio. Only when you start
 it with `--grant-merge BRANCH` does it offer `song.merge` and `song.promote`, which merge only into the branch you
-named. See also the [workspace command line](../cli/README.md#midigenesis_ws-commands).
+named. On a damaged song every song-writing tool is refused with the code and words that `midigenesis_ws` gives,
+followed by "Nothing was run.". Reading still works, and `song.info` names the damage in `saving_stopped` (MG-4384).
+See also the [workspace command line](../cli/README.md#midigenesis_ws-commands).
 
 ## Supported revisions
 

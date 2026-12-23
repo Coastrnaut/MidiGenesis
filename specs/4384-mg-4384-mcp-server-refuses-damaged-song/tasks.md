@@ -30,7 +30,7 @@ Nothing is built or run until the lead's word; boxes are ticked only from logs.
 
 - [ ] T009 [US2] src/mcp/tools/song_workspace_tools.cpp `info`: when ctx.songSavingStopped is set, the reply adds `"saving_stopped": {"code": ..., "message": ...}`; the output schema allows it; nothing else changes, per FR-005 and the data model.
 - [ ] T010 [US2] mcp_main.cpp read-only path (no grant): run the integrity check once at start, read-only, so song.info names the damage there too (no guard, no write), per the edge case "no grant".
-- [ ] T011 [P] [US2] tests/mcp/mcp_damaged_song_test.cpp slot `readingNamesDamage` (backlog.mg_4384.ac02_reading_names_damage): the planted song with `--grant-propose`: song.info (with saving_stopped), song.read, song.history and song.export of the first version answer as without damage; without a grant song.info names it too; database unchanged, per US2/AC1, AC2, SC-003.
+- [ ] T011 [P] [US2] tests/mcp/mcp_damaged_song_test.cpp slot `readingNamesDamage` (backlog.mg_4384.ac02_reading_names_damage): the planted song with `--grant-propose`: song.info (with saving_stopped), song.read of the newest version and song.history answer as without damage (song.export needs an approval and is not part of this check); without a grant song.info names it too; database unchanged, per US2/AC1, AC2, SC-003.
 - [ ] T012 [US2] spec-handover/planted-4384-reading-refused.patch: the server refuses every song.* tool while the check fails; ac02_reading_names_damage fails, per SC-005.
 
 ## Phase 5: Recheck and control
@@ -42,7 +42,7 @@ Nothing is built or run until the lead's word; boxes are ticked only from logs.
 ## Phase 6: Polish
 
 - [ ] T016 tests/mcp/CMakeLists.txt: program mcp_damaged_song in mg_qt_tests (links mg_core mg_workspace_qt mg_ws_cli Qt6::Test Qt6::Core Qt6::Sql; MG_WS_MCP_EXE; add_dependencies midigenesis_ws_mcp) and the five tests above, beside grant_merge_branch.
-- [ ] T017 docs/cli/README.md: the midigenesis_ws_mcp paragraph says a damaged song opens read-only with the grants and names the refusal and song.info's saving_stopped, per the checklist's public-page item.
+- [ ] T017 docs/cli/README.md and docs/mcp/README.md: the midigenesis_ws_mcp paragraphs says a damaged song opens read-only with the grants and names the refusal and song.info's saving_stopped, per the checklist's public-page item.
 - [ ] T018 After the lead's word: one build `--target mg_qt_tests midigenesis_ws_mcp midigenesis_ws` (-j 5, build token), `ctest -N` then `^backlog\.mg_4384\.` and the MCP area tests (`^backlog\.cap_0255\.|ws_stdio_flow|ws_host_listing`) through the test pool; the three plants each applied, run and reverted; logs named here.
 - [ ] T019 MG-4050 merge step (when fix/history-damage reaches main): move the history check (`ws::historyProblems` and the MG-4050 words: first problem, count, ways out) into `ws::recheckBeforeWrite`, make `wscli::recheckForWrite` call it, and rerun ac01_propose_refused (its comparison with `midigenesis_ws command` then covers the history words), per the spec edge case and research R1.
 
