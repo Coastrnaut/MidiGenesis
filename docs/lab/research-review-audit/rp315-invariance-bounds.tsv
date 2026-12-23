@@ -1,0 +1,154 @@
+metric	transpose	tempo	velocity	order	split	merge	silence	barlater	bound_0.2sd
+harmony.scale_alignment	same	same	same	same	same	same	same	same	0.0063474
+harmony.chord_tone_ratio	same	same	same	same	free	free	same	same	0.0115363
+harmony.dissonance_rate	same	same	same	same	free	free	same	same	0.0160843
+harmony.cadence_strength	same	same	same	same	same	same	same	same	0.0745322
+harmony.harmonic_rhythm_regularity	same	same	same	same	same	same	same	same	
+harmony.voice_leading_smoothness	same	same	same	same	free	free	same	same	
+harmony.chromaticism	same	same	same	same	same	same	same	same	0.0495779
+melody.stepwise_ratio	same	same	same	same	free	free	same	same	0.0379782
+melody.leap_recovery	same	same	same	same	free	free	same	same	0.0839145
+melody.motif_recurrence	same	same	same	same	free	free	same	same	0.0437577
+melody.contour_variety	same	same	same	same	free	free	same	same	0.0401756
+melody.range_usage	same	same	same	same	free	free	same	same	0.0540516
+melody.pitch_entropy	same	same	same	same	free	free	same	same	0.0205185
+melody.interval_entropy	same	same	same	same	free	free	same	same	0.0228231
+melody.phrase_development	same	same	same	same	free	free	same	same	0.0772855
+rhythm.syncopation	same	same	same	same	free	free	same	same	0.0138091
+rhythm.meter_coherence	same	same	same	same	free	free	same	same	0.0212752
+rhythm.diversity	same	same	same	same	free	free	same	same	0.0258791
+rhythm.density_consistency	same	same	same	same	free	free	free	down	0.0301184
+rhythm.groove_consistency	same	same	same	same	free	free	same	down	0.0276792
+rhythm.accent_alignment	same	same	centre:0.015625	same	free	free	same	same	0.0306232
+arrangement.register_collisions	same	same	same	same	free	free	same	same	0.034149
+arrangement.role_separation	same	same	same	same	allsplit	free	same	same	0.034332
+arrangement.density_balance	same	same	same	same	allsplit	free	same	same	0.0380875
+arrangement.instrumentation_coverage	same	same	same	same	same	same	same	same	
+arrangement.section_contrast	same	same	same	same	free	free	free	same	0.0356457
+arrangement.polyphony	same	same	same	same	same	same	down	down	0.0302391
+longform.energy_arc_fit	same	same	same	same	free	free	free	same	0.045898
+longform.theme_recurrence	same	same	same	same	free	free	same	same	0.0489681
+longform.final_resolution	same	same	same	same	same	same	same	same	0.0761387
+longform.repetition_balance	same	same	same	same	free	free	same	free	0.019809
+longform.transition_smoothness	same	same	same	same	free	free	free	same	0.033756
+longform.tension_resolution	same	same	same	same	same	same	same	same	0.0932073
+longform.form_balance	same	same	same	same	same	same	free	same	0.0188071
+expression.velocity_range	same	same	shrink:0.82:0.0079	same	allsplit	free	same	same	0.0160513
+expression.velocity_arc	same	same	near:0.00205895	same	free	free	same	free	0.00205895
+expression.microtiming	same	same	same	same	free	free	same	same	
+expression.articulation_variety	same	same	same	same	free	free	same	same	0.0524189
+expression.dynamic_arc_fit	same	same	near:0.00416245	same	free	free	same	same	0.00416245
+pitch.range_semitones	same	same	same	same	same	same	same	same	1.26857
+pitch.class_entropy_weighted	same	same	same	same	same	same	same	same	0.0468833
+pitch.class_transition_entropy	same	same	same	same	free	free	same	same	0.0896204
+pitch.unique_count	same	same	same	same	same	same	same	same	0.646919
+pitch.repeated_ratio	same	same	same	same	free	free	same	same	0.0456117
+pitch.register_shift_jsd	free	same	same	same	free	free	same	same	0.0115739
+interval.mean_abs	same	same	same	same	free	free	same	same	0.173456
+interval.leap_ratio	same	same	same	same	free	free	same	same	0.0238829
+interval.contour_reversal_rate	same	same	same	same	free	free	same	same	0.0340684
+interval.longest_repeat	same	same	same	same	free	free	same	same	4.66051
+interval.gap_fill	same	same	same	same	free	free	same	same	0.0718294
+interval.transition_entropy	same	same	same	same	free	free	same	same	0.121727
+harmony.chord_tone_duration	same	same	same	same	same	same	same	same	0.0124078
+harmony.accented_nct_resolution	same	same	same	same	free	free	same	same	
+harmony.change_rate	same	same	same	same	same	same	same	free	0.017795
+harmony.common_tone_retention	same	same	same	same	same	same	same	same	0.0268794
+harmony.progression_entropy	same	same	same	same	same	same	same	same	0.0929988
+harmony.cadence_coverage	same	same	same	same	same	same	same	free	0.0920293
+voice.assignment_cost	same	same	same	same	free	free	same	same	0.267385
+voice.outer_contrary_motion	same	same	same	same	free	free	same	same	0.0326491
+voice.crossing_rate	same	same	same	same	free	free	same	same	0.0358245
+voice.spacing_wide_rate	same	same	same	same	free	free	same	same	0.053958
+voice.unresolved_tendency	same	same	same	same	free	free	same	same	
+voice.parallel_perfect_rate	same	same	same	same	free	free	same	same	0.014146
+tension.pc_dispersion	same	same	same	same	same	same	same	same	0.0168236
+tension.centroid_motion	same	same	same	same	same	same	same	same	0.0331517
+tension.key_distance	same	same	same	same	same	same	same	same	0.016148
+tension.curve_correlation	same	same	same	same	same	same	same	same	
+tension.resolution_lag	same	same	same	same	same	same	same	same	0.0709204
+rhythm.onset_entropy	same	same	same	same	free	free	same	same	0.0892371
+rhythm.ioi_median	same	same	same	same	free	free	same	same	0.0235561
+rhythm.duration_entropy	same	same	same	same	free	free	same	same	0.049204
+rhythm.lhl_syncopation	same	same	same	same	free	free	same	same	0.0279319
+rhythm.pattern_similarity	same	same	same	same	free	free	same	same	0.0249476
+rhythm.metric_accent_alignment	same	same	near:0.0263979	same	free	free	same	same	0.0263979
+groove.kick_bass_alignment	same	same	same	same	free	free	same	same	
+groove.complementary_coverage	same	same	same	same	free	free	same	free	0.0329306
+groove.accent_agreement	same	same	near:?	same	free	free	same	same	
+groove.onset_collision_density	same	same	same	same	free	free	same	same	0.0424716
+groove.timing_deviation	same	x:0.769230769	same	free	free	free	same	same	0.081836
+texture.polyphony_mean	same	same	same	same	same	same	same	same	0.201522
+texture.polyphony_variance	same	same	same	same	same	same	same	same	0.15746
+texture.empty_beat_rate	same	same	same	same	same	same	same	up	0.000463919
+texture.sustained_overlap	same	same	same	same	free	free	same	same	0.0405014
+texture.register_occupancy	free	same	same	same	same	same	same	same	0.109346
+texture.active_track_variance	same	same	same	same	same	same	same	free	0.0848018
+texture.density_arc	same	same	same	same	free	free	same	free	0.0611348
+form.self_similarity_mean	same	same	same	same	free	free	same	free	0.0261039
+form.repeated_block_coverage	same	same	same	same	free	free	same	free	0.0545335
+form.section_contrast	same	same	same	same	free	free	same	free	0.0284011
+form.motif_recurrence	same	same	same	same	free	free	same	free	0.0188277
+form.boundary_novelty	same	same	same	same	free	free	same	free	0.0230428
+form.phrase_length_entropy	same	same	same	same	free	free	same	same	
+development.motif_edit_distance	same	same	same	same	free	free	same	same	0.129887
+development.transformation_diversity	same	same	same	same	free	free	same	same	0.0687571
+development.thematic_return_timing	same	same	same	same	free	free	same	same	4.06929
+development.novelty_ratio	same	same	same	same	free	free	same	same	0.0404949
+development.repetition_balance	same	same	same	same	free	free	same	same	0.0552011
+expressive.velocity_contour_correlation	same	same	near:?	same	free	free	same	same	
+expressive.dynamic_range	same	same	shrink:0.82:1.01	same	free	free	same	same	1.56475
+expressive.articulation_ratio	same	same	same	same	free	free	same	same	0.0215859
+expressive.tempo_deviation	same	tol:0.0001	same	same	same	same	same	free	
+expressive.phrase_end_lengthening	same	same	same	same	free	free	same	same	0.110478
+expressive.accent_consistency	same	same	near:0.026207	same	free	free	same	same	0.026207
+audio.rms_dbfs	free	free	down	near:0.224813	free	free	down	down	0.224813
+audio.peak_dbfs	free	free	down	near:0.32037	free	free	same	free	0.32037
+audio.clipping_ratio	free	free	down	same	free	free	down	free	
+audio.crest_factor_db	free	free	free	near:0.352999	free	free	up	free	0.352999
+audio.silence_fraction	free	free	free	near:0.00110062	free	free	up	up	0.00110062
+audio.transient_density	free	up	free	near:0.13254	free	free	down	down	0.13254
+audio.spectral_centroid_hz	up	free	free	near:88.2438	free	free	same	free	88.2438
+song.hook_recurrence	same	same	same	same	free	free	same	same	
+song.hook_distinctiveness	same	same	same	same	free	free	same	same	
+song.melody_chord_tone_time	same	same	same	same	free	free	same	same	0.0266894
+song.melody_strong_beat_chord_tones	same	same	same	same	free	free	same	same	0.0178242
+song.melody_in_scale_time	same	same	same	same	same	same	same	same	0.0090057
+song.melody_fit_section_min	same	same	same	same	free	free	same	same	0.0249773
+song.section_contrast	same	same	same	same	free	free	free	free	0.0298538
+song.energy_curve_fit	same	same	free	same	free	free	free	same	0.0180313
+seam.pitch_jump	same	same	same	same	free	free	same	same	
+seam.density_step	same	same	same	same	free	free	same	same	0.0334884
+seam.harmonic_continuity	same	same	same	same	same	same	same	same	0.044425
+seam.cadence_at_boundary	same	same	same	same	free	free	same	same	
+seam.closing_long_note	same	same	same	same	free	free	same	same	0.087576
+seam.closing_tonic	same	same	same	same	free	free	same	same	0.0840016
+harmony.melody_onset_chord_tone_ratio	same	same	same	same	free	free	same	same	
+harmony.melodic_anchoring_index	same	same	same	same	free	free	same	same	
+form.structureness_short	same	same	same	same	same	same	same	free	
+form.structureness_mid	same	same	same	same	same	same	same	free	
+form.structureness_long	same	same	same	same	same	same	same	free	
+rhythm.cross_track_beat_sync	same	same	same	same	free	free	same	same	
+rhythm.cross_track_beat_dispersion	same	same	same	same	free	free	same	same	
+rhythm.measured_swing_ratio	same	same	same	same	free	free	same	same	
+form.section_exact_repeat_share	same	same	same	same	free	free	same	same	
+pitch.relative_register_shift_jsd	same	same	same	same	free	free	same	same	
+texture.relative_register_occupancy	same	same	same	same	same	same	same	same	
+texture.onset_alignment_excess	same	same	same	same	free	free	same	free	
+texture.pitch_range_overlap	same	same	same	same	same	same	same	same	
+melody.late_song_surprise	same	same	same	same	free	free	same	free	
+form.hierarchy_depth	same	same	same	same	free	free	same	free	
+voice.parallel_perfect_rate_v2	same	same	same	same	free	free	same	same	
+harmony.cadence_strength_v2	same	same	same	same	same	same	same	same	
+longform.final_resolution_v2	same	same	same	same	same	same	same	same	
+melody.stepwise_ratio_v2	same	same	same	same	free	free	same	same	
+melody.leap_recovery_v2	same	same	same	same	free	free	same	same	
+melody.motif_recurrence_v2	same	same	same	same	free	free	same	same	
+melody.contour_variety_v2	same	same	same	same	free	free	same	same	
+melody.range_usage_v2	same	same	same	same	free	free	same	same	
+melody.pitch_entropy_v2	same	same	same	same	free	free	same	same	
+melody.interval_entropy_v2	same	same	same	same	free	free	same	same	
+melody.phrase_development_v2	same	same	same	same	free	free	same	same	
+harmony.chromaticism_weighted	same	same	same	same	same	same	same	same	
+rhythm.accent_alignment_v2	same	same	centre:0.015625	same	free	free	same	same	
+groove.kick_bass_alignment_v2	same	same	same	same	free	free	same	same	
