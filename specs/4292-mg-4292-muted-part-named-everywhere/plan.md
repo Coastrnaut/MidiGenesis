@@ -89,7 +89,7 @@ tests/gui/test_mg4292_muted_part_window.cpp    (new, Qt offscreen)
 tests/cli/studio/mg4292/mg4292_muted_part_studio_check.cpp  (new, in process, registered in tests/core/CMakeLists.txt)
 tests/core_standalone/mg4292_muted_part_mcp_check.cpp       (new, Qt-free, tests/mcp/CMakeLists.txt)
 tests/cmake/mg4292_muted_part_cli.cmake        (new, tests/generators/CMakeLists.txt; honesty reason)
-docs/cli/README.md, docs/mcp/README.md, docs/guides (the window's export page)
+docs/cli/README.md, docs/mcp/README.md, docs/guides/professional.md
 ```
 
 **Structure Decision**: one shared function in mg_core, called at each place that already builds the export's reply;

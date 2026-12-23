@@ -74,7 +74,9 @@ function keeps every path's words equal (FR-001). Alternative: a second function
 
 docs/cli/README.md names `muted_part:` for `export` and `midi-export` (MG-4195); it gains sentences for `studio export`,
 `studio snapshot`, `midigenesis_ws export` and `mgl compile`. docs/mcp/README.md (export.midi, export.musicxml,
-song.export, lines 871-872 and 1017) gains the field. The window's export page in docs/guides gains one sentence. Each
+song.export, lines 871-872 and 1017) gains the field. The window's export page, docs/guides/professional.md (File >
+Export production MIDI at :217, File > Export bundle at :365), gains one sentence. No page names this behaviour for those
+paths today, so each sentence is new. Each
 change is named in the checklist item "Which public page names this behaviour".
 
 ## R7 - Tests on the person's way
