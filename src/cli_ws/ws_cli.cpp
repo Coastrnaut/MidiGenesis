@@ -30,6 +30,7 @@
 #include "midigenesis/composer/album_metrics.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
 #include "midigenesis/orchestration/run_trace.h"
 #include "midigenesis/theory/theory.h"
@@ -98,6 +99,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
     static const std::map<std::string, OptionTable> commands = {
         {"info", {{}, {"trace", "json"}}},
         {"history", {{"branch", "limit"}, {"json"}}},
+        {"candidates", {{"branch"}, {"json"}}},  // MG-4186
         {"validate", {{}, {"json"}}},
         {"export", {{"out", "branch", "revision", "format"}, {"overwrite", "json", "compact"}}},
         {"create", {{"title"}, {"json"}}},
@@ -178,6 +180,7 @@ int usage(std::ostream& o) {
          "  midigenesis_ws create DIR --title TEXT [--json]\n"
          "  midigenesis_ws info DIR [--trace] [--json]\n"
          "  midigenesis_ws history DIR [--branch NAME|ID] [--limit N] [--json]\n"
+         "  midigenesis_ws candidates DIR [--branch NAME|ID] [--json]\n"
          "  midigenesis_ws validate DIR [--json]\n"
          "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
          "  midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--compact] [--overwrite] [--json]   (the whole song in one file; --compact: DEFLATE entries, MG-3851)\n"
@@ -392,6 +395,60 @@ int cmdHistory(Ctx& c, const Args& a) {
     for (const auto& r : h.value())
         c.out << "#" << r.record.sequence << " " << r.record.id.str() << " " << formatUtc(r.record.createdAt) << " " << r.record.author
               << (r.record.reason.empty() ? std::string() : " - " + r.record.reason) << "\n";
+    return kExitOk;
+}
+
+// ---------------- candidates (MG-4186) ----------------
+// The branch's kept candidates (number, id, state, source, tool), then each damaged kept record (number, id, code, words).
+// Read-only; exit 0 when the list was read.
+int cmdCandidates(Ctx& c, const Args& a) {
+    if (a.positional.size() != 1) return usage(c.err);
+    auto store = openReadOnly(a.positional[0]);
+    if (!store.ok()) return refuse(c, store.error());
+    auto svc = WorkspaceService::open(*store.value());
+    if (!svc.ok()) return refuse(c, svc.error());
+    const std::string branch = a.get("branch", "main");
+    auto flow = orch::CandidateFlow::open(svc.value(), branch);
+    if (!flow.ok()) return refuse(c, flow.error());
+    const auto kept = flow->list();
+    const auto& damaged = flow->damaged();
+    if (c.json) {
+        Json j = Json::object();
+        j["ok"] = true;
+        j["branch"] = branch;
+        Json cs = Json::array();
+        for (const auto& k : kept) {
+            Json e = Json::object();
+            e["number"] = Json(static_cast<std::int64_t>(flow->keptNumber(k.record.id)));
+            e["id"] = k.record.id;
+            e["state"] = std::string(orch::candidateStateName(k.state));
+            e["source"] = std::string(orch::candidateSourceName(k.source));
+            e["tool"] = k.record.details.tool;
+            cs.push(e);
+        }
+        j["candidates"] = cs;
+        Json ds = Json::array();
+        for (const auto& d : damaged) {
+            Json e = Json::object();
+            e["number"] = Json(static_cast<std::int64_t>(d.number));
+            e["id"] = d.id;
+            e["code"] = d.code;
+            e["reason"] = d.reason;
+            ds.push(e);
+        }
+        j["damaged"] = ds;
+        c.out << j.dump(1) << "\n";
+        return kExitOk;
+    }
+    for (const auto& k : kept) {
+        const int n = flow->keptNumber(k.record.id);
+        c.out << (n ? "kept candidate " + std::to_string(n) : std::string("old candidate")) << ": " << k.record.id.substr(0, 12) << "  "
+              << orch::candidateStateName(k.state) << "  " << orch::candidateSourceName(k.source) << "  " << k.record.details.tool << "\n";
+    }
+    for (const auto& d : damaged) c.out << "damaged: kept candidate " << d.number << ": " << d.code << ": " << d.reason << "\n";
+    c.out << kept.size() << " kept candidate(s)";
+    if (!damaged.empty()) c.out << ", " << damaged.size() << " cannot be read (they stay stored and cannot be applied)";
+    c.out << "; nothing was changed\n";
     return kExitOk;
 }
 
@@ -2364,6 +2421,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
     try {
         if (sub == "info") return cmdInfo(c, a);
         if (sub == "history") return cmdHistory(c, a);
+        if (sub == "candidates") return cmdCandidates(c, a);
         if (sub == "validate") return cmdValidate(c, a);
         if (sub == "export") return cmdExport(c, a);
         if (sub == "create") return cmdCreate(c, a);
