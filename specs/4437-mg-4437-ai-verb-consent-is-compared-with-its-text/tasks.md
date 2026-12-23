@@ -42,7 +42,7 @@ None.
 
 - [ ] T009 Planted fault `planted-4437-text-not-compared.patch`: exactly T001 and T002 fail, src/ai/api_verb_route.cpp
 - [ ] T010 Planted fault `planted-4437-provider-text-changed.patch`: exactly T006 fails, for each of the four texts, src/qt/consent.cpp, src/gui/connect_claude_dialog.cpp
-- [ ] T011 Planted fault `planted-4437-old-yes-takes-the-new-number.patch`: exactly T007 and T006 fail, include/midigenesis/workspace/consent_store.h
+- [ ] T011 Planted fault `planted-4437-old-yes-takes-the-new-number.patch`: exactly T007 and T006 fail, and `cli.r6_consent_single_store` and `test_provider_settings`, which expect number 1 for these texts, include/midigenesis/workspace/consent_store.h
 - [ ] T012 The tests of the changed areas and of lists, guides and rules pass with current programs, tests/gui/test_api_verb_route.cpp
 
 ## Dependencies & Execution Order

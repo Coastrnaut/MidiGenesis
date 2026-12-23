@@ -12,4 +12,4 @@ Expected: all pass. Planted faults:
 |---|---|
 | `planted-4437-text-not-compared.patch` | `core.api_verb_route`, `test_api_verb_route` (`aYesToAnotherTextAsksAgain`) |
 | `planted-4437-provider-text-changed.patch` (one word in each provider text) | `test_consent_dialog` (`providerTextsKeepTheirNumbers`) |
-| `planted-4437-old-yes-takes-the-new-number.patch` (number raised, old reading) | `backlog.r8_257.ac01`; also `test_consent_dialog`: `importedYesCountsForTheFirstText`, and `providerTextsKeepTheirNumbers`, which asks for the row of the new number |
+| `planted-4437-old-yes-takes-the-new-number.patch` (number raised, old reading) | `backlog.r8_257.ac01`; also `test_consent_dialog`: `importedYesCountsForTheFirstText`, and `providerTextsKeepTheirNumbers`, which asks for the row of the new number; and `cli.r6_consent_single_store` and `test_provider_settings`, which expect number 1 |
