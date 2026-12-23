@@ -63,26 +63,36 @@ std::vector<EngineSwap> engineSwaps(const ComposeReport& report) {
 }
 
 void writeOverEngineSwaps(std::vector<EngineSwap>& list, const std::string& track, int from, int to, const std::vector<EngineSwap>& fresh) {
-    std::vector<EngineSwap> out;
-    auto part = [&out](EngineSwap s, int first, int last) {
+    std::vector<EngineSwap> out, now;  // now: `fresh`, cut at from and to
+    auto cut = [](std::vector<EngineSwap>& into, EngineSwap s, int first, int last) {
         if (first > last) return;
         s.fromBar = first;
         s.toBar = last;
-        out.push_back(std::move(s));
+        into.push_back(std::move(s));
     };
+    for (const EngineSwap& s : fresh)
+        if (track.empty() || s.track == track) {
+            if (s.fromBar == 0) now.push_back(s);  // bars not known: kept whole
+            else cut(now, s, std::max(s.fromBar, from), std::min(s.toBar, to));
+        }
     for (const EngineSwap& s : list) {
         if ((!track.empty() && s.track != track) || s.toBar < from || s.fromBar > to) {
             out.push_back(s);
             continue;
         }
-        part(s, s.fromBar, from - 1);
-        part(s, to + 1, s.toBar);
-    }
-    for (const EngineSwap& s : fresh)
-        if (track.empty() || s.track == track) {
-            if (s.fromBar == 0) out.push_back(s);  // bars not known: kept whole
-            else part(s, std::max(s.fromBar, from), std::min(s.toBar, to));
+        // The same engine played there again for the same reason: one entry, as before.
+        EngineSwap again = s;
+        again.fromBar = std::max(s.fromBar, from);
+        again.toBar = std::min(s.toBar, to);
+        if (const auto it = std::find(now.begin(), now.end(), again); it != now.end()) {
+            now.erase(it);
+            out.push_back(s);
+            continue;
         }
+        cut(out, s, s.fromBar, from - 1);
+        cut(out, s, to + 1, s.toBar);
+    }
+    out.insert(out.end(), now.begin(), now.end());
     list = std::move(out);
 }
 

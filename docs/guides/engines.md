@@ -150,7 +150,8 @@ one, and expect harmony-dependent engines to fail above both now and then. The f
 
 The assistant tools that make or change notes, `evolve.search`, `studio auto run --arm best-of-n`, campaigns, the offline benchmark and
 `studio lab arm` add the list `engine_swaps` when this happens. Each entry names the part, the section and its bars, the engine that was
-asked for, the engine that played (or `"silent": true`) and the reason. The assistant tools, the search and best of n also give the number,
+asked for, the engine that played (or `"silent": true`) and the reason. For `song.compose_draft` the list describes the proposed version, after
+its review rounds. The assistant tools, the search and best of n also give the number,
 `engine_swap_count`: 0 means that every asked engine played, and no number means that nobody looked. Campaign records, benchmark cells and
 `studio lab arm` have no number, because experiments compare them with earlier results; there an absent list means that nothing was switched.
 

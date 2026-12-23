@@ -32,7 +32,7 @@ void addEngineSwapList(Json& record, const std::vector<EngineSwap>& swaps, std::
 std::vector<EngineSwap> engineSwapsFromJson(const Json& list);  // reads an "engine_swaps" value again
 std::vector<EngineSwap> engineSwaps(const ComposeReport& report);
 // The bars from..to of `track` (empty = every track) were written again: what `list` said about them goes, and what `fresh` says about
-// them comes in, both cut at from and to.
+// them comes in, both cut at from and to. When the same engine played again for the same reason, the entry stays whole.
 void writeOverEngineSwaps(std::vector<EngineSwap>& list, const std::string& track, int from, int to, const std::vector<EngineSwap>& fresh);
 
 }  // namespace mg::gen

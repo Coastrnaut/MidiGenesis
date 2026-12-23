@@ -59,6 +59,7 @@ Read on main at 496b67fb6a. The places come from the research session's pages `e
 | Place | Finding |
 | --- | --- |
 | tools that compile or edit | real: open_project, create_song, revise_song, commit_song, candidate.create, edit.preview, edit.apply, generator.apply, rhythm.apply, mgl.compile_candidate (it gave a number of warnings only) |
+| song.compose_draft | real, missed at first, found by the independent reader: it threw the generator's report away (decision 8) |
 | generator.apply with `context` | not affected: this way runs the named engine directly and gives an error when it cannot |
 | arrangement.apply, harmony.apply, melody.apply_motif | not affected: they let no engine write notes |
 | best of n (`studio auto run`) | real |
@@ -73,5 +74,21 @@ Read on main at 496b67fb6a. The places come from the research session's pages `e
 - The committed benchmark report is checked by its cells' note hash, outcome values and number of evaluations. None of them changes, and the
   report is written again from itself without the new field, so its bytes stay.
 - None of the 60 presets has a swap at the seeds 1 and 2026 (run with the shared build of 9ad061f557). The pinned songs of the presets stay.
-- The list of tool descriptions (`tools.catalog.txt`) holds a hash for each tool, with its answer description. The eleven tools with the new field
+- The list of tool descriptions (`tools.catalog.txt`) holds a hash for each tool, with its answer description. The eleven tools of that list with the new field
   change there. It is renewed with `cmake/goldens_update.cmake`, class `mcp`, as for every earlier change of a tool; that needs a build.
+  song.compose_draft is not in that list; the pinned survey of the tools (census.golden.json) holds the hash of the question only.
+
+## Decision 8: the whole-song draft
+
+- **Decision**: the workflow behind `song.compose_draft` keeps the generator's report. Its list starts with the swaps of the made song, without the
+  bars that were not written or that a language model wrote, and each kept review round writes its bars over. The tool gives the list and the number.
+- **Rationale**: the tool answers "success" for a whole song. A review round writes a phrase again with the engine of the plan, so it can remove a
+  swap or bring a new one; the list must describe the proposal.
+- **It happens with today's presets**: 59 presets were run with the program of 9ad061f557, seed 7, in the forms `A:8,B:2`, `A:1,B:4` and `A:3,B:5`
+  (177 songs). A section of one bar brings a swap in 23 presets, `baroque_fugue` also in sections of two and three bars, `trip_hop` in one of
+  three. So the test needs no planted engine: `baroque_fugue`, `A:8,B:2`, seed 7.
+- **Pinned**: the content hashes of three drafts (swapped, plain, and swapped with review rounds) come from the same program; each was
+  made at least twice in different workspaces with the same result. The answers are in red-4274-compose-draft.log.
+- **Alternatives considered**: replaying the kept rounds after the review (a second compile for each round); the made song's list alone (wrong after
+  a kept round).
+- **Left out**: `midigenesis_ws compose` prints the same workflow; it belongs to MG-4278 and reads the same list.

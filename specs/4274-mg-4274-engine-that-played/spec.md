@@ -28,6 +28,8 @@ the same day; it replaces an earlier default, by which an answer without a swap 
   and results that are pinned, frozen or read by a registered experiment do not get it; they are named one by one (FR-014, FR-015).
 - Q: Does a saved song say from now on which engine played? → A: No. Its text about engines stays and means the asked engine; so its hash stays
   (FR-012). Where people read that text, the word "asked" is put right by MG-4278.
+- Q: Which song does the answer to a whole-song draft describe, when the review rounds changed it? → A: The proposal, that is the version the
+  person is asked to approve. A bar that a kept round wrote again counts as that round left it (FR-004).
 - Q: May routes differ in what they tell? → A: No. A command and a tool give the same content, and several songs give a list for each song (FR-016).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -55,6 +57,9 @@ answer says success, and the assistant tells its person that the bass walks. It 
 5. **Given** one song with a swap in one of its two sections and one song without a swap, **When** both are made and saved, **Then** the answer
    for the first names exactly that section and both engines, the answer for the second says 0, and both saved songs have the hash they had
    before this feature.
+6. **Given** a preset whose piano engine needs four bars and a form with a last section of two bars, **When** an assistant asks for a whole
+   song as a draft (`song.compose_draft`), **Then** the answer names that section of the piano with both engines; **and when** the form has
+   sections of eight bars, it says 0. This happens with today's presets (research.md, decision 8); both drafts have the content they had before.
 
 ---
 
@@ -111,6 +116,9 @@ A program that makes a song from a request reads the generator's report to see w
 - A search lists many versions with many swapped sections, more than 200 swaps together: each version then names each engine that played
   once, with the number of its swaps, so that the answer does not grow beyond its limit. A kept version still lists all of its own.
 - The same edit is previewed and then applied: both list the same swaps.
+- A review round of a whole-song draft writes a few bars of a swapped section again. When the same engine stands in again for the same reason,
+  there is still one entry for the section.
+- A part of a whole-song draft was not written, or was written by a language model: no engine played there, so it is not in the list.
 
 ## Requirements *(mandatory)*
 
@@ -122,9 +130,10 @@ A program that makes a song from a request reads the generator's report to see w
   reason, and one plain sentence that says all this. When nobody could write the section, the entry says it is silent and names no player.
 - **FR-003**: These tools MUST give the list, as `engine_swaps`, in their answer: opening a project from a plan, making, revising and
   committing a song, creating a candidate, previewing and applying an edit, applying an engine, applying a rhythm, compiling a plan (in a
-  session and as text), and the search.
+  session and as text), making a whole song as a draft, and the search.
 - **FR-004**: An answer to an edit MUST list only swaps in the bars and parts that this edit wrote. An answer that makes or compiles a whole
-  song lists all swaps of that song. Committing a song repeats the list of the proposal it commits.
+  song lists all swaps of that song. Committing a song repeats the list of the proposal it commits. The answer to a whole-song draft
+  lists the swaps of the version it proposes, after the review rounds that were kept.
 - **FR-005**: Best of n MUST write each version's swaps in that version's record, and the winner's swaps in the result.
 - **FR-006**: The search MUST name, for each part of each accepted version, the engine that played when it is not the asked one, and MUST give
   the swaps of every version it keeps. The asked engine stays in the entry, because it is needed to repeat the version.
@@ -168,4 +177,5 @@ A program that makes a song from a request reads the generator's report to see w
   the hash of saved songs with a swap.
 - A swap is not an error. The program goes on, as today.
 - Reopening an already saved song does not find old swaps again: they were told when the song was made.
-- Not in this feature: the callers of MG-4278 and the messages of MG-4262.
+- Not in this feature: the callers of MG-4278, among them the command `midigenesis_ws compose`, which makes the same draft as the tool; and
+  the messages of MG-4262.
