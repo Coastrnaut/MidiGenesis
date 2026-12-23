@@ -53,7 +53,6 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/orchestration/prompt_kit.h"
-#include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
 
