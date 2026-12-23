@@ -287,12 +287,26 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     out.proposed = std::move(finalEnv);
     out.conflicts.clear();
     for (const auto& r : resolutions) out.resolved.push_back(r.key + "=" + std::string(conflictChoiceName(r.choice)));
-    for (const auto& r : resolutions)  // MG-4263: what the person kept, by the other version's value
-        if (r.choice == ConflictChoice::KeepCurrent)
-            for (const auto& c : staged.conflicts)
-                // A locked item had "keep current" as its only answer: no choice, so it is not remembered (asked again later).
-                if (conflictKey(c) == r.key && c.kind != MergeItemKind::Plan && c.reason != "locked" && c.incomingFits)
-                    out.keptHashes[r.key] = mergeValueFingerprint(c.incoming);
+    // MG-4263 (FR-006): every answered question is settled, whatever the answer. Not one that could only be answered with "keep current"
+    // (a locked item): that was no choice, so it is asked again. The answer about a whole track covers all its notes.
+    std::set<std::string> settled(out.settled.begin(), out.settled.end()), answered;
+    const auto settle = [&](const std::string& item, ConflictChoice choice) {
+        settled.insert(item);
+        if (choice != ConflictChoice::TakeIncoming) answered.insert(item);
+    };
+    for (const MergeConflict& c : staged.conflicts) {
+        const ConflictChoice choice = byKey.at(conflictKey(c))->choice;
+        if (choice == ConflictChoice::TakeBase || choice == ConflictChoice::Manual) out.ownRecord = true;
+        if (c.kind == MergeItemKind::Plan || (choice == ConflictChoice::KeepCurrent && (c.reason == "locked" || !c.incomingFits))) continue;
+        settle(conflictKey(c), choice);
+        if (!isWholeTrackConflict(c)) continue;
+        for (const Composition* song : {&staged.base.score, &staged.current.score, &staged.incoming.score})
+            for (const Track& t : song->tracks)
+                if (std::to_string(t.id) == c.identity)
+                    for (const Note& n : t.notes) settle("note:" + std::to_string(n.id), choice);
+    }
+    out.settled.assign(settled.begin(), settled.end());
+    out.answered.assign(answered.begin(), answered.end());
     return out;
 }
 

@@ -25,6 +25,7 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/workspace/merge_numbers.h"
+#include "midigenesis/workspace/merge_record.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
 
@@ -112,24 +113,29 @@ struct StagedMerge {
         bool operator==(const EarlierItem&) const = default;
     };
     std::vector<EarlierItem> earlierPartial, unclear;
-    // MG-4263 (FR-006): "<kind>:<identity>" -> sha256 of the other version's stored form of that item, for each conflict the
-    // person answered keep_current (filled by resolveConflicts; written as merge.decided by a partial merge), and the
-    // conflicts a later merge did not ask again because that decision still holds ("<kind>:<identity>", sorted).
-    std::map<std::string, std::string> keptHashes;
-    std::vector<EarlierItem> decidedEarlier;        // MG-4263 FR-006: {item, "decided_earlier", the version decided on}
-    // MG-4263 (FR-008): an older program's record is read for this merge. Its history alone cannot show an answer, so a
-    // complete merge writes the answers to merge.decided too.
-    bool afterOlderMerge = false;
+    // MG-4263 (FR-006): what this merge settles beside `applied` ("<kind>:<identity>"): what is the same on both sides already, and the
+    // questions the person answered, whatever the answer (filled by resolveConflicts; not a lock and not the plan). `answered`: those
+    // answered with something else than the other version's value.
+    std::vector<std::string> settled, answered;
+    std::vector<EarlierItem> decidedEarlier;        // FR-006: {item, "decided_earlier", the version}: answered earlier, not asked again
+    ItemNumbers numbersThere;                       // the reverse of `numbers` as they were when the versions were compared
+    // The records of limited merges that the two songs hold, and whether the version they name is part of the history of either.
+    struct HeldRecord {
+        KnownRecord known;
+        bool fromOther = false, inCurrentHistory = false, inOtherHistory = false;
+    };
+    std::vector<HeldRecord> records;
+    // A complete merge needs a record of its own: read from its notes alone, it could look like an older program's limited merge.
+    bool ownRecord = false;
     bool clean() const { return conflicts.empty(); }
 };
 
-// MG-4263: the scope of a partial merge as written in its revision scope ("tracks 3 4; ticks 0-960; chords; sections"),
-// and the draft version and scope read back from a revision scope "partial-merge <version> <scope>" (nullopt: not one, or
-// unreadable).
-std::string partialScopeText(const MergeScope& scope);
-// MG-4263 (FR-006, fault 6): adds the person's "keep current" answers (item key -> mergeValueFingerprint of the other
-// version's value) for `version` to the song's merge.decided memory; used by limited merges and limited promotions alike.
-void rememberDecided(Composition& song, const std::string& version, const std::map<std::string, std::string>& kept);
+// MG-4263: the scope of a limited merge as written in its revision scope ("tracks 3 4; ticks 0-960; chords; sections", the tracks with
+// the other version's numbers), and the version and scope read back from a revision scope "partial-merge <version> <scope>" (nullopt:
+// not one, or unreadable). A merge written before the records (merge_record.h) has the song's track numbers there.
+std::string partialScopeText(const StagedMerge& staged);
+// MG-4263: writes into the song what this merge settled and which earlier limited merges it knows of; used by merges and promotions.
+void rememberMerge(Composition& song, const StagedMerge& staged);
 // MG-4263 (FR-008): makes each item of `earlierPartial` a question of its own (reason "left_behind_earlier"), so the person can
 // leave it out again: "take incoming" takes it as before, "keep current" counts as decided. Whole tracks stay taken. The
 // conflict keys that were added.
@@ -160,9 +166,6 @@ struct DraftRest {
     bool operator==(const DraftRest&) const = default;
 };
 DraftRest draftRest(StoreReader& reader, const RevisionGraph& graph, const RevisionId& into, const RevisionId& version);
-
-// MG-4263: the sha256 of an item's stored form (the song text of just that item, position included); "" for none.
-std::string mergeValueFingerprint(const MergeValue& value);
 
 // Writes `value` as the item `identity` of `kind` into `e` (absent value = remove the item). Plan items are never
 // applied. Shared with MG-385 resolution. Errors: ws.merge.track (a note's track is not in `e`).

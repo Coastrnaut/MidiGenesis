@@ -77,14 +77,13 @@ Result<CommitResult> commitPromotion(DocumentBridge& person, const StagedPromoti
         // MG-4263: a promotion limited to tracks or bars that leaves part of the candidate behind is recorded with one
         // parent, as a limited merge, so the rest stays mergeable; the song remembers the candidate (MG-3559).
         RevisionEnvelope proposed = staged.merge.proposed;
-        auto numbers = rememberedNumbers(proposed.score);
-        numbers.emplace(staged.candidate.str(), ItemNumbers{});
-        rememberNumbers(proposed.score, numbers);
-        rememberDecided(proposed.score, staged.candidate.str(), staged.merge.keptHashes);  // fault 6: answers kept
+        rememberMerge(proposed.score, staged.merge);
         return person.partialMerge(std::move(proposed), staged.merge.currentToken, staged.candidate,
-                                   partialScopeText(staged.merge.scope) + "; promotion of " + staged.candidateHash, std::move(label), staged.merge.target.id);
+                                   partialScopeText(staged.merge) + "; promotion of " + staged.candidateHash, std::move(label), staged.merge.target.id);
     }
-    return person.promote(staged.merge.proposed, staged.merge.currentToken, staged.candidate, staged.candidateHash, std::move(label),
+    RevisionEnvelope proposed = staged.merge.proposed;
+    rememberMerge(proposed.score, staged.merge);
+    return person.promote(std::move(proposed), staged.merge.currentToken, staged.candidate, staged.candidateHash, std::move(label),
                           staged.merge.target.id);
 }
 
