@@ -51,3 +51,4 @@ code. The author leaves every box open.
 - [ ] CHK024 - Is the base branch with its rules versions named, and the fact that this feature lands after it? [Dependency, Spec §Assumptions]
 - [ ] CHK025 - Is it stated that the archive comparison runs outside the repository and that only counts are kept? [Assumption, Spec §Assumptions]
 - [ ] CHK026 - Is the effect on the locked CHART reading stated? [Assumption, Spec §Assumptions]
+- [ ] CHK027 - Which public page names this behaviour, and does it change with this feature? [Completeness, Gap]
