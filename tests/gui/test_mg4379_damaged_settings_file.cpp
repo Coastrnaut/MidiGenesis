@@ -89,6 +89,8 @@ class TestMg4379DamagedSettingsFile : public QObject {
     Q_OBJECT
 private slots:
     void cleanup() {
+        // A damage met without a listener waits for the next one: taken here, so that it is not counted in the next case.
+        qt::setSettingsDamageListener([](const qt::SettingsDamage&) {});
         qt::setSettingsDamageListener({});
         qt::setDamagedSettingsLeftAlone(false);
     }
