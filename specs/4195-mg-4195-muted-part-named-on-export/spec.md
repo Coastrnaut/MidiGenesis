@@ -101,6 +101,8 @@ The written files are the same as before; only the printed output gains lines.
 
 ### Key Entities
 
+- **Muted part**: a track whose mute flag is set in the song (the studio's Mute). Solo is not read: the export and
+  `--exclude-muted` look only at the mute flag today, and this id keeps that.
 - **Muted part line**: `muted_part: track <n> '<name>' is muted in the song and ...`, printed on standard output.
 
 ## Success Criteria *(mandatory)*
