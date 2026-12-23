@@ -45,5 +45,5 @@ MVP is US2 (the command, smaller) or US1 first by priority; both before T009.
 
 ## Phase 7: Convergence
 
-- [ ] T013 tests/gui/test_candidate_edit_child.cpp slot studioChild: the kept child records tool person.edit and parameter surface "studio" (read through CandidateFlow on the window's song), per FR-006 (partial: only the command-line surface was asserted)
-- [ ] T014 tests/cli/ws_provider/test_mg4145_candidate_edit_cli.cpp slot commandLineLockSurfaceBranch: `--note TEXT` is kept as the child's note and the JSON reply carries `branch` main, per FR-003 (partial: --note and the branch key were not asserted)
+- [X] T013 tests/gui/test_candidate_edit_child.cpp slot studioChild: the kept child records tool person.edit and parameter surface "studio" (read through CandidateFlow on the window's song), per FR-006 (partial: only the command-line surface was asserted)
+- [X] T014 tests/cli/ws_provider/test_mg4145_candidate_edit_cli.cpp slot commandLineLockSurfaceBranch: `--note TEXT` is kept as the child's note and the JSON reply carries `branch` main, per FR-003 (partial: --note and the branch key were not asserted)
