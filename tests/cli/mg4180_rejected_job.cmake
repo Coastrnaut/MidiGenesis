@@ -5,9 +5,17 @@
 #            job has a result file with status rejected and no song; the report counts 2 completed and 1 rejected
 #            [planted: the old stop at the rejection -> job_failed and no song for the third job]
 #   fault  - a job folder that cannot be written stops the campaign (exit 3) before the later jobs
+#   rejectfault - the rejected job's own result file cannot be written (its job folder is a file): the campaign stops
+#            with exit 3 after the first job, the third job does not run, and the checkpoint does not hold the rejected
+#            job, so a resume once the folder can be written runs it and the third job
+#            [planted: the result-file write fault ignored -> exit 6 and a song for the third job]
+#   nocandidate - a job that yields no candidate at all (its form has a 0-bar section) still stops the campaign with
+#            campaign.job_failed (exit 6) after the first job; it is not recorded as rejected and the third job does
+#            not run [planted: a job with no candidate treated as rejected -> rejected=1 and a song for the third job]
 #   resume - a resume of the finished folder runs nothing (ran=0) and still exits 6; a campaign stopped after the
 #            rejected job (--max-jobs 2) resumes only the third job [planted: rejected jobs left out of the checkpoint]
-# cmake -DCLI=<midigenesis> -DCAMPAIGN=<fixture> -DWORK=<dir> -DMODE=run|fault|resume -P mg4180_rejected_job.cmake
+# cmake -DCLI=<midigenesis> -DCAMPAIGN=<fixture> -DWORK=<dir> -DMODE=run|fault|rejectfault|nocandidate|resume
+#       -P mg4180_rejected_job.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v CLI CAMPAIGN WORK MODE)
     if(NOT DEFINED ${_v})
@@ -81,6 +89,34 @@ elseif(MODE STREQUAL "fault")
     campaign(3 _o "${CAMPAIGN}" --dir "${WORK}/c")
     refuse("${_o}" "job synthwave-b|rejected" "nothing after the fault")
     must_not_exist("${WORK}/c/jobs/experimental-0" "the second job did not run")
+    must_not_exist("${WORK}/c/jobs/synthwave-b" "the third job did not run")
+elseif(MODE STREQUAL "rejectfault")
+    # The rejected job's folder is a file: its result.json cannot be written.
+    file(MAKE_DIRECTORY "${WORK}/c/jobs")
+    file(WRITE "${WORK}/c/jobs/experimental-0" "not a folder")
+    campaign(3 _o "${CAMPAIGN}" --dir "${WORK}/c")
+    expect("${_o}" "job synthwave-a done 1/3" "the first job runs")
+    refuse("${_o}" "job experimental-0 rejected|job synthwave-b|campaign status=" "nothing after the fault")
+    must_exist("${WORK}/c/jobs/synthwave-a/best.mid" "first job's song")
+    must_not_exist("${WORK}/c/jobs/synthwave-b" "the third job did not run")
+    file(REMOVE "${WORK}/c/jobs/experimental-0")
+    campaign(6 _o --resume "${WORK}/c")
+    expect("${_o}" "job experimental-0 rejected " "the resume runs the rejected job again")
+    expect("${_o}" "status=complete stop=complete completed=2/3 ran=2 resumed" "the resume runs the two jobs left")
+    refuse("${_o}" "job synthwave-a " "the first job does not run again")
+    check_finished("${WORK}/c")
+elseif(MODE STREQUAL "nocandidate")
+    # The second job gets a form with a 0-bar section and no guard ceiling: no song can be made for it.
+    file(READ "${CAMPAIGN}" _cfg)
+    string(JSON _cfg SET "${_cfg}" jobs 1 form "\"intro:0,verse:4\"")
+    string(JSON _cfg REMOVE "${_cfg}" jobs 1 theme)
+    file(WRITE "${WORK}/nocandidate.json" "${_cfg}")
+    campaign(6 _o "${WORK}/nocandidate.json" --dir "${WORK}/c")
+    expect("${_o}" "job synthwave-a done 1/3" "the first job runs")
+    expect("${_o}" "\\[campaign.job_failed\\] job 'experimental-0' produced no candidate" "the stop names the job")
+    refuse("${_o}" "rejected|job synthwave-b|campaign status=" "not a rejection and nothing after the stop")
+    must_exist("${WORK}/c/jobs/synthwave-a/best.mid" "first job's song")
+    must_not_exist("${WORK}/c/jobs/experimental-0/result.json" "no result for the job without a candidate")
     must_not_exist("${WORK}/c/jobs/synthwave-b" "the third job did not run")
 elseif(MODE STREQUAL "resume")
     campaign(6 _o "${CAMPAIGN}" --dir "${WORK}/full")

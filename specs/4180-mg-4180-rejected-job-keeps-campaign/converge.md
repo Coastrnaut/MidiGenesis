@@ -24,3 +24,13 @@ T = tests/cli/mg4180_rejected_job.cmake, G = tests/core_standalone/r6_campaign_g
 Planted faults (T011): (1) the old `return R::fail("campaign.job_failed", ...)` at C:167 -> T:70 exit 6 but T:72 fails;
 (2) a write error treated as a rejection -> T:81 exit 6 instead of 3; (3) the rejected entry left out of cp.completed ->
 T:90 sees the job run again.
+
+## Addendum 2026-12-22 (reader's gaps)
+
+- Docs: docs/guides/build.md (campaign guard) and docs/cli/README.md (Campaigns) now say a rejected job is recorded, the
+  campaign goes on and ends with exit 6; the no-candidate stop keeps `campaign.job_failed`.
+- New test cli.mg4180.rejectfault: the rejected job's own result.json cannot be written -> exit 3, the third job does
+  not run, a resume runs the rejected job and the third job [planted: the write fault ignored].
+- New test cli.mg4180.nocandidate: a job with no candidate (0-bar section) still stops with campaign.job_failed, exit 6,
+  not recorded as rejected [planted: treated as a rejection].
+- Not built or run here (second shared round); planted faults run then.
