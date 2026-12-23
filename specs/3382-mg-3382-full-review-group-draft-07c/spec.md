@@ -26,8 +26,9 @@ Answered by the agent with the recommended option under the owner's standing rul
 
 ## Background: what exists on main
 
-- `studio screen` (MG-669) gives a global number per reference: the share of the song's top-line 6-note sequences
-  found in it, against the threshold 0.35 (uncalibrated).
+- `studio screen` (MG-669) gives a global number per reference line: the overlap, shared 6-note sequences divided by
+  the 6-note sequences of the reference line, against the threshold (0.35 uncalibrated by default, or the caller's).
+  A match row is a hit when its overlap is at least the threshold.
 - The combined mode (MG-3806) finds passages the song shares with a reference over all pitched tracks, with changed
   notes allowed and rhythm not compared, and lists each with its place in both songs. A passage counts from 8 equal
   notes over 8 beats with 3 different pitches.
@@ -66,16 +67,27 @@ reference: global value under 0.35, summary "local_under_global" with maximum ru
    reference's summary names the maximum run (notes, beats), the places (song bars, reference bars) and the total.
 2. **Given** the global value under the threshold and at least one passage, **When** it is screened, **Then** the
    summary's status is `local_under_global` and names the global value and the threshold.
-3. **Given** a copy of the passage played at another tempo (same notes, durations scaled by 0.8), **When** it is
-   screened, **Then** it is found as a passage and summarised the same way.
+3. **Given** the song plays the reference's 8-note motif with onsets and durations scaled by 0.8 (a faster tempo;
+   the reference passage keeps its 8 beats, and beats are counted in the reference as in MG-3806), **When** it is
+   screened, **Then** it is found as one passage with maximum run 8 notes and 8 beats.
+4. **Given** the song equal to a reference, **When** it is screened, **Then** that reference's status is
+   `global_and_local`.
+5. **Given** a reference whose 6-note sequences appear in the song only in pieces of 6 or 7 notes (each below the
+   8-note minimum) and often enough that the overlap reaches the threshold, **When** it is screened, **Then** its
+   status is `global_only` and its maximum run is absent.
+6. **Given** an unrelated reference, **When** it is screened, **Then** its status is `no_local_match`.
 
 ---
 
 ### User Story 2 - Disjoint and contiguous matches read differently (Priority: P1)
 
-**Independent Test**: reference R1 shares eight disjoint 8-note passages (each 8 quarter notes, separated by
-unrelated notes) and R2 one contiguous 64-note passage. R1: maximum run 8, 8 places, total 64. R2: maximum run 64,
-1 place, total 64. Planted fault: a summary that reports only the total gives the same line for both and is rejected.
+**Independent Test**: references R1 and R2 have 320 quarter notes each. R1 holds eight 8-note passages, pairwise
+different in pitch, each followed by 4 unrelated notes; the song holds the same eight passages in the same order,
+each followed by 4 other unrelated notes, so each passage matches only its own place. R2 holds one 64-note passage
+that the song holds whole. All other notes of the song (320 quarter notes in all) and of the references are unrelated,
+so the overlap of each reference stays under 0.35. Expected: R1 maximum run 8, 8 places, total 64; R2 maximum run 64,
+1 place, total 64; both status `local_under_global`. Planted fault "total only": a summary built from the total alone
+gives R1 and R2 the same (maximum run, places); the test asserts they differ, so this fault fails it.
 
 **Acceptance Scenarios**:
 
@@ -84,9 +96,11 @@ unrelated notes) and R2 one contiguous 64-note passage. R1: maximum run 8, 8 pla
 
 ### Edge Cases
 
-- No passage for a reference: summary status `no_local_match`, maximum run absent, places empty.
-- Global value at or over the threshold and passages too: status `global_and_local`.
-- Global value over the threshold without a passage: status `global_only`.
+- No passage and the global value under the threshold: `no_local_match`; maximum run absent, `places` 0, lists empty.
+- Global value at or over the threshold and passages too: `global_and_local` (US1 scenario 4).
+- Global value at or over the threshold without a passage: `global_only` (US1 scenario 5).
+- Two passages with the same number of equal notes: the maximum run is the first of them in the order of the
+  passages (MG-3806 order: most equal notes, then song start, then reference start).
 - More than 64 passages: see FR-003 (`places` counts all, `places_listed` the kept ones, `places_dropped` the rest).
 - Modes `top` and `all_voice`: unchanged (no summary).
 
@@ -95,18 +109,27 @@ unrelated notes) and R2 one contiguous 64-note passage. R1: maximum run 8, 8 pla
 ### Functional Requirements
 
 - **FR-001**: In the combined mode, the report MUST hold one summary per screened reference, in source order.
-- **FR-002**: Each summary MUST give the reference label, the global value (the largest top-line overlap of that
-  reference's match rows) and the threshold with its status, and a status: `local_under_global`, `global_and_local`,
-  `global_only` or `no_local_match`.
+- **FR-002**: Each summary MUST give the reference label, the global value (the largest overlap of that reference's
+  match rows), the report's threshold value and its status (`uncalibrated` or `caller_set`, as in the report), and a
+  status by this rule: global = value >= threshold; local = places > 0; local and not global `local_under_global`;
+  local and global `global_and_local`; global and not local `global_only`; neither `no_local_match`.
 - **FR-003**: Each summary with passages MUST give the maximum run (equal notes, beats and the bars in both songs of
-  the passage with the most equal notes), `places` (every passage found for that reference), `total_equal_notes` (over
-  all of them), `places_listed` (song bars, reference bars, equal notes of the passages kept in `spans.entries`, in
-  that order) and `places_dropped`.
-- **FR-004**: Each summary MUST carry one plain-English line, for example "local match under the global threshold:
-  longest 8 notes (8 beats) in 8 places, 64 notes in all".
+  the passage with the most equal notes; beats counted in the reference, as in MG-3806), `places` (every passage of
+  that reference after the MG-3806 one-per-place rule and before the 64-entry cap), `total_equal_notes` (over those
+  passages), `places_listed` (song bars, reference bars, equal notes of that reference's passages kept in
+  `spans.entries`, in that order; the cap of 64 is shared by all references, as in MG-3806) and `places_dropped`
+  (`places` minus the listed ones).
+- **FR-004**: Each summary MUST carry one plain-English line, by status: `local_under_global` "local match under the
+  global threshold: longest N notes (B beats) in P places, T notes in all"; `global_and_local` "global overlap at or
+  over the threshold and a local match: longest N notes (B beats) in P places, T notes in all"; `global_only` "global
+  overlap at or over the threshold, no passage reaches the minimum span"; `no_local_match` "no local match". Places
+  read "1 place" in the singular.
 - **FR-005**: The outcome rule of the combined mode MUST NOT change (a hit only when a passage reaches the minimum).
-- **FR-006**: The outputs of the modes `top` and `all_voice`, and of the bundle export, MUST stay byte-identical.
-- **FR-007**: The screen stays read-only, offline, deterministic and makes no judgement of merit.
+- **FR-006**: The outputs of the modes `top` and `all_voice` (studio command and the tool `score.screen`) and the
+  bundle's `originality_screen.json` MUST stay byte-identical. The combined-mode report gains only `local_summary`;
+  no stored golden holds a combined-mode report today, so none changes.
+- **FR-007**: The screen stays read-only, offline and deterministic (a rerun is byte-identical) and keeps its statement
+  that it makes no judgement of merit.
 
 ### Key Entities
 
@@ -117,7 +140,8 @@ unrelated notes) and R2 one contiguous 64-note passage. R1: maximum run 8, 8 pla
 
 - **SC-001**: The one-motif fixture gives status `local_under_global` with maximum run 8 and both places correct.
 - **SC-002**: R1 and R2 give (8, 8, 64) and (64, 1, 64); the planted total-only summary is rejected.
-- **SC-003**: The tempo-changed copy (0.8 durations) is found (1 place).
+- **SC-003**: The tempo-changed copy (onsets and durations 0.8) is found (1 place, maximum run 8 notes, 8 beats).
+- **SC-005**: The fixtures of US1 scenarios 4-6 give `global_and_local`, `global_only` and `no_local_match`.
 - **SC-004**: Existing screen goldens of the modes `top` and `all_voice` are byte-identical.
 
 ## Assumptions

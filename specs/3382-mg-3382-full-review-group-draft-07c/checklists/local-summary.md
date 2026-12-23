@@ -45,3 +45,22 @@
 ## Notes
 
 - Boxes stay open for an independent reader; the author's review notes follow the review commit.
+
+## Author review (2026-12-22, boxes left open for the reader)
+
+- CHK001: spec FR-002/FR-003, data-model.md and the contract list the same fields.
+- CHK002: FR-002 (largest overlap of the reference's match rows); no rows: Clarifications (0, "no top-line rows").
+- CHK003: tie rule added to Edge Cases.
+- CHK004: beats counted in the reference (FR-003, US1 scenario 3).
+- CHK005: FR-001 (source order), FR-003 (order of `spans.entries`).
+- CHK006: the status rule is now in FR-002 with ">=".
+- CHK007: FR-004 gives the line of every status.
+- CHK008: FR-002: the report's threshold value and status.
+- CHK009, CHK010: FR-003 (after one-per-place, before the cap; the cap shared by all references).
+- CHK011: FR-006 names the outputs; no combined-mode golden exists on main (searched tests for `mg-3806/1`).
+- CHK012: FR-005.
+- CHK013: US2 Independent Test (320-note references, pairwise different passages, separators).
+- CHK014: US2 names the fault and the assertion.
+- CHK015: US1 scenarios 4-6, SC-005.
+- CHK016: US1 scenario 3 (factor 0.8 on onsets and durations).
+- CHK017: FR-007. CHK018: the AC table.
