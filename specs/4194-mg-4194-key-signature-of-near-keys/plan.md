@@ -56,7 +56,7 @@ tests/core/CMakeLists.txt                            core.mg4194.key_signature (
 tests/cmake/mg4194_key_signature_cli.cmake           new: midi-export of A minor_pentatonic and A blues, FF 59 bytes
                                                      and the remark; the present choice planted on the bytes
 tests/generators/CMakeLists.txt                      cli.mg4194.key_signature (beside midi_export_exclude_muted)
-docs/cli/README.md                                   one sentence where the MIDI key signature is described
+docs/guides/professional.md                          one sentence under "SMF export version 3"
 ```
 
 **Structure Decision**: the rule lives where the signature is chosen; no new file in src.
