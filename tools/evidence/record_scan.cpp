@@ -45,7 +45,6 @@ const std::array<const char*, 4> kKinds = {"key", "request_id", "absolute_path",
 
 bool alnum(char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0; }
 bool alpha(char c) { return std::isalpha(static_cast<unsigned char>(c)) != 0; }
-bool wordChar(char c) { return alnum(c) || c == '_'; }
 char low(char c) { return static_cast<char>(std::tolower(static_cast<unsigned char>(c))); }
 bool pathChar(char c) { return alnum(c) || c == '.' || c == '_' || c == '-' || c == '~'; }
 
@@ -217,6 +216,11 @@ std::string unescapeOnce(std::string_view t) {
                 i += 2;
                 continue;
             }
+            if (t.substr(i + 1, 2) == "e[" || t.substr(i + 1, 2) == "E[" || t.substr(i + 1, 4) == "033[") {  // a colour code
+                out.push_back('\x1B');
+                i += n == '0' ? 4 : 2;
+                continue;
+            }
             if (const auto x = n == 'x' ? hexAt(t, i + 2, 2) : std::nullopt) {
                 out.push_back(static_cast<char>(static_cast<unsigned char>(*x)));
                 i += 4;
@@ -253,6 +257,47 @@ std::string unescapeOnce(std::string_view t) {
         }
         out.push_back(c);
         ++i;
+    }
+    return out;
+}
+
+// --- terminal codes ----------------------------------------------------------------------------------------------------
+
+bool hasTerminalCodes(std::string_view t) {
+    return t.find_first_of("\x1B\b") != std::string_view::npos || t.find("^[[") != std::string_view::npos ||
+           t.find("\xC2\x9B") != std::string_view::npos;
+}
+
+// The line as a terminal shows it: each colour or cursor code is left out, or replaced by a space with `gap`, and a
+// backspace takes back the character before it. Of a window title or link (ESC ]) only the start goes; its text stays.
+std::string terminalText(std::string_view t, bool gap) {
+    const auto in = [&](std::size_t k, int from, int to) {
+        return k < t.size() && static_cast<unsigned char>(t[k]) >= from && static_cast<unsigned char>(t[k]) <= to;
+    };
+    std::string out;
+    for (std::size_t i = 0; i < t.size();) {
+        if (t[i] == '\b') {
+            if (!out.empty()) out.pop_back();
+            ++i;
+            continue;
+        }
+        std::size_t k = i;
+        bool parameters = true;  // ESC [ and its two other forms: digits and signs, then one letter
+        if (t.substr(i, 3) == "^[[") {
+            k += 3;
+        } else if (t.substr(i, 2) == "\x1B[" || t.substr(i, 2) == "\xC2\x9B") {
+            k += 2;
+        } else if (t[i] == '\x1B') {
+            ++k;
+            parameters = false;
+        } else {
+            out.push_back(t[i++]);
+            continue;
+        }
+        while (in(k, 0x20, parameters ? 0x3F : 0x2F)) ++k;
+        if (in(k, parameters ? 0x40 : 0x30, 0x7E)) ++k;
+        if (gap) out.push_back(' ');
+        i = k;
     }
     return out;
 }
@@ -365,14 +410,15 @@ bool absolutePath(std::string_view t) {
 
 // --- personal strings --------------------------------------------------------------------------------------------------
 
+// The word with no letter or digit next to it; '_' separates words, as in notes_<name>.txt.
 bool wholeWord(std::string_view t, std::string_view word) {
     if (word.empty() || t.size() < word.size()) return false;
     for (std::size_t i = 0; i + word.size() <= t.size(); ++i) {
         bool same = true;
         for (std::size_t k = 0; k < word.size() && same; ++k) same = low(t[i + k]) == low(word[k]);
         if (!same) continue;
-        const bool before = i == 0 || !wordChar(t[i - 1]);
-        const bool after = i + word.size() == t.size() || !wordChar(t[i + word.size()]);
+        const bool before = i == 0 || !alnum(t[i - 1]);
+        const bool after = i + word.size() == t.size() || !alnum(t[i + word.size()]);
         if (before && after) return true;
     }
     return false;
@@ -516,6 +562,13 @@ struct Scan {
     }
 
     unsigned matches(std::string_view t) const {
+        unsigned found = matchText(t);
+        // a colour code ends in a letter, which would stand directly in front of a leak or in the middle of one
+        if (hasTerminalCodes(t)) found |= matchText(terminalText(t, true)) | matchText(terminalText(t, false));
+        return found;
+    }
+
+    unsigned matchText(std::string_view t) const {
         unsigned found = 0;
         if (secretLikeText(t)) found |= 1u;
         if (requestId(t)) found |= 2u;
@@ -530,8 +583,8 @@ struct Scan {
             if (kinds & (1u << k)) hits.insert({shown, line, kKinds[k]});
     }
 
-    void lines(const std::string& shown, std::string_view text) {
-        std::int64_t lineNo = 0;
+    // `lineNo` lines of the file come before `text`.
+    void lines(const std::string& shown, std::string_view text, std::int64_t lineNo = 0) {
         bool settled = true;
         for (std::size_t start = 0; start < text.size();) {
             std::size_t end = text.find('\n', start);
@@ -542,12 +595,10 @@ struct Scan {
         if (!settled) notChecked.insert({shown, "encoding"});
     }
 
-    // The kinds of leak in a file or folder name, where '_' separates words too.
+    // The kinds of leak in a file or folder name.
     unsigned nameKinds(const std::string& name) const {
-        std::string words = name;
-        std::replace(words.begin(), words.end(), '_', ' ');
         bool settled = true;
-        const unsigned found = kindsOf(name, settled) | (kindsOf(words, settled) & 8u);
+        const unsigned found = kindsOf(name, settled);
         return found | (settled ? 0u : 8u);
     }
 
@@ -581,7 +632,50 @@ struct Scan {
         std::size_t headers = 0;  // one per entry; one more belongs to data the zip's own list doesn't name
         for (std::size_t p = rest.find("PK\x03\x04"); p != std::string::npos; p = rest.find("PK\x03\x04", p + 4)) ++headers;
         if (headers != read.first->entries.size()) notChecked.insert({shown, "compressed"});
+        lines(shown, rest);
         lines(shown, withoutZeros(rest));
+        // the comment by itself: its length bytes, which may be letters or digits, stand directly in front of it
+        const std::size_t end = bytes.rfind("PK\x05\x06", bytes.size() - 22);
+        const std::string comment = bytes.substr(end + 22);
+        lines(shown, comment, std::count(rest.begin(), rest.end(), '\n') - std::count(comment.begin(), comment.end(), '\n'));
+    }
+
+    // The text of every MIDI event by itself: in the file its length byte stands directly in front of it and the time of
+    // the next event directly behind it, and both may be letters or digits.
+    void midiTexts(const std::string& shown, std::string_view b) {
+        std::int64_t before = 0;  // line ends before b[i]
+        for (std::size_t i = 0; i + 2 < b.size(); ++i) {
+            const auto status = static_cast<unsigned char>(b[i]);
+            if (b[i] == '\n') ++before;
+            if (status != 0xFF && status != 0xF0 && status != 0xF7) continue;
+            std::size_t k = status == 0xFF ? i + 2 : i + 1;  // FF <type> <length>, or F0/F7 <length>
+            std::int64_t ends = before + (k == i + 2 && b[i + 1] == '\n' ? 1 : 0);
+            std::size_t n = 0;
+            for (bool more = true; more && k < b.size() && k < i + 6; ++k) {
+                const auto c = static_cast<unsigned char>(b[k]);
+                n = n * 128 + (c & 0x7Fu);
+                more = c >= 0x80;
+                if (c == '\n') ++ends;
+            }
+            lines(shown, b.substr(k, n), ends);
+        }
+    }
+
+    // The text fields of a WAV file by themselves: the name of the next field, four letters, stands directly behind each.
+    void wavTexts(const std::string& shown, std::string_view b) {
+        for (std::size_t at = 12; at + 8 <= b.size();) {
+            const std::string_view id = b.substr(at, 4);
+            std::size_t n = 0;
+            for (std::size_t k = 8; k-- > 4;) n = n * 256 + static_cast<unsigned char>(b[at + k]);
+            at += 8;
+            if (id == "LIST") {  // its fields follow the four letters of its type
+                at += 4;
+                continue;
+            }
+            if (id != "data") lines(shown, b.substr(at, n), std::count(b.begin(), b.begin() + static_cast<std::ptrdiff_t>(at), '\n'));
+            if (n > b.size() - at) break;
+            at += n + n % 2;
+        }
     }
 
     // One file or zip entry. Only what is listed here counts as read.
@@ -600,6 +694,8 @@ struct Scan {
         if (text) lines(shown, *text);
         else lines(shown, bytes);
         if (zeros) lines(shown, withoutZeros(bytes));
+        if (startsWith(bytes, "MThd")) midiTexts(shown, bytes);
+        else if (media) wavTexts(shown, bytes);
         if (text || media) ++files;
         else notChecked.insert({shown, !zeros && noOddControls(bytes) ? "encoding" : "format"});
     }
