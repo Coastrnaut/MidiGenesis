@@ -543,8 +543,10 @@ exits 5 only on errors. `analyze` prints JSON with the metrics, a composite scor
 `analyze --weights jazz` scores against another genre's weight profile, and `analyze --all` lists every metric of the
 catalogue instead of the 39 baseline metrics. When the hard gate fails, `analyze` adds
 `hardGateReasons` listing every reason; a range reason names the note, the instrument range used (from the track's
-PROGRAM, or the role default when the PROGRAM is not a catalogued instrument for the role) and any REGISTER, and
-`mgl compile` prints the same reasons after `gate: fail`. The metrics are explained estimates, not
+PROGRAM, also when that instrument is catalogued for another role, or the role default when the catalogue does not know
+the PROGRAM) and any REGISTER, and `mgl compile` prints the same reasons after `gate: fail (N reasons, range check 2)`.
+`analyze --gate-ranges` adds `hardGateRangeCheck`, the range every pitched track was judged by and the range check
+version; it is also written when a range check fails. The metrics are explained estimates, not
 judgements of quality ([metrics](engines.md#reference-metrics)). `render` uses the built-in oscillator synth
 (`midigenesis-osc-v1`), not a SoundFont; sampled preview with a user-installed FluidSynth is a studio feature
 ([instrument preview](professional.md#instrument-preview-and-the-optional-fluidsynth-backend-mg-294)).
