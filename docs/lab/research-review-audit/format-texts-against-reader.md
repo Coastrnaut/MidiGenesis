@@ -1,6 +1,16 @@
 # Do the format texts say what the reader does?
 
-Group R60. Plan written 2026-12-23 at 02:19 EST, before the verdicts were set down. By reading only: no program was run and nothing was built. Exploratory.
+Group R60. Plan written 2026-12-23 at 02:19 EST by its own text, before the verdicts were set down (commit 9c3a507c92). By reading only: no program was run and nothing was built. Exploratory.
+
+## Short result
+
+- **Twenty differences can change the music without a message from the program** (D1 to D20). Ten more are reported by the program or change no note of a normal chart (E1 to E10).
+- **The most common one:** on the industrial guitar lanes a chug (`X` or `x`) does not ring, whatever number of `-` follows. The sheet says "- keeps ringing". 73 of 125 finished
+  songs with the industrial lanes write it. `chart.md` has this right, so the two texts disagree.
+- **The one that goes against the text most directly:** `over` replaces the notes only. The bends, swells and controllers of the replaced pattern stay and act on the new notes. The sheets say "replaces what this lane plays there".
+- **Same shape three times:** `over`, `CLEAR` and derived lanes treat notes; BEND, DIP, SWELL, CC and PUMP are left behind. Only `CLEAR` in `chart.md` says so.
+- **`chart.md` is wrong in eleven places:** D7, D8, D12, D17, D20, E1 to E5 and, by 3 ticks at most, E7. 29 of its 50 entries agree in each rule read.
+- Rare in finished songs: apart from D1, D4, D6 and D14 no form was found in more than nine songs of a kind.
 
 ## Method (fixed before the results)
 
@@ -13,4 +23,156 @@ Group R60. Plan written 2026-12-23 at 02:19 EST, before the verdicts were set do
 - **For each difference.** Could an author who follows the text lose notes or get other music, and does the program say so? The list is ordered by that.
 - **Not listed again as new.** The silent cases S1 to S9 of `mgchart-paper-code-statements.md` and the results of `sheet-marks-audit.md` and `songs-vs-request.md`.
 - **Planted check.** P1 (true): "On a guitar lane, `x` in a G line plays at 86". P2 (false): "`BARS 2` also removes the bends and swells that stand after bar 2".
-  Both go through the same reading.
+  Result: P1 same (`chart_reader.cpp:1132`). P2 wrong: BARS removes written notes only (`chart_reader.cpp:1027-1030`). Both as planted.
+
+Added after the plan: a count of the affected forms in finished songs, with a small text counter of my own (see "Songs").
+
+## Which sheet the newest requests carry
+
+| Short | Request | Written | Same text in the product? |
+|---|---|---|---|
+| F | funk, `f200/w1490-funk` (sha256 26fe13cb...) | 2026-12-22 19:00 EST | yes: `resources/factory/guides/funk-used-001-200.md`, line for line |
+| I | industrial, `f200/e30-funk` (a9323b79...; the folder name says funk, the request is industrial) | 2026-12-22 22:07 EST | **no**. It is a changed `industrial-1212.md`: first line CHART 3, SWING, a rule for where BEND stands, and a line on 6/8 and `mute KIT` |
+| El | electronic, `f200/e1-funk` (e6112c07...) | 2026-12-22 21:32 EST | no; sheet I with other lane descriptions and another example. Read only where it differs from I |
+
+- F has no CHART line, so it is read as CHART 1. I and El are read as CHART 3.
+- F and I lines below count from "THE TEXT FORMAT" = 1.
+- The product still sends `industrial-1212.md` when its own industrial sheet is asked for (`factory_prompt.cpp:243`). The 100 industrial requests of 2026-12-19 carry it.
+- `funk-1216.md` and `industrial-1216.md` are carried by none of the requests compared.
+
+## Differences that change the music without a message
+
+Order: how directly the text leads there, then how often it was found. "Songs" = finished songs whose text has the form (F of 682 funk, I of 125 with industrial lanes); it is not a count of audible faults.
+"Silent" was judged by reading: no message for it in the reader, the expander, `chart_diagnose.cpp` or the export.
+
+| No. | The text says | What the reader does | Verdict | Songs | Proposed sentence |
+|---|---|---|---|---|---|
+| D1 | I 33: "X accented chug, x soft chug, O open chord, - keeps ringing" | On GTL, GTR, GTW, GTS an `X` lasts 0.55 and an `x` 0.44 steps, whatever follows; only `O` rings (`chart_reader.cpp:1131-1136`). `chart.md:788-790` is right | (b) wrong; (a) and (b) disagree | I 73 (972 places) | "only O rings on with -; X and x are always short, and - after them is silence" |
+| D2 | I 41: marks after a note: `'` short, `/` slides up, `\` falls off, `~` vibrato | On a chug (`X` or `x` of a guitar lane) these four marks are dropped; `!` works (`:1134`, empty marks). The example of El does it: `G X.x. ..X. O--- .... : A2 C3 E3/ G3`, where `E3/` falls on an `X`. `chart.md:788-791` names only `!` and, on `O`, `'` | both silent | I 4 (7 places) | "on guitar lanes / \ ~ ' work on O and on M lines, not on X or x" |
+| D3 | F 65, I 48: "over = replaces what this lane plays there" | The notes go. BEND, DIP, SWELL, CC and PUMP of the replaced pattern are already written and stay (`chart_expand.cpp:296-299`; written at `:390-405`). They bend or fade the new notes. `chart.md:867` speaks of notes and does not mention controls, as it does for CLEAR and mute | (b) wrong; (a) silent | F 1, I 1 | "over replaces the notes; bends, swells and controllers of the old pattern stay in that bar" |
+| D4 | I 50: a derived lane "takes the notes another lane plays here" (also F 74, I 57) | Notes and their marks are copied. BEND, DIP, SWELL, CC and PUMP lines of the source are not (`chart_expand.cpp:429-458`; controls go only to the pattern's own lanes, `:396, 404`). A doubled line clashes while the source bends, by up to 2 half steps. `chart.md:450-462` does not say it | both silent | F 2 with BEND or DIP, 21 with SWELL, CC or PUMP; I 3 with BEND or DIP | "the copy has the notes and their marks, not the BEND, SWELL, CC or PUMP lines of the source" |
+| D5 | F 76, I 59: "CLEAR 4 ... removes notes there" | Bends, swells and controllers of bar 4 stay and act on the new notes (`chart_reader.cpp:1031-1035`). `chart.md:563-565` says so. The copy has no line of its own for them, and the check says nothing about controls of the base (`chart_diagnose.cpp:143`) | (b) silent | F 2, I 4 | "CLEAR leaves BEND, SWELL, CC and DIP lines in place: put them in a pattern of their own when they must go" |
+| D6 | F 10-12, I 11: swing is "applied once, by the builder" | Notes and their marks move with swing and `late=`. BEND, DIP, SWELL and CC start on the straight step (`chart_expand.cpp:348` against `:396`). On an even step, at swing 56 the bend starts 14 ticks before the note, at 66 it is 38. `chart.md:190-198` does not say it | both silent | F 15, I 3 (BEND or DIP off the straight eighths) | "swing and late= move notes, not BEND, DIP, SWELL and CC" |
+| D7 | F 81, I 64: loop and from= stand side by side; `chart.md:862, 890`: flags may be combined, "from= starts at that pattern bar" | With `loop`, `from=` and `once` do nothing: the pattern starts at its bar 1 and repeats (`chart_expand.cpp:311-315`) | (a) wrong for loop; (b) silent | 0 | "loop always starts at the pattern's bar 1; from= and once have no effect with it" |
+| D8 | `chart.md:891`: "skip= leaves those section bars silent" | With `loop`, `skip=` leaves out the pattern bars that *start* in the skipped bar. If the two bar lengths differ, notes sound in the skipped bar and are missing in the next (`chart_expand.cpp:336-342`) | (a) wrong for loop | 0 | "with loop, skip= leaves out the pattern bars that start in those section bars" |
+| D9 | F 84, I 67: "METRE 8 5/4 in a section: one bar of another length". `chart.md:857`: a pattern longer than "the section's first bar of the place gives the warning" | A use over bars 1-4 whose bar 4 is shorter loses the notes past that bar's end. There is no warning when the first bar has the pattern's length (`chart_expand.cpp:322-327`) | (b) silent; (a) right as far as it goes, silent about later bars | 0 | "a shorter bar cuts the pattern there. The warning comes only when the first bar of the place differs from the pattern's" |
+| D10 | `chart.md:853`: events "outside the place's steps, are left out" | True for notes. A use such as `4:13-16 fill` still writes the BEND, SWELL, CC, DIP and PUMP of the whole bar, for steps 1 to 12 too (`chart_expand.cpp:390-405`) | (a) silent about controls | 0 | "the steps select notes only; the controls of the pattern bar are all written" |
+| D11 | I 63: "PUMP 50: the lane ducks on every beat" | It ducks every four sixteenths, counted from the bar line (`chart_expand.cpp:398-404`). In 6/8 and 12/8 the beat has six. `chart.md:600-604` is right | (b) wrong in 6/8, 9/8 and 12/8; (a) and (b) disagree | I 5 | "ducks every four steps from the bar line (in 6/8 and 12/8 this is not the beat)" |
+| D12 | `chart.md:652`: "a mark written after a length (`A4 4\`) counts for the note" | Not after a bracket: in `[E3 G3] 4\` the mark is taken off the length and thrown away (`chart_reader.cpp:1163-1168`) | (a) wrong for brackets | 0 | "... counts for the note, except after a bracket, where it is lost: write `[E3 G3]\ 4`" |
+| D13 | I 50: "min=3 / max=1 only notes at least / at most that many steps long" | The sounding length is compared, not the written one: `E4' 3` sounds 1.2 steps and is left out by `min=3` (`chart_expand.cpp:436`; `chart_reader.cpp:1176`). `chart.md:452` says "length L" and gives the tolerance | (b) silent | not counted | "(the sounding length counts: a note marked ' is 40% of what is written)" |
+| D14 | F 74, I 50: "later=3 echo three steps later" | An echo that would start past the last bar of the section (or of the bars given) is left out (`chart_expand.cpp:447`). `chart.md:461` says so | (b) silent | F 18, I 8 use later= | "(echoes past the end of the section are left out)" |
+| D15 | I 50, first example: "1-4 SUB from BASS ... up=-12 half steps" | On SUB a pitch below 23 is raised by octaves until it is not. `SUB from BASS up=-12` on E1 (28) gives 16, then 28 again: the same note, not the octave below. A chord keeps its first written note, not its lowest (`chart_expand.cpp:442-445`). `chart.md:457` gives the octaves, but only "one pitch is kept" | (b) silent; (a) vague | 0 with a negative up= | (b) "SUB never goes below B0; lower copies are raised by octaves". (a) "the first written pitch is kept" |
+| D16 | I 60, El example (`PAT pluckL GTL len=0.6`): "len=0.5 shorter machine notes". `chart.md:486`: `len=` is "the default note length" | No effect on guitar lanes: `O` lasts 0.85 steps, `X` and `x` as in D1 (`chart_reader.cpp:1131-1138`) | (a) and El silent | I 9 (42 places) | "len= has no effect on the guitar lanes GTL GTR GTW GTS" |
+| D17 | `chart.md:886`: "notes that would fall outside 0..127 are dropped"; `:461` the same for copies | The whole chord is dropped when one of its notes falls outside (`chart_expand.cpp:353, 447`) | (a) wrong for chords | not counted | "a note or chord with a pitch outside 0..127 is left out whole" |
+| D18 | `chart.md:83-89`: bars must lie in the section; steps count from 1 | Steps are not checked. `4:13-16 mute ALL` in 3/4, `4:9-5` and a step past the bar do nothing. In a mute, step 0 means the last step of the bar before (`chart_reader.cpp:411-416`; `chart_expand.cpp:470-475`). `4 mute` without a name is taken and does nothing (`chart_reader.cpp:1318-1324`). `from=0` is the last bar, and a `from=` past the end counts round (`chart_expand.cpp:319`) | (a) silent | I 1 (a `from=` past the end) | "steps are not checked against the bar: a place whose steps lie outside it does nothing, without a message" |
+| D19 | F 65 with F 81, I 48 with I 64: `over`, and "skip=4,8 (leave out these bars)", "once (don't repeat)" | `over` clears the whole place first, also the bars that `skip=` or `once` then leave out. They are silent; the old part does not come back (`chart_expand.cpp:296-299, 318, 342`). `chart.md:867, 870, 891` says this when read together | (b) silent | 0 | "with over, bars left out by skip= or once are empty; the old part does not play there" |
+| D20 | `chart.md:75`: "`X*4` repeats a token four times" | In an M line `E1*4 4` plays one note (`chart_reader.cpp:1170-1177`), and in an N item too. When the lengths still fill the bar nothing is said | (a) wrong for M and N | not counted | "on G and S lines; on M and N lines a repeat count plays one note" |
+
+Three further points where `chart.md` leaves out something an author would need. They are not faults of the program:
+
+- **Last values stay.** After SWELL or CC the controller keeps its last value, in later bars and sections (nothing resets it, `chart_expand.cpp:215-220`). A section TEMPO also stays for the sections after it
+  (`:280-288`), while a section's SWING and METRE do not. The sheets say it for SWELL and show it for TEMPO; `pattern.swell`, `pattern.cc`, `section.tempo` and `section.tempo_ramp` do not.
+- **Shared channels.** 20 lanes share 15 channels: in funk BASS and SYNPAD, SYNB and VOX, GTL and TALK, GTR and VIBES, GTS and FX; in industrial METAL and CHOIR, IMPACT and STRINGS, BASS and PIANO, SUB and DRONE,
+  SEQ and RISE (`chart_reader.cpp:19-29`). All drum lanes share channel 10. In a player with one sound per channel, a bend or swell on one reaches the other. `chart.md:101-102` gives the rule, not the effect.
+- **LAYER and TAKE.** A LAYER or derived lane copies the source as the patterns wrote it. A TAKE on the source does not change the copy (`chart_expand.cpp:411-459` before `:496-540`). It follows from the order in `chart.md:232-243` but is not said.
+
+## Differences that are reported, or change no note of a normal chart
+
+| No. | The text says | What the program does | Verdict |
+|---|---|---|---|
+| E1 | `chart.md:430, 286, 433`: SOUND has no effect, "checked and then forgotten. No program ... is written" | The program number is kept, and `midi-export --sound-programs` writes it (`chart_reader.cpp:810`; `chart_expand.cpp:87-97`; `main.cpp:2792-2795`). Without the option the text is right. S4 has the behaviour; that the text is out of date is new | (a) wrong since MG-3747 |
+| E2 | `chart.md:14-15`: a refused line is "skipped as if it were not written" | Not so for M (the notes before the bad word stay, and the bar does not move on: `chart_reader.cpp:1154-1182`), BAR, BARS and PUMP (the bad value is kept: `:1024, 1028, 1073`) and DROP (the names before the bad one are carried out: `:1037-1041`). The check and the export refuse such a chart; `--legacy-reader` builds it | (a) wrong |
+| E3 | `chart.md:1015`: a TAKE note past the section's end stops the build | In a chart with MAP lines it may ring on, up to four quarters past the song's end (`chart_expand.cpp:512-518, 628-630`) | (a) wrong for imported songs |
+| E4 | `chart.md:1089-1090`: LANE, PPQ and MAP elsewhere are "the `chart.syntax.outside` error" | Only outside a pattern or section. Inside, they are an unknown word, an unknown drum or an unreadable place (`chart_reader.cpp:553, 578-641`) | (a) wrong in the code named |
+| E5 | `chart.md:391-392`: the other PART options "are read as integers and then ignored" | `vol=`, `rev=` and others are not read at all, so `vol=loud` passes (`chart_reader.cpp:819-833, 884-885`) | (a) wrong |
+| E6 | `chart.md:1093`: LANE takes `channel=` and `program=` | It also takes `name="TEXT"` as its last option: the track name (`chart_reader.cpp:650-666`) | (a) silent |
+| E7 | `chart.md:722`: a glide that starts with a note begins at that note's real start | Only when the note is early; for a late note it begins at the written step, up to 3 ticks before (`chart_expand.cpp:592-593`) | (a) wrong by 3 ticks at most |
+| E8 | `resources/factory/guides/harness-industrial-example.txt`, PAT replies: `BEND 11 0 > -1 6` after the last G line | It is never played: it stands in bar 3 of a two-bar pattern. The check warns (`chart_diagnose.cpp:144-150`). The newest sheet I has moved it; the product's own example teaches the wrong order | (b, product copy) wrong |
+| E9 | I 61: BEND, SWELL, CC and DIP "below the last note line ... are never played" | True after G, M, S and A lines. After drum rows and N lines the bar does not move on, so they are played | (b) too broad; no loss |
+| E10 | I 36: "every fourth step is a little louder" | Every fourth sixteenth: every second step with `unit=2`, every eighth with `unit=0.5` (`chart_reader.cpp:1243`) | (b) too broad |
+
+`funk-1216.md:51` and `industrial-1216.md:31` say that PUMP acts on the bar where the next line starts (it holds for the whole pattern, `chart_reader.cpp:1072-1074`) and that a control after the last line "is lost without a message" (there is one now).
+
+## All of (a), by entry
+
+"Same" means: each rule read in the entry agrees. Rules already found unclear or silent in the earlier pages are not repeated.
+
+- **Shared parts, same:** lines and comments; where a line belongs; numbers; options; lane tables, drum names and loudness letters; timing formulas; precedence 1 to 4 and 6 to 8; table of codes
+  (it leaves out `chart.lane.out_of_range`, `chart.lane.articulation`, `chart.lane.layout` and `chart.lane.unresolved`, which come only with a lane manifest or layout, and `chart.expand.other`).
+- **Shared parts, different:** opening text (E2), marks and repeats (D20), places (D18), timing (D6), precedence 5 (D3), imported songs (E3, E4, E6).
+- **Entries, same (29):** `header.chart`, `song`, `tempo`, `metre`, `swing`, `seed`, `key`; `pattern.pat_swing`, `pat_late`, `drum_row`, `bar`, `clear`, `drop`, `program`, `grid`, `stream`, `exact`, `ring`, `anvil`, `copy`;
+  `section.section`, `metre`, `swing`, `chords`; `take.preserve`, `order`, `empty`, `overlap`; `other.unknown`.
+- **Entries, different (21):**
+
+| Entry | See | Entry | See | Entry | See |
+|---|---|---|---|---|---|
+| `header.part` | E5 | `pattern.bend_place` | D6 | `section.use_flag` | D3, D7 |
+| `header.sound` | E1 | `pattern.dip` | D6 | `section.use_options` | D7, D8, D17, D18 |
+| `header.layer` | D4, D15, D17 | `pattern.swell` | D6, last values | `section.mute` | D18 |
+| `pattern.pat` | D16 | `pattern.cc` | D6, last values | `section.derive` | D4, D17 |
+| `pattern.bars` | P2: does not say that controls stay | `pattern.pump` | D10 | `section.tempo` | last values |
+| `pattern.melody` | D12, D20 | `pattern.guitar_grid` | D2, D16 | `section.tempo_ramp` | last values |
+| `pattern.bend` | D6, E7 | `section.use` | D9, D10 | `take.take` | E3 |
+
+## All of (b), by line
+
+Lines with advice on taste (instrument ranges, starting loudness) are not rules and are left out. "Known" = found by `sheet-marks-audit.md` or `songs-vs-request.md`.
+
+| What | F | I | Verdict |
+|---|---|---|---|
+| Comments, steps, spaces and bar signs, note names | 3 | 3 | same |
+| Song, tempo, metre, key | 7-9, 13 | 8-10, 12 | same (6/8 tempo: known for F, now said in I 68) |
+| CHART 3 first | - | 7 | same |
+| Swing | 10-12 | 11 | D6; 6/8 known |
+| Lane list and where the drums go | 15-35 | 14-28 | same |
+| SOUND | 36 | 29 | known |
+| Loudness letters, `@` | 39 | 34, 35, 38 | F known; I same |
+| A flat line is refused | 42 | - | known |
+| Lengths and marks of the articulation advice | 45-47 | - | `'` known |
+| PAT, new bar per line, fills whole bars | 50 | 32 | same |
+| G lines | 51-52 | 33-34 | F same; I D1, D16 |
+| M lines | 53 | 35 | length known; same |
+| S lines | 54 | 36 | same; E10 |
+| ANVIL | - | 37 | same |
+| Drum rows, BAR | 55-56 | 38-39 | same |
+| Chords after a name | 57 | 40 | same |
+| Marks | 58 | 41 | F known; I D2 |
+| Repeats | 59 | 42 | same |
+| SECTION, uses, commas, drums add up | 62-64 | 45-47 | same |
+| over | 65 | 48 | D3, D19; clears all drum lanes: known |
+| up=, vel= | 66 | 49 | same |
+| Section swing | 67 | - | same |
+| mute, ring | 68 | 51, 68 | known; I 68 same |
+| END OF SONG | 70-71 | 53-54 | same |
+| LAYER and derived lanes | 74 | 50, 57 | D4, D13, D14, D15; skipped when busy: known for F, said in I 57 |
+| N lines | 75 | 58 | spread and marks known |
+| Copies, CLEAR, DROP, BARS | 76 | 59 | D5; vel= and len= on a copy known |
+| unit=, metre=, len=, vel=, swing=, late= | 77-78 | 60 | F known; I D16 |
+| Place of BEND, SWELL, CC, DIP | - | 61 | E9 |
+| BEND, DIP, SWELL, CC, PUMP | 79-80 | 62-63 | D6, D11 |
+| once, loop, from=, skip=, fade= | 81 | 64 | D7, D19 |
+| Section TEMPO | 82 | 65 | same |
+| Bar sizes | 83 | 66 | same |
+| Bars of another length | 84 | 67 | D9 |
+| Compound tempo | - | 68 | same |
+
+## Songs
+
+Counted 2026-12-23 at 02:23 EST in the finished texts of `f200` (last attempt, with END OF SONG): 682 funk and 125 with the industrial lanes (industrial and electronic together). Songs 922 to 941 are in the totals and are not named.
+The counter reads the text by itself. It was tried on two made-up songs that hold 17 of the cases, and found each. It can miss forms it was not taught, and it does not know whether the author minded.
+D7 to D10, D12 and D19 were found in no finished song, so for those the texts are the only thing to fix. Counter: `count.py`, sha256 88e4054c2b8a41f6..., in my scratch folder.
+
+## What to change first (proposals; engineering and Music decide)
+
+1. **Sheet I and El:** D1, D2, D3 and D4, one half sentence each. D1 matters most.
+2. **Program:** a remark when `over` leaves controls of the replaced pattern in place, when a derived lane's source has a BEND or DIP, and when a `-`, `/`, `\` or `~` stands on a chug.
+3. **`chart.md`:** the eleven wrong places. Then the silent ones: D3, D4, D6, D10, D16, D18 and the last values.
+4. **Product example** `harness-industrial-example.txt`: move the BEND above its G line (E8), as sheet I has done.
+
+## Not read or not checked
+
+- Nothing was run. No difference was confirmed with a chart; D1 to D20 rest on reading the source.
+- Not checked: that the random draws equal CPython's, the full list of chord names that CHORDS accepts, the order of MIDI events at one tick (`take.order`), and the claims of `chart.md` about its own tests and examples.
+- The brief (THE IDEA), the working advice and the system text of the requests are outside this page.
+- The older sheets `funk-1213`, `funk-1216`, `industrial-1216` and `industrial-used-09-14` were read only for the notes above.
+- Whether the difference is heard was not tested.
