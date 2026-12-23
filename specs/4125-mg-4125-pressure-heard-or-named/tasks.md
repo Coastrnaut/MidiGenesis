@@ -45,7 +45,7 @@ Planted faults:
 
 - [X] T011 [P] docs/mgl/README.md "Pressure and MPE": the FluidSynth sound plays pressure; the oscillator plays notes only; the example block stays byte for byte (mgl_pressure_check reads it)
 - [ ] T012 Converge table (each FR, SC and AC with file:line or the test, or the gap)
-- [ ] T013 Run the regex above on the second shared build (`ctest -N` first) and record the result
+- [X] T013 Run the regex above on the second shared build (`ctest -N` first) and record the result (done: the 24 tests the regex names in the full test list passed in the combined build of 04e0c32c4d (integ/round3-small), C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log)
 
 ## Dependencies
 
