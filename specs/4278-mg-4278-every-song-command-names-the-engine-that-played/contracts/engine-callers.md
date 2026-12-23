@@ -19,7 +19,8 @@ BASS in section A (bars 1-4): bass_walking could not write it ([gen.bad_range] b
 | composer session | behind the status, for the plan the session started from, until another session starts |
 | composer session, line of a proposal | behind the summary, for the notes that the proposal would write |
 
-A session that is opened again from the song folder shows the stored summaries without the notice; the record has never held swaps.
+A session that is opened again from the song folder only to look at it shows the stored summaries without the notice: the session record in the song
+folder has never held swaps. A session that is resumed plays its plan again, so the notice of that plan stands behind the status.
 
 ## Answers in JSON
 
@@ -37,7 +38,7 @@ A session that is opened again from the song folder shows the stored summaries w
 | `mgl contrast --json`, `mgl effects --json` | top, for the measured plan | yes |
 | `song.check_draft`, `song.propose_change` (tools of a role) | top of the answer when the draft is accepted | yes |
 | the same under the statistics-only scope | the same, each entry only with track, section, from_bar, to_bar, asked, played, silent | yes |
-| record of a session | in an entry of `proposals` | no: absent = none |
+| report of a running session (the one of the role coordinator, not the session record in the song folder) | in an entry of `proposals` | no: absent = none |
 | `studio lab critique-loop` | top for the song before the loop; each entry of `iteration.rounds` | no: absent = none |
 | `studio lab plant`, `detect`, `critic-ablation`, `qd` | top, for the song that was read | no: absent = none |
 | `studio lab rank` | each entry of `pool.members` | no: absent = none |

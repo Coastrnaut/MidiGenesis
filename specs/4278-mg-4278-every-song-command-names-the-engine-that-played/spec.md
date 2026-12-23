@@ -144,6 +144,8 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
 - A song is composed several times to find the best attempt: each attempt keeps its own list, the kept one is told as the song's.
 - The compiler is used only to measure or to check a plan, and no song and no engine name is given to anybody: there is nobody to tell. The list
   of callers says so with the reason.
+- A composer session is opened again only to look at it: no notice, because its saved record has never held swaps. When it is resumed, its plan is
+  played again, and the panel names the swaps of that plan.
 - A window message from an earlier plan does not stay when the next plan has no swap.
 - Another place in the window has told a swap already (making a song from a prompt or a brief, MG-1696): it stays as it is and is not told twice.
 
@@ -158,7 +160,7 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
 - **FR-004**: The window's text MUST name the part, the section, the asked engine and the engine that played, or say that the part is silent.
   It MUST show at most three in one message, followed by the number of the others.
 - **FR-005**: These answers MUST give the list and the number: plan preview, plan apply, song create (for the song and for each attempt), analysis
-  over seeds (for each seed), the command of the whole-song workflow (its tool is part of MG-4274), the staged register fix, the preview of a fix,
+  over seeds (for each seed), the command of the whole-song workflow (its tool is part of MG-4274), the preview of a fix,
   the receipts of a plan edit and of a fill, and the two commands that measure a plan by playing it (contrast between sections, effect of directions).
   The two commands that add a plan as a track of an album belong to MG-4262.
 - **FR-006**: These answers belong to experiments. They MUST give the list, and MUST NOT get the number: the critique loop of the lab, the other lab
@@ -168,7 +170,8 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
   Where only the seeds with a swap are listed, the description of `engine_swaps_by_seed` MUST say that a missing field, or a missing seed, means no swap.
 - **FR-007**: Commands that answer in lines of text MUST print one line for each swap: batch (for each song) and the check that makes a package's
   song again. The function that makes a set of songs in one go MUST give the list beside each song (no window calls it so far). The text answers of the
-  whole-song workflow, the preview of a fix and the two measuring commands MUST print the lines too.
+  whole-song workflow, the preview of a fix and the two measuring commands MUST print the lines too. The staged register fix answers with one line of text;
+  it MUST carry the notice of FR-004 there, and has no number.
 - **FR-008**: `generate` MUST name both engines in the line of a track when another engine than the asked one played in at least one section: the
   asked engine first, then each engine that played, once, in the order of the sections, and "silent" last when nobody could write one of them.
 - **FR-009**: The check of a model's draft and the answer to its proposal MUST give the list and the number. Under the statistics-only scope they MUST be
@@ -181,6 +184,7 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
   seed, also when its number is 0. Without `--seeds` these two commands add nothing.
 - **FR-012**: Notes MUST NOT change. A stored record MUST NOT be rewritten, and what a saved song stores about its engines stays as it is.
 - **FR-013**: Nothing new is sent to a provider except the list and the number in the answer to a model's own check or proposal (FR-009).
+  No new request, no new consent and no new right comes with this feature.
 - **FR-014**: The musical core MUST stay free of the user interface and of the network.
 - **FR-015**: No description, label or public page may present the engine that a saved song stores (`engine.<part>`, `engines.bars.<number>`, the engine of
   a track) as the engine that played. Each place that reads the two fields MUST be listed, and its wording MUST say "asked".
@@ -211,7 +215,7 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
 ## Assumptions
 
 - The routes in the window that make a song from a prompt or a brief tell a swap already (MG-1696); they stay as they are.
-- The auto album and its loop are the work of MG-4262. The list of callers names them as such until that work is merged.
+- The auto album and its loop are the work of MG-4262. The list of callers names MG-4262 in their rows.
 - The album loop panel shows what the auto album tells; it belongs to MG-4262.
 - What a saved song stores about engines was decided by the research session on 2026-12-23: it stays the asked engine.
 - The answers of FR-006 are read by registered experiments (E48, E56) or are arms of an experiment themselves.

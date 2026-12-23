@@ -45,7 +45,7 @@
 ## Privacy and Offline Requirements
 
 - [ ] CHK020 Is it defined exactly what a model may learn under the statistics-only scope, and what is left out? [Privacy, Spec §FR-009, §FR-013]
-- [ ] CHK021 Is it stated that no new request, no new consent and no new right comes with this feature? [Privacy, Spec §FR-013, §FR-014]
+- [ ] CHK021 Is it stated that no new request, no new consent and no new right comes with this feature? [Privacy, Spec §FR-013]
 
 ## Notes
 

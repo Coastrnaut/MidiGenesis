@@ -177,7 +177,8 @@ proposal, behind the status of a composer session and behind each of its proposa
 more there are.
 
 A saved song keeps the engine that was asked for, not the one that played: the engine of a track, and `engines` in `score.summary`, are the asked
-engines. The `engines` in the manifest of an exported package are the engines asked for too. So look at `engine_swaps` in the answer that made the notes. The studio shows a composer session that you open again without these notices.
+engines. The `engines` in the manifest of an exported package are the engines asked for too. So look at `engine_swaps` in the answer that made the notes. When you open a composer session again to look at it, the studio shows it without
+these notices; when you resume it, the notice of its plan is there again.
 
 ## Optional language models (off by default)
 
