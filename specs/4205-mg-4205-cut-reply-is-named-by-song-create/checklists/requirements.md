@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (right, rechecks/round3-boxes-m.md: none)
-- [ ] Requirements are testable and unambiguous (wrong in rechecks/round3-boxes-m.md: US3 AC3 against FR-004 for a plan broken as JSON; the text is corrected 2026-12-23, FR-007 is narrowed too; wrong again in its second reading: FR-003 did not name the exception of FR-007; corrected again 2026-12-23, another reader judges it)
+- [ ] Requirements are testable and unambiguous (wrong in rechecks/round3-boxes-m.md: US3 AC3 against FR-004 for a plan broken as JSON; the text is corrected 2026-12-23, FR-007 is narrowed too; wrong again in its second reading: FR-003 did not name the exception of FR-007; the third edge case did not leave room for a later error after a cut; corrected again 2026-12-23, another reader judges it)
 - [x] Success criteria are measurable (right, rechecks/round3-boxes-m.md: 100% of runs, exit 10, one call, 0 bytes in the song folder)
 - [x] Success criteria are technology-agnostic (no implementation details) (right, rechecks/round3-boxes-m.md: commands, codes, outputs)
 - [x] All acceptance scenarios are defined (right, rechecks/round3-boxes-m.md: US1 AC1-AC5, US2 AC1-AC3, US3 AC1-AC3)

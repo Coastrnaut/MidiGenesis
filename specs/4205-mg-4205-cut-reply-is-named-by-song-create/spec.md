@@ -126,7 +126,8 @@ the text it received and names where it is.
 - A reply cut at the output limit that is not JSON at all is reported as cut (the cut is named first), not as malformed.
 - An empty reply with stop reason `max_tokens` is reported as cut with 0 bytes received; without `--json` one line on
   standard output says that the cut reply had no text.
-- An error other than a cut (for example a malformed reply) still prints nothing on standard output without `--json`.
+- An error with no cut reply before it (for example a malformed reply) still prints nothing on standard output without
+  `--json`.
 - A cut reply inside one code fence is reported as cut; the fence is not looked at.
 - Warnings and logs name a cut reply only by stop reason, size and SHA-256, never by its text.
 - A reply whose stop reason is missing or unknown is named as such (`none` or `unknown`) and handled as today.
