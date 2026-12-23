@@ -14,53 +14,53 @@ stop reasons, exits, planted-fault tests).
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the order of checks on a delivered reply stated (stop reason first, then fence, then JSON object)? [Completeness, Spec §FR-002, §FR-004]
-- [ ] CHK002 Are both ways a cut can arrive (stop reason `max_tokens` and the failure `response.truncated`) named as cut? [Completeness, Spec §Edge Cases]
-- [ ] CHK003 Is the content of `received` (text, bytes, SHA-256, stop reason, turn) defined for both commands? [Completeness, Spec §Clarifications, §FR-003]
-- [ ] CHK004 Is it stated where song create keeps the cut reply for later (`cut_reply` in the flow record)? [Completeness, Spec §Clarifications]
-- [ ] CHK005 Are the run record's new fields listed, and is the record said to keep its format version? [Completeness, data-model.md, Spec §Assumptions]
-- [ ] CHK006 Is the run record's outcome value for a cut defined, and is it consistent with the fallback rule that reads that outcome? [Completeness, Spec §US2, plan research R3]
+- [x] CHK001 Is the order of checks on a delivered reply stated (stop reason first, then fence, then JSON object)? [Completeness, Spec §FR-002, §FR-004] (right, rechecks/round3-boxes-m.md: FR-002 "before any other check", FR-004 "after the stop-reason check and before the JSON-object check")
+- [x] CHK002 Are both ways a cut can arrive (stop reason `max_tokens` and the failure `response.truncated`) named as cut? [Completeness, Spec §Edge Cases] (right, rechecks/round3-boxes-m.md: FR-002, Edge Cases)
+- [x] CHK003 Is the content of `received` (text, bytes, SHA-256, stop reason, turn) defined for both commands? [Completeness, Spec §Clarifications, §FR-003] (right, rechecks/round3-boxes-m.md: Clarifications, turn 0 for provider send; FR-003)
+- [x] CHK004 Is it stated where song create keeps the cut reply for later (`cut_reply` in the flow record)? [Completeness, Spec §Clarifications] (right, rechecks/round3-boxes-m.md: Clarifications, the draft's flow record, facts only; shown by `studio song status`)
+- [x] CHK005 Are the run record's new fields listed, and is the record said to keep its format version? [Completeness, data-model.md, Spec §Assumptions] (right, rechecks/round3-boxes-m.md: data-model.md, table of the run record; Assumptions "keeps its version")
+- [x] CHK006 Is the run record's outcome value for a cut defined, and is it consistent with the fallback rule that reads that outcome? [Completeness, Spec §US2, plan research R3] (right, rechecks/round3-boxes-m.md: US2 AC1 `cut`; FR-006 counts it as a provider failure)
 
 ## Requirement Clarity
 
-- [ ] CHK007 Is "exactly one code fence" defined precisely enough to decide every case (language word, surrounding prose, second fence, blank lines)? [Clarity, Spec §Clarifications]
-- [ ] CHK008 Is the turn numbering of `plan.replies` and `received.turn` defined (first turn 0, repair turn 1)? [Clarity, Spec §Clarifications, data-model.md]
-- [ ] CHK009 Is the stop-reason name for a missing or unknown value stated (`none`, `unknown`)? [Clarity, Spec §Edge Cases]
-- [ ] CHK010 Is the cut error's message content specified (cut at the output limit, not used, size received)? [Clarity, Spec §US1]
+- [x] CHK007 Is "exactly one code fence" defined precisely enough to decide every case (language word, surrounding prose, second fence, blank lines)? [Clarity, Spec §Clarifications] (right, rechecks/round3-boxes-m.md: Clarifications and FR-004, opening line with one word, no other backtick line, trimmed, anything else left as received)
+- [x] CHK008 Is the turn numbering of `plan.replies` and `received.turn` defined (first turn 0, repair turn 1)? [Clarity, Spec §Clarifications, data-model.md] (right, rechecks/round3-boxes-m.md: Clarifications Q2, data-model.md)
+- [x] CHK009 Is the stop-reason name for a missing or unknown value stated (`none`, `unknown`)? [Clarity, Spec §Edge Cases] (right, rechecks/round3-boxes-m.md: Edge Cases)
+- [x] CHK010 Is the cut error's message content specified (cut at the output limit, not used, size received)? [Clarity, Spec §US1] (right, rechecks/round3-boxes-m.md: US1 AC1; the contract gives the message with the byte count)
 
 ## Requirement Consistency
 
-- [ ] CHK011 Do the content-free run record and the kept text agree everywhere (no text in `--out` or the flow record, the text in the command's output only)? [Consistency, Spec §FR-003, §Clarifications]
-- [ ] CHK012 Is the exit after a cut with `--fallback offline` (0, announced) consistent with today's provider-failure fallback rule? [Consistency, Spec §FR-006, §Clarifications]
-- [ ] CHK013 Is the settlement of a cut reply (delivered, charged) consistent with FR-005 and the budget rules? [Consistency, Spec §FR-005]
-- [ ] CHK014 Does the album bible's behaviour after a cut agree between the clarifications and the assumptions? [Consistency, Spec §Clarifications, §Assumptions]
+- [x] CHK011 Do the content-free run record and the kept text agree everywhere (no text in `--out` or the flow record, the text in the command's output only)? [Consistency, Spec §FR-003, §Clarifications] (right, rechecks/round3-boxes-m.md: FR-003, FR-007, Clarifications, contract, text in the output only)
+- [x] CHK012 Is the exit after a cut with `--fallback offline` (0, announced) consistent with today's provider-failure fallback rule? [Consistency, Spec §FR-006, §Clarifications] (right, rechecks/round3-boxes-m.md: FR-006, last question of 2026-12-22, exit 0, announced)
+- [x] CHK013 Is the settlement of a cut reply (delivered, charged) consistent with FR-005 and the budget rules? [Consistency, Spec §FR-005] (right, rechecks/round3-boxes-m.md: FR-005 delivered and charged; last section of the contract)
+- [x] CHK014 Does the album bible's behaviour after a cut agree between the clarifications and the assumptions? [Consistency, Spec §Clarifications, §Assumptions] (right, rechecks/round3-boxes-m.md: both say the same refusal, no `received`)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK015 Can each AC (1-4) be traced to at least one FR and one SC? [Traceability, Spec §Input, §FR, §SC]
-- [ ] CHK016 Are SC-001..004 measurable without a live provider (scripted replies only)? [Measurability, Spec §SC, §Assumptions]
-- [ ] CHK017 Is a planted fault named for each AC, and is each test on the user's way (the studio command line)? [Measurability, quickstart.md, plan research R7]
+- [x] CHK015 Can each AC (1-4) be traced to at least one FR and one SC? [Traceability, Spec §Input, §FR, §SC] (right, rechecks/round3-boxes-m.md: AC-1 FR-001/SC-002; AC-2 FR-002/SC-001; AC-3 FR-003, FR-007/SC-001, SC-005; AC-4 FR-004/SC-003)
+- [x] CHK016 Are SC-001..004 measurable without a live provider (scripted replies only)? [Measurability, Spec §SC, §Assumptions] (right, rechecks/round3-boxes-m.md: Assumptions, scripted replies with `stop_reason`)
+- [x] CHK017 Is a planted fault named for each AC, and is each test on the user's way (the studio command line)? [Measurability, quickstart.md, plan research R7] (right, rechecks/round3-boxes-m.md: research.md R7 names one for each AC, quickstart.md steps 4-5; all through the studio command line)
 
 ## Scenario Coverage
 
-- [ ] CHK018 Are the primary (cut refused), alternate (fallback offline) and normal (end_turn) scenarios each given Given/When/Then? [Coverage, Spec §US1]
-- [ ] CHK019 Is a cut repair reply covered as well as a cut first reply? [Coverage, Spec §Edge Cases]
-- [ ] CHK020 Is a broken plan inside one fence covered (its own error and the repair turn)? [Coverage, Spec §US3]
+- [x] CHK018 Are the primary (cut refused), alternate (fallback offline) and normal (end_turn) scenarios each given Given/When/Then? [Coverage, Spec §US1] (right, rechecks/round3-boxes-m.md: US1 AC1, AC2, AC3)
+- [x] CHK019 Is a cut repair reply covered as well as a cut first reply? [Coverage, Spec §Edge Cases] (right, rechecks/round3-boxes-m.md: Edge Cases "A repair turn's reply")
+- [x] CHK020 Is a broken plan inside one fence covered (its own error and the repair turn)? [Coverage, Spec §US3] (right, rechecks/round3-boxes-m.md: US3 AC3)
 
 ## Edge Case Coverage
 
-- [ ] CHK021 Are the empty cut reply (0 bytes), the cut non-JSON reply and the cut fenced reply each given an outcome? [Edge Case, Spec §Edge Cases]
+- [x] CHK021 Are the empty cut reply (0 bytes), the cut non-JSON reply and the cut fenced reply each given an outcome? [Edge Case, Spec §Edge Cases] (right, rechecks/round3-boxes-m.md: Edge Cases, 0 bytes, not JSON, inside a fence)
 
 ## Non-Functional Requirements
 
-- [ ] CHK022 Are no-resend, no-continuation and no-switch-to-another-provider stated for every cut case, with one call per turn? [Non-Functional, Spec §FR-005, §SC-004, §Edge Cases]
-- [ ] CHK023 Is the privacy of the kept text stated (in the command's output only, never in the song; logs, flow record and run record keep size and hash)? [Non-Functional, Spec §FR-003]
-- [ ] CHK024 Are the exit codes of every outcome named (10 cut or malformed, 0 with fallback, 8 and 9 unchanged)? [Non-Functional, Spec §US1, §US2, contracts/cut-reply.md]
+- [x] CHK022 Are no-resend, no-continuation and no-switch-to-another-provider stated for every cut case, with one call per turn? [Non-Functional, Spec §FR-005, §SC-004, §Edge Cases] (right, rechecks/round3-boxes-m.md: FR-005, SC-004, last edge case)
+- [ ] CHK023 Is the privacy of the kept text stated (in the command's output only, never in the song; logs, flow record and run record keep size and hash)? [Non-Functional, Spec §FR-003] (wrong in rechecks/round3-boxes-m.md: the question asked for the old rule; the question is corrected 2026-12-23, a reader judges it again)
+- [x] CHK024 Are the exit codes of every outcome named (10 cut or malformed, 0 with fallback, 8 and 9 unchanged)? [Non-Functional, Spec §US1, §US2, contracts/cut-reply.md] (right, rechecks/round3-boxes-m.md: US1 AC1 and US2 AC1 10, Clarifications 0, FR-005 8 and 9, the contract)
 
 ## Dependencies & Assumptions
 
-- [ ] CHK025 Is the assumption that scripted replies carry `stop_reason` per reply backed by the existing reply format? [Assumption, Spec §Assumptions]
-- [ ] CHK026 Is the change kept out of MGL, MCP tools and other providers' adapters, as stated? [Dependency, plan.md Constraints]
+- [x] CHK025 Is the assumption that scripted replies carry `stop_reason` per reply backed by the existing reply format? [Assumption, Spec §Assumptions] (right, rechecks/round3-boxes-m.md: Assumptions, `mg.authored_replies`, field `stop_reason`)
+- [x] CHK026 Is the change kept out of MGL, MCP tools and other providers' adapters, as stated? [Dependency, plan.md Constraints] (right, rechecks/round3-boxes-m.md: last assumption; plan.md Constraints)
 
 ## Notes
 
