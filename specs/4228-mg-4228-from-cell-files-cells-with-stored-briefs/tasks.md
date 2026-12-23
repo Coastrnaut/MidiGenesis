@@ -110,4 +110,4 @@ Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg
 - T010: the same planted cell without stored briefs, filed by the shared build of 1996e5c352 (older than 654f8d38ed and than this feature) and by the build of 699e55b8f9: the
   same 5 files, byte for byte, `diff -r` empty (mg4228-t010-699e55b8f9.log).
 - Planted fault of T016 on 699e55b8f9, the pool file not compared, which is the code of before: cli.factory_from_cell fails, the song with another pool is filed
-  (planted-MG_PLANT_FACTORY2-pool.log, lines 14-22).
+  (planted-MG_PLANT_FACTORY2-pool.log, lines 14-22). The longer message of FR-006 (T014) was run only with the new code.
