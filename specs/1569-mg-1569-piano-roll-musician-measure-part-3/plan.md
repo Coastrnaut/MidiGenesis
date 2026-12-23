@@ -17,7 +17,7 @@ A new Qt-free store for listening notes in the song workspace, modelled on MG-50
 - `CompareDock::openCandidate` and `setSideA` (src/gui/compare_dock.h:60-64) for the reopen.
 **Storage**: workspace events `listening.note` with blob schema `mg.listening.note/1`, in the transaction pattern of MG-503.
 **Testing**:
-- Core: tests/orchestration/listening_note_check.cpp (store, links, versions, refusals, byte identity of old request and preference records).
+- Core: tests/core_standalone/listening_notes_check.cpp, registered as core.listening_notes in tests/candidate_feedback.cmake (pattern of lines 17-20) (store, links, versions, refusals, byte identity of old request and preference records).
 - User's way: tests/gui/test_mg1569_listening_notes.cpp (`mg_studio_tests`), registered as backlog.cap_0200.ac03_listening_note_links.
 **Constraints**: no MGL schema or grammar change; MG-511 comparison journey gains the notes (its fingerprint changes only for songs that hold notes); nothing is sent to a provider.
 **Scale/Scope**: about 4-5 h, so a split is proposed: A = store and links (FR-001, 002, 005, core test), B = the tab and the reopen (FR-003, 004, the GUI test).
@@ -45,5 +45,5 @@ include/midigenesis/orchestration/revision_request.h, src/orchestration/revision
 include/midigenesis/orchestration/preference_feedback.h, src/orchestration/preference_feedback.cpp
 src/orchestration/comparison_journey.cpp
 src/gui/listening_notes_panel.{h,cpp}, src/gui/compare_dock.cpp
-tests/orchestration/listening_note_check.cpp, tests/gui/test_mg1569_listening_notes.cpp
+tests/core_standalone/listening_notes_check.cpp, tests/candidate_feedback.cmake, tests/gui/test_mg1569_listening_notes.cpp
 ```
