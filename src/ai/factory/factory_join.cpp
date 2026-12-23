@@ -376,7 +376,10 @@ bool fillsItsPlaces(const std::string& text, const std::string& pattern, int bar
 // What the BAR lines say against a join; "" when nothing does. A PAT copied from another one may leave bars out.
 // Version 2 (MG-4250): bars count as the chart reader counts them, and the same BAR line may stand twice at the seam when
 // nothing is on it or between the two and the pattern has all its bars: no gap, no bar too many, the length it promises.
-std::string barProblem(const std::string& text, const std::set<int>& seamLines, std::string_view dialect) {
+// MG-4208: `twiceAt` (optional) gets, for each BAR line that stood twice and was let stand, the line of the empty first
+// one and the line of the second.
+std::string barProblem(const std::string& text, const std::set<int>& seamLines, std::string_view dialect,
+                       std::vector<std::pair<int, int>>* twiceAt = nullptr) {
     const std::string rule = "bar rule " + std::to_string(kBarRuleVersion) + ": ";
     std::string pattern;
     bool copied = false, seam = false;
@@ -429,6 +432,7 @@ std::string barProblem(const std::string& text, const std::set<int>& seamLines, 
                 if (!copied && before != bar - 1)
                     return rule + where + " stands twice at the seam, after " + std::to_string(before) + (before == 1 ? " bar" : " bars");
                 twice = bar;
+                if (twiceAt) twiceAt->push_back({lastLine, n});
             }
             if (seam && !copied && bar > last + 1 && bar > written() + 1) return rule + "a bar may be missing at the seam before " + where;
             empty = bare && bar != twice;  // twice, not three times
@@ -583,7 +587,17 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
         std::set<int> seamLines;
         for (const auto& s : j.seams) seamLines.insert(s.line);
         j.barRuleVersion = kBarRuleVersion;
-        if (const std::string problem = barProblem(out, seamLines, dialect); !problem.empty()) return hold(problem);
+        std::vector<std::pair<int, int>> twiceAt;
+        if (const std::string problem = barProblem(out, seamLines, dialect, &twiceAt); !problem.empty()) return hold(problem);
+        for (const auto& [empty, second] : twiceAt) {  // MG-4208 FR-002: the seam names the empty BAR line it let stand
+            Seam* at = nullptr;
+            for (auto& s : j.seams)
+                if (s.line <= second && (!at || s.line > at->line)) at = &s;
+            if (!at) continue;
+            const std::string said = "; an empty BAR line (line " + std::to_string(empty) + ") was written twice at the cut and counted once";
+            at->note += said;
+            if (at->kind == "inside_line") at->reason += said;
+        }
         j.barRule = true;
         if (oneReading && !chartMidi(out, dialect))  // MG-4182 FR-005: the whole song, every seam as decided
             return hold("after every seam inside a line was decided, the whole song does not read as a song");
