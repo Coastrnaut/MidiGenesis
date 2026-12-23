@@ -14,10 +14,12 @@
 
 ## Phase 2: Foundational
 
-- [ ] T003 Add the answer hook to CoordinatorConfig in include/midigenesis/orchestration/coordinator.h
+- [X] T003 Add the answer hook to CoordinatorConfig in include/midigenesis/orchestration/coordinator.h
   (`std::function<Status(const std::string& role, const std::vector<SessionProposal>& answer)>`, empty = none) and call
   it in src/orchestration/coordinator.cpp right after `collect` of a tools-off role with proposals; an error sets the
   run's error and ends it as failed before the next role
+  (done as `SessionConfig::keepAnswer`, the config type's real name; it also receives the run's base snapshot, which the
+  scratch scoring of research R6 needs, and returns the reason as `std::optional<std::string>`; error code orch.coord.keep)
 - [ ] T004 [P] Core check tests/core_standalone/mg4103_answer_hook_check.cpp (scripted provider good, good, failure; the
   hook sees two answers before the third send; a hook error after the first answer stops before the second send);
   register it in tests/orchestration (or the matching CMakeLists) as backlog.mg4103.ac03_hook_core with a sorted row in
