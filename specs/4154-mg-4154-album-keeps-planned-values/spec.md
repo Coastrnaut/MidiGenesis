@@ -98,6 +98,12 @@ the plan, stores 114 as the song's value, and the add-track result says: tempo 1
 - Tempo: the song's tempo is its first TEMPO line; a later tempo change is not compared here (the stage record shows the
   end tempo).
 - A track whose slot already holds a song is refused as today; nothing is stored.
+- An album whose songs did not come through add-track: `studio auto album` stores the song's own values beside the plan
+  in the same way (research reading b, 2026-12-22). An album stored before this change (a song, no stored song values):
+  the window and `midigenesis_ws album show` read the values from the song and call the plan unknown; when the song cannot
+  be read they show the stored values as planned. A plan is never shown as the song's value.
+- The window and `midigenesis_ws album show` list each track with the song's values and, when they differ, the planned
+  values and what differs; `midigenesis_ws album add-track` and the window's message after adding name the plan entry.
 - The song changes after add-track (a newer version on its branch): the stored song values and their version stay as
   read; `studio album stage` also shows the branch's current version, so a reader sees that the values are older.
 

@@ -60,3 +60,10 @@ MVP = US1 (the overwrite fault). US2 guards stored albums, US3-US4 are the shown
 ## Phase 8: Convergence
 
 - [ ] T016 Rerun `core.r6_studio_catalog_schema` on the second shared build: the album stage output field `plan` had no `items` (failed on q-try-9ad061f557, fixed in d6d2b6a826, not yet compiled) per FR-006 (partial)
+
+## Phase 9: Research reading b (2026-12-22, round2-read-b.md)
+
+- [X] T017 `studio auto album` keeps the song's own values and version beside the plan (album::songValuesOf at the branch head), in src/composer/autonomous_album.cpp; written, not yet compiled
+- [X] T018 The album panel list and `midigenesis_ws album show` give the song's values and name a difference from the plan (album::trackValuesText over AlbumService::planEntries: an older album reads its song, else "planned"); `midigenesis_ws album add-track` and the panel's message name the plan entry, in src/gui/album_panel.cpp and src/cli_ws/ws_cli.cpp; written, not yet compiled
+- [X] T019 Tests: gui.album_panel.song_values (tests/gui/test_album_panel.cpp, registered in tests/qt/CMakeLists.txt) and the album stage check in cli.auto_album_saves_album, each with the display from before as planted fault; written, not yet run
+- [ ] T020 Run `^gui\.album_panel\.|^cli\.auto_album_saves_album$|^cli\.studio\.album_planned_` on the next shared build and record the results
