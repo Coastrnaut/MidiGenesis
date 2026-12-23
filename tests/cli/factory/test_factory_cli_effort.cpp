@@ -202,8 +202,19 @@ MG_TEST_MAIN_ARGS(factory_cli_effort, int argc, char** argv) {
     const Cell shortList = oneCell(base, "planted-no_level-high", "high", "no_level");
     check(replied(shortList) && shortList.args.count("--effort") == 1, "no_level/high: a listed level is sent");
     // The studio path keeps not_controlled_by_cli when the flag is missing: an arm without effort is not refused by any help
+    // MG-4116 (lead ruling 2026-12-23): an arm without effort whose help cannot be read twice, with no stored help of
+    // the program (the stand-in uses none), is refused naming the needed flags (before: it ran unchecked); a help that
+    // fails once and answers the second time runs; a help without a required flag is refused naming it.
     const Cell noneFail = oneCell(base, "planted-fail-none", QString(), "fail");
-    check(replied(noneFail) && !noneFail.args.contains("--effort"), "fail/no effort: runs without --effort");
+    check(noneFail.code != 0 && noneFail.err.contains("cli.flags_missing") && noneFail.err.contains("could not be confirmed") &&
+              noneFail.err.contains("--no-session-persistence") && !noneFail.sent,
+          "fail/no effort: refused with cli.flags_missing, zero sends");
+    const Cell noneOnce = oneCell(base, "planted-fail-once-none", QString(), "fail_once:" + base + "/help-failed-once");
+    check(replied(noneOnce) && !noneOnce.args.contains("--effort"), "fail_once/no effort: read again, runs without --effort");
+    const Cell lacking = oneCell(base, "planted-no-flag-none", QString(), "no_flag:--no-session-persistence");
+    check(lacking.code != 0 && lacking.err.contains("cli.flags_missing") && lacking.err.contains("does not list --no-session-persistence") &&
+              !lacking.sent,
+          "no_flag/no effort: refused naming --no-session-persistence, zero sends");
 
     // FR-003, US2/1 (MG-3915 re-check G3): rerun and interleave refuse too, and the refusal comes before consent.
     const QString ws = QStringLiteral(MG_WS_EXE), fake = QStringLiteral(MG_FAKE_CLAUDE);
