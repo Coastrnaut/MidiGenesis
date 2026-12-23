@@ -122,3 +122,17 @@ LQ = tests/cli/studio/critique/critique_check.cpp (mode local), CS = tests/r6/cr
 
 - [ ] T026 Build with a new configure and run the tests; tick T001 to T025 from that log only, per SC-001..SC-004 (partial), tests/cli/studio/critique/critique.cmake
 - [ ] T027 Confirm the two computed hashes and the new field row with the tests that write these lists, per FR-008 (partial), tests/fixtures/mcp/interop/tools.catalog.txt, tests/cli/studio/toolsafety/census.golden.json and tests/ai/boundary/free-text-fields.tsv
+
+## Phase 9: User Story 2 - A place without a finding (P1, added by the lead)
+
+**Goal**: only a value that belongs to a finding elsewhere is called a wrong place; any other value at a place without a finding is unsupported (FR-015).
+
+**Independent Test**: one right value for a bar without a finding, and one value moved from another bar.
+
+- [ ] T028 [US2] Test: a right value for a bar without a finding is `unsupported`, `no_finding_at_place`; a value moved from another bar is `contradicted`, `locator`; without a value the label stays; "in the chorus" for CHORUS_1 is unsupported, tests/r6/critique/check/right_finding_check.cpp
+- [ ] T029 [US2] Test: the command, the MCP tool and the mark on a comment show the reason, tests/r6/critique/check/right_finding_check.cpp and tests/r6/critique/check/critique_sources.cmake
+- [ ] T030 [US2] The rule in the matcher, src/orchestration/critique_check_match.cpp
+- [ ] T031 [US2] The source of such a sentence names no fact and says why, src/orchestration/critique_evidence.cpp
+- [ ] T032 [US2] The rule on the public page, docs/cli/README.md
+- [ ] T033 [US2] Planted faults: always contradicted, a missing section not told apart, a moved value called unsupported, C:/GIT/MidiGenesis-tmp/spec-handover/planted-4291-no-finding-contradicted.patch, planted-4291-unknown-section.patch and planted-4291-moved-unsupported.patch
+- [ ] T034 [US2] The 50 wrong-bar statements of the frozen set stay contradicted in the changed program, tests/r6/critique/matcher/matcher_check.cpp

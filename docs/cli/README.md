@@ -3412,8 +3412,8 @@ every other field stay as without the options.
 A sentence with a place is compared with the critic's findings at that place. Its bars must be the bars of the finding: a value measured in bar 16 is not
 supported for bar 17, and a value measured over bars 1-8 is not supported for bar 3 alone (`contradicted`, reason `locator`). A value that no finding of the
 measure has, at a place without a finding, may be right or wrong: the check holds only the critic's findings, not every bar. It is `unsupported`, reason
-`no_finding_at_place`. The same holds for a section name that the song does not have, such as "the chorus" when the sections are called CHORUS_1 and CHORUS_2. A sentence that names only a
-section is compared with every finding that lies in that section, and one that names a track only with the findings of that track. When a finding is at the
+`no_finding_at_place`. The same holds for a section name that the song does not have, such as "the chorus" when the sections are called CHORUS_1 and CHORUS_2.
+A sentence that names only a section is compared with every finding that lies in that section, and one that names a track only with the findings of that track. When a finding is at the
 place but has another value, the reason is `number`. The facts of a song (`facts` in the answer) hold `first_bar`, `last_bar` and `track` of each finding; a
 facts file may leave them out, and then the section decides.
 
