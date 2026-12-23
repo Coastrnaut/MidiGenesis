@@ -79,9 +79,10 @@ Result<Json> cmdAlbumStage(Invocation& inv) {
         const auto read = albums.planEntries(al);
         for (std::size_t i = 0; i < al.tracks.size(); ++i) {
             album::PlanEntry e = album::planEntry(al.tracks[i]);
-            // Research reading 2: a track stored without the song values the album cannot hold has its plan stored;
-            // its song values come from the song (never the plan shown as the song's). Older albums keep their rule.
-            if (i < read.size() && !al.tracks[i].song && al.tracks[i].branch && read[i].planned && read[i].song) e = read[i];
+            // Research readings 2 and 3: a track stored without song values (values the album cannot hold, or a song that
+            // declares no key) has its plan stored; its song values come from the song, or the entry says why there are
+            // none (never the plan shown as the song's). Older albums with readable songs keep their rule.
+            if (i < read.size() && !al.tracks[i].song && al.tracks[i].branch && read[i].planned) e = read[i];
             Json x = album::planEntryToJson(e);
             if (e.song && i < inputs.value().size() && !inputs.value()[i].revision.empty())
                 x["current_version"] = inputs.value()[i].revision;

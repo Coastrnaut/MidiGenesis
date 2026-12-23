@@ -188,6 +188,9 @@ struct PlanEntry {
     std::optional<PlannedValues> song;     // absent = no song yet
     std::optional<std::string> songVersion;  // the version the song values were read from; absent = unknown
     std::vector<std::string> differs;
+    // MG-4154 (third reading): why a track that has a song shows no song values ("the song declares no key", "the song
+    // could not be read"); set by AlbumService::planEntries. JSON song_note, only when set.
+    std::optional<std::string> songNote;
 };
 PlanEntry planEntry(const Track& t);
 Json planEntryToJson(const PlanEntry& e);  // {track, planned|"unknown", song?, song_version?, differs}

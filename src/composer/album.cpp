@@ -738,6 +738,7 @@ Json planEntryToJson(const PlanEntry& e) {
     Json d = Json::array();
     for (const auto& x : e.differs) d.push(Json(x));
     j["differs"] = d;
+    if (e.songNote) j["song_note"] = *e.songNote;  // MG-4154: only then, so other entries keep their bytes
     return j;
 }
 
@@ -749,7 +750,7 @@ std::string planEntryLine(const PlanEntry& e) {
     };
     std::string s = "plan " + e.trackId + ": planned " + (e.planned ? values(*e.planned) : std::string("unknown"));
     s += " | song " + (e.song ? values(*e.song) + " (" + (e.songVersion ? *e.songVersion : std::string("version unknown")) + ")"
-                              : std::string("none yet"));
+                              : e.songNote ? *e.songNote : std::string("none yet"));
     s += " | differs: ";
     if (e.differs.empty()) s += "none";
     for (std::size_t i = 0; i < e.differs.size(); ++i) s += (i ? ", " : "") + e.differs[i];
@@ -801,6 +802,7 @@ PlanEntry planEntryWith(const Track& t, const std::optional<SongValues>& now) {
 
 std::string trackValuesText(const PlanEntry& e) {
     const auto values = [](const PlannedValues& v) { return v.key + ", " + std::to_string(v.tempo) + " BPM"; };
+    if (!e.song && e.songNote) return (e.planned ? "planned " + values(*e.planned) : std::string("plan unknown")) + "; " + *e.songNote;
     if (!e.song) return e.planned ? "planned " + values(*e.planned) : std::string("plan unknown, no song yet");
     std::string s = "song " + values(*e.song);
     if (!e.planned) return s + ", plan unknown";

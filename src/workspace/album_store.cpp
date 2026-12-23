@@ -268,13 +268,19 @@ std::vector<album::PlanEntry> AlbumService::planEntries(const album::Album& a) {
     std::vector<album::PlanEntry> out;
     for (const auto& t : a.tracks) {
         std::optional<album::SongValues> now;
+        std::optional<std::string> note;
         if (t.branch && !t.song) {
             if (auto snap = svc_->snapshot(*t.branch); snap.ok()) {
                 const auto& env = snap.value().envelope;
                 now = album::songValuesOf(env.score, env.plan ? &*env.plan : nullptr, snap.value().revision.id.str());
+                if (!now) note = "the song declares no key";  // third reading: never "no song yet" for a song
+            } else {
+                note = "the song could not be read";
             }
         }
-        out.push_back(album::planEntryWith(t, now));
+        auto e = album::planEntryWith(t, now);
+        if (!e.song) e.songNote = note;
+        out.push_back(std::move(e));
     }
     return out;
 }
