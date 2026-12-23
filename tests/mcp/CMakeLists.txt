@@ -256,6 +256,13 @@ add_test(NAME mcp.chart_cli_parity
             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_cli_parity" "-DPYTHON=${MG_EXPERIMENT_PYTHON}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/mcp/chart_cli_parity.cmake")
 set_tests_properties(mcp.chart_cli_parity PROPERTIES PASS_REGULAR_EXPRESSION "chart_cli_parity_check: OK" TIMEOUT 600)
+# MG-4141: MCP chart.write and chart.morph keep the parent's text for an edit that changes no note and return the
+# register-overlap list of the command line (midigenesis_mcp over stdio).
+add_test(NAME mcp.chart_noop
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DMCP=$<TARGET_FILE:midigenesis_mcp>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_noop"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/mcp/chart_noop.cmake")
+set_tests_properties(mcp.chart_noop PROPERTIES PASS_REGULAR_EXPRESSION "chart_noop: OK" TIMEOUT 600)
 
 # MG-1709 (CAP-0254 AC-2): one plan size limit and message for `midigenesis mgl validate|format` and MCP
 # mgl.validate|format. tests/mcp/plan_size_parity.cmake runs the CLI, plan_size_parity_check the tools and the comparison.

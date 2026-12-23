@@ -2568,63 +2568,6 @@ int cmdChartPatchProfile(const Args& a) {
     return 0;
 }
 
-// MG-3752: the bars (1-based, by note onset) where an edit makes LANE's pitch range share a pitch with another pitched
-// lane's range in the same bar, and the parent did not. One entry per other lane: {lane, with, bars}.
-Json registerOverlaps(const std::string& before, const std::string& after, const std::string& dialectName, const std::string& lane) {
-    JsonArray found;
-    const auto dialect = chart::dialectFromName(dialectName);
-    if (!dialect) return Json(std::move(found));
-    using Ranges = std::map<std::string, std::map<int, std::pair<int, int>>>;  // lane -> bar -> [low, high]
-    const auto ranges = [&](const std::string& text) -> std::optional<Ranges> {
-        auto built = chart::compileChart(text, *dialect);
-        if (!built) return std::nullopt;
-        const auto& song = built.value().song;
-        std::vector<std::pair<int, int>> metres{{0, song.ppq * 4}};  // (tick, bar length) from the metre events
-        for (const auto& m : song.meta)
-            if (m.kind == 0x58 && m.data.size() >= 2)
-                metres.emplace_back(m.tick, song.ppq * 4 * m.data[0] / (1 << m.data[1]));
-        std::stable_sort(metres.begin(), metres.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
-        const auto barOf = [&](int tick) {
-            int bar = 1, at = 0;
-            for (std::size_t i = 0; i < metres.size(); ++i) {
-                const int length = std::max(1, metres[i].second);
-                const int end = i + 1 < metres.size() ? metres[i + 1].first : std::numeric_limits<int>::max();
-                if (tick < end) return bar + (tick - at) / length;
-                bar += (end - at + length - 1) / length;
-                at = end;
-            }
-            return bar;
-        };
-        Ranges out;
-        for (const auto& l : song.lanes) {
-            if (l.info.channel == 9) continue;  // drum lanes are never compared
-            auto& bars = out[l.info.code];
-            for (const auto& n : l.notes) {
-                auto [it, fresh] = bars.try_emplace(barOf(n.start), n.pitch, n.pitch);
-                if (!fresh) it->second = {std::min(it->second.first, n.pitch), std::max(it->second.second, n.pitch)};
-            }
-        }
-        return out;
-    };
-    const auto old = ranges(before);
-    const auto now = ranges(after);
-    if (!old || !now || !now->contains(lane)) return Json(std::move(found));
-    const auto shares = [](const Ranges& r, const std::string& x, const std::string& y, int bar) {
-        const auto a = r.find(x), b = r.find(y);
-        if (a == r.end() || b == r.end()) return false;
-        const auto p = a->second.find(bar), q = b->second.find(bar);
-        return p != a->second.end() && q != b->second.end() && p->second.first <= q->second.second && q->second.first <= p->second.second;
-    };
-    for (const auto& [other, bars] : *now) {
-        if (other == lane) continue;
-        JsonArray list;
-        for (const auto& [bar, range] : now->at(lane))
-            if (shares(*now, lane, other, bar) && !shares(*old, lane, other, bar)) list.push_back(bar);
-        if (!list.empty()) found.push_back(JsonObject{{"lane", lane}, {"with", other}, {"bars", std::move(list)}});
-    }
-    return Json(std::move(found));
-}
-
 int cmdChartWrite(const Args& a, bool morph = false) {
     if (morph && a.has("catalog")) {
         if (!a.positional.empty() || a.opts.size()!=1) return usage();
@@ -2713,35 +2656,19 @@ int cmdChartWrite(const Args& a, bool morph = false) {
         if (!value) return fail(2, "Invalid number or comma-separated list for --" + option);
         request.value()[key] = value.value();
     }
-    // (contains first: operator[] on a mutable Json would add a null source to a new-chart request)
-    const std::string parentText = request.value().contains("source") && request.value()["source"].isString()
-                                       ? request.value()["source"].asString() : std::string{};
-    auto result = morph ? chart::morphChart(request.value()) : chart::writeChart(request.value());
+    // MG-3752, MG-4141: the writer's edit path keeps the parent's bytes for an edit that adds and removes no note
+    // (unchanged: true, receipt and trace naming them) and lists new register overlaps; the note is printed from that list.
+    auto result = morph ? chart::morphChartEdit(request.value()) : chart::writeChartEdit(request.value());
     if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
-    // MG-3752: an edit that adds and removes no note leaves the parent's bytes as they are.
-    auto& edit = result.value();
-    const Json& seen = edit;  // reads through a const view add no null members
-    const bool noOp = seen["added"].isArray() && seen["added"].asArray().empty() && seen["removed"].isArray() &&
-                      seen["removed"].asArray().empty() && !parentText.empty();
-    if (noOp) {
-        const auto parentSha = sha256Hex(parentText);
-        edit["source"] = parentText;
-        edit["source_sha256"] = parentSha;
-        if (seen["edit_trace"].isObject()) edit["edit_trace"]["after_sha256"] = parentSha;
-        edit["unchanged"] = true;
-    } else if (!parentText.empty() && seen["source"].isString()) {
-        const Json& asked = request.value();
-        const auto overlaps = registerOverlaps(parentText, seen["source"].asString(), asked["dialect"].asString(),
-                                               seen["lane"].asString());
-        for (const auto& o : overlaps.asArray()) {
+    const Json& seen = result.value();  // reads through a const view add no null members
+    if (seen["register_overlaps"].isArray())
+        for (const auto& o : seen["register_overlaps"].asArray()) {
             const auto& bars = o["bars"].asArray();
             std::cerr << "note: after this edit " << o["lane"].asString() << " shares its register with " << o["with"].asString()
                       << " in bar " << bars.front().asInt();
             if (bars.size() > 1) std::cerr << " and " << bars.size() - 1 << " more bar" << (bars.size() > 2 ? "s" : "");
             std::cerr << '\n';
         }
-        if (!overlaps.asArray().empty()) edit["register_overlaps"] = overlaps;
-    }
     if (morph && a.has("approve-sha256") && (!a.has("out") || a.get("approve-sha256") != result.value()["source_sha256"].asString()))
         return fail(5, "Approval must match the preview source_sha256 and name a new output");
     if (morph && a.has("out") && (a.has("lane") || result->contains("input_policy") || result->contains("policy") || a.has("approve-sha256"))) {

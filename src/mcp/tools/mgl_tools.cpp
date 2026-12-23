@@ -951,7 +951,7 @@ void registerMglTools(ToolRegistry& r) {
         R"({"type":"object","description":"mg.edit.trace/1: each directive's added, removed, changed, reverted and trimmed note occurrences with their scope index, MG-3595 trace key and events MIDI ids."})").value();
     writer.sideEffect = SideEffect::ReadOnly;
     writer.handler = [](const Json& args, ToolContext&) {
-        auto result = chart::writeChart(args);
+        auto result = chart::writeChartEdit(args);  // MG-4141: the no-op rule and register_overlaps, as the CLI
         if (!result) return errorOutcome(result.error().code + ": " + result.error().message, "/");
         ToolOutcome out;
         out.structured = std::move(result).take();
@@ -1005,7 +1005,7 @@ void registerMglTools(ToolRegistry& r) {
     morph.outputSchema["properties"]["omissions"] = Json::parse(
         R"({"type":"array","maxItems":4096,"items":{"type":"object"}})").value();
     morph.handler = [](const Json& args, ToolContext&) {
-        auto result = chart::morphChart(args);
+        auto result = chart::morphChartEdit(args);  // MG-4141
         if (!result) return errorOutcome(result.error().code + ": " + result.error().message, "/");
         ToolOutcome out;
         out.structured = std::move(result).take();
