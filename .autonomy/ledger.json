@@ -217412,7 +217412,7 @@
       "slug": "mg-3932-composer-refused-approval-waits",
       "spec_path": "specs/3932-mg-3932-composer-refused-approval-waits",
       "scope": "ComposerSessionService::approve (src/gui/composer_session.cpp:527-545) first commits the change to the session (state_->approve) and only then asks the document (doc_->approve). When the document refuses it, for a lock or a full disk, the session already counts it as approved: it cannot be approved again, the stored session record says approved, and every later change is built on the refused one, so it is refused too. Paid AI changes become unusable. This holds in song folders today and in classic songs once their lock check exists. Ask the document first, with the pending result (state_->pendingResult), and commit to the session only after the document accepted it; or put the session back exactly. The change, its number and its record stay as they were on a refusal",
-      "acceptance": "AC-1: classic song and song folder with a locked Lead track, a session with two staged changes that do not keep the lock: approving one is refused naming the lock; its row is still waiting, the session record stored with a folder says staged, and the song, its undo steps and the head version are unchanged; a refused lead composer plan also stays waiting and no further role runs [fail: planted: the session commits first] | AC-2: a refusal leaves nothing behind in the session: after a lock refusal the other prepared change is the same as before; after a refused save another change is approved and the song equals exactly what that change was prepared to be [fail: planted: the session commits first] | AC-3: after the person unlocks the track the refusal is stale as today and says to review again; no change is lost from the list and each can still be rejected | AC-4: a planted failed store on approval leaves the row waiting and a second try stores exactly one version (song folder; approving in a classic song stores nothing) | AC-5: an accepted approval behaves as before in both song kinds; what the session itself would refuse is known before the song is asked and changes nothing",
+      "acceptance": "AC-1: classic song and song folder with a locked Lead track, a session with two staged changes that do not keep the lock: approving one is refused naming the lock; its row is still waiting, the session record stored with a folder says staged, and the song, its undo steps and the head version are unchanged; a refused lead composer plan also stays waiting and no further role runs [fail: planted: the session commits first] | AC-2: a refusal leaves nothing behind in the session: after a lock refusal the other prepared change is the same as before; after a refused save another change is approved and the song equals exactly what that change was prepared to be [fail: planted: the session commits first] | AC-3: after the person unlocks the track the change can be approved (MG-4044); after an edit of the music it is stale and says to review again; no change is lost from the list and each can still be rejected | AC-4: a planted failed store on approval leaves the row waiting and a second try stores exactly one version (song folder; approving in a classic song stores nothing) | AC-5: an accepted approval behaves as before in both song kinds; what the session itself would refuse is known before the song is asked and changes nothing",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -217424,7 +217424,8 @@
       "divergence": null,
       "notes": [
         "independent lock and save audit of 39b9708eaf (code reading, nothing run), 2026-12-22; lead brief 2026-12-22; split from the composer approval of finding 1 because it is a different file and also hits song folders; test gap: test_composer_session has no locked and no folder case; extends MG-330, MG-1590",
-        "lead ruling 2026-12-22: AC-2 amended, because every prepared result of a session carries the locks of the session's own plan, so a lock of the open song refuses all changes and not one (specs/3932-mg-3932-composer-refused-approval-waits/amendments/001.md); the original wording is covered by AC-3 of composer-session-song-locks"
+        "lead ruling 2026-12-22: AC-2 amended, because every prepared result of a session carries the locks of the session's own plan, so a lock of the open song refuses all changes and not one (specs/3932-mg-3932-composer-refused-approval-waits/amendments/001.md); the original wording is covered by AC-3 of composer-session-song-locks",
+        "Lead 2026-12-22, before the build is recorded: AC-3 contradicted MG-4044 and now follows it (after an unlock the change can be approved, after an edit of the music it is stale)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -224886,9 +224887,65 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4199",
+      "name": "Joining a continued song never takes out a section the song repeats on purpose",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3912"
+      ],
+      "slug": "mg-4199-join-never-drops-a-section",
+      "spec_path": "specs/4199-mg-4199-join-never-drops-a-section",
+      "scope": "FR-028 (b) of MG-3912 treats lines that come again after a cut as a repeat. In a song of the form verse, chorus, verse, chorus with identical text, cut at the line end between the pairs, it takes the second pair out: nothing was lost, the song counts as complete and only a warning shows it. Found by the damage test of MG-4182 (3 undamaged cuts with a wrong MIDI)",
+      "acceptance": "AC-1: when a whole SECTION line is among the lines that come again, the song is held and the reason named, with and without the line break at the cut [planted: the present rule] | AC-2: real repeats without a SECTION line are joined as today | AC-3: the stored replies stay, so a held song can be judged later without a new request | AC-4: songs already made whose removed lines contain a SECTION line are listed by cell; none is changed",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T01:10:06+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "damage test of MG-4182, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4200",
+      "name": "A song that gets no output from Claude Code after its start says so",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3912"
+      ],
+      "slug": "mg-4200-send-without-output-is-named",
+      "spec_path": "specs/4200-mg-4200-send-without-output-is-named",
+      "scope": "By research on build c1605ffea8 with a stand-in: 1 of about 1,000 starts on an overloaded computer never wrote a line; the lane showed running until the time limit, which is 4 hours for real songs. The cause is unknown",
+      "acceptance": "AC-1: when a send has written nothing at all for 5 minutes, the status and the run's output say so with the time since the start [planted: a stand-in that starts and writes nothing] | AC-2: one that writes its first line after 4 minutes gives no message | AC-3: only a message: no automatic stop and no resend, since it is not known whether the request went out; the state stays sending | AC-4: the message goes away when output comes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T01:10:06+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research check of build c1605ffea8, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-23T00:48:13+00:00",
+  "updated_utc": "2026-12-23T01:11:43+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -225164,7 +225221,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2912,
+    "count": 2914,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
