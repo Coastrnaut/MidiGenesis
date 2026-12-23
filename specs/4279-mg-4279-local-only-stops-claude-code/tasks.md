@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register test_local_only_stops_claude_code in tests/CMakeLists.txt beside test_offline_stops_claude_code
+- [ ] T001 Register test_local_only_stops_claude_code in tests/qt/CMakeLists.txt beside test_offline_stops_claude_code
 
 ## Phase 2: Foundational
 
@@ -15,8 +15,8 @@
 
 **Independent test**: with "Local only" stored each route is used once; the stand-in's start count stays 0.
 
-- [ ] T003 [US1] Tests refusesEveryRoute, sendOfEarlierPreviewRefused, runPageRefused and laterSongRefused in
-  tests/gui/test_local_only_stops_claude_code.cpp per FR-001, FR-002
+- [ ] T003 [US1] Tests refusesEveryRoute (with the change to Offline), sendOfEarlierPreviewRefused, runPageRefused, askStepPaused,
+  laterSongRefused and localOnlyJustBeforeStart in tests/gui/test_local_only_stops_claude_code.cpp per FR-001, FR-002
 - [ ] T004 [US1] The check answers "Local only" in src/gui/ai_connection_wiring.cpp; code and words in `offlineRefusal`,
   src/qt/cli_studio_route.cpp per FR-001, FR-002
 - [ ] T005 [US1] Batch rules for `net.local_only` in src/ai/factory/factory_run.cpp and factory_cells.cpp, with cases in
@@ -42,7 +42,8 @@
 ## Phase 6: Polish
 
 - [ ] T010 [P] The sentence on "Local only" in docs/guides/ai-composer.md and the tooltip in src/gui/panels.cpp per FR-006
-- [ ] T011 Build, run the tests of quickstart.md green; logs into evidence/ per SC-001 to SC-004
+- [ ] T011 Build, run the tests of quickstart.md green, with the command line's own cli.factory_cli_route and cli.factory_auto_usage (FR-005);
+  logs into evidence/ per SC-001 to SC-004
 - [ ] T012 Red run with C:/GIT/MidiGenesis-tmp/spec-handover/planted-4279.patch (MG_PLANT_4279_OFFLINE_ONLY: the check looks at Offline
   only); log into evidence/ per SC-005
 

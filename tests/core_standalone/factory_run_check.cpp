@@ -1742,6 +1742,29 @@ END OF SONG
         const auto s = cellStates(r.run).value();
         check(s[2].state == "pending" && s[3].state == "pending", "MG-4227: the remaining songs are not marked failed");
     }
+    for (const bool started : {true, false}) {  // MG-4279: "Local only" follows the rules of Offline, under its own name
+        Runner r;
+        r.run = root / (started ? "local_only_stopped" : "local_only_refused");
+        r.planted.answer = [&](int n) {
+            if (n != 2) return ok("x");
+            SendOutcome o = failed(started ? FailureKind::Offline : FailureKind::PolicyRefused, "net.local_only", "the network mode is Local only");
+            o.reachedModel = started;
+            return o;
+        };
+        RunOptions o;
+        o.jobs = 1;
+        auto res = r.go(arm, pool(4), o);
+        const Json rec = readJson(r.run / "cells" / "002" / "attempt-1" / "record.json");
+        const std::string next = rec["next_action"].asString();
+        check(rec["state"].asString() == (started ? "uncertain" : "refused") && rec["code"].asString() == "net.local_only",
+              "MG-4279: the song's state under Local only: " + rec["state"].asString() + " " + rec["code"].asString());
+        check(next.find("Approved remote") != std::string::npos && (next.find("may be charged") != std::string::npos) == started,
+              "MG-4279: its next action names the way out, and a charge only when it had started: " + next);
+        check(res.ok() && res.value().state == "paused" && res.value().code == "net.local_only" && res.value().exitCode == 4 && r.planted.sends == 2,
+              "MG-4279: the batch pauses by name; sends " + std::to_string(r.planted.sends));
+        const auto s = cellStates(r.run).value();
+        check(s[2].state == "pending" && s[3].state == "pending", "MG-4279: the remaining songs are not marked failed");
+    }
     {  // Offline seen by the runner before a send: no song is touched and the usage is not read (a read starts Claude Code)
         Runner r;
         r.run = root / "offline_held";
