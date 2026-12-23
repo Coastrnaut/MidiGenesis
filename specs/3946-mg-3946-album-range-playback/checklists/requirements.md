@@ -1,4 +1,4 @@
-# Specification Quality Checklist: The revision panel plays the selected boundary range
+# Specification Quality Checklist: The album panel plays the selected boundary range
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-22
