@@ -118,7 +118,8 @@ public:
     bool undoScoped(const roll::UndoScope& scope, QString* message = nullptr);
     bool dirty() const;
     QString path() const { return path_; }
-    // Forgets the file path so the next Save asks for a location (New, or material opened from a bundle).
+    // Forgets the file path so the next Save asks for a location. MG-4457: loadSong(), and undo() and redo() to another song,
+    // do it themselves.
     void detachPath() { path_.clear(); }
     // The compose request that generated the composition (stored like the CLI in metadata["request"], so it
     // survives save/load and undo). Empty for hand-made or imported material.

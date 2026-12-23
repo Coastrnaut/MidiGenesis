@@ -288,6 +288,7 @@ private:
     QString providerProfile_ = QStringLiteral("offline"), providerModel_ = QStringLiteral("native-coordinator");
     StartParams params_;
     QString origin_;   // brief | plan
+    bool bringsOwnSong_ = false;  // MG-4457: started from a brief, so its first approved change replaces the song shown by another one
     std::optional<ws::SessionRecord> restored_;  // MG-330: a session restored from the workspace (no coordinator)
     std::map<std::string, ws::SessionProposalRecord> saved_;  // MG-330: stored candidates by proposal id
     // MG-4103: a run with a provider stores each answer's proposals before the next request is sent (MG-4399: tools on too).

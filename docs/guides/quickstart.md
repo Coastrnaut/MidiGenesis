@@ -160,6 +160,10 @@ place of yours before you have chosen the file, nothing is saved, and nothing is
 says so. **Edit > Undo** brings your song back. This holds for **File > Save**, for closing the studio, for **File > New**
 and before another song is opened.
 
+**Compose and the file of your song.** When Compose puts its song in place of one that you saved, **File > Save** asks where to
+save the new song, also when you close the studio. Your old file stays as it is. After **Edit > Undo** back to the old song, Save asks
+once more, so no file is written with another song unasked.
+
 **Watch experiment runs.** `midigenesis_studio.exe --monitor <folder>` opens a monitor window for the experiment
 runs saved in that folder: their state, each version of a song, the changed lines, the score changes and the saved
 files. It can stop a run or go back to the previous chosen version, after asking you first.
@@ -507,6 +511,10 @@ lose it: the status bar names the folder and the recent songs list it.
 place of yours before you have chosen the file, nothing is saved, and nothing is closed, replaced or opened; the status bar
 says so. **Edit > Undo** brings your song back. This holds for **File > Save**, for closing the studio, for **File > New**
 and before another song is opened.
+
+**Compose and the file of your song.** When Compose puts its song in place of one that you saved, **File > Save** asks where to
+save the new song, also when you close the studio. Your old file stays as it is. After **Edit > Undo** back to the old song, Save asks
+once more, so no file is written with another song unasked.
 
 ### Offline: the same song without AI
 
