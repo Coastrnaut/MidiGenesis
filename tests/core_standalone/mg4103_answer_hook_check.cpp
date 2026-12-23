@@ -22,12 +22,11 @@ namespace {
 using namespace mg;
 using namespace mg::orch;
 
+// The song of the studio test (tests/gui/test_mg4103_composer_keeps_each.cpp): several roles bring proposals on it.
 const char* kSong =
-    "MGL 1\nCOMPOSITION \"Answer hook\"\nPPQ 96\nTEMPO 110\nKEY A_MINOR\nMETER 4/4\n"
-    "SECTION VERSE 8 BARS { TYPE VERSE; ENERGY 0.4 }\nSECTION CHORUS 8 BARS { TYPE CHORUS; ENERGY 0.8 }\n"
-    "SECTION OUTRO 8 BARS { TYPE OUTRO; ENERGY 0.3 }\nHARMONY main { Am | F | C | G }\n"
-    "TRACK LEAD { ENGINE contour_arch; ROLE LEAD }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER A1..A2 }\n"
-    "TRACK DRUMS { ENGINE drums_rock; ROLE DRUMS }\nTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER A3..E5 }\n";
+    "MGL 1\nCOMPOSITION \"Answer hook\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
+    "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
+    "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK PAD { ENGINE pad_voice_led; ROLE pad; REGISTER C3..G4 }\n";
 
 std::unique_ptr<CompositionState> makeState() {
     auto parsed = mgl::parseText(kSong);
@@ -54,9 +53,9 @@ public:
         c.remote = false;
         return c;
     }
-    ai::StructuredResponse send(const ai::StructuredRequest&) override {
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ++sent;
-        if (events) events->push_back("send " + std::to_string(sent));
+        if (events) events->push_back("send " + std::to_string(sent) + (req.role.empty() ? std::string() : " " + req.role));
         ai::StructuredResponse r;
         r.isMock = true;
         r.providerName = name();
@@ -69,7 +68,7 @@ public:
             return r;
         }
         r.ok = true;
-        r.text = R"({"commentary":"Scripted answer.","form":[],"narrative":[]})";
+        r.text = R"({"commentary":"Scripted answer."})";  // as the studio test: each role falls back to its own proposals
         r.stopReason = ai::StopReason::EndTurn;
         return r;
     }
@@ -95,9 +94,11 @@ Run session(int failAt, int refuseAtHook, bool planted) {
     SessionConfig cfg;
     cfg.provider = &model;
     // Every coordinator role that can bring proposals on this song, each with its own request (the default session plus
-    // the opt-in specialists), so the run has answers with proposals before a failing request.
+    // the opt-in specialists and the generation specialists form, melody and bass, whose answers bring proposals on this
+    // song), so the run has answers with proposals before a failing request.
     cfg.roles = defaultSessionRoles();
-    for (const char* r : {"harmony_specialist", "percussion_specialist", "counterpoint_specialist", "expression_specialist", "genre_specialist"})
+    for (const char* r : {"harmony_specialist", "percussion_specialist", "counterpoint_specialist", "expression_specialist", "genre_specialist",
+                          "form_specialist", "melody_specialist", "bass_specialist"})
         cfg.roles.emplace_back(r);
     cfg.budget.maxSteps = 32;
     cfg.budget.providerCallsPerSession = 32;
@@ -163,7 +164,7 @@ MG_TEST_MAIN(mg4103_answer_hook_check) {
     const std::string failing = "send " + std::to_string(failAt);
     std::size_t failIndex = g.events.size(), keepsBefore = 0;
     for (std::size_t i = 0; i < g.events.size(); ++i) {
-        if (g.events[i] == failing) {
+        if (g.events[i] == failing || g.events[i].rfind(failing + " ", 0) == 0) {  // "send N" or "send N <role>"
             failIndex = i;
             break;
         }

@@ -14,7 +14,8 @@
 //                             version, and approving it is refused as stale
 //   branchChangeStops         the branch changes while a request is in flight: the run stops before the next request
 //   briefPlanOnce             a session from a brief: during its second part the plan is listed once
-// The requests whose answers bring proposals on this song are found by a probe run (each role sends one request), so
+// The requests whose answers bring proposals on this song are found by a probe run (the stored proposals counted at each
+// request; a role may send more than one request), so
 // "good, good, failure" really has two answers with proposals before the failing request.
 #include "mg_test_main.h"
 #include <QSqlDatabase>
@@ -67,12 +68,19 @@ public:
             roles_.push_back(req.role);
         }
         const int n = ++sent;
+        if (stepMode) {  // the probe: wait at each request until the window thread has read the record
+            atEntry = n;
+            const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+            while (go.load() < n && std::chrono::steady_clock::now() < until) std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
         ai::StructuredResponse r;
         r.isMock = true;
         r.providerName = name();
         if (n == blockAt_) {
             blocked = true;
-            while (!release.load()) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            // Bounded: a slot that fails before releasing does not hold the run (and the test binary) for ever.
+            const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+            while (!release.load() && std::chrono::steady_clock::now() < until) std::this_thread::sleep_for(std::chrono::milliseconds(5));
             if (atBlock_ == AtBlock::Cancel) {
                 --sent;  // refused before the request: not a send
                 r.ok = false;
@@ -94,6 +102,8 @@ public:
     }
     std::atomic<int> sent{0};
     std::atomic<bool> blocked{false}, release{false};
+    std::atomic<bool> stepMode{false};
+    std::atomic<int> atEntry{0}, go{0};
 
 private:
     int blockAt_;
@@ -102,7 +112,8 @@ private:
     std::vector<std::string> roles_;
 };
 
-// Tools off, every coordinator role that can bring proposals (the default session plus the opt-in specialists), one
+// Tools off, every coordinator role that can bring proposals (the default session, the opt-in specialists and the
+// generation specialists form, melody and bass, whose answers bring proposals on this song), one
 // request each.
 ComposerSessionService::StartParams toolsOff() {
     ComposerSessionService::StartParams p;
@@ -111,7 +122,8 @@ ComposerSessionService::StartParams toolsOff() {
     p.providerCalls = 32;
     p.maxSteps = 32;
     p.roles = orch::defaultSessionRoles();
-    for (const char* r : {"harmony_specialist", "percussion_specialist", "counterpoint_specialist", "expression_specialist", "genre_specialist"})
+    for (const char* r : {"harmony_specialist", "percussion_specialist", "counterpoint_specialist", "expression_specialist", "genre_specialist",
+                          "form_specialist", "melody_specialist", "bass_specialist"})
         p.roles.emplace_back(r);
     return p;
 }
@@ -147,7 +159,8 @@ void waitIdle(ComposerSessionService& svc) {
 }
 
 // The 1-based requests whose answers bring proposals on this song (a probe run without failure): a request's answer
-// brings proposals when its role made a stored proposal. Empty when the probe could not run.
+// brings proposals when more proposals are stored at the next request (or at the end) than at its own. Empty when the
+// probe could not run.
 std::vector<int> answersWithProposals() {
     static std::vector<int> cached;
     if (!cached.empty()) return cached;
@@ -156,19 +169,33 @@ std::vector<int> answersWithProposals() {
     if (!dir.isValid() || !doc.attachWorkspace(dir.path()).ok()) return {};
     ComposerSessionService svc(&doc);
     auto model = std::make_shared<Scripted>();
+    model->stepMode = true;
+    auto storedNow = [&]() -> std::size_t {
+        const auto rec = record(doc);
+        std::size_t n = 0;
+        if (rec)
+            for (const auto& p : rec->proposals)
+                if (p.candidateRevision) ++n;
+        return n;
+    };
+    // Each request waits until the window thread has counted the stored proposals: the count read at request n holds
+    // every answer before it (each answer is stored before the next request is sent).
+    std::vector<std::size_t> atRequest;  // [n-1]: stored when request n was about to be sent
     if (!svc.startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model)) return {};
     for (int i = 0; i < 6000 && svc.isRunning(); ++i) {
         QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
-        QThread::msleep(5);
+        const int e = model->atEntry.load();
+        if (e > model->go.load()) {
+            atRequest.push_back(storedNow());
+            model->go = e;
+        }
+        QThread::msleep(2);
     }
-    const auto rec = record(doc);
-    if (!rec) return {};
-    std::set<std::string> withProposal;
-    for (const auto& p : rec->proposals)
-        if (p.candidateRevision) withProposal.insert(p.role);
+    if (atRequest.empty()) return {};
+    atRequest.push_back(storedNow());  // after the last answer
+    for (std::size_t n = 1; n < atRequest.size(); ++n)
+        if (atRequest[n] > atRequest[n - 1]) cached.push_back(static_cast<int>(n));
     const auto roles = model->roles();
-    for (std::size_t i = 0; i < roles.size(); ++i)
-        if (withProposal.count(roles[i])) cached.push_back(static_cast<int>(i) + 1);
     qInfo("mg4103 probe: %zu request(s), answers with proposals at %s", roles.size(),
           [&] { std::string t; for (int k : cached) t += std::to_string(k) + " "; return t; }().c_str());
     return cached;
