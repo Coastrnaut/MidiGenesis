@@ -36,6 +36,9 @@ No person was asked by this session. Each answer is the careful and reversible d
 - Q: Does a withdrawal in one window reach another open window? → A: Yes, before the next send of that window. A request that is already on its way there is not stopped
   (FR-004, Assumptions).
 - Q: Do consents given before this version stay? → A: Yes, until the first withdrawal that covers them (FR-007).
+- Q: What when the withdrawal itself can't be stored? → A: It counts in the program where the person made it, until a new yes there. How the person is told is MG-4353 (FR-006).
+- Q: Entries are gone, and consents show it. How does the person get out of the doubt? → A: By the next yes. The program closes the gap with an entry of its own that covers
+  everything before, and the new consent comes after it (FR-005).
 - Q: What does a consent imported from very old settings count as? → A: As given before every withdrawal (FR-007).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -105,15 +108,17 @@ Two programs store something about consents at the same time. Each write is eith
 
 ### Functional Requirements
 
-- **FR-001**: Every withdrawal by the person MUST be kept as an entry of its own, with its place in the order, what it covers, where it was made and the time. No program MUST
+- **FR-001**: Every withdrawal by the person, and every closed gap (FR-005), MUST be kept as an entry of its own, with its place in the order, what it covers, where it was made and the time. No program MUST
   ever change, replace or remove an entry.
 - **FR-002**: A consent MUST count only when no withdrawal that covers it came after it. This MUST hold for every kind: AI provider ("always" and "this session"), the
   songs' consents for the AI verbs with the Claude API, those for Claude Code, approved song batches, and the mock and replay consents of the command line.
 - **FR-003**: "After" MUST be decided by the order of the withdrawals and not by a clock. A consent MUST note the last withdrawal known when it is stored.
 - **FR-004**: Every program MUST look at the withdrawals before each send, not only at its start. A connection that is open MUST obey a withdrawal that another program made.
-- **FR-005**: When it can't be known whether a withdrawal came after a consent, the consent MUST NOT count. A new yes MUST count again, unless the withdrawals can't be read at all.
+- **FR-005**: When it can't be known whether a withdrawal came after a consent, the consent MUST NOT count. A new yes MUST count again, unless the withdrawals can't be read at
+  all. When entries are missing at the end, the program MUST first close the gap with an entry that covers everything before.
 - **FR-006**: Storing a withdrawal MUST NOT wait for a lock and MUST NOT fail because another program is writing consents. The program MUST tell the person that a consent was
-  withdrawn only after the entry is safely stored.
+  withdrawn only after the entry is safely stored. A withdrawal that could not be stored MUST still count in the program where it was made, for what it covers, until
+  a new yes there.
 - **FR-007**: A consent without a note, from an older version or an import, MUST count as given before every withdrawal. Without any withdrawal it MUST count as today.
 - **FR-008**: A writer of the shared consent file MUST check that the lock is still its own before it puts its file in place and before it removes the lock. When it is not,
   it MUST write nothing, leave the lock alone and report that the store was busy.
@@ -149,6 +154,8 @@ Two programs store something about consents at the same time. Each write is eith
   messages for the person, and stopping what runs, are MG-4353.
 - The program's own undo, when connecting to Claude fails half-way, is no withdrawal by the person: it only takes its own new entry away again, as today.
 - A request that is on its way in another program ends there. Its answer is kept there. Only the next send is refused.
+- A window that was started with a settings file of its own has a consent place of its own, as today. A withdrawal counts for its place. A song batch approved in one place and
+  run in another asks again when the two places know different numbers of withdrawals.
 - Limits that stay, named in the guide: deleting or restoring files by hand; older versions of the program.
 - The command line has no command to withdraw. Whether it should get one is a question for the lead, not part of this.
 - MG-4321 stays open for the other things that two windows overwrite in the Claude Code settings: limits, cap and the count of calls. The texts of the consent
