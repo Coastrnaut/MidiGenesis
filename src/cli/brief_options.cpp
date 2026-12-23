@@ -63,9 +63,9 @@ BriefOptions readBriefOptions(const std::map<std::string, std::string>& options)
     // of the brief is --prompt, which has its own reader.
     auto& [prompt, genre, mood, tempo, meter, duration, instruments, constraints, layers, tuning, lyrics, reading] = out.brief;
     prompt.clear();
-    // A brief knows the ten historical presets only; any other profile stays in the stored request, and `generate` checks it.
-    for (const auto& p : gen::genrePresets())
-        if (value("preset") == p.id) genre = p.id;
+    // MG-4135: a brief knows every style of the program's list; `generate` still checks the preset itself.
+    for (const auto& id : gen::genreProfileIds())
+        if (value("preset") == id) genre = id;
     mood = value("mood");
     if (const auto v = value("tempo")) tempo = parseNumber(*v);
     if (const auto v = value("meter"))

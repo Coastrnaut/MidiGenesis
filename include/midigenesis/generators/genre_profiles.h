@@ -35,6 +35,9 @@ struct GenreProfile {
 const std::vector<GenreProfile>& genreProfiles();
 // Fails with "song.unknown_preset" for an unknown id.
 Result<GenreProfile> findGenreProfile(const std::string& id);
+// MG-4135: the program's style list, the ids of genreProfiles() in their order (the ten historical presets first). The
+// brief's genre check, the command line's brief option, the studio's brief list and the song flow's "available" read it.
+const std::vector<std::string>& genreProfileIds();
 const std::vector<std::string>& genreFamilies();
 
 // 12 categorical descriptor fields used for the distinctness check (see specs/250-mg-250-genre-profiles/data-model.md):

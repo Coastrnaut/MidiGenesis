@@ -15,6 +15,7 @@
 
 #include "accessible_naming.h"
 #include "midigenesis/composer/prompt_history.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
@@ -57,7 +58,8 @@ BriefPanel::BriefPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), 
     genre_->setObjectName(QStringLiteral("briefGenre"));
     genre_->setAccessibleName(tr("Genre"));
     genre_->addItem(tr("Not set"), QString());
-    for (const auto& p : gen::genrePresets()) genre_->addItem(qs(p.name), qs(p.id));
+    for (const auto& id : gen::genreProfileIds())  // MG-4135: every style of the program's list, its name shown
+        if (const auto g = gen::findGenreProfile(id); g.ok()) genre_->addItem(qs(g.value().preset.name), qs(id));
     form->addRow(tr("Gen&re"), genre_);
 
     mood_ = new QLineEdit(this);

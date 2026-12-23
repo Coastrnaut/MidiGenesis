@@ -65,11 +65,17 @@ bool hasKeyShape(std::string_view s) {
     return false;
 }
 
-bool knownGenre(const std::string& g) {
+bool knownGenre(const std::string& g) {  // MG-4135: every style of the program's list
     const std::string want = lowerAscii(g);
-    for (const auto& p : gen::genrePresets())
-        if (lowerAscii(p.id) == want) return true;
+    for (const auto& id : gen::genreProfileIds())
+        if (lowerAscii(id) == want) return true;
     return false;
+}
+
+std::string knownGenreList() {
+    std::string out;
+    for (const auto& id : gen::genreProfileIds()) out += (out.empty() ? "" : ", ") + id;
+    return out;
 }
 
 bool validDenominator(int d) { return d == 1 || d == 2 || d == 4 || d == 8 || d == 16 || d == 32; }
@@ -257,7 +263,7 @@ std::vector<BriefIssue> briefIssues(const SongBrief& b) {
     else if (hasKeyShape(b.prompt)) add("prompt", "The description contains something that looks like an access key; remove it.");
     if (b.genre) {
         if (b.genre->empty()) add("genre", "Choose a genre or leave it unset.");
-        else if (!knownGenre(*b.genre)) add("genre", "'" + b.genre->substr(0, 64) + "' is not a known genre profile.");
+        else if (!knownGenre(*b.genre)) add("genre", "'" + b.genre->substr(0, 64) + "' is not a known genre profile; known: " + knownGenreList());
     }
     if (b.mood) {
         if (b.mood->empty() || b.mood->size() > kMaxMoodBytes || !mgl::isValidUtf8(*b.mood) || hasControl(*b.mood, false))

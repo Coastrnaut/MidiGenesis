@@ -236,7 +236,7 @@ Json genreBlock(const BriefInput& in, const std::string& used) {
     g["default"] = std::string(kDefaultGenre);
     g["fallback_announced"] = !requested.empty() && used != requested;
     Json avail = Json::array();
-    for (const auto& p : gen::genreProfiles()) avail.push(p.preset.id);
+    for (const auto& id : gen::genreProfileIds()) avail.push(id);  // MG-4135: the one style list
     g["available"] = avail;
     return g;
 }
