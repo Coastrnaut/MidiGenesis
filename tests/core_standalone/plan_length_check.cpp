@@ -1,13 +1,15 @@
 // MG-4136 Qt-free check: the offline way from a brief to a plan follows a length given in the text (contracts/length.md of
 // specs/4136-mg-4136-offline-plan-follows-length). Each mode prints "plan_length_check: OK" or "N failures".
 //   plan_length_check stated            US1: 90 seconds, 3 minutes and 32 bars give a plan of that length that names it; the
-//                                       bar phrases of a part of a song are no song length
+//                                       bar phrases of a part of a song are no song length; 20 typed texts (the reader's
+//                                       three of 22 December among them) and the note that keeps the default length
 //   plan_length_check default           US2: no length, a field that wins, lengths out of range: today's draft, rows "default"
 //   plan_length_check replay FILE.json  US3: unmarked and 2-marked briefs (and the stored fixture FILE) keep today's draft
 //   plan_length_check planted FILE.json the planted faults (today's fixed 20 bars, a stored brief read the new way) are caught
 #include "mg_test_main.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -118,10 +120,61 @@ int stated(const Drafter& draft) {
                           "1.5 bars", "0 bars", "3000 bars", "a bar band", "barsoom"})
         check(!composer::lengthFromText(t, ai::kNewestRequestReading).any(), std::string("'") + t + "' states no song length");
     const auto len = composer::lengthFromText("a 12-bar Blues, 12 bars long", ai::kNewestRequestReading);
-    check(len.bars == 12 && len.text == "12-bar", "'12-bar' is the first song length, got '" + len.text + "'");
+    check(len.bars == 12 && len.text == "12 bars", "'12 bars long' is the song length, not the form name, got '" + len.text + "'");
     const auto both = composer::lengthFromText("32 bars, about 2 minutes", ai::kNewestRequestReading);
     check(both.bars == 32 && !both.seconds, "the first of two lengths is used");
     return kept;
+}
+
+// The reader's finding of 22 December: bar counts count as the song's length only where the text says so; a stated time wins
+// over a form name; in doubt the default length stays and lengthNote says so.
+using LengthReader = std::function<composer::StatedLength(const std::string&)>;
+const LengthReader realLength = [](const std::string& t) { return composer::lengthFromText(t, ai::kNewestRequestReading); };
+void lengthTable(const LengthReader& read) {
+    struct Row {
+        const char* text;
+        int seconds, bars;  // 0, 0: no length
+    };
+    for (const Row& r : {Row{"a 12-bar blues, 3 minutes", 180, 0}, Row{"change the chord every 4 bars", 0, 0}, Row{"drums enter after 8 bars", 0, 0},
+                         Row{"a 12-bar blues in A", 0, 0}, Row{"slow blues, a 12 bar shuffle with a 4-bar intro", 0, 0},
+                         Row{"a drum fill every 8 bars, 2 minutes", 120, 0}, Row{"switch to the chorus after 16 bars", 0, 0},
+                         Row{"the bass drops out for 2 bars before the drop", 0, 0}, Row{"repeat the 4-bar riff twice", 0, 0},
+                         Row{"build up over 16 bars into the chorus", 0, 0}, Row{"two 8 bar phrases per verse", 0, 0},
+                         Row{"funk in E minor, 32 bars", 0, 32}, Row{"32 bars long, slow and dark", 0, 32}, Row{"64 bars in total", 0, 64},
+                         Row{"a dark techno track, 48 bars overall", 0, 48}, Row{"the song is 40 bars", 0, 40}, Row{"a 32-bar song in 4/4", 0, 32},
+                         Row{"a groove for 24 bars, drums enter after 8 bars", 0, 24}, Row{"length: 56 bars", 0, 56},
+                         Row{"8 bars of drums, then a 16-bar track", 0, 16}}) {
+        const auto got = read(r.text);
+        const bool ok = r.seconds ? got.seconds && *got.seconds == r.seconds && !got.bars
+                                  : r.bars ? got.bars && *got.bars == r.bars && !got.seconds : !got.any();
+        check(ok, std::string("'") + r.text + "' gives " + (got.seconds ? std::to_string(*got.seconds) + " s" : got.bars ? std::to_string(*got.bars) + " bars"
+                                                                                                                        : std::string("no length")) +
+                      ", want " + (r.seconds ? std::to_string(r.seconds) + " s" : r.bars ? std::to_string(r.bars) + " bars" : std::string("no length")));
+    }
+}
+void lengthNotes() {
+    const std::string every = composer::lengthNote(newBrief("change the chord every 4 bars"));
+    check(every == "note: \"4 bars\" is not read as the song's length, so the plan keeps the default length; write \"32 bars long\" or a time "
+                   "such as \"3 minutes\" to set it",
+          "the note on 'every 4 bars': " + every);
+    const std::string two = composer::lengthNote(newBrief("an 8-bar intro, a 12-bar blues"));
+    check(two.find("\"8-bar\", \"12-bar\" are not read as the song's length") != std::string::npos, "the note names both phrases: " + two);
+    for (const char* t : {"funk in E minor, 32 bars", "a 12-bar blues, 3 minutes", "a calm piano piece"})
+        check(composer::lengthNote(newBrief(t)).empty(), std::string("'") + t + "' gets no length note");
+    auto field = newBrief("change the chord every 4 bars");
+    field.durationSeconds = 60;
+    check(composer::lengthNote(field).empty(), "a brief with a duration field gets no length note");
+    composer::SongBrief stored;  // without a reading field: the note too, as every reading keeps the default length
+    stored.prompt = "change the chord every 4 bars";
+    check(composer::lengthNote(stored) == every, "an unmarked brief with 'every 4 bars' gets the same note: " + composer::lengthNote(stored));
+    stored.prompt = "a jazz waltz, running 52 bars";  // the newest reading finds a length: the reading note speaks instead
+    check(composer::lengthNote(stored).empty() && composer::readingNote(stored).find("keeps the default length, not \"52 bars\"") != std::string::npos,
+          "an unmarked brief with a length gets the reading note, not the length note");
+    // the 12-bar blues with 3 minutes plans 3 minutes
+    const auto d = composer::planDraftFromBrief(newBrief("a 12-bar blues, 3 minutes"));
+    check(d.brief.targetSeconds == 180 && d.defaults.statedBars == 0, "'a 12-bar blues, 3 minutes' plans 180 s, got " + std::to_string(d.brief.targetSeconds));
+    const auto e = composer::planDraftFromBrief(newBrief("change the chord every 4 bars"));
+    check(e.sections == orch::defaultPlanDraft().sections && e.defaults.statedBars == 0, "'every 4 bars' keeps the default sections");
 }
 
 // US2 (SC-003): without a length, with the field, out of range: today's draft and "default" section rows.
@@ -184,6 +237,22 @@ void runPlanted(const std::string& fixture) {
     };
     int plantedKept = 3;
     const std::vector<Plant> plants = {
+        {"the first N bars is the song's length (the reader's finding)", [&] {
+             lengthTable([](const std::string& t) {
+                 composer::StatedLength len;
+                 for (std::size_t i = 0; i < t.size(); ++i) {
+                     if (!std::isdigit(static_cast<unsigned char>(t[i])) || (i > 0 && std::isdigit(static_cast<unsigned char>(t[i - 1])))) continue;
+                     std::size_t j = i;
+                     while (j < t.size() && std::isdigit(static_cast<unsigned char>(t[j]))) ++j;
+                     const std::size_t k = j < t.size() && (t[j] == ' ' || t[j] == '-') ? j + 1 : j;
+                     if (t.compare(k, 3, "bar") == 0) {
+                         len.bars = std::atoi(t.substr(i, j - i).c_str());
+                         return len;
+                     }
+                 }
+                 return realLength(t);
+             });
+         }},
         {"today's fixed 20 bars", [&] {
              plantedKept = stated([](const composer::SongBrief& b) {
                  auto old = b;
@@ -221,6 +290,8 @@ MG_TEST_MAIN_ARGS(plan_length_check, int argc, char** argv) {
     const std::string fixture = argc > 2 ? argv[2] : "";
     if (mode == "stated") {
         check(stated(realDraft) == 3, "3 of 3 stated lengths are the plan's length");
+        lengthTable(realLength);
+        lengthNotes();
     } else if (mode == "default") {
         defaults();
     } else if (mode == "replay") {
