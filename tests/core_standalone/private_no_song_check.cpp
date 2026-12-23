@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/project.h"
 
 using namespace mg;
 namespace fs = std::filesystem;
