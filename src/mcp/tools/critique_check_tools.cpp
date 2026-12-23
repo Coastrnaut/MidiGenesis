@@ -88,7 +88,7 @@ void registerCritiqueCheckTools(ToolRegistry& r) {
                   "id":{"type":"string","maxLength":64},"kind":{"type":"string","maxLength":32},"metric":{"type":"string","maxLength":128},
                   "value":{"type":"number"},"median":{"type":"number"},"section":{"type":"string","maxLength":64},
                   "direction":{"type":"string","maxLength":32},"units":{"type":"string","maxLength":64},"explanation":{"type":"string","maxLength":1024},
-                  "track":{"type":"string","maxLength":128},"first_bar":{"type":"integer","minimum":1,"maximum":100000},"last_bar":{"type":"integer","minimum":1,"maximum":100000}}}},
+                  "track":{"type":"string","maxLength":128,"description":"the track's name as text the critique is compared with; no track is looked up"},"first_bar":{"type":"integer","minimum":1,"maximum":100000},"last_bar":{"type":"integer","minimum":1,"maximum":100000}}}},
                 "sections":{"type":"array","maxItems":512,"items":{"type":"object","additionalProperties":false,"required":["id","start_bar","end_bar"],"properties":{
                   "id":{"type":"string","maxLength":64},"name":{"type":"string","maxLength":128},"kind":{"type":"string","maxLength":64},
                   "label":{"type":"string","maxLength":128},"start_bar":{"type":"integer","minimum":0},"end_bar":{"type":"integer","minimum":0}}}}}},
