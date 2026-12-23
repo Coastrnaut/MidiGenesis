@@ -68,6 +68,10 @@ struct SendOutcome {
     TokenUsage usage;
     std::optional<std::int64_t> costMicros;
     bool providerCalled = false;
+    // MG-4260: `reply` also holds text that came with a failure or before a cancel; it is only shown, never applied. The
+    // two sides of the call, for the song's audit row and encrypted transcript; the route itself never stores the text.
+    StructuredRequest request;
+    StructuredResponse response;
 };
 
 struct OpenCall {
@@ -89,6 +93,7 @@ public:
 
     const Options& options() const { return o_; }
     bool isMock() const { return provider_->isMock(); }
+    const ModelProvider& provider() const { return *provider_; }  // MG-4260: named in the audit row
     std::string armLabel() const;
 
     // route.api.unpriced when the model has no complete price.

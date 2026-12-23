@@ -90,6 +90,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     const auto& r = *o;
     if (r.started) out.callRecordId = "call-" + std::to_string(r.callNumber);
     if (route_->program()) out.cliVersion = route_->program()->cliVersion;
+    out.answerFile = r.replyPath;  // MG-4260: named in the panel
     if (!r.started) {
         out.failureCode = r.decision.code.empty() ? std::string("cli.refused") : r.decision.code;
         out.failureText = r.decision.message;
@@ -98,6 +99,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (r.response.failure.kind == ai::FailureKind::Cancelled || r.response.failure.code == "cancelled" ||
         r.response.failure.code == "cli.cancelled") {
         out.cancelled = true;
+        out.reply = r.response.text;
         return out;
     }
     out.ok = r.response.ok;

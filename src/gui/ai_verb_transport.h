@@ -10,12 +10,14 @@
 #include <atomic>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/verbs.h"
+#include "midigenesis/workspace/store.h"
 
 namespace mg::gui {
 
@@ -27,6 +29,10 @@ struct VerbSendResult {
     std::string failureText;
     std::string callRecordId;  // the backend's call record id (MG-3588 route: the call record), "" when none started
     std::string cliVersion;    // recorded in the candidate details when known
+    // MG-4260: `reply` may also hold what came with a failure or before a cancel (shown, never applied).
+    QString answerFile;        // the file in which the route stored the answer ("" when it stored none)
+    // A route that stores no text itself: the call without its text, for the song's encrypted transcript.
+    std::optional<ws::ProviderAuditRecord> exchange;
 };
 
 class VerbTransport {

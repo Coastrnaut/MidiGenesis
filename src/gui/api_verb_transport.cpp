@@ -10,6 +10,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/workspace/provider_audit.h"
 
 namespace mg::gui {
 
@@ -108,6 +109,9 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
     out.cancelled = o.cancelled;
     out.ok = o.ok;
     out.reply = o.reply;
+    if (o.providerCalled && !o.reply.empty())
+        out.exchange = ws::auditEntryFromExchange({"studio-ai-verbs", "ai_verb", "claude-api"}, route_->provider(), o.request, o.response,
+                                                  std::nullopt, ws::utcNow());
     if (!o.ok && !o.cancelled) {
         out.failureCode = o.failureCode;
         out.failureText = o.failureText;

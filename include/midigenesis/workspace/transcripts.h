@@ -66,6 +66,13 @@ private:
     Clock clock_;
 };
 
+// MG-4260: keeps one exchange of a route that stores no text itself. Transcripts off: nothing is written and the result is
+// empty. On: known secrets are removed from both texts, the audit row that the vault demands is added (names, counts and
+// fingerprints, no text), then the encrypted transcript is saved; the result is its number. A failure stores no text; the
+// audit row may remain. Errors: those of ProviderAuditLog::append and TranscriptVault::save.
+Result<std::optional<std::int64_t>> keepExchange(WorkspaceStore& store, const ProviderAuditRecord& exchange, const TranscriptText& text,
+                                                 TranscriptCipher& cipher);
+
 // ---------------- MG-492 transcript controls ----------------
 
 // What an interface may do with transcripts: settings, metadata and deletion. There is deliberately no way to

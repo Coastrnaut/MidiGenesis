@@ -283,8 +283,11 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
 
     out.callRecordId = id;
     out.providerCalled = true;
-    const StructuredResponse r = provider_->send(requestFor(o_, text));  // exactly one call; never repeated here
+    out.request = requestFor(o_, text);
+    out.response = provider_->send(out.request);  // exactly one call; never repeated here
+    const StructuredResponse& r = out.response;
     out.usage = r.usage;
+    out.reply = r.text;  // MG-4260: also what came with a failure or before a cancel
     SettleOutcome settle = SettleOutcome::Uncertain;
     std::int64_t charge = 0;
     if (r.usage.reported) {
@@ -299,7 +302,6 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     } else if (r.ok) {
         out.ok = true;
         out.outcome = "ok";
-        out.reply = r.text;
         if (out.costMicros) {
             settle = SettleOutcome::Charged;
             charge = *out.costMicros;
