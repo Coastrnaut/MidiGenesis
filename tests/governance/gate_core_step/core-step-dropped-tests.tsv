@@ -474,6 +474,7 @@ backlog.mg_3826.ac01_album_slot_fields	same test, same sources, runs in test-rel
 backlog.mg_4060.us1_key_commands	same test, same sources, runs in test-release	yes
 backlog.mg_4060.us1_no_write_around	same test, same sources, runs in test-release	yes
 backlog.mg_4060.us1_one_shape_check	same test, same sources, runs in test-release	yes
+backlog.mg_4128.ac05_no_key_like_text	same test, same sources, runs in test-release	yes
 backlog.mg_4131.ac01_every_route	same test, same sources, runs in test-release	yes
 backlog.mg_4131.ac01_later_checks	same test, same sources, runs in test-release	yes
 backlog.mg_4131.ac02_ranges_as_before	same test, same sources, runs in test-release	yes
@@ -1612,3 +1613,9 @@ workspace.title_memory	same test, same sources, runs in test-release	yes
 ws.analysis.reanalyse_keeps_both	same test, same sources, runs in test-release	yes
 ws.import.daw_reimport_provenance	same test, same sources, runs in test-release	yes
 ws.merge_song_parts	same test, same sources, runs in test-release	yes
+ws.mg4109_draft_together	same test, same sources, runs in test-release	yes
+ws.mg4109_draft_together_mcp	same test, same sources, runs in test-release	yes
+ws.mg4120_title_merge	same test, same sources, runs in test-release	yes
+ws.mg4155_draft_lock_mcp	same test, same sources, runs in test-release	yes
+ws.mg4155_draft_lock_merge	same test, same sources, runs in test-release	yes
+ws.mg4156_stale_tempo	same test, same sources, runs in test-release	yes
