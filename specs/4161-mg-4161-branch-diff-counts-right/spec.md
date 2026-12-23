@@ -109,7 +109,8 @@ names it as left out; nothing is dropped without a word.
 - **FR-003**: The song changes MUST list `setting:pad_bass_guard` and `setting:pad_bass_one_note_riff` when they differ.
 - **FR-004**: A merge MUST name each chord and section change it leaves outside its scope (`outside_scope`).
 - **FR-005**: A whole-song merge MUST take a setting only the other version changed; otherwise name it as left out.
-- **FR-006**: Identical versions MUST still give an empty diff; merges with no such changes MUST give the same report.
+- **FR-006**: Identical versions MUST still give an empty diff; a diff whose only difference is renumbered notes is not
+  empty (it lists them, with 0 notes added, removed, changed or moved); merges with no such changes MUST give the same report.
 
 ### Key Entities
 
