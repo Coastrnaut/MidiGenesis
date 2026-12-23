@@ -78,6 +78,12 @@ Enter the new date: (mm-dd-yy) EST, before any result was read
 - **Choice of the set:** as planned, but also priced on the real joins: the share of real songs in two pieces to which the set objects.
 - Made-up tests: 81, 0 wrong. checks.py ed8df822f6f4146e; join3.py cc7a9bbb191dc70e; second.py 4fc6bed206b3f532; redo.py e93e19ea66e3aa41; realport.py 2c0d47d0a8e14260; toytest.py a84e929246e4aacb
 
+### Amendment 3, 22:08 EST, before any result of the table by characters was read
+
+- The machine is so busy that one song with all 148 cuts takes 50 seconds. From song 20 on only every third pair of "kind of line" and "kind of damage" is cut, turning from song to song, so that every pair gets about the same number. 64 songs stay 64
+  songs; a cell of the table has about 30 instead of 64. The table by characters runs once, with the final rule; two songs are run again.
+- Four songs (numbers 14 to 17) may have been written while two of my runs overlapped for a few seconds with the same file names. They are put aside and cut again. File names now carry the process number.
+
 ## Results 1: whole lines and bars (64 songs, 3,124 cuts, run twice)
 
 All 3,124 verdicts of the four-line rule are the same in both runs, with two versions of the program. "Final rule" is my copy of the code at 8d64fa1dc1. Each entry is the share **accepted with another MIDI**, 95% interval by song.
