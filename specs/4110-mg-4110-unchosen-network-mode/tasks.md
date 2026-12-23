@@ -48,4 +48,4 @@ MVP: US1 (the notes) alone already tells the person the truth.
 
 ## Phase 7: Convergence
 
-- [ ] T012 Assert in tests/gui/test_unchosen_network_mode.cpp pickStoresOffline that the net.offline message names "Models > Network mode" and no longer says "LAN server" per FR-007 (partial)
+- [X] T012 Assert in tests/gui/test_unchosen_network_mode.cpp pickStoresOffline that the net.offline message names "Models > Network mode" and no longer says "LAN server" per FR-007 (partial)

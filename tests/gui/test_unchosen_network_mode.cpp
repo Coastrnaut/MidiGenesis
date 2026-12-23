@@ -122,6 +122,10 @@ private slots:
             auto p = prepare(*route);
             QVERIFY(!p.ok());
             QCOMPARE(QString::fromStdString(p.error().code), QString("net.offline"));
+            // FR-007: the refusal uses the panel's names and no longer says that host or LAN edits store the mode shown.
+            const QString msg = QString::fromStdString(p.error().message);
+            QVERIFY2(msg.contains(QStringLiteral("Models > Network mode")), qPrintable(msg));
+            QVERIFY2(!msg.contains(QStringLiteral("LAN server")), qPrintable(msg));
             QCOMPARE(route->programStarts(), 0);
         }
         MainWindow again(opts(d));  // restart on the same settings file
