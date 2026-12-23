@@ -36,6 +36,8 @@ class CliStudioRoute;
 
 namespace mg::gui {
 
+class NetworkModeButton;
+
 class FactoryAskView : public QDialog {
     Q_OBJECT
 public:
@@ -51,8 +53,9 @@ public:
         std::function<std::optional<mg::ai::UsageReading>(const std::string& rawStream)> usageFromReply;
         std::function<std::int64_t()> clock;  // seconds since the epoch; default: the system clock
         QString author;                       // who releases (default: the OS user name)
-        // T006: a delivered song opened as a new song (MG-3660's path). Returns "" or the reason.
-        std::function<QString(const QString& title, const std::string& chart, chart::Dialect dialect)> openSong;
+        // T006: a delivered song opened as a new song (MG-3660's path). Returns "" or the reason. MG-4146: `arm` is the arm
+        // the run was planned and made with, not the one chosen when Open is clicked.
+        std::function<QString(const QString& title, const std::string& chart, chart::Dialect dialect, const mg::ai::factory::Arm& arm)> openSong;
     };
 
     FactoryAskView(Env env, QWidget* parent = nullptr);
@@ -107,6 +110,7 @@ private:
     void finishStep();
     void refreshSongs();
     void showError(const QString& code, const QString& message);
+    void setStatus(const QString& text);
     std::int64_t now() const;
 
     Env env_;
@@ -119,6 +123,7 @@ private:
     bool approved_ = false;
     QLabel* plan_label_ = nullptr;
     QLabel* status_ = nullptr;
+    NetworkModeButton* openNetworkMode_ = nullptr;  // MG-4279: under a "Local only" refusal
     QListWidget* songs_ = nullptr;
     QPushButton* approve_ = nullptr;
     QPushButton* release_ = nullptr;

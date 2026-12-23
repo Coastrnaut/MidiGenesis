@@ -237,6 +237,7 @@ void addBuiltinCommands(Registry& r) {
     addBranchCommands(r);    // MG-690
     addPlanCommands(r);      // MG-686
     addEditCommands(r);      // MG-689
+    addLyricCommands(r);     // MG-4123
     addPartCommands(r);      // MG-3521, MG-1663
     addReproduceCommand(r);  // MG-670
     addLabCommand(r);  // MG-720
@@ -267,6 +268,7 @@ void addBuiltinCommands(Registry& r) {
     addAlbumFindingsCommand(r);  // MG-1419
     addAutoCommands(r);      // MG-767
     addAnalyzeFormScoreCommand(r);  // MG-920
+    addAnalyzeFormReviewCommand(r);  // MG-4172
     addLabAttributesCommand(r);  // MG-923
     addLabSeamTableCommand(r);  // MG-921
     addLabLockCasesCommand(r);  // MG-922

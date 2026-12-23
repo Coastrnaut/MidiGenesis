@@ -963,7 +963,9 @@ void registerEvaluationTools(ToolRegistry& r) {
                                {"required_roles", roleList},
                                {"excluded_roles", roleList},
                                {"excluded_pitch_classes", std::move(pcs)},
-                               {"energy_tolerance", numberSchema(0, 1, "allowed energy difference (default 0.25)")}},
+                               {"energy_tolerance", numberSchema(0, 1, "allowed energy difference (default 0.25)")},
+                               {"reading", intSchema(2, static_cast<int>(ai::kNewestRequestReading),
+                                                     "MG-4254: how the prompt is read: 3 the newest, as a new brief is planned; absent = 1, as a stored brief")}},
                               {});
     Json ain = targetSchema();
     ain["properties"]["brief"] = std::move(brief);

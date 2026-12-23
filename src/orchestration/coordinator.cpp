@@ -15,11 +15,13 @@
 #include "midigenesis/orchestration/expression_specialist.h"
 #include "midigenesis/orchestration/genre_specialist.h"
 #include "midigenesis/orchestration/harmony_specialist.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/orchestrator.h"
 #include "midigenesis/orchestration/percussion_specialist.h"
 #include "midigenesis/orchestration/revision_specialist.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/rhythm_specialist.h"
+#include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/orchestration/theorist.h"
 #include "midigenesis/orchestration/transition_specialist.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -830,8 +832,33 @@ void Coordinator::stageKept(SessionProposal& p) {
         return;
     }
     p.pendingId = res.pending->id;
+    p.engineSwaps = res.pending->preview.engineSwaps;
     p.status = ProposalStatus::Staged;
     log_.add(p.role, st, "staged", p.id + " staged as " + p.pendingId + " (awaiting user approval): " + joinLimited(p.footprint.describe(), 8));
+}
+
+SnapshotPtr Coordinator::followLocks(SessionStage stage) {
+    constexpr std::size_t kMaxLockedText = 240;  // a log entry holds kMaxRunLogMessageBytes
+    const auto song = config_.openSong ? config_.openSong() : nullptr;
+    if (song) {
+        const auto was = state_.current();
+        const auto taken = state_.takeLocks(*song);
+        if (!taken.ok() && taken.error.code != "orch.state.empty_change")
+            log_.add(kCoordinatorRole, sessionStageName(stage), "error", "locks not taken over: " + taken.error.code + " " + taken.error.message);
+        if (taken.ok())
+            for (auto& p : queued_) {
+                if (p.request.baseSequence != was->sequence || p.request.baseRevision != was->contentRevision) continue;
+                p.request.baseSequence = taken.snapshot->sequence;
+                p.request.baseRevision = taken.snapshot->contentRevision;
+                p.request.transaction.baseRevision = taken.snapshot->contentRevision;
+            }
+    }
+    const auto now = state_.current();
+    if (const std::string text = lockedMusicText(now->project.score, kMaxLockedText); text != lockedText_) {
+        log_.add(kCoordinatorRole, sessionStageName(stage), "locks", text.empty() ? "nothing is locked any more" : "locked from here on: " + text);
+        lockedText_ = text;
+    }
+    return now;
 }
 
 void Coordinator::review(const SnapshotPtr& snap) {
@@ -847,6 +874,22 @@ void Coordinator::review(const SnapshotPtr& snap) {
         }
         proposals_.push_back(std::move(p));
     }
+}
+
+// MG-4103: hands the proposals one answer added to the caller, which stores them before the next request is sent.
+bool Coordinator::keepAnswer(const std::string& role, SessionStage stage, std::size_t queuedBefore, const Snapshot& base) {
+    if (!config_.keepAnswer || queued_.size() <= queuedBefore) return true;
+    const std::vector<SessionProposal> answer(queued_.begin() + static_cast<std::ptrdiff_t>(queuedBefore), queued_.end());
+    if (auto why = config_.keepAnswer(role, base, answer)) {
+        error_ = "orch.coord.keep: " + *why;
+        log_.add(role, sessionStageName(stage), "error",
+                 "the answer's " + std::to_string(answer.size()) + " proposal(s) could not be stored; nothing more is sent: " + *why);
+        return false;
+    }
+    // Reader C 3: the caller stores what the session's state accepts and says the count; here only the hand-over is true.
+    log_.add(role, sessionStageName(stage), "note",
+             std::to_string(answer.size()) + " proposal(s) of the answer handed over to be stored before the next request");
+    return true;
 }
 
 SessionStatus Coordinator::finish(SessionStatus s) {
@@ -889,7 +932,6 @@ SessionStatus Coordinator::run() {
                      std::to_string(state_.current()->sequence));
         status_ = SessionStatus::Idle;
     }
-    const auto snap = state_.current();
     while (next_ < order_.size()) {
         const std::string role = order_[next_];
         const SessionStage stage = *coordinatorStage(role);
@@ -902,6 +944,7 @@ SessionStatus Coordinator::run() {
             ++next_;
             continue;
         }
+        const auto snap = followLocks(stage);
         if (stage == SessionStage::Analysis && config_.parallelWorkers > 1) {
             std::size_t end = next_;
             while (end < order_.size() && coordinatorStage(order_[end]) == SessionStage::Analysis) ++end;
@@ -936,7 +979,12 @@ SessionStatus Coordinator::run() {
         // MG-611/MG-179: every request of the step (prompts, tool loop turns) carries the song's tracks, so the privacy
         // layer of the provider chain withholds their names (tool results included) unless the person shares them.
         std::optional<ai::SongScopedProvider> scoped;
-        if (ctx.provider) ctx.provider = &scoped.emplace(*ctx.provider, snap->project.score);
+        std::optional<LockNotedProvider> noted;
+        if (ctx.provider) {
+            ctx.provider = &scoped.emplace(*ctx.provider, snap->project.score);
+            // MG-3947: what is locked, in front of the layer that withholds track names. Without locks no byte is added.
+            if (std::string note = lockNote(snap->project.score); !note.empty()) ctx.provider = &noted.emplace(*ctx.provider, std::move(note));
+        }
         attachTools(role, stage, snap, ctx);
         StepOutput out = runRole(role, snap, ctx);
         if (ctx.tools) {  // MG-611: proposals staged through the propose tool join the role's proposals
@@ -966,10 +1014,19 @@ SessionStatus Coordinator::run() {
                 out.authors.push_back(model);
             }
         }
+        const std::size_t queuedBefore = queued_.size();
+        const bool withTools = static_cast<bool>(ctx.tools);
         collect(role, stage, std::move(out));
+        if (!withTools && !keepAnswer(role, stage, queuedBefore, *snap)) {
+            // MG-4103 (reader K 1, 2): the answer that could not be stored (a busy song file, a changed branch) is reviewed
+            // with the others before the run ends, so it is listed for approval and the session's save stores it once the
+            // song file takes writes again; nothing more is sent.
+            review(snap);
+            return finish(SessionStatus::Failed);
+        }
         ++next_;
         if (role == kLeadComposerRole) {
-            review(snap);
+            review(followLocks(SessionStage::Review));
             for (const auto& p : proposals_)
                 if (p.role == kLeadComposerRole && p.status == ProposalStatus::Staged) planPending_ = p.pendingId;
             if (!planPending_.empty()) {
@@ -981,6 +1038,7 @@ SessionStatus Coordinator::run() {
         }
     }
     if (cancelled(kReviewerRole, SessionStage::Review)) return finish(SessionStatus::Cancelled);
+    const auto snap = followLocks(SessionStage::Review);
     usage_.startedRoles.emplace_back(kReviewerRole);
     log_.add(kReviewerRole, "review", "start", "merging " + std::to_string(queued_.size()) + " proposal(s) on sequence " + std::to_string(snap->sequence));
     review(snap);
@@ -1045,6 +1103,7 @@ std::size_t Coordinator::refresh() {
         }
         p.request = std::move(req);
         p.pendingId = res.pending->id;
+        p.engineSwaps = res.pending->preview.engineSwaps;
         p.status = ProposalStatus::Restaged;
         ++restaged;
         log_.add(p.role, st, "restaged", p.id + " superseded " + old + "; re-staged as " + p.pendingId + " on sequence " + std::to_string(cur->sequence) +
@@ -1206,6 +1265,7 @@ Json Coordinator::toJson() const {
         Json fp = Json::array();
         for (const auto& c : p.footprint.describe()) fp.push(c);
         x["footprint"] = fp;
+        gen::addEngineSwapList(x, p.engineSwaps);  // MG-4278: only with a swap, so other session records keep their bytes
         ps.push(x);
     }
     j["proposals"] = ps;

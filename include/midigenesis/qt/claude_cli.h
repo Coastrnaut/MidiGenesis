@@ -93,6 +93,8 @@ mg::ai::EnvMap processEnvironmentMap();
 // One bounded run. `cancel` may be null; it is polled every 50 ms. Never throws; the child is stopped before return.
 CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const mg::ai::CliInvocation& inv, const std::string& stdinText,
                           const std::atomic<bool>* cancel = nullptr);
+// MG-4279: how many such runs of this process have started Claude Code and not ended yet (a send, a factory song).
+int claudeCliRunsNow();
 
 // ---------------- MG-1208: the CLI model provider ----------------
 
@@ -121,8 +123,12 @@ public:
     // Single-turn only; checks shape, model, consent and a pending cancel before starting (spec 1208 FR-013); one bounded
     // run; never retries or resends. Never throws.
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
-    void cancel() override { cancel_ = true; }
-    void resetCancel() override { cancel_ = false; }
+    // The person's own Cancel: a complete reply that arrived is saved and left unused (MG-4067).
+    void cancel() override { personCancel_ = true; cancel_ = true; }
+    // MG-4227: Offline ends the program the same way, but the person did not give up the answer: a complete reply that
+    // arrived is the result of the send ("complete_after_offline"). A Cancel by the person in the same send still counts.
+    void stopForOffline() { cancel_ = true; }
+    void resetCancel() override { cancel_ = false; personCancel_ = false; }
     // Schema mg.claude_cli.cell_record/1 of the last started run; null Json before any run.
     const Json& lastCellRecord() const { return lastRecord_; }
     // MG-3719: whether the last send started the program (CliRunResult::started), and the model its stream reported
@@ -140,7 +146,8 @@ public:
 
 private:
     ClaudeCodeCliConfig cfg_;
-    std::atomic<bool> cancel_{false};
+    std::atomic<bool> cancel_{false};        // ends the run
+    std::atomic<bool> personCancel_{false};  // MG-4227: the person asked for it, not Offline
     Json lastRecord_;
     bool lastStarted_ = false;
     std::string lastStreamModel_;

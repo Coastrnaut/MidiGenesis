@@ -5,9 +5,11 @@
 #include <algorithm>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/semantic.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/provider_audit.h"
@@ -23,7 +25,11 @@ Composition withoutLocks(Composition c) {
     }
     for (auto& ch : c.chords) ch.locked = false;
     for (auto& s : c.sections) s.locked = false;
+    c.metadata.erase(kRegionLocksKey);  // MG-3933: locked bars are locks too; locking them changes no music
     c.metadata.erase(kPlanMirrorKey);
+    // MG-4123: words fitted to a part change no note, so a fit keeps the plan attached (the hook mark still counts).
+    const std::string lyric = midi::kLyricEntryPrefix;
+    for (auto it = c.metadata.lower_bound(lyric); it != c.metadata.end() && it->first.compare(0, lyric.size(), lyric) == 0;) it = c.metadata.erase(it);
     return c;
 }
 
@@ -87,6 +93,7 @@ Result<RevisionEnvelope> compiledEnvelope(const RevisionEnvelope& base, const mg
 
 Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& req) {
     using R = Result<CommitResult>;
+    if (req.engineSwaps) req.engineSwaps->clear();
     if (req.source.size() > kMaxDraftTextBytes) return R::fail("ws.plan.too_large", "the plan text exceeds 1 MiB");
     // MG-1236: the named audit row must exist, be completed and name a model; resolved before anything is written.
     std::optional<PlanOrigin> origin;
@@ -127,12 +134,16 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     // stays and the error says that the plan's locks were not stored.
     std::optional<CompileRecall> recall;  // MG-3053: only on the compiled version, never on the lock-change version
     if (req.sourceId) recall = CompileRecall{req.source, *req.sourceId};
+    const auto told = [&](R r) {  // MG-4278: only a stored version has engines to tell about
+        if (r.ok() && req.engineSwaps) *req.engineSwaps = loaded.engineSwaps;
+        return r;
+    };
     const RevisionEnvelope base = bridge.head().envelope;
     if (lockKeyText(base.locks) == lockKeyText(env.value().locks))
-        return bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall);
+        return told(bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall));
     Composition music = withLocksOf(env.value().score, base.score);
     if (lockKeyText(orch::lockSummaryOf(music)) != lockKeyText(base.locks))  // a lock the song had is gone: the service decides
-        return bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall);
+        return told(bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall));
     auto first = compiledEnvelope(base, st.project->plan, std::move(music));
     if (!first.ok()) return first.error();
     auto compiled = bridge.commitCompiled(std::move(first).take(), req.baseToken, req.label, origin, recall);
@@ -142,7 +153,7 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     if (!locked.ok())
         return Error{locked.error().code, "the plan was compiled as version " + compiled.value().revision.str() +
                                               ", but the locks it declares were not stored: " + locked.error().message};
-    return locked;
+    return told(std::move(locked));
 }
 
 // ---------------- drafts ----------------

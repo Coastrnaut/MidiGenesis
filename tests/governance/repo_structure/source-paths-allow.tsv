@@ -36,3 +36,4 @@ tools/repo_check/checks/rng_draw_order.cpp	src/generators/planted.cpp	planted fi
 tools/repo_check/checks/rng_draw_order.cpp	src/generators/two.h	planted file of the rng-draw-order self-test
 tools/repo_check/checks/rng_draw_order.cpp	src/generators/max.cpp	planted file of the rng-draw-order self-test
 tests/resources/generated/engineering/backlog/backlog.md	src/orchestration/role_tools.cpp	prose of the pending ledger item MG-2220, rendered by mg_ledger backlog --write; the ledger text names the file as it was when the item was written
+tests/cli/midi_writers_report.cmake	src/cli/a_new_command.cpp	planted file of the MG-4193 midi writers report self-test (a new writer outside the list)

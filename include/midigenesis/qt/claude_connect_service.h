@@ -43,6 +43,9 @@ struct ClaudeModelsHttpConfig {
     HostResolver resolver;        // empty -> system resolver (only for names the policy admitted)
     ModelsTransport transport;    // empty -> guardedPostJson (the real guarded transport)
     bool transportIsMock = false; // set by tests that inject a scripted transport
+    // MG-4227: Offline stops the check before or while it runs. Empty: offlineStopsSource over the per-user settings for
+    // the official origin; a loopback base URL (protocol tests) gets none.
+    NetworkSettingsSource liveNetwork;
 };
 
 // The request-scoped policy for the connect check: approved-remote with exactly the official Claude origin

@@ -37,6 +37,21 @@ mg_apply_flags(workspace_envelope_core_check)
 add_test(NAME core.workspace_envelope_standalone COMMAND mg_core_tests workspace_envelope_core_check)
 set_tests_properties(core.workspace_envelope_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_check: OK")
 
+# MG-4053: every way of applying music follows the studio edit's plan rule (Qt-free, every preset).
+mg_test_program(mg_core_tests mg4053_apply_rule_check core_standalone/mg4053_apply_rule_check.cpp)
+target_link_libraries(mg4053_apply_rule_check PRIVATE mg_core)
+mg_apply_flags(mg4053_apply_rule_check)
+add_test(NAME backlog.mg4053.ac03_apply_rule_core COMMAND mg_core_tests mg4053_apply_rule_check)
+set_tests_properties(backlog.mg4053.ac03_apply_rule_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4053_apply_rule ac03: OK" TIMEOUT 300)
+
+# MG-4112: a merge compares each side's plan by the plan itself (attached or detached does not count); real plan changes
+# stay one plan question with keep_current only (Qt-free, every preset).
+mg_test_program(mg_core_tests mg4112_plan_conflict_check core_standalone/mg4112_plan_conflict_check.cpp)
+target_link_libraries(mg4112_plan_conflict_check PRIVATE mg_core)
+mg_apply_flags(mg4112_plan_conflict_check)
+add_test(NAME backlog.mg4112.ac02_plan_conflict_core COMMAND mg_core_tests mg4112_plan_conflict_check)
+set_tests_properties(backlog.mg4112.ac02_plan_conflict_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4112_plan_conflict ac02: OK" TIMEOUT 300)
+
 # MG-321: Qt-free content-addressed blob layer check (dedupe, verified reads, corruption, no hash authorization), every preset.
 mg_test_program(mg_core_tests workspace_blob_core_check core_standalone/workspace_blob_check.cpp)
 target_link_libraries(workspace_blob_core_check PRIVATE mg_core)
@@ -93,7 +108,8 @@ add_test(NAME core.section_lock_notes COMMAND mg_core_tests section_lock_notes_c
 set_tests_properties(core.section_lock_notes PROPERTIES PASS_REGULAR_EXPRESSION "section_lock_notes_check: OK")
 # MG-3561: locked bars are heard as before in the song workspace; the place of a section; songs without locks keep their
 # versions and fingerprints (lockfree_versions, T020: its --list output is compared between builds before and after).
-foreach(_check locked_bars_workspace section_place lockfree_versions)
+# MG-3931: lock_rule, the rule that classic songs share with song folders.
+foreach(_check locked_bars_workspace section_place lockfree_versions lock_rule)
     mg_test_program(mg_core_tests ${_check}_check core_standalone/${_check}_check.cpp)
     target_link_libraries(${_check}_check PRIVATE mg_core)
     mg_apply_flags(${_check}_check)

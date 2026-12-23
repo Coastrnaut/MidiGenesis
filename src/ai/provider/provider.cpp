@@ -1,6 +1,8 @@
 // MG-167 provider contract: offline and scripted providers, request/response validation, failure taxonomy.
 #include "midigenesis/ai/provider.h"
 
+#include "midigenesis/ai/budget.h"  // MG-4051: failedBeforeSending
+
 #include <set>
 
 namespace mg::ai {
@@ -258,6 +260,7 @@ ProviderResponse ModelPlanProvider::complete(const std::string& system, const st
     out.text = r.text;
     out.model = r.model.empty() ? model_ : r.model;
     out.error = r.ok ? std::string() : describeFailure(r.failure);
+    out.sent = r.ok || !failedBeforeSending(r.failure);  // MG-4051
     return out;
 }
 

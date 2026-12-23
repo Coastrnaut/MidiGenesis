@@ -1,0 +1,47 @@
+# Billed Account Requirements Checklist: Every page uses the Claude account the person chose
+
+**Purpose**: judge whether the requirements on the billed account and its messages are complete, clear and testable
+**Created**: 2026-12-23
+**Feature**: [spec.md](../spec.md)
+
+**Ownership**: a reader who did not write the spec judges these boxes. `[x]` means the requirement is well written, not that the
+work is done.
+
+## Requirement Completeness
+
+- [ ] CHK001 Are all pages that must follow the choice listed, and are those left out named with a reason? [Completeness, Spec FR-001, FR-005, Edge Cases, Assumptions]
+- [ ] CHK002 Is every reason why the chosen account cannot be used listed? [Completeness, Spec FR-002]
+- [ ] CHK003 Is it stated for each page where the person reads the refusal? [Completeness, Spec FR-003, User Story 1]
+- [ ] CHK004 Is the choice after Replace key specified for success and for failure? [Completeness, Spec FR-006]
+- [ ] CHK005 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec Assumptions]
+
+## Requirement Clarity
+
+- [ ] CHK006 Is it clear which account Retry checks when the choice changed after the failed request? [Clarity, Spec FR-005, Clarifications]
+- [ ] CHK007 Is the announced move of Compose to the next account clearly told apart from a hidden change of key? [Clarity, Spec Clarifications, Edge Cases]
+- [ ] CHK008 Is the wording for a missing Credential Manager key clear both with and without a loaded key file? [Clarity, Spec FR-003, Edge Cases]
+
+## Requirement Consistency
+
+- [ ] CHK009 Do the refusal rules agree with those of MG-4281? [Consistency, Spec FR-002, FR-003, Assumptions]
+- [ ] CHK010 Does FR-007 agree with FR-006, which changes the choice from the same page? [Consistency, Spec FR-006, FR-007]
+- [ ] CHK011 Do the rules for the pages agree with what the panels show as the active key? [Consistency, Spec FR-008]
+
+## Acceptance Criteria Quality
+
+- [ ] CHK012 Can every success criterion be decided by a count? [Measurability, Spec SC-001 to SC-005]
+- [ ] CHK013 Does every requirement have an acceptance scenario or an edge case? [Coverage, Spec FR-001 to FR-010]
+
+## Edge Case Coverage
+
+- [ ] CHK014 Is it defined what happens to an open batch when its account is gone, and how the person gets its results later? [Edge Case, Spec FR-004, Clarifications]
+- [ ] CHK015 Is it defined what happens when the key file disappears while the studio is open? [Edge Case, Spec Edge Cases]
+
+## Privacy
+
+- [ ] CHK016 Is it stated what of the account and the file may be shown and what never? [Completeness, Spec FR-009, Assumptions]
+- [ ] CHK017 Do the test rules exclude real keys and real providers? [Clarity, Spec FR-010]
+
+## Notes
+
+- `/speckit-implement` reads these boxes and does not change them. Ready for a reader.

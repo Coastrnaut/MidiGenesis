@@ -21,7 +21,8 @@ Result<std::vector<orch::DecisionRecord>> albumRunRecords(ws::WorkspaceService& 
 
 // {"curve": [{"round", "met", "total", "satisfied"}] one per album_check record; "decisions": [{"seq", "kind", "pass",
 //  "reason", "code"}] one per record; "faults": {"counts": {code: n}, "total": n} over the album_locate records;
-//  "outcome": the album_stop record's reason, "" while the run has none}.
+//  "outcome": the album_stop record's reason, "" while the run has none}. MG-4262: "missing_tracks" and "track_warnings" as
+// the album_stop record has them (AlbumRun::toJson); absent when it has none.
 Json albumLoopView(const std::vector<orch::DecisionRecord>& records);
 
 // Builds the album loop services on `store` (one connection, used by one thread) and runs the loop. Errors: those of

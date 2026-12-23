@@ -130,7 +130,8 @@ private:
 std::string providerFailureReason(const ai::ProviderFailure& f) {
     if (f.kind == ai::FailureKind::Cancelled && !ai::failedBeforeSending(f))
         return "cancelled in flight: outcome unknown (may be charged); not resent";
-    return "provider failed: " + ai::failureKindName(f.kind) + (f.code.empty() ? "" : " (" + f.code + ")");
+    return "provider failed: " + ai::failureKindName(f.kind) + (f.code.empty() ? "" : " (" + f.code + ")") +
+           (f.code == "net.uncertain_delivery" ? "; outcome unknown (may be charged); not resent" : "");  // MG-4227
 }
 
 }  // namespace

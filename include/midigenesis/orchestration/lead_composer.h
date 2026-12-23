@@ -44,6 +44,7 @@ struct CompositionBrief {
     std::optional<EnergyShape> energy;
     std::vector<TrackRole> exclude;
     std::string title;
+    int reading = 1;  // MG-3948: the ai::RequestReading of `text` (1 = the earlier reading, the default for stored work)
 };
 
 struct PlannedSection {

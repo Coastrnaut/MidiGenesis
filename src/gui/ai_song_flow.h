@@ -72,6 +72,8 @@ public:
         if (writeLayers_) writeLayers_(layers);
     }
     QString layerLimits() const { return layerLimits_ && layers() != 0 ? layerLimits_(layers()) : QString(); }
+    // MG-4149: the window's own settings file; the person's name list lies beside it ("" = the usual settings folder).
+    void setSettingsFile(const QString& path) { settingsFile_ = path; }
     void setSessionsSource(SessionsSource f) { sessions_ = std::move(f); }
     // The reviewed plan (the plan editor's form); unset = the stored proposal unchanged.
     void setReviewSource(DraftSource f) { review_ = std::move(f); }
@@ -89,7 +91,7 @@ public:
     // MG-624: the newest plan attempt when it is refused (its kept text and reasons), read from the song.
     std::optional<orch::PlanAttemptView> refusedAttempt() const;
     bool hasRefusedPlan() const { return refused_; }
-    // Local check of an edited plan (nothing stored, nothing sent).
+    // Local check of an edited plan (nothing stored, nothing sent), with the person's name list as it is now (MG-4149).
     std::vector<orch::PlanReason> checkRepair(const QString& text) const;
     // The person's repair of the refused attempt: saved, then shown; a valid plan moves the flow to Review.
     Result<orch::LlmPlanOutcome> saveRepair(const QString& text);
@@ -153,6 +155,7 @@ private:
     ComposerSessionService* composer_;
     ProviderSource provider_;
     BriefSource brief_;
+    QString settingsFile_;  // MG-4149
     std::function<void(int)> writeLayers_;
     std::function<QString(int)> layerLimits_;
     SessionsSource sessions_;
@@ -173,10 +176,13 @@ private:
     std::vector<std::string> acceptPlanValue_;  // MG-1280: fields whose plan value the person chose
     std::vector<composer::PlanSectionState> planSections_;  // MG-3775
     QString planSectionsNote_;                              // MG-3775
+    QString planTextNote_;                                  // MG-3986: why the approved plan can't be shown; kept until it is shown again
     bool generating_ = false;
     bool refused_ = false;  // MG-624: the newest attempt is refused
     QFutureWatcher<ai::StructuredResponse>* watcher_;
 };
+
+class NetworkModeButton;
 
 // The step panel of the AI composer's "Compose with AI" tab: the five steps as text (current, done, to do - not colour
 // alone), the status line (also the fallback announcement), the next action and "Continue offline" when announced.
@@ -222,6 +228,7 @@ private:
     QString choicesKey_;
     QLabel* steps_;
     QLabel* status_;
+    NetworkModeButton* openNetworkMode_;  // MG-4279: under a "Local only" refusal
     QPushButton* primary_;
     QPushButton* offline_;
     QPushButton* refused_;

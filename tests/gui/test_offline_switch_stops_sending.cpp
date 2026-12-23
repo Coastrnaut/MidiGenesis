@@ -232,6 +232,9 @@ void TestOfflineSwitchStopsSending::runningRequestCancelled() {
     QVERIFY2(s.flow->proposal(), "the plan that arrived before the cancel was dropped");
     QCOMPARE(QString::fromStdString(s.flow->proposal()->attempt), QString::fromStdString(shown->attempt));
     QCOMPARE(QString::fromStdString(s.flow->proposal()->mgl), QString::fromStdString(shown->mgl));
+    // MG-4227 FR-008: the person reads that Offline stopped it and that it may be charged.
+    const QString said = s.flow->statusText();
+    QVERIFY2(said.contains("net.offline") && said.contains("may be charged"), qPrintable(said));
     qInfo("running request cancelled on Offline; status: %s", qPrintable(s.flow->statusText()));
 }
 

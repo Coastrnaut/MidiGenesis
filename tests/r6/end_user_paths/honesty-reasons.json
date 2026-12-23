@@ -17,6 +17,13 @@
       "reason": "MG-4064 octave clefs, header places and the size check through midigenesis mgl import. A wrong exit code, a refusal without its line or place, a plan written by a refusal, a plain clef that changes the plan, a 1 MiB file refused by its size, or a planted fault the verdict accepts ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every case passed."
     },
     {
+      "id": "analyze-expression-mg4125",
+      "programs": [
+        "analyze_expression.cmake"
+      ],
+      "reason": "MG-4125 the pressure and MPE counts of the guide's example through midigenesis mgl compile and analyze, and a plain song without the expression key. A wrong exit code, a missing or wrong count, an expression key for the plain song, or a planted fault the check accepts ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end."
+    },
+    {
       "id": "analyze-drums-mg2373",
       "programs": [
         "analyze_drums.cmake"
@@ -29,6 +36,34 @@
         "chart_early_note_bytes.cmake"
       ],
       "reason": "MG-4037 byte identity of every chart fixture's export against the table of main 9a930de72b. Fewer than 200 rows or any export whose exit code, MIDI SHA-256 or standard-error SHA-256 differs ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every row matched, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "adherence-reading-mg4254",
+      "programs": [
+        "adherence_reading.cmake"
+      ],
+      "reason": "MG-4254 cli.adherence_reading and cli.adherence_reading_planted through midigenesis generate and adherence --prompt and --brief on made-up texts. A failed command, a wrong reading, an arpeggio, horn, lead or mood asked for by a typed text, a stored brief that no longer asks what it asked before or has no note, a wrong mark accepted or reported, or a reading named for a brief without a prompt ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); in the planted run every expectation must miss or the script fails the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "request-reading-mg3948",
+      "programs": [
+        "request_reading.cmake"
+      ],
+      "reason": "MG-3948 and MG-4134 cli.request_reading_{whole_words,brief_mark,spoken_tempo} and their _planted twins: midigenesis generate --prompt --read-back --json reads typed requests by whole words and spoken tempos, and midigenesis_ws compose --brief reads a stored brief by its mark and names the difference in a note; PLANT=ON checks the same output against the earlier reading. The script exits 0 whatever it finds (only a missing argument, a failed setup command or an unknown case end it with message(FATAL_ERROR)); each expectation that misses prints a FAIL line and is counted, and the last line is 'request_reading: OK' only when none missed, otherwise 'request_reading: N failure(s)'. So the pattern is the verdict: the normal test needs the OK line, and the planted test needs the failure count, so a planted run that misses no expectation prints OK and fails."
+    },
+    {
+      "id": "brief-genre-mg4135",
+      "programs": [
+        "brief_genre.cmake"
+      ],
+      "reason": "MG-4135 cli.brief_genre and cli.brief_genre_planted: the style list of midigenesis presets, midigenesis_ws compose --brief with a listed and an unknown style (refused with the whole list), and midigenesis generate --preset ID keeping ID as the brief's genre; PLANT=ON checks the output against the old list of ten. The script exits 0 whatever it finds (only a missing argument, a failed setup command or an unknown case end it with message(FATAL_ERROR)); each expectation that misses prints a FAIL line and is counted, and the last line is 'brief_genre: OK' only when none missed, otherwise 'brief_genre: N failures'. So the pattern is the verdict: the normal test needs the OK line, and the planted test needs the failure count, so a planted run that misses no expectation prints OK and fails."
+    },
+    {
+      "id": "plan-length-mg4136",
+      "programs": [
+        "plan_length.cmake"
+      ],
+      "reason": "MG-4136 cli.plan_length and cli.plan_length_planted: midigenesis_ws studio song create --brief --until plan --json on made-up briefs naming 90 seconds, 3 minutes or 32 bars, a brief without a length, bar counts that are no length and the stored fixture main-08; PLANT=ON checks the output against the fixed 20 bars and the missing word about the default length. The script exits 0 whatever it finds (only a missing argument, a failed setup command or an unknown case end it with message(FATAL_ERROR)); each expectation that misses prints a FAIL line and is counted, and the last line is 'plan_length: OK' only when none missed, otherwise 'plan_length: N failures'. So the pattern is the verdict: the normal test needs the OK line, and the planted test needs the failure count, so a planted run that misses no expectation prints OK and fails."
     },
     {
       "id": "network-census-mg3303",
@@ -530,7 +565,8 @@
         "export_ports.cmake",
         "routing_dictionary.cmake",
         "style_band_pinned.cmake",
-        "x8_contour_wave_census.cmake"
+        "x8_contour_wave_census.cmake",
+        "form_review_cli.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
@@ -667,6 +703,13 @@
         "equiv_m4.py"
       ],
       "reason": "The MG-940/941 Track C harness counts every check (oracle analysis against the new step list on simulated replies, refusals, test overrides, the bounded real-binary runs through `mg_evidence equiv compare`) and prints `r7_equiv_<entry>: OK` only as its last line when no check failed; a failed check prints a FAIL line and the harness exits 1 without that line, an exception ends it with a traceback before that line, and FAIL_REGULAR_EXPRESSION also fails the test on any FAIL line. The failing-verdict variant is WILL_FAIL and exits 1 only when the one planted difference is detected."
+    },
+    {
+      "id": "key-flip-auto-run-mg4237",
+      "programs": [
+        "key_flip_auto_run.cmake"
+      ],
+      "reason": "MG-4237 the key re-check rule through studio auto run, revise, album and log. Every wrong exit code, missing warning, changed answer, missing hint or planted log or answer the checks accept is counted, and any count above 0 ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end."
     },
     {
       "id": "evidence-r7-equiv-wave8",

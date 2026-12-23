@@ -1629,6 +1629,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** Help > Guided tour...; offered once on the first start screen
 - **Moved by:** MG-603
 
+<a id="ref-dialog-lyricfitdialog"></a>
+### Fit words to melody
+
+- **Id:** `dialog:LyricFitDialog` (window or dialog)
+- **What it does:** Fit marked words to a part's notes and keep them with the song.
+- **When you need it:** Rarely; task: song; for composer, producer
+- **On the Studio tab:** The studio header, on every page; region: song menu
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+E, W
+- **Help line:** Part, words, Fit (the report, nothing changes), Save (one undo step), Close. A part without notes has no melody to fit.
+- **Today:** Edit > Fit words to melody
+- **Moved by:** MG-596
+
 <a id="ref-dialog-qfiledialog-export-into"></a>
 ### Export into
 

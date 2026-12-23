@@ -195,6 +195,44 @@ private slots:
         QVERIFY2(removed.code == 0, removed.out.c_str());
     }
 
+    // MG-3928 FR-005, the command-line user's way: a region lock added with `studio lock add --kind region` holds against
+    // `studio edit apply`: exit 7, ws.service.locked, the refusal of the roll's edit step (pianoroll.region_locked) names
+    // the lock and its reason, and nothing is written.
+    void regionLockRefusedByStudioEdit() {
+        const std::string a = path("region");
+        QVERIFY(imported(a));
+        const Snapshot head = headOf(a);
+        const mg::Composition& s = head.envelope.score;
+        QVERIFY(!s.tracks.empty() && !s.tracks[0].notes.empty());
+        const mg::Note* first = &s.tracks[0].notes[0];
+        for (const auto& n : s.tracks[0].notes)
+            if (n.start < first->start) first = &n;
+        // The lock covers the bar of track 0's earliest note (the song need not start with a note in bar 1).
+        const int bar = s.timeMap.tickToBar(first->start).bar;
+        const std::string from = std::to_string(bar), to = std::to_string(bar + 1);
+        auto lk = ws({"studio", "lock", "add", "--kind", "region", "--start-bar", from, "--end-bar", to, "--reason", "approved opening",
+                      "--base-revision", head.revision.id.str(), "--project", a, "--json"},
+                     "studio lock add --kind region --start-bar <bar of the note> --end-bar <next bar> --reason 'approved opening' --base-revision <head>");
+        QVERIFY2(lk.code == 0, lk.out.c_str());
+        const std::string opsFile = path("region-ops.json");
+        {
+            std::ofstream f(opsFile, std::ios::binary);
+            f << "[{\"op\":\"transpose\",\"notes\":[" << first->id << "],\"semitones\":" << (first->pitch < 120 ? 1 : -1) << "}]";
+        }
+        const std::string locked = headOf(a).revision.id.str();
+        const QByteArray bytes = dbHash(a);
+        auto r = ws({"studio", "edit", "apply", "--ops", opsFile, "--base-revision", locked, "--project", a, "--json"},
+                    "studio edit apply --ops region-ops.json (a note of bar 1 under the region lock)");
+        QCOMPARE(r.code, 7);
+        QCOMPARE(r.json()["error"]["code"].asString(), std::string("ws.service.locked"));
+        const std::string msg = r.json()["error"]["message"].asString();
+        qInfo().noquote() << "studio edit apply under a region lock:" << QString::fromStdString(msg);
+        QVERIFY2(msg.find("pianoroll.region_locked") != std::string::npos, msg.c_str());
+        QVERIFY2(msg.find("region:rl1") != std::string::npos && msg.find("reason: approved opening") != std::string::npos, msg.c_str());
+        QCOMPARE(dbHash(a), bytes);
+        QCOMPARE(headOf(a).revision.id.str(), locked);
+    }
+
     void cleanupTestCase() {
         const char* p = std::getenv("MG_R6_STUDIO_EDIT_TRANSCRIPT");
         if (p && *p) {

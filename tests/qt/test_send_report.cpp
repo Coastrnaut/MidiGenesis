@@ -47,6 +47,7 @@ ProviderChainOptions options(Kind kind, const QString& baseUrl) {
     } else {
         ClaudeCodeCliConfig c;
         c.model = "claude-test-model";
+        c.support.helpNotAsked = true;  // MG-4116: no help is asked in this test
         c.fake = true;
         c.consent = [] { return true; };
         o.claudeCli = c;

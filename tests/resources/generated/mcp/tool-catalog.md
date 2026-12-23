@@ -10,8 +10,8 @@ Counts are reported per kind and never summed.
 
 | Kind | Count | Discovered with |
 |---|---|---|
-| Tool contracts | 102 | `tools/list` |
-| Distinct operations (tool contracts minus variants) | 97 | `tools/list` |
+| Tool contracts | 103 | `tools/list` |
+| Distinct operations (tool contracts minus variants) | 98 | `tools/list` |
 | Generator strategies (each with its own id, version and parameters; run by `generator.run`) | 299 | `engines.search`, `generator.describe` |
 | Mutation operators | 66 | `evolve.operators` |
 | Crossover kinds | 5 | `evolve.operators` |
@@ -125,6 +125,7 @@ Counts are reported per kind and never summed.
 | `rhythm.fill` | Generate a drum fill | read_only | catalog.read | - | bars, bpm, meter, start_bar, window_beats |
 | `rhythm.groove` | Apply a groove to a line | read_only | catalog.read | notes, seed | amount, bars, bpm, chords, feel, high, key, low, meter, start_bar, template |
 | `rhythm.polyrhythm` | Generate a polyrhythm | read_only | catalog.read | ratios | bars, bpm, cycle_bars, gate, meter, pitches, start_bar |
+| `score.form` | Form review of a score | read_only | score.read, workspace.session | project_id, session_id | candidate_id |
 | `score.harmony` | List the chord timeline | read_only | score.read, workspace.session | project_id, session_id | candidate_id, from_bar, limit, offset, to_bar |
 | `score.motifs` | List motifs and themes | read_only | score.read, workspace.session | project_id, session_id | candidate_id, limit, offset |
 | `score.notes` | List the notes of a track | read_only | score.read, workspace.session | project_id, session_id, track | candidate_id, from_bar, limit, offset, to_bar |

@@ -1,7 +1,7 @@
 # Contract: the candidate store's whole-song rule (MG-4132, shared with MG-4133)
 
 - `std::vector<std::string> songChanges(const Composition& from, const Composition& to)`: the kinds that differ, in the
-  fixed order of data-model.md; empty when the songs are equal except for the id counter. The chart text keys
+  fixed order of data-model.md (its first ten words; `CandidateFlow::undo` adds "plan" and "intent constraints"); empty when the songs are equal except for the id counter. The chart text keys
   ("mgchart.") give "other" only when no other kind differs (data-model.md).
 - `std::string songChangeText(const std::vector<std::string>& kinds)`: the kinds joined by ", ".
 - `std::string songContentHash(const Composition& c)`: SHA-256 hex of the canonical JSON with the id counter left out.

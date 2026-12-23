@@ -14,11 +14,13 @@
 // resolved address checked before any connection, redirects refused, one request, no retry, no other provider. Nothing
 // else in this host uses the network. No GUI.
 #include "studio_host.h"
+#include "write_guard.h"
 
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <memory>
 #include <optional>
 #include <random>
 #include <cstdlib>
@@ -36,6 +38,8 @@
 #include <CoreFoundation/CoreFoundation.h>
 #include <Security/Security.h>
 #endif
+
+#include <QSettings>
 
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/platform.h"
@@ -169,10 +173,10 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
     auto hold = std::make_shared<WriteHold>();
     hold->opened = std::move(opened).take();
     hold->guard = std::make_unique<HealthGuardedStore>(*hold->opened.store, [dir] { return freeBytesAt(dir); }, kDefaultMinFreeBytes);
-    auto problems = hold->opened.store->integrityProblems();
-    const IntegrityState integrity =
-        !problems.ok() ? IntegrityState::Unknown : problems->empty() ? IntegrityState::Ok : IntegrityState::Problems;
-    if (auto refusal = hold->guard->recheck(integrity); !refusal.ok()) return refusal.error();
+    // MG-4113: the write check reads the current versions only (its cost does not grow with the history); the whole
+    // history is checked by `midigenesis_ws health`, backups and the studio's opening (MG-4049). MG-4050: the commit
+    // record of each current version is part of it, and a refusal has the words of every other writing command.
+    if (auto refusal = recheckForStudioWrite(*hold->guard, *hold->opened.store); !refusal.ok()) return refusal.error();
     // Non-owning store pointer: the hold owns guard, store and lock.
     access.store = std::shared_ptr<WorkspaceStore>(hold, hold->guard.get());
     access.hold = hold;
@@ -605,7 +609,11 @@ Result<studio::ListenRenderer> openListenFluidSynth(const studio::ListenRenderer
     lib->module = h;
     exporter::bindFluidApi(lib->api, [h](const char* name) { return dlsym(h, name); });
 #endif
-    if (!lib->api.missing().empty()) return refuse("the library does not export the FluidSynth entry points");
+    if (const auto missing = lib->api.missing(); !missing.empty()) {  // named as the Studio's loader names them (MG-4125)
+        std::string list;
+        for (const auto& m : missing) list += (list.empty() ? "" : ", ") + m;
+        return refuse("the library does not export the FluidSynth entry points: " + list);
+    }
     const char* v = lib->api.versionStr();
     if (exporter::fluidMajorVersion(v ? v : "") < exporter::kMinFluidMajor) return refuse("FluidSynth 2.0 or newer is required");
     const std::shared_ptr<const exporter::FluidApi> api(lib, &lib->api);
@@ -633,6 +641,14 @@ Result<studio::ListenRenderer> openListenFluidSynth(const studio::ListenRenderer
     return out;
 }
 
+// MG-4227: the settings of the studio window (its organization and program name, src/gui/main.cpp), only read here for the
+// stored network mode. MIDIGENESIS_STUDIO_SETTINGS names another settings file (a test, or a studio started with its own).
+std::unique_ptr<QSettings> openStudioSettings() {
+    const QString file = qEnvironmentVariable("MIDIGENESIS_STUDIO_SETTINGS");
+    if (!file.isEmpty()) return std::make_unique<QSettings>(file, QSettings::IniFormat);
+    return std::make_unique<QSettings>(QStringLiteral("MidiGenesis"), QStringLiteral("MidiGenesis Studio"));
+}
+
 // MG-1196 T011: one request to the loopback OpenAI-compatible server (LM Studio) for `studio critique s5a`, built as the
 // full-song runner builds its local provider (src/qt providersettings localConfigFrom, local-only network mode, base URL
 // <origin>/v1). The command has already checked the recorded consent and that the endpoint names a loopback host; the
@@ -656,6 +672,9 @@ studio::LocalModelOutcome callLocalModel(const studio::LocalModelCall& c) {
     qt::NetworkSettings net;
     net.mode = qt::NetworkMode::LocalOnly;  // loopback only: no local-network profiles, no allowlisted remote host
     qt::ProviderChainOptions o;
+    // MG-4227: Offline stored in the studio, or settings that cannot be read, refuse the request, also while it runs. Any
+    // other stored mode, or none, leaves this loopback-only request as it is (MG-589).
+    o.liveNetwork = qt::offlineStopsSource(openStudioSettings, net);
     o.entry = qt::ProviderEntryPoint::StudioCliCritic;
     o.retryOwner = qt::RetryOwner::DurablePolicy;  // exactly one call per send, no automatic retry of any kind
     // The consent was checked by the command against the studio window's recorded grant before this call.
@@ -685,6 +704,9 @@ studio::LocalModelOutcome callLocalModel(const studio::LocalModelCall& c) {
         const std::string why = code + ": " + r.failure.message;
         if (code == "net.local_only" || code == "net.resolved_private" || code == "net.redirect")
             return fail("studio.provider.not_loopback", "the local server was refused (" + why + ")");
+        if (code == "net.offline")  // MG-4227: nothing was sent (a request that had left is net.uncertain_delivery)
+            return fail("studio.provider.offline", "networking is Offline in the studio, or the studio's settings cannot be read; choose "
+                                                  "Local only or Approved remote in its Models panel first (" + why + ")");
         if (r.failure.kind == ai::FailureKind::Timeout) return fail("studio.provider.timeout", "the local server did not answer in time (" + why + ")");
         return fail("studio.provider.failed", "the local server request failed (" + why + ")");
     }

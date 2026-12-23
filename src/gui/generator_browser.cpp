@@ -7,6 +7,7 @@
 #include <QDoubleSpinBox>
 #include <QElapsedTimer>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -33,6 +34,7 @@
 #include "editors.h"
 #include "midigenesis/qt/transport.h"
 #include "midigenesis/analysis/calibration.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/generators/preview_apply.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
@@ -663,14 +665,18 @@ bool GeneratorBrowserPanel::applyNow(QString* error) {
 
 bool GeneratorBrowserPanel::exportPreview(const QString& path, QString* error) {
     if (!preview_) { if (error) *error = tr("Preview first, then export."); setStatus(tr("Preview first, then export.")); return false; }
-    const auto bytes = midi::writeSmf(midi::compositionToSmf(gen::previewComposition(*preview_, doc_->comp())));
+    midi::SmfExportReport midiReport;
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(gen::previewComposition(*preview_, doc_->comp()), midi::SmfExportVersion::V3, &midiReport));
     QSaveFile f(path);
     if (!f.open(QIODevice::WriteOnly) || f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<qint64>(bytes.size())) != static_cast<qint64>(bytes.size()) || !f.commit()) {
         if (error) *error = f.errorString();
         setStatus(tr("Export failed: %1").arg(f.errorString()));
         return false;
     }
-    setStatus(tr("Exported the preview to %1.").arg(path));
+    // MG-4193: what the file could not keep, in the lines the command line prints for the same preview.
+    QString message = tr("Exported the preview to %1.").arg(path);
+    for (const auto& line : exporter::midiExportReportText(QFileInfo(path).fileName().toStdString(), midiReport)) message += QLatin1Char('\n') + qs(line);
+    setStatus(message);
     return true;
 }
 

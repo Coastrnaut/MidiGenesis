@@ -318,7 +318,9 @@ R cmdRoleRun(Invocation& inv) {
         if (loop.failure.code.rfind("tool.", 0) == 0)
             return R::fail("studio.role.tool_refused", "the tool loop refused the model's request (" + loop.failure.code + ": " + loop.failure.message +
                                                            "); nothing was committed and nothing is resent");
-        return R::fail(providerCode(loop.failure), "the provider call failed (" + loop.failure.code +
+        // MG-4170 FR-008: a replay's own message names the record and the cause of a divergence.
+        const std::string cause = loop.failure.code.rfind("replay.", 0) == 0 ? ": " + loop.failure.message : std::string();
+        return R::fail(providerCode(loop.failure), "the provider call failed (" + loop.failure.code + cause +
                                                        "); it is not retried, resent or sent to another provider; nothing was committed");
     }
     return out;

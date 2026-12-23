@@ -341,30 +341,29 @@ bool credentialKey(std::string_view k) {
                                         "clientsecret", "authorization"};
     return std::any_of(std::begin(names), std::end(names), [&](const char* n) { return l == n; });
 }
-// MG-660: tool-call inputs keep keys, numbers, booleans and structure; strings are redacted and any value under a
-// credential key becomes "[secret]".
-Json redactJsonValues(const Json& v, const PrivacyPolicy& p, RedactionReport* r) {
+}  // namespace
+
+Json redactJson(const Json& v, const PrivacyPolicy& p, RedactionReport* r) {
     if (v.isString()) return Json(redactText(v.asString(), p, r));
     if (v.isArray()) {
         Json out = Json::array();
-        for (const auto& x : v.asArray()) out.push(redactJsonValues(x, p, r));
+        for (const auto& x : v.asArray()) out.push(redactJson(x, p, r));
         return out;
     }
     if (v.isObject()) {
         Json out = Json::object();
         for (const auto& [k, x] : v.asObject()) {
             if (credentialKey(k) && !x.isNull() && !(x.isString() && x.asString() == "[secret]")) {
-                ++r->secrets;
+                if (r) ++r->secrets;
                 out[k] = Json("[secret]");
             } else {
-                out[k] = redactJsonValues(x, p, r);
+                out[k] = redactJson(x, p, r);
             }
         }
         return out;
     }
     return v;
 }
-}  // namespace
 
 StructuredRequest sanitizeRequest(StructuredRequest req, const PrivacyPolicy& p, RedactionReport* report) {
     RedactionReport r;
@@ -394,7 +393,7 @@ StructuredRequest sanitizeRequest(StructuredRequest req, const PrivacyPolicy& p,
     for (auto& t : req.turns) {
         t.text = redacted(t.text, "a message");
         // MG-660: earlier tool-call inputs are what the model wrote from tool answers; same redaction, structure kept.
-        for (auto& c : t.toolCalls) c.input = redactJsonValues(c.input, p, &r);
+        for (auto& c : t.toolCalls) c.input = redactJson(c.input, p, &r);
         // MG-611/MG-179: tool results are what a tool read from the song; they get the same redaction and limit.
         for (auto& x : t.toolResults) x.content = redacted(x.content, "a tool answer");
     }

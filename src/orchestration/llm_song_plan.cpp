@@ -652,6 +652,12 @@ std::vector<PlanValueDecision> planValueDecisionsFromJson(const Json& a) {
     return out;
 }
 
+PlanCheckOptions repairCheckOptions(std::vector<std::string> artistDenyList) {
+    PlanCheckOptions options;
+    options.artistDenyList = std::move(artistDenyList);
+    return options;
+}
+
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base) { return checkLlmPlanReply(reply, base, PlanCheckOptions{}); }
 
 LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, const PlanCheckOptions& options) {
@@ -1026,12 +1032,10 @@ Result<LlmPlanOutcome> SongSessionPlanner::run(ai::ModelProvider& provider, cons
     return fail("orch.llmplan.state", "the plan attempt did not finish within its repair budget");
 }
 
-Result<LlmPlanOutcome> SongSessionPlanner::planOffline(const PlanDraft& base, std::string briefHash, const FallbackAnnouncement& announcement) {
-    if (!announcement.shown || trimmed(announcement.reason).empty())
-        return fail("orch.llmplan.fallback_not_shown", "the offline plan is made only after the fallback was announced to the person");
-    if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was stored");
+Result<LlmPlanCheck> builtInPlan(const PlanDraft& base) {
     CompositionBrief full;
     full.text = base.brief.prompt;
+    full.reading = base.defaults.reading;  // MG-3948: the brief's own reading
     full.tempo = static_cast<double>(base.brief.tempoBpm);
     full.meter = std::make_pair(base.brief.meterNumerator, base.brief.meterDenominator);
     if (base.brief.targetSeconds > 0) {
@@ -1055,6 +1059,16 @@ Result<LlmPlanOutcome> SongSessionPlanner::planOffline(const PlanDraft& base, st
     auto check = checkLlmPlanReply(*text.text, base);
     if (!check.ok)
         return fail("orch.llmplan.offline", "the built-in plan did not validate: " + (check.reasons.empty() ? std::string("unknown") : check.reasons.front().code));
+    return check;
+}
+
+Result<LlmPlanOutcome> SongSessionPlanner::planOffline(const PlanDraft& base, std::string briefHash, const FallbackAnnouncement& announcement) {
+    if (!announcement.shown || trimmed(announcement.reason).empty())
+        return fail("orch.llmplan.fallback_not_shown", "the offline plan is made only after the fallback was announced to the person");
+    if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was stored");
+    auto made = builtInPlan(base);
+    if (!made.ok()) return made.error();
+    LlmPlanCheck check = std::move(made).take();
     LlmPlanOutcome out;
     out.status = LlmPlanStatus::OfflineFallback;
     out.draft = std::move(check.draft);
@@ -1104,9 +1118,7 @@ Result<StagedPlanFix> SongSessionPlanner::stageRefusedFix(std::string_view attem
     out.text = std::move(fixed).take();
     out.refusedHash = ws::contentHash(ws::BlobKind::Draft, view.refusedMgl);
     out.stagedHash = ws::contentHash(ws::BlobKind::Draft, out.text);
-    PlanCheckOptions options;
-    options.artistDenyList = artistDenyList_;  // the same checks as the person's repair
-    out.passes = checkLlmPlanReply(out.text, base, options).ok;
+    out.passes = checkLlmPlanReply(out.text, base, repairCheckOptions(artistDenyList_)).ok;  // the same checks as the person's repair
 
     auto eid = ids_->next<ws::IdKind::Event>();
     if (!eid.ok()) return eid.error();
@@ -1143,9 +1155,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::repairRefused(std::string_view attemp
 
     // Checked locally with the same checks as a model reply; nothing is sent.
     const std::string edit(text);
-    PlanCheckOptions editOptions;
-    editOptions.artistDenyList = artistDenyList_;  // MG-1977: the person's repair of a refused plan is scanned too
-    auto check = checkLlmPlanReply(edit, base, editOptions);
+    auto check = checkLlmPlanReply(edit, base, repairCheckOptions(artistDenyList_));  // MG-1977: scanned for names, too
     LlmPlanOutcome out;
     out.attempt = view.attempt;
     out.provenance = view.provenance;

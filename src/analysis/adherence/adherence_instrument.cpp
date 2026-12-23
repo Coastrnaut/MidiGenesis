@@ -309,6 +309,7 @@ Result<AdherenceTargets> adherenceTargetsFromText(std::string_view text) {
 AdherenceTargets adherenceTargetsFromBrief(const AdherenceBrief& b) {
     AdherenceTargets t;
     t.source = b.source == "mgl" ? "mgl" : "brief";
+    if (!b.promptText.empty()) t.reading = static_cast<int>(b.reading);  // MG-4254: named as brief_reading
     if (b.prompt) {
         t.tempo = b.prompt->tempo;
         t.metre = b.prompt->meter;
@@ -379,6 +380,7 @@ Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const Instru
         collect("plan_vs_brief", pvb);
         out["plan_vs_brief"] = std::move(pvb);
         out["brief_source"] = Json(brief->source);
+        if (brief->reading) out["brief_reading"] = Json(static_cast<std::int64_t>(*brief->reading));  // MG-4254
     }
 
     // ---- score vs plan ----

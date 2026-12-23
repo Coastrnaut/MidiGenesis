@@ -2,6 +2,7 @@
 // semantic validation and bounded repair. No Qt, no network.
 #include "midigenesis/ai/structured.h"
 
+#include "midigenesis/ai/budget.h"  // MG-4051: failedBeforeSending
 #include "midigenesis/ai/privacy.h"
 
 #include <algorithm>
@@ -485,6 +486,9 @@ Result<SongPlan> planWithStructuredFallback(ModelProvider* provider, const std::
         auto p = requestPlanStructured(*provider, prompt, opts, &sr);
         rep.retries.attempts = sr.attempts;
         rep.retries.failures = sr.failures;
+        // MG-4051: only a provider failure ends the attempts, so only the last one can have been refused before it left
+        // the computer (a local budget, policy, consent or credential refusal); it is not counted as sent.
+        rep.retries.sent = sr.attempts - (sr.attempts > 0 && sr.failure.kind != FailureKind::None && failedBeforeSending(sr.failure) ? 1 : 0);
         if (p) {
             rep.usedProvider = true;
             rep.note = "structured plan from " + p.value().provenance + " after " + std::to_string(sr.attempts) + " attempt(s)";
@@ -495,15 +499,15 @@ Result<SongPlan> planWithStructuredFallback(ModelProvider* provider, const std::
             return p;
         }
         // MG-4051: the note names the failure, how many requests were sent and that none was sent again.
-        // MG-4314: a text that is too long was not sent, so it is not counted, and the note says what to do.
+        // MG-4314: a text that is too long: the note says what to do.
         const bool tooLong = sr.failure.code == kPrivacyTextTooLong;
         rep.note = "provider plan rejected (" + p.error().code + ", " + failureKindName(sr.failure.kind) +
-                   (tooLong ? ": " + sr.failure.message : std::string()) + ") after " + std::to_string(sr.attempts - (tooLong ? 1 : 0)) + 
+                   (tooLong ? ": " + sr.failure.message : std::string()) + ") after " + std::to_string(rep.retries.sent) +
                    " request(s); algorithmic fallback; nothing was sent again";
     } else {
         rep.note = "no provider configured; algorithmic planner";
     }
-    return planFromConstraints(compilePrompt(prompt), seed);  // offline only: never another remote provider
+    return planFromConstraints(compileNewPrompt(prompt), seed);  // offline only: never another remote provider; MG-3948: a new request
 }
 
 }  // namespace mg::ai

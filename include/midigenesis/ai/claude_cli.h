@@ -68,8 +68,30 @@ struct CliOptionalSupport {
     // MG-3915: the effort levels the CLI's help lists after --effort, e.g. "(low, medium, high, xhigh, max)"; empty when
     // the help names none. Only the factory reads it (it refuses an arm level the CLI does not list).
     std::vector<std::string> effortLevels;
+    // MG-4116: whether a help text was read and checked (from this read or a stored help of the same program file), the
+    // required flags it does not list (table order), and why the help could not be read (empty when it was).
+    bool helpRead = false;
+    std::vector<std::string> missingRequired;
+    std::string helpProblem;
+    // MG-4116 (reader's fault 2): the SHA-256 of the program file the help came from. The report counts for that file only:
+    // qt::runClaudeCli refuses to start any other file with it.
+    std::string programSha256;
+    // The caller says openly that it asked for no help (mg_real_run without --cli-help, unit tests of the command line).
+    // Without this mark and without a help read, buildCliArgs refuses: a forgotten check is never taken for a passed one.
+    bool helpNotAsked = false;
 };
-CliOptionalSupport cliOptionalSupport(const CliFlagReport& report);
+CliOptionalSupport cliOptionalSupport(const CliFlagReport& report);  // helpRead true, missingRequired from the report
+// MG-4116: the required flags that only a call giving Claude Code tools passes.
+inline const std::vector<std::string>& cliToolOnlyFlags() {
+    static const std::vector<std::string> f = {"--mcp-config", "--allowedTools"};
+    return f;
+}
+// MG-4116 (lead ruling 2026-12-23): the cli.flags_missing refusal (kind PolicyRefused) of a call, or nothing when every
+// required flag it passes is confirmed. With a help read: the missing required flags, tool-only ones left out when the
+// call uses no tools. With no help read: every required flag the call passes, as not confirmed. Flags in table order.
+std::optional<ProviderFailure> cliFlagsRefusal(const CliOptionalSupport& support, bool usesTools);
+// MG-4116: the same refusal for a program file that is not the one the help came from (Claude Code updated itself).
+ProviderFailure cliProgramChangedRefusal(bool usesTools);
 // MG-3915: the levels listed for --effort: the first parenthesised, comma-separated list on the --effort line or the
 // line after it ("--effort <level>   Effort level for the current session" / "(low, medium, high, xhigh, max)").
 // Only the five known levels are kept, in help order. Starts nothing, contacts nothing.
@@ -95,7 +117,8 @@ struct CliArgs {
 
 // Builds the command line in the fixed order of specs/1206-mg-1206-cli-invoker/contracts/command-line.md. Refuses
 // (failure kind InvalidRequest or PolicyRefused, nothing started): cli.bare_refused, cli.model_invalid,
-// cli.effort_invalid, cli.prompt_too_long, cli.tool_name_invalid. Never emits --bare, --max-budget-usd,
+// cli.effort_invalid, cli.prompt_too_long, cli.tool_name_invalid, cli.flags_missing (MG-4116: a flag this line passes is not
+// confirmed by the program's help, or no help was read and support.helpNotAsked is not set). Never emits --bare, --max-budget-usd,
 // --fallback-model or the permission-bypass flags.
 struct CliArgsResult {
     std::optional<CliArgs> args;

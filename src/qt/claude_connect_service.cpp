@@ -5,6 +5,7 @@
 #include <QSettings>
 #include <QUrl>
 
+#include "midigenesis/ai/keyfile.h"
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "midigenesis/qt/providersettings.h"
@@ -52,6 +53,9 @@ mg::ai::ModelsPageResponse HttpClaudeModelsPort::fetchPage(const std::string& ke
     hr.url = base + "/v1/models?" + QString::fromStdString(mg::ai::modelsPageQuery(afterId));
     hr.method = "GET";
     hr.network = connectCheckNetwork(cfg_.baseUrl);
+    hr.liveNetwork = cfg_.liveNetwork ? cfg_.liveNetwork
+                     : endpointIsLoopback(cfg_.baseUrl) ? NetworkSettingsSource{}
+                                                       : offlineStopsSource(QString(), hr.network);  // MG-4227
     hr.timeoutMs = cfg_.timeoutMs > 0 ? std::min(cfg_.timeoutMs, kConnectModelsTimeoutMs) : kConnectModelsTimeoutMs;
     hr.maxResponseBytes = kConnectModelsMaxBytes;
     hr.resolver = cfg_.resolver;
@@ -93,6 +97,8 @@ ProviderSettings withModel(ProviderSettings p, const mg::ai::ListedClaudeModel& 
     p.provider = ProviderChoice::Claude;
     p.claudeModel = QString::fromStdString(m.id);
     p.claudeEndpoint.clear();  // the official origin
+    // MG-4281: the key just entered is the person's choice, also where a key file is loaded.
+    if (!p.keyFilePath.isEmpty() || !p.selectedAccount.isEmpty()) p.selectedAccount = QString::fromLatin1(mg::ai::kCredentialManagerAccount);
     return p;
 }
 

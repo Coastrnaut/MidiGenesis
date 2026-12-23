@@ -32,6 +32,13 @@ std::size_t proposalCount(const Session& s) {
     return n;
 }
 
+// MG-4283: names what an AI client can really do; no tool discards a proposal.
+Error storageFull() {
+    return Error{"mcp.workspace.too_many_candidates",
+                 "storage for candidates and proposals is full; remove a candidate with candidate.discard or commit a proposal with "
+                 "workspace.commit_song; a proposal cannot be discarded, it ends with the session"};
+}
+
 // Component-wise "child is inside (or equal to) parent", case-insensitive on Windows.
 bool within(const fs::path& parent, const fs::path& child) {
     auto p = parent.begin(), c = child.begin();
@@ -116,6 +123,12 @@ Result<std::string> WorkspaceSessions::openSession() {
 Status WorkspaceSessions::closeSession(const std::string& sessionId) {
     if (!sessions_.erase(sessionId)) return Status::fail("mcp.workspace.unknown_session", "unknown or closed session");
     return okStatus();
+}
+
+std::vector<std::string> WorkspaceSessions::sessionIds() const {
+    std::vector<std::string> ids;
+    for (const auto& entry : sessions_) ids.push_back(entry.first);
+    return ids;
 }
 
 Session* WorkspaceSessions::session(const std::string& sessionId) {
@@ -205,6 +218,7 @@ Result<const OpenProject*> WorkspaceSessions::openProject(const std::string& ses
     op.project.plan = std::move(*parsed.document);
     op.project.score = std::move(*compiled.composition);
     op.revision = mgl::revisionOf(op.project);
+    op.engineSwaps = mgl::engineSwaps(compiled);
     auto [it, ok] = s->open.emplace(projectId, std::move(op));
     (void)ok;
     return &it->second;
@@ -253,7 +267,7 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
     auto op = s->open.find(projectId);
     if (op == s->open.end()) return Error{"mcp.workspace.not_open", "open the project in this session first"};
-    if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates) return Error{"mcp.workspace.too_many_candidates", "candidate storage is full; discard candidates first"};
+    if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates) return storageFull();
     mgl::Project work = op->second.project;
     if (!fromCandidate.empty()) {
         auto c = s->candidates.find(fromCandidate);
@@ -285,6 +299,7 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     c.replay = c.transactionJson;
     c.notes = receipt.diagnostics;
     c.padBassRepairs = receipt.padBassRepairs;
+    c.engineSwaps = receipt.engineSwaps;
     c.record = sessionCandidateRecord(before, c.project.score, c.baseRevision, "transaction",
                                       fromCandidate.empty() ? std::string() : s->candidates.at(fromCandidate).record.id);
     auto [it, ok] = s->candidates.emplace(c.id, std::move(c));
@@ -359,7 +374,7 @@ Result<const Candidate*> WorkspaceSessions::storeCandidate(const std::string& se
     if (!s) return Error{"mcp.workspace.unknown_session", "unknown or closed session"};
     auto op = s->open.find(projectId);
     if (op == s->open.end()) return Error{"mcp.workspace.not_open", "open the project in this session first"};
-    if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates) return Error{"mcp.workspace.too_many_candidates", "candidate storage is full; discard candidates first"};
+    if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates) return storageFull();
     const mgl::Project* base = &op->second.project;
     std::string baseRevision = op->second.revision;
     if (!fromCandidate.empty()) {
@@ -451,7 +466,9 @@ Result<SongState> WorkspaceSessions::createSong(const std::string& sessionId, co
     const std::string id = song.id;
     auto [it, ok] = s->songs.emplace(id, std::move(song));
     (void)ok;
-    return songStateOf(it->second);
+    auto state = songStateOf(it->second);
+    if (state.ok()) state.value().engineSwaps = mgl::engineSwaps(compiled);
+    return state;
 }
 
 Result<SongState> WorkspaceSessions::openSong(const std::string& sessionId, const std::string& songId) {
@@ -469,7 +486,7 @@ Result<const SongProposal*> WorkspaceSessions::reviseSong(const std::string& ses
     auto it = s->songs.find(songId);
     if (it == s->songs.end()) return Error{"mcp.workspace.unknown_song", "unknown song id in this session"};
     if (s->candidates.size() + proposalCount(*s) >= limits_.maxCandidates)
-        return Error{"mcp.workspace.too_many_candidates", "candidate storage is full; discard candidates first"};
+        return storageFull();
     SessionSong& song = it->second;
     auto head = song.service->snapshot(kSongBranch);
     if (!head.ok()) return head.error();
@@ -506,6 +523,7 @@ Result<const SongProposal*> WorkspaceSessions::reviseSong(const std::string& ses
     p.envelope = std::move(env.value());
     p.transactionJson = mgl::transactionToJson(tx).dump();
     p.diff = receipt.diff;
+    p.engineSwaps = receipt.engineSwaps;
     auto [pit, ok] = song.proposals.emplace(p.id, std::move(p));
     (void)ok;
     return &pit->second;
@@ -530,8 +548,11 @@ Result<SongState> WorkspaceSessions::commitSong(const std::string& sessionId, co
     req.reason = "MCP workspace.commit_song";
     req.provider = mcpProvider();
     if (auto committed = song.service->commit(req, ws::hostActor(ws::Host::Mcp)); !committed.ok()) return committed.error();
+    auto swaps = std::move(p->second.engineSwaps);
     song.proposals.erase(p);
-    return songStateOf(song);
+    auto state = songStateOf(song);
+    if (state.ok()) state.value().engineSwaps = std::move(swaps);
+    return state;
 }
 
 }  // namespace mg::mcp

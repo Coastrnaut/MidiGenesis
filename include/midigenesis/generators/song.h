@@ -161,9 +161,12 @@ std::optional<bool> newSongGuard(const Composition* song, const std::optional<bo
 
 struct ComposeReport {
     std::vector<std::string> notes;          // human-readable decisions
-    std::map<std::string, std::string> engines;  // track name -> strategy id (the requested engine)
+    // Track name -> the engine that played (MG-4274): the requested one, or, when another one wrote a section, every engine that wrote
+    // the track in the order of the sections, joined with ", " (empty: the track is silent). The song's own metadata
+    // engine.<track> keeps the requested engine.
+    std::map<std::string, std::string> engines;
     // MG-636: sections written by a fallback engine (or left silent) because the requested engine failed there.
-    struct Fallback { std::string track, section; EngineFallback detail; };
+    struct Fallback { std::string track, section; EngineFallback detail; int startBar = 0, bars = 0; };  // startBar from 0
     std::vector<Fallback> fallbacks;
     std::map<std::string, int> rangeMoves;  // MG-1068: track name -> notes moved into the declared range (roleSpecs only)
     // MG-1544: one entry per section whose pad or bass line the guard repaired (guardPadBass only).

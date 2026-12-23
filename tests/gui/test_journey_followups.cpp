@@ -10,6 +10,8 @@
 //   promotion adds exactly one main version equal to the draft, recorded as the session's promotion decision.
 // Scripted MOCK candidates (no provider); nothing is sent.
 #include "mg_test_main.h"
+#include <algorithm>
+#include <optional>
 #include <QAction>
 #include <QDockWidget>
 #include <QLineEdit>
@@ -25,6 +27,10 @@
 
 #include "../core_standalone/session_mode_fixture.h"
 #include "approval_inbox_panel.h"
+#include "candidate_decisions_panel.h"
+#include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/result_ingestion.h"
+#include "composer_tabs.h"
 #include "composer_workbench.h"
 #include "document.h"
 #include "mainwindow.h"
@@ -32,6 +38,7 @@
 #include "studio_shell.h"
 #include "midigenesis/orchestration/autonomous_mode.h"
 #include "midigenesis/orchestration/guided_mode.h"
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/request_journal.h"
 #include "session_controls_bar.h"
 
@@ -40,8 +47,9 @@ using namespace mg::gui;
 
 namespace {
 
-MainWindow::Options opts(QTemporaryDir& d, bool workspace) {
+MainWindow::Options opts(QTemporaryDir& d, bool workspace, int saveAfterMs = 500) {
     MainWindow::Options o;
+    o.autosaveDebounceMs = saveAfterMs;
     o.settingsFile = d.filePath("settings.ini");
     o.journalPath = d.filePath("recovery.mgj");
     o.libraryPath = d.filePath("library.sqlite");
@@ -121,6 +129,37 @@ bool storeSong(MainWindow& w) {
     w.document()->setComposition(mgtest::modeSong(), QStringLiteral("song"));
     QString why;
     return w.document()->flushAutosave(&why);
+}
+
+// MG-4132 FR-007: the person's edit that is not stored yet (the last note softer; bar 20, outside every candidate here).
+Note& lastNote(Composition& c) {
+    return *std::max_element(c.tracks[0].notes.begin(), c.tracks[0].notes.end(), [](const Note& a, const Note& b) { return a.start < b.start; });
+}
+int lastVelocity(Composition c) { return lastNote(c).velocity; }
+bool softerLastNote(MainWindow& w) {
+    return w.document()->apply(QStringLiteral("softer"), [](Composition& c) {
+        lastNote(c).velocity = 41;
+        return okStatus();
+    }) && w.document()->hasPendingEdits();
+}
+int storedLastVelocity(ws::WorkspaceService& song) { return lastVelocity(song.snapshot("main").value().envelope.score); }
+
+// MG-4132 FR-007 (reader round 2-d): another writer stores a version of main under the window's pending edit, so the save
+// that runs before the action is refused as stale. Returns the other writer's stored song.
+std::optional<Composition> otherWriterStores(ws::WorkspaceService& song) {
+    auto b = ws::DocumentBridge::attach(song);
+    if (!b.ok()) return std::nullopt;
+    Composition c = b.value().score();
+    c.title += " (other writer)";
+    if (!b.value().edit(c, "other writer").ok()) return std::nullopt;
+    return song.snapshot("main").value().envelope.score;
+}
+// The refused save stops the action: the words say what was not saved, the edit is still in the window, and main is the
+// other writer's version (nothing was applied).
+bool refusedAndKept(MainWindow& w, ws::WorkspaceService& song, const Composition& theirs, const QString& status) {
+    return status.contains("were not saved") && status.contains("still in the window") &&
+           lastVelocity(w.document()->comp()) == 41 && w.document()->hasPendingEdits() &&
+           json(song.snapshot("main").value().envelope.score) == json(theirs);
 }
 
 }  // namespace
@@ -310,6 +349,186 @@ private slots:
         auto ds = orch::sessionDecisions(*rd, sid.value()).take();
         QVERIFY(!ds.empty() && ds.back().subject == orch::DecisionSubject::Promotion);
         QVERIFY(bar->statusText().contains(QStringLiteral("Promoted")));
+    }
+
+    // MG-4132 FR-007 (the person's way): Approve in the Approvals tab with an edit not yet stored. The studio's shared
+    // step stores it first (studio_shell.cpp wires it into the inbox), so it is in the song afterwards; the approval
+    // then either lands on top or is refused with its reason, never over the edit.
+    void approvalStoresPendingEditFirst_data() {
+        QTest::addColumn<bool>("refused");
+        QTest::newRow("stored") << false;
+        QTest::newRow("refused") << true;
+    }
+    void approvalStoresPendingEditFirst() {
+        QFETCH(bool, refused);
+        QTemporaryDir d;
+        MainWindow w(opts(d, true, 2000));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QVERIFY(storeSong(w));
+        auto& song = *w.document()->workspaceService();
+        auto g = guidedWithCandidates(song);
+        QVERIFY2(g.ok(), g.ok() ? "" : g.error().message.c_str());
+        // In the studio2 shell the Approvals view lives in the Review hub (MG-600), built when first shown.
+        auto* hub = w.findChild<ReviewHub*>();
+        QVERIFY(hub && hub->view(QStringLiteral("approvals")));
+        if (auto* host = qobject_cast<WorkspacePanelHost*>(hub->view(QStringLiteral("approvals")))) (void)host->ensurePanel();
+        auto* inbox = w.findChild<ApprovalInboxPanel*>();
+        QVERIFY(inbox);
+        inbox->refresh();
+        QVERIFY(inbox->itemCount() >= 1);
+        QVERIFY(softerLastNote(w));
+        const int was = storedLastVelocity(song);
+        QVERIFY(was != 41);
+        if (refused) {
+            const int items = inbox->itemCount();
+            auto theirs = otherWriterStores(song);
+            QVERIFY(theirs);
+            QVERIFY(inbox->selectRow(0));
+            (void)inbox->approveSelected();
+            QVERIFY2(refusedAndKept(w, song, *theirs, inbox->statusText()), qPrintable(inbox->statusText()));
+            QVERIFY2(inbox->statusText().contains("Nothing was decided"), qPrintable(inbox->statusText()));
+            inbox->refresh();
+            QCOMPARE(inbox->itemCount(), items);  // still waiting
+            return;
+        }
+        QVERIFY(inbox->selectRow(0));
+        (void)inbox->approveSelected();
+        QCOMPARE(storedLastVelocity(song), 41);  // stored before the approval wrote the song
+        QString why;
+        QVERIFY(w.document()->flushAutosave(&why));
+        QCOMPARE(storedLastVelocity(song), 41);
+        QCOMPARE(lastVelocity(w.document()->comp()), 41);
+    }
+
+    // Run controls, Promote draft with an edit not yet stored: the edit is stored first and the three-way merge keeps
+    // it, so the song has both the draft's change and the edit.
+    void promoteStoresPendingEditFirst_data() {
+        QTest::addColumn<bool>("refused");
+        QTest::newRow("stored") << false;
+        QTest::newRow("refused") << true;
+    }
+    void promoteStoresPendingEditFirst() {
+        QFETCH(bool, refused);
+        QTemporaryDir d;
+        MainWindow w(opts(d, true, 2000));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QVERIFY(storeSong(w));
+        auto& song = *w.document()->workspaceService();
+        QVERIFY(song.createBranch("draft-auto", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+        orch::SessionService sessions(song.store());
+        auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Autonomous, "draft-auto");
+        QVERIFY(sid.ok());
+        {
+            ws::RequestJournal journal(song.store());
+            orch::AutonomousMode autonomy(song, sessions, journal);
+            orch::AutonomyLimits limits;
+            limits.maxRequests = 4;
+            QVERIFY(autonomy.start(sid.value(), limits, orch::AcceptancePolicy::StageValid, orch::TaskActor::user(), "test").ok());
+            const mgtest::Mover gated = [&](const ws::TaskId& t, orch::TaskState from, std::uint32_t n, orch::TaskState to, const orch::TaskActor& a) -> Status {
+                auto r = autonomy.transition(t, from, n, to, a, "mock agent");
+                if (!r.ok()) return r.error();
+                return okStatus();
+            };
+            for (const char* k : {"form@song", "harmony@song", "motif@song"})
+                for (auto to : {orch::TaskState::Ready, orch::TaskState::Running, orch::TaskState::Succeeded})
+                    QVERIFY(mgtest::moveTask(sessions, sid.value(), k, to, orch::TaskActor::systemActor(), gated).ok());
+            for (auto to : {orch::TaskState::Ready, orch::TaskState::Running})
+                QVERIFY(mgtest::moveTask(sessions, sid.value(), "bass@s01", to, orch::TaskActor::systemActor(), gated).ok());
+            auto c = mgtest::produceCandidate(song, sessions, sid.value(), "bass@s01", "draft-auto");
+            QVERIFY(c.ok());
+            auto st = autonomy.stage(sid.value(), c.value().recordHash);
+            QVERIFY(st.ok() && st.value().outcome == orch::StagingOutcome::Staged);
+        }
+        const auto draft = song.snapshot("draft-auto").value().envelope.score;
+        QTabWidget* tabs = composerTabs(w);
+        QVERIFY(showTab(tabs, "run_controls"));
+        auto* bar = w.findChild<SessionControlsBar*>("sessionControlsBar");
+        QVERIFY(bar);
+        auto* promote = bar->findChild<QPushButton*>("sessionPromote");
+        QVERIFY(promote && promote->isEnabled());
+        bar->setConfirmer([](const QString&) { return true; });
+        QVERIFY(softerLastNote(w));
+        if (refused) {
+            auto theirs = otherWriterStores(song);
+            QVERIFY(theirs);
+            promote->click();
+            QCoreApplication::processEvents();
+            QVERIFY2(refusedAndKept(w, song, *theirs, bar->statusText()), qPrintable(bar->statusText()));
+            QVERIFY2(bar->statusText().contains("Nothing was promoted"), qPrintable(bar->statusText()));
+            QCOMPARE(json(song.snapshot("draft-auto").value().envelope.score), json(draft));  // the draft waits
+            return;
+        }
+        promote->click();
+        QCoreApplication::processEvents();
+        QString why;
+        QVERIFY(w.document()->flushAutosave(&why));
+        const auto main = song.snapshot("main").value().envelope.score;
+        QCOMPARE(lastVelocity(main), 41);  // the edit
+        bool draftChangeKept = true;  // the draft's change (its bass notes outside bar 20)
+        for (std::size_t i = 0; i + 1 < draft.tracks[0].notes.size() && i + 1 < main.tracks[0].notes.size(); ++i)
+            if (draft.tracks[0].notes[i].pitch != main.tracks[0].notes[i].pitch) draftChangeKept = false;
+        QVERIFY2(draftChangeKept && main.tracks[0].notes.size() == draft.tracks[0].notes.size(), qPrintable(bar->statusText()));
+        QVERIFY(json(main) != json(draft));  // not the draft alone
+        QCOMPARE(lastVelocity(w.document()->comp()), 41);
+    }
+
+    // Candidate decisions, Accept part with an edit not yet stored: the edit is stored first, the accept (previewed on
+    // the stored song) is refused as stale instead of the edit being stored over the accepted part; preview again and
+    // accept: the song has both.
+    void acceptPartStoresPendingEditFirst_data() {
+        QTest::addColumn<bool>("refused");
+        QTest::newRow("stored") << false;
+        QTest::newRow("refused") << true;
+    }
+    void acceptPartStoresPendingEditFirst() {
+        QFETCH(bool, refused);
+        QTemporaryDir d;
+        MainWindow w(opts(d, true, 2000));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QVERIFY(storeSong(w));
+        auto& s = *w.document()->workspaceService();
+        const auto base = s.snapshot("main").value();
+        orch::NotePatch patch;
+        patch.add = {orch::NoteAdd{"Bass", 43, 2 * mgtest::kModeBar + 960, 240, 90}};
+        const auto checked = orch::checkNotePatch(base.envelope.score, orch::IngestScope::bars("bass_specialist", 3, 6, {"Bass"}), patch);
+        const auto task = ws::processIdGenerator().next<ws::IdKind::Task>().take();
+        auto stored = orch::storeIngestedCandidate(s, ws::processIdGenerator(), task,
+                                                   orch::CandidateProvenance{"bass_specialist", "pp_fake0123456789", "qwen-label", true}, base,
+                                                   checked, ws::UtcTime{1700000000000});
+        QVERIFY(stored.ok());
+        const std::size_t notesBefore = base.envelope.score.tracks[0].notes.size();
+        auto* panel = w.openCandidateDecisions();
+        QVERIFY(panel);
+        auto preview = [&] {
+            return panel->selectRow(0) && panel->setTrackChecked("Bass", true) && (panel->setBars(3, 3), true) && panel->previewSelected() &&
+                   panel->previewSafe();
+        };
+        QVERIFY2(preview(), qPrintable(panel->detailText()));
+        QVERIFY(softerLastNote(w));
+        if (refused) {
+            auto theirs = otherWriterStores(s);
+            QVERIFY(theirs);
+            QVERIFY(!panel->acceptPreviewed());
+            QVERIFY2(refusedAndKept(w, s, *theirs, panel->statusText()), qPrintable(panel->statusText()));
+            QVERIFY2(panel->statusText().contains("Nothing was accepted") && !panel->statusText().contains("Accepted"),
+                     qPrintable(panel->statusText()));
+            QCOMPARE(s.snapshot("main").value().envelope.score.tracks[0].notes.size(), notesBefore);
+            return;
+        }
+        QVERIFY(!panel->acceptPreviewed());
+        QCOMPARE(storedLastVelocity(s), 41);  // stored first
+        QVERIFY2(!panel->statusText().contains("Accepted"), qPrintable(panel->statusText()));
+        QVERIFY2(preview(), qPrintable(panel->detailText()));
+        QVERIFY2(panel->acceptPreviewed(), qPrintable(panel->statusText()));
+        QString why;
+        QVERIFY(w.document()->flushAutosave(&why));
+        const auto head = s.snapshot("main").value().envelope.score;
+        QCOMPARE(head.tracks[0].notes.size(), notesBefore + 1);  // the accepted part
+        QCOMPARE(lastVelocity(head), 41);                         // and the edit
+        QCOMPARE(json(w.document()->comp()), json(head));
     }
 };
 

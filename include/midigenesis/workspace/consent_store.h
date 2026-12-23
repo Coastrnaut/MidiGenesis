@@ -81,6 +81,10 @@ struct ConsentStoreOptions {
 // Store location: consent-store.json beside an explicit settings file of the studio window (tests and portable setups);
 // else MIDIGENESIS_CONSENT_STORE when set; else <APPDATA>/MidiGenesis/consent-store.json (LOCALAPPDATA, then HOME, as fallbacks).
 std::filesystem::path resolveConsentStorePath(const std::string& settingsFileUtf8 = {});
+// The per-user settings folder of MidiGenesis (<APPDATA>/MidiGenesis, with the fallbacks above); also holds the name list (MG-4149).
+std::filesystem::path userSettingsFolder();
+// An environment setting as a path; not set or empty = no value.
+std::optional<std::filesystem::path> environmentPath(const char* name);
 
 class ConsentStoreFile {
 public:
