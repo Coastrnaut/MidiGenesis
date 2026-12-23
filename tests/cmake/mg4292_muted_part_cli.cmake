@@ -77,7 +77,7 @@ METER 4/4
 SECTION A 2 BARS
 HARMONY main { C | G }
 TRACK LEAD { ROLE lead; ENGINE contour_arch }
-TRACK PAD { ROLE pad; ENGINE pad_sustain }
+TRACK PAD { ROLE pad; ENGINE pad_voice_led }
 TRACK BASS { ROLE bass; ENGINE bass_octave; FOLLOW HARMONY; REGISTER C2..C3 }
 ]=])
 file(CONFIGURE OUTPUT "${WORK}/plan.mgl" CONTENT "@_plan_text@" @ONLY NEWLINE_STYLE UNIX)
