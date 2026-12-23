@@ -103,7 +103,7 @@ run(0 factory --help)
 says_again(help "usage: factory ask")
 
 # Six songs: finished, held, failed, uncertain, refused (it pauses the run), and one that was not tried.
-file(WRITE "${DIR}/mock5.json" "{\"schema\":\"mg.factory.mock/1\",\"default\":{\"text\":\"SONG \\\"x\\\"\\nEND OF SONG\\n\"},\"briefs\":{\"held song\":{\"turns\":[\"SONG \\\"x\\\"\\nTEMPO 1\",\"something else\"]},\"failed song\":{\"failure\":{\"kind\":\"malformed\"}},\"uncertain song\":{\"failure\":{\"kind\":\"timeout\"}},\"refused song\":{\"failure\":{\"kind\":\"rate_limited\"}}}}")
+file(WRITE "${DIR}/mock5.json" "{\"schema\":\"mg.factory.mock/1\",\"default\":{\"text\":\"SONG \\\"x\\\"\\nEND OF SONG\\n\"},\"briefs\":{\"held song\":{\"failure\":{\"kind\":\"refusal\"}},\"failed song\":{\"failure\":{\"kind\":\"malformed\"}},\"uncertain song\":{\"failure\":{\"kind\":\"timeout\"}},\"refused song\":{\"failure\":{\"kind\":\"rate_limited\"}}}}")
 file(WRITE "${DIR}/arm5.json" "{\"schema\":\"mg.factory.arm/1\",\"route\":\"mock\",\"model\":\"mock-model\",\"mock\":\"mock5.json\"}")
 set(cells5 "")
 set(n 0)
