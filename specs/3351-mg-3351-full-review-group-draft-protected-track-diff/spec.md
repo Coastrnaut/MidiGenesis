@@ -14,7 +14,10 @@ volume change on a locked track is refused.
   solo, program and control events (volume) are covered; the refusal code is `ws.service.locked`.
 - The plan transaction `adjust_track`, used by MCP `arrangement.apply` for mute and program, refuses a locked track
   (src/mgl/transaction.cpp `adjustTrack`, code `mgl.tx.locked_track`).
-- Missing: tests that change exactly these four things on a locked track. Existing lock tests change notes, chords,
+- Partly covered: tests/unit/test_mcp_arrangement.cpp `applyRefusals` (CTest `test_mcp_arrangement`, a Qt test) asserts
+  that `arrangement.apply` refuses a mute of locked LEAD when it is sent together with an unlocked part.
+- Missing: tests that change exactly these four things on a locked track through the workspace service, a program
+  change through `arrangement.apply`, and any of it in a Qt-free program. Other lock tests change notes, chords,
   sections and regions.
 
 ## Which source ask each criterion stands for
@@ -101,7 +104,9 @@ through the workspace service.
 
 - **SC-001**: 5 refusals (mute, solo, program, volume added, volume changed) and 5 acceptances through the workspace.
 - **SC-002**: 2 refusals and 2 acceptances through `arrangement.apply`.
-- **SC-003**: Each planted fault (lock check skipping mute, solo, program or controls) makes the test fail.
+- **SC-003**: Each of the four planted faults of the plan (the expectation swapped to an unlocked track for mute,
+  program and volume, and the stored-bytes comparison run against a changed copy) makes the check fail; no fault
+  touches product code.
 
 ## Assumptions
 

@@ -56,10 +56,12 @@ Post-design re-check: unchanged.
    - `mixed` (mute Lead and Bass together): refused, Bass unchanged too.
    - `unlock_mute_lockchange` and `unlock_mute_other`: the two refusals of the table.
    - `agent_mute`: the mute on Lead proposed by an agent caller: `ws.service.locked`.
-2. `tests/mcp/protected_track_mix_check.cpp` (mg_mcp, the fixture of tests/mcp/mcp_workspace_fixture.h), registered in
-   tests/mcp/CMakeLists.txt as `mcp.protected_track_mix`. `arrangement.apply` with `mute: true` and with `program: 33` on
-   locked part Lead: `mcp.workspace.transaction_refused`, message prefix "mgl.tx.locked_track:", candidate list empty,
-   project revision unchanged; the same on Bass: success.
+2. `tests/mcp/protected_track_mix_check.cpp` (mg_mcp, the fixture of tests/support/mcp_workspace_fixture.h), registered in
+   tests/mcp/CMakeLists.txt as `mcp.protected_track_mix`. The project is opened from a two-track MGL plan (LEAD, BASS);
+   LEAD is locked on the open project's score and its revision recomputed, as tests/unit/test_mcp_arrangement.cpp
+   `applyRefusals` does. `arrangement.apply` with `mute: true` and with `program: 33` on
+   locked part LEAD: `mcp.workspace.transaction_refused`, message prefix "mgl.tx.locked_track:", candidate list empty,
+   project revision unchanged; the same on BASS: success.
 3. Planted faults. They never touch product code (FR-005: test-only); each is a mode of the check, chosen by the
    environment variable `MG_PLANT` that only the test reads, and each must make the check exit non-zero:
    - "mute on unlocked": the mute case expects a refusal on Bass (unlocked), so the accepted commit fails the check;
@@ -85,7 +87,7 @@ No data-model.md or contracts/: the feature adds no entity and no interface.
 
 ## Tests
 
-CTest regex: `^(core\.protected_track_mix|mcp\.protected_track_mix|core\.locked_bars_workspace|core\.section_lock_notes|core\.r6_section_lock_notes|mcp\.lane_id_fields)$`
+CTest regex: `^(core\.protected_track_mix|mcp\.protected_track_mix|core\.locked_bars_workspace|core\.section_lock_notes|core\.r6_section_lock_notes|mcp\.lane_id_fields|test_mcp_arrangement)$`
 
 ## Complexity Tracking
 
