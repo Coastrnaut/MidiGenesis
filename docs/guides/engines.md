@@ -148,6 +148,10 @@ another engine. Both limits are measured twice (MG-3789): `limits.catalogue` wit
 `limits.song` in a section inside a C major song from bar 9; each line ends with the input it was measured on. Trust the larger
 one, and expect harmony-dependent engines to fail above both now and then. The full table is in [engine limits](../../tests/resources/generated/reference/catalog/engine-limits.md).
 
+The assistant tools, `evolve.search`, `studio auto run --arm best-of-n`, campaigns, the offline benchmark and `studio lab arm` add the
+list `engine_swaps` when this happens. Each entry names the part, the section and its bars, the engine that was asked for, the engine
+that played (or `"silent": true`) and the reason. Without a switch the list is absent.
+
 ## Optional language models (off by default)
 
 General-purpose language models can act as planners for MidiGenesis' own engines; see

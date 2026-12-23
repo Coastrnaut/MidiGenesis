@@ -96,6 +96,7 @@ struct TxReceipt {
     ScoreDiff diff;
     std::optional<Project> undo;  // snapshot of the project before the transaction
     std::vector<gen::PadBassRepair> padBassRepairs;  // MG-1544: what the guard repaired in the regenerated bars
+    std::vector<gen::EngineSwap> engineSwaps;        // MG-4274: regenerated bars that another engine wrote, or that are silent
 };
 
 // All-or-nothing: on any error `p` is unchanged.

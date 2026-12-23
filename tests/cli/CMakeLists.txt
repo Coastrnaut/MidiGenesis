@@ -2162,6 +2162,14 @@ if(TARGET midigenesis_ws)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-4274: best of n names the engine that played, for each version and for the winner.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.auto_engine_swaps
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/auto_engine_swaps"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/auto_engine_swaps.cmake")
+    set_tests_properties(cli.auto_engine_swaps PROPERTIES PASS_REGULAR_EXPRESSION "auto_engine_swaps: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-768: `studio auto album` (clean album satisfied twice, scripted seam repair, exit codes, main unchanged).
 if(TARGET midigenesis_ws)
     add_test(NAME cli.r6_auto_album

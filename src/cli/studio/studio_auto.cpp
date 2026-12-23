@@ -401,6 +401,7 @@ R cmdAutoRun(Invocation& inv) {
     o.stop = &rulePolicy;
     o.selector = &archive;
     std::vector<Json> candidates;  // best-of-n records
+    std::vector<gen::EngineSwap> bestSwaps;  // MG-4274: of the best one, whose song the run then keeps
     if (arm == "greedy") o.selector = &greedy;
     else if (arm == "resample") o.arm = orch::LoopArm::Resample;
     else if (arm == "single") o.stop = &single;
@@ -431,10 +432,13 @@ R cmdAutoRun(Invocation& inv) {
                 rec["satisfied"] = e.value().satisfiedHard;
                 rec["hard_total"] = e.value().hardTotal;
                 rec["revision"] = e.value().revision;
+                const auto swaps = mgl::engineSwaps(c);
+                gen::addEngineSwaps(rec, swaps);
                 candidates.push_back(rec);
                 if (!bestEval || orch::betterLexicographic(e.value(), *bestEval)) {
                     bestEval = e.value();
                     bestSeed = co.seed;
+                    bestSwaps = swaps;
                 }
             }
         }
@@ -478,6 +482,7 @@ R cmdAutoRun(Invocation& inv) {
         Json summary = runResult(n, arm, lr, outcome, branch);
         summary["faults"] = orch::faultCountsJson(counts);
         summary["curve"] = curveJson(lr);
+        gen::addEngineSwaps(summary, bestSwaps);
         end.evaluation = summary;
         if (auto a = S.log->append(session, lr.logRun, end, lr.providerLabel,
                                    Json(JsonObject{{"evaluations", Json(lr.evaluations)}, {"provider_requests", Json(lr.providerRequests)}, {"cost_micros", Json(0)}}));
@@ -509,6 +514,7 @@ R cmdAutoRun(Invocation& inv) {
         Json cj = Json::array();
         for (auto& c : candidates) cj.push(c);
         out["candidates"] = cj;
+        gen::addEngineSwaps(out, bestSwaps);
     }
     return out;
 }
