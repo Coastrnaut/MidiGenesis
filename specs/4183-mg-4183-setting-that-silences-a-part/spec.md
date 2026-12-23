@@ -19,8 +19,8 @@ last onsets of a short cell. `mgl validate` says nothing either.
 
 ### Session 2026-12-22
 
-- Q: What exact text does the note carry? → A: "track T in section S: DENSITY d leaves it without notes (the engine wrote N)"
-  at compile, "track T in section S: DENSITY 0 leaves it without notes" at validate; for ENERGY "ARRANGE ENERGY e leaves it
+- Q: What exact text does the note carry? → A: "track T in section S: DENSITY 0 leaves it without notes" on every surface;
+  the compile-only cases add the count: "track T in section S: DENSITY d leaves it without notes (the engine wrote N)"; for ENERGY "ARRANGE ENERGY e leaves it
   without notes"; hint "raise DENSITY, or MUTE the track in this section if it is meant to rest". The path is the track's, the
   line the track's line.
 - Q: Should the note be a warning or a note? → A: a note (severity "note"), like `mgl.compile.density_strong_beats`, so no
