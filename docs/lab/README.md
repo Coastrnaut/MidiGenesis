@@ -50,21 +50,21 @@ API (the functions a program can call): `midigenesis/generators/discovery_lab.h`
 ## A research cycle
 
 1. **Brief** (`cycles/<id>/brief.json`, schema `midigenesis.lab.brief` v1). It states the question, hypothesis, author and target
-   bands. A band is given explicitly as `{metric, low, high}` on the normalized 0..1 scale, or as `{calibratedStyle, metrics}`. The second form is taken from
+   bands. A band is given explicitly as `{metric, low, high}` on the normalized 0..1 scale, or as `{calibratedStyle, metrics}`. The second form takes its bands from
    the MG-273 calibration of the project's synthetic reference pieces. The brief also states a search space (explicit strategy ids
    and/or `category`, `role`, `maxStrategies`, `samples`, `seeds`), a sampling `seed`, `bars` and a `budget`.
 2. **Candidate batch.** Strategies are sorted by id. For each strategy, parameter sample 0 is the declared defaults.
    Samples 1..k-1 are drawn uniformly inside the declared ranges, from a random stream named by brief, strategy and sample.
-   They are whole numbers when the range and default are whole numbers. Strategies without parameters use the defaults only. Every
+   A parameter gets a whole number when its range and default are whole numbers. Opt-in switches keep their default. Strategies without parameters use the defaults only. Every
    sample is run with every listed seed, in that order, until the budget is reached. Candidates are data
    (strategy, parameters, seed) only.
 3. **Checks.** When an engine refuses and gives a reason code, the candidate is recorded as `refused`. Notes must have positive durations, pitches 0..127,
    velocities 1..127 and lie inside the span; otherwise the candidate is `invalid`. A second run must be identical, or the candidate is `unstable`.
-   Provenance (the record of how the notes were made) must be complete.
+   Provenance (the record of how the notes were made) must be complete; otherwise the candidate is `invalid`.
 4. **Measurement and ranking.** Each valid candidate becomes a single-track composition in the catalog fixture
    context (D minor, 128 BPM, 4/4, i-VI-III-VII). It is measured with the registered symbolic metrics (computed from the notes, not from sound). Bands become
-   MG-274 `target` objectives. Candidates are ranked by Pareto fronts: a candidate in the first front has no rival that is at least as good on every objective and better on one. Unknown values are not compared (never read as 0).
-5. **Shortlist.** Candidates are taken in rank order. A candidate is skipped when it is within the MG-253 near-duplicate distance (0.20) of one already
+   MG-274 `target` objectives. Candidates are ranked by Pareto fronts. A candidate is in the first front when no other candidate is at least as close to the bands on every objective and closer on at least one. The next front is found in the same way among the candidates that are left. Two candidates are not compared when either has an unknown value (it is never read as 0). Inside a front, the weighted mean of the known values decides the order first.
+5. **Shortlist.** Candidates are taken in rank order. A candidate is skipped when it is closer than the MG-253 near-duplicate distance (0.20) to one already
    chosen. The shortlist holds at most 5.
 6. **Report** (`report.json`, `report.md`). It holds everything above with provenance and fingerprints (hashes of the notes). A cycle is
    **successful** when at least one valid candidate lies inside every band; otherwise it is reported as not
@@ -72,8 +72,8 @@ API (the functions a program can call): `midigenesis/generators/discovery_lab.h`
 7. **Review** (`review.json`, schema `midigenesis.lab.review`). It holds a reviewer statement and one decision per named
    candidate (`promote` or `reject`) with a note. The committed reviews were written by the implementing agent
    during an autonomous run and say so; they are not owner approvals.
-8. **Promotion** (`promoted.json`, schema `midigenesis.lab.promoted`). Only promote decisions count, on shortlisted,
-   in-band, valid candidates of successful cycles. Promoted presets are data in this folder. Nothing in the product
+8. **Promotion** (`promoted.json`, schema `midigenesis.lab.promoted`). Only candidates with a promote decision are taken. They must be shortlisted,
+   in-band (inside every band), valid candidates of successful cycles; otherwise the promotion is refused. Promoted presets are data in this folder. Nothing in the product
    reads them implicitly. The catalog, registry, defaults, fixtures and round-1 baseline never change.
 
 ## Isolation and safety
@@ -128,8 +128,8 @@ claims. Ranking reuses MG-274 (S111); diversity reuses MG-253 (S032). No new sou
 |---|---|
 | MG and a number | an engineering feature; the list is `.autonomy/ledger.json` on `main` |
 | MCP | Model Context Protocol, the way an AI assistant calls the program's musical tools |
-| preset | a named set of start values, for example for one genre |
-| fixture | a small stored example that a test compares against |
+| preset | here: an engine with the parameters, seed and length that give the same notes again |
+| fixture | a small fixed example for tests: the input they use, or the stored output they compare against |
 | BPM | beats per minute, the tempo |
 | i-VI-III-VII | a chord sequence, written as scale steps in Roman numerals; a small numeral is a minor chord |
 | chord-tone ratio | of the pitched notes that start on a beat, the share that belong to the chord of that moment |
