@@ -303,6 +303,7 @@ void trackWithoutPlaceCases() {
     // With a place the track's finding is compared, and without a track the whole song is.
     expect("melody.range_usage is 0.40 in bars 1-8 on track BASS.", facts, "supported", "L1");
     expect("melody.range_usage is 0.40 in VERSE on track BASS.", facts, "supported", "L1");
+    expect("song.hook_recurrence is 0.30 in bar 2 on track BASS.", facts, "supported", "F1");  // a finding without a track fits every track
     expect("melody.range_usage is 0.62.", facts, "supported", "M1");
     expect("melody.range_usage is 0.90 across tracks.", facts, "contradicted:number", "M1");
     expect("melody.range_usage is below the median.", facts, "contradicted:direction", "D1");
