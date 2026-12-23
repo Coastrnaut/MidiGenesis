@@ -40,8 +40,9 @@ Autonomous run: each answer is the recommended option, recorded as a reversible 
 - Q: Do the four chords join the cadence vocabulary, so that cadences on them are judged? -> A: No. They are named, but
   the cadence vocabulary stays as frozen, so every cadence outcome stays the same (FR-004); judging them is a later
   version of the definitions (Out of scope).
-- Q: Where does the person see the name? -> A: In the chord labeller's result for a span of played notes, and in the
-  "not applicable, unknown chord" entry of the cadence check, whose detail (empty today) now names the chord (FR-003).
+- Q: Where does the person see the name? -> A: In the chord labeller's result for a span of played notes (and so in the
+  played-notes reading's list of chord spans), and in the "not applicable, unknown chord" entry of the cadence check,
+  whose detail (empty today) now names the chord (FR-003).
 - Q: When the labeller has two equally good candidates and only one has a name, may a newly named chord win the tie?
   -> A: No. Ties are broken by the present names only, so the chord chosen (root and quality) stays the same for every
   input (FR-005).
@@ -150,7 +151,9 @@ new details.
 - **SC-001**: All 48 cases of the four chords (each in every key it belongs to) are named; today 0 of 48 are.
 - **SC-002**: Every chord named today keeps its name in every key (all entries of the present table, 12 keys each).
 - **SC-003**: The seam metric, section cadence and theory check tests give the same values as before; the only changed
-  output is the detail of not-applicable entries on the four chords, each listed with song and place.
+  outputs are the detail of not-applicable entries on the four chords and the played-notes reading's list of chord
+  spans, where such a span reads its name instead of "unknown" (span starts and ends unchanged), each listed with song
+  and place.
 - **SC-004**: Each of the three planted faults of FR-008 makes at least one test fail.
 
 ## Assumptions

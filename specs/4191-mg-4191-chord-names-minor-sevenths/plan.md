@@ -47,6 +47,8 @@ Listed before any code change. "Changes" is what this feature changes for the re
 | labelSpan tie-break (~708) | the present table ("can it be named") | none: keeps the present table (FR-005) |
 | declaredRoman (~570), chord-map cadence (~848) | the naming table for spans written with a chord symbol | the four are named; the cadence vocabulary check is unchanged, so the phrase end stays not_applicable unknown_chord, now with the name as detail (FR-003, FR-004) |
 | realised cadence (~1013) | label status and the cadence vocabulary | a labelled span outside the vocabulary was already not_applicable unknown_chord; now with the name as detail |
+| harmonicSpans merging (sameLabel, ~876) and the realised report's `spans` list (labelWord, ~966) | label status, roman, root, quality | merging unchanged (two windows of the same chord had equal labels before and after; different chords differ by root or quality); a span of one of the four reads its name instead of "unknown" in `spans`; starts and ends unchanged |
+| metric_seam.cpp cadenceAt (~108) | `spans` starts and ends only | none |
 | cadence finding evidence (`labels`, ~1032) | toJson(label) of judged cadences | none: a judged cadence never touches the four (vocabulary unchanged) |
 | src/analysis/section_cadence.cpp:55 | label root, quality, reason "empty" | none (FR-005 keeps root and quality) |
 | src/analysis/metric_seam.cpp:148 (seam metrics) | realised cadence findings and counts | none: findings and not-applicable counts unchanged; the detail is not read |
