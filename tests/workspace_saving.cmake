@@ -74,7 +74,8 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_powerloss workspace_qt/test_workspace_powerloss.cpp)
     target_link_libraries(test_workspace_powerloss PRIVATE mg_workspace_qt)
     target_compile_definitions(test_workspace_powerloss PRIVATE MG_POWERLOSS_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_POWERLOSS_CHILD_PROGRAM="workspace_powerloss_child")
-    set_tests_properties(test_workspace_powerloss PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
+    # MG-4181: not RUN_SERIAL; own temporary folder, own helper processes (killed by handle, never by name), no time judged.
+    set_tests_properties(test_workspace_powerloss PROPERTIES TIMEOUT 900)
 endif()
 
 # MG-350: disk failure handling - classification, failed commits never saved (memory store), recovery copies; real
@@ -149,7 +150,7 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_migration workspace_qt/test_workspace_migration.cpp)
     target_link_libraries(test_workspace_migration PRIVATE mg_workspace_qt Qt6::Sql)
     target_compile_definitions(test_workspace_migration PRIVATE MG_MIGRATION_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_MIGRATION_CHILD_PROGRAM="workspace_migration_child")
-    set_tests_properties(test_workspace_migration PROPERTIES RUN_SERIAL TRUE)
+    # MG-4181: not RUN_SERIAL; own temporary folder, own helper processes (killed by handle, never by name), no time judged.
 endif()
 
 # MG-353: portable archive - container (CRC-32, round trip, format/overlap/limit refusals), mg.archive/1 manifest and
@@ -268,7 +269,7 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     target_link_libraries(test_workspace_persistence_e2e PRIVATE mg_workspace_qt)
     target_include_directories(test_workspace_persistence_e2e PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
     target_compile_definitions(test_workspace_persistence_e2e PRIVATE MG_E2E_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_E2E_CHILD_PROGRAM="workspace_e2e_child")
-    set_tests_properties(test_workspace_persistence_e2e PROPERTIES RUN_SERIAL TRUE)
+    # MG-4181: not RUN_SERIAL; own temporary folder, own helper processes (killed by handle, never by name), no time judged.
 endif()
 
 # MG-1632 (CAP-0228 AC-3): Escape keeps the recovery journal, and discarding it asks for confirmation

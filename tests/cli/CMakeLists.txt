@@ -161,8 +161,9 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/coverage_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
     # The experiment review tests below (coverage, receipts, arm, runner fixes, scaffold) keep the experiment_review_scratch
-    # lock, and receipts stays RUN_SERIAL: run beside the rest of a busy gate, receipts failed twice (gate 1220j, warm run's
-    # MIDI hashes differ from the cold run's) although each test stages its own package and workspace.
+    # lock. MG-4181: receipts is not RUN_SERIAL any more. It failed twice beside a busy gate (gate 1220j, the warm run's MIDI
+    # hashes differed from the cold run's) because a 60 s search budget cut the cold run short; since 72a288fd49 both runs
+    # get 400 s and the test asserts that neither was cut.
     set_tests_properties(core.experiment_coverage PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 300
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # MG-3650: write-once run receipts (cold, warm, mixed; own-scope CPU) and the paired cold-run speed comparison;
@@ -170,7 +171,7 @@ if(MG_EXPERIMENT_PYTHON AND WIN32)
     add_test(NAME core.experiment_receipts
         COMMAND "${MG_EXPERIMENT_PYTHON}" -I -B "${PROJECT_SOURCE_DIR}/scripts/experiments/review/tests/receipts_test.py"
                 "$<TARGET_FILE_DIR:midigenesis>")
-    set_tests_properties(core.experiment_receipts PROPERTIES RESOURCE_LOCK experiment_review_scratch RUN_SERIAL TRUE TIMEOUT 1200
+    set_tests_properties(core.experiment_receipts PROPERTIES RESOURCE_LOCK experiment_review_scratch TIMEOUT 1200
         ENVIRONMENT "MG_BIN_DIR=$<TARGET_FILE_DIR:midigenesis>")  # exit status decides
     # MG-3651: the arm driver (a two-item arm on the funk-002 dev fixture: cap stop, resume, rerun, planted interrupted
     # item, arm.mixed on a changed declaration and on a merge, QUIET starts nothing).

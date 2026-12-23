@@ -143,9 +143,9 @@ if(Python3_EXECUTABLE)
                      "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DREPO=${PROJECT_SOURCE_DIR}" "-DPYTHON=${Python3_EXECUTABLE}"
                      "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r6_fz01_freeze_tools"
                      -P "${CMAKE_CURRENT_LIST_DIR}/freeze_tools/freeze_tools.cmake")
-    # MG-1198 review: kept RUN_SERIAL. Its check-only verdict reads git status of the source tree, and the tests that may
-    # write into the source tree cannot be named as one lock.
-    set_tests_properties(evidence.r6_fz01_freeze_tools PROPERTIES LABELS evidence TIMEOUT 900 RUN_SERIAL TRUE
+    # MG-4181: not RUN_SERIAL. Its check-only verdict reads git status of the source tree, but the check accepts either
+    # outcome, so a file of another test cannot fail it; everything else is in its own work folder.
+    set_tests_properties(evidence.r6_fz01_freeze_tools PROPERTIES LABELS evidence TIMEOUT 900
                          PASS_REGULAR_EXPRESSION "fz01_freeze_tools: OK")
     # MG-769 amendment 001 (research certificate B): `mg_evidence freeze-env` on a planted root under TEMP.
     add_test(NAME evidence.r6_freeze_env
@@ -250,9 +250,9 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
                      --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
                      --standin "$<TARGET_FILE:mg_evidence_standin_cli>"
                      --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}")
-    # MG-1198 review: kept RUN_SERIAL (1b7dc3fdc). E90's clean-tree check reads git status of the source tree, and the
-    # tests that may write into the source tree cannot be named as one lock.
-    set_tests_properties(evidence.r7_run_entry PROPERTIES LABELS evidence TIMEOUT 1800 RUN_SERIAL TRUE
+    # MG-4181: not RUN_SERIAL. Since 3d549f6a99 git status is read only in a planted folder that is its own repository,
+    # never in the source tree (the cause of the failure behind 1b7dc3fdc).
+    set_tests_properties(evidence.r7_run_entry PROPERTIES LABELS evidence TIMEOUT 1800
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
                          FIXTURES_REQUIRED r7_oracle_runner PASS_REGULAR_EXPRESSION "r7_run_entry: OK")
     add_test(NAME evidence.r7_run_rendering

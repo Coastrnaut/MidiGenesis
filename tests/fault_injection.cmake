@@ -28,14 +28,16 @@ if(COMMAND mg_add_qtest AND TARGET mg_gui AND TARGET mg_workspace_qt)
     target_link_libraries(test_crash_before_dispatch PRIVATE mg_gui mg_qtsupport mg_workspace_qt Qt6::Widgets)
     target_include_directories(test_crash_before_dispatch PRIVATE "${_mg_fault_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/support")
     target_compile_definitions(test_crash_before_dispatch PRIVATE MG_FAULT_DISPATCH_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_FAULT_DISPATCH_CHILD_PROGRAM="fault_dispatch_child")
-    set_tests_properties(test_crash_before_dispatch PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    # MG-4181: not RUN_SERIAL; own temporary folder, own helper processes (killed by handle, never by name), no time judged.
+    # The same holds for the crash tests below; each writes its own record for the fault tally.
+    set_tests_properties(test_crash_before_dispatch PROPERTIES TIMEOUT 600)
 
     # MG-559: crash after dispatch (during the provider call, after the answer, inside the receipt transaction).
     mg_add_qtest(mg_studio_tests test_crash_after_dispatch fault/test_crash_after_dispatch.cpp)
     target_link_libraries(test_crash_after_dispatch PRIVATE mg_gui mg_qtsupport mg_workspace_qt Qt6::Widgets)
     target_include_directories(test_crash_after_dispatch PRIVATE "${_mg_fault_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/support")
     target_compile_definitions(test_crash_after_dispatch PRIVATE MG_FAULT_DISPATCH_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_FAULT_DISPATCH_CHILD_PROGRAM="fault_dispatch_child")
-    set_tests_properties(test_crash_after_dispatch PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    set_tests_properties(test_crash_after_dispatch PROPERTIES TIMEOUT 600)
 
     # MG-560: crash after candidate commit (provider receipt and MG-363 role candidate, killed after the durable write).
     mg_add_qtest(mg_studio_tests test_crash_after_candidate fault/test_crash_after_candidate.cpp)
@@ -43,21 +45,21 @@ if(COMMAND mg_add_qtest AND TARGET mg_gui AND TARGET mg_workspace_qt)
     target_include_directories(test_crash_after_candidate PRIVATE "${_mg_fault_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/support")
     target_compile_definitions(test_crash_after_candidate PRIVATE MG_FAULT_DISPATCH_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_FAULT_DISPATCH_CHILD_PROGRAM="fault_dispatch_child"
                                                                   MG_FAULT_CANDIDATE_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_FAULT_CANDIDATE_CHILD_PROGRAM="fault_candidate_child")
-    set_tests_properties(test_crash_after_candidate PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
+    set_tests_properties(test_crash_after_candidate PROPERTIES TIMEOUT 900)
 
     # MG-561: crash during approval (every statement of every write transaction of the MG-454 approval, both phases).
     mg_add_qtest(mg_studio_tests test_crash_during_approval fault/test_crash_during_approval.cpp)
     target_link_libraries(test_crash_during_approval PRIVATE mg_gui mg_qtsupport mg_workspace_qt Qt6::Widgets)
     target_include_directories(test_crash_during_approval PRIVATE "${_mg_fault_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/support")
     target_compile_definitions(test_crash_during_approval PRIVATE MG_FAULT_APPROVAL_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_FAULT_APPROVAL_CHILD_PROGRAM="fault_approval_child")
-    set_tests_properties(test_crash_during_approval PROPERTIES RUN_SERIAL TRUE TIMEOUT 1800)
+    set_tests_properties(test_crash_during_approval PROPERTIES TIMEOUT 1800)
 
     # MG-562: crash during manual edit (drag preview, debounce window, every statement of the save, acknowledged save).
     mg_add_qtest(mg_studio_tests test_crash_during_manual_edit fault/test_crash_during_manual_edit.cpp)
     target_link_libraries(test_crash_during_manual_edit PRIVATE mg_gui mg_qtsupport mg_workspace_qt Qt6::Widgets)
     target_include_directories(test_crash_during_manual_edit PRIVATE "${_mg_fault_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/support")
     target_compile_definitions(test_crash_during_manual_edit PRIVATE MG_FAULT_EDIT_CHILD="$<TARGET_FILE:mg_studio_tests>" MG_FAULT_EDIT_CHILD_PROGRAM="fault_edit_child")
-    set_tests_properties(test_crash_during_manual_edit PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
+    set_tests_properties(test_crash_during_manual_edit PROPERTIES TIMEOUT 900)
     # MG-1938: fault recovery tally (recovered over injected across the five fixtures above, with the denominator). The
     # fixtures write one record each into the build's fault-tally folder; a clean step empties it first, and CTest
     # fixtures order clean -> the five fault fixtures -> the tally (selecting the tally runs the fixtures).
