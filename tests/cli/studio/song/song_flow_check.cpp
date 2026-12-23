@@ -329,6 +329,7 @@ void flowMode() {
         const Json& g = r.result()["genre"];
         EXPECT(g["used"].isString() && g["default"].asString() == "synthwave" && g["available"].size() > 1, std::string("genre block ") + nn);
         EXPECT(g["fallback_announced"].asBool() == (g["requested"].asString() != g["used"].asString()), "announced exactly when the preset differs");
+        EXPECT(r.result()["unused_words"].isNull(), std::string("targets have no words of a person ") + nn);  // MG-4264
         EXPECT(fs::exists(mg::pathFromUtf8(mid)) && fs::exists(mg::pathFromUtf8(mgl)), "outputs written");
         auto adh = run({"adherence", "--plan", mgl, "--brief", sidecar(nn), "--score", mid});
         EXPECT(adh.code == 0 && adh.result()["outcome"].isString(), std::string("adherence scores the outputs ") + nn + ": " + describe(adh));

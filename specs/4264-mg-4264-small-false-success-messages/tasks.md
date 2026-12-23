@@ -68,5 +68,5 @@ Story 1 and story 2 are about lost music, so they come first. Each story can be 
 
 ## Phase 9: Convergence
 
-- [ ] T019 Test the two other reasons (the source has no note there; the engine wrote no note) and a part that sounds only through the fill before the next section, in tests/core_standalone/song_from_source_check.cpp, per FR-003 (partial)
-- [ ] T020 Test that a request made from targets gives no list of unused words (tests/cli/studio/song/song_flow_check.cpp), and that a fill that changes no note gives no sentence, or record why no input leads to such a fill, per FR-004, FR-005 (partial)
+- [ ] T019 Test the reasons "the source has no note of it there" and "its engine wrote no note", and a part that sounds only through the fill before the next section, in tests/cli/small_messages.cmake (written: the first reason and the fill; open: the engine without a note), per FR-003 (partial)
+- [ ] T020 Test that a request made from targets gives no list of unused words, in tests/cli/studio/song/song_flow_check.cpp (written), and that a fill that changes no note gives no sentence, or record why no input leads to such a fill (open), per FR-004, FR-005 (partial)

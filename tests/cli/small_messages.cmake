@@ -120,6 +120,21 @@ expect_in("${out}" "note: arrangement.role_missing: section \"one\" lists String
           "song-from-source: strings")
 expect_in("${out}" "note: arrangement.role_missing: section \"two\" lists Piano, but no note of it sounds there: the part comes from the source, and the section does not carry the source\n"
           "song-from-source: piano")
+# The keys of the source start in bar 5, so section "one" has none. The drums of "two" are only the fill at its end: they sound.
+file(READ "${WORK}/song.mgl" _late)
+string(REPLACE "REGISTER C3..C5 }" "REGISTER C3..C5; IN A { MUTE } }" _late "${_late}")
+file(WRITE "${WORK}/late.mgl" "${_late}")
+run("the song with late keys" "${EXE}" mgl compile late.mgl --seed 1 --out late.mid --project late.mgproj)
+file(WRITE "${WORK}/fill.json" "{\"preset\": \"pop\", \"seed\": 3, \"sections\": [
+ {\"label\": \"one\", \"type\": \"verse\", \"bars\": 4, \"energy\": 0.6, \"roles\": [\"drums\", \"bass\", \"piano\"], \"carries_source\": true},
+ {\"label\": \"two\", \"type\": \"verse\", \"bars\": 8, \"energy\": 0.6, \"roles\": [\"drums\", \"lead\"], \"carries_source\": false},
+ {\"label\": \"three\", \"type\": \"chorus\", \"bars\": 8, \"energy\": 0.9, \"roles\": [\"drums\", \"bass\", \"piano\"], \"carries_source\": true, \"transition_in\": \"fill\"}]}")
+run("song-from-source, late keys" "${EXE}" song-from-source late.mgproj --plan fill.json --out fill.mid)
+string(REGEX MATCHALL "arrangement[.]role_missing: " _notes "${out}")
+list(LENGTH _notes _count)
+expect_same("${_count}" 1 "song-from-source, late keys: the number of notes")
+expect_in("${out}" "note: arrangement.role_missing: section \"one\" lists Piano, but no note of it sounds there: the source has no note of it there\n"
+          "song-from-source: late keys")
 run("song-from-source, complete" "${EXE}" song-from-source song.mgproj --plan complete.json --out complete.mid)
 expect_not_in("${out}" "role_missing" "good: song-from-source")
 
