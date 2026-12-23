@@ -605,7 +605,11 @@ Result<studio::ListenRenderer> openListenFluidSynth(const studio::ListenRenderer
     lib->module = h;
     exporter::bindFluidApi(lib->api, [h](const char* name) { return dlsym(h, name); });
 #endif
-    if (!lib->api.missing().empty()) return refuse("the library does not export the FluidSynth entry points");
+    if (const auto missing = lib->api.missing(); !missing.empty()) {  // named as the Studio's loader names them (MG-4125)
+        std::string list;
+        for (const auto& m : missing) list += (list.empty() ? "" : ", ") + m;
+        return refuse("the library does not export the FluidSynth entry points: " + list);
+    }
     const char* v = lib->api.versionStr();
     if (exporter::fluidMajorVersion(v ? v : "") < exporter::kMinFluidMajor) return refuse("FluidSynth 2.0 or newer is required");
     const std::shared_ptr<const exporter::FluidApi> api(lib, &lib->api);

@@ -88,6 +88,9 @@ voices, bends, timbre and pressure.
 
 - A muted track's pressure is not played, like its notes (the player's mute and solo rule).
 - Tracks that share a channel and are given channels of their own (MG-3544): the pressure goes to the channel of its track.
+- Two tracks on one channel that both set channel pressure, to different values while both sound, would change each
+  other's sound: the second gets a channel of its own, as when both set one controller differently (MG-3544). A track
+  that sets no pressure shares the channel as before.
 - Pressure on a track without notes reaches the channel like its controllers do.
 - Key pressure for a key that is not sounding changes nothing audible; it is still sent.
 - The same song played twice gives the same sound (the player stays deterministic).

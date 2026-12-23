@@ -174,6 +174,7 @@ std::vector<bool> heardTracks(const Composition& c, bool respectMute) {
 
 // What a track does to its channel: the values of its program and of each controller, with the time they are set.
 constexpr int kProgramValue = 128;  // the controllers are 0 to 127
+constexpr int kPressureValue = 129;  // MG-4125: channel pressure is heard on the whole channel, like a controller
 struct ChannelUse {
     std::map<int, std::vector<std::pair<Tick, int>>> values;
     bool bends = false;
@@ -186,6 +187,7 @@ ChannelUse channelUseOf(const Track& t) {
     for (const ControlEvent& e : t.controls) {
         if (e.type == ControlType::ProgramChange) use.values[kProgramValue].push_back({e.tick, e.a});
         if (e.type == ControlType::ControlChange) use.values[e.a].push_back({e.tick, e.b});
+        if (e.type == ControlType::ChannelPressure) use.values[kPressureValue].push_back({e.tick, e.b});
         if (e.type == ControlType::PitchBend) use.bends = true;
     }
     for (auto& [what, steps] : use.values) std::stable_sort(steps.begin(), steps.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
