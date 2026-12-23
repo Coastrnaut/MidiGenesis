@@ -6,6 +6,8 @@
 #include <set>
 #include <string>
 
+#include "midigenesis/workspace/merge_numbers.h"
+
 namespace mg::ws {
 
 Result<std::vector<CandidateVersion>> listCandidateVersions(WorkspaceService& service) {
@@ -71,6 +73,16 @@ Result<StagedPromotion> stagePromotion(WorkspaceService& service, std::string_vi
 Result<CommitResult> commitPromotion(DocumentBridge& person, const StagedPromotion& staged, std::string label) {
     if (!staged.merge.clean())
         return Error{"ws.merge.conflicts", std::to_string(staged.merge.conflicts.size()) + " conflict(s) must be resolved before accepting"};
+    if (staged.merge.partial()) {
+        // MG-4263: a promotion limited to tracks or bars that leaves part of the candidate behind is recorded with one
+        // parent, as a limited merge, so the rest stays mergeable; the song remembers the candidate (MG-3559).
+        RevisionEnvelope proposed = staged.merge.proposed;
+        auto numbers = rememberedNumbers(proposed.score);
+        numbers.emplace(staged.candidate.str(), ItemNumbers{});
+        rememberNumbers(proposed.score, numbers);
+        return person.partialMerge(std::move(proposed), staged.merge.currentToken, staged.candidate,
+                                   "promotion of " + staged.candidateHash, std::move(label), staged.merge.target.id);
+    }
     return person.promote(staged.merge.proposed, staged.merge.currentToken, staged.candidate, staged.candidateHash, std::move(label),
                           staged.merge.target.id);
 }
