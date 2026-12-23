@@ -52,3 +52,27 @@ T001 → T002 → T003-T004 → T005-T006 → T007-T011 → T012 → T013; T014 
 ## Implementation Strategy
 
 US1 and US2 first (P1); about 3 hours; no split.
+
+## Phase 7: Convergence
+
+- [ ] T015 Run `core.midi_checks_seen`, `cli.midi_checks_seen` and the rest of the regex in the second shared build, then write checks/committed-plans.md (T014) per SC-001, SC-003, SC-004 (partial: written, not built or run)
+- [ ] T016 Add a split case for a file track with notes on one channel and only controllers on another (the line names both parts) in tests/core_standalone/midi_checks_seen_check.cpp per Edge Cases (partial: rule met at src/midi/smf.cpp:991, not tested)
+
+Read on 2026-12-22 at d9cdbc961c (written, not built or run):
+
+| Item | Code | Assertion |
+|------|------|-----------|
+| FR-001 | src/core/validate.cpp:85-113 (per channel, ch10 and muted skipped at :90, first other track by index, message :100-103) | tests/core_standalone/midi_checks_seen_check.cpp:84-85 one warning, track B, tick 480, names 'A' and 'B', C4, channel 1; :95/:98/:101 two channels, ch10, muted give none; :110 inside one track only score.overlap; tests/cli/midi_checks_seen.cmake:53 |
+| FR-002 | src/core/validate.cpp:100 Severity::Warning; :171 skipped when errorsOnly | tests/core_standalone/midi_checks_seen_check.cpp:91 no error with OverlapPolicy::Reject; :95 none with errorsOnly |
+| FR-003 | src/analysis/findings.cpp:396-418 (latest end, ties lower track then id; end > barToTick(want+1); Hard) | tests/core_standalone/midi_checks_seen_check.cpp:145-147 one Hard finding at the ringing note, "rings to bar 7"; :150-151 ends inside bar 5 and at its bar line give none; :153 one tick past gives one; :158 a late start keeps today's text; tests/cli/midi_checks_seen.cmake:73 |
+| FR-004 | src/midi/smf.cpp:990-1000 (format != 0, more than one part, names every part) | tests/core_standalone/midi_checks_seen_check.cpp:242-246 one line, track 1, "file track 2 'Keys' plays on channels 1, 2", "'Keys ch1', 'Keys ch2'"; :253 format 0 none; tests/cli/midi_checks_seen.cmake:59-62 note line, no warning line |
+| FR-005 | src/midi/smf.cpp:769-778 (tick > 0, off a bar line); song_open.cpp:71 isOpenNote; src/cli/main.cpp:954 note line | tests/core_standalone/midi_checks_seen_check.cpp:260-263 one line at tick 2880, "150 BPM at bar 2 beat 3"; :269/:271 bar line and tick 0 none; tests/cli/midi_checks_seen.cmake:66-69 note line, no warning line |
+| FR-006 | only rep.warnings and diagnostics are added (validate.cpp:100, findings.cpp:415, smf.cpp:775, :997) | tests/core_standalone/midi_checks_seen_check.cpp:250 parts as today; :266 tempo kept at its tick (microsAt 2879/2880) |
+| FR-007 | PF-1 tests/core_standalone/midi_checks_seen_check.cpp:62-73, PF-2 tests/core_standalone/midi_checks_seen_check.cpp:131-137 | tests/core_standalone/midi_checks_seen_check.cpp:87 per-track memory finds 0, product 1; :148 start-only finds 0, product 1 |
+| SC-001 | the four rules above | tests/core_standalone/midi_checks_seen_check.cpp cases overlap, ring, split, tempo and their twins; tests/cli/midi_checks_seen.cmake:53-76 |
+| SC-002 | PF-1, PF-2 (and PF-3 in tests/cli/midi_checks_seen.cmake:46-52) | tests/core_standalone/midi_checks_seen_check.cpp:87, :148; tests/cli/midi_checks_seen.cmake expect() on the copy without the line |
+| SC-003 | existing rules unchanged: start rule findings.cpp:381-395 first, score.overlap loop untouched | findings_check caseForm (note ending at the end gives no finding), large_song_path oracle compares only duplicate_id and overlap; not run yet (T015) |
+| SC-004 | — | gap: list after the build (T014, T015) |
+| US1/AC1-3 | as FR-001, FR-007 | tests/core_standalone/midi_checks_seen_check.cpp:84-87, :95 |
+| US2/AC1-4 | as FR-003, FR-007 | tests/core_standalone/midi_checks_seen_check.cpp:145-158 |
+| US3/AC1-3 | as FR-004, FR-005 | tests/core_standalone/midi_checks_seen_check.cpp:242-271 |
