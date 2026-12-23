@@ -266,6 +266,23 @@ MG_TEST_MAIN_ARGS(factory_seam_damage_check, int argc, char** argv) {
     std::printf("\nthe first wrong one of each row\n");
     for (const auto& [row, text] : example) std::printf("  %s\n    %s\n", row.c_str(), text.c_str());
 
+    // MG-4208: BAR 3 written twice at the cut with BAR 2 lost before it. Held only by the count of the bars before the two
+    // lines; the table above never reaches that count, so the planted fault "bar count not asked"
+    // (MidiGenesis-tmp/spec-handover/planted-4250-count.patch) left it unchanged. The cut is inside the second BAR line.
+    {
+        const std::string whole = kBarSong, lost = "BAR 2\nM @88 D5 4 C#5 4 B4 8\n";
+        const std::size_t two = whole.find(lost), three = whole.find("BAR 3\n");
+        std::vector<StreamReply> replies(2);
+        replies[0].text = whole.substr(0, two) + whole.substr(two + lost.size(), three + 6 - two - lost.size()) + "BAR ";
+        replies[1].text = whole.substr(three + 4);
+        const Join j = joinContinued(replies, "funk");
+        const bool taken = j.resolved && (!j.joined || joinedChartProblem(j, "funk").empty());
+        if (taken || j.unresolvedNote.find("stands twice at the seam, after 1 bar") == std::string::npos) {
+            std::printf("FAIL BAR 3 twice with BAR 2 lost before it: %s\n", taken ? "taken" : j.unresolvedNote.c_str());
+            ++failures;
+        }
+    }
+
     for (const auto& [row, c] : table)
         if ((row.find("no damage") != std::string::npos || row.find("break lost") != std::string::npos) && c.title + c.wrong > 0) {
             std::printf("FAIL %s: nothing of the song is lost, but %d are taken with a wrong MIDI\n", row.c_str(), c.title + c.wrong);
