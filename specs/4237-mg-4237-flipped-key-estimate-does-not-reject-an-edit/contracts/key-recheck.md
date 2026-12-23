@@ -37,9 +37,10 @@ RecheckResult.hint, LoopStep.hint, ArmRound.hint, AlbumRun.keyHints   // never s
 - Absent: `estimate-v1`; a run without the option is byte-identical to one with `--key-recheck estimate-v1`. Any other
   value: exit 2, `studio.usage.key_recheck`, nothing written. `auto album` passes the rule to every track loop, `auto
   revise` to the re-check of every round (the round's `recheck` object gains `key_check`/`warnings` as above).
-- Under `estimate-v1`, every hint of the run is one line of the command's warnings (standard error `warning: ...` and the
-  envelope's `warnings`), prefixed `iteration N: ` (run), `round N: ` (revise) or `<track id>: ` (album). It is never
-  written into the run's log, steps, arm record or album record.
+- Under `estimate-v1`, every hint of the run is one standard-error line `note: <prefix><hint>`, printed once, with the
+  prefix `iteration N: ` (run), `round N: ` (revise) or `<track id>: ` (album). It is never in the JSON answer (its
+  `warnings` included; E29, E31 and E32 store and hash the answer) and never in the run's log, steps, arm record or album
+  record: under the old rule the answer is byte for byte what the code before MG-4237 gives.
 - The run's re-check steps (read with `studio auto log`) carry `warning` and `key_check` as in data-model.md; their `reason`
   stays `kept` when nothing broke, and `code` stays `orch.recheck.broken` with the broken ids otherwise.
 

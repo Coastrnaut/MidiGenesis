@@ -264,6 +264,12 @@ Json runResult(int n, const std::string& arm, const orch::LoopRun& run, const st
     return j;
 }
 
+// MG-4237 (FR-012): a hint of the old rule goes to standard error only, never into the answer's warnings: E29, E31 and
+// E32 store and hash the exact JSON answer, and standard error is not stored.
+void keyHint(Invocation& inv, const std::string& line) {
+    if (inv.err) *inv.err << "note: " << line << "\n";
+}
+
 // MG-4237: --key-recheck of auto run, auto album and auto revise. Absent = estimate-v1, so recorded experiment scripts
 // (E29, E31, E32) give today's result and record unedited; exit 2 before anything is written for any other value.
 Result<orch::KeyRecheckRule> keyRecheckParam(const Json& p) {
@@ -458,8 +464,8 @@ R cmdAutoRun(Invocation& inv) {
     auto run = S.loop->run(session, o);
     if (!run.ok()) return R(run.error());
     const orch::LoopRun& lr = run.value();
-    for (const auto& s : lr.steps)  // MG-4237: told to the person, never recorded
-        if (!s.hint.empty()) inv.warnings.push_back("iteration " + std::to_string(s.iteration) + ": " + s.hint);
+    for (const auto& s : lr.steps)  // MG-4237: told to the person on standard error, never recorded or answered
+        if (!s.hint.empty()) keyHint(inv, "iteration " + std::to_string(s.iteration) + ": " + s.hint);
     std::string outcome = lr.outcome;
     for (const auto& s : lr.steps)
         if (s.kind == "stop" && s.code == "orch.session.closed") outcome = "cancelled";
@@ -802,8 +808,8 @@ R cmdAutoRevise(Invocation& inv) {
     auto rec = orch::runArm(arm, "auto revise " + std::to_string(n), start, constraint.value(), options);
     if (!rec.ok()) return R(reviseValidation(rec.error()));
     if (!rec.value().best) return R::fail("studio.internal", "the arm returned no song");
-    for (const auto& rd : rec.value().rounds)  // MG-4237: told to the person, never recorded
-        if (!rd.hint.empty()) inv.warnings.push_back("round " + std::to_string(rd.index) + ": " + rd.hint);
+    for (const auto& rd : rec.value().rounds)  // MG-4237: told to the person on standard error, never recorded or answered
+        if (!rd.hint.empty()) keyHint(inv, "round " + std::to_string(rd.index) + ": " + rd.hint);
     const Json recordJson = rec.value().json();
     const std::string recordSha = sha256Hex(recordJson.dump());
     // The draft keeps the start's constraints and plan state: a plan that a hand edit detached stays detached, with its reason.
@@ -919,7 +925,7 @@ R cmdAutoAlbum(Invocation& inv) {
     composer::AutonomousAlbum album(inv.service, *S.sessions, *S.autonomy, *S.loop, S.log.get(), &trackLog);
     auto run = album.run(o);
     if (!run.ok()) return R(run.error());
-    for (const auto& h : run.value().keyHints) inv.warnings.push_back(h);  // MG-4237: told to the person, never recorded
+    for (const auto& h : run.value().keyHints) keyHint(inv, h);  // MG-4237: standard error only, never recorded or answered
     Json j = run.value().toJson();
     j["provider"] = provider;
     const std::string mainAfter = inv.service.snapshot("main").ok() ? inv.service.snapshot("main").value().token.str() : std::string();

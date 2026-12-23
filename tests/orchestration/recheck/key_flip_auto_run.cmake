@@ -1,17 +1,20 @@
-# MG-4237 cli.mg4237_key_flip_auto_run: a flipped key estimate alone does not reject a repair, on the person's way:
-# `studio auto run` with the mock script key_flip/flip.json (mock provider, 0 USD), read back with `studio auto log`.
-#   --key-recheck scale-share-v2   the repair keeps KEY C_MAJOR and every note in C major, the estimate leaves C major:
-#                      the re-check step has reason kept, no code, a warning ending "the edit is kept" and key_check
-#                      outcome warning
-#   --key-recheck estimate-v1   the same run: the re-check step is orch.recheck.broken naming brief.key (the old rule),
-#                      and the person's message (the envelope's warnings) names --key-recheck scale-share-v2
-#   no option          the default is estimate-v1 (research and lead 2026-12-22, so E29/E31/E32 scripts are unchanged):
-#                      on two fresh copies, the steps of a run without the option equal those with estimate-v1, byte
-#                      for byte, and no step names the option
-#   --key-recheck maybe         exit 2 studio.usage.key_recheck, and no run 3 is written
-# judge_kept() is the acceptance of the scale-share-v2 run. Two planted logs made from the real one must fail it: the
-# warning removed, and the step refused as today's rule does. hint_named() is the acceptance of the message; a planted
-# envelope without the warnings must fail it. Inputs: -DWS= -DROOT= -DWORK=
+# MG-4237 cli.mg4237_key_flip_auto_run: a flipped key estimate alone does not reject a repair under the new rule, on the
+# person's way, and the old rule (the default) answers exactly as before MG-4237.
+#   studio auto run --key-recheck scale-share-v2 with the mock script key_flip/flip.json (mock provider, 0 USD), read back
+#                      with `studio auto log`: the repair keeps KEY C_MAJOR and every note in C major, the estimate leaves
+#                      C major: the re-check step has reason kept, no code, a warning ending "the edit is kept" and
+#                      key_check outcome warning. judge_kept() is its acceptance; two planted logs made from the real one
+#                      must fail it (the warning removed; the step refused as today's rule does).
+#   the old rule, for each of studio auto run (flip.json), auto revise (base.mgl, --plan flip.mgl, resample) and auto
+#                      album (album.json, t2 repaired with album.scripts.json): an edit is refused only because the
+#                      estimate flipped (asserted first: a case without such a refusal would miss the fault). On copies of
+#                      one prepared project, the answer (stdout) without the option equals the answer with
+#                      --key-recheck estimate-v1 byte for byte, never names the option, and, given -DOLD_WS=<a
+#                      studio binary built before MG-4237>, equals that binary's answer byte for byte. Standard error
+#                      names --key-recheck scale-share-v2, each hint once, never as a "warning:" line. judge_answer() is
+#                      the acceptance of the answer; a planted answer with the hint back in `warnings` must fail it.
+#   --key-recheck maybe         exit 2 studio.usage.key_recheck for all three commands, and nothing is written
+# Inputs: -DWS= -DROOT= -DWORK= [-DOLD_WS=]
 cmake_minimum_required(VERSION 3.25)
 
 set(_failures 0)
@@ -108,22 +111,112 @@ function(expect_rejected records what)
 endfunction()
 
 # The person's message names the option ("" when it holds).
-function(hint_named envelope why_out)
-    set(_why "the warnings do not name --key-recheck scale-share-v2")
-    string(JSON _n ERROR_VARIABLE _e LENGTH "${envelope}" warnings)
-    if(NOT _e AND _n GREATER 0)
-        math(EXPR _last "${_n} - 1")
-        foreach(_i RANGE ${_last})
-            string(JSON _w GET "${envelope}" warnings ${_i})
-            if(_w MATCHES "--key-recheck scale-share-v2" AND _w MATCHES "refused only because the key estimate")
-                set(_why "")
-            endif()
-        endforeach()
+# The old rule's answer: "" when it holds. `reference` is the answer it must equal byte for byte.
+function(judge_answer answer reference why_out)
+    set(_why "")
+    if(answer MATCHES "key-recheck|scale-share-v2|refused only because the key estimate")
+        set(_why "the answer names the option or carries the hint")
+    elseif(NOT answer STREQUAL reference)
+        set(_why "the answer differs from the reference:\n${answer}\n---\n${reference}")
     endif()
     set(${why_out} "${_why}" PARENT_SCOPE)
 endfunction()
 
-# The step objects of a run's log, one JSON text per line.
+# Standard error of the old rule: "" when it names the option, each hint line once, never as a warning line.
+function(judge_stderr err why_out)
+    set(_why "")
+    string(REGEX MATCHALL "note: [^\n]*--key-recheck scale-share-v2[^\n]*" _notes "${err}")
+    list(LENGTH _notes _n)
+    set(_unique ${_notes})
+    if(_n GREATER 0)
+        list(REMOVE_DUPLICATES _unique)
+    endif()
+    list(LENGTH _unique _u)
+    if(_n EQUAL 0)
+        set(_why "standard error does not name --key-recheck scale-share-v2: ${err}")
+    elseif(NOT _n EQUAL _u)
+        set(_why "a hint appears more than once on standard error: ${err}")
+    elseif(err MATCHES "warning: [^\n]*key-recheck")
+        set(_why "the hint is also a warning line: ${err}")
+    endif()
+    set(${why_out} "${_why}" PARENT_SCOPE)
+endfunction()
+
+# Runs one command of the old rule three ways on copies of the prepared project `prepared`: without the option, with
+# --key-recheck estimate-v1, and with OLD_WS (without the option) when given; `precondition` names a variable holding a
+# CMake regex the answer without the option must match (the refusal for the key alone).
+function(old_rule_case name prepared precondition)
+    set(_args ${ARGN})
+    foreach(_c none v1 old)
+        if(_c STREQUAL "old" AND (NOT DEFINED OLD_WS OR OLD_WS STREQUAL ""))
+            continue()
+        endif()
+        set(_dir "${WORK}/${name}_${_c}")
+        file(REMOVE_RECURSE "${_dir}")
+        file(COPY "${prepared}/" DESTINATION "${_dir}")
+        set(_cmd ${_args})
+        list(TRANSFORM _cmd REPLACE "@PROJECT@" "${_dir}")
+        set(_exe "${WS}")
+        set(_opt "")
+        if(_c STREQUAL "v1")
+            set(_opt --key-recheck estimate-v1)
+        elseif(_c STREQUAL "old")
+            set(_exe "${OLD_WS}")
+        endif()
+        execute_process(COMMAND "${_exe}" ${_cmd} ${_opt} --json OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc
+                        WORKING_DIRECTORY "${WORK}")
+        string(REPLACE "\r\n" "\n" _out "${_out}")
+        string(REPLACE "\r\n" "\n" _err "${_err}")
+        if(NOT _rc EQUAL 0)
+            message(STATUS "FAIL: ${name} (${_c}): exit ${_rc}: ${_out}${_err}")
+            math(EXPR _failures "${_failures} + 1")
+        endif()
+        set(_out_${_c} "${_out}")
+        set(_err_${_c} "${_err}")
+    endforeach()
+    message(STATUS "${name} answer without the option: ${_out_none}")
+    message(STATUS "${name} standard error without the option: ${_err_none}")
+    if(NOT _out_none MATCHES "${${precondition}}")
+        message(STATUS "FAIL: ${name}: no edit was refused for the key alone, so the case would miss the fault")
+        math(EXPR _failures "${_failures} + 1")
+    endif()
+    judge_answer("${_out_none}" "${_out_v1}" _why)
+    if(NOT _why STREQUAL "")
+        message(STATUS "FAIL: ${name}: without the option against estimate-v1: ${_why}")
+        math(EXPR _failures "${_failures} + 1")
+    endif()
+    if(DEFINED _out_old)
+        judge_answer("${_out_none}" "${_out_old}" _why)
+        if(NOT _why STREQUAL "")
+            message(STATUS "FAIL: ${name}: against the binary before MG-4237: ${_why}")
+            math(EXPR _failures "${_failures} + 1")
+        endif()
+    else()
+        message(STATUS "${name}: no OLD_WS given; the comparison with a binary before MG-4237 is not made here")
+    endif()
+    foreach(_c none v1)
+        judge_stderr("${_err_${_c}}" _why)
+        if(NOT _why STREQUAL "")
+            message(STATUS "FAIL: ${name} (${_c}): ${_why}")
+            math(EXPR _failures "${_failures} + 1")
+        endif()
+    endforeach()
+    # planted: the hint back in the answer's warnings
+    string(REGEX MATCH "note: ([^\n]*)" _m "${_err_none}")
+    string(JSON _planted ERROR_VARIABLE _e SET "${_out_none}" warnings 0 "\"${CMAKE_MATCH_1}\"")
+    if(_e)
+        set(_planted "${_out_none} ${CMAKE_MATCH_1}")
+    endif()
+    judge_answer("${_planted}" "${_out_v1}" _why)
+    if(_why STREQUAL "")
+        message(STATUS "FAIL: ${name}: planted answer with the hint in warnings accepted")
+        math(EXPR _failures "${_failures} + 1")
+    else()
+        message(STATUS "${name}: planted answer rejected")
+    endif()
+    set(_failures ${_failures} PARENT_SCOPE)
+endfunction()
+
 function(steps_of records out)
     set(_all "")
     string(JSON _n LENGTH "${records}")
@@ -186,14 +279,12 @@ run(_o _rc studio auto run --project "${_p}" --provider mock --mock-script "${_s
 if(NOT _rc EQUAL 0)
     fail("estimate-v1: auto run exit ${_rc}: ${_o}")
 else()
-    hint_named("${_o}" _why)
+    judge_stderr("${_last_err}" _why)
     if(NOT _why STREQUAL "")
-        fail("estimate-v1: ${_why}: ${_o}")
+        fail("estimate-v1: ${_why}")
     endif()
-    string(JSON _planted REMOVE "${_o}" warnings)
-    hint_named("${_planted}" _why)
-    if(_why STREQUAL "")
-        fail("planted envelope without warnings accepted")
+    if(_o MATCHES "key-recheck")
+        fail("estimate-v1: the answer names the option: ${_o}")
     endif()
     run(_o _rc studio auto log --project "${_p}" --run 2 --json)
     if(NOT _rc EQUAL 0)
@@ -215,32 +306,41 @@ else()
     endif()
 endif()
 
-# ---- no option = estimate-v1, byte for byte (two fresh copies) ----
-foreach(_c none v1)
-    set(_dir "${WORK}/${_c}")
-    run(_o _rc import "${ROOT}/tests/fixtures/album/01_ignition.mgl" --into "${_dir}" --json)
-    set(_opt "")
-    if(_c STREQUAL "v1")
-        set(_opt --key-recheck estimate-v1)
-    endif()
-    run(_o _rc studio auto run --project "${_dir}" --provider mock --mock-script "${_script}" --seed 1 --clock 2026-01-01T00:00:00Z ${_opt} --json)
-    if(NOT _rc EQUAL 0)
-        fail("${_c}: auto run exit ${_rc}: ${_o}")
-    endif()
-    hint_named("${_o}" _why)
-    if(NOT _why STREQUAL "")
-        fail("${_c}: ${_why}")
-    endif()
-    run(_o _rc studio auto log --project "${_dir}" --run 1 --json)
-    string(JSON _records ERROR_VARIABLE _e GET "${_o}" result records)
-    steps_of("${_records}" _steps_${_c})
-endforeach()
-if(_steps_none STREQUAL "" OR NOT _steps_none STREQUAL _steps_v1)
-    fail("a run without --key-recheck differs from --key-recheck estimate-v1:\n${_steps_none}\n---\n${_steps_v1}")
+# ---- the old rule answers as before MG-4237, for each command ----
+set(_kf "${ROOT}/tests/orchestration/recheck/key_flip")
+set(_prep "${WORK}/prep_run")
+run(_o _rc import "${ROOT}/tests/fixtures/album/01_ignition.mgl" --into "${_prep}" --json)
+set(_pre_run "orch\\.recheck\\.broken|\"outcome\"")
+# auto run: the log of the run without the option has the refused step (checked here on its own copy)
+old_rule_case(run "${_prep}" _pre_run studio auto run --project "@PROJECT@" --provider mock --mock-script "${_script}" --seed 1
+              --clock 2026-01-01T00:00:00Z)
+run(_o _rc studio auto log --project "${WORK}/run_none" --run 1 --json)
+string(JSON _records ERROR_VARIABLE _e GET "${_o}" result records)
+recheck_step("${_records}" _s)
+field("${_s}" _code code)
+field("${_s}" _reason reason)
+if(NOT _code STREQUAL "orch.recheck.broken" OR NOT _reason STREQUAL "brief.key")
+    fail("run without the option: the re-check step is '${_code}' '${_reason}', want orch.recheck.broken for brief.key alone")
 endif()
+steps_of("${_records}" _steps_none)
 if(_steps_none MATCHES "key_check|key-recheck|scale_share|\"warning\"")
     fail("a run without --key-recheck records MG-4237 fields: ${_steps_none}")
 endif()
+
+set(_prep "${WORK}/prep_revise")
+run(_o _rc import "${_kf}/base.mgl" --into "${_prep}" --json)
+set(_pre_revise "\"refusal\": *\"recheck_broken\"")
+old_rule_case(revise "${_prep}" _pre_revise studio auto revise --project "@PROJECT@" --plan "${_kf}/flip.mgl"
+              --constraint "${_kf}/revise-constraint.json" --arm resample --rounds 1 --brief "${_kf}/revise-brief.json"
+              --clock 2026-01-01T00:00:00Z)
+
+set(_prep "${WORK}/prep_album")
+run(_o _rc import "${ROOT}/tests/fixtures/r6/main/songs/main-01.mgl" --into "${_prep}" --json)
+set(_pre_album "\"outcome\"")
+old_rule_case(album "${_prep}" _pre_album studio auto album --project "@PROJECT@" --album-brief "${_kf}/album.json"
+              --scripts "${_kf}/album.scripts.json" --provider mock --seed 1 --clock 2026-01-01T00:00:00Z)
+# the album's refusal for the key alone shows only as its hint (the track logs are another session's); judge_stderr has
+# already required it above.
 
 # ---- a bad value is refused before anything is written ----
 run(_o _rc studio auto run --project "${_p}" --provider mock --mock-script "${_script}" --seed 1 --clock 2026-01-01T00:00:00Z

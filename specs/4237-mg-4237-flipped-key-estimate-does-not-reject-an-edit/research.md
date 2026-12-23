@@ -34,7 +34,8 @@
   studio window and new factory or song plans name `scale_share_v2`. So E29 (hash-pinned in
   tests/fixtures/r7/auto_trace/oracle.json, not edited), E31 and E32 give the same results on old and new builds,
   unedited. Recorded results are files and stay unchanged. When the old rule refuses an edit only for the flip, the
-  person's message names the option (not a recorded field).
+  person is told the option on standard error only: research checked that E29, E31 and E32 store and hash the exact JSON
+  answer, and standard error is not stored.
 
 ## R5. Record shape
 

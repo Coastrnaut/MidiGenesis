@@ -13,9 +13,10 @@ Expected:
   with a warning under `scale_share_v2`, `broken` with the hint under `estimate_v1` and by default (byte-identical records); the share-lowering and declared-key edits are broken; the
   undeclared-key song is broken; the planted old rule fails the acceptance; ends `mg4237_key_flip_recheck_check: OK`.
 - `cli.mg4237_key_flip_auto_run`: with `--key-recheck scale-share-v2` the mock-script run's re-check step has reason
-  `kept`, a warning and `key_check`; with `--key-recheck estimate-v1` it has `orch.recheck.broken` naming `brief.key` and the
-  warnings name the option; without the option the steps equal estimate-v1's on a fresh copy; album and revise accept both
-  values; `--key-recheck maybe` exits 2;
+  `kept`, a warning and `key_check`; with `--key-recheck estimate-v1` it has `orch.recheck.broken` naming `brief.key`; for
+  run, revise (key_flip/base.mgl, flip.mgl) and album (key_flip/album.json, album.scripts.json) the answer without the
+  option equals estimate-v1's on copies of one project, and standard error names the option; pass
+  `-DOLD_WS=<studio binary built before MG-4237>` to the test to compare the answers with that binary too; `--key-recheck maybe` exits 2;
   ends `mg4237_key_flip_auto_run: OK`.
 
 Related tests that must stay green: `core.r6_recheck_gate`, `backlog.r8_368.ac01`,

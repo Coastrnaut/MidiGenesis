@@ -68,6 +68,9 @@ scale_share_before/after, declared_before/after, outcome, reason.
 - [X] T023 Tests: core test names scale_share_v2 for the kept cases, checks the default equals estimate_v1 byte for byte (flip and story 4), the hint and its absence, and the revise arm's rule and default; CLI test runs scale-share-v2 by name, estimate-v1 with the hint in the warnings (planted envelope without warnings), no option = estimate-v1 on two fresh copies, and the option on album and revise
 - [X] T024 Spec, contract, research, plan, data model and quickstart follow the new default, FR-007/FR-009/FR-012 and the known limit of the loop's own `brief.key` check
 
+- [X] T025 FR-012 changed (research's check): the hint goes to standard error only (`keyHint` in src/cli/studio/studio_auto.cpp), never into `warnings`; fixtures key_flip/base.mgl, flip.mgl, revise-constraint.json, revise-brief.json, album.json, album.scripts.json; the CLI test's `old_rule_case` checks run, revise and album (refusal for the key alone, answer equal without the option and with estimate-v1, and with OLD_WS when given; stderr names the option once; planted hint in `warnings` fails)
+- [ ] T026 [round 2] Run the CLI test once with `-DOLD_WS=` set to a midigenesis_ws built before MG-4237 (for example the integ/w1-batch-q base build) and confirm the album fixture refuses t2's repair for the key alone (its hint on standard error)
+
 ## Dependencies
 
 T002-T003 before every story; T004-T005 (test) before T006; US2 and US3 extend the same files after US1; T012-T015 need T003;

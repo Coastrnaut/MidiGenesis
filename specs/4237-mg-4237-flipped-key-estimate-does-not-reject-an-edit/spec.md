@@ -50,8 +50,9 @@ Autonomous run: each question was answered with the recommended option and recor
 - Q: How does a record say which rule was used? → A: It names the rule only when the new one is used (`key_check.rule`); a
   record without `key_check` means `estimate_v1` (FR-009, contract).
 - Q: How does the person learn about the option when the old rule refuses an edit only because the estimate flipped? → A:
-  The message to the person names `--key-recheck scale-share-v2` (the command's warnings); it is never written into a
-  recorded field that existing results compare (FR-012).
+  The message to the person names `--key-recheck scale-share-v2` on standard error only; it is never written into a
+  recorded field or into the JSON answer, which E29, E31 and E32 store and hash (FR-012; research's check, relayed by the
+  lead on 2026-12-22).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -186,9 +187,11 @@ record text.
   result MUST NOT change.
 - **FR-011**: A song that does not declare its key (before or after the edit) MUST be judged by `estimate_v1`.
 - **FR-012**: When `estimate_v1` refuses an edit only because of the key field (no other brief field or loop check broke)
-  and `scale_share_v2` would have kept it, the message to the person MUST name `--key-recheck scale-share-v2`. It goes into
-  the command's warnings (standard error and the envelope's `warnings`), never into a recorded field (the re-check record,
-  the loop step, the arm record or the album record).
+  and `scale_share_v2` would have kept it, the message to the person MUST name `--key-recheck scale-share-v2`, once per
+  refused edit, on standard error only. It MUST NOT appear in the command's JSON answer (not in `warnings` either) or in
+  any recorded field (the re-check record, the loop step, the arm record or the album record): under the old rule the
+  answer of `studio auto run`, `auto revise` and `auto album` is byte for byte what the code before MG-4237 gives. Under
+  `scale_share_v2` the kept edit's warning stays in the answer and the record as FR-003/FR-006 say.
 
 ### Key Entities
 
@@ -211,9 +214,11 @@ record text.
   `estimate_v1` and with no rule named; for the flip edit, 0 differences between `estimate_v1` named and no rule named.
 - **SC-005**: Through `studio auto run` and `studio auto log`, the mock-script run of story 1 with
   `--key-recheck scale-share-v2` shows a re-check step with reason `kept`, no `orch.recheck.broken` and a warning; with
-  `--key-recheck estimate-v1` the same run shows `orch.recheck.broken` naming brief.key and its warnings name the option;
-  on two fresh copies the steps of a run without the option equal those with `estimate-v1`, byte for byte; a bad value is
-  refused with exit 2 by all three commands.
+  `--key-recheck estimate-v1` the same run shows `orch.recheck.broken` naming brief.key. For each of `auto run`,
+  `auto revise` and `auto album`, in a case where an edit is refused only because the estimate flipped, the answer without
+  the option equals the answer with `estimate-v1` and the answer of a binary built before MG-4237, byte for byte, and
+  standard error names the option (a planted answer with the hint in `warnings` fails); a bad value is refused with exit 2
+  by all three commands.
 
 ## Assumptions
 

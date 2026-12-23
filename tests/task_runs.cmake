@@ -75,10 +75,12 @@ target_link_libraries(mg4237_key_flip_recheck_check PRIVATE mg_core)
 mg_apply_flags(mg4237_key_flip_recheck_check)
 add_test(NAME core.mg4237_key_flip_recheck COMMAND mg_core_tests mg4237_key_flip_recheck_check)
 set_tests_properties(core.mg4237_key_flip_recheck PROPERTIES PASS_REGULAR_EXPRESSION "mg4237_key_flip_recheck_check: OK" TIMEOUT 300)
-if(TARGET midigenesis_ws)  # MG-4237: the same rule through `studio auto run` and `studio auto log`
+if(TARGET midigenesis_ws)  # MG-4237: the same rule through `studio auto run|revise|album` and `studio auto log`
+    # Optional: a midigenesis_ws built before MG-4237; the test then also compares the old rule's answers with it.
+    set(MG4237_OLD_WS "" CACHE FILEPATH "MG-4237: a studio binary built before MG-4237 (optional)")
     add_test(NAME cli.mg4237_key_flip_auto_run
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DROOT=${PROJECT_SOURCE_DIR}"
-                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4237_key_flip_auto_run"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4237_key_flip_auto_run" "-DOLD_WS=${MG4237_OLD_WS}"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/orchestration/recheck/key_flip_auto_run.cmake")
     set_tests_properties(cli.mg4237_key_flip_auto_run PROPERTIES
         PASS_REGULAR_EXPRESSION "mg4237_key_flip_auto_run: OK" TIMEOUT 600
