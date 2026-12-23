@@ -223217,13 +223217,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T22:07:00+00:00",
+      "updated_utc": "2026-12-23T01:22:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research RP-604 and RP-505, 2026-12-22"
+        "research RP-604 and RP-505, 2026-12-22",
+        "Lead ruling 2026-12-22: campaign files of version 1 keep their bytes (the pins of core.r7_campaign_identity, MG-986, are not changed); for them AC-1 is met by a remark in the run and its report that seed has no effect and evolutionSeed counts. A version 2 file with seed beside evolutionSeed is refused with a message that names evolutionSeed."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -224368,13 +224369,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T00:42:47+00:00",
+      "updated_utc": "2026-12-23T01:22:19+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research, 2026-12-22, read, not run"
+        "research, 2026-12-22, read, not run",
+        "Closed by AC-3, lead 2026-12-22: the present behaviour is meant. MG-1101's lead decision of 2026-12-10 (specs/1101-mg-1101-final-turn-without-tools/spec.md:181-184; include/midigenesis/ai/toolloop.h:73-76) keeps the final turn without tools off on every paid route until the provider is shown to accept it, and the comparison run's real arms are a paid route. Turning it on belongs to MG-3516, which needs a paid call under an approved cap. Nothing is built here and the id is not recorded as pass."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -224943,9 +224945,87 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4201",
+      "name": "Recording consent for several songs at once does not fail because another one is being written",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4201-consent-read-survives-a-write",
+      "spec_path": "specs/4201-mg-4201-consent-read-survives-a-write",
+      "scope": "Found under load in batch P's follow-up (consent_single_store.cpp:220, songFailures not 0; passes alone). Read, not proven: recordSongConsent loads the store outside the lock, and on Windows the file cannot be opened at the moment another update renames over it, so a song is refused with ws.consent.store_io",
+      "acceptance": "AC-1: the cause is shown by a run with many writers at once, with the code of the refusal | AC-2: a read during a write is tried again within the lock's waiting time and succeeds [planted: a single attempt] | AC-3: a store that stays unreadable ends with the present refusal; it never counts as consent | AC-4: no recorded consent is lost; the spec says whether one ever could have been",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T01:21:26+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "load failure on fix/mg-4167-song-locks, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4202",
+      "name": "Recovery of unsaved work counts a complete record that lost only its final line break",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4202-recovery-counts-a-record-without-its-line-break",
+      "spec_path": "specs/4202-mg-4202-recovery-counts-a-record-without-its-line-break",
+      "scope": "MG-3913 (75a9a7c130) accepts a journal record only if its body ends at a line break or the end of the file (src/core/project.cpp:303). A complete record that was cut just before its line break and is followed directly by the next record is skipped; before MG-3913 it was accepted. If the next record is torn, recovery gives an older state or journal.empty. Found by the independent reader of 2026-12-22, confirmed by reading",
+      "acceptance": "AC-1: record A complete without its line break, followed by a torn record: recovery gives A [planted: today's condition] | AC-2: the same with a complete record B after it gives B | AC-3: the damage cases of MG-3913 give the same results as today | AC-4: the time stays proportional to the length of the file, shown by a test on a long damaged journal",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T01:21:26+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "independent checklist read, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4203",
+      "name": "Two stated refusals and one table get the check they never had",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4203-refusals-and-tables-without-a-test",
+      "spec_path": "specs/4203-mg-4203-refusals-and-tables-without-a-test",
+      "scope": "MG-2498's change walk can end with ws.service.locked (contracts/change-walk.md:9-10) and ws.service.read_only (change_walk.h:65), but neither is in FR-006 or in tests/core_standalone/change_walk_check.cpp. governance.r8_dispositions is named in dispositions.json but not registered, so nothing checks that table",
+      "acceptance": "AC-1: a walk on a locked part and one on a read-only workspace are refused with their codes and write nothing [planted: the lock check left out] | AC-2: the check of dispositions.json runs again, or the spec says which entry replaced it and the table no longer names it | AC-3: what the renewed check finds is listed; rows are corrected, not removed to make it pass",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T01:21:26+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "independent checklist read, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-23T01:11:43+00:00",
+  "updated_utc": "2026-12-23T01:22:44+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -225221,7 +225301,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2914,
+    "count": 2917,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
