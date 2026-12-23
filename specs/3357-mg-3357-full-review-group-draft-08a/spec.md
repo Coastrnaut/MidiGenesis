@@ -7,6 +7,21 @@
 the last verified draft" (CX007-0087, CX015-0174, CX015-0258, CX007-0199; drafts-002.md). CX015-0174 asks to amend
 MG-1128 (the plan continuation policy); that amendment is recorded as a note for MG-1128 and is not built here.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered by the agent with the recommended option under the owner's standing rule for routine, reversible choices.
+
+- Q: Which draft is "the last verified draft"? → A: The compose's final draft before any review stage (the report's
+  final branch, revision and hash); every window merged into it passed the checks. Review proposals are not changed.
+- Q: What happens when the event cannot be stored? → A: The compose returns that workspace error after the drafts are
+  saved (they stay on their branches); a report that claims a stored stop is never shown without the stored event.
+- Q: Do exit codes change? → A: No. A limit stop is reported, not a new failure; `midigenesis_ws compose` keeps its
+  exit codes (a time stop still exits 9).
+- Q: How does the history find the record? → A: By the event's subject: each listed revision shows the record of the
+  `compose.limit_stop` event whose subject is that revision (the newest one when there are several).
+
 ## Background: what exists on main
 
 - The full-song workflow (MG-060 study, `midigenesis_ws compose`, the MCP tool `song.compose_draft`, and the provider
@@ -73,8 +88,9 @@ merged) and makes the third reach the tool-step limit. The final draft holds bot
 - A window that stopped at a limit on one attempt and passed on a later repair attempt: it was kept, so it is not
   listed.
 - Several windows stopped at limits: all are listed in plan order, each with its own reason.
-- The review stage after a limit stop runs as before (a limit stop is not a time stop); the record names the draft the
-  review started from as the last verified compose draft, and the final draft reported by the compose is unchanged.
+- The review stage after a limit stop runs as before (a limit stop is not a time stop); `last_verified_draft` is the
+  compose's final draft before the review (Clarifications), and the review proposals are unchanged.
+- The event cannot be stored: the compose returns the workspace error; the drafts stay saved.
 
 ## Requirements *(mandatory)*
 
