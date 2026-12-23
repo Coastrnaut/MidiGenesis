@@ -17,7 +17,7 @@ whose number wasn't raised. No consent wording changes; those are the owner's te
    number is raised by hand when the text changes. Nothing notices when somebody forgets it. And for the Claude API and approved remote servers raising
    the number would not help: a yes without a number is read as a yes to the newest text.
 
-Up to today the text for the AI verbs has never changed. One provider text has, on 2026-12-03: the statement in the window that connects the Claude API
+Up to today the text for the AI verbs has never changed. One provider text has changed without a new question, on 2026-12-03: the statement in the window that connects the Claude API
 got the words "or the model pinned in the settings". Nobody was asked again; numbers came later (MG-1196).
 
 ## Clarifications
