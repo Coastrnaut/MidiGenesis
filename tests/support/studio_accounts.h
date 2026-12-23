@@ -2,12 +2,13 @@
 // MG-4286, MG-4287: the studio window as a person finds it after a start, with a Claude key file of two accounts and
 // another account's key in the credential store (a double in memory). A MOCK adapter behind the window's real provider
 // chain notes whose key each request carries; a stand-in server on 127.0.0.1 does so for the requests that do not go
-// through that chain (the batch). All keys are invented and built at run time; the tests print the owner's name only,
+// through that chain (the batch), and no request can leave the computer (NoWayOut). All keys are invented and built at run time; the tests print the owner's name only,
 // never a key. Nothing reaches a provider. Protocol evidence only, never a real model run.
 #include <QCheckBox>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QNetworkProxy>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -125,6 +126,14 @@ struct MockRequests {
     };
 };
 
+// A second lock beside the mocks: whatever is not addressed to this computer goes to a proxy that does not exist (127.0.0.1,
+// port 9), so a fault that goes past a mock ends there and no request can leave the computer.
+struct NoWayOut {
+    QNetworkProxy before = QNetworkProxy::applicationProxy();
+    NoWayOut() { QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy, QStringLiteral("127.0.0.1"), 9)); }
+    ~NoWayOut() { QNetworkProxy::setApplicationProxy(before); }
+};
+
 enum class KeyFile { None, TwoAccounts, Missing };
 enum class Way { Claude, Local };
 
@@ -141,6 +150,7 @@ struct Start {
 };
 
 struct StudioWindow {
+    NoWayOut noWayOut;
     QTemporaryDir d;
     MockHttpServer server;          // the address in the settings; only a batch really goes there
     MockRequests requests;          // before the window: the window's requests use it until they end

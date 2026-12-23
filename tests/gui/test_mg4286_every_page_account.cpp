@@ -92,6 +92,7 @@ QStringList pressRetry(StudioWindow& s, QString* said) {
     auto* wiring = s.w->findChild<AiConnectionWiring*>("aiConnectionWiring");
     if (!conn || !wiring) return {QStringLiteral("no window")};
     conn->setModelsPortFactory([asked] { return std::make_shared<ModelList>(asked); });
+    wiring->setClaudeChecker(conn->claudeChecker());  // as at the start of the window, now with the scripted model list
     conn->noteClaudeAccepted();
     qt::ChainOutcome lost;
     lost.kind = ai::ProviderKind::Claude;
