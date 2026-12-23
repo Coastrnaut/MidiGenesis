@@ -71,6 +71,8 @@ giving the moves (in semitones) that keep the same notes, when there are any.
 ### Edge Cases
 
 - A register moved past MIDI 0 or 127 is not compiled; it counts as "other notes", so the range stops before it.
+- A plan that does not compile: nothing is tried, the command prints its error as today and no `not tried` line.
+- REGISTER inside an IN override: the grammar has none (REGISTER is a TRACK item only), so there is nothing more to try.
 - A track without REGISTER keeps its instrument's range; it has no REGISTER line (the grammar gives REGISTER only with both
   ends).
 - More numbers than the limit (40): REGISTER counts as one number per track, after the track's other numbers and before its
@@ -84,7 +86,8 @@ giving the moves (in semitones) that keep the same notes, when there are any.
   -6 to +6 (13 values, the own value 0 included) and report the range of moves around 0 with the same notes; a move that
   puts an end outside MIDI 0..127 is not compiled and ends the range.
 - **FR-002**: The REGISTER line MUST read `track T REGISTER L..H moved by semitones 0: the same notes from A to B (N values
-  tried)`.
+  tried)`, where L..H is the plan's own REGISTER and A..B the moves in semitones (A <= 0 <= B) that keep the same notes; it is
+  printed only when A < B, so a move that changes nothing is named by it.
 - **FR-003**: The output MUST end with one line `not tried: ` and the settings it does not try, comma-separated, in
   alphabetical order: every keyword the grammar's table lists as a TRACK item, a SECTION item or an IN override, plus KEY,
   METER, PICKUP, PPQ and TEMPO, less the settings tried.
@@ -100,10 +103,12 @@ giving the moves (in semitones) that keep the same notes, when there are any.
 - **SC-001**: For the test plan, the REGISTER of every track with both ends is tried and the same-note moves are named; the
   planted command without REGISTER fails.
 - **SC-002**: 100% of the grammar's settings are either tried or named in `not tried`, and the line names nothing else.
-- **SC-003**: 0 changed notes or bytes of the test plan.
+- **SC-003**: 0 changed bytes of the test plan file and of its compiled MIDI file between before and after the command runs.
 
 ## Assumptions
 
 - Command output only; the song sheet and the AI's prompt are not changed (the lead's limit for this batch).
 - The `not tried` line is the same for every plan: it describes the command, not the plan.
+- "The same notes" is the comparison the command already uses for the other settings: every track's notes, compiled with
+  the same seed.
 - No grammar change.
