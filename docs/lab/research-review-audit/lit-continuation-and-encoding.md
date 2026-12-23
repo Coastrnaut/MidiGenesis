@@ -12,7 +12,7 @@ nothing listened to. Items: RP-657 and RP-334 (the parts on draft-then-encode).
    absent or reversed. Writing first and encoding second usually wins part of the loss back, for about double the tokens. One study
    tested writing; none tested music.
 3. **Length: quality mostly falls with length**, in tests from about 500 to 32,000 tokens. Some strong models lose little.
-4. **Effort: more thinking helps mathematics and code a lot and writing very little.** The step from high to maximum effort goes both
+4. **Effort: more thinking helps mathematics a lot, code often, and writing very little.** The step from high to maximum effort goes both
    ways on code (11 points worse to 18 better) and is small in mathematics. No study found that varies the effort level for long creative writing or for music.
 
 "Preprint" means not peer reviewed as far as the source page says. Numbers were read in the source text by one reader.
