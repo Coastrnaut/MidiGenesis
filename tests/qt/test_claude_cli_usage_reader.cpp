@@ -1355,7 +1355,14 @@ private slots:
         second.t = r.t + 5;
         auto u = second.route->readUsage();  // the marker: the file's 10% is not used; its start record clears the marker
         QVERIFY2(u.ok() && u.value().weeklyPercent != 10.0, "a lost write must never leave the older 10% in use");
+#ifdef Q_OS_WIN
         QCOMPARE(second.starts().size(), 1);
+#else
+        // Only Windows refuses to replace a file another program holds open. Elsewhere the write arrives, so the next
+        // lane uses the newer 80% from the file and needs no read of its own.
+        QVERIFY(u.value().shared && u.value().weeklyPercent > 79.9);
+        QCOMPARE(second.starts().size(), 0);
+#endif
         QVERIFY(!QFileInfo::exists(path + ".invalid"));
         // MG-4108: a marker left behind (a crash) has no age limit; it never blocks the login, because the next read's
         // start record replaces the file and removes it, and until then only the file's reading is set aside.
