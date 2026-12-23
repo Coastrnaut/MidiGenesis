@@ -8,7 +8,8 @@
 //              failure: the assertion "the novel candidate was staged with a novelty value" must be false here.
 //   checks first: a pool candidate with one more satisfied check but lower novelty wins with reason better.
 //   MG-4124 kept song: a selector told the kept song before any selection lists it as one row (planted: none); after a
-//              selection the selection's rows stay (planted: replaced by one row).
+//              selection the selection's rows stay (planted: replaced by one row). A kept song above the recurrence
+//              ceiling is rejected, not listed (T011).
 //   mg_core_tests auto_novelty_guard_check ROOT
 // mg_core only (Qt-free), offline, 0 USD.
 #include "mg_test_main.h"
@@ -102,6 +103,27 @@ MG_TEST_MAIN_ARGS(auto_novelty_guard_check, int argc, char** argv) {
         withGuard.finished(current);  // a selection ran: nothing changes (PF-3: one row of `current`)
         CHECK(withGuard.lastReport().toJson().dump() == before);
         CHECK(withGuard.lastReport().entries.size() >= 2 && withGuard.lastReport().entries.front().noveltyDecided);
+    }
+
+    // MG-4124 T011: a kept song above the recurrence ceiling is never listed as kept: it stands among the rejected, with
+    // the guard's code. The twin at the ceiling is listed (planted: a finished() that lists the kept song unchecked).
+    {
+        ArchiveSettings strict = on;
+        strict.recurrenceCeiling = 0.5;
+        LoopCandidate repeating = *novel;
+        repeating.evaluation.recurrenceKnown = true;
+        repeating.evaluation.recurrence = 0.9;
+        ArchiveSelector guarded(strict);
+        guarded.finished(repeating);
+        const ArchiveReport& g = guarded.lastReport();
+        std::printf("kept above the ceiling: %s\n", g.toJson().dump().c_str());
+        CHECK(g.entries.empty());
+        CHECK(g.rejected.size() == 1 && g.rejected.front().code == "orch.auto.select.recurrence" &&
+              g.rejected.front().revision == repeating.evaluation.revision && g.rejectedByGuard(0));
+        repeating.evaluation.recurrence = 0.5;
+        ArchiveSelector atCeiling(strict);
+        atCeiling.finished(repeating);
+        CHECK(atCeiling.lastReport().entries.size() == 1 && atCeiling.lastReport().rejected.empty());
     }
 
     // checks first: one more satisfied check beats a higher novelty
