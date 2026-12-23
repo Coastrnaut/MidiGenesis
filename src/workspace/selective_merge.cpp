@@ -984,6 +984,9 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
 
 
 namespace {
+// MG-4263: a stored version by its id, read through the service (a merge) or on one snapshot (the draft cleanup).
+using VersionReader = std::function<Result<Snapshot>(const std::string&)>;
+
 // MG-3559: the numbers that the items of the common version have in a song, from what the song remembers. The entry of the version that
 // is nearest to the common one counts, and only the items of the common version are read from it: later items of that version can have
 // the same numbers as later items of another one.
@@ -1005,7 +1008,7 @@ ItemNumbers knownFrom(const RememberedNumbers& remembered, const RevisionGraph& 
 
 // A version that was taken in part is no parent of the song, but the song remembers it. All its items are known in both songs: in the one
 // that remembers it, and in the one that goes on from it. Result: number in the other version -> number in the current one.
-ItemNumbers takenInPart(WorkspaceService& service, const RevisionGraph& graph, const Snapshot& common, const Snapshot& current, const Snapshot& incoming) {
+ItemNumbers takenInPart(const VersionReader& read, const RevisionGraph& graph, const Snapshot& common, const Snapshot& current, const Snapshot& incoming) {
     const RememberedNumbers here = rememberedNumbers(current.envelope.score), there = rememberedNumbers(incoming.envelope.score);
     std::set<std::string> versions;
     const auto collect = [&](const RememberedNumbers& remembered, const RevisionId& line) {
@@ -1018,7 +1021,7 @@ ItemNumbers takenInPart(WorkspaceService& service, const RevisionGraph& graph, c
     collect(there, current.revision.id);
     ItemNumbers out;
     for (const std::string& version : versions) {
-        const auto taken = service.snapshotAt(version);
+        const auto taken = read(version);
         if (!taken.ok()) continue;
         const ItemNumbers toCurrent = knownFrom(here, graph, taken.value()), toIncoming = knownFrom(there, graph, taken.value());
         const auto add = [&](StableId id) { out.emplace(numberIn(toIncoming, id), numberIn(toCurrent, id)); };
@@ -1176,7 +1179,7 @@ bool carries(const RevisionEnvelope& merged, const RevisionEnvelope& n, const Re
     return sameItem(merged, n, key);
 }
 
-std::optional<OlderPartial> olderPartial(WorkspaceService& service, const RevisionGraph& graph, const RevisionId& current, const RevisionId& incoming) {
+std::optional<OlderPartial> olderPartial(const VersionReader& read, const RevisionGraph& graph, const RevisionId& current, const RevisionId& incoming) {
     std::optional<OlderPartial> out;
     std::optional<RevisionEnvelope> moved;  // the common value so far, in the draft's numbering
     for (const RevisionRecord& m : graph.records()) {  // oldest first
@@ -1186,10 +1189,10 @@ std::optional<OlderPartial> olderPartial(WorkspaceService& service, const Revisi
         if (!base0Id) continue;
         if (!out) out = OlderPartial{};
         out->merge = m.id.str();
-        auto base0 = service.snapshotAt(base0Id->str());
-        auto p1 = service.snapshotAt(m.parents[0].str());
-        auto n = service.snapshotAt(m.parents[1].str());
-        auto merged = service.snapshotAt(m.id.str());
+        auto base0 = read(base0Id->str());
+        auto p1 = read(m.parents[0].str());
+        auto n = read(m.parents[1].str());
+        auto merged = read(m.id.str());
         if (!base0.ok() || !p1.ok() || !n.ok() || !merged.ok()) {
             out->unclear.insert("version:" + m.id.str());  // unreadable: asked through the report
             continue;
@@ -1333,50 +1336,37 @@ std::string mergeValueFingerprint(const MergeValue& v) {
     return sha256Hex(toJson(one).dump());
 }
 
-Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view target, std::string_view incoming, const MergeScope& scope) {
-    if (auto s = validateMergeScope(scope); !s.ok()) return s.error();
-    auto branches = service.branches();
-    if (!branches.ok()) return branches.error();
-    std::optional<BranchRecord> tb;
-    for (const auto& b : branches.value())
-        if (b.name == target || b.id.str() == target) tb = b;
-    if (!tb) return Error{"ws.merge.unknown", "no branch named '" + std::string(target.substr(0, 128)) + "'"};
-    auto cur = service.snapshot(tb->id.str());
-    if (!cur.ok()) return cur.error();
-    auto inc = resolveVersionRef(service, incoming);
-    if (!inc.ok()) {
-        if (inc.error().code == "ws.diff.unknown") return Error{"ws.merge.unknown", inc.error().message};
-        return inc.error();
-    }
-    auto graph = service.graph();
-    if (!graph.ok()) return graph.error();
-    const RevisionId& c = cur->revision.id;
-    const RevisionId& i = inc->revision.id;
+namespace {
+// The merge of version `inc` into version `cur` of branch `tb`; `read` gives the other versions it needs. Writes nothing.
+Result<StagedMerge> stageVersions(const VersionReader& read, const RevisionGraph& graph, const BranchRecord& tb, const Snapshot& cur,
+                                  const Snapshot& inc, const MergeScope& scope) {
+    const RevisionId& c = cur.revision.id;
+    const RevisionId& i = inc.revision.id;
     // MG-4263 (D4): an older program's record of a limited merge does not hide the rest of the draft.
     std::optional<OlderPartial> older;
-    if (auto o = olderPartial(service, graph.value(), c, i); o && (!o->rest.empty() || !o->unclear.empty())) older = std::move(o);
-    if (graph->isAncestor(i, c) && !older) return Error{"ws.merge.nothing", "the chosen version is already part of branch '" + tb->name + "'"};
-    const auto nca = graph->nearestCommonAncestor(c, i);
+    if (auto o = olderPartial(read, graph, c, i); o && (!o->rest.empty() || !o->unclear.empty())) older = std::move(o);
+    if (graph.isAncestor(i, c) && !older) return Error{"ws.merge.nothing", "the chosen version is already part of branch '" + tb.name + "'"};
+    const auto nca = graph.nearestCommonAncestor(c, i);
     std::optional<Snapshot> base;
     if (older && older->base0) {
         base = older->base0;
     } else if (nca) {
-        auto b = service.snapshotAt(nca->str());
+        auto b = read(nca->str());
         if (b.ok()) base = std::move(b).take();
     }
     // MG-4263 fault 1 (lead rule 2026-12-23): what a limited merge took counts as merged. For the parts that merge was
     // allowed to take, the common value is the draft's value at that merge (oldest merge first), so a later change or
     // deletion on main stands and a later draft change is taken or asked; the rest keeps the old common value.
     if (base) {
-        for (const RevisionRecord& r : graph->records()) {
-            if (r.scope.rfind(kPartialMergeScope, 0) != 0 || !graph->isAncestor(r.id, c)) continue;
+        for (const RevisionRecord& r : graph.records()) {
+            if (r.scope.rfind(kPartialMergeScope, 0) != 0 || !graph.isAncestor(r.id, c)) continue;
             const auto taken = parsePartialRecord(r.scope);
             if (!taken) continue;
             const auto n = RevisionId::parse(taken->first);
-            if (!n.ok() || !graph->isAncestor(n.value(), i) || graph->isAncestor(n.value(), base->revision.id)) continue;
-            auto at = service.snapshotAt(taken->first);
+            if (!n.ok() || !graph.isAncestor(n.value(), i) || graph.isAncestor(n.value(), base->revision.id)) continue;
+            auto at = read(taken->first);
             if (!at.ok() || r.parents.empty()) continue;
-            auto before = service.snapshotAt(r.parents[0].str());
+            auto before = read(r.parents[0].str());
             if (!before.ok()) continue;
             // Only what that merge took moves: an item it asked about (decided, or locked) keeps the common value and is
             // remembered by its answer (merge.decided), or asked again.
@@ -1388,11 +1378,11 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
     KnownNumbers known;
     known.incomingVersion = i.str();
     if (base) {
-        known.inCurrent = knownFrom(rememberedNumbers(cur->envelope.score), graph.value(), *base);
-        known.inIncoming = knownFrom(rememberedNumbers(inc->envelope.score), graph.value(), *base);
-        known.takenBefore = takenInPart(service, graph.value(), *base, cur.value(), inc.value());
+        known.inCurrent = knownFrom(rememberedNumbers(cur.envelope.score), graph, *base);
+        known.inIncoming = knownFrom(rememberedNumbers(inc.envelope.score), graph, *base);
+        known.takenBefore = takenInPart(read, graph, *base, cur, inc);
     }
-    auto merged = mergeEnvelopes(base ? &base->envelope : nullptr, cur->envelope, inc->envelope, scope, known);
+    auto merged = mergeEnvelopes(base ? &base->envelope : nullptr, cur.envelope, inc.envelope, scope, known);
     if (!merged.ok()) return merged.error();
     StagedMerge out = std::move(merged).take();
     if (older) {
@@ -1435,12 +1425,12 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
     // MG-4263 (FR-006): a conflict the person decided in an earlier partial merge of this draft is not asked again while the
     // draft's value is the one decided on (same fingerprint); a changed value is asked as usual.
     std::map<std::string, std::pair<std::string, std::string>> holds;  // key -> (hash, version)
-    if (auto it = cur->envelope.score.metadata.find(kMergeDecidedKey); it != cur->envelope.score.metadata.end()) {
+    if (auto it = cur.envelope.score.metadata.find(kMergeDecidedKey); it != cur.envelope.score.metadata.end()) {
         auto decided = Json::parse(it->second);
         if (decided.ok() && decided->isObject()) {
             for (const auto& [version, items] : decided->asObject()) {
                 const auto id = RevisionId::parse(version);
-                if (!id.ok() || !graph->isAncestor(id.value(), i) || !items.isObject()) continue;
+                if (!id.ok() || !graph.isAncestor(id.value(), i) || !items.isObject()) continue;
                 for (const auto& [key, hash] : items.asObject())
                     if (hash.isString()) holds[key] = {hash.asString(), version};
             }
@@ -1479,7 +1469,7 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
         MergeScope whole;
         whole.chords = whole.sections = true;
         whole.constraints = scope.constraints;
-        auto all = mergeEnvelopes(base ? &base->envelope : nullptr, cur->envelope, inc->envelope, whole, known);
+        auto all = mergeEnvelopes(base ? &base->envelope : nullptr, cur.envelope, inc.envelope, whole, known);
         if (all.ok())
             std::erase_if(all->conflicts, [&](const MergeConflict& cf) { return decidedBefore(all.value(), cf) || olderDecided(all.value(), cf); });
         const auto keysOf = [](const StagedMerge& m) {
@@ -1504,11 +1494,123 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
             return a.part != b.part ? a.part < b.part : a.reason < b.reason;
         });
     }
-    out.target = *tb;
+    out.target = tb;
     out.baseRevision = base->revision.id;  // set: mergeEnvelopes refuses without a base
     out.currentRevision = c;
     out.incomingRevision = i;
-    out.currentToken = cur->token.str();
+    out.currentToken = cur.token.str();
+    return out;
+}
+
+// A version with its verified content, on the reader's snapshot.
+Result<Snapshot> versionIn(StoreReader& reader, const std::string& id) {
+    const auto rev = RevisionId::parse(id);
+    if (!rev.ok()) return rev.error();
+    auto record = reader.revision(rev.value());
+    if (!record.ok()) return record.error();
+    if (!record.value()) return Error{"ws.service.revision", "no revision " + id};
+    auto branches = reader.branches();
+    if (!branches.ok()) return branches.error();
+    Snapshot out;
+    out.revision = *record.value();
+    out.token = RevisionToken{out.revision.sequence, out.revision.envelopeHash};
+    for (const auto& b : branches.value())
+        if (b.id == out.revision.branch) out.branch = b;
+    const BlobStore& blobs = reader.blobs();
+    auto bytes = blobs.get(out.revision.envelopeHash, BlobKind::Envelope);
+    if (!bytes.ok()) return bytes.error();
+    auto envelope = decodeEnvelope(bytes.value(), [&](const std::string& hash) -> std::optional<std::string> {
+        auto part = blobs.get(hash);
+        if (!part.ok()) return std::nullopt;
+        return part.value();
+    });
+    if (!envelope.ok()) return envelope.error();
+    out.envelope = std::move(envelope).take();
+    return out;
+}
+}  // namespace
+
+Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view target, std::string_view incoming, const MergeScope& scope) {
+    if (auto s = validateMergeScope(scope); !s.ok()) return s.error();
+    auto branches = service.branches();
+    if (!branches.ok()) return branches.error();
+    std::optional<BranchRecord> tb;
+    for (const auto& b : branches.value())
+        if (b.name == target || b.id.str() == target) tb = b;
+    if (!tb) return Error{"ws.merge.unknown", "no branch named '" + std::string(target.substr(0, 128)) + "'"};
+    auto cur = service.snapshot(tb->id.str());
+    if (!cur.ok()) return cur.error();
+    auto inc = resolveVersionRef(service, incoming);
+    if (!inc.ok()) {
+        if (inc.error().code == "ws.diff.unknown") return Error{"ws.merge.unknown", inc.error().message};
+        return inc.error();
+    }
+    auto graph = service.graph();
+    if (!graph.ok()) return graph.error();
+    const VersionReader read = [&service](const std::string& id) { return service.snapshotAt(id); };
+    return stageVersions(read, graph.value(), *tb, cur.value(), inc.value(), scope);
+}
+
+std::vector<RestPart> restParts(const StagedMerge& staged, const std::vector<std::string>& items) {
+    const auto noteAt = [](const Composition& song, StableId id) -> std::optional<std::pair<const Track*, Tick>> {
+        for (const Track& t : song.tracks)
+            for (const Note& n : t.notes)
+                if (n.id == id) return std::pair<const Track*, Tick>{&t, n.start};
+        return std::nullopt;
+    };
+    std::map<StableId, RestPart> tracks;
+    RestPart song;  // track 0: a change that is no note
+    for (const std::string& k : items) {
+        std::optional<std::pair<const Track*, Tick>> at;
+        if (k.rfind("note:", 0) == 0 && k.size() > 5 && k.find_first_not_of("0123456789", 5) == std::string::npos) {
+            const StableId id = std::stoull(k.substr(5));
+            at = noteAt(staged.incoming.score, id);
+            if (!at) at = noteAt(staged.current.score, id);  // a note the other version removed
+        }
+        if (!at) {
+            ++song.changes;
+            continue;
+        }
+        const int bar = staged.incoming.score.timeMap.tickToBar(at->second).bar + 1;
+        RestPart& part = tracks.try_emplace(at->first->id, RestPart{at->first->id, at->first->name, bar, bar, 0}).first->second;
+        part.fromBar = std::min(part.fromBar, bar);
+        part.toBar = std::max(part.toBar, bar);
+        ++part.changes;
+    }
+    std::vector<RestPart> out;
+    for (const auto& [id, part] : tracks) out.push_back(part);
+    if (song.changes) out.push_back(song);
+    return out;
+}
+
+DraftRest draftRest(StoreReader& reader, const RevisionGraph& graph, const RevisionId& into, const RevisionId& version) {
+    DraftRest out;
+    const VersionReader read = [&reader](const std::string& id) { return versionIn(reader, id); };
+    const auto cur = read(into.str());
+    const auto inc = read(version.str());
+    if (!cur.ok()) {
+        out.unknown = cur.error().code;
+        return out;
+    }
+    if (!inc.ok()) {
+        out.unknown = inc.error().code;
+        return out;
+    }
+    const auto staged = stageVersions(read, graph, cur->branch, cur.value(), inc.value(), MergeScope{});
+    if (!staged.ok()) {
+        if (staged.error().code != "ws.merge.nothing") out.unknown = staged.error().code;
+        return out;
+    }
+    std::set<std::string> items(staged->applied.begin(), staged->applied.end());
+    for (const MergeConflict& c : staged->conflicts) items.insert(itemKey(c));
+    for (const MergeLeftOut& l : staged->leftOut) items.insert(l.part);
+    for (const StagedMerge::EarlierItem& u : staged->unclear)
+        if (u.reason == "unreadable") {  // an earlier merge whose versions cannot be read: nobody can tell what it left out
+            items.erase(u.item);
+            out.unknown = "ws.merge.unreadable";
+        }
+    out.items.assign(items.begin(), items.end());
+    out.parts = restParts(staged.value(), out.items);
     return out;
 }
 

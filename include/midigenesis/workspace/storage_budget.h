@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 
@@ -95,6 +96,16 @@ std::string_view budgetLevelName(BudgetLevel l);  // ok | approaching | over
 // Over when total > limit; approaching when total * 100 >= limit * warnPercent; else ok. Pure.
 BudgetLevel budgetLevel(const StorageReport& report, const StorageBudget& budget);
 
+// MG-4263 (FR-013): a draft that was taken only in part (a merge or promotion limited to tracks or bars, also one that an
+// older program recorded as complete, or the acceptance of selected bars) and still holds changes. The cleanup never offers
+// it: reason rest_not_merged, or rest_unknown when it cannot be told whether something was left out.
+inline constexpr const char* kReasonRestNotMerged = "rest_not_merged";
+inline constexpr const char* kReasonRestUnknown = "rest_unknown";
+struct LeftOver {
+    std::string into;  // the branch that took part of the draft
+    DraftRest rest;
+    bool operator==(const LeftOver&) const = default;
+};
 struct CleanupCandidate {
     RevisionId revision;
     BranchId branch;
@@ -104,6 +115,8 @@ struct CleanupCandidate {
     bool rejected = false;              // a recorded rejection names it
     bool eligible = false;
     std::vector<std::string> reasons;   // why not eligible (sorted); empty when eligible
+    std::optional<LeftOver> leftOver;   // MG-4263: what would be lost with it
+    bool onlyLeftOver = false;          // MG-4263: that is the only reason to keep it
 };
 // Every assistant candidate with eligibility, newest first. Errors: ws.store.*.
 Result<std::vector<CleanupCandidate>> cleanupCandidates(StoreReader& reader);

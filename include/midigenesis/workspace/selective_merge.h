@@ -30,6 +30,8 @@
 
 namespace mg::ws {
 
+class RevisionGraph;
+
 struct MergeScope {
     std::vector<StableId> tracks;   // incoming-side track ids to merge; empty = every track
     std::optional<Tick> begin, end; // region [begin, end); none = whole song. A note is in scope when its start on any side is inside.
@@ -126,6 +128,31 @@ std::string partialScopeText(const MergeScope& scope);
 // version's value) for `version` to the song's merge.decided memory; used by limited merges and limited promotions alike.
 void rememberDecided(Composition& song, const std::string& version, const std::map<std::string, std::string>& kept);
 std::optional<std::pair<std::string, MergeScope>> parsePartialRecord(std::string_view recordScope);
+
+// MG-4263 (FR-004, FR-013): changes of the other version by track and bars (1-based, from its own notes, or the current
+// song's for a note it removed). `track` 0 without bars: changes that are no notes (chords, sections, settings, tracks).
+struct RestPart {
+    StableId track = 0;
+    std::string trackName;
+    int fromBar = 0, toBar = 0;
+    int changes = 0;
+    bool operator==(const RestPart&) const = default;
+};
+// `items` ("<kind>:<identity>" of `staged`) grouped, by track id; the part without a track is last.
+std::vector<RestPart> restParts(const StagedMerge& staged, const std::vector<std::string>& items);
+
+// MG-4263 (FR-013): what version `version` still holds that version `into` does not have, measured by preparing a merge of
+// the whole song: everything that merge would take, ask or leave out, without what the person decided earlier. Nothing left
+// over: no items and no `unknown`. `unknown` names why it cannot be told (a version that cannot be read, an older merge
+// whose versions are damaged); the caller then keeps the draft. Reads only, on the reader's snapshot.
+struct DraftRest {
+    std::vector<std::string> items;  // sorted
+    std::vector<RestPart> parts;
+    std::string unknown;             // an error code, or empty
+    bool empty() const { return items.empty() && unknown.empty(); }
+    bool operator==(const DraftRest&) const = default;
+};
+DraftRest draftRest(StoreReader& reader, const RevisionGraph& graph, const RevisionId& into, const RevisionId& version);
 
 // MG-4263: the sha256 of an item's stored form (the song text of just that item, position included); "" for none.
 std::string mergeValueFingerprint(const MergeValue& value);

@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <functional>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -20,6 +21,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/revision_graph.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/storage_budget.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -393,11 +395,90 @@ int checkPartialMergeKeepsDraft() {
     return 0;
 }
 
+// MG-4263 T038 (FR-013): drafts of an older workspace. The older program recorded a merge limited to bars as complete (the
+// draft as a merge parent), and the acceptance of selected bars (MG-508) with one parent and no trace the cleanup looked at.
+// Both drafts still hold a note that main does not have. [planted: without the comparison the older merge names only
+// merge_parent, and the accepted draft is offered for removal: its bar 8 note is lost for good]
+struct OldDraft {
+    MemoryWorkspaceStore store;
+    std::optional<WorkspaceService> svc;
+    std::optional<SavedCandidate> draft;
+    std::string restKey;
+    // `accepted`: the acceptance of bar 1; otherwise the older program's merge of bar 1.
+    explicit OldDraft(bool accepted) {
+        auto s = WorkspaceService::create(store, "old");
+        if (!s.ok()) return;
+        svc.emplace(std::move(s).take());
+        if (!edit(*svc, "main", [](mg::Composition& c) { c = song(); }).ok()) return;
+        const auto head = svc->snapshot("main");
+        if (!head.ok()) return;
+        mg::Composition idea = head->envelope.score;
+        idea.tracks[0].notes[0].pitch += 2;   // taken
+        idea.tracks[0].notes[15].pitch += 2;  // left out
+        restKey = "note:" + std::to_string(idea.tracks[0].notes[15].id);
+        auto saved = saveCandidate(*svc, head.value(), "candidate/old", envelopeFromScore(idea).value(), "bass", "idea", "",
+                                   ProviderRef{"local-qwen", "qwen3"});
+        if (!saved.ok()) return;
+        MergeScope first;
+        first.begin = 0;
+        first.end = 240;
+        const auto staged = stageMerge(*svc, "main", saved->revision.str(), first);
+        if (!staged.ok()) return;
+        auto person = DocumentBridge::attach(*svc, "main");
+        if (!person.ok()) return;
+        const auto done = accepted ? person->acceptPartial(staged->proposed, staged->currentToken, saved->revision, saved->hash, "bars 1-1", "take bar 1",
+                                                           staged->target.id, std::nullopt)
+                                   : person->merge(staged->proposed, staged->currentToken, {saved->revision}, "old program: bar 1", staged->target.id);
+        if (!done.ok()) return;
+        draft = saved.value();
+    }
+    std::optional<CleanupCandidate> listed() {
+        auto rd = store.read();
+        if (!rd.ok()) return std::nullopt;
+        const auto l = cleanupCandidates(*rd.value());
+        if (!l.ok()) return std::nullopt;
+        const auto* c = find(l.value(), draft->revision);
+        return c ? std::optional<CleanupCandidate>(*c) : std::nullopt;
+    }
+};
+int checkOlderDraftKept() {
+    for (const bool accepted : {false, true}) {
+        OldDraft f(accepted);
+        CHECK(f.draft);
+        const auto c = f.listed();
+        CHECK(c && !c->eligible && hasReason(&*c, kReasonRestNotMerged));
+        CHECK(hasReason(&*c, "merge_parent") == !accepted);
+        CHECK(c->onlyLeftOver == accepted);
+        CHECK(c->leftOver && c->leftOver->into == "main" && c->leftOver->rest.items == std::vector<std::string>{f.restKey});
+        CHECK(c->leftOver->rest.parts.size() == 1 && c->leftOver->rest.parts[0].changes == 1);
+        CHECK(CODE(previewCleanup(*f.store.read().value(), {f.draft->revision}), "ws.cleanup.ineligible"));
+    }
+    return 0;
+}
+// A reader whose blob store has lost one version: what the draft holds cannot be compared, so it is kept and says so.
+int checkUnreadableKept() {
+    OldDraft f(true);
+    CHECK(f.draft);
+    auto rd = f.store.read();
+    CHECK(rd.ok());
+    const auto graph = RevisionGraph::load(*rd.value());
+    const auto gone = processIdGenerator().next<IdKind::Revision>();
+    CHECK(graph.ok() && gone.ok());
+    const auto main = f.svc->snapshot("main");
+    CHECK(main.ok());
+    CHECK(draftRest(*rd.value(), graph.value(), gone.value(), f.draft->revision).unknown == "ws.service.revision");
+    CHECK(draftRest(*rd.value(), graph.value(), main->revision.id, gone.value()).unknown == "ws.service.revision");
+    CHECK(!draftRest(*rd.value(), graph.value(), main->revision.id, gone.value()).empty());
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_storage_budget_core_check) {
     if (run() != 0) return 1;
     if (checkPartialMergeKeepsDraft() != 0) return 1;
+    if (checkOlderDraftKept() != 0) return 1;
+    if (checkUnreadableKept() != 0) return 1;
     std::printf("workspace_storage_budget_check: OK\n");
     return 0;
 }
