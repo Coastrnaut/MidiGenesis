@@ -126,7 +126,6 @@ std::string readingNote(const SongBrief& b) {
     auto differences = ai::earlierReadingDifferences(b.prompt);
     // MG-4136: the plan of such a brief keeps the default length
     if (const auto len = lengthFromText(b.prompt, ai::kNewestRequestReading); !b.durationSeconds && len.any()) {
-        if (differences.size() == 1 && differences.front() == "its words are read the earlier way") differences.clear();
         differences.push_back("its plan keeps the default length, not \"" + len.text + "\"");
     }
     if (differences.empty()) return "";
