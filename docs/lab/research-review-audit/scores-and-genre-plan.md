@@ -1,6 +1,6 @@
 # Do our scores only tell genres apart? Plan (RP-785)
 
-Written 2026-12-23, 08:15 EST, before any score was compared between genres. Results go to `scores-and-genre.md`. Exploratory: no registered entry, no quality
+Written 2026-12-23, 08:10 EST, before any score was compared between genres. Results go to `scores-and-genre.md`. Exploratory: no registered entry, no quality
 judgement, no claim about listeners. Nothing is generated, listened to or sent. Only recorded values are read.
 
 ## Question
@@ -44,7 +44,8 @@ A metric counts when it has a value in all 24 songs and is not the same in all o
 ## The one comparison with genre held fixed
 
 E59, the weight-profile composite: songs against the random-note controls (72). As published, every song is compared with every control (0.869). With genre fixed, a song is compared only with the
-controls made for songs of its own genre (9 per song). If the published number came from genre alone, the second one would fall towards 0.5. Interval: genres drawn again as blocks, and songs drawn again inside genres.
+controls made for songs of its own genre (9 per song). Every genre has the same number of songs and of controls, so genre cannot create a
+difference here; it can only hide one or make it uneven between genres. The second number can therefore be higher or lower. Interval: genres drawn again as blocks, and songs drawn again inside genres.
 The chord and arpeggio controls beat every song in every pair, so nothing can change there; they are not counted as a result.
 
 Beside it, set A: the published share of variance between briefs (0.996) split into genre, song within genre, and seed.
@@ -58,9 +59,12 @@ Beside it, set A: the published share of variance between briefs (0.996) split i
 ## Plants, run before the real values
 
 1. Genre number plus little noise: near 1. 2. Random: no higher than chance (5% of 1,000 pass p < 0.05). 3. Song number inside the genre, the same in all genres: raw share 0.
-4. Half and half: near 0.5 on average. 5. For the comparison: controls that differ from songs only because their genres differ must give more than 0.5 over all pairs and 0.5 with genre fixed.
+4. Half and half: near 0.5 on average. 5. For the comparison: (a) controls that differ
+from songs only because one group has more songs of a high-scoring genre must give more than 0.5 over all pairs and 0.5 with genre fixed; (b) a true small difference under large genre steps must be larger with genre fixed.
 
 ## Seen before this plan
 
 Labels, briefs' first lines, field names of the records, the published numbers above, the profile name in one E59 record, and one composite of X1 (not used here). No metric value of the 24 songs.
 Script: `scores-and-genre/share.py`.
+
+Corrected at 08:20 EST, still before any value was read: the first version said that the second number would fall if the first came from genre alone. In a balanced set it cannot. The clock time in line 3 was also wrong (08:15 for 08:10).
