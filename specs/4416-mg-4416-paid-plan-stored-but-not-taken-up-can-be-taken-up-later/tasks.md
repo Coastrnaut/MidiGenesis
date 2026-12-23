@@ -22,7 +22,7 @@
 **Goal**: 0 requests and 0 attempts from a failed record to the song. **Independent test**: `core.mg4416.taken_up`.
 
 - [ ] T004 [US1] Cases in tests/cli/studio/song/paid_answer_check.cpp, registered in tests/core/CMakeLists.txt as `core.mg4416.taken_up`: every store write after the arrival fails once, then `--resume` with and without `--provider`; requests, attempts, plan compared with the one that arrived, differences from the
-  brief, source; the record fails again; `--dry-run`; `--plan-prompt`; a plan repaired and a plan approved in the studio; the failed command's sentence; song status (FR-001, FR-002, FR-008, FR-009)
+  brief, source; the record fails again; `--dry-run`; `--plan-prompt`; a plan repaired and a plan approved in the studio; `--until review --plan-out` in a song that holds AI notes (after MG-4378); the failed command's sentence; song status (FR-001, FR-002, FR-008, FR-009)
 - [ ] T005 [US1] Take the plan up in src/cli/studio/studio_song.cpp (FR-001, FR-002)
 - [ ] T006 [US1] `storedPlan` and the true sentence in src/cli/studio/studio_core.h and src/cli/studio/studio_core.cpp, set in src/cli/studio/studio_song.cpp (FR-008)
 - [ ] T007 [US1] `waiting_plan` and the note of song status in src/cli/studio/studio_song.cpp (FR-009)
@@ -51,7 +51,7 @@
 - [ ] T016 Register backlog.mg_4416.ac01 to ac04 in tests/core/CMakeLists.txt
 - [ ] T017 Planted faults, each seen red in exactly the check that spec.md names: today's refusal; a new offline plan without `--provider`; no check for damage; every outcome counts as waiting; today's second request; the ID not compared; the first plan forgotten; today's sentence; status without
   the sentence; today's step Review
-- [ ] T018 Targeted run: the expression of quickstart.md, and `^core\.mg4205\.`
+- [ ] T018 Targeted run: the expression of quickstart.md, and `^core\.mg4205\.`; the checks of the plan request's text stay green without a change (FR-011)
 - [ ] T019 Converge: a table of each FR, SC and AC to file:line and check in specs/4416-mg-4416-paid-plan-stored-but-not-taken-up-can-be-taken-up-later/converge.md
 
 ## Dependencies

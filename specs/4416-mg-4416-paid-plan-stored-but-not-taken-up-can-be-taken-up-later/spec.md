@@ -119,7 +119,7 @@ song and start the AI song flow.
 - The write of the flow record fails again while the plan is taken up: an error as today; the plan goes on waiting, and nothing was sent.
 - `--plan-prompt` with a waiting plan: refused as for a flow that already has a plan, because it can't change it.
 - A call without `--resume`: refused as today because the flow exists (`studio.song.exists`).
-- A song that holds AI notes: MG-4378 refuses before the plan is taken up, and says how to write the plan to a file. This has to work for a waiting plan too.
+- A song that holds AI notes: the song can't be made there (MG-4378), but the waiting plan can be written to a file: `--resume --until review --plan-out FILE` without `--provider` takes it up and sends nothing.
 - A new request was sent with `--abandon-stored-plan`, its plan was stored, and the record failed again: the newer plan waits. When it is damaged, the first one waits, and the result names the damaged one.
 - A plan of the built-in planner whose record failed: made again as today; it is free.
 - A flow from before this feature: its waiting plan is taken up in the same way.
