@@ -57,6 +57,7 @@ Notes on the reading of the code (RC1, 3190b5597):
 | E59 | 72 controls per pattern | chord and arpeggio: 46 different files of 72 each; random notes: 69 of 72 | ran | in part, 1155: "24 lengths at 3 seeds" | No. The patterns still win everywhere |
 | E09 | 24 briefs | 19: in 5 the seed changes nothing | read | yes, 1090 | no |
 | E39 | 3 labels | 2: E02 has no negative difference | read | yes, 1094 | known |
+| E35 | 26,400 inputs | 20,547, the invalid ones. A separate checker, written without the product's code, labels them. The other 5,853 test the opposite fault | result file read; code comment read | the 26,400: yes, 1341. The 20,547: no | No. It has no outcome |
 | E44 | 480 songs | no result. In 5 of 120 cells two engine families gave the same notes; 8 of 24 songs have 12 to 16 different versions instead of 20 | ran | not needed, there is no result | - |
 
 ### 2.3 Checks already judged in `checks-that-cannot-fail.md` (read, not counted again)
@@ -75,7 +76,7 @@ Notes on the reading of the code (RC1, 3190b5597):
 | E64, second save | 24 songs | 24 | yes |
 | E65 | 1,344 | 1,344 | yes |
 
-No comparison to judge, because there is no result: E13, E14, E15, E26, E31, E32, E46, E51, E52, E56, E57, E58. E43 and E63 are sealed. E35 was not judged (section 7).
+No comparison to judge, because there is no result: E13, E14, E15, E26, E31, E32, E46, E51, E52, E56, E57, E58. E43 and E63 are sealed.
 
 ## 3. Would it have failed? One changed copy per entry
 
@@ -223,6 +224,20 @@ OLD: The 72 controls are 24 lengths at 3 seeds but
 NEW: The 72 controls are 24 lengths at 3 seeds (chord and arpeggio: 46 different files each) but
 ```
 
+**19. E35, `manuscript.md`**
+
+```text
+OLD: (26,400 inputs on the two paths)
+NEW: (26,400 inputs on the two paths, 20,547 of them invalid)
+```
+
+**20. E35, `technical-report.md`**
+
+```text
+OLD: 0 false accepts for the other 96 of 97 tools (26,400 inputs)
+NEW: 0 false accepts for the other 96 of 97 tools (26,400 inputs, 20,547 of them invalid)
+```
+
 Not changed, only listed: the paragraph "Consequences fixed before the runs" (`manuscript.md` 1103) names none of the entries with a new finding here.
 
 ## 5. What could be measured next
@@ -260,7 +275,8 @@ E43 and E63 are sealed and left out.
 - The edits were tried on scratch copies: each old text occurs once, the line counts are equal, and the table check finds no problem in the three files.
 - No program was run. "Only a program fault could give a miss" (E04) and "the critic cannot see it" (E47) come from the code and agree with the records.
 - E08: a kill before the earliest stored version may still have hit an unfinished write. The run has no record of it.
-- E35: whether the label "invalid" comes from the same rules as the check was not read. E03: whether the added drum track repeats in its 7 songs was not counted.
+- E35: that its labels come from separate code is the file's own statement; the two were not compared.
+- E03: the added drum track gave 6 different velocity curves in 7 songs, so it is not one measurement like swing (counted once by hand, not in the script).
 - E01, E07, E09, E17, E29, E39 and the entries of section 2.3 were taken from the papers and the earlier pages, not counted again.
 - The analysis code was read on `main`. For the six entries it differs from the code of the runs only in two comment lines per file (compared).
 - `mgchart-manuscript.md` was not searched.
