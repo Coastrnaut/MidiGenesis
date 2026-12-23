@@ -42,3 +42,7 @@ answer: held for a person).
   (Claude Code's error mark, `error` on its `<synthetic>` message and `terminal_reason` "api_error" on the result, without
   an HTTP status; before it nothing, part of the model's text, or only usage figures came back); `net_fault_words_only.jsonl`
   (the same words without the mark: not a network fault); `rate_429.jsonl` (the server refused with 429).
+
+`net_break_no_result.jsonl` (MG-4369, made up): the init line and part of a reply, then nothing; replayed with
+`FAKE_CLAUDE_MODE=exit:1` it is the second shape of a broken connection (no result line, the program ended non-zero by
+itself), and with exit 0 it stays `cli.uncertain`.

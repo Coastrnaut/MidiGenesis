@@ -148,6 +148,26 @@ private slots:
         QVERIFY(r.isMock);
     }
 
+    // MG-4369 FR-009 (B): the stream began, part of a reply came, there is no result line and the program ended by itself
+    // with a non-zero exit: a broken connection (cli.network, shape no_result, came_back text). The same stream from a
+    // program that ended with 0 keeps today's outcome (cli.uncertain): the shape decides, not a guess.
+    void noResultBreakIsNetwork() {
+        QTemporaryDir tmp;
+        ClaudeCodeCliConfig cfg = fakeCli(tmp.filePath("r.json"), "net_break_no_result.jsonl");
+        cfg.run.extraEnv["FAKE_CLAUDE_MODE"] = "exit:1";
+        ClaudeCodeCliProvider broke(cfg);
+        const StructuredResponse r = broke.send(single());
+        QCOMPARE(QString::fromStdString(r.failure.code), QString("cli.network"));
+        QVERIFY(!r.failure.retryable);
+        const Json& n = broke.lastCellRecord()["stream"]["network"];
+        QCOMPARE(QString::fromStdString(n["shape"].asString()), QString("no_result"));
+        QCOMPARE(QString::fromStdString(n["came_back"].asString()), QString("text"));
+        ClaudeCodeCliProvider ended(fakeCli(tmp.filePath("r2.json"), "net_break_no_result.jsonl"));
+        const StructuredResponse u = ended.send(single());
+        QCOMPARE(QString::fromStdString(u.failure.code), QString("cli.uncertain"));
+        QVERIFY(ended.lastCellRecord()["stream"]["network"].isNull());
+    }
+
     // ---- US2 ----
     void refusalsStartNothing() {
         QTemporaryDir tmp;
