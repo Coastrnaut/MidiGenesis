@@ -2146,6 +2146,7 @@ if(TARGET midigenesis_ws)
     foreach(_mg_auto_check auto_novelty_guard auto_regressions_refused auto_loop_counts)  # MG-1958: auto_loop_counts
         add_test(NAME cli.${_mg_auto_check}
             COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DSCRIPTS=${_mg_auto_scripts}"
+                    "-DTIE=${MG_FIXTURE_DIR}/mg4124/novelty_tie_repair.json"  # MG-4124: read by auto_novelty_guard only
                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/${_mg_auto_check}" -P "${PROJECT_SOURCE_DIR}/tests/cli/${_mg_auto_check}.cmake")
         set_tests_properties(cli.${_mg_auto_check} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg_auto_check}: OK" TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
