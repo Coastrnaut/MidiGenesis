@@ -11,8 +11,11 @@ product disagree, the product is wrong or this document is out of date. Either w
 prompt guides in `resources/factory/guides/` teach a writer how to use the format. They do not define it.
 
 A chart is **accepted** when `studio chart check` reports no finding with the severity *error*. An error holds
-delivery. A *warning* or a *note* does not. A refused line is reported, skipped as if it were not written, and
-reading goes on with the next line, unless the entry says otherwise.
+delivery. A *warning* or a *note* does not. A refused line is reported and skipped, and reading goes on with the next
+line, unless the entry says otherwise. Skipped does not always mean without a trace: of a refused `M` line the notes
+before the bad word stay, a refused `BAR`, `BARS` or `PUMP` line keeps its bad value, and a refused `DROP` line removes
+the drums named before the bad name. The check and the export refuse such a chart anyway; only `midi-export
+--legacy-reader` builds it.
 
 ## Shared syntax
 
@@ -72,7 +75,8 @@ A chart has three places: the header, a pattern and a section.
     40 ticks.
   - `'` is short: see `pattern.melody`, `pattern.grid` and `pattern.stream`.
 - A note list token `.` or `r` is a rest.
-- `X*4` repeats a token four times. A count above 100000 stops reading (`chart.fatal`, error). A repeat group `(A B)x3` gives `A B A B A B`. Groups are
+- `X*4` repeats a token four times on `G` and `S` lines. On `M` and `N` lines it plays one note: write the notes out
+  there. A count above 100000 stops reading (`chart.fatal`, error). A repeat group `(A B)x3` gives `A B A B A B`. Groups are
   expanded from the innermost one out, and a group without a count counts once. A count above 64 is read as 64.
   Grids on `G` lines expand one level of groups only.
 - `|` is a bar separator for the reader's eye. It is removed from grids and drum rows and read as a space in G, M
@@ -283,7 +287,7 @@ directive entries name.
 | `chart.count.metre_mismatch` | warning | a pattern's bars are longer than the section's bars where it is used |
 | `chart.reference.unused_pattern` | warning | a pattern no section uses |
 | `chart.write.zero_length_note` | warning | a lane writes verbatim (TAKE) notes of length 0; one per lane with the count and first tick (MG-3726) |
-| `chart.directive.no_effect` | warning | CHART 3: a SOUND line that reads cleanly, or a PROGRAM line; it writes nothing into the MIDI |
+| `chart.directive.no_effect` | warning | CHART 3: a SOUND line that reads cleanly, or a PROGRAM line; it writes nothing into the MIDI, except that `midi-export --sound-programs` writes the program number of a SOUND line |
 | `chart.control.outside`, `chart.control.ramp_past_end`, `chart.clear.open_end`, `chart.mark.short_ignored`, `chart.velocity.not_carried`, `chart.velocity.rest_only` | warning | see the entries that name them |
 | `chart.syntax.exact` | (reserved) | reserved and never produced: a bad step or length on an `N` line gives `chart.syntax.note` |
 | `chart.note.overlap`, `chart.note.empty_bars`, `chart.note.early_start`, `chart.note.program`, `chart.note.key_scale`, `chart.note.own_part_lane`, `chart.check.chord_fit` | note | observations |
@@ -388,8 +392,8 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
 - **Where**: header.
 - **Accepted**: industrial only, CHART 1 to 3.
 - **Units and ranges**: `program=` (or, without it, `open=`) picks the lane, and pan above 70 prefers the right-hand
-  guitar. The other
-  options are read as integers and then ignored.
+  guitar. `open=` on a guitar and `kit=` on drums are read as integers and then ignored. Any other option, for example
+  `vol=`, is not read at all, so even `vol=loud` passes.
 - **Effect**: gives a lane a second name (an alias). A later `PAT <x> <name>` uses that lane, and mutes accept the
   name. The lane is:
   - for a name that is an old two-letter code (`KT` KIT, `MT` ANVIL, `BA` BASS, `SB` SUB, `SQ` SEQ, `GL` GTL,
@@ -427,7 +431,9 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
 - **Where**: header.
 - **Accepted**: funk and industrial, CHART 1 to 3.
 - **Units and ranges**: every value is an integer from 0 to 127.
-- **Effect**: none. The line is checked and then forgotten. No program, volume or pan event is written.
+- **Effect**: none in a normal export: no program, volume or pan event is written. With `midi-export --sound-programs`
+  the program number is written as one program change at the start of the lane's track. A line for the drum lane itself
+  goes before `SOUND KIT`, and the `program=` of a LANE line goes before both. The other values are only checked.
 - **Precedence**: none.
 - **Refusals**: an unknown lane gives `chart.lane.unknown` (error). A value outside 0..127 gives `chart.range.value`
   (error). An unknown option gives `chart.syntax.option` (error). In CHART 3 a line that reads cleanly gives
@@ -458,7 +464,8 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
   6. The copy starts `later=` sixteenths after its source and keeps the source's length (or `len=`), marks and
      velocity plus `vel=`.
 
-  Copies that would start in the section's last tick or later, or that fall outside 0..127, are dropped. Copies get
+  Copies that would start in the section's last tick or later are dropped. A note or chord with a pitch outside 0..127 is
+  left out whole. Copies get
   their own looseness and spread.
 - **Precedence**: skipped in a section where pattern uses already placed notes on `<to>`. LAYER lines run after the
   section's derived lanes, in header order, and before mutes. A TAKE on `<to>` replaces the copies.
@@ -649,7 +656,8 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
   - **Length**: a note sounds for max(0.6 × length, length − 0.15) steps, or 0.4 × length with `'`.
   - **Velocity**: the current `@` value, plus 10 per `!`, plus the pattern's `vel=`.
   - `@` lasts to the end of the line before CHART 3. In CHART 3 it lasts until the next `@` in the same pattern.
-  - In the funk dialect and in CHART 3, a mark written after a length (`A4 4\`) counts for the note.
+  - In the funk dialect and in CHART 3, a mark written after a length (`A4 4\`) counts for the note. After a bracket
+    such a mark is lost: write `[E3 G3]\ 4`, not `[E3 G3] 4\`.
   - On a guitar lane the notes are open.
   - The line fills whole bars and moves the current bar on.
 - **Precedence**: as `pattern.grid`.
@@ -720,7 +728,8 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
 - **Effect**: on every lane the pattern covers, a pitch-bend glide of 17 points from `<from>` to `<to>` over the
   length. It is held 30 ticks, then returns to 0, or returns at the start of the next note on the lane that starts at
   or after the glide's end, if that comes first. A glide that starts with a note begins at that note's real (loose)
-  start. The bend value is 8192 + half steps × 4096, kept to 0..16383. When glides overlap, the later one
+  start when the note comes early. When the note comes late, the glide begins at the written step, up to 3 ticks before
+  the note. The bend value is 8192 + half steps × 4096, kept to 0..16383. When glides overlap, the later one
   wins inside its span.
 - **Precedence**: placed with each use of its bar. In CHART 3 a glide that would run past the pattern's end is
   shortened to end there.
@@ -866,7 +875,8 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
 - **Effect**:
   - `over` first removes the notes already placed on the pattern's lanes (all drum lanes for KIT) inside the place.
   - `loop` lays the whole pattern end to end in time from the place's first bar, ignoring section bar lines, and
-    stops at the end of the place's last bar.
+    stops at the end of the place's last bar. It always starts at the pattern's bar 1; `from=` and `once` have no
+    effect with it.
   - `once` plays each pattern bar at most once, and the bars after that stay silent.
 - **Precedence**: `over` acts on the uses written before it, not on derived lanes, layers or TAKEs.
 - **Refusals**: any other flag word gives `chart.syntax.unknown_word` (error).
@@ -883,12 +893,13 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
   - `from=` is a pattern bar from 1.
   - `skip=` is section places joined by commas, bars only.
 - **Effect**:
-  - `up=` moves every non-drum pitch, and notes that would fall outside 0..127 are dropped.
+  - `up=` moves every non-drum pitch. A note or chord with a pitch outside 0..127 is then left out whole.
   - `vel=` is added to each note's velocity.
   - `fade=a>b` multiplies velocities by a percent that moves in a straight line from a at the place's start to b
     at its end.
-  - `from=` starts at that pattern bar.
-  - `skip=` leaves those section bars silent.
+  - `from=` starts at that pattern bar. It has no effect with `loop`.
+  - `skip=` leaves those section bars silent. With `loop` it leaves out the pattern bars that start in those section
+    bars; when the two bar lengths differ, notes can sound in a skipped bar and be missing in the next one.
   - Velocities are worked out as (velocity + `vel=`) × fade ÷ 100, rounded down and kept to 1..127. Spread is
     added afterwards.
 - **Precedence**: options apply to this use only.
@@ -1012,7 +1023,8 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
   - A value is out of range.
   - The lane already has a TAKE in this section.
   - A value is not an integer: `chart.syntax.line` (error).
-  - A note that ends after the section's end stops the build: `chart.expand.builder_stopped` (error, no MIDI).
+  - A note that ends after the section's end stops the build: `chart.expand.builder_stopped` (error, no MIDI). In a
+    chart with MAP lines it may ring on, up to four quarter notes past the end of the song.
   - A pattern or TAKE note in a neighbouring section that starts inside a TAKE note of the same pitch also stops
     the build.
 
@@ -1086,11 +1098,14 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
 ## Imported songs: LANE, PPQ and MAP
 
 `midigenesis chart-import` (MG-3714) writes three CHART 3 header lines so that a whole MIDI song survives the round
-trip exactly. They stand before the first PAT or SECTION line; anywhere else, and before CHART 3, they are the
-`chart.syntax.outside` error they always were. A chart without them builds exactly as before. Every refusal below is
+trip exactly. They stand before the first PAT or SECTION line. In a chart before CHART 3 they are the
+`chart.syntax.outside` error there. After the first PAT or SECTION line they are read like any other line: in a notes,
+guitar or anvil pattern `chart.syntax.unknown_word`, in a drum or KIT pattern `chart.instrument.unknown_drum`, in a
+section `chart.syntax.place` (all errors). A chart without them builds exactly as before. Every refusal below is
 `chart.read.other` (error).
 
-- **LANE**: `LANE <lane> channel=<1..16> [program=<0..127>]`. The lane's notes, controllers and bends use that MIDI
+- **LANE**: `LANE <lane> channel=<1..16> [program=<0..127>] [name="TEXT"]`. `name=` is the last option and gives the
+  lane's track its name (1 to 200 bytes, no double quote). The lane's notes, controllers and bends use that MIDI
   channel, and with `program=` the lane's track gets one program change at tick 0, right after its track name.
   Refused: an unknown lane, a second LANE line for one lane, a missing channel, a value out of range, an unknown or
   repeated option.
