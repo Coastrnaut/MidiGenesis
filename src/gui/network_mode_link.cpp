@@ -54,7 +54,7 @@ bool showNetworkModeSetting(QWidget* from) {
     return true;
 }
 
-NetworkModeButton::NetworkModeButton(QWidget* parent) : QPushButton(tr("Open the network mode setting"), parent) {
+NetworkModeButton::NetworkModeButton(QWidget* parent) : QPushButton(tr("Open the &network mode setting"), parent) {
     setAccessibleName(tr("Open the network mode setting"));
     setToolTip(tr("Shows the network mode list in the Models panel. Nothing is changed until you choose another mode there."));
     setAutoDefault(false);
