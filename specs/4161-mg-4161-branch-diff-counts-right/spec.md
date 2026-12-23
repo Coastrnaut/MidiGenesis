@@ -39,6 +39,9 @@ Decided with documented defaults under the standing rule for autonomous work (no
   counted in `notes_renumbered` and in the summary text; never silently dropped.
 - Q: Which entries stored with the song count as settings? → A: Only `pad_bass_guard` and `pad_bass_one_note_riff` (what
   later steps read as the person's choice); other entries are bookkeeping and are not listed.
+  Amended after the merge of MG-4159 (2026-12-22): every stored entry except the ones the merge keeps by their own rules
+  (engine records, preview sounds, region locks, merge numbers, the plan copy, the project id), so the diff and the merge
+  name the same settings.
 - Q: Does the merge change which note numbers it keeps for a renumbered note? → A: No: it takes the removal and the
   addition as before (two note items), so the merged song and its numbers are as before; the agreement is stated as
   2 x renumbered.

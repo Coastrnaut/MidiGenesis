@@ -9,13 +9,13 @@
 1. `diffEnvelopes` (src/workspace/version_diff.cpp): after matching notes by number, pair each removed note with the
    first unpaired added note of equal content (track, start, duration, pitch, velocity, release velocity with 0 = 64,
    articulation, motif, lock); such pairs leave `notes` and go to the new `VersionDiff::renumbered`. `noteFields` adds
-   `release_velocity`; the song list adds `setting:pad_bass_guard` / `setting:pad_bass_one_note_riff`. `empty()` counts
+   `release_velocity`; the song list adds `setting:<name>` for each differing song setting, by the merge's rule (amended after the merge of MG-4159). `empty()` counts
    `renumbered`; `summary()` adds "Renumbered: N." only when N > 0.
 2. `studio branch diff` (src/cli/studio/studio_branch.cpp) prints `counts.notes_renumbered`.
-3. `mergeEnvelopes` (src/workspace/selective_merge.cpp): when chords/sections are outside the scope, each chord or
-   section the other version changed and the current one did not is named `chord:<tick>` / `section:<bar>`
-   (`outside_scope`); the two settings go through the existing `takeWhole` rule (taken in a whole-song merge when only the
-   other version changed them; else `both_changed` / `outside_scope`).
+3. `mergeEnvelopes` (src/workspace/selective_merge.cpp): MG-4159 (merged in from combo/slot7-recheck 7bc02b7c97) owns
+   it: a whole-song merge takes chords and sections like notes, names each chord or section left outside its scope
+   `chord:<tick>` / `section:<bar>` (`outside_scope`), and takes every song setting by the `takeWhole` rule (else
+   `both_changed` / `outside_scope`). This branch's own version of these changes was dropped for MG-4159's.
 
 ## Technical Context
 

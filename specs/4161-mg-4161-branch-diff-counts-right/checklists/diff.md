@@ -10,7 +10,7 @@ Ownership: `[x]` means the reviewer judged the requirement-quality item met; it 
 
 - [x] CHK001 - Is "equal content" defined field by field for the pairing of renumbered notes? [Completeness, Spec §Input readings] — Met: Input readings: track, start, length, pitch, loudness, release velocity, articulation, motif (plan adds lock).
 - [x] CHK002 - Is the order of pairing defined when several equal notes share one place? [Edge Case, Spec §Edge Cases] — Met: Edge Cases: each removed note pairs with at most one added note, in note-number order.
-- [x] CHK003 - Are the setting names that count listed, and the entries that do not count named? [Completeness, Spec §FR-003, Clarifications] — Met: FR-003 and Clarification 2: pad_bass_guard and pad_bass_one_note_riff only; bookkeeping entries are not listed.
+- [x] CHK003 - Are the setting names that count listed, and the entries that do not count named? [Completeness, Spec §FR-003, Clarifications] — Met: FR-003 and Clarification 2 (amended after MG-4159): every stored setting by the merge's rule; the bookkeeping entries are named.
 
 ## Requirement Clarity
 
