@@ -252,8 +252,9 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
     return originalityScreenJson(candidate, sources, threshold, callerThreshold, ScreenOptions{});
 }
 
-Result<Json> originalityScreenJson(const Composition& candidate, const std::vector<ScreenSource>& sources, double threshold,
-                                   bool callerThreshold, const ScreenOptions& options) {
+// The report of candidate (already restricted to the named tracks, MG-2304) against the sources.
+static Result<Json> screenReport(const Composition& candidate, const std::vector<ScreenSource>& sources, double threshold,
+                                 bool callerThreshold, const ScreenOptions& options) {
     if (!(threshold > 0.0 && threshold <= 1.0)) return Result<Json>::fail("screen.threshold", "the threshold must be greater than 0 and at most 1");
     if (sources.size() > kMaxScreenSources)
         return Result<Json>::fail("screen.sources", "at most " + std::to_string(kMaxScreenSources) + " reference sources");
@@ -505,7 +506,8 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
             "the reference; where voices cross a rank line follows the pitch rank, not the musical line";
         ReprSelection all;
         all.voices = SimVoices::All;
-        const SimRepr reprs[] = {SimRepr::Interval, SimRepr::Contour};
+        const std::vector<SimRepr> reprs =  // MG-2304: --features replaces the fixed pair
+            options.features.empty() ? std::vector<SimRepr>{SimRepr::Interval, SimRepr::Contour} : options.features;
         std::vector<ReprSet> cand;
         for (SimRepr k : reprs) {
             auto set = representation(candidate, k, 0, all);
@@ -615,6 +617,47 @@ Result<Json> originalityScreenJson(const Composition& candidate, const std::vect
     if (combined || options.baseline) r["baseline"] = pianoRollBaseline(candidate, spanRefs);
     r["outcome"] = sources.empty() ? "not_screened" : (hit ? "hit" : "clear");
     return r;
+}
+
+Result<Json> originalityScreenJson(const Composition& candidate, const std::vector<ScreenSource>& sources, double threshold,
+                                   bool callerThreshold, const ScreenOptions& options) {
+    if (options.tracks.empty() && options.features.empty()) return screenReport(candidate, sources, threshold, callerThreshold, options);
+    // MG-2304: a restriction screens only the named candidate tracks (the references stay whole) and, in all_voice,
+    // only the named representations.
+    if (options.tracks.size() > kMaxScreenTracks)
+        return Result<Json>::fail("screen.tracks", "name 1 to " + std::to_string(kMaxScreenTracks) + " tracks");
+    std::set<std::string> named;
+    for (const auto& n : options.tracks) {
+        if (n.empty() || n.size() > kMaxScreenLabelBytes)
+            return Result<Json>::fail("screen.tracks", "a track name must have 1 to " + std::to_string(kMaxScreenLabelBytes) + " bytes");
+        if (!named.insert(n).second) return Result<Json>::fail("screen.tracks", "track '" + n + "' is named twice");
+    }
+    std::set<SimRepr> seen;
+    for (SimRepr f : options.features)
+        if (!seen.insert(f).second) return Result<Json>::fail("screen.features", std::string("feature '") + simReprName(f) + "' is named twice");
+    if (!options.features.empty() && options.mode != ScreenMode::AllVoice)
+        return Result<Json>::fail("screen.features_mode", "features choose the representations of the all_voice mode only");
+    Composition restricted = candidate;
+    if (!options.tracks.empty()) {
+        for (const auto& n : options.tracks)
+            if (std::none_of(candidate.tracks.begin(), candidate.tracks.end(), [&](const Track& t) { return t.name == n; }))
+                return Result<Json>::fail("screen.unknown_track", "the song has no track '" + n + "'");
+        std::erase_if(restricted.tracks, [&](const Track& t) { return !named.count(t.name); });
+        if (std::none_of(restricted.tracks.begin(), restricted.tracks.end(), pitchedTrack))
+            return Result<Json>::fail("screen.no_pitched_track", "the named tracks are all drum or percussion tracks; nothing to screen");
+    }
+    auto r = screenReport(restricted, sources, threshold, callerThreshold, options);
+    if (!r.ok()) return r;
+    Json out = std::move(r).take();
+    Json to = Json::object();
+    Json tracks = Json::array();
+    for (const auto& n : options.tracks) tracks.push(n);
+    Json features = Json::array();
+    for (SimRepr f : options.features) features.push(simReprName(f));
+    to["tracks"] = std::move(tracks);
+    to["features"] = std::move(features);
+    out["restricted_to"] = std::move(to);
+    return out;
 }
 
 }  // namespace mg::analysis

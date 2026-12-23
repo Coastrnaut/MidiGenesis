@@ -36,6 +36,18 @@
 
 - [ ] T011 [US2] Write tests/core_standalone/mg2304_motif_transpose_check.cpp: compile (mgl) a plan with a 2-bar Lead motif over | C | F | G | C | and the same plan with chords up a fourth and `FOLLOW HARMONY ... TRANSPOSE`; assert the Lead notes differ by exactly +5 semitones note for note, then `melody.motif_recurrence` from `computeSymbolicMetrics` on a copy holding only the Lead track is equal to 6 decimals; print the SNAP value without asserting (PF-6). If the equality fails, stop and report to research (FR-002); no metric change.
 
+Implementation notes (lead decisions under the standing rule, 2026-12-23; boxes stay open until the logs exist):
+- T001/T004: `steps.mgl` plays an engine lead (contour_arch) instead of a theme, so the melody depends on the seed and
+  the same-seed zero-delta case can catch PF-1; the script also proves that seed 1 moves at least one delta. The
+  no-flag check compares the result with the flagged result minus `melody_metrics` (a golden of the pre-change output
+  needs the earlier binary and adds nothing the equality does not show). The fixture reference is `ref-line.mgl`.
+- T006: the unrestricted all_voice golden is `tests/fixtures/mg2304/golden_all_voice.json`, recorded once with
+  `-DUPDATE=1` from the build before this change.
+- T011: the literal reading (key and motif kept in C, only the chords up a fourth) cannot give a uniform +5 under the
+  shipped TRANSPOSE rule, which moves by scale steps from the key tonic to each chord root (F: +3 steps, so F to B is
+  +6; Bb, outside C major: -2 semitones). The check moves the key, the chords and the written motif up a fourth, both
+  plans with TRANSPOSE, asserts +5 note for note and the equal value, and prints the SNAP and literal values for research.
+
 ## Phase 5: Polish
 
 - [ ] T012 Document `plan diff --melody-metrics`, `screen --tracks/--features` in docs/cli/README.md; run the targeted tests; confirm `cli.r6_studio_screen` and `cli.r6_studio_plan` goldens unchanged and no registry row or metric value changed.

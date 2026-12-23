@@ -1477,6 +1477,21 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
+# MG-2304 AC-1/AC-3: plan diff --melody-metrics and screen --tracks/--features through the real executable.
+if(TARGET midigenesis_ws)
+    add_test(NAME backlog.r8_031.ac01
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}/mg2304"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2304_plan_diff" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/mg2304/mg2304_plan_diff.cmake")
+    add_test(NAME backlog.r8_031.ac03
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}/mg2304"
+                "-DGOLDEN=${MG_FIXTURE_DIR}/mg2304/golden_all_voice.json"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2304_screen" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/mg2304/mg2304_screen.cmake")
+    set_tests_properties(backlog.r8_031.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2304_plan_diff: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    set_tests_properties(backlog.r8_031.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "mg2304_screen: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
 # MG-1241..MG-1245: screen modes through the real executable, one case per feature.
 if(TARGET midigenesis_ws)
     foreach(_case all_voice weighted shared_run passage qd_reference)

@@ -11,6 +11,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/analysis/similarity_representations.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -76,7 +77,14 @@ struct ScreenOptions {
     // MG-3806: add the piano-roll similarity `baseline` to the report (the bundle's originality_screen.json sets it; the
     // combined mode always has it).
     bool baseline = false;
+    // MG-2304: screen only these candidate tracks (exact, case-sensitive, unique, 1..32 names of 1..128 bytes; the
+    // references stay whole) and, in all_voice only, only these representations (unique). Either one adds
+    // `restricted_to` {tracks, features} to the report; with both empty the report is unchanged. Errors: screen.tracks,
+    // screen.unknown_track, screen.no_pitched_track, screen.features (duplicate), screen.features_mode.
+    std::vector<std::string> tracks;
+    std::vector<SimRepr> features;
 };
+inline constexpr std::size_t kMaxScreenTracks = 32;  // MG-2304
 
 // The lines the screen compares: the top line of every pitched track, in track order (tracks without notes skipped).
 std::vector<ScreenLine> screenLinesOf(const Composition& c);

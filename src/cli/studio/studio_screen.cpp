@@ -118,6 +118,18 @@ Result<Loaded> loadManifest(const std::string& path) {
     return out;
 }
 
+// MG-2304: a comma-separated list as written ("" is one empty name, which the engine refuses).
+std::vector<std::string> commaList(const std::string& s) {
+    std::vector<std::string> out;
+    std::size_t from = 0;
+    for (;;) {
+        const auto at = s.find(',', from);
+        out.push_back(s.substr(from, at == std::string::npos ? std::string::npos : at - from));
+        if (at == std::string::npos) return out;
+        from = at + 1;
+    }
+}
+
 Result<Json> cmdScreen(Invocation& inv) {
     const Json& refs = inv.params["references"];
     if (!refs.isString() || refs.asString().empty())
@@ -130,6 +142,13 @@ Result<Json> cmdScreen(Invocation& inv) {
         if (!mode) return Result<Json>::fail("studio.usage.mode", "--mode must be top, all_voice or combined");
         options.mode = *mode;
     }
+    if (inv.params["tracks"].isString()) options.tracks = commaList(inv.params["tracks"].asString());  // MG-2304
+    if (inv.params["features"].isString())
+        for (const auto& name : commaList(inv.params["features"].asString())) {
+            const auto f = analysis::simReprFromName(name);
+            if (!f) return Result<Json>::fail("studio.validation.source", "[screen.features] unknown feature '" + name + "': use interval, contour or onset");
+            options.features.push_back(*f);
+        }
     auto loaded = loadManifest(refs.asString());
     if (!loaded.ok()) return Result<Json>(loaded.error());
     options.background = loaded->background;
@@ -166,7 +185,9 @@ CatalogInfo screenCatalog() {
                       "description": "hit threshold in (0, 1]; default 0.35 (uncalibrated until E04)"},
         "alerts": {"type": "boolean", "description": "MG-3348: add alerts (mg.screen.alerts/1): one per hit, naming both passages, the feature, the reference set, the threshold and the stage"},
         "mode": {"type": "string", "minLength": 1, "maxLength": 16,
-                 "description": "top (default: the top-line screen), all_voice (also interval and contour over every voice line) or combined (all tracks read together; a hit needs a passage of the stated minimum span)"}}})js");
+                 "description": "top (default: the top-line screen), all_voice (also interval and contour over every voice line) or combined (all tracks read together; a hit needs a passage of the stated minimum span)"},
+        "tracks": {"type": "string", "maxLength": 4224, "description": "MG-2304: screen only these song tracks, comma-separated (exact names, 1..32, unique); the references stay whole"},
+        "features": {"type": "string", "maxLength": 64, "description": "MG-2304, all_voice only: the representations to compare, comma-separated: interval, contour, onset (unique)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "kind", "statement", "disclaimer", "detector", "threshold",
         "outcome", "max_overlap", "song_lines", "sources", "matches", "inputs", "mode", "weighting", "run_rule"], "properties": {
         "alerts": {"type": "object", "description": "with --alerts (MG-3348): schema mg.screen.alerts/1, stage, reference_set {count, sources [{label, provenance}]}, threshold {value, status}, statement, count, alerts [{source, song_passage, reference_passage, passage_reason, features, reference_set, threshold, stage, text}]"},
@@ -191,7 +212,8 @@ CatalogInfo screenCatalog() {
         "song_lines": {"type": "array", "items": {"type": "object"}},
         "sources": {"type": "array", "items": {"type": "object", "description": "label, provenance, version, version_source (stated or content), approval (own_work or approved), approved_by, file, sha256, lines"}},
         "matches": {"type": "array", "items": {"type": "object", "description": "source, provenance, reference_track, track, overlap, hit, weighted_overlap (with a background)"}},
-        "inputs": {"type": "object", "description": "references: {file, sha256}"}}})js");
+        "inputs": {"type": "object", "description": "references: {file, sha256}"},
+        "restricted_to": {"type": "object", "description": "MG-2304, only with --tracks or --features: tracks [names as given], features [names as given]"}}})js");
     c.outcomes = {"hit", "clear"};
     c.sideEffect = "read";  // reads the song and the reference files; writes nothing
     c.examples = {{{"studio", "screen", "--references", "{song}", "--score", "{song}", "--json"}, 4,
