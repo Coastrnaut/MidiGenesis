@@ -26,5 +26,5 @@
 
 - [x] All functional requirements have clear acceptance criteria - FR-001 to FR-004 US1, FR-010 US2, FR-008 and FR-009 US3, FR-005 to FR-007 US4, FR-011 edge case
 - [x] User scenarios cover primary flows - sending, checking, replaying
-- [x] Feature meets measurable outcomes defined in Success Criteria - SC-001 US1, SC-002 US2, SC-004 US3, SC-003 US4
+- [ ] Feature meets measurable outcomes defined in Success Criteria - SC-001 US1, SC-002 US2, SC-004 US3, SC-003 US4 (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: reopened: ticked too early, the build-and-run task is open and no run of its tests is named)
 - [x] No implementation details leak into specification - `plan.kit.unrealised` is a public finding code

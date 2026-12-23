@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous
+- [ ] Requirements are testable and unambiguous (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: tick no longer right: the message shows up to 6 decimals, Q3, FR-003, research.md:35 say one decimal (for the builder of fix/mg-4190-4156-reader-ii))
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
-- [x] Feature meets measurable outcomes defined in Success Criteria
+- [ ] Feature meets measurable outcomes defined in Success Criteria (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: reopened: ticked too early, the build-and-run task is open and no run of its tests is named)
 - [x] No implementation details leak into specification
 
 ## Notes

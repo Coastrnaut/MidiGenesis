@@ -22,7 +22,7 @@ Ownership: `[x]` means the reviewer judged the requirement text meets the item; 
 
 - [x] CHK005 Is "asks which one counts" turned into an observable outcome on the command line (code, exit, message, what is stored)? [Measurability, Spec §FR-003]
   - met: FR-003 gives code ws.merge.conflicts, exit 7, the message content, nothing stored, refusal recorded.
-- [x] CHK006 Is the wording of both tempos in the message specified (unit, rounding, several tempo changes)? [Clarity, Spec §Clarifications]
+- [ ] CHK006 Is the wording of both tempos in the message specified (unit, rounding, several tempo changes)? [Clarity, Spec §Clarifications] (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: tick no longer right, as R06)
   - met: Clarifications Q3 and FR-003 (bpm at the song start, whole or one decimal, "with N later changes").
 - [x] CHK007 Is the same-value case (both changed the tempo to the same value) defined? [Edge Case, Spec §US2 scenario 2]
   - met: US2 scenario 2 (same value: merged) and FR-003 "to different values".
