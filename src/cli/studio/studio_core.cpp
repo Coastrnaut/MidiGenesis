@@ -398,11 +398,15 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
     bool written = false;
     if (!dryRun) {
         const platform::SaveStep failAt = save ? save->failAt : platform::SaveStep::None;
-        Status s = failAt == platform::SaveStep::None || failAt == platform::SaveStep::FolderFlush
-                       ? writeTextAtomic(pathToUtf8(target), bytes, false)
-                       : Status::fail("io.write", "write failed; original preserved");
-        if (s.ok() && failAt == platform::SaveStep::FolderFlush)
-            s = Status::fail("io.folder_flush", "replaced, but the folder could not be flushed");
+        // MG-3922: a test fault runs through the real atomic writer and fails at that step (its temporary file is made
+        // and removed as in a real failure), instead of skipping the write. No product host sets the switch.
+        Status s = failAt == platform::SaveStep::None ? writeTextAtomic(pathToUtf8(target), bytes, false) : [&] {
+            platform::SaveOptions options;
+            options.failAt = failAt;
+            Status f = platform::saveAtomic(target, bytes, options);
+            if (!f.ok() && f.error().code == "io.write") return Status::fail("io.write", "write failed; original preserved");
+            return f;
+        }();
         if (!s.ok() && s.error().code == "io.folder_flush") {  // the file is in place
             warnFolderNotFlushed(s.error().message);
         } else if (!s.ok()) {

@@ -1266,6 +1266,16 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.ws_export_compact PROPERTIES PASS_REGULAR_EXPRESSION "ws_export_compact: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# MG-1787: `midigenesis_ws export --format F` refuses a file name that does not end with F's extension (17 cases, exit 2,
+# nothing written); matching names write; planted cli-ws-export-output is caught by the verdict.
+if(TARGET midigenesis_ws)
+    add_test(NAME backlog.cap_0300.ac01_refuse_export_format_not_matching_fi
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/wsextguard"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/ws_export_extension_guard.cmake")
+    set_tests_properties(backlog.cap_0300.ac01_refuse_export_format_not_matching_fi PROPERTIES
+        PASS_REGULAR_EXPRESSION "ws_export_extension_guard: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-720: `studio lab` research commands through the real executables (cmake -P, offline): arms, replay,
 # generate byte equality, critic ablation, critique loop, QD, retry (commands); planting, detection, ranking.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)

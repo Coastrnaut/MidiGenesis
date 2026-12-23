@@ -624,6 +624,9 @@ target_link_libraries(template_tempo_check PRIVATE mg_core)
 mg_apply_flags(template_tempo_check)
 add_test(NAME backlog.cap_0211.ac02_template_keeps_tempo_ramp COMMAND mg_core_tests template_tempo_check)
 set_tests_properties(backlog.cap_0211.ac02_template_keeps_tempo_ramp PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "template_tempo_check: OK")
+# MG-3919 (CAP-0501 AC-5): a bridge moved by a template keeps its tempo changes at the same offset from its start.
+add_test(NAME backlog.cap_0501.ac05_keep_relative_tempo_change_when_appl COMMAND mg_core_tests template_tempo_check bridge)
+set_tests_properties(backlog.cap_0501.ac05_keep_relative_tempo_change_when_appl PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "template_tempo_check bridge: OK")
 # MG-1584 a selected bar range reaches the change request as the same musical range (CAP-0211).
 mg_test_program(mg_core_tests context_range_check core_standalone/context_range_check.cpp)
 target_link_libraries(context_range_check PRIVATE mg_core)
@@ -1482,6 +1485,22 @@ foreach(_mg3524 ac01 ac02)
              "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/backlog_mg3524_${_mg3524}")
     set_tests_properties(backlog.mg3524.${_mg3524} PROPERTIES PASS_REGULAR_EXPRESSION "export_take_check: OK ${_mg3524}" TIMEOUT 600)
 endforeach()
+# MG-3922 (part c of MG-2119): an interrupted studio export of a .mid or .musicxml leaves the old file or the complete new
+# one and no temporary file, at every save step (test-only fault switch through the real atomic writer). In process, Qt-free.
+mg_test_program(mg_core_tests atomic_export_check cli/studio/export/atomic_export_check.cpp)
+target_link_libraries(atomic_export_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(atomic_export_check)
+add_test(NAME backlog.cap_0502.ac04_atomic_export COMMAND mg_core_tests atomic_export_check
+         "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0502_ac04")
+set_tests_properties(backlog.cap_0502.ac04_atomic_export PROPERTIES PASS_REGULAR_EXPRESSION "atomic_export_check: OK" TIMEOUT 600)
+# MG-3923 (part d of MG-2119): `studio export --song-marks` stores the plan fields (MG-2723 plan marks) and the import
+# restores chords, section energy and tension, motifs and roles; without marks the bytes are unchanged. In process, Qt-free.
+mg_test_program(mg_core_tests plan_marks_roundtrip_check cli/studio/export/plan_marks_roundtrip_check.cpp)
+target_link_libraries(plan_marks_roundtrip_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(plan_marks_roundtrip_check)
+add_test(NAME backlog.cap_0502.ac05_plan_fields_round_trip_midi COMMAND mg_core_tests plan_marks_roundtrip_check
+         "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0502_ac05")
+set_tests_properties(backlog.cap_0502.ac05_plan_fields_round_trip_midi PROPERTIES PASS_REGULAR_EXPRESSION "plan_marks_roundtrip_check: OK" TIMEOUT 600)
 # MG-1417: `studio album check` reports undeclared cross-track links (written and compiled, not run).
 add_test(NAME cli.studio.album_check_undeclared_links COMMAND mg_core_tests r6_studio_album_export_check links
          "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_album_check_undeclared_links")
@@ -2922,6 +2941,46 @@ target_link_libraries(mg1525_drop_report_check PRIVATE mg_core)
 mg_apply_flags(mg1525_drop_report_check)
 add_test(NAME backlog.cap_0173.ac04_drop_report_per_file COMMAND mg_core_tests mg1525_drop_report_check)
 set_tests_properties(backlog.cap_0173.ac04_drop_report_per_file PROPERTIES PASS_REGULAR_EXPRESSION "mg1525_drop_report_check: OK" TIMEOUT 300)
+# MG-3920 (part a of MG-2119): the score export keeps or reports every tempo and key change.
+mg_test_program(mg_core_tests musicxml_keeps_or_reports_check core_standalone/musicxml_keeps_or_reports_check.cpp)
+target_link_libraries(musicxml_keeps_or_reports_check PRIVATE mg_core)
+mg_apply_flags(musicxml_keeps_or_reports_check)
+add_test(NAME backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports COMMAND mg_core_tests musicxml_keeps_or_reports_check)
+set_tests_properties(backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_keeps_or_reports_check: OK" TIMEOUT 120)
+# MG-3924 (CAP-0502 AC-6): a failed or successful bundle replace leaves similar-named neighbour folders unchanged; colliding
+# section clip names get two folders, an explicit list with both is refused as duplicate name.
+mg_test_program(mg_core_tests bundle_neighbour_check core_standalone/bundle_neighbour_check.cpp)
+target_link_libraries(bundle_neighbour_check PRIVATE mg_core)
+mg_apply_flags(bundle_neighbour_check)
+add_test(NAME backlog.cap_0502.ac06_replace_keeps_similar_folder COMMAND mg_core_tests bundle_neighbour_check
+    "${CMAKE_CURRENT_BINARY_DIR}/bundle_neighbour_check")
+set_tests_properties(backlog.cap_0502.ac06_replace_keeps_similar_folder PROPERTIES PASS_REGULAR_EXPRESSION "bundle_neighbour_check: OK" TIMEOUT 600)
+# MG-3921 (CAP-0502 AC-3): bank select MSB, then LSB, then the program at tick 0; the round trip keeps bytes and roles.
+mg_test_program(mg_core_tests bank_order_roundtrip_check core_standalone/bank_order_roundtrip_check.cpp)
+target_link_libraries(bank_order_roundtrip_check PRIVATE mg_core)
+mg_apply_flags(bank_order_roundtrip_check)
+add_test(NAME backlog.cap_0502.ac03_bank_select_before_program COMMAND mg_core_tests bank_order_roundtrip_check)
+set_tests_properties(backlog.cap_0502.ac03_bank_select_before_program PROPERTIES PASS_REGULAR_EXPRESSION "bank_order_roundtrip_check: OK" TIMEOUT 120)
+# MG-3916 (part a of MG-2118): tuned notes without a free bend channel are tuned by key and reported.
+mg_test_program(mg_core_tests tuning_gap_kept_check core_standalone/tuning_gap_kept_check.cpp)
+target_link_libraries(tuning_gap_kept_check PRIVATE mg_core)
+mg_apply_flags(tuning_gap_kept_check)
+add_test(NAME backlog.cap_0501.ac01_fix_remaining_midi_export_drop COMMAND mg_core_tests tuning_gap_kept_check)
+set_tests_properties(backlog.cap_0501.ac01_fix_remaining_midi_export_drop PROPERTIES PASS_REGULAR_EXPRESSION "tuning_gap_kept_check: OK" TIMEOUT 120)
+# MG-3917 (part b of MG-2118): swells, pedalling and tempo runs reach the score as marks.
+mg_test_program(mg_core_tests musicxml_expression_marks_check core_standalone/musicxml_expression_marks_check.cpp)
+target_link_libraries(musicxml_expression_marks_check PRIVATE mg_core)
+mg_apply_flags(musicxml_expression_marks_check)
+add_test(NAME backlog.cap_0501.ac02_keep_dynamics_musicxml_export COMMAND mg_core_tests musicxml_expression_marks_check)
+set_tests_properties(backlog.cap_0501.ac02_keep_dynamics_musicxml_export PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_expression_marks_check: OK" TIMEOUT 120)
+# MG-3918 (CAP-0501 AC-3, AC-4): controller curves and note order survive a V3 MIDI write and read.
+mg_test_program(mg_core_tests controller_roundtrip_check core_standalone/controller_roundtrip_check.cpp)
+target_link_libraries(controller_roundtrip_check PRIVATE mg_core)
+mg_apply_flags(controller_roundtrip_check)
+add_test(NAME backlog.cap_0501.ac03_keep_editable_swell_breakpoint_throu COMMAND mg_core_tests controller_roundtrip_check swell)
+set_tests_properties(backlog.cap_0501.ac03_keep_editable_swell_breakpoint_throu PROPERTIES PASS_REGULAR_EXPRESSION "controller_roundtrip_check swell: OK" TIMEOUT 120)
+add_test(NAME backlog.cap_0501.ac04_keep_imported_cc_curve_export COMMAND mg_core_tests controller_roundtrip_check curve)
+set_tests_properties(backlog.cap_0501.ac04_keep_imported_cc_curve_export PROPERTIES PASS_REGULAR_EXPRESSION "controller_roundtrip_check curve: OK" TIMEOUT 120)
 # MG-2742 (extends MG-879): the planted files and core rules of backlog.r8_469.ac01..ac03 (tests in tests/cli/CMakeLists.txt).
 mg_test_program(mg_core_tests mg2742_import_warnings_check core_standalone/mg2742_import_warnings_check.cpp)
 target_link_libraries(mg2742_import_warnings_check PRIVATE mg_core)

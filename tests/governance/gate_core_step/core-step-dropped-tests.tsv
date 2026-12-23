@@ -332,6 +332,16 @@ backlog.cap_0490b.ac01_refuse_test_dll_in_package	same test, same sources, runs 
 backlog.cap_0497.ac01_export_locked_track_unchanged_refuse	same test, same sources, runs in test-release	yes
 backlog.cap_0497.ac03_export_pitch_bend_centre_exactly	same test, same sources, runs in test-release	yes
 backlog.cap_0500b.ac01_musicxml_round_trip_losses	same test, same sources, runs in test-release	yes
+backlog.cap_0501.ac01_fix_remaining_midi_export_drop	same test, same sources, runs in test-release	yes
+backlog.cap_0501.ac02_keep_dynamics_musicxml_export	same test, same sources, runs in test-release	yes
+backlog.cap_0501.ac03_keep_editable_swell_breakpoint_throu	same test, same sources, runs in test-release	yes
+backlog.cap_0501.ac04_keep_imported_cc_curve_export	same test, same sources, runs in test-release	yes
+backlog.cap_0501.ac05_keep_relative_tempo_change_when_appl	same test, same sources, runs in test-release	yes
+backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports	same test, same sources, runs in test-release	yes
+backlog.cap_0502.ac03_bank_select_before_program	same test, same sources, runs in test-release	yes
+backlog.cap_0502.ac04_atomic_export	same test, same sources, runs in test-release	yes
+backlog.cap_0502.ac05_plan_fields_round_trip_midi	same test, same sources, runs in test-release	yes
+backlog.cap_0502.ac06_replace_keeps_similar_folder	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac01_mark_ai_involvement_exported_file	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac02_show_losse_midi_export	same test, same sources, runs in test-release	yes
 backlog.cap_0503.ac03_show_midi_carrie_no_timbre	same test, same sources, runs in test-release	yes

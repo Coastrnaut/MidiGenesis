@@ -2,6 +2,7 @@
 #include "ws_cli.h"
 
 #include <algorithm>
+#include <vector>
 #include <cctype>
 #include <cmath>
 #include <cstdio>
@@ -223,6 +224,7 @@ int usage(std::ostream& o) {
          "      score as a child of a kept candidate; scope and locks are checked against it; the song is not changed)\n"
          "  midigenesis_ws validate DIR [--json]\n"
          "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
+         "                 (with --format the file name must end with that format's extension: .mid or .midi, .mgproj, .json)\n"
          "  midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--compact] [--overwrite] [--json]   (the whole song in one file; --compact: DEFLATE entries, MG-3851)\n"
          "  midigenesis_ws backup DIR [--label TEXT] [--into FOLDER] [--json]   (a checked copy in DIR/backups, or in FOLDER)\n"
          "  midigenesis_ws restore BACKUP_FOLDER|FILE.mgarchive --into NEWDIR [--json]   (makes a new song; never replaces one)\n"
@@ -660,6 +662,25 @@ std::string lowerExt(const fs::path& p) {
     return e;
 }
 
+// MG-1787: the one table of export formats and the file name extensions each writes; it guesses a format from a name and
+// checks a name against --format.
+struct FormatExtensions { const char* format; std::vector<std::string> extensions; };
+const std::vector<FormatExtensions>& formatExtensions() {
+    static const std::vector<FormatExtensions> table = {
+        {"mid", {".mid", ".midi"}}, {"mgproj", {".mgproj"}}, {"json", {".json"}}, {"archive", {kArchiveExtension}}};
+    return table;
+}
+std::string formatForExtension(const std::string& ext) {
+    for (const auto& f : formatExtensions())
+        if (std::find(f.extensions.begin(), f.extensions.end(), ext) != f.extensions.end()) return f.format;
+    return "";
+}
+std::vector<std::string> extensionsOf(const std::string& format) {
+    for (const auto& f : formatExtensions())
+        if (format == f.format) return f.extensions;
+    return {};
+}
+
 int exportWholeSong(Ctx& c, const std::string& dir, const fs::path& target, bool overwrite, bool compact);  // MG-1644, MG-3851
 
 int cmdExport(Ctx& c, const Args& a) {
@@ -668,10 +689,7 @@ int cmdExport(Ctx& c, const Args& a) {
     const std::string dir = a.positional[0];
     const fs::path target = pathFromUtf8(a.get("out"));
     std::string format = a.get("format");
-    if (format.empty()) {
-        const std::string e = lowerExt(target);
-        format = (e == ".mid" || e == ".midi") ? "mid" : e == ".mgproj" ? "mgproj" : e == ".json" ? "json" : e == kArchiveExtension ? "archive" : "";
-    }
+    if (format.empty()) format = formatForExtension(lowerExt(target));
     if (format != "mid" && format != "mgproj" && format != "json" && format != "archive")
         return refuse(c, {"ws.cli.usage", "unknown export format; use --format mid, mgproj, json or archive (or a .mid, .mgproj, .json or "
                                           ".mgarchive file name)"},
@@ -682,6 +700,18 @@ int cmdExport(Ctx& c, const Args& a) {
         return refuse(c, {"ws.cli.usage", "--compact applies only to a whole-song archive (.mgarchive)"}, kExitUsage);
     if (format == "archive" && lowerExt(target) != kArchiveExtension)
         return refuse(c, {"ws.cli.usage", "the name of an archive must end with .mgarchive"}, kExitUsage);
+    if (a.has("format")) {  // MG-1787: the name must end with one of the format's own extensions; checked before any disk access
+        const std::string e = lowerExt(target);
+        const auto exts = extensionsOf(format);
+        if (std::find(exts.begin(), exts.end(), e) == exts.end()) {
+            std::string list;
+            for (std::size_t i = 0; i < exts.size(); ++i) list += (i == 0 ? "" : i + 1 == exts.size() ? " or " : ", ") + exts[i];
+            return refuse(c, {"ws.cli.usage", "--format " + format + " writes " + list + "; the name '" + pathToUtf8(target.filename()) +
+                                                  "' ends with " + (e.empty() ? std::string("no extension") : "'" + e + "'") +
+                                                  ", so nothing was written; give a matching name or leave out --format"},
+                          kExitUsage);
+        }
+    }
     std::error_code ec;
     if (insideDir(target, pathFromUtf8(dir)))
         return refuse(c, {"ws.cli.inside_workspace",

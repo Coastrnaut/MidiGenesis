@@ -521,8 +521,13 @@ std::vector<std::string> SmfExportReport::describe() const {
     }
     for (const auto& g : tuningGaps) {  // MG-1424
         out.push_back(g.track < 0 ? "the song's tuning cannot be read, so the file has the ordinary tuning"
-                                  : "track " + std::to_string(g.track + 1) + " '" + g.trackName + "': " + std::to_string(g.notes) +
-                                        " notes could not be tuned, because the file's 15 melodic channels are used");
+                                  : g.keyTuned == 0
+                                      ? "track " + std::to_string(g.track + 1) + " '" + g.trackName + "': " + std::to_string(g.notes) +
+                                            " notes could not be tuned, because the file's 15 melodic channels are used"
+                                      : "track " + std::to_string(g.track + 1) + " '" + g.trackName + "': " + std::to_string(g.notes) +
+                                            " notes found no free channel for their bend, because the file's 15 melodic channels are used; " +
+                                            std::to_string(g.keyTuned) + " tuned by key" +
+                                            (g.notKept > 0 ? ", " + std::to_string(g.notKept) + " could not be tuned" : std::string()));
     }
     return out;
 }
@@ -721,13 +726,16 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
         std::vector<ControlEvent> controls = t.controls;
         std::size_t programAfter = 0;  // number of leading controls written before the initial program
         if (v3) {
-            // V3 (F3-05): at tick 0 the bank select controls (CC0/CC32) come first, then the program, then the other
+            // V3 (F3-05): at tick 0 the bank select controls (CC0, then CC32) come first, then the program, then the other
             // controls (each group in score order). A tick-0 program change stored in the controls (projects imported
             // before this fix) is the track's program, so the track program is not written in front of it.
             auto zeroEnd = std::find_if(controls.begin(), controls.end(), [](const ControlEvent& ce) { return ce.tick != 0; });
             auto bankEnd = std::stable_partition(controls.begin(), zeroEnd, [](const ControlEvent& ce) {
                 return ce.type == ControlType::ControlChange && (ce.a == 0 || ce.a == 32);
             });
+            // MG-3921: inside the bank group the MSB (CC0) comes before the LSB (CC32), as General MIDI 2 asks; a stored
+            // LSB-first pair was written LSB first and some synthesizers then ignored the LSB.
+            std::stable_partition(controls.begin(), bankEnd, [](const ControlEvent& ce) { return ce.a == 0; });
             auto pcEnd = std::stable_partition(bankEnd, zeroEnd, [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
             if (pcEnd != bankEnd) initialProgram = false;
             programAfter = static_cast<std::size_t>(bankEnd - controls.begin());
