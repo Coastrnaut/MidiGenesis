@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/private_gate.h"
 #include "midigenesis/ai/send_material.h"
 #include "midigenesis/core/json.h"
 
@@ -88,6 +89,8 @@ struct StructuredRequest {
     std::string reasoning;
     // MG-611/MG-179: the song's tracks for the privacy layer (SongScopedProvider sets them); never serialised or hashed.
     std::vector<TrackAlias> songTracks;
+    // MG-4338: what the request holds of a song. Nothing said: the shared chain refuses it. Never serialised or hashed.
+    SongContent content;
     // MG-833: the role that makes this request (0..32 printable characters, e.g. "lead_composer"); a label for the
     // workspace provider ledger and audit only: never serialised to a provider and never hashed.
     std::string role;
@@ -216,6 +219,25 @@ public:
     virtual std::optional<ProviderFailure> refusalBeforeSend(const StructuredRequest&) const { return std::nullopt; }
 };
 
+// MG-4338: refuses a request whose song has a private mark now, or that doesn't say what it holds. Nothing leaves and no layer
+// inside it is asked, so a refusal costs nothing.
+class PrivateGateProvider : public ModelProvider {
+public:
+    explicit PrivateGateProvider(ModelProvider& inner) : inner_(inner) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    StructuredResponse send(const StructuredRequest& req) override;
+    std::optional<ProviderFailure> refusalBeforeSend(const StructuredRequest& req) const override { return inner_.refusalBeforeSend(req); }  // MG-4314
+    void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }
+
+private:
+    ModelProvider& inner_;
+};
+// The refusal as a failure of the kind "refused by a rule" (failedBeforeSending: nothing was sent), or nothing.
+std::optional<ProviderFailure> privateFailure(const SongContent& content);
+
 // Response skeleton carrying the provider identity and a failure.
 StructuredResponse failedResponse(const ModelProvider& p, ProviderFailure f);
 
@@ -254,7 +276,8 @@ private:
 // Adapts a ModelProvider to the MG-061 PlanProvider interface so requestPlan/planWithFallback keep working.
 class ModelPlanProvider : public PlanProvider {
 public:
-    ModelPlanProvider(ModelProvider& p, std::string model, int maxTokens);
+    // `content`: what the prompts of this provider hold of a song (MG-4338).
+    ModelPlanProvider(ModelProvider& p, std::string model, int maxTokens, SongContent content);
     std::string name() const override { return p_.name(); }
     bool isMock() const override { return p_.isMock(); }
     ProviderResponse complete(const std::string& system, const std::string& user) override;
@@ -264,6 +287,7 @@ private:
     ModelProvider& p_;
     std::string model_;
     int maxTokens_;
+    SongContent content_;
     ProviderFailure lastFailure_;
 };
 

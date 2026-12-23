@@ -35,6 +35,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/brief_readback.h"
 #include "midigenesis/analysis/analysis.h"
@@ -3646,7 +3647,35 @@ static int runExperiment(int argc, char** argv) {
     }
 }
 
+namespace {
+// MG-4340: a command that wrote files from a song with private parts says so, whichever command it was.
+void sayPrivateParts(int argc, char** argv) {
+    const std::vector<std::string> words(argv + 1, argv + argc);
+    if (std::none_of(words.begin(), words.end(), [](const std::string& w) { return w.rfind("--out", 0) == 0 || w == "--dir" || w == "--project"; })) return;
+    for (const auto& w : words) {
+        const auto path = pathFromUtf8(w);
+        const auto kind = path.extension().string();
+        std::error_code ec;
+        if ((kind != ".mgproj" && kind != ".mgl" && kind != ".mgchart" && kind != ".txt" && kind != ".json") || !std::filesystem::is_regular_file(path, ec)) continue;
+        std::ifstream in(path, std::ios::binary);
+        const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        if (!isPrivateText(text) && text.find(kPrivateMarksKey) == std::string::npos) continue;
+        std::cerr << "private_parts: " << pathToUtf8(path.filename())
+                  << " holds parts that are marked private. A file made from it holds them too: whoever gets the file can read them, and so can an AI that gets it.\n";
+        return;
+    }
+}
+int runMain(int argc, char** argv);
+}  // namespace
+
 int main(int argc, char** argv) {
+    const int rc = runMain(argc, argv);
+    if (rc == 0) sayPrivateParts(argc, argv);
+    return rc;
+}
+
+namespace {
+int runMain(int argc, char** argv) {
     if (argc < 2) return usage();
     std::string cmd = argv[1];
     {  // MG-1646: one rule for a repeated option, checked on the command line before any command reads anything
@@ -3850,3 +3879,4 @@ int main(int argc, char** argv) {
     }
     return usage();
 }
+}  // namespace

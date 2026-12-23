@@ -5,6 +5,8 @@
 // the base revision id the request was prepared against. The window is the MG-488 scoped context, so private tracks,
 // metadata and names follow the same rules. A request whose base is no longer the branch head is refused as stale, at
 // build time and again by the send gate, and then nothing is sent. Pure: no Qt, no network, no I/O; part of mg_core.
+// The private tracks and regions of this file are those the calling code names. The private marks that a person sets are
+// another thing: ai/private_gate.h keeps such a song away from every AI as a whole (MG-4338).
 #include <string>
 #include <string_view>
 #include <vector>

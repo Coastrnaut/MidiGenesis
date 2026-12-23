@@ -236,6 +236,7 @@ std::string sectionReply(Song& s, const std::string& name, const std::optional<v
     const Composition base = s.score();
     auto head = s.svc->snapshot("main").value();
     v::VerbInput in;
+    in.privateMarks = [] { return mg::PrivateMarks{}; };
     in.verb = v::Verb::SectionEdit;
     in.sentence = sentence;
     in.baseRevision = head.revision.id.str();

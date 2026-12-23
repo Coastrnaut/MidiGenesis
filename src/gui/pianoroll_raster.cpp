@@ -642,6 +642,15 @@ DrawList LayeredRollWidget::currentDrawList() const {
             return label;
         };
     }
+    // MG-4341: the word "private" before the label of a note in a private part; a song without marks draws as before.
+    const PrivateMarks marks = song_ ? privateMarksOf(*song_) : PrivateMarks{};
+    if (theme.noteLabel && marks.any()) {
+        auto base = theme.noteLabel;
+        theme.noteLabel = [&marks, base](const NoteItem& n, bool active) {
+            std::string label = base(n, active);
+            return isPrivatePlace(marks, n.trackId, n.start, n.end()) ? "private" + (label.empty() ? label : " " + label) : label;
+        };
+    }
     DrawList dl = buildDrawListCached(gridCache_, *scene_, order_, vp_, theme, timeMap_, gesture_.selectedIds());  // MG-430
     // MG-413: transient drag preview (dashed outlines in the Overlay layer); never written to the song.
     const std::vector<PixelRect> preview = previewRects(*scene_, vp_, gesture_.preview());

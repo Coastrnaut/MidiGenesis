@@ -294,6 +294,9 @@ void ProviderStudio::build() {
     batchNote_->setWordWrap(true);
     batchForm->addRow(batchOptIn_);
     batchForm->addRow(batchOffer_);
+    auto* batchPrivate = named(new QLabel(tr("This batch holds no part of a song."), batchBox), "studioBatchPrivate", tr("Private parts"));  // MG-4341
+    batchPrivate->setWordWrap(true);
+    batchForm->addRow(batchPrivate);
     batchForm->addRow(batchSend_);
     batchForm->addRow(batchCollect_);
     batchForm->addRow(batchStop_);
@@ -671,6 +674,7 @@ QString ProviderStudio::offerBatch() {
     item.request.system = kCheckSystem;
     item.request.turns = {{"user", kCheckUser, {}, {}}};
     item.request.maxTokens = kCheckMaxTokens;
+    item.request.content = mg::ai::SongContent::noSong();  // two fixed sentences
     item.request.cachePrefix = models_->providerSettings().cachePrompts;
     b.items = {item};
     b.destination = b.route.destination();
@@ -1233,6 +1237,7 @@ ProviderStudio::Outcome ProviderStudio::runMock() {
     req.system = kCheckSystem;
     req.turns = {{"user", kCheckUser, {}, {}}};
     req.maxTokens = kCheckMaxTokens;
+    req.content = mg::ai::SongContent::noSong();  // two fixed sentences
     const auto r = mock.send(req);
     setLastCheck(tr("Mock reply (scripted, not a real model): %1. Nothing was contacted.")
                      .arg(r.ok ? QString::fromStdString(r.text) : QString::fromStdString(r.failure.message)));
@@ -1284,6 +1289,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     req.system = kCheckSystem;
     req.turns = {{"user", kCheckUser, {}, {}}};
     req.maxTokens = kCheckMaxTokens;
+    req.content = mg::ai::SongContent::noSong();  // two fixed sentences
     const qt::ConsentRequest consentReq = qt::consentRequestFor(ps);
     qt::ConsentCheck check = qt::consentCheckFor(*consent_, consentReq);
 

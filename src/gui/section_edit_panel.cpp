@@ -179,9 +179,13 @@ void SectionEditPanel::rebuildSections() {
     target_->clear();
     shortenPeak_->clear();
     shortenPeak_->addItem(tr("The most energetic section"), -1);
+    const PrivateMarks marks = doc_->presentPrivateMarks();
+    const TimeMap& time = doc_->comp().timeMap;
     for (std::size_t i = 0; i < secs.size(); ++i) {
         const auto& s = secs[i];
-        const QString text = tr("%1 (bars %2-%3)").arg(QString::fromStdString(s.label)).arg(s.startBar + 1).arg(s.startBar + s.bars);
+        QString text = tr("%1 (bars %2-%3)").arg(QString::fromStdString(s.label)).arg(s.startBar + 1).arg(s.startBar + s.bars);
+        if (const auto word = privatePlaceWord(marks, doc_->comp(), time.barToTick(s.startBar), time.barToTick(s.startBar + s.bars)); !word.empty())
+            text += QStringLiteral(", ") + QString::fromStdString(word);  // MG-4341
         section_->addItem(text, int(i));
         target_->addItem(tr("Before %1").arg(text), int(i));
         shortenPeak_->addItem(text, int(i));

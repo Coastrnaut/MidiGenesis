@@ -54,11 +54,13 @@ void TimelineWidget::paintEvent(QPaintEvent*) {
     p.fillRect(rect(), palette().base());
     const auto& c = doc_->comp();
     int rowH = std::max(10, (height() - 30) / std::max<int>(1, static_cast<int>(c.tracks.size())));
+    const PrivateMarks marks = doc_->presentPrivateMarks();
     for (const auto& s : c.sections) {
+        const std::string word = privatePlaceWord(marks, c, c.timeMap.barToTick(s.startBar), c.timeMap.barToTick(s.startBar + s.bars));  // MG-4341
         double x0 = tickToX(c.timeMap.barToTick(s.startBar)), x1 = tickToX(c.timeMap.barToTick(s.startBar + s.bars));
         p.setPen(palette().text().color());
         p.drawRect(QRectF(x0, 0, x1 - x0, 16));
-        p.drawText(QRectF(x0 + 2, 0, x1 - x0, 16), Qt::AlignVCenter, QString::fromStdString(s.label));
+        p.drawText(QRectF(x0 + 2, 0, x1 - x0, 16), Qt::AlignVCenter, QString::fromStdString(word.empty() ? s.label : s.label + ", " + word));
         p.fillRect(QRectF(x0, 16 - 14 * s.energy, x1 - x0, 2), palette().highlight());  // energy arc
     }
     for (std::size_t i = 0; i < c.tracks.size(); ++i)

@@ -441,6 +441,8 @@ R cmdSongCreate(Invocation& inv) {
     auto provider = resolveProvider(spec);  // unknown or unavailable providers refuse before anything is saved
     if (!provider.ok()) return R(provider.error());
     ResolvedProvider& prov = provider.value();
+    if (prov.provider)
+        if (auto no = refusedAsPrivate(inv)) return R(*no);  // MG-4338: before anything is saved
 
     ws::WorkspaceService& svc = inv.service;
     const std::string briefHash = composer::briefHash(in.brief);

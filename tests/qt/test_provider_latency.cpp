@@ -46,6 +46,7 @@ QByteArray compatibleOk() {
 }
 StructuredRequest request() {
     StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.model = "mock-model";
     r.system = "system";
     r.turns = {{"user", "hello", {}, {}}};

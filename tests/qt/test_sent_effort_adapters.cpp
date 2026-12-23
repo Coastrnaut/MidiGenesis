@@ -134,6 +134,7 @@ void TestSentEffortAdapters::studioLocalPlanAsksForLowReasoning() {
         o.local = localFor(srv);
         auto chain = factory.build(std::move(o));
         if (!chain) return QJsonObject();
+        chain.value()->stateContent(SongContent::noSong());  // MG-4338
         const auto r = chain.value()->complete("plan system", "a calm waltz");
         return r.ok ? QJsonDocument::fromJson(srv.lastBody()).object() : QJsonObject();
     };

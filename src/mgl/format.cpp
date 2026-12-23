@@ -1,6 +1,7 @@
 // MGL canonical formatter and version migration (MG-156). Contract: specs/156-mg-156-canonical-formatter/contracts/
 // formatter.md. The printer walks the AST in a fixed order; every printed construct is re-read by the MG-149 parser
 // into the same AST (verified by tests over all fixtures and generated plans).
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/mgl/format.h"
 
 #include <algorithm>
@@ -491,7 +492,7 @@ static FormatResult formatTextImpl(const Document& doc) {
     Printer printer(sink);
     std::string text = printer.document(doc);
     FormatResult r;
-    if (!sink.hasErrors()) r.text = std::move(text);
+    if (!sink.hasErrors()) r.text = doc.privateText ? withPrivateLine(std::move(text)) : std::move(text);  // MG-4340
     r.diagnostics = sink.take();
     return r;
 }
@@ -601,7 +602,8 @@ static FormatResult formatSourceImpl(std::string_view source, OutputForm form, c
         ParseResult parsed = parseText(source, limits);
         out.diagnostics = parsed.diagnostics;
         if (!parsed.ok()) return out;
-        const std::size_t comments = lex(source, limits.lex).comments;
+        std::size_t comments = lex(source, limits.lex).comments;
+        if (parsed.document->privateText && comments > 0) --comments;  // MG-4340: this remark stays
         if (comments > 0)
             out.diagnostics.push_back(note("mgl.fmt.comments_dropped",
                                            std::to_string(comments) + (comments == 1 ? " comment was" : " comments were") +
@@ -610,6 +612,10 @@ static FormatResult formatSourceImpl(std::string_view source, OutputForm form, c
         doc = std::move(parsed.document);
     }
     if (form == OutputForm::Json) {
+        if (doc->privateText) {  // MG-4340
+            out.diagnostics.push_back(error("private.no_json", "this plan comes from a song with private parts, and the JSON form can't say so", "", "write the plan as MGL text"));
+            return out;
+        }
         out.text = dumpCanonical(*doc);
         return out;
     }

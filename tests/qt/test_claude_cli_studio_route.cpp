@@ -76,7 +76,7 @@ struct Rig {
     }
     UsageReading reading(double five = 40, double week = 30) { return UsageReading{five, week, t, "entered"}; }
     CliSendPreview prepare(const std::string& user = "make the chorus brighter", const std::string& system = "You edit songs.") {
-        auto p = route->prepare("proj-1", project(), "section_edit", system, user);
+        auto p = route->prepare("proj-1", project(), "section_edit", system, user, mg::ai::SongContent::noSong());
         if (!p) qWarning("prepare: %s", p.error().code.c_str());
         return p.ok() ? p.value() : CliSendPreview{};
     }
@@ -111,7 +111,7 @@ private slots:
         CliProgram lacking = r.program();
         lacking.extraEnv["FAKE_CLAUDE_HELP"] = "no_flag:--no-session-persistence";
         r.route->setProgram(lacking);
-        auto q = r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "make the chorus brighter");
+        auto q = r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "make the chorus brighter", mg::ai::SongContent::noSong());
         QVERIFY(!q.ok());
         QCOMPARE(QString::fromStdString(q.error().code), QString("cli.flags_missing"));
         QVERIFY2(QString::fromStdString(q.error().message).contains("--no-session-persistence"), q.error().message.c_str());
@@ -129,7 +129,7 @@ private slots:
         failing.helpStoreDir = store;
         failing.extraEnv["FAKE_CLAUDE_HELP"] = "fail";
         r.route->setProgram(failing);  // no stored help yet: refused, the flags named
-        auto q = r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi");
+        auto q = r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi", mg::ai::SongContent::noSong());
         QVERIFY(!q.ok());
         QVERIFY2(QString::fromStdString(q.error().message).contains("could not be confirmed") &&
                      QString::fromStdString(q.error().message).contains("--strict-mcp-config"),
@@ -137,18 +137,18 @@ private slots:
         CliProgram once = r.program();  // fails once, answers the second time
         once.extraEnv["FAKE_CLAUDE_HELP"] = "fail_once:" + r.tmp.filePath("failed-once").toStdString();
         r.route->setProgram(once);
-        QVERIFY(r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi").ok());
+        QVERIFY(r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi", mg::ai::SongContent::noSong()).ok());
         CliProgram good = r.program();  // a full read stores the help of this file and version
         good.helpStoreDir = store;
         r.route->setProgram(good);
-        QVERIFY(r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi").ok());
+        QVERIFY(r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi", mg::ai::SongContent::noSong()).ok());
         QVERIFY(!QDir(store).entryList(QDir::Files).isEmpty());
         r.route->setProgram(failing);  // unreadable twice now, but the stored help confirms it
-        QVERIFY(r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi").ok());
+        QVERIFY(r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi", mg::ai::SongContent::noSong()).ok());
         CliProgram otherVersion = failing;  // a stored help of another version is not used
         otherVersion.cliVersion = "0.0.1-fake (Claude Code fake)";
         r.route->setProgram(otherVersion);
-        QVERIFY(!r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi").ok());
+        QVERIFY(!r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi", mg::ai::SongContent::noSong()).ok());
         QVERIFY(!QFile::exists(r.record()));
     }
     // MG-4116 T023: the stored help belongs to one program file. The same path with other bytes is another program, although
@@ -163,15 +163,15 @@ private slots:
         p.program = copy;
         p.helpStoreDir = r.tmp.filePath("help-store");
         r.route->setProgram(p);
-        QVERIFY(r.route->prepare("proj-1", r.project(), "ask", "", "hi").ok());  // read in full and stored
+        QVERIFY(r.route->prepare("proj-1", r.project(), "ask", "", "hi", mg::ai::SongContent::noSong()).ok());  // read in full and stored
         CliProgram failing = p;
         failing.extraEnv["FAKE_CLAUDE_HELP"] = "fail";
         r.route->setProgram(failing);
-        QVERIFY(r.route->prepare("proj-1", r.project(), "ask", "", "hi").ok());  // the same file: the stored help confirms it
+        QVERIFY(r.route->prepare("proj-1", r.project(), "ask", "", "hi", mg::ai::SongContent::noSong()).ok());  // the same file: the stored help confirms it
         QFile f(copy);
         QVERIFY(f.open(QIODevice::Append) && f.write("updated") == 7);
         f.close();
-        const auto q = r.route->prepare("proj-1", r.project(), "ask", "", "hi");
+        const auto q = r.route->prepare("proj-1", r.project(), "ask", "", "hi", mg::ai::SongContent::noSong());
         QVERIFY(!q.ok());
         QCOMPARE(QString::fromStdString(q.error().code), QString("cli.flags_missing"));
         QVERIFY(!QFile::exists(r.record()));
@@ -185,7 +185,7 @@ private slots:
             p.extraEnv["FAKE_CLAUDE_HELP"] = mode;
             if (std::string(mode) == "hang") p.questionMs = 1500;
             r.route->setProgram(p);
-            const auto q = r.route->prepare("proj-1", r.project(), "ask", "", "hi");
+            const auto q = r.route->prepare("proj-1", r.project(), "ask", "", "hi", mg::ai::SongContent::noSong());
             QVERIFY(!q.ok());
             QCOMPARE(QString::fromStdString(q.error().code), QString("cli.flags_missing"));
             const QString said = QString::fromStdString(q.error().message);
@@ -254,14 +254,14 @@ private slots:
         r.open(false);
         QVERIFY(!r.route->state().chosen);  // never chosen by itself, even with the program present
         QVERIFY(r.route->announcement().isEmpty());
-        auto p = r.route->prepare("proj-1", r.project(), "ask", "", "hi");
+        auto p = r.route->prepare("proj-1", r.project(), "ask", "", "hi", mg::ai::SongContent::noSong());
         QVERIFY(!p.ok());
         QCOMPARE(QString::fromStdString(p.error().code), QString("route.not_chosen"));
         {  // without an entered model id nothing is prepared
             CliStudioRoute bare(r.tmp.filePath("bare/cli-route.json"), r.tmp.filePath("bare-data"));
             QVERIFY(bare.choose(true).ok());
             bare.setProgram(r.program());
-            auto q = bare.prepare("proj-1", r.project(), "ask", "", "hi");
+            auto q = bare.prepare("proj-1", r.project(), "ask", "", "hi", mg::ai::SongContent::noSong());
             QVERIFY(!q.ok());
             QCOMPARE(QString::fromStdString(q.error().code), QString("cli.model_missing"));
         }
@@ -269,7 +269,7 @@ private slots:
         QCOMPARE(r.route->announcement(), QString("Claude Code (subscription) 0.0.0-fake (Claude Code fake)"));
         r.route->setProgram(std::nullopt);
         QCOMPARE(r.route->announcement(), QString::fromUtf8(kCliNotConnectedText));
-        auto q = r.route->prepare("proj-1", r.project(), "ask", "", "hi");
+        auto q = r.route->prepare("proj-1", r.project(), "ask", "", "hi", mg::ai::SongContent::noSong());
         QCOMPARE(QString::fromStdString(q.error().code), QString("cli.not_connected"));
         QVERIFY(!QFileInfo::exists(r.record()));
     }
@@ -518,7 +518,7 @@ private slots:
         QVERIFY2(ok.started, ok.decision.code.c_str());
         QVERIFY(!r.route->sessionStopped());
         // Too large: refused before the preview.
-        auto big = r.route->prepare("proj-1", r.project(), "ask", "", std::string(400001, 'x'));
+        auto big = r.route->prepare("proj-1", r.project(), "ask", "", std::string(400001, 'x'), mg::ai::SongContent::noSong());
         QCOMPARE(QString::fromStdString(big.error().code), QString("cli.request_too_large"));
         // Settings: a pause limit above 95 is refused at configuration.
         auto s = r.route->state().settings;
@@ -591,7 +591,7 @@ private slots:
         // Restart and another project: still spent.
         r.open(true, "success.jsonl", "replay", false);
         QVERIFY(r.route->recordConsent("proj-2").ok());
-        auto p2 = r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello");
+        auto p2 = r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello", mg::ai::SongContent::noSong());
         QCOMPARE(p2.value().callsLeft.proof.value_or(-1), 0);
         r.t += 10;
         QCOMPARE(QString::fromStdString(r.route->send(p2.value(), r.reading()).decision.code), QString("cli.proof.budget_spent"));
@@ -600,11 +600,11 @@ private slots:
         s.proofRun = ProofRun::B;
         QVERIFY(r.route->setSettings(s).ok());
         r.t += 10;
-        QVERIFY(r.route->send(r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello").value(), r.reading()).started);
+        QVERIFY(r.route->send(r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello", mg::ai::SongContent::noSong()).value(), r.reading()).started);
         // A missing record refuses budget_unknown.
         QVERIFY(QFile::remove(r.route->proofBudgetFile()));
         r.t += 10;
-        QCOMPARE(QString::fromStdString(r.route->send(r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello").value(),
+        QCOMPARE(QString::fromStdString(r.route->send(r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello", mg::ai::SongContent::noSong()).value(),
                                                       r.reading()).decision.code),
                  QString("cli.proof.budget_unknown"));
     }

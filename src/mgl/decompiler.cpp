@@ -1,6 +1,7 @@
 // MGL decompiler (MG-158). Contract: specs/158-mg-158-mgl-decompiler/contracts/decompiler.md and mgl-ast-v1.md §9.7.
 // Composition -> plan: time map, key, tiled sections (fillers for gaps and tail), per-section harmony, engine-less tracks and
 // one exact-note PATCH per track. Every item MGL v1 cannot carry is counted and reported once per kind.
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/mgl/decompiler.h"
 
 #include <algorithm>
@@ -707,10 +708,12 @@ DecompileResult planOfSong(const Composition& c, std::string_view plan) {
         o.oneNoteRiff = guard.oneNoteRiff;
     }
     const auto song = compile(*loaded.document, o);
-    if (!song.ok() || toJson(*song.composition).dump() != toJson(c).dump()) return r;  // any edit, also a name or a lock
+    // MG-4340: marking a part private changes no music.
+    if (!song.ok() || toJson(withoutPrivateMarks(*song.composition)).dump() != toJson(withoutPrivateMarks(c)).dump()) return r;  // any edit, also a name or a lock
     for (const auto& t : loaded.document->tracks) r.trackNames.push_back(t.name);
     for (const auto& s : loaded.document->sections) r.sectionNames.push_back(s.name);
     r.document = std::move(loaded.document);
+    r.document->privateText = r.document->privateText || hasPrivateMarks(c);
     return r;
 }
 }  // namespace
@@ -720,6 +723,7 @@ DecompileResult decompile(const Composition& c) { return decompile(c, DecompileO
 
 DecompileResult decompile(const Composition& c, const DecompileOptions& options) {
     DecompileResult r = decompileImpl(c, options);
+    if (r.document) r.document->privateText = hasPrivateMarks(c);  // MG-4340
     boundDiagnostics(r.diagnostics);
     return r;
 }

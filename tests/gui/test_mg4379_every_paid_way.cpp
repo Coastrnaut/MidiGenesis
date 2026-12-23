@@ -96,6 +96,7 @@ QString reviseRegion(StudioWindow& s) {
     call.action = "revise";
     call.role = "melody";
     call.payload = R"({"schema":"test"})";
+    call.content = ai::SongContent::noSong();  // MG-4338
     auto* connection = findStudioAiConnection(s.w.get());
     if (!connection) return "no connection";
     const auto r = connection->contextReply(call);

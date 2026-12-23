@@ -4210,6 +4210,37 @@
    "reachable_today": true
   },
   {
+   "id": "action:actionPrivateParts",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Private parts",
+   "purpose": "Mark tracks, bars, a section or the whole song private, so that no AI feature gets the song.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Edit > Private parts",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [
+    "Edit > Private parts"
+   ],
+   "keys": "Alt+E, I",
+   "help": "A song with a private mark is not sent to any AI model or connected assistant. The file is not encrypted, and exports hold everything.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionPadBassGuard",
    "kind": "action",
    "shells": [
@@ -6312,6 +6343,35 @@
    "keys": "Alt+F, F",
    "help": "Choose the file name for the MIDI export.",
    "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:PrivateMarksDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Private parts",
+   "purpose": "Set, see and remove the private marks of the song.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Edit > Private parts",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+E, I",
+   "help": "Choose what to mark and press Mark private. The list names every mark. Removing one asks first and says what AI features can see afterwards.",
+   "moved_by": "MG-596",
    "covers": [],
    "reachable_today": true
   },

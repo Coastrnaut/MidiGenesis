@@ -481,6 +481,7 @@ StructuredRequest structuredPlanRequest(const std::string& prompt, int providerM
 Result<SongPlan> requestPlanStructured(ModelProvider& provider, const std::string& prompt, const StructuredOptions& opts, StructuredResult* report) {
     const EngineCatalog catalog = planEngineCatalog(prompt);
     StructuredRequest req = basePlanRequest(prompt, provider.capabilities().maxOutputTokens);
+    req.content = opts.content;  // MG-4338
     SemanticValidator semantic = [](const Json& j) -> std::optional<std::string> {
         auto p = planFromJson(j);  // ranges, presets, engines, instruments, bar and track limits
         if (!p) return p.error().code + ": " + p.error().message;
@@ -514,6 +515,7 @@ Result<SongPlan> planWithStructuredFallback(ModelProvider* provider, const std::
             rep.note = "structured plan from " + p.value().provenance + " after " + std::to_string(sr.attempts) + " attempt(s)";
             return p;
         }
+        if (isPrivateRefusal(sr.failure.code)) return Result<SongPlan>::fail(sr.failure.code, sr.failure.message);  // MG-4338: nothing in its place
         if (sr.failure.kind == FailureKind::Cancelled) {  // MG-175: a cancelled request is not replaced by anything
             rep.note = "cancelled";
             return p;

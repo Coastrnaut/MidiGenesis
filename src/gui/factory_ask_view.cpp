@@ -152,6 +152,7 @@ bool FactoryAskView::plan(const mg::ai::BatchRequest& request) {
     lines << (plan_->releaseStep ? tr("Pilot: %1 songs first; the other %2 wait for Release").arg(plan_->pilot).arg(request.count - plan_->pilot)
                                  : tr("Pilot: all %1 songs (no Release step)").arg(plan_->pilot));
     lines << tr("Prompt sheet: %1").arg(QString::fromStdString(a.sheet));
+    lines << tr("Private parts: a song batch sends no part of the open song");  // MG-4341
     lines << tr("AI: %1 %2%3").arg(QString::fromStdString(a.route), QString::fromStdString(a.model),
                                    a.cliVersion.empty() ? QString() : tr(" (Claude Code %1)").arg(QString::fromStdString(a.cliVersion)));
     lines << tr("Arm label: %1").arg(QString::fromStdString(a.label));

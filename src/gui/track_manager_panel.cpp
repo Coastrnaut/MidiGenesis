@@ -158,6 +158,7 @@ void TrackManagerPanel::refresh() {
     const auto& tracks = doc_->comp().tracks;
     const QSignalBlocker b(list_);
     list_->clear();
+    const PrivateMarks marks = doc_->presentPrivateMarks();
     int select = -1;
     for (std::size_t i = 0; i < tracks.size(); ++i) {
         const Track& t = tracks[i];
@@ -165,6 +166,7 @@ void TrackManagerPanel::refresh() {
         if (hasOnlyPreviewSound(doc_->comp(), t)) text += tr(" only for listening here");
         if (!t.group.empty()) text += tr(", group %1").arg(q(t.group));
         if (t.locked) text += tr(", locked");
+        if (const auto word = privateTrackWord(marks, t.id); !word.empty()) text += QStringLiteral(", ") + q(word);  // MG-4341
         list_->addItem(text);
         if (t.id == keep_) select = int(i);
     }

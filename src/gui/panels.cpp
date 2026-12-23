@@ -12,6 +12,7 @@
 #include "off_ui_thread.h"
 #include "typed_again.h"
 #include "typed_limit.h"
+#include "private_line.h"
 #include <algorithm>
 #include <memory>
 #include <QSignalBlocker>
@@ -133,6 +134,7 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     presetNote_->setAccessibleName(tr("Genre from the prompt"));
     form->addRow(QString(), presetNote_);
     form->addRow(QString(), llm_);
+    form_ = form;
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     connect(buttons, &QDialogButtonBox::accepted, this, [this] { if (validate().isEmpty()) accept(); });
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
@@ -144,6 +146,8 @@ CompositionWizard::CompositionWizard(QWidget* parent) : QDialog(parent) {
     FocusNavigator::normalizeTabKeys(this);  // MG-528: Tab leaves the prompt (no keyboard trap)
     exposeLabelTextTree(this);              // MG-529: status labels speak their live text
 }
+
+void CompositionWizard::showPrivateLine(std::function<PrivateMarks()> marks) { form_->addRow(QString(), new PrivateLine(std::move(marks), this)); }
 
 void CompositionWizard::updateEstimate() { estimate_->setText(barEstimateText()); }
 
@@ -1036,6 +1040,7 @@ QString ModelManager::testConnection() {
         return testResult_->text();
     }
     qt::ProviderChain& p = *built.value();
+    p.stateContent(mg::ai::SongContent::noSong());  // two fixed sentences
     // MG-547: the request runs on a worker thread; this thread keeps painting until it returns.
     using Reply = decltype(p.complete(std::string(), std::string()));
     auto r = runOffUiThread<Reply>(

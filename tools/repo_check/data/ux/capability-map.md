@@ -72,6 +72,23 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionMarkHook` | action | Edit > Mark selection as hook | Edit | Both | Edit menu > Mark selection as hook (Alt+E, K) | 2 | MG-3831: the selected bars of the selected track become the hook of the song; one undo step, no note changes |
 | `actionRemoveHookMark` | action | Edit > Remove hook mark | Edit | Both | Edit menu > Remove hook mark (Alt+E, E) | 2 | MG-3831: names the marked bars and forgets them; one undo step, no note changes |
 | `actionFitLyric` | action | Edit > Fit words to melody | Edit | Both | Edit menu > Fit words to melody (Alt+E, W) | 2 | MG-4123: fits marked words to the notes of one part and keeps them with the song; no note changes |
+| `actionPrivateParts` | action | Edit > Private parts | Edit | Both | Edit menu > Private parts (Alt+E, I) | 2 | MG-4341: marks tracks, bars, a section or the whole song private; no AI feature gets a song with a mark |
+| `privateMarksDialog` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) | 2 | MG-4341: the dialog: what to mark, the list of marks, one sentence on what a mark does and does not do |
+| `privateKind` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > What to mark | 2 | MG-4341: tracks, bars, a section or the whole song |
+| `privateTracks` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Tracks | 2 | MG-4341: the tracks to mark; the space bar ticks one |
+| `privateSection` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Section | 2 | MG-4341: the section to mark |
+| `privateFirstBar` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > First bar | 2 | MG-4341: first bar to mark |
+| `privateLastBar` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Last bar | 2 | MG-4341: last bar to mark |
+| `privateMark` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Mark private | 2 | MG-4341: sets the mark; it takes effect at once in every version |
+| `privateNotice` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) (text) | 2 | MG-4341: what a mark does and does not do |
+| `privateList` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Private parts of this song | 2 | MG-4341: every mark in words |
+| `privateRemove` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Remove the mark | 2 | MG-4341: asks first and names what AI features can see afterwards |
+| `privateSettle` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Settle as private song | 2 | MG-4341: shown when marks lost their place or cannot be read; makes the whole song private |
+| `privateClose` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Close | 2 | MG-4341: closes the dialog |
+| `privateStatus` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) (status) | 2 | MG-4341: the last result in words |
+| `privateRemoveBox` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Remove the mark (question) | 2 | MG-4341: names what AI features can see afterwards |
+| `privateRemoveYes` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Remove the mark > Remove it | 2 | MG-4341: removes the mark |
+| `privateRemoveNo` | control | Private parts dialog | Edit | Both | Edit menu > Private parts (Alt+E, I) > Remove the mark > Keep it private | 2 | MG-4341: keeps the mark; the default |
 | `lyricFitPart` | control | Fit words to melody dialog | Edit | Both | Edit menu > Fit words to melody (Alt+E, W) > Part | 2 | MG-4123 the part whose notes take the words |
 | `lyricFitWords` | control | Fit words to melody dialog | Edit | Both | Edit menu > Fit words to melody (Alt+E, W) > Words | 2 | MG-4123 the marked words: syllables split by -, a stressed one led by ' |
 | `lyricFitButton` | control | Fit words to melody dialog | Edit | Both | Edit menu > Fit words to melody (Alt+E, W) > Fit | 2 | MG-4123 fits the words; changes nothing yet |
@@ -934,6 +951,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `studioBatchCollect` | control | Provider studio dock: Get the batch results | Global | Both | Header provider status > Provider studio | 3 | MG-3801: asks once for the results of the open batch |
 | `studioBatchStop` | control | Provider studio dock: Stop the batch (Alt+W) | Global | Both | Header provider status > Provider studio | 3 | MG-3847: asks once to cancel the open batch; nothing is sent again; off without an open batch |
 | `studioBatchNote` | control | Provider studio dock: batch route note | Global | Both | Header provider status > Provider studio | 3 | Text only |
+| `studioBatchPrivate` | control | Provider studio dock: batch route | Global | Both | Header provider status > Provider studio | 3 | MG-4341 text only: this batch holds no part of a song |
 | `providerCachePrompts` | control | Provider panel: prompt caching | Global | Both | View menu > Provider | 3 | MG-1330: the provider may reuse a repeated prompt start |
 | `studioClaudeKeys` | control | Provider studio dock: Claude keys... button | Global | Both | Header provider status > Provider studio > Claude keys... | 2 | Opens the Claude keys panel; sends nothing (MG-872) |
 | `keysPanel` | control | Claude keys panel | Global | Both | Header provider status > Provider studio > Claude keys... | 3 | MG-872: labels, caps and spend only; key text never shown |
@@ -1329,6 +1347,10 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `factoryCap` | control | Studio 2.0 AI composer dock, tab Song factory | Compose | Both | View menu > Panels > Composer session, then the Song factory tab, Run page | 3 | MG-3661 cap on cells for this run |
 | `factoryPilot` | control | Studio 2.0 AI composer dock, tab Song factory | Compose | Both | View menu > Panels > Composer session, then the Song factory tab, Run page | 3 | MG-3661 pilot size; the rest waits for release |
 | `factoryPlan` | control | Studio 2.0 AI composer dock, tab Song factory | Compose | Both | View menu > Panels > Composer session, then the Song factory tab, Run page | 3 | MG-3661 makes the plan (as `factory plan`); nothing is sent; Alt+M |
+| `factoryPrivateNote` | control | Studio 2.0 AI composer dock, tab Song factory | Compose | Both | View menu > Panels > Composer session, then the Song factory tab, Run page | 3 | MG-4341 text only: a song batch sends no part of the open song |
+| `privateLine` | control | Every place that starts an AI (AI verbs, New song with AI, brief, Regenerate, Vary, Revise, Composer session, revision request, Generate > Compose) | Compose | Both | The panel or dialog itself, above its button | 2 | MG-4341 text only: whether the song has private parts, before anything is sent |
+| `importPrivateBox` | control | Import MIDI into a song with private parts (question) | Edit | Both | File > Import MIDI | 2 | MG-4340 asks whether the imported music is private too |
+| `importPrivateButton` | control | Import MIDI into a song with private parts (question) | Edit | Both | File > Import MIDI > Import as private | 2 | MG-4340 imports the music as private as a whole |
 | `factoryPlanTable` | control | Studio 2.0 AI composer dock, tab Song factory | Compose | Both | View menu > Panels > Composer session, then the Song factory tab, Run page | 3 | MG-3661 each cell with its request sha256 |
 | `factoryCellRequest` | control | Studio 2.0 AI composer dock, tab Song factory | Compose | Both | View menu > Panels > Composer session, then the Song factory tab, Run page | 3 | MG-3661 the exact request text of the selected cell |
 | `factoryPlanSha` | control | Studio 2.0 AI composer dock, tab Song factory | Compose | Both | View menu > Panels > Composer session, then the Song factory tab, Run page | 3 | MG-3661 plan sha256 to approve |

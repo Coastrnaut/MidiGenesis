@@ -90,7 +90,8 @@ batch whose answer never came is shown as uncertain and is not sent again.
 
 ## What is sent and what is not
 
-**You cannot mark tracks or bars as private.** MidiGenesis has no such mark yet. What an AI gets depends on the action:
+**You can mark parts of a song as private.** A song with any private mark is not used by any AI feature: see
+[Private parts](#private-parts) below. For a song without marks, what an AI gets depends on the action:
 
 | Action | What is sent | Do you see the text first? |
 |---|---|---|
@@ -102,8 +103,7 @@ batch whose answer never came is shown as uncertain and is not sent again.
 | Song batches | The brief, the instructions and an example chart; no song of yours | You can read each text, and you approve the whole plan once |
 | `midigenesis_ws studio critique run` and `studio critique s5a` with a local model | `run`: findings with real track names. `s5a`: the whole plan file. Both go only to a model on this computer | No. `s5a` keeps the text in `prompt.json` |
 
-If you do not want to share a song, do not use the tab **AI verbs** for it, and clear **Let the AI use musical tools** or keep
-the roles offline.
+If you do not want to share a song, mark it private.
 
 **Share the title** and **Share track names** in the provider studio act only on **Check status** and the test batch. Those hold
 no song. The two switches change nothing in the actions of the table.
@@ -137,7 +137,7 @@ and is empty after a restart. It covers requests of the studio, not of the comma
 
 A text goes to the AI whole, or the request is not sent. With the Claude API and a local server, each message, the
 instructions and each answer of a tool may have up to 400,000 bytes. A plain letter is one byte; a letter such as é takes two
-or more. The size counts after private parts are replaced.
+or more. The size counts after file paths, addresses and keys are replaced.
 
 If a text is longer, the request stops before anything is sent or booked, and you see how long the text is and what the limit
 is (`privacy.text_too_long`). Choose fewer tracks or bars, or a shorter text, and ask again. In a conversation of several
@@ -176,6 +176,45 @@ the text without saying so.
 
 The in-app "What is sent and to whom" notice repeats the last column for the recipient you chose, in a line that starts
 "Who controls what it keeps" (MG-2355).
+
+### Private parts
+
+Mark tracks, a section, a range of bars or the whole song with *Edit > Private parts...* in the studio, or with
+`midigenesis_ws studio private add` ([commands](../cli/README.md#private-parts)).
+
+**What a mark does.** A song with any mark, however small, is not sent to an AI. MidiGenesis has no way to send only the rest of
+the song.
+
+- Every AI action of the table above that is asked for in this song is refused, with a message that says why. This includes
+  **Compose with AI**, **New song with AI** and **Create** when you start them from inside the marked song. It is refused before
+  the question for consent, before a cost is counted and before anything is sent.
+- Models on your own computer are treated the same way. So is Claude Code.
+- An assistant that is connected over MCP gets no tool answer about the song ([details](../mcp/README.md#songs-with-private-parts)).
+- The marks are read again directly before each request. A request that waits or is tried again is refused too, if you set a mark
+  in the meantime.
+- A mark that cannot be read, or that lost its place, makes the whole song private until you settle it.
+- A song batch still runs: it sends no part of the open song.
+- Composing offline, playing, analysing and exporting work as before.
+
+The panel or dialog where you start an AI says whether the song has private parts, above its button.
+
+**Removing a mark.** Only a person can do it, in the same dialog or with `studio private remove`. The studio asks first and names what
+AI features can see afterwards. Undo does not remove a mark. Older versions of the song are covered by today's marks. On
+the command line, MidiGenesis refuses the removal when it can tell that an assistant runs the command.
+
+**What a mark does not do.**
+
+- It does not encrypt the file. A person who gets the song's folder, an archive or an export can open everything.
+- It does not call back what was sent before you set it. The dialog names up to five earlier requests that the song has on record.
+- A request that already runs is not stopped. Claude Code can continue by itself inside a request that was started before the
+  mark was set.
+- An assistant that can read files on your computer, such as Claude Code in a terminal, can open the song's files without
+  MidiGenesis.
+- A MIDI, MusicXML or audio file has no place for a mark. If you import such a file as a new song, nothing in it is private.
+  Before a changed MIDI file goes back into a song with private parts, MidiGenesis asks whether to mark the whole song private.
+- A text plan (`.mgl`) that is written from such a song starts with a comment line that says so. MidiGenesis refuses to give such a file to
+  an AI. If you delete the line, the file is a plain text like any other.
+- Single notes cannot be marked. The smallest part is one bar of one track.
 
 ### Text that is kept without transcripts
 
@@ -535,7 +574,8 @@ badly encoded is dropped. Locks, your approvals and the workspace service still 
 It depends on the action: the tab **AI verbs** sends the whole song, **AI Regenerate**, **AI Vary** and **AI Revise** send the
 chosen tracks and bars with their real names, and the Composer's roles send summaries and what their tools read. An assistant
 over MCP can read the whole score. A text that is too long is refused, never cut. The table is in
-[What is sent and what is not](#what-is-sent-and-what-is-not) above. There is no way to mark tracks or bars as private.
+[What is sent and what is not](#what-is-sent-and-what-is-not) above. A song with a private mark is not sent at all: see
+[Private parts](#private-parts).
 
 API keys go only in the request header, never in the body. Audio, MIDI and project files are not sent.
 
@@ -659,7 +699,7 @@ the register and that the generated model is current.
 | T29 | Duplicate charges after a crash, or overspending through concurrent chains | `test_provider_budget_sqlite::twoHandlesCannotOverspend`, `test_provider_budget_sqlite::interruptedAttemptsRecoverAsUncertain`, `test_resume_routing_sqlite::linkedChargeSurvivesReopen` |
 | T30 | A model with tools changes the song, writes main or calls tools not offered | `test_mcp_role_tools::toolLoopStagesProposalOnly`, `test_mcp_role_tools::notOfferedToolNeverRuns`, `core.workspace_service_standalone` |
 | T31 | Project audit missing, untraceable or holding text | `test_provider_audit_sqlite::auditSurvivesRestartAndLinksExactResult`, `core.provider_audit_standalone` |
-| T32 | A request carries private tracks, metadata or raw media. For private tracks the test proves only a part of the library that no window, command or tool uses yet | `test_context_minimization::privateRegionsNeverShared`, `test_context_minimization::privacyLayerRefusesRawMedia`, `test_context_chain::rawMediaRefusedBeforeTheAdapter` |
+| T32 | A request carries a song with private parts, metadata or raw media | `test_private_gate::unknown`, `test_private_gate::saved`, `test_private_routes::r1_ask`, `test_context_minimization::privacyLayerRefusesRawMedia`, `test_context_chain::rawMediaRefusedBeforeTheAdapter` |
 
 T01 and T20 were open until MG-2338. Every way a model's MGL plan or patch can reach a song checks it first and refuses
 an invalid one with its reason (`backlog.r8_065.ac01`). That check does not judge whether a valid change is what you asked
@@ -699,7 +739,8 @@ Checked by `mg_repo_check guide-facts --guide privacy-security` (CTest `docs.gui
 | Raw media is refused before sending | `src/ai/consent/privacy.cpp` | `privacy.raw_media` | `tests/unit/test_context_minimization.cpp::privacyLayerRefusesRawMedia` | `privacy.raw_media` |
 | A text that is too long is refused before sending, never cut (MG-4314) | `src/ai/consent/privacy.cpp` | `textTooLongFailure` | `tests/ai/privacy/never_cut_check.cpp::refused` | `privacy.text_too_long` |
 | Library only, not used by the product: scoped context carries only the selection | `include/midigenesis/ai/context_scope.h` | `buildScopedContext` | `tests/unit/test_context_minimization.cpp::onlySelectionShared` | - |
-| Library only, not used by the product: private tracks and regions are never shared | `include/midigenesis/ai/context_scope.h` | `buildScopedContext` | `tests/unit/test_context_minimization.cpp::privateRegionsNeverShared` | - |
+| A request about a song with a private mark is refused before it is sent | `src/ai/consent/private_gate.cpp` | `private.part` | `tests/qt/test_private_gate.cpp::saved` | `private.part` |
+| A request that does not say whether it holds a part of a song is refused | `src/ai/consent/private_gate.cpp` | `private.no_statement` | `tests/qt/test_private_gate.cpp::unknown` | `private.no_statement` |
 | Library only, not used by the product: title, track names and metadata are withheld by default | `include/midigenesis/ai/context_scope.h` | `ScopedContext` | `tests/unit/test_context_minimization.cpp::metadataTitleAndNamesNeverByDefault` | - |
 | Consent revocation cancels in-flight and queued requests | `src/qt/consent.cpp` | `consent.revoked` | `tests/qt/test_consent.cpp::revokeCancelsInFlightAndQueuedWork` | `consent.revoked` |
 | The payload sent equals the approved preview | `src/qt/payload.cpp` | `payload.mismatch` | `tests/qt/test_payload_inspector.cpp::approvedPayloadIsSentByteForByte` | `payload.mismatch` |

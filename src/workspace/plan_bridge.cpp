@@ -6,6 +6,7 @@
 #include <optional>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/format.h"
@@ -38,6 +39,7 @@ Composition withoutLocks(Composition c) {
     for (auto& ch : c.chords) ch.locked = false;
     for (auto& s : c.sections) s.locked = false;
     c.metadata.erase(kRegionLocksKey);  // MG-3933: locked bars are locks too; locking them changes no music
+    c.metadata.erase(kPrivateMarksKey);  // MG-4303: marking a part private changes no music
     c.metadata.erase(kPlanMirrorKey);
     // MG-4123: words fitted to a part change no note, so a fit keeps the plan attached (the hook mark still counts).
     const std::string lyric = midi::kLyricEntryPrefix;
@@ -77,6 +79,8 @@ PlanView planViewOf(const RevisionEnvelope& e) {
         auto f = mgl::formatText(*e.plan);
         v.planText = f.ok() ? *f.text : mgl::dumpCanonical(*e.plan);
     }
+    const auto told = [&e](std::string text) { return hasPrivateMarks(e.score) ? withPrivateLine(std::move(text)) : text; };  // MG-4340
+    if (!v.planText.empty()) v.planText = told(std::move(v.planText));
     if (e.planState == PlanState::Detached) v.detachReason = e.detachReason;
     if (e.planState == PlanState::Detached && e.plan) {  // MG-2441: section lengths the song changed after the detach
         mgl::Document updated = *e.plan;
@@ -88,7 +92,7 @@ PlanView planViewOf(const RevisionEnvelope& e) {
         }
         if (!v.sectionLengths.empty() && mgl::validateSemantics(updated).ok()) {
             auto f = mgl::formatText(updated);
-            if (f.ok()) v.updatedPlanText = *f.text;
+            if (f.ok()) v.updatedPlanText = told(*f.text);
         }
     }
     return v;
@@ -99,10 +103,13 @@ bool sameMusic(const Composition& a, const Composition& b) {
 }
 
 Result<RevisionEnvelope> compiledEnvelope(const RevisionEnvelope& base, const mgl::Document& plan, Composition compiled) {
-    auto f = mgl::formatText(plan);
+    if (plan.privateText) markWholeSongPrivate(compiled);  // MG-4340: in the song its own marks say it, not the stored text
+    mgl::Document own = plan;
+    own.privateText = false;
+    auto f = mgl::formatText(own);
     if (!f.ok()) return Result<RevisionEnvelope>::fail("ws.plan.print", "the plan cannot be printed as canonical MGL text");
     compiled.metadata[kPlanMirrorKey] = *f.text;
-    return attachPlan(base, mgl::Project{plan, std::move(compiled)});
+    return attachPlan(base, mgl::Project{std::move(own), std::move(compiled)});
 }
 
 Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& req) {

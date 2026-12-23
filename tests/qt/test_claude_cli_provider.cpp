@@ -42,6 +42,7 @@ ClaudeCodeCliConfig fakeCli(const QString& record, const char* fixtureName = "su
 
 StructuredRequest single(const std::string& text = "write a plan") {
     StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.model = "claude-opus-5-5";
     r.system = "You are a test system prompt.";
     r.turns = {ChatTurn{"user", text, {}, {}}};
@@ -69,7 +70,7 @@ private slots:
         f.setObserver([&](const ChainRecord& r) { seen.push_back(r); });
         auto chain = f.build(cliOptions(fakeCli(tmp.filePath("r.json"))));
         QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().code.c_str());
-        const std::vector<std::string> layers = {"validation", "audit", "privacy", "budget", "adapter"};
+        const std::vector<std::string> layers = {"validation", "audit", "private_gate", "privacy", "budget", "private_check", "adapter"};
         QVERIFY(chain.value()->layers() == layers);
         QCOMPARE(seen.size(), std::size_t(1));
         QCOMPARE(QString::fromStdString(entryPointName(seen[0].entry)), QString("experiment_cli"));

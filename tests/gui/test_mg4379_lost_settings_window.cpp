@@ -213,7 +213,7 @@ private slots:
         const auto route = claudeCode(w);
         QVERIFY(route);
         w.models()->setNetworkMode(qt::NetworkMode::Offline);
-        const auto ask = [&route] { return route->prepare("proj-1", QString(), "ask", std::string(), "brighter chorus"); };
+        const auto ask = [&route] { return route->prepare("proj-1", QString(), "ask", std::string(), "brighter chorus", ai::SongContent::noSong()); };
         QCOMPARE(QString::fromStdString(ask().error().code), QString("net.offline"));  // the person's Offline holds
         loseLine(o.settingsFile, "network/mode");
         const auto lost = ask();
@@ -306,7 +306,7 @@ private slots:
                 w.models()->setNetworkMode(qt::NetworkMode::Offline);
                 cutFile(o.settingsFile, "network", "mode", how);
                 if (QTest::currentTestFailed()) return;
-                const auto asked = route->prepare("proj-1", QString(), "ask", std::string(), "brighter chorus");
+                const auto asked = route->prepare("proj-1", QString(), "ask", std::string(), "brighter chorus", ai::SongContent::noSong());
                 QVERIFY2(!asked.ok(), qPrintable(QStringLiteral("%1: the stored Offline is lost and Claude Code is prepared to send").arg(words)));
                 QCOMPARE(QString::fromStdString(asked.error().code), QString("net.offline"));
                 QCOMPARE(route->programStarts(), 0);

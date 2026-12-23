@@ -20,6 +20,7 @@
 #include <string_view>
 #include <tuple>
 
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace_qt/write_check.h"
@@ -116,7 +117,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"check-archive", {{}, {"json"}}},
         {"command", {{"request", "min-free-mb"}, {"json", "allow-lock-override"}}},
         {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"lenient", "estimate", "json", "no-guard-pad-bass"}}},
-        {"reimport", {{"branch", "min-free-mb"}, {"json"}}},
+        {"reimport", {{"branch", "min-free-mb"}, {"json", "mark-private"}}},
         {"reference", {{"branch", "base", "reference", "licence", "declared-by", "url", "date", "min-free-mb"}, {"add", "json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
         {"compose", {{"brief", "preset", "seed", "tempo", "key", "form", "title", "rounds", "time-limit", "min-free-mb"}, {"json", "progress"}}},
@@ -221,8 +222,9 @@ int usage(std::ostream& o) {
          "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl|songtext] [--title TEXT] [--seed N] [--no-guard-pad-bass] [--min-free-mb N] [--json]\n"
          "                 [--lenient]   (read a damaged MIDI file as far as possible and list what was lost)\n"
          "                 [--estimate]  (guess sections and chords of a MIDI file that has none; the chords are marked as estimated)\n"
-         "  midigenesis_ws reimport DIR FILE.mid [--branch NAME|ID] [--min-free-mb N] [--json]   (a MIDI file edited in a DAW, as a new\n"
-         "                 version of this song; the version before it stays in the history)\n"
+         "  midigenesis_ws reimport DIR FILE.mid [--branch NAME|ID] [--mark-private] [--min-free-mb N] [--json]   (a MIDI file edited in a DAW, as a new\n"
+         "                 version of this song; the version before it stays in the history; --mark-private: a song with private\n"
+         "                 parts becomes private as a whole, because the file can't say which notes they are)\n"
          "  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/cli/README.md)\n"
          "  midigenesis_ws health DIR [--min-free-mb N] [--json]\n"
          "  midigenesis_ws album show|set|add-track|sequence|check|metrics|history|export DIR ...   (MG-629; `album` alone lists the options)\n"
@@ -764,6 +766,8 @@ int cmdExport(Ctx& c, const Args& a) {
     if (!svc.ok()) return refuse(c, svc.error());
     auto snap = a.has("revision") ? svc->snapshotAt(a.get("revision")) : svc->snapshot(a.get("branch", "main"));
     if (!snap.ok()) return refuse(c, snap.error());
+    const PrivateMarks marks = svc->presentPrivateMarks().marks;  // MG-4340: an older version or a draft goes out with the present marks
+    snap->envelope.score = withPresentPrivateMarks(std::move(snap->envelope.score), marks);
     const Composition& score = snap->envelope.score;
 
     std::string bytes;
@@ -781,6 +785,8 @@ int cmdExport(Ctx& c, const Args& a) {
     if (auto s = writeTextAtomic(pathToUtf8(target), bytes, false); !s.ok())
         return refuse(c, {"ws.cli.io", s.error().message + "; the workspace was not changed"}, kExitIo);
     exporter::printMidiExportReport(c.err, pathToUtf8(target.filename()), midiReport);  // MG-830 (nothing when empty)
+    const std::string note = privateFileNote(marks);
+    if (!note.empty()) c.err << "private_parts: " << note << "\n";
     // MG-4292: each muted part written into the .mid file (this command has no --exclude-muted).
     const std::vector<std::string> muted = format == "mid" ? exporter::mutedPartLines(score, false, false) : std::vector<std::string>{};
     if (c.json) {
@@ -791,6 +797,7 @@ int cmdExport(Ctx& c, const Args& a) {
         j["format"] = format;
         j["bytes"] = Json(static_cast<std::uint64_t>(bytes.size()));
         if (format == "mid") j["export_report"] = exporter::midiExportReportJson(midiReport);  // MG-830
+        if (!note.empty()) j["private_parts"] = note;
         if (!muted.empty()) {
             Json m = Json::array();
             for (const auto& line : muted) m.push(line);
@@ -903,10 +910,14 @@ int exportWholeSong(Ctx& c, const std::string& dir, const fs::path& target, bool
     if (!report->folderNotFlushed.empty())
         c.err << "warning: the archive is complete, but its folder could not be saved to the disk yet (" << report->folderNotFlushed
               << "); after a power failure it may be missing\n";
+    std::string note;  // MG-4340
+    if (auto svc = WorkspaceService::open(*opened->store); svc.ok()) note = privateFileNote(svc->presentPrivateMarks().marks);
+    if (!note.empty()) c.err << "private_parts: " << note << "\n";
     if (c.json) {
         Json j = Json::object();
         j["ok"] = true;
         j["format"] = "archive";
+        if (!note.empty()) j["private_parts"] = note;
         if (compact) j["compact"] = true;
         j["leftOut"] = kLeftOutOfArchive;
         j["bytes"] = Json(report->bytes);
@@ -1490,7 +1501,7 @@ int cmdReimport(Ctx& c, const Args& a) {
     if (auto refusal = guardRecheck(*guard, *opened->store); !refusal.ok()) return refuse(c, refusal.error());
     auto svc = WorkspaceService::open(*guard);
     if (!svc.ok()) return refuse(c, svc.error());
-    auto r = reimportMidi(svc.value(), file, a.get("branch", "main"), hostActor(Host::Cli));
+    auto r = reimportMidi(svc.value(), file, a.get("branch", "main"), hostActor(Host::Cli), a.has("mark-private"));
     if (!r.ok()) return refuse(c, r.error());
     const MidiReimport& v = r.value();
     if (c.json) {

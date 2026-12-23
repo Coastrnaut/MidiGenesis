@@ -27,6 +27,7 @@ Composition song() {
 }
 StructuredRequest withText(const std::string& text) {
     StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.system = "You are a bass specialist.";
     r.turns = {{"user", text, {}, {}}};
     r.maxTokens = 16;

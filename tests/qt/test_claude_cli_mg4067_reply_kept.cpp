@@ -64,7 +64,7 @@ struct Rig {
         QVERIFY(route->recordConsent("proj-1").ok());
     }
     CliSendPreview prepare() {
-        auto p = route->prepare("proj-1", project(), "section_edit", "You edit songs.", "make the chorus brighter");
+        auto p = route->prepare("proj-1", project(), "section_edit", "You edit songs.", "make the chorus brighter", mg::ai::SongContent::noSong());
         if (!p) qWarning("prepare: %s", p.error().code.c_str());
         return p.ok() ? p.value() : CliSendPreview{};
     }

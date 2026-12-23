@@ -7,6 +7,7 @@
 
 #include <filesystem>
 #include <optional>
+#include <ostream>
 #include <set>
 #include <tuple>
 #include <vector>
@@ -25,6 +26,7 @@
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -357,6 +359,25 @@ ai::StructuredRequest providerRequest(const std::string& prompt, const std::stri
     return r;
 }
 
+std::optional<Error> refusedAsPrivate(Invocation& inv, std::string_view text) {
+    const PrivateMarks present = inv.service.presentPrivateMarks().marks;
+    if (auto no = ai::privateRefusal(present)) return no;
+    if (auto no = ai::privateRefusal(ai::SongContent::ofText(text))) return no;
+    sayPrivateState(inv, present);
+    return std::nullopt;
+}
+
+void sayPrivateState(Invocation& inv, const PrivateMarks& marks) {
+    if (!inv.err || inv.dryRun || inv.privateStateSaid) return;
+    inv.privateStateSaid = true;
+    const std::string line = ai::privateSendLine(marks);
+    if (inv.params["events"].asBool()) {
+        Json j = Json::object();
+        j["private_parts"] = line;
+        *inv.err << j.dump() << "\n" << std::flush;
+    } else *inv.err << "private_parts: " << line << "\n" << std::flush;
+}
+
 Result<ResolvedProvider> resolveProvider(const std::string& spec) {
     using RP = Result<ResolvedProvider>;
     if (spec.empty() || spec == "offline") return ResolvedProvider{};
@@ -460,6 +481,8 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
         m["outcome"] = "offline";
         return out;
     }
+    if (auto no = refusedAsPrivate(inv, req.turns.empty() ? std::string_view() : std::string_view(req.turns.front().text)))
+        return fail("private", no->code, no->message);  // MG-4338
     // 1. consent for the class scope
     std::string note;  // MG-4218
     auto consent = consentRecord(inv, p.providerClass, &note);

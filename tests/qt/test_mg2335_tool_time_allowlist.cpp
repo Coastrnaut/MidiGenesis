@@ -85,6 +85,7 @@ StructuredRequest request() {
     r.model = "local-test-model";
     r.system = "system";
     r.turns = {{"user", "hello"}};
+    r.content = SongContent::noSong();  // MG-4338
     r.maxTokens = 64;
     return r;
 }

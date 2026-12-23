@@ -159,6 +159,7 @@ QString describeRollNote(const LayeredRollWidget& roll, StableId noteId) {
     if (const mg::Composition* song = roll.song())
         if (auto locks = mg::regionLocksOf(*song); locks.ok())
             if (const auto rl = mg::roll::regionLockState(locks.value(), *n); rl.protects) t += QStringLiteral(", ") + QString::fromStdString(rl.words);
+    if (const mg::Composition* song = roll.song(); song && mg::isPrivatePlace(mg::privateMarksOf(*song), n->trackId, n->start, n->end())) t += QObject::tr(", private");
     return t;
 }
 
@@ -201,6 +202,7 @@ void refreshRollAccessibility(LayeredRollWidget& roll, RollAccessState& st, bool
     std::vector<mg::RegionLock> regionLocks;
     if (const mg::Composition* song = roll.song())
         if (auto locks = mg::regionLocksOf(*song); locks.ok()) regionLocks = std::move(locks).take();
+    const mg::PrivateMarks marks = roll.song() ? mg::privateMarksOf(*roll.song()) : mg::PrivateMarks{};  // MG-4341
     QString cursorWords;
     for (auto& a : st.list.notes) {
         const NoteItem* n = scene->findNote(a.noteId);
@@ -210,6 +212,7 @@ void refreshRollAccessibility(LayeredRollWidget& roll, RollAccessState& st, bool
             if (rl.protects) name += QStringLiteral(", ") + QString::fromStdString(rl.words);
             if (rl.full) a.states.locked = true;
         }
+        if (n && mg::isPrivatePlace(marks, n->trackId, n->start, n->end())) name += QObject::tr(", private");
         st.names.push_back(n ? name + writtenBy(a.noteId) : QString());
         if (a.states.cursor) cursorWords = st.names.back();
     }

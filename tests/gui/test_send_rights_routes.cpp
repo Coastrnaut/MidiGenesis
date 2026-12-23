@@ -69,6 +69,7 @@ ai::StructuredRequest request(const std::string& text) {
     r.system = "You are a bass specialist.";
     r.turns = {{"user", text, {}, {}}};
     r.maxTokens = 16;
+    r.content = ai::SongContent::noSong();  // MG-4338: these tests are about the rights of imported songs
     return r;
 }
 ai::StructuredResponse okReply() {

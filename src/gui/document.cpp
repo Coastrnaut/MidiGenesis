@@ -15,6 +15,7 @@
 #include <mutex>
 #include <thread>
 
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/generators/edit.h"
@@ -36,6 +37,7 @@
 #include "midigenesis/workspace/startup_recovery.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 #include "midigenesis/workspace/cost_token_view.h"
 #include "midigenesis/workspace/provider_budget.h"
@@ -107,8 +109,14 @@ namespace {
 QString qs(const std::string& s) { return QString::fromStdString(s); }
 }  // namespace
 
+struct StudioDocument::ClassicMarks {
+    std::mutex mutex;
+    PrivateMarks marks;
+};
+
 StudioDocument::StudioDocument(QObject* parent) : QObject(parent) {
     comp_.title = "Untitled";
+    rememberMarks();
     history_.setByteCap(budget_.undoHistoryBytes);  // MG-548
     history_.push(comp_, "new");
     clock_.start();
@@ -456,6 +464,7 @@ bool StudioDocument::apply(const QString& label, const std::function<Status(Comp
     Composition next = comp();
     auto st = op(next);
     if (!st) return fail(qs(st.error().code), qs(st.error().message), error);
+    next = keepingMarks(std::move(next));
     if (!locksAllow(next, error)) return false;  // MG-3931: before the question, which could only promise what is refused
     if (lockWarningConfirm_) {  // MG-2213: ask before a tempo, metre or key change reaches locked material
         const auto w = orch::tempoKeyLockWarning(comp(), next);
@@ -489,8 +498,63 @@ bool StudioDocument::locksAllow(const Composition& next, QString* error) {
     return fail(qs(st.error().code), qs(st.error().message), error);
 }
 
+Composition StudioDocument::keepingMarks(Composition next) const {
+    const Composition& before = ws_ ? ws_->autosave->working() : comp_;
+    if (!hasPrivateMarks(before)) return next;
+    KeepPrivateMarks options;
+    options.at = QDateTime::currentDateTimeUtc().toString(Qt::ISODate).toStdString();
+    keepPrivateMarks(before, next, options);
+    return next;
+}
+
+void StudioDocument::rememberMarks() {
+    auto& marks = classicMarks_[song_];
+    if (!marks) marks = std::make_shared<ClassicMarks>();
+    std::lock_guard lock(marks->mutex);
+    marks->marks = privateMarksOf(comp_);
+}
+
+PrivateMarks StudioDocument::presentPrivateMarks() const {
+    const PrivateMarks own = privateMarksOf(comp());
+    return ws_ ? joinPrivateMarks(own, ws_->service->presentPrivateMarks().marks) : own;
+}
+
+std::function<PrivateMarks()> StudioDocument::privateMarksSource() const {
+    if (ws_) {
+        // A copy in an edit that still waits has its mark only in the window, but the part it was copied from has a stored one.
+        return ws_->service->privateMarksSource();
+    }
+    const auto it = classicMarks_.find(song_);
+    const auto marks = it == classicMarks_.end() ? nullptr : it->second;
+    return [marks] {
+        if (!marks) return PrivateMarks{PrivateState::Unreadable, {}};
+        std::lock_guard lock(marks->mutex);
+        return marks->marks;
+    };
+}
+
+Result<std::vector<ws::EarlierSend>> StudioDocument::earlierSends() const {
+    if (!ws_) return std::vector<ws::EarlierSend>{};
+    return ws::earlierSends(ws_->service->store(), ws_->dir.toStdString());
+}
+
+bool StudioDocument::changePrivateMarks(ws::PrivateMarksChange change, QString* error) {
+    if (ws_) {
+        if (!flushKeeping(error)) return false;
+        change.branch = ws_->bridge->head().branch.id.str();
+        auto r = ws_->service->changePrivateMarks(change, ws::Actor::user());
+        if (!r.ok()) return fail(qs(r.error().code), qs(r.error().message), error);
+        return followCommittedHead(error);
+    }
+    auto changed = ws::changedPrivateMarks(comp_, change, highestClassicMark_, ws::formatUtc(ws::utcNow()));
+    if (!changed.ok()) return fail(qs(changed.error().code), qs(changed.error().message), error);
+    takeClassic(std::move(changed).take(), change.add ? tr("Mark private") : tr("Change private marks"));
+    return true;
+}
+
 void StudioDocument::takeClassic(Composition c, const QString& label) {
     comp_ = std::move(c);
+    if (!loadingSong_) rememberMarks();  // another song gets its own in startSong
     history_.push(comp_, label.toStdString());
     dirty_ = true;
     ++legacySeq_;
@@ -500,9 +564,10 @@ void StudioDocument::takeClassic(Composition c, const QString& label) {
 
 bool StudioDocument::setComposition(const Composition& c, const QString& label) {
     EditScope editing(editing_);  // MG-4036
-    if (!locksAllow(c, nullptr)) return false;
-    if (ws_) return commitEdit(c, label, nullptr);
-    takeClassic(c, label);
+    const Composition next = keepingMarks(c);
+    if (!locksAllow(next, nullptr)) return false;
+    if (ws_) return commitEdit(next, label, nullptr);
+    takeClassic(next, label);
     return true;
 }
 
@@ -588,6 +653,7 @@ std::shared_ptr<const midi::ImportReport> StudioDocument::importReport() const {
 void StudioDocument::startSong() {
     song_ = ++songs_;
     songOf_[versionKey(comp())] = song_;
+    if (!ws_) rememberMarks();
 }
 
 bool StudioDocument::otherSongComing() const {
@@ -648,8 +714,10 @@ bool StudioDocument::approve(const Composition& c, const QString& baseToken, con
                     tr("The song changed since this result was prepared (%1, now %2); review it again.").arg(baseToken, revisionToken()),
                     error);
     if (const auto st = ws::checkPersonApproval(comp_, c); !st.ok()) return fail(qs(st.error().code), qs(st.error().message), error);
+    if (!changedPrivateParts(privateMarksOf(comp_), comp_, c).empty())  // MG-4303
+        return fail(QStringLiteral("private.part"), tr("This result would change a part that you marked private. Nothing was changed."), error);
     EditScope editing(editing_);  // MG-4036
-    takeClassic(c, label);
+    takeClassic(keepingMarks(c), label);
     return true;
 }
 
@@ -725,21 +793,36 @@ void StudioDocument::takeBackLastEdit(const QString& why) {
     emit editsTakenBack(tr("Taken back: %1. %2").arg(qs(last.takenBack.front()), notSavedWords(why)));
 }
 
+// MG-4303: going back never makes a part of the same song visible to an AI; another song has its own marks.
+void StudioDocument::stepClassic(const Composition& stored) {
+    const auto it = songOf_.find(versionKey(stored));
+    const bool sameSong = it == songOf_.end() || it->second == song_;
+    comp_ = sameSong ? keepingMarks(stored) : stored;
+    if (sameSong) rememberMarks();
+    dirty_ = true;
+    ++legacySeq_;
+    emit changed();
+    if (sameSong) return;
+    song_ = it->second;
+    rememberMarks();
+    emit songLoaded();
+}
+
 void StudioDocument::undo() {
     if (ws_) return stepHistory(false);
-    if (auto* c = history_.undo()) { comp_ = *c; dirty_ = true; ++legacySeq_; emit changed(); tellWhenOtherSong(); }
+    if (auto* c = history_.undo()) stepClassic(*c);
 }
 
 void StudioDocument::redo() {
     if (ws_) return stepHistory(true);
-    if (auto* c = history_.redo()) { comp_ = *c; dirty_ = true; ++legacySeq_; emit changed(); tellWhenOtherSong(); }
+    if (auto* c = history_.redo()) stepClassic(*c);
 }
 
 Status StudioDocument::save(const QString& path) {
     if (ws_) {  // export of the head; the workspace stays the master. MG-342: pending edits are stored first.
         QString why;
         if (!flushKeeping(&why)) return Status::fail(lastErrorCode_.toStdString(), why.toStdString());
-        return saveProject(path.toStdString(), ws_->bridge->score());
+        return saveProject(path.toStdString(), ws::withPresentPrivateMarks(ws_->bridge->score(), ws_->service->presentPrivateMarks().marks));  // MG-4340
     }
     auto st = saveProject(path.toStdString(), comp_);
     if (!st) return st;
@@ -957,7 +1040,7 @@ StudioDocument::PlanStatus StudioDocument::planStatus() const {
     }
     if (auto it = comp_.metadata.find(ws::kPlanMirrorKey); it != comp_.metadata.end()) {
         s.state = QStringLiteral("legacy");
-        s.planText = qs(it->second);
+        s.planText = qs(hasPrivateMarks(comp_) ? withPrivateLine(it->second) : it->second);  // MG-4340
     }
     return s;
 }
@@ -1770,8 +1853,15 @@ std::optional<ws::DiskFault> StudioDocument::saveFault() const {
     return ws::classifyStoreFailure(*v.error);
 }
 
+// MG-4340: with the marks of the other branches, like every file made from one version. A song folder that fails right now
+// can't answer; the copy then keeps its own marks, so that a song without marks doesn't come back as private.
+Composition StudioDocument::songForCopy(const Composition& song) const {
+    const PrivateMarks present = presentPrivateMarks();
+    return present.state == PrivateState::Unreadable ? song : ws::withPresentPrivateMarks(song, present);
+}
+
 Status StudioDocument::saveRecoveryCopy(const QString& folder, QString* writtenPath) {
-    auto r = ws::writeRecoveryCopy(folder.toStdString(), comp(), ws::utcNow(), workspaceFolder().toStdString());
+    auto r = ws::writeRecoveryCopy(folder.toStdString(), songForCopy(comp()), ws::utcNow(), workspaceFolder().toStdString());
     if (!r.ok()) return r.error();
     if (writtenPath) *writtenPath = qs(r.value());
     return okStatus();
@@ -1920,7 +2010,7 @@ bool StudioDocument::putBackKeptEdit(const QString& id, QString* message) {
 Status StudioDocument::saveKeptEditCopy(const QString& id, const QString& folder, QString* writtenPath) {
     for (const auto& k : keptEdits_) {
         if (qs(k.edit.id) != id) continue;
-        auto r = ws::writeRecoveryCopy(folder.toStdString(), k.edit.song, ws::utcNow(), workspaceFolder().toStdString());
+        auto r = ws::writeRecoveryCopy(folder.toStdString(), songForCopy(k.edit.song), ws::utcNow(), workspaceFolder().toStdString());
         if (!r.ok()) return r.error();
         if (writtenPath) *writtenPath = qs(r.value());
         return okStatus();

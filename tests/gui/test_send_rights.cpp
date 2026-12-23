@@ -105,6 +105,7 @@ void ask(AiVerbPanel& panel) {
 v::VerbRequest importedRequest(Song& s) {
     const Composition base = s.score();
     v::VerbInput in;
+    in.privateMarks = [] { return mg::PrivateMarks{}; };
     in.verb = v::Verb::Ask;
     in.sentence = "why is the chorus weak?";
     in.song = &base;

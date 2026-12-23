@@ -55,8 +55,8 @@ constexpr int kLocalMaxTimeoutSeconds = 900;
 // so the command can tell "nothing was sent" (unavailable) from a failure after sending. Never remote, never a mock.
 class HostLocalCritic : public ai::ModelProvider {
 public:
-    HostLocalCritic(const Host& host, std::string endpoint, int timeoutSeconds)
-        : host_(host), endpoint_(std::move(endpoint)), timeout_(timeoutSeconds) {}
+    HostLocalCritic(const Host& host, std::string endpoint, int timeoutSeconds, ai::SongContent content)
+        : host_(host), endpoint_(std::move(endpoint)), timeout_(timeoutSeconds), content_(std::move(content)) {}
     std::string name() const override { return kLocalProvider; }
     bool isMock() const override { return false; }
     ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
@@ -65,6 +65,7 @@ public:
         call.endpoint = endpoint_;
         call.timeoutSeconds = timeout_;
         call.request = req;
+        call.request.content = content_;
         // MG-4036 send-rights: material: every request carries the song's material (imported: --send-rights-confirmed).
         if (material) call.request.material = material;  // MG-4036: the song's material travels with every request
         last_ = host_.localModel(call);
@@ -90,6 +91,7 @@ private:
     const Host& host_;
     std::string endpoint_;
     int timeout_;
+    ai::SongContent content_;
     std::optional<LocalModelOutcome> last_;
     int sends_ = 0;
 };
@@ -178,6 +180,11 @@ R cmdCritiqueRun(Invocation& inv) {
         return snap.error();
     }
 
+    // MG-4338: a critic behind a model gets no song with a private mark; the independent critic only measures on this computer.
+    const auto content = ai::SongContent::of(snap->envelope.score, inv.service.privateMarksSource());
+    if (critic == "role")
+        if (auto no = ai::privateRefusal(content)) return *no;
+
     ResolvedProvider provider;
     std::unique_ptr<HostLocalCritic> localCritic;
     Json sendRights;  // MG-4036: the confirmation line (null when nothing needed confirming)
@@ -204,7 +211,7 @@ R cmdCritiqueRun(Invocation& inv) {
         if (!inv.host || !inv.host->localModel)
             return R::fail("studio.host.no_local_model", (inv.host ? inv.host->program : std::string("this host")) +
                                                              " has no network code, so it cannot reach a local model; nothing was sent or recorded");
-        localCritic = std::make_unique<HostLocalCritic>(*inv.host, ep->origin, timeout);
+        localCritic = std::make_unique<HostLocalCritic>(*inv.host, ep->origin, timeout, content);
         // MG-4036: an imported song leaves the machine only with the person's --send-rights-confirmed for this command.
         const Composition& score = snap->envelope.score;
         const auto material = ai::sendrights::materialOf(&score, edit::canonicalEventHash(score), inv.service.info().id.str());
@@ -244,6 +251,7 @@ R cmdCritiqueRun(Invocation& inv) {
     const orch::CriticOptions options;   // the critic's defaults (flag threshold 0.15, at most 64 findings)
     orch::RoleContext ctx;
     if (critic == "role" && !inv.dryRun) {
+        sayPrivateState(inv, content.marksNow());
         ctx.provider = localCritic ? static_cast<ai::ModelProvider*>(localCritic.get()) : provider.provider.get();
         ctx.model = localCritic ? localInfo["model"].asString() : std::string(kDefaultRequestModel);
     }

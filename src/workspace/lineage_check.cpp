@@ -1,4 +1,5 @@
 // MG-3832: the lineage check of a replayed version (see include/midigenesis/workspace/lineage_check.h).
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/workspace/lineage_check.h"
 
 #include <algorithm>
@@ -197,7 +198,7 @@ std::optional<exporter::RecordedPlan> recordedPlanOf(WorkspaceService& service, 
     const PlanView plan = planViewOf(version.envelope);
     if (plan.state != PlanState::Attached || plan.planText.empty()) return std::nullopt;
     exporter::RecordedPlan out;
-    out.planSha256 = sha256Hex(plan.planText);
+    out.planSha256 = sha256Hex(withoutPrivateLine(plan.planText));
     auto meta = service.revisionMetadata(planSavedBy(service, version.revision).version.id.str());
     if (meta.ok() && meta->planOrigin) {
         out.model = meta->planOrigin->model;

@@ -18,6 +18,7 @@
 
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/editor.h"
@@ -304,6 +305,7 @@ Result<Json> cmdPlanShow(Invocation& inv) {
     if (!snap.ok() && snap.error().code.rfind("ws.id.", 0) == 0)
         return Result<Json>::fail("ws.service.revision", "malformed version id: " + snap.error().message);
     if (!snap.ok()) return Result<Json>(snap.error());
+    snap->envelope.score = ws::withPresentPrivateMarks(std::move(snap->envelope.score), inv.service.presentPrivateMarks().marks);  // MG-4340
     const ws::PlanView v = ws::planViewOf(snap->envelope);
     Json out = Json::object();
     out["revision"] = snap->revision.id.str();

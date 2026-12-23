@@ -705,6 +705,10 @@ studio::LocalModelOutcome callLocalModel(const studio::LocalModelCall& c) {
     const auto r = chain.value()->send(c.request);
     if (!r.ok) {
         const std::string code = r.failure.code;
+        if (ai::isPrivateRefusal(code)) {  // MG-4338: a whole sentence for the person
+            out.reply = Error{code, r.failure.message};
+            return out;
+        }
         const std::string why = code + ": " + r.failure.message;
         if (code == "net.local_only" || code == "net.resolved_private" || code == "net.redirect")
             return fail("studio.provider.not_loopback", "the local server was refused (" + why + ")");

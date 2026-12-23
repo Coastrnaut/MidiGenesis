@@ -33,6 +33,7 @@ struct NoteClipboard {
     Tick inBarOffset = 0;         // earliest start minus the start of its bar
     int firstBar = 0, lastBar = 0;  // 0-based; lastBar = bar of (latest end - 1)
     std::vector<StableId> sourceTracks;  // ascending, distinct
+    bool isPrivate = false;       // MG-4340: a copied note was private in its song
     std::optional<std::string> source;   // MG-4036: the `source` of the song the notes were copied from; unset = own song
     bool empty() const { return notes.empty(); }
     std::string describe() const;  // "3 notes from 2 tracks, bar 1" / "5 notes from 1 track, bars 3-4" (1-based)

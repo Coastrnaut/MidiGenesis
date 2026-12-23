@@ -18,6 +18,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/paths.h"
@@ -192,6 +193,8 @@ int exitCodeFor(std::string_view codeView) {
         if (startsWith(code, "studio.provider.")) return kExitProvider;
         return kExitInternal;  // an undocumented studio code is a bug
     }
+    // MG-4338: a rule of the private marks refused (nothing sent, nothing changed).
+    if (startsWith(code, "private.")) return kExitRefused;
     // MG-4172: analyze form-review of a song with no sections keeps the library code (the validation class).
     if (code == "orch.form.no_sections") return kExitValidation;
     // MG-3852: region regeneration context refusals keep their library code (part alternatives --context-section).
@@ -1366,6 +1369,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         }
 
         auto result = row->handler(inv);
+        if (result.ok() && !songless && inv.params["out"].isString() && !inv.params["out"].asString().empty())  // MG-4340
+            if (const std::string note = privateFileNote(svc->presentPrivateMarks().marks); !note.empty()) inv.warnings.push_back("private_parts: " + note);
         for (auto& w : inv.warnings) o.warnings.push_back(std::move(w));
         if (!songless) fillHead(*svc, inv.branch(), o);
         if (!result.ok()) {

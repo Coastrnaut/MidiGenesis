@@ -21,6 +21,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/analysis/groove_baseline.h"
@@ -87,6 +88,8 @@ Result<ws::Snapshot> addressed(Invocation& inv) {
     auto snap = rev.isString() ? inv.service.snapshotAt(rev.asString()) : inv.service.snapshot(inv.branch());
     if (!snap.ok() && snap.error().code.rfind("ws.id.", 0) == 0)  // a malformed id is a usage error, not I/O
         return Result<ws::Snapshot>::fail("studio.usage.revision", "--revision is not a revision id: " + snap.error().message);
+    if (snap.ok())  // MG-4340: an older version or a draft goes out with the present marks
+        snap->envelope.score = ws::withPresentPrivateMarks(std::move(snap->envelope.score), inv.service.presentPrivateMarks().marks);
     return snap;
 }
 

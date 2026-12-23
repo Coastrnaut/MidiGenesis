@@ -21,6 +21,7 @@
 #include <string>
 
 #include "studio_core.h"
+#include "studio_provider.h"
 #include "studio_local_endpoint.h"
 
 #include "midigenesis/ai/privacy_summary.h"
@@ -126,6 +127,9 @@ R cmdCritiqueS5a(Invocation& inv) {
                                                           std::to_string(orch::kS5aPlanBound) +
                                                           "; it was not cut and nothing was sent or written; use a shorter plan");
 
+    const auto content = ai::SongContent::ofText(song->text);  // MG-4338: a plan written from a song with private parts says so
+    if (auto no = ai::privateRefusal(content)) return *no;
+
     // ---- consent, then loopback (FR-004) ----
     const std::string endpointText = inv.params["endpoint"].isString() ? inv.params["endpoint"].asString() : std::string(kS5aDefaultEndpoint);
     auto ep = parseLocalEndpoint(endpointText);
@@ -153,6 +157,7 @@ R cmdCritiqueS5a(Invocation& inv) {
     call.endpoint = ep->origin;
     call.timeoutSeconds = timeout;
     call.request.model = model;
+    call.request.content = content;
     call.request.system = orch::kS5aSystem;
     call.request.turns.push_back(ai::ChatTurn{"user", orch::s5aUserText(plan, song->facts), {}, {}});
     call.request.maxTokens = maxTokens;
@@ -208,6 +213,7 @@ R cmdCritiqueS5a(Invocation& inv) {
     };
 
     // ---- one request (the host refuses a non-loopback resolution or a redirect before connecting) ----
+    sayPrivateState(inv, content.marksNow());
     answer = inv.host->localModel(call);
     const auto& reply = answer.reply;
     if (answer.textRedacted)

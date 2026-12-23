@@ -21,6 +21,7 @@
 #include <QFutureWatcher>
 
 #include "accessible_naming.h"
+#include "private_line.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/proposal_detail.h"
 #include "midigenesis/orchestration/role_model_change.h"
@@ -116,6 +117,7 @@ RevisionRequestPanel::RevisionRequestPanel(ws::WorkspaceService& song, QWidget* 
     preview_->setAccessibleName(tr("Exact text a provider would receive, with size and fingerprint"));
     preview_->setReadOnly(true);
     root->addWidget(preview_, 1);
+    root->addWidget(new PrivateLine(song_->privateMarksSource(), this));  // MG-4341
     submit_ = new QPushButton(tr("Save and &apply or send"), this);
     submit_->setObjectName("revisionRequestSubmit");
     submit_->setAccessibleName(tr("Save the request, then apply it offline or send it; the original candidate stays unchanged"));

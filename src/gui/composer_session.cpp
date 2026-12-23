@@ -36,6 +36,7 @@
 #include "midigenesis/generators/edit.h"
 
 #include "consentdialog.h"
+#include "private_line.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
@@ -597,6 +598,12 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         emit updated();
         return false;
     }
+    if (params_.useProvider && doc_)  // MG-4338: before the consent question
+        if (const auto no = ai::privateRefusal(doc_->privateMarksSource()())) {
+            setStatus(q(no->message));
+            emit updated();
+            return false;
+        }
     // MG-1593: combinations that would mislabel the run are refused before anything is chosen or sent.
     if (params_.useTools && (params_.toolTurns < orch::kMinRoleToolTurns || params_.toolTurns > orch::kMaxRoleToolTurns)) {
         setStatus(tr("Not started: tool turns must be 2..8 (got %1). Nothing was sent.").arg(params_.toolTurns));
@@ -666,6 +673,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         resume_->state = "done";
         saveResumeRecord();
     }
+    if (doc_) cfg.privateMarks = doc_->privateMarksSource();  // MG-4338
     cfg.openSong = [song = openSong_] { return song->get(); };
     coordinator_ = std::make_unique<orch::Coordinator>(*state_, cfg);
     runAsync();
@@ -1533,6 +1541,8 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     if (!info.available) return refuse(tr("Nothing to resume: %1.").arg(info.reason));
     if (!info.decisions.empty() && !loopPrompter_)
         return refuse(tr("Not resumed: %n turn(s) were sent but their answers were lost; decide each one first.", "", int(info.decisions.size())));
+    if (resume_ && resume_->params.useProvider)  // MG-4338: before the person decides about the turns
+        if (const auto no = ai::privateRefusal(doc_->privateMarksSource()())) return refuse(q(no->message));
     auto* svc = doc_->workspaceService();
     for (const auto& d : info.decisions) {  // the person's decision; never an automatic resend
         const LoopChoice choice = loopPrompter_(d);
@@ -1654,6 +1664,7 @@ void ComposerSessionPanel::build() {
     connect(useTools_, &QCheckBox::toggled, toolTurns_, &QWidget::setEnabled);
     root->addWidget(budgetBox);
 
+    root->addWidget(new PrivateLine([doc = svc_->document()] { return doc->presentPrivateMarks(); }, this));  // MG-4341
     auto* buttons = new QHBoxLayout();
     auto button = [&](const QString& text, const QString& name, const QString& accessible) {
         auto* b = new QPushButton(text, this);

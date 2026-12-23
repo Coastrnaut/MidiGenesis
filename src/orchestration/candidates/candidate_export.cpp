@@ -1,4 +1,5 @@
 // Candidate export (MG-510). Contract: specs/510-mg-510-candidate-export/contracts/candidate-export.md.
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/orchestration/candidate_export.h"
 
 #include <algorithm>
@@ -127,7 +128,7 @@ Result<CandidateExportResult> exportCandidate(ws::WorkspaceService& service, con
         if (fs::exists(dir / pathFromUtf8(n), ec) || fs::is_symlink(dir / pathFromUtf8(n), ec))
             return R::fail("cand.export.exists", n + " already exists in the export folder; choose another name (nothing was written)");
 
-    const Composition& score = snap->envelope.score;
+    const Composition score = ws::withPresentPrivateMarks(std::move(snap->envelope.score), service.presentPrivateMarks().marks);  // MG-4340
     const auto midi = midi::writeSmf(midi::compositionToSmf(score));
     const std::string midiBytes(midi.begin(), midi.end());
     std::string wavBytes;

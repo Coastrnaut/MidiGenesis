@@ -229,6 +229,7 @@ std::string sectionReply(DocSong& s) {
     const Composition base = s.score();
     auto head = s.head();
     v::VerbInput in;
+    in.privateMarks = [] { return mg::PrivateMarks{}; };
     in.verb = v::Verb::SectionEdit;
     in.sentence = "make the drums half-time here";
     in.baseRevision = head.revision.id.str();

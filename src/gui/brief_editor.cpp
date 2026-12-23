@@ -1,5 +1,6 @@
 // MG-3603 (proof E, the window): see brief_editor.h.
 #include "brief_editor.h"
+#include "private_line.h"
 
 #include <QComboBox>
 #include <QDoubleSpinBox>
@@ -375,6 +376,7 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
     root->addWidget(copyNotice_);
     cost_ = markLabel(this);
     root->addWidget(cost_);
+    root->addWidget(new PrivateLine(song_->privateMarksSource(), this));  // MG-4341
     auto* srow = new QHBoxLayout();
     send_ = new QPushButton(tr("Send &once"), this);
     send_->setObjectName("proofESend");
@@ -695,12 +697,13 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
     QPointer<ProofEPanel> self(this);
     auto t = runTransport_;
     const std::string projectId = song_->info().id.str();
-    return [self, t, sentence, projectId](const std::string& request) -> cp::Dispatch {
+    return [self, t, sentence, projectId, marks = song_->privateMarksSource()](const std::string& request) -> cp::Dispatch {
         if (!t || !self) return {cp::DispatchStatus::Cancelled, {}};
         ai::verbs::VerbRequest req;
         req.verb = ai::verbs::Verb::Create;
         req.sentence = sentence;
         req.text = request;
+        req.content = ai::SongContent::askedIn(marks);  // MG-4338
         t->setProject(projectId, QString());
         QFuture<VerbSendResult> future = QtConcurrent::run([t, req] { return t->send(req); });
         bool cancelled = false;
@@ -978,7 +981,7 @@ void ProofEPanel::noteUnusedReplies(const QString& reason, QStringList lines) {
         const QString unsaved = replies_[i].text.empty() || replies_[i].notSaved ? tr("The reply could not be saved.") : QString();
         last = !there                 ? (unsaved + QLatin1Char(' ') + (answerBoxes_[i] ? answerBoxes_[i]->whereText() : QString())).trimmed()
                : replies_[i].complete ? tr("The reply is saved in %1.").arg(path)
-                                      : tr("The reply is saved in %1, with private parts removed.").arg(path);
+                                      : tr("The reply is saved in %1, with file paths, addresses and keys removed.").arg(path);
         if (replies_.size() > 1) lines << tr("Reply %1: %2").arg(i + 1).arg(last);
     }
     if (!lines.isEmpty()) result_->setPlainText(lines.join('\n'));

@@ -27,6 +27,7 @@
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "network_mode_link.h"
 #include "midigenesis/workspace/name_list.h"
+#include "midigenesis/workspace/private_present.h"
 #include "refused_plan_dialog.h"
 
 namespace mg::gui {
@@ -175,6 +176,10 @@ bool AiSongFlow::askForPlan() {
     ws::WorkspaceService* svc = song();
     if (!svc) {
         setStatus(tr("Open or create a song first (File > New song...); the flow saves every step in the song."));
+        return false;
+    }
+    if (const auto no = ai::privateRefusal(svc->presentPrivateMarks().marks)) {  // MG-4338: before consent and any record
+        setStatus(qs(no->message));
         return false;
     }
     if (!planner_) planner_ = std::make_unique<orch::SongSessionPlanner>(*svc);

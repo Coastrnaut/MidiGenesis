@@ -30,10 +30,11 @@ struct MidiReimport {
 // carried over from the version before.
 // Errors, with nothing stored: ws.import.read (no readable MIDI file), ws.service.branch, ws.reimport.locked (the song
 // has a lock: a MIDI file holds no locks, so an import would clear it), ws.reimport.unchanged (the file holds the same
-// music as this version's own MIDI export), ws.service.*, ws.envelope.*, ws.store.*.
+// music as this version's own MIDI export), private.import (the song has private parts, which a file can't name; `markPrivate`
+// makes the whole result private instead), ws.service.*, ws.envelope.*, ws.store.*.
 // MG-2319: a score file (exporter::isScorePath: .musicxml, .xml; .mxl is refused with ws.import.read) is read as an edited
 // score with the reason "import musicxml <file name>"; "unchanged" then compares with this version's own score read back.
-Result<MidiReimport> reimportMidi(WorkspaceService& svc, const std::string& path, std::string_view branch, const Actor& person);
+Result<MidiReimport> reimportMidi(WorkspaceService& svc, const std::string& path, std::string_view branch, const Actor& person, bool markPrivate = false);
 
 // True when both songs hold the same music as far as a MIDI file can tell: the ids, the title and the order of notes
 // and controller events at one tick do not count.

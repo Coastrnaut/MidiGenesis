@@ -37,6 +37,7 @@ ai::ProviderFailure sendThroughChain(ProviderChainOptions o) {
     auto chain = f.build(std::move(o));
     if (!chain) return ai::makeFailure(ai::FailureKind::InvalidRequest, "test.not_built", chain.error().message);
     ai::StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.model = "test-model";
     r.turns = {{"user", "hello", {}, {}}};
     r.maxTokens = 16;

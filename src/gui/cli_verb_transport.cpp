@@ -42,6 +42,11 @@ QString CliRouteVerbTransport::projectDir() const {
 
 VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& request) {
     VerbSendResult out;
+    if (const auto no = ai::privateRefusal(request.content)) {  // MG-4338: before the record of rights and the preview
+        out.failureCode = no->code;
+        out.failureText = no->message;
+        return out;
+    }
     if (auto rights = ai::sendrights::checkSend(request.material, request.rights, request.textSha256); !rights.ok()) {
         out.failureCode = rights.error().code;  // MG-3449: before the preview, the guard and any provider call
         out.failureText = rights.error().message;
@@ -57,7 +62,8 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
         }
     }
     // The verb's one user turn, with no system prompt (the transmitted text is the request text byte for byte).
-    auto p = route_->prepare(projectId(), projectDir(), ai::verbs::verbName(request.verb), std::string(), request.text);
+    auto p = route_->prepare(projectId(), projectDir(), ai::verbs::verbName(request.verb), std::string(), request.text,
+                             request.content);
     if (!p) {
         out.failureCode = p.error().code;
         out.failureText = p.error().message;

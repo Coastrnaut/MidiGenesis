@@ -94,6 +94,7 @@ struct NoteEdit {
     std::vector<NewNote> creations;    // Create: notes to add (targets empty)
     std::vector<NoteVelocity> velocities;  // VelocityValues: velocities[i].noteId == targets[i].noteId
     Articulation articulation = Articulation::Normal;  // ArticulationSet
+    bool isPrivate = false;   // MG-4340: the new notes come from private music; their range is marked
     std::string scopeToken;   // EditScope::token() the gesture was made in
     std::optional<std::string> source;  // MG-4036: a paste of notes from an imported song; the song takes it when it has none
     std::size_t trackCount() const;  // distinct target tracks

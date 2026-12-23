@@ -1,4 +1,5 @@
 // MG-3573: MG Chart versions, byte-preserving placement edits and the AI-written notes protection.
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/workspace/chart_project.h"
 
 #include <algorithm>
@@ -116,6 +117,10 @@ Result<RevisionEnvelope> chartEnvelope(std::string_view text, Dialect dialect, c
     if (writer.empty()) return R::fail("chart.project.writer", "name the AI that wrote the chart (its writer label)");
     chart::ExpandOptions withWriter = options;
     if (withWriter.model.empty()) withWriter.model = writer;  // the credit names the AI that wrote the chart (MG-3571 FR-013)
+    // MG-4340: in the song its own marks say that the text is private.
+    const bool isPrivate = isPrivateText(text);
+    const std::string kept = isPrivate ? withoutPrivateLine(text) : std::string();
+    if (isPrivate) text = kept;
     auto built = chart::compileChart(text, dialect, withWriter);
     if (!built.ok()) return built.error();
     const auto out = std::move(built).take();
@@ -126,6 +131,7 @@ Result<RevisionEnvelope> chartEnvelope(std::string_view text, Dialect dialect, c
     score.metadata[kTimingKey] = chart::kTimingRules;
     score.metadata[kWriterKey] = writer;
     score.metadata[kBuildDateKey] = options.buildDate;
+    if (isPrivate) markWholeSongPrivate(score);
     return envelopeFromScore(std::move(score));
 }
 
@@ -243,7 +249,9 @@ Result<CommitResult> commitChartEdit(WorkspaceService& service, std::string_view
         return R::fail("chart.project.problems", "the edited text reads with a new problem: " + after.problems.back().text() + "; nothing was saved");
     chart::ExpandOptions opt;
     if (!metaOf(base, kBuildDateKey).empty()) opt.buildDate = metaOf(base, kBuildDateKey);
-    auto env = chartEnvelope(newText, *dialect, metaOf(base, kWriterKey), opt);
+    // MG-4340: the text of a song that has its marks already gets no further mark.
+    const std::string edited = hasPrivateMarks(base) ? withoutPrivateLine(newText) : std::string(newText);
+    auto env = chartEnvelope(edited, *dialect, metaOf(base, kWriterKey), opt);
     if (!env.ok()) return env.error();
     ChangeRequest req;
     req.branch = std::string(branch);

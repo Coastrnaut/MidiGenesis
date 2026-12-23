@@ -21,6 +21,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/core/random.h"
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/drum_feel.h"
@@ -1551,7 +1552,11 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     if (base) {  // MG-3558: the region locks stay with the song; MG-4036: so does its origin
         if (const auto locks = base->metadata.find(kRegionLocksKey); locks != base->metadata.end()) c.metadata[kRegionLocksKey] = locks->second;
         keepImportOrigin(c, *base);
+        KeepPrivateMarks rebuilt;
+        rebuilt.rebuilt = true;
+        keepPrivateMarks(*base, c, rebuilt);
     }
+    if (doc.privateText) markWholeSongPrivate(c);  // MG-4340: written from a song with private parts
     // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the
     // default, so every existing song keeps its bytes), so a later replay of the stored plan gives the same notes.
     if (options.followChords) c.metadata["mgl.follow_chords"] = "on";

@@ -1,5 +1,6 @@
 // MG-442 storing a template adaptation as a draft alternative (see include/midigenesis/arrange/template_alternative.h).
 // Qt-free; uses the workspace service's own transactions and saveProject for the legacy file.
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/arrange/template_alternative.h"
 
 #include <filesystem>
@@ -75,7 +76,10 @@ Status writeTemplateAlternativeFile(const std::string& path, const std::string& 
     if (std::filesystem::exists(target, ec) || (!openSongPath.empty() && isSameFile(target, pathFromUtf8(openSongPath))))
         return Status::fail("template.file_exists", "'" + path + "' already exists; the alternative is never written over a file");
     if (auto s = checkAdaptationStorable(song, a); !s.ok()) return s;
-    return saveProject(path, a.result);
+    if (!hasPrivateMarks(song)) return saveProject(path, a.result);
+    Composition other = withoutPrivateMarks(a.result);  // MG-4340: another song, made from one with private parts
+    markWholeSongPrivate(other);
+    return saveProject(path, other);
 }
 
 }  // namespace mg::arrange

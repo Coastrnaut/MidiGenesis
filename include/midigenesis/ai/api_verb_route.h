@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/private_gate.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -109,7 +110,8 @@ public:
     Status grantConsent(const std::string& projectId);
 
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
-    SendOutcome send(const std::string& projectId, const std::string& text);
+    // MG-4338: `content` is what the text holds of a song; a private mark refuses it (private.*) before consent, cost and record.
+    SendOutcome send(const std::string& projectId, const std::string& text, const SongContent& content);
     void cancel();
     // MG-4105: the studio may not use this route session any more (Offline, for example). A running send is cancelled and every
     // later send is refused route.api.retired with nothing sent; final for this object.

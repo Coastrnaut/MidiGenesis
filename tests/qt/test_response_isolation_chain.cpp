@@ -31,6 +31,7 @@ StructuredResponse reply(std::string text) {
 }
 StructuredRequest request() {
     StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.model = "mock-model";
     r.turns = {{"user", "a calm intro", {}, {}}};
     r.maxTokens = 32;

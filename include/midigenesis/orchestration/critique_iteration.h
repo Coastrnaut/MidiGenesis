@@ -42,6 +42,7 @@ struct IterationOptions {
     CriticOptions critic;               // MG-216 options used every round
     RevisionRequest revision;           // MG-217 request; candidatesPerFinding 1..8
     ai::ModelProvider* provider = nullptr;  // null = offline; used only for the critic's optional commentary
+    ai::PrivateMarksSource privateMarks;    // MG-4338: of the snapshot's song; without it no request passes the shared chain
     std::string model;
     int maxProviderCalls = 2;           // 0..8 for the whole iteration
     std::int64_t maxOutputTokens = 2048;  // 0..16384 for the whole iteration

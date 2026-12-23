@@ -335,6 +335,7 @@ void runClaudeSection(const SmokeConfig& cfg, const QString& runDir, ProviderSec
         return;
     }
     mg::qt::ProviderChain& chain = *built.value();
+    chain.stateContent(mg::ai::SongContent::noSong());  // briefs of the plan file
     SmokeRecorder rec(
         chain, [cc, policy](const mg::ai::StructuredRequest& r) { return mg::qt::previewClaudePayload(cc, r, policy); }, redact,
         [](const QString& id) { return isApprovedClaudeModelId(id); });
@@ -414,6 +415,7 @@ void runLocalSection(const SmokeConfig& cfg, const QString& runDir, ProviderSect
         return;
     }
     mg::qt::ProviderChain& chain = *built.value();
+    chain.stateContent(mg::ai::SongContent::noSong());  // briefs of the plan file
     const QString approvedLocal = cfg.localModel;
     SmokeRecorder rec(
         chain, [llmCfg, policy](const mg::ai::StructuredRequest& r) { return mg::qt::previewCompatiblePayload(llmCfg, r, policy); }, redact,

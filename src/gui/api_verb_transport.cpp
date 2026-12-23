@@ -69,6 +69,11 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         }
     }
     const std::string project = projectId();
+    if (const auto no = ai::privateRefusal(request.content)) {  // MG-4338: before every question, record and cost
+        out.failureCode = no->code;
+        out.failureText = no->message;
+        return out;
+    }
     if (auto rights = ai::sendrights::checkSend(request.material, request.rights, request.textSha256); !rights.ok()) {
         out.failureCode = rights.error().code;  // MG-3449: before consent, the journal and any provider call
         out.failureText = rights.error().message;
@@ -112,7 +117,7 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
-    const ai::apiroute::SendOutcome o = route_->send(project, request.text);
+    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content);
     out.callRecordId = o.callRecordId;
     out.cancelled = o.cancelled;
     out.ok = o.ok;

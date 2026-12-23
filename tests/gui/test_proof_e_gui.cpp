@@ -599,7 +599,7 @@ private slots:
         panel.setSentence(kFunk);
         QVERIFY(panel.prepareAiBrief());
         QVERIFY(!panel.confirmSend());
-        const QString words = QStringLiteral(" The reply is saved in %1, with private parts removed.").arg(QDir::toNativeSeparators(t->file(1)));
+        const QString words = QStringLiteral(" The reply is saved in %1, with file paths, addresses and keys removed.").arg(QDir::toNativeSeparators(t->file(1)));
         QVERIFY2(panel.statusText().endsWith(words), qPrintable(panel.statusText()));
     }
 

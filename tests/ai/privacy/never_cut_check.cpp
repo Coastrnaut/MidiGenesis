@@ -211,7 +211,12 @@ int refused() {
     StructuredRequest media = requestOf("data:audio/wav;base64,AAAA" + textOf(200));
     check(p.refusalBeforeSend(media) && p.refusalBeforeSend(media)->code == "privacy.raw_media", "raw media is still refused first");
     // The song's track names are known to the question too: the name is longer than its alias here.
-    SongScopedProvider song(p, std::vector<TrackAlias>{{textOf(60, "Q"), "bass 1"}});
+    Composition named60;
+    Track bass;
+    bass.name = textOf(60, "Q");
+    bass.role = TrackRole::Bass;
+    named60.tracks.push_back(bass);
+    SongScopedProvider song(p, named60, [] { return PrivateMarks{}; });
     const std::string named = textOf(60, "Q") + " " + textOf(50);
     check(p.refusalBeforeSend(requestOf(named)).has_value(), "with the real name it is over the limit");
     check(!song.refusalBeforeSend(requestOf(named)) && song.send(requestOf(named)).ok, "with the alias it fits, asked and sent");
@@ -245,12 +250,12 @@ int verbs() {
     // Before the consent: the preview for the consent question already refuses.
     const auto pv = route.preview(longText);
     check(!pv.ok() && pv.error().code == kCode && pv.error().message.find("nothing was sent") != std::string::npos, "the preview refuses");
-    const auto first = route.send("song", longText);
+    const auto first = route.send("song", longText, SongContent::noSong());
     check(first.failureCode == kCode && !first.providerCalled && first.callRecordId.empty(), "refused before the consent: " + first.failureCode);
     check(!fs::exists(folder / "budget-journal.jsonl") && !fs::exists(folder / "projects"), "no reservation and no record without consent");
     // With consent: still no reservation and no call record.
     check(route.grantConsent("song").ok(), "consent");
-    const auto second = route.send("song", longText);
+    const auto second = route.send("song", longText, SongContent::noSong());
     check(second.failureCode == kCode && !second.providerCalled && second.outcome == "refused", "refused with consent");
     check(!fs::exists(folder / "budget-journal.jsonl"), "no reservation");
     check(!fs::exists(folder / "projects" / apiroute::projectKey("song") / "calls.jsonl"), "no call record");
@@ -258,7 +263,7 @@ int verbs() {
     // 20,001 bytes and exactly the limit go out whole.
     int n = 0;
     for (const std::string& text : {textOf(20001, kThree), textOf(kLimit, kFour)}) {
-        const auto sent = route.send("song", text);
+        const auto sent = route.send("song", text, SongContent::noSong());
         check(sent.ok && sent.providerCalled, "sent: " + sent.failureText);
         ++n;
         check(static_cast<int>(keeper->seen.size()) == n && keeper->seen.back().turns[0].text == text, "arrives with no byte missing");

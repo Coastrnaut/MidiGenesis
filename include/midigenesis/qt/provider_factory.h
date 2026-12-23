@@ -210,6 +210,9 @@ public:
     // Same semantics as OpenAiCompatibleProvider::complete: the configured model and output limit; on failure the
     // configured model is reported.
     mg::ai::ProviderResponse complete(const std::string& system, const std::string& user) override;
+    // MG-4338: what a request holds of a song when it doesn't say so itself, as a plan asked for with complete(). Said by the one who
+    // builds the chain. Neither said: refused.
+    void stateContent(mg::ai::SongContent content) { statedContent_ = std::move(content); }
 
     const std::vector<std::string>& layers() const { return layers_; }
     ProviderEntryPoint entry() const { return entry_; }
@@ -241,6 +244,7 @@ private:
     ProviderChain() = default;
     ProviderEntryPoint entry_ = ProviderEntryPoint::Test;
     std::string planModel_;
+    mg::ai::SongContent statedContent_;
     int planMaxTokens_ = 1;
     std::string planReasoning_;  // MG-2528: "low" for the studio's song plan on a model server on this computer; else ""
     std::vector<std::string> layers_;

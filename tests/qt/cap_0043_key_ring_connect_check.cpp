@@ -127,6 +127,7 @@ struct Desk {
         q.model = p.claudeModel.toStdString();
         q.system = "s";
         q.turns = {{"user", "hello", {}, {}}};
+        q.content = SongContent::noSong();  // MG-4338
         q.maxTokens = 16;
         const auto r = chain.value()->send(q);
         if (out) *out = r;

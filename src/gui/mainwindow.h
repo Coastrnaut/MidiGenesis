@@ -410,6 +410,9 @@ protected:
 private:
     // MG-3545, File > Open and File > Import MIDI. False when the person cancels; Save and Discard go on.
     Status askAboutUnsavedSong(const QString& title);
+    // MG-4340: a file over a song with private parts: private as a whole (`song` gets the mark), or import.cancelled.
+    Status askAboutPrivateParts(const QString& title, const QString& name, Composition& song);
+    QString privateFileLine() const;  // " <the file holds private parts>", or empty
     // MG-4349: Save, Discard or Cancel before another song replaces an unsaved one that is in no song folder. Ok: go on.
     // doc.open.cancelled, doc.open.not_saved: the song stays; the message says so in one sentence, also on the status bar.
     Status askBeforeOtherSong(const QString& title, bool undoBringsItBack);
@@ -439,6 +442,8 @@ private:
     bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;
+    std::set<std::string> programMarks_;  // MG-4340: the marks that the program set itself, as last seen
+    void sayNewPrivatePlaces();           // after an edit that copied private music: names the new private places
     std::size_t renderRefused_ = 0;
     // MG-171/MG-486: the user's affirmative answer for this exact destination and model (existing grant, or the consent
     // prompt). The only place this window writes consent grants; never called on reopen or resume.

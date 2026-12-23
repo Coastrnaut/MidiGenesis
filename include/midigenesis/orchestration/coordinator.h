@@ -80,6 +80,7 @@ struct SessionConfig {
     std::uint64_t seed = 1;
     ai::ModelProvider* provider = nullptr;    // null = offline
     std::string model;
+    ai::PrivateMarksSource privateMarks;      // MG-4338: of the song the run works on; without it no request passes the shared chain
     double criticThreshold = 0.15;            // MG-216 flag threshold, (0, 1]
     // MG-611: tool use of provider roles (null = none). A role it allows, with a provider whose capabilities report
     // tool use, consults the provider through a bounded tool loop (up to the policy's turns, within the session call

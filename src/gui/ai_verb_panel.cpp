@@ -25,6 +25,7 @@
 #include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "network_mode_link.h"
+#include "private_line.h"
 
 namespace mg::gui {
 
@@ -148,6 +149,7 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     copyNotice_ = new CopyNotice(song_, this);  // MG-4260
     copyNotice_->setObjectName("aiVerbCopyNotice");
     root->addWidget(copyNotice_);
+    root->addWidget(new PrivateLine(song.privateMarksSource(), this));  // MG-4341
     auto* srow = new QHBoxLayout();
     send_ = new QPushButton(tr("Sen&d"), this);
     send_->setObjectName("aiVerbSend");
@@ -495,6 +497,7 @@ bool AiVerbPanel::prepare() {
     resetRun();
     input_.resolved = resolved;
     input_.verb = verb();
+    input_.privateMarks = song_ ? song_->privateMarksSource() : ai::PrivateMarksSource{};  // MG-4338
     input_.sentence = sentence_->toPlainText().toStdString();
     input_.scope = selection_;
     if (input_.verb != v::Verb::SectionEdit) {  // Ask reads an occurrence at most; Create and Global take no selection
@@ -520,7 +523,9 @@ bool AiVerbPanel::prepare() {
     }
     auto prepared = v::buildVerbRequest(input_);
     if (!prepared.ok()) {
-        setStatus(tr("Nothing was sent (%1): %2").arg(q(prepared.error().code), q(prepared.error().message)));
+        // MG-4338: a refusal because of private marks is a whole sentence for the person already.
+        setStatus(ai::isPrivateRefusal(prepared.error().code) ? q(prepared.error().message)
+                                                              : tr("Nothing was sent (%1): %2").arg(q(prepared.error().code), q(prepared.error().message)));
         updateHeader();
         return false;
     }

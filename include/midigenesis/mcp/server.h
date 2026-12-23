@@ -61,6 +61,10 @@ struct ServerOptions {
     std::function<std::optional<Error>()> songSaveState;
 };
 
+// MG-4339: tools that look up MidiGenesis itself (metrics, engines, templates) and never a song. Every other tool counts as one that
+// holds content of the song.
+bool toolHoldsNoSong(std::string_view tool);
+
 class McpServer {
 public:
     explicit McpServer(ToolRegistry registry, ServerOptions options = {});
@@ -81,6 +85,8 @@ private:
     Json discoverResult() const;
     Json initializeResult(const std::string& revision) const;
     Json toolsCall(const Json& params, std::optional<ProtocolError>& error);
+    // MG-4339: why the call isn't answered for private marks: the real code, or nothing. `sessionId` as the call gives it.
+    std::optional<std::string> refusedAsPrivate(const Json& sessionId) const;
     void log(LogLevel level, const std::string& text) const;
 
     ToolRegistry registry_;

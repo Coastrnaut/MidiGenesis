@@ -135,6 +135,7 @@ std::string sectionReply(ws::WorkspaceService& svc, const std::string& name) {
     const Composition base = scoreOf(svc);
     auto head = svc.snapshot("main").value();
     v::VerbInput in;
+    in.privateMarks = [] { return mg::PrivateMarks{}; };
     in.verb = v::Verb::SectionEdit;
     in.sentence = kSentence.toStdString();
     in.baseRevision = head.revision.id.str();

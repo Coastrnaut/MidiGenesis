@@ -742,11 +742,14 @@ ws::UtcTime PairwiseJudge::now() const {
 
 Result<JudgeAsk> PairwiseJudge::begin(const JudgePair& pair, JudgeOrder order, const PlanProviderLabel& who, const JudgePolicy& policy, std::string attempt) {
     if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was sent");
+    const auto content = ai::SongContent::askedIn(song_->privateMarksSource());  // MG-4338
+    if (auto no = ai::privateRefusal(content)) return *no;
     JudgeAsk ask;
     ask.pair = pair.id;
     ask.order = order;
     ask.labels = judgeLabels(pair.id, order, policy.labelSeed);
     ask.request = judgeRequest(pair, order, ask.labels, policy.model.empty() ? who.model : policy.model, policy.maxTokens);
+    ask.request.content = content;
     ask.digest = llmPlanRequestDigest(ask.request);
     auto eid = ids_->next<ws::IdKind::Event>();
     if (!eid.ok()) return eid.error();

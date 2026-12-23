@@ -398,7 +398,7 @@ IterationResult iterateCritique(const Snapshot& snapshot, const IterationOptions
         ctx.model = o.model;
         std::optional<ai::SongScopedProvider> scoped;  // MG-611/MG-179: the privacy layer withholds this song's track names
         if (providerMode && !budgetSpent()) {
-            ctx.provider = &scoped.emplace(*o.provider, p.score);
+            ctx.provider = &scoped.emplace(*o.provider, p.score, o.privateMarks);
             ctx.budget.maxCalls = 1;
             ctx.budget.maxOutputTokens = static_cast<int>(std::min<std::int64_t>(ctx.budget.maxOutputTokens, o.maxOutputTokens - out.outputTokens));
         }

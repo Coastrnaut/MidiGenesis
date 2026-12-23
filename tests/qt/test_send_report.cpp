@@ -60,6 +60,7 @@ QString urlOf(const MockHttpServer& s) { return QString("http://127.0.0.1:%1").a
 
 ai::StructuredRequest request(const std::string& text, const std::string& model = "test-model") {
     ai::StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.model = model;
     r.turns = {{"user", text, {}, {}}};
     r.maxTokens = 16;

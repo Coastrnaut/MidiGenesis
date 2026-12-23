@@ -258,6 +258,7 @@ void addStorageCommands(Registry& r);  // MG-4263: storage cleanup (src/cli/stud
 // MG-686 (R6-066): plan show|lint|diff|apply (src/cli/studio/studio_plan.cpp).
 void addPlanCommands(Registry& r);
 void addPartCommands(Registry& r);  // MG-3521, MG-1663: part add, part alternatives (studio_part.cpp)
+void addPrivateCommands(Registry& r);  // MG-4341: private list/add/remove/settle (studio_private.cpp)
 void addMotifCommands(Registry& r);  // MG-4151: motif answer (studio_motif.cpp)
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
 void addLyricCommands(Registry& r);  // MG-4123: lyric fit (studio_lyric.cpp)
@@ -396,6 +397,7 @@ public:
     std::istream* in = nullptr;
     // MG-688: the diagnostics stream (role run --events writes one JSON line per tool-loop event here).
     std::ostream* err = nullptr;
+    bool privateStateSaid = false;  // MG-4303: sayPrivateState (studio_provider.h) prints its line once for each command
     // MG-897: the --engine-family the --input MGL plan was realised with (unset without the option) and its cell counts.
     std::optional<std::string> inputEngineFamily;
     mgl::FamilyCounts inputFamilyCounts;

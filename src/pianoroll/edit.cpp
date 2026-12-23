@@ -1,4 +1,5 @@
 // Layered piano roll edit scope and note edits (MG-413, MG-414). Qt-free.
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/pianoroll/edit.h"
 
 #include "midigenesis/core/region_locks.h"
@@ -231,6 +232,14 @@ Status applyEdit(Composition& song, const NoteEdit& e, const EditScope& scope) {
     if (Status st = applyValidated(next, e, scope); !st.ok()) return st;
     if (const auto v = regionLockViolations(song, next); !v.empty())
         return fail("pianoroll.region_locked", "the edit would change locked material: " + describeLockViolations(song, v) + "; nothing was changed");
+    if (e.isPrivate) {  // MG-4340: each track that got notes, from the first to the end of the last
+        std::map<StableId, std::pair<Tick, Tick>> places;
+        for (const auto& n : e.creations) {
+            auto [it, first] = places.try_emplace(n.trackId, n.start, n.start + n.duration);
+            if (!first) it->second = {std::min(it->second.first, n.start), std::max(it->second.second, n.start + n.duration)};
+        }
+        for (const auto& [track, place] : places) markPrivatePlace(next, track, place.first, place.second);
+    }
     song = std::move(next);
     return okStatus();
 }

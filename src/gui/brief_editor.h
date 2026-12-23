@@ -161,7 +161,7 @@ private:
     // window knows the path; it goes into no record.
     struct SavedReply {
         QString file;
-        bool complete = false;  // the file equals the reply; otherwise private parts were removed
+        bool complete = false;  // the file equals the reply; otherwise paths, addresses and keys were removed
         std::string text;       // MG-4260: "" when only the backend knows that there was one
         std::string callId;
         bool notSaved = false;  // MG-4260: the backend tried to save it and could not

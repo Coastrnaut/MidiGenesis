@@ -19,6 +19,7 @@
 #include <QVBoxLayout>
 
 #include "accessible_naming.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/orchestration/candidate_branch.h"
 #include "midigenesis/orchestration/candidate_export.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
@@ -323,7 +324,8 @@ bool CandidateDecisionsPanel::exportSelected() {
                        .arg(q(r->revision.str()), q(r->contentHash), names.join(", "));
     for (const auto& line : r->mutedParts) text += QStringLiteral("\n") + q(line);  // MG-4292: each muted part that plays in the file
     detail_->setPlainText(text);
-    status_->setText(tr("Exported %1 file(s).").arg(names.size()));
+    const std::string note = privateFileNote(song_->presentPrivateMarks().marks);  // MG-4340
+    status_->setText(tr("Exported %1 file(s).").arg(names.size()) + (note.empty() ? QString() : QStringLiteral(" ") + q(note)));
     suggestExportName();
     return true;
 }

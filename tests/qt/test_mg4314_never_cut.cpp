@@ -72,6 +72,7 @@ ai::StructuredRequest request(const std::string& text) {
     ai::StructuredRequest r;
     r.model = "test-model";
     r.turns = {{"user", text, {}, {}}};
+    r.content = ai::SongContent::noSong();  // MG-4338
     r.maxTokens = 16;
     return r;
 }
@@ -288,8 +289,11 @@ private slots:
         ProviderFactory f;
         auto chain = f.build(options(ai::ProviderKind::Claude, server));
         QVERIFY(chain.ok());
+        chain.value()->stateContent(ai::SongContent::noSong());  // MG-4338: a prompt that the person typed
+        ai::StructuredOptions typed;
+        typed.content = ai::SongContent::noSong();
         ai::FallbackReport report;
-        const auto plan = ai::planWithStructuredFallback(chain.value().get(), "ambient at 70 bpm in C major " + textOf(kLimit), 3, &report);
+        const auto plan = ai::planWithStructuredFallback(chain.value().get(), "ambient at 70 bpm in C major " + textOf(kLimit), 3, &report, typed);
         QVERIFY(plan.ok());
         QVERIFY(!report.usedProvider);
         QVERIFY2(report.note.rfind("provider ", 0) == 0 && report.note.find("privacy.text_too_long") != std::string::npos, report.note.c_str());
@@ -300,6 +304,7 @@ private slots:
         MockHttpServer localServer;  // the local model route plans through the other planner entry
         auto local = f.build(options(ai::ProviderKind::LocalCompatible, localServer));
         QVERIFY(local.ok());
+        local.value()->stateContent(ai::SongContent::noSong());
         ai::FallbackReport second;
         QVERIFY(ai::planWithFallback(local.value().get(), "ambient at 70 bpm in C major " + textOf(kLimit), 2, 3, &second).ok());
         QVERIFY2(second.note.rfind("provider ", 0) == 0 && second.note.find("privacy.text_too_long") != std::string::npos &&

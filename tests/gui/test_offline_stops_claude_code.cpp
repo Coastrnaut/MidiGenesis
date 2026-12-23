@@ -120,7 +120,7 @@ std::shared_ptr<CliStudioRoute> connectRoute(MainWindow& w, QTemporaryDir& d, co
 // The check under test: with Offline stored, prepare refuses net.offline, says how to go online, and starts no program.
 bool refusesOffline(CliStudioRoute& route, QString* why) {
     const int starts = route.programStarts();
-    auto p = route.prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter");
+    auto p = route.prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter", mg::ai::SongContent::noSong());
     if (p.ok()) {
         *why = "prepare succeeded with Offline stored";
         return false;
@@ -190,7 +190,7 @@ private:
         prog.extraEnv["FAKE_CLAUDE_FIXTURE"] = fixture(fixtureName).toStdString();
         route->setProgram(prog);
         QVERIFY(route->recordConsent("proj-1").ok());
-        auto p = route->prepare("proj-1", d.filePath("project"), "ask", std::string(), "make the chorus brighter");
+        auto p = route->prepare("proj-1", d.filePath("project"), "ask", std::string(), "make the chorus brighter", mg::ai::SongContent::noSong());
         QVERIFY2(p.ok(), p.ok() ? "" : p.error().code.c_str());
         std::atomic<bool> done{false};
         std::thread sender([&] {
@@ -303,7 +303,7 @@ private slots:
         auto route = connectRoute(w, d);
         QVERIFY(route);
         // A preview made while networking is on.
-        auto early = route->prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter");
+        auto early = route->prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter", mg::ai::SongContent::noSong());
         QVERIFY2(early.ok(), early.ok() ? "" : early.error().code.c_str());
         // The person chooses Offline in the Models panel.
         w.models()->setNetworkMode(NetworkMode::Offline);
@@ -315,6 +315,7 @@ private slots:
             return std::nullopt;
         });
         ai::verbs::VerbRequest req;
+        req.content = ai::SongContent::noSong();
         req.verb = ai::verbs::Verb::Ask;
         req.text = "make the chorus brighter";
         const VerbSendResult vr = verbs.send(req);
@@ -466,7 +467,7 @@ private slots:
         auto route = connectRoute(w, d);
         QVERIFY(route && route->program());
         QVERIFY(route->recordConsent("proj-1").ok());
-        auto p = route->prepare("proj-1", d.filePath("project"), "ask", std::string(), "make the chorus brighter");
+        auto p = route->prepare("proj-1", d.filePath("project"), "ask", std::string(), "make the chorus brighter", mg::ai::SongContent::noSong());
         QVERIFY2(p.ok(), p.ok() ? "" : p.error().code.c_str());
         std::atomic<int> reads{0};
         route->setOfflineCheck([&] { return ++reads > 1; });  // online at the first look, Offline from the second
@@ -484,7 +485,7 @@ private slots:
         MainWindow w(opts(d));
         auto route = connectRoute(w, d);
         QVERIFY(route);
-        auto p = route->prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter");
+        auto p = route->prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter", mg::ai::SongContent::noSong());
         QVERIFY2(p.ok(), p.ok() ? "" : p.error().code.c_str());
         // MG-4436: the panel names no mode with nothing stored; the person picks Offline: it is stored and Claude Code refuses.
         auto* box = w.findChild<QComboBox*>(QStringLiteral("networkMode"));
@@ -519,7 +520,7 @@ private slots:
         prog.extraEnv["FAKE_CLAUDE_COUNT"] = starts.toStdString();
         prog.extraEnv["FAKE_CLAUDE_USAGE_FIXTURE"] = fixture("usage_ok.txt").toStdString();
         route->setProgram(prog);
-        auto early = route->prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter");
+        auto early = route->prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter", mg::ai::SongContent::noSong());
         QVERIFY2(early.ok(), early.ok() ? "" : early.error().code.c_str());
         QVERIFY(route->recordConsent("proj-1").ok());  // so nothing but the mode stands between Send and the usage read
         w.models()->setNetworkMode(NetworkMode::Offline);

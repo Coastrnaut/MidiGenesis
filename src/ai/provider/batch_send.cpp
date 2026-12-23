@@ -322,6 +322,12 @@ BatchOffer BatchSender::offer(const std::vector<BatchItem>& items) {
         o.message = problem + "; nothing was sent";
         return o;
     }
+    for (const auto& i : items)  // MG-4338: before the person is asked anything
+        if (const auto no = privateRefusal(i.request.content)) {
+            o.code = no->code;
+            o.message = "request " + i.name + ": " + no->message;
+            return o;
+        }
     o.checked = inputFor(items);
     const BatchRouteDecision d = decideBatchRoute(o.checked);
     if (!d.allowed) {
@@ -368,6 +374,7 @@ BatchSendResult BatchSender::send(int offerId, const std::vector<BatchItem>& ite
     if (const BatchRouteDecision d = decideBatchRoute(inputFor(items)); !d.allowed) return refuse(d.code, d.message);
     std::vector<BatchItem> filtered;
     for (const auto& i : items) {
+        if (const auto no = privateRefusal(i.request.content)) return refuse(no->code, "request " + i.name + ": " + no->message);  // MG-4338
         Holder holder;
         PrivacyFilteredProvider filter(holder, policy_);
         const StructuredResponse r = filter.send(i.request);

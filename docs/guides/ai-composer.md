@@ -153,7 +153,7 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
 - **Never on your behalf:** reopening a project, resuming a task, switching provider or choosing "retry" never grants
   consent.
 - **Seeing the text:** the tab **AI verbs** shows it before you press **Send**. With the Claude API, the text can still change
-  after that: private parts are replaced. A text that is too long is refused, never cut. **Show the payload before sending** in the
+  after that: file paths, addresses and keys are replaced. A text that is too long is refused, never cut. **Show the payload before sending** in the
   provider studio covers only **Check status** and the test batch of the same window. What each action sends is in
   [the privacy guide](privacy-security.md#what-is-sent-and-what-is-not).
 
@@ -1198,8 +1198,12 @@ show the destination ("this computer" for a local server), provider, model, whet
 policy would allow it, the redaction counts, the headers (credentials as `[REDACTED]`; the key is not
 even read) and the exact request body, byte-identical to what is then sent.
 
-**Context minimization (MG-488).** This is a part of the library that no window, command or tool uses yet. So you cannot mark
-tracks or bars as private, and there is no switch for wider context. A scoped request (`buildScopedContext`,
+**Private parts.** No AI action runs for a song in which you marked a part private: each one is refused before anything is sent, with
+a message that says why. The panel or dialog where you start an AI says above its button whether the song has private parts. How
+to set and remove a mark, and what it does not protect, is in [the privacy guide](privacy-security.md#private-parts).
+
+**Context minimization (MG-488).** This is a part of the library that no window, command or tool uses yet. It is not what
+protects private parts, and there is no switch for wider context. A scoped request (`buildScopedContext`,
 `midigenesis/ai/context_scope.h`) carries only:
 
 - tempo, meter and key;
@@ -1209,8 +1213,8 @@ tracks or bars as private, and there is no switch for wider context. A scoped re
 - your constraints, redacted.
 
 **Wider context**, when the calling code asks for it, adds a summary of the rest of the song: every section,
-and each other track's role, note count and pitch range, never its notes. Tracks and regions that the calling code names as
-private are left out, even when locked; only their number is given. Song metadata is never read.
+and each other track's role, note count and pitch range, never its notes. The calling code can also name tracks and regions to
+leave out; only their number is given. Song metadata is never read.
 
 Every provider request also passes a
 raw-media check in the shared privacy layer. Embedded `data:` or `file:` URIs, long base64 runs, WAV/MIDI/MP3/Ogg/FLAC

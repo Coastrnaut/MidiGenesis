@@ -14,6 +14,7 @@
 #include <QVBoxLayout>
 
 #include "accessible_naming.h"
+#include "private_line.h"
 #include "midigenesis/composer/prompt_history.h"
 #include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/song.h"
@@ -133,6 +134,7 @@ BriefPanel::BriefPanel(StudioDocument* doc, QWidget* parent) : QWidget(parent), 
     issues_->setWordWrap(true);
     root->addWidget(issues_);
 
+    root->addWidget(new PrivateLine([this] { return doc_->presentPrivateMarks(); }, this));  // MG-4341
     plan_ = new QPushButton(tr("&Plan song"), this);
     plan_->setObjectName(QStringLiteral("briefPlan"));
     plan_->setAccessibleName(tr("Plan song"));

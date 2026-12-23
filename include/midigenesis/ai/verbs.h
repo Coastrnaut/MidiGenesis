@@ -16,6 +16,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/private_gate.h"
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -59,6 +60,8 @@ struct VerbInput {
     std::string baseRevision;  // "rev_..." ("" for create)
     std::string baseToken;     // workspace token of `song`
     const Composition* song = nullptr;  // current notes (create: unused)
+    // MG-4338: reads the private marks of the song that is open. Create without it holds no song; the others are refused.
+    PrivateMarksSource privateMarks;
     VerbScope scope;
     std::string critique;  // latest stored critique, "" = none
     VerbControls controls;
@@ -92,6 +95,7 @@ struct VerbRequest {
     // caller. rights: the person's Yes for this request (the panel sets it); transports refuse imported material without it.
     sendrights::Material material;
     std::optional<sendrights::Confirmation> rights;
+    SongContent content;  // MG-4338: what `text` holds of the song; transports ask privateRefusal(content) before anything else
 };
 
 struct VerbPrepared {  // exactly one is set
@@ -99,7 +103,7 @@ struct VerbPrepared {  // exactly one is set
     std::optional<VerbRequest> request;
 };
 
-// Errors: ai.verb.sentence (empty or above 4000 characters), ai.verb.no_song, ai.verb.no_chart_source,
+// Errors: private.* (MG-4338, first of all), ai.verb.sentence (empty or above 4000 characters), ai.verb.no_song, ai.verb.no_chart_source,
 // ai.verb.chart_stale (lanes and bars named), ai.verb.scope (malformed selection), ai.verb.unknown_target (an occurrence
 // or lane that does not exist, or an interval covering part of a (...)xN repeat), ai.verb.context_overflow.
 Result<VerbPrepared> buildVerbRequest(const VerbInput& input);

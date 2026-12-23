@@ -482,7 +482,8 @@ ProviderFailure offlineStopped(bool started, NetworkHold by) {
 }
 
 Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
-                                               const std::string& system, const std::string& user) {
+                                               const std::string& system, const std::string& user, const SongContent& content) {
+    if (auto no = privateRefusal(content)) return *no;  // MG-4338: before everything, so also before the preview
     if (auto off = offlineRefusal(offline_)) return *off;  // MG-4104: before the preview
     if (!state_.chosen) return Error{"route.not_chosen", "Claude Code is not the chosen AI; nothing was prepared"};
     if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
@@ -496,6 +497,7 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
     p.projectId = projectId;
     p.projectDir = projectDir;
     p.verb = verb;
+    p.content = content;
     const auto rawBytes = static_cast<std::int64_t>(system.size() + user.size());
     if (rawBytes > state_.settings.sizeLimitBytes)
         return Error{"cli.request_too_large", "the request has " + std::to_string(rawBytes) + " bytes, over the limit of " +
@@ -622,6 +624,11 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         std::atomic<bool>& f;
         ~Done() { f = false; }
     } done{sending_};
+    if (const auto no = privateRefusal(p.content)) {  // MG-4338: a mark set after the preview counts
+        out.decision.code = no->code;
+        out.decision.message = no->message;
+        return out;
+    }
     if (auto off = offlineRefusal(offline_)) {  // MG-4104: a preview made before Offline was chosen starts nothing
         out.decision.code = off->code;
         out.decision.message = off->message;
@@ -777,6 +784,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     req.system = p.system;
     req.turns = {ChatTurn{"user", p.user, {}, {}}};
     req.maxTokens = prog.maxOutputTokens;
+    req.content = p.content;
     {
         // MG-4227: another window may store Offline, or the settings may become unreadable, while Claude Code runs; nobody
         // tells this window, so the check is read about every 250 ms.

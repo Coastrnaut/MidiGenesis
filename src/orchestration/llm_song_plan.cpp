@@ -924,12 +924,16 @@ Result<std::string> recordRequest(ws::WorkspaceService& song, ws::IdGenerator& i
 }  // namespace
 
 Result<PlanAsk> SongSessionPlanner::begin(const PlanDraft& base, std::string briefHash, const PlanProviderLabel& who, int maxTokens) {
+    // MG-4338: the brief and the plan belong to this song, so its private marks count for every request of this attempt.
+    const ai::SongContent content = ai::SongContent::askedIn(song_->privateMarksSource());
+    if (auto no = ai::privateRefusal(content)) return *no;
     PlanAsk ask;
     ask.base = base;
     ask.briefHash = std::move(briefHash);
     ask.who = who;
     ask.options = options_;
     ask.request = llmPlanRequest(base, who.model, maxTokens, {}, ask.options);
+    ask.request.content = content;
     ask.digest = llmPlanRequestDigest(ask.request);
     auto id = recordRequest(*song_, *ids_, now(), "", 1, ask.digest, ask.briefHash, who, false, planRequestMarksDefaults(ask.options), &ask.request);
     if (!id.ok()) return id.error();
@@ -1031,6 +1035,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             // MG-1964: the full payload (reasons hard, advisories soft, the rejected plan as written, the lint report).
             ai::StructuredRequest next = llmPlanRepairRequest(ask.base, ask.who.model, ask.request.maxTokens,
                                                         PlanRepairPayload{check.reasons, check.advisories, check.sentMgl, check.lintText}, ask.options);
+            next.content = ask.request.content;
             const std::string digest = llmPlanRequestDigest(next);
             const RejectedTurnRecord rejected = rejectedTurnOf(ask.turn, check.reasons, check.droppedReasons, check.sentMgl);  // MG-1980
             auto rec = recordRequest(*song_, *ids_, now(), ask.attempt, ask.turn + 1, digest, ask.briefHash, ask.who, false,

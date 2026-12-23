@@ -1,4 +1,5 @@
 // MG-1066 song from an 8-bar source (see song_from_source.h). Original implementation.
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/arrange/song_from_source.h"
 
 #include <algorithm>
@@ -443,6 +444,7 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
         }
     }
     if (report) *report = rep;
+    if (hasPrivateMarks(src)) markWholeSongPrivate(c);  // MG-4340
     return c;
 }
 

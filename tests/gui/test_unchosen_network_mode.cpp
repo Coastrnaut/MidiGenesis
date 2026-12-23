@@ -87,7 +87,7 @@ std::shared_ptr<CliStudioRoute> connectRoute(MainWindow& w, QTemporaryDir& d) {
     route->setProgram(stand_in(d.filePath("rec.json")));
     return route;
 }
-Result<CliSendPreview> prepare(CliStudioRoute& r) { return r.prepare("proj-1", QString(), "ask", std::string(), "brighter chorus"); }
+Result<CliSendPreview> prepare(CliStudioRoute& r) { return r.prepare("proj-1", QString(), "ask", std::string(), "brighter chorus", mg::ai::SongContent::noSong()); }
 QLabel* panelNote(MainWindow& w) { return w.findChild<QLabel*>(QStringLiteral("networkModeUnchosen")); }
 // MG-4438: what a person reads when the pointer rests on an entry of the open list.
 QString tooltipOf(QComboBox& box, NetworkMode m) {

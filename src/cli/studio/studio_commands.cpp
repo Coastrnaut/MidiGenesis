@@ -9,6 +9,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
@@ -67,6 +68,7 @@ Result<Json> cmdSnapshot(Invocation& inv) {
         return Result<Json>::fail("studio.usage.snapshot", "give either --branch or --revision, not both");
     auto snap = rev.isString() ? svc.snapshotAt(rev.asString()) : svc.snapshot(inv.branch());
     if (!snap.ok()) return fromError(snap.error());
+    if (inv.params["out"].isString()) snap->envelope.score = ws::withPresentPrivateMarks(std::move(snap->envelope.score), svc.presentPrivateMarks().marks);  // MG-4340
     const Composition& score = snap->envelope.score;
     Json j = headJson(snap.value());
     j["score_hash"] = snap->revision.scoreHash;
@@ -247,6 +249,7 @@ void addBuiltinCommands(Registry& r) {
     addStorageCommands(r);   // MG-4263
     addPlanCommands(r);      // MG-686
     addEditCommands(r);      // MG-689
+    addPrivateCommands(r);   // MG-4341
     addLyricCommands(r);     // MG-4123
     addPartCommands(r);      // MG-3521, MG-1663
     addMotifCommands(r);     // MG-4151

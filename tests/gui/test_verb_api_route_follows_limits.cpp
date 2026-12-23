@@ -437,7 +437,7 @@ void TestVerbApiRouteFollowsLimits::windowPriceAndCapFollow() {
     const auto after = next->preview(kText);
     QVERIFY(after.ok() && after.value().worstMicros > before.value().worstMicros);
     // A preview made before still holds the old session: its send is refused, nothing sent.
-    const ar::SendOutcome stale = old->send(kProject, kText);
+    const ar::SendOutcome stale = old->send(kProject, kText, mg::ai::SongContent::noSong());
     QCOMPARE(QString::fromStdString(stale.failureCode), QString("route.api.retired"));
     QVERIFY(!stale.providerCalled);
 
@@ -450,7 +450,7 @@ void TestVerbApiRouteFollowsLimits::windowPriceAndCapFollow() {
     QVERIFY(low && low != next);
     QCOMPARE(low->preview(kText).value().capMicros, std::int64_t{10'000});
     QVERIFY(low->grantConsent(kProject).ok());
-    const ar::SendOutcome refused = low->send(kProject, kText);
+    const ar::SendOutcome refused = low->send(kProject, kText, mg::ai::SongContent::noSong());
     QVERIFY2(!refused.ok && refused.failureCode.rfind("journal.over", 0) == 0, refused.failureCode.c_str());
     QVERIFY(!refused.providerCalled);
     QCOMPARE(adapter->calls(), 0);
@@ -501,7 +501,7 @@ void TestVerbApiRouteFollowsLimits::windowOfflineRetiresSession() {
 
     w.models()->setNetworkMode(qt::NetworkMode::Offline);
     QVERIFY2(!conn->verbApiRoute(), "the session built online was handed out after Offline was chosen");
-    const ar::SendOutcome stale = old->send(kProject, kText);
+    const ar::SendOutcome stale = old->send(kProject, kText, mg::ai::SongContent::noSong());
     QCOMPARE(QString::fromStdString(stale.failureCode), QString("route.api.retired"));
     QVERIFY(!stale.providerCalled);
     // A click while offline builds nothing or a new session, never the old one. A send on a new session is refused by the

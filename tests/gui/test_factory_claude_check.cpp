@@ -172,7 +172,7 @@ private slots:
         Studio s;
         QVERIFY(s.open());
         QVERIFY(s.route->recordConsent("proj-1").ok());
-        auto early = s.route->prepare("proj-1", s.d.filePath("project"), "ask", std::string(), "make the chorus brighter");
+        auto early = s.route->prepare("proj-1", s.d.filePath("project"), "ask", std::string(), "make the chorus brighter", mg::ai::SongContent::noSong());
         QVERIFY2(early.ok(), early.ok() ? "" : early.error().message.c_str());  // the program of today knows every flag
         QVERIFY2(s.plan(), qPrintable(s.page()->runStateText()));
         auto env = FactoryAskView::envFor(s.w.get());
@@ -189,14 +189,14 @@ private slots:
         const auto arm = env->arm();
         QVERIFY(!arm.ok());
         QCOMPARE(QString::fromStdString(arm.error().code), QString("cli.flags_missing"));
-        QVERIFY(!s.route->prepare("proj-1", s.d.filePath("project"), "ask", std::string(), "make the chorus brighter").ok());
+        QVERIFY(!s.route->prepare("proj-1", s.d.filePath("project"), "ask", std::string(), "make the chorus brighter", mg::ai::SongContent::noSong()).ok());
         QVERIFY(s.nothingSent());
     }
     void updatedVersionIsNotSentTo() {
         Studio s;
         QVERIFY(s.open("2.1.1"));  // the version of the file as it was; the replaced file answers 0.0.0-fake
         QVERIFY(s.route->recordConsent("proj-1").ok());
-        auto early = s.route->prepare("proj-1", s.d.filePath("project"), "ask", std::string(), "make the chorus brighter");
+        auto early = s.route->prepare("proj-1", s.d.filePath("project"), "ask", std::string(), "make the chorus brighter", mg::ai::SongContent::noSong());
         QVERIFY2(early.ok(), early.ok() ? "" : early.error().message.c_str());
         QCOMPARE(QString::fromStdString(early.value().cliVersion), QString("2.1.1"));
         QVERIFY2(s.plan(), qPrintable(s.page()->runStateText()));
@@ -207,7 +207,7 @@ private slots:
         const auto out = s.route->send(early.value(), reading());
         QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.version_changed"));
         QVERIFY(!out.started);
-        auto next = s.route->prepare("proj-1", s.d.filePath("project"), "ask", std::string(), "make the chorus brighter");
+        auto next = s.route->prepare("proj-1", s.d.filePath("project"), "ask", std::string(), "make the chorus brighter", mg::ai::SongContent::noSong());
         QVERIFY2(next.ok(), next.ok() ? "" : next.error().message.c_str());
         QCOMPARE(QString::fromStdString(next.value().cliVersion), QString("0.0.0-fake"));
         QVERIFY(!s.route->hasConsent("proj-1"));  // consent is per version: the person is asked again
