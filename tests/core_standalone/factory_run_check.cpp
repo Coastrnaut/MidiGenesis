@@ -1805,6 +1805,17 @@ END OF SONG
         check(run.planted.sends == 0, "and it is not sent again");
 
 
+        // --- reading Claude Code's cell record leaves it as it is, with and without a stream
+        for (const char* text : {R"({"model":"m","stream":{"cost_estimate_usd":0.25,"lines":3}})", R"({"model":"m"})", R"({"stream":{"error_key":"k","limit":{"kind":"session"}}})", "null"}) {
+            const Json cell = Json::parse(text).value();
+            const std::string before = cell.dump();
+            const CliCellFacts told = cliCellFacts(cell);
+            const Json& stream = cell["stream"];
+            check(cell.dump() == before && told.costUsdEq.has_value() == stream["cost_estimate_usd"].isNumber() && told.costUsdEq.value_or(0.25) == 0.25 &&
+                      told.limit.isObject() == stream["limit"].isObject() && told.errorKey == stream["error_key"].asString(),
+                  std::string("the facts of a cell record, and no key is added: ") + text);
+        }
+
         // --- MG-4210: the dialect of the plan
         const std::string plain = readFile(run.run / "run.json");
         check(!readJson(run.run / "run.json").contains("dialect"), "a dialect that is not given with --dialect (a pool's) is not written into the plan");
