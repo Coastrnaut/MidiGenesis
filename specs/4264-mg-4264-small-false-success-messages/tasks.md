@@ -70,3 +70,8 @@ Story 1 and story 2 are about lost music, so they come first. Each story can be 
 
 - [ ] T019 Test the reasons "the source has no note of it there" and "its engine wrote no note", and a part that sounds only through the fill before the next section, in tests/cli/small_messages.cmake (all written: late keys, the fill, and a riser in a section of three bars), per FR-003 (partial)
 - [ ] T020 Test that a request made from targets gives no list of unused words, in tests/cli/studio/song/song_flow_check.cpp (written), and that a fill that changes no note gives no sentence, in tests/cli/small_messages.cmake (written: a silent bass), per FR-004, FR-005 (partial)
+
+## Phase 10: Convergence
+
+- [ ] T021 A part of a score that is there but has no bar is named like one that is not there: `findPartsWithoutMusic` in src/export/musicxml_import.cpp; test: the score `hollow` in tests/cli/small_messages.cmake. Written, not yet built or run; per FR-006 (partial)
+- [ ] T022 The planted fault planted-4264-part-without-bar.patch makes `cli.small_messages` fail at `score-check, hollow`, per FR-006 (partial)
