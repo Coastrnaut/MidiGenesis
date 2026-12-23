@@ -5,30 +5,30 @@ feature. Nothing is built or run now (the combined build runs T009).
 
 ## Phase 1: Setup
 
-- [ ] T001 Create tests/core_standalone/phrase_end_engine_check.cpp with the plan of MG-2714 (C major, two eight-bar sections, LEAD in G3..C6, `I | IV | V | I; CADENCE AUTHENTIC`), seeds 1..5 and the 8 phrase engine ids listed in spec.md §Assumptions
+- [X] T001 Create tests/core_standalone/phrase_end_engine_check.cpp with the plan of MG-2714 (C major, two eight-bar sections, LEAD in G3..C6, `I | IV | V | I; CADENCE AUTHENTIC`), seeds 1..5 and the 8 phrase engine ids listed in spec.md §Assumptions
 
 ## Phase 2: Foundational
 
-- [ ] T002 In tests/core_standalone/phrase_end_engine_check.cpp, a recording wrapper: a copy of the built-in registry with `mg4153_<engine>` added (the engine's info under the new id) that records each input the compiler hands over and returns the real engine's run; compile the plan naming the wrapper and keep the recorded inputs (one per section)
-- [ ] T003 In the same file, the closed-end reading of spec.md §Key Entities: per recorded input and phrase end, the latest note starting in the cadence chord has a target pitch class and sounds until the end; each verdict names engine, seed, section and end tick, with the reason when it is not closed
+- [X] T002 In tests/core_standalone/phrase_end_engine_check.cpp, a recording wrapper: a copy of the built-in registry with `mg4153_<engine>` added (the engine's info under the new id) that records each input the compiler hands over and returns the real engine's run; compile the plan naming the wrapper and keep the recorded inputs (one per section)
+- [X] T003 In the same file, the closed-end reading of spec.md §Key Entities: per recorded input and phrase end, the latest note starting in the cadence chord has a target pitch class and sounds until the end; each verdict names engine, seed, section and end tick, with the reason when it is not closed
 
 ## Phase 3: User Story 1 - each phrase engine closes by itself (P1)
 
 **Independent test**: `core.mg4153_phrase_end_engine.direct` and `.planted`.
 
-- [ ] T004 [US1] Case `direct`: run each of the 8 engines through the registry on its recorded inputs; 4 of 4 ends closed for each of 5 seeds (SC-001); a failure names the engine, seed and end and is reported to the lead, never loosened
-- [ ] T005 [US1] Case `planted`: the recorded inputs with the phrase ends removed; for each engine at least one of its 20 ends is not closed (SC-002, FR-004)
+- [X] T004 [US1] Case `direct`: run each of the 8 engines through the registry on its recorded inputs; 4 of 4 ends closed for each of 5 seeds (SC-001); a failure names the engine, seed and end and is reported to the lead, never loosened
+- [X] T005 [US1] Case `planted`: the recorded inputs with the phrase ends removed; for each engine at least one of its 20 ends is not closed (SC-002, FR-004)
 
 ## Phase 4: User Story 2 - an engine that ignores the ends is reported (P1)
 
 **Independent test**: `core.mg4153_phrase_end_engine.ignoring`.
 
-- [ ] T006 [US2] Case `ignoring`: a test engine registered beside them that receives the phrase ends and plays the same steady notes everywhere (no target on the ends); the direct reading reports its ends not closed (SC-003, FR-003)
-- [ ] T007 [US2] In the same case, the compiled case (FR-005): the plan compiled with the ignoring engine closes at the 4 ends when its compiled notes are read as MG-2714 reads them, which shows the compiler's closing
+- [X] T006 [US2] Case `ignoring`: a test engine registered beside them that receives the phrase ends and plays the same steady notes everywhere (no target on the ends); the direct reading reports its ends not closed (SC-003, FR-003)
+- [X] T007 [US2] In the same case, the compiled case (FR-005): the plan compiled with the ignoring engine closes at the 4 ends when its compiled notes are read as MG-2714 reads them, which shows the compiler's closing
 
 ## Phase 5: Polish
 
-- [ ] T008 Register `core.mg4153_phrase_end_engine.{direct,planted,ignoring}` in tests/generators/CMakeLists.txt after the backlog.r8_441 entries (mg_test_program, link mg_core, mg_apply_flags, PASS_REGULAR_EXPRESSION per case)
+- [X] T008 Register `core.mg4153_phrase_end_engine.{direct,planted,ignoring}` in tests/generators/CMakeLists.txt after the backlog.r8_441 entries (mg_test_program, link mg_core, mg_apply_flags, PASS_REGULAR_EXPRESSION per case)
 - [ ] T009 Combined build: run `-R "mg4153|r8_441"` through the test pool and record the log
 
 ## Dependencies

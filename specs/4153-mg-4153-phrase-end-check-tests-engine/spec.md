@@ -96,7 +96,8 @@ A maintainer wants the check to report an engine that is told the phrase ends an
 - **Engine facts**: everything the compiler hands an engine for one section, recorded as it is handed over: the
   section's first bar and length, its place in the form, the register, the chords and the declared phrase ends.
 - **Phrase end**: a declared cadence, with its cadence chord (from the start of the cadence's last chord to the end of
-  the phrase) and its target notes (the notes of the goal chord, for an authentic cadence in C major the C major chord).
+  the phrase) and its target notes, the pitch classes the compiler hands over with the end (for an authentic cadence
+  the tonic: C in C major).
 - **Closed end**: a phrase end where the latest engine note starting in the cadence chord has a target pitch class and
   sounds until the end of the phrase.
 
