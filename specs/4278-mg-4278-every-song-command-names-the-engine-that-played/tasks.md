@@ -117,3 +117,7 @@ First the texts and the window (T001 to T009): that alone is useful to a person.
 - [ ] T036 [US2] Describe `engine_swaps_by_seed` in src/cli/studio/studio_album_export.cpp (both commands), and in src/cli/studio/studio_analyze_seeds.cpp and src/cli/studio/studio_critique_consistency.cpp with the words that a missing field means no swap
 - [ ] T037 Renew the generated command pages command-catalog.md and cli-reference.md in tests/resources/generated/reference/cli/ for the nine commands whose description changed (plan diff, plan apply, song create, song status, analyze, metrics, analyze seeds, critique consistency, lab seam-table); written without a build, so the catalog tests must confirm them
 - [ ] T038 [US5] Say in docs/guides/engines.md that the `engines` in the manifest of an exported package are the asked engines, and what a missing `engine_swaps_by_seed` means
+
+## Phase 11: Convergence
+
+- [ ] T039 After the merge with MG-4262 and MG-3947: the session that compiles over the song's locks still gives the notice at the start and at a resume (src/gui/composer_session.cpp), and the table of callers has session_locks.cpp and the rows of MG-4262 as `tells`; run `test_engine_swaps_window`, `test_composer_resume_run` and `mgl.engine_callers` on the merged branch, with the planted faults of the session and of the table, per FR-002, FR-010, US4/AC2 (partial)
