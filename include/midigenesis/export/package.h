@@ -282,7 +282,8 @@ Result<Composition> withoutMutedTracks(const Composition& song);
 // (<count>)" when it is true. <n> is the 1-based place in `song`, <name> the track name or its role name, <count>
 // "1 note", "N notes" or "no notes"; a part with no notes is not said to play. Empty when no track is muted.
 // optionHint false leaves out " (--exclude-muted leaves it out)", for `export SONG --out`, which refuses that option.
-std::vector<std::string> mutedPartLines(const Composition& song, bool leftOut, bool optionHint = true);
+// MG-4292: `where` replaces "the MIDI files" ("the score" for an output that is a score alone).
+std::vector<std::string> mutedPartLines(const Composition& song, bool leftOut, bool optionHint = true, const std::string& where = "the MIDI files");
 // For the report of files that were written from withoutMutedTracks(song): gives its items the track numbers of `song` and
 // adds one item (muted_track) for `target` per left-out track with music.
 void reportMutedTracks(ExportDropReport& report, const Composition& song, const std::string& target);

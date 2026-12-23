@@ -318,9 +318,11 @@ bool CandidateDecisionsPanel::exportSelected() {
     }
     QStringList names;
     for (const auto& f : r->files) names << q(f.name);
-    detail_->setPlainText(tr("Exported candidate %1 (content %2) as: %3.\nThe manifest ties the files to this exact version; the song is "
-                             "unchanged and no existing file was overwritten.")
-                              .arg(q(r->revision.str()), q(r->contentHash), names.join(", ")));
+    QString text = tr("Exported candidate %1 (content %2) as: %3.\nThe manifest ties the files to this exact version; the song is "
+                      "unchanged and no existing file was overwritten.")
+                       .arg(q(r->revision.str()), q(r->contentHash), names.join(", "));
+    for (const auto& line : r->mutedParts) text += QStringLiteral("\n") + q(line);  // MG-4292: each muted part that plays in the file
+    detail_->setPlainText(text);
     status_->setText(tr("Exported %1 file(s).").arg(names.size()));
     suggestExportName();
     return true;
