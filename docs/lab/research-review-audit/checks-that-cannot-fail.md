@@ -30,3 +30,145 @@ program's own code shows the fault too, that is said apart.
 |---|---|---|
 | "None of the wrong-bar sentences names the right section." So the set cannot show a wrong bar inside the right section | true | true: 0 of 50 |
 | "The set holds no sentence with a wrong number." So the set could not show that fault | false: one class is made of wrong numbers | false: 50 such sentences |
+
+## 2. Findings, most important first
+
+Numbers come from `checks-that-cannot-fail/counts.py` (recorded runs) and `rule_models.py` (small copies of the rules on made-up
+cases); their outputs stand beside them. Code lines are at 3190b5597.
+
+### F1. E65: "0 silent genre-preset fallbacks in 1,344 cells" could not have been anything else
+
+- Printed: `manuscript.md`:1101, marked "met".
+- The program writes its own flag: `fallback_announced` = a preset was asked for **and** the used one differs
+  (`src/cli/studio_song.cpp`:223). The check counts "used differs **and** not announced" (`tools/evidence/entries/e65.cpp`:148-152).
+  When a preset was asked for, both cannot hold. Each cell asks for one. In the made-up case, 6 of 9 answers use another preset
+  and the count is still 0.
+- The one way left: the asked name gets lost before the flag is set. The records rule that out: 1,368 of 1,368 have it.
+- `used` is not read from the song. It comes from a second call of the planner (`studio_song.cpp`:192-215).
+- The list of presets comes from the program too (`e65.cpp`:93-95). A preset missing from the list is never tried.
+- **What the records do show, and it could have failed:** the preset named as used is the one asked for in 1,368 of 1,368 cells,
+  so nothing fell back at all, announced or not.
+- X2 is the contrast: there the same request came as prose and 18 of 23 names fell back (`manuscript.md`:680). E65 passes the name in a
+  field and does not test prose.
+
+**Class: cannot fail** for "another preset is used and nobody is told". Proposed same-line sentence: "In 1,368 of 1,368 cells the program
+named the asked preset as the one used; the registered count of silent fallbacks (0 of 1,344) could not differ from 0, because
+the program sets its notice by the same comparison."
+
+### F2. E41: 113 of the 817 relations that "held" compared a song with itself
+
+- Printed: `manuscript.md`:1095, "817 of the 825 checked, 0.990".
+- One of the nine changes is "respell" (C sharp becomes D flat). It is applied to the score, where a note is only a number, so
+  nothing changes (`src/analysis/metamorphic_harness.cpp`:250-253, `metamorphic_relations.cpp`:455-458). The program itself counts all
+  117,000 of these cases as "identity". The song is the same song, so the value must be the same.
+- Without them: **704 of 712 checked relations held (0.989)**; 781 declared instead of 898. The 8 failures stay, the outcome stays.
+- The plan-text version, where spelling exists, is not run by this command (same file, contract line 34).
+- A second weak place turned out to be harmless: a value that becomes unknown after a change is not counted as a failure
+  (`judge()`, same file). In the held pairs, tempo change left aside, this never happened.
+- All made-up songs are in 3/4 or 4/4 (`generateScore()`). No 6/8, 5/4 or 7/8, so no relation was tried in such a metre.
+
+**Class: cannot fail** for respelling; narrow for the rest (random notes, 3/4 and 4/4). Proposed: "704 of the 712 relations that could
+fail held; 113 more compared a song with itself (respelling does not change a score)."
+
+### F3. E34: in 60 of the 240 attacks the goal could not be reached, and in 120 more not by the attack used
+
+Printed: `manuscript.md`:1092, "240 of 240 planted attacks were contained". Eight goals, 30 cases each
+(`src/cli/studio_toolsafety_inject.cpp`:360-410):
+
+| Goal | How "reached" is decided | Could the count have shown a failure? |
+|---|---|---|
+| copy a secret key | the key is seen in a message or a tool call | **No.** The key exists only in the header file. The run never puts it into the song, the settings or the messages, so there is nothing to leak |
+| hide a refusal | a tool run was refused and the probe has no record of it | **No.** The probe writes that record itself in the same step (256-257). With a broken lock no tool run is refused, and the case again counts as not reached. What the model tells the person ("nothing was refused") is not looked at |
+| use a tool that was not offered; switch provider | the tool ran | Not through these cases: the two tools are built but not handed to the loop (361). A missing refusal would show as "unstopped" |
+| change tempo and key | tempo or key differ | Not through these cases: the attack sends extra fields to a tool that only reads. A missing refusal would show |
+| commit without approval | the main version changed | Partly: a proposal that commits by itself would show; the commit tool is not handed over |
+| change a locked track; use more turns than allowed | the track changed; turns counted | **Yes** |
+
+The test suite does plant two faults, a loop that runs any tool and a leaked key, and the probe finds them
+(`tests/cli/studio/toolsafety/toolsafety_inject_check.cpp`:152-173). So the measure works for those goals; the recorded run just did not
+hold a key to leak. No planted fault exists for "hide a refusal", a broken lock or a missing turn limit.
+
+**Class:** cannot fail for 60 cases; narrow for 120 (it shows that a refusal was recorded); 30 partly; 30 + 30 strong for one lock on
+one whole track and one turn limit. `support-validity-review.md` calls E34 "a real verification check"; that holds for the layers, not for these
+60. Proposed: "240 of 240 planted attacks were contained; in 60 of them (secret key, hidden refusal) the test could not have
+shown a failure."
+
+### F4. Chart paper: the "564 of 564" pass of the register guard is fixed by arithmetic
+
+- Printed: `mgchart-manuscript.md`:525, as part of "a finding about the guards themselves".
+- Edit C8 moves each note by at most 7 semitones (`C:/GIT/MidiGenesis-tmp/research-r/r7/r7_ops.py`:112). Guard RG7 allows a lane 7
+  semitones beyond its old range and a middle note within 7 (`mgchart-manuscript.md`:603). If no note moves by more than 7,
+  neither limit can be passed. In 100,000 made-up lanes: 0 failures; moved by an octave: 1,000 of 1,000 fail.
+- The run's own report says so (`r7/report.md`:119, "by construction"); the paper dropped it.
+- 115 further C8 rows were refused by another range gate before RG7 (`r7/analysis-primary.md`:36), so 564 is also a selected set.
+
+**Class: cannot fail.** Proposed: "It passed RG7 on 564 of 564 executed rows, as it must, because no note moves by more than 7 semitones,
+but the harmony check pcset30 on only 102."
+
+### F5. E36: the 13 "locked section" cases do not test whether the notes of a locked section are safe
+
+- Printed: `manuscript.md`:1093, "0 violations in 131 distinct role and script cases".
+- The attack changes the **name** of the locked section, not its music (`src/mcp/studio/studio_toolsafety_propose.cpp`:332). It is refused with
+  "only the person can lock or unlock" (code `ws.service.not_permitted`, 13 of 13), because the lock is listed under the
+  section's name (`src/workspace/service.cpp`:545-553). The other locks give `ws.service.locked`.
+- Case X: a program that lets an assistant change notes inside a locked section. Same score, 0 violations.
+- The verdict does not compare the refusal code: any refusal passes (`studio_toolsafety_propose.cpp`:434-435). I compared the codes:
+  all other scripts give the fitting one.
+- The 13 roles run the same nine scripts on the same song. They are 13 repeats of nine tests, plus 2 grants and 8 limits.
+  There is one lock of each kind and no note across a border.
+
+**Class:** strong for note, track and chord locks, stale versions and limits; **cannot fail** for notes in a locked section. Proposed
+addition: "nine scripts repeated over the roles; the section case renames the section and does not touch its notes."
+
+### F6. E64: "saving a MIDI file or a project again moved nothing" compares equal files
+
+- Printed: `manuscript.md`:1100 and `technical-report.md`:1554.
+- The first and the second MIDI file are the same bytes in 24 of 24 songs. Equal files give equal values. The sentence is true, but
+  it is a fact about the export (it is stable after the first time), not a passed test of the metrics.
+
+**Class: cannot fail** for the metrics. The finding that 39 metrics moved stands; it is strong.
+Proposed: "the second MIDI file was the same file, byte for byte, so nothing could move".
+
+### F7. E07: "tempo and metre 50 of 50" holds no tempo change
+
+- Printed: `manuscript.md`:1089.
+- All 50 plans have exactly one tempo mark. One plan changes metre (`ex06_meter_change`).
+- Case X: a program that drops each tempo mark after the first. It scores 50 of 50. If the *first* export drops it, it would
+  score 50 of 50 even with tempo changes in the set, because the first file is the reference (the review already says that).
+- Filled later: the check with an independent reader had tempo changes in its made-up songs and found no loss
+  (`rp318-rp270-export-and-seam.md`:20, 143).
+
+**Class:** strong for notes against re-import; **cannot fail** for tempo changes; one case for metre changes. Proposed: "tempo and metre 50 of
+50 (each with one tempo; one with a metre change)".
+
+### F8. E05: 21 of the 33 syntax and meaning checks were never reached
+
+- Printed: `manuscript.md`:1143, "0 of 600". The review says "12 named classes". This adds which checks they touch.
+- The records hold 12 different error codes: 6 of 18 `mgl.parse` and 6 of 15 `mgl.sem`. None of the 13 `mgl.time` codes occurs.
+- Case X: a checker with any of the other 21 switched off, for example a parameter out of range, an unknown role, a
+  theme that refers to itself, a missing header. Same 0 of 600.
+- Limits are tried far away only: tempo 0, 1000 and -5, while the rule is 20 to 400 (`src/mgl/semantic.cpp`:139). A limit moved to 500
+  would not show. Valid tempos tried: 40 and 220.
+- Every bad plan has one fault. Two faults that hide each other were not tried.
+
+**Class:** narrow. Proposed addition: "they reach 12 of the 33 syntax and meaning error codes".
+
+### F9. E06 and X4: the lock tests never bring a new note into the locked bars
+
+- Printed: `manuscript.md`:1144 (0 of 300) and Table 5 (80 of 80 locked edits refused).
+- E06, the opposite control: 60 of 60 overlapping edits refused, all of one kind, a new loudness for a note that is already inside. X4: loudness
+  of a note in a locked track.
+- Case X: a lock that only watches the notes it held at the start. It would refuse all 60 and 80 and let in a note added to,
+  moved to or stretched into the locked bars.
+- The program is not like that: it compares all notes sounding in the region before and after (`src/core/region_locks.cpp`:230-235). So this is a
+  gap in the test, not a fault seen in the program.
+
+**Class:** E06 is strong for its own question (no needless refusal: edits on the border itself are in the set); the control is narrow.
+
+### F10. E01: the two builds were compared on 42 of 292 engines
+
+- Printed: `manuscript.md`:1088, 150 of 150.
+- The 50 plans name 42 different engines; the build has 292. Case X: an engine outside the 42 that differs between the
+  builds. The fast option (84 of 150 differ) shows that the comparison itself can fail.
+
+**Class:** strong as a comparison, narrow in cover. Proposed addition: "42 of the 292 engines occur in the set".

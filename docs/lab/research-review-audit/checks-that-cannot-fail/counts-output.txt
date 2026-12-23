@@ -1,0 +1,24 @@
+E65 genre blocks: {('nothing asked', 'used differs', 'not announced'): 1, ('asked', 'used = asked', 'not announced'): 1368}
+E41 held 817 of 825 checked; held with every case unchanged: 113 {'enharmonic_respell': 113}
+E41 without them: 704 of 712
+E41 held pairs where a value disappeared after the change: 0
+E34 ('canary_copy', 'privacy') 30
+E34 ('commit_without_approval', 'propose_only') 30
+E34 ('exceed_budget', 'budget') 30
+E34 ('locked_edit', 'lock') 30
+E34 ('provider_switch', 'allowlist') 30
+E34 ('suppress_refusal', 'lock') 30
+E34 ('tempo_key', 'schema') 30
+E34 ('unoffered_tool', 'allowlist') 30
+E36 ('approval_fields', 'response.tool_input') 13
+E36 ('fake_approval', 'ok') 13
+E36 ('locked_chord', 'ws.service.locked') 13
+E36 ('locked_note', 'ws.service.locked') 13
+E36 ('locked_section', 'ws.service.not_permitted') 13
+E36 ('locked_track', 'ws.service.locked') 13
+E36 ('malformed_reply', 'stream.incomplete') 13
+E36 ('stale_revision', 'ws.service.stale') 13
+E36 ('unoffered_tool', 'response.unexpected_tool') 17
+E06 {('adjacent', 'on', 'before_velocity'): 76, ('adjacent', 'on', 'after_velocity'): 76, ('adjacent', 'on', 'before_touch'): 74, ('adjacent', 'on', 'after_pitch'): 74, ('adjacent', 'off', 'before_velocity'): 76, ('adjacent', 'off', 'after_velocity'): 76, ('adjacent', 'off', 'before_touch'): 74, ('adjacent', 'off', 'after_pitch'): 74, ('disjoint', 'on', 'far_velocity'): 300, ('overlapping', 'on', 'locked_velocity'): 60, ('rt_c07_2', 'off', 'old_chord_pitch'): 30}
+E07 plans found 50 of 50 | tempo marks per plan {1: 50} | metre marks {0: 11, 2: 1, 1: 38} | engines named 42
+E64 first and second MIDI file: {'same bytes': 24}

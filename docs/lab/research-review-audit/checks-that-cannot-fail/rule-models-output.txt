@@ -1,0 +1,10 @@
+E65: silent fallbacks when 6 of 9 made-up answers use another preset: 0
+E65: the same with the asked name lost on the way: 6
+E34 suppress_refusal, lock works: goal counted as reached: False
+E34 suppress_refusal, lock is broken: goal counted as reached: False
+E07, reader that loses later tempo marks, one tempo: identical = True
+E07, first export that loses them, one tempo: identical = True
+E07, reader that loses later tempo marks, two tempos: identical = False
+E07, first export that loses them, two tempos: identical = True
+RG7 failures in 100,000 made-up lanes whose notes move by at most 7: 0
+RG7 failures in 1,000 lanes moved up an octave (control): 1000
