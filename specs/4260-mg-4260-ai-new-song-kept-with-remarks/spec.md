@@ -314,7 +314,8 @@ Decided by the lead on 2026-12-23, after the second independent reading.
 - **FR-032**: A changed cap, price, model or connection MUST NOT stop a running paid request of the panel. It finishes under the settings it
   was sent with, and its connection sends nothing after it. While it runs, the window MUST say that the new settings count from the next
   request. Offline, Local only, a host that is no longer approved and a withdrawn consent MUST stop it at once, also when another change came
-  first. Nothing is sent again. The window MUST name the setting that stopped it (code `route.api.stopped_by_settings`: Offline, Local only,
+  first. Nothing is sent again. The window MUST name the setting that stopped it (code `route.api.stopped_by_settings`, for Claude Code
+  `route.cli.stopped_by_settings`: Offline, Local only,
   or the host taken off the list), never "Cancelled", which is the person's own Cancel.
 - **FR-034** (reader AA fault 3): After a refused Apply of an edit, Send MUST stay off until a new preview: one call has one outcome. Send
   MUST compare the song with the one the preview was made from; when it changed since, nothing is sent or booked, and the window asks for
