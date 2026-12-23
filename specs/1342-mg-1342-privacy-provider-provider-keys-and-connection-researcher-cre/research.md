@@ -20,6 +20,6 @@
 - Decision: `answer_source` gets the value `check` (today `checkpoint` or `provider`, fullsong_records.cpp:457) and a
   `from_check` order number, only on such attempts; `accept_on_check: true` in result.json only when on.
 
-## R5. AC-1 hold
-- Decision: not planned. The register (docs/lab/engineering/backlog.md, "Arm D and the continuity oracle: held, no id
-  until A5") holds it; a ruling is needed on whether A5 has shown the need and whether MG-1342 is its id.
+## R5. AC-1 out of scope
+- Decision: not part of this feature. Research (2026-12-22): arm D is not needed now. The lead moved AC-1 to MG-4212
+  (parked). The register entry "Arm D and the continuity oracle: held" (docs/lab/engineering/backlog.md) is unchanged.

@@ -1,10 +1,10 @@
-# Feature Specification: MG-1342 Accept on check in the song window tool arm (arm D planner route held for a research ruling)
+# Feature Specification: MG-1342 Accept on check in the song window tool arm
 
 **Feature Branch**: `feat/spec-ahead-3` (spec directory `1342-mg-1342-privacy-provider-provider-keys-and-connection-researcher-cre`)
 
 **Created**: 2026-12-22
 
-**Status**: Draft. AC-1 needs a research ruling (see "Held part"); AC-2 is specified in full.
+**Status**: Draft. This feature is AC-2 only. AC-1 (arm D) is out of scope and carried by MG-4212 (see "Out of scope").
 
 **Input**: User description: "MG-1342 (CAP-0056, researcher). AC-1 add arm D context-aware planner route (test
 backlog.cap_0056.ac01_add_arm_d_context_aware_planner_rout; fail: arm D ignores the context payload and answers from the
@@ -17,11 +17,11 @@ the draft it checked, and costs one more request. "Accept on check" ends the att
 checked draft, byte for byte, as the window's answer. The plan loop for MGL plans already does this (MG-1953, test
 `ai.plan_loop_stops_on_valid`); the song window tool arm does not.
 
-**Held part (AC-1)**: The arm D planner route (the paid request carrying the declared context of the native arm, design in
-docs/lab/research-review-audit/design-gap-routes.md section 3) is recorded in the engineering register as "held, no id
-until A5" (docs/lab/engineering/backlog.md, 400 USD study hand-off table). MG-1342 AC-1 asks for that route. This needs a
-research or owner ruling (has the A5 pilot shown the need, and is MG-1342 the id for it?) before it is specified further.
-Until then AC-1 is not planned; its acceptance is recorded here so nothing is lost.
+**Out of scope (AC-1)**: The arm D planner route (the paid request carrying the declared context of the native arm, design in
+docs/lab/research-review-audit/design-gap-routes.md section 3) is not part of this feature. Research answered on 2026-12-22
+that arm D is not needed now; the lead moved AC-1 with its acceptance (backlog.cap_0056.ac01: a D request whose declared
+context is missing or differs from the native arm's context bytes fails the run's checks) to MG-4212, which is parked.
+MG-1342 keeps its number for AC-2. Nothing here builds, tests or claims arm D.
 
 ## Clarifications
 
@@ -38,8 +38,8 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
   use of `yes` is refused with a usage error rather than ignored.
 - Q: How is the setting recorded without changing today's records? → A: The run record and each affected window record
   carry `accept_on_check: true` only when it is on; absent means off, so a run without it keeps its bytes (FR-007, SC-002).
-- Q: Does the arm D question block the AC-2 work? → A: No. AC-2 is planned and built on its own; AC-1 waits for the
-  research or owner ruling and is reported as "needs research ruling".
+- Q: Does the arm D question block the AC-2 work? → A: No. Research: arm D is not needed now. AC-1 moves to MG-4212
+  (parked); MG-1342 is AC-2 and is recorded on its own passing test run (lead, 2026-12-22).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -66,23 +66,6 @@ with different text. The test reads the window record.
    today: the model's final answer is taken and checked.
 4. **Given** accept on check is on, **When** no check ever accepts a draft, **Then** the attempt ends as today (final
    answer or the limit), with no answer invented from a rejected draft.
-
----
-
-### User Story 2 - Arm D planner route (Priority: P2, held)
-
-A researcher runs arm D: the paid request carries the declared context that the native arm used, and a reply that
-ignores it is detected.
-
-**Why this priority**: Held by the register until a research ruling; recorded so the acceptance is kept.
-
-**Independent Test**: Not specified until the ruling (design-gap-routes.md section 3.4 lists twelve candidate tests).
-
-**Acceptance Scenarios**:
-
-1. **Given** a ruling that releases arm D under this id, **When** the route is specified, **Then** a D request whose
-   declared context is missing or differs from the native arm's context bytes fails the run's checks
-   (backlog.cap_0056.ac01).
 
 ### Edge Cases
 
@@ -114,8 +97,7 @@ ignores it is detected.
   check tool, or with the backend that runs
   the whole tool loop as one Claude Code process, is refused with a usage error before anything is sent.
 - **FR-008**: No provider calls or spend in tests: scripted mocks only, and mocks never count as real models.
-- **FR-009** (held, AC-1): The arm D planner route is not built under this specification until a research or owner
-  ruling releases it.
+- **FR-009**: This feature MUST NOT add an arm D planner route or claim one; AC-1 belongs to MG-4212.
 
 ### Key Entities
 
@@ -136,5 +118,4 @@ ignores it is detected.
 
 - "The harness" is the song experiment runner that offers the window check tool (`window_check_draft`).
 - The setting is an experiment choice; using it in a registered study arm is a protocol change owned by research.
-- Proposed split: MG-1342 = AC-2 (about 3 h); MG-1342-d = AC-1, held (the register estimates the paid routes at about
-  16.5 h, MG-1109 territory) until the ruling.
+- MG-1342 = AC-2. MG-4212 (parked) = AC-1, the arm D route.

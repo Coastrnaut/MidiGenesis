@@ -1,10 +1,10 @@
-# Implementation Plan: MG-1342 Accept on check in the song window tool arm (arm D held)
+# Implementation Plan: MG-1342 Accept on check in the song window tool arm
 
 **Branch**: `feat/spec-ahead-3` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-AC-2 only (AC-1 waits for a research or owner ruling; see spec "Held part").
+AC-2 only (AC-1 is out of scope and carried by MG-4212; see spec "Out of scope").
 
 The song window tool arm runs `ai::runToolLoop` in `runFullSongWorkflow` (src/orchestration/full_song_workflow.cpp, the
 `else` branch at about line 656). The tool loop already has the stop hook `ToolLoopOptions::stopAfterTool`
@@ -42,7 +42,7 @@ The song window tool arm runs `ai::runToolLoop` in `runFullSongWorkflow` (src/or
 **Project Type**: desktop application with an experiment harness
 **Performance Goals**: one request fewer per accepted attempt
 **Constraints**: mocks only in tests; no provider call; Qt-free core
-**Scale/Scope**: about 3 h (MG-1342); MG-1342-d (arm D) held
+**Scale/Scope**: about 3 h; arm D is MG-4212
 
 ## Constitution Check
 
@@ -69,7 +69,7 @@ tests/qt/fs/fsd_same_call.cpp + tests/qt/CMakeLists.txt   harness case backlog.c
 ## Splits
 
 - MG-1342 (about 3 h): AC-2 as above.
-- MG-1342-d (held): AC-1, the arm-D planner route (design-gap-routes.md section 3), after the ruling; it would depend on
+- MG-4212 (parked): AC-1, the arm-D planner route (design-gap-routes.md section 3); it would depend on
   MG-1109 (scoped request builder) and MG-1061 (RegionContext).
 
 ## Complexity Tracking

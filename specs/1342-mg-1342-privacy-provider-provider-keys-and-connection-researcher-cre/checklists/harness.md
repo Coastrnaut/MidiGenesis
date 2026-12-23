@@ -35,7 +35,7 @@
 ## Study integrity and dependencies
 
 - [x] CHK012 - Is it stated who decides whether a registered arm may use the setting? [Assumption, Spec §Assumptions] (met: Assumptions (research owns protocol use))
-- [x] CHK013 - Is the held arm D part recorded with its source and the ruling needed, without being specified as scope? [Dependency, Spec §Held part, §FR-009] (met: Held part section and FR-009)
+- [ ] CHK013 - Is it stated that arm D is out of scope, and which id carries it? [Dependency, Spec §Out of scope, §FR-009]
 - [x] CHK014 - Are the no-provider and mocks-never-real rules stated for the tests? [Non-functional, Spec §FR-008, §SC-004] (met: FR-008 and SC-004)
 
 ## Notes

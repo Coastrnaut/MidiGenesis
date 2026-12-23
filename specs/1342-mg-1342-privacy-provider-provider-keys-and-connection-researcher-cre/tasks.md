@@ -1,8 +1,8 @@
-# Tasks: MG-1342 Accept on check in the song window tool arm (arm D held)
+# Tasks: MG-1342 Accept on check in the song window tool arm
 
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/accept-on-check.md
 **Tests**: requested by AC-2. Scripted mock provider only (no real model, no connection, 0 USD).
-**AC-1 (arm D)**: no tasks; needs a research or owner ruling (spec "Held part").
+**AC-1 (arm D)**: out of scope, carried by MG-4212 (spec "Out of scope"); no tasks here.
 
 **Targeted CTest regex**:
 
@@ -47,7 +47,7 @@
 ## Dependencies
 
 - T002 before T003-T007. T005 needs T003; T007 needs T003, T004 and T006.
-- MG-1342-d (arm D): no tasks until the ruling.
+- AC-1 (arm D) is MG-4212 and not a dependency of this feature.
 
 ## Parallel examples
 
