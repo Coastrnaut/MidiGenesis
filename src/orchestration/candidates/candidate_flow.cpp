@@ -489,11 +489,40 @@ Result<ws::CommitResult> CandidateFlow::undo(const std::string& id, const ws::Ac
     if (c->state == CandidateState::Orphan) return refusal("candidate.orphan", "the version this candidate was made on is gone");
     auto head = service_->snapshot(branchId_);
     if (!head.ok()) return head.error();
-    edit::CandidateStore trial = store_;
-    auto base = trial.undo(id, head.value().envelope.score);
-    if (!base.ok()) return base.error();
     auto target = service_->snapshotAt(c->baseRevision);
     if (!target.ok()) return refusal("candidate.orphan", "the version this candidate was made on is gone");
+    // MG-4132: Undo writes the whole base version back, so what Apply wrote besides the score (its plan and intent
+    // constraints) must still be the head's; a later change there would be dropped as well.
+    std::vector<std::string> beyondScore;
+    if (c->record.approval.approved)
+        if (const Composition* result = store_.resultOf(id)) {
+            auto applied = ws::applyManualEdit(target.value().envelope, *result, "candidate " + id + " applied");
+            const ws::RevisionEnvelope& was = applied.ok() ? applied.value() : target.value().envelope;
+            const ws::RevisionEnvelope& now = head.value().envelope;
+            auto planHash = [](const ws::RevisionEnvelope& e) {
+                auto enc = ws::encodeEnvelope(e);
+                return enc.ok() && enc.value().plan ? enc.value().plan->hash : std::string();
+            };
+            if (was.planState != now.planState || was.detachReason != now.detachReason || planHash(was) != planHash(now))
+                beyondScore.push_back("plan");
+            if (was.constraints != now.constraints) beyondScore.push_back("intent constraints");
+        }
+    edit::CandidateStore trial = store_;
+    auto base = trial.undo(id, head.value().envelope.score);
+    if (!base.ok()) {
+        if (base.error().code == "candidate.stale" && !beyondScore.empty()) {  // name every change, score kinds first
+            if (const Composition* result = store_.resultOf(id)) {
+                auto kinds = edit::songChanges(*result, head.value().envelope.score);
+                if (!kinds.empty()) {
+                    kinds.insert(kinds.end(), beyondScore.begin(), beyondScore.end());
+                    return refusal("candidate.stale", "the song changed after Apply (" + edit::songChangeText(kinds) + ")");
+                }
+            }
+        }
+        return base.error();
+    }
+    if (!beyondScore.empty())
+        return refusal("candidate.stale", "the song changed after Apply (" + edit::songChangeText(beyondScore) + ")");
     if (edit::canonicalEventHash(target.value().envelope.score) != c->record.baseHash)
         return refusal("candidate.altered", "the saved base version no longer matches the record");
     ws::ChangeRequest req;
