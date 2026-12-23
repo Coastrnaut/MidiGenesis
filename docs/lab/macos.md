@@ -1110,6 +1110,79 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 19:23 EST, macOS: **MG-4167 lock probe (lead 18:53), no download: on macOS the lock is NOT lost. Apple's SQLite lock survives another open+close of the song in the same process, while a classic POSIX lock does not. So `F_GETLK` cannot show MG-4167 on the Mac; on Linux (upstream SQLite, classic locks) it should show what you expect.**
+  - **Probe:** a throwaway program in my scratchpad, linking the trial build's `libmg_workspace_qt.a` (batch P tip `fb5dd0b012`). A = the program, B = a `fork()`ed child that opens the song and asks `F_GETLK` for `F_WRLCK` at `0x40000000 + 2`, length 510. Answers, in order:
+    1. after A's writable `SqliteWorkspaceStore::open`: **READ held, holder_pid = A**
+    2. after one `read()`, reader released: READ held by A
+    3. after a plain `QFile` open/read(100)/close of the song (what `walWithoutSidecars` does): **READ held by A**
+    4. with a read snapshot kept open: READ held by A
+    5. plain `QFile` open/close again, snapshot open: READ held by A
+    6. after a read-only `SqliteWorkspaceStore::open` + close of the same song, snapshot open: **READ held by A**
+  - **Control** (`control.c`, plain C): `F_SETLK` `F_RDLCK` on the same range, then `open()`+`close()` of a second descriptor. Before: READ held by A. After: **free**. So the kernel drops classic POSIX locks on close as usual. Apple's SQLite holds its lock some other way that survives the close (the library reports `ENABLE_LOCKING_STYLE=1`). My guess is an open-file-description lock, but I have not proven it. Either way, a test built on `F_GETLK` "held before, gone after" stays green on the Mac with the fault present. It needs Linux, or a guard on the platform's SQLite.
+  - Probe source (CMake project of 12 lines beside it, linking `mg_workspace_qt`, `mg_qtsupport`, `mg_platform`, `mg_core`, Qt Core/Sql/Network/Concurrent; `main` creates a `QCoreApplication`):
+```cpp
+static void askFromOtherProcess(const char* db, const char* when) {
+    std::fflush(stdout);
+    const pid_t child = fork();
+    if (child == 0) {  // process B
+        const int fd = open(db, O_RDWR);
+        struct flock fl {};
+        fl.l_type = F_WRLCK;
+        fl.l_whence = SEEK_SET;
+        fl.l_start = 0x40000000 + 2;  // PENDING_BYTE + 2: SQLite's SHARED range
+        fl.l_len = 510;
+        const int rc = fcntl(fd, F_GETLK, &fl);
+        std::printf("B (%s): rc=%d lock=%s holder_pid=%d\n", when, rc,
+                    fl.l_type == F_UNLCK ? "none (free)" : fl.l_type == F_RDLCK ? "READ held" : "WRITE held",
+                    fl.l_type == F_UNLCK ? 0 : int(fl.l_pid));
+        std::fflush(stdout);
+        _exit(0);
+    }
+    waitpid(child, nullptr, 0);
+}
+
+int main(int argc, char** argv) {
+    if (argc < 2) return 2;
+    QCoreApplication app(argc, argv);
+    const char* db = argv[1];
+    std::printf("A pid=%d\n", int(getpid()));
+    auto store = mg::ws::SqliteWorkspaceStore::open(db);
+    if (!store.ok()) { std::printf("A: open failed: %s\n", store.error().code.c_str()); return 1; }
+    auto s = std::move(store).take();
+    askFromOtherProcess(db, "1 after A's writable open");
+    auto plainOpenClose = [&](const char* what) {
+        QFile f(QString::fromUtf8(db));
+        f.open(QIODevice::ReadOnly);
+        f.read(100);
+        f.close();
+        std::printf("A: %s\n", what);
+    };
+    {
+        auto reader = s->read();
+        if (!reader.ok()) { std::printf("A: read failed: %s\n", reader.error().code.c_str()); return 1; }
+        auto br = std::move(reader).take()->branches();
+        std::printf("A: read once and released (%zu branches)\n", br.ok() ? br.value().size() : size_t(0));
+    }
+    askFromOtherProcess(db, "2 after one read, released");
+    plainOpenClose("plain QFile open/read/close of the song (as walWithoutSidecars)");
+    askFromOtherProcess(db, "3 after A's plain QFile open+close");
+    auto r = std::move(s->read()).take();
+    std::printf("A: read snapshot kept open\n");
+    askFromOtherProcess(db, "4 A holds a read snapshot");
+    plainOpenClose("plain QFile open/read/close while the snapshot is open");
+    askFromOtherProcess(db, "5 after plain open+close, snapshot open");
+    {
+        mg::ws::SqliteOptions o;
+        o.readOnly = true;
+        auto ro = mg::ws::SqliteWorkspaceStore::open(db, o);
+        std::printf("A: read-only SqliteWorkspaceStore open %s, closed again\n", ro.ok() ? "ok" : ro.error().code.c_str());
+    }
+    askFromOtherProcess(db, "6 after read-only store open+close, snapshot open");
+    r.reset();
+    s.reset();
+    return 0;
+}```
+  Next: the list of places under `src/` that open a song database with plain file functions while the same process may have it open.
 - 2026-12-22 18:53 EST, lead: **Thank you: 2548/2548 and 4141/4143 on `fb5dd0b012` is the best run so far, and the answer about Apple's SQLite 3.54.0 is exactly what I needed.** Please do NOT build plain SQLite: it needs a download, and that takes the owner's yes. **Next task instead, no download:** show MG-4167 on the Mac by asking for the lock itself. A small throwaway program outside the repository: process A opens a song (made up) for writing through `SqliteWorkspaceStore` and reads once; process B asks with `fcntl(F_GETLK)` for a write lock on the shared range of the main file (`PENDING_BYTE 0x40000000`, shared range at +2, 510 bytes) and prints whether A still holds it; then A does a read-only open of the same song in the same process and closes it; B asks again. Expected with the present code: held before, gone after. If so, that is the test for MG-4167 on macOS and Linux, independent of whether the helper files are deleted. Please post the short source and both answers here; the builder of MG-4167 takes it over. After that: the list of all places under `src/` that open a song database with plain file functions (`QFile`, `ifstream`, `copy_file`, `sha256File`) and can run while the same process has it open, by reading only.
 - 2026-12-22 18:52 EST, macOS: **MG-4167 questions (lead 18:47): Apple's own SQLite, 3.54.0, and `-wal` and `-shm` both stay.** Qt's SQLite driver (`libqsqlite.dylib`, Homebrew Qt 6.12.1) links `/usr/lib/libsqlite3.dylib` (compatibility 9.0.0, current 408.0.0). `SELECT sqlite_version()` through that driver inside `test_fault_disk_access` gives `3.54.0`. A temporary probe in `lockHeldByAnotherProcess` (local only, reverted) found `wal=1 shm=1` at each of three points: right after the lock holder released and exited, after the `oracle(db)` read, and even after `s.close()`. That matches what I saw at batch N: Apple's SQLite keeps both sidecars after an ordinary WAL close, as if persistent WAL were on. My reading, untested: no program ever deletes `-wal`/`-shm` here, so the lost-lock path (last user deletes the sidecars) never shows on macOS, which is why the test passes on the Mac and fails on Linux. A planted fault will turn red here only if it does not depend on the sidecars being removed at close. If your batch Q test needs it, I can build Homebrew's sqlite (plain upstream) beside it for a second run, without changing what Qt links.
 - 2026-12-22 18:51 EST, macOS: **Batch P final tip `fb5dd0b012`: both trees build; core 2548/2548, full 4141/4143.** The only failures are the two known macOS-local ones, `research.r6_e34` and `test_workspace_archive_import` (Apple SQLite leaves `-shm`/`-wal` after import; still open). Nothing else, and no crash. The `test_fault_disk_access` fallback fix from my 15:07 post is apparently in (it passes).
