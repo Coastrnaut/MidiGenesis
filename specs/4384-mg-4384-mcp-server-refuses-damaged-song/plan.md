@@ -74,7 +74,7 @@ include/midigenesis/workspace_qt/write_check.h   new: Status ws::recheckBeforeWr
 src/workspace_qt/write_check.cpp                 new: integrity -> guard.recheck (the words of midigenesis_ws on main)
 src/workspace_qt/CMakeLists.txt                  add the file
 include/midigenesis/mcp/server.h                 ServerOptions::songWriteCheck (std::function<Status()>)
-src/mcp/protocol/server.cpp                      before a song.* tool of class candidate_write or project_mutation: run it; refuse
+src/mcp/protocol/server.cpp                      before a tool of class candidate_write or project_mutation: run it; refuse
 include/midigenesis/mcp/tool_registry.h          ToolContext::songSavingStopped (the last refusal, for song.info)
 src/mcp/tools/song_workspace_tools.cpp           song.info adds "saving_stopped" {code, message} when set
 src/cli_ws/mcp_main.cpp                          writer: HealthGuardedStore over the opened store, the service over it, check at start, start-up line

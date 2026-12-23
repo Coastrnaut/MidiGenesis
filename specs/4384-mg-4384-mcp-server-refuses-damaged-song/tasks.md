@@ -31,7 +31,7 @@ Nothing is built or run until the lead's word; boxes are ticked only from logs.
 - [ ] T009 [US2] src/mcp/tools/song_workspace_tools.cpp `info`: when ctx.songSavingStopped is set, the reply adds `"saving_stopped": {"code": ..., "message": ...}`; the output schema allows it; nothing else changes, per FR-005 and the data model.
 - [ ] T010 [US2] mcp_main.cpp read-only path (no grant): run the integrity check once at start, read-only, so song.info names the damage there too (no guard, no write), per the edge case "no grant".
 - [ ] T011 [P] [US2] tests/mcp/mcp_damaged_song_test.cpp slot `readingNamesDamage` (backlog.mg_4384.ac02_reading_names_damage): the planted song with `--grant-propose`: song.info (with saving_stopped), song.read of the newest version and song.history answer as without damage (song.export needs an approval and is not part of this check); without a grant song.info names it too; database unchanged, per US2/AC1, AC2, SC-003.
-- [ ] T012 [US2] spec-handover/planted-4384-reading-refused.patch: the server refuses every song.* tool while the check fails; ac02_reading_names_damage fails, per SC-005.
+- [ ] T012 [US2] spec-handover/planted-4384-reading-refused.patch: the server refuses every song.* tool, reading ones included, while the check fails; ac02_reading_names_damage fails, per SC-005.
 
 ## Phase 5: Recheck and control
 

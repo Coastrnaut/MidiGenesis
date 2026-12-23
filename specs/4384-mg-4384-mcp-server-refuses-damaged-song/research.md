@@ -19,10 +19,13 @@
 
 ## R3 Which tools are refused
 
-- Decision: tools named `song.*` whose side effect is `candidate_write` or `project_mutation` (song.propose,
-  song.compose_draft, song.merge, song.promote), checked in the server before the tool runs.
-- Rationale: they are the ones that reach the song's store. Other candidate tools write in-memory sessions, not the song.
-  The guarded store (R4) is the backstop for any write the list misses.
+- Decision (revised 2026-12-23 at the merge of integ/big-gate): every tool whose side effect is `candidate_write` or
+  `project_mutation`, checked in the server before the tool runs, on a host that sets the check (only
+  midigenesis_ws_mcp). That covers song.propose, song.compose_draft, song.merge, song.promote and the tools that came
+  with the merge and also store into the song (`mgl.compile_candidate` with `base_revision`, `chart.patch`).
+- Rationale: FR-002 says "any other tool of the write class"; a name list (`song.*`, the first decision) missed the two
+  new tools. The cost is one check per writing call; the in-memory session tools of this host are refused too while the
+  song is damaged, which loses nothing because the host takes no `--root`. The guarded store (R4) stays the backstop.
 
 ## R4 Recheck before each write
 
