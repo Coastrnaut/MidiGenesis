@@ -266,3 +266,10 @@ already repaired.
 - **RP-788 (done once the six rows are applied):** "All six works were read; new rows are ready."
 - **New, P2:** "Does any edit kind wrongly refuse when the lock is on another part?" 20 kinds, 28 songs, lock on another part in other bars; pass is accepted with
   the locked part unchanged; planted fault: the lock on the edited place.
+
+## Second reading by the research lead (2026-12-23, 08:27 EST)
+
+- **Repeated:** `cells.py` gave the same counts (394 cells, 0 changed, 189 that could have changed; the planted fault changed exactly those 189).
+- **Applied:** the five pairs and the six rows. RP-190 names the ten asks; the draft of the study itself is not changed, because the study is parked.
+- **Not repeated:** the 64 verdicts, the count of 26 preset rows.
+- RP-790 is new: 20 kinds of edit with a lock on another part.

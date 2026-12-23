@@ -1000,7 +1000,7 @@ What the three fault classes test is narrower than their names:
 
 So X4 shows three refusals and one acceptance. The command line refused whole-score replacements sent with a non-head
 token. It refused edits to tracks flagged locked in the submitted score. It refused schema-invalid scores. It accepted
-one kind of valid edit. All controls ran before any lock existed, so false refusals under locks are untested. Scope:
+one kind of valid edit. All controls ran before any lock existed, so X4 does not test false refusals under locks (RC1 entry E06 did later for one-note edits; Section 9.2, limitation 6). Scope:
 single process, sequential commands, one machine, command-line path only. Concurrent writers, crash recovery, and the
 studio and MCP paths were not tested.
 
@@ -1895,7 +1895,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
    false refusals: 34 of 110 live-model tasks and 3 of 20 valid controls, the latter from an export limit (both numbers are also in the published abstract).
    IteraSong reports task completion. Our lack of either is a gap, not a strength. Refused proposals leave accepted
    state unchanged; this follows from deferred-update designs (Kung and Robinson 1981; Bernstein et al. 1987). It says
-   nothing about how often valid work is refused.
+   nothing about how often valid work is refused. RC1 entry E06 later measured one narrow case: 0 of 300 allowed one-note edits beside a region lock were refused (Section 7.1). Two exploratory checks on another build (a9fe87a1e0, not gated; 28 made-up songs) add two cases. With a lock on another part, `auto revise` was wrongly refused on all 28 songs (fixed later). With the option `--merge-stale`, 53 of 53 late edits that shared no note with the first edit were accepted; without it, late edits were refused as designed (`research-review-audit/rp397-rp399-rp679-edits-and-diff.md`). Other edit kinds with a lock on another part were not tested.
 7. **Literature is mostly indirect.** The reasons for transactional edits (C07) and persistence (C09) rest on
    transaction, recovery and groupware literature by analogy. The network boundaries (C10) and the provider layer
    (C11) are design rationale. Persistence (C09) was designed, not measured, at the first revision; RC1 entry E08 later measured stopped processes only (Section 7.1). For role specialization (C04), the

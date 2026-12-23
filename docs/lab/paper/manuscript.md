@@ -131,7 +131,7 @@ from this report.
 | **Exploratory association** | A comparison, correlation or contrast in exploratory data, with an estimate and an interval | was associated with, differed by, was higher in this sample | confirms, proves, causes, improves; "significant" without "exploratory, unadjusted" or "Holm-adjusted, exploratory" | Post hoc, the offline parser produced the requested genre preset in 6 of 24 prose briefs and 24 of 24 structured briefs (Section 5.2) |
 | **Literature** | Another work's finding, with its locator and whether it bears directly or by analogy | reports, found, in [setting] | "supports MidiGenesis", "shows our design works" | Constraint solvers satisfy textbook harmony rules in every solution, yet rule compliance is only syntactic (Pachet and Roy 2001; technical report Section 1.6) |
 | **Post-hoc explanation** | A reason offered after the result was seen | may explain, is consistent with | "because" stated as fact | The parser's genre vocabulary may explain the X2 genre fallback (Section 5.2; Table 10) |
-| **Untested hypothesis** | A claim that no run has tested | we expect, is untested, would be tested by | any result verb | That edits to other track-section cells leave a cell's random stream unchanged is untested (Section 3.2) |
+| **Untested hypothesis** | A claim that no run has tested | we expect, is untested, would be tested by | any result verb | That tools help a model diagnose or repair a score is untested (Section 7.2) |
 | **Not run / not estimable** | A registered entry, arm or part did not run (reason code from the run list or result file), or ran but the data its primary needs do not exist (reason from the result file); in a Holm family it keeps p = 1 (`paper/v2/decision-rules.md` rules O-5 and O-6) | was not run (reason code), was not estimable (reason), keeps p = 1 in Holm | "null", "no effect", "not distinguished" | Eight arms of the analysis plan could not run (Section 10.1) |
 
 This report covers a system, an offline audit and the RC1 exploratory runs (offline results and paid comparisons). It describes the system at one pinned build and tests, without people
@@ -327,7 +327,7 @@ plan but change no notes (explicit theme transforms do, on engine-less theme tra
 The written grammar contract of the pinned build named 32 of the 53 lexer keywords. A validator checks syntax, name resolution and parameter ranges, not musical meaning, but parameters are reals with ranges rather than types (an integer such as PARAM density is truncated), and an
 engine precondition can still fail at compile after validation (one X8 cell, prompt P019; since 2026-12-03 later builds by default let a simple engine of the same role write such a part and give a warning, which several tools do not pass on); "validated" means this and no more. The
 compiler takes a seed; each track-section cell has its own random substream keyed by the two names, so edits to other
-cells should not change its stream (untested), while renaming a track or section changes its notes. A decompiler turns
+cells should not change its stream (not tested on this build; on a later build, a9fe87a1e0, not gated, an exploratory check changed the TENSION of one section in 23 songs, and the notes of all 189 seed-dependent cells in the other sections stayed the same; `research-review-audit/named-follow-ups.md`), while renaming a track or section changes its notes. A decompiler turns
 a project back into MGL, dropping same-pitch overlapping notes with a
 counted warning (2,521 events in X5, Section 5.5). The repository registers 78 MGL-named tests (not re-run here).
 A diagnostic census in the RC1 source (3190b5597) seeded 3,575 hand-written faults, 25 for each of 143 diagnostic codes, and 30
@@ -711,7 +711,7 @@ stale and locked edits each changed one note's velocity by a random nonzero amou
 
 The 240 faults exercise 12 fault types and four refusal paths, and each class is narrower than its name: each stale
 edit also reverts every intervening commit, so any check refuses it; the lock is a flag inside the submitted score;
-56 invalid edits are range checks; all controls ran before any lock existed, so false refusals are unmeasured; and
+56 invalid edits are range checks; all controls ran before any lock existed, so X4 does not measure false refusals under locks (RC1 entry E06 did later for one-note edits, 0 of 300; an exploratory check on another build found one command, `auto revise`, that wrongly refused all 28 songs when the lock was on another part; technical report Section 9.2, limitation 6); and
 X4's command-line principal is the person by construction, so X4 cannot show that locks hold against an agent. X4 therefore does not separate this design from a simpler whole-score check, and
 persistent locks across actors rest on repository tests only (an agent's edit and an MCP proposal are refused).
 
