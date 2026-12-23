@@ -11,6 +11,13 @@ name, which the early check by names does not see but the version check by ident
 storage; a failed new number. The empty suggestion (no change) was fixed in batch P. Predecessors MG-331 (refusals leave
 nothing behind), MG-560 (a draft left by a stopped process is reused).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What counts as "a second program" reading the song for AC-3? → A: A second, independent opening of the same project folder's song file (its own connection, as another program has), made before the save and read after it; the program's own open copy is not used for the check.
+- Q: Should a lock move between same-named tracks or sections be caught by the early check, before anything is written? → A: No new early check is needed: the version check refuses it with the same error as any other lock change by someone other than the person (`ws.service.not_permitted`), and the one-step write leaves nothing. The early checks stay as they are.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A refused suggestion leaves nothing (Priority: P1)
@@ -29,8 +36,8 @@ version second), one branch and one record more (caught).
 **Acceptance Scenarios**:
 
 1. **Given** a song with two same-named tracks, one locked, **When** a suggestion moves the lock to the other track,
-   **Then** it is refused as a lock change by someone other than the person, and the number of branches and of history
-   records is unchanged.
+   **Then** it is refused as a lock change by someone other than the person (`ws.service.not_permitted`), and the number of
+   branches and of history records is unchanged.
 2. **Given** a song with two same-named sections, one locked, **When** a suggestion moves the lock to the other section,
    **Then** the same holds.
 
@@ -56,8 +63,8 @@ and the branches and records are as before.
 Whoever looks at the song, the person's studio or a second program reading the same song at the same time, sees either no
 new draft branch or a draft branch that already holds the suggestion; never an empty one.
 
-**Independent Test**: save a suggestion into a song kept in a project folder; a second, independent reader of that folder
-sees the new branch with the suggestion as its head; after a refused suggestion it sees no new branch.
+**Independent Test**: save a suggestion into a song kept in a project folder; a second, independent opening of that song
+file (Clarifications) sees the new branch with the suggestion as its head; after a refused suggestion it sees no new branch.
 
 **Acceptance Scenarios**:
 
