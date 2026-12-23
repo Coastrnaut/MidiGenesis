@@ -261,6 +261,39 @@ bool isJsonObjectText(const std::string& text) {
     return j.ok() && j.value().isObject();
 }
 
+// MG-4205: the inner text of a reply that is exactly one code fence around a JSON object: after trimming, a first line of
+// three backticks (optionally one word of letters, digits, - or _), a last line of exactly three backticks, no other line
+// starting with three backticks, and a JSON object between. Anything else gives nothing.
+std::optional<std::string> oneFenceInner(const std::string& text) {
+    auto isSpace = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
+    std::size_t b = 0, e = text.size();
+    while (b < e && isSpace(text[b])) ++b;
+    while (e > b && isSpace(text[e - 1])) --e;
+    const std::string t = text.substr(b, e - b);
+    std::vector<std::string> lines;
+    std::size_t at = 0;
+    while (at <= t.size()) {
+        const std::size_t nl = t.find('\n', at);
+        std::string line = t.substr(at, nl == std::string::npos ? std::string::npos : nl - at);
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        lines.push_back(line);
+        if (nl == std::string::npos) break;
+        at = nl + 1;
+    }
+    if (lines.size() < 3 || lines.back() != "```" || lines.front().rfind("```", 0) != 0) return std::nullopt;
+    const std::string word = lines.front().substr(3);
+    for (char c : word)
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_')) return std::nullopt;
+    std::string inner;
+    for (std::size_t i = 1; i + 1 < lines.size(); ++i) {
+        if (lines[i].rfind("```", 0) == 0) return std::nullopt;
+        inner += lines[i];
+        inner += '\n';
+    }
+    if (!isJsonObjectText(inner)) return std::nullopt;
+    return inner;
+}
+
 Json baseManifest(const ResolvedProvider& p, const std::string& session, const std::string& requestHash) {
     Json m = Json::object();
     m["format"] = kProviderRunFormat;
@@ -371,8 +404,29 @@ void categoryReport(Json& m) {
     m["absent_categories"] = absent;
 }
 
+bool replyIsCut(const ai::StructuredResponse& r) {
+    return r.ok ? r.stopReason == ai::StopReason::MaxTokens : r.failure.code == "response.truncated";
+}
+
+Json receivedReply(const Json& manifest, const std::string& text, int turn) {
+    if (manifest["outcome"].asString() != "cut" || !manifest["received_sha256"].isString()) return Json();
+    Json r = Json::object();
+    r["text"] = text;
+    r["bytes"] = manifest["received_bytes"];
+    r["sha256"] = manifest["received_sha256"];
+    r["stop_reason"] = manifest["stop_reason"];
+    r["turn"] = turn;
+    return r;
+}
+
+std::string cutReplyNote(const Json& received) {
+    if (!received.isObject()) return ". The provider returned no text of the cut reply";
+    return ". The received text is returned once with this error (as received.text with --json, else between two marker lines) and is not kept in "
+           "the song; to keep it, save this output to a file of your choice";
+}
+
 Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, const ai::StructuredRequest& req, const std::string& session,
-                                        Json* manifestOnError, const std::vector<std::string>& declaredCategories) {
+                                        Json* manifestOnError, const std::vector<std::string>& declaredCategories, std::string* receivedOnError) {
     using RD = Result<DispatchResult>;
     DispatchResult out;
     Json& m = out.manifest;
@@ -444,6 +498,13 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     const bool uncertain = !r.ok && r.failure.code == "mock.uncertain_delivery";
     m["delivery"] = r.ok ? "delivered" : uncertain ? "uncertain" : replayRefused ? "not_sent" : "failed";
     if (r.ok) m["response_hash"] = ai::responseHash(r);
+    // MG-4205: the stop reason of a delivered reply is named; a reply stopped at the output limit is cut.
+    const bool cut = replyIsCut(r);
+    if (r.ok) {
+        m["stop_reason"] = ai::stopReasonName(r.stopReason);
+        m["stop_reason_raw"] = r.stopReasonRaw;
+    }
+    if (r.ok || cut) m["cut"] = cut;
     m["redaction_altered"] = p.redactionAltered();
     ws::Settlement s;
     if (r.ok) {
@@ -463,14 +524,36 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     if (!settled.ok()) inv.warnings.push_back("the budget attempt could not be settled (" + settled.error().code + "); it stays charged at its reservation");
     const std::string terminal = "attempt " + m["attempt"]["state"].asString() + ", delivery " + m["delivery"].asString() +
                                  ", 1 provider call; no other provider was tried and nothing was resent";
+    // MG-4205: a delivered reply that is refused keeps its size and SHA-256 in the manifest; its text goes to the caller.
+    auto keepReceived = [&]() {
+        m["received_bytes"] = static_cast<std::int64_t>(r.text.size());
+        m["received_sha256"] = sha256Hex(r.text);
+        if (receivedOnError) *receivedOnError = r.text;
+    };
+    if (cut) {  // checked before anything else about the text: a cut reply is never a finished one
+        if (r.ok) keepReceived();
+        const std::string why = r.ok ? "stop reason " + ai::stopReasonName(r.stopReason) + ", " + std::to_string(r.text.size()) + " bytes received"
+                                     : "provider failure " + ai::describeFailure(r.failure);
+        return fail("cut", "studio.provider.reply_cut", "the reply was cut at the output limit (" + why + ") and was not used; " + terminal);
+    }
     if (!r.ok) {
         const std::string code = providerErrorCode(r);
         return fail("provider_failure", code, "provider failure " + ai::describeFailure(r.failure) + "; " + terminal);
     }
-    if (!isJsonObjectText(r.text))
+    std::string text = r.text;
+    bool fenceRemoved = false;
+    if (!isJsonObjectText(text))
+        if (auto inner = oneFenceInner(text)) {
+            text = std::move(*inner);
+            fenceRemoved = true;
+        }
+    m["fence_removed"] = fenceRemoved;
+    if (!isJsonObjectText(text)) {
+        keepReceived();
         return fail("provider_failure", "studio.provider.malformed_reply", "the reply is not a JSON object and was not used; " + terminal);
+    }
     m["outcome"] = "sent";
-    out.reply = r.text;
+    out.reply = std::move(text);
     return out;
 }
 
@@ -539,7 +622,8 @@ R cmdProviderSend(Invocation& inv) {
     if (!p.ok()) return R(p.error());
     const auto req = providerRequest(inv.params["prompt"].asString(), model, maxTokens);
     Json manifestOnError;
-    auto d = dispatchProvider(inv, p.value(), req, session, &manifestOnError);
+    std::string received;
+    auto d = dispatchProvider(inv, p.value(), req, session, &manifestOnError, {"system", "user_text"}, &received);
     auto writeManifest = [&](const Json& m) -> Result<Json> {
         if (!out.isString()) return Json();
         return inv.writeOutput(out.asString(), m.dump(1) + "\n", "json");
@@ -547,6 +631,19 @@ R cmdProviderSend(Invocation& inv) {
     if (!d.ok()) {
         if (auto w = writeManifest(manifestOnError); !w.ok())
             inv.warnings.push_back("the run manifest was not written: " + w.error().code);
+        // MG-4205: a cut reply is named and its text kept in the error result (never in the run file).
+        if (manifestOnError["outcome"].asString() == "cut") {
+            Json er = Json::object();
+            er["cut"] = true;
+            er["stop_reason"] = manifestOnError["stop_reason"].isString() ? manifestOnError["stop_reason"] : Json();
+            const Json reply = receivedReply(manifestOnError, received, 0);
+            if (reply.isObject()) {
+                er["received"] = reply;
+                inv.cutReply = reply;
+            }
+            inv.errorResult = er;
+            return R(Error{d.error().code, d.error().message + cutReplyNote(reply)});
+        }
         return R(d.error());
     }
     Json j = d->manifest;
@@ -782,7 +879,13 @@ const char* kManifestProps = R"("format": {"type": "string"}, "version": {"type"
     "delivery": {"type": "string", "enum": ["delivered", "failed", "uncertain", "not_sent"]},
     "outcome": {"type": "string", "enum": ["sent", "offline", "would_send"]}, "request_hash": {"type": "string"},
     "redaction_altered": {"type": "boolean"}, "sent": {"type": "boolean"}, "reply": {"type": "string"},
-    "exit": {"type": "integer"})";
+    "exit": {"type": "integer"},
+    "stop_reason": {"type": "string", "description": "MG-4205: the stop reason of the delivered reply (end_turn, max_tokens, none, unknown, ...)"},
+    "stop_reason_raw": {"type": "string", "description": "the provider's own stop reason value"},
+    "cut": {"type": "boolean", "description": "MG-4205: the reply stopped at the output limit; a cut reply is refused (studio.provider.reply_cut)"},
+    "fence_removed": {"type": "boolean", "description": "MG-4205: one code fence around the JSON object was taken off"},
+    "received_bytes": {"type": "integer", "minimum": 0, "description": "MG-4205: size of a refused reply's text (the text itself is never in the run file)"},
+    "received_sha256": {"type": "string", "description": "MG-4205: SHA-256 of a refused reply's text"})";
 
 CatalogInfo info(const char* params, const std::string& output, const char* side, std::vector<CatalogExample> examples,
                  std::vector<std::string> outcomes = {}) {

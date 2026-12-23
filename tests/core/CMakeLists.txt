@@ -1527,6 +1527,11 @@ set_tests_properties(core.r6_studio_song_flow PROPERTIES PASS_REGULAR_EXPRESSION
 add_test(NAME core.r6_studio_song_fallback_announced COMMAND mg_core_tests r6_studio_song_flow_check fallback "${PROJECT_SOURCE_DIR}"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
 set_tests_properties(core.r6_studio_song_fallback_announced PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_flow_check: OK" TIMEOUT 600)
+# MG-4205: core.mg4205.cut_reply. A reply cut at the output limit is refused as studio.provider.reply_cut and kept, in song
+# create and provider send; every reply's stop reason is named; one code fence around a plan is taken off.
+add_test(NAME core.mg4205.cut_reply COMMAND mg_core_tests r6_studio_song_flow_check cut "${PROJECT_SOURCE_DIR}"
+         "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
+set_tests_properties(core.mg4205.cut_reply PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_flow_check: OK" TIMEOUT 600)
 # MG-1279: core.studio_song_accept_plan_value. `studio song create --accept-plan-value FIELD` takes the plan value for the
 # named conflict field only, records the decisions (adoption record, flow record, song status) and refuses an unknown
 # field (exit 2) before anything is saved or sent. Scripted mock provider; Qt-free, every preset.

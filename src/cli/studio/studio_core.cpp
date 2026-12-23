@@ -557,7 +557,24 @@ struct Outcome {
     std::vector<std::string> warnings;
     bool dryRun = false;
     std::optional<std::string> text;  // MG-1196: CommandRow::printsText
+    std::optional<Json> cutReply;     // MG-4205: Invocation::cutReply of a command that failed
 };
+
+// MG-4205: a cut-off reply for a person who did not ask for --json: the text as received between two lines that say what it is.
+std::string cutReplyBlock(const Json& r) {
+    const std::string facts = "stop reason " + r["stop_reason"].asString() + ", " + std::to_string(r["bytes"].asInt()) + " bytes, SHA-256 " + r["sha256"].asString();
+    if (r["bytes"].asInt() == 0) return "----- cut-off reply without any text (" + facts + ") -----\n";
+    return "----- start of the cut-off reply: not complete, not used (" + facts + ") -----\n" + r["text"].asString() +
+           "\n----- end of the cut-off reply: it is not stored in the song -----\n";
+}
+
+// MG-4205: the error result of a command that failed after it received a cut-off reply names that reply, whatever failed.
+std::optional<Json> withCutReply(std::optional<Json> result, const std::optional<Json>& cutReply) {
+    if (!cutReply) return result;
+    if (!result) result = Json::object();
+    if (result->isObject() && !result->contains("received")) (*result)["received"] = *cutReply;
+    return result;
+}
 
 int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
     for (const auto& w : o.warnings) err << "warning: " << w << "\n";
@@ -589,6 +606,8 @@ int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
         out << "ok " << o.command.value_or("") << (o.dryRun ? " (dry run: nothing was written)" : "") << " revision "
             << o.revision.value_or("-") << " content_hash " << o.contentHash.value_or("-") << "\n"
             << (o.result ? o.result->dump(1) : std::string("{}")) << "\n";
+    } else if (o.cutReply) {
+        out << cutReplyBlock(*o.cutReply);  // MG-4205: the person may have paid for it, and nothing else shows it
     }
     return o.error ? exitCodeFor(o.error->code) : kExitOk;
 }
@@ -1176,7 +1195,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         if (!songless) fillHead(*svc, inv.branch(), o);
         if (!result.ok()) {
             o.error = result.error();
-            if (inv.errorResult) o.result = std::move(*inv.errorResult);  // MG-690
+            o.result = withCutReply(std::move(inv.errorResult), inv.cutReply);  // MG-690, MG-4205
+            o.cutReply = std::move(inv.cutReply);
             return emit(o, json, out, err);
         }
         o.result = std::move(result).take();
@@ -1263,7 +1283,7 @@ Executed executeRequest(const Registry& registry, WorkspaceService& service, con
         }
         auto result = row->handler(inv);
         for (auto& w : inv.warnings) warnings.push_back(std::move(w));
-        if (!result.ok()) return finish(result.error(), inv.errorResult, branch);
+        if (!result.ok()) return finish(result.error(), withCutReply(std::move(inv.errorResult), inv.cutReply), branch);
         return finish(std::nullopt, std::move(result).take(), branch);
     } catch (const std::exception& e) {
         return finish(Error{"studio.internal", std::string("unexpected failure: ") + e.what()}, std::nullopt, {});

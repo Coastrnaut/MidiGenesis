@@ -3325,7 +3325,16 @@ the kit rules with every role's range, the engines' minimum lengths and register
 (`studio.usage.plan_prompt`). With `--provider` the plan request goes
 through consent (8) and budget (9) and is sent once; a mock or replay reply is the JSON object `{"mgl": "<MGL plan>"}`.
 A provider failure exits 10 with `result.fallback {used: false, reason}`; only `--fallback offline` continues with the
-built-in planner, and the result, a warning and the plan's provenance say so. A second `song create` of the same brief
+built-in planner, and the result, a warning and the plan's provenance say so. `plan.replies` names each reply of the
+plan request: `turn` (0 the first reply, 1 the repair reply), `stop_reason` and `fence_removed` (one code fence was
+taken off). A plan reply cut at the output limit (stop reason `max_tokens`) is never taken as a finished plan: the
+command exits 10 with `studio.provider.reply_cut`. The result returns the received text once as `received` (`text`,
+`bytes`, `sha256`, `stop_reason`, `turn`); without `--json` the text is printed on standard output between two lines
+that say it is cut off and not used, also when a later step of the command fails. Save that output to keep it. The song keeps only the facts as `cut_reply`
+(`cut`, `stop_reason`, `bytes`, `sha256`, `turn`), which `song status` shows; the raw reply is never stored in the song
+(MG-4131 FR-014; the studio command line has no transcript store). With
+`--fallback offline` the built-in plan follows, announced with the reason `the plan request failed
+(studio.provider.reply_cut)` (MG-4205). A second `song create` of the same brief
 needs `--resume` (`studio.song.exists`, 7); a plan request whose delivery is uncertain is never resent: `--resume`
 refuses it (`studio.song.uncertain`, 7) until `--abandon-uncertain` records it as abandoned and asks again.
 `result.genre {requested, used, fallback_announced, default, available}` names the genre profile the plan used.
@@ -4684,16 +4693,30 @@ studio provider send --project DIR --provider mock:ok.mock.json --prompt "..." [
 3. It reserves the budget (exit 9).
 4. It calls the provider exactly once and settles the attempt.
 
+The reply's stop reason is named in the result and the run file (`stop_reason`, for example `end_turn`, `max_tokens`,
+`none` or `unknown`). A reply that stopped at the output limit (stop reason `max_tokens`, or the provider failure
+`response.truncated`) is cut: the command exits 10 with `studio.provider.reply_cut` before anything else about the text
+is checked, the reply is not used, and nothing is resent or continued (MG-4205). The error result keeps the text as
+`received` (`text`, `bytes`, `sha256`, `stop_reason`, `turn`), and without `--json` the command prints it between two
+marker lines on standard output; the run file says outcome `cut`, `cut` true,
+`received_bytes` and `received_sha256`, never the text. The cut reply was delivered, so the attempt is settled and
+charged as usual. A reply that is exactly one code fence around a JSON object (a line of three backticks, optionally
+with one word such as `json`, the object, and a closing line of three backticks) is read as that object, and the run
+file says `fence_removed` true.
+
 The reply must be a JSON object, otherwise the command exits 10 with `studio.provider.malformed_reply`. Each failure
 exits 10 with `studio.provider.<failure>`, for example `timeout`, `refusal`, `uncertain_delivery`, `rate_limited` or
 `replay_diverged`. The message gives the end state: the attempt state, the delivery (`delivered`, `failed`,
 `uncertain` or `not_sent`) and one provider call, with no other provider tried and nothing resent.
 
 `--out FILE` writes a run manifest (`mg.studio.provider_run` version 1), on success and on failure. It holds labels,
-hashes, codes and counts, and never the prompt or the reply. Its fields are `provider_class`, `provider`, `is_mock`,
+hashes, codes and counts, and never the reply. It holds the prompt only in one case: for the mock and replay providers,
+`payload_categories` records the text that was handed to the provider, on purpose (MG-1281), and that text never left
+the computer. Its fields are `provider_class`, `provider`, `is_mock`,
 `live`, `cost_usd`, `file_sha256`, `consent_scope`, `budget_session`, `attempt`, `delivery`, `provider_calls`,
-`resent`, `switched`, `fallback`, `request_hash`, `response_hash`, `redaction_altered`, `outcome`, `error_code` and
-`exit`. `--dry-run` runs every check and then sends, reserves and writes nothing (outcome `would_send`).
+`resent`, `switched`, `fallback`, `request_hash`, `response_hash`, `redaction_altered`, `outcome`, `error_code`,
+`exit` and, for a delivered reply, `stop_reason`, `stop_reason_raw`, `cut`, `fence_removed`, `received_bytes` and
+`received_sha256` (the last two only when the reply was refused). `--dry-run` runs every check and then sends, reserves and writes nothing (outcome `would_send`).
 
 Later commands that call a provider use the same steps and declare the side effect `provider` in the command catalog.
 The census test `cli.r6_studio_provider_state_census` runs every such command, starting from its first catalog
