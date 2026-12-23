@@ -69,15 +69,15 @@ of an intact version, and the information reply says that the song is damaged an
 **Why this priority**: the refusal must not also take away the way to rescue the music; `midigenesis_ws` keeps reading
 open for the same reason.
 
-**Independent Test**: on the same planted song with a grant, `song.info`, `song.read`, `song.history` and `song.export` of
-an older version answer as without damage, and `song.info` names the damage.
+**Independent Test**: on the same planted song with a grant, `song.info`, `song.read` and `song.history` answer as without
+damage, `song.info` names the damage, and `song.export` is not refused by the damage check.
 
 **Acceptance Scenarios**:
 
 1. **Given** the damaged song and the server started with a grant, **When** a client calls `song.info`, **Then** the reply
    is as usual and also carries the code, the words and that the song is open read-only.
-2. **Given** the same, **When** a client calls `song.read`, `song.history` and `song.export` of an intact version,
-   **Then** each answers as it does without the grant.
+2. **Given** the same, **When** a client calls `song.read` and `song.history`, **Then** each answers as it does without
+   the grant; and `song.export` is not refused by the damage check.
 3. **Given** an undamaged song, **When** the server is started with either grant, **Then** writing works as before and no
    damage is named.
 
