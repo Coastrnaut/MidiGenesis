@@ -86,7 +86,8 @@ const Chord kC{0, {0, 4, 7}, {72, 67, 64, 48}, "C"};
 
 // The chord-map reading's not-applicable entry at the phrase end (tick 1920), or null.
 Json entryAt1920(const Out& o) {
-    const Json& na = o.json()["result"]["families"]["cadence"]["chord_map"]["not_applicable"];
+    const Json all = o.json();  // named: a part of an unnamed value would not outlive this line
+    const Json& na = all["result"]["families"]["cadence"]["chord_map"]["not_applicable"];
     if (na.isArray())
         for (const auto& e : na.asArray())
             if (e["tick"].isInt() && e["tick"].asInt() == 1920) return e;

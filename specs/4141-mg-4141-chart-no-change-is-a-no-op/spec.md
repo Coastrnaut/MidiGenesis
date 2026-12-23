@@ -46,9 +46,9 @@ Read on fb5dd0b012 (merged into the branch at ef8d378849):
   note (as in MG-3752).
 - Q: Is `register_overlaps` present when the edit makes no new overlap? → A: No (recommended: as the command line
   today); the field is present only with at least one entry, and never on a no-op.
-- Q: Does a real edit of a section whose parent already has overlapping same-pitch notes stay refused? → A: Yes
-  (recommended: today's `chart.write.overlap` refusal is unchanged for every edit that changes notes; only a no-op is
-  exempt, because nothing is written).
+- Q: Does an edit that makes two notes of one pitch overlap stay refused? → A: Yes (recommended: today's
+  `chart.write.overlap` refusal is unchanged for every edit that changes notes; only a no-op is exempt, because nothing
+  is written).
 - Q: What does the edit trace of a no-op say? → A: (recommended) it is the trace of the parent against itself:
   `after_sha256` is the parent's hash, with no added or removed occurrences, as the command line reports today.
 
@@ -89,9 +89,11 @@ file; compare the receipt with both files.
 1. **Given** a chart of 262000 to 262144 bytes whose rewritten TAKE line would pass 262144 bytes, **When**
    `chart-write --transpose 0` runs on one of its sections, **Then** it exits 0 and writes the parent's bytes. Planted:
    today's code refuses with `chart.write.size`.
-2. **Given** a parent lane whose section already holds two overlapping same-pitch notes, **When** the unchanged
-   extraction is written, **Then** it exits 0 with the parent's bytes; a real edit of that section is still refused
-   with `chart.write.overlap`. Planted: today's code refuses the no-op with `chart.write.overlap`.
+2. **Given** a chart whose two patterns of one lane overlap on the same pitch (the reader ends the first note before the
+   second starts, so the read notes don't overlap), **When** the unchanged extraction is written, **Then** it exits 0
+   with the parent's bytes; an edit that makes the first note reach into the second is refused with
+   `chart.write.overlap`. (Corrected 2026-12-23: the first text said that such a lane holds overlapping notes and that
+   every edit of it is refused; the test showed that neither is so.)
 
 ---
 

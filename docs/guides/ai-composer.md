@@ -13,9 +13,9 @@ offline right next to it. Nothing is contacted until you accept, consent for a c
 the offline fallback is always announced with its reason. There is no automatic switch from one provider to another,
 and a request whose outcome is uncertain is never resent by itself.
 
-**Offline.** When you choose Offline in the Models panel, the studio sends nothing from this computer (a song batch that you
-start in a command line goes on), and work that is already running is stopped (a request that had already been sent is
-shown as possibly charged and is never resent). A model on this computer can still be found when you look for it.
+**Offline.** When you choose Offline in the Models panel, the studio sends nothing, and work that is already running in it is
+stopped (a request that had already been sent is shown as possibly charged and is never resent). A model on this computer can
+still be found when you look for it.
 
 **Local only.** When you choose Local only in the Models panel, only a model on this computer, or on a local server you approved,
 is used. Claude Code runs on this computer but sends your request to Anthropic, so Local only refuses it like every other

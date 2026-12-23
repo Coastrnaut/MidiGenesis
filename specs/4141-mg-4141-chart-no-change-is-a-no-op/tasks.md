@@ -26,7 +26,7 @@ combined build of written branches.
 ## Phase 4: User Story 2 - no false refusals (P1)
 
 - [X] T009 [US2] tests/cli/chart_noop_receipt.cmake part 2: funk-002 padded with comment lines to exactly 262144 - 64 bytes (the rewritten TAKE line of BASS section 3 adds about 1 kB, so the candidate passes the limit), chart-extract BASS 3 and chart-write --transpose 0 exits 0 with the padded parent's bytes (planted: chart.write.size)
-- [X] T010 [US2] tests/cli/chart_noop_receipt.cmake part 3: a small chart whose lane holds two overlapping same-pitch notes; its unchanged extraction writes with exit 0 and the parent's bytes (planted: chart.write.overlap); --transpose 1 of it is still refused with chart.write.overlap
+- [X] T010 [US2] tests/cli/chart_noop_receipt.cmake part 3: a small chart whose two BASS patterns overlap on one pitch; its unchanged extraction writes with exit 0 and the parent's bytes; an edit that makes the first note reach into the second is refused with chart.write.overlap
 
 ## Phase 5: User Story 3 - MCP parity (P1)
 

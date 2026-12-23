@@ -336,7 +336,7 @@ void switchTranscripts(TranscriptControlsDialog& d, bool on, int days) {
     d.applySettings();
 }
 
-bool holdsPlanted(const QString& s, const QString& account) {
+[[maybe_unused]] bool holdsPlanted(const QString& s, const QString& account) {
     return s.contains(kPlantedMail) || s.contains(kPlantedPath) || (!account.isEmpty() && s.contains(account, Qt::CaseInsensitive));
 }
 

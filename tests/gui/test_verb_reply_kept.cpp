@@ -997,7 +997,7 @@ void TestVerbReplyKept::appliedSongHoldsTheChartText() {
 // MG-4398: Write in the brief part stores the chart in the song's draft at once, without Apply; the main version is unchanged.
 void TestVerbReplyKept::draftOfWriteHoldsTheChartText() {
     QTemporaryDir tmp;
-    Song s;
+    Song s(false);  // the brief part writes a new song
     std::ifstream f(std::string(MG_FIXTURE_DIR) + "/proof_e/write_funk_clean.txt", std::ios::binary);
     std::ostringstream text;
     text << f.rdbuf();
@@ -1012,7 +1012,7 @@ void TestVerbReplyKept::draftOfWriteHoldsTheChartText() {
     QVERIFY2(panel.localBrief(), qPrintable(panel.statusText()));
     QVERIFY2(panel.write(), qPrintable(panel.statusText()));
     panel.setRepairConfirm([](const QString&) { return false; });
-    (void)panel.confirmSend();
+    QVERIFY2(panel.confirmSend(), qPrintable(panel.statusText()));
     QVERIFY(panel.run());
     QCOMPARE(code.route->programStarts(), 1);
     auto draft = s.svc->snapshot(panel.run()->branch);
@@ -1058,7 +1058,7 @@ void TestVerbReplyKept::draftOfWriteHoldsTheBrief() {
     }
 
     QTemporaryDir tmp;
-    Song s;
+    Song s(false);  // the brief part writes a new song
     Cli code(tmp, *s.svc, br::briefJson(brief));
     QVERIFY(code.ok);
     const std::string before = dumpOf(*s.svc);
@@ -1069,9 +1069,10 @@ void TestVerbReplyKept::draftOfWriteHoldsTheBrief() {
     QVERIFY2(panel.confirmSend(), qPrintable(panel.statusText()));
     QCOMPARE(br::briefJson(panel.editor()->brief()), br::briefJson(brief));
     QVERIFY(Cli::answers(tmp, file("write_funk_clean.txt")));
+    QTest::qWait(1100);  // the send guard takes only a usage reading from a later second than the last send
     QVERIFY2(panel.write(), qPrintable(panel.statusText()));
     panel.setRepairConfirm([](const QString&) { return false; });
-    (void)panel.confirmSend();
+    QVERIFY2(panel.confirmSend(), qPrintable(panel.statusText()));
     QVERIFY(panel.run());
     QCOMPARE(code.route->programStarts(), 2);
 
