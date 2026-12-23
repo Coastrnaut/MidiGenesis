@@ -39,8 +39,8 @@ struct Confirmation {
     std::int64_t at = 0;  // Unix seconds
 };
 
-// null song: own material (Create sends no notes). MG-4036: any non-empty `source` is imported material (an unknown
-// origin never counts as the person's own); songId "" names the song by its score hash.
+// null song: own material (Create sends no notes). MG-4036: any `source` is imported material (an unknown origin, or one
+// that cannot be read, never counts as the person's own); songId "" names the song by its score hash.
 Material materialOf(const Composition* song, const std::string& scoreHash = {}, const std::string& songId = {});
 // MG-4036: a fresh import mark (32 hex characters, random).
 std::string newImportMark();
@@ -70,8 +70,12 @@ Json recordLine(const Material& material, const Confirmation& confirmation, cons
 Status appendRecord(const std::filesystem::path& dir, const Material& material, const Confirmation& confirmation,
                     const std::string& routeLabel);
 
-// The question shown to the person (plain text, statement send-rights-v1).
-std::string questionText(const Material& material, const std::string& routeLabel, const std::string& songName);
+// What a Yes covers, as the last sentences of the question say it. ThisSend: the verb panel, which asks before every send.
+// ThisRun: the AI action dialog and the composer session, which share the run's rights book (one Yes for one import).
+enum class YesCovers { ThisSend, ThisRun };
+// The question shown to the person (plain text, statement send-rights-v1; the statement is the same for both endings).
+std::string questionText(const Material& material, const std::string& routeLabel, const std::string& songName,
+                         YesCovers covers = YesCovers::ThisSend);
 
 // ---- MG-4036: one confirmation per song, on every way ----
 

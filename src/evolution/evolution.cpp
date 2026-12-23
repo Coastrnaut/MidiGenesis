@@ -1,6 +1,7 @@
 // MG-087..MG-091 batch candidates, selection, mutation, crossover and refinement.
 #include "midigenesis/evolution/evolution.h"
 #include "midigenesis/core/preview_sound.h"
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/theory/low_tuning.h"
 
@@ -217,6 +218,7 @@ Result<CrossoverResult> crossover(const Composition& a, const Composition& b, Ra
     for (std::size_t s = 0; s < a.sections.size(); ++s) {
         bool fromB = rng.chance(0.5);
         const Composition& p = fromB ? b : a;
+        keepImportOrigin(out.child, p);  // MG-4036
         Tick s0 = a.timeMap.barToTick(a.sections[s].startBar), s1 = a.timeMap.barToTick(a.sections[s].startBar + a.sections[s].bars);
         out.log.push_back("section " + a.sections[s].label + " from parent " + (fromB ? "B" : "A"));
         for (std::size_t ti = 0; ti < p.tracks.size(); ++ti)

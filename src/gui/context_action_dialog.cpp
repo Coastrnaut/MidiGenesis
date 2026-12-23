@@ -246,7 +246,7 @@ bool ContextActionDialog::confirmRights(QString* why) {
     if (!material.imported() || ai::sendrights::rightsBook().covers(material)) return true;
     const std::string route = provider_.model.isEmpty() ? std::string("the AI") : provider_.model.toStdString();
     const std::string name = song_->info().title.empty() ? song_->info().id.str() : song_->info().title;
-    const QString question = QString::fromStdString(ai::sendrights::questionText(material, route, name));
+    const QString question = QString::fromStdString(ai::sendrights::questionText(material, route, name, ai::sendrights::YesCovers::ThisRun));
     bool yes = false;
     if (rightsRunner_) {
         yes = rightsRunner_(question);

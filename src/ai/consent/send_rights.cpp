@@ -13,10 +13,10 @@ namespace mg::ai::sendrights {
 Material materialOf(const Composition* song, const std::string& scoreHash, const std::string& songId) {
     Material m;
     if (!song) return m;
-    // MG-4036: any non-empty source is imported material; an unknown origin never counts as the person's own.
-    const auto source = song->metadata.find(kSourceKey);
-    if (source == song->metadata.end() || source->second.empty()) return m;
-    m.origin = source->second;
+    // MG-4036: any source is imported material; an unknown origin, or one that cannot be read, never counts as the person's own.
+    const auto origin = importOrigin(*song);
+    if (!origin) return m;
+    m.origin = *origin;
     m.scoreHash = scoreHash;
     if (!scoreHash.empty()) m.importMark = importMarks().markOf(scoreHash);
     m.songKey = !songId.empty() ? "song:" + songId : scoreHash.empty() ? std::string() : "score:" + scoreHash;
@@ -159,11 +159,15 @@ StructuredResponse MaterialTaggingProvider::send(const StructuredRequest& req) {
     return inner_->send(tagged);
 }
 
-std::string questionText(const Material& material, const std::string& routeLabel, const std::string& songName) {
+std::string questionText(const Material& material, const std::string& routeLabel, const std::string& songName, YesCovers covers) {
     const std::string from = material.origin == "song-text-import" ? "a song text" : material.origin == "smf-import" ? "a MIDI file" : "a file";
     return "The song \"" + songName + "\" was imported from " + from +
            ". It may hold material that someone else made.\n\nDo you have the right to send this imported material to " + routeLabel +
-           "?\n\nNothing is sent unless you choose Yes. You are asked again for each send.";
+           "?\n\nNothing is sent unless you choose Yes. " +
+           (covers == YesCovers::ThisSend
+                ? "You are asked again for each send."
+                : "Your Yes covers the AI actions and composer sessions on this song until you close MidiGenesis. You are asked again after "
+                  "another import, and in a version that MidiGenesis cannot match to this import.");
 }
 
 }  // namespace mg::ai::sendrights

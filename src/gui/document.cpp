@@ -427,17 +427,10 @@ void StudioDocument::setComposition(const Composition& c, const QString& label) 
     emit changed();
 }
 
-namespace {
-bool importedMaterial(const Composition& c) {
-    const auto source = c.metadata.find(kSourceKey);
-    return source != c.metadata.end() && !source->second.empty();
-}
-}  // namespace
-
 // MG-4036 send-rights: an import gets a fresh mark before it is shown, so a Yes given for an earlier import never covers
 // it; the mark lives in this process only (ai::sendrights::importMarks), never in the song.
 void StudioDocument::markImport(const Composition& imported) {
-    if (!importedMaterial(imported)) {
+    if (!importOrigin(imported)) {
         importMark_.clear();
         return;
     }
@@ -451,7 +444,7 @@ void StudioDocument::markImport(const Composition& imported) {
 // another import's Yes never covers it.
 void StudioDocument::followImportMark() {
     const Composition& c = comp();
-    if (!importedMaterial(c)) return;
+    if (!importOrigin(c)) return;
     const std::string h = edit::canonicalEventHash(c);
     if (const std::string known = ai::sendrights::importMarks().markOf(h); !known.empty()) {
         importMark_ = known;

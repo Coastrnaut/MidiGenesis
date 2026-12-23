@@ -10,6 +10,7 @@
 
 #include "midigenesis/ai/sent_names.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/mcp/music_tools.h"
@@ -131,6 +132,7 @@ ToolOutcome propose(const Json& a, ToolContext& ctx) {
     if (!parsed.ok()) return errorOutcome("mcp.song.score: the score is not JSON");
     auto score = compositionFromJson(parsed.value());  // validated again by the envelope
     if (!score.ok()) return fail(score.error());
+    keepImportOrigin(score.value(), head->envelope.score);  // MG-4036: a proposal cannot make an imported song own
     const std::string reason = clip("assistant candidate: " + a["reason"].asString("change"), ws::kMaxReasonBytes);
     auto env = ws::envelopeWithScore(head->envelope, std::move(score).take(), reason);
     if (!env.ok()) return fail(env.error());

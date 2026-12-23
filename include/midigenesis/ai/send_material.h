@@ -5,8 +5,8 @@
 
 namespace mg::ai::sendrights {
 
-// origin "" = the person's own (or no song); else the song's import source (smf-import, song-text-import, or any other
-// non-empty `source` value: an unknown origin is imported material too). songKey names the song: "song:<workspace id>"
+// origin "" = the person's own (or no song); else the song's import source (smf-import, song-text-import, any other `source`
+// value, or "unknown" when it cannot be read: an unknown origin is imported material too). songKey names the song: "song:<workspace id>"
 // when the way holds the song workspace, else "score:<scoreHash>" (MG-4036).
 // importMark names the import itself: made fresh by every import in the studio window and kept in that process's
 // memory only (ImportMarks, send_rights.h), never in the song, a request, an export or a file. A confirmation covers

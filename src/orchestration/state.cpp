@@ -9,6 +9,7 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/section_place.h"
 #include "midigenesis/mgl/compiler.h"
@@ -598,6 +599,7 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
             if (!c.ok()) return refuse(fail("orch.state.mgl", "the revised plan does not compile over the current score", c.diagnostics));
             next.plan = *request.plan;
             next.score = std::move(*c.composition);
+            keepImportOrigin(next.score, cur->project.score);  // MG-4036: also when compiled fresh
             break;
         }
         case ChangeKind::ConstraintUpdate:

@@ -7,6 +7,7 @@
 #include <functional>
 #include <map>
 
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/revision_provenance.h"
 
@@ -86,6 +87,7 @@ ChangeRequest changeFrom(WorkspaceService& svc, const Json& p) {
         auto score = compositionFromJson(p["score"]);
         if (!score.ok()) bad("parameter 'score' is not a valid composition: " + score.error().message);
         proposed.score = std::move(score).take();
+        keepImportOrigin(proposed.score, s.envelope.score);  // MG-4036: a sent score cannot make an imported song own
         proposed.locks = orch::lockSummaryOf(proposed.score);
         if (proposed.planState == PlanState::Attached) {
             proposed.planState = PlanState::Detached;

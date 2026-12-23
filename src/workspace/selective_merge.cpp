@@ -8,6 +8,7 @@
 
 #include "midigenesis/core/engine_record.h"
 #include "midigenesis/core/preview_sound.h"
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/engine_coverage.h"
 #include "midigenesis/workspace/scope_check.h"
@@ -831,6 +832,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
     out.renumbered = newNumbersIn(R.score, out);
     // 5. Envelope: the merged music on top of the current version (an attached plan is detached when the music changed;
     // MG-328 rules); constraints as merged. Region-lock violations that remain are reported as lock conflicts.
+    if (!out.applied.empty()) keepImportOrigin(R.score, incoming.score);  // MG-4036
     auto env = envelopeWithScore(current, R.score, "merge of " + std::to_string(out.applied.size()) + " change(s)");
     if (!env.ok()) return env.error();
     if (scope.constraints) {

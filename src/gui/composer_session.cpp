@@ -347,7 +347,7 @@ bool ComposerSessionService::confirmSendRights(const ai::sendrights::Material& m
     const std::string route = providerModel_.isEmpty() ? std::string("the AI") : providerModel_.toStdString();
     ws::WorkspaceService* svc = doc_ ? doc_->workspaceService() : nullptr;
     const std::string name = svc ? (svc->info().title.empty() ? svc->info().id.str() : svc->info().title) : std::string("the open song");
-    const QString question = q(ai::sendrights::questionText(material, route, name));
+    const QString question = q(ai::sendrights::questionText(material, route, name, ai::sendrights::YesCovers::ThisRun));
     bool yes = false;
     if (rightsPrompter_) {
         yes = rightsPrompter_(question);
