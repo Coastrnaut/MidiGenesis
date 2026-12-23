@@ -84,3 +84,41 @@ T020 touches another file than all others.
 ## Implementation Strategy
 
 Stories 1, 2 and 4 are one rule in one function and come together. Story 3 needs no code of its own; its tests show that the callers use the rule.
+
+## Phase 8: Convergence
+
+Read against the code on 2026-12-23. "Written" means that code and test are there; **nothing was compiled and no test was run**. RF = tests/r6/critique/check/right_finding_check.cpp,
+LQ = tests/cli/studio/critique/critique_check.cpp (mode local), CS = tests/r6/critique/check/critique_sources.cmake.
+
+| Item | Code | Test | State |
+|---|---|---|---|
+| FR-001 bars and track kept | critique_check_guard.cpp:106-108 | RF songCases, studioCases | written |
+| FR-002 place first | critique_check_match.cpp:52-76, 123 | RF plantedCases | written |
+| FR-003 then the value, any that fits | critique_check_match.cpp:72 | RF songCases (two tracks), plantedCases (VERSE) | written |
+| FR-004 `locator` and `number` | critique_check_match.cpp:123-134 | RF songCases, plantedCases | written |
+| FR-005 section only; section and bars | critique_check_match.cpp:38-42, 57 | RF plantedCases | written |
+| FR-006 track | critique_check_match.cpp:45-49, 67, 71 | RF songCases | written |
+| FR-007 fact without bars | critique_check_match.cpp:55 | RF plantedCases (F5); core.r6_critique_match | written |
+| FR-008 printed and given facts | critique_check_guard.cpp:128-132; critique_check_match.cpp:173-175; critique_check_tools.cpp:91 | RF toolCases, studioCases; CS | written |
+| FR-009 source names the finding's bars | critique_evidence.cpp:77-90, 148-164 | RF sourceCases; CS | written |
+| FR-010 command | studio_critique_check.cpp:120 | RF studioCases; CS | written |
+| FR-010 MCP tool | critique_check_tools.cpp:58 | RF toolCases | written |
+| FR-010 marks on a comment | independent_critic.cpp:245-246 | RF commentCases; LQ | written |
+| FR-010 claims of a change | independent_critic.cpp:204; critique_check_guard.cpp:156 | RF commentCases | written |
+| FR-010 error rates | critique_evidence.cpp:306 | RF plantedCases; core.critique_rates | written |
+| FR-010 consistency check | critique_check_consistency.cpp:66 | RF songCases | written |
+| FR-011 stored critiques | no code changes them | RF studioCases (stored report without a version) | written |
+| FR-012 frozen 600 | critique_check_match.cpp:55 | core.r6_critique_match, core.critique_rates, cli.studio_critique_sources | not run |
+| FR-013 public page | docs/cli/README.md:3412-3416 | read by a person | written |
+| FR-014 version | critique_check_guard.h:26; independent_critic.cpp:308; docs/cli/README.md:3418 | RF commentCases, studioCases; LQ | written |
+| SC-001 0 true sentences rejected | | RF songCases, studioCases | not run; the count on 24 songs is research's |
+| SC-002 0 moved sentences supported | | RF songCases, studioCases | not run |
+| SC-003 600 statements unchanged | | core.critique_rates | not run |
+| SC-004 0 marks on a true comment | | RF commentCases; LQ | not run |
+| US1 AC1, AC4 / AC2, AC3 | | RF songCases / plantedCases, sourceCases | written |
+| US2 AC1 / AC2, AC3, AC4 | | RF plantedCases, songCases / songCases | written |
+| US3 AC1, AC2 / AC3, AC4 | | RF commentCases, LQ / LQ, RF studioCases | written |
+| US4 AC1, AC2 | | RF plantedCases | written |
+
+- [ ] T026 Build with a new configure and run the tests; tick T001 to T025 from that log only, per SC-001..SC-004 (partial), tests/cli/studio/critique/critique.cmake
+- [ ] T027 Confirm the two computed hashes and the new field row with the tests that write these lists, per FR-008 (partial), tests/fixtures/mcp/interop/tools.catalog.txt, tests/cli/studio/toolsafety/census.golden.json and tests/ai/boundary/free-text-fields.tsv

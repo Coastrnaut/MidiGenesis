@@ -36,7 +36,11 @@
 
 ## R6: Version and stored results
 
-- Decision: no version is raised. The check has no version of its rules; `mg.critique.check/1` and `mg.critique.match/1` name the form of the output, which stays.
+- Decision (changed on the same day, asked by the lead): the rules get a version, 2, and a new critic report with marks or checked claims names it as `checker_version`. The rules
+  before this change count as 1; a report without the member was made by them. `mg.critique.check/1` and `mg.critique.match/1` name the form of the output, which stays.
+- The member is left out of a report without marks, so those reports keep their bytes.
+- Where a person sees the marked copy: only in the answers of `studio critique run` and `studio critique show`. The studio window runs the critic but uses only its findings;
+  no file under `src/gui` reads the comment or its marks.
 - Stored critiques hold their labels as text and are shown as stored. The recorded E48 calls are files that nothing writes again.
 - The frozen set holds at most one located fact for each song and measure (96 counted) and no bars, so its labels cannot change.
 

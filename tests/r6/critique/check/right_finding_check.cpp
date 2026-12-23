@@ -246,6 +246,14 @@ void plantedCases() {
     // A fact without bars is judged by its section, as before.
     expect("rhythm.syncopation is 0.20 in bar 6.", facts, "supported", "F5");
     expect("rhythm.syncopation is 0.20 in bar 9.", facts, "contradicted:locator");
+
+    // The error rates use the same check.
+    const auto rates = orch::critiqueErrorRates({{"true", "s", "song.hook_recurrence is 0.50 in bars 3-4.", "supported"},
+                                                 {"moved", "s", "song.hook_recurrence is 0.50 in bar 5.", "contradicted"}},
+                                                {{"s", facts}});
+    check(rates.ok() && rates.value().falseReject.count == 0 && rates.value().falseReject.total == 1 && rates.value().falseAccept.count == 0 &&
+              rates.value().falseAccept.total == 1,
+          "error rates: no true sentence rejected, no moved one accepted");
 }
 
 void sourceCases() {
@@ -324,6 +332,9 @@ void commentCases() {
     const auto claims = orch::checkCriticDiffClaims(changes, orch::critiqueFactsFromScore(score, critiqueOf(score)));
     for (std::size_t i = 0; i < claims.size(); ++i)
         check((claims[i].outcome == "all_supported") == (i + 1 < claims.size()), "claim of a proposed change: " + changes[i].expected);
+    orch::CriticReport claimReport;
+    claimReport.diffCheck = claims;
+    check(orch::criticReportToJson(claimReport)["checker_version"].asInt() == 2, "a report with checked claims names the version too");
 }
 
 // ---------------- the MCP tool ----------------
