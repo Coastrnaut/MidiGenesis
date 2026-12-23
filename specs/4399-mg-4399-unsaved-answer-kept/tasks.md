@@ -16,7 +16,7 @@
 
 **Independent test**: savedWithTheSong, savedAfterAnEdit
 
-- [ ] T004 [US1] Write savedWithTheSong and savedAfterAnEdit in tests/gui/test_unsaved_answer_kept.cpp and run them red
+- [X] T004 [US1] Write savedWithTheSong and savedAfterAnEdit in tests/gui/test_unsaved_answer_kept.cpp and run them red (red with the code as before: plant-4399-no-retry-at-all.log)
 - [X] T005 [US1] Store on the older version in `persist()`, and keep that version after an approval, in src/gui/composer_session.cpp (own-5.log)
 - [X] T006 [US1] Try again after a save of the song in src/gui/composer_session.cpp (own-5.log)
 - [X] T007 [US1] Correct the status when the answer brought no change (FR-008), with the case nothingToList, in
@@ -26,8 +26,8 @@
 
 **Independent test**: closingAsks, closingSavesFirst
 
-- [ ] T008 [US2] Write closingAsks (with the status before and after a failed try), closingSavesFirst and
-  closingAsksWithoutAPlaceToSave in tests/gui/test_unsaved_answer_kept.cpp and run them red
+- [X] T008 [US2] Write closingAsks (with the status before and after a failed try), closingSavesFirst and
+  closingAsksWithoutAPlaceToSave in tests/gui/test_unsaved_answer_kept.cpp and run them red (red with the code as before: plant-4399-close-silent.log, plant-4399-close-no-try.log)
 - [X] T009 [US2] Add `mayLoseSessionAnswer()` and its call in `closeEvent` in src/gui/mainwindow.h and src/gui/mainwindow.cpp (own-5.log)
 
 - [X] T016 [US2] Store each answer as it arrives with tools on too, and count what isn't stored, in src/gui/composer_session.cpp,
@@ -47,14 +47,14 @@
 
 **Independent test**: startKeepsTheAnswer
 
-- [ ] T010 [US3] Write startKeepsTheAnswer in tests/gui/test_unsaved_answer_kept.cpp and run it red
+- [X] T010 [US3] Write startKeepsTheAnswer in tests/gui/test_unsaved_answer_kept.cpp and run it red (red with the code as before: plant-4399-start-replaces.log)
 - [X] T011 [US3] Refuse the start in src/gui/composer_session.cpp (own-5.log)
 
 ## Phase 6: Finish
 
 - [ ] T012 [P] Say it in docs/guides/ai-composer.md
 - [X] T013 Run all `backlog.mg4399` cases green on a build with nothing left to do (own-5.log)
-- [ ] T014 Make each planted fault of quickstart.md fail its case, and put the code back
+- [X] T014 Make each planted fault of quickstart.md fail its case, and put the code back (plants-table.txt, plants-table-2.txt, plant-4399-any-folder.log; no-retry-button alone is not caught, see quickstart.md)
 - [ ] T015 Run the neighbours (mg4103, composer session, close and save tests) and the list, guide and rule tests
 
 ## Dependencies
