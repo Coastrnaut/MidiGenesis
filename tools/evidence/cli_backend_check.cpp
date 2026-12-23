@@ -30,6 +30,7 @@ namespace {
 struct Unit {
     std::string name, arm, backend;
     std::vector<std::string> cells;
+    bool safetyIncluded = false;  // MG-4164: "safety_stop_group": "included"
 };
 struct Excluded {
     std::string cell, reason;
@@ -65,6 +66,11 @@ Plan parsePlan(const std::string& text) {
         unit.backend = nonEmptyText(u, "backend", where);
         if (unit.backend != "api" && unit.backend != "cli") badPlan(where + ": backend must be api or cli");
         if (!names.insert(unit.name).second) badPlan(where + ": unit name " + unit.name + " repeated");
+        if (u.contains("safety_stop_group")) {  // MG-4164: the unit includes answers after a safety stop on purpose
+            if (!u["safety_stop_group"].isString() || u["safety_stop_group"].asString() != "included")
+                badPlan(where + ": `safety_stop_group` can only be \"included\"");
+            unit.safetyIncluded = true;
+        }
         if (!u["cells"].isArray() || u["cells"].asArray().empty()) badPlan(where + ": `cells` must be a non-empty list");
         for (const auto& c : u["cells"].asArray()) {
             if (!c.isString() || c.asString().find('#') == std::string::npos)
@@ -117,7 +123,9 @@ Outcome runCheck(const Args& a) {
     std::map<std::string, std::string> placedIn;          // ref -> unit name or "excluded"
     std::map<std::string, std::set<std::string>> armBackends;  // arm -> declared backends
     std::map<std::string, std::map<std::string, std::int64_t>> armCounts;
+    mg::Json safetyGroups = mg::Json::object();  // MG-4164: per unit, only reported when a cell record has the mark
     for (const auto& u : plan.units) {
+        std::int64_t answered = 0, unknown = 0, plain = 0;
         std::set<std::string> seenBackends;
         std::vector<std::pair<std::string, std::string>> mismatched;  // ref, backend
         for (const auto& ref : u.cells) {
@@ -131,6 +139,8 @@ Outcome runCheck(const Args& a) {
                 continue;
             }
             placedIn[ref] = "unit " + u.name;
+            const std::string& g = it->second->safetyStopGroup;
+            ++(g == "answered_after_safety_stop" ? answered : g == "safety_stop_unknown" ? unknown : plain);
             const std::string& b = it->second->backend;
             seenBackends.insert(b);
             if (b != u.backend) mismatched.emplace_back(ref, b);
@@ -144,6 +154,16 @@ Outcome runCheck(const Args& a) {
                 defect("declared_mismatch", u.name, ref,
                        "unit " + u.name + " declares " + u.backend + " but " + ref + " ran on " + b);
         }
+        if (answered + unknown > 0 && plain > 0 && !u.safetyIncluded)  // MG-4164: never pooled silently (research 2026-12-22)
+            defect("safety_pooled", u.name, "",
+                   "unit " + u.name + " pools " + std::to_string(answered) + " answer(s) after a safety stop and " +
+                       std::to_string(unknown) + " unknown cell(s) with " + std::to_string(plain) +
+                       " other cell(s); give them their own unit or say \"safety_stop_group\": \"included\"");
+        mg::Json sg = mg::Json::object();
+        sg["answered_after_safety_stop"] = answered;
+        sg["safety_stop_unknown"] = unknown;
+        sg["included"] = u.safetyIncluded;
+        safetyGroups[u.name] = sg;
         armBackends[u.arm].insert(u.backend);
     }
     for (const auto& [arm, backends] : armBackends)
@@ -166,11 +186,14 @@ Outcome runCheck(const Args& a) {
 
     // Side-by-side counts (research v2 §4): a cell id with an attempt on each backend is a switched cell.
     std::map<std::string, std::set<std::string>> backendsById;
-    std::int64_t mockCells = 0;
+    std::int64_t mockCells = 0, answeredCells = 0, unknownCells = 0;
     for (const auto& r : set.cells) {
         backendsById[r.cellId].insert(r.backend);
         if (r.mock) ++mockCells;
+        if (r.safetyStopGroup == "answered_after_safety_stop") ++answeredCells;
+        if (r.safetyStopGroup == "safety_stop_unknown") ++unknownCells;
     }
+    const bool anySafetyMark = answeredCells + unknownCells > 0;
     std::int64_t switched = 0;
     for (const auto& [id, b] : backendsById)
         if (b.size() > 1) ++switched;
@@ -190,6 +213,10 @@ Outcome runCheck(const Args& a) {
     counts["excluded"] = static_cast<std::int64_t>(plan.excluded.size());
     counts["mock_cells"] = mockCells;
     counts["switched_cells"] = switched;
+    if (anySafetyMark) {  // MG-4164: without a mark the report keeps MG-1222's bytes
+        counts["answered_after_safety_stop"] = answeredCells;
+        counts["safety_stop_unknown"] = unknownCells;
+    }
     const bool pass = defects.empty();
     const std::string firstCode = pass ? "" : defects.front()["code"].asString();
     const std::string firstMsg = pass ? "" : defects.front()["message"].asString();
@@ -201,6 +228,7 @@ Outcome runCheck(const Args& a) {
     report["defects"] = mg::Json(std::move(defects));
     report["arms"] = arms;
     report["counts"] = counts;
+    if (anySafetyMark) report["safety_stop_groups"] = safetyGroups;
     const std::string text = dumps(report, Form::Pretty);
     if (const auto out = a.value("out"))
         if (!atomicWrite(pathFromUtf8(*out), text)) throw EvidenceError(kExitIo, "evidence.io.write", "cannot write " + *out);
@@ -223,7 +251,8 @@ Outcome runCheck(const Args& a) {
 Command backendCheckCommand() {
     Command c;
     c.name = "backend-check";
-    c.summary = "refuse an analysis that pools API and CLI cells; CLI cells are a separate arm (MG-1222, owner Q5)";
+    c.summary = "refuse an analysis that pools API and CLI cells; CLI cells are a separate arm (MG-1222, owner Q5); "
+                "answers after a safety stop are never pooled silently (MG-4164)";
     c.schema = "mg.evidence.backend_check_report/1";
     c.usage = "--cells CELLS.jsonl --analysis PLAN.json [--out REPORT.json] [--json]";
     c.valueOptions = {"cells", "analysis", "out"};

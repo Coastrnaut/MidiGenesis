@@ -928,7 +928,7 @@ only with `--gate-ref`. A new run folder also gets `run-id.json` (`mg.factory.ru
 
 ```text
 midigenesis factory cells --run DIR        (one JSON line per planned cell, in cell order)
-midigenesis factory cells --check FILE     (checks such lines)
+midigenesis factory cells --check FILE [--json]   (checks such lines; --json also lists the cells of each group)
 ```
 
 Each attempt record carries a `bench` part (`mg.bench_cell/1`), written before the send and again with the outcome:
@@ -940,6 +940,18 @@ not_run, and a record written before this part existed is read and marked `old` 
 refuses a line missing a field (`factory.cell_incomplete`, naming the line and field) and a cut file (no final newline,
 a line that does not parse, or an empty file: `factory.cell_cut_line`); old lines are counted. Neither prints request,
 reply or system text, and neither changes the run.
+
+Answers after a safety stop (MG-4164; research's ruling of 2026-12-22: neither a miss nor a normal answer) are their own
+group. A run is one arm, so its cells list is the arm's list, and arms are compared through these summaries. `cells --run`
+adds `"group":"answered_after_safety_stop"` to the line of an answer (a done attempt, or a retried one that a person
+accepted) whose record has the MG-4119 `safety_stop` block or bench mark; for a Claude Code run, an answer without a mark is
+decided from its `stream.jsonl`, and when that stream is missing, empty, unreadable or over 64 MiB the line gets
+`"group":"safety_stop_unknown"`, never taken as a normal answer. `cells --check` then adds `groups` (the count of each group;
+with `--json` also `answered_after_safety_stop_cells` and `safety_stop_unknown_cells`, the cell numbers in file order) and
+`without_groups` (`lines`, `old` and `states` over the lines in neither group). Lists without a group give the same bytes as
+before. `mg_evidence backend-check` reads the same mark as `safety_stop_group` on a cell record and refuses a unit that mixes
+such cells with others (`backend_check.safety_pooled`) unless the unit says `"safety_stop_group": "included"`. Research's
+own scripts read these counts; they are not part of the product.
 
 #### Song factory: detach, watch and the needs-a-person list (MG-3669)
 

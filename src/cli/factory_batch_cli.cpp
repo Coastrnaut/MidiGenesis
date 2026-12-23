@@ -59,7 +59,8 @@ const char* kUsage =
     "       factory status --run DIR [--attention [--stall-minutes 1..240]] [--json]\n"
     "       factory pause|resume|stop --run DIR\n"
     "       factory watch --run DIR [--once] [--stall-minutes 1..240]\n"
-    "       factory cells --run DIR | --check FILE   (MG-3526: each cell's charge, estimate, settings and state)\n"
+    "       factory cells --run DIR | --check FILE [--json]   (MG-3526: each cell's charge, estimate, settings and state;\n"
+    "       MG-4164: answers after a safety stop are their own group; --json also lists the group's cells)\n"
     "       factory interleave --plan INTERLEAVE.json --out DIR [--dry-run] [--cap-cells N] [--unattended] [--claude PATH]\n"
     "                          [--order ORDER.json] [--purpose P] [--protocol-sha256 H --pin-lock-sha256 H] [--auto-usage]\n"
     "       (run and interleave take --wait-for-reset [--reset-poll-minutes 5..120 (default 10)]\n"
@@ -294,7 +295,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (has("--run")) return refuse(err, "cli.usage", "give --run DIR or --check FILE, not both");
         auto text = platform::readLimited(pathFromUtf8(opt["--check"]), std::size_t{256} << 20);
         if (!text.ok()) return refuse(err, text.error().code, text.error().message);
-        auto c = fac::checkBenchCellsJsonl(text.value());
+        auto c = fac::checkBenchCellsJsonl(text.value(), has("--json"));  // MG-4164 FR-013: --json lists each group's cells
         if (!c.ok()) return refuse(err, c.error().code, c.error().message);
         out << c.value().dump() << "\n";
         return 0;

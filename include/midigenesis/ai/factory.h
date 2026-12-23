@@ -488,12 +488,22 @@ std::string benchState(const std::string& recordState, const std::string& cls);
 Json benchPart(const Arm& arm, const std::string& routeName, const std::string& cliVersion, const std::string& binarySha256,
                const std::string& recordState, const std::string& cls, const Json& sendIdentity, bool reachedModel);
 // Every planned cell of a run in cell order: {cell, title, attempt, old, bench}. A cell with no attempt is not_run; a
-// record without a bench part is old (bench = {state} mapped from the record). Errors factory.run, factory.cell_unreadable.
+// record without a bench part is old (bench = {state} mapped from the record). MG-4164: the line of an answer after a
+// safety stop adds group (see safetyGroupOf); other lines are unchanged. Errors factory.run, factory.cell_unreadable.
 Result<std::vector<Json>> readRunCells(const std::filesystem::path& runDir);
+// MG-4164: the comparison group of a cell's last attempt: "answered_after_safety_stop", "safety_stop_unknown" or "" (no
+// group). Only answers have a group: a done attempt, or a safety_retried one that a person accepted. The record's
+// safety_stop block or the bench mark decide first; else, for the Claude Code route ("cli"), stream.jsonl decides as in
+// safetyStopOf, and a stream that is missing, empty, unreadable or over 64 MiB gives "safety_stop_unknown". Reads only.
+inline constexpr const char* kGroupAnsweredAfterSafetyStop = "answered_after_safety_stop";
+inline constexpr const char* kGroupSafetyStopUnknown = "safety_stop_unknown";
+std::string safetyGroupOf(const std::filesystem::path& runDir, int cell, const std::string& route);
 // Checks lines in that form. Errors: factory.cell_cut_line (empty text, a last line without its final newline, or a line
-// that does not parse), factory.cell_incomplete (a bench line missing a field or with a wrong type). Returns
-// {lines, old, states:{done, stopped, refused, not_run}}.
-Result<Json> checkBenchCellsJsonl(std::string_view text);
+// that does not parse), factory.cell_incomplete (a bench line missing a field or with a wrong type, or a group of another
+// value). Returns {lines, old, states:{done, stopped, refused, not_run}}; MG-4164: when a line has a group, also groups
+// {answered_after_safety_stop, safety_stop_unknown} (with withCells: their cell numbers in file order, *_cells) and
+// without_groups {lines, old, states} over the lines in neither group.
+Result<Json> checkBenchCellsJsonl(std::string_view text, bool withCells = false);
 // MG-3772: liveness by runnerAlive at `now` (0: the current time); adds runner_live.
 Result<Json> runStatus(const std::filesystem::path& runDir, std::int64_t now = 0, const Liveness& live = {});
 
