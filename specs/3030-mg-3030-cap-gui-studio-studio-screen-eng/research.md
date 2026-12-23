@@ -11,3 +11,6 @@ Decision: on the shared selection's change (the signal the Section inspector alr
 
 ## R4 Check matching
 Decision: plain text scanning, no regex (house rule: no regex knowledge needed): for each header, lowercase its comment lines and search "not docked yet"; for each `class X` with X ending in "Panel" followed by " :" (a definition, not a forward declaration `class X;`), search the other src/gui .cpp files for "new X(", "make_unique<X>", "make_shared<X>".
+
+## R5 Local objects (implementation, 2026-12-22)
+A plain-text prediction of the check on the tree after the docks found one more panel built only as a local object: `mg::gui::ExperimentMonitorPanel monitor(source);` in src/gui/main.cpp (the experiment monitor window). It is reachable, so a local object at the start of a statement counts as built (FR-005 and Clarifications amended); a pointer or return type does not (self-test case 6).

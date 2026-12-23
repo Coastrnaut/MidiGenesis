@@ -11,7 +11,7 @@
 ## Check rules
 
 - [x] CHK001 Is the phrase match defined (where, case)? [Clarity, Spec §FR-005, Clarifications] (rejudged 2026-12-22, met: FR-005 and Clarifications: header comments in src/gui, "not docked yet" in any case)
-- [x] CHK002 Is "built" defined, including what does not count (tests, forward declarations)? [Clarity, Spec §FR-005, Edge Cases, contracts] (rejudged 2026-12-22, met: FR-005 and the contract: new/make_unique/make_shared in another src/gui .cpp; tests and forward declarations do not count (self-test cases 3 and 4))
+- [x] CHK002 Is "built" defined, including what does not count (tests, forward declarations)? [Clarity, Spec §FR-005, Edge Cases, contracts] (rejudged 2026-12-22, met: FR-005 and the contract: new/make_unique/make_shared in another src/gui .cpp; tests and forward declarations do not count (self-test cases 3 and 4); rejudged again after the local-object amendment: a local object at the start of a statement counts, a pointer or return type does not (case 6))
 - [x] CHK003 Is the check's scope (which folder) stated? [Spec Clarifications] (rejudged 2026-12-22, met: Clarifications Q5: src/gui only, headers for the phrase and .cpp for construction)
 - [x] CHK004 Is "no allow-list" stated with what happens to a retired panel? [Spec §FR-005, Edge Cases] (rejudged 2026-12-22, met: FR-005 "no allow-list"; Edge Cases: a retired panel is removed with its file)
 - [x] CHK005 Are panels built only inside other panels or dialogs counted as reachable? [Coverage, Spec Edge Cases] (rejudged 2026-12-22, met: Edge Cases 1 and 3 (inside another panel, the compare dock, the wizard); R1 lists those builders)
