@@ -9,6 +9,7 @@
 #include <sstream>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/mgl/chart_check.h"
 
 namespace mg::factory {
 
@@ -59,9 +60,14 @@ void addSong(const fs::path& dir, const fs::path& root, std::vector<SongRow>& ro
             if (e && ((e.value()["kind"].asString() == "step" && e.value()["data"]["name"].asString() == "scores") ||
                       (e.value()["kind"].asString() == "rebuild" && e.value()["data"]["remarks"].isArray()))) {
                 row.filledRows.clear();
+                row.ignoredMarks.clear();
                 if (e.value()["data"]["remarks"].isArray())
-                    for (const auto& r : e.value()["data"]["remarks"].asArray())
-                        if (r.asString().rfind("chart.count.bar_steps: ", 0) == 0) row.filledRows.push_back(r.asString());
+                    for (const auto& r : e.value()["data"]["remarks"].asArray()) {
+                        const std::string t = r.asString();
+                        if (t.rfind("chart.count.bar_steps: ", 0) == 0) row.filledRows.push_back(t);
+                        else if (const auto colon = t.find(": "); colon != std::string::npos && chart::isUnplayedControlCode(t.substr(0, colon)))
+                            row.ignoredMarks.push_back(t);  // MG-4188
+                    }
             }
             if (!e || !e.value()["files"].isArray()) continue;
             for (const auto& f : e.value()["files"].asArray()) {
@@ -90,6 +96,39 @@ void walk(const fs::path& dir, const fs::path& root, int depth, std::vector<Song
 }
 
 }  // namespace
+
+std::vector<std::string> ignoredMarkTotals(const std::vector<SongRow>& songs) {
+    struct Total {
+        std::string code, unit;
+        long long count = 0;
+        int songs = 0;
+    };
+    std::vector<Total> totals;
+    for (const auto& s : songs) {
+        std::set<std::string> counted;
+        for (const auto& t : s.ignoredMarks) {
+            // "CODE: <count> <unit> on line(s) ..."
+            const auto colon = t.find(": ");
+            if (colon == std::string::npos) continue;
+            std::istringstream rest(t.substr(colon + 2));
+            long long count = 0;
+            std::string unit;
+            if (!(rest >> count >> unit)) continue;
+            const std::string code = t.substr(0, colon);
+            auto it = std::find_if(totals.begin(), totals.end(), [&](const Total& x) { return x.code == code && x.unit == unit; });
+            if (it == totals.end()) {
+                totals.push_back({code, unit, 0, 0});
+                it = totals.end() - 1;
+            }
+            it->count += count;
+            if (counted.insert(code + " " + unit).second) ++it->songs;
+        }
+    }
+    std::vector<std::string> out;
+    for (const auto& t : totals)
+        out.push_back(t.code + ": " + std::to_string(t.count) + " " + t.unit + " in " + std::to_string(t.songs) + " song(s)");
+    return out;
+}
 
 std::vector<SongRow> listSongs(const std::string& runDir) {
     std::vector<SongRow> rows;
