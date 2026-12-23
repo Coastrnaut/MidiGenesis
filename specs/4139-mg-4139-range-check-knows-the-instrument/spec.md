@@ -52,8 +52,8 @@ default.
 
 **Acceptance Scenarios**:
 
-1. **Given** a passing song whose lead has an uncatalogued program, **When** analysed, **Then** the result lists that
-   track with the role default range and the source "role default".
+1. **Given** a passing song whose lead has program 120 (not in the catalogue), **When** analysed, **Then** the result
+   lists that track with the lead role's default range (synth lead C2..C7) and the source "role default".
 2. **Given** a passing song whose tracks all have catalogued programs, **When** analysed, **Then** each track is listed
    with source "program".
 
@@ -86,7 +86,8 @@ before.
 
 ### Edge Cases
 
-- A program catalogued in several roles: the entry of the track's own role is used first, as today.
+- A program catalogued in several roles (program 81 is synth lead and arp synth): the entry of the track's own role is
+  used first, as today; in a third role the first catalogue entry is used.
 - Drums and percussion are not range-checked, as today; role exceptions in the gate settings still apply.
 - A program the catalogue does not know at all: role default, named as such (US2).
 - A declared REGISTER is still shown next to the range, as today.
@@ -116,8 +117,8 @@ before.
 - **SC-001**: 1 of 1 cello-in-bass-role song at E1 is objected to; 1 of 1 synth-bass song at E1 passes.
 - **SC-002**: 2 of 2 passing songs list every pitched track with its range source; the uncatalogued one says role default.
 - **SC-003**: 2 of 2 special songs (tuned, opened) keep today's range and verdict.
-- **SC-004**: every analysis result carries version 2; all 21 committed plans with a gate-relevant change compile to the
-  bytes recorded before (the plans of MG-4137's base table).
+- **SC-004**: every analysis result carries version 2; the 21 committed plans of MG-4137's base table compile to the
+  bytes recorded with the gated fb5dd0b012 programs.
 
 ## Assumptions
 
