@@ -47,6 +47,8 @@ written twice and was removed. The song then counted as complete, and only a war
    begins again at that section line, **Then** the song is held too, because a person must decide.
 4. **Given** a run that does not allow continued replies, **When** one reply arrives in several texts of this form, **Then** the same rule
    holds.
+5. **Given** a song held for this reason, **When** a person looks at its folder, **Then** every reply is there as it came and nothing was
+   sent again; **When** the person accepts the join, **Then** the song holds both copies of the section.
 
 ---
 
@@ -146,6 +148,8 @@ The earlier rule was in use. The person who keeps the songs wants to know which 
 - **SC-002**: 100% of the earlier join cases without a section line give the same result as before.
 - **SC-003**: 0 songs are sent again because of this rule.
 - **SC-004**: For every run folder with songs joined by the earlier rule, a person can read whether a section was lost.
+- **SC-005**: A person who reads the command reference or the rule of MG-3912 finds what holds a song with a repeated section and what a
+  restart is, without reading the code.
 
 ## Assumptions
 
