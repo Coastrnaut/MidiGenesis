@@ -15,7 +15,7 @@ mgl_cli.cpp	cmdFill	checked
 mgl_cli.cpp	cmdImport	new_song	compiles a new song from an ABC tune or a note list
 mgl_cli.cpp	cmdPatch	checked	
 recipes_cli.cpp	cmdCompose	new_song	composes a new song from a recipe
-seam_preview_cli.cpp	midiBytes	not_kept	takes of one section change for listening; the takes keep locked tracks, notes and sections by the rule of MG-3021, and its own check repeats it before writing
+seam_preview_cli.cpp	writeMidi	not_kept	takes of one section change for listening; the takes keep locked tracks, notes and sections by the rule of MG-3021, and its own check repeats it before writing
 studio/studio_album_boundaries.cpp	cmdAlbumBoundaries	not_kept	the bars around one boundary of a song for listening; the song is only read
 studio/studio_album_cues.cpp	cmdAlbumTransition	not_kept	the end of one song and the start of the next for listening; the songs are only read
 studio/studio_album_export.cpp	cmdExport	unchanged	exports the stored version as it is
