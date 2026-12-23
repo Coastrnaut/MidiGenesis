@@ -3412,12 +3412,15 @@ every other field stay as without the options.
 A sentence with a place is compared with the critic's findings at that place. Its bars must be the bars of the finding: a value measured in bar 16 is not
 supported for bar 17, and a value measured over bars 1-8 is not supported for bar 3 alone (`contradicted`, reason `locator`). A value that no finding of the
 measure has, at a place without a finding, may be right or wrong: the check holds only the critic's findings, not every bar. It is `unsupported`, reason
-`no_finding_at_place`. The same holds for a section name that the song does not have, such as "the chorus" when the sections are called CHORUS_1 and CHORUS_2.
-A sentence that names only a section is compared with every finding that lies in that section, and one that names a track only with the findings of that track. When a finding is at the
+`no_finding_at_place`. The same holds for a sentence with a value and a section name that the song does not have, such as "the chorus" when the sections are called CHORUS_1 and CHORUS_2.
+A sentence that names only a section is compared with every finding that lies in that section. When a sentence with bars or a section also names a track, only the findings of
+that track count. A sentence that names a track without bars or a section is `not_checkable`, reason `track_without_place`: it is not clear whether it means the
+whole song or one finding of that track. When a finding is at the
 place but has another value, the reason is `number`. The facts of a song (`facts` in the answer) hold `first_bar`, `last_bar` and `track` of each finding; a
 facts file may leave them out, and then the section decides.
 
-`studio critique run` marks the model's comment with the same check. A report with marks names the version of the checker in `checker_version`. The rules
+`studio critique run` marks the model's comment with the same check. Every answer with labels names the version of the checker in `checker_version`: these reports,
+`critique check`, `critique rates` and `critique consistency`. A comment that could not be checked has none. The rules
 above are version 2. A stored report without this field was made by version 1, which could mark a true sentence or pass a wrong bar; it is kept as it is.
 
 `studio critique rates --labelled FILE --facts FILE` compares the checker's labels with a labelled set and reports false accepts, false rejects

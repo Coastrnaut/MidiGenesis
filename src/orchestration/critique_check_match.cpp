@@ -48,6 +48,12 @@ bool namesTrackOf(const CritiqueStatement& st, const CritiqueFact& f) {
     return !word.empty() && upperCopy(st.locator.track) == upperCopy(word);
 }
 
+// The word itself, not the name the splitter reads after it: "the BASS track's density" names a track too.
+bool speaksOfTrack(const CritiqueStatement& st) {
+    static const std::regex word(R"(\btrack\b)", std::regex::icase);
+    return std::regex_search(st.text, word);
+}
+
 // Is this located fact at the place the statement names?
 bool atPlace(const CritiqueFact& f, const CritiqueStatement& st, const CritiqueFactSet& set) {
     const std::string& section = st.locator.section;
@@ -125,6 +131,8 @@ CritiqueMatch matchOne(const CritiqueStatement& st, const CritiqueFactSet& set) 
         if (riseFall) return label("unsupported", "no_fact");  // no fact kind records a change over time (D4)
         return label("not_checkable", "no_claim");
     }
+    // A track without bars or a section: the song, or one finding of the track? (MG-4291)
+    if (!located && speaksOfTrack(st)) return label("not_checkable", "track_without_place");
     const CritiqueFact* fact = nullptr;
     if (located && !prediction)
         fact = findFact(pool, "located", st.metric);
