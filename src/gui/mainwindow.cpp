@@ -3201,16 +3201,51 @@ Status MainWindow::newSongCommand() {
     return okStatus();
 }
 
+// MG-4399: a paid request of the composer session is under way. The question of the other AI windows (MG-4260). After "stop" the
+// window closes when the run has ended, so what arrived is stored or asked about first. True: nothing (more) to wait for.
+bool MainWindow::mayStopSessionRequest() {
+    auto* session = session_ ? session_->service() : nullptr;
+    if (std::exchange(closesWhenRunEnds_, false)) return true;  // pressed again while it stops: closes at once
+    if (!session || !session->paidRequestRuns()) return true;
+    QMessageBox box(QMessageBox::Warning, tr("The AI is still working"),
+                    tr("A paid request to the AI is still running. If you stop it, it may be charged all the same, and its answer may not "
+                       "arrive. You will be asked about every answer that has arrived."), QMessageBox::NoButton, this);
+    box.setObjectName("sessionRequestRunsBox");
+    auto* stop = box.addButton(tr("Stop the request and close"), QMessageBox::DestructiveRole);
+    auto* keep = box.addButton(tr("Keep the window open"), QMessageBox::RejectRole);
+    box.setDefaultButton(keep);
+    box.setEscapeButton(keep);
+    box.exec();
+    if (box.clickedButton() != stop) {
+        statusBar()->showMessage(tr("Not closed: an AI request is running."));
+        return false;
+    }
+    if (!session->isRunning()) return true;
+    closesWhenRunEnds_ = true;
+    auto* waiting = new QObject(this);
+    connect(session, &ComposerSessionService::updated, waiting, [this, session, waiting] {
+        if (session->isRunning() || !closesWhenRunEnds_) return;
+        waiting->deleteLater();
+        closesWhenRunEnds_ = false;
+        close();
+    }, Qt::QueuedConnection);
+    session->cancel();
+    statusBar()->showMessage(tr("The studio closes when the AI request has stopped."));
+    return false;
+}
+
 // MG-4399: a paid answer of the composer session that the song does not hold. One more try to save it, then the question of the
-// other AI windows (MG-4260). A run under way is stopped by the close as before; its answers are stored as they arrive.
+// other AI windows (MG-4260). During a run too: an answer that arrived and could not be stored.
 bool MainWindow::mayLoseSessionAnswer() {
     auto* session = session_ ? session_->service() : nullptr;
-    if (!session || session->unsavedAnswers() == 0 || session->saveUnsavedAnswers()) return true;
+    if (!session || (!session->isRunning() && session->unsavedAnswers() == 0)) return true;
+    if (session->saveUnsavedAnswers()) return true;
     QMessageBox box(QMessageBox::Warning, tr("The AI's answer isn't saved"),
                     tr("%n change(s) of the composer session's last AI answer could not be saved in the song. If you close the studio now, "
                        "they are lost.", nullptr, session->unsavedAnswers()), QMessageBox::NoButton, this);
     box.setObjectName("sessionAnswerDropBox");
-    box.setInformativeText(tr("Go back lets you approve them, or save the song and try again."));
+    box.setInformativeText(session->isRunning() ? tr("Go back lets the run finish; then you can approve them.")
+                                                : tr("Go back lets you approve them, or save the song and try again."));
     auto* discard = box.addButton(tr("Discard the answer"), QMessageBox::DestructiveRole);
     auto* back = box.addButton(tr("Go back"), QMessageBox::RejectRole);
     box.setDefaultButton(back);
@@ -3227,7 +3262,11 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             e->ignore();
             return;
         }
-    if (!mayLoseSessionAnswer()) {  // MG-4399
+    if (!mayStopSessionRequest()) {  // MG-4399
+        e->ignore();
+        return;
+    }
+    if (!mayLoseSessionAnswer()) {
         statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
         e->ignore();
         return;

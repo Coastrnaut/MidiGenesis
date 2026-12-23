@@ -414,6 +414,8 @@ private:
     void announceSongDamage();
     void announceExportFailure();  // MG-4350
     bool mayLoseSessionAnswer();   // MG-4399
+    bool mayStopSessionRequest();
+    bool closesWhenRunEnds_ = false;  // MG-4399: the person stopped the run in order to close
     void announceOpenRefused(const QString& status);  // MG-4049
     bool songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,
                        const std::function<void()>& show, bool cancellable);  // MG-4049

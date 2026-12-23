@@ -14,6 +14,8 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QCoreApplication>
+#include <QEvent>
 #include <QScopedValueRollback>
 #include <QSpinBox>
 #include <QTableWidget>
@@ -566,13 +568,16 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     toolPolicy_.reset();
     if (!resuming_) runId_ = newRunId(runId_);  // MG-611 follow-up: a resumed run keeps its id (and so its loop records)
     if (cfg.provider && params_.useTools) cfg.tools = toolPolicy_ = buildToolPolicy();  // MG-611
-    // MG-4103: tools off with a provider: every answer's proposals are stored before the next request is sent.
-    if (cfg.provider && !params_.useTools)
+    const bool durable = cfg.tools && cfg.tools->runner && origin_ == QStringLiteral("plan") && durableSession_;
+    // MG-4103: every answer's proposals are stored before the next request is sent. MG-4399: with tools on too, unless the run
+    // can be resumed from its own records (`durable`).
+    if (cfg.provider && !durable)
         cfg.keepAnswer = [this](const std::string& role, const orch::Snapshot& base, const std::vector<orch::SessionProposal>& answer) {
             return keepAnswerFromRun(role, base, answer);
         };
     runKept_.clear();
     notKept_.clear();
+    arrivedUnsaved_ = 0;
     recordSaved_ = true;
     cfg.armNote = params_.useTools ? "arm: tool use, up to " + std::to_string(params_.toolTurns) + " turns per role"
                                    : std::string("arm: tools off (no tool definitions, one turn per role)");  // MG-1593
@@ -595,7 +600,6 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     }
     restored_.reset();
     // MG-611 follow-up: a durable run keeps a resume record before anything is sent; any other run retires the old one.
-    const bool durable = cfg.tools && cfg.tools->runner && origin_ == QStringLiteral("plan") && durableSession_;
     if (durable) {
         ResumeRecord r;
         r.run = runId_;
@@ -1071,11 +1075,18 @@ int ComposerSessionService::waitingUnstored() const {
 }
 
 int ComposerSessionService::unsavedAnswers() const {
-    if (!coordinator_ || isRunning() || coordinator_->usage().providerCalls == 0) return 0;
-    return waitingUnstored();
+    if (!coordinator_) return 0;
+    if (isRunning()) return arrivedUnsaved_;
+    return coordinator_->usage().providerCalls == 0 ? 0 : waitingUnstored();
 }
 
+bool ComposerSessionService::paidRequestRuns() const { return isRunning() && runGate_ && !runGate_->isMock() && runGate_->inFlight(); }
+
 bool ComposerSessionService::saveUnsavedAnswers() {
+    if (isRunning()) {
+        QCoreApplication::sendPostedEvents(this, QEvent::MetaCall);  // an answer that is on its way from the run's thread is stored now
+        return arrivedUnsaved_ == 0;
+    }
     const int before = waitingUnstored();
     if (before == 0) return true;
     if (savingAnswers_ || !persistsHere()) return false;
@@ -1122,6 +1133,7 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
                                                                  const std::vector<orch::SessionProposal>& answer) {
     auto* bridge = doc_->bridge();
     auto* svc = doc_->workspaceService();
+    arrivedUnsaved_ += static_cast<int>(answer.size());  // MG-4399: until all of it is stored
     if (!bridge || !svc || svc->readOnly()) return std::nullopt;  // legacy or read-only: nothing durable here, as before
     // Reader C 3: the session's record lives on its branch; with another branch active nothing of it can be written, so
     // the run stops before the next request instead of saying the answer was stored.
@@ -1155,7 +1167,7 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
             notStored.push_back(p.id + " (" + env.error().code + ")");
             continue;
         }
-        auto saved = ws::saveCandidate(*svc, *at, "session/" + p.id, env.value(), kSessionAgentRole, reason,
+        auto saved = ws::saveCandidate(*svc, *at, "session/" + p.id, env.value(), draftRole(p.role), reason,
                                        "composer session proposal " + p.id,
                                        orch::approvalProviderRef(p.author, providerProfile_.toStdString(), providerModel_.toStdString()));
         if (!saved.ok()) return saved.error().code + ": " + saved.error().message;
@@ -1174,6 +1186,7 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
     }
     if (auto st = persistRunning(); !st.ok()) return st.error().code + ": " + st.error().message;
     notKept_.clear();
+    arrivedUnsaved_ = 0;
     QString status = tr("Running (%1): %n proposal(s) stored so far (%2 answered last", nullptr, static_cast<int>(runKept_.size()))
                          .arg(providerMode_, q(role));
     status += tr(", %n stored from this answer", nullptr, static_cast<int>(storedNow));
@@ -1305,7 +1318,7 @@ bool ComposerSessionService::restoreFromWorkspace() {
                   .arg(q(restored_->status))
                   .arg(open));
     if (resumeInfo().available) setStatus(status_ + tr(" The AI run was interrupted: choose Resume interrupted run to continue it."));
-    else if (restored_->status == "interrupted")  // MG-4103: a tools-off run stopped mid-way; its stored answers are listed
+    else if (restored_->status == "interrupted")  // MG-4103: a run stopped mid-way; its stored answers are listed
         setStatus(status_ + tr(" The AI run was interrupted; the answers stored before it stopped are listed and nothing was sent again."));
     emit updated();
     return true;

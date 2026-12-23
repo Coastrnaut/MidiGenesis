@@ -30,6 +30,13 @@
   closingAsksWithoutAPlaceToSave in tests/gui/test_unsaved_answer_kept.cpp and run them red
 - [ ] T009 [US2] Add `mayLoseSessionAnswer()` and its call in `closeEvent` in src/gui/mainwindow.h and src/gui/mainwindow.cpp
 
+- [ ] T016 [US2] Store each answer as it arrives with tools on too, and count what isn't stored, in src/gui/composer_session.cpp,
+  src/gui/composer_session.h and src/orchestration/coordinator.cpp; FR-007 of specs/4103-mg-4103-composer-run-keeps-each-proposal/spec.md
+- [ ] T017 [US2] Ask about a paid request under way and close when the run has ended: `mayStopSessionRequest()` in
+  src/gui/mainwindow.h and src/gui/mainwindow.cpp
+- [ ] T018 [US2] Write closingDuringARun, closingDuringAPaidRequest and the row "tools on" of closingAsks in
+  tests/gui/test_unsaved_answer_kept.cpp; register them in tests/qt/CMakeLists.txt
+
 ## Phase 5: User Story 3 - A new session doesn't replace the answer (P2)
 
 **Independent test**: startKeepsTheAnswer
@@ -46,7 +53,7 @@
 
 ## Dependencies
 
-T001, T002 -> T004, T008, T010 -> T003 -> T005 to T007, T009, T011 -> T013 -> T014 -> T015. T012 at any time. The stories share T003; the
+T001, T002 -> T004, T008, T010 -> T003 -> T005 to T007, T009, T011 -> T013 -> T014 -> T015. T012 at any time. T016 to T018 (reader FF, 2026-12-23) before T013. The stories share T003; the
 rest of each can be built and tested alone.
 
 ## Parallel example

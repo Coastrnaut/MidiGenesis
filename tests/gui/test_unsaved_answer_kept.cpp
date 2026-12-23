@@ -9,6 +9,9 @@
 //   closingAsks         the file is still locked: Escape and Go back leave the window open with the answer; Discard closes it
 //   closingSavesFirst   the file is free again: the close stores the answer and asks nothing; no question without an answer
 //   closingAsksWithoutAPlaceToSave  another branch is shown, or the song has no folder: the question comes too
+//   closingDuringARun   an answer arrived and the next request is under way: with a song folder it is stored already (tools on or
+//                       off), without one the question comes
+//   closingDuringAPaidRequest  a request that costs money is under way: the close asks whether to stop it
 //   startKeepsTheAnswer a new session doesn't replace the unsaved answer
 #include "mg_test_main.h"
 #include <QAction>
@@ -27,6 +30,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <functional>
 #include <memory>
 #include <set>
 #include <thread>
@@ -50,20 +54,22 @@ const char* kPlan =
     "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
     "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK PAD { ENGINE pad_voice_led; ROLE pad; REGISTER C3..G4 }\n";
 
-// MOCK: answers every request; the first one waits until the test has locked the song file.
+// MOCK: answers every request; the first one waits until the test has locked the song file. With `stepwise` every request waits
+// for its turn (`allowed`). `paid`: says that it is no mock, only to reach the question about a request that costs money.
 class StandIn final : public ai::ModelProvider {
 public:
     std::string name() const override { return "unsaved-answer-mock"; }
-    bool isMock() const override { return true; }
+    bool isMock() const override { return !paid; }
     ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
-    void cancel() override {}
-    ai::StructuredResponse send(const ai::StructuredRequest&) override {
-        if (++sent == 1) {
-            const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(60);
-            while (!release.load() && std::chrono::steady_clock::now() < until) std::this_thread::sleep_for(std::chrono::milliseconds(5));
-        }
+    void cancel() override { stopped = true; }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        const int n = ++sent;
+        withTools = withTools || !req.tools.empty();
+        const auto waits = [&] { return !stopped.load() && (stepwise ? n > allowed.load() : n == 1 && !release.load()); };
+        const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+        while (waits() && std::chrono::steady_clock::now() < until) std::this_thread::sleep_for(std::chrono::milliseconds(5));
         ai::StructuredResponse r;
-        r.isMock = true;
+        r.isMock = !paid;
         r.providerName = name();
         r.ok = true;
         r.text = R"({"commentary":"Scripted answer."})";
@@ -73,7 +79,9 @@ public:
         return r;
     }
     std::atomic<int> sent{0};
-    std::atomic<bool> release{false};
+    std::atomic<bool> release{false}, stopped{false}, withTools{false};
+    std::atomic<int> allowed{0};
+    bool stepwise = false, paid = false;
 };
 
 // Another program that holds the song file: nothing can be written while this lives.
@@ -103,6 +111,7 @@ private:
 struct Answers {
     QStringList next;
     QStringList texts;  // title, text and further text of every question that came
+    QStringList defaults;
     QMessageBox* last = nullptr;
     QTimer timer;
     explicit Answers(const QStringList& presses) : next(presses) {
@@ -111,6 +120,7 @@ struct Answers {
             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
             if (!box || !box->isVisible() || box == last) return;
             last = box;
+            defaults << (box->defaultButton() ? box->defaultButton()->text().remove(QLatin1Char('&')) : QString());
             texts << box->windowTitle() + QLatin1Char('\n') + box->text() + QLatin1Char('\n') + box->informativeText();
             const QString press = next.isEmpty() ? QStringLiteral("Discard the answer") : next.takeFirst();
             QTimer::singleShot(0, box, [box, press] {
@@ -160,16 +170,17 @@ int listedOnReopening(const QString& song) {
     return s.restoreFromWorkspace() ? waiting(s) : 0;
 }
 
-ComposerSessionService::StartParams toolsOff() {
+ComposerSessionService::StartParams withModel(bool tools) {
     ComposerSessionService::StartParams p;
     p.useProvider = true;
-    p.useTools = false;
+    p.useTools = tools;
     p.providerCalls = 32;
     p.maxSteps = 32;
     p.roles = orch::defaultSessionRoles();
     for (const char* r : {"harmony_specialist", "form_specialist", "melody_specialist", "bass_specialist"}) p.roles.emplace_back(r);
     return p;
 }
+ComposerSessionService::StartParams toolsOff() { return withModel(false); }
 
 void waitIdle(ComposerSessionService& s) {
     QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning(), 120000);
@@ -177,9 +188,9 @@ void waitIdle(ComposerSessionService& s) {
 }
 
 // A run whose answer arrives while the song file is locked by `lock`: listed for approval, not saved.
-void answerNotSaved(Studio& st, const QString& song, std::unique_ptr<SongLock>& lock, std::shared_ptr<StandIn>& model) {
+void answerNotSaved(Studio& st, const QString& song, std::unique_ptr<SongLock>& lock, std::shared_ptr<StandIn>& model, bool tools = false) {
     model = std::make_shared<StandIn>();
-    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(st.shown()));
+    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), withModel(tools), model), qPrintable(st.shown()));
     QTRY_VERIFY_WITH_TIMEOUT(model->sent.load() == 1, 120000);
     lock = std::make_unique<SongLock>(song);
     QVERIFY(lock->held());
@@ -187,6 +198,17 @@ void answerNotSaved(Studio& st, const QString& song, std::unique_ptr<SongLock>& 
     waitIdle(st.session());
     QVERIFY2(waiting(st.session()) >= 1, qPrintable(st.shown()));
     QVERIFY2(st.shown().contains(QStringLiteral("not saved yet")), qPrintable(st.shown()));
+    QCOMPARE(model->withTools.load(), tools);
+}
+
+// Lets one request after the other go until `arrived` is true and the next request is under way.
+bool answerArrived(Studio& st, StandIn& model, const std::function<bool()>& arrived) {
+    for (int turn = 1; turn < 64; ++turn) {
+        if (!QTest::qWaitFor([&] { return model.sent.load() == turn || !st.session().isRunning(); }, 60000) || !st.session().isRunning()) return false;
+        if (arrived()) return true;
+        model.allowed = turn;
+    }
+    return false;
 }
 }  // namespace
 
@@ -196,9 +218,13 @@ private slots:
     void savedWithTheSong();
     void savedAfterAnEdit();
     void nothingToList();
+    void closingAsks_data();
     void closingAsks();
     void closingSavesFirst();
     void closingAsksWithoutAPlaceToSave();
+    void closingDuringARun_data();
+    void closingDuringARun();
+    void closingDuringAPaidRequest();
     void startKeepsTheAnswer();
 };
 
@@ -305,13 +331,19 @@ void TestUnsavedAnswerKept::nothingToList() {
     QVERIFY2(!st.shown().contains(QStringLiteral("listed for approval")), qPrintable(st.shown()));
 }
 
+void TestUnsavedAnswerKept::closingAsks_data() {
+    QTest::addColumn<bool>("tools");
+    QTest::newRow("tools off") << false;
+    QTest::newRow("tools on") << true;
+}
 void TestUnsavedAnswerKept::closingAsks() {
+    QFETCH(bool, tools);
     QTemporaryDir dir;
     const QString song = dir.filePath("song.mgworkspace");
     Studio st(song);
     std::unique_ptr<SongLock> lock;
     std::shared_ptr<StandIn> model;
-    answerNotSaved(st, song, lock, model);
+    answerNotSaved(st, song, lock, model, tools);
     if (QTest::currentTestFailed()) return;
     const int open = waiting(st.session());
     const int sent = model->sent;
@@ -440,6 +472,66 @@ void TestUnsavedAnswerKept::closingAsksWithoutAPlaceToSave() {
         QVERIFY(st.window->close());
         QCOMPARE(stay.texts.size(), 2);
     }
+}
+
+void TestUnsavedAnswerKept::closingDuringARun_data() {
+    QTest::addColumn<bool>("folder");
+    QTest::addColumn<bool>("tools");
+    QTest::newRow("song folder, tools on") << true << true;
+    QTest::newRow("no song folder, tools on") << false << true;
+    QTest::newRow("no song folder, tools off") << false << false;
+}
+void TestUnsavedAnswerKept::closingDuringARun() {
+    QFETCH(bool, folder);
+    QFETCH(bool, tools);
+    QTemporaryDir dir;
+    const QString song = folder ? dir.filePath("song.mgworkspace") : QString();
+    auto model = std::make_shared<StandIn>();
+    model->stepwise = true;
+    {
+        Studio st(song);
+        QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), withModel(tools), model), qPrintable(st.shown()));
+        const auto arrived = [&] { return folder ? st.shown().contains(QStringLiteral("stored so far")) : st.session().unsavedAnswers() > 0; };
+        QVERIFY2(answerArrived(st, *model, arrived), "the run ended before an answer had arrived and been handed over");
+        QCOMPARE(model->withTools.load(), tools);
+        Answers answers({QStringLiteral("Go back"), QStringLiteral("Discard the answer")});
+        if (!folder) {
+            QVERIFY2(!st.window->close(), "the window closed although an answer that arrived is nowhere but here");
+            QCOMPARE(answers.texts.size(), 1);
+            QVERIFY2(answers.texts.first().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(answers.texts.first()));
+            QCOMPARE(answers.defaults, QStringList(QStringLiteral("Go back")));
+            QVERIFY(st.session().isRunning());  // Go back leaves the run going
+            answers.forget();
+        }
+        QVERIFY(st.window->close());
+        QCOMPARE(answers.texts.size(), folder ? 0 : 2);
+    }
+    if (folder) QVERIFY2(listedOnReopening(song) >= 1, "the answer that had arrived is not in the song");
+}
+
+void TestUnsavedAnswerKept::closingDuringAPaidRequest() {
+    QTemporaryDir dir;
+    auto model = std::make_shared<StandIn>();
+    model->stepwise = true;
+    model->paid = true;
+    Studio st(dir.filePath("song.mgworkspace"));
+    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), withModel(true), model), qPrintable(st.shown()));
+    QTRY_COMPARE_WITH_TIMEOUT(model->sent.load(), 1, 60000);
+    {
+        Answers escape({QString()});
+        QVERIFY2(!st.window->close(), "the window closed although a paid request is under way");
+        QCOMPARE(escape.texts.size(), 1);
+        QVERIFY2(escape.texts.first().startsWith(QStringLiteral("The AI is still working\n")), qPrintable(escape.texts.first()));
+        QCOMPARE(escape.defaults, QStringList(QStringLiteral("Keep the window open")));
+        QVERIFY(st.session().isRunning() && !model->stopped);
+        QVERIFY(st.window->isVisible());
+    }
+    Answers stop({QStringLiteral("Stop the request and close")});
+    (void)st.window->close();
+    QTRY_VERIFY_WITH_TIMEOUT(!st.window->isVisible(), 60000);  // by itself, when the run has ended
+    QVERIFY(model->stopped);
+    QCOMPARE(model->sent.load(), 1);
+    QCOMPARE(stop.texts.size(), 1);
 }
 
 void TestUnsavedAnswerKept::startKeepsTheAnswer() {

@@ -13,18 +13,21 @@
    is kept in `runBase_`, which now follows `docBase_` after an approval too.
 4. **Closing.** `MainWindow::closeEvent` calls `mayLoseSessionAnswer()` right after the same check of the AI windows (MG-3939),
    before anything is closed.
-5. **Starting.** `mayReplaceRestored()` becomes `mayReplaceSession()` and refuses while an answer is unsaved.
+5. **During a run.** The hook of MG-4103 (`SessionConfig::keepAnswer`) is set for every run with an AI connection that can't be resumed,
+   and the coordinator calls it for roles with tools too. `arrivedUnsaved_` counts what arrived and isn't stored; the close reads it.
+   `mayStopSessionRequest()` asks about a paid request under way and closes the window once the run has ended.
+6. **Starting.** `mayReplaceRestored()` becomes `mayReplaceSession()` and refuses while an answer is unsaved.
 
 ## Technical Context
 
-**Language/Version**: C++20, Qt 6 Widgets; only src/gui.
+**Language/Version**: C++20, Qt 6 Widgets; src/gui, and one condition in src/orchestration/coordinator.cpp.
 **Primary Dependencies**: none new.
 **Storage**: the song folder, through `ws::saveCandidate` and the session record, as today. No new format.
 **Testing**: tests/gui/test_unsaved_answer_kept.cpp (mg_studio_tests, offscreen): the real window, its composer panel's buttons, a
 scripted stand-in model, a second SQLite connection that holds the song file's write lock.
 **Target Platform**: Windows, Linux, macOS.
 **Performance Goals**: no work at a save when nothing is unsaved (one count).
-**Constraints**: a try while the song file is locked waits for the store's time limit, so a try follows only a successful save,
+**Constraints**: a try while the song file is locked waits for the store's time limit (5 s), so a try follows only a successful save,
 the close or a start, never a timer.
 **Scale/Scope**: at most `ws::kMaxSessionProposals` changes.
 
@@ -34,7 +37,7 @@ the close or a start, never a timer.
 |---|---|---|
 | Offline first, no silent sending | nothing is sent; `persist()` never uses a provider | PASS |
 | Studio 2.0 durable workspace | the answer goes through the same candidate store; the song's head never moves; outdated approvals stay refused | PASS |
-| Qt-free core | no core file changes | PASS |
+| Qt-free core | one condition less in the Qt-free coordinator; no Qt there | PASS |
 | Honest messages | the status says what is and isn't saved; no text claims a listing that isn't there | PASS |
 | Verification | red test first; one planted fault per behaviour | PASS |
 

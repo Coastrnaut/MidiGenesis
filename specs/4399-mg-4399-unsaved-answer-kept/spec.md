@@ -13,6 +13,9 @@ AC: tried again at every save; closing asks; test on the user's way + plant. Fol
   after a run, a cancel, an approval or a rejection. A save of the song does not try again.
 - After an edit of the song the session's save leaves the answer out, because it stores only on the version shown now.
 - Closing the window asks nothing about it. The answer is gone.
+- Found by reader FF (2026-12-23): MG-4103 stores answers as they arrive only with the AI tools off. They are on by default. A run
+  with tools keeps its answers in memory until it ends, so closing the studio during it loses every answer that had arrived, without a
+  question. The same holds in a song without a song folder, with tools on or off. Only a run that can be resumed keeps its own records.
 
 ## Clarifications
 
@@ -27,6 +30,10 @@ No one was there to ask; each answer is a recorded default that can be changed.
   Rejecting the change is one press and says clearly what is dropped.
 - Q: Where is the answer stored when the song was edited meanwhile? → A: On the version it was made from, as MG-4103 does
   for an edit during the run. Approving it later is refused as outdated, as for every such change.
+- Q: What happens to answers that arrive during a run with AI tools? → A: They are stored as they arrive, as without tools (MG-4103).
+  A run that can be resumed stays as it is: its records already hold every answer.
+- Q: And a request that is still under way at the close? → A: The studio asks first, as MG-4260 does in the other AI windows. If the
+  person closes anyway, the run stops, and the unfinished answer isn't kept.
 - Q: Does the question offer to save the answer as a file? → A: No (see Assumptions).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -72,6 +79,13 @@ still can't be saved, the studio asks before it goes.
    **Then** the answer is saved and no question is asked.
 4. **Given** no unsaved answer (none came, all are saved, or all are approved or rejected), **When** the person closes the
    window, **Then** no question is asked.
+5. **Given** a run with AI tools in a song folder, an answer that has arrived and the next request under way, **When** the studio
+   closes, **Then** the answer is listed for approval when the song is opened again.
+6. **Given** the same in a song without a song folder, with tools on or off, **When** the person closes the window, **Then** the
+   question of scenario 1 comes. Go back leaves the run going.
+7. **Given** a request to a paid AI under way, **When** the person closes the window, **Then** the studio asks "The AI is still
+   working". Keep the window open (also Escape) leaves the request running. "Stop the request and close" stops the run, and the window
+   closes by itself when it has ended, after the question of scenario 1 when an answer is unsaved.
 
 ---
 
@@ -99,8 +113,14 @@ refused with the reason. Rejecting the change is the way to drop it.
 - A song without a song folder, or one opened read-only: nothing of a session can be saved there. Closing asks when an answer
   from an AI connection still waits for a decision. Starting a new session there isn't refused (today's behaviour).
 - Results of an offline session: made by the studio's own engines, they cost nothing and can be made again: no question.
-- A run is still under way at the close: it is stopped as today; answers are saved as they arrive (MG-4103). An answer on its
-  way is not in the window yet.
+- A run is still under way at the close: answers that have arrived are stored already, or the question comes (scenarios 5 and 6). A
+  paid request that is under way is asked about first (scenario 7). When the person closes anyway, its unfinished answer isn't kept.
+- Storing an answer fails during the run: the run ends and sends nothing more (MG-4103), and the answer counts as unsaved during the
+  run and afterwards, so the close asks about it.
+- A run that can be resumed (from a plan, with a song session): its own records hold what arrived, so only the question of scenario 7
+  comes.
+- A stand-in or a run without AI has no paid request, so scenario 7 doesn't come for it.
+- The person closes again while the stopped run is still ending: the window closes at once, after the question about an unsaved answer.
 - The song itself can't be saved either: the question about the answer comes first, then today's question about the song.
 - Several unsaved changes: one question for all of them; the question names their number.
 - Resuming an interrupted run isn't a new session: it goes on from the run's own records and isn't refused.
@@ -111,15 +131,19 @@ refused with the reason. Rejecting the change is the way to drop it.
 ### Functional Requirements
 
 - **FR-001**: After every successful save of the song, the studio MUST try again to store each change of the composer session
-  that waits for a decision and isn't stored, while no run is under way and the session's branch is shown.
+  that waits for a decision and isn't stored, while no run is under way and the session's branch is shown. During a run with an AI
+  connection each answer MUST be stored as it arrives, with AI tools on or off, unless the run can be resumed from its own records.
 - **FR-002**: When the song has moved on, the change MUST be stored on the version of the song it was made from. The song
   MUST NOT change by it.
 - **FR-003**: When everything is stored, the status MUST say so. When not, the status MUST go on saying what isn't saved,
   without growing at each try.
 - **FR-004**: At the close of the window the studio MUST try once more, and when a change from an AI connection is still
-  not stored it MUST ask before anything is closed. The default and Escape MUST leave the window open with nothing lost.
-- **FR-005**: The question MUST have the same title, meaning and button names as the closing question of the other AI windows
-  (MG-3939, MG-4260): "Discard the answer" and "Go back".
+  not stored it MUST ask before anything is closed, also while a run is under way. The default and Escape MUST leave the window open
+  with nothing lost. While a request that costs money is under way, the studio MUST ask first whether to stop it.
+- **FR-005**: The question about an unsaved answer MUST have the title "The AI's answer isn't saved" and the buttons "Discard the
+  answer" and "Go back". The question about a running request MUST have the title "The AI is still working" and the buttons "Stop the
+  request and close" and "Keep the window open". These are the words that MG-4260 gives the other AI windows (MG-3939), so once both
+  features are in the same studio, all of them ask with the same words and the same rule.
 - **FR-006**: A new session MUST NOT replace a session with an unsaved change from an AI connection in a song folder that can be
   written; the status MUST say why and how to go on.
 - **FR-007**: The studio MUST NOT send anything to a model by any of this.
@@ -140,12 +164,15 @@ refused with the reason. Rejecting the change is the way to drop it.
 - **SC-001**: After the song file is free again, 1 save of the song stores 100% of the unsaved changes, with and without an
   edit in between.
 - **SC-002**: Closing with an unsaved answer: 1 question when it can't be saved, 0 questions when it can; 0 answers lost
-  without the choice "Discard the answer".
+  without the choice "Discard the answer". This holds after a run and during one, with AI tools on and off, with and without a song
+  folder.
 - **SC-003**: 0 requests are sent by a save, by the question or by a refused start.
 - **SC-004**: Each planted fault listed in quickstart.md makes the acceptance test named beside it fail.
 
 ## Assumptions
 
+- Needs MG-4260 in the same studio for the "same words everywhere" of FR-005. Without it, the other AI windows still ask with their
+  older words. The function that shows their question belongs to their window and its text; the session has its own with the same words.
 - "Every save" means every moment at which the song's save state becomes "saved", whatever caused it.
 - The question doesn't offer "Save as a file...", which the AI windows for a single reply have: a session's change is a whole
   version of the song, and Go back followed by Approve and File > Save does the same.
