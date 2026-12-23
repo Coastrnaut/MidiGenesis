@@ -22,10 +22,8 @@ Autonomous run (no one to ask): each answer is the recommended default, recorded
   read from a run folder (the studio's Song factory panel reads it), and the factory command's standard error, which
   prints each remark as a "note <code>: ..." line. A per-code run total is added to that listing; no new file.
 - Q: What does the count mean for each code? → A: The number of written notes the remark concerns: notes carrying the
-  ignored mark (short_ignored, exact_ignored), notes on the listed lines that play at 100 (not_carried), the pattern's
-  notes (len_unused, copy_unused, compound_metre), controls for the control codes (outside, ramp_past_end, and each
-  `@` of rest_only), counted
-  as notes or controls and labelled with the unit.
+  ignored mark (short_ignored), notes on the listed lines that play at 100 (not_carried), controls for the control codes
+  (outside, ramp_past_end, and each `@` of rest_only), counted as notes or controls and labelled with the unit.
 - Q: How do the new entries relate to the post step's state and reasons? → A: They never add a reason, so a post step
   that was "ready" stays "ready" and a held one stays held for its own reasons; the song's later states are unchanged.
 - Q: Which lines does the factory command print for the entries, "warning ..." or "note ..."? → A: "note <code>: ..."
@@ -34,6 +32,10 @@ Autonomous run (no one to ask): each answer is the recommended default, recorded
 - Q: What does SC-004 prove for a song without remarks: byte identity with the base revision, or the absence of the new
   field? → A: The absence (independent reader, 2026-12-23): core.factory_marks_record shows no "remarks" field for the
   plain charts and the twin check shows equal state, reasons and counts; no base-revision byte comparison is run.
+- Q: Do MG-4187's new codes (`chart.mark.exact_ignored`, `chart.option.len_unused`, `chart.option.copy_unused`,
+  `chart.swing.compound_metre`) join the entries once MG-4187 is merged? → A: No (lead, 2026-12-23): under MG-4187's
+  decision 1 they are notes, not unplayed-control warnings, so they are not in the list the export's `unplayed_controls`
+  counts and the entries hold only the five codes of FR-001.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -119,9 +121,7 @@ field and no new event, and each song's state, reasons and counts equal those of
 
 - **FR-001**: When a factory song is finished, the factory MUST collect the chart check's unplayed-control warnings
   of the filed chart: `chart.mark.short_ignored`, `chart.velocity.not_carried`, `chart.velocity.rest_only`,
-  `chart.control.outside`, `chart.control.ramp_past_end` and, once MG-4187 is merged, `chart.mark.exact_ignored`,
-  `chart.option.len_unused`, `chart.option.copy_unused` and `chart.swing.compound_metre` (the same list the export's
-  `unplayed_controls` counts).
+  `chart.control.outside` and `chart.control.ramp_past_end` (the same list the export's `unplayed_controls` counts).
 - **FR-002**: For each such code the song's record MUST hold one entry with the code, the chart lines it was found on,
   the count and its unit (`notes`, or `controls` for the control codes), as defined in Clarifications.
 - **FR-003**: The run's summary (the run folder's song list and the factory command's `note <code>: ...` lines) MUST list,
