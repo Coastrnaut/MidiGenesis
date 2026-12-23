@@ -125,6 +125,27 @@ private slots:
         QCOMPARE(lm.connections, 1);
     }
 
+    // Ledger AC-1: a tool loop sends each of its requests through the one chain it holds. The first is answered; Offline is stored
+    // before the next one, which is refused: the settings are not read once for the whole loop.
+    void nextRequestOfALoopRefused() {
+        QTemporaryDir d;
+        MockHttpServer lm;
+        lm.body = chatReply("mock reply");
+        storeSettings(d.filePath("settings.ini"), int(lm.server.serverPort()), qt::NetworkMode::LocalOnly);
+        MainWindow w(opts(d));
+        StudioAiConnection* conn = findStudioAiConnection(&w);
+        QVERIFY(conn);
+        const auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude);
+        QVERIFY2(r.provider, qPrintable(r.unavailable));
+        const auto first = r.provider->send(request());
+        QVERIFY2(first.ok, first.failure.message.c_str());
+        storeMode(d.filePath("settings.ini"), qt::NetworkMode::Offline);
+        const auto next = r.provider->send(request());
+        QVERIFY(!next.ok);
+        QCOMPARE(QString::fromStdString(next.failure.code), QString("net.offline"));
+        QCOMPARE(lm.connections, 1);
+    }
+
     // FR-008 (chat, the HTTPS and compatible transport): a request the MOCK server holds and never answers is stopped once
     // Offline is written, well before the call's own time limit, one connection only (nothing resent). The body had already
     // left, so the stop is reported as possibly charged (net.uncertain_delivery, naming net.offline), never as not sent.
