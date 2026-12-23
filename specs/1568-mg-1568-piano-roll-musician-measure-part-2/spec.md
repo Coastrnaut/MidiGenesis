@@ -19,6 +19,8 @@
 - Q: What does fitting the clip show? → A: The region's start to end in time (the clip's region bounds, not only its notes) and the pitch range of all the clip's notes (not only the selected ones), with the same margins as the existing fits.
 - Q: Does Z change? → A: No. Z still fits only the selected notes; X fits the clip when there is one, else the whole song as today. The status line says which ("Fit clip: <track>, <region>" or today's whole-song text).
 
+- Q: What happens to playback follow and to the status line when no clip is selected? → A: Like every fit today, fitting the clip counts as manual navigation (MG-428: follow is suspended while playing). With a selection that is not one clip, X fits the song and the status line reads "No single clip selected; showing the whole song".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Fit to the clip I am working on (Priority: P1)
@@ -27,7 +29,7 @@
 
 1. **Given** two notes selected in the second section of the bass track, **When** the musician presses X, **Then** the view's time range equals the second section's bounds and its pitch range covers every bass note in that section.
 2. **Given** no selection, **When** X, **Then** the whole song is shown (unchanged).
-3. **Given** a selection across two sections, **When** X, **Then** the whole song is shown and the status line says no single clip is selected.
+3. **Given** a selection across two sections, **When** X, **Then** the whole song is shown and the status line reads "No single clip selected; showing the whole song".
 4. **Given** a planted fit that always uses the whole song (today's), **Then** scenario 1 fails.
 
 ### Edge Cases
