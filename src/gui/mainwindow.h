@@ -537,6 +537,13 @@ private:
     std::function<QString()> importPathProvider_;  // MG-1075
     bool importPreviewShown_ = false;  // MG-2995
     QString askSavePath();
+    // MG-4434: the one way an unsaved song outside a song folder is saved, for Save, closing, File > New and the question
+    // before another song. The file is chosen first; when the song shown is no longer the one of the token `asked`, nothing is
+    // written (save.song_changed). The status bar says how it went.
+    Status saveSongAskedAbout(const QString& asked);
+    // Asks (0 Save, 1 Discard, else Cancel) and asks again when the song changed meanwhile: that answer was about another song.
+    int askAboutShownSong(const std::function<int()>& question, QString& asked);
+    QString notSavedText(const Error& why, const QString& then) const;  // "Not saved: <why>. <then>"
     qt::ExtensionHost extHost_;
     std::optional<edit::SelectionProposal> selectionProposal_;  // MG-3575
     QString selectionProposalLabel_;
