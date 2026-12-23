@@ -812,25 +812,25 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         write(p + "/list-arm.json", R"J({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high","max_tokens":8192,)J"
                                     R"J("cli_version":"0.0.0-fake (Claude Code)","allow_continuation":true})J");
         write(p + "/list.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
-        const QString folder = p + "/planned";
-        const QStringList list = {"--arm", p + "/list-arm.json", "--pool", p + "/list.json", "--run", folder};
+        const QString plannedRun = p + "/planned";
+        const QStringList list = {"--arm", p + "/list-arm.json", "--pool", p + "/list.json", "--run", plannedRun};
         const Out planFunk = run(ws, QStringList{"factory", "plan"} + list + QStringList{"--dialect", "funk"});
         check(planFunk.code == 0 && planFunk.out.contains("\ndialect funk\n") &&
-                  QJsonDocument::fromJson(read(folder + "/run.json")).object().value("dialect").toString() == "funk",
+                  QJsonDocument::fromJson(read(plannedRun + "/run.json")).object().value("dialect").toString() == "funk",
               "factory plan writes the dialect into the plan and prints it: " + planFunk.err.toStdString());
-        (void)run(ws, {"factory", "consent", "--run", folder, "--plan-sha256", planSha(planFunk.out)});
-        (void)run(ws, {"factory", "usage", "--run", folder, "--five-hour", "10", "--weekly", "20"});
+        (void)run(ws, {"factory", "consent", "--run", plannedRun, "--plan-sha256", planSha(planFunk.out)});
+        (void)run(ws, {"factory", "usage", "--run", plannedRun, "--five-hour", "10", "--weekly", "20"});
         const QStringList go = QStringList{"factory", "run"} + list + QStringList{"--fake-claude", fake};
-        for (const QStringList& more : {QStringList{}, QStringList{"--detach"}}) {
-            const Out other = run(ws, go + QStringList{"--dialect", "industrial"} + more, "factory_one_reply.jsonl", {}, {},
+        for (const QStringList& extra : {QStringList{}, QStringList{"--detach"}}) {
+            const Out other = run(ws, go + QStringList{"--dialect", "industrial"} + extra, "factory_one_reply.jsonl", {}, {},
                                   {"FAKE_CLAUDE_FIXTURE=" + p + "/inside_line.jsonl"});
             check(other.code == 2 && other.err.contains("factory.dialect_changed") && other.err.contains("dialect funk, not industrial") &&
-                      !QDir(folder + "/cells/001/attempt-1").exists(),
+                      !QDir(plannedRun + "/cells/001/attempt-1").exists(),
                   "another dialect than the approved one is refused before anything is sent: " + (other.out + other.err).toStdString());
         }
         const Out joinedRun = run(ws, go, "factory_one_reply.jsonl", {}, {}, {"FAKE_CLAUDE_FIXTURE=" + p + "/inside_line.jsonl"});
-        const QJsonObject listRec = record(folder, 1, 1);
-        check(joinedRun.code == 0 && listRec.value("state").toString() == "replied" && read(folder + "/cells/001/attempt-1/joined.txt") == chart.toUtf8(),
+        const QJsonObject listRec = record(plannedRun, 1, 1);
+        check(joinedRun.code == 0 && listRec.value("state").toString() == "replied" && read(plannedRun + "/cells/001/attempt-1/joined.txt") == chart.toUtf8(),
               "factory run without --dialect joins the cut song in the planned dialect: " + (joinedRun.out + joinedRun.err).left(600).toStdString() +
                   QJsonDocument(listRec.value("joined").toObject()).toJson().left(600).toStdString());
 
