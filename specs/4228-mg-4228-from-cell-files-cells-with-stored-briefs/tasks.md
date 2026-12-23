@@ -67,30 +67,33 @@ User Stories 1 and 2 belong together: a record from a stored brief is only right
 
 ## Converge
 
-Read against commit 2686d67ed9. File names: cell = tests/cli/factory_from_cell.cmake, brief = tests/core_standalone/factory_sent_brief_check.cpp, factory_from_cell.cpp = src/orchestration/factory_from_cell.cpp, plan_cells.cpp = src/orchestration/factory_cells.cpp, guide = docs/cli/README.md.
+Read against commit 4b6edf45e7, by reading only: this commit has not been compiled. File names: cell = tests/cli/factory_from_cell.cmake, brief = tests/core_standalone/factory_sent_brief_check.cpp, factory_from_cell.cpp = src/orchestration/factory_from_cell.cpp, plan_cells.cpp = src/orchestration/factory_cells.cpp, guide = docs/cli/README.md.
 
 | Item | Met by | Gap |
 |---|---|---|
-| FR-001 | factory_from_cell.cpp:196, factory_from_cell.cpp:202; test cell:441 to cell:450 | none |
-| FR-002 | factory_from_cell.cpp:381; test cell:463 | none |
-| FR-003 | factory_from_cell.cpp:283, factory_from_cell.cpp:321; test cell:450; with a twist cell:505 | none |
-| FR-004 | factory_from_cell.cpp:179; test: named cell:442, beside the run folder cell:470, not found cell:441 | none |
-| FR-005 | factory_from_cell.cpp:188, factory_from_cell.cpp:190; test cell:480 and cell:484 | none |
-| FR-006 | factory_from_cell.cpp:180, factory_from_cell.cpp:186, factory_from_cell.cpp:192; test cell:510, cell:441, cell:486 | none |
+| FR-001 | factory_from_cell.cpp:203, factory_from_cell.cpp:209; test cell:443 to cell:452 | none |
+| FR-002 | factory_from_cell.cpp:388; test cell:465 | none |
+| FR-003 | factory_from_cell.cpp:290, factory_from_cell.cpp:328; test cell:452; with a twist cell:521 | the hash of the pool's brief and the seed could come from another pool until commit f2daacf635; see FR-014 |
+| FR-004 | factory_from_cell.cpp:186; test: named cell:444, beside the run folder cell:472, not found cell:443 | none |
+| FR-005 | factory_from_cell.cpp:195, factory_from_cell.cpp:197; test cell:496 and cell:500 | none |
+| FR-006 | factory_from_cell.cpp:187, factory_from_cell.cpp:193, factory_from_cell.cpp:199; test cell:526, cell:443, cell:502 | the message for a list without the cell didn't say what to do until commit f2daacf635; code and tests written, not compiled and not run yet (T014, T015) |
 | FR-007 | plan_cells.cpp:68; test brief:240 | none |
-| FR-008 | factory_from_cell.cpp:210; test cell:486 | none |
-| FR-009 | test cell:430: the hash of every file before and after, and no song folder | none |
-| FR-010 | test cell:514; the comparison under T010 | none |
-| FR-011 | factory_from_cell.cpp:174: the file has no sender and starts no process | read; no test of its own |
-| FR-012 | guide:2800 | none |
+| FR-008 | factory_from_cell.cpp:217; test cell:502 | none |
+| FR-009 | test cell:432: the hash of every file before and after, and no song folder | none |
+| FR-010 | test cell:530; the comparison under T010 | the comparison has no saved log and is made again (T010) |
+| FR-011 | factory_from_cell.cpp:182: the file has no sender and starts no process | read; no test of its own |
+| FR-012 | guide:2808, guide:2835 | docs.jargon not run on the new text (T017) |
 | FR-013 | test cell:385; brief:240 (made-up briefs) | none |
+| FR-014 | factory_from_cell.cpp:158; test cell:486, cell:488, cell:492; the run's own plan in brief:231 | new; code and tests written, not compiled and not run yet (T014 to T016) |
 | SC-001 | as FR-001 (a plain list) and FR-003 (a list with a twist) | none |
 | SC-002 | as FR-002 and FR-003: the hash in the header is the hash of the sent bytes | none |
-| SC-003 | as FR-009, for every refusal | none |
-| SC-004 | the comparison under T010 | none |
-| US1 scenarios 1 to 3 | as FR-001 to FR-003; check and post in cell:442 and the lines after it | none |
+| SC-003 | as FR-009, for every refusal | the refusal of FR-014 is not run yet |
+| SC-004 | the comparison under T010 | open again (T010) |
+| US1 scenarios 1 to 3 | as FR-001 to FR-003; check and post in cell:444 and the lines after it | scenario 2: as FR-014 |
 | US2 scenarios 1 to 3 | as FR-005 and FR-006 | none |
+| US2 scenario 4 | as FR-014 | as FR-014 |
 | US3 scenarios 1, 2 | as FR-010 and FR-006 | none |
+| Edge: a pool brief outside the ranges | test brief:231 (its tempo is 999) | none |
 
 Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg4119-logs and MidiGenesis-tmp/spec-handover):
 
@@ -101,3 +104,5 @@ Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg
 - Planted fault of T012, the pool's brief taken for a plan with stored briefs: cli.factory_from_cell fails, the request differs from the plan and
   nothing is written (planted-five-together.log, lines 41-57).
 - Open: the product guards.
+- 2026-12-23, an independent reader of 796d2b4f32 found that another pool than the plan's was taken for a cell with a stored brief. The results above
+  are for the code of before that point; FR-014, the longer message of FR-006 and the comparison of T010 have no result yet.
