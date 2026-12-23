@@ -84,18 +84,18 @@ Read against commit 2686d67ed9. File names: run = tests/core_standalone/factory_
 | FR-004 | claude_cli.cpp:330 (standard output only); test route:561, route:584 | none |
 | FR-005 | test run:458, run:483, route:571, route:985, route:970 | none |
 | FR-006 | test run:470, route:579 | none |
-| FR-007 | factory_run.cpp:642; test run:483; guide:1026 | none |
+| FR-007 | factory_run.cpp:642; test run:483; guide:1030 | none |
 | FR-008 | factory_cli_route.cpp:38: only this route passes the limit; test run:442 | none |
 | FR-009 | the texts are compared word for word, so nothing else can stand in them: note run:447, log entry run:460, printed lines run:481; the whole output without the prompt route:572 | none |
 | FR-010 | test route:591 | none |
-| FR-011 | guide:1026 | none |
+| FR-011 | guide:1030 | none |
 | FR-012 | test route:550 (the stand-in, limits of a test) and run:423 | none |
 | FR-013 | factory_run.cpp:636, factory_run.cpp:754, factory_watch.cpp:222; test run:465, run:454, run:456, run:500 | none |
 | SC-001 | as FR-001: the message at 300 s | none |
 | SC-002 | as FR-004 | none |
 | SC-003 | as FR-005 | none |
 | SC-004 | as FR-006 and FR-013 | none |
-| SC-005 | as FR-011 | the guide was read by its writer only |
+| SC-005 | as FR-011; an independent reader read the page on 2026-12-23: it says what the message means and what one can do | none |
 | US1 scenarios 1 to 4 | as FR-001 to FR-003; run:445 and run:451 (299 s) | none |
 | US2 scenario 1 | as FR-004 | none |
 | US3 scenarios 1 to 4 | as FR-005, FR-006, FR-013 and FR-010 | none |
@@ -109,4 +109,5 @@ Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg
 - Planted fault of T018, no call for a silent send: cli.factory_cli_route fails in four checks (planted-five-together.log, lines 267-279).
 - In the same build a second change, the status naming a silent send without the entry in the run's notes: core.factory_run fails (line 61).
 - Different from the words of T003: the callback says only whether output came; `factory status` works out the seconds since the start itself.
+- 2026-12-23, commit 699e55b8f9, with the longer text of the guide: all 62 factory and docs.jargon tests pass (tip-699e55b8f9-ctest.log).
 - Open: the product guards.

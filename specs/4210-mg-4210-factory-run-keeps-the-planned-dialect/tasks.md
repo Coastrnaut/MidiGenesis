@@ -54,6 +54,12 @@
 
 - [X] T014 The four rules in docs/cli/README.md (FR-009)
 - [X] T015 core.factory_run, core.factory_interleave, core.factory_songs, core.factory_seam_damage and cli.factory_cli_route pass (FR-007)
+- [ ] T017 [US1] Test in tests/gui/test_factory_panel.cpp: a run planned with funk is started on the studio's page, and a song cut inside a line is joined; the same
+  without a dialect is held (FR-002, FR-006)
+- [ ] T018 [US3] Tests in tests/core_standalone/factory_run_check.cpp: after a run with funk of a plan without a dialect, industrial is refused at a run and a
+  rerun, a run without a word uses funk, the summary file counts for an older folder, a damaged file is refused (FR-010, SC-006)
+- [ ] T019 [US3] Keep and compare the dialect in src/ai/factory/factory_run.cpp; the file's name in include/midigenesis/ai/factory.h (FR-010)
+- [ ] T020 [US3] Planted faults, each alone: the kept dialect isn't compared; the plan's dialect isn't read; the tests of T017 and T018 fail; put back
 - [ ] T016 The product guards pass on the branch or on the batch that takes it
 
 ## Dependencies
@@ -65,19 +71,6 @@
 
 Story 1 alone already ends the lost dialect. Stories 2 and 3 are small and come in the same delivery, because a planned dialect that can be
 swapped silently would weaken the approval.
-
-## Where this stands (2026-12-23, 01:40 EST)
-
-The joint tip 45f754ec7a (MG-4210, 4200, 4250, 4208, 4253, 4228) was built and tested: 7 of 128 tests failed. round2/factory-2 holds it with
-the five test fixes and the fix for empty keys in attempt records; that state is not compiled yet.
-
-Next, once the lead allows builds again:
-
-1. Merge the last commit of batch Q. One conflict is known, in tests/r6/end_user_paths/honesty-reasons.json: keep the entries of both sides.
-2. Configure, build, and run the same tests. The tip stays out until they are green.
-3. The planted fault that puts the one changing read of the plan's dialect back. Until it has run, the old `factory.mixed` failures are only known
-   to pass now, not to have come from that line.
-4. The other planted faults, the list of changing reads, the ticks and the converge tables.
 
 ## Converge
 
@@ -114,5 +107,4 @@ Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg
 - A second planted fault, the read that adds an empty dialect to an older plan: 14 of 14 factory tests fail with `factory.mixed`
   (planted-4210-dialect-key.log). So that line was the cause of those failures in the red run of 2026-12-22 on 1b3d314490
   (joint-try-1b3d314490-ctest.log); cli.factory_from_cell and governance.r6_test_honesty, red there too, are not part of this proof.
-- The section "Where this stands" above is older; its points 1 to 4 are done.
 - Open: the product guards.

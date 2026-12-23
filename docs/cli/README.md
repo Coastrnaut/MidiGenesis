@@ -953,8 +953,8 @@ no guess (`continuation.rule`):
   Since version 2 this `BAR` rule (MG-4250) counts the bars that the lines before a `BAR` line have written, with or without `BAR` lines:
   the chart reader itself counts, so an `M` line of 28 steps in 7/8 is two bars. `BAR 4` after four such bars is no gap. The same
   `BAR` line may stand twice with only blank lines and comments between, if the part has all its bars (`BARS`, or the places it fills); the seam's note then names the empty `BAR` line that was counted once (MG-4208). The record of a song that the rule took or held has
-  `bar_rule_version` 3, and the note of a held song begins with `bar rule 3:`. Version 3 also judges a cut right after a `PAT` line; version 2
-  took a song that lost its bar 1 there. A record keeps the number of the version that judged it and is never judged again by itself:
+  `bar_rule_version` 3, and the note of a held song begins with `bar rule 3:`. Version 3 also judges a cut right after a `PAT` line, also when the
+  next reply writes that line again; version 2 took a song that lost its bar 1 there. A record keeps the number of the version that judged it and is never judged again by itself:
   `factory status` (`--json`: `bar_rule_version` of the cell), the warnings of the song and `factory reprove` (`bar_rule_version` of a song that the
   rule took) name that number. Records without the number were judged by an earlier rule, and the readers name none.
   Repeated lines are joined once when the last line was cut off in the middle, when they are drum or `N` lines, or when the
@@ -1005,7 +1005,7 @@ inside a line or at a line end gives a warning that names the line: nobody has a
 a line end shows in no count. `factory post` on the imported text repeats the warning. The words tell who accepted the join:
 `not yet accepted by a person`, `accepted by the BAR rule, version 3, not by a person` (the version in the record; none in older records), or
 `accepted by NAME` after `factory accept-join`. The `BAR` rule sees a lost bar only when its `BAR` line is lost too. When the `BAR` line still stands and
-only the notes under it were lost, it notices nothing. It sees no other lost line either, and it doesn't notice a bar written as an `M` or `G` line that
+only the notes under it were lost, it notices nothing. In a part without a `BARS` line it doesn't notice that the last bars are missing. It sees no other lost line either, and it doesn't notice a bar written as an `M` or `G` line that
 comes twice before the `BAR` line.
 
 An answer that ends with Claude Code's output limit error is `failed`, class `limit_reached`, code
@@ -2977,8 +2977,9 @@ midigenesis envelope pool A.json B.json ... [--out POOL.json]
 - The dialect of a cell list (MG-4210): give `--dialect` once, at `factory plan`. It is written into `run.json`, printed as `dialect D` and
   approved with the plan. `factory run`, `factory rerun`, `--detach` and the studio then use it. Another dialect is refused with
   `factory.dialect_changed` and nothing is sent. `factory plan --dialect` on an older plan without a dialect is refused too: give `--dialect` at
-  `factory run`, or plan a new folder. Without any dialect a run works as before, but a song cut inside a line is held, and its note says that
-  no dialect was given to read the cut against.
+  `factory run`, or plan a new folder. The run folder then keeps that dialect in `dialect.json`: later runs use it, and another one is refused with
+  `factory.dialect_changed`. A `dialect.json` that can't be read is refused with `factory.dialect_unreadable`; put it back or plan a new folder.
+  Without any dialect a run works as before, but a song cut inside a line is held, and its note says that no dialect was given to read the cut against.
 - An experiment arm may declare `controls` (`{kind: unchanged|same_seed, item, repeats}`; `unchanged` exports the
   parent again, `same_seed` runs the item's plan again in `controls/`). They are never item attempts.
 - Amendment 001 (all fields optional):

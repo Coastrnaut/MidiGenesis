@@ -84,6 +84,8 @@ A person relies on the rule to find a song in which a bar was lost at the cut.
 5. **Given** every damaged song that today's tests hold, **When** it is joined, **Then** it is still held.
 6. **Given** a song whose first piece ends right after a `PAT` line, with or without the line break, and whose second piece begins with `BAR 2`,
    **When** it is joined, **Then** it is held, because bar 1 may be missing. With `BAR 1` in its place it is joined.
+7. **Given** the song of scenario 6, but the second piece writes the `PAT` line again before `BAR 2` (also with the `BARS` line, or with lines from
+   above the `PAT` line), **When** it is joined, **Then** it is held. With `BAR 1` in its place it is joined and the lines are there once.
 
 ---
 
@@ -140,6 +142,9 @@ has judged where they meet.
 - A cut right after a `PAT` line: the pattern has a cut from its first line on. A pattern that left bars out on purpose there, or that has fewer bars
   than its `BARS` line says, is held and a person looks at it.
 - A cut right before a `PAT` line: no cut of that pattern. It may begin at any bar, as before.
+- The next piece writes the last lines again, a `PAT` line among them: the first copy is taken out, and the pattern has the cut behind that line.
+- The next piece is the whole song again, from the `SONG` line on: it is used alone and this rule isn't asked, as before.
+- In a pattern without a `BARS` line the rule doesn't notice that its last bars are missing. Finding them belongs to MG-4251.
 - A bar written as an `M` or `G` line that comes twice before the `BAR` line at the cut is counted twice and not noticed by this rule. The words of
   the guide say that the rule doesn't show that nothing is missing or repeated.
 
@@ -167,7 +172,9 @@ has judged where they meet.
   part passes the rule, and the part has as many bars as its `BARS` line says or, without one, fills every plain place evenly. A part that no
   `BARS` line and no plain place confirms is held. (The lead's limits of 2026-12-22, 23:15 EST.)
 - **FR-015**: A cut on or right after a `PAT` line MUST count as a cut in that pattern: its first `BAR` line and its end are judged by FR-004 to
-  FR-006 like at any other cut. A `PAT` line that begins the text after the cut MUST NOT: a line lost at that cut stood before it.
+  FR-006 like at any other cut. A `PAT` line that begins the text after the cut MUST NOT, because a line lost at that cut stood before it, unless
+  it repeats a line that the text before the cut already had: then the cut lies behind it. Names that differ only in upper and lower case are
+  different patterns.
 - **FR-014**: Every line that says how many songs of a run are finished MUST also say how many of them the program joined from several replies and no
   person has accepted, when there are any. Without such songs it MUST stay byte for byte as before. The status for programs MUST hold the number, also when it is 0.
 - **FR-016**: Every change of what the rule takes or holds MUST get a new number. The status of a run (text and for programs), the warnings of a joined song
@@ -189,7 +196,8 @@ has judged where they meet.
   FR-013 switched off, and with only its bar count switched off.
 - **SC-004**: Every new record of a judged song names version 3; a record with 2 is shown with 2 by all three readers; 0 bytes of a stored record change.
 - **SC-006**: Of the made-up songs with the same `BAR` line twice at the cut, 100% of the complete ones are joined and 100% of the damaged ones are held.
-- **SC-007**: The made-up song that lost bar 1 right after its `PAT` line is held (today it is joined), and the same song with bar 1 is joined.
+- **SC-007**: The made-up song that lost bar 1 right after its `PAT` line is held (today it is joined), and the same song with bar 1 is joined. The
+  same holds when the second piece writes the `PAT` line again.
 - **SC-008**: In a run with one joined song the line names 1 such song until a person accepts it, and 0 bytes of the line change in runs without one.
 - **SC-005**: Research repeats its test on the 3 real songs with the shared build and reports 3 of 3 joined. This is done outside the repository
   and stays open until then.

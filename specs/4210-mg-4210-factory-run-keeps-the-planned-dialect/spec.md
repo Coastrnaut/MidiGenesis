@@ -24,6 +24,10 @@ No person was asked. Each answer is the careful and reversible default.
 - Q: Does `factory plan --dialect` add the dialect to an older plan without one? → A: No, it is refused. Adding it would change a plan that a
   person may have approved and sent songs under (FR-005).
 - Q: May a run still name a dialect when its plan has none? → A: Yes, as today. The run's summary file names it (FR-004).
+- Q: May two runs of such a plan use two dialects? → A: No (2026-12-23). The songs of one folder would be read in two ways and the summary would name
+  only the last. The first dialect given is kept; another one is refused (FR-010).
+- Q: Where is it kept? → A: In a small file of its own. The plan was approved without a dialect and stays as it is (FR-004).
+- Q: May a dialect come later, after runs without one? → A: Yes. Songs cut inside a line were held until then, so none was read in another dialect.
 - Q: Is a run without a dialect warned about before its first send? → A: No new warning. The plan prints the dialect when it has one, and a held
   song says that it is missing (FR-001, FR-006).
 - Q: Are songs that were held before this change joined now? → A: No. A person accepts them as before (Out of Scope).
@@ -80,6 +84,8 @@ for a fault in the song.
 2. **Given** such a run, **When** a song is cut inside a line, **Then** it is held, and the note says that no dialect was given to read the cut
    against and names the three values.
 3. **Given** such a run, **When** it is run with `--dialect funk`, **Then** it runs with funk, as before.
+4. **Given** the run of scenario 3, **When** it is run again without a dialect, **Then** funk is used; **When** it is run with
+   `--dialect industrial`, **Then** it is refused, nothing is sent and no file of the run changes.
 
 ### Edge Cases
 
@@ -88,6 +94,8 @@ for a fault in the song.
 - `factory plan` is called again on a folder planned with funk, without a dialect: it shows the same plan with the same hash.
 - The run comes from a brief pool: `--dialect` is refused as today, and the pool's own dialect is used as today.
 - The run is started detached or from the studio's run page: the planned dialect is used, because it is read from the plan (FR-002).
+- A folder whose earlier run had a dialect, made by a program before this change: the dialect is taken from the run's summary file.
+- The file with the kept dialect is damaged: refused by name, nothing is sent.
 - A folder made by `factory interleave`: that command has no `--dialect`, so its plans name none and behave as in User Story 3.
 - The value is not one of the three: refused as today.
 - A dialect is known, and digits stand on both sides of the cut or the two readings differ: held for that reason, as today.
@@ -115,10 +123,14 @@ for a fault in the song.
   because of this change.
 - **FR-008**: A run from a brief pool MUST behave as before, and its plan MUST keep the same content.
 - **FR-009**: The command guide MUST describe the four rules: planned, kept, refused, missing.
+- **FR-010**: When the plan names no dialect, the first dialect that is given at a run MUST be kept in the run folder before the first song of that
+  run is sent. Later runs and reruns MUST use it when none is given, and another one MUST be refused with `factory.dialect_changed` before
+  anything is sent or changed. A kept dialect that can't be read MUST be refused with `factory.dialect_unreadable`.
 
 ### Key Entities
 
 - **Plan of a run**: the approved list of cells and settings. New: the dialect, only when it was given at planning.
+- **Kept dialect**: the first dialect given at a run of a plan without one; a file of its own in the run folder.
 - **Note of a held song**: the reason a person reads. New: the missing dialect as a reason.
 
 ## Success Criteria *(mandatory)*
@@ -131,6 +143,7 @@ for a fault in the song.
 - **SC-003**: 100% of the songs held at a cut inside a line for want of a dialect name this reason.
 - **SC-004**: The plan hash of a run without a given dialect is the same before and after the change.
 - **SC-005**: With the fault put back (the note without the reason), the test fails.
+- **SC-006**: In a folder without a planned dialect, a second dialect leads to 0 sends and 0 changed files.
 
 ## Assumptions
 

@@ -34,3 +34,7 @@
 
 - [ ] CHK013 Can each success criterion be measured with made-up songs and without a provider? [Measurability, Spec §SC-001 to §SC-005]
 - [ ] CHK014 Does the planted fault correspond to what happens today? [Measurability, Spec §SC-005]
+
+## Public page
+
+- [ ] CHK015 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-009]

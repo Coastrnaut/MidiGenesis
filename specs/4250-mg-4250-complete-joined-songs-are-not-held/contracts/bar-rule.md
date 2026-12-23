@@ -15,7 +15,9 @@ the number after `BARS`, or, without `BARS`, fill every plain place (no `once`, 
 
 A cut on or right after the `PAT` line is a cut of that pattern: L and W are 0 there, its first `BAR` line is judged with the table above and its end with the
 next rule (version 3; in version 2 such a cut was forgotten and a lost bar 1 was taken). A cut before the
-`PAT` line is no cut of that pattern: a line lost there stood before it, and the new pattern may begin at any bar.
+`PAT` line is no cut of that pattern: a line lost there stood before it, and the new pattern may begin at any bar. When the next text writes the last
+lines before the cut again, every one of these lines counts as a line at the cut, so a `PAT` line among them is a cut of its pattern. Lines are
+compared letter by letter, upper and lower case included.
 
 For a pattern with a cut that is no copy, when it ends: held when max(L, W) is smaller than the number after `BARS`: "the last bar of PAT p may be
 missing at the seam before line k".
@@ -30,7 +32,7 @@ Readers that name the number in the record, and nothing when there is none: `fac
 line; `--json`: `bar_rule_version` of the cell, also after a person accepted the song), the warnings above, and `factory reprove` (`bar_rule_version` of a
 song's result, read from the warnings in the filed song's record, so only for a song that the rule took and no person accepted).
 
-What the rule can't see: the notes of a bar are lost and its `BAR` line stands.
+What the rule can't see: the notes of a bar are lost and its `BAR` line stands; the last bars of a pattern without a `BARS` line are lost.
 
 The line with the finished songs: `completion: delivered D of N (P%); target T% attended|unattended: met|below`, as before. When J of the D songs were joined
 from several replies and no person has accepted them, it goes on with `; J of them were joined from several replies and not yet accepted by a person` (with

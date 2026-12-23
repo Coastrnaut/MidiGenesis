@@ -43,3 +43,7 @@ The reviewer owns the boxes. `[x]` means that the requirement is well written, n
 
 - [ ] CHK019 Is it stated that the run folder does not hold the briefs, and what follows from that? [Assumption, Spec "Assumptions"]
 - [ ] CHK020 Is it stated that nothing is sent and that tests use made-up texts only? [Completeness, Spec §FR-011, §FR-013]
+
+## Public page
+
+- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-012]

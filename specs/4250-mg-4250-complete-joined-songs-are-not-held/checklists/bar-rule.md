@@ -37,6 +37,10 @@
 - [ ] CHK015 Can each success criterion be measured with made-up songs, and is the one that needs real songs marked as open? [Measurability, Spec §SC-001 to §SC-005]
 - [ ] CHK016 Does the planted fault show that the tests of the damaged songs can fail? [Measurability, Spec §SC-003]
 
+## Public page
+
+- [ ] CHK017 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-011]
+
 ## Notes
 
-- 16 items. `/speckit-implement` reads the state of the boxes and doesn't change them.
+- 17 items. `/speckit-implement` reads the state of the boxes and doesn't change them.

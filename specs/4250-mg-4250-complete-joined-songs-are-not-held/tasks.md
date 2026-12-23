@@ -38,6 +38,13 @@ A task is ticked only when a test result shows it.
   from a run and changed only with a reason (FR-015, FR-004, FR-006)
 - [x] T018 [US2] Planted fault: the `PAT` line at the cut is forgotten, in src/ai/factory/factory_join.cpp; the tests of T016 fail; put back
 
+- [ ] T026 [US2] Tests first: the next piece writes the `PAT` line again (whole, without its line break, cut inside, with `BARS`, with a drum line above
+  it, in three pieces), with bar 1 and without it; two names that differ only in case; the whole song again; in
+  tests/core_standalone/factory_run_check.cpp, and two rows in tests/core_standalone/factory_seam_damage_check.cpp (FR-015, SC-007)
+- [ ] T027 [US2] Every line that is written again counts as a line at the cut in src/ai/factory/factory_join.cpp (FR-015)
+- [ ] T028 [US2] Planted faults, each alone: the lines written again don't count (the code before T027); lines are compared without regard to case; the
+  tests of T026 fail; put back
+
 ## Phase 5: User Story 3 - The record says which rule decided (P2)
 
 **Goal**: the version (2; since T024: 3) in every new record of a judged song. **Independent test**: core.factory_run and cli.factory_cli_route.
