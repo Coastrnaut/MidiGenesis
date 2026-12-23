@@ -276,6 +276,10 @@ the tool list, but every call is refused. `chart.from_score`, `chart.format_prev
 `evaluate.critique_support` can read the song of this server too. The server takes no `--root`, so `workspace.list_projects`
 finds no project.
 
+On a damaged song (MG-4384) every tool that writes to it (the song tools, `mgl.compile_candidate` with `base_revision`
+and `chart.patch`) is refused with the code and words that `midigenesis_ws` gives, followed by "Nothing was run.".
+Reading still works, and `song.info` names the damage in `saving_stopped`.
+
 A whole score over 256 KiB cannot be read with `song.read`: the call is refused, and this tool has no pages. See also the [workspace command line](../cli/README.md#midigenesis_ws-commands).
 
 An assistant can refine the song without sending it back as text:

@@ -383,6 +383,30 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_workspace_qt
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
+# MG-4384 (specs/4384-mg-4384-mcp-server-refuses-damaged-song): the real midigenesis_ws_mcp with a grant refuses every
+# song-writing tool on a damaged song with midigenesis_ws's code and words, reading still works and says so, no byte of
+# the database changes. Planted faults: spec-handover/planted-4384-*.patch (applied for a run, reverted after).
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_ws AND TARGET mg_workspace_qt)
+    mg_test_program(mg_qt_tests mcp_damaged_song "${CMAKE_CURRENT_SOURCE_DIR}/mcp/mcp_damaged_song_test.cpp")
+    target_link_libraries(mcp_damaged_song PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core Qt6::Sql)
+    target_compile_definitions(mcp_damaged_song PRIVATE MG_WS_MCP_EXE="$<TARGET_FILE:midigenesis_ws_mcp>"
+                                                        MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>")
+    set_target_properties(mcp_damaged_song PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mcp_damaged_song)
+    add_dependencies(mcp_damaged_song midigenesis_ws_mcp midigenesis_ws)
+    foreach(_mg4384 IN ITEMS "ac01_propose_refused;proposeRefused;propose" "ac01_merge_refused;mergeRefused;merge"
+                             "ac02_reading_names_damage;readingNamesDamage;reading" "fr003_recheck_before_write;recheckBeforeWrite;recheck"
+                             "fr007_undamaged_unchanged;undamagedUnchanged;intact" "fr001_history_damage_refused;historyDamageRefused;history")
+        list(GET _mg4384 0 _name)
+        list(GET _mg4384 1 _slot)
+        list(GET _mg4384 2 _word)
+        add_test(NAME backlog.mg_4384.${_name} COMMAND mg_qt_tests mcp_damaged_song ${_slot})
+        set_tests_properties(backlog.mg_4384.${_name} PROPERTIES TIMEOUT 300
+            PASS_REGULAR_EXPRESSION "mcp_damaged_song: OK ${_word} "
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
+
 # MG-1711 (specs/1711-mg-1711-mcp-and-role-tools-operator-interact): the song workspace host leaves song.propose and
 # song.compose_draft out of tools/list without the propose grant (still refused when called); planted: rule skipped.
 mg_test_program(mg_core_tests ws_host_listing_check core_standalone/ws_host_listing_check.cpp)

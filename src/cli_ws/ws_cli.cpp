@@ -22,6 +22,7 @@
 
 #include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/damage_context.h"
+#include "midigenesis/workspace_qt/write_check.h"
 #include "write_guard.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
@@ -174,22 +175,7 @@ std::string namedDamage(const Ctx& c, const Error& e) {
     return withDamageContext(*store.value(), e.code, e.message);
 }
 
-// MG-4114: the same words on report lines ("ws.blob.corrupt <hash>", "version R: ws.blob.corrupt: blob <hash> ..."); one
-// index per report, built only when a line names damage.
-void nameDamageLines(WorkspaceStore& store, std::vector<std::string>& lines) {
-    std::optional<DamageIndex> index;
-    for (auto& line : lines) {
-        for (const char* prefix : {"ws.blob.", "ws.envelope."}) {
-            const auto at = line.find(prefix);
-            if (at == std::string::npos) continue;
-            if (!firstContentHash(line)) break;
-            if (!index) index = DamageIndex::build(store);
-            const auto end = line.find_first_of(" :", at);
-            line = withDamageContext(*index, line.substr(at, end == std::string::npos ? std::string::npos : end - at), line);
-            break;
-        }
-    }
-}
+// MG-4114: the same words on report lines are ws::nameDamageLines (write_check.h, MG-4384), shared with midigenesis_ws_mcp.
 
 int refuse(Ctx& c, const Error& e, int code = -1) {
     const int exit = code >= 0 ? code : exitCodeFor(e.code);
@@ -1044,38 +1030,12 @@ Result<std::uint64_t> minFreeFrom(const Args& a) {
     }
 }
 
-// MG-4050: the write guard's facts: the database's integrity plus the history check, with the problems found.
-struct GuardFacts {
-    IntegrityState integrity = IntegrityState::Unknown;
-    std::vector<std::string> problems;
-};
-
-GuardFacts guardFacts(SqliteWorkspaceStore& store) {
-    GuardFacts g;
-    auto problems = store.integrityProblems();
-    if (!problems.ok()) return g;
-    g.problems = problems.value();
-    auto svc = WorkspaceService::open(store);
-    if (svc.ok()) {
-        auto history = historyProblems(svc.value());
-        g.problems.insert(g.problems.end(), history.begin(), history.end());
-    }
-    nameDamageLines(store, g.problems);  // MG-4114
-    g.integrity = g.problems.empty() ? IntegrityState::Ok : IntegrityState::Problems;
-    return g;
-}
-
-// The guard's recheck; a refusal for damage names the first problem, the count and the ways to get the music out.
-Status guardRecheck(HealthGuardedStore& guard, const GuardFacts& g) {
-    auto st = guard.recheck(g.integrity);
-    if (st.ok() || g.problems.empty() || st.error().code != "ws.health.corrupt") return st;
-    return Status::fail(st.error().code, st.error().message + "; first problem: " + g.problems.front() + "; " + std::to_string(g.problems.size()) +
-                                             " problem(s) in all. The song still opens read-only (info, history, export --revision R); export an "
-                                             "intact version, or restore a backup into a new folder (midigenesis_ws restore BACKUP --into NEWDIR; "
-                                             "in the studio File > Restore Backup as New Workspace)");
-}
-
-Status guardRecheck(HealthGuardedStore& guard, SqliteWorkspaceStore& store) { return guardRecheck(guard, guardFacts(store)); }
+// MG-4050: the write guard's facts and recheck (integrity plus the full history check; a refusal for damage names the
+// first problem, the count and the ways out) live in ws::writeCheckFacts / ws::recheckWithFacts (write_check.h, MG-4384),
+// so midigenesis_ws_mcp gives the same refusal.
+using GuardFacts = WriteCheckFacts;
+Status guardRecheck(HealthGuardedStore& guard, const GuardFacts& g) { return recheckWithFacts(guard, g); }
+Status guardRecheck(HealthGuardedStore& guard, SqliteWorkspaceStore& store) { return recheckBeforeWrite(guard, store); }
 
 // MG-4113, MG-4050: the facts for one `studio` command. It opens the song for one save, so it reads the current version of
 // each branch and that version's commit record; the whole history is checked by health, backups and the studio window.

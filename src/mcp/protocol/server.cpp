@@ -353,6 +353,28 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
         result["isError"] = Json(true);
         return result;
     }
+    // MG-4384: on a host that sets songWriteCheck (midigenesis_ws_mcp), every tool of the write class (the song tools,
+    // mgl.compile_candidate with base_revision, chart.patch, ...) runs only when the host's check before a write passes; on
+    // a damaged song it is refused with the check's code and words, the same as midigenesis_ws gives. Reading tools are
+    // not checked.
+    const bool songWrite = spec->sideEffect == SideEffect::CandidateWrite || spec->sideEffect == SideEffect::ProjectMutation;
+    if (songWrite && options_.songWriteCheck) {
+        if (auto check = options_.songWriteCheck(); !check.ok()) {
+            audit.decision = "denied";  // the audit schema's closed list (permissions.cpp:135)
+            audit.outcome = "not_run";
+            audit_.record(std::move(audit));
+            log(LogLevel::Info, "refused " + spec->name + " (" + check.error().code + ")");
+            Json result = Json::object();
+            JsonArray content;
+            Json text = Json::object();
+            text["type"] = Json("text");
+            text["text"] = Json(check.error().code + ": " + check.error().message + ". Nothing was run.");
+            content.push_back(std::move(text));
+            result["content"] = Json(std::move(content));
+            result["isError"] = Json(true);
+            return result;
+        }
+    }
     audit.decision = "allowed";
     ToolContext ctx;
     ctx.deadline = std::chrono::steady_clock::now() + options_.toolBudget;
@@ -360,6 +382,7 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
     ctx.songWorkspace = options_.songWorkspace;  // MG-331
     ctx.songMergeTarget = options_.songMergeTarget;  // MG-654
     ctx.songWritten = options_.songWritten;          // MG-4036
+    if (options_.songSaveState) ctx.songSavingStopped = options_.songSaveState();  // MG-4384
     ctx.aiRole = true;  // MG-3579: the stdio client is an AI (Claude Code); host controls need the person's --grant-merge
     ctx.exportAllowed = options_.permissions.granted("export.render") && (!restriction || restriction->count("export.render"));
     ctx.permissions = &options_.permissions;

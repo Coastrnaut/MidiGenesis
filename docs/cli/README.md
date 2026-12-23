@@ -4879,6 +4879,16 @@ The song can also be opened in a session of this server (`workspace.list_project
 and handed to `song.propose` by its `session_id` and `candidate_id`, without sending the score as text. The steps are in the
 [MCP guide](../mcp/README.md#workspace-server).
 
+A damaged song (MG-4384) is opened read-only even with a grant. Before it starts and again before every song-writing
+tool (`song.propose`, `song.compose_draft`, `song.merge`, `song.promote`, and every other tool that can store, such as
+`mgl.compile_candidate` with `base_revision` and `chart.patch`), the server runs the same check that
+`midigenesis_ws` runs before a write. While the check fails, each of these tools is refused with that check's code
+and words, the same text `midigenesis_ws` prints after `error: `, followed by `Nothing was run.`, and nothing is
+written. For example, `ws.health.corrupt` means a stored object no longer matches its hash. The start-up line ends
+with `read-only (saving stopped: CODE: words)`. `song.read`, `song.history` and `song.export` still answer, and
+`song.info` adds `saving_stopped` with the `code` and the `message`; without a grant `song.info` names the damage too.
+Run `midigenesis_ws health DIR` to see the problems and the ways out.
+
 ## Reference: Provider state from the command line
 
 The studio command family can set and show the provider state of a song: which provider a command uses, whether
