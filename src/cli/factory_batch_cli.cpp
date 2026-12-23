@@ -475,7 +475,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (dialect != "unknown") return refuse(err, "cli.usage", "--dialect is for a cell list; a brief pool names its dialect by its profiles");
         static const std::set<std::string> kDialects{"funk", "industrial", "mixed"};
         if (!kDialects.count(opt["--dialect"])) return refuse(err, "cli.usage", "--dialect is funk, industrial or mixed");
-        dialect = opt["--dialect"];
+        dialect = ro.planDialect = opt["--dialect"];  // MG-4210: a new plan keeps it; another one than the plan's is refused
     }
     ro.dialect = dialect;
     ro.programSha256 = mg::envelope::programSha256(factoryProgram());  // MG-3675: also compared with consent.json
@@ -505,7 +505,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             return refuse(err, "factory.route_unavailable", "--detach runs in midigenesis_ws factory (this program starts no runner)");
         // Plan (or check the pin) here, so a wrong folder is refused to the person and the folder exists for runner.log.
         if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose, ro.poolSchema, ro.protocolSha256, ro.pinLockSha256,
-                                    Json(), ro.caps, false); !pin.ok())
+                                    Json(), ro.caps, false, false, ro.planDialect); !pin.ok())
             return refuse(err, pin.error().code, pin.error().message);
         if (auto s = fac::checkConfigDir(run, arm.value()); !s.ok()) return refuse(err, s.error().code, s.error().message);  // MG-3911
         std::vector<std::string> again{"factory"};
@@ -531,9 +531,12 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (arm.value().allowContinuation) out << kContinuationLine;
         warnContinuation(err, arm.value());
         if (auto text = mg::platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())  // amendment 002
-            if (auto planned = Json::parse(text.value()); planned.ok() && planned.value().contains("caps"))
-                out << "cap usd-eq " << planned.value()["caps"]["usd_eq"].dump() << " (worst case "
-                    << planned.value()["caps"]["cell_worst_usd_eq"].dump() << " per cell)\n";
+            if (auto planned = Json::parse(text.value()); planned.ok()) {
+                if (planned.value().contains("dialect")) out << "dialect " << planned.value()["dialect"].asString() << "\n";  // MG-4210
+                if (planned.value().contains("caps"))
+                    out << "cap usd-eq " << planned.value()["caps"]["usd_eq"].dump() << " (worst case "
+                        << planned.value()["caps"]["cell_worst_usd_eq"].dump() << " per cell)\n";
+            }
         for (const auto& c : pool.value())
             out << "cell " << c.number << " request_sha256 " << sha256Hex(fac::cellRequestText(c).value()) << "  " << c.title << "\n";
         if (!r.cell1System.empty())  // MG-3719: the system text the program receives before the request

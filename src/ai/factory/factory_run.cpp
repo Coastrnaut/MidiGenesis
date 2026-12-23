@@ -109,18 +109,20 @@ std::optional<UsageReading> typedInReading(const fs::path& run) {
         r.fiveHourReported = false;
         r.fiveHourPercent = 0;
     }
-    r.weeklyPercent = (*j)["weekly_percent"].asDouble(-1);
+    r.weeklyReported = (*j)["weekly_reported"].asBool(true);  // MG-3910
+    r.weeklyPercent = r.weeklyReported ? (*j)["weekly_percent"].asDouble(-1) : 0;
     r.readAt = (*j)["read_at"].asInt(0);
     r.source = (*j)["source"].asString();
     r.sendsSeen = (*j)["sends_seen"].asInt(-1);
     return r;
 }
 
-// The before/after part of a budget receipt. MG-3769: a reading without a five-hour figure records it as not reported.
+// The before/after part of a budget receipt. MG-3769, MG-3910: a figure that the reading does not have is recorded as not reported.
 Json readingJson(const UsageReading& r) {
     Json j(JsonObject{{"five_hour_percent", r.fiveHourReported ? Json(r.fiveHourPercent) : Json()},
-                      {"weekly_percent", Json(r.weeklyPercent)}, {"read_at", Json(r.readAt)}});
+                      {"weekly_percent", r.weeklyReported ? Json(r.weeklyPercent) : Json()}, {"read_at", Json(r.readAt)}});
     if (!r.fiveHourReported) j["five_hour_reported"] = Json(false);
+    if (!r.weeklyReported) j["weekly_reported"] = Json(false);
     return j;
 }
 
@@ -169,7 +171,7 @@ std::string reachedLimit(const UsageReading& r, const Arm& arm) {
 }
 std::string figures(const UsageReading& r) {
     return "five_hour=" + (r.fiveHourReported ? Json(r.fiveHourPercent).dump() : std::string("not_reported")) +
-           " weekly=" + Json(r.weeklyPercent).dump();
+           " weekly=" + (r.weeklyReported ? Json(r.weeklyPercent).dump() : std::string("unknown"));
 }
 
 // "YYYY-MM-DD HH:MM EST" (US Eastern standard time, UTC-5) for the quiet-window lines (MG-3675 FR-007).
@@ -260,10 +262,17 @@ std::int64_t sessionLimitUntil(const fs::path& run, std::int64_t now) {
     return until;
 }
 
+// MG-4210: the dialect of the plan; without one the dialect given to this run (or its pool's), else unknown.
+static std::string runDialect(const Json& plan, const RunOptions& opt) {
+    if (const std::string planned = plan["dialect"].asString(); !planned.empty()) return planned;
+    if (!opt.planDialect.empty()) return opt.planDialect;
+    return opt.dialect.empty() ? std::string("unknown") : opt.dialect;
+}
+
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
                      int pilot, const std::string& purpose, const std::string& poolSchema, const std::string& protocolSha256,
                      const std::string& pinLockSha256, const Json& interleave, const Json& caps, bool replanCaps,
-                     bool purposeGiven) {
+                     bool purposeGiven, const std::string& dialect) {
     static const std::set<std::string> kPurposes{"study", "pilot", "smoke", "dev", "conformance"};
     if (!kPurposes.count(purpose))
         return Result<Json>::fail("factory.purpose", "--purpose is study, pilot, smoke, dev or conformance");
@@ -311,7 +320,16 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         if (purposeGiven && old->contains("interleave") && (*old)["purpose"].asString() != purpose)
             return Result<Json>::fail("factory.purpose_changed", "this interleaved run is planned as purpose " + (*old)["purpose"].asString() +
                                                                      ", not " + purpose + "; plan a new folder; nothing was written or sent");
+        // MG-4210: the plan was approved with its dialect; an older plan without one is not extended.
+        const std::string planned = old->contains("dialect") ? (*old)["dialect"].asString() : std::string();  // [] alone would add the key to the plan
+        if (!dialect.empty() && !planned.empty() && dialect != planned)
+            return Result<Json>::fail("factory.dialect_changed", "this run was planned and approved with the dialect " + planned + ", not " + dialect +
+                                                                     "; leave --dialect out or plan a new folder; nothing was written or sent");
+        if (!dialect.empty() && planned.empty() && replanCaps)
+            return Result<Json>::fail("factory.dialect_changed", "the plan in this folder names no dialect; give --dialect at factory run or plan a new "
+                                                                 "folder; nothing was written or sent");
         Json again = pin;
+        if (!planned.empty()) again["dialect"] = Json(planned);
         again["pilot"] = (*old)["pilot"];  // a later run keeps the planned pilot and purpose
         again["purpose"] = (*old)["purpose"];
         // A later run without the hashes keeps the planned study pin; other hashes are another run (factory.mixed).
@@ -354,6 +372,7 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
             if (auto s = saveText(cellDir(runDir, cells[i].number) / "system.txt", cells[i].system); !s.ok()) return Result<Json>(s.error());
     }
     if (!caps.isNull()) pin["caps"] = caps;  // MG-3656 amendment 002: part of the plan consent approves
+    if (!dialect.empty()) pin["dialect"] = Json(dialect);  // MG-4210: part of the plan consent approves; without it the plan is as before
     if (auto s = saveJson(p, pin); !s.ok()) return Result<Json>(s.error());
     if (auto s = saveJson(runDir / "status.json", Json(JsonObject{{"state", Json("planned")}})); !s.ok()) return Result<Json>(s.error());
     {  // MG-3771: the run id, once, for a new folder only (run.json and its plan hash are unchanged)
@@ -412,14 +431,15 @@ Spend spendSoFar(const fs::path& runDir, double cellWorstUsdEq) {
     return sp;
 }
 
-Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::int64_t now, bool fiveHourReported) {
-    UsageReading r{fiveHourReported ? fiveHour : 0.0, weekly, now, "entered"};
+Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::int64_t now, bool fiveHourReported, bool weeklyReported) {
+    UsageReading r{fiveHourReported ? fiveHour : 0.0, weeklyReported ? weekly : 0.0, now, "entered"};
     if (auto v = validateUsageReading(r); !v.ok()) return v;
     if (!fs::exists(runDir / "run.json")) return Status::fail("factory.run", "not a factory run folder");
-    Json j(JsonObject{{"five_hour_percent", fiveHourReported ? Json(fiveHour) : Json()}, {"weekly_percent", Json(weekly)},
+    Json j(JsonObject{{"five_hour_percent", fiveHourReported ? Json(fiveHour) : Json()}, {"weekly_percent", weeklyReported ? Json(weekly) : Json()},
                       {"read_at", Json(now)}, {"read_at_utc", Json(iso(now))}, {"source", Json("entered")},
                       {"sends_seen", Json(startedSends(runDir))}});
     if (!fiveHourReported) j["five_hour_reported"] = Json(false);  // MG-3770: a weekly-only reading, never 0%
+    if (!weeklyReported) j["weekly_reported"] = Json(false);  // MG-3910: never sent on
     return saveJson(runDir / "usage.json", j);
 }
 
@@ -613,8 +633,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     const auto now = opt.clock ? opt.clock : std::function<std::int64_t()>(systemNow);
     const fs::path& run = opt.runDir;
     auto pin = planRun(arm, cells, poolSha256, run, opt.pilot, opt.purpose, opt.poolSchema, opt.protocolSha256, opt.pinLockSha256,
-                       opt.interleave, opt.caps, opt.replanCaps, opt.purposeGiven);
+                       opt.interleave, opt.caps, opt.replanCaps, opt.purposeGiven, opt.planDialect);
     if (!pin.ok()) return R(pin.error());
+    const std::string dialect = runDialect(pin.value(), opt);  // MG-4210
     // MG-3690: the order stamp of each cell of an interleaved run (first attempts and reruns alike).
     std::map<int, Json> orderStamp;
     if (pin.value().contains("interleave")) {
@@ -848,6 +869,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 reading = typedInReading(run);
             }
             auto u = checkUsage(reading, arm, now(), lastSend, seq);
+            if (!opt.usage && opt.usageHold) {  // MG-3929 amendment 001: typed figures never get past the stored hold
+                std::optional<Error> hold;
+                try { hold = opt.usageHold(); } catch (...) { hold = Error{"factory.usage_unknown", "the usage hold could not be checked; nothing was sent"}; }
+                if (hold) u = {hold->code == "cli.usage.extra_usage" ? "stopped" : "paused", hold->code, hold->message, UsageReading{}};
+            }
             if (canWait && (u.code == "cli.usage.weekly_stop" || u.code == "cli.usage.five_hour_pause")) {
                 reachLimit(*reading);  // MG-3910: waited for once every going send has ended
                 return kStop;
@@ -1072,7 +1098,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 const std::vector<std::string> turns = keepReply();
                 const std::string replySha = rec["reply_sha256"].asString();
                 // MG-3912: the texts of an allowed continuation are joined only when that needs no guess
-                Join j = !signs.empty() ? joinContinued(facts.replies, opt.dialect) : turns.size() > 1 ? joinTurns(turns) : Join{};
+                Join j = !signs.empty() ? joinContinued(facts.replies, dialect) : turns.size() > 1 ? joinTurns(turns) : Join{};
                 if (!signs.empty()) {
                     rec["continuation"]["rule"] = Json(j.rule);
                     JsonArray aside;
@@ -1086,7 +1112,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     j.joined = j.text != text;
                 }
                 if (j.resolved && j.joined)  // MG-3912 FR-030: a joined text that cannot be read as a chart is held
-                    if (const std::string why = joinedChartProblem(j, opt.dialect); !why.empty()) {
+                    if (const std::string why = joinedChartProblem(j, dialect); !why.empty()) {
                         j.resolved = false;
                         j.unresolvedNote = why;
                     }
@@ -1115,6 +1141,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                         {"actor", Json(actor)}});
                         if (j.barRule) rec["joined"]["bar_rule"] = Json(true);
                     }
+                    if (j.barRuleVersion > 0) rec["joined"]["bar_rule_version"] = Json(j.barRuleVersion);  // MG-4250
                 }
             }
             if (afterRetry && !safetyRetried) {  // an answer with a mark; its own group in every comparison of arms
@@ -1138,7 +1165,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                          std::to_string(cell->number) + " sends the song again and is paid again"
                                       : state == "held" && oc.cls == "ok"
                                           ? (signs.empty() ? "read joined turns by hand or factory rerun --cell " : "read the seam, then factory accept-join --cell " + std::to_string(cell->number) + " or factory rerun --cell ") + std::to_string(cell->number)
-                                          : rec["limit_text"].isObject()
+                                          : rec.contains("limit_text")  // never read with []: that would add the key
                                               ? oc.nextAction + "; the text that came before the limit is in " + rec["limit_text"]["files"].asArray()[0].asString() +
                                                     ", an incomplete song"
                                               : oc.nextAction);
@@ -1182,7 +1209,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                      oc.cls, out.identity,
                                      out.reachedModel.value_or(!resp.model.empty() || resp.usage.reported));  // MG-3526, MG-3719
             if (!signs.empty()) rec["bench"]["continued"] = Json(true);  // MG-3912
-            if (rec["safety_stop"].isObject()) rec["bench"]["safety_stop"] = Json(true);  // MG-4119: stopped once, whatever the second try did
+            if (rec.contains("safety_stop")) rec["bench"]["safety_stop"] = Json(true);  // MG-4119: stopped once, whatever the second try did
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
             std::lock_guard<std::mutex> lock(m);
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
@@ -1292,7 +1319,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                                        {"until", Json(until)}, {"until_utc", Json(iso(until))},
                                                                        {"polls", Json(polls)}, {"figures_missing", Json(missing)},
                                                                        {"five_hour_percent", last && last->fiveHourReported ? Json(last->fiveHourPercent) : Json()},
-                                                                       {"weekly_percent", last ? Json(last->weeklyPercent) : Json()}})}}));
+                                                                       {"weekly_percent", last && last->weeklyReported ? Json(last->weeklyPercent) : Json()}})}}));
         };
         auto end = [&](const char* state, const std::string& code, const std::string& why) {
             halt = state; haltCode = code; haltMessage = why;
@@ -1456,7 +1483,7 @@ Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& route
     if (!states.ok()) return Status(states.error());
     const std::string purpose = (*pin)["purpose"].asString("dev");
     Json label = Json::object();
-    label["dialect"] = Json(opt.dialect.empty() ? std::string("unknown") : opt.dialect);
+    label["dialect"] = Json(runDialect(*pin, opt));
     label["route"] = Json(arm.route);
     label["model"] = Json(arm.model);
     label["cli_version"] = Json(routeIdentity["cli_version"].asString(arm.cliVersion));

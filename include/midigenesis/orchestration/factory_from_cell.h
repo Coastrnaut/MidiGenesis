@@ -22,6 +22,7 @@ struct FromCellInput {
     int cell = 0;
     std::string songDir;
     std::string poolPath;  // "" = RUN/../pool.json
+    std::string sentBriefsPath;  // MG-4228: the plan's list of stored briefs; "" = RUN/../sent-briefs.json; read only when the plan names one
     std::string gateRef;   // "" = none; used only when the attempt records no gated build
     std::optional<std::string> nowUtc;  // test seam for the "now" fallback, "YYYY-MM-DDTHH:MM:SSZ"
 };
@@ -35,7 +36,7 @@ struct FromCellResult {
 };
 
 // Errors: factory.from_cell_refused, factory.from_cell_route, factory.from_cell_prompt, factory.from_cell_pool,
-// factory.from_cell_build, factory.record_exists, factory.record_* (the record's own checks), cli.io / io.* (a read or
+// factory.from_cell_build, factory.from_cell_brief (MG-4228: the plan's stored brief is missing or not the plan's), factory.record_exists, factory.record_* (the record's own checks), cli.io / io.* (a read or
 // write failure), cli.parse (a JSON file that is not JSON). Nothing is written on any refusal; a write failure removes
 // the song folder this call created.
 Result<FromCellResult> recordFromCell(const FromCellInput& in);

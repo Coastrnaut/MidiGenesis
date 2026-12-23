@@ -144,7 +144,8 @@ Json usageLogEntry(const Result<UsageReading>& r, std::int64_t at, std::optional
         o["ok"] = Json(true);
         o["five_hour_percent"] = r.value().fiveHourReported ? Json(r.value().fiveHourPercent) : Json();
         if (!r.value().fiveHourReported) o["five_hour_reported"] = Json(false);  // MG-3769
-        o["weekly_percent"] = Json(r.value().weeklyPercent);
+        o["weekly_percent"] = r.value().weeklyReported ? Json(r.value().weeklyPercent) : Json();
+        if (!r.value().weeklyReported) o["weekly_reported"] = Json(false);  // MG-3910
     } else {
         o["ok"] = Json(false);
         o["code"] = Json(r.error().code);
@@ -261,7 +262,8 @@ std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::st
         const Json& r = j["reading"];
         UsageReading u;
         u.readAt = r["read_at"].asInt(0);
-        u.weeklyPercent = r["weekly_percent"].asDouble(-1);
+        u.weeklyReported = r["weekly_reported"].asBool(true);  // MG-3910; an earlier version ignores such a reading and reads for itself
+        u.weeklyPercent = u.weeklyReported ? r["weekly_percent"].asDouble(-1) : 0;
         u.fiveHourReported = r["five_hour_reported"].asBool(false);
         u.fiveHourPercent = u.fiveHourReported ? r["five_hour_percent"].asDouble(-1) : 0;
         u.source = r["source"].asString();
@@ -272,6 +274,7 @@ std::optional<SharedUsage> parseSharedUsage(std::string_view text, const std::st
         s.status = r["status"].asString();
         const bool okSource = u.source == kUsageReaderSource || u.source == kUsageStreamSource;
         const bool valid = okSource && r["read_at"].isInt() && u.readAt > 0 && percentOk(u.weeklyPercent) &&
+                           (u.weeklyReported || u.weeklyRejected || u.fiveHourRejected) &&
                            (!u.fiveHourReported || percentOk(u.fiveHourPercent));
         if (valid && u.readAt - now <= 60 && now - u.readAt <= kUsageShareMaxAgeSeconds) {
             s.reading = u;
@@ -383,11 +386,12 @@ std::string sharedUsageText(const SharedUsage& s, const std::string& loginKey) {
     Json j(JsonObject{{"schema", Json(std::string(kUsageSharedSchema))}, {"login_sha256", Json(loginKey)}});
     if (s.reading) {
         const UsageReading& u = *s.reading;
-        Json r(JsonObject{{"read_at", Json(u.readAt)}, {"weekly_percent", Json(u.weeklyPercent)},
+        Json r(JsonObject{{"read_at", Json(u.readAt)}, {"weekly_percent", u.weeklyReported ? Json(u.weeklyPercent) : Json()},
                           {"five_hour_reported", Json(u.fiveHourReported)},
                           {"five_hour_percent", u.fiveHourReported ? Json(u.fiveHourPercent) : Json()},
                           {"source", Json(u.source)}, {"weekly_rejected", Json(u.weeklyRejected)},
                           {"five_hour_rejected", Json(u.fiveHourRejected)}});
+        if (!u.weeklyReported) r["weekly_reported"] = Json(false);
         if (u.resetsAt > 0) r["resets_at"] = Json(u.resetsAt);
         if (!s.status.empty()) r["status"] = Json(s.status);
         j["reading"] = r;

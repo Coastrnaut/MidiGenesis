@@ -1,12 +1,12 @@
 {
   "counts": {
     "binding": 1,
-    "cli": 128,
+    "cli": 129,
     "ia": 155,
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 415,
+    "schema": 422,
     "sidecar": 1,
     "studio": 199,
     "trace": 2
@@ -1100,6 +1100,16 @@
       "program": "midigenesis_ws",
       "registry": "audit",
       "spec_path": "specs/1644-mg-1644-studio-song-cli-musician-create",
+      "support": "supported"
+    },
+    {
+      "kind": "cli",
+      "name": "candidates",
+      "owner": "MG-4186",
+      "owner_source": "spec",
+      "program": "midigenesis_ws",
+      "registry": "audit",
+      "spec_path": "specs/4186-mg-4186-damaged-kept-candidate-named",
       "support": "supported"
     },
     {
@@ -4115,6 +4125,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.answer.refused/1",
+      "owner": "MG-4131",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/4131-mg-4131-paid-answer-range-follows-tuning",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.archive.check/1",
       "owner": "MG-2645",
       "owner_source": "source-header",
@@ -4772,7 +4791,43 @@
     },
     {
       "kind": "schema",
+      "name": "mg.cli_usage_read_start/1",
+      "owner": "MG-3588",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3588-mg-3588-studio-cli-backend",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.cli_usage_reading/1",
+      "owner": "MG-3662",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3662-mg-3662-usage-reader",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.cli_usage_share_write_failed/1",
+      "owner": "MG-3588",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3588-mg-3588-studio-cli-backend",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.cli_usage_shared/2",
+      "owner": "MG-3662",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3662-mg-3662-usage-reader",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.cli_usage_shared/3",
       "owner": "MG-3662",
       "owner_source": "source-header",
       "registry": "source",
@@ -5303,6 +5358,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.factory.join_acceptance/1",
+      "owner": "MG-3526",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3526-mg-3526-cell-charge-settings",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.factory.judge/1",
       "owner": "MG-3657",
       "owner_source": "source-header",
@@ -5416,6 +5480,15 @@
       "owner_source": "source-header",
       "registry": "source",
       "spec_path": "specs/3680-mg-3680-gated-reproof",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.factory.retry_acceptance/1",
+      "owner": "MG-3656",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3656-mg-3656-factory-batch",
       "support": "supported"
     },
     {

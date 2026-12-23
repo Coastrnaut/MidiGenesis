@@ -236,6 +236,30 @@ int caseFlow() {
         CHECK(se::openRunSends(*p.svc, r).value().empty());
         CHECK(CODE(se::prepareWrite(*p.svc, r, b.value()), "proof_e.step_done"));
     }
+    // MG-4253: a snare row of 20 steps in the reply is filled with rests: the song is kept, the check names the row, and no
+    // repair is asked for (before: one more send).
+    {
+        Project p;
+        CHECK(open(p));
+        se::Run r = se::startRun(*p.svc, kBackend, true, ws::Actor::user()).value();
+        std::string reply = fixture("write_funk_clean.txt");
+        const std::string row = "snare .... X... .... X...";
+        CHECK(reply.find(row) != std::string::npos);
+        reply.insert(reply.find(row) + row.size(), " ....");
+        const br::Brief b = br::readBriefReply(fixture("brief_funk.json"), kFunk).value();
+        Captured cap;
+        cap.replies = {ok(reply)};
+        auto pw = se::prepareWrite(*p.svc, r, b);
+        CHECK(pw.ok());
+        auto flow = orch::CandidateFlow::open(*p.svc, r.branch).take();
+        int asked = 0;
+        auto rec = se::sendWrite(*p.svc, flow, r, pw.value(), b, kBackend, cap.transport(), cap.transport(), [&](const std::string&) { return ++asked > 0; });
+        CHECK(rec.ok() && rec.value()["outcome"].asString() == "kept" && rec.value()["sends"].asInt() == 1 && cap.requests.size() == 1 && asked == 0);
+        CHECK(rec.value()["repair"].isNull() && rec.value()["check"]["counts"]["error"].asInt() == 0);
+        int named = 0;
+        for (const auto& f : rec.value()["check"]["findings"].asArray()) named += f["code"].asString() == "chart.count.bar_steps" && f["severity"].asString() == "warning";
+        CHECK(named == 1 && r.chart.find(row + " ....") != std::string::npos);  // the answer is kept as it was written
+    }
     // industrial metal: one error, one confirmed repair send, the repaired chart kept
     {
         Project p;

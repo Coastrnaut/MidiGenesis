@@ -645,21 +645,16 @@ Result<Json> resultFromAttempt(const Json& h, const Json& a, const std::vector<s
     if (h["schema"].asString() != kSongSchemaV2) return R::fail("factory.record_schema", "importing an attempt needs a mg.factory.song/2 record");
     if (!a.isObject() || a["schema"].asString() != "mg.factory.attempt/1")
         return R::fail("factory.record_attempt", "the file is not a runner attempt record (mg.factory.attempt/1)");
-    const std::string state = a["state"].asString();
     // MG-3912: the song is the text that the runner chose; a joined song is never imported by its last part.
     const Json& joined = a["joined"];
     if (joined.isObject() && !joined["resolved"].asBool(false))
         return R::fail("factory.joined_unresolved", "the attempt's replies could not be joined, so it holds no whole song");
     const std::string last = a["reply_sha256"].asString();
     const std::string reply = joined.isObject() ? joined["sha256"].asString() : last;
-    if (a["class"].asString() == "truncated")  // MG-3912
-        return R::fail("factory.record_attempt", "the attempt's reply was cut off at the output limit, so it is not an ok result; record "
-                                                 "a non-ok result with --data");
-    if (a["class"].asString() == "continued")
-        return R::fail("factory.record_attempt", "Claude Code continued the attempt's reply past the output limit, so it is not an ok "
-                                                 "result; record a non-ok result with --data");
-    if ((state != "replied" && state != "held") || !isHex64(reply))
-        return R::fail("factory.record_attempt", "the attempt holds no reply (state " + state + "); record a non-ok result with --data");
+    if (const std::string why = ai::factory::unfinishedAnswer(a); !why.empty())  // MG-4119: only a finished answer is an ok result
+        return R::fail("factory.record_attempt", "the attempt is not an ok result, " + why + "; record a non-ok result with --data");
+    if (!isHex64(reply))
+        return R::fail("factory.record_attempt", "the attempt names no sha256 of its reply; record a non-ok result with --data");
     auto mismatch = [](const std::string& why) { return R::fail("factory.record_attempt_mismatch", why); };
     if (!a["mock"].isBool() || a["mock"].asBool() != h["mock"].asBool(true))
         return mismatch(std::string("the attempt is ") + (a["mock"].asBool(false) ? "a mock" : "not a mock") + " but the record says otherwise");
@@ -679,6 +674,7 @@ Result<Json> resultFromAttempt(const Json& h, const Json& a, const std::vector<s
         d["joined_reply"] = true;
         if (reply != last) d["last_reply_sha256"] = last;
     }
+    if (const Json mark = ai::factory::safetyMark(a); !mark.isNull()) d["safety_stop"] = mark;  // MG-4119
     const std::string served = a["model_served"].asString();
     if (!served.empty()) {  // as the route reported it; nothing reported leaves both out
         d["served_model"] = served;

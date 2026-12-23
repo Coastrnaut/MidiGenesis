@@ -18,6 +18,7 @@ struct SongRow {
     std::string state;  // checkRecord's state
     int events = 0;
     bool severalReplies = false;     // MG-3912: joined or continued: not a clean one-reply song
+    std::vector<std::string> filledRows;  // MG-4253: the newest attempt's remarks on drum rows filled with rests
     std::vector<RecordProblem> problems;
     std::string title;               // the header's brief title ("" when absent)
     std::vector<std::string> files;  // files the events name, first-seen order (relative to the song folder)
