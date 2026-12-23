@@ -7,6 +7,12 @@
 - **Alternatives considered**: the status looks at the size of `stream.jsonl`. That file also stays empty when the disk refuses it (the case of
   MG-3930), and then the status would report silence while the song is being written.
 
+- **When the two disagree** (reader's finding CHK014, 2026-12-22): the message needs both, the entry `no_output` and a stored answer without a
+  byte. If only the entry `first_output` cannot be written, the stored answer already shows the song. If only `stream.jsonl` cannot be written,
+  the entry shows it. If neither can be written, the runner writes the entry at the next heartbeat (30 s) that can write; while no heartbeat can be written,
+  the send stops counting as live after 2 minutes and the message goes away. So a wrong message can stand for at most about 2 minutes, and only when
+  the disk refuses both files.
+
 ## R2: which time limit?
 
 - **Decision**: 5 minutes, fixed.

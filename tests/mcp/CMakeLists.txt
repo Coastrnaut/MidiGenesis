@@ -198,9 +198,10 @@ mg_apply_flags(mcp_late_answer_check)
 add_test(NAME mcp.mg4285.late_answers COMMAND mg_core_tests mcp_late_answer_check late)
 add_test(NAME mcp.mg4285.stored_merge COMMAND mg_core_tests mcp_late_answer_check merge)
 add_test(NAME mcp.mg4285.lost_answers COMMAND mg_core_tests mcp_late_answer_check lost)
+add_test(NAME mcp.mg4285.kept_patch COMMAND mg_core_tests mcp_late_answer_check patch)
 add_test(NAME mcp.mg4283.approval_sentence COMMAND mg_core_tests mcp_late_answer_check approval)
 add_test(NAME mcp.mg4283.full_storage COMMAND mg_core_tests mcp_late_answer_check storage)
-set_tests_properties(mcp.mg4285.late_answers mcp.mg4285.stored_merge mcp.mg4285.lost_answers mcp.mg4283.approval_sentence mcp.mg4283.full_storage PROPERTIES PASS_REGULAR_EXPRESSION "mcp_late_answer_check: OK" TIMEOUT 300)
+set_tests_properties(mcp.mg4285.late_answers mcp.mg4285.stored_merge mcp.mg4285.lost_answers mcp.mg4285.kept_patch mcp.mg4283.approval_sentence mcp.mg4283.full_storage PROPERTIES PASS_REGULAR_EXPRESSION "mcp_late_answer_check: OK" TIMEOUT 300)
 
 # MG-4283: the introduction of both servers, the tool descriptions and the refusal of song.merge tell an AI client the truth.
 mg_test_program(mg_core_tests mcp_texts_check core_standalone/mcp_texts_check.cpp)
@@ -381,6 +382,30 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_workspace_qt
     add_test(NAME backlog.cap_0255.ac03_grant_refuses_missing_or_pathlike_branch COMMAND mg_qt_tests grant_merge_branch)
     set_tests_properties(backlog.cap_0255.ac03_grant_refuses_missing_or_pathlike_branch PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-4384 (specs/4384-mg-4384-mcp-server-refuses-damaged-song): the real midigenesis_ws_mcp with a grant refuses every
+# song-writing tool on a damaged song with midigenesis_ws's code and words, reading still works and says so, no byte of
+# the database changes. Planted faults: spec-handover/planted-4384-*.patch (applied for a run, reverted after).
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_ws AND TARGET mg_workspace_qt)
+    mg_test_program(mg_qt_tests mcp_damaged_song "${CMAKE_CURRENT_SOURCE_DIR}/mcp/mcp_damaged_song_test.cpp")
+    target_link_libraries(mcp_damaged_song PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core Qt6::Sql)
+    target_compile_definitions(mcp_damaged_song PRIVATE MG_WS_MCP_EXE="$<TARGET_FILE:midigenesis_ws_mcp>"
+                                                        MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>")
+    set_target_properties(mcp_damaged_song PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mcp_damaged_song)
+    add_dependencies(mcp_damaged_song midigenesis_ws_mcp midigenesis_ws)
+    foreach(_mg4384 IN ITEMS "ac01_propose_refused;proposeRefused;propose" "ac01_merge_refused;mergeRefused;merge"
+                             "ac02_reading_names_damage;readingNamesDamage;reading" "fr003_recheck_before_write;recheckBeforeWrite;recheck"
+                             "fr007_undamaged_unchanged;undamagedUnchanged;intact" "fr001_history_damage_refused;historyDamageRefused;history")
+        list(GET _mg4384 0 _name)
+        list(GET _mg4384 1 _slot)
+        list(GET _mg4384 2 _word)
+        add_test(NAME backlog.mg_4384.${_name} COMMAND mg_qt_tests mcp_damaged_song ${_slot})
+        set_tests_properties(backlog.mg_4384.${_name} PROPERTIES TIMEOUT 300
+            PASS_REGULAR_EXPRESSION "mcp_damaged_song: OK ${_word} "
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
 endif()
 
 # MG-1711 (specs/1711-mg-1711-mcp-and-role-tools-operator-interact): the song workspace host leaves song.propose and

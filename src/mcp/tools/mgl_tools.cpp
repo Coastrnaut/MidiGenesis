@@ -530,7 +530,7 @@ ToolOutcome runChartIdentity(const Json& args, ToolContext&) {
     const char* keys[2] = {"parent", "candidate"};
     for (int i = 0; i < 2; ++i) {
         const std::string text = args[keys[i]].asString();
-        auto smf = chart::identityMidiOfChart(text, *dialect);
+        auto smf = chart::identityMidiOfChart(text, *dialect, &in[i].warnings);
         if (!smf.ok()) return errorOutcome(smf.error().code + ": " + smf.error().message, std::string("/") + keys[i]);
         in[i].kind = "chart";
         in[i].sourceSha256 = sha256Hex(text);
@@ -1080,7 +1080,8 @@ void registerMglTools(ToolRegistry& r) {
         Json warnings = Json::array();
         for (const auto& problem : result.value().doc.problems) {
             if (problem.severity == chart::Severity::Error) return support::fail("chart.export.invalid", problem.text(), "/source");
-            if (warnings.size() < 256) warnings.push(Json(support::clip(problem.text())));
+            const bool filled = problem.code == "chart.count.bar_steps";  // MG-4253: named with its code, as midi-export does
+            if (warnings.size() < 256) warnings.push(Json(support::clip((filled ? problem.code + ": " : std::string()) + problem.text())));
         }
         const auto& smf = result.value().smf;
         if (smf.empty()) return support::fail("chart.export.empty", "chart contains no sounding notes", "/source");

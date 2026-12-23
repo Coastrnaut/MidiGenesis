@@ -5,6 +5,8 @@
 // Qt-free: links only mg_core. Planted songs only.
 // Planted fault PF-1 ("today's refusal"): today's rule compares the head with its own tempo; it must give a meter finding for a tempo
 // change at the first bar and inside the proposal's bars.
+// Planted (spec-handover planted-4156-later-tempos.patch, stale_edit.cpp): the number of later changes instead of the changes, and
+// the earlier advice; checkTempoClash and `backlog.cap_0534.ac02_stale_proposal_merged_when_asked` fail.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cmath>
@@ -152,7 +154,8 @@ int checkTempoClash() {
     CHECK(refused(clash, "ws.merge.conflicts", "the song 100 bpm, the proposal 90 bpm"));
     // The reader's point (2026-12-22): the message names what a person can do; the merge window has no tempo choice.
     CHECK(refused(clash, "ws.merge.conflicts", "to keep the song's tempo, accept the proposal on the newest version of the song"));
-    CHECK(refused(clash, "ws.merge.conflicts", "to take the proposal's, set the song to that tempo first and accept again"));
+    CHECK(refused(clash, "ws.merge.conflicts", "to take the proposal's, accept it the same way and then change the song's tempo to it"));
+    CHECK(clash.status.error().message.find("accept again") == std::string::npos);
     CHECK(clash.status.error().message.find("choose in the studio") == std::string::npos);
     // The reader's point (2026-12-22): the tempo is shown with the digits it takes to type it in exactly. 92.25 reads 92.25 (it was
     // 92.3, and setting 92.3 was refused again); setting the shown value then merges. 92.3 reads 92.3, and the two read apart.
@@ -172,7 +175,7 @@ int checkTempoClash() {
     }
     Composition later = head;
     later.timeMap.setTempo(later.timeMap.barToTick(2), 92.5);
-    CHECK(refused(check(base, cand, later), "ws.merge.conflicts", "the song 100 bpm with 1 later change, the proposal 90 bpm"));
+    CHECK(refused(check(base, cand, later), "ws.merge.conflicts", "(the song 100 bpm with 92.5 bpm from bar 3, the proposal 90 bpm)"));
     // The same value on both sides: nothing to choose.
     Composition same = base;
     same.timeMap.setTempo(0, 90);
@@ -185,6 +188,65 @@ int checkTempoClash() {
     const Outcome only = check(base, cand, notes);
     CHECK(only.status.ok() && std::lround(only.merged->timeMap.bpmAt(0)) == 90);
     std::printf("AC-2: a tempo both changed asks which one counts and names both; same value and proposal-only merge\n");
+    return 0;
+}
+
+// Reader II (2026-12-23): a tempo that changes later in the song is written out with its places, two different lists never read the
+// same, and the way the message names to the proposal's tempo works.
+Composition withTempos(Composition c, const std::vector<std::pair<Tick, double>>& tempos) {
+    for (const auto& [tick, bpm] : tempos) c.timeMap.setTempo(tick, bpm);
+    return c;
+}
+int checkLaterTempos() {
+    const Composition base = song();
+    const auto bar = [&](int n) { return base.timeMap.barToTick(n - 1); };
+    const Composition cand = withTempos(proposal(base), {{0, 90}, {bar(3), 80}});
+    const Composition head = withTempos(base, {{0, 100}});
+    CHECK(refused(check(base, cand, head), "ws.merge.conflicts", "(the song 100 bpm, the proposal 90 bpm with 80 bpm from bar 3)"));
+    // The earlier advice, "set the song to that tempo first": the start tempo alone does not make the two lists equal.
+    CHECK(refused(check(base, cand, withTempos(base, {{0, 90}})), "ws.merge.conflicts", "both changed the tempo"));
+    // The way the message names: the merge onto the newest version has the proposal's note and the song's tempo; the tempo is then set.
+    const auto from = envelopeFromScore(base).value();
+    auto merged = mergeEnvelopes(&from, envelopeFromScore(head).value(), envelopeFromScore(cand).value(), MergeScope{});
+    CHECK(merged.ok() && merged->clean());
+    CHECK(merged->proposed.score.tracks[0].notes[1].pitch == 79 && sameTempoList(merged->proposed.score, head));
+    CHECK(sameTempoList(withTempos(merged->proposed.score, {{0, 90}, {bar(3), 80}}), cand));
+
+    // The same start and the same number of changes: apart by the place, by the value and inside a bar.
+    const Composition songLater = withTempos(base, {{0, 90}, {bar(2), 80}});
+    CHECK(refused(check(base, cand, songLater), "ws.merge.conflicts",
+                  "(the song 90 bpm with 80 bpm from bar 2, the proposal 90 bpm with 80 bpm from bar 3)"));
+    CHECK(refused(check(base, cand, withTempos(base, {{0, 90}, {bar(3), 81}})), "ws.merge.conflicts",
+                  "(the song 90 bpm with 81 bpm from bar 3, the proposal 90 bpm with 80 bpm from bar 3)"));
+    CHECK(refused(check(base, cand, withTempos(base, {{0, 90}, {bar(3), 80}, {bar(4) + 540, 70}})), "ws.merge.conflicts",
+                  "(the song 90 bpm with 80 bpm from bar 3 and 70 bpm from bar 4 beat 2 tick 60, the proposal 90 bpm with 80 bpm from bar 3)"));
+    // The place is written in the song's bars, also when only the proposal changed the metre.
+    Composition waltz = cand;
+    waltz.timeMap.setMeter(0, 3, 4);
+    CHECK(refused(check(base, waltz, head), "ws.merge.conflicts", "the proposal 90 bpm with 80 bpm from bar 3)"));
+
+    // A slow-down with a change in every bar: eight are written out, the first difference is named.
+    std::vector<std::pair<Tick, double>> slowing;
+    for (int k = 0; k < 13; ++k) slowing.push_back({bar(k + 1), 120.0 - k * 2 - 1});
+    auto other = slowing;
+    other[10].second = 60;
+    const auto slow = check(base, withTempos(proposal(base), slowing), withTempos(base, other));
+    CHECK(refused(slow, "ws.merge.conflicts", "103 bpm from bar 9 and 4 more changes, the proposal 119 bpm with"));
+    CHECK(refused(slow, "ws.merge.conflicts", "; they first differ at bar 11: the song 60 bpm, the proposal 99 bpm)"));
+    other = slowing;
+    other.pop_back();
+    CHECK(refused(check(base, withTempos(proposal(base), slowing), withTempos(base, other)), "ws.merge.conflicts",
+                  "; they first differ at bar 13: the song no change, the proposal 95 bpm)"));
+
+    // Equal lists, and a proposal that only declares the tempo it was made on: nothing to choose, the song keeps its tempo.
+    Composition declared = withTempos(proposal(base), {{0, 100}});
+    declared.tempoDeclared = !base.tempoDeclared;
+    CHECK(check(base, declared, head).status.ok());
+    declared = proposal(base);
+    declared.tempoDeclared = !base.tempoDeclared;
+    const Outcome kept = check(base, declared, head);
+    CHECK(kept.status.ok() && sameTempoList(*kept.merged, head));
+    std::printf("AC-2: later tempo changes are written out with their places; the named way takes the proposal's tempo\n");
     return 0;
 }
 
@@ -255,6 +317,7 @@ int checkProposalsCheck() {
 MG_TEST_MAIN(mg4156_stale_tempo_check) {
     if (checkTempoOfTheSong()) return 1;
     if (checkTempoClash()) return 1;
+    if (checkLaterTempos()) return 1;
     if (checkMetre()) return 1;
     if (checkProposalsCheck()) return 1;
     std::printf("mg4156_stale_tempo_check: OK\n");

@@ -6,7 +6,8 @@
 // track names, motif names and identities, constraint ids), which are never dropped: if they cannot fit, the summary
 // is refused (orch.ctx.budget_too_small) rather than truncated. Each role's needed information classes are kept at
 // every detail level. Exact notes are retrieved on demand by track and bar range or by note id (bounded). The summary
-// holds no title, no file paths and no secrets (MG-179 minimization); constraint values are cut and redacted. Token
+// holds no title, no file paths and no secrets (MG-179 minimization); constraint values are redacted, and one over 120 bytes
+// is cut and says so: "shortened_from_bytes" beside it holds its full size (MG-4314). Token
 // counts are estimated as bytes / 4 (a stated approximation, not a tokenizer). Part of mg_core (ADR 0003).
 // Last resort (chore C24): when even the per-section summary without every droppable class the role does not need is
 // over budget, the per-section features leave out their section label (the sections list holds it, in the same order

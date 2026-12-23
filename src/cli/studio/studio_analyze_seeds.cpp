@@ -133,6 +133,7 @@ Result<Json> cmdAnalyzeSeedsCompare(Invocation& inv) {
     }
     struct Side {
         std::string sha, file;
+        Json swaps = Json::array();  // MG-4278: only the seeds with a swap, as in analyze seeds
     } a, b;
     auto realiser = [](const std::string& path, Side& side) {
         return [&path, &side](std::uint64_t seed) -> Result<analysis::SeedRealisation> {
@@ -140,6 +141,12 @@ Result<Json> cmdAnalyzeSeedsCompare(Invocation& inv) {
             if (!read.ok()) return Result<analysis::SeedRealisation>(read.error());
             side.sha = read->sourceSha256;
             side.file = read->fileName;
+            if (!read->engineSwaps.empty()) {
+                Json entry = Json::object();
+                entry["seed"] = Json(seed);
+                gen::addEngineSwapList(entry, read->engineSwaps);
+                side.swaps.push(entry);
+            }
             return analysis::SeedRealisation{read->envelope.score, read->scoreHash};
         };
     };
@@ -150,7 +157,14 @@ Result<Json> cmdAnalyzeSeedsCompare(Invocation& inv) {
     out.shaA = a.sha;
     out.fileB = b.file;
     out.shaB = b.sha;
-    return analysis::seedComparisonToJson(out);
+    Json j = analysis::seedComparisonToJson(out);
+    if (a.swaps.size() > 0 || b.swaps.size() > 0) {
+        Json bySide = Json::object();
+        bySide["spec"] = a.swaps;
+        bySide["against"] = b.swaps;
+        j["engine_swaps_by_seed"] = bySide;
+    }
+    return j;
 }
 
 CatalogInfo analyzeSeedsCompareCatalog() {
@@ -179,6 +193,8 @@ CatalogInfo analyzeSeedsCompareCatalog() {
         "sample": {"type": "object", "required": ["per_side", "seed_spread", "interval", "note"], "properties": {
             "per_side": {"type": "array", "items": {"type": "integer"}}, "seed_spread": {"type": "boolean"},
             "interval": {"type": "boolean"}, "note": {"type": "string"}}},
+        "engine_swaps_by_seed": {"type": "object", "required": ["spec", "against"], "description": "for each plan only seeds in which another engine than the asked one played, or none: seed and engine_swaps (track, section, bars, asked and played engine, reason); every seed of both plans was looked at, so a seed that is missing here, an empty list, or a missing field, means no swap", "properties": {
+            "spec": {"type": "array", "items": {"type": "object"}}, "against": {"type": "array", "items": {"type": "object"}}}},
         "metrics": {"type": "array", "items": {"type": "object", "required": ["id", "family", "kind", "evidence_status", "spec", "against", "unknown_any"],
             "description": "also difference, difference_low, difference_high (against - spec): a number, or null when absent (never 0 for an unknown)",
             "properties": {

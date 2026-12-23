@@ -444,6 +444,12 @@ add_test(NAME cli.chart_control_warnings
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_control_warnings"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_control_warnings.cmake")
 set_tests_properties(cli.chart_control_warnings PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_control_warnings: OK" TIMEOUT 300)
+# MG-4253: a drum row that stops inside a bar: export, --strict-warnings, song record, index note, stored answer, re-proof.
+add_test(NAME cli.chart_filled_row
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_filled_row" "-DROOT=${PROJECT_SOURCE_DIR}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_filled_row.cmake")
+set_tests_properties(cli.chart_filled_row PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_filled_row: OK" TIMEOUT 300)
 # MG-3747: chart exports write the chart's SOUND programs; --no-program-changes opts out (specs/3747-*).
 add_test(NAME cli.chart_sound_programs
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -981,6 +987,15 @@ if(TARGET midigenesis_ws)
         set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_name}: OK" TIMEOUT 600
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
+endif()
+# MG-4363 FR-011 (reader AA fault 4): Linux and macOS only (Windows reports a closed pipe as a write error already). A
+# studio command writing into a closed pipe ends with exit 3 and its sentence, not by SIGPIPE. The script's exit code
+# is the verdict (no pass pattern).
+if(TARGET midigenesis_ws AND NOT WIN32)
+    add_test(NAME cli.mg4363.stdout_closed_pipe
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/output/stdout_closed_pipe.cmake")
+    set_tests_properties(cli.mg4363.stdout_closed_pipe PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # MG-1631: compose --time-limit takes whole seconds 1..604800; 0 is a usage error before any folder is opened.
 if(TARGET midigenesis_ws)
@@ -2454,6 +2469,24 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-4112: a song with a plan and locked bars takes two drafts; bars locked never, before or after the drafts were made.
+if(TARGET midigenesis_ws)
+    foreach(_mg4112_song mgl mgproj)
+        foreach(_mg4112_lock never before after)
+            set(_mg4112_name backlog.mg4112.locked_bars_merge_${_mg4112_song}_${_mg4112_lock})
+            add_test(NAME ${_mg4112_name}
+                COMMAND ${CMAKE_COMMAND} "-DSONG=${_mg4112_song}" "-DLOCK=${_mg4112_lock}" "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                        "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4112_${_mg4112_song}_${_mg4112_lock}" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/branch/merge_locked_bars.cmake")
+            set_tests_properties(${_mg4112_name} PROPERTIES PASS_REGULAR_EXPRESSION "merge_locked_bars: OK" TIMEOUT 300
+                ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        endforeach()
+    endforeach()
+    add_test(NAME backlog.mg4112.plan_apply_locked_bars
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4112_plan_apply"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/plan/plan_apply_locked_bars.cmake")
+    set_tests_properties(backlog.mg4112.plan_apply_locked_bars PROPERTIES PASS_REGULAR_EXPRESSION "plan_apply_locked_bars: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-1256 / MG-1257: `studio auto run --novelty-guard on|off` (archive rows with novelty, absent = result unchanged, bad
 # value exit 2) and `studio auto curve` points with regressions_refused, on the MG-758 mock scripts.
 if(TARGET midigenesis_ws)
@@ -2896,7 +2929,8 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     target_link_libraries(mg4190_theory_check_cli PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
     set_target_properties(mg4190_theory_check_cli PROPERTIES AUTOMOC ON)
     mg_apply_flags(mg4190_theory_check_cli)
-    foreach(_tc "ac01_theory_check;crossedParts" "ac02_theory_check;repeatedLeadingTone")
+    foreach(_tc "ac01_theory_check;crossedParts" "ac01_held_note;heldNote" "ac02_theory_check;repeatedLeadingTone"
+                "ac03_octave_through_crossing;octaveThroughCrossing" "ac03_unresolved_leading_tone;unresolvedLeadingTone")
         list(GET _tc 0 _tc_name)
         list(GET _tc 1 _tc_slot)
         add_test(NAME backlog.mg_4190.${_tc_name} COMMAND mg_qt_tests mg4190_theory_check_cli ${_tc_slot})

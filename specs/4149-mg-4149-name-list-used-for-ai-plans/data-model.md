@@ -5,6 +5,7 @@
 | Name list file | place | beside the settings file of the window; else `MIDIGENESIS_NAME_LIST` (`none`: no list); else `name-list.txt` in the settings folder |
 | Name list file | size | at most 256 KiB |
 | Name list file | text | UTF-8, a mark at the start is skipped, one name per line, `#` starts a remark, names of one character are skipped |
+| Match | words | between the words of a name: blanks, tabs, no-break spaces and underlines, in any number; straight and curly apostrophes are the same |
 | Name list (in memory) | present | a file was there |
 | Name list (in memory) | names | the entries; never written |
 

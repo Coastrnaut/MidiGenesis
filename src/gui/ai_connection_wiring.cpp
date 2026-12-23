@@ -28,6 +28,7 @@
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/qt/usersettings.h"
 #include "panels.h"
 
 namespace mg::gui {
@@ -92,7 +93,7 @@ void AiConnectionWiring::apply(const qt::ChainOutcome& o) {
 
 AiConnectionWiring::CheckResult AiConnectionWiring::localCheck() const {
     CheckResult r;
-    std::unique_ptr<QSettings> settings(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    std::unique_ptr<QSettings> settings = qt::openUserSettings(settingsFile_);
     const auto p = qt::loadProviderSettings(*settings);
     if (p.provider != qt::ProviderChoice::LocalCompatible || p.localEndpoint.trimmed().isEmpty() || !qt::endpointIsLoopback(p.localEndpoint)) {
         r.failure = mg::ai::makeFailure(mg::ai::FailureKind::PolicyRefused, "status.no_local_connection",
@@ -167,20 +168,12 @@ std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
         // "Local only" (it sends to Anthropic, so it is remote) both refuse it. A window that has never stored a mode keeps the
         // old route (Claude Code chosen in AI settings sets none).
         cliRoute_->setOfflineCheck([file = settingsFile_]() -> qt::NetworkHold {
-            std::unique_ptr<QSettings> s(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
-            // MG-4227: settings that cannot be read count as Offline (unknown is never "allowed"), as in the transport.
-            if (s->status() != QSettings::NoError) return qt::NetworkHold::Offline;
-            if (!qt::networkModeStored(*s)) return qt::NetworkHold::None;
-            switch (qt::loadNetworkSettings(*s).mode) {
-                case qt::NetworkMode::ApprovedRemote: return qt::NetworkHold::None;
-                case qt::NetworkMode::LocalOnly: return qt::NetworkHold::LocalOnly;
-                case qt::NetworkMode::Offline: break;
-            }
-            return qt::NetworkHold::Offline;
+            // MG-4227, MG-4379: settings that cannot be read, and a mode that was lost, hold it back (unknown is never "allowed").
+            return qt::networkHoldFrom(*qt::openUserSettings(file));
         });
         // MG-4110: the send preview says when no mode was chosen (the same file, read at every prepare).
         cliRoute_->setModeChosenCheck([file = settingsFile_] {
-            std::unique_ptr<QSettings> s(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+            std::unique_ptr<QSettings> s = qt::openUserSettings(file);
             return qt::networkModeStored(*s);
         });
         // MG-3589 T016: the verb panel sends through this route (its preview, consent and guard) while Claude Code is

@@ -3892,7 +3892,7 @@
     },
     {
       "kind": "schema",
-      "name": "mg.ai.send_report/1",
+      "name": "mg.ai.send_report/2",
       "owner": "MG-3799",
       "owner_source": "source-header",
       "registry": "source",
@@ -5531,6 +5531,15 @@
     {
       "kind": "schema",
       "name": "mg.factory.run/1",
+      "owner": "MG-3656",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3656-mg-3656-factory-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.factory.run_dialect/1",
       "owner": "MG-3656",
       "owner_source": "source-header",
       "registry": "source",

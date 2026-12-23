@@ -97,7 +97,8 @@ CatalogInfo duplicatesCatalog() {
 
 void addAlbumDuplicatesCommand(Registry& r) {
     CommandRow row{"album duplicates",
-                   "near-duplicate passages between the album's songs in three representations, declared motif uses masked",
+                   "near-duplicate passages between the album's songs in three representations, declared motif uses masked (a bent reprise "
+                   "too); a pair alike only in its contour has the level `worth_a_look` beside its verdict (MG-4196)",
                    nullptr, true, {0, 1, 2, 3, 4, 5, 7}, cmdAlbumDuplicates};
     row.flags = {"controls"};  // MG-2704
     row.catalog = duplicatesCatalog();

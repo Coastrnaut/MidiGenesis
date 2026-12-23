@@ -1,0 +1,52 @@
+# Tasks: an empty BAR line written twice at a cut counts once (MG-4208)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, quickstart.md in this folder
+**Tests**: requested (AC-1..AC-3); tests are written first and must fail before the code.
+
+## Phase 1: Setup
+
+- [ ] T001 Confirm the branch feat/mg-4208-4209-bar-rule starts from feat/mg-4182-one-reading 44cd6c7d73 and that src/ai/factory/factory_join.cpp barProblem is MG-4182's version
+
+## Phase 2: User Story 1 - a bar line written twice with nothing under the first is not held (P1)
+
+**Goal**: AC-1 and AC-2. **Independent test**: core.factory_run on made-up two-piece replies.
+
+- [ ] T002 [US1] Add made-up cases in tests/core_standalone/factory_run_check.cpp: the seam leaves `BAR 3` alone and the next line is `BAR 3` with notes; taken, and the seam's note names the empty `BAR` line counted once (AC-1)
+- [ ] T003 [US1] Add cases in tests/core_standalone/factory_run_check.cpp: blank lines between the two lines, and a `#` comment under the first; both taken and marked
+- [ ] T004 [US1] Add held cases in tests/core_standalone/factory_run_check.cpp: an overlay line (`SWELL`) under the first; note lines under both ("repeats a bar or goes back", AC-2); `BAR 1` then empty `BAR 3` then `BAR 3` ("a bar may be missing")
+- [ ] T005 [US1] Add a case in tests/core_standalone/factory_run_check.cpp: three `BAR 3` lines in a row, the first two empty; held (MG-4250's stricter answer); skip when MG-4250's tests already cover it
+- [ ] T006 [US1] Implement in src/ai/factory/factory_join.cpp barProblem: track the last empty `BAR` line of the pattern (cleared by any other non-blank, non-`#` line and by `PAT`, `SECTION`, `END`); a judged `BAR` with the same number right after it is checked against the bar before the empty line, and the empty line's number goes into an optional counted-once list
+- [ ] T007 [US1] Implement in src/ai/factory/factory_join.cpp joinContinued: the final bar check passes the list; each counted line adds "; an empty BAR line (line N) was written twice at the cut and counted once" to the `note` of the seam with the largest line not above it, and to `reason` for an `inside_line` seam; the reading decision's call passes no list
+- [ ] T008 [US1] Add one sentence on the empty `BAR` line to the bar-rule paragraph of docs/cli/README.md (write `BAR` in backticks)
+
+## Phase 3: User Story 2 - the rule makes no more wrong songs (P1)
+
+**Goal**: AC-3, SC-003, SC-004. **Independent test**: core.factory_seam_damage table and a planted fault.
+
+- [ ] T009 [US2] Build mg_core_tests in the slot (build token, -j 5, --target mg_core_tests) and run `ctest -R "^core\.factory_(run|seam_damage)$"`; log in C:/GIT/MidiGenesis-tmp/mg4182-logs
+- [ ] T010 [US2] Compare the damage table of tests/core_standalone/factory_seam_damage_check.cpp with MG-4182's (README of build-proto-1996e5c352); no "wrong" count may rise
+- [ ] T011 [US2] Plant the fault "every repeated `BAR` taken" in src/ai/factory/factory_join.cpp, run core.factory_run, record that the AC-2 case fails, revert and rebuild
+
+## Phase 4: Polish
+
+- [ ] T012 Replay the 87 continued songs of 2026-12-22 plus w391:001 and w740:001 outside the repository (scratchpad r4182 tool): w2063:001 taken and marked with research's MIDI; no other outcome or MIDI changes except those of MG-4209
+- [ ] T013 Report the replay counts and the damage table to the lead; no song text in any committed file
+
+## Amendment (2026-12-22 night, one rule with MG-4250)
+
+T003, T004 and T006 are MG-4250's (8e8624e272): its tests and its `barProblem` are kept, not written twice. T002 adds only
+the mark's check to a taken case; T007 writes the out-list at MG-4250's `twice = bar;` line. T011's planted fault is run on
+MG-4250's function.
+
+## Dependencies
+
+T001 → T002..T005 (tests first, must fail) → T006 → T007 → T008 → T009 → T010, T011 → T012 → T013.
+MG-4209 edits the same function on this branch; its commits come after T008 or before T002, never in between.
+
+## Parallel opportunities
+
+T002..T005 are one file and run in order; T008 may be written beside T006/T007.
+
+## Implementation strategy
+
+MVP is US1 (T002..T008); US2 proves it does no harm. Writing only now: T009..T013 wait for the build.

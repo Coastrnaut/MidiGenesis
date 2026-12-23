@@ -42,7 +42,7 @@ int factoryUsage() {
                  "  midigenesis factory record init DIR --header FILE.json\n"
                  "  midigenesis factory record event DIR --kind K --author-kind person|tool|agent --author NAME\n"
                  "        [--author-version V] [--session ID] [--reason TEXT] [--file REL]... [--data FILE.json | --attempt ATTEMPT.json]\n"
-                 "  midigenesis factory record from-cell --run RUN --cell N --song DIR [--pool POOL.json] [--gate-ref TEXT]\n"
+                 "  midigenesis factory record from-cell --run RUN --cell N --song DIR [--pool POOL.json] [--sent-briefs FILE] [--gate-ref TEXT]\n"
                  "  midigenesis factory record check DIR [--study]\n"
                  "  midigenesis factory record show DIR\n"
                  "  midigenesis factory rebuild DIR --chart REL --midi REL --dialect funk|industrial --builder ID\n"
@@ -318,7 +318,7 @@ int cmdPrompt(const cli::ParsedOptions& o) {
 // MG-3771: a replied run cell becomes a song record (header, send and result events) without hand assembly.
 int cmdFromCell(const std::vector<std::string>& args) {
     cli::OptionTable t;
-    t.valued = {"run", "cell", "song", "pool", "gate-ref"};
+    t.valued = {"run", "cell", "song", "pool", "sent-briefs", "gate-ref"};
     const auto o = cli::parseOptions(args, 4, t, "factory record from-cell");
     if (o.help) return factoryUsage();
     if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
@@ -328,6 +328,10 @@ int cmdFromCell(const std::vector<std::string>& args) {
     in.songDir = o.values.at("song");
     if (!smallInt(o.values.at("cell"), in.cell) || in.cell < 1) return factoryFail(2, "cli.usage", "--cell is a whole number from 1");
     if (o.values.count("pool")) in.poolPath = o.values.at("pool");
+    if (o.values.count("sent-briefs")) {
+        in.sentBriefsPath = o.values.at("sent-briefs");
+        if (in.sentBriefsPath.empty()) return factoryFail(2, "cli.usage", "--sent-briefs names the plan's list of stored briefs");
+    }
     if (o.values.count("gate-ref")) {
         in.gateRef = o.values.at("gate-ref");
         if (in.gateRef.empty() || in.gateRef.size() > 200 || in.gateRef.find_first_of("\r\n") != std::string::npos)
@@ -471,6 +475,7 @@ int cmdRebuild(const std::vector<std::string>& args) {
     in.event = authorOf(o);
     auto r = factory::rebuildMidi(o.positional[0], in);
     if (!r) return refusal(r.error());
+    for (const auto& row : r.value().filledRows) std::cerr << "warning " << row << "\n";  // MG-4253
     std::cout << "rebuild: " << in.midi << " " << (r.value().changed ? "changed" : "unchanged") << " " << r.value().after
               << " event " << r.value().event["seq"].asInt() << "\n";
     return 0;

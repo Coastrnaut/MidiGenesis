@@ -2,6 +2,7 @@
 // outbound bytes, the model and version, the calls left and the readings with source and age; consent is asked before
 // the first send; each refusal shows its code and starts nothing; a send runs only on Send. The settings section is
 // opt-in and announces "Claude Code (subscription) <version>". Fake claude only; never a real call.
+// MG-4374: a consent that was given to another consent text, or whose fingerprint is missing or damaged, asks again.
 #include "mg_test_main.h"
 #include <QCheckBox>
 #include <QLabel>
@@ -45,6 +46,33 @@ CliProgram fakeProgramFor(const QString& record, bool fake = true) {
     p.timeoutMs = 20000;
     p.idleTimeoutMs = 10000;
     return p;
+}
+
+// MG-4374: a stored consent as another text would have left it: the fingerprint of the entry is replaced, or removed when
+// `sha` is empty. False when the file holds no such entry.
+bool setStoredFingerprint(const QString& settingsFile, const std::string& project, const std::string& sha) {
+    Json j = readJson(settingsFile);
+    if (!j["consents"][project].isObject() || j["consents"][project]["wording_sha256"].asString().size() != 64) return false;
+    if (sha.empty()) j["consents"][project].mutObject().erase("wording_sha256");
+    else j["consents"][project]["wording_sha256"] = sha;
+    QFile f(settingsFile);
+    const std::string text = j.dump();
+    return f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(text.data(), qint64(text.size())) == qint64(text.size());
+}
+
+// MG-4374: the route as the studio opens it at a start, from its settings file.
+std::unique_ptr<CliStudioRoute> openRoute(const QTemporaryDir& tmp, const std::string& version = {}) {
+    auto route = std::make_unique<CliStudioRoute>(tmp.filePath("cli-route.json"), tmp.filePath("data"));
+    if (!route->load().ok()) return nullptr;
+    if (!route->state().chosen && !route->choose(true).ok()) return nullptr;
+    auto s = route->state().settings;
+    s.model = "claude-opus-5-5";
+    if (!route->setSettings(s).ok()) return nullptr;
+    CliProgram p = fakeProgramFor(tmp.filePath("rec.json"));
+    p.extraEnv["FAKE_CLAUDE_USAGE_FIXTURE"] = fixture("usage_ok.txt").toStdString();
+    if (!version.empty()) p.cliVersion = version;
+    route->setProgram(p);
+    return route;
 }
 }  // namespace
 
@@ -108,6 +136,76 @@ private slots:
         QCOMPARE(QString::fromStdString(rec["stdin_sha256"].asString()),
                  QString(QCryptographicHash::hash(QByteArray::fromStdString(user), QCryptographicHash::Sha256).toHex()));
         QCOMPARE(dlg.outcome()->callRecord["outbound_sha256"].asString(), p.value().outboundSha256);
+    }
+    // MG-4374: the person's way through the send window. A yes that was given to another text does not count.
+    void aConsentToAnotherTextAsksAgain_data() {
+        QTest::addColumn<QString>("sha");
+        QTest::newRow("another text") << QString(QCryptographicHash::hash("an earlier consent text", QCryptographicHash::Sha256).toHex());
+        QTest::newRow("no fingerprint") << QString();
+        QTest::newRow("damaged fingerprint") << QStringLiteral("abc");
+    }
+    void aConsentToAnotherTextAsksAgain() {
+        QFETCH(QString, sha);
+        QTemporaryDir tmp;
+        const QString file = tmp.filePath("cli-route.json");
+        {
+            auto first = openRoute(tmp);
+            QVERIFY(first && first->recordConsent("proj-1").ok());
+        }
+        QVERIFY(setStoredFingerprint(file, "proj-1", sha.toStdString()));
+        auto route = openRoute(tmp);  // the next start of the studio
+        QVERIFY(route);
+        const std::string before = readJson(file)["consents"].dump();
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        QVERIFY(p.ok());
+        int asked = 0;
+        bool allow = false;
+        QString shown;
+        const auto ask = [&](const QString& wording) { ++asked; shown = wording; return allow; };
+        CliSendPreviewDialog dlg(*route, p.value(), nullptr, ask);
+        dlg.setSynchronous(true);
+        // Refused twice: asked each time with today's whole text; no usage read, no start, the entry as it was.
+        for (int n = 1; n <= 2; ++n) {
+            QCOMPARE(dlg.pressSend(), QString("consent.required"));
+            QCOMPARE(asked, n);
+        }
+        QCOMPARE(shown, CliStudioRoute::consentWording("0.0.0-fake (Claude Code fake)", "claude-opus-5-5"));
+        QVERIFY(!QFileInfo::exists(tmp.filePath("rec.json")));
+        QVERIFY(!QFileInfo::exists(route->usageLogFile()));
+        QCOMPARE(route->programStarts(), 0);
+        QCOMPARE(readJson(file)["consents"].dump(), before);
+        // Allowed: the send runs, and the same text does not ask again, also after another start of the studio.
+        allow = true;
+        QCOMPARE(dlg.pressSend(), QString("allow"));
+        QCOMPARE(asked, 3);
+        QCOMPARE(route->programStarts(), 1);
+        auto next = openRoute(tmp);
+        QVERIFY(next);
+        auto q = next->prepare("proj-1", tmp.filePath("project"), "create", "", "a second funk song");
+        QVERIFY(q.ok());
+        CliSendPreviewDialog again(*next, q.value(), nullptr, ask);
+        again.setSynchronous(true);
+        QCOMPARE(again.pressSend(), QString("allow"));
+        QCOMPARE(asked, 3);
+    }
+    // MG-4374 US2: the program writes the same version number in another way: the text did not change, so nobody is asked.
+    void theSameTextDoesNotAskAgain() {
+        QTemporaryDir tmp;
+        {
+            auto first = openRoute(tmp);
+            QVERIFY(first && first->recordConsent("proj-1").ok());
+        }
+        for (const char* version : {"0.0.0-fake (Claude Code fake)", "0.0.0-fake"}) {
+            auto route = openRoute(tmp, version);
+            QVERIFY(route);
+            auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+            QVERIFY(p.ok());
+            int asked = 0;
+            CliSendPreviewDialog dlg(*route, p.value(), nullptr, [&](const QString&) { ++asked; return false; });
+            dlg.setSynchronous(true);
+            QCOMPARE(dlg.pressSend(), QString("allow"));
+            QCOMPARE(asked, 0);
+        }
     }
     // MG-3662: no fresh reading at Send -> Claude Code's usage report is read first; a failed reading refuses with its
     // code and starts nothing; a valid one is used (source shown) and the send runs once.

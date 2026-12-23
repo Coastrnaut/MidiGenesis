@@ -179,6 +179,28 @@ Result<int> TranscriptVault::purgeExpired(UtcTime at) {
     return static_cast<int>(expired.value().size());
 }
 
+Result<std::size_t> TranscriptVault::exchangeRecords() {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    auto rows = rd.value()->providerAuditEntries(static_cast<std::size_t>(-1));
+    if (!rows.ok()) return rows.error();
+    return rows.value().size();
+}
+
+Result<int> TranscriptVault::removeRecords() {
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto rows = tx.value()->providerAuditEntries(static_cast<std::size_t>(-1));
+    if (!rows.ok()) return rows.error();
+    auto kept = tx.value()->transcriptList();
+    if (!kept.ok()) return kept.error();
+    for (const auto& i : kept.value())
+        if (auto s = tx.value()->eraseTranscript(i.seq); !s.ok()) return s.error();
+    if (auto s = tx.value()->eraseProviderAudit(now()); !s.ok()) return s.error();
+    if (auto c = tx.value()->commit(); !c.ok()) return c.error();
+    return static_cast<int>(rows.value().size());
+}
+
 // ---------------- MG-492 ports and export exclusion ----------------
 
 Result<TranscriptSettings> QueuedTranscriptPort::settings() {
@@ -198,6 +220,61 @@ Result<int> QueuedTranscriptPort::removeAll() {
 }
 Result<int> QueuedTranscriptPort::purgeExpired(UtcTime at) {
     return queue_.submit<int>([at](WorkspaceService& svc) { return TranscriptVault(svc.store()).purgeExpired(at); }).get();
+}
+
+Result<std::size_t> QueuedTranscriptPort::exchangeRecords() {
+    return queue_.submit<std::size_t>([](WorkspaceService& svc) { return TranscriptVault(svc.store()).exchangeRecords(); }).get();
+}
+Result<int> QueuedTranscriptPort::removeRecords() {
+    return queue_.submit<int>([](WorkspaceService& svc) { return TranscriptVault(svc.store()).removeRecords(); }).get();
+}
+
+Result<bool> keepExchangeTranscript(WorkspaceStore& store, std::int64_t auditSeq, const TranscriptText& text, TranscriptCipher& cipher) {
+    TranscriptVault vault(store);
+    auto set = vault.settings();
+    if (!set.ok()) return set.error();
+    if (!set.value().enabled) return false;  // off: nothing is written (MG-4207 FR-003)
+    auto saved = vault.save(auditSeq, text, cipher);
+    if (!saved.ok()) return saved.error();
+    return true;
+}
+
+template <class T, class F>
+Result<T> OpenOnUseTranscriptPort::withVault(bool change, F&& f) {
+    if (change && readOnly_)
+        return Result<T>::fail("ws.transcript.read_only", "this song is open read-only here; transcripts can only be listed");
+    std::lock_guard lock(m_);
+    if (!open_) return Result<T>::fail("ws.store.closed", "no song workspace store is available for transcripts");
+    auto store = open_();
+    if (!store.ok()) return store.error();
+    if (!store.value()) return Result<T>::fail("ws.store.closed", "the song workspace store could not be opened");
+    TranscriptVault vault(*store.value());
+    return f(vault);
+}
+
+Result<TranscriptSettings> OpenOnUseTranscriptPort::settings() {
+    return withVault<TranscriptSettings>(false, [](TranscriptVault& v) { return v.settings(); });
+}
+Status OpenOnUseTranscriptPort::configure(bool enabled, int days) {
+    return withVault<Unit>(true, [&](TranscriptVault& v) { return v.configure(enabled, days); });
+}
+Result<std::vector<TranscriptInfo>> OpenOnUseTranscriptPort::list() {
+    return withVault<std::vector<TranscriptInfo>>(false, [](TranscriptVault& v) { return v.list(); });
+}
+Status OpenOnUseTranscriptPort::remove(std::int64_t seq) {
+    return withVault<Unit>(true, [&](TranscriptVault& v) { return v.remove(seq); });
+}
+Result<int> OpenOnUseTranscriptPort::removeAll() {
+    return withVault<int>(true, [](TranscriptVault& v) { return v.removeAll(); });
+}
+Result<int> OpenOnUseTranscriptPort::purgeExpired(UtcTime at) {
+    return withVault<int>(true, [&](TranscriptVault& v) { return v.purgeExpired(at); });
+}
+Result<std::size_t> OpenOnUseTranscriptPort::exchangeRecords() {
+    return withVault<std::size_t>(false, [](TranscriptVault& v) { return v.exchangeRecords(); });
+}
+Result<int> OpenOnUseTranscriptPort::removeRecords() {
+    return withVault<int>(true, [](TranscriptVault& v) { return v.removeRecords(); });
 }
 
 const std::vector<std::string_view>& workspaceExportExclusions() {

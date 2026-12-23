@@ -50,15 +50,35 @@ std::string_view trimView(std::string_view s) {
     return s;
 }
 
-// An entry as its words, lower case (the spaces between them match any run of blanks).
-std::vector<std::string> wordsOf(std::string_view entry) {
+// The bytes of the gap between two words at `at`, or 0. MG-4149: in a listed name a no-break space and an underline (plan names are
+// written Like_This) count as a blank; the built-in phrases stay as they were.
+std::size_t gapAt(std::string_view s, std::size_t at, bool name) {
+    if (at >= s.size()) return 0;
+    if (isBlank(s[at]) || (name && s[at] == '_')) return 1;
+    return name && s.substr(at, 2) == "\xC2\xA0" ? 2 : 0;
+}
+
+// The bytes of an apostrophe at `at`, straight or curly, or 0.
+std::size_t apostropheAt(std::string_view s, std::size_t at) {
+    if (at >= s.size()) return 0;
+    if (s[at] == '\'') return 1;
+    const std::string_view three = s.substr(at, 3);
+    return three == "\xE2\x80\x98" || three == "\xE2\x80\x99" ? 3 : 0;
+}
+
+// An entry as its words, lower case (the spaces between them match any run of blanks), with straight apostrophes in a name.
+std::vector<std::string> wordsOf(std::string_view entry, bool name) {
     std::vector<std::string> words;
     std::string cur;
-    for (char c : entry) {
-        if (isBlank(c)) {
+    for (std::size_t i = 0; i < entry.size();) {
+        if (const std::size_t gap = gapAt(entry, i, name)) {
             if (!cur.empty()) words.push_back(cur), cur.clear();
+            i += gap;
+        } else if (const std::size_t mark = name ? apostropheAt(entry, i) : 0) {
+            cur.push_back('\'');
+            i += mark;
         } else {
-            cur.push_back(lowerAscii(c));
+            cur.push_back(lowerAscii(entry[i++]));
         }
     }
     if (!cur.empty()) words.push_back(cur);
@@ -66,18 +86,18 @@ std::vector<std::string> wordsOf(std::string_view entry) {
 }
 
 // The length of the match of `words` in `line` starting at `at`, or 0 when it does not match there.
-std::size_t matchAt(std::string_view line, std::size_t at, const std::vector<std::string>& words) {
+std::size_t matchAt(std::string_view line, std::size_t at, const std::vector<std::string>& words, bool name) {
     std::size_t i = at;
     for (std::size_t w = 0; w < words.size(); ++w) {
         if (w > 0) {
-            if (i >= line.size() || !isBlank(line[i])) return 0;
-            while (i < line.size() && isBlank(line[i])) ++i;
+            if (gapAt(line, i, name) == 0) return 0;
+            while (const std::size_t gap = gapAt(line, i, name)) i += gap;
         }
-        const std::string& word = words[w];
-        if (line.size() - i < word.size()) return 0;
-        for (std::size_t k = 0; k < word.size(); ++k)
-            if (lowerAscii(line[i + k]) != word[k]) return 0;
-        i += word.size();
+        for (const char c : words[w]) {
+            const std::size_t mark = name && c == '\'' ? apostropheAt(line, i) : 0;
+            if (mark == 0 && (i >= line.size() || lowerAscii(line[i]) != c)) return 0;
+            i += mark ? mark : 1;
+        }
     }
     return i - at;
 }
@@ -109,12 +129,13 @@ std::vector<std::string> artistDenyListFromText(std::string_view text) {
 
 std::vector<ArtistHit> scanPlanForArtists(std::string_view planText, const std::vector<std::string>& denyList) {
     std::vector<Pattern> patterns;
-    for (const auto& p : planImitationPhrases()) patterns.push_back({wordsOf(p), true});
+    for (const auto& p : planImitationPhrases()) patterns.push_back({wordsOf(p, false), true});
     for (const auto& e : denyList) {
         const std::string_view t = trimView(e);
         if (t.size() < 2) continue;
-        auto words = wordsOf(t);
-        if (!words.empty()) patterns.push_back({std::move(words), false});
+        auto words = wordsOf(t, true);
+        if (words.empty() || (words.size() == 1 && words[0].size() < 2)) continue;  // one character, for example "A_"
+        patterns.push_back({std::move(words), false});
     }
     std::vector<ArtistHit> hits;
     int lineNo = 0;
@@ -127,7 +148,7 @@ std::vector<ArtistHit> scanPlanForArtists(std::string_view planText, const std::
         for (std::size_t at = 0; at < line.size(); ++at) {
             if (wordCharBefore(line, at)) continue;  // a match starts a word
             for (const auto& p : patterns) {
-                const std::size_t len = matchAt(line, at, p.words);
+                const std::size_t len = matchAt(line, at, p.words, !p.phrase);
                 if (len == 0) continue;
                 if (wordCharAt(line, at + len)) continue;  // and ends one
                 ArtistHit h;

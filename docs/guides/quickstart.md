@@ -153,6 +153,11 @@ song back after Discard: it can after an import or an exported song from the lib
 project or a song folder. A new AI song is already saved in its own folder when the question comes, so Cancel does not
 lose it: the status bar names the folder and the recent songs list it.
 
+**The song changes while you choose a file.** Compose goes on while the window for the file is open. If its song takes the
+place of yours before you have chosen the file, nothing is saved, and nothing is closed, replaced or opened; the status bar
+says so. **Edit > Undo** brings your song back. This holds for **File > Save**, for closing the studio, for **File > New**
+and before another song is opened.
+
 **Watch experiment runs.** `midigenesis_studio.exe --monitor <folder>` opens a monitor window for the experiment
 runs saved in that folder: their state, each version of a song, the changed lines, the score changes and the saved
 files. It can stop a run or go back to the previous chosen version, after asking you first.
@@ -493,6 +498,11 @@ changes nothing. If saving fails, nothing is opened either. The question says wh
 song back after Discard: it can after an import or an exported song from the library, and it cannot after opening a
 project or a song folder. A new AI song is already saved in its own folder when the question comes, so Cancel does not
 lose it: the status bar names the folder and the recent songs list it.
+
+**The song changes while you choose a file.** Compose goes on while the window for the file is open. If its song takes the
+place of yours before you have chosen the file, nothing is saved, and nothing is closed, replaced or opened; the status bar
+says so. **Edit > Undo** brings your song back. This holds for **File > Save**, for closing the studio, for **File > New**
+and before another song is opened.
 
 ### Offline: the same song without AI
 

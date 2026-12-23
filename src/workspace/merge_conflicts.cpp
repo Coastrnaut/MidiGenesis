@@ -12,6 +12,7 @@
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/theory/checkers.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/orchestration/state.h"
 
 namespace mg::ws {
@@ -279,6 +280,11 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     rememberNumbers(result.score, numbersAfterMerge(staged.current.score, staged.incoming.score, out.numbers, out.numbersOf));
     setTrackFacts(result.score, staged, trackAnswers);  // MG-3552, MG-2232
     keepSongLockFlags(result.score, staged.current.score);  // MG-4155
+    // MG-4112: the plan of a song from a project file is text in the song; the staged version may already have stored it as a plan
+    // and taken the text out. This version starts from the current one again, so it needs the text again.
+    if (const auto text = staged.current.score.metadata.find(kPlanMirrorKey);
+        staged.current.planState == PlanState::None && text != staged.current.score.metadata.end())
+        result.score.metadata[kPlanMirrorKey] = text->second;
     auto env = envelopeWithScore(staged.current, result.score, "merge with resolved conflicts");
     if (!env.ok()) return env.error();
     RevisionEnvelope finalEnv = std::move(env).take();

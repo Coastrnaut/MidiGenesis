@@ -244,6 +244,34 @@ Json safetyMark(const Json& r) {
     return mark;
 }
 
+std::string safetyGroupOf(const fs::path& run, int cell, const std::string& route) {  // MG-4164
+    const int k = lastAttempt(run, cell);
+    if (k == 0) return "";
+    const fs::path dir = attemptDir(run, cell, k);
+    auto rec = loadJsonFile(dir / "record.json");
+    if (!rec.ok() || !rec.value().isObject()) return "";
+    const Json& r = rec.value();
+    std::string state = r["state"].asString(), cls = r["class"].asString();
+    if (state == "sending")  // MG-3675: as readRunCells reads a record that never ended
+        if (auto v = loadJsonFile(dir / "recovery.json"); v.ok()) {
+            state = v.value()["state"].asString("uncertain");
+            cls = v.value()["class"].asString("uncertain");
+        }
+    bool answer = benchState(state, cls) == "done";
+    if (cls == "safety_retried") {  // an answer only once a person accepted it (MG-4119 FR-016, as withAcceptedJoin reads it)
+        auto a = loadJsonFile(dir / "acceptance.json");
+        answer = a.ok() && a.value()["schema"].asString() == kRetryAcceptanceSchema &&
+                 a.value()["reply_sha256"].asString() == r["reply_sha256"].asString() && !r["reply_sha256"].asString().empty();
+    }
+    if (!answer) return "";
+    if (r["safety_stop"].isObject() || r["bench"]["safety_stop"].asBool(false)) return kGroupAnsweredAfterSafetyStop;
+    if (route != "cli") return "";  // only Claude Code writes the stream that can show a stop
+    auto stream = platform::readLimited(dir / "stream.jsonl", std::size_t{64} << 20);
+    if (!stream.ok() || stream.value().find_first_not_of(" \t\r\n") == std::string::npos) return kGroupSafetyStopUnknown;
+    const StreamFacts f = streamFacts(stream.value());
+    return (f.safetyStop || f.refusalEvent || f.refusalRetries > 0) && !f.otherModel ? kGroupAnsweredAfterSafetyStop : "";
+}
+
 Json withAcceptedJoin(const fs::path& dir, Json r) {
     if (r["class"].asString() == "safety_retried") {  // MG-4119: an answer of Claude Code's own second try, accepted by a person
         auto a = loadJsonFile(dir / "acceptance.json");
@@ -284,8 +312,9 @@ Result<SongText> songText(const fs::path& dir, const Json& record) {
                                  : R::fail("factory.reply_mismatch", "reply.txt does not hash to the attempt's reply_sha256");
     if (joined.isObject()) {
         const std::string person = joined["accepted_by"].asString();
+        const auto version = joined["bar_rule_version"].asInt();  // MG-4250; not in older records
         const std::string who = " of joined.txt, " + (!person.empty() ? "accepted by " + person
-                                                      : joined["bar_rule"].asBool(false) ? std::string("accepted by the BAR rule, not by a person")
+                                                      : joined["bar_rule"].asBool(false) ? "accepted by the BAR rule, " + (version > 0 ? "version " + std::to_string(version) + ", " : std::string()) + "not by a person"
                                                                                          : std::string("not yet accepted by a person"));
         for (const auto& seam : joined["seams"].asArray()) {
             const std::string note = seam["note"].asString();
@@ -330,6 +359,18 @@ std::string benchState(const std::string& recordState, const std::string& cls) {
     return "stopped";  // failed, sending, uncertain and anything unknown: started and not finished
 }
 
+CliCellFacts cliCellFacts(const Json& cell) {
+    CliCellFacts f;
+    if (!cell.isObject()) return f;
+    const Json& stream = cell["stream"];
+    // MG-3656 amendment 002: the stream's total_cost_usd (an estimate on a subscription, never booked) is the send's cost
+    if (cell["cost_estimate_usd"].isNumber()) f.costUsdEq = cell["cost_estimate_usd"].asDouble();
+    else if (stream["cost_estimate_usd"].isNumber()) f.costUsdEq = stream["cost_estimate_usd"].asDouble();
+    if (stream["limit"].isObject()) f.limit = stream["limit"];  // MG-4047
+    f.errorKey = stream["error_key"].asString();
+    return f;
+}
+
 Json benchPart(const Arm& arm, const std::string& routeName, const std::string& cliVersion, const std::string& binarySha256,
                const std::string& recordState, const std::string& cls, const Json& sendIdentity, bool reachedModel) {
     Json charge = Json::object();
@@ -369,6 +410,7 @@ Result<std::vector<Json>> readRunCells(const fs::path& runDir) {
     auto pin = loadJsonFile(runDir / "run.json");
     if (!pin.ok()) return R::fail("factory.run", "not a factory run folder");
     std::vector<Json> out;
+    const std::string route = pin.value()["arm"]["route"].asString();  // MG-4164: the run's arm, also for old lines
     for (const auto& c : pin.value()["cells"].asArray()) {
         const int n = static_cast<int>(c["number"].asInt());
         const int k = lastAttempt(runDir, n);
@@ -404,16 +446,19 @@ Result<std::vector<Json>> readRunCells(const fs::path& runDir) {
             line["old"] = Json(true);
             line["bench"] = Json(JsonObject{{"state", Json(benchState(state, cls))}});
         }
+        if (const std::string g = safetyGroupOf(runDir, n, route); !g.empty()) line["group"] = Json(g);  // MG-4164
         out.push_back(line);
     }
     return out;
 }
 
-Result<Json> checkBenchCellsJsonl(std::string_view text) {
+Result<Json> checkBenchCellsJsonl(std::string_view text, bool withCells) {
     using R = Result<Json>;
     if (text.empty()) return R::fail("factory.cell_cut_line", "line 1: the file is empty (no complete line)");
     std::map<std::string, std::int64_t> states{{"done", 0}, {"stopped", 0}, {"refused", 0}, {"not_run", 0}};
-    std::int64_t lines = 0, old = 0;
+    std::map<std::string, std::int64_t> plainStates = states;  // MG-4164: the lines in neither group
+    std::int64_t lines = 0, old = 0, plainLines = 0, plainOld = 0;
+    JsonArray answeredCells, unknownCells;
     std::size_t pos = 0;
     while (pos < text.size()) {
         const std::size_t nl = text.find('\n', pos);
@@ -428,22 +473,46 @@ Result<Json> checkBenchCellsJsonl(std::string_view text) {
         const Json& line = j.value();
         if (!line["cell"].isInt()) return R::fail("factory.cell_incomplete", where + ": cell");
         const Json& b = line["bench"];
+        std::string group;  // MG-4164
+        if (line.contains("group")) {
+            group = line["group"].isString() ? line["group"].asString() : std::string();
+            if (group != kGroupAnsweredAfterSafetyStop && group != kGroupSafetyStopUnknown)
+                return R::fail("factory.cell_incomplete", where + ": group (answered_after_safety_stop or safety_stop_unknown)");
+            (group == kGroupAnsweredAfterSafetyStop ? answeredCells : unknownCells).push_back(line["cell"]);
+        }
         const bool isOld = line["old"].isBool() && line["old"].asBool();
+        std::string counted;  // the state this line counts under, "" when none
         if (isOld || !b.contains("schema")) {  // an old line: read and counted, never filled in
             ++old;
-            if (b["state"].isString() && states.count(b["state"].asString())) ++states[b["state"].asString()];
-            continue;
+            if (group.empty()) ++plainOld;
+            if (b["state"].isString() && states.count(b["state"].asString())) counted = b["state"].asString();
+        } else if (b["state"].asString() == "not_run" && b["schema"].asString() == kBenchCellSchema) {  // a planned cell, no attempt
+            counted = "not_run";
+        } else {
+            if (const std::string p = benchProblem(b); !p.empty()) return R::fail("factory.cell_incomplete", where + ": " + p);
+            counted = b["state"].asString();
         }
-        if (b["state"].asString() == "not_run" && b["schema"].asString() == kBenchCellSchema) {  // a planned cell, no attempt
-            ++states["not_run"];
-            continue;
+        if (!counted.empty()) ++states[counted];
+        if (group.empty()) {
+            ++plainLines;
+            if (!counted.empty()) ++plainStates[counted];
         }
-        if (const std::string p = benchProblem(b); !p.empty()) return R::fail("factory.cell_incomplete", where + ": " + p);
-        ++states[b["state"].asString()];
     }
     JsonObject st;
     for (const auto& [k, v] : states) st[k] = Json(v);
-    return Json(JsonObject{{"lines", Json(lines)}, {"old", Json(old)}, {"states", Json(st)}});
+    Json summary(JsonObject{{"lines", Json(lines)}, {"old", Json(old)}, {"states", Json(st)}});
+    if (answeredCells.empty() && unknownCells.empty()) return summary;  // FR-006: today's bytes
+    JsonObject plain;
+    for (const auto& [k, v] : plainStates) plain[k] = Json(v);
+    Json groups(JsonObject{{kGroupAnsweredAfterSafetyStop, Json(static_cast<std::int64_t>(answeredCells.size()))},
+                           {kGroupSafetyStopUnknown, Json(static_cast<std::int64_t>(unknownCells.size()))}});
+    if (withCells) {  // FR-013: the cell numbers of each group, in file order
+        groups[std::string(kGroupAnsweredAfterSafetyStop) + "_cells"] = Json(std::move(answeredCells));
+        groups[std::string(kGroupSafetyStopUnknown) + "_cells"] = Json(std::move(unknownCells));
+    }
+    summary["groups"] = groups;
+    summary["without_groups"] = Json(JsonObject{{"lines", Json(plainLines)}, {"old", Json(plainOld)}, {"states", Json(plain)}});
+    return summary;
 }
 
 }  // namespace mg::ai::factory

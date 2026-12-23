@@ -1,0 +1,21 @@
+# Tasks: The evidence bundle schema's lineage query shape names its real fields (MG-3927)
+
+**Input**: spec.md, plan.md, data-model.md, contracts/lineage-query-shape.md, quickstart.md
+
+## Phase 1: User Story 1 - Each result matches exactly its own shape (P1)
+
+**Independent test**: `evidence.bundle_schema_shapes`.
+
+- [ ] T001 [US1] Give `lineage_query` `"required": ["id", "complete", "missing", "chain"]`, `"additionalProperties": false` and the properties id string, complete boolean, missing ["string", "null"], chain array of objects, in tools/evidence/record-schemas.json
+- [ ] T002 [P] [US1] Add the check (BSS-000 fixture run, BSS-001 six shapes, BSS-010/011 each of the six commands ran and matched exactly one shape, BSS-020 {"hello":1} none, BSS-021 write without content_root none, BSS-030 no unknown keyword) in tests/evidence/bundle_schema_shapes/bundle_schema_shapes.cpp
+- [ ] T003 [US1] Register program `bundle_schema_shapes` and test `evidence.bundle_schema_shapes` (labels evidence, timeout 600) in tests/r6/experiments.cmake
+
+## Phase 2: Polish
+
+- [ ] T004 Build mg_core_tests, mg_evidence, midigenesis and midigenesis_studio_core through the build token (-j 5)
+- [ ] T005 Run `evidence.bundle_schema_shapes`, `evidence.r7_bundle`, `governance.r6_bundle_(canonical|verify|volatile_split)` and `ai.untrusted_text_boundary` (the other reader of record-schemas.json) through the test token; all pass
+- [ ] T006 Run /speckit-converge against spec.md and record the result in this file
+
+## Dependencies
+
+T001-T003 are in the WIP commit; T004 needs them; T005 needs T004; T006 needs T005. Code tasks are ticked only after T005 passes.

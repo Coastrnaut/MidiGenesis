@@ -203,6 +203,28 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
               "AC-2: five-hour at the pause limit pauses, nothing sent");
     }
 
+    // ---- MG-4331: a batch from the command line does not follow the network mode stored in the studio; `factory stop` ends it ----
+    {
+        struct Mode {
+            const char* name;
+            QByteArray settings;
+        };
+        const QList<Mode> modes = {{"none", "[General]\n"}, {"offline", "[network]\nmode=offline\n"}, {"local", "[network]\nmode=local\n"}};
+        for (const Mode& m : modes) {
+            const QString ini = d + "/studio-" + m.name + ".ini", r = d + "/run4331-" + m.name;
+            write(ini, m.settings);
+            const QStringList stored = {ok, "MIDIGENESIS_STUDIO_SETTINGS=" + ini};
+            const QStringList args = prepared(r, d + "/pool.json");
+            Out o = run(ws, QStringList(args) << "--cap-cells" << "1", stored);
+            check(readerBudget(record(r, 1, 1)) && !QDir(r + "/cells/002/attempt-1").exists() && !o.out.contains("net.") && !o.err.contains("net."),
+                  std::string("MG-4331 ") + m.name + ": the stored mode does not stop a batch from the command line");
+            Out stop = run(ws, {"factory", "stop", "--run", r}, stored);
+            Out after = run(ws, args, stored);
+            check(stop.code == 0 && after.code == 5 && after.out.contains("factory.stop_file") && !QDir(r + "/cells/002/attempt-1").exists(),
+                  std::string("MG-4331 ") + m.name + ": after factory stop no further song starts");
+        }
+    }
+
     // ---- AC-3: a failed reading never guesses ----
     {
         struct Case {
@@ -229,7 +251,7 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
                 linesOk = linesOk && !l.value("ok").toBool(true) && l.value("code").toString() == c.logCode && !l.contains("five_hour_percent");
             check(linesOk, std::string("AC-3 ") + c.name + ": failure lines (three retries for a reader failure), no figure estimated");
             if (QString(c.name) == "apikey")
-                check(lines[0].value("api_key_variables").toArray().contains(QStringLiteral("ANTHROPIC_API_KEY")) &&
+                check(!lines.isEmpty() && lines[0].value("api_key_variables").toArray().contains(QStringLiteral("ANTHROPIC_API_KEY")) &&
                           !read(r + "/usage-log.jsonl").contains("sk-test-not-a-key"),
                       "AC-3 apikey: the variable's name is logged, never its value");
         }

@@ -39,6 +39,7 @@
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/theory/theory.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
@@ -63,7 +64,7 @@ QTableView* makeTable(QAbstractItemModel* m, const QString& objectName, const QS
 }
 const char* kPinsKey = "generators/pins";
 std::unique_ptr<QSettings> openSettings(const QString& file) {
-    return file.isEmpty() ? std::make_unique<QSettings>() : std::make_unique<QSettings>(file, QSettings::IniFormat);
+    return qt::openUserSettings(file);
 }
 }  // namespace
 

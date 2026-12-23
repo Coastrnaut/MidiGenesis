@@ -151,6 +151,32 @@ private slots:
     // MG-4369 FR-009 (B): the stream began, part of a reply came, there is no result line and the program ended by itself
     // with a non-zero exit: a broken connection (cli.network, shape no_result, came_back text). The same stream from a
     // program that ended with 0 keeps today's outcome (cli.uncertain): the shape decides, not a guess.
+    // MG-4369 R15 (SC-001): the cell record the studio, the factory and the lanes read names both of Claude Code's own
+    // repeats (attempt, error word, status) from a stream with two api_retry lines; the reply itself arrives once.
+    void cellRecordNamesTwoRepeats() {
+        QTemporaryDir tmp;
+        ProviderFactory f;
+        auto chain = f.build(cliOptions(fakeCli(tmp.filePath("r.json"), "api_retry_two.jsonl")));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().code.c_str());
+        const StructuredResponse resp = chain.value()->send(single());
+        QVERIFY2(resp.ok, resp.failure.code.c_str());
+        QCOMPARE(QString::fromStdString(resp.text), QString("Fake plan text for tests."));
+        auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&chain.value()->adapter());
+        QVERIFY(cli);
+        const Json rec = cli->lastCellRecord();
+        const Json& rep = rec["repeats"];
+        QCOMPARE(rep["count"].asInt(-1), std::int64_t(2));
+        QCOMPARE(rep["lines"].size(), std::size_t(2));
+        QCOMPARE(rep["lines"].asArray()[0]["attempt"].asInt(), std::int64_t(1));
+        QCOMPARE(QString::fromStdString(rep["lines"].asArray()[0]["error"].asString()), QString("unknown"));
+        QVERIFY(rep["lines"].asArray()[0]["status"].isNull());
+        QCOMPARE(rep["lines"].asArray()[1]["attempt"].asInt(), std::int64_t(2));
+        QCOMPARE(QString::fromStdString(rep["lines"].asArray()[1]["error"].asString()), QString("rate_limit"));
+        QCOMPARE(rep["lines"].asArray()[1]["status"].asInt(), std::int64_t(429));
+        QCOMPARE(rep["limit_requested"].asInt(-1), std::int64_t(0));
+        QVERIFY(!rep["limit_confirmed"].asBool(true));
+        QCOMPARE(rec["stream"]["repeats"]["count"].asInt(-1), std::int64_t(2));
+    }
     void noResultBreakIsNetwork() {
         QTemporaryDir tmp;
         ClaudeCodeCliConfig cfg = fakeCli(tmp.filePath("r.json"), "net_break_no_result.jsonl");

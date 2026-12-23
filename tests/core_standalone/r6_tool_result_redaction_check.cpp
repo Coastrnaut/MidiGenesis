@@ -2,7 +2,7 @@
 // assistant turns) follow the same privacy path as the person's own text. Planted secrets of every category go through
 // PrivacyFilteredProvider to a recording provider; the recorded payload must contain none of them, JSON credential
 // fields become "[secret]" with the JSON still valid (a plain "token" field, a product revision token, is kept),
-// over-long answers (error answers included) are cut to the turn cap, and musical text is unchanged. Every planted
+// over-long answers (error answers included) go out whole under the limit (MG-4314), and musical text is unchanged. Every planted
 // value is invented for this test; nothing here is a real credential. No network, no Qt.
 #include "mg_test_main.h"
 
@@ -66,7 +66,7 @@ MG_TEST_MAIN(r6_tool_result_redaction_check) {
     PrivacyPolicy policy;
     policy.secrets = {"listed-fake-secret-77"};
     policy.personalTerms = {"Zebulon"};
-    policy.maxTurnChars = 2000;
+    policy.maxTurnChars = 8000;
 
     // US1-1: every redaction category in one tool answer (plain text plus a JSON-escaped Windows path).
     const std::string answer1 =
@@ -177,14 +177,19 @@ MG_TEST_MAIN(r6_tool_result_redaction_check) {
         check(in["count"].isNumber() && in["flag"].isBool(), "input numbers and booleans kept");
         check(sent.turns[1].toolCalls[0].name == "score_summary" && sent.turns[1].toolCalls[0].id == "c1", "call name and id kept");
     }
-    // US1-5: cap with marker, error answers too.
-    for (int i : {3, 4}) {
-        const auto& x = sent.turns[2].toolResults[static_cast<std::size_t>(i)];
-        check(x.content.size() <= policy.maxTurnChars, "long answer capped");
-        check(x.content.size() >= 12 && x.content.substr(x.content.size() - 12) == " [truncated]", "truncation marker");
-    }
+    // US1-5, changed by MG-4314: a long answer under the limit goes out whole, error answers too; over it, nothing is sent.
+    for (int i : {3, 4}) check(sent.turns[2].toolResults[static_cast<std::size_t>(i)].content == longAnswer, "long answer whole");
     check(sent.turns[2].toolResults[4].isError, "error flag kept");
-    check(rep.truncated, "report says truncated");
+    check(!rep.truncated && !rep.tooLong(), "report says neither cut nor too long");
+    {
+        PrivacyPolicy strict = policy;
+        strict.maxTurnChars = 2000;
+        RecordingProvider untouched;
+        PrivacyFilteredProvider refusing(untouched, strict);
+        const StructuredResponse refused = refusing.send(req);
+        check(!refused.ok && refused.failure.code == "privacy.text_too_long", "an answer over the limit refuses the request");
+        check(untouched.last.turns.empty(), "nothing reached the provider");
+    }
     // US1-6: musical text unchanged.
     check(sent.turns[2].toolResults[5].content == kMusical, "musical answer unchanged");
     {

@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "midigenesis/ai/failover_policy.h"
+#include "midigenesis/ai/privacy.h"
 
 namespace mg::ai {
 
@@ -45,6 +46,7 @@ std::string_view connectionCauseName(ConnectionCause c) {
 }
 
 std::optional<FailureConsequence> connectionConsequence(const ProviderFailure& f) {
+    if (f.code == kPrivacyTextTooLong) return std::nullopt;  // MG-4314: the request was too long; the connection is as it was
     // MG-493 decides what pauses (rate limit, spend limit, overload): those are Paused, never retried automatically.
     const auto d = decideFailover(f, false);
     if (d.action == FailoverAction::Pause && d.reason) {

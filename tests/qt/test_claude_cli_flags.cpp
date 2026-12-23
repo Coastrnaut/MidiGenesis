@@ -15,6 +15,7 @@
 #include "claude_cli_test_util.h"
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/qt/claude_cli.h"
+#include "midigenesis/qt/cli_studio_route.h"
 
 using namespace mg;
 using namespace mg::ai;
@@ -188,6 +189,32 @@ private slots:
         const FakeRun h = runFake({"--help"}, env, {});
         QVERIFY(h.out.contains("--no-session-persistence"));
         QVERIFY(!QFile::exists(rec));
+    }
+    // MG-4369 T021 (FR-004, US2 scenario 1): the studio's --version and --help get the child environment of a send:
+    // CLAUDE_CODE_MAX_RETRIES=0 even when the person's own environment and the test seam give another value, and no
+    // credential-named variable.
+    void questionsGetTheSendEnvironment() {
+        QTemporaryDir tmp;
+        const QString asked = tmp.filePath("asked.txt");
+        mg::qt::CliProgram prog;
+        prog.program = fakeProgram();
+        prog.prefixArgs = {fakeName()};
+        prog.fake = true;
+        prog.cliVersion = "0.0.0-fake (Claude Code fake)";
+        prog.environmentSource = [] {
+            mg::ai::EnvMap e = cleanEnvironment();
+            e["CLAUDE_CODE_MAX_RETRIES"] = "7";  // the person's own value: never passed
+            e["MG_TEST_API_KEY"] = "planted";
+            return e;
+        };
+        prog.extraEnv = {{"FAKE_CLAUDE_QUESTION_ENV", asked.toStdString()}, {"CLAUDE_CODE_MAX_RETRIES", "5"}, {"MG_TEST_API_KEY", "planted"}};
+        prog.helpProbed = true;
+        prog.support.programSha256 = std::string(64, '0');  // planted: the file changed, so the version and the help are asked
+        (void)mg::qt::CliStudioRoute::confirmProgram(prog, false);
+        const QStringList lines = QString::fromUtf8(readAll(asked)).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+        QVERIFY2(lines.contains(QStringLiteral("--version 0 credentials=0")), qPrintable(lines.join(" | ")));
+        QVERIFY2(lines.contains(QStringLiteral("--help 0 credentials=0")), qPrintable(lines.join(" | ")));
+        for (const QString& l : lines) QVERIFY2(l.endsWith(QStringLiteral(" 0 credentials=0")), qPrintable(l));
     }
 
     // ---- US2: flag check ----

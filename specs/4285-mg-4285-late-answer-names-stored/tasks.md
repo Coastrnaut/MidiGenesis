@@ -51,16 +51,21 @@
 - [ ] T013 [US4] Compare what is stored before and after the call, and name the difference in every lost answer, src/mcp/tool_registry.cpp
 - [ ] T014 [US4] The same difference behind a storing tool's own refusal, and nothing added when there is none, src/mcp/tool_registry.cpp
 
+- [ ] T017 [US4] Test: `chart.patch` keeps a patch and its answer is too large, in a wrong form, lost by an error or refused by a later stage; a save that is reported as failed although it was stored; a patch that is not kept, tests/core_standalone/mcp_late_answer_check.cpp (`mcp.mg4285.kept_patch`)
+- [ ] T018 [US4] Count the song's kept candidates, and name them behind the verdict "refused", src/mcp/tool_registry.cpp
+- [ ] T019 [US4] The four places of docs/mcp/README.md (research.md R5)
+
 ## Phase 6: Polish
 
-- [ ] T015 Planted fault: lost answers without what was stored, as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4285-stored-not-named.patch; T010 and T011 must fail with it
+- [ ] T015 Planted fault: lost answers without what was stored, as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4285-stored-not-named-r2.patch; T010, T011 and T017 must fail with it
+- [ ] T020 Planted faults: kept candidates not counted (planted-4285-kept-patch-not-counted.patch) and the verdict "refused" without what was stored (planted-4285-refused-verdict-not-named.patch), in the same folder; T017 must fail with each
 - [ ] T008 Planted fault: the late refusal for every tool again, as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4285-late-answer-dropped.patch; T002 and T005 must fail with it
 - [ ] T016 Compare both recorded tool lists before and after (quickstart.md of MG-4283, step 2): only its nine descriptions differ, tests/fixtures/mcp/interop/tools.catalog.txt and tests/cli/studio/toolsafety/census.golden.json
 - [ ] T009 Run the tests of quickstart.md, specs/4285-mg-4285-late-answer-names-stored/quickstart.md
 
 ## Dependencies & Execution Order
 
-T002 before T003 and T004, T005 before T006, T010 and T011 before T012 to T014, T012 before T013. T008, T015 and T009 come last.
+T002 before T003 and T004, T005 before T006, T010 and T011 before T012 to T014, T012 before T013. T017 comes before T018. T008, T015, T020 and T009 come last.
 
 ## Parallel Example
 

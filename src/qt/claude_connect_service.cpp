@@ -9,6 +9,7 @@
 #include "midigenesis/qt/provider_parameters.h"
 #include "midigenesis/qt/provider_profiles.h"
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::qt {
 
@@ -111,7 +112,7 @@ StudioConnectCommitPort::StudioConnectCommitPort(std::shared_ptr<CredentialStore
 StudioConnectCommitPort::~StudioConnectCommitPort() = default;
 
 std::unique_ptr<QSettings> StudioConnectCommitPort::open() const {
-    return std::unique_ptr<QSettings>(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    return qt::openUserSettings(settingsFile_);
 }
 
 Status StudioConnectCommitPort::storeKey(const std::string& key) {
@@ -129,6 +130,7 @@ Status StudioConnectCommitPort::storeKey(const std::string& key) {
         auto s = open();
         for (const auto& k : s->allKeys())
             if (isConnectSettingsKey(k)) previousSettings_[k] = s->value(k);
+        previousRecord_ = storedRecord(*s);
     }
     auto w = writeClaudeKey(*store_, target_, QString::fromStdString(key));
     if (!w.ok()) return Status::fail(w.error().code, w.error().message);
@@ -210,6 +212,7 @@ void StudioConnectCommitPort::rollback() {
         for (const auto& k : s->allKeys())
             if (isConnectSettingsKey(k) && !previousSettings_.count(k)) s->remove(k);
         for (const auto& [k, v] : previousSettings_) s->setValue(k, v);
+        setStoredRecord(*s, previousRecord_);  // MG-4379: a mode the connection had set first is "never chosen" again
         s->sync();
     }
     settingsWritten_ = false;

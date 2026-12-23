@@ -1,9 +1,11 @@
 // MG-4278: after composing, the window says which engine played when the asked one could not write a part. The plan editor (with and
-// without a song folder), the composer workbench (after loading and when a proposal is compared) and the composer session (the plan it
+// without a song folder, and in the preview of a fix), the composer workbench (after loading and when a proposal is compared) and the composer session (the plan it
 // started from, and each proposal). Without a swap the messages are the ones of before.
 #include "mg_test_main.h"
 #include <QLabel>
+#include <QListWidget>
 #include <QPlainTextEdit>
+#include <QPushButton>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -55,6 +57,7 @@ class TestEngineSwapsWindow : public QObject {
 private slots:
     void planEditor_data();
     void planEditor();
+    void previewOfAFix();
     void workbenchLoad();
     void workbenchComparison();
     void sessionStart();
@@ -86,6 +89,31 @@ void TestEngineSwapsWindow::planEditor() {
     QVERIFY2(ed.statusText().startsWith(QStringLiteral("Applied (seed 1)")), qPrintable(ed.statusText()));
     QVERIFY2(!ed.statusText().contains(kCouldNot), qPrintable(ed.statusText()));
     QVERIFY(doc.engineSwaps().empty());
+}
+
+// "Preview fix": the corrected plan is played with the chosen seed, and the preview names the engine that played. Planted
+// (spec-handover planted-4278-preview-fix-other-seed.patch): the preview plays seed 1 and tells no swap for seed 3.
+void TestEngineSwapsWindow::previewOfAFix() {
+    StudioDocument doc;
+    MglEditorPanel ed(&doc);
+    ed.setPlanText(QString::fromUtf8(kLead).replace(QStringLiteral("expect_phrase_arch"), QStringLiteral("expect_phrase_arhc")));
+    for (const int seed : {3, 1}) {  // with seed 1 there is no swap, and nothing of the earlier preview stays
+        ed.setSeed(seed);
+        QVERIFY(!ed.check());
+        int row = -1;
+        for (int i = 0; i < static_cast<int>(ed.diagnostics().size()); ++i)
+            if (ed.diagnostics()[static_cast<std::size_t>(i)].code == "mgl.sem.unknown_engine") row = i;
+        QVERIFY(row >= 0);
+        ed.diagnosticsList()->setCurrentRow(row);
+        QVERIFY(ed.previewFixButton()->isEnabled());
+        ed.previewFixButton()->click();
+        const QString shown = ed.previewView()->toPlainText();
+        QVERIFY2(shown.contains(QStringLiteral("notes after")), qPrintable(shown));
+        QCOMPARE(shown.count(kCouldNot), seed == 3 ? 1 : 0);
+        QCOMPARE(shown.contains(QStringLiteral("engine: LEAD in section B (bars 5-8): expect_phrase_arch could not write it")), seed == 3);
+        QCOMPARE(shown.contains(QStringLiteral("so contour_arch played\n")), seed == 3);
+        QVERIFY(doc.comp().tracks.empty());  // a preview changes nothing
+    }
 }
 
 void TestEngineSwapsWindow::workbenchLoad() {

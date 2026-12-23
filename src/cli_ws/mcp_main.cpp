@@ -9,12 +9,14 @@
 // MG-3953: the server also has sessions in memory (no folder, no file): the song is listed there, can be refined with the
 // session tools and is proposed by its candidate id.
 #include <algorithm>
+#include <cstdint>
 #include <cstdio>
 #include <ctime>
 #include <filesystem>
 #include <memory>
 #include <optional>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #ifdef _WIN32
@@ -36,9 +38,11 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/workspace/damage_context.h"
+#include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
+#include "midigenesis/workspace_qt/write_check.h"
 
 namespace {
 
@@ -170,6 +174,7 @@ int main(int argc, char** cargv) {
     // Opening: read-only without the lock, or (propose grant) as the writer.
     std::optional<ws::OpenedWorkspace> opened;  // declared before the store users so the lock outlives them
     std::shared_ptr<ws::WorkspaceStore> store;
+    ws::SqliteWorkspaceStore* sqlite = nullptr;  // MG-4384: the store the check before a write reads
     const bool writer = propose || mergeTarget.has_value();
     if (writer) {
         auto o = ws::openWorkspaceDirectory(dir, "midigenesis_ws_mcp " MIDIGENESIS_VERSION);
@@ -183,6 +188,7 @@ int main(int argc, char** cargv) {
         }
         opened = std::move(o).take();
         store = opened->store;
+        sqlite = opened->store.get();
     } else {
         ws::SqliteOptions ro;
         ro.readOnly = true;
@@ -197,9 +203,37 @@ int main(int argc, char** cargv) {
             std::fprintf(stderr, "midigenesis_ws_mcp: %s: %s\n", s.error().code.c_str(), s.error().message.c_str());
             return 3;
         }
-        store = std::shared_ptr<ws::WorkspaceStore>(std::move(s).take());
+        auto owned = std::shared_ptr<ws::SqliteWorkspaceStore>(std::move(s).take());
+        sqlite = owned.get();
+        store = owned;
     }
-    auto service = ws::WorkspaceService::open(*store);
+    // MG-4384: the check midigenesis_ws runs before a write (ws::recheckBeforeWrite). The writer's service works over the
+    // health guard, which refuses every store write while the check fails; the check runs once here and again before each
+    // song-writing tool (ServerOptions::songWriteCheck). A damaged song still opens and reads; song.info names it.
+    std::optional<ws::HealthGuardedStore> guard;
+    std::optional<mg::Error> saveState;
+    const std::filesystem::path folder = mg::pathFromUtf8(dir);
+    if (writer)
+        guard.emplace(*opened->store, [folder]() -> std::optional<std::uint64_t> {
+            std::error_code ec;
+            const auto info = std::filesystem::space(folder, ec);
+            if (ec) return std::nullopt;
+            return static_cast<std::uint64_t>(info.available);
+        });
+    auto runCheck = [&]() -> mg::Status {
+        mg::Status s = mg::okStatus();
+        if (guard) {
+            s = ws::recheckBeforeWrite(*guard, *sqlite);
+        } else {  // read-only server: the same words, without writing and without the free-space part
+            ws::HealthGuardedStore probe(*sqlite, nullptr);
+            s = ws::recheckBeforeWrite(probe, *sqlite);
+        }
+        if (s.ok()) saveState.reset();
+        else saveState = s.error();
+        return s;
+    };
+    (void)runCheck();
+    auto service = ws::WorkspaceService::open(guard ? static_cast<ws::WorkspaceStore&>(*guard) : *store);
     if (!service.ok()) {
         std::fprintf(stderr, "midigenesis_ws_mcp: %s: %s\n", service.error().code.c_str(), service.error().message.c_str());
         return 3;
@@ -318,6 +352,8 @@ int main(int argc, char** cargv) {
         return 3;
     }
     options.workspace = sessions.value().get();
+    if (writer) options.songWriteCheck = runCheck;  // MG-4384: before each song-writing tool
+    options.songSaveState = [&saveState]() { return saveState; };
     options.unlistedTools = mcp::songHostUnlistedTools(propose);  // MG-1711
     options.permissionHint = mcp::songHostPermissionHint();       // MG-1713
 
@@ -334,7 +370,10 @@ int main(int argc, char** cargv) {
     // MG-4036 send-rights: material: an imported song is refused unless --send-rights-confirmed is given.
     // The host checks every head of the song before each request (checkHeads).
     mcp::McpServer server(std::move(registry), options);
-    say(mcp::LogLevel::Info, std::string("ready (stdio; song workspace ") + (writer ? (propose ? "writer, proposals granted" : "writer") : "read-only") +
+    if (saveState)  // MG-4384: the grants are not used while the check fails
+        say(mcp::LogLevel::Warning, "ready (stdio; song workspace read-only (saving stopped: " + saveState->code + ": " + saveState->message + "))");
+    else
+        say(mcp::LogLevel::Info, std::string("ready (stdio; song workspace ") + (writer ? (propose ? "writer, proposals granted" : "writer") : "read-only") +
                                        (mergeTarget ? ", merges into " + *mergeTarget + " granted" : std::string()) + ")");
 
     // MG-4036: a request is served only while every imported head is covered (see refusalNow).

@@ -283,6 +283,16 @@ mg_apply_flags(pianoroll_authorship_check)
 add_test(NAME backlog.cap_0200.ac01_note_authorship_shown COMMAND mg_core_tests pianoroll_authorship_check)
 set_tests_properties(backlog.cap_0200.ac01_note_authorship_shown PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_authorship_check: OK" TIMEOUT 300)
 
+# MG-4428: a person's edit of a model's candidate has two authors: which notes are whose, two edits in a row, undo and redo,
+# discarded and damaged records, and everything stored before. Qt-free, in-memory song workspaces, no provider.
+mg_test_program(mg_core_tests mg4428_edited_candidate_check core_standalone/mg4428_edited_candidate_check.cpp)
+target_link_libraries(mg4428_edited_candidate_check PRIVATE mg_core)
+mg_apply_flags(mg4428_edited_candidate_check)
+foreach(_mode rule edits stored)
+    add_test(NAME backlog.mg_4428.core_${_mode} COMMAND mg_core_tests mg4428_edited_candidate_check ${_mode})
+    set_tests_properties(backlog.mg_4428.core_${_mode} PROPERTIES PASS_REGULAR_EXPRESSION "mg4428_edited_candidate_check: OK ${_mode}" TIMEOUT 300)
+endforeach()
+
 # MG-1573 (CAP-0204 AC-1): recording with a count-in: clicks and drums only during the count-in, the take starts after
 # it, notes within one sixteenth of their beats, and no click note in the take, the song or the exported file. Qt-free.
 mg_test_program(mg_core_tests record_count_in_check core_standalone/record_count_in_check.cpp)

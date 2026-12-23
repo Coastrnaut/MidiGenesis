@@ -159,6 +159,8 @@ struct Start {
     int maxRequests = 0;            // the Provider studio's limits (0 = unlimited)
     qint64 maxTokens = 0;
     double maxCost = 0;
+    bool paidAddress = false;       // Claude at its own address (MG-4379): never reached, the MOCK answers
+    QString lostLine;               // MG-4379: a stored line that is gone when the window opens
 };
 
 struct StudioWindow {
@@ -200,7 +202,7 @@ struct StudioWindow {
         mg::qt::ProviderSettings p;
         p.provider = how.way == Way::Claude ? mg::qt::ProviderChoice::Claude : mg::qt::ProviderChoice::LocalCompatible;
         p.claudeModel = kStudioModel;
-        p.claudeEndpoint = address;
+        if (!how.paidAddress) p.claudeEndpoint = address;
         p.localModel = kStudioModel;
         p.localEndpoint = address + "/v1";
         p.limits.maxOutputTokens = 1000;
@@ -208,7 +210,8 @@ struct StudioWindow {
         if (how.file != KeyFile::None) p.keyFilePath = keyFile();
         p.selectedAccount = how.chosen;
         mg::qt::NetworkSettings n;
-        n.mode = mg::qt::NetworkMode::LocalOnly;
+        n.mode = how.paidAddress ? mg::qt::NetworkMode::ApprovedRemote : mg::qt::NetworkMode::LocalOnly;
+        if (how.paidAddress) n.allowlist.push_back({QStringLiteral("api.anthropic.com"), 443, QStringLiteral("Anthropic API"), true});
         {
             QSettings s(ini(), QSettings::IniFormat);
             mg::qt::saveProviderSettings(s, p);
@@ -216,6 +219,12 @@ struct StudioWindow {
             s.sync();
         }
         setLimits(how);
+        if (!how.lostLine.isEmpty()) {
+            QSettings s(ini(), QSettings::IniFormat);
+            QVERIFY2(s.contains(how.lostLine), qPrintable("precondition: " + how.lostLine + " is stored"));
+            s.remove(how.lostLine);
+            s.sync();
+        }
         if (how.storedKey) keys->items[QString::fromLatin1(mg::qt::kClaudeCredentialTarget)] = keyOf(kStored);
         mg::gui::MainWindow::Options o;
         o.settingsFile = ini();

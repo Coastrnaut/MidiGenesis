@@ -63,3 +63,21 @@ MVP: US1 (the question from the start screen). Then US2 and US3, one commit each
 - [X] T018 [US3] The status names the branch and the way back to main (Edit > Switch branch..., Ctrl+Alt+B) in `afterSongAttached()` in src/gui/mainwindow.cpp; per FR-006
 - [X] T019 [US3] Test outsideCheckpointStaysMain (backlog.mg4350.ac06) in tests/gui/test_mg4350_recovery_every_door.cpp, registered in tests/qt/CMakeLists.txt: a newer outside checkpoint on another branch leaves the song on main; draftBranchClose also checks "back to main"; per SC-004
 - [X] T020 Planted fault `MG_PLANT_MG4350_NEWEST` (the rejected newest-checkpoint rule) in C:/GIT/MidiGenesis-tmp/spec-handover/slot7-plant-4350.patch: outsideCheckpointStaysMain fails; restore (run with T013-T015)
+
+## Phase 8: The repair after the independent reading (2026-12-23)
+
+Logs: C:/GIT/MidiGenesis-tmp/spec6-logs/kept-answers/. The red proof of each case is its planted fault; each fault of T025 to T028
+marked "as before" is the code as it was before the repair.
+
+- [ ] T021 [US3] Tests for what was untested, in tests/gui/test_mg4350_recovery_every_door.cpp: crashOnDraft, recoverThroughRecent, planTextAfterRecover, outsideVersionSameBranch, exportNotWritten, updatedSongDraftClose, updatedSongRealStop; registered as backlog.mg4350.ac07 to ac13 in tests/qt/CMakeLists.txt; per SC-006 to SC-008
+- [ ] T022 [US3] A start mark for every branch the window shows, then the memory of the branch: `startOnShownBranch()` in src/gui/document.cpp, called by `switchBranch` and `attachImpl`; per FR-009
+- [ ] T023 [US1] A failed Export opens the song read-only and says why: `recoveryExportFailure()` in src/gui/document.h/.cpp, `announceExportFailure()` in src/gui/mainwindow.cpp/.h; per FR-003; amendment 001 of specs/346-mg-346-startup-recovery
+- [ ] T024 [US3] A song last closed on a draft by a studio that didn't remember the branch opens there: `branchClosedBefore()` in src/gui/document.cpp; per FR-005, SC-008
+- [ ] T025 [US3] Planted faults no-start-mark (as before) and outside-version-silent: crashOnDraft; outsideVersionSameBranch fail
+- [ ] T026 [US1] Planted faults export-ends-open (as before) and export-silent: exportNotWritten fails
+- [ ] T027 [US3] Planted faults no-old-close (as before) and any-close: updatedSongDraftClose; updatedSongRealStop fail
+- [ ] T028 [US1] Planted faults recover-read-only and plan-text-lost: recoverThroughRecent and planTextAfterRecover fail
+- [ ] T029 Guide: docs/guides/professional.md and docs/guides/troubleshooting.md say which branch a song opens on and what Export does; per FR-010
+- [ ] T031 [US2] newSongWay goes both New Song ways with their own buttons (File > New song... to Create song; Create, Send and Apply of an AI song with a mock reply), in tests/gui/test_mg4350_recovery_every_door.cpp; per SC-003, FR-008; planted fault no-after-steps
+- [ ] T032 [US1] unsavedSongFirst: with an unsaved song in the window the recovery question comes only after MG-4349's question, and Cancel leaves the stopped song untouched, in tests/gui/test_mg4350_recovery_every_door.cpp (backlog.mg4350.ac14); per FR-007; planted fault recovery-first
+- [ ] T030 The recovery, branch, backup, start screen and workspace tests and the list, guide and rule tests pass on the last commit

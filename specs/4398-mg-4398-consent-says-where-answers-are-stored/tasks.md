@@ -1,0 +1,59 @@
+# Tasks: The consent says where answers are stored (MG-4398)
+
+**Input**: Design documents from `specs/4398-mg-4398-consent-says-where-answers-are-stored/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/consent-text.md; MG-4374 on the same branch
+
+**Tests**: a consent must be true, so each part of the approved words is tested; tests first, seen to fail without the sentence.
+
+**A box is ticked only from a log; the log's name stands beside it.**
+
+## Phase 1: Setup
+
+- [ ] T001 The constant with the sentence, not yet used by the text, include/midigenesis/qt/cli_studio_route.h
+
+## Phase 2: Foundational
+
+- [ ] T002 A helper that opens the studio's main window over a song on disk with the stand-in for Claude Code, tests/gui/test_verb_reply_kept.cpp
+
+## Phase 3: User Story 1 - The person knows what stays on the computer (P1)
+
+**Goal**: the question holds the sentence.
+
+**Independent Test**: the studio's own question box at the first **Send**.
+
+- [ ] T003 [US1] Test in the main window: the question box shows the sentence once, at the end; **Do not allow** starts nothing and stores no answer; a consent to the text without the sentence asks again; seen to fail without the sentence, tests/gui/test_verb_reply_kept.cpp
+- [ ] T004 [P] [US1] Test of the exact text: the old part byte for byte (its fingerprint) and then the sentence, tests/qt/test_claude_cli_studio_route.cpp
+- [ ] T005 [US1] The consent text ends with the constant; the text that is sent, the limits and the place of the files stay (FR-006), src/qt/cli_studio_route.cpp
+
+## Phase 4: User Story 2 - The sentence is true (P1)
+
+**Goal**: what the words say holds on both studio ways.
+
+**Independent Test**: one answer in the main window, then a look at the files.
+
+- [ ] T006 [US2] Test in the main window for a new song and for the tab AI verbs: 1 file with the whole answer in the data folder, no other file with the words around the chart, tests/gui/test_verb_reply_kept.cpp
+- [ ] T007 [US2] Test: after **Delete** in the library and after the song's folder is deleted the same file is unchanged, tests/gui/test_verb_reply_kept.cpp
+- [ ] T014 [US2] Test: the AI fills in the brief, then **Write**: the draft holds the brief with the AI's words, up to one byte below 12 KB; from 12 KB on only the fingerprint and none of the words (FR-009), tests/gui/test_verb_reply_kept.cpp
+- [ ] T013 [US2] Tests of what the song itself holds: nothing of the answer before Apply; after it the chart of the answer word for word to its last line, read again from the disk, for a new song and for the tab AI verbs; the draft of **Write** holds it without Apply. (FR-009), tests/gui/test_verb_reply_kept.cpp
+
+## Phase 5: Polish
+
+- [ ] T008 [P] The guide says that the consent names the place and what removing a song does, docs/guides/privacy-security.md
+- [ ] T009 Planted fault `planted-4398-sentence-missing.patch`: exactly T003 and T004 fail, src/qt/cli_studio_route.cpp
+- [ ] T010 Planted fault `planted-4398-answers-in-song-folder.patch` (Apply writes the whole answer into the song, as the model's name): exactly the rows of T006 and T007 fail, src/gui/ai_verb_panel.cpp
+- [ ] T015 Planted faults `planted-4398-chart-not-word-for-word.patch` and `planted-4398-chart-loses-its-end.patch` (exactly the tests of T013 that find the chart), `planted-4398-brief-not-stored.patch` (the two stored rows of T014) and `planted-4398-long-brief-stored.patch` (its row of 12 KB), src/workspace/chart_project.cpp, src/orchestration/sentence_song.cpp
+- [ ] T011 The tests of the changed areas and of lists, guides and rules pass with current programs, tests/qt/CMakeLists.txt
+- [ ] T012 The owner's yes to the final wording is passed on by the lead; the contract names the day, specs/4398-mg-4398-consent-says-where-answers-are-stored/contracts/consent-text.md
+
+## Dependencies & Execution Order
+
+T001 and T002, then the tests T003, T004, T006, T007, T013 and T014, then T005. T008 at any time. T009 to T011 and T015 after that. T012 is the lead's.
+
+## Parallel Example
+
+T004 (tests/qt) and T003 (tests/gui) are in different files. T008 needs no code.
+
+## Implementation Strategy
+
+User story 2 shows what is true today; user story 1 then says it. The wording is the owner's (T012).

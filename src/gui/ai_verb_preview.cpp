@@ -53,6 +53,8 @@ QString verbPreviewText(const ai::verbs::VerbCheck& c) {
     if (!c.diagnostics.empty()) {
         t << QObject::tr("The reply could not be read, so it cannot be applied:");
         for (const auto& d : c.diagnostics) t << "  " + q(d);
+        if (!c.warnings.empty()) t << QObject::tr("Other remarks:");
+        for (const auto& w : c.warnings) t << "  " + q(w);
         return t.join("\n");
     }
     switch (c.kind) {
@@ -76,6 +78,9 @@ QString verbPreviewText(const ai::verbs::VerbCheck& c) {
         t << q(c.text);
         return t.join("\n");
     }
+    // MG-4260: before the details, so that nobody applies a song with filled rows without knowing.
+    if (!c.warnings.empty()) t << QObject::tr("Remarks (the result can be applied):");
+    for (const auto& w : c.warnings) t << "  " + q(w);
     for (const auto& lc : c.changes) t << laneLine(lc);
     if (c.kind == v::ReplyKind::Fragment) {
         t << QObject::tr("Sounding at the start: %1").arg(joined(c.atBegin.sounding));
@@ -133,6 +138,12 @@ void AiVerbPreview::show(const ai::verbs::VerbCheck& check, const QString& note,
     accept_->setVisible(hasConflicts_);
     cancel_->setEnabled(true);
     updateApply();
+}
+
+void AiVerbPreview::showRefused(const QString& reason) {
+    clear();
+    body_->setPlainText(reason);
+    cancel_->setEnabled(true);
 }
 
 void AiVerbPreview::clear() {

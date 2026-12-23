@@ -593,16 +593,28 @@ int modeMergeStale(const fs::path& dir) {
            "a tempo change does not make the proposal stale " + describe(r));
     EXPECT(pitch(0) == before0 + 1 && std::lround(song.head().envelope.score.timeMap.bpmAt(0)) == 100, "the proposal's note and the new tempo");
     // A proposal that set its own tempo, while the person set another: the person chooses.
-    const std::string seventh = song.stage(dir, 0, "seventh", 1, [](mg::Composition& c) { c.timeMap.setTempo(0, 90); });
+    const std::string seventh = song.stage(dir, 0, "seventh", 1, [](mg::Composition& c) {
+        c.timeMap.setTempo(0, 90);
+        c.timeMap.setTempo(c.timeMap.barToTick(1), 80.5);
+    });
     const std::string beforeClash = song.head().revision.id.str();
     edit([](mg::Composition& c) { c.timeMap.setTempo(0, 110); });
-    refused(seventh, beforeClash, "ws.merge.conflicts", "both changed the tempo (the song 110 bpm, the proposal 90 bpm)");
+    refused(seventh, beforeClash, "ws.merge.conflicts", "both changed the tempo (the song 110 bpm, the proposal 90 bpm with 80.5 bpm from bar 2)");
     // The first way the message names: accepted on the newest version, the proposal's note comes and the song keeps its tempo.
     const int beforeSeventh = pitch(0);
     r = accept(seventh, song.head().revision.id.str(), {});
     EXPECT(r.code == 0 && r.result()["applied"].asBool() && pitch(0) == beforeSeventh + 1 &&
                std::lround(song.head().envelope.score.timeMap.bpmAt(0)) == 110,
            "accepted on the newest version: the note comes and the song keeps 110 bpm " + describe(r));
+    // The second way: accepted like this, the tempo of the message is an ordinary edit; nothing is asked or refused again.
+    edit([](mg::Composition& c) {
+        c.timeMap.setTempo(0, 90);
+        c.timeMap.setTempo(c.timeMap.barToTick(1), 80.5);
+    });
+    const auto tempos = song.head().envelope.score.timeMap.tempos();
+    EXPECT(tempos.size() == 2 && tempos[0].microsPerQuarter == mg::TempoChange::microsFromBpm(90) &&
+               tempos[1].microsPerQuarter == mg::TempoChange::microsFromBpm(80.5) && pitch(0) == beforeSeventh + 1,
+           "the song has the proposal's note and its whole tempo");
     // MG-4156 SC-005: an accept against a head that has not moved since the proposal was made reports no check.
     const std::string eighth = song.stage(dir, 0, "eighth");
     r = accept(eighth, song.head().revision.id.str(), {});

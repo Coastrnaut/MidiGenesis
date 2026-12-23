@@ -62,6 +62,10 @@ rule: no parallel-fifths finding is reported; the crossing is shown as a counted
    parallel when paired by part), **When** the check runs, **Then** it is still reported as a finding.
 4. **Given** a build where crossed parts are not told apart (the present reading), **When** the check of scenario 1 runs,
    **Then** it fails.
+5. **Given** a song in which one part holds G4 while another jumps over it from D5 to C4, or one part holds C5 while
+   another jumps over it from C4 to C6, **When** the check runs with the parallel-fifths or the parallel-octaves rule,
+   **Then** no parallel is reported and the place is listed among the counted places with the mark "crossed parts".
+   A held note never makes a parallel.
 
 ---
 
@@ -110,6 +114,10 @@ counted places together still give each version-1 value.
 
 - A part holds both pitches of the pair (one track plays both), or more than one track sounds a pitch: the parts cannot
   be told apart, and the place is reported as today.
+- A held note, struck again or not, while the other part jumps over it: by rank both voices seem to move, by part only one
+  does, so it is a counted place marked "crossed parts" (US1 scenario 5).
+- Three or more parts change places in a ring (the lower pitch goes to a third part): FR-002 speaks of two parts that swap,
+  so the place is reported as today.
 - Parts cross and still move in parallel by part (an octave through a crossing): reported as a finding, as US1
   scenario 3.
 - A leading tone repeated at another octave is not a repetition (a different pitch); it is judged as today.
@@ -128,7 +136,9 @@ counted places together still give each version-1 value.
   values do not change.
 - **FR-002**: A rank pair that the version-1 parallel rule counts MUST be checked by part: when one part sounds the lower
   pitch before and the upper pitch after, and another part the upper pitch before and the lower pitch after, the parts
-  crossed. A crossed pair that is not parallel when paired by part (the rule of voice.parallel_perfect_rate_v2) MUST NOT
+  crossed. The pair is parallel by part (the rule of voice.parallel_perfect_rate_v2) when both parts move, in the same
+  direction, and the interval between them is a perfect one before and after; a part that holds its pitch does not move, so
+  a held note is never part of a parallel. A crossed pair that is not parallel when paired by part MUST NOT
   be reported as a finding; it is a counted place marked "crossed parts", naming both parts.
 - **FR-003**: When the parts of a pair cannot be told apart (one part sounds both pitches, or a pitch is sounded by more
   than one part), the pair MUST be reported as today.
@@ -147,8 +157,9 @@ counted places together still give each version-1 value.
 - **FR-008**: Before the change, every reader of the reading and every recorded result or fixture that stores it MUST
   be listed in the plan with what changes for it; a reader whose output would change only through fewer findings is
   named, and no metric value may change.
-- **FR-009**: Each acceptance scenario MUST have a test on the person's way (the studio theory check of a song file) that
-  fails when its fault is planted back.
+- **FR-009**: Each acceptance scenario of US1 and US2 MUST have a test on the person's way (the studio theory check of a
+  song file), and each of US3 (values and written form, which a person doesn't see) a check of the reading itself; the test
+  fails when its fault is planted back. US1 scenario 4 and US2 scenario 4 are those planted runs.
 
 ### Key Entities
 
@@ -161,12 +172,14 @@ counted places together still give each version-1 value.
 
 ### Measurable Outcomes
 
-- **SC-001**: The planted crossing (C4 to A4 against G4 to D4) gives 0 parallel-fifths findings (today 1).
+- **SC-001**: The planted crossing (C4 to A4 against G4 to D4) gives 0 parallel-fifths findings (today 1); so do a held G4
+  against D5 to C4 and, for parallel octaves, a held C5 against C4 to C6 (1 each when a held note counts as moving).
 - **SC-002**: B4, B4, C5 gives 0 unresolved-leading-tone findings (today 1); B4, B4, A4 gives 1 (today 2).
 - **SC-003**: 0 voice metric values change on the committed voice test songs; findings plus counted places over
   observations equal each raw value on 100% of them.
 - **SC-004**: True parallels and true unresolved leading tones: the same findings as today on 100% of the cases.
-- **SC-005**: Both planted builds (crossing not told apart; repeat judged by the next note) are caught.
+- **SC-005**: The three planted builds (crossing not told apart; a held note taken for a parallel; repeat judged by the next
+  note) are caught.
 
 ## Assumptions
 

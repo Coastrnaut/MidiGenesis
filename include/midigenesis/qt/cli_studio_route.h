@@ -28,6 +28,8 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/qt/offline_watch.h"
 
+class QSettings;
+
 namespace mg::qt {
 
 // The announcement wherever the connected AI is named (FR-002).
@@ -97,6 +99,7 @@ struct CliSendOutcome {
     Json callRecord;                   // mg.studio_cli_call/1, null when nothing started
     QString replyPath;                 // the raw reply file in the project's provider folder (empty when none)
     bool stoppedWithReply = false;     // MG-4046: the reply was complete when the person stopped the send; it is not used
+    std::string keptReply;             // MG-4260: the text of that reply, for showing it only
     QString streamPath;                // MG-4067: the raw stream of a send without a usable reply (empty when none)
 };
 
@@ -150,9 +153,13 @@ public:
     // program; empty when not chosen.
     QString announcement() const;
 
-    // ---- consent (per project, CLI version + model; FR-003, FR-015) ----
+    // ---- consent (per project, CLI version + model; FR-003, FR-015; MG-4374: a changed wording asks again) ----
+    // MG-4398: the end of consentWording, as the owner approved it on 2026-12-23.
+    static constexpr const char* kAnswersKeptText =
+        "MidiGenesis stores each answer as readable text in its own data folder on this computer; it stays there when you delete "
+        "the song. The song itself can also contain parts of an answer, such as the chart, even before you accept them.";
     static QString consentWording(const QString& cliVersion, const QString& model);
-    bool hasConsent(const std::string& projectId) const;  // for the current program version and model
+    bool hasConsent(const std::string& projectId) const;  // for the current program version, model and consentWording
     Status recordConsent(const std::string& projectId);   // after the person accepted the wording; saved
     Status withdrawAllConsent();                          // one action in the AI settings; saved
 
@@ -277,13 +284,16 @@ private:
 // every other remote provider; nothing prepared and no program started; the message says which mode allows it. Empty when
 // `check` is unset or holds nothing back.
 std::optional<Error> offlineRefusal(const NetworkCheck& check);
+// MG-4104, MG-4279, MG-4379: what the stored network mode says about Claude Code. Offline and Local only hold it back, and so
+// does a mode that is lost or cannot be read. Only a window whose person never chose a mode keeps the old route (MG-4110).
+NetworkHold networkHoldFrom(QSettings& s);
 // MG-4227, MG-4279: the failure of a call that Offline or "Local only" (`by`) stopped before its whole answer came. `started`:
 // Claude Code had started, so the call may be charged (one text for the factory's calls and the single sends).
 mg::ai::ProviderFailure offlineStopped(bool started, NetworkHold by);
 
 // MG-4373: saves what call `callNumber` brought as a new file replies/call-N<ending> below `folder` and returns its path, "" when
 // it could not be saved. A file that is there is never replaced or renamed: the number comes from the user's settings and the
-// files lie in the song's folder, so a number can come again (lost settings, two studio programs). The name is then call-N-2,
+// files lie in the song's folder below the data folder, so a number can come again (lost settings, two studio programs). The name is then call-N-2,
 // call-N-3 and so on.
 QString keepNewCallFile(const QString& folder, std::int64_t callNumber, const QString& ending, const std::string& bytes);
 

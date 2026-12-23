@@ -42,7 +42,7 @@ adds it to an album, wants to know which track is missing.
 **Acceptance Scenarios**:
 
 1. **Given** a file whose fourth track "KEYS" is not counted in the header, **When** it is turned into a chart, **Then** the report has a loss that
-   names "KEYS" and its place, and a warning says the same.
+   names "KEYS" and its number in the file, and a warning says the same.
 2. **Given** the same file, **When** it is added to an album as a song, **Then** the reply has a warning that names "KEYS".
 3. **Given** a file with two such tracks of which one has no name, **When** the same commands are used, **Then** both are named, the second by its
    number.
@@ -136,8 +136,8 @@ A score file lists three parts and holds the music of two. The person reads, exp
 
 ### Functional Requirements
 
-- **FR-001**: When a MIDI file holds more tracks than its header counts, turning it into a chart MUST list the loss with the number, the name and the
-  place of every track left out, in the report and as a warning.
+- **FR-001**: When a MIDI file holds more tracks than its header counts, turning it into a chart MUST list the loss with the number of tracks left out
+  and, for each of the first 256, its name and its number in the file, in the report and as a warning.
 - **FR-002**: Adding such a file to an album as a song MUST warn with the same names. Where the program already tells about such tracks without their
   names, the names MUST be added.
 - **FR-003**: Building a song from a source MUST name every part that a section lists and that has no note there, with the code
@@ -162,7 +162,8 @@ A score file lists three parts and holds the music of two. The person reads, exp
 
 ### Measurable Outcomes
 
-- **SC-001**: In each tested case, 100% of the missing tracks, parts and words are named in the reply.
+- **SC-001**: In each tested case, 100% of the missing tracks, parts and words are named in the reply; of more than 256 tracks the first 256 are
+  named and the number of the others is given.
 - **SC-002**: For each of the five messages there is a test that runs the command as a person does and fails on the program of before.
 - **SC-003**: The replies of the good cases in the tests are equal byte for byte to those of before.
 
@@ -171,5 +172,7 @@ A score file lists three parts and holds the music of two. The person reads, exp
 - Success stays success: the commands did what they can, and the exit code does not change.
 - Not in this feature: the read-back of what `studio song create` understood, with values and sources (MG-3857). A word for an instrument that the
   program knows, but that the style of the song does not play, is not listed; that belongs to that read-back.
+- Not in this feature: the warnings of a compiled text that `studio album add-track --song` passes on (MG-4262). This feature adds only the tracks
+  left out of a MIDI file.
 - Not in this feature: the other findings about an arrangement (`arrangement.truncated` and so on), which the program makes sure of itself.
 - Research measured the five cases (report false-success.md, branch research/paper).
