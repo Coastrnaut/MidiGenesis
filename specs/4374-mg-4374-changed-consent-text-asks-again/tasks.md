@@ -23,7 +23,7 @@
 **Independent Test**: the send window over a settings file whose fingerprint belongs to another text.
 
 - [ ] T003 [US1] Test in the send window: fingerprint of another text, damaged and missing: **Send** asks with today's text; refusal gives `consent.required`, no start, entry unchanged, asks again; a yes sends and the next window does not ask; seen to fail on the old code, tests/gui/test_cli_send_preview.cpp
-- [ ] T004 [US1] The fingerprint helper and the rule in `hasConsent`; `recordConsent` uses the helper, src/qt/cli_studio_route.cpp
+- [ ] T004 [US1] The fingerprint helper and the rule in `hasConsent`; `recordConsent` uses the helper; the consent text keeps every byte (FR-008), src/qt/cli_studio_route.cpp
 - [ ] T005 [US1] The comment of `hasConsent` names the text, include/midigenesis/qt/cli_studio_route.h
 
 ## Phase 4: User Story 2 - The same text does not ask again (P1)
@@ -46,12 +46,13 @@
 ## Phase 6: Polish
 
 - [ ] T009 [P] **Your consent** says that a changed text asks again, docs/guides/privacy-security.md
-- [ ] T010 Planted fault `planted-4374-no-comparison.patch` (the text is not compared): exactly the rows of T003 and T007 fail, src/qt/cli_studio_route.cpp
-- [ ] T011 The tests of the changed areas and of lists, guides and rules pass with current programs, tests/qt/CMakeLists.txt
+- [ ] T010 [P] The other stored consents are read and listed (FR-010), specs/4374-mg-4374-changed-consent-text-asks-again/research.md
+- [ ] T011 Planted fault `planted-4374-no-comparison.patch` (the text is not compared): exactly the rows of T003 and T007 fail, src/qt/cli_studio_route.cpp
+- [ ] T012 The tests of the changed areas and of lists, guides and rules pass with current programs, tests/qt/CMakeLists.txt
 
 ## Dependencies & Execution Order
 
-T001 and T002, then the tests T003, T006 and T007, then the code T004, T005 and T008. T009 at any time. T010 and T011 last.
+T001 and T002, then the tests T003, T006 and T007, then the code T004, T005 and T008. T009 and T010 at any time. T011 and T012 last.
 
 ## Parallel Example
 
