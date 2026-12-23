@@ -179,9 +179,23 @@ Accepted with another MIDI, of n songs (- lost, + again). For n = 33 the exact 9
   I take rare kinds of line (header, section, BAR) as often as note lines. With the final rule it is 175 of 2,772, 6% [5, 8].
 - One more cheap check helps here: a value beside the cut that no other song uses (V). It catches 6 points more and objects to 0.1% of undamaged cuts and no real song. It is worth having only if damage by characters is feared; whole words of the model are the likelier loss.
 
+## Repeated by the research lead, with the real program
+
+22:33 to 22:37 EST. Songs that had joined correctly were cut again at a random line and sent through `factory run` of build 1996e5c352 with the stand-in for
+Claude (`u4182/dml.py`, seeds 11 and 12, 40 cuts each). The real C++ rule decided, not the Python copy. Different songs and places from those above. Some songs
+were drawn in both seeds, so the intervals are a little too narrow.
+
+| damage | n | accepted with another MIDI | held | right |
+|---|---|---|---|---|
+| 1 line lost | 40 | 25 (62%, 46 to 77%) | 12 | 3 |
+| 1 line again | 40 | 0 (0 to 9%) | 12 | 28 |
+
+This fits the table above (52% and 7%). The table's columns for the final rule were also counted again from the raw verdicts and are equal. The five checks and
+B5 were not built into the program and not repeated.
+
 ## What was not checked
 
 - Header cuts lie at character 42 or later, so TEMPO and SWING lines are hardly tested, and check H was never put to work.
 - Songs in three or more pieces, the industrial dialect, and a loss of more than 5 lines. One loss that starts inside one line and ends inside another is tested only up to 40 characters.
-- The C++ code was not run on damaged songs. My copy agrees with it on 158 real joins; a copied rule can still differ where no real song goes. B5 and the five checks exist only in `checks.py`.
+- The C++ code was run on damaged songs only for one lost or repeated line (section above). My copy agrees with it on 158 real joins; a copied rule can still differ where no real song goes. B5 and the five checks exist only in `checks.py`.
 - The table by characters has no full second run. Nothing was listened to. No sentence of the papers was found to depend on this (searched for "cut in two", "seam" and "joined" in the two papers).
