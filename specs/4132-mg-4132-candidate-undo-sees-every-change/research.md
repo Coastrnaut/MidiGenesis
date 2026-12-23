@@ -42,3 +42,17 @@
 - P1: Undo compares note hashes only (today's check) -> the five AC-1 cases must fail.
 - P2: check compares note hashes only and gives today's words -> the AC-3 reason case must fail.
 - P4: `recordText` always writes `result-content` -> the AC-4 record text golden must fail.
+
+## R6. Results (implement, 2026-12-22)
+
+- Build: `mg_core_tests` and `mg_studio_tests` (the GUI tests are object libraries linked into that runner; the core
+  checks into mg_core_tests), named one after another, `-DSLOTS=6 -j 5`; both exes newer than the last source change.
+- Targeted run `ctest -R "candidate|chart_patch|ai_verb|verbs"`: 47 of 47 pass (log
+  MidiGenesis-tmp/slot6-4132-4133-clean.log), among them core.candidate_records, core.candidate_flow,
+  test_candidate_every_change_gui, test_candidate_flow_gui, core.chart_patch, cli.studio.chart_patch, mcp.chart_patch.
+- Found while testing: a lock change reaches the song only through the lock path (`ChangeKind::LockChange`; a manual
+  edit that changes locks is refused by the service), so the GUI lock case commits it that way. The chart's stored text
+  and its hashes (`mgchart.` metadata) follow every chart edit; they now count as "other" only when nothing else differs
+  (data-model.md), so a chart edit reads "notes" or "controllers", and a chart text change alone still reads "other".
+- Command line (AC-5): no command applies or undoes a kept candidate; `studio chart patch` keeps candidates under the
+  shared rule (cli.studio.chart_patch). Open point for the lead (R4).

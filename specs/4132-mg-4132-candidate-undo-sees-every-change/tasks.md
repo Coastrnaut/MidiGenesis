@@ -5,43 +5,43 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Read the store (src/generators/candidate_record.cpp), the flow's undo and record JSON (src/orchestration/candidates/candidate_flow.cpp, outside apply at 408-430) and the existing tests (tests/core_standalone/candidate_record_check.cpp, tests/core/test_candidate_flow.cpp, tests/gui/test_candidate_flow_gui.cpp); note today's record text for AC-4 in research.md
+- [X] T001 Read the store (src/generators/candidate_record.cpp), the flow's undo and record JSON (src/orchestration/candidates/candidate_flow.cpp, outside apply at 408-430) and the existing tests (tests/core_standalone/candidate_record_check.cpp, tests/core/test_candidate_flow.cpp, tests/gui/test_candidate_flow_gui.cpp); note today's record text for AC-4 in research.md
 
 ## Phase 2: Foundational (shared with MG-4133)
 
-- [ ] T002 Declare `songChanges`, `songChangeText`, `songContentHash` and `CandidateRecord::resultContent` in include/midigenesis/generators/candidate_record.h (contract: contracts/candidate-store-whole-song.md; kinds in the fixed order "notes, articulation, controllers, tempo or metre, key, sections, chords, tracks, locks, other")
-- [ ] T003 Implement them in src/generators/candidate_record.cpp; `recordText` writes `result-content <hash>` after `removed` only when resultContent is set
+- [X] T002 Declare `songChanges`, `songChangeText`, `songContentHash` and `CandidateRecord::resultContent` in include/midigenesis/generators/candidate_record.h (contract: contracts/candidate-store-whole-song.md; kinds in the fixed order "notes, articulation, controllers, tempo or metre, key, sections, chords, tracks, locks, other")
+- [X] T003 Implement them in src/generators/candidate_record.cpp; `recordText` writes `result-content <hash>` after `removed` only when resultContent is set
 
 ## Phase 3: User Story 1 - Undo refuses when the song changed after Apply (P1)
 
 **Goal**: Undo after a later change of tempo, controller, articulation, section or lock is refused with `candidate.stale`, the reason names the kind, the song keeps the change; Undo without a later change works.
 **Independent test**: the Kept candidates tab offscreen, one case per kind.
 
-- [ ] T004 [P] [US1] Core cases in tests/core_standalone/candidate_record_check.cpp: songChanges names each kind alone (notes, articulation, controllers, bend, tempo, metre, key, section, chord, track, each lock kind, metadata as other) and is empty for an id-counter-only change; store undo refused per kind with the kind in the message; undo after Apply works; undo of a never-applied candidate keeps today's words
-- [ ] T005 [P] [US1] New offscreen test tests/gui/test_candidate_every_change_gui.cpp (CandidateFlowPanel, the Kept candidates tab's widget): apply a candidate, then commit a tempo, controller, articulation, section or lock change (five cases), press Undo: refused, status "Refused (candidate.stale)" with the kind word, the head unchanged; without a later change Undo restores the base
-- [ ] T006 [US1] CandidateStore::undo in src/generators/candidate_record.cpp uses `songChanges(result, current)`: "the song changed after Apply (<kinds>)"
+- [X] T004 [P] [US1] Core cases in tests/core_standalone/candidate_record_check.cpp: songChanges names each kind alone (notes, articulation, controllers, bend, tempo, metre, key, section, chord, track, each lock kind, metadata as other) and is empty for an id-counter-only change; store undo refused per kind with the kind in the message; undo after Apply works; undo of a never-applied candidate keeps today's words
+- [X] T005 [P] [US1] New offscreen test tests/gui/test_candidate_every_change_gui.cpp (CandidateFlowPanel, the Kept candidates tab's widget): apply a candidate, then commit a tempo, controller, articulation, section or lock change (five cases), press Undo: refused, status "Refused (candidate.stale)" with the kind word, the head unchanged; without a later change Undo restores the base
+- [X] T006 [US1] CandidateStore::undo in src/generators/candidate_record.cpp uses `songChanges(result, current)`: "the song changed after Apply (<kinds>)"
 
 ## Phase 4: User Story 2 - Apply uses the same rule (P2)
 
 **Independent test**: a candidate whose base differs from the current song only in tempo; the check before Apply names tempo.
 
-- [ ] T007 [P] [US2] Core case in tests/core_standalone/candidate_record_check.cpp: check and reserve with the base token and a current song differing only in tempo (and only in a lock) give `candidate.stale` "the song changed after this candidate was made (tempo or metre)"; a token-only change keeps today's words
-- [ ] T008 [P] [US2] GUI case in tests/gui/test_candidate_every_change_gui.cpp: a second candidate kept before a tempo change; Apply in the tab is refused with the kind word
-- [ ] T009 [US2] CandidateStore::check in src/generators/candidate_record.cpp compares `songChanges(base, current)` and names the kinds; `candidate.altered` also when a set resultContent no longer matches the result (check and restore)
+- [X] T007 [P] [US2] Core case in tests/core_standalone/candidate_record_check.cpp: check and reserve with the base token and a current song differing only in tempo (and only in a lock) give `candidate.stale` "the song changed after this candidate was made (tempo or metre)"; a token-only change keeps today's words
+- [X] T008 [P] [US2] GUI case in tests/gui/test_candidate_every_change_gui.cpp: a second candidate kept before a tempo change; Apply in the tab is refused with the kind word
+- [X] T009 [US2] CandidateStore::check in src/generators/candidate_record.cpp compares `songChanges(base, current)` and names the kinds; `candidate.altered` also when a set resultContent no longer matches the result (check and restore)
 
 ## Phase 5: User Story 3 - Records kept before still work (P2)
 
 **Independent test**: today's record text and id for a notes-only candidate; a saved record without resultContent restores.
 
-- [ ] T010 [P] [US3] Golden in tests/core_standalone/candidate_record_check.cpp: a fixed notes-only candidate's recordText equals the literal text of today's format and its id is the SHA-256 of it
-- [ ] T011 [P] [US3] Case in tests/core/test_candidate_flow.cpp: a saved record written without resultContent (today's JSON) reopens, applies and undoes; a record with resultContent survives save and reopen with the same id
-- [ ] T012 [US3] Write `resultContent` only when set and read it as optional in src/orchestration/candidates/candidate_flow.cpp (flowCandidateToJson/FromJson; apply untouched; reload's stop-between-commit-and-confirmation rule at :272 stays: it also needs the head revision's reason to name "[candidate id]", which only the Apply commit writes, so equal note hashes of a controller-only candidate cannot mark it applied by mistake; a flow test covers it)
+- [X] T010 [P] [US3] Golden in tests/core_standalone/candidate_record_check.cpp: a fixed notes-only candidate's recordText equals the literal text of today's format and its id is the SHA-256 of it
+- [X] T011 [P] [US3] Case in tests/core/test_candidate_flow.cpp: a saved record written without resultContent (today's JSON) reopens, applies and undoes; a record with resultContent survives save and reopen with the same id
+- [X] T012 [US3] Write `resultContent` only when set and read it as optional in src/orchestration/candidates/candidate_flow.cpp (flowCandidateToJson/FromJson; apply untouched; reload's stop-between-commit-and-confirmation rule at :272 stays: it also needs the head revision's reason to name "[candidate id]", which only the Apply commit writes, so equal note hashes of a controller-only candidate cannot mark it applied by mistake; a flow test covers it)
 
 ## Phase 6: Polish and proof
 
-- [ ] T013 Register tests: configure (new GUI file is globbed) and add dropped-tests rows if the governance table needs the new test name (tests/governance/gate_core_step/core-step-dropped-tests.tsv)
-- [ ] T014 Build `mg_core_tests` then `test_candidate_every_change_gui` and `test_candidate_flow_gui` (named one after another, -DSLOTS=6, -j 5); check the exe times are newer than the sources
-- [ ] T015 Run `^(core\.candidate_records|core\.candidate_flow|test_candidate_every_change_gui|test_candidate_flow_gui|core\.chart_patch|cli\.studio\.chart_patch)$` and the candidate tests of the touched folders (`candidate`); record results in research.md
+- [X] T013 Register tests: configure (new GUI file is globbed) and add dropped-tests rows if the governance table needs the new test name (tests/governance/gate_core_step/core-step-dropped-tests.tsv)
+- [X] T014 Build `mg_core_tests` then `test_candidate_every_change_gui` and `test_candidate_flow_gui` (named one after another, -DSLOTS=6, -j 5); check the exe times are newer than the sources
+- [X] T015 Run `^(core\.candidate_records|core\.candidate_flow|test_candidate_every_change_gui|test_candidate_flow_gui|core\.chart_patch|cli\.studio\.chart_patch)$` and the candidate tests of the touched folders (`candidate`); record results in research.md
 - [ ] T016 Planted faults P1 (undo by note hash), P2 (check by note hash, today's words), P4 (recordText always writes result-content): each makes its tests fail; reverted; clean rebuild passes; recorded in research.md R5
 - [ ] T017 Update contracts/candidate-store-whole-song.md if a word changed; write analysis.md (FR/SC/AC table with file:line)
 
