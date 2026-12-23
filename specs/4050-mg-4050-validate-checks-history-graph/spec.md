@@ -110,8 +110,11 @@ read-only, an intact version can be exported, and a backup can be restored into 
 
 ## Assumptions
 
-- The studio window's check at opening (MG-4049, document.cpp) and the version words beside a hash (MG-4114) are separate
-  ids; the `midigenesis_ws studio` host is covered here (FR-003). Backup, whole-song export and restore that call a song
+- Open: the history check in the studio window. It goes in MG-4049's own check, at the merge (the lead, 2026-12-23): the
+  off-thread check at opening adds ws::historyProblems after its integrity check, once, with no second check
+  (C:/GIT/MidiGenesis-tmp/spec-handover/mg4050-window-history-check.patch, made against 59120f8df3). Until then the
+  window does not run it. The version words beside a hash are MG-4114; the `midigenesis_ws studio` host is covered here
+  (FR-003). Backup, whole-song export and restore that call a song
   with a damaged history "checked", and a way to go on with such a song, are MG-4347.
 - Record checks for the other tables (MG-564 G3) and per-record checksums (MG-2782) are out of scope.
 - The history check itself (what counts as a finding) is not changed, except that survey findings on healthy songs are

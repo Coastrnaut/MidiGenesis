@@ -34,3 +34,4 @@ T002 → T003 → T001 (survey uses validate) → T004, T005 → T006 → T008; 
 - [ ] T010 Survey again with this build over every committed song fixture: both archives, both .mgproj files, all 24 MGL songs of tests/fixtures/r6/main/songs (T001 covered main-01..05 only) and a created song; table in research.md R1, per FR-005 and SC-002
 - [ ] T011 docs/cli/README.md: the short table's `validate DIR` and `health DIR` rows (T007 changed only the long table) name the history check, per FR-001 and FR-002
 - T006 note (2026-12-23): its text says check-archive "still exits 0"; the test rightly expects check-archive to name the damaged commit record in its own report (exit 5), and never the guard's refusal.
+- Open, not in this branch: the studio window's history check, in MG-4049's own check at the merge (spec Assumptions; patch mg4050-window-history-check.patch in spec-handover).
