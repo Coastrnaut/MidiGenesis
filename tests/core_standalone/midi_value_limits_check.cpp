@@ -4,6 +4,7 @@
 //   velocity  velocity 200, 0, -5 give 127, 1, 1; release 300 gives 127, release -3 gives 64, both named; release 0
 //             gives 64 without a record; 150 values give 100 lines and "50 more values limited";
 //   valid     every kind at both ends of its range: no record, events as given, the same with and without a report;
+//   keys      a key of 130 and of -4 and a track program 130 give 127, 0 and 127, each named (PF-1 gives 2);
 //   production  the song file without its muted tracks keeps the limited values of the written tracks (PF-3: the report
 //             as built before, without them).
 // Qt-free (mg_core only), offline. specs/4193-mg-4193-export-names-changed-controllers.
@@ -191,6 +192,32 @@ int caseValid() {
     std::printf("midi_value_limits_check valid: OK\n");
     return 0;
 }
+// A key and a track program outside 0..127 (a transposition or mutation in memory; a loaded song is checked): the key is
+// limited on the note-on and the note-off alike and named; PF-1 (the seven-bit cut) would give key 2 and program 2.
+int caseKeys() {
+    Composition c = song();
+    c.tracks[1].program = 130;
+    c.tracks[1].notes[0].pitch = 130;
+    Note low = c.tracks[1].notes[0];
+    low.id = c.allocateId();
+    low.start = 960;
+    low.pitch = -4;
+    c.tracks[1].notes.push_back(low);
+    midi::SmfExportReport rep;
+    const auto f = midi::compositionToSmf(c, midi::SmfExportVersion::V3, &rep);
+    const auto on = events(f, 1, 0x90), off = events(f, 1, 0x80), pc = events(f, 1, 0xC0);
+    CHECK(on.size() == 2 && on[0][1] == 127 && on[1][1] == 0 && off.size() == 2 && off[0][1] == 127 && off[1][1] == 0);
+    CHECK(sevenBitCut(130) == 2 && on[0][1] != sevenBitCut(130));  // PF-1 rejected
+    CHECK(!pc.empty() && pc.front() == (std::vector<int>{0, 127}));
+    const auto lines = rep.limitLines();
+    CHECK(rep.limited.size() == 3);
+    CHECK(hasLine(lines, "track 2 'GTR': program 130 at tick 0 (1.1.0) written as 127"));
+    CHECK(hasLine(lines, "track 2 'GTR': note " + std::to_string(c.tracks[1].notes[0].id) + " key 130 at tick 0 (1.1.0) written as 127"));
+    CHECK(hasLine(lines, "track 2 'GTR': note " + std::to_string(low.id) + " key -4 at tick 960 (1.3.0) written as 0"));
+    std::printf("midi_value_limits_check keys: OK\n");
+    return 0;
+}
+
 // The song file of a production export without its muted tracks keeps the limited values of the written tracks, numbered
 // as written (FR-003). PF-3: the report of that file as it was built before MG-4193 (rewrites, keys and tuning only).
 int caseProduction() {
@@ -227,6 +254,7 @@ MG_TEST_MAIN_ARGS(midi_value_limits_check, int argc, char** argv) {
     if (which == "all" || which == "controls") rc |= caseControls();
     if (which == "all" || which == "velocity") rc |= caseVelocity();
     if (which == "all" || which == "valid") rc |= caseValid();
+    if (which == "all" || which == "keys") rc |= caseKeys();
     if (which == "all" || which == "production") rc |= caseProduction();
     if (rc == 0 && which == "all") std::printf("midi_value_limits_check: OK\n");
     return rc;

@@ -490,7 +490,7 @@ std::vector<std::string> SmfExportReport::limitLines() const {  // MG-4193
     for (std::size_t i = 0; i < limited.size() && i < kMaxLines; ++i) {
         const auto& l = limited[i];
         std::string s = "track " + std::to_string(l.track + 1) + " '" + l.trackName + "': ";
-        if (l.noteId != 0) s += "note " + std::to_string(l.noteId) + " key " + std::to_string(l.number) + " ";
+        if (l.noteId != 0) s += "note " + std::to_string(l.noteId) + " " + (l.number >= 0 ? "key " + std::to_string(l.number) + " " : std::string());
         s += l.kind + " ";
         if (l.noteId == 0 && l.number >= 0) s += std::to_string(l.number) + " ";
         s += std::to_string(l.value) + " at tick " + std::to_string(l.tick) + " (" + l.position + ") written as " + std::to_string(l.written);
@@ -658,7 +658,7 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
             if (pcEnd != bankEnd) initialProgram = false;
             programAfter = static_cast<std::size_t>(bankEnd - controls.begin());
         }
-        auto addInitialProgram = [&] { tr.events.push_back(chan(0, 0xC0, ch, {static_cast<std::uint8_t>(t.program & 0x7F)})); };
+        auto addInitialProgram = [&] { tr.events.push_back(chan(0, 0xC0, ch, {byte(t.program, "program", -1, 0)})); };  // MG-4193
         if (initialProgram && programAfter == 0) addInitialProgram();
         for (std::size_t ci = 0; ci < controls.size(); ++ci) {
             const auto& ce = controls[ci];
@@ -684,6 +684,9 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
             if (initialProgram && programAfter == ci + 1) addInitialProgram();
         }
         std::vector<Note> notes = t.notes;
+        // MG-4193: a key outside 0..127 (a transposition or mutation in memory) is limited before the same-key check, so
+        // the note keeps its own key or the nearest one and is named, never another note by a seven-bit cut.
+        for (auto& n : notes) n.pitch = fit(n.pitch, 0, 127, "key", -1, n.id, n.start);
         std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) {
             return a.start != b.start ? a.start < b.start : (a.pitch != b.pitch ? a.pitch < b.pitch : a.id < b.id);
         });
@@ -692,12 +695,12 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
         Tick trackEnd = 0;
         for (const auto& n : notes) {
             const int velocity = fit(n.velocity, 1, 127, "velocity", n.pitch, n.id, n.start);  // MG-4193
-            tr.events.push_back(chan(n.start, 0x90, ch, {static_cast<std::uint8_t>(n.pitch & 0x7F), static_cast<std::uint8_t>(velocity)}));
+            tr.events.push_back(chan(n.start, 0x90, ch, {static_cast<std::uint8_t>(n.pitch), static_cast<std::uint8_t>(velocity)}));
             // MG-3556: 0 = not set, written as 64. MG-4193: above 127 limited to 127, below 0 written as 64 (not set), both named.
             const int release = n.releaseVelocity == 0 ? 64
                                 : n.releaseVelocity < 0 ? fit(n.releaseVelocity, 64, 64, "release velocity", n.pitch, n.id, n.end())
                                                         : fit(n.releaseVelocity, 1, 127, "release velocity", n.pitch, n.id, n.end());
-            tr.events.push_back(chan(n.end(), 0x80, ch, {static_cast<std::uint8_t>(n.pitch & 0x7F), static_cast<std::uint8_t>(release)}));
+            tr.events.push_back(chan(n.end(), 0x80, ch, {static_cast<std::uint8_t>(n.pitch), static_cast<std::uint8_t>(release)}));
             trackEnd = std::max(trackEnd, n.end());
         }
         tr.events.push_back(meta(std::max(trackEnd, end), 0x2F, {}));

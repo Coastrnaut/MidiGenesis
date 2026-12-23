@@ -77,6 +77,11 @@ the gated programs of fb5dd0b012 wrote for the same project.
 - A song with thousands of values out of range: at most 100 lines per file, then one line with the count of the rest.
 - A controller number out of range (for example controller 200) is limited the same way and named as the controller number.
 - Poly pressure key and value are both limited and named.
+- A note key outside 0 to 127: a loaded project refuses it (src/core/score.cpp:406), but a song changed in memory can reach the
+  writer with one, because transpositions and mutations add to the key without a range check (for example
+  src/evolution/mutation_catalog.cpp:204, src/evolution/crossover_catalog.cpp:182, src/analysis/metamorphic_relations.cpp:314).
+  The key is limited to the nearest key in range on the note-on and the note-off alike, before the same-key check, and named
+  (`note 7 key 130 at tick 0 (1.1.0) written as 127`); today's seven-bit cut would turn 130 into key 2, another note.
 - Exit codes are unchanged: the export still succeeds; the lines are on the error output with the other export lines.
 - The written bytes of a song with an out-of-range value change only where the value was out of range (a planted
   value 200 now gives 127 instead of 72).
@@ -85,8 +90,8 @@ the gated programs of fb5dd0b012 wrote for the same project.
 
 ### Functional Requirements
 
-- **FR-001**: Each value the MIDI writer puts in a file MUST be limited to its MIDI range: controller number and value,
-  program, channel and poly pressure 0 to 127; pitch bend -8192 to 8191; note velocity 1 to 127; release velocity 1 to
+- **FR-001**: Each value the MIDI writer puts in a file MUST be limited to its MIDI range: note key, controller number and
+  value, program (the track's own and each program change), channel and poly pressure 0 to 127; pitch bend -8192 to 8191; note velocity 1 to 127; release velocity 1 to
   127 (0, not set, is written as 64 as today, without a line; a release velocity below 0 is written as 64 and named as
   not set; above 127 it is written as 127 and named).
 - **FR-002**: For each value it limited, the export MUST give one line with the track number and name, the kind (and the

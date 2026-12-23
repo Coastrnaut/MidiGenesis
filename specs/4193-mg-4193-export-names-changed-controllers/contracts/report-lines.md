@@ -7,6 +7,7 @@ Under the file's header `export_report: <file> items=<N>` (N counts rewrites, ke
 - `midi_value_limited: track 2 'GTR': pitch bend 9000 at tick 480 (1.2.0) written as 8191`
 - `midi_value_limited: track 2 'GTR': channel pressure 300 at tick 480 (1.2.0) written as 127`
 - `midi_value_limited: track 1 'Keys': note 7 key 60 velocity 200 at tick 0 (1.1.0) written as 127`
+- `midi_value_limited: track 1 'Keys': note 7 key 130 at tick 0 (1.1.0) written as 127` (the key itself)
 - after 100 lines: `midi_value_limited: 42 more values limited`
 - `export_drop: value_limited=<count>`
 
