@@ -61,3 +61,14 @@ Seen before this plan: `workspace.open_project` was called once on the narrow so
 
 Scripts (sha256, first 16): `lib52.py` f7bbfe4b01ef9d41, `plan52.py` aacc8a7106b1d39d, `run52.py` 9a9207e266538009, `srv52.py` b8f88e01cc642bc0,
 `mk52.py` 49081f39255343b0, `self52.py` 40741b4cdbc22f5f, and `lib51.py` of group R51.
+
+## Second set, planned at 02:21 EST after runs A and B of the first set, before its own first run
+
+Runs A and B were equal in all 123 trials. They raise questions that need 21 more trials (20 broken, 1 good; `plan52.py` now 01d73c76869b55ee, only lines added at the end):
+
+- A part that no engine can write: are notes lost that were there before; is it named when another change in the same request succeeds
+  (`edit.apply`, `candidate.create`, `edit.preview`, `workspace.revise_song`); and in a search with only this part?
+- `generator.apply` with `context`: the narrow BASS got 32 notes. Do they keep to the part's REGISTER? The same for LEAD.
+- A new chord by `workspace.revise_song` and `edit.apply`: do the notes stay there too?
+- Drum patterns on LEAD and a melody engine on DRUMS. Three voices for a chord of four tones. A muted part in `export.midi` and `export.lanes`.
+- `song.propose` with most notes of a part gone; a MIDI file with doubled notes in `chart.import_midi`; `chart.morph` with one note number that is not there.
