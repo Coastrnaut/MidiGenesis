@@ -47,6 +47,10 @@ struct CliProgram {
     QString workRoot;               // parent of the cell folder; empty = the system temporary folder
     mg::ai::CliOptionalSupport support;
     bool helpRead = false;          // MG-3915: `--help` answered (exit 0, some text); support.effort comes from it
+    // MG-4116 (lead ruling 2026-12-23): where each help read in full is stored under the program file's SHA-256 and
+    // version, so a later unreadable help (read twice) is confirmed by it; empty = <temp>/midigenesis-claude-help (test seam).
+    QString helpStoreDir;
+    bool helpProbed = false;        // MG-4116: probeHelp ran for this program (setProgram runs it when not)
     int timeoutMs = 600000;
     int idleTimeoutMs = 120000;
     int maxOutputTokens = 8192;

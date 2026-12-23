@@ -61,7 +61,7 @@ mg::cli::HostRoutes factoryHostRoutes() {
             f.program = fakeProgram(fake->second, arm.cliVersion,
                                     {"FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_CHILD_PID",
                                      "FAKE_CLAUDE_HELP", "FAKE_CLAUDE_SECOND_REPLY"});
-            if (!arm.effort.empty()) (void)CliStudioRoute::probeHelp(f.program);  // MG-3915: the fake's listing, as the real one
+            (void)CliStudioRoute::probeHelp(f.program);  // MG-3915, MG-4116: the fake's listing, as the real one
             // Test seam (the fake only): a wall limit in milliseconds, so a test can see a hung call ended in seconds.
             if (const auto t = opt.find("--fake-wall-limit-ms"); t != opt.end()) {
                 try {
@@ -93,6 +93,10 @@ mg::cli::HostRoutes factoryHostRoutes() {
                 return R::fail("factory.cli_effort_unavailable", "the arm names effort " + arm.effort +
                                                                      " but Claude Code's --help does not list that level; nothing was sent");
         }
+        // MG-4116: a needed flag that the help does not confirm (read twice, else the stored help of this program file)
+        // refuses the run here (after MG-3915's effort check, whose codes stay), before consent and before any send.
+        // Factory calls give Claude Code no tools.
+        if (auto x = ai::cliFlagsRefusal(f.program.support, false)) return R::fail(x->code, x->message);
         return R(makeFactoryCliRoute(std::move(f)));
     };
 }

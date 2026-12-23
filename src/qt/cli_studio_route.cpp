@@ -194,6 +194,7 @@ Status CliStudioRoute::setSettings(const CliRouteSettings& s) {
 }
 
 void CliStudioRoute::setProgram(std::optional<CliProgram> p) {
+    if (p && !p->helpProbed) (void)probeHelp(*p);  // MG-4116: every program's flags are checked before any send
     program_ = std::move(p);
     if (program_ && !program_->fake && program_->program != state_.programPath) {
         state_.programPath = program_->program;
@@ -228,11 +229,10 @@ std::optional<CliProgram> CliStudioRoute::findProgram(const QString& givenPath) 
     return prog;
 }
 
-bool CliStudioRoute::probeHelp(CliProgram& prog) {
-    prog.helpRead = false;
-    prog.support.effort = false;
-    prog.support.effortLevels.clear();
-    if (prog.program.isEmpty() || cliLiveCallRefusal(prog.program)) return false;
+namespace {
+
+// MG-4116: one `--help` read; the text, or empty with `problem` saying why.
+std::string readHelpOnce(const CliProgram& prog, std::string& problem) {
     QProcess p;
     p.setProgram(prog.program);
     p.setArguments(QStringList(prog.prefixArgs) << QStringLiteral("--help"));
@@ -243,15 +243,76 @@ bool CliStudioRoute::probeHelp(CliProgram& prog) {
         p.setProcessEnvironment(env);
     }
     p.start();
-    if (!p.waitForStarted(10000) || !p.waitForFinished(20000) || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
-        p.kill();
-        p.waitForFinished(2000);
+    if (!p.waitForStarted(10000)) {
+        problem = "did not start";
+    } else if (!p.waitForFinished(20000)) {
+        problem = "did not end within 20 s";
+    } else if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
+        problem = "ended with code " + std::to_string(p.exitCode());
+    } else {
+        const std::string help = p.readAllStandardOutput().left(1 << 20).toStdString();
+        if (help.find_first_not_of(" \t\r\n") != std::string::npos) return help;
+        problem = "printed nothing";
+        return {};
+    }
+    p.kill();
+    p.waitForFinished(2000);
+    return {};
+}
+
+// MG-4116: the stored help of this program file: <store>/<sha256 of the file>-<sha256 of the version text>.txt.
+QString storedHelpPath(const CliProgram& prog) {
+    if (prog.fake && prog.helpStoreDir.isEmpty()) return {};  // the stand-in uses a store only when a test names one
+    QFile f(prog.program);
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    QCryptographicHash h(QCryptographicHash::Sha256);
+    if (!h.addData(&f)) return {};
+    const QString dir = prog.helpStoreDir.isEmpty()
+                            ? QDir(QStandardPaths::writableLocation(QStandardPaths::TempLocation)).filePath(QStringLiteral("midigenesis-claude-help"))
+                            : prog.helpStoreDir;
+    const QByteArray version = QCryptographicHash::hash(QByteArray::fromStdString(prog.cliVersion), QCryptographicHash::Sha256).toHex();
+    return QDir(dir).filePath(QString::fromLatin1(h.result().toHex()) + QLatin1Char('-') + QString::fromLatin1(version) + QStringLiteral(".txt"));
+}
+
+}  // namespace
+
+bool CliStudioRoute::probeHelp(CliProgram& prog) {
+    prog.helpRead = false;
+    prog.support.effort = false;
+    prog.support.effortLevels.clear();
+    prog.support.helpRead = false;
+    prog.support.missingRequired.clear();
+    prog.support.helpProblem.clear();
+    prog.helpProbed = true;
+    if (prog.program.isEmpty() || cliLiveCallRefusal(prog.program)) return false;
+    // MG-4116 (lead ruling 2026-12-23): an unreadable help is read once more; if it still cannot be read, the help stored
+    // from the last full read of this program file confirms the flags. With neither, the paths refuse naming each needed
+    // flag (cliFlagsRefusal); an unreadable help alone refuses nothing here.
+    std::string problem;
+    std::string help = readHelpOnce(prog, problem);
+    if (help.empty()) help = readHelpOnce(prog, problem);
+    const QString stored = storedHelpPath(prog);
+    if (!help.empty()) {
+        if (!stored.isEmpty() && QDir().mkpath(QFileInfo(stored).absolutePath())) {
+            QSaveFile out(stored);
+            if (out.open(QIODevice::WriteOnly)) {
+                out.write(QByteArray::fromStdString(help));
+                (void)out.commit();  // a help that cannot be stored is still used now
+            }
+        }
+    } else if (!stored.isEmpty()) {
+        QFile in(stored);
+        if (in.open(QIODevice::ReadOnly)) help = in.read(1 << 20).toStdString();
+        if (help.find_first_not_of(" \t\r\n") == std::string::npos) help.clear();
+    }
+    if (help.empty()) {
+        prog.support.helpProblem = problem;
         return false;
     }
-    const std::string help = p.readAllStandardOutput().left(1 << 20).toStdString();
-    if (help.find_first_not_of(" \t\r\n") == std::string::npos) return false;
     const ai::CliFlagReport report = ai::checkCliHelp(help, prog.fake);
     prog.helpRead = true;
+    prog.support.helpRead = true;
+    prog.support.missingRequired = report.missingRequired;
     prog.support.effort = report.mayPass("--effort");
     if (prog.support.effort) prog.support.effortLevels = ai::cliEffortLevels(help);
     return true;
@@ -304,6 +365,8 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
                                                const std::string& system, const std::string& user) const {
     if (!state_.chosen) return Error{"route.not_chosen", "Claude Code is not the chosen AI; nothing was prepared"};
     if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
+    // MG-4116: before the preview (so before consent), a needed flag the help does not confirm refuses the send.
+    if (auto f = ai::cliFlagsRefusal(program_->support, false)) return Error{f->code, f->message};
     // No model id is built into the product (the CLI needs a full id, never an alias): the person enters it once.
     if (state_.settings.model.empty())
         return Error{"cli.model_missing", "enter the Claude Code model id (a full id starting with claude-) in AI settings > Claude Code; nothing was prepared"};
@@ -428,6 +491,12 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         const EnvMap parent = prog.environmentSource ? prog.environmentSource() : processEnvironmentMap();
         return apiKeyVariables(parent, prog.extraEnv);
     };
+    if (auto f = ai::cliFlagsRefusal(prog.support, false)) {  // MG-4116: again at Send (the program may have changed)
+        out.decision.code = f->code;
+        out.decision.message = f->message;
+        logRefusal(p, out.decision, {}, envNames());
+        return out;
+    }
     // 1. At Send.
     {
         const auto names = envNames();

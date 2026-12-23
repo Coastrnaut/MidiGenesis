@@ -2547,7 +2547,10 @@ int parseBackend(const Args& a, const std::string& cmd) {
     c->bridgeProgram = a.get("cli-bridge-program");
     c->bridgeArgs = split(a.get("cli-bridge-args"));
     c->cliVersion = version;
-    c->support.maxTurns = true;  // without a recorded help text: --max-turns is passed, effort is recorded not controlled
+    // MG-4116 FR-005: without a recorded help text no optional flag is passed (the parent enforces the turn cap and
+    // effort is recorded not controlled), and the flag source says no help was read.
+    c->support.maxTurns = false;
+    c->supportSource = "no help read";
     if (a.v.count("cli-help")) {
         QFile hf(a.get("cli-help"));
         if (!hf.open(QIODevice::ReadOnly) || hf.size() > (1 << 20)) {

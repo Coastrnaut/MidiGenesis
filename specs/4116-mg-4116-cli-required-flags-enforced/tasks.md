@@ -24,7 +24,7 @@
 - [ ] T008 [P] [US1] Factory test in tests/cli/factory/test_factory_cli_effort.cpp: `midigenesis_ws factory` with the stand-in lacking `--no-session-persistence` exits with `cli.flags_missing` before consent and starts no send
 - [ ] T009 [US1] Keep the report in probeHelp in src/qt/cli_studio_route.cpp: set support.helpRead together with the existing CliProgram::helpRead (the two always agree), support.missingRequired from checkCliHelp, and a new CliProgram::helpProblem text ("did not start", "did not end within 20 s", "ended with code N", "printed nothing") in include/midigenesis/qt/cli_studio_route.h for the unreadable message
 - [ ] T010 [US1] Refuse in prepare() after the connected check and again in send() before the guard with `cliFlagsRefusal(program_->support, false)` in src/qt/cli_studio_route.cpp
-- [ ] T011 [US1] Refuse after findProgram and the version check, before the effort check and before consent, in src/cli_ws/factory_host.cpp (an unreadable help now refuses every factory run, not only one naming an effort, per FR-003)
+- [ ] T011 [US1] Refuse after findProgram and the version check, after MG-3915's effort check (its codes and test stay) and before consent, in src/cli_ws/factory_host.cpp; the fake's help is now always read
 - [ ] T012 [US1] Add the builder's last check to buildCliArgs in src/ai/provider/claude_cli_args.cpp: when `inv.support.helpRead`, any flag on the built line that is in missingRequired refuses with `cli.flags_missing`
 
 ## Phase 4: User Story 2 - Tool flags are demanded only where tools are used (P2)
