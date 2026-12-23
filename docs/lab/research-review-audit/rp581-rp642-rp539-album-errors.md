@@ -94,7 +94,7 @@ The program refused the first album: "the key set holds 1..6 keys". My album fil
 `key_in_set` of `studio album check` reads them. Nothing else in the 389 albums changed (compared without the key sets: equal). New: `plan.py` b464e0c368d89d61,
 `cases.json` d7f846cba25f60dc. The runs are in the folders `p1` and `p2`; `pass1` holds the refused try.
 
-## Results (first pass 18:08 to 18:36, second pass 18:36 to @END@)
+## Results (first pass 18:08 to 18:36, second pass 18:36 to 19:08)
 
 **Answer.** (1) `album duplicates` flags 45 of the 276 unrelated pairs. In 8 pairs both spans really hold a shared passage; the other **37 are false flags**. All 37 have a flag from
 the up-and-down pattern (`contour`), and 36 have no other flag. The interval figures flag 7 pairs, and each of the 7 holds a shared passage. (2) It finds every whole-song copy, 17 of 20 copies of 8 bars, half of the
@@ -103,7 +103,7 @@ chance and 22 below. (5) The palette part is right in 18 of 18 albums; the order
 
 **P-M1's rule is not met:** all 40 `transposed` and `slower` whole-song copies are flagged, but 7 of the 30 pairs are too (limit 1); 6 of the 7 are false.
 
-@PASSES@ The 24 songs in the projects have exactly the notes of the songs I planted from.
+**Two passes, 389 albums each: 0 differ** (`compare.py`; it named the one figure I changed on purpose in a copy). `result1.json` and `result2.json` are equal (`b4ca12f241d12368`). The 24 songs in the projects have exactly the notes of the songs I planted from.
 
 ### A. Unrelated songs, `duplicates`
 
@@ -152,8 +152,7 @@ on these songs. (The two "found" lines count the highest span value of the pair 
 - `links` on two songs: above chance for 6 of 20 plain pairs, 19 with the 8-bar `same` or `transposed` copy, 18 `rhythm`, 11 `mode`. The number of shared figures rises in 20, 20, 18 and 6 of 20.
 
 ### C. Declared reprise and D. Decoy motif
-- 18 sources; in 3 (main-13, 14, 15) the copy is not flagged without the declaration either, so they say nothing. **Of the other 15, 9 are left alone and 6 are still flagged** (main-08, 10, 16, 17, 18, 21).
-  In 5 of the 6 the program finds no use of the theme in the copied bars, although the plan states it there, and masks nothing. In main-16 it masks 20 of 40 notes. With main-17's
+- 18 sources; in 3 (main-13, 14, 15) the copy is not flagged without the declaration either, so they say nothing. **Of the other 15, 9 are left alone and 6 are still flagged** (main-08, 10, 16, 17, 18, 21). In 5 of the 6 the program finds no use of the theme in the copied bars, although the plan states it there, and masks nothing. In main-16 it masks 20 of 40 notes. With main-17's
   four-note theme it masks 24 notes elsewhere instead: in main-18's own melody, after the copy.
 - The reason: these plans say `FOLLOW HARMONY`, which moves notes of the theme onto the chord (main-18: written D F A F E D C A, played D F A F **F** D C A). `motif-map` wants the whole theme and calls the rest "fragmented",
   which is not masked (`album_duplicates.cpp:146`). In part D the theme is found in its own song in 9 of 13 albums.
@@ -175,7 +174,6 @@ written in both. So the verdict mostly tells which engines the songs use. The sh
 - **Order (advice, MG-2270): fails 18 of 18**, and so the whole check fails. In 4 of the 6 albums none of the 24 possible orders passes `classic-v1`; in the others 3 and 1 of 24 do.
   Under `rise-v1` 4 to 24 of 24 orders have no fault, under `arch-v1` 10 to 12. For unrelated songs there is no right order, so this only shows how strict each rule is.
 - Shuffled order: flags and link rate stay the same in all 12.
-
 ## Not planned, done after the first pass
 - `extra.py` (`f52bfb5139b9559b`) counted the up-and-down shapes again from the notes for the 309 flagged spans with one note at a time: all 309 values equal the program's. It also ignored rhythm:
   the longest run of equal pitch steps in the 37 false pairs is 1 to 10 onsets; 8 or more only in 03-10, 03-24 and 10-24 (all `comp_broken`, one to one and a half bars). So 34 of the 37 hold no such run.
