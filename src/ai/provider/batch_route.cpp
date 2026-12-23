@@ -20,6 +20,7 @@ BatchRouteDecision decideBatchRoute(const BatchRouteInput& in) {
     if (!in.optedIn) return refuse(kBatchNotOptedInCode, "the batch route needs the person's opt-in for this work", false);
     if (!in.consentRecorded) return refuse(kBatchConsentMissingCode, "the batch route needs recorded cloud consent", false);
     const BudgetLimits& l = in.limits;
+    if (!l.unconfirmed.empty()) return refuse(kLimitsUnconfirmedCode, limitsUnconfirmedText(l.unconfirmed), false);  // MG-4379
     const BudgetTotals& s = in.spent;
     const PreflightEstimate& e = in.estimate;
     const std::int64_t input = s.inputTokens + e.inputTokens;

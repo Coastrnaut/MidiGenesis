@@ -39,6 +39,7 @@
 #include "midigenesis/qt/provider_profiles.h"
 #include "midigenesis/qt/studioprefs.h"
 #include "panels.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
@@ -51,7 +52,7 @@ std::shared_ptr<qt::HttpClaudeModelsPort> keyCheckPort(const QString& settingsFi
 }
 
 std::unique_ptr<QSettings> openSettings(const QString& file) {
-    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+    return qt::openUserSettings(file);
 }
 
 mg::ai::ConsentPolicy consentPolicyOf(const qt::ProviderSettings& ps) {
@@ -1065,6 +1066,9 @@ QString StudioAiConnection::buildVerbApiRoute() {
     const qt::ProviderSettings ps = providerSettings();
     auto s = openSettings(settingsFile_);
     const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
+    // MG-4379: the same rule and words as on every other paid way, and not "no cost limit is set".
+    if (prefs.limitLost() && !qt::endpointIsLoopback(ps.claudeEndpoint))
+        return verbApiProblem_ = QString::fromStdString(mg::ai::limitsUnconfirmedText(qt::lostLimitsText(prefs).toStdString()));
     mg::ai::apiroute::Options o;
     o.model = r.model.toStdString();
     o.keyLabel = "studio";  // the studio's chosen Claude account (MG-4281); the key itself is never written
@@ -1094,7 +1098,7 @@ QString verbApiLimitsKey(const qt::StudioProviderPrefs& p, const qt::ProviderSet
         .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok),
              num(p.cacheWritePerMTok), num(p.cacheReadPerMTok), p.currency, p.allowUnpricedBillable ? QStringLiteral("1") : QStringLiteral("0"),
              QString::number(ps.limits.maxOutputTokens)) +
-           QLatin1Char('|') + ps.claudeModel;
+           QLatin1Char('|') + ps.claudeModel + QLatin1Char('|') + p.unconfirmed.join(QLatin1Char('+'));  // MG-4379: lost limits
 }
 
 bool verbApiSessionCurrent(const QString& builtNet, const QString& builtLimits, const QString& nowNet, const QString& nowLimits) {

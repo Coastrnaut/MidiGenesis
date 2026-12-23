@@ -613,7 +613,7 @@ if(MIDIGENESIS_BUILD_QT)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
         # MG-3588/MG-3592 (MG-4104, MG-4110): the Claude Code route's GUI tests start the fake claude only (never the real program).
-        if(n MATCHES "^test_(cli_send_preview|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code)$")
+        if(n MATCHES "^test_(cli_send_preview|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code|mg4379_lost_settings_window)$")
             target_compile_definitions(${n} PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli" MG_PROOF_D_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/proof_d")
             target_include_directories(${n} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/qt")
@@ -1721,6 +1721,71 @@ if(MIDIGENESIS_BUILD_QT)
     if(TEST test_mg4280_compose_limits)  # the glob's whole-program test opens every window of the file in one run
         set_tests_properties(test_mg4280_compose_limits PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()
+    # MG-4379: a lost or damaged protective setting is never read as permission. The stores are a text file and, on Windows, a
+    # registry key of the test's own (tests/support/mg4379_stores.h); no network, no provider, MOCK models only.
+    foreach(_ls "mg_qt_tests;test_mg4379_lost_network_mode;lost_mode_counts_as_stored;lostModeCountsAsStored"
+                "mg_qt_tests;test_mg4379_lost_network_mode;refusal_names_lost_mode;refusalNamesLostMode"
+                "mg_qt_tests;test_mg4379_lost_network_mode;lost_mode_stops_key_check;lostModeStopsKeyCheck"
+                "mg_qt_tests;test_mg4379_lost_network_mode;damaged_text_stops_key_check;damagedTextStopsKeyCheck"
+                "mg_qt_tests;test_mg4379_lost_network_mode;damaged_text_is_offline;damagedTextIsOffline"
+                "mg_qt_tests;test_mg4379_lost_network_mode;nonsense_mode_is_offline;nonsenseModeIsOffline"
+                "mg_qt_tests;test_mg4379_lost_network_mode;never_chosen_stays;neverChosenStaysAsItWas"
+                "mg_qt_tests;test_mg4379_lost_limits;lost_limit_sends_nothing;lostLimitSendsNothing"
+                "mg_qt_tests;test_mg4379_lost_limits;unreadable_version_sends_nothing;unreadableVersionSendsNothing"
+                "mg_qt_tests;test_mg4379_lost_limits;lost_payload_choice_shows;lostPayloadChoiceShows"
+                "mg_qt_tests;test_mg4379_lost_limits;new_installation_as_before;newInstallationAsBefore"
+                "mg_qt_tests;test_mg4379_lost_limits;old_settings_as_before;oldSettingsAsBefore"
+                "mg_qt_tests;test_mg4379_lost_limits;zero_stays_no_limit;zeroStaysNoLimit"
+                "mg_studio_tests;test_mg4379_lost_settings_window;lost_mode_starts_no_claude;lostModeStartsNoClaude"
+                "mg_studio_tests;test_mg4379_lost_settings_window;lost_limit_sends_no_paid_plan;lostLimitSendsNoPaidPlan"
+                "mg_studio_tests;test_mg4379_lost_settings_window;lost_limit_sends_no_paid_check;lostLimitSendsNoPaidCheck"
+                "mg_studio_tests;test_mg4379_lost_settings_window;free_local_model_goes_on;freeLocalModelGoesOn"
+                "mg_studio_tests;test_mg4379_lost_settings_window;lost_payload_choice_asks;lostPayloadChoiceAsks"
+                "mg_studio_tests;test_mg4379_lost_settings_window;closing_keeps_the_damaged_file;closingKeepsTheDamagedFile"
+                "mg_studio_tests;test_mg4379_lost_settings_window;cut_file_sends_nothing;cutFileSendsNothing"
+                "mg_qt_tests;test_mg4379_cut_settings_file;cut_at_every_byte;cutAtEveryByte"
+                "mg_qt_tests;test_mg4379_cut_settings_file;zero_bytes_from_every_byte;zeroBytesFromEveryByte"
+                "mg_qt_tests;test_mg4379_cut_settings_file;whole_section_gone;wholeSectionGone"
+                "mg_qt_tests;test_mg4379_cut_settings_file;whole_file_gone;wholeFileGone"
+                "mg_qt_tests;test_mg4379_cut_settings_file;record_holds_names_only;recordHoldsNamesOnly"
+                "mg_qt_tests;test_mg4379_cut_settings_file;undone_connection_leaves_no_record;undoneConnectionLeavesNoRecord"
+                "mg_studio_tests;test_mg4379_every_paid_way;plan_page_sends_nothing;planPageSendsNothing"
+                "mg_studio_tests;test_mg4379_every_paid_way;region_action_sends_nothing;regionActionSendsNothing"
+                "mg_studio_tests;test_mg4379_every_paid_way;session_sends_nothing;sessionSendsNothing"
+                "mg_studio_tests;test_mg4379_every_paid_way;verb_sends_nothing;verbSendsNothing"
+                "mg_studio_tests;test_mg4379_every_paid_way;batch_sends_nothing;batchSendsNothing"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;copy_is_never_written_over;copyIsNeverWrittenOver"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;without_copy_nothing_is_written;withoutCopyNothingIsWritten"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;everything_lost_after_damage;everythingLostAfterDamage"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;told_before_anything_is_written;toldBeforeAnythingIsWritten"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;smoke_start_leaves_file_alone;smokeStartLeavesFileAlone"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;told_while_running;toldWhileRunning"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;told_at_next_start;toldAtNextStart"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;last_resort_is_strict;lastResortIsStrict"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;no_backup_deleted;noBackupDeleted"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;smoke_start_adds_no_record;smokeStartAddsNoRecord"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;retention_put_right;retentionPutRight"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;loss_seen_when_page_is_shown;lossSeenWhenPageIsShown"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;limits_put_right;limitsPutRight"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;payload_put_right;payloadPutRight"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;mode_put_right;modePutRight"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;close_adds_the_mark;closeAddsTheMark")
+        list(GET _ls 0 _ls_program)
+        list(GET _ls 1 _ls_file)
+        list(GET _ls 2 _ls_name)
+        list(GET _ls 3 _ls_slot)
+        add_test(NAME backlog.mg_4379.${_ls_name} COMMAND ${_ls_program} ${_ls_file} ${_ls_slot})
+        set_tests_properties(backlog.mg_4379.${_ls_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        if(_ls_program STREQUAL "mg_studio_tests")
+            set_tests_properties(backlog.mg_4379.${_ls_name} PROPERTIES RESOURCE_LOCK qt-offscreen)
+        endif()
+    endforeach()
+    foreach(_ls test_mg4379_lost_settings_window test_mg4379_every_paid_way test_mg4379_damaged_settings_file)
+        if(TEST ${_ls})  # the glob's whole-program test opens every window of the file in one run
+            set_tests_properties(${_ls} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+        endif()
+    endforeach()
     # MG-4281: the Create page uses the Claude account the person chose, or refuses by name
     # (tests/gui/test_mg4281_create_account.cpp, offscreen, invented keys, MOCK adapter behind the real chain; no network).
     foreach(_ca "chosen_account_used;chosenAccountUsed" "first_account_used;firstAccountUsed" "credential_manager_choice_used;credentialManagerChoiceUsed"
@@ -1824,6 +1889,21 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_pa_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4396: a typed limit is stored when the typing is finished (tests/gui/test_mg4396_typed_limits.cpp, offscreen, invented keys,
+    # a MOCK adapter; no network).
+    foreach(_tl "cost_typed_key_by_key;costTypedKeyByKey" "other_window_does_not_end_cost;otherWindowDoesNotEndCost"
+                "request_while_typing_uses_stored_cost;requestWhileTypingUsesStoredCost" "every_field_waits;everyFieldWaits"
+                "button_takes_typed_limit;buttonTakesTypedLimit" "empty_field_keeps_limit;emptyFieldKeepsLimit"
+                "step_is_stored_at_once;stepIsStoredAtOnce")
+        list(GET _tl 0 _tl_name)
+        list(GET _tl 1 _tl_slot)
+        add_test(NAME backlog.mg_4396.${_tl_name} COMMAND mg_studio_tests test_mg4396_typed_limits ${_tl_slot})
+        set_tests_properties(backlog.mg_4396.${_tl_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4396_typed_limits)  # the glob's whole-program test opens every window of the file in one run
+        set_tests_properties(test_mg4396_typed_limits PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
     # MG-4318: a settings page changes only what the person changed there
     # (tests/gui/test_mg4318_settings_keep_newer.cpp, offscreen, invented keys, a second program played by writing the settings file).
     foreach(_kn "ai_settings_keep_newer;aiSettingsKeepNewer" "local_save_changed_field_only;localSaveChangedFieldOnly" "detected_limit_must_fit;detectedLimitMustFit"

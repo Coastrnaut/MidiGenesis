@@ -129,6 +129,7 @@
 #include <windows.h>
 #endif
 #include "transcript_controls.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
@@ -177,6 +178,10 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     if (shell_) (void)shell_->restoreViewSession();  // MG-404: this song's own view (overrides the per-user choice)
     installPanelHelp(*this);  // MG-599: every panel's catalogue help line and guided empty state (all docks exist now)
     dropRetiredDockTabBars();  // the docks were tabified, split and moved above; no stale tab strip is shown with the window
+    // MG-4379: damage that is met while the program runs, on any thread, is told in this window.
+    qt::setSettingsDamageListener([w = QPointer<MainWindow>(this)](const qt::SettingsDamage& d) {
+        QMetaObject::invokeMethod(qApp, [w, d] { if (w && !w->closed_) w->tellSettingsDamage(d); }, Qt::QueuedConnection);
+    });
 }
 
 MainWindow::~MainWindow() {
@@ -202,6 +207,15 @@ MainWindow::~MainWindow() {
 std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTest) {
     Options o = opt;
     o.workspaceRecoveryPrompt = !smokeTest;  // MG-346: the smoke test never prompts (Recover is the default)
+    // MG-4379: a damaged settings file is copied and the person is told before the window exists, so before anything writes over
+    // it. The smoke test neither asks nor writes: it judges such a file strictly and leaves it alone.
+    qt::setDamagedSettingsLeftAlone(smokeTest);
+    if (!smokeTest)
+        if (const auto damage = qt::copyDamagedSettings(o.settingsFile)) {
+            if (o.settingsDamageTeller) o.settingsDamageTeller(damage->text());
+            else QMessageBox::warning(nullptr, tr("Settings file damaged"), damage->text());
+            qt::settingsDamageShown(*damage);
+        }
     auto w = std::make_unique<MainWindow>(o);
     w->show();
     // Offer to restore an interrupted session once the window is up; the smoke test must stay non-interactive.
@@ -213,7 +227,7 @@ QString MainWindow::settingsPath() const { return opt_.settingsFile; }
 
 // MG-833 (RP-178 F5-04/F5-05/F5-06)
 void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string& role, std::optional<mg::ai::BudgetLimits> derived) const {
-    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
     const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
     o.budget = qt::studioChainLimits(prefs, derived);
     o.prices = qt::priceTableFor(prefs);
@@ -223,7 +237,7 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
 
 void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::string& role) const {
     if (auto open = doc_->workerStoreFactory()) {
-        std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+        std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
         ws::BudgetLimitValues recordOnly;  // the person's limits are enforced by the chain's budget layer
         recordOnly.currency = qt::loadStudioProviderPrefs(*s).currency.toStdString();
         auto port = std::make_shared<ws::OpenOnUseBudgetPort>(
@@ -243,7 +257,7 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
 }
 
 QString MainWindow::spendSafetyKey() const {
-    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
     const qt::StudioProviderPrefs p = qt::loadStudioProviderPrefs(*s);
     auto num = [](const std::optional<double>& v) { return v ? QString::number(*v, 'g', 17) : QStringLiteral("-"); };
     return QStringLiteral("%1|%2|%3|%4|%5|%6|%7|%8|%9|")
@@ -252,6 +266,7 @@ QString MainWindow::spendSafetyKey() const {
         .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok), p.currency)
         .arg(doc_->workerStoreFactory() ? QString::number(quintptr(doc_->workspaceService()), 16) : QStringLiteral("none"))
         .arg(p.allowUnpricedBillable ? 1 : 0)  // RP-179 C12-R1
+        + p.unconfirmed.join(QLatin1Char('+')) + QLatin1Char('|')  // MG-4379: a lost or confirmed limit makes a new chain
         + num(p.cacheWritePerMTok) + QLatin1Char('|') + num(p.cacheReadPerMTok);  // MG-1330
 }
 
@@ -348,11 +363,11 @@ ExportAssistantDialog* MainWindow::exportAssistant() {  // MG-524
 MidiDevicesDialog* MainWindow::midiDevicesDialog() {  // MG-521
     if (!midiDevicesDialog_) {
         midiDevicesDialog_ = new MidiDevicesDialog(midiInput_, [this] {
-            std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+            std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
             return s->value("midi/inputDevice").toString();
         }, this);
         midiDevicesDialog_->attachOutput(midiOutput_, [this] {  // MG-523
-            std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+            std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
             return s->value("midi/outputDevice").toString();
         });
         midiDevicesDialog_->setRecordingActive([this] { return recorder_ && recorder_->recording(); });  // MG-2554
@@ -418,7 +433,7 @@ void MainWindow::build() {
     models_->setSongRecord([this](qt::ProviderChainOptions& o, const std::string& role) { enterInSongRecord(o, role); });  // MG-4287
     {
         // MG-484: the persisted role routing table (role, task and profile ids only; invalid data loads the offline default).
-        std::unique_ptr<QSettings> st(opt_.settingsFile.isEmpty() ? new QSettings() : new QSettings(opt_.settingsFile, QSettings::IniFormat));
+        std::unique_ptr<QSettings> st = qt::openUserSettings(opt_.settingsFile);
         routing_ = qt::loadRoutingTable(*st);
     }
     // MG-172: consent grants live next to the other per-user settings; a revocation invalidates running jobs.
@@ -558,7 +573,7 @@ void MainWindow::build() {
         connect(midiInput_, &qt::MidiInputService::stateChanged, this, [this] {
             using S = qt::MidiInputService::State;
             if (midiInput_->state() == S::Connected || midiInput_->state() == S::Off) {
-                std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+                std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
                 s->setValue("midi/inputDevice", midiInput_->deviceName());
             }
             statusBar()->showMessage(midiInput_->statusText());
@@ -571,7 +586,7 @@ void MainWindow::build() {
         connect(midiOutput_, &qt::MidiOutputService::stateChanged, this, [this] {
             using S = qt::MidiOutputService::State;
             if (midiOutput_->state() == S::Connected || midiOutput_->state() == S::Off) {
-                std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+                std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
                 s->setValue("midi/outputDevice", midiOutput_->deviceName());
             }
             statusBar()->showMessage(midiOutput_->statusText());
@@ -1230,7 +1245,7 @@ void MainWindow::buildMenus() {
     keymap_ = new KeyActionMap(this);
     new ButtonSpaceGuard(this);  // MG-541: Space presses the focused button instead of running Play/Pause
     {
-        std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+        std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
         const QStringList skipped = keymap_->load(*s);
         if (!skipped.isEmpty())
             statusBar()->showMessage(tr("Keyboard shortcuts: %1 saved binding(s) ignored, defaults kept (%2). See Tools > Keyboard shortcuts.")
@@ -1238,7 +1253,7 @@ void MainWindow::buildMenus() {
                                          .arg(skipped.join(QStringLiteral("; "))));
     }
     connect(keymap_, &KeyActionMap::bindingsChanged, this, [this] {
-        std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+        std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
         keymap_->save(*s);
         s->sync();
         applyShortcutHints(*keymap_);  // MG-538: tooltips name the current key
@@ -1306,17 +1321,32 @@ void MainWindow::stopPlayback() {
 }
 
 void MainWindow::saveLayout() {
-    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
     s->setValue("window/geometry", saveGeometry());
     s->setValue(QString::fromStdString(shell::dockStateKey(shellName().toStdString())), saveState());  // MG-406: per shell
     if (shell_) shell_->saveCurrentLayout();  // MG-395: the arrangement of the current workspace and level
     s->setValue("ui/theme", QString::fromUtf8(shell::themeChoiceId(themeChoice_).data()));  // MG-403: the choice, not the resolved theme
     s->setValue("ui/reducedMotion", reducedMotion_);
+    qt::markChosenNetworkMode(*s);  // MG-4379: settings of an earlier build get the mark beside their stored mode, and the record
+    qt::recordStoredPrefs(*s);
     s->sync();
 }
 
+void MainWindow::tellSettingsDamage(const qt::SettingsDamage& damage) {
+    const QString text = damage.text();
+    if (models_) models_->reloadProviderSettings();  // both pages show what has to be chosen or confirmed again
+    if (providerStudio_) providerStudio_->readLostSettings();
+    statusBar()->showMessage(text);  // first: the hub notes every status text as an information, and the last notice of a text stays
+    if (auto* hub = findChild<NotificationHub*>()) {
+        auto n = mg::shell::statusNotice(text.toStdString());
+        n.severity = mg::shell::Severity::Warning;
+        hub->center().post(std::move(n));
+    }
+    qt::settingsDamageShown(damage);
+}
+
 bool MainWindow::restoreLayout() {
-    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
     bool ok = restoreGeometry(s->value("window/geometry").toByteArray()) && restoreState(s->value(QString::fromStdString(shell::dockStateKey(shellName().toStdString()))).toByteArray());
     dropRetiredDockTabBars();
     setThemeChoice(shell::parseThemeChoice(s->value("ui/theme").toString().toStdString()), false);
@@ -1396,7 +1426,7 @@ void MainWindow::setSystemContrastProbe(std::function<std::optional<roll::System
 }
 
 QString MainWindow::loadThemeSetting() const {
-    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
     return s->value("ui/theme").toString();
 }
 
@@ -1404,7 +1434,7 @@ void MainWindow::setThemeChoice(shell::ThemeChoice choice, bool save) {
     themeChoice_ = choice;
     if (auto* a = findChild<QAction*>(QString::fromUtf8(shell::themeChoiceAction(choice).data()))) a->setChecked(true);
     if (save) {
-        std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+        std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
         s->setValue("ui/theme", QString::fromUtf8(shell::themeChoiceId(choice).data()));
         s->sync();
     }
@@ -1814,13 +1844,13 @@ int MainWindow::startProviderComposeJob(const QString& name, std::function<Resul
 
 // ---- MG-1544 pad and bass guard ----
 std::optional<bool> MainWindow::padBassGuardSetting() const {
-    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
     const QVariant v = s->value(QStringLiteral("generate/padBassGuard"));
     return v.isValid() ? std::optional<bool>(v.toBool()) : std::nullopt;
 }
 
 void MainWindow::setPadBassGuard(bool on) {
-    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
     s->setValue(QStringLiteral("generate/padBassGuard"), on);
     doc_->setGuardNewSongs(on);
     doc_->setPadBassGuard(on);  // off after on: said, so a song that stored the guard is made without it next time
@@ -1838,7 +1868,7 @@ gen::ComposeRequest MainWindow::withPadBassGuard(gen::ComposeRequest req, bool g
 // Caps from settings (megabytes); invalid values keep the defaults and say so. The history notice and render refusals
 // are reported once each as a plain status message (and kept in memoryNotices()).
 void MainWindow::applyMemoryBudget() {
-    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    std::unique_ptr<QSettings> s = qt::openUserSettings(settingsPath());
     MemoryBudget budget;
     const QVariant u = s->value(QStringLiteral("memory/undoHistoryMb"));
     const QVariant r = s->value(QStringLiteral("memory/renderCacheMb"));
@@ -1944,10 +1974,14 @@ bool waitForTurn(std::unique_lock<std::timed_mutex>& turn, const JobContext& ctx
 
 // A plan that a limit or the song's record stopped: the note says what stopped it and how many requests really left.
 // `before` is the number of attempts of earlier plans in `used`. Every other note stays as it is.
-void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, std::size_t before) {
+void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, std::size_t before, const std::string& lostLimits) {
     const auto& all = used.attempts();
     if (rep.usedProvider || all.size() <= before) return;
     const std::string code = all.back().failureCode;
+    if (code == ai::kLimitsUnconfirmedCode) {  // MG-4379: names the lost limits and the way to confirm them
+        rep.note = "provider request stopped (" + code + "): " + ai::limitsUnconfirmedText(lostLimits) + "; algorithmic fallback";
+        return;
+    }
     if (all.back().sent || code.rfind("budget.", 0) != 0 || code == "budget.cancelled") return;
     const auto sent = std::count_if(all.begin() + static_cast<std::ptrdiff_t>(before), all.end(), [](const ai::AttemptRecord& a) { return a.sent; });
     std::string why;
@@ -2026,7 +2060,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         const std::size_t before = provider.budgetLedger().attempts().size();
         // MG-173: schema-constrained plan, validated against the schema and then semantically; offline fallback only.
         auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep);
-        noteBudgetStop(rep, provider.budgetLedger(), before);
+        noteBudgetStop(rep, provider.budgetLedger(), before, pricing.budget ? pricing.budget->unconfirmed : std::string());
         pricing.budgetSession->used = provider.budgetLedger();
         turn.unlock();
         if (!plan) return plan.error();
@@ -2105,7 +2139,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         ai::FallbackReport rep;
         const std::size_t before = provider.budgetLedger().attempts().size();
         auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
-        noteBudgetStop(rep, provider.budgetLedger(), before);
+        noteBudgetStop(rep, provider.budgetLedger(), before, pricing.budget ? pricing.budget->unconfirmed : std::string());
         pricing.budgetSession->used = provider.budgetLedger();
         turn.unlock();
         if (!plan) return plan.error();
@@ -2885,16 +2919,18 @@ QString MainWindow::restoreBackup(const QString& backupDir, const QString& targe
 // MG-348: per-user backup policy (application settings), the first scheduled backup check and the 60 s timer.
 void MainWindow::startBackups() {
     if (!doc_->attached() || !backupTimer_) return;
-    std::unique_ptr<QSettings> st(opt_.settingsFile.isEmpty() ? new QSettings() : new QSettings(opt_.settingsFile, QSettings::IniFormat));
+    std::unique_ptr<QSettings> st = qt::openUserSettings(opt_.settingsFile);
     ws::BackupPolicy bp;
     bp.enabled = st->value("backup/enabled", true).toBool() && !doc_->workspaceReadOnly();
     bp.intervalHours = st->value("backup/intervalHours", bp.intervalHours).toInt();
     bp.keepScheduled = st->value("backup/keep", bp.keepScheduled).toInt();
     bp.quotaBytes = static_cast<std::uint64_t>(st->value("backup/quotaMiB", 1024).toLongLong()) << 20;
     bp.root = st->value("backup/root").toString().toStdString();
+    bp.deleteNothing = qt::backupSettingsLost(*st);  // MG-4379
     if (!doc_->configureBackups(bp)) {  // invalid settings: the documented defaults
         ws::BackupPolicy defaults;
         defaults.enabled = !doc_->workspaceReadOnly();
+        defaults.deleteNothing = bp.deleteNothing;
         (void)doc_->configureBackups(defaults);
     }
     (void)doc_->tickBackups();
@@ -3255,6 +3291,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             st = doc_->shutdown(stopDispatch, &summary, true);
         }
         endOpenTour();
+        closed_ = true;  // MG-4379: damage met by this last write is told at the next start
         saveLayout();
         e->accept();
         return;
@@ -3270,6 +3307,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     }
     doc_->clearJournal();  // clean shutdown; MG-345: only the journal this window wrote
     endOpenTour();
+    closed_ = true;
     saveLayout();
     e->accept();
 }

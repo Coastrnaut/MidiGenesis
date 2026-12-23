@@ -56,6 +56,10 @@ class QTimer;
 class QProgressDialog;
 class QElapsedTimer;
 
+namespace mg::qt {
+struct SettingsDamage;
+}
+
 namespace mg::gui {
 
 class StudioShell;
@@ -70,6 +74,7 @@ class MainWindow : public QMainWindow {
 public:
     struct Options {
         QString settingsFile;   // empty = default QSettings location
+        std::function<void(const QString&)> settingsDamageTeller;  // MG-4379: empty = a message box (launch only)
         QString journalPath;    // empty = AppLocalData/recovery.mgj
         QString libraryPath;    // empty = AppLocalData/library.sqlite
         QString extensionDir;   // empty = <app>/extensions
@@ -187,6 +192,7 @@ public:
 
     void saveLayout();
     bool restoreLayout();
+    void tellSettingsDamage(const qt::SettingsDamage& damage);  // MG-4379: a notice and the status bar
     // Deletes the dock-area tab bars the main window's layout has retired (see mainwindow.cpp); called after the
     // window is built and after every restoreState().
     void dropRetiredDockTabBars();
@@ -507,6 +513,7 @@ private:
     std::function<int()> closeDecider_;
     std::function<int()> newSongDecider_;  // MG-1672
     std::function<QString()> recoveryFolderChooser_;  // RP-178 F2-01
+    bool closed_ = false;                              // MG-4379: the window has begun its last write and shows nothing more
     bool closing_ = false;                             // MG-3934: the close sequence is storing what waits
     QString closeFailureReason_;                       // RP-178 F2-01: why the last save on close failed
     QString closeRecoveryCopy_;                        // RP-178 F2-01: recovery copy written during this close, if any

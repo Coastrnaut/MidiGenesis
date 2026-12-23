@@ -139,6 +139,7 @@
 #include "midigenesis/workspace/approval_author.h"
 #include "develop_idea_panel.h"
 #include "timeline_view.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
@@ -422,7 +423,7 @@ StudioShell::~StudioShell() {
 
 std::unique_ptr<QSettings> StudioShell::settings() const {
     const QString f = w_->opt_.settingsFile;
-    return std::unique_ptr<QSettings>(f.isEmpty() ? new QSettings() : new QSettings(f, QSettings::IniFormat));
+    return qt::openUserSettings(f);
 }
 
 void StudioShell::buildHeader() {

@@ -21,6 +21,7 @@ still be found when you look for it.
 is used. Claude Code runs on this computer but sends your request to Anthropic, so Local only refuses it like every other
 remote provider, and stops it when it is running (a request it had already been given is shown as possibly charged and is
 never resent). Choose Approved remote to use Claude Code. If you never chose a network mode, Claude Code works until you do.
+If you chose one and it can no longer be read from the settings, everything stays offline until you choose it again.
 The message that refuses Claude Code has a button, **Open the network mode setting**; it takes you there and changes nothing itself.
 Using a model on this computer while the mode is Offline or was never chosen sets the mode to Local only, and the question says so
 before you accept. If you have turned on Claude Code, the studio asks which one you want: the model on this computer only (a Claude
@@ -904,7 +905,8 @@ project, so they survive closing the app and hold across every chain working on 
 - **Budgets.** One *session budget* per AI session label, plus optional *role budgets* under it (for example "the
   arranger may use 5 requests"). Limits: requests, input tokens, output tokens and cost in micro-units of your price
   currency. 0 means unlimited; only the tab **AI verbs** with the Claude API sends nothing with a cost limit of 0. A role budget
-  never lifts the session limit.
+  never lifts the session limit. In the studio a limit you type counts when you finish typing it (Enter, Tab, or a click
+  on another field or button); until then the stored limit stays in force.
 - **Reserve before sending.** When a chain is built with a workspace budget binding (factory layer
   `persistent_budget`, directly below `budget`), every attempt reserves its preflight estimate first: one request, the
   input estimate (a character heuristic, not a provider count), the full `max_tokens` and, when you entered a price,

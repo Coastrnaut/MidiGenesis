@@ -32,6 +32,7 @@
 #include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/claude_cli.h"
+#include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/offline_watch.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/provider_factory.h"
@@ -442,6 +443,7 @@ namespace {
 // MG-4279: the code of a mode that keeps Claude Code from running, and how a stop by it is told.
 const char* holdCode(NetworkHold by) { return by.reason == NetworkHold::LocalOnly ? "net.local_only" : "net.offline"; }
 std::string holdChosen(NetworkHold by) {
+    if (by.reason == NetworkHold::ModeLost) return networkModeLostText().toStdString();  // MG-4379
     return by.reason == NetworkHold::LocalOnly ? "the network mode Local only was chosen (Claude Code sends to Anthropic)"
                                                : "networking was turned off (or its settings could no longer be read)";
 }
@@ -451,11 +453,24 @@ std::string holdChosen(NetworkHold by) {
 std::optional<Error> offlineRefusal(const NetworkCheck& check) {
     const NetworkHold by = check ? check() : NetworkHold();
     if (!by) return std::nullopt;
+    if (by.reason == NetworkHold::ModeLost)
+        return Error{holdCode(by), networkModeLostText().toStdString() + "; Claude Code was not started and nothing was sent"};
     const std::string why = by.reason == NetworkHold::LocalOnly
                                 ? "the network mode is Local only and Claude Code sends to Anthropic"
                                 : "networking is off (offline mode)";
     return Error{holdCode(by), why + ", so Claude Code was not started and nothing was sent; to use it choose "
                                      "Approved remote in Models > Network mode"};  // MG-4110: host and LAN edits store no mode
+}
+
+NetworkHold networkHoldFrom(QSettings& s) {
+    if (networkModeLost(s)) return NetworkHold::ModeLost;
+    if (!networkModeStored(s)) return NetworkHold::None;
+    switch (loadNetworkSettings(s).mode) {
+        case NetworkMode::ApprovedRemote: return NetworkHold::None;
+        case NetworkMode::LocalOnly: return NetworkHold::LocalOnly;
+        case NetworkMode::Offline: break;
+    }
+    return NetworkHold::Offline;
 }
 
 ProviderFailure offlineStopped(bool started, NetworkHold by) {

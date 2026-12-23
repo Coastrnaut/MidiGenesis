@@ -10,6 +10,7 @@
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/utc_time.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::qt {
 
@@ -44,7 +45,7 @@ QString settingsKeyFor(const QString& consent) {
     return "consent/" + QString::fromLatin1(QCryptographicHash::hash(consent.toUtf8(), QCryptographicHash::Sha256).toHex().left(32));
 }
 std::unique_ptr<QSettings> open(const QString& file) {
-    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+    return qt::openUserSettings(file);
 }
 }  // namespace
 

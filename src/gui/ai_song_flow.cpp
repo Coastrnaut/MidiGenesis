@@ -15,6 +15,7 @@
 
 #include "composer_session.h"
 #include "document.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/mgl/editor.h"
@@ -257,7 +258,9 @@ void AiSongFlow::onReply() {
     // MG-4227: how a call ended that the network mode stopped (it may be charged) is told in its own words. MG-4314: and so is
     // a text that is too long, with what to do.
     const std::string& code = reply.failure.code;
-    const bool told = !reply.ok && (code == "net.uncertain_delivery" || code == ai::kPrivacyTextTooLong || ai::factory::networkHolds(code));
+    // MG-4379: and so is a lost limit, with the way to confirm it.
+    const bool told = !reply.ok && (code == "net.uncertain_delivery" || code == ai::kPrivacyTextTooLong || code == ai::kLimitsUnconfirmedCode ||
+                                    ai::factory::networkHolds(code));
     showOutcome(*step.value().outcome, told ? qs(reply.failure.message) : QString());
 }
 

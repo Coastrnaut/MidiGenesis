@@ -28,6 +28,8 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/qt/offline_watch.h"
 
+class QSettings;
+
 namespace mg::qt {
 
 // The announcement wherever the connected AI is named (FR-002).
@@ -281,6 +283,9 @@ private:
 // every other remote provider; nothing prepared and no program started; the message says which mode allows it. Empty when
 // `check` is unset or holds nothing back.
 std::optional<Error> offlineRefusal(const NetworkCheck& check);
+// MG-4104, MG-4279, MG-4379: what the stored network mode says about Claude Code. Offline and Local only hold it back, and so
+// does a mode that is lost or cannot be read. Only a window whose person never chose a mode keeps the old route (MG-4110).
+NetworkHold networkHoldFrom(QSettings& s);
 // MG-4227, MG-4279: the failure of a call that Offline or "Local only" (`by`) stopped before its whole answer came. `started`:
 // Claude Code had started, so the call may be charged (one text for the factory's calls and the single sends).
 mg::ai::ProviderFailure offlineStopped(bool started, NetworkHold by);
