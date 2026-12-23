@@ -212,6 +212,14 @@ AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices);
 // tokens, ignored when above 0; low | medium | high -> honoured when reported above 0; every other case unknown.
 std::string reasoningVerdict(const std::string& effortSent, const TokenUsage& usage);
 
+// MG-4207: the kept transcript of one exchange, redacted as RecordingProvider redacts it (MG-4171): the request text with
+// its tool calls and tool results, the answer text and every string value of each tool call input. One builder for the
+// session audit and the song's encrypted transcripts.
+AuditTranscript keptTranscript(const StructuredRequest& req, const StructuredResponse& resp, const PrivacyPolicy& policy);
+// MG-4207: the answer as the song keeps it: the redacted answer text, then one line per tool call,
+// "tool_call <name> <id>: <redacted input>".
+std::string keptAnswerText(const AuditTranscript& t);
+
 class RecordingProvider : public ModelProvider {
 public:
     RecordingProvider(ModelProvider& inner, SessionAudit& audit, bool recordTranscript, PrivacyPolicy policy);

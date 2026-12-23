@@ -308,6 +308,33 @@ RecordingProvider::RecordingProvider(ModelProvider& inner, SessionAudit& audit, 
     if (transcript_) audit_.transcriptIncluded = true;
 }
 
+AuditTranscript keptTranscript(const StructuredRequest& req, const StructuredResponse& r, const PrivacyPolicy& policy) {
+    AuditTranscript t;
+    t.request = redactedRequestText(req, policy);
+    t.responseText = redactSurfaceText(r.text, policy);
+    // MG-4171: tool calls are redacted like the text, and the flag covers everything a replay serves back (the text and
+    // the tool calls). Request redaction shows by its markers in `request` and does not set it.
+    bool callsAltered = false;
+    for (const auto& c : r.toolCalls) {
+        ToolCall kept{c.id, c.name, redactJson(c.input, policy)};
+        callsAltered = callsAltered || kept.input.dump() != c.input.dump();
+        t.toolCalls.push_back(std::move(kept));
+    }
+    t.stopReason = stopReasonName(r.stopReason);
+    t.usage = r.usage;
+    t.redactionAltered = t.responseText != r.text || callsAltered;
+    return t;
+}
+
+std::string keptAnswerText(const AuditTranscript& t) {
+    std::string s = t.responseText;
+    for (const auto& c : t.toolCalls) {
+        if (!s.empty() && s.back() != '\n') s += "\n";
+        s += "tool_call " + c.name + " " + c.id + ": " + c.input.dump() + "\n";
+    }
+    return s;
+}
+
 StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     const auto t0 = std::chrono::steady_clock::now();
     // MG-657: a pinned run never sends a request for another model; the refusal is recorded (pin_held false) and is
@@ -404,23 +431,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
         rec.failureKind = failureKindName(r.failure.kind);
         rec.failureStatus = r.failure.httpStatus;
     }
-    if (transcript_) {
-        AuditTranscript t;
-        t.request = redactedRequestText(req, policy_);
-        t.responseText = redactSurfaceText(r.text, policy_);
-        // MG-4171: tool calls are redacted like the text, and the flag covers everything a replay serves back (the
-        // text and the tool calls). Request redaction shows by its markers in `request` and does not set it.
-        bool callsAltered = false;
-        for (const auto& c : r.toolCalls) {
-            ToolCall kept{c.id, c.name, redactJson(c.input, policy_)};
-            callsAltered = callsAltered || kept.input.dump() != c.input.dump();
-            t.toolCalls.push_back(std::move(kept));
-        }
-        t.stopReason = rec.stopReason;
-        t.usage = r.usage;
-        t.redactionAltered = t.responseText != r.text || callsAltered;
-        rec.transcript = std::move(t);
-    }
+    if (transcript_) rec.transcript = keptTranscript(req, r, policy_);  // MG-4207: the shared builder
     audit_.records.push_back(std::move(rec));
     return r;
 }

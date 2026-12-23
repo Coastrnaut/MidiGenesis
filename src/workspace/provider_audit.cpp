@@ -210,6 +210,33 @@ Result<std::int64_t> QueuedAuditPort::append(const ProviderAuditRecord& entry) {
     return queue_.submit<std::int64_t>([entry](WorkspaceService& svc) { return ProviderAuditLog(svc.store()).append(entry); }).get();
 }
 
+Result<std::shared_ptr<WorkspaceStore>> OpenOnUseAuditPort::open() {
+    if (!open_) return Result<std::shared_ptr<WorkspaceStore>>::fail("ws.store.closed", "no song workspace store is available for the provider audit");
+    auto store = open_();
+    if (!store.ok()) return store.error();
+    if (!store.value()) return Result<std::shared_ptr<WorkspaceStore>>::fail("ws.store.closed", "the song workspace store could not be opened");
+    return store;
+}
+
+Result<std::int64_t> OpenOnUseAuditPort::append(const ProviderAuditRecord& entry) {
+    std::lock_guard lock(m_);
+    auto store = open();
+    if (!store.ok()) return store.error();
+    return ProviderAuditLog(*store.value()).append(entry);
+}
+
+Result<std::optional<std::int64_t>> linkLatestOpenExchange(WorkspaceStore& store, std::string_view sessionLabel, const ResultLink& link) {
+    ProviderAuditLog log(store);
+    auto rows = log.forSession(sessionLabel);
+    if (!rows.ok()) return rows.error();
+    std::optional<std::int64_t> newest;
+    for (const auto& r : rows.value())
+        if (!r.resultHash && (!newest || r.seq > *newest)) newest = r.seq;
+    if (!newest) return std::optional<std::int64_t>{};
+    if (auto st = log.link(*newest, link); !st.ok()) return st.error();
+    return newest;
+}
+
 PersistentAuditProvider::PersistentAuditProvider(mg::ai::ModelProvider& inner, ProviderAuditPort& port, AuditBinding binding,
                                                  AttemptSource attemptSource)
     : inner_(inner), port_(port), binding_(std::move(binding)), attemptSource_(std::move(attemptSource)) {}
@@ -221,6 +248,7 @@ mg::ai::StructuredResponse PersistentAuditProvider::send(const mg::ai::Structure
     auto seq = port_.append(auditEntryFromExchange(binding_, inner_, req, r, attempt, utcNow()));
     if (seq.ok()) {
         lastSeq_ = seq.value();
+        if (hook_) hook_(seq.value(), req, r);  // MG-4207: the response is already final
     } else {
         ++failures_;
         lastError_ = seq.error();
