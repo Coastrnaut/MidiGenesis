@@ -43,6 +43,8 @@ private:
     ws::WorkspaceService* song_;
     ws::TaskId task_;
     bool have_ = false;
+    int realChoices_ = 0;    // MG-4175: choice lines in the list (the damaged line is not a choice)
+    int damagedCount_ = 0;   // MG-4175: damaged entries named in the list
     QStringList candidates_;
     std::function<bool(const QString&)> confirm_;
     QComboBox* first_ = nullptr;

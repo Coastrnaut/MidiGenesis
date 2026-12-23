@@ -131,18 +131,34 @@ MG_TEST_MAIN(preference_feedback_check) {
         CHECK(resetPreferences(ro, ids, task, TaskActor::user(), ws::UtcTime{3}).error().code == "ws.service.read_only");
         store.setReadOnly(false);
     }
-    // A damaged stored choice (unknown choice value) is reported, not hidden.
+    // MG-4175 (replaces the MG-504 step that failed every read): a damaged stored choice (unknown choice value) is left
+    // out and named; the other choices still count; a reset retires it; a later choice counts again.
     {
+        const std::size_t before = activePreferences(song, task).take().size();
         auto tx = store.write().take();
         Json p = Json::object();
         p["schema"] = Json(kPreferenceEventSchema);
         p["first"] = Json(a.recordHash);
         p["second"] = Json(b.recordHash);
         p["choice"] = Json("maybe");
-        CHECK(tx->appendEvent(ws::EventRecord{ids.next<ws::IdKind::Event>().take(), kPreferenceEvent, task.str(), p.dump(), ws::UtcTime{11}}).ok());
+        const auto damagedId = ids.next<ws::IdKind::Event>().take();
+        CHECK(tx->appendEvent(ws::EventRecord{damagedId, kPreferenceEvent, task.str(), p.dump(), ws::UtcTime{11}}).ok());
         CHECK(tx->commit().ok());
-        CHECK(activePreferences(song, task).error().code == "orch.preference.record");
-        CHECK(preferenceSummary(song, task).error().code == "orch.preference.record");
+        auto act = activePreferences(song, task);
+        CHECK(act.ok() && act.value().size() == before);
+        auto dmg = damagedPreferences(song, task);
+        CHECK(dmg.ok() && dmg.value().size() == 1 && dmg.value()[0].id == damagedId.str() && dmg.value()[0].reason == "unknown choice value 'maybe'");
+        auto sum = preferenceSummary(song, task);
+        CHECK(sum.ok() && sum.value().choices == before && sum.value().damaged.size() == 1);
+        CHECK(sum.ok() && sum.value().text.find("1 stored choice(s) could not be read and are left out: " + damagedId.str() + ".") != std::string::npos);
+        auto r = resetPreferences(song, ids, task, TaskActor::user(), ws::UtcTime{12});
+        CHECK(r.ok() && r.value().retired == before && r.value().retiredDamaged == 1);
+        CHECK(damagedPreferences(song, task).take().empty() && activePreferences(song, task).take().empty());
+        auto last = preferenceResets(song, task).take().back();
+        CHECK(last.retiredDamaged == 1);
+        CHECK(recordPreference(song, ids, {a.recordHash, b.recordHash, PreferenceChoice::Second, ""}, TaskActor::user(), ws::UtcTime{13}).ok());
+        auto after = preferenceSummary(song, task);
+        CHECK(after.ok() && after.value().choices == 1 && after.value().damaged.empty() && after.value().text.find("could not be read") == std::string::npos);
     }
     std::printf("preference_feedback_check: OK\n");
     return 0;
