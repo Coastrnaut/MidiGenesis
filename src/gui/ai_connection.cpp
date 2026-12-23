@@ -934,8 +934,8 @@ QString StudioAiConnection::accountProblem() const {
 }
 
 QString StudioAiConnection::buildVerbApiRoute() {
+    if (const QString why = claudeApiChosen() ? accountProblem() : QString(); !why.isEmpty()) return verbApiProblem_ = why;  // MG-4281
     if (!claudeApiChosen()) return verbApiProblem_ = tr("the Claude API is not the chosen AI");
-    if (const QString problem = accountProblem(); !problem.isEmpty()) return verbApiProblem_ = problem;  // MG-4281
     if (verbApiRoute_) {
         if (verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, storedNetworkKey(), storedVerbApiLimitsKey())) return QString();
         verbApiRoute_->retire();  // MG-4071, MG-4105, MG-4106: built with other network settings or limits; replaced below and never
