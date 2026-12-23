@@ -135,9 +135,11 @@ def e39():
 def e41():
     p = load("E41", "result.json")["primary"]
     u = Count(x["relation"] for x in rows(load("E41", "pairs.json")) if x["state"] == "unchecked")
+    with open(folder("E41") + "/deviations.md", encoding="utf8") as f:
+        note = f.read()
     m = Count(x["metric"] for x in rows(load("E41", "pairs.json")) if x["state"] == "unchecked" and x["relation"] != "section_reorder")
     return p["declared"], p["held"] + p["violated"], {"section_reorder, no case could be made": u["section_reorder"],
-        "metric without a value on any case": sum(m.values())}, f"{len(m)} metrics: {', '.join(sorted(m))}"
+        "metric without a value on any case": sum(m.values())}, f"{len(m)} such metrics" + ("; the planned part on 24 songs x 3 seeds was not run" if "song arm (24 R6-004 songs x 3 seeds) is not run" in note else "")
 
 
 def e44():
