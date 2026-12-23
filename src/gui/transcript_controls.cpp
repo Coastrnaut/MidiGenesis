@@ -75,6 +75,11 @@ TranscriptControlsDialog::TranscriptControlsDialog(mg::ws::TranscriptPort& port,
     table_->setObjectName(QStringLiteral("transcriptTable"));
     describe(table_, tr("Stored transcripts"), tr("Metadata only: the text is never shown here"));
     layout->addWidget(table_);
+    empty_ = new QLabel(this);  // MG-4207: why the list is empty
+    empty_->setObjectName("transcriptEmptyLabel");
+    empty_->setAccessibleName(tr("Why the transcript list is empty"));
+    empty_->setWordWrap(true);
+    layout->addWidget(empty_);
 
     auto* buttons = new QHBoxLayout();
     deleteOne_ = new QPushButton(tr("&Delete selected"), this);
@@ -175,7 +180,22 @@ void TranscriptControlsDialog::refresh() {
         table_->setAccessibleDescription(list.value().empty() ? tr("No transcripts are stored")
                                                               : tr("%1 transcripts stored; metadata only").arg(list.value().size()));
     }
+    empty_->setText(emptyReasonText());
+    empty_->setVisible(!empty_->text().isEmpty());
     updateEnabled();
+}
+
+void TranscriptControlsDialog::setEncryptionAvailable(bool available) {
+    canEncrypt_ = available;
+    refresh();
+}
+
+QString TranscriptControlsDialog::emptyReasonText() const {
+    if (table_->rowCount() > 0) return {};
+    if (!keep_->isChecked())
+        return tr("No transcripts: transcripts are off for this song. Switch on Keep encrypted transcripts to keep new AI exchanges.");
+    if (!canEncrypt_) return tr("No transcripts: this computer cannot encrypt transcripts, so none are kept.");
+    return tr("No transcripts kept yet: none since they were switched on, or kept ones expired or were deleted.");
 }
 
 void TranscriptControlsDialog::applySettings() {

@@ -40,6 +40,10 @@ public:
     QString infoText() const;
     QString statusText() const;
     int rowCount() const;
+    // MG-4207: whether this computer can encrypt transcripts (default true); and why an empty list is empty ("" when the
+    // list has rows): transcripts off, this computer cannot encrypt, or none kept yet (expired or deleted).
+    void setEncryptionAvailable(bool available);
+    QString emptyReasonText() const;
 
 private:
     void setStatus(const QString& text);
@@ -57,6 +61,8 @@ private:
     QPushButton* purge_ = nullptr;
     QLabel* info_ = nullptr;
     QLabel* status_ = nullptr;
+    QLabel* empty_ = nullptr;  // MG-4207: transcriptEmptyLabel
+    bool canEncrypt_ = true;
 };
 
 }  // namespace mg::gui

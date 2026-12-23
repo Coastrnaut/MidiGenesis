@@ -427,6 +427,9 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
             *cur, *chain->auditPort_,
             mg::ws::AuditBinding{o.persistentAudit->sessionLabel, o.persistentAudit->role, o.persistentAudit->providerProfile},
             std::move(attempts));
+        if (o.persistentAudit->onRecorded)  // MG-4207
+            layer->setRecordedHook([cb = o.persistentAudit->onRecorded, policy](std::int64_t seq, const StructuredRequest& req,
+                                                                               const StructuredResponse& resp) { cb(seq, req, resp, policy); });
         chain->persistentAudit_ = layer.get();
         push(std::move(layer), "persistent_audit");
     }
