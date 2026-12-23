@@ -70,7 +70,8 @@ Result<Composition> openSongForAnalysis(const std::string& path, std::ostream& n
     auto opened = midi::openSongFile(path);
     if (!opened) return opened.error();
     for (const auto& w : midi::importLinesForPeople(opened->report)) {  // MG-2234; MG-4163: losses first, tempo notes grouped
-        if (midi::isOpenNote(w.code)) notes << "note: " << w.message << "\n";
+        if (midi::isImportLoss(w.code)) notes << "lost: " << w.message << "\n";  // MG-4163: a loss is never called a note
+        else if (midi::isOpenNote(w.code)) notes << "note: " << w.message << "\n";
         else if (warnings && midi::isPlausibilityWarning(w.code)) *warnings << "warning " << midi::describeImportWarning(w) << "\n";  // MG-2742
         else if (warnings) *warnings << "warning [" << w.code << "] " << w.message << "\n";  // MG-2742: as midigenesis validate prints it
     }

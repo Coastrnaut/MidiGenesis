@@ -84,6 +84,18 @@ if(lossAt LESS 0 OR tempoAt LESS 0 OR NOT lossAt LESS tempoAt)
     message(FATAL_ERROR "ritard.mid: the losses must come before the tempo line (${lossAt}, ${tempoAt})\n${o}")
 endif()
 
+# The same file through `midigenesis analyze` (its notes go to the error output): the losses say "lost:", never "note:",
+# and the 40 tempo notes are one line.
+execute_process(COMMAND "${MG}" analyze "${WORK}/ritard.mid" RESULT_VARIABLE rc OUTPUT_VARIABLE aout ERROR_VARIABLE aerr TIMEOUT 300)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "analyze ritard.mid ended with ${rc}: ${aerr}")
+endif()
+expect("analyze ritard.mid" "${aerr}" "lost: the file has 1 more track" 1)
+expect("analyze ritard.mid" "${aerr}" "lost: release velocity" 1)
+expect("analyze ritard.mid" "${aerr}" "note: the file has" 0)
+expect("analyze ritard.mid" "${aerr}" "note: 40 tempo changes are inside a bar" 1)
+expect("analyze ritard.mid" "${aerr}" "tempo change to" 1)
+
 # AC-2: a note that rings past the requested end and the one-bar ring-out.
 run(o adherence "${WORK}/ring.mgproj" --brief "${WORK}/brief.json" --findings)
 expect("ring.mgproj" "${o}" "a note from bar 4 rings to bar 7, past the requested 4 bars and the one-bar ring-out" 1)
