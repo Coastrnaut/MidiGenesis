@@ -12,12 +12,6 @@
 #include <vector>
 
 #include "midigenesis/core/exit_codes.h"
-#include "midigenesis/core/result.h"
-
-namespace mg::ws {
-class HealthGuardedStore;
-class SqliteWorkspaceStore;
-}  // namespace mg::ws
 
 namespace mg::wscli {
 
@@ -37,12 +31,6 @@ inline constexpr std::size_t kMaxRequestBytes = 1024u * 1024u;
 
 // Exit code for a workspace error code (ws.service.stale -> 7, ws.store.open -> 3, ...).
 int exitCodeFor(const std::string& errorCode);
-
-// MG-4050: the write guard's check when a command opens a song for writing: the database's integrity plus the full
-// history check (the version graph, each version's content and commit record). A refusal for damage keeps the guard's
-// code (ws.health.corrupt) and names the first problem, the count and the ways to get the music out. Called once per
-// opening, never at each save. Used by every writing `midigenesis_ws` command and by `midigenesis_ws studio`.
-Status recheckForWrite(ws::HealthGuardedStore& guard, ws::SqliteWorkspaceStore& store);
 
 // Runs one command line (args excludes the program name). Normal output goes to `out`, diagnostics to `err`;
 // `in` is read only by `command --request -`.

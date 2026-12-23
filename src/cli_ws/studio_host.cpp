@@ -14,7 +14,7 @@
 // resolved address checked before any connection, redirects refused, one request, no retry, no other provider. Nothing
 // else in this host uses the network. No GUI.
 #include "studio_host.h"
-#include "ws_cli.h"
+#include "write_guard.h"
 
 #include <algorithm>
 #include <filesystem>
