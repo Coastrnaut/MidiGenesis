@@ -44,7 +44,12 @@ note and the report's `notes` list names the job, seed 5 and evolutionSeed 11.
 
 1. **Given** that file, **When** it is run, **Then** exit 0, the note is on standard error and in the report's `notes`.
 2. **Given** a report of that run with `notes` removed (planted fault: today's silent field), **Then** the test rejects it.
-3. **Given** a version 1 job without `seed`, **Then** there is no note for it.
+3. **Given** a version 1 job without `seed`, **When** the file is run for the first time, **Then** there is no note for it
+   (after a resume see scenario 5).
+4. **Given** a version 1 job with its own `seed` 5 beside a `request` object, **When** it is run, **Then** the note names
+   seed 5; a run without the note is rejected (planted fault).
+5. **Given** a version 1 campaign stopped with `--max-jobs 1`, **When** it is resumed, **Then** the resumed run gives the
+   note of the job with seed 5 on standard error and in the report; a resume without its note is rejected (planted fault).
 
 ### User Story 2 - A version 2 file refuses `seed` (Priority: P1)
 
@@ -83,7 +88,12 @@ campaign (version 1 says so in the run; version 2 refuses it), and describes ver
 ### Edge Cases
 
 - Resume of a version 1 campaign reads the copy campaign.json, which (as today) holds each job's request with its seed; the
-  resumed run therefore names the note for every job. The note is true for each of them.
+  resumed run therefore names the note for every job, also for one that gave no seed (it names the copy's seed, 1 by
+  default). The note is true for each of them.
+- A job may give `seed` itself and also a `request` object (with or without `request.seed`). Both places count: version 2
+  refuses either, version 1 names each given value. The copy keeps only the request, so after a resume the note names the
+  request's seed.
+- A version 2 job rejected by the guard (MG-4180) writes a result.json without a request seed, like a finished job.
 - Version 3 or any other unknown version stays refused as today (`campaign.bad_version`, exit 4).
 - A version 2 job without `evolutionSeed` uses evolutionSeed 1 as in version 1; it may still not give `seed`.
 - The checkpoint and the report keep their schemas and versions; only the report gains `notes`, written only when there is
@@ -93,14 +103,15 @@ campaign (version 1 says so in the run; version 2 refuses it), and describes ver
 
 ### Functional Requirements
 
-- **FR-001** (AC-1): For a version 1 file, each job that gives `seed` MUST get the note (on standard error as a line starting
+- **FR-001** (AC-1): For a version 1 file, each job that gives `seed` (its own `seed`, also beside a `request` object, or
+  `request.seed`) MUST get the note (on standard error as a line starting
   "campaign note: ") "job 'ID': seed S has no effect;
   evolutionSeed E sets this job's songs (campaign version 1)", on standard error and in `notes` of campaign_report.json,
   after the first run and after `--resume` alike.
 - **FR-002** (AC-1): For a version 1 file (`"version": 1`, or no `version` key as today), campaign.json, checkpoint.json
   (apart from its measured times), every best.mid and every result.json (apart from its measured times) MUST be the same
   bytes as today; campaign_report.json changes only by `notes`. Standard output keeps its one `campaign status=` line.
-- **FR-003** (AC-1): A version 2 file MUST refuse a job's `seed` (shorthand or `request.seed`, with or without
+- **FR-003** (AC-1): A version 2 file MUST refuse a job's `seed` (its own `seed`, also beside a `request` object, or `request.seed`, with or without
   `evolutionSeed`) with `campaign.seed_ignored` and the message "job 'ID': campaign version 2 has no job seed; remove
   'seed' (or request.seed): evolutionSeed sets this job's songs"
   (exit 5), before any file is written: the `--dir` folder then holds no campaign.json, checkpoint.json, jobs folder or
@@ -121,10 +132,12 @@ campaign (version 1 says so in the run; version 2 refuses it), and describes ver
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: A version 1 file with `seed` gives 1 note per job that gives it, on both channels; 0 notes without `seed`.
-- **SC-002**: 2 of 2 version 2 spellings of a seed are refused with a message naming evolutionSeed; 0 files written.
+- **SC-001**: On a first run a version 1 file with `seed` gives 1 note per job that gives it, on both channels, also for
+  a seed beside a `request` object; 0 notes for a job without `seed`. A resumed run gives the note again.
+- **SC-002**: 3 of 3 version 2 spellings of a seed (shorthand, `request.seed`, own seed beside `request`) are refused with a message naming evolutionSeed; 0 files written.
 - **SC-003**: The 10 MG-986 pins stay unchanged; version 1 and version 2 best.mid of a job without seed are equal.
-- **SC-004**: 2 of 2 planted faults are rejected.
+- **SC-004**: 6 of 6 planted faults of cli.campaign_seed are rejected (v1_note, v2_refuse, same_bytes, both, v1_resume,
+  rejected).
 
 ## Assumptions
 
