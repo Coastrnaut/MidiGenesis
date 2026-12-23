@@ -43,6 +43,7 @@ stay open for the lead's review (2026-12-23). `/speckit-implement` reads these b
 
 - [x] CHK017 Are the recorded evidence entries that read the adherence check named, with why they do not change? [Assumption, Spec §Assumptions, research.md] (reader round3-read-o: RIGHT, Assumptions)
 - [x] CHK018 Is the base (fix/brief-faults ac0b4c1225, reading 3) and the build order (one shared build after the gate) stated? [Dependency, Spec §Assumptions] (reader round3-read-o: RIGHT, Assumptions)
+- [ ] CHK019 Which public page names this behaviour, and does it change with this feature? (open: added by the record builder, PM rule of 2026-12-23; a reader answers it)
 
 ## Notes
 
