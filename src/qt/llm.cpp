@@ -343,9 +343,9 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     }
     QNetworkAccessManager nam;
     nam.setRedirectPolicy(QNetworkRequest::ManualRedirectPolicy);  // MG-139 FR-007: redirects are never followed
-    // MG-1196: a request to this computer goes to the admitted endpoint itself, never through a system or application
-    // proxy (as plainHttpGet). Loopback only: approved remote hosts keep the proxy settings of this computer.
-    if (out.decision.code == QLatin1String("net.ok_loopback")) nam.setProxy(QNetworkProxy::NoProxy);
+    // MG-1196, MG-4072: a request to this computer or to an approved LAN server goes to the admitted endpoint itself, never
+    // through a system or application proxy (as plainHttpGet); approved remote hosts keep the proxy settings of this computer.
+    if (requestGoesDirect(out.decision)) nam.setProxy(QNetworkProxy::NoProxy);
     QNetworkRequest nreq(out.decision.url);
     for (const auto& [name, value] : r.headers) nreq.setRawHeader(name, value);
     nreq.setTransferTimeout(r.timeoutMs);

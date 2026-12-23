@@ -72,6 +72,10 @@ bool isNonPublicAddress(const QHostAddress& a);  // loopback, private, CGNAT, li
 // For an allowed decision whose host is a name: every resolved address must be loopback (loopback names) or
 // public (allowlisted names); an empty list fails. Literal hosts and refused decisions are returned unchanged.
 PolicyDecision checkResolvedAddresses(const PolicyDecision& allowed, const QList<QHostAddress>& addresses);
+// MG-4072: whether an admitted request goes to its endpoint directly, never through a system or application proxy: this
+// computer (net.ok_loopback, MG-1196) and the LAN servers the person approved by address (net.ok_local_profile). Approved
+// remote hosts keep this computer's proxy settings (MG-1365 ruling: the default stays "no proxy" here; no proxy option).
+bool requestGoesDirect(const PolicyDecision& decision);
 
 // Per-user persistence under network/mode, network/allowlist and network/localProfiles. Invalid or missing
 // values -> Offline, empty.
