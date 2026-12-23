@@ -24,7 +24,7 @@ views and are merged first.
 Autonomous run: each answer is the recommended default (reversible lead decision), recorded here.
 
 - Q: When the arm names no effort and `--help` could not be read, do the views refuse? → A: No; as in the factory
-  host (MG-3915), only an arm that names an effort needs `--help`.
+  host (MG-3915), only an arm that names an effort needs `--help` for the effort. Since MG-4116: an empty effort is never refused for the effort; a needed isolation flag that cannot be confirmed still refuses with cli.flags_missing (MG-4116).
 - Q: Where is the refusal shown? → A: As the route's error, the same way the views already show any route refusal; no
   new dialog.
 
@@ -39,13 +39,13 @@ and count the attempts written.
 
 **Acceptance Scenarios**:
 
-1. **Given** Claude Code's `--help` could not be read, **When** either view prepares the route for an arm with an
+1. **Given** Claude Code's `--help` could not be read and no earlier help of this program is stored, **When** either view prepares the route for an arm with an
    effort, **Then** it refuses with code `factory.cli_effort_unavailable` and the factory's wording, saying nothing was
    sent, and no attempt is written.
 2. **Given** `--help` does not list `--effort`, **Then** the same refusal.
 3. **Given** `--help` lists `--effort` but not the arm's level, **Then** the same refusal.
 4. **Given** `--help` lists the arm's level, **Then** both views prepare the route as before.
-5. **Given** the arm names no effort, **Then** both views behave as before, even when `--help` could not be read.
+5. **Given** the arm names no effort, **Then** both views behave as before: an empty effort is never refused for the effort; a needed isolation flag that cannot be confirmed still refuses with cli.flags_missing (MG-4116).
 
 ### Edge Cases
 

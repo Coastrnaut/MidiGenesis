@@ -1,5 +1,7 @@
 # Implementation Plan: A lost or damaged protective setting is never read as permission
 
+**Lead decision 2026-12-23 (gate MG-1807, trial 3)**: 39 of 39 planted faults were caught (C:/GIT/MidiGenesis-tmp/mg4379-work/logs/plant-*.log), and every one of the 54 cases of MG-4379 and MG-4396 was red with a plant; that replaces the red runs on the old code. The green run is trial 3 (9aa95966ed).
+
 **Branch**: `feat/mg-4379-lost-setting-is-no-permission` | **Date**: 2026-12-23 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/4379-mg-4379-lost-setting-is-no-permission/spec.md`

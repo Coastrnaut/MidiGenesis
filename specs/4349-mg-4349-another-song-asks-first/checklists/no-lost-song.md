@@ -17,7 +17,7 @@ that the program does it. `/speckit-implement` reads the boxes and does not chan
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "unsaved song" defined so that two readers would choose the same songs? [Clarity, Spec §Words]
+- [ ] CHK006 Is "unsaved song" defined so that two readers would choose the same songs? [Clarity, Spec §Words] -> wrong (small) on reader GG round 2 at 689a04e588, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs-2.md: after File > New, Undo and Redo give a new token (document.cpp undo/redo ++legacySeq_; mainwindow.cpp:3238), so the studio asks; Words and FR-007 now say "as long as nothing was changed, undone or redone"; open for a second look
 - [ ] CHK007 Is it clear which changes of the song are "another song" and which are one step of Undo? [Clarity, Spec §Words]
 - [ ] CHK008 Are the ways that keep the Undo history and those that end it told apart by name? [Clarity, Spec §US3, §FR-005]
 - [ ] CHK009 Is the moment of the question in File > New song... defined? [Clarity, Spec §FR-013, §Clarifications]

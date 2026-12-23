@@ -16,7 +16,7 @@ song... and storing a new AI song. One door (Save / Discard / Cancel) for every 
 - **Unsaved song**: the song in the studio window has changes that are in no file, and it is not in a song folder. Such a
   song comes for example from Compose offline, Generate or an import. The window title shows a star, and the star decides:
   after Undo and Redo it is there even when the song is the saved one again, and the studio asks. The one exception is the
-  empty song of FR-007.
+  empty song of FR-007, as long as nothing was changed, undone or redone since File > New.
 - **Song folder**: a song that saves every finished change as a version by itself.
 - **Another song enters the window**: the window shows a different song afterwards, because the person opened, created or
   stored one. A new result for the song in the window (Compose, Generate, an AI edit) is not another song in this sense;
@@ -165,7 +165,7 @@ recent songs and compare it with the reply.
 - **FR-007**: The studio MUST NOT ask when the song has no unsaved changes, when it is in a song folder, or when the project file or
   library entry to open cannot be read. A song folder is asked about before it is touched, so the question can come for a folder that
   then turns out to be damaged; the song in the window is not lost by that (Edge Cases). The empty song that File > New puts in place of
-  a saved song has nothing to save, although it shows the star, and is not asked about. When the song before it was discarded, only Undo
+  a saved song has nothing to save, although it shows the star, and is not asked about until something is changed, undone or redone. When the song before it was discarded, only Undo
   still has that song and opening another ends Undo, so the studio asks.
 - **FR-008**: When the song shown changes while the question or the choice of a file is open, the answer MUST NOT be used for the
   other song: the studio asks again, or stops with the reason.

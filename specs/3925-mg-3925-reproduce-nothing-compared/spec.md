@@ -58,7 +58,9 @@ code and the report.
 - **FR-001**: When no entry was compared and no difference was found, the outcome is `nothing_compared`.
 - **FR-002**: The report then also holds `outcome_reason`, naming 0 compared entries and the number of skipped entries.
 - **FR-003**: The report states the number of compared entries in every case (`compared.entries`, as today).
-- **FR-004**: The exit code is not 0 for `nothing_compared`, with or without `--track`.
+- **FR-004**: The exit code is not 0 for `nothing_compared`, with or without `--track`. `release check` reports
+  `nothing_compared` as a `reproduce_differs` defect of every release, of record or not, and the defect names the reason
+  that the release manifest copied from `outcome_reason`.
 - **FR-005**: One or more compared entries without differences still give `reproduced` and exit 0; differences still
   give `differs`.
 - **FR-006**: No recorded reproduction report or other committed file is changed.
