@@ -12,6 +12,16 @@ is missing (the studio's program probe, the factory's start, the invoker). `mg_r
 no `--cli-help` file is given. A Claude Code that lacks a flag we rely on (for example `--strict-mcp-config` or
 `--no-session-persistence`) could then run without the isolation the owner's rules require.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Where does the studio refuse a Claude Code whose help lacks a required flag? → A: When the send is prepared (before the preview and the consent question) and again at Send; the help is read once when the program is found, and the result is kept with the program.
+- Q: Which calls give Claude Code tools today? → A: None of the studio's sends and none of the factory's calls pass the MidiGenesis tools; only mg_real_run's tool cells do. So `--mcp-config` and `--allowedTools` are demanded only for those cells; every other required flag is demanded everywhere.
+- Q: Is there a last safety check where the command line is built? → A: Yes: the command-line builder refuses with `cli.flags_missing` any flag it would pass that the kept help report marks missing, so no path can start such a call even if an earlier check is skipped.
+- Q: What does mg_real_run record when no `--cli-help` file is given? → A: The flag source "no help read"; no optional flag is passed and the parent enforces the turn cap (as when the help lacks `--max-turns`).
+- Q: What is a "help that cannot be read"? → A: The program does not start, does not end within 20 s, ends with a code other than 0, or prints only white space; the refusal says which and names no flag.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A Claude Code without a required flag is refused before anything starts (Priority: P1)
@@ -86,8 +96,8 @@ it is a table row, and every required row is on it (AC-5).
 - **FR-001**: The studio's Claude Code backend and the factory's CLI start refuse with `cli.flags_missing` when the flag
   check reports a missing required flag for the call they will make; the message names each missing flag in table order
   and says that nothing was sent.
-- **FR-002**: The refusal of FR-001 comes before the consent question, before the preview and before any call other than
-  `--version` and `--help`.
+- **FR-002**: The refusal of FR-001 comes when the send is prepared, before the consent question, before the preview and
+  before any call other than `--version` and `--help`, and again at Send.
 - **FR-003**: When the help cannot be read (no normal exit, exit code not 0, time-out, empty output), the same paths refuse
   with `cli.flags_missing` and say that the help could not be read.
 - **FR-004**: `--mcp-config` and `--allowedTools` count as required only for a call that gives Claude Code tools; for a call
@@ -96,6 +106,8 @@ it is a table row, and every required row is on it (AC-5).
   with `--cli-help` it keeps today's check.
 - **FR-006**: A test compares the fullest command line with the flag table in both directions (AC-5).
 - **FR-007**: The API and offline paths are unchanged; no provider is contacted by any check.
+- **FR-008**: The command-line builder refuses with `cli.flags_missing` any flag it would pass that the program's help
+  report marks missing (last safety check for every path).
 
 ### Key Entities
 
