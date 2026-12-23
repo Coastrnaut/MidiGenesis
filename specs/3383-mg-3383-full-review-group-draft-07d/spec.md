@@ -6,6 +6,21 @@
 **Input**: Ledger MG-3383, full-review group DRAFT-07d (owner decision 297, group R7-G098): "Common idioms labelled
 common, apart from near-copies" (CX012-0047, CX012-0247; docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered by the agent with the recommended option under the owner's standing rule for routine, reversible choices.
+
+- Q: Which sequences are "the row's shared sequences"? → A: The distinct 6-note sequences found both in the song line
+  and in the reference line of that row, as the overlap counts them.
+- Q: What label does a hit row with no shared sequence get? → A: `near_copy` with share 0 (the conservative choice: a
+  hit is never called common without evidence).
+- Q: Does a background piece equal to the reference count? → A: Yes; the background is the person's declared corpus and
+  is used as declared. The rule text says so.
+- Q: Where does the classification show? → A: In the report JSON of `studio screen` and the tool `score.screen` (they
+  return the same report); no new command or option.
+
 ## Background: what exists on main
 
 - `studio screen` compares the song's lines with reference lines by shared 6-note sequences (pitch intervals and
@@ -60,8 +75,8 @@ first 6 notes forming one sequence that two background pieces share. The row is 
 
 - No background corpus: no row gains a classification and the report bytes are unchanged (the weighting block already
   says "no background corpus declared").
-- A hit row with no shared 6-note sequence (a run hit only is impossible without shared sequences; a hit on overlap
-  needs them): not reachable; a row with none is labelled by its hit flag (`no_hit` or `near_copy` with share 0).
+- A hit row with no shared 6-note sequence: `near_copy` with share 0 (Clarifications).
+- A background piece equal to the reference: counted like any other piece.
 - Combined mode: the classification uses the row's final hit flags (after the minimum-span rule of MG-3806).
 - Many background pieces hold the pattern: at most 8 are listed, by count of shared sequences held, then label order;
   `sources_dropped` counts the rest.
@@ -72,8 +87,8 @@ first 6 notes forming one sequence that two background pieces share. The row is 
 
 - **FR-001**: With a declared background corpus, every match row MUST carry a classification: `label`
   (`common_pattern`, `near_copy` or `no_hit`), `common_share`, `sources` and `rule`.
-- **FR-002**: `common_share` MUST be the share of the row's distinct shared 6-note sequences that are found in at least
-  2 background pieces; a hit row is `common_pattern` when the share is at least 0.8 and `near_copy` otherwise; a row
+- **FR-002**: `common_share` MUST be the share of the row's distinct shared 6-note sequences (found both in the song
+  line and the reference line of the row) that are found in at least 2 background pieces, 0 when there are none; a hit row is `common_pattern` when the share is at least 0.8 and `near_copy` otherwise; a row
   that is not a hit (neither `hit` nor `run_hit`) is `no_hit`.
 - **FR-003**: `sources` MUST list the background pieces holding at least one of the row's shared sequences, each with
   its label and the number of shared sequences it holds, at most 8, by that number and then label order, with
