@@ -1,12 +1,12 @@
 # Literature review: LLM-driven song and album composition (lab note)
 
-Status: research note, 2026-12-02. Scope: evidence for how an LLM agent that plans and critiques (Claude API, local
-Qwen 27B) while MidiGenesis engines and the MGL compiler produce the notes can (a) make a strong full song and
-(b) make a coherent album of 8-12 tracks. No neural music models or training are proposed.
+Status: research note, 2026-12-02. The setting: an LLM (large language model) plans and critiques (Claude API, local
+Qwen 27B). MidiGenesis engines (its note writers) and the compiler for MGL (its text language for songs) produce the notes. Question: what evidence is there on how this setup can (a) make a strong full song and
+(b) make a coherent album of 8-12 tracks? No neural music models or training are proposed. Short forms are explained in the [list at the end](#short-forms-and-terms).
 
 Verification legend:
 - **[V]** verified against the abstract, landing page or full text during this review (URLs below).
-- **[P]** partly verified: the source exists and its main thesis is confirmed, but the specific detail given here
+- **[P]** partly verified: the source exists and its main thesis is confirmed. The specific detail given here
   comes from secondary summaries or memory and should be checked before it is cited in specs.
 - **[U]** not verified: source or claim could not be confirmed; treat as a lead only.
 
@@ -19,9 +19,9 @@ No music or long text is reproduced. At most one short quotation per source.
 ### 1.1 ChatMusician [V]
 Yuan, R. et al. (2024). *ChatMusician: Understanding and Generating Music Intrinsically with LLM.* Findings of ACL
 2024. arXiv:2402.16153. https://aclanthology.org/2024.findings-acl.373 , https://arxiv.org/abs/2402.16153
-- Claims: LLaMA2 continually trained on ABC notation (MusicPile, ~4B tokens) treats music as a text language; ABC's
-  repeat/structure syntax lets the model express form compactly; it beats GPT-3.5/GPT-4 baselines on the authors'
-  generation tasks and introduces MusicTheoryBench (college-level theory). General ability (MMLU) preserved.
+- Claims: LLaMA2, trained further on ABC notation (MusicPile, ~4B tokens), treats music as a text language. ABC's
+  repeat/structure syntax lets the model express form compactly. It beats GPT-3.5/GPT-4 baselines on the authors'
+  generation tasks and introduces MusicTheoryBench (college-level theory). General ability (MMLU) is preserved.
 - Relevance: compact text with explicit repeat structure helps an LLM keep form; theory reasoning of general LLMs
   was weak on MusicTheoryBench.
 - Limitations: it is a fine-tuned model (out of our scope); the project page warns of hallucinations and advises
@@ -30,12 +30,12 @@ Yuan, R. et al. (2024). *ChatMusician: Understanding and Generating Music Intrin
 ### 1.2 ComposerX [V]
 Deng, Q. et al. (2024). *ComposerX: Multi-Agent Symbolic Music Composition with LLMs.* ISMIR 2024. arXiv:2404.18081.
 https://arxiv.org/abs/2404.18081
-- Claims: training-free GPT-4 agents (leader, melody, harmony, instrument, reviewer, arrangement) in a group chat
-  capped at 12 rounds; revisions ordered melody -> harmony -> instrumentation. Listeners preferred multi-agent output
-  over single-agent baselines (plain, ICL, CoT, role-play) 57-77% of the time; multi-agent pieces were ~3x longer;
-  32.2% of its pre-selected good pieces were judged human, against 55.4% of human-written ones; generation success
+- Claims: GPT-4 agents without extra training (leader, melody, harmony, instrument, reviewer, arrangement) work in a group chat
+  capped at 12 rounds; revisions go melody -> harmony -> instrumentation. Listeners preferred multi-agent output
+  over single-agent baselines (plain, ICL, CoT, role-play) 57-77% of the time. Multi-agent pieces were ~3x longer.
+  Of its pre-selected good pieces, 32.2% were judged human, against 55.4% of human-written ones. Generation success was
   98.2% (GPT-4-Turbo) vs 73.0%
-  (GPT-3.5); about 26k tokens and under USD 0.80 per piece, and only ~18% of pieces rated musically interesting.
+  (GPT-3.5). A piece took about 26k tokens and under USD 0.80, and only ~18% of pieces were rated musically interesting.
 - Failure modes reported: shallow expressiveness, natural-language feedback not translated accurately into notes,
   out-of-range notes, misaligned voices, weak cadences/abrupt endings.
 - Limitations: number of listeners not reported; no external tools (the LLM writes every note); ABC only.
@@ -45,8 +45,8 @@ https://arxiv.org/abs/2404.18081
 ### 1.3 MuseCoco [V]
 Lu, P. et al. (2023). *MuseCoco: Generating Symbolic Music from Text.* arXiv:2306.00110.
 https://arxiv.org/abs/2306.00110 , https://microsoft.github.io/muzic/musecoco
-- Claims: decomposes text-to-music into text -> explicit musical attributes (tempo, meter, key, instruments, range,
-  density, etc.) -> music; attribute layer gives controllability and ~20% higher objective control accuracy than
+- Claims: splits text-to-music into text -> explicit musical attributes (tempo, meter, key, instruments, range,
+  density, etc.) -> music. The attribute layer gives controllability and ~20% higher objective control accuracy than
   baselines.
 - Limitations: the attribute-to-music stage is a trained transformer (out of scope); attribute set is fixed.
 - Relevance: strong support for an explicit, checkable intermediate attribute layer (MGL plays this role).
@@ -64,17 +64,17 @@ arXiv:2402.17785. https://arxiv.org/abs/2402.17785
 ### 1.5 CoComposer [V]
 Xing, P., Plaat, A., van Stein, N. (2025). *CoComposer: LLM Multi-agent Collaborative Music Composition.*
 arXiv:2509.00132. https://arxiv.org/abs/2509.00132
-- Claims: five agents (leader, melody, accompaniment, revision, review) over ABC with GPT-4o, DeepSeek-V3,
-  Gemini-2.5-Flash; better than other LLM multi-agent systems on an automatic aesthetics score and more complex
-  than single-agent output; MusicLM still sounds better, but CoComposer is more interpretable and editable.
+- Claims: five agents (leader, melody, accompaniment, revision, review) write ABC with GPT-4o, DeepSeek-V3 or
+  Gemini-2.5-Flash. The result is better than other LLM multi-agent systems on an automatic aesthetics score and more complex
+  than single-agent output. MusicLM still sounds better, but CoComposer is easier to interpret and edit.
 - Limitations: evaluated by an automatic audio aesthetics predictor (AudioBox-Aesthetics), not listeners; arXiv.
 - Relevance: separating revision from review roles; automatic aesthetic proxies are a weak substitute for listening.
 
 ### 1.6 Can LLMs "reason" in music? [V]
 Zhou, Z. et al. (2024). *Can LLMs "Reason" in Music? An Evaluation of LLMs' Capability of Music Understanding and
 Generation.* ISMIR 2024. arXiv:2407.21531. https://arxiv.org/abs/2407.21531
-- Claims: GPT-4, Gemma-7B, Llama2-7B and Qwen-7B tested on theory, motif extraction, form extraction, chord-
-  conditioned generation, harmonization and form/motif-conditioned generation; all perform poorly at song-level
+- Claims: GPT-4, Gemma-7B, Llama2-7B and Qwen-7B were tested on theory, motif extraction, form extraction, chord-
+  conditioned generation, harmonization and form/motif-conditioned generation. All perform poorly at song-level
   multi-step reasoning and fail to apply known theory to complex tasks.
 - Limitations: 2024-era models; small open models; prompting only.
 - Relevance: do not trust an LLM's unaided claims about what its notes do (e.g. "the motif returns in bar 17");
@@ -83,8 +83,8 @@ Generation.* ISMIR 2024. arXiv:2407.21531. https://arxiv.org/abs/2407.21531
 ### 1.7 GPT as a judge in music understanding [V]
 Fang, K., Wang, Z., Xia, G., Fujinaga, I. (2025). *Exploring GPT's Ability as a Judge in Music Understanding.*
 arXiv:2501.13261. https://arxiv.org/abs/2501.13261
-- Claims: on symbolic inputs GPT finds annotation errors at ~60-65% (beat, chord, key) - above chance but far from
-  reliable; accuracy rises with the amount of music-concept information in the prompt.
+- Claims: on symbolic inputs GPT finds annotation errors at ~60-65% (beat, chord, key). That is above chance but far from
+  reliable. Accuracy rises with the amount of music-concept information in the prompt.
 - Limitations: three MIR tasks; preprint; model version not stated in the abstract.
 - Relevance: LLM critique improves when we feed it computed facts (metrics, chord labels) rather than raw notes.
 
@@ -100,16 +100,16 @@ arXiv:2501.13261. https://arxiv.org/abs/2501.13261
 ### 1.9 Libretto (2026) [V, abstract/summary level]
 *Libretto: Giving LLM Agents a Sense of Musical Structure.* arXiv:2606.22708 (June 2026).
 https://huggingface.co/papers/2606.22708 (authors not captured in this review - check before citing).
-- Claims: an LLM agent (Claude Code) writes a bar-per-block text grammar with chord labels and integer onset slots,
-  measures it on 29 structural axes as percentiles against a 314-song Lakh MIDI reference corpus, and revises.
+- Claims: an LLM agent (Claude Code) writes a text grammar with one block per bar, chord labels and note starts on a whole-number grid. It
+  measures the text on 29 structural axes as percentiles against a 314-song Lakh MIDI reference corpus, and revises.
   Gates count extreme axes plus genre fit and copy risk. The revision loop raised full-piece gate pass rate from
   62% to 94%; retrieval of reference concepts/examples raised it from 25% to 75%. The authors note that percentiles
   are descriptive: "high or low does not mean good or bad."
-- Limitations: no listening study; only the 6 of 16 full pieces that failed the gate were revised, and 5 of those 6
-  then passed; one calibration corpus;
+- Limitations: no listening study. Only the 6 of 16 full pieces that failed the gate were revised, and 5 of those 6
+  then passed. One calibration corpus. The
   grammar omits velocity, micro-timing, percussion.
-- Relevance: the closest published analogue to MidiGenesis (text plan + measure + revise). Supports flagging
-  degenerate extremes rather than optimizing metrics, and gating revision on concrete detected failures.
+- Relevance: the closest published work to MidiGenesis (text plan + measure + revise). It supports flagging
+  extreme, degenerate values rather than optimizing metrics, and revising only after a concrete detected failure.
 
 ### 1.10 WeaveMuse [V, abstract only]
 Karystinaios, E. (2025). *WeaveMuse: An Open Agentic System for Multimodal Music Understanding and Generation.*
@@ -125,7 +125,7 @@ LLM4MA 2025 workshop. arXiv:2509.11183. https://arxiv.org/abs/2509.11183
 - Huang, J. et al. (2024). *Large Language Models Cannot Self-Correct Reasoning Yet.* ICLR 2024. arXiv:2310.01798.
   https://arxiv.org/abs/2310.01798 [V] - without external feedback, self-correction on reasoning does not reliably
   help and can degrade answers. Limitation: reasoning benchmarks, not creative tasks.
-- Combined reading: revision loops pay off when grounded in external signals (tool measurements, validators); pure
+- Combined reading: revision loops pay off when they rest on external signals (tool measurements, validators). Pure
   self-critique is unreliable, which matches ComposerX's "feedback not translated into notation" failure.
 
 ---
@@ -148,27 +148,27 @@ Catchy.* ISMIR 2013, 245-250. https://archives.ismir.net/ismir2013/paper/000101.
   recognized; players are poor at predicting their own recall.
 Van Balen, J., Burgoyne, J. A., Bountouridis, D., Müllensiefen, D., Veltkamp, R. (2015). *Corpus Analysis Tools for
 Computational Hook Discovery.* ISMIR 2015, 227-233. https://archives.ismir.net/ismir2015/paper/000148.pdf
-- Claims: corpus-relative ("second-order") features - how typical or distinctive a fragment is relative to a
-  corpus - explain recognition data; audio features complement symbolic (FANTASTIC-style) features.
+- Claims: features that compare a fragment with a corpus ("second-order" features) say how typical or distinctive it is within that
+  corpus. They explain recognition data. Audio features complement symbolic (FANTASTIC-style) features.
 - Limitations: audio of commercial pop with listeners familiar with the songs; recognition of known songs is not
   the same as first-listen appeal; effect sizes modest (see paper).
-- Relevance: a hook should be both repeated and distinctive relative to the rest of the song/corpus; listeners'
-  (and by extension an LLM's) intuitions about catchiness are unreliable - measure recurrence and distinctiveness.
+- Relevance: a hook should be both repeated and distinctive relative to the rest of the song/corpus. Listeners'
+  (and by extension an LLM's) intuitions about catchiness are unreliable, so measure recurrence and distinctiveness.
 
 ### 2.3 Huron, expectation statistics [P]
 Huron, D. (2006). *Sweet Anticipation: Music and the Psychology of Expectation.* MIT Press.
 https://mitpressbookstore.mit.edu/book/9780262582780
 - Claims (book confirmed; specific statistics from memory, check chapter "Statistical Properties of Music"):
   pitch proximity (small intervals dominate melodies), step declination (descending steps more common than
-  ascending), regression to the mean / post-skip reversal, late-phrase declination, and ITPRA (imagination,
-  tension, prediction, reaction, appraisal) as the account of expectation-driven affect.
+  ascending), regression to the mean / post-skip reversal, and late-phrase declination. ITPRA (imagination,
+  tension, prediction, reaction, appraisal) is the account of expectation-driven affect.
 - Limitations: corpora mainly Western/folk; statistics describe norms, not quality.
 von Hippel, P., Huron, D. (2000). *Why Do Skips Precede Reversals? The Effect of Tessitura on Melodic Structure.*
 Music Perception 18(1), 59-85. https://scilit.com/publications/d61da2e28fb69e0f7a57e22fd7fd1969 [V abstract]
-- Claims: skip-then-reversal patterns largely follow from staying within a tessitura (regression to the mean),
+- Claims: skip-then-reversal patterns largely follow from staying within a tessitura, the pitch range where most of a melody lies (regression to the mean),
   across melodies from four continents.
-- Relevance: a register-aware melody (stay near a centre, return after leaps) produces the "gap-fill" norm
-  automatically; ties directly to the register-layout finding in our MGL song trial 1.
+- Relevance: a melody that knows its register (stays near a centre, returns after leaps) produces the "gap-fill" norm
+  automatically. This ties directly to the register-layout finding in our MGL song trial 1.
 Vos, P. G., Troost, J. M. (1989). *Ascending and descending melodic intervals: statistical findings and their
 perceptual relevance.* Music Perception 6(4). [U: commonly cited for small-intervals-descend / large-intervals-
 ascend asymmetry; not confirmed in this review]
@@ -180,7 +180,7 @@ over independent harmony), so strict chord-tone fit is a classical/common-practi
 Temperley, D., de Clercq, T. (2013). *Statistical analysis of harmony and melody in rock music.* Journal of New
 Music Research 42(3). Corpus: http://rockcorpus.midside.com (formerly theory.esm.rochester.edu/rock_corpus) [P].
 - Secondary claim seen in search (unverified source): verses are denser and less aligned with harmony than choruses.
-- Relevance: a melody-chord fit checker should be style-parameterised and section-aware (stricter on downbeats and
+- Relevance: a melody-chord fit checker should have settings per style and know the section (stricter on downbeats and
   in choruses/cadences; tolerant in rock/modal verses). Exact strong-beat chord-tone proportions were not found in
   this review [U].
 
@@ -196,12 +196,12 @@ No primary source specifically quantifying optimal verse/chorus contrast was ver
 Neto, P., Hartmann, M., Luck, G., Toiviainen, P. (2024). *The algorithmic nature of song-sequencing: statistical
 regularities in music albums.* arXiv:2408.04383 (peer-reviewed version reported in Journal of New Music Research
 [P]). https://arxiv.org/abs/2408.04383
-- Claims: in ~50,000 albums, consecutive transitions tend to alternate up/down in valence and energy; tracks with
+- Claims: in ~50,000 albums, consecutive transitions tend to alternate up/down in valence (how positive the music sounds) and energy. Tracks with
   high valence, energy and loudness are more likely to open an album.
 Neto, P., Hartmann, M., Luck, G., Toiviainen, P. (2025). *An album is a story: Feature arcs in sequences of
 tracks.* PLOS ONE 20(7): e0316963. https://doi.org/10.1371/journal.pone.0316963
 - Claims: 130 music professionals sequenced 5-track sets. Tempo follows an inverted U (slower opener and closer,
-  faster middle); valence, arousal and loudness follow a U shape (strong opener; closer near the set average in
+  faster middle). Valence, arousal and loudness follow a U shape (strong opener; closer near the set average in
   brightness and loudness, and calmer than the opener, a weak tendency).
   Key dissimilarity between consecutive tracks was mostly indistinguishable from random. Agreement was highest on
   the opener. 84% said sequencing matters, but stated beliefs did not consistently match their actual sequencing.
@@ -215,11 +215,11 @@ Distillation of Stories* / *On the Distillation of Stories for Transferring Narr
 Independent Media.* NeurIPS workshops. arXiv:2211.12423. https://arxiv.org/abs/2211.12423
 Herrmann, V., Ashley, D. R., Schmidhuber, J. (2024). *Automatic Album Sequencing.* ISMIR 2024 LBD.
 arXiv:2411.07772. https://arxiv.org/abs/2411.07772
-- Claims: a learned low-dimensional "narrative essence" per track predicts real album order better than chance;
-  albums follow a small number of prototypical arc templates; a direct transformer orderer beats random but not the
+- Claims: a learned low-dimensional "narrative essence" per track predicts real album order better than chance.
+  Albums follow a small number of prototypical arc templates. A direct transformer orderer beats random but not the
   narrative-essence method.
 - Limitations: learned audio features (out of scope to train); demo paper reports no numbers.
-- Relevance: supports choosing an explicit arc template (a few hand-defined curves over computable features) and
+- Relevance: supports choosing an explicit arc template (a few curves drawn by hand over features a program can compute) and
   fitting tracks to it.
 
 ### 3.3 Playlist order and transitions [P]
@@ -245,9 +245,9 @@ Margulis (2.1) and the Hooked distinctiveness results (2.2) support recurrence a
 ### 4.1 Objective metrics and their limits [V]
 Yang, L.-C., Lerch, A. (2020; online 2018). *On the evaluation of generative models in music.* Neural Computing and
 Applications 32. https://doi.org/10.1007/s00521-018-3849-7 (postprint: https://musicinformatics.gatech.edu/wp-content_nondefault/uploads/2018/11/postprint.pdf)
-- Claims: musically informed descriptors (pitch-class histograms, intervals, note lengths, IOIs) compared between a
-  generated set and a reference set via intra-/inter-set distances and KL divergence / overlap; repeatable and
-  scalable, but subjective judgment remains the final arbiter.
+- Claims: descriptors with musical meaning (pitch-class histograms, intervals, note lengths, IOIs) are compared between a
+  generated set and a reference set via intra-/inter-set distances and KL divergence / overlap. This is repeatable and
+  scalable, but subjective judgment has the last word.
 Lerch, A., Arthur, C., Bryan-Kinns, N., Ford, C., Sun, Q., Vinay, A. (2025). *Survey on the Evaluation of Generative
 Models in Music.* ACM Computing Surveys (accepted). arXiv:2506.05104. https://arxiv.org/abs/2506.05104
 - Claims (abstract plus search summary [P]): no standard metric set; many metrics have limited or unknown perceptual
@@ -274,9 +274,9 @@ Models in Music.* ACM Computing Surveys (accepted). arXiv:2506.05104. https://ar
   - balanced design: each item equally often first/second, pair order random; paired comparison avoids scale-use
   bias but is slow; analysable with Bradley-Terry-Luce models.
 - ITU-R BS.1534 (MUSHRA) and BS.1116 recommend blind, randomized presentation [U: not re-checked in this review].
-- Single expert listener: no primary source was found that validates a single-listener protocol; the defensible
+- Single expert listener: no primary source was found that validates a single-listener protocol. The defensible
   approach is to treat one owner's judgments as a documented, blind, order-balanced preference record with stated
-  n, not as general evidence [U for any published single-rater reliability figure]. Hooked (2.2) shows people
+  n (number of judgments). It is not general evidence [U for any published single-rater reliability figure]. Hooked (2.2) shows people
   mispredict their own recall, so self-reported "catchiness" from one listener is weak evidence.
 
 ---
@@ -287,23 +287,23 @@ Each item is a testable strategy; "Test" names a cheap check we can run with exi
 owner as the single listener. None requires a neural music model.
 
 1. **Hierarchical plan before notes, with an explicit attribute layer.** The LLM writes form -> section attributes
-   (key, tempo, density, register centre, energy) -> harmony -> motif plan in MGL; engines realise notes.
+   (key, tempo, density, register centre, energy) -> harmony -> motif plan in MGL. The engines write the notes.
    Sources: MuseCoco (1.3), ChatMusician (1.1), Libretto (1.9), ComposerX revision order (1.2).
-   Test: compare plan-first vs one-shot MGL on gate pass rate and theme recurrence over the same briefs.
+   Test: compare plan-first with one-shot MGL (all in one request) on gate pass rate and theme recurrence over the same briefs.
 
 2. **Ground every critique in tool measurements, never in the LLM's reading of raw notes.** Critique prompts receive
    computed facts (chord labels, motif occurrences, range, cadence detection) from MCP analyze tools.
    Sources: Zhou et al. (1.6), Fang et al. (1.7), CSyMR tool agent (1.8), Huang et al. (1.11).
    Test: critic accuracy on seeded defects (wrong cadence, missing chorus return) with vs without tool facts.
 
-3. **Revise only on detected failures, with a bounded loop.** Trigger revision when a metric is outside a reference
-   band (degeneracy) or a structural check fails; stop after N rounds or no improvement; keep the best candidate.
+3. **Revise only on detected failures, with a bounded loop.** Start a revision when a metric is outside a reference
+   band (degeneracy) or a structural check fails. Stop after N rounds or no improvement; keep the best candidate.
    Sources: Libretto gate loop (1.9), Self-Refine vs Huang (1.11), ComposerX 12-round cap (1.2).
-   Test: per-song gate pass rate and metric deltas per round; report songs that do not improve (in Libretto 1 of 6
+   Test: per-song gate pass rate and metric change per round. Report songs that do not improve (in Libretto 1 of 6
    revised pieces still failed).
 
-4. **Express critique as executable proposals, not prose.** Reviewer roles emit MGL diffs or tool calls (vary motif,
-   move register, change cadence) that the compiler validates, closing ComposerX's "feedback not translated into
+4. **Express critique as executable proposals, not prose.** Reviewer roles give MGL diffs (lists of changes) or tool calls (vary motif,
+   move register, change cadence) that the compiler validates. This closes ComposerX's "feedback not translated into
    notation" gap. Sources: ComposerX failure modes (1.2), CoComposer separate revision/review roles (1.5).
    Test: fraction of critique items that produce a validated, applied change.
 
@@ -317,7 +317,7 @@ owner as the single listener. None requires a neural music model.
    Test: owner A/B, order-balanced (strategy 12).
 
 7. **Register-centred melody constraints instead of explicit gap-fill rules.** Give each section a tessitura centre
-   and range; let leaps be followed by motion back toward the centre; prefer steps, with descending steps somewhat
+   and range. Let leaps be followed by motion back toward the centre. Prefer steps, with descending steps somewhat
    more common. Sources: von Hippel and Huron (2.3), Huron (2.3, [P]).
    Test: interval histogram and post-leap reversal rate vs a reference corpus band; fixes register-layout issues.
 
@@ -330,37 +330,37 @@ owner as the single listener. None requires a neural music model.
    section, then select. Sources: ByteComposer aesthetic selection (1.4), Libretto (1.9).
    Test: selected vs first candidate on gate pass and blind owner preference.
 
-10. **Album arc template.** Default arc for 8-12 tracks: high-energy/high-valence opener; alternate energy up/down
-    between consecutive tracks; tempo peaking mid-album; closer near the set average in brightness and
+10. **Album arc template.** Default arc for 8-12 tracks: an opener with high energy and high valence; energy that alternates up and down
+    between consecutive tracks; tempo peaking mid-album. The closer is near the set average in brightness and
     loudness and calmer than the opener (weak tendency). Make arcs explicit and selectable rather than learned.
     Sources: Neto et al. 2024 and 2025 (3.1), narrative essence (3.2).
     Test: compute per-track energy/tempo/density curves from symbolic metrics and compare to template; owner rates
     ordered vs shuffled sequence blind.
 
 11. **Do not over-constrain key flow; constrain local transitions softly.** Key distance between neighbours showed
-    no strong norm in professional sequencing; use key/tempo smoothness only as a tie-breaker, and avoid ordering by
+    no strong norm in professional sequencing. Use key/tempo smoothness only as a tie-breaker, and avoid ordering by
     decreasing similarity. Sources: Neto et al. 2025 (3.1), ISMIR 2013 EDM study (3.3, [P]).
     Test: sequencer with and without key constraint, owner preference.
 
-12. **Album identity via shared material, measured.** An album bible (palette of 2-3 motifs, a harmonic signature,
-    instrument palette, tempo band) with each track reusing at least one album motif transformed; measure cross-
+12. **Album identity via shared material, measured.** Write an album bible (palette of 2-3 motifs, a harmonic signature,
+    instrument palette, tempo band), and let each track reuse at least one album motif transformed. Measure cross-
     track motif recurrence. Sources: Margulis (2.1), Hooked distinctiveness (2.2); [U] no primary album-motif study.
     Test: cross-track motif matching scores; owner judgement of "same album" on blind pairs.
 
 13. **Pairwise LLM critique in both orders.** Any LLM A/B (Claude or Qwen) between candidates runs twice with
     swapped order; disagreement = tie or escalate to the owner. Ask for evidence before verdict. Sources: Zheng et
     al., Wang et al., Shi et al. (4.2).
-    Test: measure flip rate per provider on a fixed candidate set; record it in evidence.
+    Test: measure per provider how often the verdict flips on a fixed candidate set; record it in evidence.
 
 14. **Single-listener evaluation protocol.** Blind, randomised, each pair presented in both orders across sessions,
-    forced-choice plus optional tie, results modelled with Bradley-Terry, reported with n and as owner preference
+    with a forced choice plus an optional tie. Results are modelled with Bradley-Terry and reported with n and as owner preference
     only. Sources: Wickelmaier et al. (4.3, [P]), Hooked self-prediction (2.2), Lerch et al. (4.1).
     Test: consistency rate on repeated pairs (a listener who agrees with themselves under 70% indicates noise).
 
 15. **Treat metrics as degeneracy alarms against a reference band, not as objectives.** Report percentiles and flag
     extremes; never claim quality from metric gains alone. Sources: Yang and Lerch (4.1), Lerch et al. (4.1),
     Libretto (1.9), CoComposer's reliance on an aesthetics proxy (1.5).
-    Test: confirm that optimising one metric does not lower owner preference (Goodhart check).
+    Test: confirm that optimising one metric does not lower owner preference (Goodhart check: a measure used as a target stops being a good measure).
 
 ## Unverified or open items
 - Huron's specific interval statistics and Vos and Troost (1989) findings: check the book chapter / journal.
@@ -370,3 +370,26 @@ owner as the single listener. None requires a neural music model.
 - ITU-R BS.1534 / BS.1116 wording on randomisation (not re-fetched).
 - Any published reliability figures for single-rater music preference judgments (none found).
 - Any empirical study of cross-track motif recurrence on albums (none found).
+
+## Short forms and terms
+
+This list was added on 2026-12-22. It explains words only and adds no source.
+
+| Term | Meaning |
+|---|---|
+| ABC | a way to write music as plain text |
+| MCP | Model Context Protocol, the way an AI assistant calls tools |
+| agent | a language model that works in steps and can call tools or other agents |
+| ICL, CoT | two ways to prompt: with examples in the prompt; with reasoning written out step by step |
+| MMLU | a general knowledge test for language models |
+| MIR | music information retrieval, the research field that analyses music by computer |
+| IOI | inter-onset interval: the time from one note start to the next |
+| KL divergence | a number for how much two distributions differ |
+| HCI | human-computer interaction, the study of how people use computers |
+| EDM | electronic dance music |
+| arousal | how calm or excited the music sounds |
+| gate | the checks a song must pass |
+| A/B | two versions compared as a pair; blind means the listener does not know which is which |
+| Bradley-Terry | a method that turns choices between pairs into a ranking |
+| degeneracy | a metric value outside the normal band, for example because one short pattern repeats without end |
+| LBD, AES | late-breaking demo, a conference section for new or unfinished work; the Audio Engineering Society |

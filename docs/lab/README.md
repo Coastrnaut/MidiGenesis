@@ -1,6 +1,6 @@
 # MidiGenesis lab
 
-This folder is the project's research and engineering notebook: the research paper and its evidence, the preregistered experiments, engineering plans and records, and smaller studies. Product documentation for users is outside this folder, starting at [../README.md](../README.md). Everything here stays at its current path, because tools, tests and frozen records read these files by name.
+This folder is the project's research and engineering notebook. It holds the research paper and its evidence, the preregistered experiments (written down before they were run), engineering plans and records, and smaller studies. Product documentation for users is outside this folder, starting at [../README.md](../README.md). Everything here stays at its current path, because tools, tests and frozen records (files that may no longer change) read these files by name. Short forms are explained in the [list at the end](#short-forms-and-terms).
 
 | You want to | Go to |
 |---|---|
@@ -14,7 +14,7 @@ This folder is the project's research and engineering notebook: the research pap
 | Run the generator discovery lab | the guide below (MG-255), with its cycles in `cycles/` |
 | See how the agents and the cleanup are organised | [agents/README.md](agents/README.md), [process/](process/scripts-consolidation-plan.md), [clean.md](clean.md) |
 
-Early lab notes at this level are dated records from Rounds 4 and 5. They are kept at their paths because gated specs and tools cite them:
+Early lab notes at this level are dated records from Rounds 4 and 5 (two earlier work periods of the project). They are kept at their paths because gated specs (feature descriptions that already passed the project's checks) and tools cite them:
 
 | File | Status |
 |---|---|
@@ -27,60 +27,60 @@ Early lab notes at this level are dated records from Rounds 4 and 5. They are ke
 
 Status labels used across the lab: *measured* (a run record exists), *design* (rationale or literature), *planned* (registered or proposed, not run). Reviews in `paper/` are simulated, AI-assisted passes, not human peer review, and no human listening study was run. A file inventory with owners and reference counts is in [process/cleanup-2026-12/lab-inventory.csv](process/cleanup-2026-12/lab-inventory.csv).
 
-**Source cache (owner decision, 2026-12-07).** The source documents behind the paper (PDFs, non-PDF full texts and their text extracts) are never committed here, because many are copyrighted. Their single copy is the private repository MG-doc, and `docs/lab/pdf` is a Windows folder junction to the `pdf` folder of a local MG-doc clone. Records that name `docs/lab/pdf` therefore keep working. This repository ignores the whole junction (`docs/lab/.gitignore`). To set up a machine that has access:
+**Source cache (owner decision, 2026-12-07).** The source documents behind the paper are PDFs, full texts in other formats than PDF, and the text extracted from them. They are never committed here, because many are copyrighted. Their single copy is the private repository MG-doc. On Windows, `docs/lab/pdf` is a folder junction (a link that behaves like a folder) to the `pdf` folder of a local MG-doc clone. Records that name `docs/lab/pdf` therefore keep working. This repository ignores the whole junction (`docs/lab/.gitignore`). To set up a machine that has access:
 
 ```powershell
 git clone https://github.com/Coastrnaut/MG-doc.git C:\GIT\MG-doc
 cmd /c mklink /J C:\GIT\MidiGenesis\docs\lab\pdf C:\GIT\MG-doc\pdf
 ```
 
-`mklink /J` needs no elevated shell. If `docs/lab/pdf` already exists as a plain folder, first check that every file in it is in MG-doc with the same bytes, then remove the folder. `paper/tools/downloads.py` and `paper/tools/build_sources.py` stop with these steps when the folder is missing. They never create it. `downloads.py` adds new files to MG-doc's `index.csv` and prints the git commands to commit and push MG-doc.
+`mklink /J` needs no administrator rights. If `docs/lab/pdf` already exists as a plain folder, first check that every file in it is in MG-doc with the same bytes, then remove the folder. `paper/tools/downloads.py` and `paper/tools/build_sources.py` stop with these steps when the folder is missing. They never create it. `downloads.py` adds new files to MG-doc's `index.csv` and prints the git commands to commit and push MG-doc.
 
 ---
 
 # Generator discovery lab (MG-255)
 
-The discovery lab asks, in a reproducible and bounded way, which registered strategy, parameter values and seed
-produce note material whose measured properties fall inside stated bands. It is a research notebook for the
-generator catalog, not a quality oracle: every number is a measurement of generated note data against a band
-chosen in advance, and no listening is performed or implied.
+The discovery lab looks for note material whose measured properties fall inside stated bands (a lowest and a highest value). It asks which registered strategy (note-writing engine),
+parameter values and seed (start number for the random choices) produce it. It asks this in a reproducible and bounded way. It is a research notebook for the
+generator catalog, not a judge of quality. Every number is a measurement of generated note data against a band
+chosen in advance. No listening is performed or implied.
 
-API: `midigenesis/generators/discovery_lab.h` (Qt-free `mg_core`). Tool: `lab_tool` (Qt-free).
+API (the functions a program can call): `midigenesis/generators/discovery_lab.h` (Qt-free `mg_core`, the core library without the window toolkit Qt). Tool: `lab_tool` (Qt-free).
 
 ## A research cycle
 
-1. **Brief** (`cycles/<id>/brief.json`, schema `midigenesis.lab.brief` v1): question, hypothesis, author, target
-   bands (explicit `{metric, low, high}` on the normalized 0..1 scale, or `{calibratedStyle, metrics}` taken from
-   the MG-273 calibration of the project's synthetic reference pieces), a search space (explicit strategy ids
+1. **Brief** (`cycles/<id>/brief.json`, schema `midigenesis.lab.brief` v1). It states the question, hypothesis, author and target
+   bands. A band is given explicitly as `{metric, low, high}` on the normalized 0..1 scale, or as `{calibratedStyle, metrics}`. The second form takes its bands from
+   the MG-273 calibration of the project's synthetic reference pieces. The brief also states a search space (explicit strategy ids
    and/or `category`, `role`, `maxStrategies`, `samples`, `seeds`), a sampling `seed`, `bars` and a `budget`.
-2. **Candidate batch**: strategies sorted by id; per strategy, parameter sample 0 is the declared defaults and
-   samples 1..k-1 are drawn uniformly inside the declared ranges from a stream named by brief, strategy and sample
-   (integers when the range and default are integral; strategies without parameters use the defaults only); every
+2. **Candidate batch.** Strategies are sorted by id. For each strategy, parameter sample 0 is the declared defaults.
+   Samples 1..k-1 are drawn uniformly inside the declared ranges, from a random stream named by brief, strategy and sample.
+   A parameter gets a whole number when its range and default are whole numbers. Opt-in switches keep their default. Strategies without parameters use the defaults only. Every
    sample is run with every listed seed, in that order, until the budget is reached. Candidates are data
    (strategy, parameters, seed) only.
-3. **Checks**: typed refusal recorded as `refused`; notes must have positive durations, pitches 0..127,
-   velocities 1..127 and lie inside the span (`invalid` otherwise); a second run must be identical (`unstable`
-   otherwise); provenance must be complete.
-4. **Measurement and ranking**: each valid candidate becomes a single-track composition in the catalog fixture
-   context (D minor, 128 BPM, 4/4, i-VI-III-VII) and is measured with the registered symbolic metrics. Bands become
-   MG-274 `target` objectives; candidates are ranked by Pareto fronts with unknown values incomparable (never 0).
-5. **Shortlist**: rank order, skipping any candidate within the MG-253 near-duplicate distance (0.20) of one already
-   chosen, at most 5.
-6. **Report** (`report.json`, `report.md`): everything above with provenance and fingerprints. A cycle is
+3. **Checks.** When an engine refuses and gives a reason code, the candidate is recorded as `refused`. Notes must have positive durations, pitches 0..127,
+   velocities 1..127 and lie inside the span; otherwise the candidate is `invalid`. A second run must be identical, or the candidate is `unstable`.
+   Provenance (the record of how the notes were made) must be complete; otherwise the candidate is `invalid`.
+4. **Measurement and ranking.** Each valid candidate becomes a single-track composition in the catalog fixture
+   context (D minor, 128 BPM, 4/4, i-VI-III-VII). It is measured with the registered symbolic metrics (computed from the notes, not from sound). Bands become
+   MG-274 `target` objectives. Candidates are ranked by Pareto fronts. A candidate is in the first front when no other candidate is at least as close to the bands on every objective and closer on at least one. The next front is found in the same way among the candidates that are left. Two candidates are not compared when either has an unknown value (it is never read as 0). Inside a front, the weighted mean of the known values decides the order first.
+5. **Shortlist.** Candidates are taken in rank order. A candidate is skipped when it is closer than the MG-253 near-duplicate distance (0.20) to one already
+   chosen. The shortlist holds at most 5.
+6. **Report** (`report.json`, `report.md`). It holds everything above with provenance and fingerprints (hashes of the notes). A cycle is
    **successful** when at least one valid candidate lies inside every band; otherwise it is reported as not
    successful.
-7. **Review** (`review.json`, schema `midigenesis.lab.review`): a reviewer statement and one decision per named
+7. **Review** (`review.json`, schema `midigenesis.lab.review`). It holds a reviewer statement and one decision per named
    candidate (`promote` or `reject`) with a note. The committed reviews were written by the implementing agent
    during an autonomous run and say so; they are not owner approvals.
-8. **Promotion** (`promoted.json`, schema `midigenesis.lab.promoted`): only promote decisions on shortlisted,
-   in-band, valid candidates of successful cycles. Promoted presets are data in this folder; nothing in the product
-   reads them implicitly, and the catalog, registry, defaults, fixtures and round-1 baseline never change.
+8. **Promotion** (`promoted.json`, schema `midigenesis.lab.promoted`). Only candidates with a promote decision are taken. They must be shortlisted,
+   in-band (inside every band), valid candidates of successful cycles; otherwise the promotion is refused. Promoted presets are data in this folder. Nothing in the product
+   reads them implicitly. The catalog, registry, defaults, fixtures and round-1 baseline never change.
 
 ## Isolation and safety
 
 - The lab never loads or runs code, launches processes or contacts a model or the network.
-- Briefs, reviews and promoted collections have closed key sets; unknown keys are refused (`lab.unknown_key`) and
-  keys named `code`, `script`, `command`, `exec`, `shell`, `plugin`, `url` or `endpoint` are refused anywhere in a
+- Briefs, reviews and promoted collections may hold only known keys. Unknown keys are refused (`lab.unknown_key`). Keys
+  named `code`, `script`, `command`, `exec`, `shell`, `plugin`, `url` or `endpoint` are refused anywhere in a
   document (`lab.code_field`).
 - Bounds: budget 1..256 evaluations, at most 32 strategies, 8 seeds, 8 parameter samples, 6 targets, 1..16 bars.
 - "Claude-assisted" research is recorded only as the brief's `author`. A brief drafted with help from a model is
@@ -95,9 +95,9 @@ lab_tool check .                                                # CTest catalog.
 lab_tool selftest                                               # CTest catalog.discovery_lab_negative
 ```
 
-`check` reruns every committed brief, requires `report.json` and `report.md` to match byte for byte, recomputes the
-promotions from the reviews and compares them with `promoted.json`, reproduces every promoted preset's fingerprint,
-confirms the catalog fixtures of promoted strategies are unchanged and requires at least five successful cycles.
+`check` reruns every committed brief and requires `report.json` and `report.md` to match byte for byte. It recomputes the
+promotions from the reviews and compares them with `promoted.json`. It reproduces every promoted preset's fingerprint and
+confirms that the catalog fixtures of promoted strategies are unchanged. It requires at least five successful cycles.
 
 ## Committed cycles
 
@@ -112,12 +112,27 @@ confirms the catalog fixtures of promoted strategies are unchanged and requires 
 | `c07_bass_interval_band` | follow-up to c02: mean-interval band alone | successful | `c07_bass_interval_band-006` |
 | `c08_drums_syncopation_band` | follow-up to c03: syncopation band alone | successful | `c08_drums_syncopation_band-012` |
 
-The unsuccessful cycles are kept on purpose: they record that bands calibrated on whole multi-track arrangements
+The unsuccessful cycles are kept on purpose. They record that bands calibrated on whole multi-track arrangements
 (MG-273) do not transfer to a single track for range, chord-tone ratio and onset entropy. The follow-up cycles test
-the decomposed hypotheses with bands that are properties of a single line.
+the hypotheses in separate parts, with bands that are properties of a single line.
 
 ## Sources
 
-Method lineage only (register): S043 and S051 (generate-and-test loops in algorithmic composition), S044
-(functional taxonomy of generation systems), S063 (report what a system does for creators instead of proxy quality
-claims); ranking reuses MG-274 (S111), diversity reuses MG-253 (S032). No new sources, no copied music.
+These sources gave the method only. S numbers are entries of the [source register](engineering/research/source-register.md). S043 and S051: generate-and-test loops in algorithmic composition. S044:
+classes of generation systems by function. S063: report what a system does for creators instead of proxy quality
+claims. Ranking reuses MG-274 (S111); diversity reuses MG-253 (S032). No new sources, no copied music.
+
+## Short forms and terms
+
+| Term | Meaning |
+|---|---|
+| MG and a number | an engineering feature; the list is `.autonomy/ledger.json` on `main` |
+| MCP | Model Context Protocol, the way an AI assistant calls the program's musical tools |
+| preset | here: an engine with the parameters, seed and length that give the same notes again |
+| fixture | a small fixed example for tests: the input they use, or the stored output they compare against |
+| BPM | beats per minute, the tempo |
+| i-VI-III-VII | a chord sequence, written as scale steps in Roman numerals; a small numeral is a minor chord |
+| chord-tone ratio | of the pitched notes that start on a beat, the share that belong to the chord of that moment |
+| leap ratio | the share of melody moves that are leaps (a fourth or more) |
+| onset entropy | how evenly the note starts are spread over the places in the bar; low means that few places are used |
+| syncopation | how much the notes fall on weak places of the bar |

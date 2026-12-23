@@ -1,29 +1,29 @@
 # MidiGenesis research: reader guide
 
 > **Status: internal RC1 exploratory research. Not for submission.**
-> This folder records exploratory work on one release-candidate build (RC1) of MidiGenesis. The owner set this label
+> This folder records exploratory work on one release-candidate build (RC1) of MidiGenesis. A release candidate is a version of the program that could be released; this one was frozen for the runs. The owner set this label
 > on 2026-12-09: RC1 is exploratory. The RC1 results were filled in on 2026-12-12; the Linux reproduction step is complete, Windows and macOS are still owed. This work is not peer reviewed and will
 > not be submitted. A later study, now on hold (current design: v7.1, see manuscript section 10.3; earlier candidates: [candidate-studies.md](candidate-studies.md)), is the only route to a
 > peer-reviewed paper. That paper may cite this work as design rationale, never as evidence.
 > All reviews recorded here are simulated, AI-assisted review passes. None is an independent human review.
-> There is no human-participant study and no listening claim.
+> There is no human-participant study and no listening claim. Short forms such as C13, E39 or MG-776 are explained in the [list at the end](#short-forms-and-terms).
 
 ## What this package is
 
-The paper package is a small set of plain Markdown files. Together they hold the internal RC1 paper, the claims and
-their literature, the run inventory, the disclosure log, the reviews, the findings handed to engineering and the
-design of the later study. The set has 11 files, listed below. Registered and frozen records sit beside them and
+The paper package is a small set of plain Markdown files. Together they hold the internal RC1 paper, the claims with
+their literature and the list of runs. They also hold the disclosure log (what was checked, corrected or done differently from the plan), the reviews, the findings handed to engineering and the
+design of the later study. The set has 11 files, listed below. Registered records (written down before the runs) and frozen records (no longer changed) sit beside them and
 are read-only.
 
-The folder is in transition. The consolidation plan (section 6 of
+The folder is in transition. The consolidation plan is section 6 of
 [../research-review-audit/rev06-16-internal-paper-plan.md](../research-review-audit/rev06-16-internal-paper-plan.md),
-with [../research-review-audit/consolidation-map-addendum.md](../research-review-audit/consolidation-map-addendum.md))
-merges the older files into the 11 and then deletes them. Until that cut, the older files stay at their paths,
+with [../research-review-audit/consolidation-map-addendum.md](../research-review-audit/consolidation-map-addendum.md).
+It merges the older files into the 11 and then deletes them. Until that cut, the older files stay at their paths,
 because tests, scripts and frozen records read them by name. Do not move or rename any of them by hand.
 
 ## How to read a claim: evidence labels
 
-Paragraphs of the manuscript that state a result or a claim carry one of these labels where its absence could mislead.
+Some paragraphs of the manuscript state a result or a claim. They carry one of these labels where a missing label could mislead.
 
 | Label | Meaning | It can say | It never says |
 |---|---|---|---|
@@ -35,7 +35,7 @@ Paragraphs of the manuscript that state a result or a claim carry one of these l
 | **Untested hypothesis** | A claim no run has tested. | we expect, is untested, would be tested by | any result verb |
 | **Not run / not estimable** | A registered entry, arm or part did not run, or ran without the data its primary needs. | was not run (reason), was not estimable (reason) | "null", "no effect" |
 
-Registered entries keep their registered names, such as "primary" or "family". Those names are facts about the
+Registered entries (planned experiments) keep their registered names, such as "primary" or "family". Those names are facts about the
 registration. Their RC1 results are still exploratory.
 
 ## The 11 files
@@ -54,12 +54,12 @@ registration. Their RC1 results are still exploratory.
 | 10 | [findings-backlog.md](findings-backlog.md) | Findings handed to engineering, with evidence, acceptance tests and current disposition. |
 | 11 | [../songwriter-guide.md](../songwriter-guide.md) | How an AI makes songs and albums with MidiGenesis; measured engine notes. |
 
-Files 8, 9 and 10 are marked as drafts for the consolidation. They become final at the cut.
+Files 8, 9 and 10 are marked as drafts for the consolidation. They become final at the cut (the step that deletes the merged older files).
 
 ## Frozen and registered records (read-only)
 
-These files are registration or frozen records. **Do not edit them.** The two deviation logs take appended rows
-only. None is deleted. Several are cited by sha256, so any byte change breaks a recorded hash.
+These files are registration or frozen records. **Do not edit them.** The two deviation logs take new rows at the end
+only. None is deleted. Several are cited by sha256 (a fingerprint of the file's bytes), so any byte change breaks a recorded hash.
 
 | File | Why it is read-only |
 |---|---|
@@ -77,21 +77,21 @@ Engineering keeps its own frozen contracts under `../engineering/` (for example
 
 ## Data, privacy and the source cache
 
-- **Source PDFs.** The PDF cache is private and is not distributed. `docs/lab/pdf` is a gitignored local folder; a
+- **Source PDFs.** The PDF cache is private and is not distributed. `docs/lab/pdf` is a local folder that git ignores; a
   private copy is kept outside this repository. No PDF or text extract is committed. Records cite DOIs, arXiv ids and
   official URLs. The `cache_file` names in the source register reveal no content.
 - **Paid-run results.** Outputs and logs of paid runs are kept in a private results repository, not here.
-- **Run outputs.** Raw outputs of offline runs stay in the gitignored `out/` tree. This repository keeps only their
+- **Run outputs.** Raw outputs of offline runs stay in the `out/` tree, which git ignores. This repository keeps only their
   paths and sha256 values.
 - **No prompt or answer text.** No prompt text or model answer text from any run is committed. Records hold counts,
   hashes, costs and status codes.
-- **Holdout.** The experiments' holdout is sealed.
+- **Holdout.** The experiments' holdout (test material that stays closed) is sealed.
 - **Licence.** The repository is MIT. No copied music, corpora or source text is included.
 
 ## Rebuilding the generated files
 
 Two scripts write the generated files. Run both with `python -I` from `docs/lab/paper`. Do not edit their outputs by
-hand. A C++ port in the feature backlog replaces both scripts; update this section then. The rebuild works only on branch
+hand. A rewrite in C++, listed in the feature backlog, replaces both scripts; update this section then. The rebuild works only on branch
 `research/paper`, because only that branch keeps the literature records both scripts read.
 
 | Command | Reads | Writes |
@@ -99,11 +99,11 @@ hand. A C++ port in the feature backlog replaces both scripts; update this secti
 | `python -I tools/integrate.py` | the per-claim literature records `evidence/literature/C##.json` and their independent reviews `evidence/literature/review-*.json`, and the hand-written entries in `bibliography-extra.bib` | `evidence-register.json`, `claim-evidence-matrix.csv`, `bibliography.bib`, `search-log.jsonl`, `screening.csv`, `counterarguments.md`, `validation-report.md`, `assertionoutline.md`, `redteam-register.md`, `redteam-register.json` |
 | `python -I tools/build_sources.py --offline` | the same records, `novelty-matrix.md`, `bibliography.bib`, `evidence-register.json` | `sources.json`, `sources.csv`, `SOURCES.md` |
 
-Three read-only checks: `python -I tools/build_sources.py --check-release --pdf-dir <folder>` (counts, cached copies and
-citation keys), `python -I tools/build_sources.py --check-locators C06 --pdf-dir <folder>` (is a finding on the pages its
-record names; a hit is a reason to look) and `python -I tools/check_tables.py` (table rows and grades).
+Three checks read files and change nothing. `python -I tools/build_sources.py --check-release --pdf-dir <folder>` checks counts, cached copies and
+citation keys. `python -I tools/build_sources.py --check-locators C06 --pdf-dir <folder>` asks whether a finding is on the pages its
+record names; a hit is a reason to look. `python -I tools/check_tables.py` checks table rows and grades.
 
-Run `integrate.py` first. A link counts only if its independent reviewer verified it; unreviewed links never count.
+Run `integrate.py` first. A link between a claim and a source counts only if its independent reviewer verified it; unreviewed links never count.
 
 `--offline` forbids every network request. The script uses the resolution cache already stored in `sources.json`. It
 looks up cached PDFs in `docs/lab/pdf` and stops if that folder is missing. A reader without the private cache can
@@ -291,3 +291,35 @@ length. Later the same day the owner directed that the frozen files be re-pointe
 `docs/lab/paper/preregistration.json` and `docs/lab/paper/exp/x8-plan.md` changed only in their commit ids (one each;
 map-substituted old bytes equal the new bytes) and their hashes were updated in `artifact-manifest.json` and
 `exp/x8-results.json`. `decision-rules.md` cites no commit and keeps its sha256. Counts: `specs/rp-187-commit-repoint/status.md`.
+
+## Short forms and terms
+
+This list was added on 2026-12-22. The signed closeout record and the merged text above keep their own wording.
+
+| Term | Meaning |
+|---|---|
+| C and two digits (C13) | one of the 20 claims in `assertionoutline.md`; C13-R1 is its first reason |
+| E and two digits (E39) | one entry of the experiment registration, the first file in the table of frozen records; "-r3" is the third attempt at that entry |
+| X and one digit (X6) | one of the eight numbered experiments in `experiments.md` |
+| MG and a number | an engineering feature; the list is `.autonomy/ledger.json` on `main` |
+| RP and a number | a research work item; the list is `ledger.json` in this folder |
+| REV and a number | an internal review |
+| XC and a number, X06 | items of the closeout checklist; X06 is the closeout itself |
+| "rulings" and a section number | the research lead's decisions in `../research-review-audit/rulings-2026-12-10.md` |
+| steer entry | an entry of the owner's steering record; it is not part of this package |
+| PM | the project-manager session, which passes on the owner's decisions |
+| arm | one of the settings a study compares, for example with and without tools |
+| block, cell | a block is a planned group of paid runs; a cell is one planned run |
+| family | contrasts that are tested together, so that the correction for many tests covers them together |
+| Holm-adjusted | corrected for testing several contrasts, by Holm's method |
+| MDE | smallest detectable effect: the smallest difference the design could have found with good chance |
+| null, contrary | null: no difference was shown; contrary: the result points against the claim |
+| grade A to D | how well a claim is backed; A is the best; the rules are in `v2/decision-rules.md` |
+| custody | where the run files are kept, with the hashes that show they are complete and unchanged |
+| provider | the company or program that runs the language model |
+| DOI, arXiv id | permanent ids of a published paper and of a paper on the arXiv server |
+| rc 0 | the program ended without an error |
+| denominator | the total a count is taken from, for example 40 in "33 of 40" |
+| locator | the page, section or table of a source where the finding stands |
+| primary | the one main measure of a registered entry, fixed before the run |
+| by construction | the program is built so that the wrong case cannot occur; a check of the build, not a finding |

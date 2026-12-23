@@ -1,17 +1,17 @@
 # Argument map: how the 20 claims combine (RP-118..RP-137)
 
-Status: skeleton, 2026-12-03. Each claim node is filled by its argument task once its four reason-evidence tasks
+Status: skeleton, 2026-12-03. A claim node is the page that argues one claim (C01 to C20). It is filled by its argument task once its four tasks for reasons and evidence
 (RP-038..RP-117) are done. Evidence counts come only from `claim-evidence-matrix.csv` (counted links) and the paper's
-own experiments (X1-X7, and X8 on recorded LLM plans). Nothing here is a quality or listening claim.
+own experiments (X1-X7, and X8 on recorded LLM plans). Nothing here is a quality or listening claim. Short forms are explained in the [list at the end](#short-forms-and-terms).
 
 ## Combined thesis
-Replaced 2026-12-03 (RP-165 pass 2) to match the manuscript's thesis sentence (Section 1) after X8; the RP-002 T060a
-wording it replaces claimed timing, density and velocity parameters and cost and network boundaries, which the
-nodes and experiments do not test (velocity has no pinned parameter; boundaries are design only). Checked against the
-20 nodes' Claim (final): no comparative or quality claim beyond the nodes.
+Replaced 2026-12-03 (RP-165 pass 2) to match the manuscript's thesis sentence (Section 1) after X8. The older wording (RP-002 T060a)
+claimed timing, density and velocity parameters and cost and network boundaries. The
+nodes and experiments do not test these (velocity has no pinned parameter; boundaries are design only). The text was checked against the
+20 nodes' Claim (final): it makes no comparative or quality claim beyond the nodes.
 
-Revised 2026-12-04 (RP-165 pass 3) to match the split thesis of the manuscript: substrate claims apart from what the
-models wrote, with the acceptance denominator and repair turns.
+Revised 2026-12-04 (RP-165 pass 3) to match the split thesis of the manuscript. Claims about the program's fixed base (the substrate) now stand apart from what the
+models wrote. The number of recorded cells that the accepted plans came from and the repair turns are named.
 
 On one machine and the pinned build, MidiGenesis's deterministic substrate makes the realisation of recorded
 LLM-written plans reproducible: all 183 plans that an earlier build had accepted from Claude and Qwen (of 229 recorded
@@ -29,7 +29,7 @@ writing, whether roles or tools help, and how models compare. LLM outputs are re
 metrics serve as diagnostics of selected constructs (C13, open), so the thesis claims no better music, quality or
 listening benefit.
 
-The thesis is the conjunction of five pillars. Each pillar rests on its claims, and the pillars depend on each other
+The thesis joins five pillars, and all five must hold. Each pillar rests on its claims, and the pillars depend on each other
 as shown.
 
 | Pillar | Claims | Role in the thesis |
@@ -41,30 +41,30 @@ as shown.
 | P5 Bounded operation and honest evaluation | C10, C11, C12, C13, C14, C19 | Privacy, provider, budget and rights boundaries, and metrics treated as diagnostics with trade-offs kept |
 
 ## Dependency structure (from the node Edges lines)
-Each node's Edges line is the source of truth. An inferential edge holds in this map only when both nodes state it
-with inverse labels; the others would be listed under "Not reciprocated" below and do not carry the argument.
-Reconciled 2026-12-03 (RP-002 phases 9-10; labels made exact inverses in phase 11): every inferential edge is stated
+Each node's Edges line is the source of truth. An edge is a link between two claims. An inferential edge (one that carries part of the argument) holds in this map only when both nodes state it
+with inverse labels (such as "supports" and "supported by"). The others would be listed under "Not reciprocated" below and do not carry the argument.
+Reconciled 2026-12-03 (RP-002 phases 9-10; labels made exact inverses in phase 11). Every inferential edge is stated
 on both sides with inverse labels, and every non-inferential link uses "relates to" on both sides.
-- **P1 → P2:** the plan is where the control surfaces live (C15, C16, C17 and C18 each depend on C01; C01 lists each
-  as "depended on by"). C01 relates to C06 (non-inferential): plan fields are checkable targets a deterministic check
+- **P1 → P2:** the plan is where the control surfaces (the musical settings a plan can state) live. C15, C16, C17 and C18 each depend on C01; C01 lists each
+  as "depended on by". C01 relates to C06 (non-inferential): plan fields are checkable targets a deterministic check
   can use; C06 states it too.
-- **P1 + P4 → re-execution:** the deterministic offline path (seeded generation, MGL compilation, export, metrics; X1)
-  plus pinned artifacts (C20, on which C03 depends) gave byte-identical output for a fixed plan and seed on one machine
-  and one build (X8: also the 183 LLM-written plans an earlier build had accepted, identical to that build's hashes). C20 claims re-execution and inspection of that path only; LLM results are recorded, not
-  reproducible; no cross-machine test exists; repetition is not replication, robustness or correctness.
-- **P3 needs P4:** revision is bounded because state is versioned and edits are contracted (C06 depends on C09; C04
-  and C05 depend on C07; C07 supports C06; each stated on both sides).
-- **P3 needs P5:** diagnoses rest on metrics that are diagnostics, not quality (C13 qualifies C05 and C06; reciprocated). C14
-  qualifies C06's candidate selection (reciprocated).
-- **P5 qualifies everything:** C13 and C19 set what may not be concluded; C13 states its qualification of C02, C03,
-  C04, C05, C06, C08, C15, C16 and C17, and each states "qualified by C13". C10-C12 bound the cost and disclosure of P3
+- **P1 + P4 → re-execution:** the deterministic offline path is seeded generation, MGL compilation, export and metrics (X1).
+  With pinned artifacts (C20, on which C03 depends) it gave byte-identical output for a fixed plan and seed on one machine
+  and one build. X8 adds the 183 LLM-written plans an earlier build had accepted: their output is identical to that build's hashes. C20 claims re-execution and inspection of that path only; LLM results are recorded, not
+  reproducible. No cross-machine test exists. Repetition is not replication, robustness or correctness.
+- **P3 needs P4:** revision is bounded because state is versioned and edits follow fixed rules. C06 depends on C09; C04
+  and C05 depend on C07; C07 supports C06; each is stated on both sides.
+- **P3 needs P5:** diagnoses rest on metrics that are diagnostics, not quality (C13 qualifies C05 and C06; both nodes say so). C14
+  qualifies C06's candidate selection (both nodes say so).
+- **P5 qualifies everything:** C13 and C19 set what may not be concluded. C13 states its qualification of C02, C03,
+  C04, C05, C06, C08, C15, C16 and C17, and each states "qualified by C13". C10-C12 limit the cost and disclosure of P3
   (C10 → C04, C05, C06 and C12 → C04, C05, C06, all reciprocated).
 
 ## Edges
-Allowed relation labels are supports, depends on and qualifies, with their inverses supported by, depended on by and
-qualified by; "relates to" is the only non-inferential label and carries no argument. One edge uses inverse labels in
+Allowed relation labels are supports, depends on and qualifies (limits what the other claim may say), with their inverses supported by, depended on by and
+qualified by. "relates to" is the only non-inferential label and carries no argument. One edge uses inverse labels in
 its two nodes (A supports B, B supported by A; A depends on B, B depended on by A; A qualifies B, B qualified by A).
-Edges are written provider → dependent.
+Edges are written provider → dependent: the claim that supports or limits the other one stands first.
 
 Reciprocated inferential edges (both nodes state them, with inverse labels):
 
@@ -142,8 +142,8 @@ C01", C07's old "R4 from C01" removed from its Edges); C08 "no C05 edge"; C11's 
 ## Claim nodes
 Each node, filled by its argument task, records:
 - the final wording;
-- the warrant (why the reasons jointly entail the claim);
-- qualifiers;
+- the warrant (why the reasons, taken together, lead to the claim);
+- qualifiers (limits on the claim);
 - the strongest counterargument, with its rebuttal or concession;
 - the experiments that bear on the claim;
 - the edges to other claims.
@@ -185,3 +185,23 @@ Check line.
   - C14: in X7 the composite score was no better than a random ranking.
 - **Experiments against the thesis:** X2 genre fallback, X5 overlap drops and the X3 parameter mapping. These are
   limits of the current system, not of the design argument, and must be stated as such.
+
+## Short forms and terms
+
+This list was added on 2026-12-22. It explains words only. The thesis and the claims above are unchanged.
+
+| Term | Meaning |
+|---|---|
+| C and two digits; -R and a digit | a claim of the paper; one of its reasons |
+| X and one digit | one of the numbered experiments in [experiments.md](experiments.md) |
+| RP and a number; T and a number | a research work item; a task inside it |
+| P1 to P5 | the five pillars in the table above |
+| LLM | large language model, such as Claude or Qwen |
+| MGL | the program's text language for song plans |
+| substrate | the parts of the program that give the same output for the same input |
+| pinned | fixed to one named version |
+| byte-identical | the two files are equal in every byte |
+| cell | one planned run of a study |
+| replication | an independent repeat of a study, with new data or by other people |
+| red team | reviewers whose task is to find the strongest objections |
+| direct link, indirect link | the source studied the same thing as the reason; the source fits only by analogy or gives background |

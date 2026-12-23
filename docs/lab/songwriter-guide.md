@@ -1,118 +1,118 @@
 # Songwriter guide for an AI using MidiGenesis (lab draft)
 
-Research draft, 2026-12-02; reviewed 2026-12-09 against the MG-769 freeze build 3190b5597. Distilled from the
+Research draft, 2026-12-02; reviewed 2026-12-09 against build 3190b5597, the frozen build of feature MG-769. It sums up the
 lab trials in this folder. These are lab rules, not product documentation. Every rule cites the lab evidence it
 comes from. That evidence is metric values only: nobody has listened to the trial songs, so no rule here is a
-proven quality gain. Metrics are guards, not goals.
+proven quality gain. Metrics are guards (they warn of a fault), not goals. Special terms are explained in the [list at the end](#short-forms-and-terms).
 
 ## The loop
 
-1. **Brief → plan.** Write an MGL plan (see the grammar, [docs/mgl/grammar.md](../mgl/grammar.md), and the model notes in
-   [reference/mgl/model-reference.md](reference/mgl/model-reference.md)): KEY, TEMPO,
-   METER, SECTIONs with TYPE and ENERGY, one HARMONY loop per section type, then TRACKs.
-2. **Compile** with a seed: `midigenesis mgl compile song.mgl --seed 1 --out song.mid --project song.mgproj`.
-3. **Check guards**: `midigenesis analyze song.mgproj`. Read `hardGatePassed` and `hardGateReasons`, the metric
-   `arrangement.register_collisions`, the melody metrics with `melodySource` (which tracks they read) and
+1. **Brief → plan.** Write a plan in MGL, the program's text language for songs (see the grammar, [docs/mgl/grammar.md](../mgl/grammar.md), and the model notes in
+   [reference/mgl/model-reference.md](reference/mgl/model-reference.md)). It holds KEY, TEMPO,
+   METER, SECTIONs with TYPE and ENERGY, one HARMONY loop (repeated chord sequence) per section type, then TRACKs.
+2. **Compile** (turn the plan into notes) with a seed, the start number for random choices: `midigenesis mgl compile song.mgl --seed 1 --out song.mid --project song.mgproj`.
+3. **Check guards**: `midigenesis analyze song.mgproj`. Read `hardGatePassed` and `hardGateReasons` (did the song pass the checks it must pass; if not, why) and the metric
+   `arrangement.register_collisions` (notes of two tracks too close in pitch). Read the melody metrics with `melodySource` (which tracks they read) and
    `melodyChordFit` (per-track chord fit, strong-beat chord tones and range).
-4. **Revise** the plan, not the notes: fix registers, engines, theme lengths, section lengths. At most 3 rounds,
+4. **Revise** the plan, not the notes: fix registers (pitch ranges), engines (the program's note writers), theme lengths and section lengths. At most 3 rounds,
    then try another seed.
 5. **Hand over for listening.** Render (`midigenesis render song.mgproj --out song.wav`) or give the .mid to the
    person. Only the person can judge how it sounds; the AI cannot, and the lab has no listening results.
 
 ## Routes and rules
 
-- **Offline first.** The CLI loop above makes no network connection. The studio offers AI first, but contacts
+- **Offline first.** The command-line (CLI) loop above makes no network connection. The studio offers AI first, but contacts
   nothing until the person accepts. Consent for a cloud provider is recorded first. A fall back to offline is
-  always announced. There is no silent switch between providers and no automatic resend of an uncertain request.
+  always announced. There is no silent switch between providers and no automatic resend of a request whose outcome is uncertain.
   See [docs/guides/ai-composer.md](../guides/ai-composer.md) and
   [privacy-security.md](../guides/privacy-security.md).
 - **In-app Claude or local Qwen.** The person connects the provider (File > Connect AI..., or a running LM Studio
-  server). Role tools are read, analyse and propose only; changes are staged proposals the person approves.
-- **Claude Code over MCP.** Register the local stdio server `midigenesis_mcp` with `--root` folders. Plan with
+  server on the same computer). Role tools can read, analyse and propose only; changes are staged proposals the person approves.
+- **Claude Code over MCP** (Model Context Protocol, the way an AI assistant calls tools). Register the local server `midigenesis_mcp` (it talks over standard input and output, stdio) with `--root` folders. Plan with
   `mgl.lint`, `mgl.validate` and `mgl.registers`; compile with `mgl.compile_candidate` (needs
   `--grant candidate.write`); check with `evaluate.gate`, `evaluate.metrics` and `evaluate.adherence`. Projects are
   addressed by id, never by path. See [docs/mcp/README.md](../mcp/README.md).
 - **Claude Code over the CLI.** Use the offline commands of the loop above.
-- **Tool budget.** A tool loop stops with `tool.loop_limit` when it reaches its provider-call limit (default 8).
-  In the RP-031 stage 1 run, the tools arm at `--tool-iterations 2` hit the limit in 6 of 6 cells. A limit stop is
+- **Tool budget.** A tool loop (the model calls a tool, reads the answer and goes on) stops with `tool.loop_limit` when it reaches its provider-call limit (default 8).
+  In stage 1 of the paid study RP-031, the arm (test setting) with tools at `--tool-iterations 2` hit the limit in 6 of 6 cells (planned runs). A limit stop is
   a failed attempt, not evidence that tools help or hurt. At a limit of 6, with the plan checker as a tool, 54 of 60
-  attempts gave an accepted plan, against 35 of 60 direct attempts with one repair (study T1), at about three times the
-  cost per attempt. In a later study, up to three direct attempts did about as well for less money. Nobody has compared how the songs sound.
+  attempts gave an accepted plan, against 35 of 60 direct attempts with one repair (study T1). That cost about three times as much per
+  attempt. In a later study, up to three direct attempts did about as well for less money. Nobody has compared how the songs sound.
 - **Spend.** Paid calls need a cap the owner approved. Never spend without one.
 
 ## Form and harmony
 
 - Sections run in order from bar 1. Give every section at least 8 bars unless it is an intro or outro.
-  Algorithmic form engines (`af_*`) fail on sections shorter than 5 bars ([engine-cookbook](engine-cookbook.md)).
+  Algorithmic form engines (names that start with `af_`, written `af_*`) fail on sections shorter than 5 bars ([engine-cookbook](engine-cookbook.md)).
 - Use 4-bar harmony loops per section type (verse, pre, chorus, bridge). Section lengths should be multiples of
   the loop length.
-- Contrast comes from harmony, register and density between sections. `ENERGY a TO b` scales the velocity of
-  every note in the section along the ramp (0.5 is neutral). `TENSION` shapes engine notes (dynamics and a share of
-  tension or stable tones). `CADENCE` shapes the engine notes of its bar. `DEVELOPMENT` changes every second
+- Contrast comes from harmony, register and density (how many notes) between sections. `ENERGY a TO b` scales the velocity (loudness value) of
+  every note in the section along the ramp (0.5 is neutral). `TENSION` shapes engine notes: their dynamics, and a share of
+  tension or stable tones. `CADENCE` (a closing chord step) shapes the engine notes of its bar. `DEVELOPMENT` changes every second
   statement of a theme. `VARIATION` moves engine notes to neighbouring chord tones. `VOICING` is recorded only
   (`mgl.compile.no_effect`). See [docs/mgl/grammar.md](../mgl/grammar.md). The lab trials predate these changes
   and did not measure them.
 
 ## Melody
 
-- In the lab cookbook the lead engine moved the score most (+0.06 to +0.19; other parts mostly under 0.05). That
-  score is the mean of the weight-profile composite (C_W, see the traps below) and a lab role score. It is a metric
+- In the lab cookbook the lead (melody) engine moved the score most (+0.06 to +0.19; other parts mostly under 0.05). That
+  score is the mean of two numbers: the composite of the weight profile (C_W, see the traps below) and a lab role score. It is a metric
   guard, not a quality result.
 - **Writing the melody yourself (THEME/PHRASE): the lab plans met the fit guards when:**
-  - The theme is exactly as long as the harmony loop. Without `FOLLOW`, a THEME loops verbatim at a fixed pitch and
-    ignores chord changes; the lab's 3-bar hook over a 4-bar loop reached 49% strong-beat chord fit. `FOLLOW HARMONY
+  - The theme is exactly as long as the harmony loop. Without `FOLLOW`, a THEME repeats unchanged at a fixed pitch and
+    ignores chord changes. The lab's 3-bar hook (the catchy main phrase) over a 4-bar loop reached 49% strong-beat chord fit. `FOLLOW HARMONY
     main SNAP` moves strong-beat notes to chord tones; `FOLLOW HARMONY main TRANSPOSE` moves the theme with each
     chord root. The lab did not measure FOLLOW.
-  - Strong beats (1 and 3 in 4/4, 1 in 3/4) land on chord tones. Weak eighths take steps, passing and neighbor
-    tones.
-  - Lab heuristic band (not calibrated, not tested by listening): about 60-75% of moves are steps. Drafts that
+  - Strong beats (1 and 3 in 4/4, 1 in 3/4) land on chord tones (notes of the chord). Weak eighths take steps, passing and neighbor
+    tones (short notes between or beside chord tones).
+  - Lab rule of thumb (not calibrated, not tested by listening): about 60-75% of moves are steps. Drafts that
     outline chords come out near 0.3 stepwise; repetitive engines reach about 0.9.
   - Switch themes per section on one track with `IN CHORUS { THEME HOOK }`, or use one track per theme with
-    `SECTIONS`. Lab heuristic, not tested by listening: a chorus peak note above every verse note.
-  - Count durations per bar: every bar must sum to the meter.
+    `SECTIONS`. Lab rule of thumb, not tested by listening: a chorus peak note above every verse note.
+  - Count durations per bar: every bar must sum to the meter (for example four quarter notes in common time).
 - **Letting an engine write the melody:**
   - Prefer phrase and motif engines: `antecedent_consequent`, `motif_sequence_up`, `motif_interpolation`,
     `motif_interval_contraction`, `phrase_compound_period`.
-  - Always set REGISTER. Without it `contour_arch` spanned MIDI 36-96.
+  - Always set REGISTER. Without it `contour_arch` spanned the note numbers MIDI 36-96, five octaves.
   - By default the motif and phrase engines ignore chords: the lab sweep found 43-60% strong-beat chord tones
     whatever the other parameters. `PARAM chord_snap = 1` moves their strong-beat notes to the nearest chord tone in
     the register (MG-621). The sweep predates it, so the lab has no value for it.
   - For a chord-fitting engine melody use `ENGINE search_cadence_target; PARAM phrase_bars = 4; DENSITY 0.55`
-    (strong-beat chord tones 0.95, stepwise 0.67; `phrase_bars = 3` in 3/4 failed in the lab sweep; MG-621 fixed it, not re-measured) ([params/REPORT.md](params/REPORT.md)).
-- Don't trust "more is better" on melody metrics. Repetitive stepwise noodling maximizes motif recurrence and
-  stepwise ratio (L-system and cellular-automaton engines). Check interval entropy (at least 0.5) and range
+    (strong-beat chord tones 0.95, stepwise 0.67). `phrase_bars = 3` in 3/4 failed in the lab sweep; MG-621 fixed it, not re-measured ([params/REPORT.md](params/REPORT.md)).
+- Don't trust "more is better" on melody metrics. Repetitive stepwise noodling scores highest on motif recurrence (repeated short patterns) and
+  stepwise ratio; the L-system and cellular-automaton engines (rule-based pattern makers) do this. Check interval entropy (variety of melody steps, at least 0.5) and range
   together.
 
 ## Arrangement and registers
 
-- Plan registers for the whole mix, not part by part. Synthwave layout that cut clashes from 0.68 to 0.11:
+- Plan registers for the whole mix, not part by part. This synthwave layout cut clashes from 0.68 to 0.11:
   bass A1..A2, pad and chords C3..G4, lead C4..C6, arpeggio A5..A6.
-- Accompaniment engines need a register of at least an octave (`gen.bad_range`). `at_*` texture engines such as
+- Accompaniment engines need a register of at least an octave (`gen.bad_range`). Texture engines (`at_*`) such as
   `at_ostinato_development` need at least 24 semitones (`accompaniment.infeasible`), and so do the groove engines
-  such as `gv_ghost_variation` (`groove.infeasible`). `bi_*` bass engines need at least 15 semitones
-  (`bass_interaction.infeasible`).
-- The gate checks each track against its instrument range (from PROGRAM, or the role default when the program is
-  not a catalogued instrument), whatever REGISTER says. A note outside it fails the gate; `hardGateReasons` names
+  such as `gv_ghost_variation` (`groove.infeasible`). Bass engines of the `bi_*` group need at least 15 semitones
+  (`bass_interaction.infeasible`). The names in brackets are the error codes you see otherwise.
+- The gate checks each track against its instrument range. The range comes from PROGRAM, or from the role default when the program is
+  not a catalogued instrument. It holds whatever REGISTER says. A note outside it fails the gate; `hardGateReasons` names
   the track, the range and its source. Keep REGISTER inside the instrument range.
 - The product melody metrics merge every LEAD-role track into one line (the highest note at each onset).
   `melodySource` in the `analyze` output names the tracks used. Check each melody track's own fit in
   `melodyChordFit`.
 - Mute drums in intros (`IN INTRO { MUTE }`). Switch the drum engine per section (`IN CHORUS { ENGINE drums_rock }`)
-  to change the chorus groove (the effect on perceived lift is untested).
+  to change the chorus groove. The effect on perceived lift (the chorus feeling bigger) is untested.
 - Engines to avoid in full songs: `cpx_contrary_motion`, `vl_register_aware`, `vl_contrary_outer`,
-  `cnf_fugal_exposition`, `expect_phrase_arch` (search or voicing failures in some sections in the Round 5 lab runs;
-  not re-run on the MG-769 freeze build).
+  `cnf_fugal_exposition`, `expect_phrase_arch`. They failed to find notes or chord spacings in some sections in the Round 5 lab runs
+  and were not re-run on the MG-769 freeze build.
 
 ## Per-genre starting points
 
 See the [engine cookbook](engine-cookbook.md) shortlists, and the worked songs in [songs/](songs/) (lofi, pop,
-synthwave, folk waltz) and [songs2/](songs2/) (boom-bap, cinematic, neo-soul, deep house; collisions 0.02-0.04 after whole-mix layouts, e.g. a neo-soul string pad above the vocal at G5..G6).
+synthwave, folk waltz) and [songs2/](songs2/) (boom-bap, cinematic, neo-soul, deep house). In songs2, collisions were 0.02-0.04 after whole-mix layouts, e.g. a neo-soul string pad above the vocal at G5..G6.
 
 ## Known measurement traps
 
-- `analyze` without `--weights` uses the project's preset profile. An MGL-compiled song or an imported MIDI file
+- `analyze` without `--weights` uses the weight profile (how much each metric counts) of the project's preset. An MGL-compiled song or an imported MIDI file
   records no preset, so it is scored with the default progressive_trance profile and `profileNote` says so. Pass
-  `--weights <preset>`. Most preset profiles are derived or neutral (`basis`), uncalibrated guards.
+  `--weights <preset>`. Most preset profiles are derived or neutral (`basis`). They are uncalibrated guards.
 - `longform.theme_recurrence` counts the share of sections that contain any note of a recorded THEME. Engine-only
   songs report it as unknown. It shows that a theme is present, not that it is a good or recognisable theme.
 - `generate --prompt` runs the offline planner, never a model. A genre word from the alias table picks the preset, and a stated key and tempo are used. Anything not stated gets an announced default, and other wording has little effect. Use MGL or `--preset` for real control (src/cli/main.cpp:133-136, 207-220).
@@ -121,17 +121,17 @@ synthwave, folk waltz) and [songs2/](songs2/) (boom-bap, cinematic, neo-soul, de
   pitched notes first. Plain diatonic material reads as major: in a minor song, stress the
   tonic (long or strong-beat tonic notes and bass). Dorian and other modes are checked by scale set only, never by
   tonic.
-- "Composite" names two different rankers. C_W, the weight-profile composite, is the `composite` in `analyze`
+- "Composite" names two different rankers (ways to put songs in order). C_W, the weight-profile composite, is the `composite` in `analyze`
   output (11 common weights plus genre extras). C_F, the fitness composite, is `studio lab rank --ranker
-  composite`: the equal mean of melody.leap_recovery, interval.gap_fill, harmony.chord_tone_ratio and
-  rhythm.accent_alignment, three of them gameable and one read from the plan's own chord map. Say which one you
+  composite`. It is the equal mean of melody.leap_recovery, interval.gap_fill, harmony.chord_tone_ratio and
+  rhythm.accent_alignment. Three of them are gameable (a bad song can score high) and one is read from the plan's own chord map. Say which one you
   use. Neither is a quality judgement.
 
 ## How to make the best MIDI files (exploratory)
 
-Every tip below is **exploratory**. It comes from the paid runs of December 2026 and says which settings finish songs
+Every tip below is **exploratory**. It comes from the paid runs of December 2026. It says which settings finish songs
 and what they cost. It does not say which songs sound better: nobody has listened to them. All runs used
-`claude-opus-5-5`. Counts from different runs are never added together. "Finished" means the song was saved or the plan
+`claude-opus-5-5`. Counts from different runs are never added together. "Finished" means that the song was saved or the plan
 was accepted.
 
 | Tip | Run record |
@@ -145,12 +145,12 @@ was accepted.
 Still open:
 - Whether 12 tool turns are better than 6: study T1b has no reported result here yet.
 - Whether role answers should get 1,500 tokens instead of 400. Study T2 stopped after 6 of 24 blocks on an unfrozen
-  build. Fewer role answers failed at 1,500 (the failed share was 0.45 lower, 90% interval 0.32 to 0.58), but the study's
+  build. Fewer role answers failed at 1,500 (the failed share was 0.45 lower, 90% interval 0.32 to 0.58). But the study's
   own rule for recommending it was not met ([t2-analysis.md](research-review-audit/agents-1210b/t2-result/t2-analysis.md),
   tables T2-T2 and T2-T3).
 - Which songs people prefer.
 
-**What it costs.** A finished AI song on the frozen build cost about 0.70 USD (99 songs, 0.55 to 0.91), or about 0.77
+**What it costs.** A finished AI song on the frozen build cost about 0.70 USD (99 songs, 0.55 to 0.91). It was about 0.77
 USD counting the failed tries ([b6-plan-token-failures.md](research-review-audit/agents-1210b/b6-plan-token-failures.md)
 Section 5). The staged route was measured once: one song cost 0.93 USD. Scaled from that one song, a 4-track EP would
 cost about 3.7 USD and a 10-track album about 9.3 USD; neither was measured. Plan with these, not with the older
@@ -315,3 +315,23 @@ otherwise), a lab prototype of a melody-chord fit metric.
 > 2026-12-05: the listening set (`out/listening-songs-2026-12-02/`, its answer key) and the build output
 > (`out/songs-2026-12-02/`) were deleted by owner decision (disk cleanup). The committed text and numbers here stand;
 > the songs can be rebuilt with `build.py` (new runs keep every song under `out/experiments/`, RP-185).
+
+## Short forms and terms
+
+This list was added on 2026-12-22 for the guide itself. The merged parts above keep their own wording.
+
+| Term | Meaning |
+|---|---|
+| MG or RP and a number | an engineering feature or a research work item of this project |
+| RC1 | release candidate 1, the frozen version of the program (build 3190b5597) |
+| arm; block; cell | a test setting; a planned group of runs; one planned run |
+| T1, T1b, T2, lane O, M0-M4, R-4 | names of single paid studies or groups of runs; the linked reports describe them |
+| effort | a setting of the Claude model: how much thinking and text it spends on an answer |
+| token | the unit in which a language model's text is counted and paid; a short word is about one token |
+| preset; profile | a named set of start values, for example for one genre; the weights of the metrics for that genre |
+| strong beat | the beats that carry the accent |
+| stepwise | the share of melody moves that go to a neighbouring note (one or two semitones) |
+| semitone | the smallest step on a keyboard; twelve make an octave |
+| A1, C4, G6 | note names with the octave number; a higher number is a higher octave |
+| adherence | whether the song has what the request asked for (key, tempo, form) |
+| P1, P2; K1 to K7; S0 to S7 | in the merged parts: pilot studies; the prompts of the kit; the stages of [production-strategy.md](production-strategy.md) |
