@@ -174,7 +174,7 @@ int checkDecidedStays() {
 struct Taken {
     MemoryWorkspaceStore store;
     std::optional<WorkspaceService> svc;
-    StableId a = 0, b = 0, added = 0;
+    mg::StableId a = 0, b = 0, added = 0;
     bool built = false;
     Taken() {
         auto s = WorkspaceService::create(store, "taken");
@@ -204,7 +204,7 @@ struct Taken {
         if (!commitMerge(main, staged.value(), "bar 1").ok()) return;
         built = true;
     }
-    const mg::Note* noteOn(const std::string& branch, StableId id) {
+    const mg::Note* noteOn(const std::string& branch, mg::StableId id) {
         static mg::Composition keep;
         keep = svc->snapshot(branch)->envelope.score;
         for (const auto& n : keep.tracks[0].notes)
@@ -224,7 +224,7 @@ struct Taken {
         return idea.edit(c, "idea again").ok();
     }
 };
-mg::Note* findNote(mg::Composition& c, StableId id) {
+mg::Note* findNote(mg::Composition& c, mg::StableId id) {
     for (auto& n : c.tracks[0].notes)
         if (n.id == id) return &n;
     return nullptr;
