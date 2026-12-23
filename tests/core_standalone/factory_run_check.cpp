@@ -1757,14 +1757,22 @@ END OF SONG
                 check(j.resolved && marked(j), std::string("the seam names the empty BAR line counted once: ") + marker + ": " + j.unresolvedNote);
             }
             check(!marked(joinContinued(pieces(fourBars, "BAR 4", 2, false), "funk")), "no empty BAR line, no such mark");
-            // other bar lengths: a pattern's own metre, a sum of metres, unit=, a repeated group; cut before the last BAR line
+            // other bar lengths: a pattern's own metre, a sum of metres, unit=, a repeated group; G and S lines; cut before the last BAR line
             for (const std::string& pat : {std::string("PAT bassA BASS metre=9/8\nM @90 A1 18 C2 18\n"), std::string("PAT bassA BASS metre=5/8+6/8\nM @90 A1 22\nM @90 C2 22\n"),
-                                           std::string("PAT bassA BASS unit=2\nM @90 A1 8 C2 8\n"), std::string("PAT bassA BASS\nN 1:4:A1:90 17:4:C2:90\n")}) {
+                                           std::string("PAT bassA BASS unit=2\nM @90 A1 8 C2 8\n"), std::string("PAT bassA BASS\nN 1:4:A1:90 17:4:C2:90\n"),
+                                           std::string("PAT bassA BASS\nG x... .... x... .... | x... .... x... .... : A1\n"),
+                                           std::string("PAT bassA BASS\nS A1 C2 D2 E2 A1 C2 D2 E2 | A1 C2 D2 E2 A1 C2 D2 E2 | A1 C2 D2 E2 A1 C2 D2 E2 | A1 C2 D2 E2 A1 C2 D2 E2\n")}) {
                 for (const auto& [bar, good] : {std::pair{"BAR 3\n", true}, std::pair{"BAR 4\n", false}}) {
                     const Join j = joinContinued(pieces(bassSong("4/4", pat + bar + "N 1:2:E2:80\n", 4), bar, 0, false), "funk");
                     check(j.resolved == good && (good || j.unresolvedNote.find("bar rule 2: a bar may be missing at the seam before BAR 4") == 0),
                           "two bars are counted in " + pat.substr(0, pat.size() - 1) + " before " + bar + j.unresolvedNote);
                 }
+            }
+            for (const auto& [bar, good] : {std::pair{"BAR 3\n", true}, std::pair{"BAR 4\n", false}}) {  // A lines: an anvil part, industrial only
+                const std::string anvil = std::string("PAT bassA ANVIL\nA a... .... f... .... | a... .... f... ....\n") + bar + "A a... .... .... ....\n";
+                const Join j = joinContinued(pieces(bassSong("4/4", anvil, 4), bar, 0, false), "industrial");
+                check(j.resolved == good && (good || j.unresolvedNote.find("bar rule 2: a bar may be missing at the seam before BAR 4") == 0),
+                      std::string("two bars are counted in an anvil part before ") + bar + j.unresolvedNote);
             }
             // MG-4253 at the count: at a join a drum row that stops inside a bar counts only its whole bars. Each held song would pass the rule
             // if the row were filled. Planted: readAtJoin without kJoinReading.
@@ -1929,6 +1937,12 @@ END OF SONG
         auto kept = cutRunner("dialect-kept");
         const auto planned = kept->go(carm, pool(1), plan);
         check(planned.ok() && readJson(kept->run / "run.json")["dialect"].asString() == "funk", "factory plan writes the dialect into the plan");
+        RunOptions planAgain = plan;
+        planAgain.planDialect.clear();
+        const std::string plannedBytes = readFile(kept->run / "run.json");
+        const auto shown = kept->go(carm, pool(1), planAgain);
+        check(shown.ok() && shown.value().planSha256 == planned.value().planSha256 && readFile(kept->run / "run.json") == plannedBytes && kept->planted.sends == 0,
+              "factory plan again without a dialect shows the same plan");
         RunOptions wrong = bare;
         wrong.planDialect = "industrial";
         RunOptions wrongPlan = plan;
