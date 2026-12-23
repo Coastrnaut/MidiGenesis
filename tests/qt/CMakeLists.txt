@@ -897,7 +897,7 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4147: approvals name the draft they came from, and the version shows it (offscreen, offline).
-    foreach(_mg4147 IN ITEMS "ac01:approveNamesDraft partialNamesDraftEdited composerApproveNamesDraft resumedOtherNotesStoredAgain resumedClosedReopenedCommitsShown reopenAfterApprovalNotStale" "ac02:commandsShowDraft" "ac03:reopenShowsSame")
+    foreach(_mg4147 IN ITEMS "ac01:approveNamesDraft partialNamesDraftEdited composerApproveNamesDraft resumedOtherNotesStoredAgain resumedClosedReopenedCommitsShown reopenAfterApprovalNotStale lockAfterDraftTakesOtherPath" "ac02:commandsShowDraft" "ac03:reopenShowsSame")
         string(FIND "${_mg4147}" ":" _mg4147_at)
         string(SUBSTRING "${_mg4147}" 0 ${_mg4147_at} _mg4147_ac)
         math(EXPR _mg4147_at "${_mg4147_at} + 1")

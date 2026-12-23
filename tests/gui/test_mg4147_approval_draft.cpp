@@ -17,9 +17,11 @@
 #include <QTreeWidget>
 #include <QtTest>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <filesystem>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <set>
@@ -34,6 +36,9 @@
 #include "studio_core.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/region_locks.h"
+#include "midigenesis/orchestration/session_locks.h"
+#include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/specialist_stage.h"
@@ -204,6 +209,134 @@ std::optional<ws::SessionProposalRecord> storedDraft(StudioDocument& doc, const 
 }
 bool namesNoDraft(const Json& j) {
     return j.isObject() && !j.contains("draft") && !j.contains("draft_role") && !j.contains("draft_model") && !j.contains("edited");
+}
+
+// MG-4147 with the locks: one lock of each kind, set on a part a stored draft changes ("touched") or on one it leaves as it
+// is. Returns false when this session's draft has no such part (the case is reported as not run).
+enum class LockKind { Track, Note, Chord, Section, Region };
+const char* lockKindName(LockKind k) {
+    switch (k) {
+        case LockKind::Track: return "track";
+        case LockKind::Note: return "note";
+        case LockKind::Chord: return "chord";
+        case LockKind::Section: return "section";
+        case LockKind::Region: return "region";
+    }
+    return "?";
+}
+bool sameNoteMusic(const Note& a, const Note& b) {
+    return a.start == b.start && a.duration == b.duration && a.pitch == b.pitch && a.velocity == b.velocity;
+}
+// The notes of `song` that `draft` changes or removes, and the notes `draft` adds, by track index of `song`.
+struct DraftChange {
+    std::vector<std::pair<std::size_t, Note>> changed;  // in `song`
+    std::vector<std::pair<std::size_t, Note>> added;    // in `draft`, track index of `song`
+    std::set<std::size_t> tracks;                       // touched track indices of `song`
+};
+DraftChange changeOf(const Composition& song, const Composition& draft) {
+    DraftChange d;
+    for (std::size_t i = 0; i < song.tracks.size(); ++i) {
+        const Track* other = nullptr;
+        for (const auto& t : draft.tracks)
+            if (t.id == song.tracks[i].id) other = &t;
+        std::map<StableId, Note> theirs;
+        if (other)
+            for (const auto& n : other->notes) theirs[n.id] = n;
+        std::set<StableId> mine;
+        for (const auto& n : song.tracks[i].notes) {
+            mine.insert(n.id);
+            const auto it = theirs.find(n.id);
+            if (it == theirs.end() || !sameNoteMusic(it->second, n)) d.changed.push_back({i, n});
+        }
+        for (const auto& [id, n] : theirs)
+            if (!mine.count(id)) d.added.push_back({i, n});
+        if (!other) d.tracks.insert(i);
+    }
+    for (const auto& c : d.changed) d.tracks.insert(c.first);
+    for (const auto& a : d.added) d.tracks.insert(a.first);
+    return d;
+}
+bool lockPart(Composition& c, const Composition& draft, LockKind kind, bool touched) {
+    const DraftChange d = changeOf(c, draft);
+    std::vector<std::pair<std::size_t, Note>> hit = d.changed;
+    hit.insert(hit.end(), d.added.begin(), d.added.end());
+    auto untouchedTrack = [&]() -> int {
+        for (std::size_t i = 0; i < c.tracks.size(); ++i)
+            if (!d.tracks.count(i) && !c.tracks[i].notes.empty()) return static_cast<int>(i);
+        return -1;
+    };
+    auto inSection = [&](const Section& s, Tick t) { return c.timeMap.barToTick(s.startBar) <= t && t < c.timeMap.barToTick(s.startBar + s.bars); };
+    switch (kind) {
+        case LockKind::Track: {
+            if (touched) {
+                if (d.tracks.empty()) return false;
+                c.tracks[*d.tracks.begin()].locked = true;
+                return true;
+            }
+            const int u = untouchedTrack();
+            if (u < 0) return false;
+            c.tracks[static_cast<std::size_t>(u)].locked = true;
+            return true;
+        }
+        case LockKind::Note: {
+            if (touched) {
+                if (d.changed.empty()) return false;
+                for (auto& n : c.tracks[d.changed.front().first].notes)
+                    if (n.id == d.changed.front().second.id) n.locked = true;
+                return true;
+            }
+            const int u = untouchedTrack();
+            if (u < 0) return false;
+            c.tracks[static_cast<std::size_t>(u)].notes.front().locked = true;
+            return true;
+        }
+        case LockKind::Chord: {
+            for (std::size_t i = 0; i < c.chords.size(); ++i) {
+                ChordEvent mine = c.chords[i];
+                const bool differs = i >= draft.chords.size() || [&] {
+                    ChordEvent theirs = draft.chords[i];
+                    mine.locked = theirs.locked = false;
+                    return !(mine == theirs);
+                }();
+                if (differs == touched) {
+                    c.chords[i].locked = true;
+                    return true;
+                }
+            }
+            return false;
+        }
+        case LockKind::Section: {
+            for (auto& s : c.sections) {
+                bool any = false;
+                for (const auto& h : hit) any = any || inSection(s, h.second.start);
+                if (any == touched) {
+                    s.locked = true;
+                    return true;
+                }
+            }
+            return false;
+        }
+        case LockKind::Region: {
+            RegionLock l;
+            l.id = "rl1";
+            l.reason = "mg4147 exact-path check";
+            if (touched) {
+                if (hit.empty()) return false;
+                l.start = hit.front().second.start;
+                l.end = hit.front().second.start + std::max<Tick>(1, hit.front().second.duration);
+                l.tracks = {c.tracks[hit.front().first].id};
+            } else {
+                const int u = untouchedTrack();
+                if (u < 0) return false;
+                const Note& n = c.tracks[static_cast<std::size_t>(u)].notes.front();
+                l.start = n.start;
+                l.end = n.start + std::max<Tick>(1, n.duration);
+                l.tracks = {c.tracks[static_cast<std::size_t>(u)].id};
+            }
+            return setRegionLocks(c, {l}).ok();
+        }
+    }
+    return false;
 }
 
 // A scripted tool-use provider for a durable composer run (as in test_composer_resume_run): a read tool, then once the
@@ -618,6 +751,77 @@ private slots:
         const auto m = ws3.revisionMetadata(head.revision.id.str()).value();
         QVERIFY2(!m.draftSource || m.draftSource->revision.str() != r.planted, "the reopened session approved the old draft");
         r.checkShownNotes(head.envelope.score);
+    }
+
+    // Locks with the exact path: a draft is stored on the current version, then the person sets a lock (each kind, on a
+    // part the draft changes and on one it leaves alone). Setting a lock is its own version (lock_change), so the stored
+    // draft is no longer on the current version and Approve cannot take it exactly: it gives the answer of the other
+    // path, which the song's own check of the music shown predicts (stage, nothing stored). A refusal stores nothing.
+    void lockAfterDraftTakesOtherPath() {
+        QStringList ran, notRun;
+        int refused = 0;
+        for (const LockKind kind : {LockKind::Track, LockKind::Note, LockKind::Chord, LockKind::Section, LockKind::Region})
+            for (const bool touched : {true, false}) {
+                const QString name = QStringLiteral("%1/%2").arg(QString::fromUtf8(lockKindName(kind)), touched ? QStringLiteral("touched") : QStringLiteral("untouched"));
+                Song s;
+                QVERIFY(s.ok);
+                ComposerSessionService svc(s.doc.get());
+                svc.setPlanSupplier([] { return QString::fromUtf8(kSessionPlan); });
+                ComposerSessionPanel view(&svc);
+                QVERIFY(view.startFromPlan());
+                waitIdle(svc);
+                const int row = firstApprovable(svc);
+                QVERIFY2(row >= 0, "the session staged no change");
+                const auto stored = storedDraft(*s.doc, svc.proposalRows()[static_cast<std::size_t>(row)].id);
+                QVERIFY(stored.has_value());
+                const std::string drafted = s.head().token.str();
+                QCOMPARE(stored->baseToken, drafted);  // the exact path is open before the lock
+                const Composition draftScore = s.svc().snapshotAt(stored->candidateRevision->str()).value().envelope.score;
+                bool can = false;
+                QVERIFY(s.doc->apply(QStringLiteral("lock"), [&](Composition& c) {
+                    can = lockPart(c, draftScore, kind, touched);
+                    return okStatus();
+                }));
+                if (!can) {
+                    notRun << name;
+                    continue;
+                }
+                QVERIFY2(s.doc->revisionToken().toStdString() != drafted, qPrintable(name + ": setting the lock made no new version"));
+                QCOMPARE(s.meta(s.head().revision.id.str()).operation, std::string("lock_change"));
+                // The other path's answer: the song's check of the music shown (the change with the song's locks now).
+                const auto head = s.head();
+                ws::ChangeRequest req;
+                req.branch = head.branch.name;
+                req.baseToken = head.token.str();
+                req.kind = ws::ChangeKind::Approval;
+                req.reason = "check";
+                req.proposed = ws::envelopeWithScore(head.envelope, orch::withLocksOf(s.doc->comp(), draftScore), "approved: check").value();
+                const auto expect = s.svc().stage(req, ws::Actor::user());
+                const auto locksBefore = orch::lockSummaryOf(s.doc->comp());
+                const std::string before = head.revision.id.str();
+                const bool ok = view.approveRow(row);
+                QVERIFY2(ok == expect.ok(), qPrintable(name + ": " + svc.statusText() + " | expected " +
+                                                       (expect.ok() ? QStringLiteral("approved") : QString::fromStdString(expect.error().code))));
+                if (ok) {
+                    const auto m = s.meta(s.head().revision.id.str());
+                    QVERIFY2(!m.draftSource.has_value(), qPrintable(name + ": a draft stored before the lock was taken"));
+                    const auto after = orch::lockSummaryOf(s.head().envelope.score);
+                    QVERIFY2(after.tracks == locksBefore.tracks && after.notes == locksBefore.notes && after.chords == locksBefore.chords &&
+                                 after.sections == locksBefore.sections && after.regions == locksBefore.regions,
+                             qPrintable(name + ": the lock did not stay"));
+                } else {
+                    ++refused;
+                    QCOMPARE(s.doc->lastErrorCode(), QString::fromStdString(expect.error().code));
+                    QVERIFY2(svc.statusText().contains(QString::fromStdString(expect.error().message)),
+                             qPrintable(name + ": " + svc.statusText() + " | expected " + QString::fromStdString(expect.error().message)));
+                    QCOMPARE(s.head().revision.id.str(), before);  // nothing stored
+                }
+                ran << name;
+            }
+        qInfo("lockAfterDraftTakesOtherPath: ran %s; not run (no such part in this draft): %s; refused %d", qPrintable(ran.join(", ")),
+              qPrintable(notRun.join(", ")), refused);
+        QVERIFY2(ran.contains(QStringLiteral("track/touched")) && ran.contains(QStringLiteral("track/untouched")), qPrintable(ran.join(", ")));
+        QVERIFY2(refused >= 1, "no case was refused: no lock was in the way of a draft");
     }
 
     void commandsShowDraft() {
