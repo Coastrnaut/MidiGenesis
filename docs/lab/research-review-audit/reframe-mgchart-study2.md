@@ -1815,3 +1815,8 @@ Engineering built MG-3702 (slot-2 4d762fc31) and checked it on the 13: official 
 ### 2026-12-18 12:43 EST Decision 245 and v4 baseline (research)
 
 Owner via the PM: "The original 400 (Recommended)". v4 starts from the 400 originals (v1), and its O is v1 (parents-v4.json, sha256 ae3418de…: 165 titles re-exported and note-equal to the original, 35 with no v1 CHART: 31 range-gate failures and 4 that no longer parse). v1 official = raw on all 165 (median 67.09; v2 median 80.10). The v1-to-v2 gap is reported without attribution.
+
+### 2026-12-23 Old program folders deleted (research)
+
+The program folders named above as build-proto-ee3ad3226, build-proto-2aebf11c3 and build-proto-0ce9d6ba8 were deleted on 2026-12-23 at 11:37 EST with 16 other old ones (6.7 GB, engineering's clean-up). No open research item needs them.
+Their checksum lists and descriptions are kept in `C:/GIT/MidiGenesis-tmp/disk-cleanup-1223/drops-sums/`. The source is in Git at the commit in each name; a new build of it is not promised to have the same bytes.
