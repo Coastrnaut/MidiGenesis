@@ -1,0 +1,42 @@
+songs: {'equal': 1670} | different files among them: 1662
+different plans: 328 | plans whose five seeds give one and the same file: 1
+engines named in the plans: 7 | in one plan only: 0
+planted: one bit changed in a song | equal to the record: False
+
+offline results: entry | same bytes after the runner's fields are taken off | values compared | fields taken off
+E-01 | True | 3700
+E-02 | True | 866
+E-03 | True | 96
+E-04 | True | 509
+E-05 | True | 230
+E-06 | True | 4046
+E-07 | True | 242
+E-08 | True | 38
+E-09 | True | 58
+E-10 | True | 48
+E-11 | True | 1562
+E-13 | True | 44
+E-14 | True | 65
+E-17 | True | 1732
+E-29 | True | 5850
+E-31 | True | 894
+E-34 | True | 104
+E-35 | True | 1332
+E-36 | True | 329
+E-39 | True | 219
+E-41 | True | 277
+E-42 | True | 590
+E-46 | True | 8
+E-47 | True | 488
+E-48 | True | 412
+E-49 | True | 97
+E-50 | True | 241
+E-51 | True | 9120
+E-56 | True | 30
+E-57 | True | 30
+E-58 | True | 30
+E-59 | True | 920
+E-60 | True | 400
+E-64 | True | 1673
+E-65 | True | 4623
+equal 35 | values 40903 | entries with a raw.json beside: ['E-02', 'E-10', 'E-17', 'E-29', 'E-47', 'E-50']
