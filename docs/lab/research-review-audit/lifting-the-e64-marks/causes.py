@@ -42,14 +42,18 @@ def save(song, path):
 
 
 def trim(song):
-    """The export's own rule for two notes of one pitch that overlap on a track: the earlier one ends one tick before the later."""
+    """The export's own rule for two notes of one pitch that overlap on a track: the earlier one ends one tick
+    before the later; if the later one then starts too early, as when both start together, it starts one tick after that end."""
     count = 0
     for track in song["tracks"]:
         last = {}
         for note in sorted(track["notes"], key=lambda n: (n[1], n[3], n[0])):
             before = last.get(note[3])
             if before and note[1] < before[1] + before[2]:
-                before[2] = max(1, note[1] - 1 - before[1])
+                end = max(before[1] + 1, min(before[1] + before[2], note[1] - 1))
+                before[2] = end - before[1]
+                if note[1] <= end:
+                    note[1], note[2] = end + 1, max(1, note[1] + note[2] - end - 1)
                 count += 1
             last[note[3]] = note
     return count

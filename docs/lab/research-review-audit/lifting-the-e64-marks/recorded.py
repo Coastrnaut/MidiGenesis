@@ -1,4 +1,6 @@
-import json,collections,os
+"""The 206 recorded moves behind E64's 39 metrics, read from the run folder (group R98).
+python -I recorded.py ROWS_JSON (written; the other scripts read it)"""
+import json,collections,sys
 D='C:/GIT/MidiGenesis-out/rc1/offline/E64-r2/E-64/'
 L=lambda f:json.load(open(D+f,encoding='utf8'))
 call=lambda n:L('recorded/call-%04d.json'%n)
@@ -18,4 +20,4 @@ for m in sorted(rows):
     v=rows[m]; d=[(abs(x[1]-x[2]),x) for x in v if x[1] is not None and x[2] is not None]; w=max(d,key=lambda t:t[0]) if d else None
     print(m,'n',len(v),'unk',len(v)-len(d),'max',w and '%.6g'%w[0],w and w[1][0],'| min %.3g'%min(t[0] for t in d) if d else '', '| songs',' '.join(x[0][5:] for x in v))
     if w: print('     ',w[1][1],'->',w[1][2],'|',w[1][5][:110],'=>',w[1][6][:110])
-json.dump(rows,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'rows.json'),'w'))
+json.dump(rows,open(sys.argv[1],'w'))
