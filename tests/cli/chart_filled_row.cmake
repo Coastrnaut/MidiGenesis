@@ -160,7 +160,8 @@ foreach(name row36 row48)
     endif()
     # one warning on standard error (some commands put the file's part in front), or none
     function(told what)
-        string(REGEX MATCHALL "warning [^\n]*chart\\.count\\.bar_steps: line [0-9]+: the drum row stops inside a bar: ${text_row36}" found "${err}")
+        string(REPLACE ";" "," text "${err}")  # the warning holds a semicolon, which would count as two list items
+        string(REGEX MATCHALL "warning [^\n]*chart\\.count\\.bar_steps: line [0-9]+: the drum row stops inside a bar: ${text_row36}" found "${text}")
         list(LENGTH found n)
         expect("${name}, ${what}: ${told} warning(s) wanted, ${n} found: ${err}" n EQUAL told)
     endfunction()

@@ -170,6 +170,7 @@ int run() {
             CHECK(songReplies(d.string()) == SongReplies::Several && !x && x.error().code == "factory.rebuild_chart" && !fs::exists(d / "again.mid"));
             CHECK(x.error().message.find("came from several replies") != std::string::npos);
             post.kind = "hand";  // a later attempt of the same song is read as strictly
+            post.reason = "a later hand edit";
             const auto later = mg::orch::factory::postReply(post);
             CHECK(later && later.value().record["check"]["first_error"].asString() == "chart.count.bar_steps@7");
             continue;
