@@ -109,3 +109,13 @@ with -x); not the whole branch. From fix/mg-4227-live-network: eb160a33f6 (the s
 - [ ] T027 Open: the AI settings page's loopback detection (src/qt/local_detect.cpp) and the Models panel's local check
   (src/gui/ai_connection_wiring.cpp localCheck) set LocalOnly on purpose and get no live source; the Claude batch route and the
   key check (claude_connect_service.cpp) get one only when their config carries it. Decide whether Offline must stop these too
+- [ ] T028 Lead decision 1: the Claude batch route (src/gui/provider_studio.cpp batchConfig) and the key check
+  (src/qt/claude_connect_service.cpp, src/gui/ai_connection.cpp keyCheckPort, `offlineStopsSource` in src/qt/netpolicy.cpp)
+  carry a live source; governance.connection_sites (tests/governance/connection_sites.cmake, connection-sites.txt) per FR-009
+  (written; the check ran by hand: 6 sites OK; a planted unlisted site still to run)
+- [ ] T029 Unreadable settings stop a running call: runningListingStoppedWhenSettingsUnreadable; a stopped sent request is
+  net.uncertain_delivery (runningCallStoppedByOffline) (written, not built)
+- [ ] T030 Offline wording: src/gui/panels.cpp tooltip and docs/guides/ai-composer.md (written)
+- [ ] T031 Open, not mine to change: the studio's Offline check for Claude Code (src/gui/ai_connection_wiring.cpp, MG-4104)
+  reads unreadable settings as "not Offline", so the factory watch goes on when the file cannot be read; a test that the
+  loopback detection refuses a redirect off this computer is not written yet

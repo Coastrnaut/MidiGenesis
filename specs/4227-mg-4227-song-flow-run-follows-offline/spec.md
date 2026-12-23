@@ -139,6 +139,27 @@ is refused net.offline and the stand-in is never started.
   seconds of Offline with one connection or start only; an unchanged setting lets a slow answer arrive (FR-008, 1 of 1 each).
 - **SC-008**: The planted fault of FR-008 (`MG_PLANT_4227_RUNNING_OPEN`) is caught (1 of 1).
 
+### Lead decisions of 23 December (layer 2)
+
+- Every request that leaves this computer carries the live settings source; the Claude batch route and the Claude key check
+  included. Each request site is listed with its source or a written reason, and governance.connection_sites fails for a
+  missing one (FR-009).
+- The key check keeps MG-587's request-scoped setting (only the official origin); only an explicitly stored Offline, or
+  settings that cannot be read, stop it.
+- Looking for a model on this computer (loopback detection, the Models panel's local check) may stay local-only: it sends no
+  song content, is refused for any address that is not loopback, and never follows a redirect. MG-589 makes opening the AI
+  settings the person's request to look (src/gui/ai_settings_page.cpp, `detectLocalModel()` on open), so that stays.
+- Settings that cannot be read while a call runs stop it (unknown is never allowed). A stopped request whose body had already
+  left is reported net.uncertain_delivery (possibly charged, never resent), naming the live refusal.
+- The Offline choice and the guide say: nothing leaves this computer; a model on this computer can still be found when you
+  look for it.
+- From MG-2335 (feat/r7-g010-privacy) this branch carries only 617a242b51, f61e12defd and 175093e9b0 (cherry-picked with -x as
+  022747a3a9, 147ee276f5, 9693115209). A later merge of feat/r7-g010-privacy brings the same changes again; expect no conflict
+  in netpolicy, llm, claude, claude_batch, localserver and provider_factory beyond identical lines.
+
+- **FR-009**: Every place that builds a provider request MUST either set the live settings source or carry a written reason in
+  tests/governance/connection-sites.txt; a missing one fails a check.
+
 ## Assumptions
 
 - The Models panel's change signal is the one MG-4071 and MG-4105 use.
