@@ -1275,6 +1275,14 @@
         "mg4180_rejected_job.cmake"
       ],
       "reason": "MG-4180 a campaign job rejected by the guard is recorded and the campaign goes on (modes run, fault, rejectfault, nocandidate, resume). A wrong exit code, a missing progress, summary or stderr line, a wrong report or result file, or a later job that ran when it must not ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end of the mode, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mg-3437-3461-scope-and-net-codes",
+      "programs": [
+        "smf_diff_target.cmake",
+        "net_recovery_codes.cmake"
+      ],
+      "reason": "MG-3437 smf diff --target driver: every failed check is counted and the script ends in message(FATAL_ERROR) before the OK line, so the OK pattern adds nothing to the exit code. MG-3461 net recovery codes: the OK line is printed only when no code is missing (a missing code ends in FATAL_ERROR); the planted run (core.net_recovery_codes_planted) is meant to fail and passes only when the planted code net.planted is named, which a broken scan or a crash cannot print."
     }
   ]
 }

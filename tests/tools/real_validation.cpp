@@ -6872,6 +6872,10 @@ int cmdConnect(const Args& a) {
     const bool mock = a.get("mock") == "yes";
     const bool doClaude = a.get("claude", "yes") != "no";
     const bool doLocal = a.get("local", "yes") != "no";
+    if (g_share.ring && a.v.count("key-file")) {  // MG-3452: one key source only; the ring never reads a key file
+        std::fprintf(stderr, "usage: connect takes its key from the key ring with --share; drop --key-file\n");
+        return 2;
+    }
     const auto before = qt::transportCounters();
     Json out = Json::object();
     out["command"] = "connect";
@@ -6884,8 +6888,43 @@ int cmdConnect(const Args& a) {
         Json c = Json::object();
         c["requests"] = 0;
         std::string key;
-        auto kf = qt::loadKeyFile(a.get("key-file"));
-        if (!kf || kf.value().accounts.empty()) {
+        if (g_share.ring) {
+            // MG-3452: the key ring route of bench and aisong (chore C15). The key file is never read; only the label,
+            // length and masked tail are recorded. Listing models books nothing to the ring or the share.
+            std::string error;
+            if (!ensureRing(error)) {
+                c["error_code"] = "keyring.unavailable";
+                c["error_message"] = error;
+                failed = true;
+            } else {
+                std::function<std::optional<QString>()> credential;
+                if (g_share.mock) {
+                    g_ring->setCredentialCheck([](const std::string&) { return true; });
+                    const std::string label = g_ring->activeLabel();
+                    if (!label.empty()) key = "sk-ant-mock-c15-" + label + std::string(24, '0');  // MOCK key, never real
+                } else {
+                    auto vault = std::make_shared<qt::CredentialKeyVault>(std::make_shared<qt::WindowsCredentialStore>());
+                    g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
+                    credential = qt::makeKeyRingCredentialSource(vault, g_ring);
+                    if (auto k = credential()) {
+                        key = k->toStdString();
+                        k->fill(QChar(u'x'));
+                    }
+                }
+                if (key.empty()) {
+                    c["error_code"] = "keyring.no_usable_key";
+                    failed = true;
+                } else {
+                    ai::registerSessionSecret(key);
+                    Json k = Json::object();
+                    k["masked"] = ai::maskApiKey(key);
+                    k["length"] = static_cast<std::int64_t>(key.size());
+                    k["label"] = g_ring->activeLabel();
+                    k["source"] = "key ring";
+                    out["key"] = k;
+                }
+            }
+        } else if (auto kf = qt::loadKeyFile(a.get("key-file")); !kf || kf.value().accounts.empty()) {
             c["error_code"] = kf ? std::string("keyfile.no_account") : kf.error().code;
             failed = true;
         } else {
@@ -6970,6 +7009,7 @@ int cmdConnect(const Args& a) {
             c["credential"] = cr;
             if (!res.connected || !absent) failed = true;
         }
+        ai::wipeString(key);
         out["claude"] = c;
     }
 
@@ -9756,6 +9796,23 @@ int run(const QStringList& args) {
     // name of another command or a repeated name is refused before anything else (exit 2), so a misspelled or misplaced
     // safety flag can never be ignored silently.
     const std::string command = args[1].toStdString();
+    // MG-3467: `mg_real_run --help` prints each command's options from the option table above (one line per command),
+    // so the CLI backend runbook's check can compare its command lines with it. It reads nothing and sends nothing.
+    if (command == "--help" && args.size() == 2) {
+        static const char* kCommands[] = {"resume", "resolve", "fullsong", "fullsong-summary", "bench", "connect", "aisong", "production", "spend-total",
+                                          "gen-census", "gen-replay"};
+        std::printf("usage: mg_real_run <command> --key value ...\ncommands:");
+        for (const char* c : kCommands) std::printf(" %s", c);
+        std::printf(" tool-bridge\n");
+        for (const char* c : kCommands) {
+            std::printf("%s:", c);
+            for (const auto& o : optionNamesFor(c)) std::printf(" --%s", o.c_str());
+            std::printf("\n");
+        }
+        std::printf("tool-bridge: --pipe\n");
+        std::fflush(stdout);
+        return 0;
+    }
     // MG-1215: the tool bridge of a CLI tool loop (MG-1210), started by Claude Code from the loop's MCP configuration:
     // `mg_real_run tool-bridge --pipe NAME`. No authorization, share, key or chain; it serves only the named local pipe.
     if (command == "tool-bridge") {

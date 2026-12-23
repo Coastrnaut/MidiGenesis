@@ -2489,7 +2489,14 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
         options.lenient = true;
         opened = midi::openSong(bytes.value(), path.toStdString(), options);
         if (!opened.ok() && midi::isOverLimit(opened.error().code)) return refuseOverLimit(opened.error());
-        if (!opened.ok()) return refuse("import.not_midi", tr("is not a standard MIDI file"));
+        if (!opened.ok()) {
+            // MG-3460: a file without the MIDI signature is not MIDI at all; any other refusal names the reader's own error.
+            const auto& b = bytes.value();
+            const bool signature = b.size() >= 4 && b[0] == 'M' && b[1] == 'T' && b[2] == 'h' && b[3] == 'd';
+            if (!signature) return refuse("import.not_midi", tr("is not a standard MIDI file"));
+            return refuse("import.refused", tr("was refused by the MIDI reader: %1: %2")
+                                                .arg(QString::fromStdString(opened.error().code), QString::fromStdString(opened.error().message)));
+        }
         const auto hasNotes = [](const Track& t) { return !t.notes.empty(); };
         if (std::none_of(opened->song.tracks.begin(), opened->song.tracks.end(), hasNotes))
             return refuse("import.not_midi", tr("is damaged, and no note of it can be read"));

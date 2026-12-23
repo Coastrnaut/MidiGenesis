@@ -2577,6 +2577,14 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
 endif()
+# MG-3437: `studio smf diff --target TRACK:BARS` counts note changes outside and inside the bars (synthetic songs).
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.mg_3437.smf_diff_target
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg_3437_smf_diff_target"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/smf/smf_diff_target.cmake")
+    set_tests_properties(cli.mg_3437.smf_diff_target PROPERTIES PASS_REGULAR_EXPRESSION "smf_diff_target: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-913 (the platform plan G6): `studio corpus` on both hosts against corpus.py outputs on planted roots and a synthetic seal
 # stand-in in a planted git repository (never the sealed holdout). holdout-verify runs read-only git queries (git on
 # PATH); the planted repository is made with the same git.
