@@ -73,7 +73,7 @@ std::optional<Made> makeSong(const std::string& dir) {
     }
     c.tracks = {t};
     auto head = svc->snapshot("main").value();
-    ws::ChangeRequest req{"main", head.token.str(), ws::envelopeFromScore(c).value(), ws::ChangeKind::ManualEdit, "song", "song", {}};
+    ws::ChangeRequest req{"main", head.token.str(), ws::envelopeFromScore(c).value(), ws::ChangeKind::LockChange, "song", "song", {}};  // the locked note
     if (!svc->commit(req, ws::Actor::user()).ok()) return std::nullopt;
     head = svc->snapshot("main").value();
     const Composition& base = head.envelope.score;

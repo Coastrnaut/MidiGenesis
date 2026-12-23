@@ -151,7 +151,7 @@ private slots:
         const QString parentRow = tab->rowText(pr);
         tab->selectRow(pr);
         QVERIFY(tab->editButton()->isEnabled());
-        QVERIFY(tab->editButton()->text().contains(QLatin1Char('&')));  // FR-009: a mnemonic
+        QVERIFY2(tab->editButton()->text().contains(QLatin1Char('&')), qPrintable(tab->editButton()->text()));  // FR-009: a mnemonic
         QVERIFY(!tab->editButton()->accessibleName().isEmpty());
         QVERIFY(tab->editSelectedAsChild());
         CandidateEditWindow* win = tab->editWindow();

@@ -55,7 +55,7 @@ CandidateFlowPanel::CandidateFlowPanel(ws::WorkspaceService& song, std::string b
     confirm_->setAccessibleName(tr("Confirm applying the shown candidate"));
     discard_->setAccessibleName(tr("Discard the selected candidate"));
     undo_->setAccessibleName(tr("Undo the selected applied candidate"));
-    edit_ = new QPushButton(tr("&Edit as child..."), this);  // MG-4145
+    edit_ = new QPushButton(tr("Edit as ch&ild..."), this);  // MG-4145; I: E is the Edit menu's letter, which the window takes back
     edit_->setAccessibleName(tr("Edit the selected candidate as a child in a window of its own"));
     for (auto* b : {apply_, confirm_, discard_, undo_, edit_}) row->addWidget(b);
     confirm_->setEnabled(false);
