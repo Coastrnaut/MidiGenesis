@@ -32,7 +32,7 @@ src/cli/studio/studio_motif.cpp                  `studio motif answer` (new; col
 src/cli/studio/studio_core.h, studio_commands.cpp  addMotifCommands registration
 src/gui/develop_idea_panel.{h,cpp}               bar spin boxes, interval, Answer motif button, report label
 tests/cli/studio/motif/mg4151_motif_answer_check.cpp   core.mg4151.motif_answer
-tests/gui/test_mg4151_motif_answer_window.cpp          mg4151.motif_answer_window
+tests/gui/test_mg4151_motif_answer_window.cpp          test_mg4151_motif_answer_window
 ```
 
 ## Complexity Tracking

@@ -1,10 +1,10 @@
 # Tasks: Motif answer reachable, relation report readable (MG-4151)
 
-**Tests**: required. **CTest regex**: `^core\.mg4151\.motif_answer$|^mg4151\.motif_answer_window$` (touched area:
+**Tests**: required. **CTest regex**: `^core\.mg4151\.motif_answer$|^test_mg4151_motif_answer_window$` (touched area:
 `^core\.motif_develop`, `^mg1075|develop_idea`, `^cli\.studio_part`).
 
 Planted faults: (a) "no caller": the command not registered -> core.mg4151.motif_answer fails (unknown command);
-(b) the panel button not connected -> mg4151.motif_answer_window fails (no pending proposal); (c) the lock check left out
+(b) the panel button not connected -> test_mg4151_motif_answer_window fails (no pending proposal); (c) the lock check left out
 -> the locked-bars cases store a proposal and both tests fail.
 
 ## Phase 1: Foundational
@@ -22,7 +22,7 @@ Planted faults: (a) "no caller": the command not registered -> core.mg4151.motif
 
 - [ ] T006 [US2] src/gui/develop_idea_panel.{h,cpp}: spin boxes "Answer from bar", "Answer to bar", "Answer at bar" (1-based), "Answer interval in semitones" (default 5), button "Answer motif", report label developAnswerReport; slot answerMotif() over the selected track builds the pending proposal (Accept/Reject as for Add bass and drums), shows the report text; refusals "No answer: <reason>"
 - [ ] T007 [US2] Qt offscreen test tests/gui/test_mg4151_motif_answer_window.cpp: the song in the window, the controls set by keyboard, Answer motif -> pending, report label has the warning, revision unchanged; Accept -> the answer notes in bar 3; a locked note in the answer bars -> "No answer:" naming the lock, no proposal; empty source bars -> "No answer:" naming the bars; each new control has its accessible name and is reached with Tab (FR-005)
-- [ ] T008 Register `mg4151.motif_answer_window` in tests/gui/CMakeLists.txt (offscreen)
+- [ ] T008 Register `test_mg4151_motif_answer_window` (the tests/gui glob in tests/qt/CMakeLists.txt adds it; offscreen, timeout and resource lock set there)
 
 ## Phase 4: Polish
 
