@@ -12,11 +12,11 @@ and no build until every test and every fix is written; then one build for every
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the base MIDI SHA-256 of every test chart with the read-only drop build-proto-1996e5c352 (`midigenesis midi-export FILE --dialect funk --out X.mid`, scratch folder MidiGenesis-tmp/agent-alias-scratch/marks/), to be pasted into the byte guard of T004
+- [ ] T001 After the red rows of T005-T024 are written (their charts exist), record the base MIDI SHA-256 of every test chart with the read-only drop build-proto-1996e5c352 (`midigenesis midi-export FILE --dialect funk|industrial --out X.mid`, scratch folder MidiGenesis-tmp/agent-alias-scratch/marks/), pasted into the byte guard of T004 before the build (analysis O1)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Create the test program skeleton tests/mgl/chart_marks_check.cpp (modes `remarks`, `bytes`, `taught`, `planted`; helpers: compile a chart text, export MIDI bytes with `writeSmf`, check with `checkChart`, `hasCode`, count findings per code), linked to mg_core only
+- [ ] T002 Create the test program skeleton tests/mgl/chart_marks_check.cpp (modes `remarks`, `bytes`, `taught`, `planted`; helpers: compile a chart text, export MIDI bytes with `writeSmf`, check with `checkChart`, `hasCode`, count findings per code, and assert every new finding's message starts with `line N: ` (FR-009)), linked to mg_core only
 - [ ] T003 Register the tests in tests/mgl/CMakeLists.txt: core.chart_marks_remarks, core.chart_marks_bytes, core.chart_marks_taught, core.chart_marks_planted (PASS_REGULAR_EXPRESSION "chart_marks_check <mode>: OK", TIMEOUT 120)
 - [ ] T004 Byte guard (mode `bytes`) in tests/mgl/chart_marks_check.cpp: export every chart of the file and compare with the SHA-256 values of T001; the test states that the MIDI bytes stay (FR-008, SC-002)
 
@@ -39,7 +39,7 @@ and no build until every test and every fix is written; then one build for every
 - [ ] T010 [P] [US2] Red rows (mode `remarks`) in tests/mgl/chart_marks_check.cpp for `chart.mark.exact_ignored`: `N 1:2:C4!:80` and `N 1:2:C4':80` warn in version 1 and CHART 3; the line without the mark does not; with and without export the same bytes
 - [ ] T011 [P] [US2] Red rows for `chart.option.len_unused`: `PAT m SYNB len=0.5` with only M lines, `PAT d KIT len=0.5` with only drum rows warn; a pattern with M and G lines does not; a pattern with no note line does not
 - [ ] T012 [P] [US2] Red rows for `chart.option.copy_unused`: `PAT b = a vel=-8` and `PAT b = a len=0.5` with no lines warn; a copy with its own M line does not; a copy with only a CLEAR line still warns
-- [ ] T013 [P] [US2] Red rows for `chart.swing.compound_metre`: header SWING with METRE 6/8, a section SWING in a 12/8 section, `swing=60` on a PAT in 9/8 warn; 3/4, 5/4, 7/8 do not; `swing=50` does not
+- [ ] T013 [P] [US2] Red rows for `chart.swing.compound_metre`: header SWING with METRE 6/8, a section SWING in a 12/8 section, `swing=60` on a PAT in 9/8 warn; 3/4, 5/4, 7/8 do not; `swing=50` does not; an industrial CHART 3 chart in 6/8 with SWING warns, an industrial version-1 chart has no SWING to warn about
 - [ ] T014 [P] [US2] Red rows for the late `@`: `M @60 C4 1 D4 1` then `M C4 1 @60 D4 1` lists the second line in `chart.velocity.not_carried`; `M r 1 @60 C4 1` (rest before `@`) does not; CHART 3 gives no such warning
 - [ ] T015 [US2] Planted faults (mode `planted`): each warning made also without its mark fails its "without" row; the late `@` line not listed fails its row
 - [ ] T016 [US2] CLI red cases in tests/cli/chart_marks.cmake: `studio chart check --json` lists each code on its chart with `"accepted":true`; `midigenesis chart lint` counts the four new warnings as unplayed controls; `midigenesis midi-export` of with and without writes the same bytes; register cli.chart_marks_warnings and cli.chart_marks_lint
@@ -70,4 +70,4 @@ and no build until every test and every fix is written; then one build for every
 - [ ] T026 Rules versions in include/midigenesis/mgl/chart_check.h: kCheckRules "mgchart-check/7", kCheckRulesV2 "/8", kCheckRulesV3 "/9", with a comment naming MG-4187; move the expectations in tests/mgl/chart_format3_check.cpp and any other test that names the old strings
 - [ ] T027 Add rows for the new cli.chart_marks_* tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted) if the core filter drops them, and honesty entries in tests/r6/end_user_paths/honesty-reasons.json for the new driver program
 - [ ] T028 One build for everything (shared builder or slot as the lead decides), then the targeted tests: `^(core\.chart_|cli\.chart_|mcp\.chart_|core\.r6_mgl_diag_|cli\.midi_export|governance\.(interface_index|r6_test_honesty|cmake_script_policy)$|core\.gate_core_step_dropped_list)`
-- [ ] T029 Converge table: each FR, SC and AC with file:line or test name, in specs/4187-mg-4187-taught-marks-have-an-effect/converge.md
+- [ ] T029 Converge table: each FR, SC and AC with file:line or test name, in specs/4187-mg-4187-taught-marks-have-an-effect/converge.md; for FR-011 and SC-004 name that no changed code path writes a stored record and that factory_post.cpp keeps writing the version the check ran with (analysis C1)

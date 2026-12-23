@@ -137,8 +137,8 @@ the test fails.
   CHART 3 charts too; `@` carries on in CHART 3, so story 2's `@` case is version 1 and 2 only, as `chart.velocity.not_carried` is.
 - A chart that is refused for another reason: the remarks are added only where the reader read the line (as for the existing
   reader diagnostics).
-- Industrial charts: there are no CONGA or PERC lanes and no SWING, so stories 1 and 2's swing case do not apply; the N-line,
-  `len=`, copy, LAYER and `@` remarks apply to both dialects.
+- Industrial charts: there are no CONGA or PERC lanes, so story 1 does not apply; swing is read there only in CHART 3, so the
+  swing warning applies to industrial CHART 3 charts only; the N-line, `len=`, copy, LAYER and `@` remarks apply to both dialects.
 
 ## Requirements *(mandatory)*
 
