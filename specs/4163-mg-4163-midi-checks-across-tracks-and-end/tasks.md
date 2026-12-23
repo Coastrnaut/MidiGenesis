@@ -56,7 +56,7 @@ US1 and US2 first (P1); about 3 hours; no split.
 ## Phase 7: Convergence
 
 - [ ] T015 Run `core.midi_checks_seen`, `cli.midi_checks_seen` and the rest of the regex in the second shared build, then write checks/committed-plans.md (T014) per SC-001, SC-003, SC-004 (partial: written, not built or run)
-- [ ] T016 Add a split case for a file track with notes on one channel and only controllers on another (the line names both parts) in tests/core_standalone/midi_checks_seen_check.cpp per Edge Cases (partial: rule met at src/midi/smf.cpp:991, not tested)
+- [X] T016 Add a split case for a file track with notes on one channel and only controllers on another (the line names both parts) in tests/core_standalone/midi_checks_seen_check.cpp per Edge Cases (partial: rule met at src/midi/smf.cpp:991, not tested)
 
 Read on 2026-12-22 at d9cdbc961c (written, not built or run):
 

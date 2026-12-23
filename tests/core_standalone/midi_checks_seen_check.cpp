@@ -255,7 +255,7 @@ int caseSplit() {
         note(k, 0, 60, 0, 480);
         k.events.push_back(channelEvent(0, 0xB1, 7, 100));
         const auto cc = openBytes(midi::writeSmf(file(1, {conductor(), k})));
-        CHECK(cc.ok() && count(cc->report, midi::kTrackSplitByChannel) == (cc->song.tracks.size() > 1 ? 1 : 0));
+        CHECK(cc.ok() && cc->song.tracks.size() == 2 && count(cc->report, midi::kTrackSplitByChannel) == 1);
         for (const auto& w : cc->report.warnings)
             if (w.code == midi::kTrackSplitByChannel) CHECK(w.message.find("channels 1, 2") != std::string::npos);
     }
