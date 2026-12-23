@@ -206,9 +206,13 @@ mg_test_program(mg_core_tests response_containment_check core_standalone/respons
 target_link_libraries(response_containment_check PRIVATE mg_core)
 mg_apply_flags(response_containment_check)
 add_test(NAME backlog.r8_261.ac01 COMMAND mg_core_tests response_containment_check ac01 "${PROJECT_SOURCE_DIR}")
-foreach(_mg2534_case ac02 ac03 ac04 ac05 ac06)
-    add_test(NAME backlog.r8_261.${_mg2534_case} COMMAND mg_core_tests response_containment_check ${_mg2534_case})
-endforeach()
+# One line per test, with its name written out: the privacy guide names these tests, and docs.guide_privacy_security looks
+# for the written name.
+add_test(NAME backlog.r8_261.ac02 COMMAND mg_core_tests response_containment_check ac02)
+add_test(NAME backlog.r8_261.ac03 COMMAND mg_core_tests response_containment_check ac03)
+add_test(NAME backlog.r8_261.ac04 COMMAND mg_core_tests response_containment_check ac04)
+add_test(NAME backlog.r8_261.ac05 COMMAND mg_core_tests response_containment_check ac05)
+add_test(NAME backlog.r8_261.ac06 COMMAND mg_core_tests response_containment_check ac06)
 foreach(_mg2534_case ac01 ac02 ac03 ac04 ac05 ac06)
     set_tests_properties(backlog.r8_261.${_mg2534_case} PROPERTIES PASS_REGULAR_EXPRESSION "response_containment_check: OK" TIMEOUT 300)
 endforeach()
