@@ -145,7 +145,7 @@ struct Drill {
     Result<RunResult> go(const Arm& arm, const std::vector<Cell>& cells, RunOptions o = {}) {
         for (const auto& c : cells) planted.numberByText[cellRequestText(c).value()] = c.number;
         o.runDir = run;
-        if (o.programSha256.empty()) o.programSha256 = kTestProgramSha256;  // MG-4369
+        if (o.programSha256.empty() || o.programSha256 == "unknown") o.programSha256 = kTestProgramSha256;  // MG-4369 (the default is "unknown")
         if (!o.clock) o.clock = [this] { return clock; };
         if (!o.usage && usage) o.usage = usage;
         RouteResolver r = [this](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> {
@@ -275,14 +275,14 @@ MG_TEST_MAIN(factory_drills_check) {
               "a different program binary: refused");
         // MG-4369 FR-013: an empty or unreadable sum, on either side, is never a match
         {
-            Json c = readJson(b.run / "consent.json");
-            const std::string planSha = c["plan_sha256"].asString();
-            const std::int64_t at = c["accepted_at"].asInt();
-            check(consentStale(c, planSha, "", kTestProgramSha256, at, 3600).empty(), "the same sum on both sides: covered");
-            check(consentStale(c, planSha, "", "", at, 3600) == "binary", "the run names no sum: binary");
-            check(consentStale(c, planSha, "", "unknown", at, 3600) == "binary", "the run's sum is unreadable: binary");
+            Json given = readJson(b.run / "consent.json");
+            const std::string planSha = given["plan_sha256"].asString();
+            const std::int64_t at = given["accepted_at"].asInt();
+            check(consentStale(given, planSha, "", kTestProgramSha256, at, 3600).empty(), "the same sum on both sides: covered");
+            check(consentStale(given, planSha, "", "", at, 3600) == "binary", "the run names no sum: binary");
+            check(consentStale(given, planSha, "", "unknown", at, 3600) == "binary", "the run's sum is unreadable: binary");
             for (const char* planted : {"", "unknown"}) {
-                Json e = c;
+                Json e = given;
                 e["binary_sha256"] = Json(std::string(planted));
                 check(consentStale(e, planSha, "", kTestProgramSha256, at, 3600) == "binary",
                       std::string("the consent names the sum '") + planted + "': binary");

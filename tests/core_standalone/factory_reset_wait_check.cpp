@@ -145,7 +145,7 @@ private:
 
 Result<RunResult> Rig::go(RunOptions o) {
     o.runDir = run;
-    if (o.programSha256.empty()) o.programSha256 = kTestProgramSha256;  // MG-4369
+    if (o.programSha256.empty() || o.programSha256 == "unknown") o.programSha256 = kTestProgramSha256;  // MG-4369 (the default is "unknown")
     o.clock = [this] { return tick(); };
     o.print = [this](const std::string& l) {
         std::lock_guard<std::mutex> lock(m);

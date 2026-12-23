@@ -101,7 +101,7 @@ private:
 
 Result<RunResult> Rig::go(RunOptions o) {
     o.runDir = run;
-    if (o.programSha256.empty()) o.programSha256 = kTestProgramSha256;  // MG-4369
+    if (o.programSha256.empty() || o.programSha256 == "unknown") o.programSha256 = kTestProgramSha256;  // MG-4369 (the default is "unknown")
     o.jobs = 1;
     o.clock = [this] { return clock += 5; };
     if (!o.usage) o.usage = [this]() -> std::optional<UsageReading> { return UsageReading{10, 10, clock, "reader"}; };

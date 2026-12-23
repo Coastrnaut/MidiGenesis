@@ -130,7 +130,7 @@ struct Runner {
     Result<RunResult> go(const Arm& arm, const std::vector<Cell>& cells, RunOptions o = {}) {
         for (const auto& c : cells) planted.numberByText[cellRequestText(c).value()] = c.number;
         o.runDir = run;
-        if (o.programSha256.empty()) o.programSha256 = kTestProgramSha256;  // MG-4369
+        if (o.programSha256.empty() || o.programSha256 == "unknown") o.programSha256 = kTestProgramSha256;  // MG-4369 (the default is "unknown")
         if (!o.clock) o.clock = [this] { return clock; };
         o.print = [this](const std::string& l) {
             std::lock_guard<std::mutex> lock(m);
