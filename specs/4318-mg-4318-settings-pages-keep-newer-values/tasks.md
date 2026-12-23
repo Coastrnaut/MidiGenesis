@@ -69,3 +69,21 @@ found first.
 ## Phase 8: Convergence
 
 - [ ] T019 Extend newer_account_used in tests/gui/test_mg4318_settings_keep_newer.cpp: a key file stored by another program stays and its accounts are used after another change in the Models panel per US2/AC2 (partial)
+
+## Phase 9: After the independent reading (2026-12-23)
+
+**Goal**: FR-005 (retention), FR-007 (typed prices), FR-011, FR-012, FR-013. The tests come first, in one commit without a fix.
+
+- [ ] T020 Merge integ/round3-small: in src/gui/provider_studio.h and .cpp `edit` takes `writeRetention` (false unless asked for) and keeps a retention that cannot be read; only the retention control passes true, after the question of MG-4173 (research D10)
+- [ ] T021 [US4] Tests in tests/gui/test_mg4318_settings_keep_newer.cpp: row "transcripts" also names studio/transcriptRetentionConfirmedDays; controls other_press_keeps_retention (US4 AC4) and applied_prices_as_a_whole (US4 AC2); typed_prices_stay (US4 AC3)
+- [ ] T022 [US1] Tests in tests/gui/test_mg4318_settings_keep_newer.cpp: detect_asks_first (US1 AC3), receiver_follows_the_provider (US1 AC4), typed_model_then_replace_key with a real change of focus and a real mouse press (US1 AC5)
+- [ ] T023 [US2] Test local_address_follows in tests/gui/test_mg4318_settings_keep_newer.cpp (US2 AC4)
+- [ ] T024 Register the 7 new named tests backlog.mg_4318.* in tests/qt/CMakeLists.txt
+- [ ] T025 [US1] In src/gui/ai_settings_page.cpp Detect and "What is sent and to whom" read the stored settings; in src/gui/ai_connection_wiring.cpp and src/gui/settings_window.cpp the text is shown again on the Models panel's signal (FR-011)
+- [ ] T026 [US2] In src/gui/panels.cpp `showStored` takes over the stored local address and model when they changed, when the local server becomes the provider and when the panel holds none; loadKeyFile and stopUsingKeyFile hand over what was shown before (FR-012)
+- [ ] T027 [US4] In src/gui/provider_studio.h and .cpp the price row stays while a field of it is typed and not applied, with the sentence of the contract; one refused price stores nothing (FR-007)
+- [ ] T028 [US1] In src/gui/ai_settings_page.h and .cpp the message about the pinned model has a line of its own (FR-013)
+- [ ] T029 Write the 7 planted faults of quickstart.md that belong to these points as patches in C:/GIT/MidiGenesis-tmp/spec-handover and check that all 13 apply to the branch
+- [ ] T030 Run the tests and planted faults of T013, T014, T016 and T017 with the new names of quickstart.md (log)
+
+T020 comes first. T021 to T024 are one commit, before T025 to T028. T029 and T030 need all fixes.
