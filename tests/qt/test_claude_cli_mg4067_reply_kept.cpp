@@ -136,7 +136,7 @@ private slots:
         QFile block(folder + "/replies");
         QVERIFY(block.open(QIODevice::WriteOnly) && block.write("x") == 1);
         block.close();
-        const auto unsaved = b.sendWithCancelAfterStart(300);
+        const auto unsaved = b.sendWithCancelAfterReplay();
         QVERIFY(unsaved.started && !unsaved.response.ok);
         QVERIFY(unsaved.replyPath.isEmpty());
         QVERIFY(unsaved.stoppedWithReply);
