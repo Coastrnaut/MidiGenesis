@@ -58,7 +58,8 @@ code and the report.
 - **FR-001**: When no entry was compared and no difference was found, the outcome is `nothing_compared`.
 - **FR-002**: The report then also holds `outcome_reason`, naming 0 compared entries and the number of skipped entries.
 - **FR-003**: The report states the number of compared entries in every case (`compared.entries`, as today).
-- **FR-004**: The exit code is not 0 for `nothing_compared`, with or without `--track`.
+- **FR-004**: The exit code is not 0 for `nothing_compared`, with or without `--track`. `release check` reports
+  `nothing_compared` as a defect for every release, of record or not, and names the reason from `outcome_reason`.
 - **FR-005**: One or more compared entries without differences still give `reproduced` and exit 0; differences still
   give `differs`.
 - **FR-006**: No recorded reproduction report or other committed file is changed.
@@ -74,5 +75,6 @@ code and the report.
 - "Compared entry" means what the report already counts in `compared.entries`: an entry with a result on at least one
   side.
 - Readers of the outcome that accept only `reproduced` (release assembly, the track labels) treat `nothing_compared` as
-  not reproduced; no reader needs a change; `release check` reports a differing comparison as a defect only when the
-  release is of record (tools/evidence/release.cpp:970).
+  not reproduced. One reader needs a change: `release check` reports `nothing_compared` as a defect for every release
+  and names the reason from `outcome_reason` (tools/evidence/release.cpp:969-971 called it verified for a release that
+  is not of record).
