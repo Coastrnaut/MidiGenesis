@@ -220,3 +220,18 @@ No sentence is contradicted. Two additions are proposed:
   the project's own songs (2026-12-22, later builds)", and at the end of the cell: "In 20 songs with one planted passage, the exact modes named the place in 20 of 20 and the combined mode in 18 of 20
   (`research-review-audit/rp628-rp399-variants-and-places.md`)."
 - `docs/lab/paper/manuscript.md:467`. Old: "implemented, tested-repo; no CLI entry point". Proposed: "implemented, tested-repo; no CLI entry point at the pin (later builds have `studio screen`)".
+
+### Small planted case for finding 1 (written 21:01 EST, before it ran)
+
+Script `j_planted.py` 31e48c569df2c219. Two songs of random notes with a LEAD and a BASS. A LEAD passage of 12 notes is in both. Five draws per row, on both program copies.
+If the tool compares only times, then:
+
+| BASS passage shared by both songs | LEAD named | BASS named |
+|---|---|---|
+| none | yes | no |
+| 40 notes, no LEAD passage (control) | no | yes |
+| 40 notes, over the LEAD passage in both songs | **no** | yes |
+| 40 notes, over it in the song only, or in the source only | yes | yes |
+| 9 notes, over it in both songs | yes | **no** |
+
+One row that comes out otherwise in one draw means the cause is not shown.
