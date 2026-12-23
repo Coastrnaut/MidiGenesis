@@ -342,6 +342,22 @@ int checkTextAfterTune() {
     const auto early = mgl::importSong("X:1\nT:T\nM:4/4\nL:1/4\nK:C\n\nC D E F | G4 |]\n", ImportFormat::Abc);
     if (!reports(early, "mgl.import.abc", "line 6, column 1: the tune has no notes")) print(early);
     CHECK(!early.ok() && reports(early, "mgl.import.abc", "line 6, column 1: the tune has no notes"));
+    // (e2) a line of only spaces and tabs after the tune is an empty line: it ends the tune too.
+    const auto blank = mgl::importSong(std::string(kEnd) + " \t \nLearned at the old band\n", ImportFormat::Abc);
+    if (!blank.ok()) print(blank);
+    CHECK(endsTune(noteCount(blank), reports(blank, "mgl.import.left_out", named)));
+    CHECK(planOf(blank) == planOf(plain));
+    // (e3) only empty lines after the tune: the same plan and no note about text.
+    const auto nothing = mgl::importSong(std::string(kEnd) + "\n \t\n\n", ImportFormat::Abc);
+    CHECK(noteCount(nothing) == 5 && planOf(nothing) == planOf(plain));
+    CHECK(!reports(nothing, "mgl.import.left_out", "after the tune"));
+    // (e4) a % comment line after the end is not text: alone it gives no note, before a line of text it is not counted.
+    const auto comment = mgl::importSong(std::string(kEnd) + "\n% a remark\n", ImportFormat::Abc);
+    CHECK(noteCount(comment) == 5);
+    CHECK(!reports(comment, "mgl.import.left_out", "after the tune"));
+    const auto commentText = mgl::importSong(std::string(kEnd) + "\n% a remark\nsome text\n", ImportFormat::Abc);
+    CHECK(noteCount(commentText) == 5);
+    CHECK(reports(commentText, "mgl.import.left_out", "1 line(s) of text after the tune left out, first in line 9"));
     // A second tune after the end is refused at its X: line, with or without text before it.
     const auto second = mgl::importSong(std::string(kEnd) + "\nX:2\nK:C\nC4 |]\n", ImportFormat::Abc);
     CHECK(!second.ok() && reports(second, "mgl.import.abc", "line 8") && reports(second, "mgl.import.abc", "a second tune starts here"));
