@@ -2612,6 +2612,14 @@ mg_apply_flags(release_velocity_check)
 add_test(NAME core.release_velocity_round_trip COMMAND mg_core_tests release_velocity_check)
 set_tests_properties(core.release_velocity_round_trip PROPERTIES PASS_REGULAR_EXPRESSION "release_velocity_check: OK" TIMEOUT 300)
 
+# MG-4177: a song exported by MidiGenesis is read back with its own track roles under names_v2 (the studio window's import);
+# every other reader keeps program_v1. Planted: the program-only reading and a names_v2 default.
+mg_test_program(mg_core_tests mg4177_import_roles_check core_standalone/mg4177_import_roles_check.cpp)
+target_link_libraries(mg4177_import_roles_check PRIVATE mg_core)
+mg_apply_flags(mg4177_import_roles_check)
+add_test(NAME core.mg4177_import_roles COMMAND mg_core_tests mg4177_import_roles_check)
+set_tests_properties(core.mg4177_import_roles PROPERTIES PASS_REGULAR_EXPRESSION "mg4177_import_roles_check: OK" TIMEOUT 300)
+
 # MG-1591 (CAP-0215 AC-2): optional task fallback and blocked-move reasons in the song task graph.
 mg_test_program(mg_core_tests optional_task_fallback_check core_standalone/optional_task_fallback_check.cpp)
 target_link_libraries(optional_task_fallback_check PRIVATE mg_core)

@@ -101,6 +101,8 @@ bool assignBassByRegister(Composition& song, const SmfFile& file, ImportReport& 
     for (Track& t : song.tracks) {
         if (t.role == TrackRole::Bass && !t.notes.empty()) return false;
         if (!couldBeBass(t) || !oneVoice(t.notes, overlap)) continue;
+        // MG-4177: a part whose role came from its name keeps it (always empty under program_v1)
+        if (std::find(report.namedRoles.begin(), report.namedRoles.end(), t.id) != report.namedRoles.end()) continue;
         const int middle = middlePitch(t.notes);
         if (middle >= lowestPitch) continue;
         lowest = &t;
@@ -130,6 +132,7 @@ Result<OpenedSong> openSong(const std::vector<std::uint8_t>& bytes, const std::s
     opened.format = file->format;
     ImportOptions importOptions;
     importOptions.keepReleaseVelocity = options.keepReleaseVelocity;  // MG-3556
+    importOptions.roleReading = options.roleReading;                  // MG-4177
     auto song = smfToComposition(file.value(), opened.report, importOptions);
     if (!song) return song.error();
     opened.song = std::move(song).take();
