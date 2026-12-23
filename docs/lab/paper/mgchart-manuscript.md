@@ -5,7 +5,7 @@
 comes from the CHART scorer and is not yet settled carries "[after parity]": it becomes citable only after research's
 parity proof on a gated E1 build (decisions 180, 182, 203); E1 passed its gate on 2026-12-18, and that proof has not been run yet. Every number from the parity run over the 400
 (parity400b) comes from a prototype build and was repeated on a gated build on 2026-12-23 with the same result (section 2.2). The works cited in section 8 were checked against the cached texts
-in docs/lab/pdf. Most are entered in bibliography.bib; the four data sources of section 4.8, M6(GPT)3 and Libretto are not, and this draft has no reference list yet. "[cite]" marks a reference still missing. Many cited works are
+in docs/lab/pdf. All 44 cited works have an entry in bibliography.bib and stand in the reference list at the end; the four data sources of section 4.8 were not read as texts. Many cited works are
 preprints, and none has been checked against its version of record.
 
 **How to read the comments.** Each claim carries an HTML comment naming its claims-table row and its source file.
@@ -850,7 +850,7 @@ failure (definition ad26e01f, s9.json 028b0c9c) and amendment 3, §10 decision 2
 (decision 271), §9 (gate); amendment 14 (one CHART, latest lock). Operators C8 and C10 are not described in the sources
 read beyond their ids. Attempt 2 lock, pilot and corrected-gate rerun: research-chart2.md §12-§20 (lock record
 ba49126d…; pilot §16-§16b; s9-mg3716.md a4b4750c… ruled in §17; range breakdown s9-range-c0.md d356c6f6… ruled in §18;
-decisions 301-302 in §20; remedy rerun s9-remedy-caa5967027.md 74e25ba8… ruled in §21; round 2 rules §22 (decision 309); s9-remedy2-870bf129b1.md 9c2333d7… ruled in §23; lock r2 and the owner's exception in §24, chart2/lock-r2 SHA256SUMS 7b695dd1…). -->
+decisions 301-302 in §20; remedy rerun s9-remedy-caa5967027.md 74e25ba8… ruled in §21; round 2 rules §22 (decision 309); s9-remedy2-870bf129b1.md 9c2333d7… ruled in §23; lock r2 and the owner's exception in §24, chart2/lock-r2 SHA256SUMS 7b695dd1… when written, a8502697… since 2026-12-19 20:44 EST, the ten listed files unchanged). -->
 
 **What this adds to the audit.** Each corpus score showed a failure on its first check: saturation, rules that flag
 normal practice, and a gate that damage could exploit. No edit study had targeted any of them when that first failure was
@@ -1186,9 +1186,9 @@ On the model side, StruSpec validates its own checker with a runtime differentia
 generated oracles (Ding 2026). SeraEdit reports that its round-trip limits rejected 3 of 20 valid controls (Gao 2026).
 *Where we differ.* Our companion (section 5.4) applies the same discipline to a chart language: an oracle written without
 the program's code, from its format documents (the newest describes the program as built, section 5.4), with expected outcomes to be frozen before the export. Preparing it showed that the documents
-of 2026-12-17 leave 17 of 50 directive ids undefined; the reference written since then had eleven wrong places on 2026-12-23 (section 5.5). Classic work on
-differential and conformance testing of language implementations frames this design; it is not yet registered here
-[cite].
+of 2026-12-17 leave 17 of 50 directive ids undefined; the reference written since then had eleven wrong places on 2026-12-23 (section 5.5). The design is an
+ordinary use of differential and conformance testing, as it is known for language implementations. That literature was
+not reviewed for this paper.
 <!-- citations checked: Npoles2018encoding (repro-napoles-encodingmatters-dlfm2018.pdf), Foscarin2019a
 (foscarin2019.txt), Raffel2016extracting (raffel2016.txt), Ding2026executable (engrxiv-7995.txt §4),
 Gao2026seraedit (zenodo-23117392-seraedit_softwarex.md abstract). CT-C3 -->
@@ -1256,7 +1256,7 @@ revisers (owner decision 228e).
 | Sent provenance: guide, template, system, example per song; 397/400 residual; 14 early songs with no pinned guide | eng-sent-provenance.tsv 966b9928… and .md | engineering derivation, read by research |
 | 70 industrial twist songs, 24/23/23 | eng-twist-flags.tsv 9b1ff2c5… | engineering derivation, read by research |
 | Rule versions; MG-3676 and MG-3628 0 verdict changes over 1,032 steps; what-if 10 + 68 refused under every version | f-programme/mg3676-rule-version.md; mg3628-t014-side-by-side.md, via reframe-mgchart-study2.md | settled as engineering's side-by-side, read by research |
-| 8 grandfathered + 2 prospective (017-s011 90.004, 124-s004 90.001), a third logged later (025-s009 90.096), 0 of 13 in the official reading (velterm.tsv 7ab5ea4a); hooks 0/14, 0/5; denominators | reframe-mgchart-study2.md "Two prospective crossings"; music-crossing-denominators.tsv 2b8ccd4e… | provisional; [after parity] and the 203 re-proof |
+| 8 grandfathered + 2 prospective (017-s011 90.004, 124-s004 90.001), a third logged later (025-s009 90.096), 0 of 13 in the official reading (velterm.tsv 7ab5ea4a); hooks 0/14, 0/5; denominators | reframe-mgchart-study2.md "Two prospective crossings"; music-crossing-denominators.tsv 2b8ccd4e… when cited, 6f010e51… on 2026-12-23 (counts unchanged) | provisional; [after parity] and the 203 re-proof |
 | Corpus 22,202 files, 7,315 groups; Punk descriptive (0.529) | genre-statistics.json 1cb0d0c8… (after amendment 19; first run fc030899…); genre-concentration.tsv 12f90f37… via research-lakh.md §31-32 | record |
 | Range score 161/165 at 1.0; c16 120/165 | research-r/epre/run1 ranking.tsv 8cc69788 via research-epre.md §9 | record (E-pre cancelled) |
 | Fault rules: stab 68%, clash 86%, clutter 83% of RnB files fire | rules 57a2c2e7…, target-proto/F/report.md via target-dialogue/DIALOGUE.md | engineering's table, not recomputed by research |
@@ -1292,3 +1292,54 @@ revisers (owner decision 228e).
 | T-A5 | One frozen replay of every registered step beside the dated history | after the gated build |
 
 <!-- src: research-paper-improvements.md A.11 -->
+
+## References
+
+**Preprint** marks works read only as a preprint and for which no published version is given here. Works read as a preprint whose published version is known carry both identifiers; none was compared with its version of record.
+
+- Thierry Bertin-Mahieux, Daniel P. W. Ellis, Brian Whitman and Paul Lamere (2011). The Million Song Dataset. Proceedings of the 12th International Society for Music Information Retrieval Conference (ISMIR 2011), pp. 591-596. doi:10.5281/zenodo.1415820.
+- Keshav Bhandari, Sungkyun Chang, Abhinaba Roy, Francesca Ronchini, Emmanouil Benetos, Dorien Herremans and Simon Colton (2026). Text2Score: Generating Sheet Music From Textual Prompts. arXiv preprint. arXiv:2605.13431v2. **Preprint.**
+- Congren Dai, Danni Zhao, Enyang Liu, Michael Ching Yam, Zhancheng Guo, Siyi Gu, et al. (2026). Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Music Generation. arXiv preprint. doi:10.48550/arxiv.2607.11334; arXiv:2607.11334. **Preprint.**
+- Qixin Deng, Qikai Yang, Ruibin Yuan, Yipeng Huang, Yi Wang, Xubo Liu, et al. (2024). ComposerX: Multi-Agent Symbolic Music Composition with LLMs. Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024), San Francisco, pp. 669-679. doi:10.5281/zenodo.14877425; arXiv:2404.18081v2.
+- Zhengyang Ding (2026). Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Music Programs (StruSpec). engrXiv preprint, August 2026, not peer reviewed. doi:10.31224/7995. **Preprint.**
+- André Ricardo Ducca Fernandes, Jean-Pierre Briot, Simone Diniz Junqueira Barbosa and Hélio Côrtes Vieira Lopes (2026). From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing. arXiv preprint. doi:10.48550/arxiv.2609.34994; arXiv:2609.34994. **Preprint.**
+- Francesco Foscarin, Florent Jacquemard and Raphaël Fournier-S'niehotta (2019). A diff procedure for music score files. 6th International Conference on Digital Libraries for Musicology (DLfM 2019), pp. 58-64. doi:10.1145/3358664.3358671.
+- Leo Gao, John Schulman and Jacob Hilton (2023). Scaling Laws for Reward Model Overoptimization. ICML 2023. arXiv:2210.10760.
+- Yuan Gao (2026). SeraEdit: Scoped and validated language-guided MusicXML editing. SoftwareX 36, 103158. doi:10.1016/j.softx.2026.103158. Read as the author's R1 manuscript in the Zenodo deposit doi:10.5281/zenodo.23117392.
+- Cheng-Zhi Anna Huang, Hendrik Vincent Koops, Ed Newton-Rex, Monica Dinculescu and Carrie J. Cai (2020). AI Song Contest: Human-AI Co-Creation in Songwriting. ISMIR 2020. arXiv:2010.05388.
+- Nicolas Jonason, Luca Casini and Bob L. T. Sturm (2025). SMART: Tuning a symbolic music generation system with an audio domain aesthetic reward. arXiv preprint. arXiv:2504.16839v1. **Preprint.**
+- Yewon Kim, Apurva Gandhi, David Chung, Graham Neubig and Chris Donahue (2026). Decomposer: Learning to Decompile Symbolic Music to Programs. arXiv preprint. arXiv:2607.01849v1. **Preprint.**
+- Keon Ju Maverick Lee, Jeff Ens, Sara Adkins, Pedro Sarmento, Mathieu Barthet and Philippe Pasquier (2025). The GigaMIDI Dataset with Features for Expressive Music Performance Detection. Transactions of the International Society for Music Information Retrieval 8(1):1-19. doi:10.5334/tismir.203; arXiv:2502.17726.
+- Alexander Lerch, Claire Arthur, Nick Bryan-Kinns, Corey Ford, Qianyi Sun and Ashvala Vinay (2025). Survey on the Evaluation of Generative Models in Music. ACM Computing Surveys 58(4):1-36. doi:10.1145/3769106; arXiv:2506.05104.
+- Jiajia Li, Lu Yang, Mingni Tang, Cong Chen, Zuchao Li, Ping Wang and Hai Zhao (2024). The Music Maestro or The Musically Challenged, A Massive Music Evaluation Benchmark for Large Language Models (ZIQI-Eval). Findings of the Association for Computational Linguistics: ACL 2024, pp. 3246-3257. doi:10.18653/v1/2024.findings-acl.194; arXiv:2406.15885v1 (the edition read).
+- Xia Liang, Xingjian Du, Jiaju Lin, Pei Zou, Yuan Wan and Bilei Zhu (2024). ByteComposer: a Human-like Melody Composition Method based on Language Model Agent. arXiv preprint. arXiv:2402.17785v2. **Preprint.**
+- Ryan Louie, Andy Coenen, Cheng Zhi Huang, Michael Terry and Carrie J. Cai (2020). Novice-AI Music Co-Creation via AI-Steering Tools for Deep Generative Models. CHI 2020, pp. 1-13. doi:10.1145/3313831.3376739.
+- Di Lu, Xinran Zhang, Yan Gao, Yuan Zhang, Xiaoqing Wang, Qingwen Zhou, et al. (2026). IteraSong: LLM-Guided Iterative Symbolic Music Creation in a Web DAW. arXiv preprint (accepted for the AAAI 2027 Demonstration Program, per arXiv). arXiv:2611.29225v1. **Preprint.**
+- Aman Madaan, Niket Tandon, Prakhar Gupta, Skyler Hallinan, Luyu Gao, Sarah Wiegreffe, et al. (2023). Self-Refine: Iterative Refinement with Self-Feedback. Advances in Neural Information Processing Systems 36 (NeurIPS 2023), pp. 46534-46594. doi:10.52202/075280-2019; arXiv:2303.17651.
+- Martin E. Malandro (2023). Composer's Assistant: An Interactive Transformer for Multi-Track MIDI Infilling. Proceedings of the 24th International Society for Music Information Retrieval Conference (ISMIR 2023). doi:10.5281/zenodo.10265291; arXiv:2301.12525.
+- Néstor Nápoles, Gabriel Vigliensoni and Ichiro Fujinaga (2018). Encoding Matters. Proceedings of the 5th International Conference on Digital Libraries for Musicology (DLfM 2018), Paris, pp. 69-73. doi:10.1145/3273024.3273027.
+- Danilo de Oliveira, Simon Welker, Julius Richter and Timo Gerkmann (2024). The PESQetarian: On the Relevance of Goodhart's Law for Speech Enhancement. Interspeech 2024, pp. 3854-3858. doi:10.21437/Interspeech.2024-2051; arXiv:2406.03460.
+- Alexander Pan, Kush Bhatia and Jacob Steinhardt (2022). The Effects of Reward Misspecification: Mapping and Mitigating Misaligned Models. ICLR 2022. arXiv:2201.03544.
+- Jakub Poćwiardowski, Mateusz Modrzejewski and Marek S. Tatara (2025). M6(GPT)3: Generating Multitrack Modifiable Multi-Minute MIDI Music from Text using Genetic Algorithms, Probabilistic Methods and GPT Models in any Progression and Time Signature. 2025 IEEE International Conference on Multimedia and Expo Workshops (ICMEW), pp. 1-6. doi:10.1109/ICMEW68306.2025.11152218; arXiv:2409.12638v3 (the edition read).
+- Xingwei Qu, Yuelin Bai, Yinghao Ma, Ziya Zhou, Ka Man Lo, Jiaheng Liu, et al. (2024). MuPT: A Generative Symbolic Music Pretrained Transformer. arXiv:2404.06393v4 (the edition read; OpenAlex also lists it at ICLR, 2025).
+- Colin Raffel (2016). Learning-Based Methods for Comparing Sequences, with Applications to Audio-to-MIDI Alignment and Matching. PhD thesis, Columbia University. doi:10.7916/d8n58mhv. Cited for the Lakh MIDI Dataset, https://colinraffel.com/projects/lmd/.
+- Colin Raffel and Daniel P. W. Ellis (2016). Extracting Ground Truth Information from MIDI Files: A MIDIfesto. 17th International Society for Music Information Retrieval Conference (ISMIR 2016). doi:10.5281/zenodo.1418233.
+- Hendrik Schreiber (2015). Improving Genre Annotations for the Million Song Dataset. Proceedings of the 16th International Society for Music Information Retrieval Conference (ISMIR 2015), Málaga, pp. 241-247. doi:10.5281/zenodo.1414760. Annotations: https://www.tagtraum.com/msd_genre_datasets.html.
+- Joar Skalse, Nikolaus H. R. Howe, Dmitrii Krasheninnikov and David Krueger (2022). Defining and Characterizing Reward Hacking. Advances in Neural Information Processing Systems 35 (NeurIPS 2022), pp. 9460-9471. doi:10.52202/068431-0687; arXiv:2209.13085.
+- Matteo Spanio, Mohammad Torabi, Andrea Poltronieri and Antonio Rodà (2026). Can LLMs understand LilyPond? A benchmark for symbolic music generation and understanding (LilyBench). Ital-IA 2026: 6th National Conference on Artificial Intelligence (CINI), Rome. doi:10.48550/arxiv.2606.08722; arXiv:2606.08722.
+- Lucas Theis, Aäron van den Oord and Matthias Bethge (2016). A note on the evaluation of generative models. ICLR 2016. arXiv:1511.01844.
+- Yashan Wang, Shangda Wu, Jianhuai Hu, Xingjian Du, Yueqi Peng, Yongxin Huang, et al. (2025). NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Training Paradigms. Proceedings of the Thirty-Fourth International Joint Conference on Artificial Intelligence (IJCAI 2025), pp. 10207-10215. doi:10.24963/ijcai.2025/1134; arXiv:2502.18008v5 (the edition read).
+- Shih-Lun Wu and Yi-Hsuan Yang (2020). The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures. Proceedings of the 21st International Society for Music Information Retrieval Conference (ISMIR 2020). doi:10.5281/zenodo.4245389; arXiv:2008.01307.
+- Tongshuang Wu, Michael Terry and Carrie Jun Cai (2022). AI Chains: Transparent and Controllable Human-AI Interaction by Chaining Large Language Model Prompts. CHI 2022, pp. 1-22. doi:10.1145/3491102.3517582; arXiv:2110.01691.
+- Yusong Wu, Stephen Brade, Aleksandra Teng Ma, Tia-Jane Fowler, Enning Yang, Berker Banar, et al. (2026). Generative Adversarial Post-Training Mitigates Reward Hacking in Live Human-AI Music Interaction. International Conference on Learning Representations (ICLR 2026). doi:10.48550/arXiv.2511.17879; arXiv:2511.17879.
+- Peiwen Xing, Aske Plaat and Niki van Stein (2025). CoComposer: LLM Multi-agent Collaborative Music Composition. arXiv preprint. arXiv:2509.00132v1. **Preprint.**
+- Yichen Xu (2026). Libretto: Giving LLM Agents a Sense of Musical Structure. arXiv preprint. arXiv:2606.22708v1. **Preprint.**
+- Li-Chia Yang and Alexander Lerch (2020). On the evaluation of generative models in music. Neural Computing and Applications 32(9):4773-4784 (online 2018). doi:10.1007/s00521-018-3849-7.
+- Dingyao Yu, Kaitao Song, Peiling Lu, Tianyu He, Xu Tan, Wei Ye, et al. (2023). MusicAgent: An AI Agent for Music Understanding and Generation with Large Language Models. Proceedings of EMNLP 2023: System Demonstrations, pp. 246-255. doi:10.18653/v1/2023.emnlp-demo.21; arXiv:2310.11954v2.
+- Ruibin Yuan, Hanfeng Lin, Yi Wang, Zeyue Tian, Shangda Wu, Tianhao Shen, et al. (2024). ChatMusician: Understanding and Generating Music Intrinsically with LLM. Findings of the Association for Computational Linguistics: ACL 2024, pages 6252-6271 (Bangkok, Thailand). doi:10.18653/v1/2024.findings-acl.373; arXiv:2402.16153.
+- Yixiao Zhang, Akira Maezawa, Gus Xia, Kazuhiko Yamamoto and Simon Dixon (2023). Loop Copilot: Conducting AI Ensembles for Music Generation and Iterative Editing. arXiv preprint. arXiv:2310.12404v2. **Preprint.**
+- Jiahao Zhao, Yunjia Li, Wei Li and Kazuyoshi Yoshii (2025). ABC-Eval: Benchmarking Large Language Models on Symbolic Music Understanding and Instruction Following. ICASSP 2026, pp. 16072-16076. doi:10.1109/icassp55912.2026.11463289; arXiv:2509.23350v1 (2025, the edition read and cited).
+- Ziqian Zhong, Aditi Raghunathan and Nicholas Carlini (2025). ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases. ICLR 2026. doi:10.48550/arXiv.2510.20270; arXiv:2510.20270v1 (2025, the edition read and cited).
+- Ziya Zhou, Yuhang Wu, Zhiyue Wu, Xinyue Zhang, Ruibin Yuan, Yinghao Ma, et al. (2024). Can LLMs "Reason" in Music? An Evaluation of LLMs' Capability of Music Understanding and Generation. ISMIR 2024 (accepted, per arXiv). arXiv:2407.21531v1 (the edition read).
+
+Tags in section 4.8: Last.fm dataset of the Million Song Dataset, http://millionsongdataset.com/lastfm/ (research only, strictly non-commercial; read 2026-12-23).

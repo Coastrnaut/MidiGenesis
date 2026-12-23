@@ -707,6 +707,19 @@ def check_locators(claim, pdf_dir):
 CITED_OUTSIDE_REGISTER = {
     "10.1002/(sici)1097-0258(19981130)17:22<2635::aid-sim954>3.0.co;2-c": "Newcombe 1998, a statistics method, not evidence",
     "10.5281/zenodo.8329765": "the version read of the registered work 10.5281/zenodo.8329764",
+    "2401.00595": "preprint of the registered work 10.1162/tacl_a_00681 (Mizrahi et al. 2024)",
+    "2209.13085": "preprint of the registered work 10.52202/068431-0687 (Skalse et al. 2022)",
+    "10.52202/075280-2019": "published version of the registered work Self-Refine (Madaan et al. 2023)",
+    "10.18653/v1/2024.findings-acl.194": "published version of Li et al. 2024 (arXiv 2406.15885), a work cited only",
+    "10.5281/zenodo.1418233": "archive entry of the registered work of Raffel and Ellis 2016",
+}
+
+# Data sources of the MGChart paper: named because the data must be credited, no text was read and no copy is kept.
+DATA_CREDITS = {
+    "Raffel2016learningbased": "doi:10.7916/d8n58mhv",
+    "Lee2025the": "doi:10.5334/tismir.203 arxiv:2502.17726",
+    "BertinMahieux2011the": "doi:10.5281/zenodo.1415820",
+    "Schreiber2015improving": "doi:10.5281/zenodo.1414760",
 }
 
 # Works that a paper cites but no claim counts: bibliography key, id, sha256 of the archived copy, and where it is cited.
@@ -830,7 +843,8 @@ def check_release(pdf_dir):
     in_register = {w["bibkey"] for w in works if w["bibkey"]}
     problems += [f"key {k} is in sources.json but not in bibliography.bib" for k in sorted(in_register - in_bib)]
     cited_only = {entry["key"] for entry in CITED_ONLY}
-    problems += [f"key {k} is in bibliography.bib but not in sources.json" for k in sorted(in_bib - in_register - cited_only)]
+    problems += [f"key {k} is in bibliography.bib but not in sources.json" for k in sorted(in_bib - in_register - cited_only - set(DATA_CREDITS))]
+    problems += [f"data credit {k} is not in bibliography.bib" for k in sorted(set(DATA_CREDITS) - in_bib)]
     bib_ids = {b["key"]: "arxiv:" + b["eprint"] if b.get("eprint") else "doi:" + norm_doi(b.get("doi")) for b in bib}
     register_ids = {"arxiv:" + w["arxiv"] for w in works if w["arxiv"]} | {"doi:" + norm_doi(w["doi"]) for w in works if w["doi"]}
     papers = {entry["paper"]: open(entry["paper"], encoding="utf-8").read() for entry in CITED_ONLY}
@@ -842,6 +856,7 @@ def check_release(pdf_dir):
     problems += [f"key {k} is cited in the claim matrix but not in bibliography.bib" for k in sorted(cited - in_bib)]
     # A work on the cited-only list is known too, by its id and by a second id if it has one.
     known = {tuple(one.split(":", 1)) for entry in CITED_ONLY for one in (entry["id"], entry.get("also")) if one}
+    known |= {tuple(one.split(":", 1)) for ids in DATA_CREDITS.values() for one in ids.split()}
     for w in works:
         known |= identities(w["work_key"]) | identities(w["work_key"], w.get("doi"), w.get("arxiv"))
     for name in ("manuscript.md", "technical-report.md", "mgchart-manuscript.md"):

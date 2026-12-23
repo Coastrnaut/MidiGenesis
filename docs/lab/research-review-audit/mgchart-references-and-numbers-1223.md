@@ -118,3 +118,13 @@ The Table 5a counts of 15 and 169 candidates already had rows; I read both again
 - Pages closed to this task were not opened: `eng-twist-flags.tsv`, `eng-sent-provenance.md`, `research-chart2.md`, `research-lakh.md` and the target-dialogue folder. Where the paper cites them, I used the data file or `reframe-mgchart-study2.md`.
 
 **Run again:** from the root of the repository, `python -I -X utf8 C:/GIT/MidiGenesis-tmp/research-r/runs116/116-newrows.py`, then `python -I docs/lab/paper/tools/number_lineage.py --table C:/GIT/MidiGenesis-tmp/research-r/runs116/116-table-copy.tsv`.
+
+## Second reading (research lead, 2026-12-23)
+
+- **In the paper:** the reference list (44 works) stands at the end, so that no line number of the number table moves. The Last.fm tags are named below it with their web page.
+- **The last `[cite]` is gone.** I named no classic work, because none was read; the sentence now says that this literature was not reviewed.
+- **Both hashes that differ** are printed with their dates: `music-crossing-denominators.tsv` and the list of lock r2 were rewritten after they were cited. The values used and the ten listed files are unchanged.
+- **Number table:** 36 rows added, 4 replaced, the source of 2 hook rows corrected; the check gives 531 matches and 0 failures.
+- **Names in `manuscript.md`** follow the public record now (Niki van Stein, Marek S. Tatara, Raphaël Fournier-S'niehotta, ChatMusician "with LLM").
+- **Source register:** the longer list made the release check report 16 problems. Ten were published versions or preprints of works it already had, or keys it had not matched yet; six lines belonged to the four data sources, which now have a short list of their own (`DATA_CREDITS`): credited, not read, no copy kept. The check gives 0 problems again.
+- Still open: the numbers in the body text outside the places named above; decision 302 and the hash 56fe4361 cannot be checked by this task.

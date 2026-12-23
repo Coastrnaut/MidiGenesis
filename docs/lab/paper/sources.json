@@ -14058,7 +14058,7 @@
   },
   {
    "work_key": "arxiv:2606.22708",
-   "bibkey": null,
+   "bibkey": "Xu2026libretto",
    "authors": "Yichen Xu",
    "title": "Libretto: Giving LLM Agents a Sense of Musical Structure",
    "year": 2026,
@@ -22869,7 +22869,7 @@
   },
   {
    "work_key": "doi:10.1109/icmew68306.2025.11152218",
-   "bibkey": null,
+   "bibkey": "Powiardowski2025mgpt",
    "authors": "Jakub Poćwiardowski; Mateusz Modrzejewski; Marek S. Tatara",
    "title": "M6(GPT)3: Generating Multitrack Modifiable Multi-Minute MIDI Music from Text using Genetic Algorithms, Probabilistic Methods and GPT Models in any Progression and Time Signature",
    "year": 2025,
