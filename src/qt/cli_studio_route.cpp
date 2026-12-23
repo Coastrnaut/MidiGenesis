@@ -1457,8 +1457,8 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             waited.start();
             Next next = Next::Wait;
             for (;;) {
-                if (auto off = offlineRefusal(offline_)) {  // MG-4227: Offline ends the wait for a turn; nothing starts
-                    stopNow = *off;
+                if (auto offNow = offlineRefusal(offline_)) {  // MG-4227: Offline ends the wait for a turn; nothing starts
+                    stopNow = *offNow;
                     next = Next::Pause;
                     break;
                 }
