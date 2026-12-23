@@ -1645,7 +1645,17 @@ if(MIDIGENESIS_BUILD_QT)
                 "mg_studio_tests;test_mg4379_lost_settings_window;lost_limit_sends_no_paid_check;lostLimitSendsNoPaidCheck"
                 "mg_studio_tests;test_mg4379_lost_settings_window;free_local_model_goes_on;freeLocalModelGoesOn"
                 "mg_studio_tests;test_mg4379_lost_settings_window;lost_payload_choice_asks;lostPayloadChoiceAsks"
-                "mg_studio_tests;test_mg4379_lost_settings_window;closing_keeps_the_damaged_file;closingKeepsTheDamagedFile")
+                "mg_studio_tests;test_mg4379_lost_settings_window;closing_keeps_the_damaged_file;closingKeepsTheDamagedFile"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;copy_is_never_written_over;copyIsNeverWrittenOver"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;without_copy_nothing_is_written;withoutCopyNothingIsWritten"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;everything_lost_after_damage;everythingLostAfterDamage"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;told_before_anything_is_written;toldBeforeAnythingIsWritten"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;smoke_start_leaves_file_alone;smokeStartLeavesFileAlone"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;told_while_running;toldWhileRunning"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;limits_put_right;limitsPutRight"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;payload_put_right;payloadPutRight"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;mode_put_right;modePutRight"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;close_adds_the_mark;closeAddsTheMark")
         list(GET _ls 0 _ls_program)
         list(GET _ls 1 _ls_file)
         list(GET _ls 2 _ls_name)

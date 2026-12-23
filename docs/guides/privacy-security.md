@@ -44,6 +44,15 @@ Each request then passes these layers, outermost first:
 6. **Account failover.** Only for Claude key-file accounts, and only when a key is rejected.
 7. **Guarded transport.** Allowlist, TLS and no redirects, applied before any connection exists.
 
+**Settings that are lost or damaged.** What you once set to protect yourself is never treated as "not set". If the network
+mode cannot be read, everything stays offline, Claude Code too. If a request, token or cost limit cannot be read, no paid
+request is sent until you check the values in the provider studio and press **Use these limits**; a free model on this
+computer goes on. If the choice below cannot be read, the payload is shown. If the settings file itself is damaged, the
+studio first keeps a copy beside it (`.damaged-1`, `.damaged-2` and so on; an earlier copy is never replaced) and tells you.
+Then it writes the file anew, and you choose the mode, the limits, the payload choice and the transcript time again. If no
+copy can be made, the file is left as it is. A new installation, and settings of an earlier version, need nothing from you.
+If the whole file is missing, the studio cannot tell that from a new installation.
+
 **Show the payload before sending** in the provider studio covers only **Check status** and the test batch of the same window. There
 you see the exact bytes; if anything differs at the moment of sending, nothing is sent. Everything a model returns is untrusted: answers that call a tool not offered,
 contain instruction-override text, or are malformed or oversized are dropped. Locks and your approvals still apply.

@@ -104,7 +104,13 @@ struct BudgetLimits {
     int maxRateLimitRetries = 2;       // 0..5
     int maxRetryWaitMs = 60000;        // 0..3 600 000; a longer retry-after is not waited for
     int requestsPerMinute = 0;         // local pace; 0 = off
+    // MG-4379: the person's limits that were lost or cannot be read, in plain words ("the cost limit"); empty = all are known.
+    // While it is not empty a paid request is refused with kLimitsUnconfirmedCode before it is sent: an unknown limit is never
+    // "no limit". The provider factory clears it for a destination that is not paid per request.
+    std::string unconfirmed;
 };
+inline constexpr const char* kLimitsUnconfirmedCode = "budget.limits_unconfirmed";
+std::string limitsUnconfirmedText(const std::string& unconfirmed);  // for the person: which limits, and how to confirm them
 Result<bool> validateLimits(const BudgetLimits& l);  // budget.invalid_limits
 // MG-833: the stricter of two limit sets, per dimension: 0 means unlimited, so the stricter of 0 and n is n; otherwise
 // the smaller value. Retry and pace fields (maxRateLimitRetries, maxRetryWaitMs, requestsPerMinute) take the stricter

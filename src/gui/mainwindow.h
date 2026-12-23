@@ -68,6 +68,7 @@ class MainWindow : public QMainWindow {
 public:
     struct Options {
         QString settingsFile;   // empty = default QSettings location
+        std::function<void(const QString&)> settingsDamageTeller;  // MG-4379: empty = a message box (launch only)
         QString journalPath;    // empty = AppLocalData/recovery.mgj
         QString libraryPath;    // empty = AppLocalData/library.sqlite
         QString extensionDir;   // empty = <app>/extensions
@@ -185,6 +186,7 @@ public:
 
     void saveLayout();
     bool restoreLayout();
+    void tellSettingsDamage(const QString& text);  // MG-4379: a notice and the status bar
     // Deletes the dock-area tab bars the main window's layout has retired (see mainwindow.cpp); called after the
     // window is built and after every restoreState().
     void dropRetiredDockTabBars();

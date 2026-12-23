@@ -49,6 +49,7 @@
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/transcripts.h"
 #include "midigenesis/workspace/batch_store.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 namespace {
@@ -57,7 +58,7 @@ const char* kCheckUser = "Reply with the single word OK.";
 constexpr int kCheckMaxTokens = 8;
 
 std::unique_ptr<QSettings> openSettings(const QString& file) {
-    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+    return qt::openUserSettings(file);
 }
 // MG-4173: the day of an entry as the person reads it, for the questions before deleting.
 QString localDate(const QDateTime& t) {
@@ -242,6 +243,11 @@ void ProviderStudio::build() {
     costForm->addRow(tr("Max requests"), maxRequests_);
     costForm->addRow(tr("Max tokens"), maxTokens_);
     costForm->addRow(tr("Max cost"), maxCost_);
+    limitsLost_ = named(new QLabel(costBox), "studioLimitsLost", tr("Limits that cannot be read"));  // MG-4379
+    limitsLost_->setWordWrap(true);
+    costForm->addRow(limitsLost_);
+    confirmLimits_ = named(new QPushButton(tr("Use these limits"), costBox), "studioConfirmLimits", tr("Use the limits shown here"));
+    costForm->addRow(confirmLimits_);
     // RP-179 C12-R1: off by default; ticking it is the person's recorded approval to send without a price.
     allowUnpriced_ = named(new QCheckBox(tr("Send to a billable model without a price (cost unknown)"), costBox), "studioAllowUnpriced",
                            tr("Allow requests to a billable model that has no price; their cost is recorded as unknown"));
@@ -290,6 +296,9 @@ void ProviderStudio::build() {
     // MG-487: show the exact payload (after redaction) and approve it before each request; only that payload is sent.
     inspectPayload_ = named(new QCheckBox(tr("Show the payload before sending"), trBox), "providerStudioInspectPayload",
                             tr("Show the exact payload and approve it before each request"));
+    payloadLost_ = named(new QLabel(tr("Your choice for \"Show the payload before sending\" cannot be read, so it is switched on until you set it again."), trBox),
+                         "studioPayloadLost", tr("The payload choice cannot be read"));  // MG-4379
+    payloadLost_->setWordWrap(true);
     deleteTranscripts_ = named(new QPushButton(tr("Delete all transcripts"), trBox), "studioDeleteTranscripts", tr("Delete all stored transcripts"));
     deleteHeld_ = named(new QPushButton(tr("Delete the kept transcripts"), trBox), "studioDeleteKeptTranscripts",
                         tr("Delete the older transcripts kept because you said no"));
@@ -300,6 +309,7 @@ void ProviderStudio::build() {
     trForm->addRow(shareTitle_);
     trForm->addRow(shareTracks_);
     trForm->addRow(inspectPayload_);
+    trForm->addRow(payloadLost_);
     trForm->addRow(deleteTranscripts_);
     trForm->addRow(deleteHeld_);
     trForm->addRow(transcriptNote_);
@@ -337,6 +347,7 @@ void ProviderStudio::build() {
     connect(maxRequests_, &QSpinBox::valueChanged, this, applyBudget);
     connect(maxTokens_, &QSpinBox::valueChanged, this, applyBudget);
     connect(maxCost_, &QDoubleSpinBox::valueChanged, this, applyBudget);
+    connect(confirmLimits_, &QPushButton::clicked, this, [this] { confirmLimits(); });
     connect(retention_, &QSpinBox::valueChanged, this, [this](int d) { setTranscriptRetention(d); });
     connect(shareTitle_, &QCheckBox::toggled, this, [this](bool on) { setSharing(on, shareTracks_->isChecked()); });
     connect(shareTracks_, &QCheckBox::toggled, this, [this](bool on) { setSharing(shareTitle_->isChecked(), on); });
@@ -796,6 +807,10 @@ void ProviderStudio::refresh() {
         inspectPayload_->setChecked(prefs_.inspectPayload);
         allowUnpriced_->setChecked(prefs_.allowUnpricedBillable);
     }
+    limitsLost_->setText(lostLimitsNote());
+    limitsLost_->setVisible(prefs_.limitLost());
+    confirmLimits_->setVisible(prefs_.limitLost());
+    payloadLost_->setVisible(prefs_.unconfirmed.contains(qt::kLostPayload));
     cost_->setText(costText());
     capLabelName(cost_, tr("Cost estimate and session usage"));  // MG-2787
     sendReport_->setText(QString::fromStdString(factory_->sendReport().text()));
@@ -860,6 +875,10 @@ bool ProviderStudio::setBudget(int maxRequests, qint64 maxTotalTokens, double ma
     next.budgetMaxRequests = maxRequests;
     next.budgetMaxTotalTokens = maxTotalTokens;
     next.budgetMaxCost = maxCost;
+    // MG-4379: a lost limit the person changes is known again; the others stay lost until "Use these limits".
+    if (maxRequests != prefs_.budgetMaxRequests) next.unconfirmed.removeAll(qt::kLostRequests);
+    if (maxTotalTokens != prefs_.budgetMaxTotalTokens) next.unconfirmed.removeAll(qt::kLostTokens);
+    if (maxCost != prefs_.budgetMaxCost) next.unconfirmed.removeAll(qt::kLostCost);
     if (!qt::validateStudioProviderPrefs(next).ok()) {
         refresh();
         return false;
@@ -1004,8 +1023,21 @@ void ProviderStudio::setAllowUnpricedBillable(bool on) {
     refresh();
 }
 
+void ProviderStudio::confirmLimits() {
+    for (const auto name : {qt::kLostRequests, qt::kLostTokens, qt::kLostCost}) prefs_.unconfirmed.removeAll(name);
+    persist();
+    refresh();
+}
+
+QString ProviderStudio::lostLimitsNote() const {
+    if (!prefs_.limitLost()) return {};
+    return tr("Not known: %1. What you had set cannot be read, so no paid request is sent. Check the values above (0 = no limit), "
+              "change them if needed, then press \"Use these limits\".").arg(qt::lostLimitsText(prefs_));
+}
+
 void ProviderStudio::setInspectPayload(bool on) {
     prefs_.inspectPayload = on;
+    prefs_.unconfirmed.removeAll(qt::kLostPayload);  // MG-4379
     persist();
     refresh();
 }
@@ -1127,6 +1159,11 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     const qint64 spentTokens = usedTokens_ + waiting.inputTokens + waiting.outputTokens;
     const double spentCost = usedCost_ + waiting.knownCost;
     const mg::ai::BudgetLimits lim = qt::budgetLimitsFor(prefs_);
+    // MG-4379: a lost limit stops a paid check before anything is shown or built. The budget layer refuses it once more.
+    if (!lim.unconfirmed.empty() && !qt::endpointIsLoopback(m == Mode::Claude ? ps.claudeEndpoint : ps.localEndpoint)) {
+        setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(mg::ai::limitsUnconfirmedText(lim.unconfirmed))));
+        return Outcome::Failed;
+    }
     std::optional<mg::ai::OverCapRequest> over;
     if (lim.maxRequests > 0 && spentRequests >= lim.maxRequests)
         over = mg::ai::OverCapRequest{mg::ai::BudgetDimension::Requests, double(lim.maxRequests), double(spentRequests), 1, 0, "session request limit reached"};
@@ -1143,6 +1180,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     }
     mg::ai::BudgetLimits call;
     call.maxRateLimitRetries = 0;  // a status check never waits and retries
+    call.unconfirmed = lim.unconfirmed;  // MG-4379
     if (!approvedOver) {
         call.maxRequests = lim.maxRequests > 0 ? lim.maxRequests - spentRequests : 0;
         call.maxTotalTokens = lim.maxTotalTokens > 0 ? lim.maxTotalTokens - spentTokens : 0;

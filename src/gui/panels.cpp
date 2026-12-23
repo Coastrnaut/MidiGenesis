@@ -41,6 +41,7 @@
 #include "midigenesis/qt/keyfile.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/studioprefs.h"  // RP-179 C12-R1
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
@@ -544,7 +545,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     connect(test_, &QPushButton::clicked, this, [this] { testConnection(); });
     // MG-139: networking mode and explicit provider allowlist (offline by default; persisted per user).
     {
-        std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+        std::unique_ptr<QSettings> st = qt::openUserSettings(settingsFile_);
         net_ = qt::loadNetworkSettings(*st);
         modeStored_ = qt::networkModeStored(*st);  // MG-4110
     }
@@ -565,9 +566,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     // MG-4104: picking the entry that is already shown stores it too (with nothing stored the panel shows Offline).
     connect(mode_, &QComboBox::activated, this, [this](int i) { setNetworkMode(qt::NetworkMode(mode_->itemData(i).toInt())); });
     // MG-4110: with nothing stored the list shows Offline, but Claude Code still goes online until a mode is chosen.
-    modeUnchosen_ = new QLabel(tr("No network mode was chosen yet. Claude Code still goes online until you choose one in this "
-                                  "list; the other AI providers stay offline."),
-                               this);
+    modeUnchosen_ = new QLabel(this);  // the text: refreshModeNote
     modeUnchosen_->setObjectName("networkModeUnchosen");
     modeUnchosen_->setWordWrap(true);
     refreshModeNote();
@@ -621,7 +620,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     refreshLlmGate();
     // MG-172: provider selection, model id, endpoint, limits, capabilities, API key, workspace id, local profiles.
     {
-        std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+        std::unique_ptr<QSettings> st = qt::openUserSettings(settingsFile_);
         migration_ = qt::migrateProviderSettings(*st, store_.get(), credentialTarget_);  // secrets never stay in settings
         prov_ = qt::loadProviderSettings(*st);
     }
@@ -848,10 +847,16 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
 }
 int ModelManager::engineCount() const { return static_cast<int>(gen::GeneratorRegistry::builtin().size()); }
 void ModelManager::refreshModeNote() {
-    if (modeUnchosen_) modeUnchosen_->setVisible(!modeStored_);
+    if (!modeUnchosen_) return;
+    // MG-4379: a lost mode and one that was never chosen are told apart: the first holds everything back.
+    modeUnchosen_->setText(net_.modeLost ? tr("The network mode you chose cannot be read from the settings any more. Until you choose it again in this "
+                                              "list everything stays offline, Claude Code too. Choosing the entry that is shown counts as well.")
+                                         : tr("No network mode was chosen yet. Claude Code still goes online until you choose one in this "
+                                              "list; the other AI providers stay offline."));
+    modeUnchosen_->setVisible(!modeStored_ || net_.modeLost);
 }
 void ModelManager::persistNetwork() {
-    std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    std::unique_ptr<QSettings> st = qt::openUserSettings(settingsFile_);
     // MG-4110: while no mode was chosen, editing hosts or LAN servers stores the lists only, never the Offline shown.
     if (modeStored_) qt::saveNetworkSettings(*st, net_);
     else qt::saveNetworkLists(*st, net_);
@@ -864,6 +869,7 @@ void ModelManager::refreshAllowlist() {
 }
 void ModelManager::setNetworkMode(qt::NetworkMode m) {
     net_.mode = m;
+    net_.modeLost = false;  // MG-4379
     modeStored_ = true;  // MG-4110: any pick is a choice
     refreshModeNote();
     const int idx = mode_->findData(int(m));
@@ -954,7 +960,7 @@ QString ModelManager::testConnection() {
     o.entry = qt::ProviderEntryPoint::ModelsConnectionTest;
     o.local = *cfg;
     {  // RP-179 C12-R1: a non-loopback endpoint is billable; the studio prices and recorded unpriced approval apply
-        std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+        std::unique_ptr<QSettings> st = qt::openUserSettings(settingsFile_);
         const qt::StudioProviderPrefs sp = qt::loadStudioProviderPrefs(*st);
         o.prices = qt::priceTableFor(sp);
         o.unpricedApproved = sp.allowUnpricedBillable;
@@ -994,7 +1000,7 @@ QString ModelManager::testConnection() {
 void ModelManager::reloadProviderSettings() {
     const QString oldFile = prov_.keyFilePath, oldAccount = prov_.selectedAccount;
     {
-        std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+        std::unique_ptr<QSettings> st = qt::openUserSettings(settingsFile_);
         net_ = qt::loadNetworkSettings(*st);
         prov_ = qt::loadProviderSettings(*st);
         modeStored_ = qt::networkModeStored(*st);  // MG-4110
@@ -1013,7 +1019,7 @@ void ModelManager::reloadProviderSettings() {
     emit providerChanged();
 }
 void ModelManager::persistProvider() {
-    std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    std::unique_ptr<QSettings> st = qt::openUserSettings(settingsFile_);
     qt::saveProviderSettings(*st, prov_);
     // MG-483: remember the nonsecret profile (opaque id, kind, origin, model, capabilities) of a complete provider
     // choice; incomplete settings (e.g. no model yet) register nothing. Never a key or an e-mail address.
@@ -1023,7 +1029,7 @@ void ModelManager::persistProvider() {
     }
 }
 mg::ai::ProviderProfileRegistry ModelManager::providerProfiles() const {
-    std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    std::unique_ptr<QSettings> st = qt::openUserSettings(settingsFile_);
     return qt::loadProviderProfiles(*st);
 }
 void ModelManager::refreshProvider() {

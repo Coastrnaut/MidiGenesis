@@ -22,12 +22,13 @@
 
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
 namespace {
 std::unique_ptr<QSettings> openSettings(const QString& path) {
-    return std::unique_ptr<QSettings>(path.isEmpty() ? new QSettings() : new QSettings(path, QSettings::IniFormat));
+    return qt::openUserSettings(path);
 }
 }  // namespace
 

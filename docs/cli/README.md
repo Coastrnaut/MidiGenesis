@@ -3484,7 +3484,7 @@ and refuses a redirect (`studio.provider.not_loopback`, exit 7; the request had 
 Nothing goes through a proxy.
 
 Both local-model commands follow the studio's Offline choice: when Offline is stored in the studio's Models panel, or the
-studio's settings cannot be read, nothing is sent and the command is refused with `studio.provider.offline` (exit 7). When
+studio's settings or the mode stored in them cannot be read, nothing is sent and the command is refused with `studio.provider.offline` (exit 7). When
 Offline is chosen while the request runs, the request is stopped. With "Local only", "Approved remote" or no stored choice
 the commands work as before, on a loopback server only. `MIDIGENESIS_STUDIO_SETTINGS` names a studio settings file to read
 instead of the default one.

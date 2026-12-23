@@ -397,14 +397,17 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
              "failover_policy");
     }
     {
+        // MG-4379: a limit that was lost stops every request that can cost money, also with a mock adapter in its place. A model
+        // on this computer and the Claude Code subscription are not paid per request and go on.
+        const bool paidDestination = o.claude ? !endpointIsLoopback(o.claude->baseUrl) : o.local ? remote : false;
+        if (!paidDestination) limits.unconfirmed.clear();
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
         if (o.budgetSession) b->continueFrom(o.budgetSession->used);  // MG-4280
         // RP-179 C12-R1: a real adapter at a non-loopback destination is billable; without a price it needs the
         // person's recorded approval (budget.price_missing otherwise, nothing sent).
         // MG-1208 (owner Q3): the CLI backend runs on the person's Claude Code subscription; not billable per token.
-        const bool billableDestination = o.claude ? !endpointIsLoopback(o.claude->baseUrl) : o.local ? remote : false;
-        b->setUnpricedAdmission({billableDestination && !mockAdapter, o.unpricedApproved});
+        b->setUnpricedAdmission({paidDestination && !mockAdapter, o.unpricedApproved});
         if (o.accountLabel) b->setAccountLabel(std::move(o.accountLabel));
         if (o.retryOwner == RetryOwner::DurablePolicy) {
             RetryPolicy none;  // MG-177 loop disabled: one call per send

@@ -1,12 +1,12 @@
 // MG-292 provider studio preferences (settings group studio/, version 1, no secrets).
 #include "midigenesis/qt/studioprefs.h"
 
-#include <QFile>
-#include <QFileInfo>
 #include <QRegularExpression>
 #include <cmath>
+#include <type_traits>
 
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::qt {
 namespace {
@@ -21,6 +21,49 @@ std::optional<double> storedPrice(QSettings& s, const char* key) {
     if (!s.contains(key)) return std::nullopt;
     auto r = parsePrice(s.value(key).toString());
     return r.ok() ? r.value() : std::nullopt;
+}
+// A whole number written as text (an INI file) or as a number (the registry); nothing else.
+std::optional<int> wholeNumber(const QVariant& v) {
+    bool ok = false;
+    const QString t = v.toString().trimmed();
+    const int n = t.toInt(&ok, 10);
+    if (!ok || t.isEmpty()) return std::nullopt;
+    return n;
+}
+// MG-4379: a number exactly as stored, or nothing: text that is no number, a list, or a value out of range.
+template <class T>
+std::optional<T> storedNumber(const QVariant& v, T highest) {
+    bool ok = false;
+    const QString t = v.toString().trimmed();
+    if constexpr (std::is_same_v<T, double>) {
+        const double n = t.toDouble(&ok);
+        return ok && std::isfinite(n) && n >= 0 && n <= highest ? std::optional<T>(n) : std::nullopt;
+    } else {
+        const qint64 n = t.toLongLong(&ok, 10);
+        return ok && n >= 0 && n <= highest ? std::optional<T>(static_cast<T>(n)) : std::nullopt;
+    }
+}
+std::optional<bool> storedYesNo(const QVariant& v) {
+    const QString t = v.toString().trimmed().toLower();
+    if (t == "true" || t == "1") return true;
+    if (t == "false" || t == "0") return false;
+    return std::nullopt;
+}
+// Was the group ever stored? Every save since MG-292 wrote all of these lines together.
+bool everStored(const QSettings& s) {
+    for (const char* key : {"version", "mockMode", "priceModel", "currency", "budgetMaxRequests", "budgetMaxTotalTokens", "budgetMaxCost",
+                            "shareTitle", "shareTrackNames", "inspectPayload", "allowUnpricedBillable"})
+        if (s.contains(key)) return true;
+    return false;
+}
+QStringList markedLost(const QSettings& s) {  // inside the group
+    return s.value(QString::fromLatin1(kUnconfirmedKey).section('/', -1)).toString().split('+', Qt::SkipEmptyParts);
+}
+void lose(StudioProviderPrefs& p, QLatin1StringView name) {
+    if (!p.unconfirmed.contains(name)) p.unconfirmed << QString(name);
+}
+void loseEveryLimit(StudioProviderPrefs& p) {
+    for (const QLatin1StringView name : {kLostRequests, kLostTokens, kLostCost}) lose(p, name);
 }
 }  // namespace
 
@@ -47,11 +90,21 @@ Result<bool> validateStudioProviderPrefs(const StudioProviderPrefs& p) {
 
 StudioProviderPrefs loadStudioProviderPrefs(QSettings& s) {
     StudioProviderPrefs p;
+    const bool damaged = s.status() != QSettings::NoError || settingsTextDamaged(s);
     s.beginGroup(kGroup);
-    const int version = s.value("version", kStudioPrefsVersion).toInt();
-    if (version > kStudioPrefsVersion || version < 1) {
+    p.unconfirmed = markedLost(s);
+    if (damaged) {
+        loseEveryLimit(p);
+        lose(p, kLostPayload);
+    }
+    const bool known = damaged || !p.unconfirmed.isEmpty() || everStored(s);
+    const auto version = s.contains("version") ? wholeNumber(s.value("version")) : std::optional<int>(kStudioPrefsVersion);
+    if (!version || *version != kStudioPrefsVersion) {
         s.endGroup();
-        return p;  // unknown layout: defaults, nothing written
+        loseEveryLimit(p);  // MG-4379: unknown layout: defaults, but no limit of it is known, and nothing is written
+        lose(p, kLostPayload);
+        p.inspectPayload = true;
+        return p;
     }
     StudioProviderPrefs d;  // per-field fallback to defaults
     auto field = [&](auto apply) {
@@ -66,18 +119,22 @@ StudioProviderPrefs loadStudioProviderPrefs(QSettings& s) {
     field([&](StudioProviderPrefs& t) { t.cacheWritePerMTok = storedPrice(s, "cacheWritePerMTok"); });
     field([&](StudioProviderPrefs& t) { t.cacheReadPerMTok = storedPrice(s, "cacheReadPerMTok"); });
     field([&](StudioProviderPrefs& t) { t.currency = s.value("currency", d.currency).toString().trimmed(); });
-    field([&](StudioProviderPrefs& t) { t.budgetMaxRequests = s.value("budgetMaxRequests", 0).toInt(); });
-    field([&](StudioProviderPrefs& t) { t.budgetMaxTotalTokens = s.value("budgetMaxTotalTokens", 0).toLongLong(); });
-    field([&](StudioProviderPrefs& t) {
-        bool ok = false;
-        const double v = s.value("budgetMaxCost", 0).toDouble(&ok);
-        t.budgetMaxCost = ok ? v : -1;
-    });
+    // MG-4379: a limit that is not there, or is no number in range, is lost and not "no limit".
+    if (const auto n = storedNumber<int>(s.value("budgetMaxRequests"), kMaxStudioRequests)) p.budgetMaxRequests = *n;
+    else if (known) lose(p, kLostRequests);
+    if (const auto n = storedNumber<qint64>(s.value("budgetMaxTotalTokens"), kMaxStudioTokens)) p.budgetMaxTotalTokens = *n;
+    else if (known) lose(p, kLostTokens);
+    if (const auto n = storedNumber<double>(s.value("budgetMaxCost"), kMaxStudioCost)) p.budgetMaxCost = *n;
+    else if (known) lose(p, kLostCost);
     field([&](StudioProviderPrefs& t) { t.transcriptRetentionDays = s.value("transcriptRetentionDays", 0).toInt(); });
-    field([&](StudioProviderPrefs& t) { t.shareTitle = s.value("shareTitle", false).toBool(); });
-    field([&](StudioProviderPrefs& t) { t.shareTrackNames = s.value("shareTrackNames", false).toBool(); });
-    field([&](StudioProviderPrefs& t) { t.inspectPayload = s.value("inspectPayload", false).toBool(); });
-    field([&](StudioProviderPrefs& t) { t.allowUnpricedBillable = s.value("allowUnpricedBillable", false).toBool(); });
+    field([&](StudioProviderPrefs& t) { t.shareTitle = storedYesNo(s.value("shareTitle")).value_or(false); });
+    field([&](StudioProviderPrefs& t) { t.shareTrackNames = storedYesNo(s.value("shareTrackNames")).value_or(false); });
+    field([&](StudioProviderPrefs& t) { t.allowUnpricedBillable = storedYesNo(s.value("allowUnpricedBillable")).value_or(false); });
+    // MG-4379: "show the payload" is lost when its value makes no sense, or when its line is gone although a line that was added
+    // later is there. Without that later line the settings may be older than the choice (before MG-487): off, as before.
+    if (const auto on = storedYesNo(s.value("inspectPayload"))) p.inspectPayload = *on;
+    else if (s.contains("inspectPayload") || s.contains("allowUnpricedBillable")) lose(p, kLostPayload);
+    if (p.unconfirmed.contains(kLostPayload)) p.inspectPayload = true;
     s.endGroup();
     return p;
 }
@@ -96,9 +153,16 @@ void saveStudioProviderPrefs(QSettings& s, const StudioProviderPrefs& p, bool wr
     price("cacheWritePerMTok", p.cacheWritePerMTok);
     price("cacheReadPerMTok", p.cacheReadPerMTok);
     s.setValue("currency", p.currency);
-    s.setValue("budgetMaxRequests", p.budgetMaxRequests);
-    s.setValue("budgetMaxTotalTokens", p.budgetMaxTotalTokens);
-    s.setValue("budgetMaxCost", p.budgetMaxCost);
+    // MG-4379: a limit nobody confirmed is not written as if it were the person's; it stays marked.
+    if (!p.unconfirmed.contains(kLostRequests)) s.setValue("budgetMaxRequests", p.budgetMaxRequests);
+    if (!p.unconfirmed.contains(kLostTokens)) s.setValue("budgetMaxTotalTokens", p.budgetMaxTotalTokens);
+    if (!p.unconfirmed.contains(kLostCost)) s.setValue("budgetMaxCost", p.budgetMaxCost);
+    QStringList lost = p.unconfirmed;
+    lost.removeAll(kLostRetention);  // decided by what is stored: another window may have set the retention meanwhile (MG-4173)
+    if (!writeRetention && markedLost(s).contains(kLostRetention)) lost << QString(kLostRetention);
+    const QString mark = QString::fromLatin1(kUnconfirmedKey).section('/', -1);
+    if (lost.isEmpty()) s.remove(mark);
+    else s.setValue(mark, lost.join('+'));
     if (writeRetention) s.setValue("transcriptRetentionDays", p.transcriptRetentionDays);
     s.setValue("shareTitle", p.shareTitle);
     s.setValue("shareTrackNames", p.shareTrackNames);
@@ -109,41 +173,10 @@ void saveStudioProviderPrefs(QSettings& s, const StudioProviderPrefs& p, bool wr
 }
 
 namespace {
-// A whole number written as text (an INI file) or as a number (the registry); nothing else.
-std::optional<int> wholeNumber(const QVariant& v) {
-    bool ok = false;
-    const QString t = v.toString().trimmed();
-    const int n = t.toInt(&ok, 10);
-    if (!ok || t.isEmpty()) return std::nullopt;
-    return n;
-}
 std::optional<int> storedAnswer(QSettings& s, const char* key) {
     if (!s.contains(key)) return std::nullopt;
     const auto n = wholeNumber(s.value(key));
     return n && *n >= 0 && *n <= 365 ? n : std::nullopt;  // a damaged answer confirms or declines nothing
-}
-// Are the settings a text file (an INI file; on Linux also the per-user settings)? Not the registry and not a property list.
-bool keptAsText(const QSettings& s) {
-#if defined(Q_OS_UNIX) && !defined(Q_OS_DARWIN)
-    return s.format() == QSettings::IniFormat || s.format() == QSettings::NativeFormat;
-#else
-    return s.format() == QSettings::IniFormat;
-#endif
-}
-// Qt tells only the first QSettings that reads a damaged file. Every later one in the program gets the entries Qt kept from
-// it and the status NoError. So the lines are looked at here, by Qt's rule: a section has its "]", an entry has its "=".
-bool everyLineReads(const QString& fileName) {
-    QFile f(fileName);
-    if (!f.open(QIODevice::ReadOnly)) return false;
-    QByteArray text = f.readAll();
-    if (text.startsWith("\xEF\xBB\xBF")) text.remove(0, 3);
-    const auto lines = text.split('\n');
-    for (const QByteArray& raw : lines) {
-        const QByteArray line = raw.trimmed();
-        if (line.isEmpty() || line.startsWith(';')) continue;
-        if (!line.contains(line.startsWith('[') ? ']' : '=')) return false;
-    }
-    return true;
 }
 }  // namespace
 
@@ -155,6 +188,7 @@ QString StoredRetention::reason() const {
         case RetentionState::Damaged: return QStringLiteral("the stored value is not a whole number of days");
         case RetentionState::OutOfRange: return QStringLiteral("the stored value is outside 0 to 365 days");
         case RetentionState::Unreadable: return QStringLiteral("the settings file cannot be read");
+        case RetentionState::AfterDamage: return QStringLiteral("the settings file was damaged; set the retention again");
     }
     return {};
 }
@@ -165,9 +199,8 @@ StoredRetention readStoredRetention(QSettings& s) {
         r.state = RetentionState::Unreadable;
         return r;
     }
-    const QFileInfo file(s.fileName());
-    if (keptAsText(s) && file.exists() && (!file.isFile() || !everyLineReads(s.fileName()))) {
-        r.state = RetentionState::Unreadable;  // a folder, a file that cannot be opened, or a damaged file in place of the settings
+    if (settingsTextDamaged(s)) {
+        r.state = RetentionState::Unreadable;
         return r;
     }
     s.beginGroup(kGroup);
@@ -176,6 +209,7 @@ StoredRetention readStoredRetention(QSettings& s) {
         s.endGroup();
         return r;
     };
+    if (markedLost(s).contains(kLostRetention)) return finish(RetentionState::AfterDamage);  // MG-4379
     if (!s.contains("transcriptRetentionDays") && !s.contains("version")) return finish(RetentionState::NotStored);
     const auto version = s.contains("version") ? wholeNumber(s.value("version")) : std::nullopt;
     if (!version || *version != kStudioPrefsVersion) return finish(RetentionState::UnknownVersion);
@@ -226,7 +260,20 @@ mg::ai::BudgetLimits budgetLimitsFor(const StudioProviderPrefs& p) {
     l.maxRequests = p.budgetMaxRequests;
     l.maxTotalTokens = p.budgetMaxTotalTokens;
     l.maxCost = p.budgetMaxCost;
+    l.unconfirmed = lostLimitsText(p).toStdString();  // MG-4379
     return l;
+}
+
+bool StudioProviderPrefs::limitLost() const {
+    return unconfirmed.contains(kLostRequests) || unconfirmed.contains(kLostTokens) || unconfirmed.contains(kLostCost);
+}
+
+QString lostLimitsText(const StudioProviderPrefs& p) {
+    QStringList names;
+    if (p.unconfirmed.contains(kLostRequests)) names << QStringLiteral("the request limit");
+    if (p.unconfirmed.contains(kLostTokens)) names << QStringLiteral("the token limit");
+    if (p.unconfirmed.contains(kLostCost)) names << QStringLiteral("the cost limit");
+    return names.join(QStringLiteral(", "));
 }
 
 mg::ai::BudgetLimits studioChainLimits(const StudioProviderPrefs& p, const std::optional<mg::ai::BudgetLimits>& derived) {

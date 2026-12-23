@@ -28,6 +28,7 @@
 #include "midigenesis/orchestration/factory_notes.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 #include "midigenesis/orchestration/factory_record.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
@@ -40,7 +41,7 @@ QString qs(const std::string& s) { return QString::fromStdString(s); }
 std::string ss(const QString& s) { return s.toStdString(); }
 
 std::unique_ptr<QSettings> openSettings(const QString& file) {
-    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+    return qt::openUserSettings(file);
 }
 
 QTableWidget* makeTable(QWidget* parent, const QString& objectName, const QString& accessible, const QStringList& headers) {

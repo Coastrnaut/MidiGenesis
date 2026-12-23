@@ -126,7 +126,13 @@ BudgetLimits stricterLimits(const BudgetLimits& a, const BudgetLimits& b) {
     r.maxRateLimitRetries = std::min(a.maxRateLimitRetries, b.maxRateLimitRetries);
     r.maxRetryWaitMs = std::min(a.maxRetryWaitMs, b.maxRetryWaitMs);
     r.requestsPerMinute = lim(a.requestsPerMinute, b.requestsPerMinute);
+    r.unconfirmed = a.unconfirmed.empty() ? b.unconfirmed : a.unconfirmed;  // MG-4379: a lost limit stays lost
     return r;
+}
+
+std::string limitsUnconfirmedText(const std::string& unconfirmed) {
+    return unconfirmed + " cannot be read from the settings, so it is not known how much you allow; check the limits in the Provider studio "
+                         "(Cost and budget) and press \"Use these limits\"; nothing was sent";
 }
 
 Result<bool> validateLimits(const BudgetLimits& l) {
@@ -396,6 +402,8 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
     // RP-179 C12-R1: a billable request without a complete price is not admitted silently. Only the person's recorded
     // approval admits it (the over-cap approver is not asked); nothing is sent otherwise and nothing is retried.
     *approvedUnpriced = false;
+    if (!limits_.unconfirmed.empty())  // MG-4379: before every other question
+        return makeFailure(FailureKind::LimitExceeded, kLimitsUnconfirmedCode, limitsUnconfirmedText(limits_.unconfirmed));
     if (unpriced_.billable && !est.cost.known) {
         if (!unpriced_.approvedByPerson)
             return makeFailure(FailureKind::LimitExceeded, kPriceMissingCode,

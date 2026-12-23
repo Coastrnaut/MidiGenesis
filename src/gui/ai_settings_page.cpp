@@ -21,12 +21,13 @@
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
 namespace {
 std::unique_ptr<QSettings> openSettings(const QString& file) {
-    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+    return qt::openUserSettings(file);
 }
 QPushButton* button(QWidget* parent, const QString& text, const QString& accessible) {
     auto* b = new QPushButton(text, parent);

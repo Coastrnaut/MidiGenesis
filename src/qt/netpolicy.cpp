@@ -3,6 +3,7 @@
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/transport_counters.h"
 #include "midigenesis/ai/connection_status.h"
+#include "midigenesis/qt/usersettings.h"
 
 #include <QHostInfo>
 #include <QJsonArray>
@@ -198,19 +199,21 @@ PolicyDecision checkResolvedAddresses(const PolicyDecision& d, const QList<QHost
 
 NetworkSettings loadNetworkSettings(QSettings& st) {
     NetworkSettings n;
-    const QString mode = st.value("network/mode").toString();
+    n.modeLost = networkModeLost(st);
+    NetworkSettings nothing;  // lists that cannot be read: Offline, no hosts
+    nothing.modeLost = n.modeLost;
+    const QString mode = n.modeLost ? QString() : st.value("network/mode").toString();
     if (mode == "local") n.mode = NetworkMode::LocalOnly;
     else if (mode == "remote") n.mode = NetworkMode::ApprovedRemote;
-    else if (!mode.isEmpty() && mode != "offline") return {};  // invalid -> offline, empty
     const QByteArray raw = st.value("network/allowlist").toString().toUtf8();
     if (!raw.isEmpty()) {
         QJsonParseError pe;
         const auto doc = QJsonDocument::fromJson(raw, &pe);
-        if (pe.error != QJsonParseError::NoError || !doc.isArray()) return {};
+        if (pe.error != QJsonParseError::NoError || !doc.isArray()) return nothing;
         for (const auto& v : doc.array()) {
             const auto o = v.toObject();
             AllowlistEntry e{normaliseHost(o["host"].toString()), o["port"].toInt(443), o["label"].toString(), o["known"].toBool()};
-            if (e.host.isEmpty() || e.port < 1 || e.port > 65535) return {};
+            if (e.host.isEmpty() || e.port < 1 || e.port > 65535) return nothing;
             n.allowlist.push_back(e);
         }
     }
@@ -218,18 +221,33 @@ NetworkSettings loadNetworkSettings(QSettings& st) {
     if (!rawProfiles.isEmpty()) {
         QJsonParseError pe;
         const auto doc = QJsonDocument::fromJson(rawProfiles, &pe);
-        if (pe.error != QJsonParseError::NoError || !doc.isArray()) return {};
+        if (pe.error != QJsonParseError::NoError || !doc.isArray()) return nothing;
         for (const auto& v : doc.array()) {
             const auto o = v.toObject();
             LocalProfile p{normaliseHost(o["host"].toString()), o["port"].toInt(0), o["label"].toString()};
-            if (p.host.isEmpty() || p.port < 1 || p.port > 65535) return {};
+            if (p.host.isEmpty() || p.port < 1 || p.port > 65535) return nothing;
             n.localProfiles.push_back(p);
         }
     }
     return n;
 }
 
-bool networkModeStored(QSettings& st) { return st.contains("network/mode"); }
+bool networkModeStored(QSettings& st) { return st.contains("network/mode") || networkModeLost(st); }
+
+bool networkModeLost(QSettings& st) {
+    if (st.status() != QSettings::NoError || settingsTextDamaged(st) || st.contains(kModeLostKey)) return true;
+    if (!st.contains("network/mode")) return st.contains(kModeChosenKey);
+    const QString mode = st.value("network/mode").toString();
+    return mode != "offline" && mode != "local" && mode != "remote";
+}
+
+QString networkModeLostText() {
+    return QStringLiteral("the stored network mode cannot be read, so it counts as Offline until you choose it again in Models > Network mode");
+}
+
+void markChosenNetworkMode(QSettings& st) {
+    if (st.contains("network/mode") && !networkModeLost(st)) st.setValue(kModeChosenKey, true);
+}
 
 void saveNetworkLists(QSettings& st, const NetworkSettings& n) {
     QJsonArray arr;
@@ -242,33 +260,30 @@ void saveNetworkLists(QSettings& st, const NetworkSettings& n) {
 }
 
 void saveNetworkSettings(QSettings& st, const NetworkSettings& n) {
-    QJsonArray arr;
-    for (const auto& e : n.allowlist)
-        arr.append(QJsonObject{{"host", normaliseHost(e.host)}, {"port", e.port}, {"label", e.label}, {"known", e.known}});
-    QJsonArray profiles;
-    for (const auto& p : n.localProfiles) profiles.append(QJsonObject{{"host", normaliseHost(p.host)}, {"port", p.port}, {"label", p.label}});
-    st.setValue("network/mode", networkModeName(n.mode));
-    st.setValue("network/allowlist", QString::fromUtf8(QJsonDocument(arr).toJson(QJsonDocument::Compact)));
-    st.setValue("network/localProfiles", QString::fromUtf8(QJsonDocument(profiles).toJson(QJsonDocument::Compact)));
+    if (!n.modeLost || n.mode != NetworkMode::Offline) {
+        st.setValue("network/mode", networkModeName(n.mode));
+        st.setValue(kModeChosenKey, true);
+        st.remove(kModeLostKey);
+    }
+    saveNetworkLists(st, n);
 }
 
 NetworkSettingsSource perUserNetworkSettingsSource(QString settingsFile) {
     return [settingsFile]() -> std::optional<NetworkSettings> {
-        std::unique_ptr<QSettings> st(settingsFile.isEmpty() ? new QSettings() : new QSettings(settingsFile, QSettings::IniFormat));
-        if (st->status() != QSettings::NoError) return std::nullopt;
+        std::unique_ptr<QSettings> st = openUserSettings(settingsFile);
+        if (networkModeLost(*st)) return std::nullopt;  // MG-4379: also a mode that was lost or makes no sense
         return loadNetworkSettings(*st);
     };
 }
 
 NetworkSettingsSource offlineStopsSource(QString settingsFile, NetworkSettings setup) {
     return offlineStopsSource(
-        [settingsFile] { return settingsFile.isEmpty() ? std::make_unique<QSettings>() : std::make_unique<QSettings>(settingsFile, QSettings::IniFormat); },
-        std::move(setup));
+        [settingsFile] { return openUserSettings(settingsFile); }, std::move(setup));
 }
 NetworkSettingsSource offlineStopsSource(std::function<std::unique_ptr<QSettings>()> open, NetworkSettings setup) {
     return [open = std::move(open), setup = std::move(setup)]() -> std::optional<NetworkSettings> {
         const std::unique_ptr<QSettings> st = open();
-        if (st->status() != QSettings::NoError) return std::nullopt;
+        if (networkModeLost(*st)) return std::nullopt;
         if (networkModeStored(*st) && loadNetworkSettings(*st).mode == NetworkMode::Offline) return NetworkSettings{};
         return setup;
     };
@@ -277,10 +292,11 @@ NetworkSettingsSource offlineStopsSource(std::function<std::unique_ptr<QSettings
 PolicyDecision evaluateAtSendTime(const QString& url, const NetworkSettings& setup, const NetworkSettingsSource& live) {
     PolicyDecision s = evaluateEndpoint(url, setup);
     if (!s.allowed || !live) return s;
-    const NetworkSettings now = live().value_or(NetworkSettings{});
+    const auto read = live();
+    const NetworkSettings now = read.value_or(NetworkSettings{});
     PolicyDecision l = evaluateEndpoint(url, now);
     if (l.allowed) return s;
-    l.reason += QStringLiteral(" (network settings changed after the work started)");
+    l.reason += read ? QStringLiteral(" (network settings changed after the work started)") : QStringLiteral(" (%1)").arg(networkModeLostText());
     l.toolTime = true;
     return l;
 }
