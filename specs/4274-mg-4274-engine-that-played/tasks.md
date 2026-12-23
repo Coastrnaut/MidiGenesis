@@ -45,7 +45,7 @@
 ## Phase 6: Polish
 
 - [ ] T018 Planted faults outside the repository: a dropped list in the edit receipt, the asked engine named as the one that played, all swaps of the inner compile reported by an edit, a crossing that keeps the first parent's list. Each must make a named case fail
-- [ ] T019 Run the new tests red on the code before the change and green after it, then the tests of the touched areas
+- [ ] T019 Run the new tests red on the code before the change and green after it, then the tests of the touched areas. Make one song with a swap with the program from before and with the new one: the MIDI bytes are equal (FR-011, SC-004)
 - [ ] T020 Renew tests/fixtures/mcp/interop/tools.catalog.txt with cmake/goldens_update.cmake, class `mcp`, after a build
 - [ ] T021 Describe the field for people in docs, where the tools and the engine limits are described
 
