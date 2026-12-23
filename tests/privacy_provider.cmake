@@ -30,6 +30,14 @@ add_test(NAME backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout COMMAND
 set_tests_properties(backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout PROPERTIES
                      PASS_REGULAR_EXPRESSION "batch_route_check: OK" TIMEOUT 300)
 
+# MG-1329 (CAP-0043, FR-012/013): a paid batch answer of another model is kept, named and booked at the higher price.
+mg_test_program(mg_core_tests batch_other_model_check core_standalone/batch_other_model_check.cpp)
+target_link_libraries(batch_other_model_check PRIVATE mg_core)
+mg_apply_flags(batch_other_model_check)
+add_test(NAME backlog.cap_0043.us4_batch_answer_other_model COMMAND mg_core_tests batch_other_model_check)
+set_tests_properties(backlog.cap_0043.us4_batch_answer_other_model PROPERTIES
+                     PASS_REGULAR_EXPRESSION "batch_other_model_check: OK" TIMEOUT 300)
+
 # MG-3801 (CAP-0044, AC-4): a batch offer states how long the provider keeps the data, with source and date, or is refused.
 mg_test_program(mg_core_tests batch_retention_check core_standalone/batch_retention_check.cpp)
 target_link_libraries(batch_retention_check PRIVATE mg_core)

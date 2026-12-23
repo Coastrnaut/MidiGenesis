@@ -102,6 +102,8 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     }
     out.ok = r.response.ok;
     out.reply = r.response.text;
+    out.modelServed = r.servedModel;
+    if (r.servedModel) out.modelAsked = p.value().model;
     if (!r.response.ok) {
         out.failureCode = r.response.failure.code.empty() ? std::string("cli.failed") : r.response.failure.code;
         out.failureText = r.response.failure.message;

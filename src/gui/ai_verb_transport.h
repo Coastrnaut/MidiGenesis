@@ -10,6 +10,7 @@
 #include <atomic>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -26,6 +27,9 @@ struct VerbSendResult {
     std::string failureCode;   // !ok: the backend's refusal or failure code
     std::string failureText;
     std::string callRecordId;  // the backend's call record id (MG-3588 route: the call record), "" when none started
+    // MG-1329 FR-012: a kept answer of another model than `modelAsked`; "" = the answer named no model. Shown and recorded.
+    std::optional<std::string> modelServed;
+    std::string modelAsked;    // set with modelServed
     std::string cliVersion;    // recorded in the candidate details when known
 };
 

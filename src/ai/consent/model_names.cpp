@@ -1,5 +1,6 @@
 #include "midigenesis/ai/model_names.h"
 
+#include <algorithm>
 #include <initializer_list>
 
 namespace mg::ai {
@@ -41,6 +42,18 @@ std::vector<ModelNameFinding> modelNameFindings(const std::string& output, const
 std::string modelNamesText(const std::string& served, const std::string& pinned) {
     if (served.empty() || served == pinned) return pinned;
     return pinned.empty() ? served : served + ", pinned " + pinned;
+}
+
+std::string clipModelName(const std::string& name) {
+    std::size_t n = std::min(name.size(), kModelNameMaxBytes);
+    while (n > 0 && n < name.size() && (static_cast<unsigned char>(name[n]) & 0xC0) == 0x80) --n;
+    return name.substr(0, n);
+}
+
+std::string otherModelText(const std::string& served, const std::string& asked) {
+    const std::string who = served.empty() ? "The answer does not say which model wrote it; you asked for '" + asked + "'."
+                                           : "The model '" + served + "' answered, not '" + asked + "', which you asked for.";
+    return who + " The answer was paid for, so it is kept. Nothing was sent again.";
 }
 
 }  // namespace mg::ai

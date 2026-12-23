@@ -37,6 +37,7 @@
 #include "midigenesis/ai/batch_send.h"
 #include "keys_panel.h"
 #include "panels.h"
+#include "midigenesis/ai/model_names.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/claude_batch.h"
@@ -646,6 +647,7 @@ QString ProviderStudio::collectBatches() {
             if (i.missing) said << tr("Batch %1 is finished, without a result.").arg(name);
             else if (!i.response.ok) said << tr("Batch %1 is finished. The request failed: %2.").arg(name, QString::fromStdString(i.response.failure.message));
             else said << tr("Batch %1 is finished. Claude answered \"%2\".").arg(name, QString::fromStdString(i.response.text).left(40));
+            if (i.servedModel) said << QString::fromStdString(mg::ai::otherModelText(*i.servedModel, c.model));  // MG-1329
         }
     }
     b.busy = false;
@@ -682,6 +684,8 @@ QString ProviderStudio::stopBatches() {
         const QString none = tr("none");
         said << tr("Batch %1 was stopped. Answered: %2. Cancelled: %3. Nothing was sent again.")
                     .arg(name, answered.isEmpty() ? none : answered.join(QStringLiteral(", ")), cancelled.isEmpty() ? none : cancelled.join(QStringLiteral(", ")));
+        for (const auto& i : c.items)
+            if (i.servedModel) said << QString::fromStdString(i.name) + QStringLiteral(": ") + QString::fromStdString(mg::ai::otherModelText(*i.servedModel, c.model));  // MG-1329
     }
     b.busy = false;
     bookBatches();

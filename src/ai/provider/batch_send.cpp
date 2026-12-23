@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/model_names.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
@@ -140,6 +141,7 @@ Json BatchRecord::toJson() const {
                      {"structured", Json(r.structured)},
                      {"uncached_cost", amountJson(r.uncached)}};
         if (r.outcome) o["outcome"] = Json(*r.outcome);  // MG-3847: stopped batches only
+        if (r.servedModel) o["served_model"] = Json(*r.servedModel);  // MG-1329: another model, or none, answered
         list.push_back(Json(std::move(o)));
     }
     return Json(JsonObject{{"batch_id", Json(batchId)},
@@ -198,6 +200,10 @@ Result<BatchRecord> BatchRecord::fromJson(const Json& j) {
             const std::string v = r["outcome"].isString() ? r["outcome"].asString() : std::string();
             if (v != "answered" && v != "cancelled") return bad("outcome");
             q.outcome = v;
+        }
+        if (r.contains("served_model")) {  // MG-1329
+            if (!r["served_model"].isString() || r["served_model"].asString().size() > kModelNameMaxBytes) return bad("served_model");
+            q.servedModel = r["served_model"].asString();
         }
         out.requests.push_back(std::move(q));
     }
@@ -413,6 +419,12 @@ void BatchSender::book(const std::string& model, const BatchRequestRecord& worst
         a.chargedInput = u.inputTokens + u.cacheCreationInputTokens + u.cacheReadInputTokens;
         a.chargedOutput = u.outputTokens;
         a.cost = estimateCost(u, prices_, a.model);  // full prices: a batch discount is never assumed
+        if (worst.servedModel) {  // MG-1329 FR-013: the provider bills the model that answered
+            const CostEstimate served = estimateCost(u, prices_, *worst.servedModel);
+            if (served.known && (!a.cost.known || served.amount > a.cost.amount)) a.cost = served;
+            a.cost.reason += served.known ? "; another model answered, the higher price is booked"
+                                          : "; another model answered and its price is not known, the price of the model asked for is booked";
+        }
     } else if (response != nullptr && !response->ok && response->failure.httpStatus >= 400) {
         a.cost = {true, 0, {}, "error result without usage; assumed not billed"};
     } else {
@@ -442,6 +454,7 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
         return out;
     }
     Open& open = it->second;
+    out.model = open.record.model;
     if (open.record.destination != route_.destination()) {
         out.pending = true;
         out.code = kBatchOtherDestinationCode;
@@ -476,6 +489,8 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
         const StructuredResponse* got = byName[r.name];
         // MG-3847: what a stopped batch did with each request, kept in its record.
         if (cancelled) r.outcome = got == nullptr || (!got->ok && got->failure.kind == FailureKind::Cancelled) ? "cancelled" : "answered";
+        if (got != nullptr && got->ok && got->model != open.record.model) r.servedModel = clipModelName(got->model);
+        o.servedModel = r.servedModel;
         book(open.record.model, r, got);
         o.missing = got == nullptr;
         if (got != nullptr) {

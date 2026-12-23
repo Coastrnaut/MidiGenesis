@@ -22,6 +22,7 @@
 #include <cmath>
 #include <set>
 
+#include "midigenesis/ai/model_names.h"
 #include "midigenesis/shell/fallback_notice.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/workspace/envelope.h"
@@ -398,6 +399,11 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
     root->addLayout(arow);
     status_ = markLabel(this);
     root->addWidget(status_);
+    modelNote_ = markLabel(this);
+    modelNote_->setObjectName("proofEModelNote");
+    modelNote_->setTextFormat(Qt::PlainText);
+    modelNote_->hide();
+    root->addWidget(modelNote_);
 
     connect(brief_, &QPushButton::clicked, this, [this] { (void)localBrief(); });
     connect(aiBrief_, &QPushButton::clicked, this, [this] { (void)prepareAiBrief(); });
@@ -427,6 +433,7 @@ void ProofEPanel::setSentence(const QString& sentence) { sentence_->setPlainText
 QString ProofEPanel::outboundText() const { return outbound_->toPlainText(); }
 QString ProofEPanel::resultText() const { return result_->toPlainText(); }
 QString ProofEPanel::statusText() const { return status_->text(); }
+QString ProofEPanel::modelNote() const { return modelNote_->text(); }
 QString ProofEPanel::routeText() const { return route_->text(); }
 void ProofEPanel::setStatus(const QString& s) { status_->setText(s); }
 
@@ -662,6 +669,10 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         const VerbSendResult r = future.result();
         if (r.cancelled || cancelled) return {cp::DispatchStatus::Cancelled, {}};
         if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
+        if (r.modelServed && self) {  // MG-1329 FR-012: the paid answer is used; the person sees who wrote it
+            self->modelNote_->setText(q(ai::otherModelText(*r.modelServed, r.modelAsked)));
+            self->modelNote_->show();
+        }
         return {cp::DispatchStatus::Ok, r.reply};
     };
 }
@@ -678,6 +689,8 @@ bool ProofEPanel::confirmSend() {
     const se::Transport dispatch = dispatcher(sentence);
     clearPreview();
     sending_ = true;
+    modelNote_->clear();
+    modelNote_->hide();
     updateButtons();
     setStatus(tr("Sending once to %1...").arg(q(run->backend)));
     bool ok = false;

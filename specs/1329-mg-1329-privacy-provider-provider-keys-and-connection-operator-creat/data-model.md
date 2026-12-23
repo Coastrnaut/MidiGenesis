@@ -14,6 +14,12 @@
 - Later refused sends: same code, no provider call (no request id, no usage).
 - State: Connected -> (mismatch) -> Stopped -> (new connect or pin change) -> Connected.
 
+## Served-model note (FR-012, only when the served model is not the model asked for)
+- Batch record (`mg.ai.batch/2`), per request: `served_model`, text of at most 128 bytes; "" = the answer named no model.
+  Absent for an answer from the model asked for, a failed or missing result, and in older records.
+- Claude Code call record (`mg.studio_cli_call/1`): `model_served` ("" = not reported) and `model_pinned`; both or none.
+- Candidate details: `model_served` ("not reported" when empty) and `model_pinned`; both or none.
+
 ## Sweep listing row
 - `path`, `sha256` (raw blob; null for a skipped file), `size` (null when unreadable).
 

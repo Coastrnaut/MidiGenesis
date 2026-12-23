@@ -69,6 +69,7 @@ public:
 
     QString statusText() const;
     QString answerText() const;       // Ask answer or decline text, bar links marked
+    QString modelNote() const;        // MG-1329: which model wrote a kept answer of another model ("" otherwise)
     QStringList barLinks() const;     // "bar:<n>" of bars that exist
     void openBarLink(const QString& link);  // as a click on a bar link
     AiVerbPreview* preview() const { return preview_; }
@@ -109,6 +110,9 @@ private:
     std::optional<std::string> candidate_;
     std::optional<orch::CandidateFlow> flow_;
     std::string callRecordId_, cliVersion_;
+    std::optional<std::string> modelServed_;  // MG-1329: as VerbSendResult, of the answer now shown
+    std::string modelAsked_;
+    QLabel* modelNote_ = nullptr;
     std::string preparedToken_;  // MG-3592 FR-011: the song version the preview was made on ("" = no song yet)
     std::string headToken() const;
     std::vector<ai::verbs::VerbOutcome> outcomes_;

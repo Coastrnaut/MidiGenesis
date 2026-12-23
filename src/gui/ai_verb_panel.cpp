@@ -17,6 +17,7 @@
 
 #include "ai_verb_preview.h"
 #include "brief_editor.h"
+#include "midigenesis/ai/model_names.h"
 #include "midigenesis/workspace/chart_project.h"
 
 namespace mg::gui {
@@ -156,6 +157,13 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     answerLabel_->setTextInteractionFlags(Qt::TextBrowserInteraction);
     answerLabel_->setOpenExternalLinks(false);
     root->addWidget(answerLabel_);
+    modelNote_ = new QLabel(this);  // MG-1329 FR-012: only for an answer of another model; stays until the next request
+    modelNote_->setObjectName("aiVerbModelNote");
+    modelNote_->setAccessibleDescription(tr("Which model wrote the answer"));
+    modelNote_->setTextFormat(Qt::PlainText);
+    modelNote_->setWordWrap(true);
+    modelNote_->hide();
+    root->addWidget(modelNote_);
     preview_ = new AiVerbPreview(this);
     root->addWidget(preview_);
     status_ = new QLabel(this);
@@ -332,12 +340,19 @@ void AiVerbPanel::resetRun() {
     links_.clear();
     if (outbound_) outbound_->clear();
     if (answerLabel_) answerLabel_->clear();
+    modelServed_.reset();
+    modelAsked_.clear();
+    if (modelNote_) {
+        modelNote_->clear();
+        modelNote_->hide();
+    }
     if (preview_) preview_->clear();
 }
 
 void AiVerbPanel::setStatus(const QString& s) { status_->setText(s); }
 QString AiVerbPanel::statusText() const { return status_->text(); }
 QString AiVerbPanel::answerText() const { return answerLabel_->text(); }
+QString AiVerbPanel::modelNote() const { return modelNote_->text(); }
 QStringList AiVerbPanel::barLinks() const { return links_; }
 QString AiVerbPanel::outboundText() const { return outbound_->toPlainText(); }
 // Busy until the result is handled, not only until the call ends: between the two the request is still set, and a Send
@@ -496,6 +511,12 @@ void AiVerbPanel::record(std::string kind, std::string code, std::string version
 void AiVerbPanel::reply(const VerbSendResult& r) {
     callRecordId_ = r.callRecordId;
     cliVersion_ = r.cliVersion;
+    modelServed_ = r.modelServed;
+    modelAsked_ = r.modelAsked;
+    if (modelServed_) {
+        modelNote_->setText(q(ai::otherModelText(*modelServed_, modelAsked_)));
+        modelNote_->show();
+    }
     if (r.cancelled) {
         record("cancelled", {});
         request_.reset();
@@ -560,6 +581,10 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
             d.tool = std::string("ai.verb.") + v::verbName(req.verb);
             d.parameters["provider"] = transport_ ? transport_->label().toStdString() : std::string();
             if (!cliVersion_.empty()) d.parameters["cli_version"] = cliVersion_;
+            if (modelServed_) {
+                d.parameters["model_served"] = modelServed_->empty() ? std::string("not reported") : *modelServed_;
+                d.parameters["model_pinned"] = modelAsked_;
+            }
             d.parameters["call_record"] = callRecordId_;
             d.parameters["request_sha256"] = req.textSha256;
             d.parameters["base_revision"] = req.baseRevision;

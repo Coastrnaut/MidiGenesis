@@ -7,4 +7,7 @@
   calls and content blocks are cleared; the usage stays, because the call was billed.
 - After it every send of any chain of the same window for that pin is refused before the provider with the same code;
   nothing is resent. A successful Connect (`ProviderFactory::clearPinStops`) ends the stop; another pin has its own.
+- Not on two routes (FR-012): the batch route (`mg::ai::BatchSender`) and the studio's Claude Code route
+  (`mg::qt::CliStudioRoute`). There the answer is kept and used; the note "answered by <served>, not by <asked>" (or "did
+  not say which model answered") is shown with it and recorded (data-model.md, "Served-model note"). No stop is set.
 - The audit record keeps `pin_held` false and the served id; its word is "not held" or "not reported" (MG-1331).
