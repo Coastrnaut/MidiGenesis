@@ -257,3 +257,12 @@ Counts: 110 tools. 23 change something: 17 only the session's memory, 4 store a 
 - Not read: how the window shows a kept candidate's source (C4), the hosts' own questions (Claude Code asks before a tool unless it is told not to), and `tests/tools/real_validation.cpp`.
 - The search for MG ids used the ledger on main by words. An item with other words can be missed.
 - Not run: no server, no tool, no test. Status of every fault: open until its test runs.
+
+## Second reading by the research lead (2026-12-23, 05:45 EST)
+
+Read again in the code on `main`: C1, C2, P1, P2, P3 and the introduction of the server. All six are as described. The other rows rest on the first reading.
+
+- **C1:** the only checks are the branch name, the version that the client read, and conflicts or locks. The stored version is made as the person's (`Actor::user()`). Nobody is asked before a merge. Without `--grant-merge`, both tools are missing and closed. So the fault is not an open door by default. The text does not say how far the grant reaches.
+- **C2:** the time is checked after the tool has run (`tool_registry.cpp`, `ctx.expired()` after `spec->handler`), so a stored merge can be answered with "timeout, retry".
+- **P1:** both chart tools always read `main` of the bound song. `chart.from_score` declares only `mgl.read`.
+- **Order proposed:** first the sentences (guide, both merge tools, introduction), because they change no behaviour; then C2 with MG-4285; then P1 to P4. Proposal 3 (a separate word for `main`) changes a public start option, so the owner decides.
