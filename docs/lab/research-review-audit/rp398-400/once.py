@@ -1,5 +1,5 @@
 """RP-398: is an edit stored exactly once? Each check compares notes, and each has a planted fault that it must report."""
-import collections, json, time
+import collections, json, re, sys, time
 from common import WORK, fresh, midi, run, song, start, write_project
 
 WS = "midigenesis_ws.exe"
@@ -86,7 +86,7 @@ assert apply(f, path, base)[0] == 0
 usual = time.perf_counter() - begin
 print("    A3 an undisturbed edit takes %.0f ms" % (1000 * usual))
 seen, messages = collections.Counter(), collections.Counter()
-for step in range(80):  # 20 stops in the first half of the edit, 60 around its end
+for step in range(0 if "short" in sys.argv else 80):  # 20 stops in the first half of the edit, 60 around its end
     f = new_song("a3")
     before, base, path = notes(f), head(f), edits(f, "many", many)
     p = start(WS, "studio", "edit", "apply", "--project", f / "s", "--ops", path, "--base-revision", base)
@@ -141,9 +141,10 @@ for mode in ([], ["--atomic"]):
           if (f / "t.jsonl").exists() else "none")
 
 # A5: two branches
-for case, right, wanted in (("same note", [{"op": "move", "notes": [11], "delta_pitch": 3}], (7, "gone [(1, 960, 480, 61, 80)] new [(1, 960, 480, 62, 80)]")),
-                            ("other note", CHORUS, (0, "gone [(1, 960, 480, 61, 80)] new [(1, 960, 480, 62, 80), (1, 7920, 240, 74, 88)]")),
-                            ("other note PLANTED alt edit missing", None, (0, "gone [(1, 960, 480, 61, 80)] new [(1, 960, 480, 62, 80), (1, 7920, 240, 74, 88)]"))):
+for case, right, wanted in (("same note", [{"op": "move", "notes": [11], "delta_pitch": 3}], (7, "ws.merge.conflicts", "gone [(1, 960, 480, 61, 80)] new [(1, 960, 480, 62, 80)]")),
+                            ("same note PLANTED no second edit", None, (7, "ws.merge.conflicts", "gone [(1, 960, 480, 61, 80)] new [(1, 960, 480, 62, 80)]")),
+                            ("other note", CHORUS, (0, "", "gone [(1, 960, 480, 61, 80)] new [(1, 960, 480, 62, 80), (1, 7920, 240, 74, 88)]")),
+                            ("other note PLANTED alt edit missing", None, (0, "", "gone [(1, 960, 480, 61, 80)] new [(1, 960, 480, 62, 80), (1, 7920, 240, 74, 88)]"))):
     f = new_song("a5")
     before = notes(f)
     assert run(WS, "studio", "branch", "create", "--project", f / "s", "--name", "alt")[0] == 0
@@ -151,7 +152,7 @@ for case, right, wanted in (("same note", [{"op": "move", "notes": [11], "delta_
     if right:
         assert apply(f, edits(f, "right", right), head(f, "alt"), "alt")[0] == 0
     code, text = run(WS, "studio", "branch", "merge", "--project", f / "s", "--from", "alt", "--branch", "main", "--base-revision", head(f))
-    report("A5 merge, " + case, wanted, (code, change(before, notes(f))), text)
+    report("A5 merge, " + case, wanted, (code, "".join(re.findall(r"error: (ws[.a-z_]+)", text)), change(before, notes(f))), text)
     if case == "same note":
         print("    with --json:", run(WS, "studio", "branch", "merge", "--project", f / "s", "--from", "alt", "--branch", "main",
                                       "--base-revision", head(f), "--json")[1][:1800])
@@ -162,7 +163,7 @@ for case, right, wanted in (("same note", [{"op": "move", "notes": [11], "delta_
 
 # A6: two processes at once
 seen = collections.Counter()
-for step in range(20):
+for step in range(2 if "short" in sys.argv else 20):
     f = new_song("a6")
     before, base = notes(f), head(f)
     a, b = edits(f, "up", UP), edits(f, "add", ADD)
@@ -176,17 +177,23 @@ for row, n in sorted(seen.items()):
     print("    A6", n, "times:", *row, sep="  ")
 report("A6 two processes at once", {((0, 7), "versions 3", "new notes 1")}, {r[:3] for r in seen})
 
-# A7: a file from a music program is taken in twice, and an old file after an edit by hand
+# A8: a file from a music program is taken in twice, and an old file after an edit by hand
 f = new_song("a7")
 before = notes(f)
 (f / "old.mid").write_bytes((f / "read.mid").read_bytes())
 first = run(WS, "reimport", f / "s", f / "old.mid")
 count = versions(f)
 second = run(WS, "reimport", f / "s", f / "old.mid")
-print("    A7 same file twice: exits", first[0], second[0], "versions", count, versions(f), "\n    shown ", first[1].strip()[:700], "\n    then ", second[1].strip()[:700])
+print("    A8 same file twice: exits", first[0], second[0], "versions", count, versions(f), "\n    shown ", first[1].strip()[:700], "\n    then ", second[1].strip()[:700])
 assert apply(f, edits(f, "up", UP), head(f))[0] == 0
 edited = notes(f)
 third = run(WS, "reimport", f / "s", f / "old.mid")
-print("    A7 old file after an edit: exit", third[0], "versions", versions(f), change(edited, notes(f)), "\n    shown ", third[1].strip()[:900])
+print("    A8 old file after an edit: exit", third[0], "versions", versions(f), change(edited, notes(f)), "\n    shown ", third[1].strip()[:900])
+
+undone = sum((edited - notes(f)).values())
+for planted in (False, True):
+    text = third[1] + (" 1 later edit is undone" if planted else "")
+    report("A8 the text says that an edit is undone" + (" PLANTED sentence added: must turn to pass" if planted else ""), (1, True),
+           (undone, bool(re.search("undone|undo|taken back|revert", text))), text)
 
 print("\n".join("%s %s" % ("pass" if ok else "FAIL", name) for name, ok in results))

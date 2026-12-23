@@ -40,7 +40,11 @@ for attempt in (1, 2):
     code, answer = studio(f, "proposals", "accept", number, "--base", head)
     print("accept", attempt, "exit", code, json.dumps(answer.get("error") or answer["result"])[:700])
 revisions = studio(f, "history", "list")[1]["result"]["revisions"]
-print("versions", len(revisions))
+print("versions", len(revisions), "wanted 3")
+twice = f / "twice.json"
+twice.write_text(json.dumps([{"op": "move", "notes": [60], "delta_pitch": 1}]))  # planted: the accepted change is stored once more
+studio(f, "edit", "apply", "--ops", str(twice), "--base-revision", revisions[0]["id"])
+print("PLANTED (change stored again): versions", len(studio(f, "history", "list")[1]["result"]["revisions"]), "wanted 3")
 print(json.dumps(revisions[0], indent=1))
 shown = json.dumps(studio(f, "revision", "show")[1], indent=1)
 print("revision show", shown)

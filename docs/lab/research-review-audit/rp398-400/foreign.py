@@ -79,10 +79,12 @@ if __name__ == "__main__":
     print("notes", before, "->", after, "\nGONE\n ", "\n  ".join(map(str, gone)), "\nNEW\n ", "\n  ".join(map(str, new)), "\nSHOWN\n" + text)
     run(WS, "export", f / "all", "--out", f / "all.mgproj")
     print("stored with the song:", read_project(f / "all.mgproj")["metadata"])
-    (f / "o").mkdir()
-    print("studio export:", run(WS, "studio", "export", "--project", f / "all", "--format", "mid", "--export-report", "--out", f / "o")[0],
-          "copyright in its file:", b"FIX-COPYRIGHT" in (f / "o/song.mid").read_bytes(),
-          "named in its report:", "FIX-COPYRIGHT" in (f / "o/song.mid.export_report.json").read_text())
+    for name, extra in (("studio export", []), ("PLANTED, line given by hand", ["--licence", "FIX-COPYRIGHT"])):
+        out = f / name.replace(" ", "-").replace(",", "")
+        out.mkdir()
+        code, text = run(WS, "studio", "export", "--project", f / "all", "--format", "mid", "--export-report", *extra, "--out", out)
+        print(name, code, "| copyright in the file:", b"FIX-COPYRIGHT" in (out / "song.mid").read_bytes(), "| named in text or report:",
+              any(w in text + (out / "song.mid.export_report.json").read_text() for w in ("FIX-COPYRIGHT", "copyright", "licence")))
     # Planted fault: the lyric is left out of the source; the check must list one lost event less.
     write_midi(f / "less.mid", ["lyric"])
     _, fewer, _, _, _ = through(f, "less", f / "less.mid")
