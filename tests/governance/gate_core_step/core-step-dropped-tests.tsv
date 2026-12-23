@@ -471,11 +471,9 @@ backlog.mg_3551.ac03_mcp_names_are_plain	same test, same sources, runs in test-r
 backlog.mg_3823.ac01_album_stage_command	same test, same sources, runs in test-release	yes
 backlog.mg_3824.ac01_album_stage_planted_cases	same test, same sources, runs in test-release	yes
 backlog.mg_3826.ac01_album_slot_fields	same test, same sources, runs in test-release	yes
-<<<<<<< HEAD
 backlog.mg_4060.us1_key_commands	same test, same sources, runs in test-release	yes
 backlog.mg_4060.us1_no_write_around	same test, same sources, runs in test-release	yes
 backlog.mg_4060.us1_one_shape_check	same test, same sources, runs in test-release	yes
-=======
 backlog.mg_4131.ac01_every_route	same test, same sources, runs in test-release	yes
 backlog.mg_4131.ac01_later_checks	same test, same sources, runs in test-release	yes
 backlog.mg_4131.ac02_ranges_as_before	same test, same sources, runs in test-release	yes
@@ -492,7 +490,6 @@ backlog.mg_4148.ac01_playable_instruments	same test, same sources, runs in test-
 backlog.mg_4148.ac02_refusal_in_words	same test, same sources, runs in test-release	yes
 backlog.mg_4148.ac03_lead_and_unsteered_as_before	same test, same sources, runs in test-release	yes
 backlog.mg_4148.ac04_tuned_guitar	same test, same sources, runs in test-release	yes
->>>>>>> 056675f0f0
 backlog.r8_003.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_004.ac01	same test, same sources, runs in test-release	yes
