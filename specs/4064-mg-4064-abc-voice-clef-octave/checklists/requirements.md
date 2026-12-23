@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain. Note: none; defaults in Assumptions.
-- [x] Requirements are testable and unambiguous. Note: FR-001..FR-007 name inputs, messages and codes.
+- [ ] Requirements are testable and unambiguous. Note: FR-001..FR-007 name inputs, messages and codes. (second look, reader GG A13 at 63b4f22ff5, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: FR-003's first sentence and US2 sc. 2 still promised a K: refused by the plan's checks; corrected as GG wrote; open for a further look)
 - [x] Success criteria are measurable. Note: SC-001..SC-005 counts.
 - [x] Success criteria are technology-agnostic (no implementation details). Note: refusals, lines, exit code, counts.
 - [x] All acceptance scenarios are defined. Note: US1 1-4, US2 1-3, US3 1-2.

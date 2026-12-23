@@ -60,7 +60,7 @@ person must search the file.
 **Acceptance Scenarios**:
 
 1. **Given** an ABC tune with `M:4/3` on line 3, **When** it is imported, **Then** the metre refusal names line 3.
-2. **Given** a tune whose `Q:` or `K:` value is refused by the plan's checks, **When** imported, **Then** the refusal names
+2. **Given** a tune whose `Q:` value is refused by the plan's checks or whose `K:` value is refused by the reader, **When** imported, **Then** the refusal names
    the line of that field.
 3. **Given** a note list with `"meter":[4,3]`, **When** imported, **Then** the refusal names the place `/meter`.
 
@@ -98,8 +98,8 @@ before its text is read.
   written.
 - **FR-002**: Clef and layout words without an octave (`treble`, `bass`, `alto`, `tenor`, `perc`, `none`, `middle=`,
   `stafflines=`, `stem=`) MUST import as today.
-- **FR-003**: A refusal that the plan's header checks give for an ABC header value (`M:`, `Q:`, `K:`) MUST name the line of
-  that field; one given for a note list's `meter`, `tempo`, `key` or `ppq` MUST name its JSON place (`/meter`, `/tempo`,
+- **FR-003**: A refusal that the plan's header checks give for an ABC header value (`M:`, `Q:`) MUST name the line of
+  that field, and so MUST the reader's own refusal of a `K:` value; one given for a note list's `meter`, `tempo`, `key` or `ppq` MUST name its JSON place (`/meter`, `/tempo`,
   `/key`, `/ppq`). (`L:` is checked by the reader itself, whose refusals already name the line; so is every bad `K:` value,
   which therefore never reaches the plan's check.) As built, a well-formed mode without a scale in a note list is refused
   at the path `/key/mode`: its message does not begin with `/key:`, but the printed line shows the path.
