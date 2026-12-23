@@ -22,8 +22,8 @@ the onset reading's strong-beat rule (metric_song.cpp, as documented in metric_r
 ## Constitution Check
 
 - mg_core Qt-free: pass. Metrics as guards, not quality: classes are descriptive, flags advisory. Pass.
-- Golden hashes: adherence fixtures unchanged (flag-gated); command catalog golden unchanged unless the output schema
-  text is printed there (it is: regenerate). MIDI untouched.
+- Golden hashes: adherence fixtures unchanged (flag-gated); the command catalog golden changes (it prints the output
+  schema) and is regenerated. MIDI untouched.
 
 ## Design
 

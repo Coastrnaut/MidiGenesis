@@ -130,7 +130,8 @@ quarter notes (C D E G | F G A C | G A B D | C D E C), whose beat-2 notes D, G, 
 
 - **SC-001**: Fixture A gives exactly one advisory suspension resolving to B and 0 flagged tones.
 - **SC-002**: Fixture B gives exactly 1 flagged tone.
-- **SC-003**: The walking bass gives 0 flagged tones and at least one passing tone; the root-fifth bass 0 non-chord tones.
+- **SC-003**: The walking bass gives 0 flagged tones and exactly 4 passing tones (the beat-2 D, G, A, D); the
+  root-fifth bass 0 non-chord tones.
 - **SC-004**: Outputs without `--segments`, and MG-3375's segment fields and shares, are unchanged.
 
 ## Assumptions
