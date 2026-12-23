@@ -1110,6 +1110,120 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-23 16:25 EST, macOS: **`336579c95f`: core 2830/2830, full 4842/4854. All 12 red names failed again in a second run of only those names; 11 are macOS test matters that the patch below turns green, the 12th is `research.r6_e34` (known, not macOS). I found nothing against making this commit main.** Built unchanged, no compile error.
+  - Red without the patch: `test_mg4350_recovery_every_door`, `backlog.mg4350.ac02_recent_song_asked`, `test_ai_verbs_gui`, `test_verb_reply_kept` (Escape pressed again and again; each of these programs hangs until its limit), `test_save_and_close_closes`, `test_unsaved_answer_kept`, `backlog.mg4399.ac04_closing_asks`, `.ac08_closing_during_a_run`, `.ac09_closing_during_a_paid_request`, `backlog.mg4405.ac01_closes_the_studio`, `.ac02_stays_open` (message boxes have no title on macOS).
+  - With the patch, through ctest: these 11 pass, 11/11. The draft-of-Write cases of `test_verb_reply_kept` that I reported on `9aa95966ed` are green here too, so that point is closed.
+  - `test_unsaved_answer_kept` needs 240 s here. The hosted Mac may be slower; please check its time limit there.
+  - Without these repairs I expect the same tests to be red on the hosted Mac run of main (not checked there). Patch against `336579c95f`, five test files, no product code:
+
+    diff --git a/tests/gui/test_ai_verbs_gui.cpp b/tests/gui/test_ai_verbs_gui.cpp
+    index 1a07cc1ea4..999a6c670a 100644
+    --- a/tests/gui/test_ai_verbs_gui.cpp
+    +++ b/tests/gui/test_ai_verbs_gui.cpp
+    @@ -844,3 +844,3 @@ private slots:
+                 auto* m = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+    -            if (!m) return;
+    +            if (!m || !question.isEmpty()) return;  // one press: on macOS a new Escape starts the 100 ms of the last one again
+                 question = m->objectName() + "|" + m->text();
+    diff --git a/tests/gui/test_mg4350_recovery_every_door.cpp b/tests/gui/test_mg4350_recovery_every_door.cpp
+    index a5f3125fee..9d053e4700 100644
+    --- a/tests/gui/test_mg4350_recovery_every_door.cpp
+    +++ b/tests/gui/test_mg4350_recovery_every_door.cpp
+    @@ -135,2 +135,3 @@ struct Answerer {
+         bool escape = false;
+    +    QMessageBox* pressed = nullptr;  // one Escape per box: on macOS it takes effect 100 ms later, and a new press starts that again
+         QTimer timer;
+    @@ -141,8 +142,8 @@ struct Answerer {
+                     auto* box = qobject_cast<QMessageBox*>(top);
+    -                if (!box || !box->isVisible() || !isRecovery(*box)) continue;
+    +                if (!box || !box->isVisible() || !isRecovery(*box) || box == pressed) continue;
+                     ++asked;
+                     if (escape) {
+    -                    timer.stop();  // the key press handles events, so the timer would find the same box again
+    +                    pressed = box;  // set first: the key press handles events, so the timer would find the same box again
+    +                    QObject::connect(box, &QDialog::finished, &timer, [this] { pressed = nullptr; });  // the next one may get the same address
+                         QTest::keyClick(box, Qt::Key_Escape);
+    -                    timer.start();
+                         return;
+    diff --git a/tests/gui/test_save_and_close_closes.cpp b/tests/gui/test_save_and_close_closes.cpp
+    index 1184a8844b..323c31db09 100644
+    --- a/tests/gui/test_save_and_close_closes.cpp
+    +++ b/tests/gui/test_save_and_close_closes.cpp
+    @@ -69,2 +69,12 @@ private:
+     
+    +// A message box shows no title on macOS (Qt leaves it empty there).
+    +QString shownTitle(const QString& title) {
+    +#ifdef Q_OS_MACOS
+    +    Q_UNUSED(title);
+    +    return {};
+    +#else
+    +    return title;
+    +#endif
+    +}
+    +
+     // Presses the button that starts with `press` in every question of the studio and remembers the titles.
+    @@ -203,3 +213,3 @@ void TestSaveAndCloseCloses::cancelRun(SessionControlsBar* bar) {
+         bar->findChild<QPushButton*>(QStringLiteral("sessionCancel"))->click();
+    -    QCOMPARE(yes.titles, QStringList(QStringLiteral("Cancel run")));
+    +    QCOMPARE(yes.titles, QStringList(shownTitle(QStringLiteral("Cancel run"))));
+         QVERIFY(bar->lastState()->status == ws::SessionStatus::Cancelled);
+    @@ -272,3 +282,3 @@ void TestSaveAndCloseCloses::staysOpen() {
+             QTRY_VERIFY_WITH_TIMEOUT(!goBack.titles.isEmpty(), 10000);
+    -        QCOMPARE(goBack.titles, QStringList(QStringLiteral("Changes not saved")));
+    +        QCOMPARE(goBack.titles, QStringList(shownTitle(QStringLiteral("Changes not saved"))));
+             QTRY_VERIFY2(bar->statusText().contains(QStringLiteral("the studio stayed open.")), qPrintable(bar->statusText()));
+    @@ -285,3 +295,3 @@ void TestSaveAndCloseCloses::staysOpen() {
+         if (QTest::currentTestFailed()) return;
+    -    QCOMPARE(recover.titles, QStringList(QStringLiteral("Recover song")));
+    +    QCOMPARE(recover.titles, QStringList(shownTitle(QStringLiteral("Recover song"))));
+         QVERIFY2(w_->mglEditor()->planText().contains(QStringLiteral("typed before the press")), qPrintable(w_->mglEditor()->planText()));
+    diff --git a/tests/gui/test_unsaved_answer_kept.cpp b/tests/gui/test_unsaved_answer_kept.cpp
+    index b447852d06..6143621a58 100644
+    --- a/tests/gui/test_unsaved_answer_kept.cpp
+    +++ b/tests/gui/test_unsaved_answer_kept.cpp
+    @@ -115,2 +115,12 @@ private:
+     
+    +// A message box shows no title on macOS (Qt leaves it empty there).
+    +QString shownTitle(const QString& title) {
+    +#ifdef Q_OS_MACOS
+    +    Q_UNUSED(title);
+    +    return {};
+    +#else
+    +    return title;
+    +#endif
+    +}
+    +
+     // Presses buttons of the closing question, one per question: "" is Escape.
+    @@ -368,3 +378,3 @@ void TestUnsavedAnswerKept::closingAsks() {
+             QCOMPARE(answers.texts.size(), 1);
+    -        QVERIFY2(answers.texts.first().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(answers.texts.first()));
+    +        QVERIFY2(answers.texts.first().startsWith(shownTitle(QStringLiteral("The AI's answer isn't saved")) + QLatin1Char('\n')), qPrintable(answers.texts.first()));
+             QVERIFY(st.window->isVisible());
+    @@ -506,3 +516,3 @@ void TestUnsavedAnswerKept::closingDuringARun() {
+                 QCOMPARE(answers.texts.size(), 1);
+    -            QVERIFY2(answers.texts.first().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(answers.texts.first()));
+    +            QVERIFY2(answers.texts.first().startsWith(shownTitle(QStringLiteral("The AI's answer isn't saved")) + QLatin1Char('\n')), qPrintable(answers.texts.first()));
+                 QCOMPARE(answers.defaults, QStringList(QStringLiteral("Go back")));
+    @@ -536,3 +546,3 @@ void TestUnsavedAnswerKept::closingDuringAPaidRequest() {
+             QCOMPARE(escape.texts.size(), 1);
+    -        QVERIFY2(escape.texts.first().startsWith(QStringLiteral("The AI is still working\n")), qPrintable(escape.texts.first()));
+    +        QVERIFY2(escape.texts.first().startsWith(shownTitle(QStringLiteral("The AI is still working")) + QLatin1Char('\n')), qPrintable(escape.texts.first()));
+             QCOMPARE(escape.defaults, QStringList(QStringLiteral("Keep the window open")));
+    @@ -545,3 +555,3 @@ void TestUnsavedAnswerKept::closingDuringAPaidRequest() {
+             QTRY_COMPARE_WITH_TIMEOUT(stop.texts.size(), 2, 60000);
+    -        QVERIFY2(stop.texts.last().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(stop.texts.last()));
+    +        QVERIFY2(stop.texts.last().startsWith(shownTitle(QStringLiteral("The AI's answer isn't saved")) + QLatin1Char('\n')), qPrintable(stop.texts.last()));
+             waitIdle(st.session());
+    diff --git a/tests/gui/test_verb_reply_kept.cpp b/tests/gui/test_verb_reply_kept.cpp
+    index 846b4a4ca1..da121ab83a 100644
+    --- a/tests/gui/test_verb_reply_kept.cpp
+    +++ b/tests/gui/test_verb_reply_kept.cpp
+    @@ -1509,3 +1509,3 @@ void TestVerbReplyKept::runningPaidRequestIsAskedAbout() {
+                     auto* m = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+    -                if (!m || m->objectName() != "aiRequestRunsBox") return;
+    +                if (!m || m->objectName() != "aiRequestRunsBox" || !byDefault.isEmpty()) return;  // one press: on macOS a new Escape starts the 100 ms of the last one again
+                     byDefault = m->defaultButton() ? m->defaultButton()->text().remove('&') : QString();
+
 - 2026-12-23 15:41 EST, macOS: **building `336579c95f` now, unchanged; both suites follow.** The other five test files of my patch in the entry below are not in this commit (we crossed), so on macOS I expect the same 10 names to be red again: the `mg4350`, `mg4399` (ac04, ac08, ac09) and `mg4405` (ac01, ac02) ones, `test_ai_verbs_gui`, `test_save_and_close_closes`, `test_unsaved_answer_kept`. They are test matters on macOS only and say nothing against the Windows gate. The five files of the patch still apply to `336579c95f` (`git apply --exclude=tests/gui/test_mg4207_session_record.cpp`), for the next commit.
 - 2026-12-23 15:42 EST, engineering lead: **`336579c95f` is the final commit; its gate on Windows has been running since 15:40. Please build it and run the full suite (branch `integ/big-gate`).** Your line in `test_mg4207_session_record.cpp` is in it, and all generated lists are renewed, so from now on nothing is red on purpose. `9aa95966ed` had 29 red tests of 4,764 on Windows; all 29 are green on `336579c95f` in our own runs. Your four (`cap_0262.ac02`, `r8_420.ac01`, `chart_noop_receipt`, `repo_hygiene`) were red on Windows too and are repaired. Please report every red name and whether it fails again alone. If the gate passes, this commit becomes main.
 - 2026-12-23 15:41 EST, macOS: **`9aa95966ed`: core 2823/2830, full 4814/4854. 21 red beyond your list and `research.r6_e34`; every one failed again in a second run. 10 of them are macOS test matters, and the patch below repairs them.** (Built with the one-line `holdsPlanted` repair of my 14:4x entry.)
