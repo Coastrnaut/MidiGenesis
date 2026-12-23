@@ -35,6 +35,8 @@ Answered with documented defaults in an autonomous run; each answer is reversibl
   feature's evidence, and whether the table is kept at all is the lead's decision.
 - Q: Which code does a person get when only some changes are accepted and the part is locked? → A: `review.walk.revalidate`, because the accepted part
   is checked against the song before it is applied; the message names the lock. With every change accepted it is `ws.service.locked`.
+- Q: In which two ways can a proposal break a lock of an up-to-date song? → A: It changes notes that are locked, or it was made before the lock and
+  would take the lock away. Both are refused with the same code but by different checks, so both are tested.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -49,7 +51,8 @@ A person applies a walk. The part it changes is locked, or the song is open for 
 **Acceptance Scenarios**:
 
 1. **Given** a walk with every change accepted that is up to date with a song in which the changed track is locked, **When** the person applies it,
-   **Then** it is refused with `ws.service.locked` and nothing is written.
+   **Then** it is refused with `ws.service.locked` and nothing is written, both when the proposal knows the lock and changes the locked notes, and
+   when it was made without the lock and would take it away.
 2. **Given** the same walk with some changes accepted and the others rejected, **When** the person applies it, **Then** it is refused with
    `review.walk.revalidate`, the message names the lock, and nothing is written.
 3. **Given** a walk that was started before the lock was set, **When** the person applies it, **Then** it is refused with `ws.service.stale` and
@@ -87,7 +90,7 @@ A person who adds or reads a governance test opens the table and sees that nothi
 ### Functional Requirements
 
 - **FR-001**: Applying a walk that is up to date with a song MUST be refused with `ws.service.locked`, writing nothing, when every change is accepted and
-  one of them breaks a lock of the song.
+  one of them changes locked notes, or when the proposal would take a lock away.
 - **FR-002**: With only some changes accepted, a lock that is broken by an accepted one MUST refuse the walk with `review.walk.revalidate`, writing
   nothing, and the message MUST name the lock check.
 - **FR-003**: Applying a walk on a song that is open for reading only MUST be refused with `ws.service.read_only`, writing nothing.
@@ -108,7 +111,7 @@ A person who adds or reads a governance test opens the table and sees that nothi
 
 - **SC-001**: Each of the 5 scenarios of story 1 ends with the stated answer. In the refused ones the song and the number of stored events are the same
   as before.
-- **SC-002**: When the lock check is left out, scenarios 1 and 2 fail. When the read-only check is left out, scenario 4 fails.
+- **SC-002**: When the check of locked notes is left out, scenarios 1 and 2 fail. When the read-only check is left out, scenario 4 fails.
 - **SC-003**: No sentence or row of the table says that `governance.r8_dispositions` or its self-test is run.
 - **SC-004**: The list in the evidence names every difference: its counts add up to the rows of the table and the registered governance tests.
 
