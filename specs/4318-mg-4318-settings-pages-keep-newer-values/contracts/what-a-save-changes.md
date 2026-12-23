@@ -14,8 +14,8 @@ Everything not named in a row stays as it is stored at the press.
 | Models panel, any other provider control | its own setting; Stop using key file also drops an account chosen from the file |
 | Models panel, network mode | the mode; with no mode chosen yet the lists are stored without one (MG-4110) |
 | Models panel, add or remove a host or server | this entry |
-| Provider parameters, Apply | the changed parameters, and the limits that belong to them |
-| Provider parameters, Reset to automatic | all parameters of this provider and the 3 limits |
+| Provider parameters, Apply | the changed parameters, and the limits that belong to them; the limits only while this provider is the chosen one |
+| Provider parameters, Reset to automatic | all parameters of this provider and the 3 limits; the limits only while this provider is the chosen one |
 | Provider studio, a limit or a switch | its own setting, never the transcript retention |
 | Provider studio, keep transcripts | the retention and the person's agreement to it (MG-4173) |
 | Provider studio, Apply prices | the price row: model, the 4 prices, currency; one refused price stores nothing |

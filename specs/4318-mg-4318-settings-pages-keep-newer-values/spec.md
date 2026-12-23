@@ -110,7 +110,7 @@ parameters they then change the effort and press Apply. The lower limit stays.
    person changes the effort in the first one and presses Apply, **Then** the lower limit stays and the panel shows it.
 2. **Given** the requests per session were lowered in the Models panel, **When** the person changes the effort in the parameters and
    presses Apply, **Then** the Models panel's lower limit stays.
-3. **Given** the same, **When** the person presses Reset to automatic, **Then** every parameter is automatic, the limits too: the
+3. **Given** the same, and Claude is the chosen provider, **When** the person presses Reset to automatic, **Then** every parameter is automatic, the limits too: the
    button is about all of them.
 
 ---
@@ -146,6 +146,7 @@ the title". The lower cost limit stays.
 - The person goes through the fields with the Tab key and types nothing: nothing is stored.
 - The person empties a limit field and leaves it: the field shows its value again, and nothing is stored.
 - A field in AI settings holds text that is not saved yet, and another step on that page is saved: the text stays in the field.
+  Remove local connection and Use detected model are the exception for the fields of the local connection.
 - The stored key file or the chosen account was changed elsewhere: a change in the Models panel keeps it, and the panel uses it from
   then on.
 - An entry is removed from a list of hosts that another program has changed: the entry the person selected is removed, no other.
@@ -177,12 +178,15 @@ the title". The lower cost limit stays.
   approved hosts and approved servers.
 - **FR-004**: In the provider parameters, Apply MUST store only the parameters the person changed in the panel. It MUST change a limit
   of the Models panel only when that parameter was changed, or when the parameter follows from a changed one and the limit was not set
-  elsewhere. A limit of the Models panel MUST NOT become a parameter. Reset to automatic MUST set all parameters and limits.
+  elsewhere. A limit of the Models panel MUST NOT become a parameter. Reset to automatic MUST set all parameters and limits. Both reach the limits of
+  the Models panel only while the provider these parameters belong to is the chosen one; otherwise only the parameters are stored and the
+  limits stay.
 - **FR-005**: In the Provider studio it MUST hold for every control. The price row (model, prices, currency) is one setting. Only a
   change of the transcript retention MUST store the retention, after the question of MG-4173.
 - **FR-006**: When two places change the same setting, the last press MUST win, for that setting only.
 - **FR-007**: After a save the page MUST show its settings as they are stored now (the provider parameters show the parameters, not the
-  Models panel's limits). Text the person has not saved yet in AI settings MUST stay. In the Models panel a text is stored when the
+  Models panel's limits). Text the person has not saved yet in AI settings MUST stay, except that Remove local connection and Use detected model show the stored
+  address, model and context length. In the Models panel a text is stored when the
   field is left; the address and model for "Test connection" and local planning are not stored there and follow FR-012. Prices that are typed and not applied MUST stay as typed, MUST NOT be used, and the page MUST say that they are not
   applied.
 - **FR-008**: After Apply or Reset in Settings > provider parameters, the Models panel MUST show and use the new limits.
@@ -228,7 +232,8 @@ the title". The lower cost limit stays.
 - When the studio starts with the local server as the stored provider, the Models panel's own local address is empty until the first
   change, as today: nothing is contacted from it before.
 - Two saves of two programs in the same instant are not covered; the person presses one button at a time.
-- A page that is open does not notice by itself what a second program stores. When that program stores Offline, "Test connection" and local
+- A page that is open does not take over by itself what a second program stores. Only "What is sent and to whom" in AI settings marks
+  itself as out of date after a short time (MG-3942). When that program stores Offline, "Test connection" and local
   planning stay switched on here until the next press; the connection test itself reads the stored network mode before it sends.
 - A switch with two states needs no rule of its own: a press always changes what it shows. The key file has the buttons Load key file and
   Stop using key file, which always store; typing the same path again does not.
