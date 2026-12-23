@@ -450,6 +450,7 @@ Json ArrivedReply::toJson() const {
     r["stop_reason"] = stopReason;
     r["turn"] = turn;
     r["usable"] = usable();
+    if (line > 0) r["line"] = line;
     return r;
 }
 
@@ -496,7 +497,8 @@ void ArrivedReplies::fill(Json& result) const {
 std::string ArrivedReplies::blocks() const {
     std::string o;
     for (const ArrivedReply* r : unaccounted()) {
-        const std::string facts = "stop reason " + r->stopReason + ", " + std::to_string(r->text.size()) + " bytes, SHA-256 " + r->sha256;
+        const std::string facts = (r->line > 0 ? "script line " + std::to_string(r->line) + ", " : std::string()) + "stop reason " + r->stopReason +
+                                  ", " + std::to_string(r->text.size()) + " bytes, SHA-256 " + r->sha256;
         if (r->kind == "cut") {  // MG-4205's lines, unchanged
             if (r->text.empty()) o += "----- cut-off reply without any text (" + facts + ") -----\n";
             else
@@ -1356,6 +1358,7 @@ Executed executeRequest(const Registry& registry, WorkspaceService& service, con
     std::vector<std::string> warnings;
     auto finish = [&](std::optional<Error> error, std::optional<Json> result, const std::string& branch) {
         result = withArrived(std::move(result), &arrived, error.has_value());  // MG-4205, MG-4363
+        for (const ArrivedReply* r : arrived.unaccounted()) ex.received.push_back(*r);  // MG-4363: for studio run and replay
         env["ok"] = !error.has_value();
         if (error) {
             Json e = Json::object();

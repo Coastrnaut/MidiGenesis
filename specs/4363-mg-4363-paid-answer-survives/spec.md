@@ -169,6 +169,12 @@ SHA-256.
   as they are, with `usable: false` added. `usable` is true only for a whole JSON object reply; `received_earlier` is
   absent when only one reply is shown. A song create that succeeds after an announced offline fallback also returns
   such a reply as `received` in its result (as MG-4205 does for a cut reply), so no success path loses one either.
+  `studio run` and `studio replay` hand each such reply of their lines on in their own result (`received`,
+  `received_earlier`, each with `line`, the script line), or without `--json` between the marker lines with "script line
+  N, " before the stop reason; the transcript keeps only the line's `result_sha256`. Today a script line cannot receive a
+  reply at all: the script's provider rule allows only the bare words `mock` and `replay`, which name no mock script, so
+  provider send and song create stop before any line runs (reader AA, 2026-12-23). This sentence keeps a later change of
+  that rule from losing a reply.
 - **FR-003**: The marker lines of a whole reply that was not used are "----- start of the provider's reply: received, not
   used (stop reason S, N bytes, SHA-256 H) -----" and "----- end of the provider's reply: it is not stored in the song
   -----". For a reply that is not a JSON object they are "----- start of the provider's reply: not a JSON object, not

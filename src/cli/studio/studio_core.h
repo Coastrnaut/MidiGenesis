@@ -325,8 +325,9 @@ struct ArrivedReply {
     int turn = 0;            // 0 the first reply, 1 the repair reply (song create)
     std::string kind;        // "cut", "prose" (not a JSON object) or "whole"
     bool inResult = false;   // the command's own result holds it (provider send's reply, song create's received)
+    int line = 0;            // studio run and studio replay: the script line whose command received it (0: not a script)
     bool usable() const { return kind == "whole"; }
-    // MG-4205's received object plus `usable`: {text, bytes, sha256, stop_reason, turn, usable}.
+    // MG-4205's received object plus `usable`: {text, bytes, sha256, stop_reason, turn, usable}, and `line` in a script.
     Json toJson() const;
 };
 struct ArrivedReplies {
@@ -451,6 +452,9 @@ struct RequestOptions {
 struct Executed {
     Json envelope;
     int exit = 0;
+    // MG-4363: the replies the line received and neither showed nor kept (also in envelope.result.received), so that
+    // studio run and studio replay hand them on in their own result.
+    std::vector<ArrivedReply> received;
 };
 Executed executeRequest(const Registry& registry, ws::WorkspaceService& service, const Json& request, const RequestOptions& options);
 

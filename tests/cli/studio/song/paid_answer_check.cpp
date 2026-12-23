@@ -87,8 +87,8 @@ enum class Fault { None, FailFrom, ThrowAt };
 class FaultStore final : public WorkspaceStore {
 public:
     explicit FaultStore(std::shared_ptr<MemoryWorkspaceStore> inner) : inner_(std::move(inner)) {}
-    Result<std::unique_ptr<StoreReader>> read() override { return inner_->read(); }
-    Result<std::unique_ptr<StoreTransaction>> write() override {
+    mg::Result<std::unique_ptr<StoreReader>> read() override { return inner_->read(); }
+    mg::Result<std::unique_ptr<StoreTransaction>> write() override {
         ++writes;
         if (fault == Fault::FailFrom && writes >= at) return mg::Error{"ws.store.io", "planted: the disk is full"};
         if (fault == Fault::ThrowAt && writes == at) throw std::runtime_error("planted exception at store write " + std::to_string(at));
@@ -279,10 +279,13 @@ bool shownOrKept(const RunOut& r, bool json, const std::string& name, const std:
 }
 
 // ---------------- throw ----------------
-st::Registry throwingRegistry() {
+// `scriptable`: also lifts the script rule that refuses every provider but the bare words mock and replay (which name no
+// mock script, so today no script line can receive an answer), so that a studio run line can.
+st::Registry throwingRegistry(bool scriptable = false) {
     st::Registry r;
     for (st::CommandRow row : st::builtinRegistry().rows()) {
         if (row.name == "provider send" || row.name == "song create") {
+            if (scriptable) row.catalog.needsConsent = row.catalog.needsBudget = false;
             st::Handler real = row.handler;
             row.handler = [real](st::Invocation& inv) -> mg::Result<Json> {
                 auto res = real(inv);
@@ -345,7 +348,46 @@ void throwMode() {
             opt.store = g_projects["throw-request"].store.get();
             auto ex = st::executeRequest(reg, svc.value(), req, opt);
             EXPECT(ex.exit == 1 && ex.envelope["result"]["received"]["text"].asString() == answer, "throw-request: received in the envelope: " + ex.envelope.dump());
+            EXPECT(ex.received.size() == 1 && ex.received.front().text == answer, "throw-request: the reply handed on to the script runner");
         }
+    }
+    // studio run (reader AA fault 1): a script line whose command throws after its answer arrived. studio run hands the
+    // reply on in its own result, named by its line, and its message is true; the transcript keeps no text. Today the
+    // script's provider rule stops such a line before any line runs; the test registry lifts it (throwingRegistry(true)).
+    // [planted: execute() drops ex.received (studio_script.cpp) -> no received, a message that says it is returned]
+    const st::Registry scriptReg = throwingRegistry(true);
+    for (const bool json : {true, false}) {
+        const std::string name = json ? "throw-script-json" : "throw-script";
+        project(name);
+        consentAndBudget(name);
+        Json line = Json::object();
+        line["command"] = "provider send";
+        line["params"] = Json::object();
+        line["params"]["prompt"] = "hi";
+        line["params"]["provider"] = mockScript(name, {R"({"answer":"MG4363-THROW-SCRIPT"})"});
+        const std::string script = writeFile(name + ".jsonl", line.dump() + "\n");
+        const std::string transcript = mg::pathToUtf8(g_work / (name + ".transcript.jsonl"));
+        auto r = runWith({"run", "--project", name, "--script", script, "--transcript", transcript}, json, scriptReg);
+        EXPECT(r.code == 1 && r.err.find("studio.internal") != std::string::npos, name + ": the failed line's error, exit 1: " + r.err);
+        EXPECT(r.err.find("nothing further was written") == std::string::npos && r.err.find("returned") != std::string::npos,
+               name + ": the message says the reply is returned: " + r.err);
+        std::string text;
+        if (json) {
+            const Json& got = r.result()["received"];
+            text = got["text"].asString();
+            EXPECT(!text.empty() && got["line"].asInt() == 1 && got["sha256"].asString() == mg::sha256Hex(text) && got["usable"].asBool(),
+                   name + ": studio run's result holds the reply of line 1: " + r.out);
+        } else {
+            const std::string head = "----- start of the provider's reply: received, not used (script line 1, stop reason ";
+            const auto at = r.out.find(head);
+            EXPECT(at != std::string::npos, name + ": the reply between the marker lines, named by its line: " + r.out);
+            const auto begin = r.out.find("-----\n", at + head.size());
+            const auto end = r.out.find("\n----- end of the provider's reply", begin == std::string::npos ? 0 : begin);
+            if (begin != std::string::npos && end != std::string::npos) text = r.out.substr(begin + 6, end - begin - 6);
+            EXPECT(!text.empty(), name + ": the text stands between the lines");
+        }
+        EXPECT(!text.empty() && slurp(mg::pathFromUtf8(transcript)).find(text) == std::string::npos, name + ": the transcript keeps no text");
+        EXPECT(attempts(name).size() == 1, name + ": one attempt booked");
     }
 }
 
