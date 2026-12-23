@@ -4,7 +4,9 @@
 // stand-in claude program only (never the real one); no key; no network.
 // Cases:
 //   refusesBeforePreview   compose/verbs (prepare and the verb transport), Send of an earlier preview, the factory arm
-//   runningProgramEnded    a hanging stand-in is ended when Offline is chosen; nothing is resent
+//   factoryResolversRefuse both factory route resolvers (the Ask view's and the Song factory Run page's) refuse net.offline
+//                          and start no program (FR-003)
+//   runningProgramEnded    a hanging stand-in is ended when Offline is chosen; what arrived is kept, nothing is resent
 //   noStoredModeOldRoute   a window that never stored a mode keeps the old route (prepare succeeds); picking the Offline
 //                          entry the panel already shows stores it, and Claude Code then refuses net.offline
 //   plantedModeNotRead     planted fault: a route whose check never reads the mode is caught by the same check
@@ -21,6 +23,11 @@
 #include "claude_cli_test_util.h"
 #include "cli_verb_transport.h"
 #include "factory_ask_view.h"
+#include "factory_panel.h"
+#include "factory_run_page.h"
+#include <QFile>
+#include <QLineEdit>
+#include "midigenesis/ai/factory.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/qt/cli_studio_route.h"
@@ -148,6 +155,47 @@ private slots:
         qInfo("Offline: prepare, verbs, Send and the factory arm refused net.offline; %d programs started (%s)", route->programStarts(),
               qPrintable(why));
     }
+    // FR-003: the two resolvers that turn a planned arm into a Claude Code route. The Ask view's is read from the same env the
+    // view uses; the Song factory Run page's is reached through Plan and Start, as the person does it.
+    void factoryResolversRefuse() {
+        QTemporaryDir d;
+        storeMode(d, NetworkMode::LocalOnly);
+        MainWindow w(opts(d));
+        auto route = connectRoute(w, d);
+        QVERIFY(route && route->program());
+        auto* panel = w.findChild<FactoryPanel*>();
+        auto* page = w.findChild<FactoryRunPage*>();
+        QVERIFY(panel && page);
+        page->setSynchronous(true);
+        const QString run = d.filePath("run");
+        panel->setRunDir(run);
+        auto put = [&](const char* name, const QByteArray& text) {
+            QFile f(d.filePath(QString::fromLatin1(name)));
+            return f.open(QIODevice::WriteOnly) && f.write(text) == text.size();
+        };
+        QVERIFY(put("cli-arm.json", QByteArray(R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","cli_version":")") +
+                                        QByteArray::fromStdString(route->program()->cliVersion) + "\"}"));
+        QVERIFY(put("cells.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a fast funk song","seed":1}]})"));
+        page->findChild<QLineEdit*>(QStringLiteral("factoryArmFile"))->setText(d.filePath("cli-arm.json"));
+        page->findChild<QLineEdit*>(QStringLiteral("factoryPoolFile"))->setText(d.filePath("cells.json"));
+        QVERIFY2(page->plan(), qPrintable(page->runStateText()));  // planning sends nothing and is allowed offline
+        w.models()->setNetworkMode(NetworkMode::Offline);
+        QVERIFY(!page->start());
+        QCOMPARE(page->lastCode(), QStringLiteral("net.offline"));
+        QVERIFY(!QFileInfo::exists(QString::fromStdString(ai::factory::attemptFolder(run.toStdString(), 1, 1).string())));
+        // The Ask view's resolver, with an arm that names the connected program.
+        auto env = FactoryAskView::envFor(&w);
+        QVERIFY(env && env->resolve);
+        ai::factory::Arm arm;
+        arm.route = "cli";
+        arm.model = "claude-opus-5-5";
+        arm.cliVersion = route->program()->cliVersion;
+        auto r = env->resolve(arm, std::filesystem::path(run.toStdString()));
+        QVERIFY(!r.ok());
+        QCOMPARE(QString::fromStdString(r.error().code), QString("net.offline"));
+        QCOMPARE(route->programStarts(), 0);
+        QVERIFY(!QFileInfo::exists(d.filePath("rec.json")));
+    }
     void runningProgramEnded() {
         QTemporaryDir d;
         storeMode(d, NetworkMode::LocalOnly);
@@ -175,6 +223,12 @@ private slots:
         QVERIFY(!out.response.ok);
         QCOMPARE(QString::fromStdString(out.callRecord["run_end"].asString()), QString("cancelled"));
         QCOMPARE(route->programStarts(), 1);  // nothing resent
+        // FR-004: what arrived is kept. The stand-in wrote its stream before it hung; that stream is in the song's provider
+        // folder and the call record names it.
+        QVERIFY2(!out.streamPath.isEmpty(), "the stream that arrived before Offline was chosen was not kept");
+        QFile kept(out.streamPath);
+        QVERIFY(kept.open(QIODevice::ReadOnly));
+        QVERIFY2(kept.readAll().contains("fake-session-0001"), qPrintable(out.streamPath));
     }
     void noStoredModeOldRoute() {
         QTemporaryDir d;  // no network mode stored: the old route

@@ -155,6 +155,7 @@ private slots:
     void networkStillCounts();
     void priceShowsInNextPreview();
     void windowPriceAndCapFollow();
+    void windowOfflineRetiresSession();  // MG-4071 FR-005
 };
 
 // US1, SC-001: the cap, each price, the output limit and the model (4 kinds, 8 values).
@@ -288,6 +289,73 @@ void TestVerbApiRouteFollowsLimits::windowPriceAndCapFollow() {
     const ar::SendOutcome refused = low->send(kProject, kText);
     QVERIFY2(!refused.ok && refused.failureCode.rfind("journal.over", 0) == 0, refused.failureCode.c_str());
     QVERIFY(!refused.providerCalled);
+    QCOMPARE(adapter->calls(), 0);
+}
+
+// MG-4071 FR-005: the Claude API verb route session built online is not handed out once Offline is chosen in the Models
+// panel; a preview made before cannot send through it; the next click online builds a new session. The adapter is the
+// counting MOCK (never a real model); the key is invented at run time in a memory store.
+void TestVerbApiRouteFollowsLimits::windowOfflineRetiresSession() {
+    QTemporaryDir d;
+    const QString ini = d.filePath("settings.ini");
+    {
+        QSettings s(ini, QSettings::IniFormat);
+        qt::saveProviderSettings(s, settings());
+        qt::NetworkSettings n;
+        n.mode = qt::NetworkMode::ApprovedRemote;
+        n.allowlist.push_back({QStringLiteral("api.anthropic.com"), 443, QStringLiteral("Anthropic API"), true});
+        qt::saveNetworkSettings(s, n);
+        s.sync();
+    }
+    storePrefs(ini, prefs());
+    auto store = std::make_shared<MemoryStore>();
+    store->items[QString::fromLatin1(qt::kClaudeCredentialTarget)] =
+        QStringLiteral("sk-ant-api03-") + QStringLiteral("invented").repeated(5);  // built at run time, never real
+    MainWindow::Options o;
+    o.settingsFile = ini;
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.credentialStore = store;
+    o.shell = QStringLiteral("studio2");
+    o.workspaceDir = d.filePath("offline.mgworkspace");
+    MainWindow w(o);
+    StudioAiConnection* conn = findStudioAiConnection(&w);
+    QVERIFY(conn && w.models());
+    auto adapter = std::make_shared<CountingClaude>();
+    w.providerFactory().setAdapterBuilder(
+        [adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<Forwarder>(adapter); });
+    w.consentStore().grant(qt::consentRequestFor(conn->providerSettings()), qt::ConsentScope::Session);
+
+    QVERIFY2(conn->buildVerbApiRoute().isEmpty(), qPrintable(conn->verbApiUnavailable()));
+    const auto old = conn->verbApiRoute();
+    QVERIFY(old);
+    QVERIFY(old->preview(kText).ok());  // the preview the person reads while online
+    QVERIFY(old->grantConsent(kProject).ok());
+
+    w.models()->setNetworkMode(qt::NetworkMode::Offline);
+    QVERIFY2(!conn->verbApiRoute(), "the session built online was handed out after Offline was chosen");
+    const ar::SendOutcome stale = old->send(kProject, kText);
+    QCOMPARE(QString::fromStdString(stale.failureCode), QString("route.api.retired"));
+    QVERIFY(!stale.providerCalled);
+    // A click while offline: either nothing is built, or what is built sends nothing.
+    if (conn->buildVerbApiRoute().isEmpty()) {
+        const auto off = conn->verbApiRoute();
+        QVERIFY(off && off != old);
+        (void)off->grantConsent(kProject);
+        const ar::SendOutcome o2 = off->send(kProject, kText);
+        QVERIFY(!o2.ok && !o2.providerCalled);
+    }
+    QCOMPARE(adapter->calls(), 0);
+
+    // Online again: the next click builds a new session.
+    w.models()->setNetworkMode(qt::NetworkMode::ApprovedRemote);
+    QVERIFY2(conn->buildVerbApiRoute().isEmpty(), qPrintable(conn->verbApiUnavailable()));
+    const auto next = conn->verbApiRoute();
+    QVERIFY(next && next != old);
+    QVERIFY(next->preview(kText).ok());
     QCOMPARE(adapter->calls(), 0);
 }
 
