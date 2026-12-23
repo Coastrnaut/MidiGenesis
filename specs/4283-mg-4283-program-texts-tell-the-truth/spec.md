@@ -57,6 +57,11 @@ No person was asked. Each answer is the careful and reversible default.
 - Q: Are the same wrong claims in tool descriptions and guides for AI clients changed? → A: in the tool descriptions and the introduction yes,
   since the lead asked for them; the recorded list of tool hashes is made anew at the merge. The composer guide and the ready-made prompts
   stay and are listed for the lead (FR-008, research.md R4).
+- Q: Is the sentence about paid reruns also shown where the person approves a batch? → A: not yet; that is consent wording and waits for the
+  owner's yes. The help says it now (FR-017).
+- Q: Does `export.midi` get room for larger files? → A: no; its description names the size that really fits (FR-013, FR-018).
+- Q: Do the hosts get two different introductions? → A: yes, with the same rule on song text; only the workspace server has a song workspace
+  (FR-014).
 - Q: May the README of MGL change? → A: only its copy of the usage of `midigenesis mgl`; a check keeps the two equal (FR-009).
 
 ## User Scenarios & Testing *(mandatory)*

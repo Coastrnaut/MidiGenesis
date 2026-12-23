@@ -31,9 +31,8 @@ Read on main 8e4407646f. "Run" means tried with a build of commit 62e1f66360, wh
 
 ## R4: other copies of the same wrong claims, for the lead
 
-- "Applying is a user action in the studio", pinned and therefore not changed:
-  - the description of `edit.apply` (`src/mcp/tools/edit_tools.cpp:258`) and of `export.midi` (`src/mcp/tools/export_tools.cpp:318`): a hash for
-    each tool in `tests/fixtures/mcp/interop/tools.catalog.txt`;
+- "Applying is a user action in the studio", sent to an AI and pinned, therefore not changed (the two tool descriptions with the same claim are
+  text 12 now):
   - the composer guide (`src/mcp/resources.cpp:49`) and the prompt `compose_with_midigenesis` (:426): their full text in
     `tests/fixtures/mcp/interop/resources_2026-07-28.expected.jsonl`.
 - The same claim in documents: `docs/mcp/README.md:854` and `docs/architecture/threat-register.json:55`, with its generated copy
@@ -42,3 +41,27 @@ Read on main 8e4407646f. "Run" means tried with a build of commit 62e1f66360, wh
   way: a check of its reply lists the problems of the chart it wrote (`src/ai/verb_reply.cpp:280`, `src/mcp/tools/mgl_tools.cpp:1073`).
 - The search text of the settings page for Tools > Transcripts (`src/shell/settings_catalog.cpp:52`) promises that transcripts can be kept and
   deleted there.
+
+## R5: texts 11 to 22
+
+Read on main c5a5429958 by the research lead (page `docs/lab/research-review-audit/what-each-mcp-tool-gives.md` on `research/paper`) and again on
+this branch. Nothing was run.
+
+| No | Evidence |
+|----|----------|
+| 11, 20 | `src/mcp/tools/song_workspace_tools.cpp:289`: the checks are the branch, the token and the conflicts; nobody is asked, and the version is the person's |
+| 12 | `src/mcp/tools/export_tools.cpp:92` to :118: the first file is in the answer twice as base64; two copies fit into 262,144 bytes up to 98,304 bytes of MIDI |
+| 13 | `src/mcp/tools/workspace_tools.cpp:106`: the session goes with its songs |
+| 14 | `src/mcp/tools/mgl_tools.cpp:613`: the kept text comes back byte for byte |
+| 15 | `src/workspace/commands.cpp:267`: scope, time, engine version and build are in each version |
+| 16 | `src/mcp/tools/workspace_tools.cpp:119` |
+| 17 | `src/workspace/title_memory.cpp:64` |
+| 18 | `src/mcp/protocol/server.cpp:45`: one introduction for both servers, without a rule on song text |
+| 19 | `src/mcp/protocol/server.cpp:313`; `src/cli_ws/mcp_main.cpp:211` grants it |
+| 21 | `src/ai/factory/factory_run.cpp:223`, :232; a rerun sends the frozen request text. The advice after a safety stop (:989) was already right |
+| 22 | `src/ai/factory/factory_run.cpp:807` counts from zero at each start |
+
+- **Decision**: the wordings of the research page, made to fit each text.
+- The recorded introduction in three files under `tests/fixtures/mcp/interop/` is changed with it. The list of tool hashes there
+  (`tools.catalog.txt`) is made anew at the merge by `cmake/goldens_update.cmake`, class `mcp`.
+- Not changed, for the lead: `song.export` promises 180,000 bytes, but a long plan text can take that room (row L3 of the page).

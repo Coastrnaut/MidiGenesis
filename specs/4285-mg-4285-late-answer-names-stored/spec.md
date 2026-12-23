@@ -31,6 +31,11 @@ No person was asked. Each answer is the careful and reversible default.
   (FR-001).
 - Q: May a storing tool start when no time is left? → A: no; then nothing is stored and the answer says so (FR-002).
 - Q: Does the answer get a new field "late"? → A: no; `evolve.search` already reports `stop_reason` "deadline" (FR-005).
+- Q: Is a lost answer sent as a success when the change was stored? → A: no; its fields are gone, so it stays a refusal with its code, and the
+  words name what was stored (FR-006).
+- Q: Is it also said when nothing was stored? → A: yes; then the client knows that a new call does no harm (FR-007).
+- Q: What if the server cannot see what is stored? → A: it says so; it never guesses (FR-007).
+- Q: Do the refusals of a merge that moved or has conflicts change? → A: no; they already say that nothing was written (FR-009).
 
 ## User Scenarios & Testing *(mandatory)*
 

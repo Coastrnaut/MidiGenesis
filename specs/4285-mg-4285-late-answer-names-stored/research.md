@@ -26,7 +26,31 @@
 
 ## R5: not repaired here
 
-- A result over 256 KiB is refused with `mcp.inspect.too_large`, and a result that does not fit its description with `mcp.tool.bad_output`. Both
-  happen after storing, so they can hide stored candidates in the same way.
 - `docs/mcp/README.md:956` says "10 s per tool call, then `mcp.tool.timeout`". After this feature it needs "a tool that stores sends its own
   answer". Another branch changes the documents, so the lead gets the sentence.
+
+## R6: the wider request (2026-12-23): how does the server learn what was stored?
+
+- **Decision**: compare. Before a storing tool runs, the server notes the ids in the session and the head of each branch of the song. When the
+  answer is lost, it looks again and names the difference.
+- **Rationale**: one place for all 24 tools; it also covers an unexpected error in the middle of a tool, and a draft of a whole song that fails
+  after its first stage. A tool that stores and removes again leaves no difference, so nothing wrong is claimed.
+- **Alternatives considered**: (a) each tool reports what it stored: about 20 places, and a new tool can forget it. (b) take the ids from the
+  lost answer: there is none after an unexpected error. (c) undo everything: see R2.
+
+## R7: whose change is it?
+
+- The person can work on the same workspace only when the server does not hold the write lock; with `--grant-propose` or `--grant-merge` the
+  server holds it. So a difference is the tool's own. The wording "stored during this call" would stay true even without the lock.
+- For `song.merge` and `song.promote` the tool's own refusals (moved, conflicts, wrong hash) are not touched. They already say that nothing was
+  written.
+
+## R8: after the storing, by tool (read in the code)
+
+- `src/mcp/tools/tool_support.h:191`: the size limit, used by every tool except those in `workspace_tools.cpp` and `mgl_tools.cpp`. Its advice
+  "request a smaller page or range" makes the client call again.
+- `src/mcp/tool_registry.cpp:293`: the check of the form, for all tools. Lists of changed parts are limited to 10,000 there.
+- `src/mcp/tools/song_workspace_tools.cpp:313`: a stored merge whose version cannot be read back is answered with the read error alone.
+- `src/mcp/workspace.cpp`: `workspace.create_song` and `workspace.commit_song` read the song again after storing it.
+- `src/orchestration/full_song_workflow.cpp:718` to :788: each stage is stored before the next one can fail.
+- `src/mcp/workspace.cpp:187`: opening an open project again gives the same project. So `workspace.open_project` may go on saying "retry".
