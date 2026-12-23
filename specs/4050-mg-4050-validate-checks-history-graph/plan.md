@@ -20,9 +20,10 @@ over the fixtures (research.md)
 **Target Platform**: Windows x64 (Linux, macOS dev)
 **Project Type**: command line over the workspace core
 **Performance Goals**: the check's time on the surveyed songs recorded; no new bound beyond "once per writing command"
-**Constraints**: mg_core unchanged (the history check and health stay as they are); no writes; studio guard
-out of scope (MG-4049)
-**Scale/Scope**: src/cli_ws/ws_cli.cpp only, plus tests and docs
+**Constraints**: the history check and health stay as they are; no writes; the studio window's check is MG-4049. Second
+reading (2026-12-23): historyProblems moves into mg_core (damage_context, Qt-free) so the `midigenesis_ws studio` host
+(studio_host.cpp openStudioProject) and every writing `midigenesis_ws` command run one guard, recheckForWrite
+**Scale/Scope**: src/cli_ws/ws_cli.cpp, src/cli_ws/studio_host.cpp, src/workspace/damage_context.cpp, plus tests and docs
 
 ## Constitution Check
 
@@ -33,8 +34,11 @@ out of scope (MG-4049)
 ## Project Structure
 
 ```text
-src/cli_ws/ws_cli.cpp                                  historyProblems, validate, health, guardFacts, guardRecheck, 6 call sites
-tests/cli/ws_provider/test_mg4050_history_damage.cpp   validate, health, command refused, read-only still works, clean song
+src/cli_ws/ws_cli.cpp                                  validate, health, guardFacts, guardRecheck, recheckForWrite, 6 call sites
+src/cli_ws/studio_host.cpp                             openStudioProject: recheckForWrite once at the opening for writes
+src/workspace/damage_context.cpp                       historyProblems (shared, Qt-free)
+tests/cli/ws_provider/test_mg4050_history_damage.cpp   validate, health, command refused, read-only still works, clean song,
+                                                       a `studio` write refused (fr003_studio_command)
 docs/cli/README.md                                     validate and health rows name the history check
 ```
 

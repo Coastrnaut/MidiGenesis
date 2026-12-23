@@ -2914,7 +2914,7 @@ no or more than 32 candidates), 3 unreadable file, 4 invalid file.
 | `create DIR --title TEXT` | New workspace in a missing or empty directory | creates it |
 | `info DIR [--trace]` | Identity, title, schema, branches and heads, newest version, whether another session is editing; `interrupted` with the drafts of a session that ended early; `--trace`: one step per request with role, answer, candidate and applied version, and where to go on | no |
 | `history DIR [--branch B] [--limit N]` | Versions of a branch, newest first | no |
-| `validate DIR` | Integrity, stored-object hashes, every version decodes | no |
+| `validate DIR` | Integrity, stored-object hashes, every version decodes, and the history graph with each version's commit record (`history:` problems) | no |
 | `export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version | no |
 | `export DIR --out FILE.mgarchive [--format archive] [--overwrite]` | Writes the whole song, every version, into one checked archive file and prints what it leaves out (stored AI transcripts; AI drafts that were refused or not accepted) | no |
 | `backup DIR [--label TEXT] [--into FOLDER]` | Makes a checked copy of the whole song in `DIR/backups` (or in FOLDER) and prints its name and what it leaves out (stored AI transcripts) | no |
@@ -2926,7 +2926,7 @@ no or more than 32 candidates), 3 unreadable file, 4 invalid file.
 | `import [SOURCE] --into DIR ...` | Imports a `.mgproj`, MIDI file or MGL plan into a new workspace. A plan is a new song: it has the pad and bass guard unless `--no-guard-pad-bass` is given | creates it |
 | `reimport DIR FILE.mid [--branch B]` | Brings a MIDI file you changed in a DAW back as a new version of this song | yes, one new version |
 | `library rebuild\|list\|resolve\|opened\|forget ...` | Maintains the song library index. `rebuild` first keeps a damaged library file as `FILE.damaged-DATE-TIME` (UTC) and prints that name | no (index only) |
-| `health DIR [--min-free-mb N]` | Whether the data is intact and new changes can be saved | no |
+| `health DIR [--min-free-mb N]` | Whether the data is intact, the history included, and new changes can be saved | no |
 | `album show\|set\|add-track\|sequence\|check\|metrics\|history\|export ...` | One album per workspace | some subcommands |
 
 Add `--json` for one machine-readable document. `merge` and `promote` without `--apply` only preview and write nothing.

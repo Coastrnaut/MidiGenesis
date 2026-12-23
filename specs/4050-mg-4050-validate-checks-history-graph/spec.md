@@ -78,7 +78,10 @@ read-only, an intact version can be exported, and a backup can be restored into 
 - **FR-002**: `health` MUST run the same check, list each finding among its problems, set integrity to `problems`, refuse
   saving (`can save no`) and end with exit 5.
 - **FR-003**: The write guard of every writing command that rechecks integrity today MUST also run the history check and
-  refuse with `ws.health.corrupt` when it finds damage, before anything is written.
+  refuse with `ws.health.corrupt` when it finds damage, before anything is written. This includes the `midigenesis_ws
+  studio ...` commands, which open the song for writing through their own host: the check runs once when a command opens
+  the song, never at each save, so saving does not get slower with every version (MG-4113). (Added 2026-12-23 after the
+  independent reading: the studio commands were first left out as MG-4049, whose scope is the studio window.)
 - **FR-004**: The refusal MUST name the first history problem (code, version or branch), the number of problems, and the
   ways to get the music out: the song opens read-only, an intact version can be exported, and a backup can be restored
   into a new folder (command line `restore`, studio File > Restore Backup as New Workspace).
@@ -107,7 +110,9 @@ read-only, an intact version can be exported, and a backup can be restored into 
 
 ## Assumptions
 
-- The studio's own guard (studio_host.cpp, MG-4049) and the version words beside a hash (MG-4114) are separate ids.
+- The studio window's check at opening (MG-4049, document.cpp) and the version words beside a hash (MG-4114) are separate
+  ids; the `midigenesis_ws studio` host is covered here (FR-003). Backup, whole-song export and restore that call a song
+  with a damaged history "checked", and a way to go on with such a song, are MG-4347.
 - Record checks for the other tables (MG-564 G3) and per-record checksums (MG-2782) are out of scope.
 - The history check itself (what counts as a finding) is not changed, except that survey findings on healthy songs are
   left out of the reports (FR-005).
