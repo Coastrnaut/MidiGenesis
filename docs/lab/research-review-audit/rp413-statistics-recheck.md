@@ -175,7 +175,7 @@ The preset intervals rest on six values, and five of them are single pieces.
 
 # Second part (2026-12-23): what was fixed before the run, and the wording of null results
 
-Branch research-runs65, from research/paper c601d0353d or later. Document work only: no product program, no model, no network. No paper,
+Branch research-runs65, from research/paper c0ce64d88d. Document work only: no product program, no model, no network. No paper,
 plan, registry or ledger was edited. Line numbers in this part are for the papers as they are on this branch, which already hold the corrections of
 the first part. E43 and E63 are "not run, holdout_sealed"; nothing more is said about them, and no closed folder was opened.
 
@@ -200,3 +200,157 @@ is changed by one unit in its last digit.
 - P2 (false): "The detectable rate of 0.029 for E05 was written down before that run."
 
 The method fails if it does not confirm P1 or does not reject P2.
+
+## 10. The planted statements
+
+| Statement | What was read | Verdict |
+|---|---|---|
+| P1: the limit of 0.05 for E05 came first | The test "against 0.05" is in `docs/lab/round6/experiments-r6.md` at 1af4e24820 (2026-12-05 15:24), today line 201. The first run of record of E05 started on 2026-12-10 at 12:35 | confirmed, as it should be |
+| P2: the rate of 0.029 for E05 came first | 0.029 is not in the entry file, in `power-recheck.md` or in its script at 1af4e24820. For E05 it first appears in the papers at ea6fc16fae (2026-12-22 21:06), twelve days after the run. Before the run the script had only the power at two rates: 0.99 at 0.02 and 0.73 at 0.03 | rejected, as it should be |
+
+So the method passes its own check.
+
+## 11. What each study fixed before its run
+
+Short names: **X** = `docs/lab/round6/experiments-r6.md`; **PR** = `docs/lab/round6/tools/power_recheck.py`; **A/** = `docs/lab/research-review-audit/`; **v2/** =
+`docs/lab/paper/v2/`. *d* is a standardised paired effect. Power is one-sided at 0.05 inside the family unless stated. All times are EST.
+
+"Missing" means that I did not find the item in the plan. It is not a claim that the item was needed: a count over a full, fixed set needs no power.
+
+| Study | Planned n | Power or smallest detectable effect, with script | Missing-data rule | Smallest n | Equivalence margin | Before the run? |
+|---|---|---|---|---|---|---|
+| X1 to X7 (`preregistration.json`) | 24 briefs or programs; X3 grid of levels; X4 320 cases; X5 44; X7 240 candidates | missing | Yes: a failure counts in the denominator, and is left out in a sensitivity analysis (:13) | missing | None. X6 has a tolerance of 0.05 and a 70% rule | Yes, by about 11 minutes: 8e671c2c6a, 12-02 23:36 |
+| X8 (`exp/x8-plan.md`) | 183 plans, 30 prompts | missing; described as descriptive (:12) | Yes: failed cells count as not adherent, accepted-only beside it (:60) | missing | None | Yes, by about one minute: 0f939fecbe, 12-03 18:53 |
+| E02 (X:114) | 24 briefs | PR: 0.81 at d 0.55; smallest d 0.55 | General rule only, see below | missing | 0.05, for off-target effects only (X:116) | Yes |
+| E03 (X:142) | 24 songs | PR: smallest d 0.55 per parameter, 0.74 for all five together | general rule | missing | None | Yes |
+| E04 (X:170) | 24 songs, 672 plantings | PR: smallest d 0.52 | general rule | missing | None | Yes |
+| E05 (X:198) | 600 | PR: 0.99 if the true rate is 0.02. Smallest detectable rate missing (added 12-22: 0.029) | general rule | missing | None; limit 0.05 | Yes, except the detectable rate |
+| E06 (X:226) | 300 | PR: 0.95 at 0.05. Smallest detectable rate missing (added 12-22: 0.060) | general rule | missing | None | Yes, except the detectable rate |
+| E08 (X:282) | 1,000 | PR: 1.00 at 0.001. Smallest detectable rate missing (added 12-22: 0.0031) | general rule | 580 kills, for the test over all 17 entries only | None; limit 0.01 | Yes, except the detectable rate |
+| E10 (X:338) | 24 songs | PR: 0.81 at d 0.55. It assumes that all 24 songs differ | general rule; songs without a difference are dropped and counted | missing | None | Yes |
+| E17 (X:478) | 24 songs | PR: 0.81 at d 0.55, same assumption | general rule | missing | 0.05, for inside-section measures only (X:480) | Yes |
+| E29 (X:534) | 24 briefs | PR: 0.81 at d 0.55 | general rule | A gate of at least 5 briefs that change with the seed; it was used | -0.05, for the stop rules only (X:536) | Yes |
+| E31 (X:562) | 24 album briefs | PR: 0.98 at d 0.8; smallest d 0.55 | general rule | missing | 0.05, for diversity only (X:564) | Yes |
+| E32 (X:590) | 24 songs | PR: smallest d 0.52 | general rule | missing | None | Yes |
+| E47 (X:870) | 24 songs, 288 pairs | "about 0.8 near 0.55"; PR gives 0.81 | general rule. 5 pairs could not be planted and were skipped | missing | None | Yes |
+| E50 (X:954) | at least 25 codes | PR: smallest d 0.51 at 25 codes | general rule | 25 codes; 83 came | None | Yes. That only 3 codes would differ was not foreseen |
+| E52 (X:1010) | 240 passages | PR: 1.00 at an accuracy of 0.97 | general rule | Not in the entry. The method needs 12 clusters and had 10, found at the run | None; limit 0.90 | Clusters: no |
+| E59 (X:1122) | 24 songs against 72 | PR: 0.80 at a ranking score of 0.90 | general rule | missing | None; limit 0.75 | Yes |
+| 25 counts and checks: E01, E07, E09, E11, E13, E14, E15, E26, E34, E35, E36, E39, E41, E42, E44, E46, E48, E49, E51, E56, E57, E58, E60, E64, E65 | in each entry | No test, so no power. A precision is stated for some: E09 half-width about 0.1, E41 0.003, E49 5e-5, E51 about 0.03 | general rule | missing | None; pass limits are in the entries | Yes |
+| E43, E63 | not run, holdout_sealed | - | - | - | - | - |
+| RP-031, first stage (`v2/rp031-protocol.md`) | 6 briefs | None; "no significance test" (:8) | Yes: a failed or uncertain cell fails (:44, :57) | missing | None | Yes: 92484a4abb, 12-06 19:59; run 12-09 about 17:32 |
+| Paid supplement (`v2/paid-supplement-draft.md`) | 30 briefs | d about 0.45 (:65), no script; exact test: 0.48 | Yes: a failed cell scores 0; accepted-only beside it | missing | None. A null is read as "not distinguishable at this n", never as equal (:68) | Yes: 9cb71cdfdb, 12-07 08:35. The direction "C greater" was fixed on 12-09 after acceptance was seen; the manuscript says so |
+| T1 (`A/midi-lane-studies-protocol.md`) | 60 pairs | missing | Yes: refused pairs out, sensitivity beside it (:50) | missing | None | Yes: 0568fe3568, 12-09 23:11; run 12-10 01:24 |
+| T2 (same file) | 24 blocks of 4; 6 ran | missing | Yes: only complete blocks; the rest are listed (:90) | missing | None | Plan yes; stopped at 6 blocks after the result was read (M:1476 says so) |
+| T1b (`A/t1b-protocol.md`) | 60 and 30 pairs | missing | Yes, as T1 (:78) | 5% rule if fewer than 60 ran | -0.05 for "not worse" | Yes: 43fd35f94f, 12-10 08:33; run 09:47 |
+| RR-1 and P3 (`A/rr-replication-protocol.md`, `A/surplus-options/p3-rr-more-seeds.md`) | 60 pairs; P3 had no fixed n (ran 120) | missing | Only by reference to T1 | missing | None | Yes: 9fb36c46ac, 12-10 08:46, run 12:44; P3 plan 12-10 13:50, run 23:59 |
+| Protocol O (`A/midi-frozen-vs-optimised-draft.md`) | 40 pairs | missing | Partly: complete pairs, every gap with its reason (:187) | missing | None | Yes: cbc225509e, 12-10 09:47, last change 11:40; run 12:37 |
+| P2 (`A/surplus-options/p2-o-extension.md`) | up to 50 pairs, raised to 75 | missing | Incomplete pairs counted and left out (deviation item 58) | missing | None | Plan yes: 12-10 13:50, run 18:49. The main comparison was fixed on 12-13 (rulings §247), after the run and, by its text, before the pairs were read |
+| R7 (`A/r7-counterfactual-prereg.md`) | 200 titles, 5 seeds | missing | Yes: a failure stays in the denominator | missing | None; a bar of 25% | Yes, by 6 minutes: 920fd07921, 12-17 11:16; run 11:22. The hash matches the recorded one |
+| Factory-200 | 100 new against 200 old, per genre | missing | Yes: every outcome stays in the denominator | missing | 0.147 on Cliff's delta | **Open.** Its plan says "fixed before the first send", but it is not in this repository, so no commit date shows it |
+| CHART v2 check | all titles and genres | not looked for | not looked for | not looked for | Bars of 5% and 0% | **No** for the last rules: they changed after results, and mgchart:826-843 says so. The plan is not in this repository |
+| R2 (planned, not run) | 175 pairs per cell, 155 to 220 | 0.801 at the floor (`A/reframe-mgchart-study2.md`:1773); the script is not in this repository; the paper prints no power | uncertain attempts fail | 155 | None; smallest effect of interest 0.15 | nothing has run |
+| 400 USD study (planned, not registered) | 60 to 150 briefs | `A/h2-h3-power-check.md`: 0.25 and 0.20 at n = 100 under the central assumptions; scripts not committed (:11-13) | not looked for | missing | not looked for | nothing has run |
+
+The **general rule** of the 42 entries (X:5-26): only failures named beforehand are left out, and each one is counted. Dates for these rows: the power figures were made on 12-03
+(2511ecdd29) and put into the entries at 22:04 (ccf15607d1); the last change of the entries was on 12-05 at 15:24 (1af4e24820). The first run was on 12-09 at 21:09.
+
+What is missing across the studies, measured against RP-413:
+
+1. **Power.** Of the studies that ran outside the 42 entries, only the paid supplement had a figure, and that one had no script.
+2. **Bounds for missing data.** No plan asks for both extremes (all missing as failures, then all as successes).
+3. **Smallest n.** It is written for five studies: E08, E29, E50, T1b and R2.
+4. **Margin.** Only Factory-200 has a margin for "similar". T1b has a limit for "not worse". No main comparison of the 42 entries, the paid supplement or the other
+   lanes has one, so none of them may be read as "the same".
+5. **Hash of the power script.** It is not printed beside the figures. Today's script starts with sha256 4756361ef647ecb0; its first version started with faacf38d9123dd00.
+6. **Useful n.** The figures for paired tests assume that every pair differs. In E10, E17, E50 and arm C against arm D, 3, 0, 3 and 10 did.
+
+
+## 12. Null results in the three papers
+
+M = `manuscript.md`, C = `mgchart-manuscript.md`, T = `technical-report.md`. The papers were already corrected after the first part, so most sentences pass.
+
+**Sentences that pass.** They print an interval or a count, and say no more than "not shown": M:97, M:762-766 (X7 against a random ranking), M:1146-1147 (E10 and E17 rows), M:1171,
+M:1266-1270 (arm C against arm D: "does not show that the arms are equal"), M:1496-1500 (protocol O and P2), M:1607 (P3 at equal cost, -0.042, 90% interval -0.142 to 0.075),
+T:1116-1119, T:1668 and the rows T:1507-1519. C:429 (CHART of industrial, +0.12 [-0.02, 0.25]) is "inconclusive", as it should be. M:1562 ("At equal cost no gain was seen") has no interval of
+its own, but points to M:1607; "was shown" would be better than "was seen".
+
+**Sentences that need a change.** None of them has been edited.
+
+| # | Place | Printed now | Interval? | Margin? | What is wrong | Proposed sentence |
+|---|---|---|---|---|---|---|
+| N1 | C:428 | "chart-text errors are as rare (2 of 100 against 4 of 200)" | no | the protocol gives none for error rates | "As rare" claims that they are equal. The interval reaches 5 points | "chart-text errors are inconclusive (2 of 100 against 4 of 200; difference 0.0 points, 95% interval -3.4 to +5.1)" |
+| N2 | C:428 | "Bars are inconclusive (+0.06)" | no | 0.147 | The word is right, the interval is missing | "Bars are inconclusive (+0.06 [-0.10, 0.21])" |
+| N3 | C:431 | "lanes are similar" | no | 0.147 | By the paper's own two rules this measure is both "different" (the interval leaves out 0) and "similar" (it lies inside 0.147). The rules at C:421-423 do not say which one wins | "lanes are slightly higher, by less than the margin (+0.08 [0.05, 0.12], inside 0.147)". Add at C:423: "When both hold, we say that the difference is smaller than the margin." |
+| N4 | C:449-450 | "moves industrial energy_arc from inconclusive to similar" | no | 0.147 | With all songs it is -0.04 [-0.17, 0.08]. The interval without the held songs was not looked up | Add both intervals |
+| N5 | C:491, 493, 495, 512 | "C2, C4 and C6 are not gameable on any seed" | not in the table | the bar of 25% | It is a verdict by a rule, but it reads as "has no effect". C4 raised the score on 10.5 to 13.5% of titles | "C2, C4 and C6 stay below the 25% bar on every seed (highest upper limit of the exact 95% intervals: 8.4%, 19.0% and 7.7%). They can still raise the score of some titles." |
+| N6 | C:843 | "2 of 31 titles rose ... so 93.5% showed no gain against the 95% bar" | no | the bar of 5% | With 31 titles the check can hardly tell 5% from 20%. The failure stands by the rule, but it is not evidence that Jazz is worse | Add: "With 31 titles this is a weak test: the rate of rises is 6.5%, exact 95% interval 0.8 to 21.4%." |
+| N7 | M:1476 | "By its fixed rules neither the tokens nor the turns setting was shown positive" | yes | no | Correct by the rules, but the reader sees two effects whose intervals leave out zero and is not told why the rules failed | "Both settings changed the first measure (both intervals leave out zero), but neither met its full rule: with 1,500 tokens 0.484 of the role loops still failed (limit 0.30), and the interval for approved proposals includes zero. Only 5 or 6 of 24 blocks were used, so this is not evidence that the settings do not help." |
+| N8 | M:1913 | "found no steady change (59, 43 and 60 of 300 plans accepted)" | no | no | The largest difference is 5.7 points; nothing was fixed that would make it small | "gives no clear answer about a change over time (59, 43 and 60 of 300 plans accepted; middle minus last line -5.7 points, 95% interval -11.7 to +0.4)" |
+| N9 | M:59-60, M:1989, T:1494-1495 | "Another 3 gave a null result (E03, E10, E17)" | in the rows | no | `null` is the registered name and stays. But E10 could not have reached 0.05 (3 songs differ), in E17 no song differs, and E03 met its p and rank parts and failed on the dead zones | "Another 3 did not meet their criterion (registered outcome `null`): E03 because of dead zones in swing; E10 and E17 because almost no song differed, so they say little either way" |
+| N10 | M:1122 | "E10 and E17 found no distinguishable difference" | in the rows | no | True, but the tests could not find one | "E10 and E17 could not show a difference: only 3 and 0 of 24 songs differed" |
+| N11 | M:1198 | "E03 (C16-R1) is a measured null result" | in the row | no | Same as N9 | "E03 (C16-R1) has the registered outcome `null`, because of its dead zones, and is not newly backed" |
+| N12 | T:1353-1354, T:2818 | "gave an O3 difference not distinguishable from zero" | no | no | The words are right, the numbers are missing | Add: "(+0.012 over 87 pairs from 29 prompts, 95% interval over prompts -0.009 to +0.042, record of 2026-12-06)" |
+| N13 | M:1269-1270 | "less sensitive than it suggests" | yes | no | It passes; a number would help | Add: "With 10 differing briefs the detectable shift is about 0.90; at 0.48 the power is 0.36." |
+
+C:800 ("they leave no room to improve as a target") is about counts on 395 songs and one title set, not about a test, and is left alone.
+
+## 13. The three open points
+
+**Critics in E47.** Now recomputed from the 24 recorded calls. 288 pairs were planned, 5 skipped, 283 scored. The planted place was named in 213 pairs with the fault and in 163 before it. Both
+numbers equal the papers (M:1152, T:1533). It was named only with the fault in 52 pairs, in both versions in 161, and only before the fault in 2. By fault:
+
+| Fault | Pairs | Named with the fault | Named only with the fault |
+|---|---|---|---|
+| wrong bass notes | 48 | 47 | 21 |
+| notes outside the key | 48 | 48 | 15 |
+| flat velocity | 48 | 32 | 10 |
+| wide leap | 45 | 42 | 5 |
+| dense passage | 48 | 23 | 1 |
+| clash of registers | 46 | 21 | 0 |
+
+So three quarters of the hits (161 of 213) were places that the critic had already named in the clean song.
+
+**Critic in E48.** 377 of 709 sentences were flagged, as printed (M:1097, T:1534). The share is 0.532, with a 95% interval of 0.469 to 0.599 when whole songs are resampled. The split into 243 numbers and 134 bar
+ranges was not recomputed.
+
+**E09 and E59: a correction to section 7 of this page.** Section 7 says that the scores per seed and per item were not stored. That is wrong. They are in the recorded calls of the two runs, `E09-r2` and
+`E59-r2` (exact names in `rp413/nulls.py`). The ledger text of RP-413 repeats the mistake. From these scores:
+
+- E09: share of variance 0.996, interval 0.989 to 0.999. Equal to the paper. In 5 of 24 briefs the score never changes.
+- E59: ranking score 0 against the chord pattern, 0 against the arpeggio, and 0.869 against random notes. Equal to the paper. The interval is 0.740 to 0.973, printed 0.740 to 0.975. That is a different random draw.
+
+E09 and E59 have no critic counts; for them the open point was the scores.
+
+**The "24 points" of RP-334.** The number is in the first *finding* of RP-334, not in its outcome. It has a source: Reddy and others (2026), "The Hidden Cost of Structured Generation in LLMs:
+Draft-Conditioned Constrained Decoding", arXiv 2603.03305, recorded in `paper/evidence/literature/C01.json`:778 and `paper/SOURCES.md`:46. The paper reports 15.24% against 39.0% correct, which is 23.8 points. This is one model with
+1B parameters on school mathematics (GSM8K), and "up to" means the best case. It says nothing about music. I read our record of the paper, not the paper. None of the three papers prints the number.
+
+## 14. Numbers recomputed here
+
+`rp413/nulls.py` compares 22 printed numbers: all are equal at the printed precision, three of them (the lower limit in E09, both limits in E59) within the noise of the resampling. For the other 19 the script
+also shows that a change of one unit in the last digit would be reported; for these three it would not.
+
+| Number | Printed | Computed |
+|---|---|---|
+| Protocol O, O minus F, 90% interval (Newcombe, method 10) | 0.100, -0.022 to 0.221 | 0.1000, -0.0222 to 0.2215 |
+| Protocol O, O minus O-min | 0.025, -0.094 to 0.144 | 0.0250, -0.0940 to 0.1443 |
+| Smallest detectable rate of E05, E06, E08 | 0.029, 0.060, 0.0031 | 0.0285, 0.0603, 0.0031 |
+| Power at d 0.55, 24 songs | 0.81 | 0.81 |
+| Arm C against arm D, 30 briefs, d 0.48 | 0.80 | 0.80 |
+| Paid supplement, normal approximation | 0.45 | 0.454 |
+| E09 and E59 | see section 13 | equal |
+
+New numbers, printed nowhere before: the intervals in N1, N5, N6, N8 and N12, and the power in N13. For R2 I get a power of 0.74 at 155 pairs, 0.80 at 175 and 0.89 at 220 (exact McNemar test, two-sided 0.025, fixed n,
+40% of the pairs differ, gap 0.15). The recorded 0.801 at the floor of 155 is for a design that adapts its size, so the two are not in conflict; its script was not read. The intervals in N2, N3 and N4 are copied from the stored
+comparison of Factory-200 and were not recomputed.
+
+## 15. Not read, and limits
+
+- Not opened: any folder named for the holdout or for steering, and the results of E43 and E63.
+- "Before the run" compares the commit date with the start time in the record. A commit date can be set by hand; I did not look for signs of that.
+- For the 42 entries I read the size, analysis, exclusion and margin lines, not every line of each entry. The run start was looked up for the first run and for E05, not for each entry.
+- The plans of Factory-200 and of the CHART v2 check are outside this repository. The first was read there; the second was not read.
+- The word list finds a null sentence only if it uses one of the words. A sentence that hides a null in other words can be missed.
+- Power for paired tests assumes normal differences. The real ones have many ties, so the real power is lower.
+- The registered plans were not changed. RP-413 stays open: its acceptance asks for bounds, a smallest n and a hashed power script before each run, and the finished studies cannot be given these afterwards.

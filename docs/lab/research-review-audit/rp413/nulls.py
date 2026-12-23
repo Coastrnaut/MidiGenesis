@@ -1,6 +1,8 @@
 """RP-413, second part: critic counts, stored scores, intervals and power, from recorded or printed numbers.
-Run: python -I -X utf8 nulls.py   Standard library only. Reads four closed run folders by exact name; writes nothing."""
+Run: python -I -X utf8 nulls.py   Standard library only. Reads four finished run folders by exact name and one
+benchmark record of this repository; writes nothing."""
 import json, math, random, statistics as st
+from pathlib import Path
 from collections import defaultdict
 R = 'C:/GIT/MidiGenesis-out/rc1/offline/'
 bad = 0
@@ -69,7 +71,7 @@ for argv, j, _ in calls('E59'):
 print('    items', {k: len(v) for k, v in A.items()}, 'range', {k: (round(min(v), 3), round(max(v), 3)) for k, v in A.items()})
 auc = lambda x, y: sum((a > b) + .5 * (a == b) for a in x for b in y) / len(x) / len(y)
 show('E59 chord', 0.0, auc(A['songs'], A['chord']), 3); show('E59 arpeggio', 0.0, auc(A['songs'], A['arpeggio']), 3); show('E59 random notes', .869, auc(A['songs'], A['random']), 3)
-rng = random.Random(3); T = [A['random'][i::1] for i in (0,)][0]
+rng = random.Random(3); T = A['random']
 lo, hi = pct([auc(rng.choices(A['songs'], k=24), rng.choices(T, k=72)) for _ in range(4000)]); show('E59 random, lower limit', .740, lo, 3, .01); show('E59 random, upper limit', .975, hi, 3, .01)
 
 print('--- Intervals from printed counts')
@@ -133,4 +135,15 @@ def mcnemar(n, gap, disc, alpha):
         if c is not None: tot += pm * (1 - cdf(c - 1, m, q))
     return tot
 for n in (155, 175, 220): print(f'    R2, {n} pairs, gap 0.15, 40% of pairs differ, two-sided 0.025: power {mcnemar(n, .15, .4, .025):.2f}; at 0.05 {mcnemar(n, .15, .4, .05):.2f}')
+print('--- Plan benchmark, record made again on 2026-12-06: energy-arc fit with critique removed (A2 minus A1)')
+bench = json.loads((Path(__file__).resolve().parents[2] / 'engineering/benchmarks/round2-comparative-tuning.json').read_text(encoding='utf-8'))
+score = {(c['arm'], c['prompt'], c['seed']): c['outcomes'].get('O3') for c in bench['cells'] if c['status'] == 'ok'}
+by_prompt = {}
+for (arm, prompt, seed), value in score.items():
+    if arm == 'A2' and value is not None and score.get(('A1', prompt, seed)) is not None:
+        by_prompt.setdefault(prompt, []).append(value - score['A1', prompt, seed])
+means = [st.fmean(v) for v in by_prompt.values()]
+rng = random.Random(20261223)
+draws = sorted(st.fmean(rng.choices(means, k=len(means))) for _ in range(10000))
+print(f'    pairs {sum(map(len, by_prompt.values()))}, prompts {len(means)}, mean {st.fmean(means):+.4f}, 95% interval over prompts {draws[249]:+.4f} to {draws[9749]:+.4f}')
 print('differences found:', bad)
