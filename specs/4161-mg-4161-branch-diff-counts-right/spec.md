@@ -121,9 +121,11 @@ names it as left out; nothing is dropped without a word.
 
 ### Measurable Outcomes
 
-- **SC-001**: On the planted pair the diff counts 0 added, 0 removed, 1 renumbered, 1 changed note (release velocity),
-  1 chord, 1 section and the setting.
-- **SC-002**: The whole-song merge dry run takes 3 note items, the setting, and names the chord and the section as left out.
+- **SC-001**: On the planted pair (one note renumbered with equal content, one renumbered and repitched, one release
+  velocity changed) the diff counts 1 added, 1 removed, 1 renumbered, 1 changed note (release velocity), 1 chord,
+  1 section and the setting.
+- **SC-002**: The whole-song merge dry run takes 5 note items (1 + 1 + 1 + 2 x 1), the setting, and names the chord and the
+  section as left out.
 - **SC-003**: The existing branch, diff and merge tests pass unchanged.
 
 ## Assumptions
