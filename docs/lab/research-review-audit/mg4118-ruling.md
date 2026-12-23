@@ -22,3 +22,17 @@ A planted reference finding without the key was found by the count. The recorded
 **One more place of the same kind:** `family()` treats a chord map without the key `findings` as a refusal by the program ("cadence_refused"), and goes on. A missing key should stop too. An explicit `null` stays a refusal. In the record all 480 chord maps have a list, so this changes no recorded result either.
 
 **Proof:** no number, order or rounding changes. Where the tool can analyse a copy of a recorded folder, the result files before and after are byte-identical. The recorded folders are never written to. One red test for each place.
+
+## Four more cases (engineering's question, 05:40 EST)
+
+Code read at 4872e7d6cb. Counted in the recorded run: 4,392 voice replies and 480 chord maps. None of the cases occurs, so no recorded result changes.
+
+| Case | Ruling | Why |
+|---|---|---|
+| The asked family or `chord_map` is missing, and there is no error | **Stop, exit 5** | The program names a refusal with `error` (57 voice replies do). Without it the reply is broken, not refused |
+| `findings` of a chord map is `null` | Stays a refusal | As ruled above |
+| `findings` is neither a list nor `null` | **Stop, exit 5** | Today it counts as "the program found nothing" and lowers the score without a word. This is the worst of the four |
+| `not_applicable` of a chord map is missing or is not a list | **Stop, exit 5** | It decides whether an empty list means "found nothing" or "does not apply" |
+| `keys()` sees only passages with a scored rule | Stays | Findings of other passages enter no number |
+
+A reply with `error` stays a refusal. For the voice family `not_applicable` is not read, so it needs no check. One red test for each stop, and one that a reply with `error` is still a refusal.
