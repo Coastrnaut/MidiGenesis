@@ -116,7 +116,48 @@ using Table = std::map<std::string, Count>;  // "<place>, <damage>, <kind of lin
 // The counts of this version of the join rule. A change of the rule changes them: read the printed table, above all the
 // last column, and only then write the new numbers here.
 const Table kExpected = {
-// EXPECTED
+    {"inside, no damage, chord line", {21, 0, 0, 0}},
+    {"inside, no damage, comment", {55, 0, 0, 0}},
+    {"inside, no damage, drum grid", {74, 0, 0, 0}},
+    {"inside, no damage, header", {126, 19, 0, 0}},
+    {"inside, no damage, note line", {108, 8, 0, 0}},
+    {"inside, no damage, other", {303, 2, 0, 0}},
+    {"inside, removed, chord line", {0, 126, 0, 0}},
+    {"inside, removed, comment", {288, 26, 0, 3}},
+    {"inside, removed, drum grid", {41, 263, 0, 140}},
+    {"inside, removed, header", {6, 588, 79, 180}},
+    {"inside, removed, note line", {13, 655, 0, 28}},
+    {"inside, removed, other", {15, 1754, 0, 61}},
+    {"inside, repeated, chord line", {1, 125, 0, 0}},
+    {"inside, repeated, comment", {310, 6, 0, 1}},
+    {"inside, repeated, drum grid", {46, 360, 0, 38}},
+    {"inside, repeated, header", {135, 593, 81, 44}},
+    {"inside, repeated, note line", {67, 625, 0, 4}},
+    {"inside, repeated, other", {96, 1691, 0, 43}},
+    {"line end, break lost, chord line", {3, 3, 0, 0}},
+    {"line end, break lost, comment", {13, 1, 0, 0}},
+    {"line end, break lost, drum grid", {19, 0, 0, 0}},
+    {"line end, break lost, header", {31, 9, 0, 0}},
+    {"line end, break lost, note line", {30, 0, 0, 0}},
+    {"line end, break lost, other", {65, 13, 0, 0}},
+    {"line end, no damage, chord line", {12, 0, 0, 0}},
+    {"line end, no damage, comment", {28, 0, 0, 0}},
+    {"line end, no damage, drum grid", {38, 0, 0, 0}},
+    {"line end, no damage, header", {80, 0, 0, 0}},
+    {"line end, no damage, note line", {60, 0, 0, 0}},
+    {"line end, no damage, other", {154, 2, 0, 0}},
+    {"line end, removed, chord line", {9, 26, 0, 1}},
+    {"line end, removed, comment", {77, 7, 0, 0}},
+    {"line end, removed, drum grid", {45, 14, 0, 55}},
+    {"line end, removed, header", {47, 126, 5, 58}},
+    {"line end, removed, note line", {30, 146, 0, 4}},
+    {"line end, removed, other", {65, 371, 0, 32}},
+    {"line end, repeated, chord line", {6, 30, 0, 0}},
+    {"line end, repeated, comment", {14, 70, 0, 0}},
+    {"line end, repeated, drum grid", {24, 90, 0, 0}},
+    {"line end, repeated, header", {78, 158, 0, 0}},
+    {"line end, repeated, note line", {33, 147, 0, 0}},
+    {"line end, repeated, other", {88, 410, 0, 5}},
 };
 }  // namespace
 
@@ -213,7 +254,7 @@ MG_TEST_MAIN_ARGS(factory_seam_damage_check, int argc, char** argv) {
     std::map<std::string, Count> sums;
     for (const auto& [row, c] : table) {
         print(row, c);
-        const bool comment = row.find(", comment") != std::string::npos;  // a comment cannot make a wrong MIDI
+        const bool comment = row.find(", comment") != std::string::npos;  // a cut in a comment harms the song only when the damage reaches the next line
         sums[row.substr(0, row.rfind(',')) + (comment ? " (comments)" : "")].add(c);
     }
     std::printf("\n");
