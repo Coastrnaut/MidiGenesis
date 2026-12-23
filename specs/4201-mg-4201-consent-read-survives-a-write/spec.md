@@ -36,7 +36,7 @@ while other songs write the same store.
 
 **Why this priority**: this is the fault that was found. It makes batches fail without anything being wrong.
 
-**Independent Test**: the many-writers run above, against the fixed build. Every run passes, and no song is refused with
+**Independent Test**: 12 rounds of 8 programs at once on one shared store (T009), against the fixed build. Every run passes, and no song is refused with
 `ws.consent.store_io`.
 
 **Acceptance Scenarios**:
@@ -115,7 +115,8 @@ that failed wrote nothing, so the refused song had no consent recorded. A consen
   be lost by another's write (limits: the two older cases in the AC-4 section).
 - **FR-005**: Nothing else changes: no new command, option, message or stored field.
 - **FR-006**: The many-writers run MUST stay repeatable: r6_consent_single_store's concurrent mode (in CTest) prints the
-  code of the first refusal per song, and the proof runs it 12 rounds of 8 at once (AC-1).
+  code of the first refusal per song, and the proof runs it 12 rounds of 8 at once, each program on a store of its own;
+  the shared-store run is T009 (AC-1).
 
 ### Key Entities
 
@@ -127,7 +128,8 @@ that failed wrote nothing, so the refused song had no consent recorded. A consen
 
 ### Measurable Outcomes
 
-- **SC-001**: In the many-writers run (12 rounds of 8 programs), 0 of 96 runs fail, against 3 of 96 before the fix.
+- **SC-001**: In 12 rounds of 8 programs on one shared store, 0 of 96 runs fail (before the fix 3 of 96 failed even with a
+  store for each program).
 - **SC-002**: A store unopenable for less than the wait is read, and the song's consent is recorded. The planted fault,
   a single attempt, fails this check.
 - **SC-003**: A store unopenable for longer than the wait ends with `ws.consent.store_io` after the wait. A damaged store
