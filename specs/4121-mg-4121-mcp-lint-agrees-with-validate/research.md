@@ -37,5 +37,7 @@
   it on the valid plans.
 - AC-2: the same copy over the invalid fixtures must be ok on at least one plan that validate refuses. This proves the
   corpus catches the fault.
-- AC-4: the archived case shows the refusal message, which only the archived check produces for an existing branch.
-  For the option twice, a launch with only the second name is the control and starts.
+- AC-3: a planted extra finding on one valid plan's answer must show as a difference.
+- AC-4: the branch `old` is launched once before it is archived and starts (control). After the archived mark the same
+  launch must exit 2, so the refusal comes only from the archived check. For the option twice, a launch with only the
+  second name is the control and starts.

@@ -67,6 +67,8 @@ lint must say so, with the same code and line, so the client fixes it instead of
 
 1. **Given** each committed invalid MGL fixture that `mgl.validate` refuses, **When** `mgl.lint` checks it, **Then** it
    is not `ok`.
+2. **Given** the same fixtures and today's handler (planted), **When** the test reads the answers, **Then** at least one
+   is `ok` while validate refuses it, so the set catches the fault.
 
 ---
 
@@ -74,8 +76,10 @@ lint must say so, with the same code and line, so the client fixes it instead of
 
 **Acceptance Scenarios**:
 
-1. **Given** committed valid plans, **When** linted, **Then** the answer (ok, error and warning counts, findings) is the
-   same as before this change.
+1. **Given** committed valid plans, **When** linted, **Then** the answer (the FR-003 fields) is the same as today's
+   handler gives.
+2. **Given** a planted change (one extra finding added to a valid plan's answer), **When** compared, **Then** the test
+   reports the difference.
 
 ---
 
@@ -90,13 +94,14 @@ target, and naming the option twice is an error, not a silent choice.
    **Then** it exits 2 before serving, with the "no branch" message, and prints nothing on its output.
 2. **Given** `--grant-merge` given twice (two names, or the same name twice), **When** launched, **Then** it exits 2
    before serving and names the option.
-3. **Given** the archived check removed (planted), **When** the test launches with the archived branch, **Then** it
-   reports that the grant was accepted.
+3. **Given** the same branch before it is archived (control), **When** launched with it, **Then** the server starts and
+   the grant is accepted. So only the archived mark causes the refusal; with the archived check removed the test would
+   see a start and fail.
 
 ### Edge Cases
 
-- A plan with both a lint finding and a validation error lists both; a validation error is not reported twice under the
-  same code and line.
+- A plan with both a lint finding and a validation error lists both, lint's first; a validation error is not reported
+  twice under the same code, line and column.
 - A plan that does not parse keeps today's answer (parse findings, `ok: false`).
 - A plan over the size limit keeps today's refusal.
 - Validation warnings do not make lint fail; only errors do.
@@ -109,15 +114,18 @@ target, and naming the option twice is an error, not a silent choice.
 ### Functional Requirements
 
 - **FR-001**: `mgl.lint` MUST report every error that `mgl.validate` reports for the same plan as an error finding with
-  validate's code (as the rule), line, column, path, message and hint, once (an existing finding with the same code,
-  line and column counts). Validate's warnings and notes are not added.
+  severity "error", validate's code (as the rule), line, column, path, message and hint, and empty track, section and
+  theme, once (an existing finding with the same code, line and column counts). Validate's warnings and notes are not
+  added. They follow lint's own findings, in validate's order.
 - **FR-002**: `mgl.lint` MUST answer `ok: false` when `mgl.validate` answers `ok: false` for the same plan, and count
   those errors in `errors`.
-- **FR-003**: For a plan `mgl.validate` accepts, the `mgl.lint` answer MUST stay as it was.
+- **FR-003**: For a plan `mgl.validate` accepts, the `mgl.lint` answer (ok, parseOk, errors, warnings, findings,
+  rulesSkipped and flags) MUST be the one the handler gave before this change, field for field.
 - **FR-004**: `midigenesis_ws_mcp` MUST exit 2 before serving when `--grant-merge` names an archived branch, with the
-  message it gives for a missing branch.
+  message it gives for a missing branch ("--grant-merge: no branch 'NAME' in this workspace") and nothing on its output.
 - **FR-005**: `midigenesis_ws_mcp` MUST exit 2 before serving when `--grant-merge` is given more than once (the same
-  name or another), with the message "--grant-merge given more than once".
+  name or another), with the message "--grant-merge given more than once" and nothing on its output, before it opens
+  the workspace.
 - **FR-006**: The lint output schema and all other fields stay as they are (only new findings appear in the list).
 
 ### Key Entities
@@ -130,15 +138,18 @@ target, and naming the option twice is an error, not a silent choice.
 
 - **SC-001**: 3 of 3 planted plans (unknown engine, unknown reference, bad key) give lint `ok: false` with validate's code
   and line.
-- **SC-002**: over all committed invalid MGL fixtures, 0 are lint-ok while validate refuses them.
+- **SC-002**: of the N committed invalid MGL fixtures that validate refuses (N printed by the test), 0 are lint-ok.
 - **SC-003**: committed valid plans: lint answers are unchanged (0 differences).
 - **SC-004**: 1 of 1 archived-branch launch and 2 of 2 repeated-option launches exit 2 before serving.
 
 ## Assumptions
 
 - The user's way is the MCP tool call (`mgl.lint`, `mgl.validate`) and the server's launch command; the tests use both.
-- "Invalid fixtures" are the committed MGL plans under tests/fixtures/mgl that `mgl.validate` refuses (the invalid/,
-  semantic/ and other folders), found by asking validate, not by name.
+- "Invalid fixtures" are tests/fixtures/mgl/invalid/*.json (20 plans, expected.json left out) and the 37 inputs of
+  tests/fixtures/mgl/semantic/cases.json. A fixture counts when `mgl.validate` refuses it; the test asks validate and
+  does not go by name.
+- The tool stays read-only: it sends nothing outside the process and takes no new input.
+- The launch test changes only its own temporary workspace (one branch marked archived).
 - The command line `midigenesis mgl validate --lint` and the studio plan check already validate first (re-check note);
   they are not changed.
 - Codes, grammar and schema are unchanged; no new diagnostic code.

@@ -39,7 +39,7 @@ docs/mcp/README.md (one sentence on lint).
 | Principle | Check | Result |
 |---|---|---|
 | I Native toolchains | C++/CMake only, no new language | pass |
-| II Local-first, deterministic core | read-only tool; same strict compile as today; core untouched apart from nothing | pass |
+| II Local-first, deterministic core | read-only tool; at most one strict compile per call as today; mg_core unchanged | pass |
 | III Modular engines, safe integrations | MCP tool stays read-only; the merge grant gets stricter, never looser | pass |
 | IV MIDI correctness | no MIDI output change | pass |
 | V Proportionate, honest verification | focused tests on the user's way, each with a planted fault; nothing claimed as run before the shared build | pass |
@@ -72,6 +72,9 @@ tests/mcp/CMakeLists.txt                          # registers the new check afte
 tests/mcp/grant_merge_branch_test.cpp             # archived branch, option twice (AC-4)
 docs/mcp/README.md                                # mgl.lint: reports validate's errors
 ```
+
+None of the edited files is on the fault brief's do-not-touch list (revision_arms, merge_action, candidate_record,
+candidate_flow, service, ai_connection, song_session_workspace, src/ai/factory, the usage reader).
 
 **Structure Decision**: fix in the MCP handler, not in `lintPlan`. The plan check runs in the handler already for the
 engine stage, and the command-line and studio paths validate before they lint (re-check note), so the core lint keeps
