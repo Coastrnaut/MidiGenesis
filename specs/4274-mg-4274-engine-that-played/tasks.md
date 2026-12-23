@@ -75,3 +75,7 @@ First the list and story 1; it already ends the false success in the tools. Then
 - [ ] T029 [P] [US2] Best of n over the two songs of `one_section`: number for each version, and the hashes of the kept songs as before, in tests/cli/auto_engine_swaps.cmake
 - [ ] T030 The number and the meaning of 0 in docs/guides/engines.md
 - [ ] T031 Planted faults outside the repository: a 0 without a look (other kinds of runs), a number in a pinned result, no number without a swap. Each must make a named case fail
+
+## Phase 9: Convergence
+
+- [ ] T032 Show in the search that a version whose edit was refused gives no number (src/mcp/tools/evolution_tools.cpp, `carriedOut`), or record that no gene can lead to a refused edit, per SC-005 (partial)
