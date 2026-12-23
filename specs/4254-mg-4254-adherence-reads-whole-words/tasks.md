@@ -8,37 +8,37 @@ through the build token), then the targeted run of quickstart.md step 5. Every b
 ## Phase 1: Setup
 
 - [ ] T001 Bind the id: the lead runs `mg_ledger bind MG-4254` after the gate (not this agent); spec folder specs/4254-mg-4254-adherence-reads-whole-words
-- [ ] T002 [P] Made-up fixtures in tests/fixtures/adherence_reading/: a short made-up song (song.mgchart or .mid built in the test), stored.json `{"prompt": "jazz in C sharp minor"}`, marked.json with `"reading": 3`, marked2.json with `"reading": 2`, bad-one.json (`"reading": 1`), bad-four.json (4), bad-text.json ("3"), bad-half.json (2.5), plain.json (both readings the same: "jazz at 90 bpm in F# major, with guitar"), noprompt.json (tempo and key only, with `"reading": 3`)
+- [x] T002 [P] Made-up fixtures in tests/fixtures/adherence_reading/: a short made-up song (song.mgchart or .mid built in the test), stored.json `{"prompt": "jazz in C sharp minor"}`, marked.json with `"reading": 3`, marked2.json with `"reading": 2`, bad-one.json (`"reading": 1`), bad-four.json (4), bad-text.json ("3"), bad-half.json (2.5), plain.json (both readings the same: "jazz at 90 bpm in F# major, with guitar"), noprompt.json (tempo and key only, with `"reading": 3`)
 
 ## Phase 2: Foundational (tests first, red on the base)
 
-- [ ] T003 Core check tests/core_standalone/adherence_reading_check.cpp, modes `reading` (US1: the 10-row table of SC-002 through adherenceBriefFromJson with the newest mark equals ai::compileNewPrompt's instruments, mood, creativity and complexity; "jazz in C sharp minor" asks for no arpeggio), `stored` (US2: each row unmarked equals ai::compilePrompt(text) reading 1 item for item, score and asks; the note present exactly where ai::earlierReadingDifferences is not empty and names `"arp" counts inside "sharp"`; marks 1, 4, "3", 2.5 refused with adherence.brief.value; a brief without a prompt has no reading), `report` (US3: every report with a prompt object has `reading`; brief_reading in studio adherence targets with a prompt only), `planted` (earliest reading for typed texts; newest for unmarked briefs; the reading left out of the report; the note written when the readings agree) — every planted fault must be caught
-- [ ] T004 Register core.adherence_reading_{reading,stored,report,planted} in tests/core/CMakeLists.txt with PASS_REGULAR_EXPRESSION "adherence_reading_check <mode>: OK"
-- [ ] T005 CLI driver tests/cli/adherence_reading.cmake (cmake_minimum_required 3.25): `adherence SONG --prompt "jazz in C sharp minor"` (no arpeggio item, "reading": 3), `--prompt "A thorny, pleading song about a crusade"` (no horn, lead or mood), `--brief stored.json` (arpeggio as before, "reading": 1, reading_note), `--brief marked.json` (no arpeggio, no note), the four bad marks (exit 5, adherence.brief.value, nothing on standard output), `--brief noprompt.json` (no reading); PLANT mode reads the expectations against the earliest reading's twin texts and every expectation must miss
-- [ ] T005b [P] Studio way (US1 scenario 4): tests/gui/test_failure_class_card.cpp gains a case with the description "jazz in C sharp minor": the card lists no unmet arpeggio part and equals what `adherence --prompt` marks unmet (stand-in song, QT_QPA_PLATFORM=offscreen); registered beside backlog.cap_0247.ac04 in tests/qt/CMakeLists.txt
+- [x] T003 Core check tests/core_standalone/adherence_reading_check.cpp, modes `reading` (US1: the 10-row table of SC-002 through adherenceBriefFromJson with the newest mark equals ai::compileNewPrompt's instruments, mood, creativity and complexity; "jazz in C sharp minor" asks for no arpeggio), `stored` (US2: each row unmarked equals ai::compilePrompt(text) reading 1 item for item, score and asks; the note present exactly where ai::earlierReadingDifferences is not empty and names `"arp" counts inside "sharp"`; marks 1, 4, "3", 2.5 refused with adherence.brief.value; a brief without a prompt has no reading), `report` (US3: every report with a prompt object has `reading`; brief_reading in studio adherence targets with a prompt only), `planted` (earliest reading for typed texts; newest for unmarked briefs; the reading left out of the report; the note written when the readings agree) — every planted fault must be caught
+- [x] T004 Register core.adherence_reading_{reading,stored,report,planted} in tests/core/CMakeLists.txt with PASS_REGULAR_EXPRESSION "adherence_reading_check <mode>: OK"
+- [x] T005 CLI driver tests/cli/adherence_reading.cmake (cmake_minimum_required 3.25): `adherence SONG --prompt "jazz in C sharp minor"` (no arpeggio item, "reading": 3), `--prompt "A thorny, pleading song about a crusade"` (no horn, lead or mood), `--brief stored.json` (arpeggio as before, "reading": 1, reading_note), `--brief marked.json` (no arpeggio, no note), the four bad marks (exit 5, adherence.brief.value, nothing on standard output), `--brief noprompt.json` (no reading); PLANT mode reads the expectations against the earliest reading's twin texts and every expectation must miss
+- [x] T005b [P] Studio way (US1 scenario 4): tests/gui/test_failure_class_card.cpp gains a case with the description "jazz in C sharp minor": the card lists no unmet arpeggio part and equals what `adherence --prompt` marks unmet (stand-in song, QT_QPA_PLATFORM=offscreen); registered beside backlog.cap_0247.ac04 in tests/qt/CMakeLists.txt
 - [ ] T006 Register cli.adherence_reading and cli.adherence_reading_planted in tests/cli/CMakeLists.txt; honesty entry "adherence-reading-mg4254" in tests/r6/end_user_paths/honesty-reasons.json; sorted rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv
 
 ## Phase 3: User Story 1 - a typed text is checked the way the plan reads it (P1)
 
 **Goal**: FR-003. **Independent test**: T005 `--prompt` cases, T003 `reading`.
 
-- [ ] T007 [US1] include/midigenesis/analysis/brief_adherence.h: AdherenceBrief gains `ai::RequestReading reading = Earlier` and `bool readingMarked = false`; document the `reading` field in the brief field comment
-- [ ] T008 [US1] src/analysis/adherence/brief_parse.cpp: accept `reading` in the known fields; "a whole number from 2 to the newest (3)", else `adherence.brief.value` "field 'reading' must be a whole number from 2 to 3; this version does not know how to read the brief otherwise"; compile the prompt with `ai::compilePrompt(p, Current, Current, reading)`
-- [ ] T009 [US1] src/cli/adherence_cli.cpp (`--prompt`) and src/shell/adherence_card.cpp: the brief object they build carries `"reading": ai::kNewestRequestReading`
+- [x] T007 [US1] include/midigenesis/analysis/brief_adherence.h: AdherenceBrief gains `ai::RequestReading reading = Earlier` and `bool readingMarked = false`; document the `reading` field in the brief field comment
+- [x] T008 [US1] src/analysis/adherence/brief_parse.cpp: accept `reading` in the known fields; "a whole number from 2 to the newest (3)", else `adherence.brief.value` "field 'reading' must be a whole number from 2 to 3; this version does not know how to read the brief otherwise"; compile the prompt with `ai::compilePrompt(p, Current, Current, reading)`
+- [x] T009 [US1] src/cli/adherence_cli.cpp (`--prompt`) and src/shell/adherence_card.cpp: the brief object they build carries `"reading": ai::kNewestRequestReading`
 
 ## Phase 4: User Story 2 - a stored brief keeps its reading (P1)
 
 **Goal**: FR-002, FR-005, FR-006, FR-007. **Independent test**: T005 `--brief` cases, T003 `stored`.
 
-- [ ] T010 [US2] src/analysis/adherence/brief_parse.cpp briefAdherenceJson: the prompt object gains `reading`; for an unmarked brief with ai::earlierReadingDifferences(prompt) not empty, `reading_note` in contract §4's words; nothing else changes
-- [ ] T011 [US2] src/analysis/adherence/adherence_instrument.cpp: AdherenceTargets carries the reading of a prompt brief; the report writes `brief_reading` after `brief_source` only then (contract §5)
+- [x] T010 [US2] src/analysis/adherence/brief_parse.cpp briefAdherenceJson: the prompt object gains `reading`; for an unmarked brief with ai::earlierReadingDifferences(prompt) not empty, `reading_note` in contract §4's words; nothing else changes
+- [x] T011 [US2] src/analysis/adherence/adherence_instrument.cpp: AdherenceTargets carries the reading of a prompt brief; the report writes `brief_reading` after `brief_source` only then (contract §5)
 
 ## Phase 5: User Story 3 - the report names the reading (P2)
 
 **Goal**: FR-004, FR-008. **Independent test**: T003 `report`.
 
 - [ ] T012 [US3] src/mcp/tools/evaluation_tools.cpp: the brief schema lists `reading` (integer 2..3, "how the prompt is read: 3 the newest; absent = 1, as a stored brief")
-- [ ] T013 [P] [US3] docs/cli/README.md adherence section: the mark, the typed-text rule, `reading` and `reading_note`; regenerate the interface index (tests/governance/interface_index/interface_index.cmake MODE=write) after the build
+- [x] T013 [P] [US3] docs/cli/README.md adherence section: the mark, the typed-text rule, `reading` and `reading_note`; regenerate the interface index (tests/governance/interface_index/interface_index.cmake MODE=write) after the build
 
 ## Phase 6: Polish
 
