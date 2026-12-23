@@ -559,10 +559,10 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         // MG-4253, MG-4187 and MG-4221: the reading and the check of the archive, by its own rules; an id this build does not
         // know is refused by name, never read as the newest
         if (post["check"].isObject() && post["check"].contains("rules")) {
-            const std::string id = post["check"]["rules"].asString();
-            const chart::CheckRulesVersion* v = chart::findCheckRules(id);
+            const std::string rulesId = post["check"]["rules"].asString();
+            const chart::CheckRulesVersion* v = chart::findCheckRules(rulesId);
             if (!v) {
-                addCode(r, "reprove.input_mismatch", "post.json names the check rules '" + id + "', which this build does not know");
+                addCode(r, "reprove.input_mismatch", "post.json names the check rules '" + rulesId + "', which this build does not know");
                 results.push(r);
                 continue;
             }

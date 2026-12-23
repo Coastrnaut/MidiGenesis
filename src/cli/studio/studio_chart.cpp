@@ -611,11 +611,23 @@ Result<Json> cmdCheckCorpus(Invocation& inv) {
     if (!w.ok()) return R(w.error());
     Json j = Json::object();
     j["schema"] = "mg.chart.check-corpus/1";
-    j["rules"] = chart::kCheckRules;
-    for (const auto& r : run.rows)  // MG-4253: a chart was checked with the later version; the table names it in its row
-        if (r.raw.rules != chart::kCheckRules || r.source.rules != chart::kCheckRules) j["rules"] = chart::kCheckRulesFilled;
+    const chart::CheckCorpusRules rules = chart::checkCorpusRules(run);  // MG-4187 FR-014: the rules the rows were checked under
+    j["rules"] = rules.rules;
+    if (!rules.used.empty()) {
+        Json used = Json::array();
+        for (const auto& id : rules.used) used.push(id);
+        j["rules_used"] = used;
+    }
     j["timing"] = chart::kTimingRules;
     j["totals"] = chart::checkCorpusTotalsJson(run);
+    // MG-4187 (lead, 23 December): the notes of MG-4187 on CHART 1 charts, which the table's note columns leave out; only when
+    // there are any, so the answer for a corpus without them stays as it was
+    if (const auto all = run.totals.find("all"); all != run.totals.end() && all->second.rawMarksNotes + all->second.sourceMarksNotes > 0) {
+        Json m = Json::object();
+        m["raw"] = all->second.rawMarksNotes;
+        m["source"] = all->second.sourceMarksNotes;
+        j["marks_notes"] = m;
+    }
     j["table"] = pathToUtf8(pathFromUtf8(out).filename());
     j["written"] = w.value();
     return j;
@@ -789,8 +801,10 @@ CatalogInfo checkCorpusCatalog() {
         "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required: the check table to write"},
         "overwrite": {"type": "boolean", "description": "replace an existing --out file"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rules", "timing", "totals", "table"], "properties": {
-        "schema": {"type": "string", "enum": ["mg.chart.check-corpus/1"]}, "rules": {"type": "string"}, "timing": {"type": "string"},
+        "schema": {"type": "string", "enum": ["mg.chart.check-corpus/1"]}, "rules": {"type": "string", "description": "the one check rules id every row used; rows of one chart version with different ids: its filled id; rows of several chart versions: mixed"},
+        "rules_used": {"type": "array", "items": {"type": "string"}, "description": "only when the rows are of several chart versions: every id that occurs, oldest first"}, "timing": {"type": "string"},
         "totals": {"type": "object", "description": "industrial, industrial-001-014, industrial-015-200, funk, raw_from=source, all: songs, raw and source checked and accepted, raw_equals_source, error codes by songs"},
+        "marks_notes": {"type": "object", "description": "MG-4187, only when there are any: raw and source, the notes of MG-4187 on CHART 1 charts, which raw_notes and source_notes of the table leave out"},
         "table": {"type": "string"}, "written": {"type": "object"}}})json");
     c.sideEffect = "read";
     c.baseRevision = "none";

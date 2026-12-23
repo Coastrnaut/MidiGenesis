@@ -476,10 +476,16 @@ CheckSide side(const std::string& path, Dialect d, std::string* bytes) {
     if (bytes) *bytes = text.value();
     const ChartCheck c = checkChart(text.value(), d);
     s.state = "checked";
-    if (c.newDrumRule) s.rules = kCheckRulesFilled;
+    s.rules = c.rules();  // MG-4187 FR-014: the version this check used (CHART 2 and 3 name theirs)
     s.errors = c.errors;
     s.warnings = c.warnings;
     s.notes = c.notes;
+    if (c.version == 1)  // MG-4187 (lead, 23 December): its notes stay out of raw_notes and source_notes of a CHART 1 chart
+        for (const auto& f : c.findings)
+            if (f.severity == Severity::Note && isMarksNoteCode(f.code)) {
+                --s.notes;
+                ++s.marksNotes;
+            }
     s.accepted = c.accepted;
     s.firstError = firstErrorText(c);
     std::set<std::string> codes;
@@ -503,11 +509,13 @@ void add(CheckTotals& t, const CheckCorpusRow& r) {
         ++t.rawChecked;
         if (r.raw.accepted) ++t.rawAccepted;
         for (const auto& c : r.raw.codes) ++t.rawCodes[c];
+        t.rawMarksNotes += r.raw.marksNotes;
     }
     if (r.source.state == "checked") {
         ++t.sourceChecked;
         if (r.source.accepted) ++t.sourceAccepted;
         for (const auto& c : r.source.codes) ++t.sourceCodes[c];
+        t.sourceMarksNotes += r.source.marksNotes;
     }
     if (r.rawEqualsSource) ++t.rawEqualsSource;
 }
@@ -556,13 +564,43 @@ CheckCorpusRun runCheckCorpus(const std::vector<CorpusManifestRow>& rows) {
     return run;
 }
 
+std::string checkCorpusRowRules(const CheckCorpusRow& row) {
+    const bool raw = row.raw.state == "checked", source = row.source.state == "checked";
+    if (raw && source && !rulesFillDrumRows(row.raw.rules) && rulesFillDrumRows(row.source.rules)) return row.source.rules;
+    if (raw) return row.raw.rules;
+    if (source) return row.source.rules;
+    return kCheckRules;
+}
+
+CheckCorpusRules checkCorpusRules(const CheckCorpusRun& run) {
+    std::set<std::string> ids;
+    for (const auto& r : run.rows) ids.insert(checkCorpusRowRules(r));
+    CheckCorpusRules out;
+    if (ids.size() <= 1) {
+        out.rules = ids.empty() ? std::string(kCheckRules) : *ids.begin();
+        return out;
+    }
+    std::set<int> versions;
+    for (const auto& v : checkRulesVersions())
+        if (ids.count(v.id)) versions.insert(v.chartVersion);
+    if (versions.size() == 1) {  // plain and filled rows of one chart version: its filled id, as MG-4253 named them (today's bytes)
+        for (const auto& v : checkRulesVersions())
+            if (v.chartVersion == *versions.begin() && v.fillsDrumRows && v.marks) out.rules = v.id;
+        return out;
+    }
+    out.rules = "mixed";
+    for (const auto& v : checkRulesVersions())
+        if (ids.count(v.id)) out.used.push_back(v.id);
+    return out;
+}
+
 std::string checkCorpusTableText(const CheckCorpusRun& run) {
     std::string s =
         "id\tdialect\tgroup\traw_from\trules\traw_equals_source\t"
         "raw_accepted\traw_errors\traw_warnings\traw_notes\traw_first_error\traw_error_codes\t"
         "source_accepted\tsource_errors\tsource_warnings\tsource_notes\tsource_first_error\tsource_error_codes\n";
     for (const auto& r : run.rows) {
-        s += r.id + "\t" + r.dialect + "\t" + r.group + "\t" + r.rawFrom + "\t" + (r.raw.rules != kCheckRules ? r.raw.rules : r.source.rules) + "\t" + (r.rawEqualsSource ? "yes" : "no");
+        s += r.id + "\t" + r.dialect + "\t" + r.group + "\t" + r.rawFrom + "\t" + checkCorpusRowRules(r) + "\t" + (r.rawEqualsSource ? "yes" : "no");
         for (const CheckSide* x : {&r.raw, &r.source})
             s += "\t" + accepted(*x) + "\t" + std::to_string(x->errors) + "\t" + std::to_string(x->warnings) + "\t" +
                  std::to_string(x->notes) + "\t" + x->firstError + "\t" + joined(x->codes);

@@ -37,6 +37,14 @@ Nobody was asked (autonomous run); each answer is the recommended default and ca
   pattern with its lane and the number of its notes removed.
 - Q: Which dialect does the taught-mark comparison use? → A: Funk, the dialect of the song sheet R30 read; a mark that also exists
   in industrial charts is not compared there.
+- Q: Which rules does `studio chart check-corpus` name when its rows were checked under different versions? → A: The ones
+  actually used (lead's ruling of 23 December): each table row names the id its own check used, so a CHART 2 or CHART 3 row never
+  shows a version-1 or a filled id. In the JSON, `rules` is that id when every row used one; a mix of plain and filled rows of one
+  chart version gives that version's filled id and no new field, so such an answer keeps exactly today's bytes apart from the
+  version ids (lead's answer 1: Music's scripts and research's saved reports compare such answers); only rows of several chart
+  versions give `mixed` and a new list `rules_used` naming each id that occurs, in the table's order (oldest first). No script
+  in the repository reads the field (scripts/experiments/studio.py only passes the result on); the command reference's output
+  schema gains `rules_used`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -117,6 +125,8 @@ accepted and the MIDI is unchanged.
    LAYER's line, the section and the use on the lane (its pattern, line and bars), and says that one use leaves the layer out
    of the whole section.
 2. **Given** the same chart without that pattern, **When** it is checked, **Then** there is no such note and the LAYER plays.
+3. **Given** a section that uses a pattern on the LAYER's target lane but none on its source lane, **When** it is checked,
+   **Then** there is no such note.
 
 ---
 
@@ -169,14 +179,18 @@ the test fails.
   their own lengths, drum rows theirs.
 - **FR-004**: The chart check MUST note a pattern copy with `vel=` or `len=` that adds no note line (M, G, S, N or drum row) of
   its own; CLEAR and comment lines do not count as its own lines. The copied notes keep their loudness and length.
-- **FR-005**: The chart check MUST note where swing is asked for where the metre is 6/8, 9/8 or 12/8: a header SWING line when the
-  song's metre is one of them, a section's SWING when that section's metre is, and `swing=` on a PAT whose metre is. No note
-  for a swing of 50 (no swing).
+- **FR-005**: The chart check MUST note where swing is asked for and nothing it reaches can swing: a header or section SWING when
+  every pattern it reaches is in 6/8, 9/8 or 12/8 (a pattern with its own `swing=` decides for itself and is not counted; a
+  header SWING reaches the sections without a SWING of their own), and `swing=` on a PAT whose metre is one of them. No note for
+  a swing of 50 (no swing). The note names the metres of the patterns reached.
 - **FR-006**: The chart check MUST note (`chart.velocity.late_at`) an M line whose own `@` comes after its first note (a rest
-  before the `@` is not a note), when an earlier `@` of the pattern differs from 100 by 10 or more (as for lines without `@`),
-  naming the last `@` before the first such line. `chart.velocity.not_carried` stays as on main (lines without `@`).
+  before the `@` is not a note), when the `@` of the pattern's last earlier M line with an `@` differs from 100 by 10 or more (as
+  for lines without `@`). That `@` is the first one on that earlier line, as `chart.velocity.not_carried` reads it on main; the
+  note names it and its line ("last @60 on line 4"). So for an earlier line `M @60 C4 8 @90 E4 8` the note names @60, and an
+  earlier line `M @100 C4 8 @60 E4 8` gives no note. `chart.velocity.not_carried` stays as on main (lines without `@`).
 - **FR-007**: The chart check MUST note each section where a LAYER is left out because a pattern plays on its target lane,
-  naming the LAYER's line, the section and the use that leaves it out (pattern, line, bars).
+  naming the LAYER's line, the section and the use that leaves it out (pattern, line, bars). It gives no note when the LAYER's
+  source lane plays nothing in that section, since then nothing is lost.
 - **FR-012**: No remark of FR-001 to FR-007 MAY count as an unplayed authored control (export summary, `chart lint`); that list
   stays as on main.
 - **FR-008**: No remark of this feature MAY change a note, a controller, the MIDI bytes or the chart's acceptance: every remark is a
@@ -191,6 +205,15 @@ the test fails.
   a record by its own version (its reading and its notes), and MUST refuse a record whose version this build does not know,
   naming that id, never reading it as the newest; a joined reply held for a cut row re-proves as held and is not rebuilt as a
   song from one reply.
+- **FR-014**: `studio chart check-corpus` MUST name the rules each row was checked under in that row, and in its JSON `rules` the
+  one id every row used, or for a mix the filled id of the one chart version all rows share, or `mixed` for rows of several chart
+  versions; only for rows of several chart versions MUST `rules_used` list each id that occurs, in the table's order. A corpus
+  whose rows are all of one chart version MUST keep the bytes of its table and of its whole JSON answer apart from the new
+  version ids. On a CHART 1 chart the seven notes of MG-4187 do not count in `raw_notes` and `source_notes` (lead, 23 December),
+  so a version-1 corpus keeps its table's bytes and SHA-256; they stay in the check's own findings and text, and the JSON answer
+  names their sum in a field of its own, `marks_notes` (`raw`, `source`), only when there are any. When the raw reply and the
+  source of a row are of different chart versions, the row names one id: the source's when only it fills a drum row, else the
+  raw reply's (as checked).
 - **FR-010**: A test MUST compare each mark and option the song sheet teaches with and without it, in funk charts, and fail when
   neither the MIDI nor the check's findings differ (ledger AC-1).
 - **FR-011**: Approved plans, filed songs and their records MUST stay as they are (ledger AC-3): the remarks appear in checks run
@@ -213,8 +236,14 @@ the test fails.
 - **SC-002**: For every chart of the tests, the exported MIDI bytes are identical before and after this feature (byte comparison
   with the base revision origin/integ/w1-batch-q 4d1ab6e34c, through its read-only drop build-proto-1996e5c352, whose chart code
   is the same), and every chart accepted before is accepted after.
-- **SC-003**: The taught-mark comparison covers every mark and option of R30's table of the format part; 0 rows have neither an
-  effect nor a remark; the planted check without the short-mark remark fails at least 1 row.
+- **SC-003**: The taught-mark comparison holds one row for each case of R30's format table that MG-4187 gives a remark, and for
+  their neighbours: `!` and `'` on M, G, S and N lines, `X'` in a grid, `@` carried and `@` later in the line, KIT `over`,
+  `len=` on S, G, M lines and drum rows, `vel=` on a pattern and on a copy, `len=`, `swing=` and `late=` on a copy, `swing=`
+  and `late=` on a pattern, SWING in 4/4, 3/4 and 6/8, LAYER with and without a pattern on its lane, `mute` and SOUND. 0 rows
+  have neither an effect nor a remark; the planted check without the short-mark remark fails at least 1 row. Not in the table:
+  `\`, `~`, `/`, `unit=`, BEND, SWELL, CC, `up=`, `fade=` and `once`. R30 (marks-audit.md, 2026-12-22) found that each of
+  them does what the sheet says, and MG-4187 gives none of them a remark, so a row would test nothing that MG-4187 changes.
+  The table is written by hand: it does not notice a later change of the song sheet (the sheet is not in the repository).
 - **SC-005**: Each remark's test has a planted fault it must catch: the KIT-over count that also counts KIT notes, a LAYER note
   for a played LAYER, each note made also without its mark, the late-`@` line not listed, one note turned back into a warning (a count changes), the
   table with `/7` to `/9` read as MG-4187's or `/10` to `/12` as filling a row, and records of `/10` to `/12` named `/7` to `/9`
@@ -223,6 +252,13 @@ the test fails.
   warnings, unplayed authored controls and `--strict-warnings` result with and without MG-4187's notes (0 differences).
 - **SC-007**: A song record of each of the twelve rules versions, and a joined reply held for a cut row, re-proves without a
   difference; a record naming an unknown id is refused with that id in the message.
+- **SC-008**: A CHART 3 corpus alone names `/12` in each row and in `rules`, with no `rules_used`; a corpus of CHART 3 and version-1
+  rows names each row's own id, `rules` `mixed` and `rules_used` with both ids; a version-1 corpus of plain and filled rows gives
+  `/10` and `/13` in its rows, `rules` `/13` and no `rules_used`, and its table and JSON answer equal byte for byte those of
+  build-proto-751711186f with only the ids mapped (cli.chart_check_corpus_rules); a version-1 corpus whose chart has one of the
+  notes gives the same table byte for byte and `marks_notes` raw 1, source 1; the planted faults (today's summary line,
+  `rules_used` added to the version-1 answer, the CHART 3 row named `/10`, the note counted in `raw_notes`, `marks_notes` left
+  out) each fail.
 - **SC-004**: The research run folder and the song sheet stay unchanged; no stored record changes.
 
 ## Assumptions

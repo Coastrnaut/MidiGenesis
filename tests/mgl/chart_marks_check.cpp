@@ -240,7 +240,7 @@ std::vector<Taught> taughtRows() {
         {"@ sets the loudness from there on", Kind::Meaning, song("PAT a EP\nM @60 C4 8 E4 8\nM G4 8 C5 8\n" + kTwo),
          song("PAT a EP\nM @60 C4 8 E4 8\nM @60 G4 8 C5 8\n" + kTwo), "chart.velocity.not_carried"},
         {"@ later in the line", Kind::Meaning, song("PAT a EP\nM @60 C4 8 E4 8\nM G4 4 @60 C5 4 E5 8\n" + kTwo),
-         song("PAT a EP\nM @60 C4 8 E4 8\nM @60 G4 4 C5 4 E5 8\n" + kTwo), "chart.velocity.not_carried"},
+         song("PAT a EP\nM @60 C4 8 E4 8\nM @60 G4 4 C5 4 E5 8\n" + kTwo), "chart.velocity.late_at"},  // the code the check gives here
         {"over replaces what this lane plays", Kind::Meaning, song(hand + "SECTION \"A\" bars=1\n1 hand\n1 beat over\n"),
          song(hand + "SECTION \"A\" bars=1\n1 beat over\n1 hand\n"), "chart.note.over_kit"},
         {"len= on S lines", Kind::Effect, song("PAT a EP len=0.5\nS " + kS16 + "\n" + kOne),
@@ -260,6 +260,8 @@ std::vector<Taught> taughtRows() {
          song(copyBase + "PAT b = a\nSECTION \"A\" bars=2\n1 a\n2 b\n"), ""},
         {"late= on a copy", Kind::Effect, song(copyBase + "PAT b = a late=20\nSECTION \"A\" bars=2\n1 a\n2 b\n"),
          song(copyBase + "PAT b = a\nSECTION \"A\" bars=2\n1 a\n2 b\n"), ""},
+        {"swing= on a pattern", Kind::Effect, song("PAT a EP swing=60\nM " + kRun16 + "\n" + kOne), song("PAT a EP\nM " + kRun16 + "\n" + kOne), ""},
+        {"late= on a pattern", Kind::Effect, song("PAT a EP late=20\nM " + kRun16 + "\n" + kOne), song("PAT a EP\nM " + kRun16 + "\n" + kOne), ""},
         {"SWING in 4/4", Kind::Effect, song("PAT a EP\nM " + kRun16 + "\n" + kOne, "4/4", "60"), song("PAT a EP\nM " + kRun16 + "\n" + kOne), ""},
         {"SWING in 3/4", Kind::Effect, song("PAT a EP\nM " + kRun12 + "\n" + kOne, "3/4", "60"), song("PAT a EP\nM " + kRun12 + "\n" + kOne, "3/4"), ""},
         {"SWING in 6/8", Kind::Effect, song("PAT a EP\nM " + kRun12 + "\n" + kOne, "6/8", "60"), song("PAT a EP\nM " + kRun12 + "\n" + kOne, "6/8"),
@@ -362,6 +364,15 @@ MG_TEST_MAIN_ARGS(chart_marks_check, int argc, char** argv) {
     }
     if (mode == "taught") {
         CK(taughtFails({}, true) == 0);
+        // reader V 4187-8: a LAYER whose source lane is silent in the section loses nothing, so it gets no note; with the
+        // source lane playing, the same section gets it
+        const std::string busy = "PAT alto SAX\nM E4 16\n";
+        const std::string layer = "LAYER SAX from TPT up=-12\n";
+        const ChartCheck silent = checkChart(song(busy + "SECTION \"A\" bars=1\n1 alto\n", "4/4", "50", layer), Dialect::Funk);
+        CK(silent.accepted && !hasCode(silent.findings, "chart.note.layer_skipped"));
+        const ChartCheck plays =
+            checkChart(song("PAT horn TPT\nM C5 4 E5 4 G5 8\n" + busy + "SECTION \"A\" bars=1\n1 horn, alto\n", "4/4", "50", layer), Dialect::Funk);
+        CK(plays.accepted && hasCode(plays.findings, "chart.note.layer_skipped"));
         std::printf("chart_marks_check taught: %zu rows, each changes the MIDI or has its remark\nchart_marks_check taught: OK\n",
                     taughtRows().size());
         return 0;

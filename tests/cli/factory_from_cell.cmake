@@ -510,7 +510,7 @@ set(MORE --sent-briefs "${P}/lists/sent.json")
 refuse_stored(plain "factory.from_cell_brief" "has no stored briefs")
 run(0 factory record from-cell --run "${DIR}/plain/run" --cell 1 --song "${DIR}/plain/run/songs/001")
 file(READ "${DIR}/plain/run/songs/001/record.json" h)
-string(JSON none ERROR_VARIABLE none GET "${h}" from_cell brief)
+string(JSON none ERROR_VARIABLE unused GET "${h}" from_cell brief)
 expect("a pool brief has no new field and no brief.txt: ${h}" none MATCHES "NOTFOUND" AND NOT EXISTS "${DIR}/plain/run/songs/001/brief.txt")
 
 message(STATUS "cli.factory_from_cell: OK")

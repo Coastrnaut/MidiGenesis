@@ -62,7 +62,7 @@ and no build until every test and every fix is written; then one build for every
 **Goal**: ledger AC-1.
 **Independent Test**: every row of the taught-mark table changes the MIDI or has its remark; the planted check without `chart.mark.short_ignored` fails the G-line `'` row.
 
-- [ ] T024 [US4] Taught-mark table (mode `taught`) in tests/mgl/chart_marks_check.cpp: one row per mark and option of R30's format table (marks `!` `'` `\` on M, G, S, N lines and drum rows, `@`, `len=`, `vel=`, `unit=`, `swing=`, `late=`, copies, KIT `over`, LAYER, SWING), funk, no version line; pass rule of data-model.md
+- [ ] T024 [US4] Taught-mark table (mode `taught`) in tests/mgl/chart_marks_check.cpp: the rows SC-003 lists (marks `!` `'` on M, G, S, N lines, `X'`, `@`, `len=`, `vel=`, `swing=`, `late=`, copies, KIT `over`, LAYER, SWING, `mute`, SOUND; SC-003 says why `\`, `unit=` and the others have no row), funk, no version line; pass rule of data-model.md
 - [ ] T025 [US4] Planted fault (mode `planted`): drop `chart.mark.short_ignored` findings before the comparison; the G-line `'` row must fail
 
 ## Phase 7: Polish and cross-cutting
@@ -86,3 +86,9 @@ design (warnings, unplayed controls, ids /7 to /9) and are superseded by the tas
 - [ ] T036 Update tests/fixtures/chart_marks/expected.tsv (severities note, `chart.velocity.late_at@8:note`), the planted faults 3 and 4 and the honesty reason of chart_marks.cmake per SC-005 (partial)
 - [ ] T037 Configure, build midigenesis, midigenesis_ws and mg_core_tests through the build token, then run `^(core\.chart_|core\.factory_filled_row|cli\.chart_|mcp\.chart_|governance\.(interface_index|r6_test_honesty))` through the test pool and keep the log per plan: verification (missing)
 - [ ] T038 Add FR-012, FR-013, SC-006 and SC-007 with their tests to the converge table of T029 per T029 (partial)
+
+## Phase 9: Convergence
+
+- [ ] T039 Build mg_core_tests and midigenesis_ws through the build token after the lead's full test run, then run core.chart_rules_versions_corpus, core.chart_rules_versions_corpus_planted, core.chart_rules_versions_table, _reprove, _planted and core.chart_check; the code of 452d20da3d (src/mgl/chart_check.cpp checkCorpusRowRules and checkCorpusRules, src/cli/studio/studio_chart.cpp) is not built yet, and chart_rules_versions_check was fixed twice before its first build (a26d97977b: it reads its mode from argv through MG_TEST_MAIN_ARGS; 4b144beb83: planted prints OK only with no failure) per FR-014, SC-008 (partial)
+- [ ] T040 Regenerate the command reference (tests/resources/generated/reference/cli/command-catalog.md, cli-reference.md) and the interface index for check-corpus's new `rules_used` output field and `rules` description, with cmake/regen_generated.cmake or by the lead on main as that script's rule says, then run governance.interface_index per FR-014 (missing)
+- [ ] T041 Add FR-014 and SC-008 with their code lines and tests to the converge table of T029 per FR-014, SC-008 (missing)

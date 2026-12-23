@@ -236,8 +236,9 @@ When two directives act on the same notes, these rules decide:
    3. Pattern uses, with their controller events.
    4. Derived lanes (`<lane> from <lane>` lines, in line order).
    5. LAYER lines (in header order). A LAYER is skipped in a section where a pattern use already placed notes on its
-      target lane; the check names each such section, the LAYER's line and the use that leaves it out (`chart.note.layer_skipped`,
-      MG-4187): one use on the lane, even a short one, leaves the layer out of the whole section. A derived lane or layer can
+      target lane; the check names each such section where the LAYER's source lane plays, the LAYER's line and the use that
+      leaves it out (`chart.note.layer_skipped`, MG-4187): one use on the lane, even a short one, leaves the layer out of the
+      whole section. A derived lane or layer can
       copy the output of one written before it.
    6. Mutes, in line order. They remove notes from steps 3 to 5 but no controller events.
    7. Notes are written to the lanes, with looseness, spread and the marks' bends and controllers.
@@ -304,7 +305,11 @@ MG-4187's seven notes describe the chart and change nothing in it: no note, no b
 exit code and no `--strict-warnings` result. They came with check rules versions `mgchart-check/10`, `/11` and `/12`
 (`/13`, `/14` and `/15` when a drum row is filled, MG-4253); a record made under an older version (`/3`, `/4`, `/6`,
 `/7`, `/8`, `/9`) is re-proved by its own version, and `factory reprove` refuses a record that names a version this
-build does not know.
+build does not know. `studio chart check-corpus` names in each row the version that row was checked under; its JSON
+`rules` is that version when every row used one, the filled version when rows of one chart version differ only in a
+filled drum row, and `mixed` for rows of several chart versions; only then does `rules_used` list every version that
+occurs. On a CHART 1 chart the table's `raw_notes` and `source_notes` leave out the seven notes of MG-4187, so an older
+corpus table keeps its bytes; the JSON names their sum in `marks_notes` (`raw`, `source`) when there are any.
 
 MG-4221's note `chart.note.louder_hit_lost` also changes nothing in the chart and no count, exit code or
 `--strict-warnings` result. Only the chart check lists it; `midi-export` does not print it. It came with check rules
