@@ -25,6 +25,10 @@ Resolved with documented defaults (autonomous run; the lead's defaults of 2026-1
 - Q: How do the preview and the reply name items brought back from an earlier limited merge, and items the check cannot settle? → A: Two lists beside `taken` and `left_out`: `earlier_partial` and `unclear`, each entry an item and a reason, plus the version of the earlier merge.
 - Q: What happens when the person removes a draft that still has something left over? → A: The removal names what would be lost (the left-over changes by track and bars) and needs a separate yes; the draft cleanup never offers it.
 - Q: When is an item of an older limited merge "unclear"? → A: When the earlier merge's result holds a value that is neither its first parent's nor the draft's, or one of the three versions cannot be read; such an item is asked, never taken or kept by a guess.
+- Q: What does a later merge compare against for the parts an earlier limited merge took? → A: What a limited merge
+  took counts as merged; for those parts the draft version at that merge is the base of comparison, so a later change or
+  deletion on main stands; a draft change after that merge is taken when main is unchanged and asked when main changed
+  it too; the rest keeps the old common value (lead rule, 2026-12-23, after reader C's fault 1).
 - Q: Where does the memory of decided items travel? → A: In the song's stored versions only; it is left out of every exported file (project file, MIDI, MusicXML). The existing memory of merged versions travels in the exported project file today; that is named in the plan and left unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -52,6 +56,10 @@ the track 2 change and nothing of track 1; the same with `--bars` and with the m
    merge takes both the new change and the change the first merge left out.
 5. **Given** a draft whose changes all lie inside the limited scope, **When** the person merges it limited and then in
    full, **Then** the full merge is refused as having nothing to merge, as today (the draft was merged completely).
+6. **Given** a `--track 1` merge that took note A (and a new note), **When** the person sets A back, changes it to a third
+   value or deletes the new note on main and then merges the whole draft, **Then** main's edit stands without a question
+   and only the rest arrives; **When** the draft changes A again, **Then** A is taken if main left it as merged and is a
+   conflict if main changed it too.
 
 ---
 
@@ -142,6 +150,8 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 
 ### Edge Cases
 
+- A part taken by a limited merge and edited or deleted on main since: main's edit stands; only a later draft change of
+  that part is taken (main unchanged there) or asked (main changed it too), lead rule 2026-12-23.
 - A `--track 1` merge of a draft that also changed a chord, a section energy and a setting: those are named once and a
   later whole merge brings them (reader C, 2026-12-23).
 - Several limited merges in a row (track 1, then bars, then a newer version of the draft), with old and new records mixed:
@@ -163,6 +173,9 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
   version of the draft it took from.
 - **FR-002**: A later merge of that draft, or of a newer version of it, MUST take every change the earlier limited merge
   left out (subject to conflicts and locks as in any merge), and MUST NOT take again or ask about what was already taken.
+  For the parts an earlier limited merge was allowed to take, the base of comparison is the draft version at that merge:
+  a later change or deletion of such a part on the target stands; a later draft change of it is taken when the target is
+  unchanged there and asked when the target changed it too. The rest keeps the old common value.
 - **FR-003**: A limited merge that takes every change of the draft MUST be recorded as a complete merge, so a later merge
   of the same draft version is refused as having nothing to merge.
 - **FR-004**: The preview and the reply of a limited merge, and the merge window, MUST name what stays in the draft (each
