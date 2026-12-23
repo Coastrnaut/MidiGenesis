@@ -1362,6 +1362,11 @@ The status is not saved: a reopened studio starts offline and contacts nobody un
   notes. Roles with tools can read notes and the title. No action sends the musical summary that the page describes.
   The [privacy guide](privacy-security.md#what-is-sent-and-what-is-not) has the correct table.
 
+**Two windows or programs.** A change here, in the Models panel, in the provider parameters or in the Provider studio stores only the
+setting you changed; what another window or a second MidiGenesis stored for the other settings stays. If both change the same setting, the
+last change counts, also when you choose or type a value that the page shows already. A page that is open may show an older value until
+you change something in it.
+
 ### Resume after an interruption (MG-494)
 
 - Nothing is sent when a project is reopened. `orch::resumeOverview` lists unresolved requests (never sent, outcome
