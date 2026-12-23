@@ -75,3 +75,43 @@ Switches in the code (`#define` placed by the planting script, reverted with `gi
 
 Without P6 the edit is still not lost (the step refuses because the edit is not stored), but the click is refused for
 the wrong reason; storing first lets the song be judged with the edit.
+
+## R8. Every way the studio writes a new version outside the editor (2026-12-23, read in full)
+
+The pending edit of the document is lost when another writer stores first (src/workspace/autosave.cpp, the isRefusal
+branch) or is stored on top of a write made on the document's own bridge. The list below is every writer reachable from
+the studio, read in src/gui and the orchestration and workspace functions it calls.
+
+Writes the person's song and stores first:
+- Kept candidates Apply and Undo (candidate_flow_panel.cpp confirmApply, undoSelected): StudioDocument::storePendingEdits.
+- AI verbs Apply (ai_verb_panel.cpp applyResult) and the brief editor's Apply in the same tab (brief_editor.cpp
+  ProofEPanel::apply, offline and AI song): storePendingEdits, handed on by AiVerbPanel::setBeforeWrite.
+- Approvals Approve and Revise (approval_inbox_panel.cpp decide): storePendingEdits.
+- Compare dock, accept side B (compare_dock.cpp acceptOpened): storePendingEdits.
+- Run controls, Promote draft (studio_shell.cpp promoter): storePendingEdits.
+- Candidate decisions, Accept part (candidate_decisions_panel.cpp acceptPreviewed, wired in mainwindow.cpp):
+  storePendingEdits.
+- Variation browser Use (panels.cpp useCandidate): revisionToken() first.
+- Selection proposals (mainwindow.cpp acceptSelectionProposal), Develop idea, Register planner and the composer
+  session's Approve (document approve, which runs flushPending); restored candidates (acceptStoredCandidate),
+  workbench previews (acceptWorkbenchPreview), plan attach (commitPlan: workbench loadPlanText, MGL editor applyPlan),
+  Merge from branch (commitMerge), Restore version (restoreVersion), Promote candidate in stage mode
+  (acceptPromotion), Undo, Redo, switching branches and following the stored head: each runs flushPending first.
+- Every edit through the document itself (apply, setComposition, loadSong: lock toggles, section, track and lane edits,
+  inspectors, recording, generators, import, open, compose, new): the editor's own path.
+
+Writes no version of the person's song (nothing to store first):
+- Draft or session branches only: inbox stageResult (no button) and promoteRecovered (a new draft), the album loop,
+  the brief editor's send, the composer session's saveCandidate, workbench previewOnWorkspace.
+- Alternative branches only: Promote candidate as an alternative, Keep as alternative, arrangement template
+  alternatives (stores first anyway), album tracks.
+- A new workspace (no pending edits can exist): the AI new-song window, the quick start wizard, restoring a backup or
+  importing an archive, the start screen.
+- Records or events only: candidate reject and reinstate, inbox Reject and the replacement preview, fair pairs,
+  context actions (held), inline corrections, revision requests, preferences and annotations, region instructions,
+  provider handoff, role and run settings, session start, pause, resume and cancel, task conflicts, AI song flow
+  adoption, brief and prompt drafts, storage budget and candidate cleanup.
+- No song write: view preferences, backups, the factory views, Claude Code sends (no tools), the timeline compare.
+
+Note: the kept candidates, AI verbs and approvals panels write "main"; the shared step stores the document's active
+branch. On another branch the pending edit is on that branch and the write to main cannot discard it.

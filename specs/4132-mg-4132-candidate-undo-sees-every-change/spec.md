@@ -110,7 +110,9 @@ are byte-identical to the stored ones.
 - **FR-006**: The Kept candidates tab MUST show the refusal with its code and reason. The command line has no Apply or
   Undo of kept candidates; where it keeps candidates (`studio chart patch`) it uses the same whole-song rule.
 - **FR-007**: Before any of the person's actions outside the editor writes the song (Apply and Undo in the Kept
-  candidates tab, Apply in the AI verbs tab, Approve in the Approvals tab, and the compare dock), the person's pending
+  candidates tab, both Applies in the AI verbs tab (the verbs and the brief editor), Approve in the Approvals tab, the
+  compare dock, Promote in Run controls and Accept part in Candidate decisions; research.md R8 lists every writer and
+  why the others need nothing), the person's pending
   edits MUST be stored first, through one shared step of the studio, so they are judged with the song and never
   written over or thrown away; when they cannot be stored, the action MUST NOT run and the tab says why ("... Nothing
   was changed.", or "... Nothing was decided." in the Approvals tab; the AI result stays for a later Apply). Discard and
