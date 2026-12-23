@@ -267,6 +267,12 @@ private:
     void refreshModeNote();
     void persistNetwork();
     void refreshAllowlist();
+    // MG-4318: another page or another program may have stored newer settings. Every change here reads them, changes only what
+    // the person changed, stores and shows the result.
+    qt::ProviderSettings readStored();  // returns the provider settings shown until now
+    void showStored(const qt::ProviderSettings& before);
+    void editProvider(const std::function<void(qt::ProviderSettings&)>& change);
+    void editNetwork(const std::function<void(qt::NetworkSettings&)>& change);
     QLineEdit* endpoint_;
     QLineEdit* model_;
     QPushButton* test_;
