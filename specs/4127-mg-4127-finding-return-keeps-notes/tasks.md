@@ -32,7 +32,7 @@
 ## Phase 5: Polish
 
 - [X] T011 Register in tests/qt/CMakeLists.txt beside the MG-3113 block: backlog.mg_4127.ac01_return_keeps_notes;returnKeepsNotes, backlog.mg_4127.ac02_deleted_note_left_out;returnLeavesOutDeleted, backlog.mg_4127.ac03_roll_and_inspector_agree;rollAndInspectorAgree (RESOURCE_LOCK qt-offscreen, TIMEOUT 300, offscreen environment).
-- [ ] T012 After the gate has ended: one build `--target mg_core_tests mg_studio_tests` (-j 5, token), then tests through the test pool with the quickstart regex plus `^backlog\.mg_4127\.`; also the tests of the touched areas by name (`^(gui\.(pianoroll|layered_roll|context_inspector|shared_selection)|core\.view_history)`, adjusted to the registered names); check the programs are newer than the last source edit. Plant each fault once (revert T005/T006, then T009) and record that the matching test fails.
+- [X] T012 After the gate has ended: one build `--target mg_core_tests mg_studio_tests` (-j 5, token), then tests through the test pool with the quickstart regex plus `^backlog\.mg_4127\.`; also the tests of the touched areas by name (`^(gui\.(pianoroll|layered_roll|context_inspector|shared_selection)|core\.view_history)`, adjusted to the registered names); check the programs are newer than the last source edit. Plant each fault once (revert T005/T006, then T009) and record that the matching test fails.
 
 ## Dependencies
 
@@ -44,4 +44,4 @@ US1 first (the reported fault), US2 next; both in one build.
 
 ## Phase 6: Convergence
 
-- [ ] T013 Add a check where the notes the person chose while the finding was shown can still be edited after Alt+Left (multi-track mode, or notes of a track in the restored scope) and stay selected, not replaced by the remembered ones, per US1/AC3 and FR-003 (partial: `returnLeavesOutDeleted` with Return::ChosenElse only shows the earlier notes are not forced back; the new choice falls outside the restored scope, so "kept where it can still be edited" is not exercised)
+- [X] T013 Add a check where the notes the person chose while the finding was shown can still be edited after Alt+Left (multi-track mode, or notes of a track in the restored scope) and stay selected, not replaced by the remembered ones, per US1/AC3 and FR-003 (partial: `returnLeavesOutDeleted` with Return::ChosenElse only shows the earlier notes are not forced back; the new choice falls outside the restored scope, so "kept where it can still be edited" is not exercised)
