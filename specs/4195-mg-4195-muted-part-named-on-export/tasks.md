@@ -29,7 +29,7 @@ No build in this run: the combined drop builds and runs the tests; a box is tick
 
 - [ ] T008 [P] Add "mg4195_muted_part_cli.cmake" to the programs of the entry mg-4194-4195-export-drivers in tests/r6/end_user_paths/honesty-reasons.json (CRLF kept)
 - [ ] T009 [P] Add one sentence each at `export` and `midi-export` in docs/cli/README.md: each muted part is named in a `muted_part:` line, saying whether it is in the MIDI files
-- [ ] T010 From the combined drop, run the regex of quickstart.md and record the result here
+- [X] T010 From the combined drop, run the regex of quickstart.md and record the result here -> done: the regex of quickstart.md step 1 matched 25 tests, all passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [ ] T011 Converge: map each FR, SC and AC to file:line or a test in converge.md
 
 ## Dependencies
