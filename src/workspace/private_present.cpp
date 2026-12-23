@@ -2,10 +2,13 @@
 #include "midigenesis/workspace/private_present.h"
 
 #include <algorithm>
+#include <filesystem>
+#include <fstream>
 #include <map>
 #include <mutex>
 #include <set>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/envelope.h"
@@ -138,6 +141,47 @@ Composition withPresentPrivateMarks(Composition song, const PrivateMarks& presen
     }
     if (!setPrivateMarks(song, joinPrivateMarks(own, present).marks).ok()) song.metadata[kPrivateMarksKey] = "unreadable";
     return song;
+}
+
+Result<std::vector<EarlierSend>> earlierSends(WorkspaceStore& store, const std::string& folder) {
+    std::vector<EarlierSend> out;
+    auto reader = store.read();
+    if (!reader.ok()) return reader.error();
+    auto rows = reader.value()->providerAuditEntries(1000000);
+    if (!rows.ok()) return rows.error();
+    for (const auto& r : rows.value()) {
+        if (r.mock || r.outcome == AuditOutcome::Refused) continue;
+        out.push_back({formatUtc(r.createdAt), (r.providerName.empty() ? r.providerProfile : r.providerName) + (r.model.empty() ? "" : " " + r.model)});
+    }
+    const auto calls = pathFromUtf8(folder) / "provider" / "claude-cli" / "calls.jsonl";
+    std::error_code ec;
+    if (!folder.empty() && std::filesystem::exists(calls, ec)) {
+        std::ifstream in(calls, std::ios::binary);
+        if (!in) return Error{"ws.store.io", "the record of the Claude Code calls can't be read"};
+        for (std::string line; std::getline(in, line);) {
+            const auto j = Json::parse(line);
+            if (!j.ok() || !j.value().isObject()) return Error{"ws.store.io", "the record of the Claude Code calls can't be read"};
+            if (!j.value()["mock"].asBool(false)) out.push_back({j.value()["started_at"].asString(), "Claude Code " + j.value()["model"].asString()});
+        }
+    }
+    std::stable_sort(out.begin(), out.end(), [](const EarlierSend& a, const EarlierSend& b) { return a.at < b.at; });
+    return out;
+}
+
+std::string privateMarkNotice(const Result<std::vector<EarlierSend>>& sends) {
+    std::string text = "AI features and connected assistants of MidiGenesis no longer get this part. For now they don't get the rest of this song either. "
+                       "The file isn't encrypted: an assistant that can read your files can still read it. What was sent earlier can't be called back. ";
+    if (!sends.ok()) return text + "The record of earlier sends can't be read.";
+    const auto& all = sends.value();
+    if (all.empty()) return text + "No earlier send of this song is recorded.";
+    constexpr std::size_t kShown = 5;
+    text += "Sent earlier: ";
+    for (std::size_t i = 0; i < std::min(all.size(), kShown); ++i) {
+        const auto& s = all[all.size() - 1 - i];
+        text += (i ? "; " : "") + s.at + " to " + s.to;
+    }
+    if (all.size() > kShown) text += "; and " + std::to_string(all.size() - kShown) + " more";
+    return text + ".";
 }
 
 PrivateMarks presentPrivateMarksFrom(const WorkspaceStore::ReadingOpener& open) {

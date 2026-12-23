@@ -67,6 +67,18 @@ void markPrivatePlace(Composition& c, StableId track, Tick start, Tick end);
 // "track 'Lead'", "bars 9-12 on all tracks", "the whole song": for the person only, never for an AI.
 std::string describePrivateMark(const PrivateMark& m, const Composition& c);
 
+// ---- setting a mark (the window and the command line build the same one) ----
+struct PrivateMarkPlace {
+    PrivateMarkKind kind = PrivateMarkKind::Song;
+    std::vector<StableId> tracks;  // Track: one or more; Bars: none = all tracks
+    std::size_t section = 0;       // Section: index in Composition::sections
+    int startBar = 0, endBar = 0;  // Bars: from 0, end not included
+};
+// The mark of this place, without a number. Errors: private.bad_mark (no such track, section or bars), with a sentence for the person.
+Result<PrivateMark> privateMarkFor(const Composition& c, const PrivateMarkPlace& place);
+// What AI features could get again when this mark goes, for the question at removal.
+std::string privateRemovalText(const PrivateMark& m, const Composition& c);
+
 // ---- keeping marks when a song changes (private_marks_follow.cpp) ----
 struct KeepPrivateMarks {
     std::vector<std::string> removed;  // marks the person has removed: neither kept nor brought back

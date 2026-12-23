@@ -51,6 +51,15 @@ mg_private_file_test(private.export.text private_export_check text "${PROJECT_SO
 mg_private_file_test(private.export.import private_export_check import "${CMAKE_CURRENT_BINARY_DIR}/private_import")
 mg_private_file_test(private.export.cli private_routes_cli_check export "${CMAKE_CURRENT_BINARY_DIR}/private_export_cli")
 
+# MG-4341: the command line. The markers say who runs the command, whoever runs the tests.
+mg_test_program(mg_core_tests private_marks_cli_check cli/studio/private_marks_cli_check.cpp)
+target_link_libraries(private_marks_cli_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(private_marks_cli_check)
+mg_private_test(private.cli.person private_marks_cli_check person)
+mg_private_test(private.cli.assistant private_marks_cli_check assistant)
+set_tests_properties(private.cli.person PROPERTIES ENVIRONMENT "MIDIGENESIS_AGENT_SESSION=0;CLAUDECODE=0;CODEX_SANDBOX=0")
+set_tests_properties(private.cli.assistant PROPERTIES ENVIRONMENT "MIDIGENESIS_AGENT_SESSION=1")
+
 # name: the test; runner and program: the Qt program; slot: its test function.
 function(mg_private_qtest name runner program slot)
     add_test(NAME ${name} COMMAND ${runner} ${program} ${slot})

@@ -51,6 +51,8 @@ private:
 // Codes: private.no_statement, private.part, private.whole_song, private.unreadable, private.unsettled.
 std::optional<Error> privateRefusal(const SongContent& content);
 std::optional<Error> privateRefusal(const PrivateMarks& marks);
+// MG-4341: the line that stands beside every AI feature before the send: the refusal, or that nothing is marked.
+std::string privateSendLine(const PrivateMarks& marks);
 // MG-4339: what an AI or a connected assistant reads instead of any of these codes. The person and the local record see the real one.
 inline constexpr const char* kPrivateRefusedCode = "private.refused";
 inline constexpr const char* kPrivateRefusedText = "This isn't available for this song.";

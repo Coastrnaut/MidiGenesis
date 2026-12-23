@@ -258,6 +258,39 @@ void markPrivatePlace(Composition& c, StableId track, Tick start, Tick end) {
     if (!setPrivateMarks(c, std::move(own.marks)).ok()) c.metadata[kPrivateMarksKey] = "unreadable";  // never open by mistake
 }
 
+Result<PrivateMark> privateMarkFor(const Composition& c, const PrivateMarkPlace& place) {
+    using R = Result<PrivateMark>;
+    PrivateMark m;
+    m.kind = place.kind;
+    const bool bars = place.kind == PrivateMarkKind::Bars;
+    if (place.kind == PrivateMarkKind::Track || bars) {
+        m.tracks = place.tracks;
+        std::sort(m.tracks.begin(), m.tracks.end());
+        m.tracks.erase(std::unique(m.tracks.begin(), m.tracks.end()), m.tracks.end());
+        if (m.tracks.empty() && !bars) return R::fail("private.bad_mark", "choose a track");
+        for (auto id : m.tracks)
+            if (std::none_of(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return t.id == id; }))
+                return R::fail("private.bad_mark", "this song has no track " + std::to_string(id));
+    }
+    int from = place.startBar, to = place.endBar;
+    if (place.kind == PrivateMarkKind::Section) {
+        if (place.section >= c.sections.size()) return R::fail("private.bad_mark", "this song has no such section");
+        from = c.sections[place.section].startBar;
+        to = from + c.sections[place.section].bars;
+    }
+    if (bars || place.kind == PrivateMarkKind::Section) {
+        if (from < 0 || to <= from) return R::fail("private.bad_mark", "the first bar must lie before the end");
+        if (bars && from >= c.totalBars()) return R::fail("private.bad_mark", "this song ends before bar " + std::to_string(from + 1));
+        m.start = c.timeMap.barToTick(from);
+        m.end = c.timeMap.barToTick(to);
+    }
+    return m;
+}
+
+std::string privateRemovalText(const PrivateMark& m, const Composition& c) {
+    return "AI features and connected assistants of MidiGenesis can then get " + describePrivateMark(m, c) + " again, unless another mark covers it.";
+}
+
 std::string describePrivateMark(const PrivateMark& m, const Composition& c) {
     std::string names;
     for (auto id : m.tracks) {

@@ -28,6 +28,16 @@ PresentPrivateMarks presentPrivateMarks(StoreReader& reader, const WorkspaceId& 
 // may not have. Without marks nothing changes.
 Composition withPresentPrivateMarks(Composition song, const PrivateMarks& present);
 
+// Requests to an AI that this song has a record of: the request records of the song, and the calls of Claude Code in the song's folder
+// (`folder` may be empty). Stand-ins and requests that never left are left out. Oldest first.
+struct EarlierSend {
+    std::string at;  // UTC, as recorded
+    std::string to;  // the AI and its model
+};
+Result<std::vector<EarlierSend>> earlierSends(WorkspaceStore& store, const std::string& folder);
+// What a person reads when they mark something: what the mark does, what it doesn't, and the earlier sends (at most 5, the newest first).
+std::string privateMarkNotice(const Result<std::vector<EarlierSend>>& sends);
+
 // The present marks through a store opened just for this question. Never fails: see above.
 PrivateMarks presentPrivateMarksFrom(const WorkspaceStore::ReadingOpener& open);
 

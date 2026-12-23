@@ -39,6 +39,11 @@ std::optional<Error> privateRefusal(const PrivateMarks& marks) {
                                        "Open \"Private parts\" to settle it."};
 }
 
+std::string privateSendLine(const PrivateMarks& marks) {
+    const auto no = privateRefusal(marks);
+    return no ? no->message : std::string("No part of this song is marked private.");
+}
+
 std::optional<Error> privateRefusal(const SongContent& content) {
     if (content.kind() == SongContent::Kind::NoSong) return std::nullopt;
     if (content.kind() == SongContent::Kind::Unstated)

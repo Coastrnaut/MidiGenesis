@@ -239,6 +239,7 @@ void addBuiltinCommands(Registry& r) {
     addBranchCommands(r);    // MG-690
     addPlanCommands(r);      // MG-686
     addEditCommands(r);      // MG-689
+    addPrivateCommands(r);   // MG-4341
     addLyricCommands(r);     // MG-4123
     addPartCommands(r);      // MG-3521, MG-1663
     addReproduceCommand(r);  // MG-670
