@@ -84,4 +84,5 @@
 
 - AC-1, AC-4, AC-5 and AC-7 are merged into other acceptance criteria by the ledger and add nothing here.
 - "Following bars" means directly after the phrase's last bar.
+- Behaviour change of MG-419: a Ctrl press on a note that is already selected toggles it on release (when it did not move), not on the press; a Ctrl press on an unselected note still toggles at once.
 - The size of this work (about 5 h) suggests a split: A = US1 + US2, B = US3.
