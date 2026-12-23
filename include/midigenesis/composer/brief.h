@@ -125,7 +125,9 @@ std::vector<std::string> unusedBriefWords(const SongBrief& b, const std::string&
 // ai/beat_unit.h); meterFromText finds the first "<n>/<d>" with n 1..32 and d 1, 2,
 // 4, 8, 16 or 32 that is not part of a longer number. toCompositionBrief and toPlanBrief use them only when the
 // structured tempo or metre is unset; a structured field always wins.
-std::optional<double> tempoFromText(std::string_view text);
+// MG-4134: with the reading NoteValues (3) or later, the first tempo the prompt compiler reads (spoken form "one forty bpm",
+// a correction "120 bpm, no, 126"), when it is within 20..300; the same rule as the command line.
+std::optional<double> tempoFromText(std::string_view text, ai::RequestReading reading = ai::RequestReading::Earlier);
 // MG-886: a tempo-like phrase of the prose as written and the number it states.
 struct TempoPhrase {
     std::string text;

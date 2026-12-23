@@ -1163,6 +1163,17 @@ std::vector<std::string> earlierReadingDifferences(const std::string& prompt) {
         for (const auto& w : wordsReadInside(prompt)) out.push_back("\"" + w.word + "\" counts inside \"" + w.inside + "\"");
     if (earlier.meter && earlier.meterSource == "explicit" && earlier.meterText != newest.meterText)
         out.push_back("\"" + earlier.meterText + "\" is the metre");
+    // MG-4134: the tempo (spoken form, correction) and the refusals
+    if (earlier.tempo != newest.tempo && earlier.tempoResolution.stated)
+        out.push_back("\"" + earlier.tempoResolution.matched + "\" is " + formatBpm(*earlier.tempo) + " BPM");
+    else if (earlier.tempo != newest.tempo)
+        out.push_back("the tempo is not read from the text");
+    const std::string refusal = "\" is not understood: the text cannot leave a part out";
+    for (const auto& line : newest.conflicts)
+        if (const auto at = line.find(refusal); at != std::string::npos && line.size() > 1) {
+            const std::string phrase = line.substr(1, at - 1);
+            out.push_back("\"" + phrase + "\" asks for " + phrase.substr(phrase.rfind(' ') + 1));
+        }
     if (out.empty()) out.push_back("its words are read the earlier way");  // never a difference without a note
     return out;
 }

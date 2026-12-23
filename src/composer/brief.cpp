@@ -109,7 +109,8 @@ ai::RequestReading briefReading(const SongBrief& b) {
 void markNewBrief(SongBrief& b) {
     const ai::RequestReading now = briefReading(b), newest = ai::kNewestRequestReading;
     // MG-3952 FR-005: also when only the studio's metre reader reads the text differently
-    if (ai::requestReadingsDiffer(b.prompt, now, newest) || meterFromText(b.prompt, now) != meterFromText(b.prompt, newest))
+    if (ai::requestReadingsDiffer(b.prompt, now, newest) || meterFromText(b.prompt, now) != meterFromText(b.prompt, newest) ||
+        tempoFromText(b.prompt, now) != tempoFromText(b.prompt, newest))  // MG-4134: or its tempo
         b.reading = static_cast<int>(newest);
 }
 
@@ -441,7 +442,12 @@ bool usableTempo(double bpm) { return bpm >= kMinBriefTempo && bpm <= kMaxBriefT
 
 // Phrases with a "bpm" unit or prefix (the forms read before MG-886) win over the new forms, so prose the reader
 // already understood keeps its result (MG-886 FR-004, US3).
-std::optional<double> tempoFromText(std::string_view t) {
+std::optional<double> tempoFromText(std::string_view t, ai::RequestReading reading) {
+    if (reading >= ai::RequestReading::NoteValues) {  // MG-4134: one rule with the prompt compiler
+        const auto tempi = ai::statedTemposInPrompt(std::string(t), ai::PromptTempoGrammar::Current, reading);
+        if (tempi.empty() || !usableTempo(tempi.front().bpm)) return std::nullopt;
+        return tempi.front().bpm;
+    }
     const std::vector<FoundTempo> all = tempoPhrases(t);
     for (const bool earlier : {true, false})
         for (const FoundTempo& f : all)
@@ -661,7 +667,7 @@ orch::CompositionBrief toCompositionBrief(const SongBrief& b) {
     c.text = b.prompt;
     c.genre = b.genre;
     c.mood = b.mood;
-    c.tempo = b.tempo ? b.tempo : tempoFromText(b.prompt);
+    c.tempo = b.tempo ? b.tempo : tempoFromText(b.prompt, briefReading(b));
     if (b.meter) c.meter = std::make_pair(b.meter->numerator, b.meter->denominator);
     else if (auto m = meterFromText(b.prompt, briefReading(b))) c.meter = std::make_pair(m->numerator, m->denominator);
     c.durationSeconds = b.durationSeconds;
@@ -673,7 +679,7 @@ orch::PlanBrief toPlanBrief(const SongBrief& b, orch::PlanBrief base) {
     base.prompt = b.prompt;
     if (b.genre) base.genre = *b.genre;
     if (b.mood) base.mood = *b.mood;
-    const std::optional<double> tempo = b.tempo ? b.tempo : tempoFromText(b.prompt);  // EP-25: the prose when unset
+    const std::optional<double> tempo = b.tempo ? b.tempo : tempoFromText(b.prompt, briefReading(b));  // EP-25: the prose when unset
     if (tempo && std::isfinite(*tempo)) base.tempoBpm = static_cast<int>(std::lround(*tempo));
     if (const std::optional<Meter> meter = b.meter ? b.meter : meterFromText(b.prompt, briefReading(b))) {
         base.meterNumerator = meter->numerator;
@@ -689,7 +695,7 @@ orch::PlanBrief toPlanBrief(const SongBrief& b, orch::PlanBrief base) {
 
 orch::PlanDraft planDraftFromBrief(const SongBrief& b, orch::PlanDraft base) {
     const orch::PlanDraft usual = orch::defaultPlanDraft();
-    base.defaults.tempo = !b.tempo && !tempoFromText(b.prompt) && base.brief.tempoBpm == usual.brief.tempoBpm;
+    base.defaults.tempo = !b.tempo && !tempoFromText(b.prompt, briefReading(b)) && base.brief.tempoBpm == usual.brief.tempoBpm;
     base.defaults.metre = !b.meter && !meterFromText(b.prompt, briefReading(b)) && base.brief.meterNumerator == usual.brief.meterNumerator &&
                           base.brief.meterDenominator == usual.brief.meterDenominator;
     base.defaults.sections = base.sections == usual.sections;  // a brief has no field for sections
