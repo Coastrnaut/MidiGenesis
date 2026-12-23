@@ -32,6 +32,10 @@ the code is done.
 - [ ] CHK012 Can each success criterion be counted? [Measurability, Spec §SC-001 to SC-006]
 - [ ] CHK013 Does each check have a planted fault of its own? [Measurability, Spec §SC-002]
 
+## Public pages
+
+- [ ] CHK017 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-013]
+
 ## Claims
 
 - [ ] CHK014 Do the requirements forbid every text that calls a joined song complete? [Coverage, Spec §FR-013]

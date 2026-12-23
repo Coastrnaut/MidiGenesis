@@ -56,6 +56,8 @@ A task is ticked only when a test result or a named record shows it.
 
 - [ ] T016 Planted faults in src/ai/factory/factory_join.cpp, one build with five switches and one test run for each: `part_length` off, `unplaced_part` off, `drum_rows` off, `empty_bar` off,
   `line_twice` off; core.factory_run must fail with the cases of exactly that check (SC-002)
+- [ ] T024 [US2] Planted fault in src/ai/factory/factory_run.cpp: every sign holds although the plan names no check; core.factory_run must fail with the cases "setting none"
+  (FR-009, FR-015)
 - [ ] T017 Run core.factory_run, core.factory_seam_damage, core.factory_interleave, cli.factory_from_cell and cli.factory_cli_route on the final commit
 - [ ] T018 Run the product guards (`ctest --preset agent-ninja-product`), or name the gate run that did
 - [ ] T019 Research repeats its test with the finished build (SC-006, AC-5). Outside the repository; stays open until research has reported. Until then no check

@@ -1121,7 +1121,8 @@ sentence) and in the warnings of the song:
 | `empty_bar` | a `BAR` line has nothing under it |
 | `line_twice` | the same `N` line twice in a row, one drum with two rows in the same bars, or two equal lines at the cut |
 
-By default a sign holds nothing. `"join_checks": ["part_length", "drum_rows"]` in the arm names the checks that hold a song, in the order of
+By default a sign holds nothing, it is only reported; this stays so until research has repeated its test of the checks with this program.
+`"join_checks": ["part_length", "drum_rows"]` in the arm names the checks that hold a song, in the order of
 the table; it needs `"allow_continuation": true`, plan and consent show it, and it changes the plan hash. A held song has the code
 `factory.seam_unresolved` and a note that names the check; its text is kept as `joined-held.txt`, nothing is sent again, and a person can
 accept it with `factory accept-join`. The signs stay in the record and in the warnings after that.
