@@ -35,6 +35,7 @@ inline constexpr const char* kRunSchema = "mg.factory.run/1";
 inline constexpr std::int64_t kHeartbeatSeconds = 30;   // MG-3669: the runner refreshes runner.lock and status.tsv
 inline constexpr std::int64_t kTakeoverSeconds = 120;   // MG-3669: a heartbeat older than this frees the lock
 inline constexpr std::int64_t kDefaultStallSeconds = 600;
+inline constexpr std::int64_t kNoOutputSeconds = 300;   // MG-4200: a send that has written nothing for this long is named
 // MG-3669: liveness of a lock holder on this host (test seam; default: platform::processStartTime(pid) == startTime).
 struct Liveness {
     std::function<bool(long long pid, const std::string& startTime)> alive;
@@ -235,6 +236,9 @@ public:
     // transcript there).
     virtual SendOutcome send(const StructuredRequest& req, const std::filesystem::path& attemptDir) = 0;
     std::function<void(int number)> onContinuation;  // MG-3930: the route calls it for each continuation, while the call runs
+    // MG-4200: the route calls it with false once when nothing has come for kNoOutputSeconds since the start, and with true once at the
+    // first output after that. A route that does not see its output while it arrives never calls it.
+    std::function<void(bool outputCame)> onNoOutput;
 };
 class Route {
 public:

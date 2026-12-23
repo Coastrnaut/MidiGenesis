@@ -4,6 +4,7 @@
 // 429 pauses; an interrupted cell is uncertain and never resent; rerun is attempt 2 with the same request; cap; pilot
 // and release; frozen bytes; mixed arms refused; join_turns seam kinds, the empty turn and the held seam.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -59,6 +60,7 @@ struct Planted {
     std::function<SendOutcome(int cell)> answer;
     std::map<std::string, int> numberByText;
     std::function<void(const fs::path& attemptDir)> onFolder;  // called before the answer
+    std::function<void(RouteSender&)> during;                  // MG-4200: called while the send runs
 };
 class PlantedSender : public RouteSender {
 public:
@@ -66,6 +68,7 @@ public:
     SendOutcome send(const StructuredRequest& req, const fs::path& dir) override {
         ++p_.sends;
         if (p_.onFolder) p_.onFolder(dir);
+        if (p_.during) p_.during(*this);
         const int now = ++p_.inFlight;
         int old = p_.peak.load();
         while (now > old && !p_.peak.compare_exchange_weak(old, now)) {}
@@ -416,6 +419,64 @@ MG_TEST_MAIN(factory_run_check) {
         check(att.ok() && !listed, "the needs-a-person list does not list a live send");
         check(runStatus(r.run, r.clock + 10 + kTakeoverSeconds + 1, here).value()["cells"].asArray().at(0)["state"].asString() == "uncertain",
               "an old heartbeat is not live: uncertain");
+        {  // MG-4200: a running send that has written nothing; the clock is the test's
+            Runner s;
+            s.run = root / "silent";
+            const fs::path file = s.run / "cells" / "001" / "attempt-1" / "record.json";
+            const auto beat = [&](std::int64_t at) {  // the runner's heartbeat follows the test's clock
+                if (!fs::exists(s.run / "runner.lock")) return;
+                Json l = readJson(s.run / "runner.lock");
+                l["heartbeat_at"] = Json(at);
+                writeFile(s.run / "runner.lock", l.dump());
+            };
+            const auto cell = [&](std::int64_t at, const Liveness& who = {}) {
+                beat(at);
+                return runStatus(s.run, at, who).value()["cells"].asArray().at(0);
+            };
+            const auto says = [](const Json& c) { return c.contains("no_output_seconds") || c["note"].asString().find("no output") != std::string::npos; };
+            s.planted.answer = [](int) { return ok("SONG \"x\"\nEND OF SONG\n"); };
+            s.planted.during = [&](RouteSender& route) {
+                const std::int64_t t0 = s.clock;
+                const std::string record = readFile(file);
+                check(!says(cell(t0 + 400)), "nothing is said for a route that has not called: it may not see its output");
+                s.clock = t0 + 300;
+                route.onNoOutput(false);
+                const Json c = cell(t0 + 300);
+                check(c["state"].asString() == "sending" && c["class"].asString() == "live" && c["no_output_seconds"].asInt() == 300 &&
+                          c["note"].asString() == "no output for 5 min since the start; the request may have gone out; nothing is sent again by itself",
+                      "factory status names a silent send after 5 minutes: " + c.dump());
+                check(cell(t0 + 430)["no_output_seconds"].asInt() == 430 && cell(t0 + 430)["note"].asString().find("for 7 min") != std::string::npos,
+                      "the status shows the time at every reading");
+                check(!says(cell(t0 + 299)) && !says(cell(t0 - 50)), "no message when the clock was set back");
+                Liveness dead;
+                dead.alive = [](long long, const std::string&) { return false; };
+                check(cell(t0 + 300, dead)["state"].asString() == "uncertain" && !says(cell(t0 + 300, dead)), "without a live runner nothing is said about output");
+                fs::rename(s.run / "events.log", s.run / "events.away");
+                check(!says(cell(t0 + 300)), "without the run's notes nothing is said");
+                fs::rename(s.run / "events.away", s.run / "events.log");
+                check(readFile(file) == record, "the attempt's record is unchanged");
+                const auto seen = watchOnce(s.run, t0 + 310, kDefaultStallSeconds, 0);
+                check(seen.ok() && seen.value().text.find("\tno_output\t1\t1\tsending\tfactory.no_output\n") != std::string::npos && !seen.value().ended &&
+                          seen.value().exitCode == 0,
+                      "factory watch shows the entry and goes on");
+                s.clock = t0 + 590;
+                route.onNoOutput(true);
+                check(!says(cell(t0 + 595)), "after the first output the status says nothing any more");
+                beat(t0 + 601);
+                const auto stalled = watchOnce(s.run, t0 + 601, kDefaultStallSeconds, 0);
+                check(stalled.ok() && stalled.value().stalled && stalled.value().text.find("\tfirst_output\t1\t1\tsending\t590\n") != std::string::npos,
+                      "the new entries are no progress for the stall alarm");
+            };
+            RunOptions one;
+            one.jobs = 1;
+            const auto done = s.go(arm, pool(1), one);
+            const auto printed = [&](const std::string& l) { return std::count(s.lines.begin(), s.lines.end(), l); };
+            check(done.ok() && s.planted.sends == 1 && readJson(file)["state"].asString() == "replied" &&
+                      printed("cell 1: Claude Code has written nothing for 5 min since its start. The request may have gone out; nothing is sent again by itself.") == 1 &&
+                      printed("cell 1: output has come, 9 min after the start.") == 1,
+                  "the run prints both lines once, sends nothing again and delivers the song");
+            check(!says(cell(s.clock + 1000)), "an ended send is not named");
+        }
         const int before = r.planted.sends;
         RunOptions rerun;
         rerun.rerunCell = 1;

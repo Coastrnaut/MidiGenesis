@@ -35,6 +35,8 @@ public:
         cfg.run.transcriptDir = QString::fromStdString(pathToUtf8(attemptDir));
         cfg.run.transcriptName = QStringLiteral("stream.jsonl");
         cfg.run.onContinuation = onContinuation;  // MG-3930
+        cfg.run.noOutputMs = f_.noOutputMs;       // MG-4200
+        cfg.run.onNoOutput = onNoOutput;
         cfg.run.checkTransmitted = makeFactoryTransmitCheck(req);  // MG-3719: system text, blank line, request
         cfg.model = QString::fromStdString(f_.model);
         cfg.maxTokens = f_.maxTokens;
