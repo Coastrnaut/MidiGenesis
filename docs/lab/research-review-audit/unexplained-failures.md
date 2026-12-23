@@ -101,3 +101,21 @@ only the last four differ, row 10 is settled. I did not open that folder, becaus
 - The paid lines: failed cells of Slots C and G, and T1 to T3. X1 to X7: only what the paper says of them.
 - Any Linux run folder; any folder that the papers do not name; the withheld estimate of E52; the two sealed entries.
 - Listening: nothing here says how a song sounds.
+
+## Second reading by the research lead (2026-12-23, 04:42 EST)
+
+Counted again with the scripts of this page, or read in the records:
+
+- **E49, four sentences:** the script writes the same four again; each sets one parameter twice. The language description forbids that ("each name once", `docs/mgl/grammar.md:232` at 3190b5597e). Right.
+- **E42, metre in words:** 57 of 57 texts that ask for another metre than 4/4 in words were read as 4/4. In 50 of them the original was misread too, so they count as agreement. Right.
+- **E65:** 1,268 cells kept the sections of the genre plan, all with `mgl.sem.unknown_reference`. Right.
+- **E59:** 0.167, 0.366 and 0.982 on the 7 metrics that every item has. Right. It is a later, exploratory count.
+- **E17, E29, E10:** 110 of 120 pairs identical; 18 songs met every check at once and 6 failed only the key check; 65 of 72 cases met every check before the search; 17 of the 24 plans name no melody engine for the lead. All counted again. Right.
+- **E46:** 35 failed stages in each of the two records, all with 16 tracks. **E03:** 60 dead zones, 30 each in main-11 and main-12, the only two songs in 6/8. Right.
+
+**Row 10, the Linux difference of E49.** Compared call by call (`unexplained-failures/e49_linux_calls.py`): of 336 calls, only 236 to 239 differ. These four start from `pop_bright_window_follow`, `pop_bright_window_transpose`,
+`lofi_rain_study` and `pop_bright_window`; the other 24 of this arm start from the main songs, which Git leaves alone, and are equal.
+**Ruling 257 (15 December) was wrong in one point:** it says that Git stores these four files with Windows line ends. Git stores them with Unix line ends (0 carriage returns) and writes Windows line ends on this computer (19 to 26 per file).
+The likely cause is therefore the line ends. It is not proven: no record keeps the bytes that the Linux run read, and no run was repeated. The three values stay "not reproduced".
+
+The paragraph "Consequences fixed before the runs" is unchanged: C01-R2 stays narrowed "until the parser is fixed", although the parser was right. What has to change is our machine-readable grammar.
