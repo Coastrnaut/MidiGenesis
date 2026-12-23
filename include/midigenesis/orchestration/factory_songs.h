@@ -19,6 +19,7 @@ struct SongRow {
     int events = 0;
     bool severalReplies = false;     // MG-3912: joined or continued: not a clean one-reply song
     std::vector<std::string> filledRows;  // MG-4253: the newest attempt's remarks on drum rows filled with rests
+    std::vector<std::string> ignoredMarks;  // MG-4188: the newest attempt's "CODE: <count> <unit> on line(s) L" remarks
     std::vector<RecordProblem> problems;
     std::string title;               // the header's brief title ("" when absent)
     std::vector<std::string> files;  // files the events name, first-seen order (relative to the song folder)
@@ -26,6 +27,9 @@ struct SongRow {
 // Every folder at most kSongSearchDepth levels down (the run folder included) whose record.json has schema
 // mg.factory.song/1, sorted by rel (byte order). Symlinked folders are not followed; unreadable folders are skipped.
 std::vector<SongRow> listSongs(const std::string& runDir);
+// MG-4188: one line per unplayed-control code over the songs, first-seen order: "CODE: <count> <unit> in <n> song(s)".
+// Empty when no song has such a remark.
+std::vector<std::string> ignoredMarkTotals(const std::vector<SongRow>& songs);
 
 struct Pick {
     int order = 0;  // from 1

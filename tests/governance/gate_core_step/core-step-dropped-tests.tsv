@@ -873,6 +873,8 @@ cli.factory_binding	same test, same sources, runs in test-release	yes
 cli.factory_cells	same test, same sources, runs in test-release	yes
 cli.factory_deliver	same test, same sources, runs in test-release	yes
 cli.factory_from_cell	same test, same sources, runs in test-release	yes
+cli.factory_marks	same test, same sources, runs in test-release	yes
+cli.factory_marks_planted	same test, same sources, runs in test-release	yes
 cli.factory_notes	same test, same sources, runs in test-release	yes
 cli.factory_parity	same test, same sources, runs in test-release	yes
 cli.factory_pick	same test, same sources, runs in test-release	yes

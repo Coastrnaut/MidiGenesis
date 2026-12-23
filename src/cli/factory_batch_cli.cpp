@@ -11,6 +11,7 @@
 #include <thread>
 
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/ai/cli_send_guard.h"
@@ -19,6 +20,7 @@
 #include "midigenesis/orchestration/factory_brief.h"
 #include "midigenesis/orchestration/factory_cells.h"
 #include "midigenesis/orchestration/factory_prompt.h"
+#include "midigenesis/orchestration/factory_songs.h"
 
 #include "option_table.h"
 
@@ -406,10 +408,32 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (sub == "status") {
         auto st = fac::runStatus(run, now);  // MG-3772: liveness at this time
         if (!st.ok()) return refuse(err, st.error().code, st.error().message);
+        Json status = st.value();
+        // MG-4188: the songs' marks and options that had no effect; added only when a song has one, so the status of a
+        // run without them is unchanged. Information only: no state or code changes.
+        const auto songs = mg::factory::listSongs(pathToUtf8(run));
+        const auto totals = mg::factory::ignoredMarkTotals(songs);
+        if (!totals.empty()) {
+            Json marks = Json::object();
+            Json perSong = Json::array();
+            for (const auto& s : songs)
+                for (const auto& t : s.ignoredMarks) {
+                    Json m = Json::object();
+                    m["song"] = s.rel;
+                    m["title"] = s.title;
+                    m["remark"] = t;
+                    perSong.push(m);
+                }
+            Json total = Json::array();
+            for (const auto& t : totals) total.push(Json(t));
+            marks["songs"] = perSong;
+            marks["totals"] = total;
+            status["ignored_marks"] = marks;
+        }
         if (has("--json")) {
-            out << st.value().dump() << "\n";
+            out << status.dump() << "\n";
         } else {
-            for (const auto& c : st.value()["cells"].asArray())
+            for (const auto& c : status["cells"].asArray())
             {
                 const bool live = c["class"].asString() == "live";  // MG-3772: a send the live runner is making now
                 out << c["number"].asInt() << " " << (live ? std::string("sending (live)") : c["state"].asString()) << " attempt "
@@ -418,13 +442,18 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                     << (c["next_action"].asString().empty() ? "" : "  next: " + c["next_action"].asString())
                     << (c["note"].asString().empty() ? "" : "  (" + c["note"].asString() + ")") << "\n";  // MG-4119
             }
-            out << "run " << st.value()["state"].asString("planned") << " " << st.value()["code"].asString() << "\n";
-            if (st.value().contains("waiting")) {  // MG-3910
-                const Json& w = st.value()["waiting"];
-                if (st.value()["runner_live"].asBool(false))
+            out << "run " << status["state"].asString("planned") << " " << status["code"].asString() << "\n";
+            if (status.contains("ignored_marks")) {  // MG-4188
+                for (const auto& m : status["ignored_marks"]["songs"].asArray())
+                    out << "marks with no effect: " << m["song"].asString() << "  " << m["title"].asString() << "  " << m["remark"].asString() << "\n";
+                for (const auto& t : status["ignored_marks"]["totals"].asArray()) out << "marks with no effect in this run: " << t.asString() << "\n";
+            }
+            if (status.contains("waiting")) {  // MG-3910
+                const Json& w = status["waiting"];
+                if (status["runner_live"].asBool(false))
                     out << "waiting for the usage reset since " << w["since_utc"].asString() << "; next usage reading "
                         << w["next_poll_at_utc"].asString() << ", at the latest until " << w["until_utc"].asString() << "; "
-                        << st.value()["message"].asString() << "\n";
+                        << status["message"].asString() << "\n";
                 else
                     out << "the runner that waited for the usage reset is gone; run the same command to go on\n";
             }

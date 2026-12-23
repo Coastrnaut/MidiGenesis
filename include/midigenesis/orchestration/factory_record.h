@@ -98,6 +98,7 @@ SongReplies songReplies(const std::string& dir);
 
 struct RebuildResult {
     std::vector<std::string> filledRows;  // MG-4253: "CODE: line L: TEXT; pattern P, section S" for each drum row filled with rests
+    std::vector<std::string> unplayed;    // MG-4188: "CODE: <count> <unit> on line(s) L" for the rebuilt chart, after filledRows
     bool changed = false;
     std::string after;  // sha256 of the MIDI
     Json event;

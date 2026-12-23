@@ -82,6 +82,17 @@ struct CheckSummary {
     int chordFitObserved = 0;            // MG-3599, version 2 only: section and bass-lane pairs with a chord-fit note
 };
 
+// MG-4188: one entry per unplayed-control code among a check's findings (isUnplayedControlCode), in the order the codes
+// first appear: the lines it was found on and what it concerns, counted from the document. The factory's song record
+// and the run's summary show these; they never refuse, hold or change anything.
+struct UnplayedCount {
+    std::string code;
+    std::vector<int> lines;  // sorted, unique
+    int count = 0;
+    std::string unit;        // "notes" (written notes the remark concerns) | "controls" (control codes, an @ on rests)
+    std::string message() const;  // "<count> <unit> on line(s) <l1>, <l2>"; no chart text (texts elsewhere: "<code>: " + message)
+};
+
 struct ChartCheck {
     Dialect dialect = Dialect::Industrial;
     int version = 1;  // MG-3599: the chart's dialect version; version-2 output adds dialect_version and the chord summary
@@ -95,6 +106,7 @@ struct ChartCheck {
     std::string range = "unassessed";    // assessed | partial | unassessed
     std::string laneManifestVersion, kitRevision;  // empty without a manifest
     CheckSummary summary;
+    std::vector<UnplayedCount> unplayed;  // MG-4188: empty when no finding is an unplayed control
 };
 
 // Reads, expands and checks. Never fails: a fatal reading is chart.fatal, an expansion stop is its chart.expand.* code.

@@ -41,7 +41,7 @@ specs/4188-mg-4188-ignored-marks-in-the-summary/
 └── checklists/requirements.md
 ```
 
-### Source Code (repository root; base 45f754ec7a merged in first)
+### Source Code (repository root; base round2/factory-2 35f57f9111 merged in first, on feat/mg-4188-factory-marks)
 
 ```text
 src/mgl/chart_check.cpp            # count per unplayed-control finding (notes or controls), beside filledRows

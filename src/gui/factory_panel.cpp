@@ -479,6 +479,8 @@ void FactoryPanel::refreshSongs() {
         if (s.severalReplies) check += tr("; from several replies");  // MG-3912 FR-031: the words of the index note
         if (s.filledRows.size() == 1) check += tr("; 1 drum row filled with rests");  // MG-4253
         else if (!s.filledRows.empty()) check += tr("; %1 drum rows filled with rests").arg(s.filledRows.size());
+        if (s.ignoredMarks.size() == 1) check += tr("; 1 kind of mark with no effect");  // MG-4188
+        else if (!s.ignoredMarks.empty()) check += tr("; %1 kinds of marks with no effect").arg(s.ignoredMarks.size());
         setRow(songTable_, row, {qs(s.rel), qs(s.title), qs(s.state), QString::number(s.events), check});
         if (s.rel == keepRel) select = row;
     }
@@ -533,6 +535,8 @@ void FactoryPanel::songSelected() {
     QString text = n ? qs(n.value()) : qs(n.error().code + ": " + n.error().message);
     for (const auto& r : s.filledRows)  // MG-4253: the notes list the remarks of the scores; a ready song or a rebuild shows them here
         if (!text.contains(qs(r))) text += QLatin1Char('\n') + qs(r);
+    for (const auto& r : s.ignoredMarks)  // MG-4188: marks and options of the chart that had no effect
+        if (!text.contains(qs(r))) text += QLatin1Char('\n') + tr("Mark with no effect: %1").arg(qs(r));
     notes_->setPlainText(text);
 }
 
@@ -624,6 +628,7 @@ bool FactoryPanel::rebuildMidi() {
     refreshSongs();
     QString done = tr("Rebuild: %1 %2, sha256 %3.").arg(qs(in.midi), r.value().changed ? tr("changed") : tr("unchanged"), qs(r.value().after));
     for (const auto& row : r.value().filledRows) done += tr(" Warning: %1.").arg(qs(row));  // MG-4253: the notes field keeps them
+    for (const auto& u : r.value().unplayed) done += tr(" Mark with no effect: %1.").arg(qs(u));  // MG-4188
     post(done);
     return true;
 }

@@ -384,6 +384,27 @@ void TestFactoryPanel::songsNotesDecisionsPicks() {
                  panel.notesText().count(QStringLiteral("chart.count.bar_steps")) == 2,
              qPrintable(panel.notesText()));
 
+    // MG-4188 FR-009: marks of the chart that had no effect: counted in the song's row beside the filled drum rows and
+    // named in the notes field. Planted fault (T011, a patch removing factory_panel.cpp's two MG-4188 blocks): both rows
+    // read as without marks and the notes field lacks the line.
+    const std::string mark7 = "chart.mark.short_ignored: 4 notes on line(s) 7";
+    const std::string carried = "chart.velocity.not_carried: 7 notes on line(s) 3, 5";
+    song(run / "cells" / "008", "Eighth", 8, "delivered");
+    song(run / "cells" / "009", "Ninth", 9, "delivered");
+    scores("008", {Json(mark7)});
+    scores("009", {Json(mark7), Json(row9), Json(carried)});
+    panel.refreshSongs();
+    QCOMPARE(rows->rowCount(), 9);
+    QCOMPARE(rows->item(7, 4)->text(), QStringLiteral("clean; 1 kind of mark with no effect"));
+    QCOMPARE(rows->item(8, 4)->text(), QStringLiteral("clean; 1 drum row filled with rests; 2 kinds of marks with no effect"));
+    rows->selectRow(7);
+    QVERIFY2(panel.notesText().contains(QStringLiteral("Mark with no effect: ") + QString::fromStdString(mark7)), qPrintable(panel.notesText()));
+    rows->selectRow(8);
+    QVERIFY2(panel.notesText().contains(QStringLiteral("Mark with no effect: ") + QString::fromStdString(mark7)) &&
+                 panel.notesText().contains(QStringLiteral("Mark with no effect: ") + QString::fromStdString(carried)) &&
+                 panel.notesText().contains(QString::fromStdString(row9)),
+             qPrintable(panel.notesText()));
+
     // a record that does not check clean offers only Open record folder
     put(run / "cells" / "002" / "reply.txt", "changed\n");
     panel.refreshSongs();

@@ -52,6 +52,13 @@
       "reason": "MG-4187 cli.chart_marks and cli.chart_marks_planted through midigenesis midi-export, chart lint and midigenesis_ws studio chart check. A failed export, a MIDI SHA-256 that differs from the base table, a missing note line, a warning count or --strict-warnings exit code that differs between a fire chart and its twin without the mark, a wrong unplayed-control count, a chart not accepted, or findings that differ from expected.tsv end the script with message(FATAL_ERROR) (non-zero exit, no OK line); in the planted run every twin without its mark must miss its expectations or the script fails the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "factory-marks-mg4188",
+      "programs": [
+        "factory_marks.cmake"
+      ],
+      "reason": "MG-4188 cli.factory_marks and cli.factory_marks_planted through midigenesis factory record init, post, rebuild and status on mock song folders. A failed command, a missing remark or warning line, a wrong post.json entry, a rebuild event without the entry, a status without the song lines or the run total, a remark that changes the exit code or state, or a remarks list for a song without remarks ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); in the planted run every expectation must miss on the twins without the marks or the script fails the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "network-census-mg3303",
       "programs": [
         "network_census.cmake"
