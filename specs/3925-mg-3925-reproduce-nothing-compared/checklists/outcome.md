@@ -31,7 +31,7 @@ mean implementation is complete.
 ## Records and Readers
 
 - [x] CHK010 Is it stated that no recorded report or committed file changes, and that other outcomes keep their bytes? [Spec §FR-006, §Clarifications] Met: FR-006, Clarifications Q2 and data-model.md last line.
-- [x] CHK011 Are readers of the outcome (release assembly, track labels) named with the expected effect? [Dependency, Spec §Assumptions] Met: Assumptions second bullet (release assembly and track labels accept only reproduced; no change).
+- [x] CHK011 Are readers of the outcome (release assembly, track labels) named with the expected effect? [Dependency, Spec §Assumptions] Met: Assumptions second bullet (release assembly and track labels accept only reproduced; release check reports nothing_compared as a defect).
 - [x] CHK012 Is the record schema change (new outcome value, new field) named in the plan? [Traceability, plan.md §Files] Met: plan.md Files row for record-schemas.json.
 
 ## Notes

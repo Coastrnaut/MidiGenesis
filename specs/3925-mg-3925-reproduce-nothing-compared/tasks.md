@@ -11,6 +11,8 @@
 - [ ] T003 [P] [US1] Add `nothing_compared` to the outcome enum and the optional `outcome_reason` string to evidence-reproduce.schema.json in tools/evidence/record-schemas.json
 - [ ] T004 [P] [US1] Add mode `nothing` (RSK-060..063: exit not 0, outcome, compared.entries "0", reason, report file; RSK-064/065: the same with --track A and the pinned rules, exit not 0) to tests/evidence/run_all_skips/run_all_skips.cpp and register `evidence.run_all_reproduce_nothing_compared` in tests/r6/experiments.cmake
 
+- [ ] T008 [US1] `release check` reports `nothing_compared` as a defect of every release and `release assemble` keeps its reason, in tools/evidence/release.cpp; RSK-053..056 in tests/evidence/run_all_skips/run_all_skips.cpp (written 2026-12-23, not run)
+
 ## Phase 2: Polish
 
 - [ ] T005 Build mg_evidence, mg_core_tests, midigenesis and midigenesis_studio_core through the build token (-j 5) in build/windows-msvc-ninja/Release
