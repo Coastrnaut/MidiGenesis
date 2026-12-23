@@ -13,6 +13,7 @@
 
 #include "midigenesis/core/score.h"
 #include "midigenesis/generators/engine_limits.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/ast.h"
@@ -98,6 +99,9 @@ struct FamilyFallback {
     std::string code;           // the refusing engine's diagnostic code
     bool familyPick = false;    // the refusing engine was the family's own engine (a substitute, or any Declared cell)
     std::string stage;          // MG-2605: "validation" or "engine" (gen::refusalStage of code); the announcement keeps its own code
+    // MG-4274: the text of the refusing engine's error, and the section's first and last bar in the plan (from 1).
+    std::string reason;
+    int fromBar = 0, toBar = 0;
 };
 
 // MG-897: how the engine family touched the plan's cells (unmuted cells; reported, never hidden).
@@ -189,6 +193,9 @@ struct CompileResult {
 };
 
 CompileResult compile(const Document& doc, const CompileOptions& options = {});
+// MG-4274: every part and section of the compiled song that another engine wrote, or that is silent, in compile order. Every caller that
+// answers with this song passes it on (gen::addEngineSwaps, gen::engineSwapText).
+std::vector<gen::EngineSwap> engineSwaps(const CompileResult& compiled);
 
 // MG-1960 (contract specs/1960-mg-1960-mgl-plan-and-diagnostics-system-create-part-1-of-part-3/contracts/chord-tone-fit.md):
 // the advisory note of a song whose harmony.chord_tone_ratio is strictly above the upper edge of its GENRE profile's

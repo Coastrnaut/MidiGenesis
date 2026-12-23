@@ -52,6 +52,7 @@ struct ProjectEntry {
 struct OpenProject {
     mgl::Project project;
     std::string revision;
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4274: parts of the opened plan that another engine wrote, or that are silent
 };
 
 struct Candidate {
@@ -69,6 +70,7 @@ struct Candidate {
     std::string origin = "transaction";
     std::string replay;
     std::vector<gen::PadBassRepair> padBassRepairs;  // MG-1544: what the song's pad and bass guard repaired
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4274: the bars its transaction wrote with another engine, or left silent
     std::vector<mgl::Diagnostic> notes;  // MG-3551: what the transaction's receipt said although it went well
     // MG-3590: the MG-3578 record of this candidate (whole-song scope; base token = the base revision; tool = the origin;
     // no prompts, transcripts or credentials). Candidate tools return it; nothing here applies a candidate to a song.
@@ -95,6 +97,7 @@ struct SongProposal {
     ws::RevisionEnvelope envelope;
     std::string transactionJson;
     mgl::ScoreDiff diff;
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4274
 };
 struct SessionSong {
     std::string id;  // "g_" + 32 lowercase hex
@@ -106,6 +109,7 @@ struct SessionSong {
 struct SongState {
     std::string songId, title, revision, mgl;
     Composition score;
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4274: of the call that made this revision; empty from openSong
 };
 
 struct Session {

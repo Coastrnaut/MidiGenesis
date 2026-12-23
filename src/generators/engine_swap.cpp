@@ -1,0 +1,85 @@
+// MG-4274: see include/midigenesis/generators/engine_swap.h.
+#include "midigenesis/generators/engine_swap.h"
+
+#include <algorithm>
+#include <utility>
+
+#include "midigenesis/generators/song.h"
+
+namespace mg::gen {
+
+std::string engineSwapText(const EngineSwap& s) {
+    std::string text = s.track + " in section " + s.section;
+    if (s.fromBar > 0)
+        text += s.fromBar == s.toBar ? " (bar " + std::to_string(s.fromBar) + ")" : " (bars " + std::to_string(s.fromBar) + "-" + std::to_string(s.toBar) + ")";
+    text += ": " + s.asked + " could not write it ([" + s.code + "] " + s.reason + "), so ";
+    return text + (s.played.empty() ? "it is silent" : s.played + " played");
+}
+
+void addEngineSwaps(Json& answer, const std::vector<EngineSwap>& swaps, std::size_t most) {
+    if (swaps.empty()) return;
+    const std::size_t given = most > 0 ? std::min(most, swaps.size()) : swaps.size();
+    Json list = Json::array();
+    for (std::size_t i = 0; i < given; ++i) {
+        const EngineSwap& s = swaps[i];
+        Json e = Json::object();
+        e["track"] = s.track;
+        e["section"] = s.section;
+        if (s.fromBar > 0) {
+            e["from_bar"] = s.fromBar;
+            e["to_bar"] = s.toBar;
+        }
+        e["asked"] = s.asked;
+        if (!s.played.empty()) e["played"] = s.played;
+        e["silent"] = s.played.empty();
+        e["code"] = s.code;
+        e["reason"] = s.reason;
+        e["message"] = engineSwapText(s);
+        list.push(e);
+    }
+    answer["engine_swaps"] = list;
+    if (given < swaps.size()) answer["engine_swaps_total"] = static_cast<std::int64_t>(swaps.size());
+}
+
+std::vector<EngineSwap> engineSwapsFromJson(const Json& list) {
+    std::vector<EngineSwap> out;
+    if (!list.isArray()) return out;
+    for (const Json& e : list.asArray())
+        out.push_back({e["track"].asString(), e["section"].asString(), static_cast<int>(e["from_bar"].asInt(0)), static_cast<int>(e["to_bar"].asInt(0)),
+                       e["asked"].asString(), e["played"].asString(), e["code"].asString(), e["reason"].asString()});
+    return out;
+}
+
+std::vector<EngineSwap> engineSwaps(const ComposeReport& report) {
+    std::vector<EngineSwap> out;
+    for (const auto& f : report.fallbacks)
+        out.push_back({f.track, f.section, f.bars > 0 ? f.startBar + 1 : 0, f.bars > 0 ? f.startBar + f.bars : 0, f.detail.requested, f.detail.used,
+                       f.detail.code, f.detail.message});
+    return out;
+}
+
+void writeOverEngineSwaps(std::vector<EngineSwap>& list, const std::string& track, int from, int to, const std::vector<EngineSwap>& fresh) {
+    std::vector<EngineSwap> out;
+    auto part = [&out](EngineSwap s, int first, int last) {
+        if (first > last) return;
+        s.fromBar = first;
+        s.toBar = last;
+        out.push_back(std::move(s));
+    };
+    for (const EngineSwap& s : list) {
+        if ((!track.empty() && s.track != track) || s.toBar < from || s.fromBar > to) {
+            out.push_back(s);
+            continue;
+        }
+        part(s, s.fromBar, from - 1);
+        part(s, to + 1, s.toBar);
+    }
+    for (const EngineSwap& s : fresh)
+        if (track.empty() || s.track == track) {
+            if (s.fromBar == 0) out.push_back(s);  // bars not known: kept whole
+            else part(s, std::max(s.fromBar, from), std::min(s.toBar, to));
+        }
+    list = std::move(out);
+}
+
+}  // namespace mg::gen

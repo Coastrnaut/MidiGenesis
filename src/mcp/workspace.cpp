@@ -205,6 +205,7 @@ Result<const OpenProject*> WorkspaceSessions::openProject(const std::string& ses
     op.project.plan = std::move(*parsed.document);
     op.project.score = std::move(*compiled.composition);
     op.revision = mgl::revisionOf(op.project);
+    op.engineSwaps = mgl::engineSwaps(compiled);
     auto [it, ok] = s->open.emplace(projectId, std::move(op));
     (void)ok;
     return &it->second;
@@ -285,6 +286,7 @@ Result<const Candidate*> WorkspaceSessions::createCandidate(const std::string& s
     c.replay = c.transactionJson;
     c.notes = receipt.diagnostics;
     c.padBassRepairs = receipt.padBassRepairs;
+    c.engineSwaps = receipt.engineSwaps;
     c.record = sessionCandidateRecord(before, c.project.score, c.baseRevision, "transaction",
                                       fromCandidate.empty() ? std::string() : s->candidates.at(fromCandidate).record.id);
     auto [it, ok] = s->candidates.emplace(c.id, std::move(c));
@@ -451,7 +453,9 @@ Result<SongState> WorkspaceSessions::createSong(const std::string& sessionId, co
     const std::string id = song.id;
     auto [it, ok] = s->songs.emplace(id, std::move(song));
     (void)ok;
-    return songStateOf(it->second);
+    auto state = songStateOf(it->second);
+    if (state.ok()) state.value().engineSwaps = mgl::engineSwaps(compiled);
+    return state;
 }
 
 Result<SongState> WorkspaceSessions::openSong(const std::string& sessionId, const std::string& songId) {
@@ -506,6 +510,7 @@ Result<const SongProposal*> WorkspaceSessions::reviseSong(const std::string& ses
     p.envelope = std::move(env.value());
     p.transactionJson = mgl::transactionToJson(tx).dump();
     p.diff = receipt.diff;
+    p.engineSwaps = receipt.engineSwaps;
     auto [pit, ok] = song.proposals.emplace(p.id, std::move(p));
     (void)ok;
     return &pit->second;
@@ -530,8 +535,11 @@ Result<SongState> WorkspaceSessions::commitSong(const std::string& sessionId, co
     req.reason = "MCP workspace.commit_song";
     req.provider = mcpProvider();
     if (auto committed = song.service->commit(req, ws::hostActor(ws::Host::Mcp)); !committed.ok()) return committed.error();
+    auto swaps = std::move(p->second.engineSwaps);
     song.proposals.erase(p);
-    return songStateOf(song);
+    auto state = songStateOf(song);
+    if (state.ok()) state.value().engineSwaps = std::move(swaps);
+    return state;
 }
 
 }  // namespace mg::mcp

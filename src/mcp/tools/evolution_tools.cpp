@@ -248,7 +248,16 @@ struct Individual {
     mgl::Transaction tx;
     std::vector<std::string> alarms;  // MG-622 soft guard alarms
     bool gatePassed = false;
+    std::vector<gen::EngineSwap> swaps;  // MG-4274: regions that another engine wrote, or that are silent
 };
+
+// MG-4274: the swaps inside the region of one gene.
+std::vector<gen::EngineSwap> swapsOfGene(const Gene& g, const std::vector<gen::EngineSwap>& swaps) {
+    std::vector<gen::EngineSwap> out;
+    for (const auto& s : swaps)
+        if (s.track == g.track && (g.section ? s.section == *g.section : s.toBar >= g.from && s.fromBar <= g.to)) out.push_back(s);
+    return out;
+}
 
 mgl::Transaction transactionOf(const std::vector<Gene>& genes, const Genome& g, const std::string& baseRevision) {
     mgl::Transaction tx;
@@ -380,6 +389,7 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
         ind.tx = transactionOf(genes, ind.genome, baseRevision);
         mgl::Project copy = base;
         const auto receipt = mgl::applyTransaction(copy, ind.tx);
+        ind.swaps = receipt.engineSwaps;
         if (receipt.ok && !orch::checkLocksBeforeSaving(base.score, copy.score).ok()) {
             ind.rejected = "locks.refused";  // MG-3558: turned down here, so the search can go on with others
             ++rejectedCodes[ind.rejected];
@@ -566,6 +576,7 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
                 x["from_bar"] = Json(genes[i].from);
                 x["to_bar"] = Json(genes[i].to);
             }
+            noteEngineSwaps(x, swapsOfGene(genes[i], ind.swaps));  // MG-4274: `strategy` was asked for, these engines played
             gj.push_back(std::move(x));
         }
         e["genome"] = Json(std::move(gj));
@@ -618,6 +629,7 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
         e["transaction"] = Json(mgl::transactionToJson(all[idx].tx).dump());
         e["gate_passed"] = Json(all[idx].gatePassed);
         addHeard(e, cand->notes);
+        noteEngineSwaps(e, cand->engineSwaps);
         st.push_back(std::move(e));
     }
     Json rep = Json::object();
@@ -1201,6 +1213,13 @@ void registerEvolutionTools(ToolRegistry& r) {
     addGuardSwitches(sin);
     sin["properties"]["compact"] = parse(R"J({"type":"boolean","description":"omit the per-individual lineage (individuals is empty, individuals_omitted counts them; default false)"})J");
     for (const char* k : {"base_revision", "genes", "objectives", "seed"}) sin["required"].push(Json(k));
+    const auto withSwaps = [](Json out) {  // MG-4274: in each gene and in each stored candidate
+        Json& gene = out["properties"]["individuals"]["items"]["properties"]["genome"]["items"];
+        gene = withEngineSwaps(gene);
+        Json& kept = out["properties"]["stored"]["items"];
+        kept = withEngineSwaps(kept);
+        return out;
+    };
     addTool(r, "evolve.search", "Run a bounded evolutionary search",
             "Searches region regenerations of an opened project (or candidate): each gene names a part, a section or bar range and 1..8 "
             "strategies; a genome picks a strategy and seed per gene, is applied as an MGL transaction to a copy (locks and base revision "
@@ -1211,7 +1230,7 @@ void registerEvolutionTools(ToolRegistry& r) {
             "names its gene (rejected_gene; with no accepted evaluation the error names gene, track and region). Objective score is the "
             "0..1 satisfaction (value: same, kept), metric_value the metric. Deterministic; nothing is written to disk.",
             std::move(sin),
-            parseS(std::string(R"({"type":"object","required":["revision","individuals","individuals_omitted","compact","population_final","stored","report","diversity","replay","guards","note"],"properties":{"guards":)") + kGuardsOut + R"(,
+            withSwaps(parseS(std::string(R"({"type":"object","required":["revision","individuals","individuals_omitted","compact","population_final","stored","report","diversity","replay","guards","note"],"properties":{"guards":)") + kGuardsOut + R"(,
               "revision":{"type":"string"},"note":{"type":"string"},"compact":{"type":"boolean"},"individuals_omitted":{"type":"integer","minimum":0},
               "individuals":{"type":"array","items":{"type":"object","required":["id","parents","operation","generation","genome"],"properties":{
                 "id":{"type":"string"},"parents":{"type":"array","items":{"type":"string"}},"operation":{"type":"string","enum":["initial","mutation","recombination"]},
@@ -1228,7 +1247,7 @@ void registerEvolutionTools(ToolRegistry& r) {
                 "evaluations":{"type":"integer","minimum":0,"maximum":64},"rejected":{"type":"integer"},"generations":{"type":"integer"},
                 "stop_reason":{"type":"string","enum":["budget","generations","deadline"]},"budget":{"type":"object"}}},
               "diversity":{"type":"object","required":["mean_nearest","distinct_genomes"],"properties":{"mean_nearest":{"type":"number"},"distinct_genomes":{"type":"integer"}}},
-              "replay":{"type":"object","required":["seed","deterministic","note"],"properties":{"seed":{"type":"integer"},"deterministic":{"type":"boolean"},"note":{"type":"string"}}}}})"),
+              "replay":{"type":"object","required":["seed","deterministic","note"],"properties":{"seed":{"type":"integer"},"deterministic":{"type":"boolean"},"note":{"type":"string"}}}}})")),
             {"candidate.write", "score.read"}, SideEffect::CandidateWrite, search);
     (void)kToolVersion;
 }

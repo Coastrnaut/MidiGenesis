@@ -54,6 +54,7 @@ struct LoadResult {
     std::optional<Composition> composition;  // compiled piece with the plan stored; set iff no error diagnostics
     std::vector<mgl::Diagnostic> diagnostics;
     std::vector<gen::PadBassRepair> padBassRepairs;  // MG-1544: only with the pad and bass guard
+    std::vector<gen::EngineSwap> engineSwaps;        // MG-4274: parts that another engine wrote, or that are silent
     bool ok() const { return composition.has_value(); }
 };
 // Parses `text` (MGL text or JSON), compiles it with `seed` over `current` when `current` holds locks (locks kept or
