@@ -154,11 +154,15 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
   It MUST show at most three in one message, followed by the number of the others.
 - **FR-005**: These answers MUST give the list and the number: plan preview, plan apply, song create (for the song and for each attempt), analysis
   over seeds (for each seed), the command of the whole-song workflow (its tool is part of MG-4274), the staged register fix, the preview of a fix,
-  the receipts of a plan edit and of a fill, and the two commands that measure a plan by playing it (contrast between sections, effect of directions).
-- **FR-006**: These answers belong to experiments. They MUST give the list, and MUST NOT get the number: the critique loop of the lab, the consistency
-  check, the revision arms (for each round) and the album arm with a shared bible (for each song).
+  the receipts of a plan edit and of a fill, the two commands that measure a plan by playing it (contrast between sections, effect of directions), and
+  the two commands that add a plan as a track of an album.
+- **FR-006**: These answers belong to experiments. They MUST give the list, and MUST NOT get the number: the critique loop of the lab, the other lab
+  commands that play a plan (planting and finding faults, ranking a pool for each song, critic ablation, quality-diversity search, seam table for each seed),
+  the seed variance command and the consistency check (for each seed with a swap), the revision arms (for each round) and the album arm with a shared
+  bible (for each song).
 - **FR-007**: Commands that answer in lines of text MUST print one line for each swap: batch (for each song) and the check that makes a package's
-  song again. The set of songs made in one go from the window MUST give the same text beside each song.
+  song again. The function that makes a set of songs in one go MUST give the list beside each song (no window calls it so far). The text answers of the
+  whole-song workflow, the preview of a fix, the two measuring commands and an added album track MUST print the lines too.
 - **FR-008**: `generate` MUST name both engines in the line of a track when another engine than the asked one played in at least one section: the
   asked engine first, then each engine that played, once, in the order of the sections, and "silent" last when nobody could write one of them.
 - **FR-009**: The check of a model's draft and the answer to its proposal MUST give the list and the number. Under the statistics-only scope they MUST be

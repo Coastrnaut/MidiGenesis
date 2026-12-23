@@ -18,6 +18,7 @@ As in MG-4274 (`gen::EngineSwap`): part, section, first and last bar, asked engi
 | `IterationRound::engineSwaps`, `ArmRound::engineSwaps`, `BibleArmSongResult::engineSwaps` | the round or song made notes | empty |
 | `ContrastReport::engineSwaps`, `DirectionReport::engineSwaps` | the measured plan compiled | empty |
 | `ReproCheck::engineSwaps`, `BatchOutcome::engineSwaps` | the song was made | empty |
+| `LegacyRead::engineSwaps` | a plan was read as a song; its warnings say the same in words | empty |
 
 ## Record of a song flow
 
@@ -31,7 +32,10 @@ As in MG-4274 (`gen::EngineSwap`): part, section, first and last bar, asked engi
 One line: `file | number of calls | kind | remark`. Kinds:
 
 - `tells`: the file must hold one of the words of the shared list.
-- `told by <file>`: that file must be in the table with `tells`.
+- `told by <file>`: that file must hold one of the words of the shared list.
+- `warns`: the file hands on what the compiler or the generator reports, in the words of before the shared list.
+- `source`: part of the compiler or the generator, where a swap is found.
 - `nobody`: the remark says why.
 - `off`: another engine is not allowed there, so a failing engine is an error.
 - `other work`: the remark names the feature that is changing the file.
+- `other function`: a function of the same name that makes no notes from engines.

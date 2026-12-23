@@ -77,6 +77,11 @@ warnings. The tests of these places use this plan.
 The workbench, the session, `studio analyze --seeds` (after an import), the receipts of edits, batch, reproduce, compose, contrast, effects and the
 commands of the lab have no such check; there the plan with seven semitones is used.
 
+## Finding: a plan read as a song
+
+`ws::readLegacy` plays a plan when a command gets one as its song. It gave the warnings of the compiler in words. `studio` commands with `--input` and
+`midigenesis_ws import` show them. The two `album add-track` commands, `studio analyze seeds` and the lab commands threw them away; now they give the list.
+
 ## Places with nobody to tell
 
 - **Adherence check** (`adherence_instrument.cpp`): plays a plan to know its bars and chords; the notes are thrown away and no engine is named.
@@ -88,5 +93,6 @@ commands of the lab have no such check; there the plan with seven semitones is u
 
 ## Answers of experiments: the list, never the number
 
-`studio lab critique-loop` (E56), `studio critique consistency` (E48), revision arms, album arm with a shared bible. MG-4274 lists four more: cells of the
+`studio lab critique-loop` (E56), `studio critique consistency` (E48), `studio analyze seeds`, the other lab commands that read a plan as a song (`plant`,
+`detect`, `rank`, `critic-ablation`, `qd`, `seam-table`), revision arms, album arm with a shared bible. MG-4274 lists four more: cells of the
 offline benchmark, job records of a campaign and of a staged campaign, `studio lab arm` (E57, E63).

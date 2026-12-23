@@ -989,7 +989,7 @@ Result<Json> cmdAlbumAddTrack(Invocation& inv) {
     j["branch"] = added->branch.name;
     j["branch_id"] = added->branch.id.str();
     j["song_revision"] = added->song.revision.str();
-    gen::addEngineSwaps(j, read->engineSwaps);  // MG-4278: the notes of a plan are made here
+    if (format == ws::LegacyFormat::Mgl) gen::addEngineSwaps(j, read->engineSwaps);  // MG-4278: only here a plan is made into notes
     return j;
 }
 
