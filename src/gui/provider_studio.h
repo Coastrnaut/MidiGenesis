@@ -5,11 +5,12 @@
 // explicit "Check status" action, cost (user prices, worst-case estimate, session budget; MG-176) and transcript
 // settings (retention off by default, sharing; MG-179).
 //
-// Nothing is contacted on construction, while idle or while settings are edited: the panel has no timers and creates
-// no network object. Every Local/Claude action asks for consent for the exact destination and model first (stricter
+// Nothing is contacted on construction, while idle or while settings are edited: the panel creates no network object,
+// and its only timer (MG-4173, every 60 minutes) deletes expired local transcripts. Every Local/Claude action asks for consent for the exact destination and model first (stricter
 // than the adapter minimum), then runs the shared MG-482 pipeline: validation -> audit -> privacy filter -> budget ->
 // (Claude: account failover) -> adapter. Mock mode
 // uses an in-process scripted provider and is always labelled as not a real model.
+#include <QDateTime>
 #include <QString>
 #include <QWidget>
 #include <functional>
@@ -23,6 +24,7 @@
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/studioprefs.h"
+#include "midigenesis/qt/transcripts.h"
 
 class QCheckBox;
 class QComboBox;
@@ -31,6 +33,7 @@ class QLabel;
 class QLineEdit;
 class QPushButton;
 class QSpinBox;
+class QTimer;
 
 namespace mg::gui {
 
@@ -83,7 +86,9 @@ public:
     bool setPrices(const QString& model, const QString& inputPerMTok, const QString& outputPerMTok, const QString& currency);
     bool setCachePrices(const QString& writePerMTok, const QString& readPerMTok);  // MG-1330: blank = unknown; false (unchanged) if invalid
     bool setBudget(int maxRequests, qint64 maxTotalTokens, double maxCost);  // 0 = unlimited; false if out of range
-    bool setTranscriptRetention(int days);                                   // 0 (off) .. 365
+    // 0 (off) .. 365. MG-4173: a lower value that would delete transcripts asks first (see below); false when invalid or
+    // declined, and the old value stays.
+    bool setTranscriptRetention(int days);
     void setSharing(bool title, bool trackNames);
     // MG-487: "Show the payload before sending" (persisted, off by default) and the inspector seam (tests).
     void setInspectPayload(bool on);
@@ -92,6 +97,14 @@ public:
     void setAllowUnpricedBillable(bool on);
     void setPayloadInspector(PayloadInspector i) { inspector_ = std::move(i); }
     int deleteAllTranscripts();
+    // MG-4173: deletes expired transcripts now (also run at creation, on a folder change, after each write and every 60
+    // minutes) and shows what it removed, kept and could not delete in the transcript note.
+    qt::TranscriptExpiry expireTranscripts();
+    QString transcriptNoteText() const;
+    // Test seams: the clock used for expiry (default: current UTC time) and the question before a lower retention
+    // deletes anything (default: a Yes/No box; true = delete).
+    void setTranscriptClock(std::function<QDateTime()> clock) { clock_ = std::move(clock); }
+    void setTranscriptDeleteConfirmation(std::function<bool(const QString&)> confirm) { confirmDelete_ = std::move(confirm); }
     // MG-1330, MG-3801: the batch route for the status-check request. offerBatch() returns the offer or the first condition
     // that is not met and contacts nothing. sendBatch() is the person's acceptance of the offer on screen and sends it once;
     // without one it sends nothing. collectBatches() asks once for the results of the open batches. Each returns what the
@@ -136,6 +149,10 @@ private:
     int prompts_ = 0;
     QString lastCheck_;
     QString transcriptError_;  // last transcript write failure (reported, never fatal)
+    QString expiryNote_;       // MG-4173: the last expiry that had something to say
+    std::function<QDateTime()> clock_;
+    std::function<bool(const QString&)> confirmDelete_;
+    QTimer* expiryTimer_ = nullptr;
     std::optional<mg::ai::AccountNotice> lastNotice_;
     // Session usage across checks (the budget applies to the whole studio session).
     int usedRequests_ = 0;

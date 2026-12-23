@@ -19,11 +19,13 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QSettings>
 #include <QShortcut>
 #include <QSignalBlocker>
 #include <QSpinBox>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <algorithm>
 #include <filesystem>
@@ -87,9 +89,21 @@ ProviderStudio::ProviderStudio(ModelManager* models, qt::ConsentStore* consent, 
     lastCheck_ = tr("Status: not checked. The studio never checks in the background; press Check status.");
     // A mock mode stored next to a real provider choice is not honoured: the explicit provider choice wins.
     if (prefs_.mockMode && models_->providerSettings().provider != qt::ProviderChoice::Offline) prefs_.mockMode = false;
+    clock_ = [] { return QDateTime::currentDateTimeUtc(); };
+    confirmDelete_ = [this](const QString& question) {
+        return QMessageBox::question(this, tr("Delete transcripts"), question, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) ==
+               QMessageBox::Yes;
+    };
     build();
     connect(models_, &ModelManager::providerChanged, this, &ProviderStudio::refresh);
+    // MG-4173: expired transcripts go at start and every 60 minutes while the studio exists (local files only).
+    expiryTimer_ = new QTimer(this);
+    expiryTimer_->setObjectName("studioTranscriptExpiryTimer");
+    expiryTimer_->setInterval(60 * 60 * 1000);
+    connect(expiryTimer_, &QTimer::timeout, this, [this] { expireTranscripts(); });
+    expiryTimer_->start();
     refresh();
+    expireTranscripts();
 }
 
 QString ProviderStudio::modeName(Mode m) {
@@ -265,6 +279,7 @@ void ProviderStudio::build() {
     retention_ = named(new QSpinBox(trBox), "studioRetention", tr("Transcript retention in days (0 = off)"));
     retention_->setRange(0, 365);
     retention_->setSpecialValueText(tr("Off"));
+    retention_->setKeyboardTracking(false);  // MG-4173: a typed value applies when editing ends, not per key press
     shareTitle_ = named(new QCheckBox(tr("Share the title"), trBox), "studioShareTitle", tr("Share the composition title with the provider"));
     shareTracks_ = named(new QCheckBox(tr("Share track names"), trBox), "studioShareTracks", tr("Share track names with the provider"));
     // MG-487: show the exact payload (after redaction) and approve it before each request; only that payload is sent.
@@ -758,10 +773,12 @@ void ProviderStudio::refresh() {
     sendReport_->setText(QString::fromStdString(factory_->sendReport().text()));
     withdrawBatchOffer();
     batchNote_->setText(batchStateText());
-    if (!transcriptError_.isEmpty()) transcriptNote_->setText(transcriptError_);
-    else transcriptNote_->setText(prefs_.transcriptRetentionDays == 0
-                                 ? tr("Transcripts are off: nothing is written.")
-                                 : tr("Redacted transcripts are kept for %1 days in %2.").arg(prefs_.transcriptRetentionDays).arg(QDir::toNativeSeparators(transcriptDir_)));
+    QString note = !transcriptError_.isEmpty() ? transcriptError_
+                   : prefs_.transcriptRetentionDays == 0
+                       ? tr("Transcripts are off: nothing is written.")
+                       : tr("Redacted transcripts are kept for %1 days in %2.").arg(prefs_.transcriptRetentionDays).arg(QDir::toNativeSeparators(transcriptDir_));
+    if (!expiryNote_.isEmpty()) note += " " + expiryNote_;  // MG-4173: what the last expiry removed, kept or could not delete
+    transcriptNote_->setText(note);
 }
 
 // ---------------- settings ----------------
@@ -824,11 +841,41 @@ bool ProviderStudio::setTranscriptRetention(int days) {
         refresh();
         return false;
     }
+    if (days < prefs_.transcriptRetentionDays) {
+        // MG-4173: a shorter time or 0 says first what it deletes, and deletes only after the person agrees.
+        const auto plan = qt::TranscriptStore(transcriptDir_, days, qt::defaultPrivacyPolicy()).planExpiry(clock_());
+        if (plan.filesDeleted > 0 || plan.filesShortened > 0 || plan.entriesRemoved > 0) {
+            const QString question =
+                tr("Keeping transcripts for %1 deletes %2 transcript file(s) and shortens %3, removing %4 entr(y/ies) from %5 now. "
+                   "Musical work is not touched. Delete them?")
+                    .arg(days == 0 ? tr("0 days (off)") : tr("%1 days").arg(days))
+                    .arg(plan.filesDeleted)
+                    .arg(plan.filesShortened)
+                    .arg(plan.entriesRemoved)
+                    .arg(QDir::toNativeSeparators(transcriptDir_));
+            if (!confirmDelete_ || !confirmDelete_(question)) {
+                expiryNote_ = tr("Retention not changed: nothing was deleted.");
+                refresh();  // the box shows the old value again
+                return false;
+            }
+        }
+    }
     prefs_.transcriptRetentionDays = days;
     persist();
-    refresh();
+    expireTranscripts();  // refreshes
     return true;
 }
+
+qt::TranscriptExpiry ProviderStudio::expireTranscripts() {
+    qt::TranscriptStore store(transcriptDir_, prefs_.transcriptRetentionDays, qt::defaultPrivacyPolicy());
+    auto result = store.expire(clock_ ? clock_() : QDateTime::currentDateTimeUtc());
+    if (!result.changedNothing())
+        expiryNote_ = QDateTime::currentDateTime().toString("HH:mm") + " - " + result.text();
+    if (transcriptNote_) refresh();
+    return result;
+}
+
+QString ProviderStudio::transcriptNoteText() const { return transcriptNote_ ? transcriptNote_->text() : QString(); }
 
 void ProviderStudio::setSharing(bool title, bool trackNames) {
     prefs_.shareTitle = title;
@@ -851,7 +898,8 @@ void ProviderStudio::setInspectPayload(bool on) {
 
 void ProviderStudio::setTranscriptDirectory(const QString& dir) {
     transcriptDir_ = dir;
-    refresh();
+    expiryNote_.clear();  // MG-4173: the note speaks about the new folder only
+    expireTranscripts();  // refreshes
 }
 
 int ProviderStudio::deleteAllTranscripts() {
@@ -1091,7 +1139,7 @@ void ProviderStudio::recordTranscript(const QString& provider, const QString& mo
     e.response = response;
     auto w = store.append(e);
     transcriptError_ = w.ok() ? QString() : tr("Transcript not written: %1").arg(QString::fromStdString(w.error().message));
-    refresh();
+    expireTranscripts();  // MG-4173: after each write; refreshes
 }
 
 }  // namespace mg::gui

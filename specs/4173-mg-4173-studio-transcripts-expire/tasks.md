@@ -21,7 +21,7 @@ build. Test regex: `^(test_privacy_payload|test_provider_studio)$`.
 
 **Independent test**: plant 8-day and 1-day entries at retention 7; create the studio; the old entry is gone, the note says so.
 
-- [ ] T007 [US1] In src/gui/provider_studio.h/.cpp add `expireTranscripts()`, `setTranscriptClock()`, `transcriptNoteText()`, members `expiryNote_`, `clock_`, a 60-minute QTimer `studioTranscriptExpiryTimer`; call expiry at the end of the constructor, in `setTranscriptDirectory`, and after every `recordTranscript` (success or failure); the note shows the latest non-empty result after the retention sentence
+- [X] T007 [US1] In src/gui/provider_studio.h/.cpp add `expireTranscripts()`, `setTranscriptClock()`, `transcriptNoteText()`, members `expiryNote_`, `clock_`, a 60-minute QTimer `studioTranscriptExpiryTimer`; call expiry at the end of the constructor, in `setTranscriptDirectory`, and after every `recordTranscript` (success or failure); the note shows the latest non-empty result after the retention sentence
 - [ ] T008 [P] [US1] Store tests in tests/qt/test_privacy_payload.cpp: expiry removes 8-day entry, keeps 1-day and cut-off entries, keeps future entries, deletes a file left empty, returns exact counts; `planExpiry` deletes nothing and gives the same counts
 - [ ] T009 [P] [US1] Studio test in tests/gui/test_provider_studio.cpp: retention 7 in settings.ini and planted files in `<tmp>/transcripts`; after MainWindow creation the expired file is gone, the recent one stays, `transcriptNoteText()` names the removal; one more write removes an entry that the planted clock moved past its time; a planted foreign `notes.json` is named in the note; `setTranscriptDirectory` to a second planted folder removes its expired file (analysis C1, C2)
 
@@ -29,7 +29,7 @@ build. Test regex: `^(test_privacy_payload|test_provider_studio)$`.
 
 **Independent test**: files 2, 10 and 40 days old at retention 30; set 3: question names 2 files; decline keeps all; agree deletes 2; set 0 deletes the last.
 
-- [ ] T010 [US2] In src/gui/provider_studio.cpp `setTranscriptRetention(days)`: when `days` is lower and `planExpiry` with `days` is not empty, ask through `confirmDelete_` (default QMessageBox Yes/No, No default; seam `setTranscriptDeleteConfirmation`) with files deleted whole, files shortened and entries; decline -> refresh (box shows old value), return false; agree -> apply, persist, expire, refresh; no question otherwise; set `retention_->setKeyboardTracking(false)`
+- [X] T010 [US2] In src/gui/provider_studio.cpp `setTranscriptRetention(days)`: when `days` is lower and `planExpiry` with `days` is not empty, ask through `confirmDelete_` (default QMessageBox Yes/No, No default; seam `setTranscriptDeleteConfirmation`) with files deleted whole, files shortened and entries; decline -> refresh (box shows old value), return false; agree -> apply, persist, expire, refresh; no question otherwise; set `retention_->setKeyboardTracking(false)`
 - [ ] T011 [P] [US2] Studio test in tests/gui/test_provider_studio.cpp: question text holds "2" files; decline keeps retention 30 and three files; agree deletes exactly two; 0 deletes the last; a lower value that deletes nothing and a higher value ask nothing
 
 ## Phase 5: User Story 3 - nothing passed over, nothing else touched (P1)
