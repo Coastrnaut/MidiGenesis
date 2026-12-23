@@ -1,16 +1,17 @@
 # Open research items that need only reading or counting (R127, 2026-12-23)
 
-Branch research-runs127, from origin/research/paper at 5752e5fe50. Work tables: `C:/GIT/MidiGenesis-tmp/research-r/R127/`.
+Branch research-runs127, from origin/research/paper at 5752e5fe50; engineering's ledger and code as of main dbccf0228a. Work tables:
+`C:/GIT/MidiGenesis-tmp/research-r/R127/`. Nothing is closed here; ledger and papers are not edited. One reader. Times in EST.
 
-## Plan of the one count that needs a plan (RP-359; written 18:45 EST, before any value was computed)
+## Finished: ready to close
 
-Data: the stored pools of RP-568 (`runs-12/run/pass1`, nothing is run again): seven plans with 200 seeds and four objectives, and the
-first 200 songs of six presets on the preset's own terms. My rankers must first give the stored order of the program for all 200 seeds.
+| Item | Question | Answer | Evidence |
+|---|---|---|---|
+| RP-359 | Does the order of candidates hold with more seeds, and what does a bigger pool buy? | Weighted score: always holds. Pareto order: 92 to 96% of pairs hold. A pool 8 times larger adds about 0.01 to the best score and no variety | section "RP-359" below |
+| RP-292 | Was a core of 4 to 6 claims fixed before the results? | **Yes.** The ledger says no record was found; there is one: C01, C02, C05, C06, C13, C20 | `v2/narrative-plan.md:1,5,13-20`, commit a24c76ab08 of 12-06 19:26, unchanged since. The frozen build is of 12-09 15:05 (3190b5597), so every registered run came later |
+| RP-423 | Do the two deviation logs agree? | **Yes.** Items 26 to 66 and 74 stand in both. 34 are equal word for word; in items 26 to 33 only "item" reads "row". Items 1 to 25, 67 to 73 and 75 stand only in `deviations.md` (24 is there in other words), and the log says so for 67 to 73 | `devlogs.py`; `v2/deviation-log.md:260-266`. Mac branch: decided by the owner (RP-761) |
+| RP-693 | Is each old plan statement labelled, and did the energy and density test run? | **Yes.** All nine are labelled. E03 is the run: 11 levels, 3 seeds, 24 songs per control, on the pinned build | `rp-guides-limits.md` ("Old plan text, labelled"); `manuscript.md:1141`; both pages are corrected on main (`autocreator.md:5`, `quality-gate.md:7`) |
+| RP-227 | Does a research page still ask people to type a search pattern? | **No** in `docs/lab/paper`. The folder that was left, `docs/lab/reference`, no longer exists on main | `git ls-tree` of main; its texts went into `docs/guides`; eight places there and in README, CONTRIBUTING and CLAUDE.md belong to MG-1164 (RP-441) and RP-236 |
+| RP-657 | Has each of the eight designs a home? | **Yes**, the last one too: writing freely first and encoding later is an arm of RP-334, whose acceptance names it | table below |
+| RP-787 | Where are the ten asks of RP-701? | The last one without a home is now MG-4383 | `named-follow-ups.md` ("RP-787"); main's ledger: MG-4383 pending, "Closes RP-787 on research's side" |
 
-1. **Order stability.** For each ranker: the share of pairs among seeds 1-100 that keep their order when seeds 101-200 join. Pairs with
-   equal values are counted apart. Also: how many of the best 10 of seeds 1-100 are still ahead of the other 90, in the same places.
-2. **Quality against variety by pool size.** Pools of 25, 50, 100 and 200 seeds, as disjoint blocks (8, 4, 2, 1), averaged: best weighted
-   score; for the best 10, their mean score and their mean distance from each other, against 10 taken at random.
-   Distance = Euclidean over objective values, each divided by its standard deviation in the 200. Description only, no pass value.
-3. **Planted cases.** A ranker that sorts by id must give 100% kept pairs; one that sorts by the distance to the pool's mean must give less.
-   Ten copies of one song must have distance 0.
