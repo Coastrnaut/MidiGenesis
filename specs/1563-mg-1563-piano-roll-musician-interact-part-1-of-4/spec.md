@@ -19,6 +19,7 @@
 - Q: Which "bar of a proposal" is meant? → A: Our reading (reversible default; the source rows are not in the repository): the proposal bar the studio shows while a proposal waits (the MG-3575 Accept/Discard bar). "Each bar" = each control on it. Keyboard activation = a key for each (Accept: Alt+Shift+A, Discard: Alt+Shift+D, shown in the buttons' tooltips and the key reference) that works while the roll has focus, plus normal focus and Space/Enter on the buttons.
 - Q: Why not Ctrl+Enter and Ctrl+Backspace? → A: The roll already uses them: Ctrl+Enter adds a note after the cursor (pianoroll_raster.cpp:1675) and Backspace with any modifier deletes the selection (1643). Alt+Shift+A and Alt+Shift+D are unused in src/gui at 5a4c65af3e; the MG-527 conflict test must still pass with them.
 - Q: Which double-click activates? → A: A plain left double-click on a note of a visible, editable, non-active track. It makes that track active, the mode text names it, the song revision is unchanged, and the next click edits that track. The first click of the double-click must not add or change a note. A double-click on a locked or hidden track's note does nothing but show a status line naming the reason.
+- Q: How can the first click of a double-click on a ghost note avoid adding a note in draw mode? → A: In draw mode a press on a note of another visible track adds nothing (that spot counts as taken for drawing); no click is delayed. Outside draw mode a single click on a ghost note keeps today's behaviour.
 - Q: How is "within one audio buffer" proven? → A: With a test audio sink: the key's sound starts in the first buffer the sink pulls after the press, while a render is pending and while a song plays; the song's buffers keep coming (no stop); after release the next buffer has no key sound. No real speaker claim (owner-pending, as for every audio check).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -56,6 +57,7 @@
 - Two keys pressed quickly: one key sounds at a time (unchanged MG-520 rule).
 - The song stops while a key is held: the key keeps sounding until released.
 - Double-click on empty space: unchanged behaviour (no activation).
+- Draw mode, single click on a ghost note: no note is added (see Clarifications).
 
 ## Requirements *(mandatory)*
 
