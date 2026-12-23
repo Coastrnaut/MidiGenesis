@@ -50,17 +50,25 @@ copy at MidiGenesis-tmp/agent-alias-scratch/marks-audit.md). The code facts belo
 - Each case is verified per version in the tests before it is relied on; where a case turns out to work in a version, the remark
   is left out there (the test then shows a MIDI difference instead).
 
-## R5. Unplayed authored controls
+## R5. Unplayed authored controls (revised 23 December)
 
-- Decision: the four new warning codes join `unplayedControlCodes()`; the two notes do not (spec FR-012).
-- Consequence, accepted: `midigenesis midi-export --strict-warnings` refuses a chart that has one of the new warnings (that is
-  its purpose, MG-3742); acceptance (`errors == 0`) is unchanged, so the factory still finishes such songs.
+- Decision: all seven remarks are notes and none joins `unplayedControlCodes()` (spec FR-012, lead's decision 1 after research's
+  MG-4221 ruling: a new remark on existing charts is a note, never a warning or an error). The late-`@` case is the note
+  `chart.velocity.late_at`; `chart.velocity.not_carried` stays as on main.
+- Consequence: `--strict-warnings`, the exit codes and the counts of errors and warnings are the same for every existing chart
+  (tested on every chart of the test data, SC-006). Superseded: the first plan had four new warnings in that list, so
+  `--strict-warnings` would have refused charts that pass today.
 
-## R6. Rules versions
+## R6. Rules versions (revised 23 December)
 
-- Decision: `kCheckRules` mgchart-check/7, `kCheckRulesV2` /8, `kCheckRulesV3` /9 (new numbers, none reused).
-- Rationale: chart_codes.cpp: "A code or severity change is a new check rules version". Stored records keep the version they were
-  made with (AC-3); only new checks carry the new numbers. Tests that expect the old strings move with the bump.
+- Decision: one table of twelve versions (lead's decision 2): `/3`, `/4`, `/6` and MG-4253's `/7`, `/8`, `/9` (filled row)
+  before MG-4187; `/10`, `/11`, `/12` and `/13`, `/14`, `/15` (filled row) with it. Built on MG-4253 (round2/factory-2
+  35f57f9111). Whether a version fills drum rows is read from the table, never by comparing strings.
+- Rationale: chart_codes.cpp: "A code or severity change is a new check rules version". The first plan renamed `/3`, `/4`, `/6`
+  to `/7`, `/8`, `/9`, the ids MG-4253 gives filled-row checks; merged, `rulesFillDrumRows()` would have read every MG-4187
+  check as a filled row (factory_reprove.cpp:559 would re-prove with the lenient reading, factory_rebuild.cpp:86 would treat the
+  song as from one reply). Stored records keep their version (AC-3): `factory reprove` re-proves each by its own version
+  (`PostOptions::checkMarks` off for `/3` to `/9`) and refuses an unknown id by name.
 
 ## R7. The MIDI byte guard
 

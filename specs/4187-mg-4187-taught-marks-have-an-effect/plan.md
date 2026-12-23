@@ -9,8 +9,12 @@
 Research R30 found seven MG Chart marks and options that the song sheet teaches but that change nothing in the MIDI, while the
 chart check accepts the chart with no finding. This feature adds one remark per case to the check. No note, controller or MIDI
 byte changes. The two remarks about placement (a KIT `over` that also clears the hand drums, a LAYER left out of a section) are
-notes, made where the notes are placed (the expander). The five remarks about marks that do nothing are warnings, made from the
-read chart (the reader diagnostics), and they count as unplayed authored controls. The three check rules versions change.
+notes, made where the notes are placed (the expander). The five remarks about marks that do nothing are notes too, made from the
+read chart (the reader diagnostics); none counts as an unplayed authored control, and no count, exit code or `--strict-warnings`
+result of an existing chart changes (lead's decision 1 of 23 December). The rules versions are one table of twelve built on
+MG-4253 (round2/factory-2 35f57f9111): checks name `/10` to `/15`, and `factory reprove` re-proves each record by its own
+version and refuses an unknown one by name (decision 2). The LAYER note names its line and the use that leaves it out (decision 3,
+MG-4268's LAYER case).
 
 ## Technical Context
 
@@ -34,7 +38,7 @@ script test (tests/cli) on the user's way (`midigenesis_ws studio chart check --
 test chart stay as on the base revision; MGL schema and grammar, `theory::instrumentForTrack`, frozen hashes, song sheet wording
 and metric registry rows are not touched
 
-**Scale/Scope**: 7 remarks (2 notes, 5 warnings, one of them a widening of `chart.velocity.not_carried`), 3 rules versions, about
+**Scale/Scope**: 7 notes (one of them `chart.velocity.late_at`, the late-`@` case), a table of 12 rules versions, about
 20 small made-up charts in the tests
 
 ## Constitution Check
@@ -75,7 +79,7 @@ specs/4187-mg-4187-taught-marks-have-an-effect/
 src/mgl/
 ├── chart_expand.cpp     # KIT-over note (count of removed own-lane notes), LAYER-skipped note
 ├── chart_codes.cpp      # kExpand rows for the two notes, placed before the generic "note: " row
-├── chart_diagnose.cpp   # the five warnings (N marks, len= unused, copy options unused, compound SWING, late @), unplayed codes
+├── chart_diagnose.cpp   # the five notes (N marks, len= unused, copy options unused, compound SWING, late @)
 include/midigenesis/mgl/
 └── chart_check.h        # kCheckRules /7, kCheckRulesV2 /8, kCheckRulesV3 /9
 

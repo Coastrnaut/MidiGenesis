@@ -14,7 +14,7 @@
 - [ ] CHK002 - Is a stable code named for each remark, in the spec or its contract? [Completeness, Spec §FR-009, contracts/check-findings.md]
 - [ ] CHK003 - Is the content of the KIT-over remark fully specified (use line, removed patterns, lanes, note counts)? [Completeness, Spec §FR-001]
 - [ ] CHK004 - Is the content of the LAYER remark specified (LAYER line, section, the pattern that keeps it out)? [Completeness, Spec §FR-007]
-- [ ] CHK005 - Does each warning say what to write instead wherever the format has a way? [Completeness, Spec §FR-009]
+- [ ] CHK005 - Does each note say what to write instead wherever the format has a way? [Completeness, Spec §FR-009]
 - [ ] CHK006 - Are the outputs that show the remarks named (check JSON, export summary, chart lint)? [Completeness, Spec §FR-012, contracts]
 
 ## Requirement Clarity
@@ -28,7 +28,7 @@
 ## Requirement Consistency
 
 - [ ] CHK012 - Are the severities consistent between the clarifications, FR-001/FR-007 and the contract table? [Consistency, Spec §Clarifications]
-- [ ] CHK013 - Is the unplayed-control list consistent between FR-012 and the contract (four new codes, the two notes excluded)? [Consistency, Spec §FR-012]
+- [ ] CHK013 - Is the unplayed-control list consistent between FR-012 and the contract (unchanged from main, none of the seven notes in it)? [Consistency, Spec §FR-012]
 - [ ] CHK014 - Do the rules versions in FR-009 match the contract and the plan (7, 8, 9, none reused)? [Consistency, Spec §FR-009]
 - [ ] CHK015 - Is the per-version applicability consistent between the edge cases (CHART 3) and the contract's Versions column? [Consistency, Spec §Edge Cases]
 
@@ -48,7 +48,7 @@
 
 ## Non-Functional, Dependencies and Assumptions
 
-- [ ] CHK024 - Is the effect of the new warnings on `--strict-warnings` exports stated and accepted? [Assumption, research.md R5]
+- [ ] CHK024 - Is it stated and tested that the notes leave every count, exit code and `--strict-warnings` result of existing charts unchanged? [Assumption, research.md R5]
 - [ ] CHK025 - Is it stated that stored records keep their old rules version (AC-3)? [Consistency, Spec §FR-011, research.md R6]
 - [ ] CHK026 - Is the base revision for the byte guard named, and is its source read only? [Dependency, research.md R7]
 - [ ] CHK027 - Is the split border (LAYER and late `@` first) stated in case the feature grows too large? [Assumption, Spec §Assumptions]

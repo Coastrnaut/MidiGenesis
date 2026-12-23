@@ -17,12 +17,22 @@ accepted with no finding. Wanted: a remark for each, with no note changed.
 
 Nobody was asked (autonomous run); each answer is the recommended default and can be changed later.
 
-- Q: How severe are the KIT-over and LAYER remarks? → A: Notes. They describe where a pattern is placed, which a writer may
-  intend, and only name today's behaviour; the five marks that do nothing are warnings, as `chart.mark.short_ignored` is.
-- Q: Do the new warnings count as "unplayed authored controls" (the export summary's count and `chart lint`, MG-3742)? → A: Yes,
-  the five no-effect warnings join that list (each is an authored mark that never reaches the MIDI); the two notes do not.
-- Q: Which rules versions change? → A: All three, as each dialect version gets new codes: version 1 `mgchart-check/7`, version 2
-  `mgchart-check/8`, CHART 3 `mgchart-check/9`.
+- Q: How severe are the remarks? → A: Notes, all seven (lead's decision 1 of 23 December, after research's MG-4221 ruling: a
+  new remark on existing charts is a note, never a warning or an error). `chart.velocity.not_carried` stays a warning only where
+  main gives it (a later M line without `@`); the late-`@` line gets a note of its own, `chart.velocity.late_at`. For every
+  existing chart the acceptance, the counts of errors and warnings, the exit codes and the `--strict-warnings` result stay as
+  they are. (Replaces the first answer of this session: the five no-effect remarks were warnings.)
+- Q: Do the remarks count as "unplayed authored controls" (the export summary's count and `chart lint`, MG-3742)? → A: No; they
+  are notes, and that list counts warnings only (it stays as on main). (Replaces the first answer: they joined the list.)
+- Q: Which rules versions change? → A: The finding list changes, so all of them (lead's decision 2 of 23 December). One table of
+  twelve versions, each with its chart version, whether a drum row is filled (MG-4253) and whether MG-4187's notes are made:
+  before MG-4187 `/3`, `/4`, `/6` and, with a filled row, `/7`, `/8`, `/9`; with MG-4187 `/10`, `/11`, `/12` and, with a
+  filled row, `/13`, `/14`, `/15`. A record is re-proved by its own version; an id this build does not know is refused by
+  name, never read as the newest. Built on MG-4253 (round2/factory-2 35f57f9111). (Replaces the first answer: `/7` to `/9`,
+  which MG-4253 already uses for filled rows.)
+- Q: What does the LAYER note name? → A: The LAYER's line, the section and the use that leaves it out (its pattern, line and
+  bars): one use on the lane, even a short stab, leaves the layer out of the whole section (lead's decision 3: MG-4268's LAYER
+  case, research's count of 700 songs, is done here; MG-4268's other four cases stay there).
 - Q: Is the KIT-over remark one per KIT use or one per removed pattern? → A: One per KIT use with `over`, listing each removed
   pattern with its lane and the number of its notes removed.
 - Q: Which dialect does the taught-mark comparison use? → A: Funk, the dialect of the song sheet R30 read; a mark that also exists
@@ -73,25 +83,28 @@ unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** an N line `N 1:2:C4!:80` (or with `'`), **When** it is checked, **Then** a warning names the line and says that `!`
+1. **Given** an N line `N 1:2:C4!:80` (or with `'`), **When** it is checked, **Then** a note names the line and says that `!`
    and `'` do nothing on N lines and that the loudness and the length are written in the N line's own fields.
 2. **Given** `PAT m SYNB len=0.5` with only M lines, or `PAT d KIT len=0.5` with only drum rows, **When** it is checked, **Then**
-   a warning names the PAT line and says that `len=` reaches only G hits and S lines.
-3. **Given** `PAT b = a vel=-8` (or `len=0.5`) with no lines of its own, **When** it is checked, **Then** a warning names the copy
+   a note names the PAT line and says that `len=` reaches only G hits and S lines.
+3. **Given** `PAT b = a vel=-8` (or `len=0.5`) with no lines of its own, **When** it is checked, **Then** a note names the copy
    and says that the copied notes keep their loudness (length), and that `vel=` in the section's use reaches them.
-4. **Given** `METRE 6/8` and a SWING line (song or section), **When** it is checked, **Then** a warning says that swing is not
+4. **Given** `METRE 6/8` and a SWING line (song or section), **When** it is checked, **Then** a note says that swing is not
    played in 6/8, 9/8 or 12/8.
-5. **Given** a pattern with `M @60 C4 1 D4 1` followed by `M C4 1 D4 1 @60 E4 1`, **When** it is checked, **Then** the existing
-   `chart.velocity.not_carried` warning lists the second line, as it already does for a line with no `@`.
-6. **Given** each case's chart without the mark or option, **When** it is checked, **Then** there is no such warning.
+5. **Given** a pattern with `M @60 C4 1 D4 1` followed by `M C4 1 D4 1 @60 E4 1`, **When** it is checked, **Then** the note
+   `chart.velocity.late_at` lists the second line and names the earlier `@`; the warning `chart.velocity.not_carried` lists
+   only lines without `@`, as on main.
+6. **Given** each case's chart without the mark or option, **When** it is checked, **Then** there is no such note.
+7. **Given** every chart of the test data, **When** it is checked with and without MG-4187's notes, **Then** the acceptance, the
+   counts of errors and warnings, the unplayed authored controls and the `--strict-warnings` exit code are the same.
 
 ---
 
 ### User Story 3 - A LAYER skipped in a section is named (Priority: P2)
 
 A writer adds a LAYER (a lane derived from another lane for whole sections). In a section where any pattern already plays on the
-target lane, even one note, the LAYER is left out there. The check names the LAYER line, the section and the pattern that keeps it
-out.
+target lane, even one note, the LAYER is left out there. The check names the LAYER's line, the section and the use that keeps it
+out (pattern, line, bars).
 
 **Why this priority**: rare in finished songs (research found one section), but silent today.
 
@@ -101,7 +114,8 @@ accepted and the MIDI is unchanged.
 **Acceptance Scenarios**:
 
 1. **Given** a LAYER into a lane and a section that uses a pattern on that lane, **When** it is checked, **Then** a note names the
-   LAYER line, the section and the pattern on the lane.
+   LAYER's line, the section and the use on the lane (its pattern, line and bars), and says that one use leaves the layer out
+   of the whole section.
 2. **Given** the same chart without that pattern, **When** it is checked, **Then** there is no such note and the LAYER plays.
 
 ---
@@ -139,7 +153,7 @@ the test fails.
   reader diagnostics).
 - Industrial charts: there are no CONGA or PERC lanes, but a KIT `over` clears the industrial drum lanes (MACH and the
   others) in the same way, so story 1 applies to patterns of their own there too; swing is read there only in CHART 3, so the
-  swing warning applies to industrial CHART 3 charts only; the N-line, `len=`, copy, LAYER and `@` remarks apply to both dialects.
+  swing note applies to industrial CHART 3 charts only; the N-line, `len=`, copy, LAYER and `@` remarks apply to both dialects.
 
 ## Requirements *(mandatory)*
 
@@ -149,26 +163,34 @@ the test fails.
   whose lane is one of the drum lanes KIT covers but is not KIT itself; in funk: KICK, SNARE, HATS, CYM, TOMS, CONGA, PERC) placed
   above it in the section, in one note per KIT use: the use's line, each removed pattern with its lane, and the number of its notes
   removed. A use that removes none of them gets no note.
-- **FR-002**: The chart check MUST warn on each N line that carries `!` or `'` on a note: both do nothing there.
-- **FR-003**: The chart check MUST warn on a PAT with `len=` that has at least one note line and whose note lines are only M lines,
+- **FR-002**: The chart check MUST note each N line that carries `!` or `'` on a note: both do nothing there.
+- **FR-003**: The chart check MUST note a PAT with `len=` that has at least one note line and whose note lines are only M lines,
   only drum rows, N lines, or a mix of them (no G or S line): `len=` reaches only G hits and S lines; M and N lines carry
   their own lengths, drum rows theirs.
-- **FR-004**: The chart check MUST warn on a pattern copy with `vel=` or `len=` that adds no note line (M, G, S, N or drum row) of
+- **FR-004**: The chart check MUST note a pattern copy with `vel=` or `len=` that adds no note line (M, G, S, N or drum row) of
   its own; CLEAR and comment lines do not count as its own lines. The copied notes keep their loudness and length.
-- **FR-005**: The chart check MUST warn when swing is asked for where the metre is 6/8, 9/8 or 12/8: a header SWING line when the
-  song's metre is one of them, a section's SWING when that section's metre is, and `swing=` on a PAT whose metre is. No warning
+- **FR-005**: The chart check MUST note where swing is asked for where the metre is 6/8, 9/8 or 12/8: a header SWING line when the
+  song's metre is one of them, a section's SWING when that section's metre is, and `swing=` on a PAT whose metre is. No note
   for a swing of 50 (no swing).
-- **FR-006**: `chart.velocity.not_carried` MUST also list an M line whose own `@` comes after its first note (a rest before the `@`
-  is not a note), when an earlier `@` of the pattern differs from 100 by 10 or more (as for lines without `@`).
+- **FR-006**: The chart check MUST note (`chart.velocity.late_at`) an M line whose own `@` comes after its first note (a rest
+  before the `@` is not a note), when an earlier `@` of the pattern differs from 100 by 10 or more (as for lines without `@`),
+  naming the last `@` before the first such line. `chart.velocity.not_carried` stays as on main (lines without `@`).
 - **FR-007**: The chart check MUST note each section where a LAYER is left out because a pattern plays on its target lane,
-  naming the LAYER line, the section and that pattern.
-- **FR-012**: The warnings of FR-002 to FR-006 MUST count as unplayed authored controls (export summary, `chart lint`); the notes
-  of FR-001 and FR-007 MUST NOT.
-- **FR-008**: No remark of this feature MAY change a note, a controller, the MIDI bytes or the chart's acceptance: an accepted chart
-  stays accepted (no remark is an error), and `--strict-warnings` behaves for the new warnings as for the existing reader warnings.
+  naming the LAYER's line, the section and the use that leaves it out (pattern, line, bars).
+- **FR-012**: No remark of FR-001 to FR-007 MAY count as an unplayed authored control (export summary, `chart lint`); that list
+  stays as on main.
+- **FR-008**: No remark of this feature MAY change a note, a controller, the MIDI bytes or the chart's acceptance: every remark is a
+  note, so for every existing chart the acceptance, the counts of errors and warnings, the exit codes and the
+  `--strict-warnings` result stay as they are.
 - **FR-009**: Each remark MUST have a stable code, start with "line N: ", and say what to write instead where the format has a
-  way (as the existing reader diagnostics do); the check's rules versions MUST change, since codes are added: version 1
-  `mgchart-check/7`, version 2 `mgchart-check/8`, CHART 3 `mgchart-check/9`.
+  way (as the existing reader diagnostics do); the check's rules versions MUST change, since the finding list changes:
+  `mgchart-check/10`, `/11`, `/12` (versions 1, 2, CHART 3) and `/13`, `/14`, `/15` with a filled drum row (MG-4253).
+- **FR-013**: The rules versions MUST be one table of twelve, each with its id, chart version, whether a drum row is filled and
+  whether MG-4187's notes are made (`/3`, `/4`, `/6`, `/7`, `/8`, `/9` before it; `/10` to `/15` with it); whether a version
+  fills drum rows MUST be read from that table (true for `/7` to `/9` and `/13` to `/15` only). `factory reprove` MUST re-prove
+  a record by its own version (its reading and its notes), and MUST refuse a record whose version this build does not know,
+  naming that id, never reading it as the newest; a joined reply held for a cut row re-proves as held and is not rebuilt as a
+  song from one reply.
 - **FR-010**: A test MUST compare each mark and option the song sheet teaches with and without it, in funk charts, and fail when
   neither the MIDI nor the check's findings differ (ledger AC-1).
 - **FR-011**: Approved plans, filed songs and their records MUST stay as they are (ledger AC-3): the remarks appear in checks run
@@ -176,8 +198,9 @@ the test fails.
 
 ### Key Entities
 
-- **Remark**: a check finding with a code, a severity (note or warning), a line and a message; it describes the chart and changes
-  nothing.
+- **Remark**: a check finding with a code, the severity note, a line and a message; it describes the chart and changes nothing.
+- **Check rules version**: an id `mgchart-check/N` a check result and a song record carry, with its chart version, whether a
+  drum row was filled and whether MG-4187's notes were made.
 - **Taught mark**: a mark, option or line form the song sheet's format part teaches, with the place it belongs (lane kind, line
   kind, version).
 
@@ -193,7 +216,13 @@ the test fails.
 - **SC-003**: The taught-mark comparison covers every mark and option of R30's table of the format part; 0 rows have neither an
   effect nor a remark; the planted check without the short-mark remark fails at least 1 row.
 - **SC-005**: Each remark's test has a planted fault it must catch: the KIT-over count that also counts KIT notes, a LAYER note
-  for a played LAYER, each warning made also without its mark, and the late-`@` line not listed; every planted fault fails its test.
+  for a played LAYER, each note made also without its mark, the late-`@` line not listed, one note turned back into a warning (a count changes), the
+  table with `/7` to `/9` read as MG-4187's or `/10` to `/12` as filling a row, and records of `/10` to `/12` named `/7` to `/9`
+  or `/13` to `/15`; every planted fault fails its test.
+- **SC-006**: Every chart of the test data, read as funk and as industrial, has the same acceptance, counts of errors and
+  warnings, unplayed authored controls and `--strict-warnings` result with and without MG-4187's notes (0 differences).
+- **SC-007**: A song record of each of the twelve rules versions, and a joined reply held for a cut row, re-proves without a
+  difference; a record naming an unknown id is refused with that id in the message.
 - **SC-004**: The research run folder and the song sheet stay unchanged; no stored record changes.
 
 ## Assumptions
