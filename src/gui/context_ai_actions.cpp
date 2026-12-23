@@ -1,5 +1,6 @@
 // MG-594 contextual AI actions in the editors. See context_ai_actions.h.
 #include "context_ai_actions.h"
+#include "approval_inbox_panel.h"
 
 #include "ai_connection.h"
 
@@ -287,7 +288,13 @@ ContextAiActions* installContextAiActions(MainWindow* w) {
     // (the toolbar starts hidden there and can be shown from the window's toolbar menu); the Studio 2.0 shell shows it.
     for (auto k : {ContextActionKind::Regenerate, ContextActionKind::Vary, ContextActionKind::Revise}) w->addAction(acts->toolbarAction(k));
     if (!w->studioShell()) acts->toolbar()->hide();
-    QObject::connect(acts, &ContextAiActions::approvalsRequested, w, [w] {
+    // MG-4400: an Approvals tab that was opened before shows the new answers at once.
+    const auto refreshApprovals = [w] {
+        if (auto* inbox = w->findChild<ApprovalInboxPanel*>()) inbox->refreshKeepingSelection();
+    };
+    QObject::connect(acts, &ContextAiActions::actionCreated, w, refreshApprovals);
+    QObject::connect(acts, &ContextAiActions::approvalsRequested, w, [w, refreshApprovals] {
+        refreshApprovals();
         auto* tabs = w->findChild<QTabWidget*>(QStringLiteral("composerTabs"));
         if (tabs)
             for (int i = 0; i < tabs->count(); ++i)

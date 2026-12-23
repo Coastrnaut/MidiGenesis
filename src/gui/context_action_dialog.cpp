@@ -130,7 +130,7 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     disconnect(buttons, &QDialogButtonBox::accepted, this, nullptr);
     connect(refresh_, &QPushButton::clicked, this, [this] { (void)refreshPreview(); });
     connect(create_, &QPushButton::clicked, this, [this] { (void)createCandidates(); });
-    connect(approvals_, &QPushButton::clicked, this, &ContextActionDialog::approvalsRequested);
+    connect(approvals_, &QPushButton::clicked, this, &ContextActionDialog::openApprovals);
     connect(close, &QPushButton::clicked, this, &QDialog::reject);
     auto again = [this] { (void)refreshPreview(); };
     connect(count_, &QSpinBox::valueChanged, this, again);
@@ -225,14 +225,46 @@ QString ContextActionDialog::storedStatusText(const orch::ContextActionView& vie
         .arg(n)
         .arg(view.count)
         .arg(QString::fromStdString(view.failure))
-        .arg(view.requests) + refused;
+        .arg(view.requests) + (view.unstored > 0 ? QLatin1Char(' ') + QString::fromStdString(view.unstoredText()) : QString()) + refused;
+}
+
+// MG-4400: the answers are in the song, but the song could not be written any more to list them.
+void ContextActionDialog::showUnfinished() {
+    status_->setText(tr("%n answer(s) are stored in the song but are not listed in Approvals yet: %1. Press Open approvals to list them when "
+                        "the song can be written; opening the song again lists them too. Nothing was sent again. The song has not changed.",
+                        nullptr, int(unfinished_->candidates.size())).arg(QString::fromStdString(unfinished_->reason)));
+    approvals_->setEnabled(true);
+}
+
+bool ContextActionDialog::listUnfinished() {
+    if (!unfinished_) return true;
+    SessionService sessions(song_->store());
+    ContextActionService svc(*song_, sessions);
+    if (!svc.finish(*unfinished_).ok()) {
+        showUnfinished();
+        return false;
+    }
+    const std::string id = unfinished_->id;
+    unfinished_.reset();
+    if (const auto v = svc.load(id); v.ok()) status_->setText(storedStatusText(v.value()));
+    emit created(QString::fromStdString(id));
+    return true;
+}
+
+void ContextActionDialog::openApprovals() {
+    if (listUnfinished()) emit approvalsRequested();
 }
 
 bool ContextActionDialog::createCandidates() {
-    if (!preview_) return false;
+    if (!preview_ || !listUnfinished()) return false;  // MG-4400: nothing new is asked for before the paid answers are listed
     SessionService sessions(song_->store());
     ContextActionService svc(*song_, sessions);
-    auto v = svc.create(branch_.toStdString(), preview_->request, preview_->digest, TaskActor::user(), provider_.seam);
+    auto v = svc.create(branch_.toStdString(), preview_->request, preview_->digest, TaskActor::user(), provider_.seam, &unfinished_);
+    if (!v.ok() && unfinished_) {  // MG-4400: stored, so never "Not created", and not to be asked and paid for again
+        create_->setEnabled(false);
+        showUnfinished();
+        return true;
+    }
     if (!v.ok()) {
         status_->setText(tr("Not created: %1").arg(QString::fromStdString(v.error().message)));
         if (v.error().code == "ctx.stale") (void)refreshPreview();

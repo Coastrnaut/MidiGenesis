@@ -203,6 +203,10 @@ struct ContextActionView {
     std::vector<std::string> candidates;  // stored candidate record hashes
     std::string code;
     std::string failure;  // MG-4048: the code that ended a stored action early ("" = none, and in older records)
+    // MG-4400: why an answer could not be stored, in words, and how many arrived without being stored ("" and 0 = none).
+    std::string failureReason;
+    int unstored = 0;
+    std::string unstoredText() const;  // "1 more answer arrived but could not be stored: ..."; "" when none was
     // MG-4131: why the first refused answer or alternative was refused, in words, and how many received answers were refused
     // and kept (refused_answer.h), with or without readable notes; empty and 0 in older records.
     std::string reason;
@@ -221,6 +225,17 @@ inline constexpr std::size_t kMaxSelectionEdits = 100;
 // The sessions named by context.action records (older ones held one action each).
 Result<std::set<ws::SessionId>> contextActionSessions(ws::WorkspaceStore& store);
 
+// MG-4400: an action whose answers are stored in the song, but whose end could not be written (the song file was locked, for
+// example): Approvals does not list them yet. In memory only; reopening the song lists them as recovered.
+struct UnfinishedAction {
+    std::string id;                       // context.action event id
+    ws::SessionId session;
+    std::vector<std::string> candidates;  // stored candidate record hashes
+    bool listed = false;                  // the first of the two writes succeeded
+    std::string result;                   // the result record still to be written (JSON)
+    std::string reason;                   // why the last try failed, in words
+};
+
 class ContextActionService {
 public:
     using Clock = std::function<ws::UtcTime()>;
@@ -231,8 +246,13 @@ public:
     Result<ContextActionPreview> preview(std::string_view branch, const ContextActionRequest& request, bool providerAvailable);
     // The person's create. Refused before anything is stored: ctx.not_permitted, ws.service.read_only, ctx.stale,
     // ctx.no_change, ctx.provider_unavailable and preview errors. Afterwards the outcome is recorded in the view.
+    // MG-4400: a store error ends the action; the answers stored before it are listed. ctx.kept_unlisted: they are stored, but
+    // listing them failed; `unfinished` (when given) is then set and finish() tries it again.
     Result<ContextActionView> create(std::string_view branch, const ContextActionRequest& request, std::string_view digest,
-                                     const TaskActor& actor, const ContextProviderSeam& seam = {});
+                                     const TaskActor& actor, const ContextProviderSeam& seam = {},
+                                     std::optional<UnfinishedAction>* unfinished = nullptr);
+    // Lists the stored answers in Approvals and records the action's end. Can be called again until it succeeds; sends nothing.
+    Status finish(UnfinishedAction& action);
     // From records only; never runs or sends anything. Oldest first. Errors: ctx.record, ws.store.*.
     Result<std::vector<ContextActionView>> list();
     Result<ContextActionView> load(std::string_view actionId);  // ctx.unknown

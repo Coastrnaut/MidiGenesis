@@ -56,6 +56,10 @@ private:
     orch::ContextActionRequest base_;
     ContextProviderInfo provider_;
     std::optional<orch::ContextActionPreview> preview_;
+    std::optional<orch::UnfinishedAction> unfinished_;  // MG-4400: answers stored in the song that Approvals does not list yet
+    bool listUnfinished();  // tries it (again); false: the status says why it is still not listed
+    void showUnfinished();
+    void openApprovals();
     QLabel* target_ = nullptr;
     QSpinBox* count_ = nullptr;
     QSpinBox* seed_ = nullptr;
