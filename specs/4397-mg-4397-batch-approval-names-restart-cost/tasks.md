@@ -25,7 +25,7 @@
 - [ ] T003 [US1] Test of the five outputs and the help: the text once, as a line of its own; "nothing is resent" gone from `factory ask`; the other lines as they were, tests/cli/factory_ask.cmake
 - [ ] T004 [P] [US1] Test of the window **Make a batch of songs**: the text stands in the plan before the approval; "nothing is resent" is gone, tests/gui/test_factory_ask.cpp
 - [ ] T005 [P] [US1] Test of the tab **Song factory**: the text stands with the fingerprint before the approval, tests/gui/test_factory_panel.cpp
-- [ ] T006 [US1] The outputs and the help, src/cli/factory_batch_cli.cpp
+- [ ] T006 [US1] The outputs and the help; what is sent and when stays (FR-007), src/cli/factory_batch_cli.cpp
 - [ ] T007 [P] [US1] The window, src/gui/factory_ask_view.cpp
 - [ ] T008 [P] [US1] The tab, src/gui/factory_run_page.cpp
 
@@ -35,7 +35,7 @@
 
 **Independent Test**: a batch with songs in different states; start again, rerun, plan again.
 
-- [ ] T009 [US2] Test on the command line: with a finished, a held or refused, a failed, an uncertain and a not tried song a second start sends exactly 1; a rerun sends exactly 1 with the same request; the same songs in a new folder have a new plan and all are sent, tests/cli/factory_ask.cmake
+- [ ] T009 [US2] Test on the command line: with a finished, a refused, a failed, an uncertain and a not tried song a second start sends exactly 1; a rerun sends exactly 1 with the same request; the same songs in a new folder have a new plan and all are sent, tests/cli/factory_ask.cmake
 - [ ] T010 [P] [US2] Test in the window: a rerun runs under the same approval; a new plan needs its own, tests/gui/test_factory_panel.cpp
 
 ## Phase 5: User Story 3 - Nothing that was approved changes (P1)
