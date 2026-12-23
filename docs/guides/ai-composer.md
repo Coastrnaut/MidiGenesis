@@ -1540,7 +1540,7 @@ A **section** row remembers which section of the AI's plan it came from, also af
 You can keep a private list of artist, band and song names that no AI plan may hold. Write one name per line into a plain
 UTF-8 text file `name-list.txt` and put it into `%APPDATA%\MidiGenesis` (Linux and macOS: `~/MidiGenesis`; or beside the settings file, if you started the
 studio with one of your own). The studio reads it each time it asks for a plan or checks a repaired one, and says how many
-names are checked. A plan with a listed name is refused like an invalid plan (`plan.artist_reference`, with the line). Capitals,
+names are checked. A plan with a listed name is refused like an invalid plan (`[plan.artist_reference]`, with the line). Capitals,
 an underline or a no-break space in place of a blank, and a curly apostrophe make no difference; a hyphen does. If the
 file cannot be read, the studio names it and asks nothing until you repair it or take it away. The names stay on this
 computer: they are not sent, and they are not written to a song or an export. A refusal quotes only the plan's own words.
