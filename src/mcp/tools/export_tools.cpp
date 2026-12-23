@@ -58,6 +58,14 @@ ToolOutcome notConfirmed() {
                 "Nothing was rendered.");
 }
 
+// MG-4292: each muted part written into the returned file, or nothing when no part is muted (no option hint: these
+// tools have no exclude_muted).
+void addMutedParts(Json& r, const Composition& c, const std::string& where) {
+    JsonArray m;
+    for (const auto& line : exporter::mutedPartLines(c, false, false, where)) m.emplace_back(line);
+    if (!m.empty()) r["muted_parts"] = Json(std::move(m));
+}
+
 Json provenance(const Target& t) {
     Json p = Json::object();
     p["revision"] = Json(t.revision);
@@ -114,6 +122,7 @@ ToolOutcome exportMidi(const Json& args, ToolContext& ctx) {
     r["export_report"] = exporter::midiExportReportJson(midiReport);
     r["channel_plan"] = exporter::plannedExportReportJson(planned.value());
     r["files"] = std::move(files);
+    addMutedParts(r, c, "the MIDI files");
     r["provenance"] = provenance(t.value());
     return ok(std::move(r));
 }
@@ -195,6 +204,7 @@ ToolOutcome exportMusicXml(const Json& args, ToolContext& ctx) {
     for (std::size_t i = 0; i < notation.size() && i < 100; ++i) mistakes.emplace_back(clip(notation[i].text(), 256));
     if (notation.size() > 100) mistakes.emplace_back(std::to_string(notation.size() - 100) + " more");
     if (!mistakes.empty()) r["notation"] = Json(std::move(mistakes));
+    addMutedParts(r, t.value().project->score, "the score");
     r["provenance"] = provenance(t.value());
     return ok(std::move(r));
 }
