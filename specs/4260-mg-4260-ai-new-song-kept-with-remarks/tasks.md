@@ -116,3 +116,18 @@ First User Story 1: paid songs stop being refused for a short row. Then 2 and 3 
 - [ ] T048 Say it also in the AI verbs of the open song and in its brief part (`src/gui/copy_notice.*`; FR-021); test `openSongPanelSaysTheCopyBeforeSending` in `tests/gui/test_verb_api_route_follows_limits.cpp`, red before the change
 - [ ] T049 Closing the studio after a preview over the Claude API must not crash (`~MainWindow` in `src/gui/mainwindow.cpp`; edge case in spec.md); test `closingTheWindowAfterAPreview` in the same file, red before the change
 - [ ] T047 Run the second table of planted faults in quickstart.md and note the failing tests in this folder
+
+## Phase 11: The second reading (lead's decisions of 2026-12-23)
+
+Written on 2026-12-23 and not built; nothing here is ticked before a run.
+
+- [ ] T050 [US3] Tests `anotherRequestLeavesTheRunningOne` and `createOnTheFirstPageLeavesTheRunningRequest` in `tests/gui/test_verb_reply_kept.cpp` (FR-030)
+- [ ] T051 [US3] Nothing takes a running request away (`src/gui/ai_verb_panel.*`, `src/gui/ai_new_song_window.cpp`, `src/gui/studio_shell.cpp`; FR-030)
+- [ ] T052 [US3] Test `briefAnswerWhoseSongIsGone` (4 rows) in `tests/gui/test_verb_reply_kept.cpp` (FR-031)
+- [ ] T053 [US3] Take "applied" back when the brief part's song is gone (`src/gui/brief_editor.*`; FR-031)
+- [ ] T054 [US3] Test `changedSettingsLeaveTheRunningRequest` (11 rows) in `tests/gui/test_verb_api_route_follows_limits.cpp` (FR-032, SC-011)
+- [ ] T055 [US3] Let the running request finish after a change, stop it for Offline, Local only, a removed host and a withdrawn consent, and say it (`src/gui/ai_connection.*`, `src/gui/ai_verb_panel.*`, `src/gui/brief_editor.*`, `src/gui/api_verb_transport.*`; FR-032); amendments for MG-4105 and MG-4106
+- [ ] T056 [US2] Tests: the part that came in `tests/unit/test_stream.cpp` and `tests/qt/test_streaming_claude.cpp`, `partOfABrokenStreamIsShown` in `tests/gui/test_mg4048_verb_reply_refused.cpp`, the encrypted copy in `tests/core_standalone/mg4207_session_record_check.cpp` (FR-033, SC-012)
+- [ ] T057 [US2] Hand on the part of a broken stream (`src/ai/provider/stream.cpp`, `src/ai/provider/resilience.cpp`, `src/qt/claude.cpp`, `src/ai/consent/audit.cpp`; FR-033)
+- [ ] T058 Name MG-624's local draft in `docs/guides/privacy-security.md`; describe FR-030 to FR-033 in `docs/guides/ai-composer.md`
+- [ ] T059 Run the third table of planted faults in quickstart.md

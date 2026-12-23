@@ -23,6 +23,10 @@ Answered by the author from the lead's rulings and the present code; each can be
 - Q: What happens with a part of an answer, when the call failed on the way? → A: It is a refused answer: shown with the reason, and it can be saved. It is never applied.
 - Q: Does the program ask while a request is still running? → A: Yes, if it is a paid one (lead, 2026-12-23): stop it and close, or keep the window open. Stopping may still cost money.
 - Q: Does an answer to a question ("Ask") count? → A: Yes (lead, 2026-12-23). Every paid answer counts, with music or without.
+- Q: What may the person do in the panel while a request runs? → A: Stop it, or close with the question. The list of kinds is off, and Create on the first page says why it waits (lead, after the second reading).
+- Q: What happens with a running paid request when the cap, a price, the model or the connection is changed? → A: It finishes under the settings it was sent with, and the window says so; the new ones count from the next request. Offline, Local only and a withdrawn consent stop it at once (lead).
+- Q: Is the part of an answer shown that came before its stream broke? → A: Yes, like a cut answer (lead).
+- Q: Is any other place accepted that keeps words of an answer with transcripts off? → A: One, outside this panel: the plan of a refused song plan as a local draft (MG-624) (lead).
 - Q: The brief part puts the AI's song on a draft line of the open song before the person decides. Is that allowed? → A: Yes, if it is said (lead's second option, 2026-12-23). The check, the repair and the record of the sends all work on that line, so writing it only on the person's word would be a large change.
 - Q: Is a remark shown that belongs to the whole song and has no line? → A: Yes, without a line number, as `midi-export` prints it.
 
@@ -112,6 +116,17 @@ the Claude Code route, receive the same song: the panel names the file.
     folder like any new song; **When** the person closes instead, **Then** the program asks.
 11. **Given** an answer of Claude Code that was complete when the person stopped the request, **When** its file can't be written, **Then** the
     panel shows the answer and says that it arrived whole but could not be saved, and closing asks.
+12. **Given** a song with transcripts on is open, **When** a request over the Claude API is prepared, **Then** the preview names that song and
+    the encrypted copy before anything is sent.
+13. **Given** a paid request that is running, **When** the person looks for another kind of request or presses Create on the first page,
+    **Then** the list is off, Create says that the AI is still working, and the answer arrives in the window as if nobody had touched it.
+14. **Given** a song of the brief part that could be applied, **When** its Apply is refused because the brief or the song changed, or the
+    person starts another Write, **Then** its answer counts as unsaved, and the next Send and closing ask.
+15. **Given** a paid request that is running over the Claude API, **When** the person changes the cap, a price, the model or the connection,
+    **Then** it finishes, the window says that the new settings count from the next request, and the answer can be used; **When** the person
+    chooses Offline or Local only or withdraws the consent, **Then** it stops at once.
+16. **Given** an answer that comes piece by piece, **When** the connection breaks, **Then** the pieces that came are shown with the reason, and
+    closing asks.
 
 ---
 
@@ -175,6 +190,10 @@ change can be applied, and the remark is shown first.
 - The person applies a new song, but the song's folder can't be made: the answer counts as not applied again. It is shown, can be saved, and
   closing asks.
 - The answer is very long (up to the largest answer the request allows): it is shown and saved whole.
+- The person changes the cap and then chooses Offline while the same request runs: it stops, although its connection was already replaced.
+- The host of the running request is taken off the list of approved hosts: it stops, as with Local only.
+- An answer that comes piece by piece breaks before its first word: nothing is shown, saved or asked.
+- The AI's own service refuses to answer in the middle of an answer: only the reason is shown (a known small gap; no word of it is kept).
 
 ## Requirements *(mandatory)*
 
@@ -192,7 +211,7 @@ change can be applied, and the remark is shown first.
   as in FR-002. A remark that the song had before MUST NOT be shown as new.
 - **FR-006**: The checks of locks, selection, permitted fields and echoed bars MUST give the same refusals as before.
 - **FR-007**: Whenever an answer with a song or an edit isn't applied, for whatever reason, and also when only a part of it came back, the
-  panel MUST show the whole answer as it came, beside the reasons.
+  panel MUST show the whole answer as it came, beside the reasons. The one gap is named in the edge cases: the AI's service refuses.
 - **FR-008**: The panel MUST offer "Save the answer as a file" for every received answer. The file MUST hold the answer byte for byte. A
   failed save MUST be named and MUST leave the answer shown and unsaved. An existing file MUST NOT be replaced without the person's consent.
   Before a file is written the panel MUST say whether e-mail addresses, file paths or keys were found in the answer, and that the file will
@@ -207,7 +226,8 @@ change can be applied, and the remark is shown first.
   window and is lost if the window closes, the program stops or the power fails. The one exception is the song (not the rest of the answer)
   that the brief part puts on a draft line of the open song: FR-027. A usable edit is no exception to the text rule, but its result, the
   AI's rows as notes, is kept in the open song as a candidate before the person decides (as before this feature); the panel shows it, and
-  Cancel discards it.
+  Cancel discards it. Outside this panel the lead accepts one more exception: when a song plan is refused, its text stays in the song as a
+  local draft, also with transcripts off (MG-624). The privacy guide names it.
 - **FR-011**: If transcripts are on for the song, the request and the answer over the Claude API MUST be kept in the song's encrypted store,
   under its present rules: known secrets removed first, encrypted before writing, with an expiry date, deleted with the present controls,
   and left out of the portable archive. The panel MUST say whether this copy was kept.
@@ -269,6 +289,23 @@ Decided by the lead on 2026-12-23, after an independent reader found five gaps.
 - **FR-029**: After a song was stored, the new-song window MUST close by itself only if no other paid answer in it is unsaved and no other
   paid request runs. Otherwise it MUST stay open, name the song's folder and say why it stays.
 
+### While a request runs, and answers that lose their song
+
+Decided by the lead on 2026-12-23, after the second independent reading.
+
+- **FR-030**: While a request of the panel runs, nothing but its own end MUST take it away: the list of kinds MUST be off, and a Create on the
+  first page MUST NOT touch it and MUST say that the AI is still working. Its answer MUST arrive in the window and be usable as before.
+- **FR-031**: When a song of the brief part can't be applied any more (its Apply is refused as out of date, or another Write or a new brief of
+  the AI takes its place, also one without an AI), its answer MUST count as unsaved again until the person has saved or discarded it, unless
+  a file holds it. The next Send and closing MUST ask, and a refused Apply MUST say where the answer is.
+- **FR-032**: A changed cap, price, model or connection MUST NOT stop a running paid request of the panel. It finishes under the settings it
+  was sent with, and its connection sends nothing after it. While it runs, the window MUST say that the new settings count from the next
+  request. Offline, Local only, a host that is no longer approved and a withdrawn consent MUST stop it at once, also when another change came
+  first. Nothing is sent again.
+- **FR-033**: The part of an answer that came before its stream broke, ended early or was stopped MUST be shown and kept like an answer that
+  was cut (FR-023 to FR-025): with the reason, never applied, saved on request, asked about; its call's record gets no word of it. With
+  transcripts on, the encrypted copy holds the part too.
+
 ### Who writes to the song's encrypted transcripts
 
 The store is off by default. Checked in the code on 2026-12-23:
@@ -277,12 +314,12 @@ The store is off by default. Checked in the code on 2026-12-23:
 |---|---|
 | MG-4131 (audit rows of the candidates) | No. Its FR-014 only says that raw answers aren't stored. |
 | MG-3939 | No. |
-| MG-4207 (at fef635768e, merged into this branch) | Yes, the only writer: `ws::keepExchangeTranscript`, called for each exchange of a chain that `MainWindow::applySpendSafety` built, when transcripts are on. These are the composer session, the AI song flow, and also the chain of the Claude API route of this panel (`StudioAiConnection::route`, entry `StudioVerbApi`). |
+| MG-4207 (merged into this branch) | Yes, the only writer, when transcripts are on: for each exchange of the composer session, of the AI song flow and of the Claude API route of this panel. |
 | MG-4260 (this feature) | No. Its own writer went when MG-4207 was merged (lead's decision of 2026-12-23). |
 
 **FR-020**: one exchange MUST give exactly one row in the song's record, and with transcripts on exactly one transcript (none on a computer
-that can't encrypt). MG-4207's writer covers every chain, so it is the only one. The panel gets the number of the row with the answer
-(`recordedExchange`), looks for its transcript and says whether it is there. The row (names, counts and fingerprints, no text) is written
+that can't encrypt). MG-4207's writer covers every chain, so it is the only one. The panel gets the number of the row with the answer,
+looks for its transcript and says whether it is there. The row (names, counts and fingerprints, no text) is written
 also when transcripts are off, as MG-4207 defines it.
 
 ### A copy in another song is announced before sending
@@ -370,6 +407,9 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
 - **SC-009**: Every song that the brief part wrote is found where the panel says it is: on the named draft line, and on the same line of a
   song that was made from a portable archive.
 - **SC-010**: In the new-song window no paid answer is lost without a "discard" of the person, whichever part of the window it came from.
+- **SC-011**: For each of the changes cap, price, model and connection during a running request: 1 request was sent, its answer is in the
+  window. For Offline, Local only, a removed host and a withdrawn consent: 1 request was sent, and it was stopped.
+- **SC-012**: Of an answer whose stream broke, every character that came is in the window, and no file holds one while transcripts are off.
 
 ### Coverage of the ledger's acceptance
 
@@ -377,10 +417,11 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
 |---|---|---|
 | AC-1 new song with a short row | US1 1 to 4 | every remark refuses the song |
 | AC-2 refused answer shown and saved | US2 1 to 6 | only the reasons are shown |
-| AC-3 nothing lost on closing | US3 1 to 7 | the window closes without asking; the file isn't named |
+| AC-3 nothing lost on closing | US3 1 to 16 | the window closes without asking; the file isn't named |
 | AC-4 edits with only remarks | US4 1 to 4 | the number of remarks is compared |
 | Reader's faults of 2026-12-23, decided by the lead | US3 1, 8 to 11; FR-026 to FR-029 | see the second table of quickstart.md |
-| Lead's decision of 2026-12-23: the copy in the open song is announced | FR-021 | the panel isn't told which song is open |
+| Faults of the second reading, decided by the lead | US3 13 to 16; FR-030 to FR-033 | see the third table of quickstart.md |
+| Lead's decision of 2026-12-23: the copy in the open song is announced | US3 12; FR-021 | the panel isn't told which song is open |
 | Found with it: calls were in no song's record | FR-022 | the API session that was made before a song was opened stays in use after it was opened |
 
 ## Assumptions

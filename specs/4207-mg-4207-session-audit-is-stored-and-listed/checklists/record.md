@@ -10,7 +10,7 @@ until a reader who did not write the spec judges them (lead rule 2026-12-22).
 ## Requirement Completeness
 
 - [ ] CHK001 - Is it stated exactly what is stored with transcripts off (the fingerprint-only record) and what is not (any text)? [Completeness, Spec §FR-001, §FR-003, §Assumptions]
-- [ ] CHK002 - Is it stated which AI chains of the studio are covered and which are not (Provider Studio, workbench, CLI)? [Completeness, Scope, Spec §FR-001, §Assumptions]
+- [ ] CHK002 - Is it stated which AI chains of the studio are covered (the Claude API route of the AI panel included) and which are not (Provider Studio, workbench, CLI)? [Completeness, Scope, Spec §FR-001, §Assumptions]
 - [ ] CHK003 - Is the redaction applied to the kept text tied to the MG-4171 builder, tool calls and tool results included? [Completeness, Spec §FR-002]
 - [ ] CHK004 - Is it stated that nothing unencrypted is ever written, including on a failed encryption? [Completeness, Spec §US3 AS1, §Edge Cases]
 - [ ] CHK005 - Is the expiry behaviour stated for both moments (song opened, hourly) and what the person is told? [Completeness, Spec §FR-007]
@@ -19,7 +19,7 @@ until a reader who did not write the spec judges them (lead rule 2026-12-22).
 ## Requirement Clarity
 
 - [ ] CHK007 - Is "the session" of a recorded exchange defined (which label, how long it lasts)? [Clarity, Spec §Clarifications]
-- [ ] CHK008 - Is "the latest exchange that has none" defined precisely enough to say which row is linked when several exchanges came before one approval? [Clarity, Spec §FR-010]
+- [ ] CHK008 - Is it defined which exchange is linked when several came before one approval? [Clarity, Spec §FR-010]
 - [ ] CHK009 - Is "the accepted score" defined (which version's score, which fingerprint)? [Clarity, Ambiguity, Spec §FR-010]
 - [ ] CHK010 - Is "named to the person" given a place and a form? [Clarity, Spec §FR-011, §Clarifications]
 - [ ] CHK011 - Is "retention of MG-4173" resolved to one value source without a second, competing setting? [Clarity, Spec §Assumptions]

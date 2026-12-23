@@ -34,11 +34,10 @@ Autonomous run: documented, reversible defaults (lead decision under the standin
 
 ## What is missing today (by reading main at 837576e347)
 
-- The studio builds its AI chains (composer session, AI song flow) without the song's provider audit, so no exchange is
-  recorded with the song (src/qt/provider_factory.cpp:422 adds it only when asked; src/gui/mainwindow.cpp:262 never asks).
+- The studio builds its AI chains (composer session, AI song flow) without the song's record of AI calls, so no exchange is
+  recorded with the song.
 - Nothing ever writes a transcript into the song's encrypted transcript store (MG-491).
-- Tools > Transcripts opens only when a transcript connection was handed to the window, which nothing does
-  (src/gui/mainwindow.h:350), so the person sees "no workspace project is open" even with a song open.
+- Tools > Transcripts opens only when a transcript connection was handed to the window, which nothing does, so the person sees "no workspace project is open" even with a song open.
 - No accepted score is ever tied to the exchange that produced it.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -179,14 +178,16 @@ fingerprint and version.
 
 ### Functional Requirements
 
-- **FR-001**: Every AI exchange of the studio's composer session and AI song flow MUST be recorded with the open song
+- **FR-001**: Every AI exchange of the studio's composer session, of its AI song flow and of the Claude API route of the AI panel (MG-4260)
+  MUST be recorded with the open song
   when this instance may write to it (the MG-490 record: fingerprints, tool names, usage, outcome; no text), whether
   transcripts are on or off. An instance that opened the song read-only records and keeps nothing (US1 AS3) and says
   so once on the status line.
 - **FR-002**: When transcripts are on for the song, each recorded exchange MUST also keep its transcript: the request
   and answer redacted as MG-4171 redacts them (tool calls and tool results included), encrypted before writing, with
   the expiry from the song's transcript retention. Nothing unencrypted is ever written, also when encryption fails.
-- **FR-003**: When transcripts are off, no transcript text MUST be kept, and no other file MUST receive it.
+- **FR-003**: When transcripts are off, no transcript text MUST be kept, and no other file MUST receive it. The one accepted exception is the
+  local draft of a refused song plan (MG-624; Assumptions).
 - **FR-004**: The MG-180 audit files MUST get no new writer.
 - **FR-005**: With a song open (writable or read-only), Tools > Transcripts MUST open for that song; read-only shows the
   list without changes and says why.
@@ -265,12 +266,12 @@ fingerprint and version.
   proposals do not carry their exchange); a change from tool-loop turns replayed from an earlier run's records; a change
   made while the song had no record (read-only or legacy song). Lead decision 2026-12-22 (it replaces the earlier
   "newest unlinked exchange" rule, which could record an origin that was not true).
-- Known limit of "off keeps no text": when a song plan is refused, the plan text taken from the AI's answer is still kept in the song as a
-  local draft, also with transcripts off (`src/orchestration/llm_song_plan.cpp`, `kLocalOnlyDraftField`; MG-624, older than this feature).
-  It isn't the raw answer, and portable archives leave it out.
+- The one accepted exception to "off keeps no text" (lead, 2026-12-23): when a song plan is refused, the plan text taken from the AI's answer
+  is kept in the song as a local draft, also with transcripts off (MG-624, older than this feature). Portable archives leave it out, and the
+  privacy guide names it.
 - Only composer-session approvals link an accepted score (FR-010); workbench previews and branch promotion are not AI
   exchanges of a session and are out of scope.
-- Covered chains: the composer session and the AI song flow. Out of scope: the Provider Studio's status check (it keeps
+- Covered chains: the composer session, the AI song flow and the Claude API route of the AI panel (MG-4260). Out of scope: the Provider Studio's status check (it keeps
   its own transcript folder, MG-179 and MG-4173), the workbench, the CLI and the MCP server.
 - Transcripts can be encrypted on Windows only (the computer's own encryption). On Linux and macOS nothing is kept, and
   the list says that this computer cannot encrypt transcripts (US2 AS4); the recorded exchange is still stored.

@@ -37,4 +37,16 @@ No step contacts an AI. All answers come from stand-ins in the tests.
 | in the new-song window, close after every stored song | `storedSongKeepsTheWindowForOtherAnswers` |
 | in the Claude Code transport, don't hand over the text of a stopped answer | `stoppedWholeAnswerThatWasNotSaved` |
 
+   The second reading (its repairs aren't built yet):
+
+| Fault | Test |
+|---|---|
+| in the panel, let another kind of request empty the running one | `anotherRequestLeavesTheRunningOne` in `test_verb_reply_kept` |
+| on the first page, let Create reach the window of a running request | `createOnTheFirstPageLeavesTheRunningRequest` |
+| in the brief part, leave the mark "applied" on an answer whose song is gone | `briefAnswerWhoseSongIsGone`, 4 rows |
+| in `StudioAiConnection`, stop the running request at every change (`retire`) | `changedSettingsLeaveTheRunningRequest` in `test_verb_api_route_follows_limits`, the first 6 rows |
+| there, forget a session that was left | the same test, `cap, then offline` |
+| in the stream reader, drop what came | `test_stream`, `test_streaming_claude`; `partOfABrokenStreamIsShown` shows the panel's half |
+| in the kept transcript, leave the part out | `core` session record check |
+
 4. By hand, optional: studio with Claude Code as the AI, make a new song, look for the line that names the file.

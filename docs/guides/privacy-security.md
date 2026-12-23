@@ -86,6 +86,7 @@ and is empty after a restart. It covers requests of the studio, not of the comma
 |---|---|---|
 | Your workspace project | Musical work, candidates, decisions, budget and audit rows; transcript text only if switched on, encrypted | You |
 | A file that the AI panel names | The answer of Claude Code to a request of the AI panel | You |
+| Your workspace project, not in a portable archive | The plan text of a song plan that was refused, as a local draft for **Show refused plan**, also with transcripts off. It comes from the AI's answer; it is the only text of an answer that is kept without you asking for it | You |
 | Only the AI panel's window | The answer of the Claude API to a request of the AI panel, until you save it as a file | You |
 | Your application data folder | Older per-session audit and transcript files (not saved by default) | You |
 | A local model server | Whatever the server's settings keep | You, through the server's settings |
@@ -116,6 +117,7 @@ Both transcript mechanisms are **off by default**.
 
 - Switched on, the project keeps the redacted request and answer text of each exchange for 1 to 365 days (30
   suggested). Each transcript's expiry is fixed when it is saved.
+- When an answer broke off, the part that came is kept, redacted and encrypted in the same way.
 - Text is encrypted with the Windows data protection API for your Windows account. If encryption is unavailable,
   nothing is saved; there is no plaintext path.
 - The list shows metadata only and never decrypts. **Delete selected**, **Delete all** and **Delete expired** ask
@@ -295,7 +297,7 @@ unless you turn on wider context, which adds summaries, never notes.
 
 | Where | What | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions, budget rows, audit rows; transcript text only if you switched transcripts on, encrypted | You |
+| Your workspace project | Musical work, candidates, decisions, budget rows, audit rows; transcript text only if you switched transcripts on, encrypted; the plan text of a refused song plan as a local draft, also with transcripts off (not in a portable archive) | You |
 | Your application data folder | Older per-session audit and transcript files (not saved by default) | You |
 | A local model server on this computer | Whatever that server's own settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say; quoted in the privacy notice | Anthropic and your agreement with it |

@@ -83,7 +83,20 @@ Claude Code route passes on the file it already writes. The API route passes on 
 15. **New-song window**: one signal `resultApplied` for every Apply in the panel; the window stores a chart song as before and any other song
     as it stands. It writes the brief to the new song's record (`recordBrief`).
 16. **Claude Code, stopped but whole**: `CliSendOutcome::keptReply` carries the text to the window only.
-17. **Guide**: `docs/guides/` gets a short part on what happens to an answer on each route.
+17. **One request at a time** (FR-030): `AiVerbPanel::resetRun`, the only place that empties the request, returns while `busy()`; the list is
+    off; `AiNewSongWindow::prepareCreate` and the Create handler in `studio_shell.cpp` return the panel's `busyText()`.
+18. **A brief part's song that is gone** (FR-031): `ProofEPanel::songGone()` takes the mark "applied" from the boxes. It is called after a stale
+    Apply, after a failed store, and wherever a new run or an offline song takes the place of the old one.
+19. **Changed settings** (FR-032): `StudioAiConnection::leaveVerbApiRoute` uses `refuseNewSends` where `retire` stood and remembers the session
+    (weakly) with its address. `stopForbiddenVerbApiSends` retires the remembered ones when the stored choice is Offline or
+    `evaluateEndpoint` refuses that address. A withdrawn consent is stopped by the chain's own consent gate, as before. The compose chain
+    keeps the rule of MG-4071. The panels are told, and speak only while their transport is `replaced()`.
+20. **Broken stream** (FR-033): `MessageStreamAccumulator::arrivedText()` goes into `refusedText` (point 9 and FR-025), also when the transport
+    failed; `AuditTranscript::partText` carries it, redacted, to the encrypted copy and is neither serialised nor replayed.
+21. **Who writes to the encrypted transcripts** (FR-020): `ws::keepExchangeTranscript`, called for each exchange of a chain that
+    `MainWindow::applySpendSafety` built. The Claude API route of the panel is `StudioAiConnection::route`, entry `StudioVerbApi`; the panel
+    gets the row as `recordedExchange`.
+22. **Guide**: `docs/guides/` gets a short part on what happens to an answer on each route.
 
 ## Project Structure
 
@@ -99,6 +112,8 @@ src/gui/ai_new_song_window.*, mainwindow.cpp
 src/gui/brief_editor.*                         the brief part
 include/midigenesis/orchestration/sentence_song.h, src/orchestration/sentence_song.cpp
 include/midigenesis/qt/cli_studio_route.h, src/qt/cli_studio_route.cpp
+src/gui/ai_connection.*, studio_shell.cpp        running requests
+src/ai/provider/stream.cpp, resilience.cpp, src/ai/consent/audit.cpp, src/qt/claude.cpp   the part of a broken stream
 tests/core/test_ai_verbs.cpp, tests/gui/test_ai_verbs_gui.cpp, test_api_verb_route.cpp, test_simple_mode.cpp
 ```
 

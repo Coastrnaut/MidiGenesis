@@ -47,6 +47,8 @@
   brief. The next AI brief takes its place, after the rule above.
 - brief part, a song arrives: one box for each answer. The first answer, and the repair that gave the song, carry the draft line. They are
   "applied" if the song can be applied, otherwise "not used".
+- brief part, that song can't be applied any more (a stale Apply, a failed store, another run or an offline song in its place): "applied" is
+  taken back, and without a file the answer is "not used" (FR-031).
 - new-song window, a song was stored: the box of its answer is emptied; the boxes of other answers stay, and so does the window.
 
 ### May the window close?

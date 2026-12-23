@@ -762,7 +762,7 @@ void ProviderStudio::refresh() {
     batchNote_->setText(batchStateText());
     if (!transcriptError_.isEmpty()) transcriptNote_->setText(transcriptError_);
     else transcriptNote_->setText(prefs_.transcriptRetentionDays == 0
-                                 ? tr("Transcripts are off: nothing is written.")
+                                 ? tr("Transcripts are off: no text is written.")
                                  : tr("Redacted transcripts are kept for %1 days in %2.").arg(prefs_.transcriptRetentionDays).arg(QDir::toNativeSeparators(transcriptDir_)));
 }
 

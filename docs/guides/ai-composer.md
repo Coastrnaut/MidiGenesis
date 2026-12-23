@@ -180,9 +180,14 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
 - An answer that was not used can be hidden, copied, and deleted together with its file.
 - **Closing while a request runs:** the program asks. If you stop the request, it may still be charged; the window closes
   when it has stopped. Or keep the window open, and the request goes on.
+- **While a request runs** the list of kinds is off, and **Create** on the first page waits: the AI works on one request at
+  a time. If you change the cost cap, a price, the model or the connection, the running request finishes under the old
+  settings; the new ones count from the next request. Offline, Local only and a withdrawn consent stop it at once.
+- **An answer that breaks off** on the way: the part that came is shown with the reason. You can save it, but not apply it.
 - **A song from a brief** (sentence, brief, **Write**): the studio puts the AI's song on a draft line of the open song
   before it checks it. The panel names that line. The line stays when you press **Discard** and when the song can't be
-  applied, and a portable archive of the song holds it too. The main line changes only when you press **Apply**.
+  applied, and a portable archive of the song holds it too. The main line changes only when you press **Apply**. If you
+  change the brief or press **Write** again first, that song can't be applied any more; its answer then counts as unsaved.
 - **The window for a new song** stores the song in its folder on every **Apply**. It stays open while another paid answer in
   it isn't saved.
 

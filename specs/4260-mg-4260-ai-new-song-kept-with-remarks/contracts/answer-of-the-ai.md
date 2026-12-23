@@ -28,6 +28,10 @@
 | new-song window, stored, something else is open | `The song is stored in FOLDER. This window stays open because of another answer or request of the AI.` |
 | new-song window, not stored | `The new song was not stored: REASON`, then the line "not stored" |
 | closing after "stop" | `This window closes when the AI request has stopped.`; studio: `The studio closes when the AI request has stopped.` |
+| Create on the first page while a request runs | `The AI is still working on the request before this one. Nothing new was prepared; its answer comes into the AI panel.` |
+| the AI settings were changed while a request runs that may finish | `The AI settings have changed. This request finishes under the settings it was sent with; the new ones count from the next request.` |
+| brief part, Apply refused as out of date | `Apply refused (candidate.stale): REASON. The main line is unchanged.`, then the line that says where the answer is |
+| the stream broke | the line "the call failed", with the part that came in the box |
 | save failed | `The answer was not saved: REASON. It is still here.` |
 
 ## The question
