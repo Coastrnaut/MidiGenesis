@@ -116,7 +116,8 @@ the original was removed, shows no consent (AC-2).
 - **FR-006**: A consent recorded before this change (no place) MUST still cover the song, and a command that may write
   MUST tie it to the song's current place the first time it covers it. A dry run or a read-only open writes nothing.
 - **FR-007**: Saving, autosave, crash recovery, reopening and new branches of the same song MUST keep its consent.
-- **FR-008**: A song held only in memory (no folder) MUST record and match as before.
+- **FR-008**: A song held only in memory (no folder) MUST record and match as before; a check that is given no place
+  matches as before the change.
 - **FR-009**: When the song's place cannot be read for a folder song, the check MUST count as no consent.
 - **FR-010**: The command line page MUST describe the rule: the consent is tied to the song's folder and file; a copy,
   restore, unpacked archive or moved song asks again; the limitation of FR-006.

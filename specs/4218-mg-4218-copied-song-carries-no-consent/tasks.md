@@ -20,7 +20,7 @@
 ## Phase 3: Polish
 
 - [ ] T010 The consent paragraph of docs/cli/README.md: tied to the song's folder and file; a copy, restore, unpacked archive or moved song asks again with a note; the limitation for copies made before this change.
-- [ ] T011 Existing consent tests still pass: `cli.r6_consent_single_store`, the MG-2443 consent merge check, the studio parity consent rows.
+- [ ] T011 Existing consent tests still pass: `cli.r6_consent_single_store`, the MG-2443 consent merge check (`backlog.r8_170.ac01`), the studio parity checks (`governance.r6_cli_parity`, `cli.r6_parity_execute`).
 
 ## Dependencies
 
@@ -28,4 +28,4 @@ T001 → T002 → T003 → T004 → T005/T006 → T007..T009; T010 any time.
 
 ## Test regex
 
-`^(cli\.consent_place|cli\.r6_consent_single_store|backlog\.mg2443\..*|cli\.studio_parity.*)$` (names checked with `ctest -N` before the run).
+`^(cli\.consent_place|cli\.r6_consent_single_store|backlog\.r8_170\.ac01|governance\.r6_cli_parity|cli\.r6_parity_execute)$` (names checked with `ctest -N` before the run).

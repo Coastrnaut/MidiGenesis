@@ -17,6 +17,11 @@ No consent at this place: `studio.consent.required` (exit 8), message `no consen
 - `moved`: "this song was moved since the consent was given; consent again here"
 - `copy`: "this song is a copy, a restored backup or an unpacked archive of the song you consented for; consent again here"
 
+## Place cannot be read
+
+A `--project` folder whose database identity cannot be read: `studio.consent.place` (exit 8), no consent; nothing is
+sent, reserved or written.
+
 ## Store
 
 Song grants may carry `place` and `file` (64 hex characters each). No path text is ever stored.
