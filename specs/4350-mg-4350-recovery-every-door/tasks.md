@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Copy the red probe from the scratch folder into tests/gui/test_mg4350_recovery_every_door.cpp (four cases: startupWorkspace, startScreenRecent, newSongWay, draftBranchClose; messages name what the person loses)
+- [ ] T001 Copy the red probe from the scratch folder into tests/gui/test_mg4350_recovery_every_door.cpp (cases: startupWorkspace; startScreenRecent with Open read-only, then a second open answered with Escape and asked again (SC-002); secondSongInWindow (a crashed song opened into a window that already shows a song, SC-001 door 3); newSongWay (backups scheduled and the save badge set; the storage warning by reading, it needs low space); draftBranchClose (no question, plan text, `activeBranch()` and the status naming the branch); messages name what the person loses)
 - [ ] T002 Register test_mg4350_recovery_every_door in tests/qt/CMakeLists.txt beside test_studio_recovery (mg_studio_tests, offscreen, timeout as its neighbours)
 
 ## Phase 2: Foundational (red run)
@@ -33,12 +33,12 @@
 **Goal**: open on the branch last worked on. **Independent test**: draftBranchClose.
 
 - [ ] T009 [US3] Add private `StudioDocument::lastWorkedBranch()` in src/gui/document.cpp/.h: the non-archived branch whose `latestCheckpoint` is newest (by createdAt); "main" on a tie, with none, or on any read error
-- [ ] T010 [US3] In `attachImpl` (src/gui/document.cpp) attach that branch with `DocumentBridge::attach(*link->service, lastWorkedBranch())`; a damaged song keeps `attachNewestIntact(..., "main", ...)` (MG-4049)
+- [ ] T010 [US3] In `attachImpl` (src/gui/document.cpp) attach that branch with `DocumentBridge::attach(*link->service, lastWorkedBranch())`, so `activeBranch()` and the checkpoints are on it; a damaged song keeps `attachNewestIntact(..., "main", ...)` (MG-4049)
 - [ ] T011 [US3] Name a non-main branch in the status after the open ("Opened on branch <name>, where you last worked.") in `afterSongAttached()` in src/gui/mainwindow.cpp
 
 ## Phase 6: Polish and proof
 
-- [ ] T012 Build mg_studio_tests and mg_qt_tests; run `-R "test_mg4350|test_studio_recovery|test_mg4049|test_studio_backup|test_start_screen|test_quick_start|test_ai_new_song"` (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/4350/)
+- [ ] T012 Build mg_studio_tests and mg_qt_tests; run `-R "test_mg4350|test_studio_recovery|test_mg4049|test_studio_backup|test_studio_branch_switch|test_recovery_|test_start_screen|test_quick_start|test_ai_new_song"` (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/4350/)
 - [ ] T013 Planted fault US1 (patch C:/GIT/MidiGenesis-tmp/spec-handover/slot7-plant-4350-question.patch, `MG_PLANT_MG4350_QUESTION`: the question installed only with `--workspace`): startScreenRecent fails; restore
 - [ ] T014 Planted fault US2 (`MG_PLANT_MG4350_SIGNAL`: no emit of `workspaceAttached()`): newSongWay fails; restore
 - [ ] T015 Planted fault US3 (`MG_PLANT_MG4350_BRANCH`: `attachImpl` always on main): draftBranchClose fails; restore; `git grep MG_PLANT_ -- src include` finds nothing
