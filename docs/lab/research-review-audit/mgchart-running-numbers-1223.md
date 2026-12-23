@@ -33,7 +33,7 @@ same paragraph says 90. Proposed: "a strict pass needs a value above 90".
 
 ## Not done
 
-- **The planted-fault trial with ten changed numbers was not run.**
+- The planted-fault trial was not run by the helper; the research lead ran it afterwards (last section).
 - The 321 and the 281 above. `number_lineage.py` knows only five number words, so most words cannot have a row until its list `WORDS` is longer.
 - Numbers quoted from other papers in Section 8.
 - The row for "29 of its 50 entries" (line 989) did not evaluate and was left out. The source page does say 29.
