@@ -178,7 +178,9 @@ void rest() {
     // FR-002 over FR-004: DENSITY 0 is the setting known without the engine, so it is named even when the engine would write nothing,
     // and compile and validate agree.
     const std::string quietZero = kHead + "TRACK LINE { ENGINE contour_arch; ROLE LEAD; REGISTER C5..C6; PARAM rest = 1; DENSITY 0 }\n" + kLead;
-    const auto qc = named(compileText(quietZero).diags), qv = named(validated(quietZero));
+    const auto quietCompiled = compileText(quietZero);
+    const Diags quietValidated = validated(quietZero);
+    const auto qc = named(quietCompiled.diags), qv = named(quietValidated);
     check(qc.size() == 2 && qv.size() == 2, "DENSITY 0 on an engine that writes nothing: compile names " + std::to_string(qc.size()) +
                                                 " and validate " + std::to_string(qv.size()) + " cells, want 2 and 2");
     for (const auto* d : qc) check(d->message.find("(the engine wrote") == std::string::npos, "DENSITY 0 carries no count: " + d->message);
