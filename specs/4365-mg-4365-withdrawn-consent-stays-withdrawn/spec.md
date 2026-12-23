@@ -99,7 +99,7 @@ Two programs store something about consents at the same time. Each write is eith
 - The clock of the computer is set back or forward between yes and withdrawal: no effect.
 - A yes is clicked while another program withdraws: the withdrawal wins if it was stored before the yes was; otherwise the person withdrew after the yes, and it wins too.
 - The person deletes the record of withdrawals by hand, or restores an old backup of the folder: consents that were given after a withdrawal show that some are missing, and then
-  no consent of that place counts. A consent from before every withdrawal can't show it. This stays a limit (Assumptions).
+  no consent in the same file counts. A consent from before every withdrawal can't show it. This stays a limit (Assumptions).
 - An older version of the program: it doesn't know the record. What it writes counts here as given before every withdrawal. What it sends itself can't be stopped here.
 - A folder that never had a withdrawal: nothing is read, written or created, and all files stay as they are today.
 - The computer loses power during a withdrawal: the withdrawal is either there whole or was never confirmed to the person.
