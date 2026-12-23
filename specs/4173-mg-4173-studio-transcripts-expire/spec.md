@@ -30,7 +30,7 @@ Autonomous run: documented, reversible defaults (lead decision under the standin
 
 The person chose to keep redacted provider transcripts for 7 days. When they open the studio, every transcript entry
 older than 7 days is deleted, and the transcript note says how many were removed. While the studio stays open, entries
-that pass their time are deleted too: after each new transcript is written, and at least once an hour.
+that pass their time are deleted too: after each new transcript is written, and every 60 minutes.
 
 **Why this priority**: This is the promise the studio already makes on screen ("kept for N days"); today it is not kept
 (the planted fault: the deletion exists but nothing calls it).
