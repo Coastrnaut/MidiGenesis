@@ -17,12 +17,12 @@ Each item was judged on its own; the note names the section that meets it.
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: Met: no marker.)
-- [ ] Requirements are testable and unambiguous (reader W 2026-12-23: FR-004 said "the first history problem", the code names the first problem of any kind; now "the first problem"; for the reader)
+- [x] Requirements are testable and unambiguous (reader W 2026-12-23: FR-004 said "the first history problem", the code names the first problem of any kind; now "the first problem"; for the reader) -> right on second look, reader GG item 27 at 63b4f22ff5, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: FR-004 "the first problem"
 - [x] Success criteria are measurable (met: Met: SC-001..004 are counts and a byte comparison.)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: Met: SC speak of reports, refusals and files, not internals.)
 - [x] All acceptance scenarios are defined (met: Met: US1 has 3 and US2 has 3 Given/When/Then scenarios.)
 - [x] Edge cases are identified (met: Met: five edge cases (remarks, unreadable history, several, held song, long history); the unreadable history is tested for health by fr002_health_history_unreadable.)
-- [ ] Scope is clearly bounded (reader W 2026-12-23: the MCP writer was not named; Assumptions now name MG-4384; for the reader)
+- [x] Scope is clearly bounded (reader W 2026-12-23: the MCP writer was not named; Assumptions now name MG-4384; for the reader) -> right on second look, reader GG item 27 at 63b4f22ff5, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: the MCP bullet is true of mcp_main.cpp:151-166
 - [x] Dependencies and assumptions identified (met: Met: Assumptions and FR-005 name the survey dependency.)
 
 ## Feature Readiness
