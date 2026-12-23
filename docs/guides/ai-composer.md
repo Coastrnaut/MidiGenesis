@@ -1387,6 +1387,7 @@ studio with one of your own). The studio reads it each time it asks for a plan o
 names are checked. A plan with a listed name is refused like an invalid plan (`plan.artist_reference`, with the line). If the
 file cannot be read, the studio names it and asks nothing until you repair it or take it away. The names stay on this
 computer: they are not sent, and they are not written to a song or an export. A refusal quotes only the plan's own words.
+Songs that an AI writes as a whole (the Create sentence in the AI panel, the song factory) are not plans and are not checked for these names.
 
 Without the studio, write or paste the plan into a `.mgl` file and validate it. The examples use the sample plan of
 `examples/` in the source tree, copied to a folder `examples/` next to where you run the commands:

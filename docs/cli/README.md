@@ -3153,7 +3153,8 @@ before it asks a provider for a plan; offline it is not read. The place:
 The studio window uses the same places, or `name-list.txt` beside its settings file when it was started with one. Without a
 file at the usual place nothing changes. A file that is there but cannot be read (not a file, larger than 256 KiB, no
 permission, not UTF-8), and a file that the setting names but that is missing, is an error, never an empty list. The names
-are written to no song, export, log or result and are not sent; a refusal quotes only the plan's own words.
+are written to no song, export, log or result and are not sent; a refusal quotes only the plan's own words. Songs that an AI
+writes as a whole (the Create sentence of the studio, the song factory) are not plans and are not checked.
 
 ### Benchmark reports
 

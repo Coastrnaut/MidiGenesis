@@ -143,5 +143,7 @@ The list says something about its owner. It stays in its file.
 - The offline planner writes no names of its own. It stays as it is and needs no list.
 - Letter case is compared for plain English letters only, as MG-1977 decided. The person writes a name with an accent in the case in which it may appear.
 - Plans that a person writes, and music that an assistant writes over the tool server, are not AI plans in the sense of this feature.
+- Songs that an AI writes as a whole (the Create sentence in the AI panel, the song factory) aren't plans either, so they aren't checked for
+  the names. The guide says so.
 - The recorded experiments keep their own check and are not changed.
 - MG-1977 supplies the check, MG-624 the repair field.

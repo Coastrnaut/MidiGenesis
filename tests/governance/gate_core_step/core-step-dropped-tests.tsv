@@ -10,6 +10,7 @@ ai.grammar_decoding	same test, same sources, runs in test-release	yes
 ai.long_plan_outline	same test, same sources, runs in test-release	yes
 ai.loop_refused_limit_counts	same test, same sources, runs in test-release	yes
 ai.mg2709_plan_grammar	same test, same sources, runs in test-release	yes
+ai.name_list	same test, same sources, runs in test-release	yes
 ai.plan_artist_scan	same test, same sources, runs in test-release	yes
 ai.plan_loop_stops_on_valid	same test, same sources, runs in test-release	yes
 ai.plan_loop_stops_on_valid_planted	same test, same sources, runs in test-release	yes
