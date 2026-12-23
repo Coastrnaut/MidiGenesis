@@ -1406,9 +1406,9 @@ Three rules run through the whole chapter:
 - **Consent first.** Before the first request to Claude (or any server on another computer) the studio says what will
   be sent, to whom and why, and records your answer. A local LM Studio model is found on the loopback address only.
 - **Budget.** Every request of the Create page and of the composer session first reserves its worst-case cost in the song
-  workspace, in one save, before anything is sent. If a limit could be crossed, or the reservation cannot be saved,
-  nothing is sent. *Generate > Compose...* uses the same limits and does the same when a song workspace is open; see
-  [Cost](#cost). Use is billed to your own
+  workspace, in one save, before anything is sent. If a limit could be crossed, or the reservation
+  cannot be saved, nothing is sent. *Generate > Compose...* uses the same limits and does the same when a song
+  workspace is open; see [Cost](#cost). Use is billed to your own
   key; enter your own prices (MidiGenesis ships none). Paid runs for this project also need the owner's spend cap.
 - **No silent fallback.** When AI work fails (no key, rate limit, no local model, consent declined, budget used up),
   the studio names the cause and offers **Continue offline**; the offline fallback is announced, never silent. The
@@ -1638,9 +1638,9 @@ the names of all projects below the folders that you name. The network mode of t
 
 Without `--grant-propose` the workspace server is read-only. Compiling a candidate on the session server needs
 `midigenesis_mcp --grant candidate.write`. No tool approves proposals or changes locks. No tool merges or writes the main
-branch either, unless you start the workspace server with `--grant-merge BRANCH`: then `song.merge` and `song.promote` can
-change the branch that you name, which can be `main`. MidiGenesis does not ask you again before each merge, and the history names
-you as the author. See [what the flag allows](../mcp/README.md#workspace-server).
+branch either, unless you start the workspace server with `--grant-merge BRANCH`: then the tools song.merge and song.promote
+(tool names, not metrics; the server lists them only with that flag) can change the branch that you name, which can be
+`main`. MidiGenesis does not ask you again before each merge, and the history names you as the author. See [what the flag allows](../mcp/README.md#workspace-server).
 
 ### Budget
 
