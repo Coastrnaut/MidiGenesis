@@ -8,13 +8,18 @@
 //                        programs started; a second window on the same file (restart) keeps it
 //   listEditsStoreNoMode adding and removing a host and a LAN server stores no mode; the note stays; the old route goes on
 //   storedModeNoNotes    a stored mode shows neither note
+//   tooltipsNameTheBatchThatGoesOn (MG-4438)  the list is opened and the pointer rests on Offline and on Local only: the tooltip shown says
+//                        what the studio stops and names the song batch from the command line that goes on
 // Planted faults (scratchpad patch, environment variables): MG_PLANT_4110_NO_NOTE fails notesWhileUnchosen,
 // MG_PLANT_4110_PICK_NOT_STORED fails pickStoresOffline, MG_PLANT_4110_SAVE_ALL fails listEditsStoreNoMode.
 #include "mg_test_main.h"
+#include <QAbstractItemView>
 #include <QComboBox>
+#include <QHelpEvent>
 #include <QLabel>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QToolTip>
 #include <QtTest>
 
 #include "ai_connection_wiring.h"
@@ -81,6 +86,18 @@ std::shared_ptr<CliStudioRoute> connectRoute(MainWindow& w, QTemporaryDir& d) {
 }
 Result<CliSendPreview> prepare(CliStudioRoute& r) { return r.prepare("proj-1", QString(), "ask", std::string(), "brighter chorus"); }
 QLabel* panelNote(MainWindow& w) { return w.findChild<QLabel*>(QStringLiteral("networkModeUnchosen")); }
+// MG-4438: what a person reads when the pointer rests on an entry of the open list.
+QString tooltipOf(QComboBox& box, NetworkMode m) {
+    box.showPopup();
+    auto* view = box.view();
+    const QPoint at = view->visualRect(view->model()->index(box.findData(int(m)), box.modelColumn())).center();
+    QHelpEvent rest(QEvent::ToolTip, at, view->viewport()->mapToGlobal(at));
+    QCoreApplication::sendEvent(view->viewport(), &rest);
+    const QString text = QToolTip::text();
+    QToolTip::hideText();
+    box.hidePopup();
+    return text;
+}
 bool previewHasLine(CliStudioRoute& route, const CliSendPreview& p) {
     CliSendPreviewDialog dlg(route, p);
     auto* line = dlg.findChild<QLabel*>(QStringLiteral("cliPreviewNetworkMode"));
@@ -174,6 +191,25 @@ private slots:
         QVERIFY2(p.ok(), p.ok() ? "" : p.error().code.c_str());
         QVERIFY(p.value().networkModeChosen);
         QVERIFY(!previewHasLine(*route, p.value()));
+    }
+    void tooltipsNameTheBatchThatGoesOn() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        w.show();
+        auto* box = w.findChild<QComboBox*>(QStringLiteral("networkMode"));
+        QVERIFY(box);
+        for (QWidget* p = box->parentWidget(); p; p = p->parentWidget()) p->show();
+        const QString goesOn = QStringLiteral("A song batch that was started from the command line goes on sending to Anthropic; to stop it, "
+                                              "run factory stop with its run folder.");
+        QCOMPARE(tooltipOf(*box, NetworkMode::Offline),
+                 QStringLiteral("The studio sends nothing, and work that is already running in it is stopped. A model on this computer can still "
+                                "be found when you look for it. ") + goesOn);
+        QCOMPARE(tooltipOf(*box, NetworkMode::LocalOnly),
+                 QStringLiteral("Only a model on this computer or on an approved local server is used. Claude Code is refused, and stopped when "
+                                "it is running, because it sends to Anthropic. ") + goesOn);
+        for (int i = 0; i < box->count(); ++i)
+            QVERIFY2(!box->itemData(i, Qt::ToolTipRole).toString().contains(QStringLiteral("nothing leaves"), Qt::CaseInsensitive),
+                     qPrintable(box->itemText(i)));
     }
 };
 
