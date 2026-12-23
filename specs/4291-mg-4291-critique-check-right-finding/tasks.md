@@ -136,3 +136,21 @@ LQ = tests/cli/studio/critique/critique_check.cpp (mode local), CS = tests/r6/cr
 - [ ] T032 [US2] The rule on the public page, docs/cli/README.md
 - [ ] T033 [US2] Planted faults: always contradicted, a missing section not told apart, a moved value called unsupported, C:/GIT/MidiGenesis-tmp/spec-handover/planted-4291-no-finding-contradicted.patch, planted-4291-unknown-section.patch and planted-4291-moved-unsupported.patch
 - [ ] T034 [US2] The 50 wrong-bar statements of the frozen set stay contradicted in the changed program, tests/r6/critique/matcher/matcher_check.cpp
+
+## Phase 10: Convergence
+
+Read again after FR-015, on 2026-12-23. These rows replace those of phase 8 with the same item; the other rows stay valid, but their line numbers in critique_check_match.cpp after line 77 and
+in critique_evidence.cpp after line 79 moved. **Nothing was compiled and no test was run.**
+
+| Item | Code | Test | State |
+|---|---|---|---|
+| FR-004 `number`; `locator` for a value found elsewhere or no value | critique_check_match.cpp:86-90, 138-152 | RF songCases, plantedCases; core.r6_critique_match | written |
+| FR-015 `no_finding_at_place` | critique_check_match.cpp:79-83, 143 | RF songCases, plantedCases | written |
+| FR-015 the command shows the reason | studio_critique_check.cpp:120 | RF studioCases; CS | written |
+| FR-015 the MCP tool shows the reason | critique_check_tools.cpp:58 | RF toolCases | written |
+| FR-009 source of such a sentence | critique_evidence.cpp:80 | RF sourceCases | written |
+| FR-013 public page | docs/cli/README.md:3412-3418 | read by a person | written |
+| US2 AC5 | | RF songCases | written |
+| SC-003 the 50 wrong-bar statements | | core.r6_critique_match, core.critique_rates | by calculation all 50 stay; not run in the changed program |
+
+- [ ] T035 Build once and run the tests of phases 1 to 9 together; tick from that log only, per FR-015 and SC-003 (partial), tests/cli/studio/critique/critique.cmake
