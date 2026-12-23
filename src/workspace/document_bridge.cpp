@@ -153,13 +153,14 @@ Result<std::vector<CommitResult>> DocumentBridge::editSequence(const std::vector
 }
 
 Result<CommitResult> DocumentBridge::approve(Composition proposed, std::string_view baseToken, std::string label,
-                                             const std::optional<BranchId>& origin, const std::optional<ProviderRef>& provider) {
+                                             const std::optional<BranchId>& origin, const std::optional<ProviderRef>& provider,
+                                             const std::optional<RevisionId>& draftSource) {
     if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the proposal has no valid base revision token"});
     auto env = envelopeWithScore(head_.envelope, std::move(proposed), "approved: " + label);
     if (!env.ok()) return refuse<CommitResult>(env.error());
-    return submit(std::move(env).take(), ChangeKind::Approval, std::string(baseToken), std::move(label), provider);
+    return submit(std::move(env).take(), ChangeKind::Approval, std::string(baseToken), std::move(label), provider, {}, draftSource);
 }
 
 Result<CommitResult> DocumentBridge::commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label,

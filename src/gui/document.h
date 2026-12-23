@@ -155,7 +155,8 @@ public:
     // when another branch is active, before anything is written. MG-378: `providerProfile` and `providerModel` (the
     // agent's provider labels, "" = none) are recorded with the approval.
     bool approve(const Composition& c, const QString& baseToken, const QString& label, QString* error = nullptr,
-                 const QString& originBranch = {}, const QString& providerProfile = {}, const QString& providerModel = {});
+                 const QString& originBranch = {}, const QString& providerProfile = {}, const QString& providerModel = {},
+                 const QString& draftRevision = {});  // MG-4147: the stored draft the music came from ("" = none)
     // Follow-up F6 (MG-555 journey): another front end over the same song workspace service (the Approvals tab, the
     // candidate decisions window, a session promotion) committed on the active branch. Stores pending edits first, then
     // re-reads the committed head, and observers re-read the song (changed()) and the save state, also when this

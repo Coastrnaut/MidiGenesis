@@ -61,10 +61,11 @@ public:
     // refused as stale. Errors: ws.bridge.token (empty or malformed), ws.bridge.noop, ws.service.*, ws.envelope.*.
     // MG-382: `origin` names the branch the result was prepared for; another branch is refused (ws.bridge.branch) before
     // anything is written, even when both heads are the same version. Empty = branch unknown (stale rule only).
-    // MG-4147: names no draft; a stored draft is approved through commitEnvelope (acceptStoredCandidate) or acceptPartial.
+    // MG-4147: `draftSource` names the stored draft version the approved music came from (MG-2887).
     Result<CommitResult> approve(Composition proposed, std::string_view baseToken, std::string label,
                                  const std::optional<BranchId>& origin = std::nullopt,
-                                 const std::optional<ProviderRef>& provider = std::nullopt);
+                                 const std::optional<ProviderRef>& provider = std::nullopt,
+                                 const std::optional<RevisionId>& draftSource = std::nullopt);
     // Any prepared envelope (MGL compile, workbench) with an explicit kind and base token, as the person.
     // MG-378: `provider` (agent_patch and approval only) is recorded with the version.
     // MG-561: `alsoInTransaction` (optional) is stored in the same transaction as the version (ChangeRequest).
