@@ -476,6 +476,11 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         out.decision.message = state_.chosen ? kCliNotConnectedText : "Claude Code is not the chosen AI; nothing was started";
         return out;
     }
+    const CliProgram prog = *program_;
+    auto envNames = [&prog] {
+        const EnvMap parent = prog.environmentSource ? prog.environmentSource() : processEnvironmentMap();
+        return apiKeyVariables(parent, prog.extraEnv);
+    };
     if (auto hold = storedUsageHold()) {  // MG-3929 amendment 001: typed figures never get past it
         out.decision.code = hold->code;
         out.decision.message = hold->message;
@@ -484,11 +489,6 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         logRefusal(p, out.decision, "", envNames());
         return out;
     }
-    const CliProgram prog = *program_;
-    auto envNames = [&prog] {
-        const EnvMap parent = prog.environmentSource ? prog.environmentSource() : processEnvironmentMap();
-        return apiKeyVariables(parent, prog.extraEnv);
-    };
     // 1. At Send.
     {
         const auto names = envNames();
