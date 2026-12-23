@@ -387,6 +387,13 @@ bool isMinorScale(const std::string& s) { return s == "minor" || s == "aeolian" 
 bool isExactScale(const std::string& s) { return s == "major" || s == "ionian" || s == "minor" || s == "aeolian"; }
 
 struct WrittenKey { int sf = 0; bool minor = false; };
+// MG-4194: the scale has a minor third above its root (3 semitones) and no major third (4).
+bool minorThirdOnly(const std::string& scale) {
+    const auto found = theory::findScale(scale);
+    if (!found) return false;
+    const auto& in = found.value().intervals;
+    return std::find(in.begin(), in.end(), 3) != in.end() && std::find(in.begin(), in.end(), 4) == in.end();
+}
 // Versions 1 and 2: the tonic's major signature, or the tonic's minor signature for the minor scales.
 WrittenKey legacyKeySignature(const KeySignature& k) {
     const bool minor = isMinorScale(k.scale);
@@ -403,8 +410,21 @@ WrittenKey v3KeySignature(const KeySignature& k) {
     else if (k.scale == "lydian") offset = 5;
     else if (k.scale == "mixolydian") offset = 7;
     else if (k.scale == "locrian") { offset = 11; minor = true; }
-    if (offset < 0) return legacyKeySignature(k);
+    if (offset < 0) {
+        // MG-4194: any other scale gets the signature of the major or minor key with its root and its third: a minor third
+        // (3 semitones) without a major third (4) gives the root's minor signature (A minor_pentatonic, A blues: no sharps
+        // or flats), everything else the root's major signature (no third or both thirds included).
+        if (minorThirdOnly(k.scale)) return {majorSf(k.tonic + 3), true};
+        return {majorSf(k.tonic), false};
+    }
     return {majorSf(k.tonic - offset), minor};
+}
+// The version 3 signature written before MG-4194 (every scale that is not a church mode as in version 2). Reader only: a
+// file written then keeps three sharps beside "mg:key A minor_pentatonic", and its exact key must still be read back.
+WrittenKey v3KeySignatureBefore4194(const KeySignature& k) {
+    if (k.scale == "dorian" || k.scale == "phrygian" || k.scale == "lydian" || k.scale == "mixolydian" || k.scale == "locrian")
+        return v3KeySignature(k);
+    return legacyKeySignature(k);
 }
 const std::string kKeyTextPrefix = "mg:key ";
 std::string keyText(const KeySignature& k) { return kKeyTextPrefix + theory::spellPitchClass(k.tonic, theory::keyPrefersFlats(k.tonic, k.scale)) + " " + k.scale; }
@@ -840,20 +860,29 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
     // scale than the signature itself; no further text can agree with it then.
     using Place = std::tuple<Tick, int, int, std::string>;  // tick, track, tonic and scale of the written signature
     std::map<Place, std::deque<PendingKeyText*>> textsAt;
+    // MG-4194: a text also waits under the signature written before MG-4194 when that differs, so older files read back;
+    // a text taken from one queue is skipped in the other.
     for (auto& kt : keyTexts)
         if (kt.key) {
-            const WrittenKey w = v3KeySignature(*kt.key);
-            const KeySignature written = signatureKey(w.sf, w.minor);
-            textsAt[{kt.tick, kt.track, written.tonic, written.scale}].push_back(&kt);
+            const WrittenKey now = v3KeySignature(*kt.key), before = v3KeySignatureBefore4194(*kt.key);
+            std::vector<WrittenKey> signatures{now};
+            if (before.sf != now.sf || before.minor != now.minor) signatures.push_back(before);
+            for (const WrittenKey& w : signatures) {
+                const KeySignature written = signatureKey(w.sf, w.minor);
+                textsAt[{kt.tick, kt.track, written.tonic, written.scale}].push_back(&kt);
+            }
         }
     for (auto& k : keys) {
         const KeySignature written = k.key;
         const auto waiting = textsAt.find({k.tick, k.track, written.tonic, written.scale});
         if (waiting == textsAt.end()) continue;
-        while (!waiting->second.empty() && k.key == written) {
-            k.key = *waiting->second.front()->key;
-            waiting->second.front()->used = true;
-            waiting->second.pop_front();
+        auto& queue = waiting->second;
+        while (true) {
+            while (!queue.empty() && queue.front()->used) queue.pop_front();
+            if (queue.empty() || !(k.key == written)) break;
+            k.key = *queue.front()->key;
+            queue.front()->used = true;
+            queue.pop_front();
         }
     }
     for (const auto& kt : keyTexts)
