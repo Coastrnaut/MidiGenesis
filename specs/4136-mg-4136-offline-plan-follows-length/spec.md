@@ -21,8 +21,8 @@ Nobody was asked (autonomous run); each answer is the recommended default and ca
   or a part of a song (intro, verse, chorus, bridge, outro, solo, fill, break, loop, phrase, section, part); N is 1 to 2048.
 - Q: What is "one section's rounding"? → A: at most one bar per section of the plan, counted in bars (a length in seconds is turned into
   bars at the plan's tempo and metre first).
-- Q: Where does a stored brief's note name the unused length? → A: In the note stored briefs already get (`reading_note`, "read as when
-  it was stored: ..."), as one more difference: `the length "90 seconds" in the text is not used`.
+- Q: Where does a stored brief's note name the unused length? → A: In the note stored briefs without a reading field already get
+  (`reading_note`, "read as when it was stored: ..."), as one more difference: `its plan keeps the default length, not "90 seconds"`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -67,8 +67,8 @@ command, and compare the plan's length with the stated one.
 **Acceptance Scenarios**:
 
 1. **Given** a stored brief without a "reading" field, or with "reading": 2, whose text says "90 seconds", **When** its plan draft is
-   made, **Then** the draft is byte for byte the one of today (default 20 bars, no target length) and the brief's note names the
-   difference ("the length in the text is not used").
+   made, **Then** the draft is byte for byte the one of today (default 20 bars, no target length); the brief without a field gets the
+   stored-brief note naming the length (a 2-marked brief gets no note, as today).
 2. **Given** a new brief typed today whose text states a length, **When** it is saved, **Then** it carries "reading": 3.
 
 ### Edge Cases
@@ -91,8 +91,8 @@ command, and compare the plan's length with the stated one.
   of the plan, counted in bars at the plan's tempo and metre).
 - **FR-004**: The plan's report MUST name the length and that it came from the brief ("length 90 s ... kept", "length 32 bars ... kept").
 - **FR-005**: Without a stated length the plan MUST be as today and its section rows MUST say "default".
-- **FR-006**: Stored briefs (no reading or reading 2) MUST give today's plan draft, byte for byte; their note names the length in the text
-  that is not used. A new brief whose text states a length MUST be marked with the newest reading.
+- **FR-006**: Stored briefs (no reading or reading 2) MUST give today's plan draft, byte for byte; a brief without a reading field gets
+  the stored-brief note naming the length in the text that its plan does not take. A new brief whose text states a length MUST be marked with the newest reading.
 - **FR-007**: The length field, when set, MUST win over the text. Nothing is sent and no provider is contacted.
 
 ### Key Entities
