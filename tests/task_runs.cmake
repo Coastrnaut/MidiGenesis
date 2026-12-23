@@ -75,3 +75,12 @@ target_link_libraries(mg4237_key_flip_recheck_check PRIVATE mg_core)
 mg_apply_flags(mg4237_key_flip_recheck_check)
 add_test(NAME core.mg4237_key_flip_recheck COMMAND mg_core_tests mg4237_key_flip_recheck_check)
 set_tests_properties(core.mg4237_key_flip_recheck PROPERTIES PASS_REGULAR_EXPRESSION "mg4237_key_flip_recheck_check: OK" TIMEOUT 300)
+if(TARGET midigenesis_ws)  # MG-4237: the same rule through `studio auto run` and `studio auto log`
+    add_test(NAME cli.mg4237_key_flip_auto_run
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4237_key_flip_auto_run"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/orchestration/recheck/key_flip_auto_run.cmake")
+    set_tests_properties(cli.mg4237_key_flip_auto_run PROPERTIES
+        PASS_REGULAR_EXPRESSION "mg4237_key_flip_auto_run: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
