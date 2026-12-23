@@ -21,7 +21,7 @@ Planted faults: (a) "no caller": the command not registered -> core.mg4151.motif
 ## Phase 3: User Story 2 (P2) - window
 
 - [ ] T006 [US2] src/gui/develop_idea_panel.{h,cpp}: spin boxes "Answer from bar", "Answer to bar", "Answer at bar" (1-based), "Answer interval in semitones" (default 5), button "Answer motif", report label developAnswerReport; slot answerMotif() over the selected track builds the pending proposal (Accept/Reject as for Add bass and drums), shows the report text; refusals "No answer: <reason>"
-- [ ] T007 [US2] Qt offscreen test tests/gui/test_mg4151_motif_answer_window.cpp: the song in the window, the controls set by keyboard, Answer motif -> pending, report label has the warning, revision unchanged; Accept -> the answer notes in bar 3; a locked note in the answer bars -> "No answer:" naming the lock, no proposal
+- [ ] T007 [US2] Qt offscreen test tests/gui/test_mg4151_motif_answer_window.cpp: the song in the window, the controls set by keyboard, Answer motif -> pending, report label has the warning, revision unchanged; Accept -> the answer notes in bar 3; a locked note in the answer bars -> "No answer:" naming the lock, no proposal; empty source bars -> "No answer:" naming the bars; each new control has its accessible name and is reached with Tab (FR-005)
 - [ ] T008 Register `mg4151.motif_answer_window` in tests/gui/CMakeLists.txt (offscreen)
 
 ## Phase 4: Polish
