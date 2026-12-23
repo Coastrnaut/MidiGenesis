@@ -667,8 +667,9 @@ Read-only views (side effect `read_only`; nothing in the session, project, candi
   and an optional `candidate_id` of that project (`mcp.inspect.candidate_mismatch` otherwise): `score.summary` (revision, key,
   tempo, meter, PPQ, bars, counts, per-track role/channel/program/engine/notes/range/locks), `score.sections`, `score.notes`
   (`track`, optional 1-based inclusive `from_bar`/`to_bar` by note start; id, ticks, bar, tick in bar, pitch, velocity, lock),
-  `score.harmony` (chord timeline, optional bar range) and `score.motifs` (score motifs plus plan themes). Capabilities
-  `score.read`, `workspace.session`.
+  `score.harmony` (chord timeline, optional bar range), `score.motifs` (score motifs plus plan themes) and `score.form`
+  (MG-4172: the MG-214 form review unchanged, offline, not paged: sections with 1-based first bar and bars, roles, scheme,
+  climax and findings; `orch.form.no_sections` for a song without sections). Capabilities `score.read`, `workspace.session`.
 - Catalog views (capability `catalog.read`, no session): `engines.search` (registered strategies by case-insensitive `query`,
   `category`, `role`) and `metrics.catalog` (by `family`, `kind`); both in registry order.
 - Paging contract for every list: arguments `offset` (default 0) and `limit` (notes 1..500, default 100; others 1..200, default

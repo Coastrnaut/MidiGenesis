@@ -267,6 +267,7 @@ void addBuiltinCommands(Registry& r) {
     addAlbumFindingsCommand(r);  // MG-1419
     addAutoCommands(r);      // MG-767
     addAnalyzeFormScoreCommand(r);  // MG-920
+    addAnalyzeFormReviewCommand(r);  // MG-4172
     addLabAttributesCommand(r);  // MG-923
     addLabSeamTableCommand(r);  // MG-921
     addLabLockCasesCommand(r);  // MG-922
