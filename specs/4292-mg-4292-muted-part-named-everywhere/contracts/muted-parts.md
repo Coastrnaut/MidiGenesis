@@ -5,7 +5,7 @@ Song used below: track 2 "Pad" muted with 1 note; no other muted track.
 | Path | Where | Exact text |
 |---|---|---|
 | Window bundle / production / planned | status bar message, after the existing remarks | `; track 2 'Pad' is muted in the song but is in the MIDI files with its 1 note, so it plays there` |
-| Window bundle, assistant "Leave out muted tracks" | same | `; track 2 'Pad' is muted in the song and is left out of the MIDI files (1 note)` |
+| Window bundle with leave-out (BundleOptions); Guided export with "Leave out muted tracks" (its status text, one line each) | status bar message | `; track 2 'Pad' is muted in the song and is left out of the MIDI files (1 note)` |
 | Candidate panel | result text, one line each | `track 2 'Pad' is muted in the song but is in the MIDI files with its 1 note, so it plays there` |
 | `studio export --format mid|package|production` | `result.muted_parts[0]` | `... so it plays there (--exclude-muted leaves it out)`; with the option `... is left out of the MIDI files (1 note)` |
 | `studio export --format musicxml` | `result.muted_parts[0]` | `... is in the score with its 1 note, so it plays there (--exclude-muted leaves it out)`; with the option `... is left out of the score (1 note)` |

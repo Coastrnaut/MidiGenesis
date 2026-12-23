@@ -27,6 +27,6 @@ Assessed at the branch tip after T001-T022 were written (commit dcb400cb54). Not
 | Constitution II (mg_core Qt-free) | the only mg_core change is package.cpp/h and candidate_export.cpp/h, no Qt | none |
 | Public pages (checklist CHK004) | docs/cli/README.md (studio export, ws export, mgl compile --base), docs/mcp/README.md, docs/guides/professional.md | none |
 
-F1 (missing, HIGH, US1/AC2): Guided export (File > Guided export, the window where "Leave out muted tracks" is) writes
+F1 (missing, HIGH, US1/AC2; written in T024-T026, commits 0df7948843 and 76105b2ff0, not built): Guided export (File > Guided export, the window where "Leave out muted tracks" is) writes
 muted parts into its MIDI files without the box and shows its result in its own status text, which names no muted part.
 Appended as T024-T026.

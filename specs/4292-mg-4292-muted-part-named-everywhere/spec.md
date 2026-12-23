@@ -53,8 +53,8 @@ its notes, so it plays there. Exporting a chosen candidate from the candidate pa
 1. **Given** a song whose part 2 "Pad" is muted and has 1 note, **When** the person exports a bundle, production MIDI or
    planned MIDI from the window, **Then** the status bar message holds `track 2 'Pad' is muted in the song but is in the
    MIDI files with its 1 note, so it plays there`.
-2. **Given** the export assistant with "Leave out muted tracks" ticked, **When** the bundle is written, **Then** the
-   message holds `track 2 'Pad' is muted in the song and is left out of the MIDI files (1 note)`.
+2. **Given** File > Guided export (the export assistant), **When** it writes the files, **Then** its status text holds
+   the same line, and with "Leave out muted tracks" ticked it holds `track 2 'Pad' is muted in the song and is left out of the MIDI files (1 note)`.
 3. **Given** a candidate with a muted part, **When** it is exported from the candidate panel, **Then** the panel's result
    text holds the same line.
 4. **Given** a song without muted parts, **When** it is exported, **Then** the message is the one of today.
