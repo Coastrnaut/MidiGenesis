@@ -31,3 +31,7 @@ The report of a comparison does not say which songs it judged. Two runs with dif
 ## Method
 
 `parity-400-gated/`: copy the folders without the later versions, take the 7 kept versions, run and compare. Each chart was matched to December's by sha256 (400 of 400).
+
+## Answer from Music (2026-12-23)
+
+The higher notes in the later funk versions were allowed on purpose: decision 147 lets each lane that is not drums go up to 7 half steps beyond the range of the original song. That guard compares with the original, not with the instrument, which explains the 27 holds. Whether every trumpet and clavinet note sounds in the sample kit is not checked yet; Music does that after the gate.
