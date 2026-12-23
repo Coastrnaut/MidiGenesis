@@ -83,6 +83,30 @@ bool severalReplies(const Json& r) {
 namespace {
 constexpr const char* kAcceptanceSchema = "mg.factory.join_acceptance/1";
 
+// The seams of a text that the runner joined itself, each with its line and the mark, as a person reads them before they accept.
+// A repeat keeps the lines that were taken out, so they stay in every later warning.
+std::vector<Seam> runnerSeams(const std::string& text, const Json& seams) {
+    std::vector<std::string> lines;
+    for (std::size_t from = 0; from <= text.size();) {
+        const std::size_t end = std::min(text.find('\n', from), text.size());
+        lines.push_back(text.substr(from, end - from));
+        if (!lines.back().empty() && lines.back().back() == '\r') lines.back().pop_back();
+        from = end + 1;
+    }
+    std::vector<Seam> shown;
+    for (const auto& s : seams.asArray()) {
+        const auto line = static_cast<std::size_t>(std::max<std::int64_t>(0, s["line"].asInt(0)));  // 0: an older record without the line
+        Seam out{s["kind"].asString() == "repeat" ? "repeat" : "accepted", s["note"].asString(), static_cast<int>(line)};
+        out.removed = s["removed"].asString();
+        const std::string before = s["before"].asString(), after = s["after"].asString();  // up to 60 characters each, inside a line
+        if (s["reading"].asString() == "as_sent") out.note += ": " + before.substr(before.rfind('\n') + 1) + " <<SEAM>> " + after.substr(0, after.find('\n'));
+        else if (line > 1 && line <= lines.size()) out.note += ": " + lines[line - 2] + " <<SEAM>> " + lines[line - 1];
+        if (!out.removed.empty()) out.note += "; taken out: " + out.removed;
+        shown.push_back(std::move(out));
+    }
+    return shown;
+}
+
 struct Offered {
     fs::path dir;
     JoinOffer offer;
@@ -97,9 +121,8 @@ Result<Offered> offered(const fs::path& run, int cell) {
     auto rec = loadJsonFile(o.dir / "record.json");
     if (!rec.ok()) return R(rec.error());
     const Json& r = rec.value();
-    bool open = false;  // the runner joined it inside a line (older records) or at a line end; a person can still accept it
-    for (const auto& s : r["joined"]["seams"].isArray() ? r["joined"]["seams"].asArray() : JsonArray{}) open = open || s["kind"].asString() == "cut_line" || s["kind"].asString() == "line_end";
-    if (r["class"].asString() != "ok" || !r["joined"].isObject() || (r["joined"]["resolved"].asBool(false) && !open))
+    const bool byRunner = r["joined"]["resolved"].asBool(false);  // the runner joined it itself; a person can still accept each seam (FR-023)
+    if (r["class"].asString() != "ok" || !r["joined"].isObject() || (byRunner && r["joined"]["seams"].size() == 0))
         return no("its last attempt has no join that waits for a person");
     auto stream = platform::readLimited(o.dir / "stream.jsonl", std::size_t{64} << 20);
     if (!stream.ok()) return no("stream.jsonl cannot be read: " + stream.error().message);
@@ -113,8 +136,15 @@ Result<Offered> offered(const fs::path& run, int cell) {
         }
     const Join j = joinExactly(facts.replies);
     if (!j.joined) return no("stream.jsonl holds fewer than two texts");
-    if (r["joined"]["resolved"].asBool(false) && sha256Hex(j.text) != r["joined"]["sha256"].asString())
-        return no("the replies put together exactly are not the text that the runner joined");
+    if (byRunner && sha256Hex(j.text) != r["joined"]["sha256"].asString()) {
+        // The runner took repeated lines out or added a line break: its own text is the song that is offered.
+        for (const auto& s : r["joined"]["seams"].asArray())
+            if (s["kind"].asString() == "repeat" && s["removed"].asString().empty()) return no("the record of an earlier version does not hold the lines that were taken out");
+        auto whole = platform::readLimited(o.dir / "joined.txt", std::size_t{16} << 20);
+        if (!whole.ok() || sha256Hex(whole.value()) != r["joined"]["sha256"].asString()) return no("joined.txt is missing or is not the text that the runner joined");
+        o.offer = JoinOffer{whole.value(), r["joined"]["sha256"].asString(), runnerSeams(whole.value(), r["joined"]["seams"])};
+        return o;
+    }
     o.offer = JoinOffer{j.text, sha256Hex(j.text), j.seams};
     return o;
 }
@@ -136,7 +166,11 @@ Status acceptJoin(const fs::path& run, int cell, const std::string& joinedSha256
     if (fs::exists(dir / "acceptance.json")) return Status::fail("factory.accept_join", "the join is already accepted");
     if (auto s = platform::saveAtomic(dir / "joined.txt", offer.text); !s.ok()) return s;
     JsonArray seams;
-    for (const auto& s : offer.seams) seams.push_back(Json(JsonObject{{"kind", Json(s.kind)}, {"note", Json(s.note)}, {"line", Json(s.line)}}));
+    for (const auto& s : offer.seams) {
+        Json seam(JsonObject{{"kind", Json(s.kind)}, {"note", Json(s.note)}, {"line", Json(s.line)}});
+        if (!s.removed.empty()) seam["removed"] = Json(s.removed);
+        seams.push_back(std::move(seam));
+    }
     return platform::saveAtomic(dir / "acceptance.json", Json(JsonObject{{"schema", Json(kAcceptanceSchema)}, {"cell", Json(cell)}, {"author", Json(author)},
                                                                     {"accepted_at", Json(now)}, {"joined_sha256", Json(offer.sha256)},
                                                                     {"seams", Json(seams)}}).dump() + "\n");
@@ -176,6 +210,36 @@ std::string safetyStopOf(const fs::path& run, int cell) {
     if (!stream.ok()) return "";
     const StreamFacts f = streamFacts(stream.value());
     return (f.safetyStop || f.refusalEvent || f.refusalRetries > 0) && !f.otherModel ? code : std::string();
+}
+
+std::string unfinishedAnswer(const Json& r) {
+    const std::string cls = r["class"].asString(), state = r["state"].asString();
+    // Only these two are finished answers. A new class is refused until it is added here.
+    if (cls == "ok" && state == "replied") return "";
+    if (cls == "safety_retried" && state == "replied" && !r["safety_stop"]["accepted_by"].asString().empty()) return "";
+    static const std::map<std::string, const char*> kWhy = {
+        {"truncated", "the reply was cut off at the output limit"},
+        {"continued", "Claude Code continued the reply past the output limit, and this arm does not allow it"},
+        {"limit_reached", "the output limit was reached before the song was finished"},
+        {"safety_stop", "Claude's safety check stopped the request; text that came before the stop is not a song"},
+        {"safety_retry_limit_reached", "Claude's safety check stopped the first answer and the second try reached the output limit"},
+        {"safety_retried", "the answer came from Claude Code's own second try after Claude's safety check stopped the first, and nobody has "
+                           "accepted it (factory accept-retry)"},
+        {"refused_by_model", "the model declined the request"},
+        {"timeout", "the call passed its wall limit"},
+        {"malformed", "no usable answer came"}};
+    if (cls == "ok") return "class ok, state " + state + (state == "held" ? ": the answer waits for a person (" + r["code"].asString() + ")" : ": no finished reply");
+    if (cls.empty()) return "no class (state " + (state.empty() ? "unknown" : state) + "): the attempt did not end";
+    const auto why = kWhy.find(cls);
+    return "class " + cls + ": " + (why != kWhy.end() ? why->second : "it is not a finished answer");
+}
+
+Json safetyMark(const Json& r) {
+    const Json& s = r["safety_stop"];
+    if (!s.isObject()) return Json();
+    Json mark(JsonObject{{"stops", s["safety_stops"]}, {"retries", s["retries"]}, {"category", s["category"]}});
+    if (s["accepted_by"].isString()) mark["accepted_by"] = s["accepted_by"];
+    return mark;
 }
 
 Json withAcceptedJoin(const fs::path& dir, Json r) {

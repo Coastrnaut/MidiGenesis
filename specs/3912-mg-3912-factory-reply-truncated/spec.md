@@ -217,7 +217,7 @@ complete second reply. It notes in a file when it starts the second reply.
 - **FR-012**: An arm of the Claude Code route MAY hold `"allow_continuation": true`. `factory plan`, `factory consent` and the
   plan of a batch sentence MUST show it. It MUST be part of the arm label and plan hash when set. Any other value, and the
   setting on another route, MUST be refused. An arm without it MUST keep its label and plan hash.
-- **FR-013**: With the setting the process MUST NOT be ended for a continuation. The cell is replied only when the last reply
+- **FR-013** (changed by amendments/001.md): With the setting the process MUST NOT be ended for a continuation. The cell is replied only when the last reply
   is complete (FR-001) and the song needs no guess: one reply holds text; or the last reply starts the song again from its
   header and is a whole song (FR-014); or the next text repeats the end of the one before as FR-028 allows; or the text before ends with a line
   end and the next one begins with a chart line. Any other case MUST be held with `factory.seam_unresolved`. For a split inside
@@ -226,7 +226,7 @@ complete second reply. It notes in a file when it starts the second reply.
   a repeated bar that FR-028 joins once is no repeat. A bar that is missing at a seam MUST hold the cell, unless the
   pattern is copied from another one. The last bars of a pattern count as missing at a seam when its last BAR number is below its
   BARS number. A pattern need not start at bar 1. The check MUST NOT look for gaps elsewhere.
-- **FR-028**: Research's ruling of 2026-12-22, 15:45 (it counted 209 songs): M, G, S and A lines are bars one after the other, so the same whole line
+- **FR-028** (changed by amendments/002.md): Research's ruling of 2026-12-22, 15:45 (it counted 209 songs): M, G, S and A lines are bars one after the other, so the same whole line
   twice means two bars. When the last line before the cut is such a whole line and comes again, the cell MUST be held. Lines that come
   again are joined once only when: (a) the last line before the cut is not whole and is the beginning of the line that follows; or (b)
   they are whole lines of another kind (drum, N and section lines add no notes the second time); or (c) they are the last bar before
@@ -243,7 +243,8 @@ complete second reply. It notes in a file when it starts the second reply.
   one beside it) or away from every seam (the model's own text). Every reply stays stored as it came and nothing is sent again.
   Song-level remarks (such as a missing END OF SONG line) do not hold a join.
 - **FR-023**: A person MUST be able to accept a join that was held, or one that was joined inside a line or at a line end. The text is all replies
-  put together exactly. The person sees every seam first and gives their name and the sha256 of that text. The acceptance MUST be
+  put together exactly; when the runner joined them itself and took a repeat out (FR-028) or added a line break (FR-029, MG-4182), it is
+  the runner's `joined.txt`, and the lines that were taken out are shown and stay in the acceptance. The person sees every seam first and gives their name and the sha256 of that text. The acceptance MUST be
   stored apart from the attempt's record, which MUST NOT change, and only once. Later steps then use the accepted text.
 - **FR-024**: Records MUST name the line of each seam, the number of texts and the number of turns; the attempt, its bench part, the
   outcome in the run envelope, the song's header and the index note MUST say that the song came in several replies.

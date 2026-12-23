@@ -763,7 +763,8 @@ without changing any file. Claude Code's own retry line (a user message with `is
 continuation. An answer that came after such a retry is held as `safety_retried` (code `factory.safety_retried`) when the arm
 allows no continuation or when model text came before the stop; `factory accept-retry --run DIR --cell N --author NAME
 --reply-sha256 SHA` lets a person accept it (it writes `acceptance.json`, schema `mg.factory.retry_acceptance/1`; until then
-`factory post` refuses with `factory.safety_retry_unaccepted`). With `allow_continuation` and no text before the stop it is an
+`factory post` refuses with `factory.safety_retry_unaccepted`, and `factory record event --attempt` and `factory record from-cell`
+refuse too; after it the song can be filed and its result event keeps the mark `safety_stop` with the person's name). With `allow_continuation` and no text before the stop it is an
 answer with the `safety_stop` block as its mark, under the usual join checks. Every cell with a `safety_stop` block counts once
 in the status count `safety_stopped`, and its bench part has `safety_stop: true`, so comparisons of arms can report it as its
 own group. A safety-stopped cell counts as refused.
@@ -894,7 +895,8 @@ Without it a run ends when weekly usage is at 100% (`cli.usage.weekly_stop`) or 
   attempt or a send. During a quiet window (`QUIET`, `gate.lock`) no reading starts.
 - While the usage figures are missing (a slow, failed or empty report) the run stays `paused` with `factory.usage_unknown`,
   sends nothing and asks again at the next interval. While the login's failed reads hold every read
-  (`cli.usage.folder_limit`), it asks again when that hold ends. `status.json` counts these readings in `waiting.figures_missing`. This
+  (`cli.usage.folder_limit`), it asks again when that hold ends. When Claude Code names a limit without a weekly figure, the figure is
+  unknown: `weekly_percent` is null with `weekly_reported` false, the event says `weekly=unknown`, and nothing is sent on it. `status.json` counts these readings in `waiting.figures_missing`. This
   also covers a run that was refused at the limit and got no report after it.
 - An answer that looks like a model reply, or a set API-key variable, ends the wait at once: `factory.usage_unknown`, exit 4.
   The run does not ask again.
@@ -976,8 +978,10 @@ line. A person can accept such a join. `factory accept-join --run DIR --cell N` 
 whole text. With `--author NAME --joined-sha256 SHA` it writes `joined.txt` and `acceptance.json` beside the attempt. The
 attempt's own record never changes, and the run's counts keep the cell as held; import, post and the studio then use
 `joined.txt`. The texts are put together exactly as they came: a line or bar that both replies hold stands there twice, and when the
-earlier reply ended without a line break, the two texts meet on one line. A song that was joined with repeated lines taken out
-cannot be accepted this way yet; it stays joined, with its warning.
+earlier reply ended without a line break, the two texts meet on one line.
+A song that the runner joined itself can be accepted the same way, to take the words "not by a person" out of its warnings. When the
+runner took repeated lines out or added a line break, the text that is shown and accepted is the runner's `joined.txt`; the lines that
+were taken out are shown and stay in every later warning. A record of an earlier version that does not hold those lines is refused.
 
 At effort `max` a first reply often reaches the output limit before any chart text comes. `factory plan`, `factory ask` and a dry
 run therefore print a warning when an arm has effort `max` and not this setting. The plan itself does not change.
@@ -2762,8 +2766,9 @@ midigenesis factory record event DIR --kind result --attempt ATTEMPT.json --file
 
 `--attempt` builds the result from the runner's attempt record (`mg.factory.attempt/1`): the reply hash, the model the
 route reported as serving the reply (`served_model`, with `served_by`, the route), the requested model from the header,
-the attempt file's sha256 and its order stamp. A named file must hold the reply. It refuses an attempt with no reply
-(`factory.record_attempt`) and a mock flag, cell, order or reply that disagree (`factory.record_attempt_mismatch`), and
+the attempt file's sha256 and its order stamp. A named file must hold the reply. Only a finished answer is taken: class `ok` with
+state `replied`, or class `safety_retried` that a person accepted with `factory accept-retry`. Every other class is refused by name
+(`factory.record_attempt`; the same rule holds for `factory record from-cell` and `factory post`). It also refuses a mock flag, cell, order or reply that disagree (`factory.record_attempt_mismatch`), and
 needs a version 2 record and `--kind result` without `--data` (exit 2).
 
 In a version 2 study record a `hand_edit` or `override` is refused (`factory.record_study_edit`); in other version 2

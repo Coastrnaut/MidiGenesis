@@ -81,3 +81,8 @@ T026), then the BAR rule, a person's acceptance and the studio's warning (T019 t
 - [ ] T035 Add the line break after a whole drum line in joinTurns, in src/ai/factory/factory_join.cpp per FR-029
 - [ ] T036 Read every joined text as a chart of the run's dialect and hold it with the reader's line and reason, in src/ai/factory/factory_join.cpp and src/ai/factory/factory_run.cpp per FR-030
 - [ ] T037 Run every existing join case (core.factory_run, core.factory_interleave, cli.factory_cli_route, cli.factory_post) and show that no other result changes; planted fault: without the break rule, the whole-drum-line case fails
+
+## Accept what the runner joined (independent reader, lead 2026-12-22)
+
+- [ ] T038 [US4] `factory accept-join` takes a join inside a line (seam `inside_line`), one with a repeat taken out and one with an added line break: src/ai/factory/factory_cells.cpp; tests in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp (line end and inside a line, by the real command); docs/cli/README.md (FR-023)
+- [ ] T039 Planted fault: only the older seam kinds `cut_line` and `line_end` are taken; the test of the join inside a line fails; revert after

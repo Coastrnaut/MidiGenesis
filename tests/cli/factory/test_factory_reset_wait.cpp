@@ -84,6 +84,8 @@ struct Batch {
         if (!share.isEmpty()) env.insert("MG_TEST_USAGE_SHARE_DIR", share);
         p.setProcessEnvironment(env);
         p.start(kWs, args);
+        // On Linux and macOS the state stays "Starting" until this is called; on Windows it is "Running" at once.
+        check(p.waitForStarted(30000), "the program starts");
     }
     // Runs a command to its end; returns "<exit code>\n<output>".
     QString command(const QStringList& args) const {
@@ -238,6 +240,30 @@ MG_TEST_MAIN_ARGS(factory_reset_wait, int argc, char** argv) {
             check(finish(p, out) == 0 && out.contains("run done") && b.sends() == 1, "start record: the run goes on when the file can be written");
         }
         QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadUser | QFileDevice::WriteUser);
+    }
+    {  // FR-015: the login's shared reading holds a five-hour rejection and no weekly figure: "unknown" on every way, never 0%
+        Batch b(root, "unknown", 1);
+        write(b.report, kReset);
+        b.plan();
+        mg::ai::SharedUsage s;
+        mg::ai::UsageReading u;
+        u.readAt = QDateTime::currentSecsSinceEpoch();
+        u.source = mg::ai::kUsageStreamSource;
+        u.fiveHourReported = u.weeklyReported = false;
+        u.fiveHourRejected = true;
+        s.reading = u;
+        const QString path = b.plantShared(s);
+        QProcess p;
+        b.start(p, b.waitArgs());
+        const QJsonObject st = Batch::firstWait(b.run, 1), waits = st.value("waiting").toObject();
+        check(st.value("code").toString() == "cli.usage.five_hour_pause" && waits.value("weekly_percent").isNull() && waits.value("five_hour_percent").isNull(),
+              "unknown weekly: status.json shows no figure: " + QJsonDocument(waits).toJson(QJsonDocument::Compact).toStdString());
+        const QByteArray events = read(b.run + "/events.log"), log = read(b.run + "/usage-log.jsonl");
+        check(events.contains("weekly=unknown") && !events.contains("weekly=0"), "unknown weekly: the event log says unknown");
+        check(log.contains("\"weekly_percent\":null") && !log.contains("\"weekly_percent\":0"), "unknown weekly: the usage log too: " + log.toStdString());
+        check(b.usageReads() == 0 && b.sends() == 0, "unknown weekly: nothing is sent");
+        for (int i = 0; i < 100 && QFile::exists(path) && !QFile::remove(path); ++i) QThread::msleep(50);  // the rejection is over
+        check(finish(p, out) == 0 && out.contains("run done") && b.sends() == 1, "unknown weekly: the run goes on after a reading with figures");
     }
     {  // the longest wait
         Batch b(root, "expired", 1);

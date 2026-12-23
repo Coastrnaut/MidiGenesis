@@ -172,6 +172,7 @@ private slots:
     void keyboardAndNames();
     void runPlanApproveStartRerun();
     void runRouteUnavailableAndFlags();
+    void runPageTypedFiguresHonourTheStoredHold();
 };
 
 void TestFactoryPanel::briefsBuildCheckSave() {
@@ -600,6 +601,12 @@ void TestFactoryPanel::runRouteUnavailableAndFlags() {
     QVERIFY(fs::exists(run2 / "usage.json"));
     const QString reading = child<QLabel>(page, "factoryReading")->text();
     QVERIFY2(reading.contains(QStringLiteral("12.5")) && reading.contains(QStringLiteral("entered")), qPrintable(reading));
+    // MG-3910 FR-015: a figure that the reading does not have is shown as unknown, never as 0 %.
+    QVERIFY(fac::writeUsage(run2, 0, 0, 1800000000, false, false).ok());
+    panel.setRunDir(QString::fromStdString(root.string()));
+    panel.setRunDir(QString::fromStdString(run2.string()));
+    const QString missing = child<QLabel>(page, "factoryReading")->text();
+    QVERIFY2(missing.contains(QStringLiteral("five-hour unknown, weekly unknown")) && !missing.contains(QStringLiteral("0.0")), qPrintable(missing));
 
     // Keyboard and names on the Run page.
     for (auto* b : page->findChildren<QPushButton*>()) {
@@ -609,4 +616,40 @@ void TestFactoryPanel::runRouteUnavailableAndFlags() {
 }
 
 MG_QTEST_MAIN(test_factory_panel, TestFactoryPanel)
+
+// MG-3929 amendment 001: on the Run page the person types the figures in, and the login's stored hold still counts:
+// while extra usage is held for the login the run stops before its first song with cli.usage.extra_usage and nothing
+// is sent. The studio wires the hold to its Claude Code route (studio_shell.cpp); here it is planted.
+void TestFactoryPanel::runPageTypedFiguresHonourTheStoredHold() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    auto* page = new FactoryRunPage(&switchable, &panel);
+    page->setSynchronous(true);
+    int looked = 0;
+    page->setUsageShare([](const std::string&) -> std::optional<mg::ai::UsageReading> { return std::nullopt; },
+                        [&looked]() -> std::optional<mg::Error> {
+                            ++looked;
+                            return mg::Error{"cli.usage.extra_usage", "planted: extra usage is held for this login"};
+                        });
+    panel.setRunPage(page);
+    const fs::path run = root / "run";
+    panel.setRunDir(QString::fromStdString(run.string()));
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
+    child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / "cells.json").string()));
+    struct Unguard {
+        ~Unguard() { gGuarded = false; }
+    } unguard;
+    gGuarded = true;
+    QVERIFY2(page->plan(), qPrintable(page->runStateText()));
+    QVERIFY2(page->approve(), qPrintable(page->runStateText()));
+    QVERIFY(fac::writeUsage(run, 10, 20, static_cast<std::int64_t>(std::time(nullptr)), true, true).ok());  // typed in
+    (void)page->start();
+    QVERIFY(looked >= 1);
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 1)));  // nothing was sent
+    QVERIFY2(page->lastCode() == QStringLiteral("cli.usage.extra_usage") || page->runStateText().contains(QStringLiteral("extra usage")),
+             qPrintable(page->lastCode() + " / " + page->runStateText()));
+}
+
 #include "test_factory_panel.moc"

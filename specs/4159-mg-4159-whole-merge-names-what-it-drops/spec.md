@@ -23,6 +23,8 @@ Resolved with documented defaults (autonomous run; lead decisions, reversible):
 - Q: Does the refusal for a merge that takes nothing apply to the preview as well as to the apply? → A: Yes on the command line: its preview applies to a copy, so both end with the refusal and the same report; a caller that only stages the merge (the window) sees "0 change(s) will be taken" with the left-out list.
 - Q: Does a merge that takes nothing but has conflicts get the nothing-taken refusal? → A: No; conflicts keep their own refusal (`ws.merge.conflicts`), because answering them may take something.
 - Q: Are intent constraints taken by a whole-song merge? → A: No change to that rule (MG-3564 keeps constraints out unless asked); a constraint the incoming branch changed is now named in left out with `outside_scope`.
+- Q: Is a merge whose every conflict the person answered "keep current" a merge that takes nothing? → A: No (lead ruling 2026-12-22, after an independent reading): the answers are a decision, so the merge is written and the branch counts as merged, as the window has always done; `ws.merge.nothing_taken` is only for a merge that takes nothing when nobody chose that (for example `--bars 3-3`). The command line and the window follow the same rule (FR-005, FR-006).
+- Q: Can a setting be left out as `locked` (FR-002)? → A: Only if taking it changed locked music or how it sounds. No stored setting does today (the merge's lock trial reads notes, chords, controllers and timing, not the settings), so the reason is kept as a guard and the tests check the other side: a setting is taken under a lock covering every track and bar.
 - Q: Does a promotion (draft promoted into its origin) also refuse when it takes nothing? → A: No; FR-006 is for merges only. A promotion keeps its own rules, but its whole-song merge now also takes chords, sections and settings (FR-001, FR-002).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -92,6 +94,9 @@ conflict for each and writes nothing until it is answered.
    conflict.
 3. **Given** both changed the same setting differently, **When** the person previews, **Then** the setting is named in
    left out as changed on both sides, and main's value stays.
+4. **Given** both changed the same chord and section, **When** the person answers every conflict "keep current" (on the
+   command line `--answers "*=keep_current"`, in the window the default choices) and merges, **Then** the merge is
+   written, main keeps its values, and the branch counts as merged; the command line and the window behave the same.
 
 ---
 
@@ -111,6 +116,8 @@ taken and listing the left-out items; main is unchanged.
    refusal (not exit 0) saying that nothing would be taken, the report names every left-out item, and main is unchanged.
 2. **Given** a merge with only conflicts, **When** the person applies it, **Then** it is refused as today because of the
    conflicts (not as taking nothing).
+3. **Given** a merge whose conflicts the person answered, all "keep current", **When** it is applied, **Then** it is
+   not refused as taking nothing: the answers are the person's decision (User Story 3, scenario 4).
 
 ### Edge Cases
 
@@ -136,9 +143,12 @@ taken and listing the left-out items; main is unchanged.
 - **FR-004**: The preview and the apply MUST report the same taken and left-out items for the same merge.
 - **FR-005**: The studio's merge window MUST follow the same rules for the whole song, a bar range and a track, and list
   the left-out items in its status.
-- **FR-006**: A merge (not a promotion) that would take nothing and has no conflict MUST be refused with the code
-  `ws.merge.nothing_taken`, a message naming the left-out items, a report beside the error, and nothing written; the
-  command line ends with the refused exit code.
+- **FR-006**: A merge (not a promotion) that would take nothing, has no conflict and has no answered question MUST be
+  refused with the code `ws.merge.nothing_taken`, a message naming the left-out items, a report beside the error, and
+  nothing written; the command line ends with the refused exit code. A merge whose conflicts were all answered "keep
+  current" is the person's decision: it is written and the branch counts as merged, on the command line and in the
+  window alike (lead ruling 2026-12-22). A question whose only answer is "keep current" (the plan question, a locked
+  item) offers no choice, so answering it does not make a merge that takes nothing into a decision.
 - **FR-007**: Settings are the song's stored metadata entries other than those the merge keeps by its own rules (the
   engine record and preview sound of each track, the region locks, the merge's note-number memory, the plan copy and the
   project id).

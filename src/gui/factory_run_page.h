@@ -53,6 +53,14 @@ public:
     static std::unique_ptr<QMessageBox> makeRerunQuestion(QWidget* parent, int cell);
     // Tests: the clock the runner and the readings use (seconds since the epoch).
     void setClock(std::function<std::int64_t()> clock) { clock_ = std::move(clock); }
+    // MG-3929 amendment 001: each reply's rate-limit events go to the login's shared reading (extra usage is stored and
+    // holds later single sends), and the login's stored hold stops the run before its next song although the figures
+    // are typed in. The studio sets both from its Claude Code route.
+    void setUsageShare(std::function<std::optional<ai::UsageReading>(const std::string& rawStream)> fromReply,
+                       std::function<std::optional<Error>()> hold) {
+        usageFromReply_ = std::move(fromReply);
+        usageHold_ = std::move(hold);
+    }
 
     // Actions (the same as the buttons). Each returns false and shows the code on a refusal.
     bool plan();
@@ -104,6 +112,8 @@ private:
     std::function<bool()> closeAsk_;
     std::function<bool(int)> rerunAsk_;  // MG-3914
     std::function<std::int64_t()> clock_;
+    std::function<std::optional<ai::UsageReading>(const std::string& rawStream)> usageFromReply_;
+    std::function<std::optional<Error>()> usageHold_;
     QString lastCode_;
     QString planSha_;
     QString result_;

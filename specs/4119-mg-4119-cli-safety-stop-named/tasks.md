@@ -66,3 +66,10 @@ branch has its own tasks in specs/4047-mg-4047-cli-limit-wordings/tasks.md, Phas
 - [ ] T019 [US6] Case fixtures and checks per FR-017: no continuation allowed held, allowed without text an answer with a mark, text before the stop held; safety_stopped count and bench mark, in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp
 - [ ] T020 [US6] A second try that reaches the output maximum is held with both reasons per FR-018, in src/ai/factory/factory_run.cpp, src/orchestration/factory_post.cpp, with an invented stream of the shape of w471 in tests/core_standalone/factory_run_check.cpp
 - [ ] T021 [US6] Invented streams of the shapes of w873 (continued, then the retry, then text) and w1565 (retry, then text) give the ruling's results with and without allow_continuation
+
+## Phase 8: The import takes finished answers only (independent reader, lead 2026-12-22)
+
+- [ ] T022 [US4] [US6] Tests on the person's way in tests/cli/factory/test_factory_cli_route.cpp: one attempt of the runner per class through `factory record event --kind result --attempt` (safety_stop, safety_retry_limit_reached, safety_retried, limit_reached, truncated, continued, refused_by_model, malformed, timeout, other, rate_limit, spend, an unknown class, no class): refused by name, nothing filed; an accepted second try filed with its mark; `factory record from-cell` before and after acceptance; an unknown class in tests/cli/factory_from_cell.cmake
+- [ ] T023 [US4] [US6] FR-019 and FR-020: unfinishedAnswer and safetyMark in src/ai/factory/factory_cells.cpp, used by src/orchestration/factory_record.cpp, factory_from_cell.cpp and factory_post.cpp
+- [ ] T024 docs/cli/README.md: which attempts can be filed, and the mark
+- [ ] T025 Planted fault: unfinishedAnswer returns "" for a class it does not know; T022 fails for the unknown class; revert after
