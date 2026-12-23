@@ -312,3 +312,158 @@ SeraEdit and M6(GPT)3 against the published versions; a read source for rank-bis
 Each number was read again in the texts we hold (SeraEdit R1 manuscript lines 19-25, 264-268 and 300; its detection report line 28; M6(GPT)3 v3, Section 7
 and Table 6). Applied: all rows of "SeraEdit and M6(GPT)3" in both papers, and "Gao, Schulman and Hilton 2023a" in the MGChart paper. Not applied yet: the sentence with
 Cameron and others 2006 (its title page and its list record come first) and the change to the cited-only list.
+
+## What was still open, 2026-12-23
+
+Group R61, started 02:08 EST. Public web pages and open indexes only; no product program, build or test. Read at 73ae8a041d. The papers, the register and
+the tools were not edited: every text below is a proposal. Copies fetched for reading stayed in the session's own folder.
+
+| Question | Answer |
+|---|---|
+| A readable source for rank-biserial r | **Found:** Fiel Peres (2026), open licence, p. 7. Its size and its sign rule are the ones we use, if its N counts the pairs that differ |
+| Cameron, Gelbach and Miller | t0344 is from **2007**, not 2006. The journal version is from **2008**, not 2011. The sentence proposed above ("Step 3 again") joins two facts that do not belong together; new text below |
+| SeraEdit | Published, open access. The journal page refused the reader. **The published abstract holds the main numbers we print, all equal.** The rest stays unchecked |
+| M6(GPT)3 | Published by IEEE. The page came back empty. The published abstract equals that of arXiv v3 but holds none of the numbers we print. **Open** |
+| Licence notes (RP-735) | See "Licence and origin notes" below |
+
+### Rank-biserial r
+
+Ours: (W+ - W-)/(W+ + W-), pairs without a difference dropped first, so it is above 0 when the first arm is higher (`docs/lab/paper/exp/stats.py:52`; tr:702; ms:529 gives the name only).
+
+**Source read by eye:** Fernanda Fiel Peres (2026). Effect sizes for nonparametric tests. Biochemia Medica 36(1):010101. doi:10.11613/BM.2026.010101, pp. 4 (Table 2) and 7;
+https://pmc.ncbi.nlm.nih.gov/articles/PMC12701665/. Licence CC BY 4.0, printed on its first page, so it may be archived.
+
+- Formula 11 (p. 7): rc = 4 |T - (R+ + R-)/2| / (N (N + 1)), with R+ and R- the sums of the positive and negative ranks, T the smaller of them and N the number of pairs.
+- Sign (p. 7): 1 when all differences are positive (second group higher), -1 when all are negative. The author names Kerby (2014) for this.
+
+**Checked by a small script** on 2,000 made-up sets with ties and zeros, against our own function:
+
+- With N as the number of pairs that differ, formula 11 gives the size of our r in 2,000 of 2,000 sets.
+- With N as all pairs, it differs in 1,320 of them. Our phrase development case (19 falls, 5 unchanged; tr:1067) would then be about 0.63 in size, not 1.00. The article does not say which N is meant
+  when some pairs are equal; for the test's z value it counts "non-zero differences" (p. 6).
+- The article's own example (T = 21, N = 10) gives 0.236, as printed.
+- Formula 11 has absolute bars, so it cannot be negative, although the text gives a range from -1. For the sign we rest on its text, not on its formula.
+- Two sets with a known answer (all higher, all lower) gave 1 and -1.
+
+So the source supports the name, the size and the direction. It does not support dropping equal pairs: that is our rule, and tr:700-701 and tr:1067 state it.
+
+**Proposed, tr:702.** Old: "the matched-pairs rank-biserial r, (W+ - W-)/(W+ + W-)." New: "the matched-pairs rank-biserial r, (W+ - W-)/(W+ + W-), over the pairs that differ (Fiel Peres 2026)."
+New entry, after Ferraz (ms:2372): "Fernanda Fiel Peres (2026). Effect sizes for nonparametric tests. Biochemia Medica 36(1):010101. doi:10.11613/BM.2026.010101."
+
+Others tried:
+
+| Work | Result |
+|---|---|
+| Kerby (2014), doi:10.2466/11.IT.3.1 | An index gives CC BY-NC-ND and a free PDF at the publisher, but the publisher refuses the reader (403). Not reachable for a program; a person can probably open it. A copy on Scribd was not opened |
+| Cureton (1956), doi:10.1007/BF02289138 | Closed. Not read |
+| Wendt (1972) | Not looked for, because a source was found |
+| van Doorn and others, arXiv:1712.06941 (preprint), pp. 14-15 | Read, **not usable**: it defines W with signs (W = 3 in its example), then uses 1 - 4W/(n(n+1)), which gives 0 there, and then counts pairs without ranks, which gives 1/3. Our formula gives 0.5. The journal version was not looked at |
+| Tomczak and Tomczak (2014) | Free to read, all rights reserved; not opened |
+| Manual of the R package effectsize | Same definition as ours, equal pairs dropped by default. A manual is not a reading by the rule of this page |
+
+### Cameron, Gelbach and Miller
+
+| Version | Record |
+|---|---|
+| UC Davis working paper 06-21 | July 14, 2006 on the cover, June 14, 2006 on the title page. **This is the text we read.** The cover names Cameron, Miller, Gelbach; the title page of the paper itself names Cameron, Gelbach, Miller. That explains the two orders in this page |
+| NBER technical working paper t0344, doi:10.3386/t0344 | September 2007 (Crossref). Cameron, Gelbach, Miller. The NBER site refused the reader (403) |
+| **Journal version**, doi:10.1162/rest.90.3.414 | Bootstrap-Based Improvements for Inference with Clustered Errors. Review of Economics and Statistics 90(3):414-427, August 2008 (Crossref). Cameron, Gelbach, Miller. Not read |
+| The 2011 paper | A **different** work by the same three: Robust Inference With Multiway Clustering, Journal of Business & Economic Statistics 29(2):238-249, doi:10.1198/jbes.2010.07136 (NBER t0327 of 2006). It is not what ms:1423 needs |
+
+What the text says, by eye, p. 16 of 06-21: simulations of Sherman and le Cessie (1997) for ordinary regression, with as few as ten groups, found for 90% intervals that bootstrap-t falls short
+by much less than the percentile method. The same sentence says that the percentile method did better than the usual robust intervals. The range "5 to 30 groups" belongs to the authors' own simulations (p. 19), and
+the 13 methods in those do not include the percentile method. So "too narrow (Cameron et al. 2006, a study of regression with 5 to 30 groups)" is not exact.
+
+**Proposed, ms:1423,** after "but their coverage was not checked.": "With few briefs, percentile intervals can cover less often than they state; this was seen in simulations of regression with as few as ten groups
+(Sherman and le Cessie 1997, as reported by Cameron et al. 2008)."
+**Entry,** before Cancino-Chacón: "A. Colin Cameron, Jonah B. Gelbach and Douglas L. Miller (2008). Bootstrap-Based Improvements for Inference with Clustered Errors. Review of Economics and Statistics 90(3):414-427.
+doi:10.1162/rest.90.3.414. Read as UC Davis working paper 06-21 (2006), p. 16; the journal text was not read."
+This replaces the sentence and the entry proposed in "Step 3 again" and the row Cameron2006bootstrap in step 4.
+
+### SeraEdit and M6(GPT)3: the published versions
+
+**SeraEdit.** SoftwareX 36, 103158, registered October 28, 2026, licence CC BY 4.0 for the published version (Crossref). ScienceDirect and the directory DOAJ refused the reader (403); the publisher's text service
+answered 429 and was not asked again. A person can probably open the article for free: https://doi.org/10.1016/j.softx.2026.103158.
+The published abstract is in OpenAlex. Its 152 words equal those of the R1 manuscript (compared by script; letter case and punctuation aside), as tr:66 says. It holds these numbers of ours:
+
+| Number in our papers | Published abstract |
+|---|---|
+| 180 of 180 invalid patches refused, after one detector fix (tr:205-206, ms:234) | same |
+| 3 of 20 valid controls refused, by the round trip (tr:206-207, tr:1895) | same |
+| 0 of 73 output scores changed outside the target (tr:208) | same |
+| 34 executable tasks refused (tr:209, tr:1895) | same |
+| 63 of 110 against 72 of 110 tasks completed, no gain claimed (tr:209) | same |
+
+Not in the abstract, so from the R1 manuscript and its deposit only: 9 fault families, 20 scores, 20 of 20 stale and 20 of 20 protected patches (tr:205-206).
+tr:209-210 says that "these numbers are from the R1 manuscript and have not been checked against the version of record", and tr:1895 "(not checked against the version of record)". For the five rows above that is now too strict.
+
+- **Proposed, tr:209-210:** "The numbers for all invalid patches, valid controls, changed scores, refused tasks and completed tasks are also in the published abstract. The fault families and the stale and protected cases are from the
+  R1 manuscript and have not been checked against the published article."
+- **Proposed, tr:1895:** "(both numbers are also in the published abstract)" in place of "(not checked against the version of record)".
+- tr:66 "which we could not reach" is still true for our programs. The article is open access, so it can be read and archived once a person fetches it.
+
+**M6(GPT)3.** ICMEW 2025, pp. 1-6, doi:10.1109/ICMEW68306.2025.11152218. OpenAlex lists no free copy of that version. The arXiv page says "Published in 2025 IEEE ... (ICMEW)";
+v3, the text we hold, is from September 28, 2025. The published abstract (OpenAlex) equals that of v3, 165 words. It has no numbers, so the 23 listeners, the five best pieces
+and the average scores stay unchecked against the published paper. "Released" (ms:229) has a public page: https://github.com/jpocwiar/M6-GPT3-Composer-Demo holds a notebook and two code folders and shows no licence file (seen 2026-12-23, page-reading tool).
+
+### Licence and origin notes (RP-735)
+
+The item says: treat licence labels as claims that nobody has checked, and keep a record of where each came from. State before this group: 362 of the 693 works in `sources.json` had a label, copied in
+most cases from the OpenAlex index; 331 had "unknown" or none. `SOURCES.md` does not say that the labels are unchecked.
+
+**Works without a label: 331 looked up, 319 now have a statement.** The table is `rp735-licences-2026-12-23.tsv` in this folder: one row per work, with the statement, its address and the date.
+arXiv's own record service was asked for 227 works; DataCite was asked for the same works and agreed on 226 (for the other, cs/0701157, arXiv states nothing and DataCite says "assumed"). Nine more works are held
+as arXiv files although the register gives no arXiv number, and were read from DataCite. The other statements come from publisher or repository pages, from Crossref, or from a line in the copy we hold.
+Eight rows drawn at random were compared with the licence link on the arXiv page itself: all equal. An invented arXiv number gave an error, as it should.
+
+| Statement found | Works |
+|---|---|
+| Open licence on the arXiv copy (Creative Commons, or public domain by CC0) | 95 |
+| Open licence on the published or repository copy only | 30 |
+| arXiv's own licence: arXiv may distribute it, no permission for others | 137 |
+| Publisher's own terms, no open licence recorded | 31 |
+| Other statement without an open licence (all rights reserved 3; research copies only 8; free to read, no licence named 5; "non-commercial" label at Zenodo 5; five single cases) | 26 |
+| No statement found | 12 |
+
+Open means only that somebody may pass the text on. For our use (reading, short facts, citation) nothing changes. The arXiv licence belongs to the newest version and to the arXiv copy, not to the journal text; 124 of the 227 have more
+than one version, and the licence of the version we read was not looked up apart. "Publisher's own terms" means that Crossref names such terms and no open licence; the terms were not read.
+
+**The 12 without a statement:** Cassandra (ICSE 2013), two Computer Music Journal papers (comj_a_00147, comj_a_00359), Fischer and others 2021 (Music Perception), IJCAI 2023/640, Bernstein and others 1987, lottery scheduling 1994, the thesis of
+Anders 2007, Gray and others 1976, Gray 1981, the MEC 2019 abstract, and CDE (USENIX ATC 2011). The text of each copy we hold was searched for a licence line, with no hit. No guess was entered.
+
+**Works with a label: is it right?** All 241 labelled works that have an arXiv number were compared with what arXiv states. 183 agree. In 10 the label says only "other-oa". In 48 the label differs; for 41 of these the copy we hold is
+the arXiv file, so the label describes another copy or is wrong. In 27 of the 41 the label is an open licence while arXiv states only its own non-exclusive one. 10 of the 41 are registered under their arXiv number alone, so there no
+other copy explains the difference inside the register. The other 7 hold a published copy, and the label may be right for it. All 58 rows are in `rp735-licence-labels-2026-12-23.tsv`. The 121 labelled works without an arXiv number were not checked.
+
+**Data files.** The data sets behind the CHART statistics have notes, in `source-register.md` (S1261 to S1266) and inside `resources/analysis/statistics/genre-statistics.json` on main. Read again today:
+
+| Data set | What its page says, 2026-12-23 | Our note |
+|---|---|---|
+| Lakh MIDI Dataset | CC BY 4.0; cite the page and Raffel's thesis (2016). The files were collected from public web pages; the author did not write them. https://colinraffel.com/projects/lmd/ | right (S1261) |
+| GigaMIDI | CC BY-NC 4.0; non-commercial research or education only; access after accepting conditions; cite Lee and others 2025. https://huggingface.co/datasets/Metacreation/GigaMIDI | right (S1266) |
+| Groove MIDI Dataset | CC BY 4.0, Google; cite Gillick and others 2019. https://magenta.tensorflow.org/datasets/groove | right (S1265) |
+| tagtraum genre labels | "Research only, strictly non-commercial"; cite Schreiber 2015. https://www.tagtraum.com/msd_genre_datasets.html | right (S1263) |
+| Last.fm tags | Research only, strictly non-commercial; Last.fm may advertise with work derived from the data. http://millionsongdataset.com/lastfm/ | right in S1264 and in the file's main list; the same file still says "licence unverified" in its Lakh block (line 314539 at 7299a328fd) |
+| **Million Song Dataset** | Echo Nest data under the terms of its API, results of research may be published; companies are asked to write first; MusicBrainz years public domain, tags CC BY-NC-SA 2.0; code under the GPL. http://millionsongdataset.com/faq/ | **missing**: S1262 says that the site could not be read, and the file's main list has no licence for it. The site answers over plain HTTP today |
+| FluidR3_GM SoundFont | MIT, Frank Wen. https://sources.debian.org/copyright/license/fluid-soundfont/3.1-5.3/ | right (`THIRD_PARTY_NOTICES.md` on main); the papers name no licence (ms:1936, tr:2249) |
+
+**The MGChart paper names no licence and gives no citation for the data** (mg:770-771: "with the datasets' attribution"), and it does not say where the genre labels come from. A reader cannot see that three of the sources (GigaMIDI, tagtraum, Last.fm) are for non-commercial research only.
+Proposed after "are kept, with the datasets' attribution.": "The Lakh MIDI Dataset (Raffel 2016) is under CC BY 4.0 and GigaMIDI (Lee et al. 2025) under CC BY-NC 4.0, for non-commercial research. For the Lakh files, artist names come from the
+Million Song Dataset (Bertin-Mahieux et al. 2011) and genre labels from the tagtraum annotations (Schreiber 2015) and Last.fm tags, both for non-commercial research only."
+
+**A question for the owner, not answered here:** `genre-statistics.json` holds statistics made from data that are for non-commercial research only, and lies in a repository under the MIT licence. S1266 says that GigaMIDI is "never shipped and held from release packaging".
+In the C++, CMake and tool files on main that were searched (closed names left out), only the evidence tool and test or contract comments name the file, no product code. Whether a release archive or a public copy of the repository carries it was not checked.
+
+**Proposals for the register:**
+
+1. Fill the column from `rp735-licences-2026-12-23.tsv`: the table that the tool reads (`doc3-licences.tsv`, `build_sources.py:870`) takes the same key. Where both columns have a value, keep both, each with the name of the copy.
+2. Change the column title in `SOURCES.md` to "Licence (as stated by the index or page, not checked by us)" and add a field `license_from` ("OpenAlex", "arXiv", "Crossref", "page", "copy we hold") with `license_read_on`. This is what the item asks for as an origin record.
+3. S1262: add the statement of the row above. In the next run of the statistics, give the Million Song Dataset its licence and drop "licence unverified".
+4. The part of the item about labels on reference songs inside the product (R-IDEA-7782) is not touched here; it belongs to engineering.
+
+### Still open after this group
+
+- SeraEdit and M6(GPT)3: the full published texts. A person can probably open the first for free; the second is at IEEE.
+- Kerby (2014): a person can probably open it; it is no longer needed.
+- Twelve works without a licence statement, and whether the licence of a journal text differs from that of the arXiv copy where only one was found.
+- Everything proposed here waits for whoever edits the papers, the register and the tool.
