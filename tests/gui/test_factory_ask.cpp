@@ -7,6 +7,7 @@
 #include <QPlainTextEdit>
 #include <QProcessEnvironment>
 #include <QPushButton>
+#include <QThread>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -159,6 +160,7 @@ private slots:
     void threeSongsNoRelease();
     void weeklyStopSendsNothing();
     void weekly99Sends();
+    void extraUsageInReplyStopsTheBatch_data();
     void extraUsageInReplyStopsTheBatch();
     void weeklyOnlyReadingNotReported();
     void closeBeforeApproveSendsNothing();
@@ -254,7 +256,15 @@ void TestFactoryAsk::weeklyStopSendsNothing() {
 // the command line's --auto-usage does; extra usage reported there holds the batch before its next song. The readings
 // come from a real route on the planted stand-in with a named share folder. (Before: the view never passed the reply
 // on, and the batch went on sending.)
+void TestFactoryAsk::extraUsageInReplyStopsTheBatch_data() {
+    QTest::addColumn<int>("startDelayMs");
+    QTest::newRow("quick starts: the pilot goes, Release starts nothing") << 0;
+    // Usage is looked at before every song, one song at a time: slow starts let the first reply in before the pilot is out.
+    QTest::newRow("slow starts: the batch stops within the pilot") << 1500;
+}
+
 void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
+    QFETCH(int, startDelayMs);
     QTemporaryDir d;
     QVERIFY(QDir().mkpath(d.filePath("share")));
     const QString stream = d.filePath("overage.jsonl");
@@ -297,19 +307,34 @@ void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
     FactoryAskView::Env env = FactoryAskView::cliEnv(route);
     env.runsFolder = d.filePath("runs");
     env.author = QStringLiteral("tester");
+    if (startDelayMs > 0)
+        env.usage = [usage = env.usage, startDelayMs] {
+            QThread::msleep(static_cast<unsigned long>(startDelayMs));
+            return usage();
+        };
     FactoryAskView v(env);
-    // The batch sends up to 8 songs at once (RunOptions::jobs), so every pilot song starts before the first reply is in:
-    // the 4 pilot songs go. Their replies share the extra usage; Release then starts nothing.
+    // The batch sends up to 8 songs at once (RunOptions::jobs), so usually the 4 pilot songs all start before the first
+    // reply is in, and Release then starts nothing. On a busy machine the first reply can be in before the last pilot song
+    // starts; that song is then held and the batch has stopped by itself. Both orders are right; a song sent after the
+    // stop, or more than the pilot's 4, never is.
     QVERIFY(v.plan(ask("make 12 funk songs")));
     QVERIFY(v.approve());
     QVERIFY(v.waitIdle(120000));
-    QVERIFY2(v.runState() == "waiting_for_release", qPrintable(v.statusText()));
-    QCOMPARE(v.sendsTotal(), 4);
-    QVERIFY(v.release());
-    QVERIFY(v.waitIdle(120000));
+    const int pilotSends = v.sendsTotal();
+    if (startDelayMs > 0) QVERIFY2(pilotSends < 4, qPrintable(v.statusText()));  // this row must show the early stop
+    QVERIFY2(pilotSends >= 1 && pilotSends <= 4, qPrintable(QString::number(pilotSends) + "\n" + v.statusText()));
+    qInfo("pilot songs sent: %d, then %s", pilotSends, qPrintable(v.runState()));  // the log names which order ran
+    if (v.runState() == "waiting_for_release") {
+        QCOMPARE(pilotSends, 4);
+        QVERIFY(v.release());
+        QVERIFY(v.waitIdle(120000));
+    } else {
+        QVERIFY2(pilotSends < 4, qPrintable(v.statusText()));
+        QVERIFY(!v.release());  // a batch stopped by extra usage has nothing to release
+    }
     QVERIFY2(v.runState() != "done" && v.runState() != "waiting_for_release", qPrintable(v.statusText()));
     QCOMPARE(v.runCode(), QStringLiteral("cli.usage.extra_usage"));
-    QCOMPARE(v.sendsTotal(), 4);
+    QCOMPARE(v.sendsTotal(), pilotSends);
 }
 
 // MG-3907: a planted weekly reading of 99% no longer stops the batch; every song is sent; the plan names the 100% stop.
