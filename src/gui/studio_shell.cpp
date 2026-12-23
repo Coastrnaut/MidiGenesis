@@ -1935,8 +1935,11 @@ QString StudioShell::storePendingEdits() {
 
 void StudioShell::followStoredSong() {
     QString why;
-    if (w_->document() && !w_->document()->followCommittedHead(&why))
-        w_->statusBar()->showMessage(tr("The new version is stored, but the studio could not show it yet: %1").arg(why));
+    if (!w_->document() || w_->document()->followCommittedHead(&why)) return;
+    // MG-4132: edits that could not be saved stay in the window, whatever was decided meanwhile.
+    w_->statusBar()->showMessage(w_->document()->hasPendingEdits()
+                                     ? why
+                                     : tr("The new version is stored, but the studio could not show it yet: %1").arg(why));
 }
 
 // ---- MG-586 start screen ----

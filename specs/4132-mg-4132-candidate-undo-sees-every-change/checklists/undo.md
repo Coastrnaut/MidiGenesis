@@ -10,7 +10,7 @@
 ## Requirement Completeness
 
 - [x] CHK001 - Are all parts of the song that count as a change listed, with what is left out? [Completeness, Spec §FR-001, Clarifications] (met: FR-001 lists every part; clarification 1 leaves out only the id counter)
-- [x] CHK002 - Is the fixed list of change words and their order given? [Completeness, Spec §FR-002] (met: FR-002 gives the ten words in order)
+- [ ] CHK002 - Is the fixed list of change words and their order given? [Completeness, Spec §FR-002]
 - [x] CHK003 - Is the behaviour without a later change stated as "as today"? [Completeness, Spec §FR-003] (met: FR-003 and US1 scenario 3)
 - [x] CHK004 - Is the check before Apply covered by the same rule, and its reason words given? [Completeness, Spec §FR-004] (met: FR-004; the contract gives "the song changed after this candidate was made (<kinds>)")
 - [x] CHK005 - Are old records' ids and hashes required to stay unchanged, with what "unchanged" means? [Completeness, Spec §FR-005, §SC-004] (met: FR-005 and SC-004: byte for byte, not recomputed or rewritten)

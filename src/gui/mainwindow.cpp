@@ -2756,7 +2756,8 @@ CandidateDecisionsPanel* MainWindow::openCandidateDecisions() {
         panel->setPersonBridge([this] { return doc_->attached() ? doc_->bridge() : nullptr; });  // MG-508
         panel->setBeforeWrite([this] { return doc_->storePendingEdits(); });  // MG-4132 FR-007
         connect(panel, &CandidateDecisionsPanel::workspaceChanged, this, [this] {
-            (void)doc_->followCommittedHead();  // F6: the song view and revision show a decision's new version at once
+            QString why;  // F6: the song view and revision show a decision's new version at once
+            if (!doc_->followCommittedHead(&why)) statusBar()->showMessage(why);
             updateSaveBadge();
         });
         candidateDecisions_ = win;

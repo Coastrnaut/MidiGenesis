@@ -124,8 +124,12 @@ public:
     // MG-4132 FR-007: while on, a refusal (flush() or finishAsync()) keeps every refused step pending and shown, in
     // order, marks the tracker failed (sticky, no timer retry) and does not re-read the head. The studio turns it on only
     // for the store that runs before an action (StudioDocument::storePendingEdits), so the action stops and the edit
-    // stays in the window. Off (default): a refusal discards the steps as before.
+    // stays in the window. Off (default): a refusal discards the steps as before, unless they were kept before: kept
+    // steps, and later ones made on top of them, stay until they are stored or the person takes them out.
     void setKeepOnRefusal(bool on) { keepOnRefusal_ = on; }
+    bool keepOnRefusal() const { return keepOnRefusal_; }
+    bool keptAfterRefusal() const { return kept_; }  // pending steps whose save was refused and that were kept
+    void releaseKept() { kept_ = false; }            // the person takes them out: the next refusal discards them
     bool asyncStore() const { return async_; }
     // The due pending copy (deadline passed, or `force` for an explicit flush/retry) as a job, when no store is in
     // flight; the tracker moves to Saving. nullopt when nothing is due.
@@ -156,9 +160,14 @@ private:
     std::int64_t firstMs_ = 0, lastMs_ = 0;
     bool armed_ = false;
     bool async_ = false;
-    bool keepOnRefusal_ = false;  // MG-4132
+    bool keepOnRefusal_ = false;     // MG-4132
+    bool kept_ = false;              // MG-4132: see keptAfterRefusal()
+    std::optional<Error> reported_;  // MG-4132: the failure this object reported to the tracker, until stored or dropped
     std::uint64_t writes_ = 0;
     void settle(std::shared_ptr<const Composition> stored);
+    void report(const Error& error, bool kept);  // a failed or refused save whose steps stay pending
+    void markStored();                           // every step of the last save is stored
+    void drop();                                 // the pending steps go without a save, and with them the failure reported for them
 };
 
 enum class BadgeState { Clean, Pending, Saving, Saved, Failed };

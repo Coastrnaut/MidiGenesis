@@ -89,7 +89,7 @@ public:
     std::vector<std::pair<std::string, double>> compare(std::size_t a, std::size_t b) const;
     // MG-3576: adopts only the notes of the parts the variant changed, as one approved step; the candidate is untouched.
     // variant.unknown, variant.stale (the song changed after the variations were made), variant.other_song,
-    // variant.unchanged, and the scope check's lock refusals. The reason is shown under the table.
+    // variant.unchanged, variant.unsaved_edits (MG-4132), and the scope check's lock refusals. The reason is shown under the table.
     Status useCandidate(std::size_t i);
     QString statusText() const;
 

@@ -540,8 +540,16 @@ int checkKeepOnRefusal() {
             CHECK(saveBadge(f.tracker.view()).state == BadgeState::Failed && !a->deadline());  // sticky, no timer retry
         }
         a->setKeepOnRefusal(false);
-        auto old = a->flush();  // today's rule outside an action: discarded, the other writer's head shown
-        CHECK(old.outcome == FlushOutcome::Refused && !a->hasPending() && canonical(a->shown()) == theirs);
+        CHECK(a->keptAfterRefusal());
+        const mg::Composition later = moved(a->working(), 1, 2);
+        a->completed(later, "later", 1000);  // an edit on top of the kept one: the timer's save doesn't cost either of them
+        auto timed = a->tick(1500);
+        CHECK(timed.outcome == FlushOutcome::Refused && a->pendingSteps() == 2 && canonical(a->shown()) == canonical(later));
+        CHECK(f.bridge->token() == ownBase && f.headScore() == theirs && !a->deadline());
+        a->releaseKept();  // the person takes them out: discarded, the other writer's head shown, "Save failed" is gone
+        auto old = a->flush();
+        CHECK(old.outcome == FlushOutcome::Refused && !a->hasPending() && canonical(a->shown()) == theirs && !a->keptAfterRefusal());
+        CHECK(saveBadge(f.tracker.view()).state != BadgeState::Failed && f.tracker.criticalPersistenceAvailable());
     }
     {
         Fixture f;
@@ -557,6 +565,21 @@ int checkKeepOnRefusal() {
         auto r = a->flush();
         CHECK(r.outcome == FlushOutcome::Refused && r.error && r.error->code == "ws.service.locked");
         CHECK(a->hasPending() && canonical(a->shown()) == canonical(mine) && f.headScore() == stored);
+        // A failure that something else reported (a checkpoint) stays when the kept edit goes.
+        f.tracker.failed(mg::Error{"ws.store.io", "the checkpoint could not be written"});
+        a->setKeepOnRefusal(false);
+        a->releaseKept();
+        CHECK(a->flush().outcome == FlushOutcome::Refused && !a->hasPending());
+        CHECK(f.tracker.view().error && f.tracker.view().error->code == "ws.store.io");
+        f.tracker.clearFailure();
+        // The person puts the locked note back by hand: nothing is left to save, and "Save failed" goes away with it.
+        a->completed(mine, "edit locked", 2000);
+        a->setKeepOnRefusal(true);
+        CHECK(a->flush().outcome == FlushOutcome::Refused && saveBadge(f.tracker.view()).state == BadgeState::Failed);
+        a->setKeepOnRefusal(false);
+        a->completed(moved(a->working(), -1, 1), "put back", 3000);
+        CHECK(a->flush().outcome == FlushOutcome::NoChange && !a->hasPending() && f.headScore() == stored);
+        CHECK(saveBadge(f.tracker.view()).state != BadgeState::Failed);
     }
     {
         Fixture f;  // the store in flight on the writer thread, refused as stale, with a newer edit on top

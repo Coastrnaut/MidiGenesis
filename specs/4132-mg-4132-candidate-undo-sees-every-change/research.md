@@ -95,12 +95,15 @@ Writes the person's song and stores first:
 - Run controls, Promote draft (studio_shell.cpp promoter): storePendingEdits.
 - Candidate decisions, Accept part (candidate_decisions_panel.cpp acceptPreviewed, wired in mainwindow.cpp):
   storePendingEdits.
-- Variation browser Use (panels.cpp useCandidate): revisionToken() first.
+- Variation browser Use (panels.cpp useCandidate): storePendingEdits (reading the version alone no longer throws a refused
+  edit away, so it would otherwise be written along with the variant).
 - Selection proposals (mainwindow.cpp acceptSelectionProposal), Develop idea, Register planner and the composer
-  session's Approve (document approve, which runs flushPending); restored candidates (acceptStoredCandidate),
-  workbench previews (acceptWorkbenchPreview), plan attach (commitPlan: workbench loadPlanText, MGL editor applyPlan),
-  Merge from branch (commitMerge), Restore version (restoreVersion), Promote candidate in stage mode
-  (acceptPromotion), Undo, Redo, switching branches and following the stored head: each runs flushPending first.
+  session's Approve (document approve); restored candidates (acceptStoredCandidate), workbench previews
+  (acceptWorkbenchPreview), plan attach (commitPlan: workbench loadPlanText, MGL editor applyPlan), Merge from branch
+  (commitMerge), Restore version (restoreVersion), Promote candidate in stage mode (acceptPromotion), Redo, Save, Retry
+  save, saving a copy, exporting an archive, opening a project file, switching branches and following the stored head:
+  each runs StudioDocument::flushKeeping first, the step inside storePendingEdits.
+- Undo: flushPending without keep mode, on purpose: it is the way to take refused edits out (R9).
 - Every edit through the document itself (apply, setComposition, loadSong: lock toggles, section, track and lane edits,
   inspectors, recording, generators, import, open, compose, new): the editor's own path.
 
@@ -119,3 +122,19 @@ Writes no version of the person's song (nothing to store first):
 
 Note: the kept candidates, AI verbs and approvals panels write "main"; the shared step stores the document's active
 branch. On another branch the pending edit is on that branch and the write to main cannot discard it.
+
+## R9. Until when a refused edit stays (reader round 2-e, lead 2026-12-23)
+
+- Decision: one step, StudioDocument::flushKeeping, for everything the person clicks; edits kept once are kept by every
+  later save too (EditAutosave::keptAfterRefusal), also by the timer's save after a further edit. Undo releases them.
+- Rationale: the first repair kept the edit only for the click that was stopped. Retry save, Save and Reject ran the
+  ordinary save, which throws a refused edit away. A further edit would have done the same when its timer ran.
+- Never stuck: a kept edit on an older version is refused at every retry. Read in StudioDocument::undo before the repair:
+  it already ran the ordinary save, which drops the refused steps and shows the newest stored version. The words now say so.
+- "Save failed": the save tracker keeps a failure until the next stored version. EditAutosave remembers the failure it
+  reported and clears exactly that one when its steps go (as CheckpointScheduler does for its own).
+- Alternatives considered: a choice between the two versions, and keeping the edit after closing: MG-4259.
+- Left for MG-4259: closing the window drops a refused edit without a question; an edit that the timer's save finds
+  refused, with nothing kept before, is discarded as before; Undo takes out all unsaved steps at once.
+
+Results and planted faults (filled in from the logs):

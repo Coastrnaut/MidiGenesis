@@ -124,6 +124,28 @@ void EditAutosave::settle(std::shared_ptr<const Composition> stored) {
     settledToken_ = bridge_->head().token;
 }
 
+void EditAutosave::report(const Error& error, bool kept) {
+    tracker_->failed(error);  // sticky; no timer retry until re-armed by a new edit or an explicit retry
+    reported_ = error;
+    kept_ = kept_ || kept;
+    armed_ = false;
+}
+
+void EditAutosave::markStored() {
+    reported_.reset();
+    kept_ = false;
+}
+
+void EditAutosave::drop() {
+    tracker_->discardPending();
+    // "Save failed" was about these steps; a failure that something else reported (a checkpoint) is not ours to clear.
+    if (const auto v = tracker_->view(); reported_ && v.error && v.error->code == reported_->code && v.error->message == reported_->message)
+        tracker_->clearFailure();
+    markStored();
+    pending_.clear();
+    armed_ = false;
+}
+
 FlushResult EditAutosave::flush() {
     if (pending_.empty()) return {};
     FlushResult out;
@@ -138,6 +160,7 @@ FlushResult EditAutosave::flush() {
     if (r.ok()) {
         out.commits = std::move(r).take();
         tracker_->committed(out.commits.back().token);  // strictly after the store committed: "saved" names this head
+        markStored();
         pending_.clear();
         armed_ = false;
         settled_.reset();
@@ -148,9 +171,7 @@ FlushResult EditAutosave::flush() {
     }
     const Error e = r.error();
     if (e.code == "ws.bridge.noop") {  // the shown song equals the stored head: nothing to store
-        tracker_->discardPending();
-        pending_.clear();
-        armed_ = false;
+        drop();
         out.shownReplaced = true;
         out.outcome = FlushOutcome::NoChange;
         return out;
@@ -162,7 +183,7 @@ FlushResult EditAutosave::flush() {
         // MG-4132: before an action (keep mode) the head is only read, not installed, unless it holds the pending
         // music: a kept edit stays bound to the version it was made on, so no later store writes it over a newer one.
         bool same = false;
-        if (keepOnRefusal_) {
+        if (keepOnRefusal_ || kept_) {
             auto peek = bridge_->service().snapshot(bridge_->branch());
             same = peek.ok() && !pending_.empty() && pending_.back().score &&
                    toJson(peek.value().envelope.score).dump() == toJson(*pending_.back().score).dump();
@@ -175,6 +196,7 @@ FlushResult EditAutosave::flush() {
         // The pending steps are written in one transaction, so a stored batch leaves the head at the last step.
         if (same) {
             tracker_->committed(bridge_->head().token);
+            markStored();
             pending_.clear();
             armed_ = false;
             out.shownReplaced = true;
@@ -183,25 +205,21 @@ FlushResult EditAutosave::flush() {
             return out;
         }
     }
-    if (isRefusal(e) && keepOnRefusal_) {  // MG-4132: refused before an action; the edit stays pending and shown
-        tracker_->failed(e);
-        armed_ = false;
+    if (isRefusal(e) && (keepOnRefusal_ || kept_)) {  // MG-4132: the edit stays pending and shown
+        report(e, true);
         out.outcome = FlushOutcome::Refused;
         out.error = e;
         return out;
     }
     if (isRefusal(e)) {  // the edit itself cannot be stored: discard it and show the stored head again
-        tracker_->discardPending();
-        pending_.clear();
-        armed_ = false;
+        drop();
         if (e.code == "ws.service.stale") (void)bridge_->refresh();
         out.shownReplaced = true;
         out.outcome = FlushOutcome::Refused;
         out.error = e;
         return out;
     }
-    tracker_->failed(e);  // sticky; pending kept; no timer retry until re-armed by a new edit or an explicit retry
-    armed_ = false;
+    report(e, false);  // pending kept
     out.outcome = FlushOutcome::Failed;
     out.error = e;
     return out;
@@ -248,6 +266,7 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
             out.shownReplaced = pending_.empty();  // the stored head differs from what was shown (pending edits stay shown)
         }
         tracker_->committed(token);  // strictly after the writer committed
+        markStored();
         if (!pending_.empty()) {
             tracker_->markPending();  // newer edits are not stored yet: never "saved" for them
             armed_ = true;
@@ -258,20 +277,17 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
         return out;
     }
     const Error e = r.error();
-    if (e.code != "ws.bridge.noop" && isRefusal(e) && keepOnRefusal_) {  // MG-4132: refused before an action; every step stays pending, in order
+    if (e.code != "ws.bridge.noop" && isRefusal(e) && (keepOnRefusal_ || kept_)) {  // MG-4132: every step stays pending, in order
         steps.insert(steps.end(), std::make_move_iterator(pending_.begin()), std::make_move_iterator(pending_.end()));
         pending_ = std::move(steps);
-        armed_ = false;
-        tracker_->failed(e);
+        report(e, true);
         out.outcome = FlushOutcome::Refused;
         out.error = e;
         return out;
     }
     if (e.code == "ws.bridge.noop" || isRefusal(e)) {
         // The copy (and every edit built on it) cannot be stored: show the stored head again.
-        tracker_->discardPending();
-        pending_.clear();
-        armed_ = false;
+        drop();
         settled_.reset();
         if (e.code == "ws.service.stale") (void)bridge_->refresh();
         out.shownReplaced = true;
@@ -282,8 +298,7 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
     // Storage failure: sticky; every in-flight step stays pending, in order before the newer ones, and is not re-armed.
     steps.insert(steps.end(), std::make_move_iterator(pending_.begin()), std::make_move_iterator(pending_.end()));
     pending_ = std::move(steps);
-    armed_ = false;
-    tracker_->failed(e);
+    report(e, false);
     out.outcome = FlushOutcome::Failed;
     out.error = e;
     return out;
