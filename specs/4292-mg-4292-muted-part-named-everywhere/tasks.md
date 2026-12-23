@@ -1,0 +1,88 @@
+# Tasks: Every export names the muted parts it writes (MG-4292)
+
+**Input**: specs/4292-mg-4292-muted-part-named-everywhere/ (spec.md, plan.md, research.md, data-model.md,
+contracts/muted-parts.md, quickstart.md)
+
+**Tests**: requested (acceptance needs a test on the person's way with a planted fault "silent"). Each red test is
+committed before its fix. Every box stays open until the integration builder's log shows the code built and the test
+run (resume-2100.md).
+
+**Test names**: `test_mg4292_muted_part_window` (Qt offscreen), `core.mg4292.muted_part_studio` (in process),
+`mcp.mg4292.muted_part` (Qt-free), `cli.mg4292.muted_part` (CMake driver).
+
+## Phase 1: Setup (the shared words)
+
+- [ ] T001 Add the `where` argument to `mutedPartLines(const Composition& song, bool leftOut, bool optionHint = true, std::string_view where = "the MIDI files")` in include/midigenesis/export/package.h and src/export/package.cpp; "is in <where> with ..." and "is left out of <where> (...)"; MG-4195 callers unchanged (their words stay byte for byte, tests core.mg4195.muted_part and cli.mg4195.muted_part)
+
+## Phase 2: Foundational
+
+- [ ] T002 Add `std::vector<std::string> mutedParts` to `CandidateExportResult` in include/midigenesis/orchestration/candidate_export.h (in memory only, never in the manifest)
+
+## Phase 3: User Story 1 - The studio window (Priority: P1)
+
+**Goal**: bundle, production MIDI, planned MIDI and the candidate panel name each muted part where the result is shown.
+
+**Independent Test**: `test_mg4292_muted_part_window`.
+
+- [ ] T003 [US1] Red test tests/gui/test_mg4292_muted_part_window.cpp: a song with Lead (2 notes), Pad (muted, 1 note); exportBundleTo, exportProductionMidiTo and exportPlannedMidiTo each give a status bar message that ends with "; track 2 'Pad' is muted in the song but is in the MIDI files with its 1 note, so it plays there"; exportBundleTo with `bo.excludeMuted` gives "... and is left out of the MIDI files (1 note)"; the same song unmuted gives no "is muted in the song"; the written .mid of each export equals the one of the same song unmuted (bytes equal; the mute flag is not written into MIDI, MG-4195 SC-002); the candidate panel's result text names the part (skipped with a reason if the panel needs a model)
+- [ ] T004 [US1] Fix src/gui/mainwindow.cpp: append `"; " + line` for each `exporter::mutedPartLines(comp, leftOut, false)` to the status bar message of exportBundleTo (leftOut = bo.excludeMuted), exportProductionMidiTo (leftOut = opt.excludeMuted) and exportPlannedMidiTo (leftOut = false)
+- [ ] T005 [US1] Fix src/orchestration/candidates/candidate_export.cpp (fill `mutedParts` from the exported version's score, leftOut false, no hint) and src/gui/candidate_decisions_panel.cpp (one line each in the result text after the file list)
+- [ ] T006 [US1] Planted fault patch C:/GIT/MidiGenesis-tmp/spec-handover/planted-4292-window-silent.patch (reverse of T004/T005), checked with `git apply --check`
+
+## Phase 4: User Story 2 - The studio and workspace commands (Priority: P2)
+
+**Goal**: `studio export`, `studio snapshot --out`, `studio album export` and `midigenesis_ws export` name each muted part.
+
+**Independent Test**: `core.mg4292.muted_part_studio`, `cli.mg4292.muted_part` (ws part).
+
+- [ ] T007 [US2] Red test tests/cli/studio/mg4292/mg4292_muted_part_studio_check.cpp with registration in tests/core/CMakeLists.txt (`core.mg4292.muted_part_studio`, links mg_studio_cli mg_core, PASS "mg4292_muted_part_studio_check: OK"): `studio export --format mid|package|production` gives `result.muted_parts` == ["track 2 'Pad' ... so it plays there (--exclude-muted leaves it out)"], with `--exclude-muted` the left-out line; `--format musicxml` the "score" line; `--dry-run` the same field; `studio snapshot --out x.mid` the line without the hint; `studio album export` "<id>: track 2 'Pad' ..."; an unmuted version gives no `muted_parts` field; song.mid bytes equal compositionToSmf of the version; the album manifest and every studio manifest hold no "is muted in the song"
+- [ ] T008 [US2] Red test tests/cmake/mg4292_muted_part_cli.cmake (ws part) with registration in tests/generators/CMakeLists.txt (`cli.mg4292.muted_part`, -DCLI, -DWS) and a reason in tests/r6/end_user_paths/honesty-reasons.json: `midigenesis_ws import muted.mgproj --into ws` then `export ws --out ws.mid` prints "muted_part: track 2 'Pad' ... so it plays there" before "exported version"; `--json` has `muted_parts`; the unmuted song prints none; ws.mid equals the unmuted song's ws.mid
+- [ ] T009 [US2] Fix src/cli/studio/studio_album_export.cpp cmdExport: `muted_parts` from `mutedPartLines(whole, excludeMuted, true, fmt == "musicxml" ? "the score" : "the MIDI files")` for mid, musicxml, package and production, set only when not empty (also on a dry run)
+- [ ] T010 [US2] Fix src/cli/studio/studio_album_export.cpp cmdAlbumExport: `muted_parts` with "<album track id>: <line>" for each input score (no hint), top level of the reply only, never in `album` or the manifest
+- [ ] T011 [US2] Fix src/cli/studio/studio_commands.cpp cmdSnapshot: `muted_parts` for format mid (no hint)
+- [ ] T012 [US2] Fix src/cli_ws/ws_cli.cpp export: for format mid, `muted_part: <line>` on c.out before the "exported version" line, and `muted_parts` in the --json object (no hint)
+- [ ] T013 [US2] Planted fault patch C:/GIT/MidiGenesis-tmp/spec-handover/planted-4292-commands-silent.patch (reverse of T009-T012), `git apply --check`
+
+## Phase 5: User Story 3 - MCP (Priority: P3)
+
+**Goal**: `export.midi`, `export.musicxml` and `song.export` replies have `muted_parts`; every other field unchanged.
+
+**Independent Test**: `mcp.mg4292.muted_part`.
+
+- [ ] T014 [US3] Red test tests/core_standalone/mg4292_muted_part_mcp_check.cpp with registration in tests/mcp/CMakeLists.txt (`mcp.mg4292.muted_part`, links mg_mcp, PASS "mg4292_muted_part_mcp_check: OK"): McpWorkspaceFixture with a song whose Pad is muted: `export.midi` has `muted_parts` == the MIDI line and the same `sha256` and `base64` as the reply for the same song unmuted; `export.musicxml` the "score" line; the unmuted song has no field; `song.export` (harness of mcp_authoring_check.cpp, locked muted LEAD, approval simulated through the service) has `muted_parts`
+- [ ] T015 [US3] Fix src/mcp/tools/export_tools.cpp exportMidi and exportMusicXml (where "the score"), src/mcp/tools/song_workspace_tools.cpp exportSong: `muted_parts` only when not empty, no hint
+- [ ] T016 [US3] Planted fault patch C:/GIT/MidiGenesis-tmp/spec-handover/planted-4292-mcp-silent.patch (reverse of T015), `git apply --check`
+
+## Phase 6: User Story 4 - mgl compile (Priority: P4)
+
+**Goal**: `mgl compile --base SONG --out OUT.mid` names a locked muted part it writes.
+
+**Independent Test**: `cli.mg4292.muted_part` (mgl part).
+
+- [ ] T017 [US4] Red test, mgl part of tests/cmake/mg4292_muted_part_cli.cmake: a base project whose "PAD" track is locked and muted, a plan with TRACK PAD; `mgl compile plan.mgl --base base.mgproj --out out.mid` prints "muted_part: track N 'PAD' ... so it plays there" before "wrote "; with the base unmuted no line
+- [ ] T018 [US4] Fix src/cli/mgl_cli.cpp compile: print `muted_part: <line>` (no hint) on std::cout before the "wrote" line
+- [ ] T019 [US4] Planted fault patch C:/GIT/MidiGenesis-tmp/spec-handover/planted-4292-mgl-silent.patch (reverse of T018), `git apply --check`
+
+## Phase 7: Polish
+
+- [ ] T020 [P] docs/cli/README.md: one sentence each for `studio export`, `studio snapshot`, `midigenesis_ws export`, `mgl compile`
+- [ ] T021 [P] docs/mcp/README.md: `muted_parts` for export.midi, export.musicxml (:871-872) and song.export (:1017)
+- [ ] T022 [P] docs/guides/professional.md: one sentence at File > Export production MIDI (:217) and the bundle (:365)
+- [ ] T023 Send a77082abc298e8674 the branch, tip, regex and "new configure needed" (new test files); tick tasks only from its build log
+
+## Dependencies
+
+- T001 before every fix; T002 before T005.
+- US1 (T003-T006), US2 (T007-T013), US3 (T014-T016), US4 (T017-T019) are independent of each other after T001-T002;
+  the lead's order is US1, US2, US3, US4.
+- Each red test is committed before its fix; each patch after its fix.
+- T020-T022 after the fixes; T023 last.
+
+## Parallel Opportunities
+
+- T020, T021, T022 touch different pages.
+- The red tests T003, T007, T014 are in different files (T008 and T017 share one driver file and are written in turn).
+
+## Implementation Strategy
+
+MVP: T001-T006 (the window, most used). Then US2, US3, US4 in order, each a red test commit, a fix commit and a patch.
