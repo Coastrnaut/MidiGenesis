@@ -68,3 +68,15 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_qtsupport AND TARGET midigenesis_ws)
     set_tests_properties(cli.studio_critique.local_qwen PROPERTIES PASS_REGULAR_EXPRESSION "studio_critique_local_ws_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-4291: the critique check compares a sentence with the finding at its place. In-process and offline; the scripted model is
+# a stand-in, never a real model.
+mg_test_program(mg_core_tests critique_right_finding_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/critique/check/right_finding_check.cpp")
+target_link_libraries(critique_right_finding_check PRIVATE mg_studio_cli mg_mcp mg_core)
+mg_apply_flags(critique_right_finding_check)
+add_test(NAME core.critique_right_finding COMMAND mg_core_tests critique_right_finding_check core)
+add_test(NAME mcp.critique_right_finding COMMAND mg_core_tests critique_right_finding_check mcp)
+add_test(NAME core.studio_critique_right_finding COMMAND mg_core_tests critique_right_finding_check studio
+         "${CMAKE_CURRENT_BINARY_DIR}/studio_critique_right_finding")
+set_tests_properties(core.critique_right_finding mcp.critique_right_finding core.studio_critique_right_finding PROPERTIES
+    PASS_REGULAR_EXPRESSION "critique_right_finding_check [a-z]+: OK" TIMEOUT 300)

@@ -197,6 +197,7 @@ schema	mcp:evaluate.critique_support:in/facts/facts/*/id	data-only	mcp-args	-
 schema	mcp:evaluate.critique_support:in/facts/facts/*/kind	data-only	mcp-args	-
 schema	mcp:evaluate.critique_support:in/facts/facts/*/metric	data-only	mcp-args	-
 schema	mcp:evaluate.critique_support:in/facts/facts/*/section	data-only	mcp-args	-
+schema	mcp:evaluate.critique_support:in/facts/facts/*/track	data-only	mcp-args	-
 schema	mcp:evaluate.critique_support:in/facts/facts/*/units	data-only	mcp-args	-
 schema	mcp:evaluate.critique_support:in/facts/fixture_sha256	data-only	mcp-args	-
 schema	mcp:evaluate.critique_support:in/facts/sections/*/id	data-only	mcp-args	-
