@@ -86,3 +86,9 @@ run (resume-2100.md).
 ## Implementation Strategy
 
 MVP: T001-T006 (the window, most used). Then US2, US3, US4 in order, each a red test commit, a fix commit and a patch.
+
+## Phase 8: Convergence
+
+- [ ] T024 [US1] Red test in tests/gui/test_mg4292_muted_part_window.cpp: Guided export (`w.exportAssistant()`, `run()`) of the song with Pad muted shows the MIDI line in its status text (`planText()`), and with "Leave out muted tracks" ticked the left-out line; the same song unmuted shows neither, per US1/AC2 (missing)
+- [ ] T025 [US1] Name each muted part in the Guided export's status text after a run in src/gui/export_assistant_dialog.cpp (`mutedPartLines(comp, ch.excludeMuted, false)`, one line each after the register check line), per US1/AC2 and FR-002 (missing)
+- [ ] T026 [US1] Extend C:/GIT/MidiGenesis-tmp/spec-handover/planted-4292-window-silent.patch with the reverse of T025 and check it with `git apply --check`, per SC-004 (partial)
