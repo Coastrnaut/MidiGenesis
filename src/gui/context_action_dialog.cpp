@@ -204,12 +204,28 @@ bool ContextActionDialog::refreshPreview() {
     preview_ = std::move(p).take();
     target_->setText(QString::fromStdString(preview_->target.label));
     previewBox_->setPlainText(QString::fromStdString(preview_->text()));
-    const bool offlineNothing = preview_->request.route == ContextRoute::Offline && preview_->changing() == 0;
-    create_->setEnabled(!offlineNothing && !song_->readOnly());
-    status_->setText(offlineNothing ? tr("Nothing would change; there is nothing to create.")
+    const std::string nothing = preview_->nothingText();  // MG-4148: a refusal is named, never "nothing would change"
+    create_->setEnabled(nothing.empty() && !song_->readOnly());
+    status_->setText(!nothing.empty() ? QString::fromStdString(nothing)
                                     : song_->readOnly() ? tr("The project is open read-only; candidates cannot be stored.")
                                                         : tr("Preview ready. Create candidate stores it for your approval."));
     return true;
+}
+
+// MG-4048: the status after a stored action; names an early end (stored of asked, the failure, nothing sent again).
+QString ContextActionDialog::storedStatusText(const orch::ContextActionView& view) const {
+    const int n = int(view.candidates.size());
+    // MG-4131: other answers of the same action that were refused: why, and where they are kept.
+    const QString refused = view.refused > 0 ? tr(" Refused: %n answer(s). %1", nullptr, view.refused).arg(QString::fromStdString(view.refusedText()))
+                                             : QString();
+    if (view.failure.empty())
+        return tr("%n candidate(s) stored; they wait in Approvals. The song has not changed.", nullptr, n) + refused;
+    return tr("%1 of %2 alternatives stored; they wait in Approvals. The rest stopped: %3 after %4 request(s); nothing was sent again. "
+              "The song has not changed.")
+        .arg(n)
+        .arg(view.count)
+        .arg(QString::fromStdString(view.failure))
+        .arg(view.requests) + refused;
 }
 
 bool ContextActionDialog::createCandidates() {
@@ -225,7 +241,7 @@ bool ContextActionDialog::createCandidates() {
     create_->setEnabled(false);
     const auto& view = v.value();
     if (view.state == ContextActionState::Stored) {
-        status_->setText(tr("%n candidate(s) stored; they wait in Approvals. The song has not changed.", nullptr, int(view.candidates.size())));
+        status_->setText(storedStatusText(view));
         approvals_->setEnabled(true);
     } else {
         status_->setText(QString::fromStdString(view.stateText()));

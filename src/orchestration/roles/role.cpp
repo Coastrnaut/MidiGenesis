@@ -32,7 +32,7 @@ std::string stopRawOf(const ai::StructuredResponse& r) {
 
 // MG-1141: one fallback code for a provider failure (the stop reason decides truncation and context exhaustion).
 std::string failureCode(const ai::ProviderFailure& f, ai::StopReason stop) {
-    if (stop == ai::StopReason::MaxTokens || f.code == "response.truncated") return kFallbackTruncated;
+    if (stop == ai::StopReason::MaxTokens || f.code == "response.truncated" || f.code == "tool.arguments_truncated") return kFallbackTruncated;  // MG-1954
     if (stop == ai::StopReason::ContextWindowExceeded || f.code == "context.exhausted") return kFallbackContextExhausted;
     if (stop == ai::StopReason::Refusal) return kFallbackRefusal;
     if (f.kind == ai::FailureKind::Cancelled) return kFallbackCancelled;

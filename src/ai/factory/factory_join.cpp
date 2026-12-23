@@ -19,6 +19,12 @@ namespace mg::ai::factory {
 
 namespace {
 
+// MG-4253: at a join a drum row that stops inside a bar may be lost text. Every reader in this file therefore
+// refuses such a row, as before that feature; a single reply's row is filled with rests.
+constexpr chart::ReadOptions kJoinReading{.wholeDrumRows = true};
+// The only way this file reads a chart text: nobody can forget the option (MG-4250 counts bars with it).
+chart::ChartDocument readAtJoin(std::string_view text, chart::Dialect dialect) { return chart::readChart(text, dialect, kJoinReading); }
+
 std::vector<std::string> splitLines(const std::string& s) {
     std::vector<std::string> out;
     std::size_t start = 0;
@@ -341,7 +347,7 @@ int barsWritten(const std::vector<std::string>& lines, const std::string& patter
     int bars = 0;
     for (const auto d : {chart::Dialect::Funk, chart::Dialect::Industrial}) {
         if ((dialect == "funk" || dialect == "industrial") && dialect != chart::dialectName(d)) continue;
-        const chart::ChartDocument doc = chart::readChart(std::string_view(text).substr(*start), d);
+        const chart::ChartDocument doc = readAtJoin(std::string_view(text).substr(*start), d);
         if (!doc.patterns.empty() && doc.patterns.back().name == pattern) bars = std::max(bars, doc.patterns.back().bars);
     }
     return bars;
@@ -354,7 +360,7 @@ bool fillsItsPlaces(const std::string& text, const std::string& pattern, int bar
     if (!start || bars < 1) return false;
     for (const auto d : {chart::Dialect::Funk, chart::Dialect::Industrial}) {
         if ((dialect == "funk" || dialect == "industrial") && dialect != chart::dialectName(d)) continue;
-        const chart::ChartDocument doc = chart::readChart(std::string_view(text).substr(*start), d);
+        const chart::ChartDocument doc = readAtJoin(std::string_view(text).substr(*start), d);
         int places = 0, filled = 0;
         for (const auto& section : doc.sections)
             for (const auto& u : section.uses)
@@ -598,6 +604,7 @@ std::optional<std::string> chartMidi(std::string_view text, std::string_view dia
     chart::ExpandOptions options;
     options.credit = "MG Chart";  // as midi-export of a standalone chart
     options.soundPrograms = false;
+    options.wholeDrumRows = kJoinReading.wholeDrumRows;
     for (const auto d : tries) {
         auto result = chart::compileChart(part, d, options);
         if (!result) continue;
@@ -615,7 +622,7 @@ std::string joinedChartProblem(const Join& j, std::string_view dialect) {
         std::string reason;
     };
     const auto firstError = [&](chart::Dialect d) -> std::optional<Found> {
-        const chart::ChartDocument doc = chart::readChart(j.text, d);
+        const chart::ChartDocument doc = readAtJoin(j.text, d);
         for (const auto& p : doc.problems)
             if (p.severity == chart::Severity::Error && p.phase == chart::Phase::Read && !p.songLevel && p.span.line > 0)
                 return Found{p.span.line, p.message};

@@ -57,6 +57,8 @@ Status refuseBefore(ws::WorkspaceService& service, const Run& run, const char* s
 Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const PreparedSend& send, const std::string& backend,
                              const Transport& transport, std::size_t replyLimit) {
     using R = Result<std::string>;
+    // MG-3450: a sentence with personal details goes only after the person kept that exact sentence; before any record.
+    if (auto st = ai::personal::checkSend(send.personal, run.personalKept); !st.ok()) return st.error();
     if (backend != run.backend)
         return R::fail("proof_e.backend", "this run sends through " + run.backend + "; another backend (" + backend +
                                               ") starts a new run only when the person chooses it");
@@ -81,6 +83,7 @@ Result<std::string> sendOnce(ws::WorkspaceService& service, Run& run, const Prep
     row["request_sha256"] = Json(send.sha256);
     row["request_bytes"] = Json(static_cast<std::int64_t>(send.bytes));
     row["status"] = Json(cp::dispatchStatusName(d.status));
+    if (send.personal.flagged()) row["personal"] = ai::personal::rowRecord(send.personal, "kept");  // counts only
     if (d.status == cp::DispatchStatus::Ok) {
         row["reply_sha256"] = Json(sha256Hex(d.reply));
         row["reply_bytes"] = Json(static_cast<std::int64_t>(d.reply.size()));
@@ -156,6 +159,7 @@ Result<PreparedSend> prepareBrief(ws::WorkspaceService& service, const Run& run,
     PreparedSend p;
     p.step = "brief";
     p.text = br::interpreterText(sentence);
+    p.personal = ai::personal::scan(sentence);  // MG-3450
     p.sha256 = sha256Hex(p.text);
     p.bytes = p.text.size();
     p.cost = costText(run, p.bytes, kMaxSends);
@@ -206,6 +210,7 @@ Result<PreparedSend> prepareWrite(ws::WorkspaceService& service, const Run& run,
     p.sha256 = sha256Hex(p.text);
     p.bytes = p.text.size();
     p.briefHash = br::briefHash(approved);
+    p.personal = ai::personal::scan(approved.sentence);  // MG-3450
     p.cost = costText(run, p.bytes, kMaxSends);
     return p;
 }

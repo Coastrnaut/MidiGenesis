@@ -500,6 +500,77 @@ private slots:
         QCOMPARE(runCli({"validate", u8(dir)}).code, 0);
     }
 
+    // MG-4054 (MG-333 US4/3): beside a project, a journal that holds no complete snapshot is named in one warning and the
+    // project is imported alone; the journal alone, or a missing journal, is still refused and leaves no folder.
+    void importTornJournalBesideProject() {
+        const QString src = tmp_.filePath("torn_old.mgproj");
+        QVERIFY(mg::saveProject(u8(src), scoreWith(60)).ok());
+        // A one-snapshot journal cut in the middle of its record: no record verifies.
+        const QString whole = tmp_.filePath("whole.mgj");
+        QVERIFY(mg::RecoveryJournal(u8(whole)).append(scoreWith(70)).ok());
+        QFile w(whole);
+        QVERIFY(w.open(QIODevice::ReadOnly));
+        const QByteArray bytes = w.readAll();
+        w.close();
+        const QString torn = tmp_.filePath("torn.mgj");
+        QFile t(torn);
+        QVERIFY(t.open(QIODevice::WriteOnly));
+        QVERIFY(t.write(bytes.left(bytes.size() / 2)) == bytes.size() / 2);
+        t.close();
+        const QString empty = tmp_.filePath("empty.mgj");
+        QFile e(empty);
+        QVERIFY(e.open(QIODevice::WriteOnly));
+        e.close();
+        const QByteArray srcBefore = fileHash(src), tornBefore = fileHash(torn);
+        const std::string warning = "torn.mgj: the journal holds no complete snapshot; only the project was imported";
+        // The verdict the real run and the planted fault both go through: exit 0 and the warning exactly once.
+        auto goesOn = [&](const Out& r) {
+            const std::string all = r.out + r.err;
+            const auto first = all.find(warning);
+            return r.code == 0 && first != std::string::npos && all.find(warning, first + 1) == std::string::npos;
+        };
+
+        // (a) text report.
+        const QString a = tmp_.filePath("torn_a.mgworkspace");
+        const Out text = runCli({"import", u8(src), "--into", u8(a), "--journal", u8(torn)});
+        QVERIFY2(goesOn(text), (text.out + text.err).c_str());
+        QVERIFY2(text.out.find("warning: " + warning) != std::string::npos, text.out.c_str());
+        QCOMPARE(runCli({"history", u8(a), "--json"}).json()["revisions"].size(), std::size_t(2));
+        QCOMPARE(runCli({"history", u8(a), "--branch", "recovered-journal"}).code, mg::wscli::kExitUsage);
+        // (b) --json report.
+        const QString a2 = tmp_.filePath("torn_a2.mgworkspace");
+        const Out json = runCli({"import", u8(src), "--into", u8(a2), "--journal", u8(torn), "--json"});
+        QVERIFY2(goesOn(json), json.out.c_str());
+        const mg::Json j = json.json();
+        QVERIFY(j["ok"].asBool());
+        QVERIFY(j["recovered"].isNull());
+        bool listed = false;
+        for (const auto& x : j["warnings"].asArray()) listed = listed || x.asString() == warning;
+        QVERIFY(listed);
+        // (c) a 0-byte journal beside the project.
+        const Out zero = runCli({"import", u8(src), "--into", u8(tmp_.filePath("torn_c.mgworkspace")), "--journal", u8(empty)});
+        QVERIFY2(zero.code == 0 && zero.out.find("empty.mgj: the journal holds no complete snapshot") != std::string::npos, zero.out.c_str());
+        // (d) the torn journal alone: refused with exit 5 and no folder.
+        const QString b = tmp_.filePath("torn_b.mgworkspace");
+        const Out alone = runCli({"import", "--into", u8(b), "--journal", u8(torn)});
+        QCOMPARE(alone.code, mg::wscli::kExitValidation);
+        QVERIFY2(alone.err.find("ws.import.journal") != std::string::npos, alone.err.c_str());
+        QVERIFY(!QFileInfo::exists(b));
+        // (e) a journal that cannot be read beside the project: refused, no folder.
+        const QString cdir = tmp_.filePath("torn_c2.mgworkspace");
+        const Out missing = runCli({"import", u8(src), "--into", u8(cdir), "--journal", u8(tmp_.filePath("missing.mgj"))});
+        QVERIFY(missing.code != 0);
+        QVERIFY(!QFileInfo::exists(cdir));
+        // (f) the sources are not changed.
+        QCOMPARE(fileHash(src), srcBefore);
+        QCOMPARE(fileHash(torn), tornBefore);
+        // (g) planted journal-blocks-project: the old result (exit 5, no warning) fails the verdict.
+        Out old;
+        old.code = mg::wscli::kExitValidation;
+        old.err = "error: ws.import.journal: the recovery journal holds no complete snapshot (no complete snapshot in recovery journal)";
+        QVERIFY(!goesOn(old));
+    }
+
     // docs/lab/macos.md MAC-RUN-010: `import <song> --into <tmpdir>/a` works in a fresh QTemporaryDir as given (on macOS
     // /var/folders/..., reached through the /var -> /private/var link, which the no-follow open maps to its real
     // folder). A symbolic link the person made in a parent folder is still refused on POSIX; macOS names it with

@@ -99,6 +99,11 @@ public:
 
     void setPlanSupplier(std::function<QString()> f) { planSupplier_ = std::move(f); }
     void setProviderSupplier(ProviderSupplier f) { providerSupplier_ = std::move(f); }
+    // MG-4105: the current network settings as a key (the window's Models panel); read when a run takes its provider.
+    void setNetworkKeySource(std::function<QString()> f) { networkKey_ = std::move(f); }
+    // MG-4105: the network settings may have changed. A run whose provider was granted with other network settings is
+    // cancelled (what arrived stays; nothing is resent); equal settings, no run or the AI song flow's own provider: nothing.
+    void networkSettingsChanged();
     void setConsent(qt::ConsentStore* store, ConsentPrompter prompter) {
         consentStore_ = store;
         consentPrompter_ = std::move(prompter);
@@ -194,11 +199,17 @@ public:
 
 signals:
     void updated();  // after every run, approval, rejection, cancellation or restore
+    // MG-2430: once per approval of a change an AI role made (provider model or offline engines; never the person's own
+    // proposals): applied after the version is stored, or refused; `text` is the screen reader announcement
+    // (midigenesis/shell/ai_change_announcement.h), facts only.
+    void aiChangeDecided(bool applied, const QString& text);
 
 private:
     StudioDocument* doc_;
     std::function<QString()> planSupplier_;
     ProviderSupplier providerSupplier_;
+    std::function<QString()> networkKey_;  // MG-4105
+    QString runNetworkKey_;                // MG-4105: the key when the running run took its provider; empty = not judged
     qt::ConsentStore* consentStore_ = nullptr;
     ConsentPrompter consentPrompter_;
     ReplacePrompter replacePrompter_;
@@ -285,6 +296,8 @@ public:
     ComposerSessionService* service() const { return svc_; }
     void setPlanSupplier(std::function<QString()> f) { svc_->setPlanSupplier(std::move(f)); }
     void setProviderSupplier(ProviderSupplier f) { svc_->setProviderSupplier(std::move(f)); }
+    void setNetworkKeySource(std::function<QString()> f) { svc_->setNetworkKeySource(std::move(f)); }  // MG-4105
+    void networkSettingsChanged() { svc_->networkSettingsChanged(); }                                 // MG-4105
     void setConsent(qt::ConsentStore* store, ConsentPrompter prompter) { svc_->setConsent(store, std::move(prompter)); }
 
     // Actions (the buttons call these). Return false when refused (reason in statusText()).

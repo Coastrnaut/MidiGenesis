@@ -121,6 +121,7 @@ protected:
 
 signals:
     void modeChanged();
+    void prefsChanged();  // MG-4106: after every saved change of the studio provider prefs (cap, prices, currency, ...)
 
 private:
     ModelManager* models_;

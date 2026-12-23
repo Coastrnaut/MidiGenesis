@@ -150,6 +150,9 @@ In a song session of a workspace project:
   If saving fails, new requests pause.
 - **A valid answer** is stored as a candidate with its proposal and usage before it appears. A failed answer stores
   only the failure code and usage.
+- **A refused answer** of Vary, Regenerate or Revise with AI, or of a revision request, is kept: its notes and the
+  reason in words (part, bar, beat, note and the range of the instrument in your song's tuning). You find it in
+  **AI activity** under **Refused AI answers**. It is no candidate, so it cannot be approved. Nothing is sent again.
 - **Your decisions** (approve, reject, revise) are recorded. An approval is your commit against the candidate's base
   version, refused if the song changed meanwhile or a lock is touched.
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
@@ -408,6 +411,7 @@ This is the actual behaviour of a song session in a workspace project.
 | A tool-loop turn | A record before every model turn and after every answer; each tool call is bracketed by start and result records | Progress of the tool loop |
 | A valid answer arrives | The candidate (the complete proposed version), the proposal, usage and the task's waiting-for-review state, in one save | The candidate appears only after this save |
 | An answer fails validation | The failure code and usage only; no answer text | The task failed with the code |
+| An answer of Vary, Regenerate or Revise with AI, or of a revision request, is refused | Its notes, the reason in words and the code, before the next request is sent; no answer text. An answer that could not be read leaves its reason only | The reason and "AI activity, Refused AI answers", where the notes are listed |
 | You approve, reject or revise | One decision record and event; an approved change is your commit against the candidate's base version, refused if the song changed meanwhile (`ws.service.stale`) or a lock is touched | The new version, or the reason it was refused |
 | Every 10 seconds while there are unsaved changes | A checkpoint (default interval; 2 to 60 seconds) | Nothing; work survives a crash up to the last checkpoint |
 | Save & close | New work paused, a close checkpoint, and the list of open tasks | The session closed |
@@ -1450,6 +1454,15 @@ Measure the compiled song and read the numbers as alarms:
 - Against the brief: `midigenesis adherence song.mid --brief brief.json` (or the plan `.mgl`) lists every tempo, key,
   meter, section, role and pitch-class item as met or not, with its region ([tutorial](quickstart.md#reference-tutorial-your-first-song)); over MCP
   `evaluate.adherence`.
+<!-- mg2608:start -->
+- Which section failed a structural ask: in the printed report, look in `structure` at its `items`. An item with
+  `satisfied` false failed; `constraint` names the ask, `requested` and `actual` give the two values, and `hard` says
+  whether it counts as a hard violation. Its `region` says where: `section` is the section label, `section_index` the
+  section's number counted from 0, and `start_bar` to `end_bar` its bars (counted from 0, the end bar not included).
+  A `section_index` of -1 means the ask is about the whole song, not one section. For the whole song at a glance, read
+  `hard_violations` in `structure` and the `asks` list, where every ask appears once with `status` met, `not_met` or
+  unmeasured. Revise the section the failed item names, then measure again.
+<!-- mg2608:end -->
 
 #### S5 Critique
 

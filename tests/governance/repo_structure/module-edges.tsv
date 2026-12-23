@@ -3,6 +3,7 @@
 # note cycle marks both rows of a cycle
 # from	to	files	note
 ai	core	41	
+ai	export	1	MG-3321: the instrument request report names General MIDI programs with gmProgramName (export/production_midi.h); no export -> ai edge, so no cycle; reviewed at the batch N integration
 ai	generators	3	
 ai	mgl	1	MG-1254: the local model gets the MGL grammar; reviewed by the lead
 ai	theory	3	

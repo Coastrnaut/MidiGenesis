@@ -45,6 +45,30 @@ struct CrossoverResult { Composition child; std::vector<std::string> log; };
 Result<CrossoverResult> crossover(const Composition& a, const Composition& b, RandomStream& rng);
 
 // ---------------- MG-091 refinement ----------------
+// MG-2312 (contract specs/2312-mg-2312-extends-mg-091-refinement-orchestration/contracts/refinement-trace.md):
+// the note delta between two songs by stable note id (same id, different content = changed).
+struct NoteDelta {
+    struct Track { std::string name; int added = 0, removed = 0, changed = 0; };
+    int added = 0, removed = 0, changed = 0;
+    std::vector<Track> perTrack;  // track name order (the note's track after the change; before for removed)
+};
+NoteDelta noteDelta(const Composition& before, const Composition& after);
+// One entry each time a generation replaces the best (the first batch is not an entry). Reads only.
+struct RefinementTraceEntry {
+    int generation = 0;
+    std::string from, to;                 // previous and new best ids
+    std::vector<std::string> operations;  // the new best's lineage
+    NoteDelta delta;                      // previous best -> new best
+    double scoreBefore = 0.0, scoreAfter = 0.0;
+};
+// A rule contract: a statement, a check that lists counterexamples (empty = passes) and an optional repair (returns
+// true when it changed the song). Supplied by the caller; checks and repairs take no random stream.
+struct Counterexample { int bar = 1; std::string track; StableId note = 0; std::string what; };
+struct RuleContract {
+    std::string id, statement;
+    std::function<std::vector<Counterexample>(const Composition&)> check;
+    std::function<bool(Composition&)> repair;  // optional
+};
 struct EvolutionConfig {
     int population = 20, generations = 10;
     SelectionConfig selection{8, 2, 0.3};
@@ -52,6 +76,10 @@ struct EvolutionConfig {
     int stagnationLimit = 3;     // generations without improvement before stopping
     double timeBudgetSeconds = 0;
     std::uint64_t seed = 1;
+    // MG-2312: empty = the MG-091 run unchanged. Otherwise every scored song is checked, repaired once when its first
+    // failing rule has a repair, checked again; a song that still fails gets the lowest score (never best while a
+    // passing song exists) and its first counterexample is logged.
+    std::vector<RuleContract> rules;
 };
 struct EvolutionReport {
     Candidate best;
@@ -60,6 +88,9 @@ struct EvolutionReport {
     std::string stopReason;      // "generations", "stagnation", "budget", "cancelled"
     bool improved = false;
     std::vector<std::string> lineageLog;
+    std::vector<RefinementTraceEntry> trace;  // MG-2312
+    int verified = 0, repaired = 0, rejected = 0;  // MG-2312, with rules only
+    bool bestPassesRules = true;
 };
 EvolutionReport evolve(const gen::ComposeRequest& base, const EvolutionConfig& cfg, const ScoreFn& score, const std::atomic<bool>* cancel = nullptr);
 

@@ -286,6 +286,139 @@ std::vector<TemplateIssue> templateSafetyIssues(const PromptTemplate& t) {
     return out;
 }
 
+namespace {
+
+struct HiddenFacts {
+    const char* name;
+    const char* writingSystems;
+    const char* fix;
+};
+
+constexpr const char* kJoinerFix =
+    "retype the word without the invisible joiner; the word may join differently, and a visible space or hyphen can stand in";
+constexpr const char* kMarkFix = "remove the mark; the preview shows the text direction without it";
+constexpr const char* kRemoveFix = "retype or paste the text again without the invisible character";
+
+HiddenFacts hiddenFacts(char32_t cp) {
+    switch (cp) {
+        case 0x200C: return {"zero width non-joiner", "It is normal in Persian, other Arabic-script languages and Indic scripts.", kJoinerFix};
+        case 0x200D: return {"zero width joiner", "It is normal in Indic scripts and in emoji sequences.", kJoinerFix};
+        case 0x200E: return {"left-to-right mark", "Arabic and Hebrew text use it to set the text direction.", kMarkFix};
+        case 0x200F: return {"right-to-left mark", "Arabic and Hebrew text use it to set the text direction.", kMarkFix};
+        case 0x061C: return {"Arabic letter mark", "Arabic text uses it to set the text direction.", kMarkFix};
+        case 0x00AD: return {"soft hyphen", "Many languages use it to mark where a long word may be hyphenated.", "remove the soft hyphen; the word reads the same"};
+        case 0x2060: return {"word joiner", "Many languages use it to keep two words on one line.", "remove the word joiner or use a no-break space you can see"};
+        case 0x200B: return {"zero width space", "", kRemoveFix};
+        case 0x034F: return {"combining grapheme joiner", "", kRemoveFix};
+        case 0x180E: return {"Mongolian vowel separator", "", kRemoveFix};
+        case 0xFEFF: return {"zero width no-break space (byte order mark)", "", kRemoveFix};
+        default: break;
+    }
+    if (cp >= 0x202A && cp <= 0x202E) return {"bidirectional embedding or override", "", kRemoveFix};
+    if (cp >= 0x2066 && cp <= 0x2069) return {"bidirectional isolate", "", kRemoveFix};
+    if (cp >= 0x2061 && cp <= 0x2064) return {"invisible mathematical operator", "", kRemoveFix};
+    if (cp >= 0xE0000 && cp <= 0xE007F) return {"tag character", "", kRemoveFix};
+    if ((cp >= 0xE000 && cp <= 0xF8FF) || cp >= 0xF0000) return {"private use character", "", kRemoveFix};
+    return {"invisible control character", "", kRemoveFix};
+}
+
+std::string codePointLabel(char32_t cp) {
+    static const char* const kHex = "0123456789ABCDEF";
+    std::string hex;
+    for (char32_t v = cp; v != 0; v >>= 4) hex.insert(hex.begin(), kHex[v & 0xF]);
+    while (hex.size() < 4) hex.insert(hex.begin(), '0');
+    return "U+" + hex;
+}
+
+// 1-based code-point position of byte offset `byte` in valid UTF-8 `s`.
+std::size_t codePointPosition(std::string_view s, std::size_t byte) {
+    std::size_t n = 0;
+    for (std::size_t i = 0; i < byte && i < s.size(); ++i)
+        if ((static_cast<unsigned char>(s[i]) & 0xC0) != 0x80) ++n;
+    return n + 1;
+}
+
+}  // namespace
+
+std::vector<ScreeningExplanation> explainScreening(std::string_view text, std::string_view where) {
+    std::vector<ScreeningExplanation> out;
+    const std::string w(where);
+    constexpr const char* kHiddenWhy = "Invisible and direction-changing characters are refused because nobody can review them before the text is sent.";
+    if (!mgl::isValidUtf8(text)) {
+        out.push_back({"composer.template.hidden", w, 0, "text that is not valid UTF-8", "The text cannot be read as characters, so it cannot be reviewed.", "",
+                       "retype or paste the text again"});
+        return out;
+    }
+    const auto cps = codePoints(text);
+    for (std::size_t i = 0; i < cps.size(); ++i)
+        if (hiddenCodePoint(cps[i])) {
+            const HiddenFacts f = hiddenFacts(cps[i]);
+            out.push_back({"composer.template.hidden", w, i + 1, codePointLabel(cps[i]) + " " + f.name, kHiddenWhy, f.writingSystems, f.fix});
+        }
+    const std::string l = lowerAscii(text);
+    for (const char* p : kOverridePhrases) {
+        const auto at = l.find(p);
+        if (at == std::string::npos) continue;
+        out.push_back({"composer.template.override", w, codePointPosition(text, at), std::string("the phrase '") + p + "'",
+                       "Phrases addressed to a model are refused so a template cannot change the instructions it is sent with.", "",
+                       "rephrase in musical terms (genre, mood, instruments, form)"});
+        break;
+    }
+    if (auto ref = orch::artistReference(std::string(text))) {
+        const auto at = l.find(lowerAscii(*ref));
+        out.push_back({"composer.template.artist", w, at == std::string::npos ? 0 : codePointPosition(text, at), "the reference '" + *ref + "'",
+                       "References to imitating an artist or a work are refused; MidiGenesis writes original music.", "",
+                       "describe the sound in genre and arrangement terms instead"});
+    }
+    return out;
+}
+
+std::vector<ScreeningExplanation> explainTemplateScreening(const PromptTemplate& t) {
+    std::vector<ScreeningExplanation> out;
+    auto scan = [&](const std::string& s, const std::string& where) {
+        for (auto& e : explainScreening(s, where)) out.push_back(std::move(e));
+    };
+    scan(t.name, "name");
+    scan(t.description, "description");
+    scan(t.body, "body");
+    for (const auto& p : t.parameters) {
+        scan(p.label, p.id);
+        for (const auto& c : p.choices) scan(c, p.id);
+        scan(p.defaultValue, p.id);
+    }
+    std::vector<std::string> strings;
+    collectStrings(t.brief, strings);
+    for (const auto& s : strings) scan(s, "brief");
+    return out;
+}
+
+std::string screeningNoticeText(const std::vector<ScreeningExplanation>& explanations) {
+    std::string out;
+    std::map<std::string, std::size_t> shown, hidden;
+    auto flushMore = [&](const std::string& where) {
+        const std::size_t more = hidden[where] > 8 ? hidden[where] - 8 : 0;
+        if (more > 0) out += (where.empty() ? std::string("text") : where) + ": " + std::to_string(more) + " more invisible characters were found.\n";
+    };
+    std::string current;
+    bool started = false;
+    for (const auto& e : explanations) {
+        if (!started || e.where != current) {
+            if (started) flushMore(current);
+            current = e.where;
+            started = true;
+        }
+        if (e.code == "composer.template.hidden" && e.position > 0) {
+            ++hidden[e.where];
+            if (++shown[e.where] > 8) continue;
+        }
+        out += (e.where.empty() ? std::string("text") : e.where) + ", character " + std::to_string(e.position) + ": " + e.found + ". " + e.why;
+        if (!e.writingSystems.empty()) out += " " + e.writingSystems;
+        out += " Fix: " + e.fix + ".\n";
+    }
+    if (started) flushMore(current);
+    return out;
+}
+
 Result<PromptTemplate> parseTemplate(std::string_view json) {
     Json::Limits lim;
     lim.maxBytes = 64u * 1024u;

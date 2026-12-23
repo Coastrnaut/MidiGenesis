@@ -14,6 +14,7 @@
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/parallel_roles.h"
+#include "midigenesis/orchestration/refused_answer.h"
 #include "midigenesis/orchestration/task_assignment.h"
 
 namespace mg::orch {
@@ -663,9 +664,12 @@ Result<VariantResult> VariantJobService::finish(const VariantWork& work, const R
         if (ir.outcome == IngestOutcome::Quarantined) {
             r.outcome = VariantOutcome::Refused;
             r.code = ir.issues.empty() ? "ingest.refused" : ir.issues.front().code;
+            auto patch = notePatchFromJson(p.roleResult["patch"]);
+            r.message = refusalText(refusalReasons(work.base.envelope.score, patch.ok() ? &patch.value() : nullptr, ir.issues));  // MG-4131
         } else if (ir.outcome == IngestOutcome::Summarized || ir.patch.empty()) {
             r.outcome = VariantOutcome::Refused;
             r.code = "ingest.no_change";
+            r.message = refusalText(refusalReasons(work.base.envelope.score, nullptr, {}));  // MG-4131: in words
         } else {
             CandidateStoreOptions opts;
             opts.requireTaskRow = true;

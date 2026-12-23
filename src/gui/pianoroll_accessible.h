@@ -42,5 +42,8 @@ void installRollAccessibility();
 // an active accessibility client it only marks the state dirty. notify = false (lazy rebuild on a query): rebuilds
 // without events.
 void refreshRollAccessibility(LayeredRollWidget& roll, RollAccessState& state, bool notify);
+// MG-2522: the words of one note of the roll (as its item would be named, without cursor and selection states), for an
+// announcement; "" when the note is not in the roll's scene.
+QString describeRollNote(const LayeredRollWidget& roll, StableId noteId);
 
 }  // namespace mg::gui

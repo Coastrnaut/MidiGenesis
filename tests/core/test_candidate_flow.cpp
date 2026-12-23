@@ -267,10 +267,73 @@ int legacyAndOrphan() {
     return 0;
 }
 
+// MG-4132/4133: a later tempo change blocks Undo through the flow and the song keeps it; a notes-only record is written
+// without resultContent (today's bytes) and reads back with the same id; a controller-only candidate is kept with
+// resultContent, survives a reopen with the same id, applies and undoes.
+bool commitScore(ws::WorkspaceService& svc, const Composition& score) {
+    auto head = svc.snapshot("main").value();
+    ws::ChangeRequest req{"main", head.token.str(), ws::applyManualEdit(head.envelope, score, "x").value(), ws::ChangeKind::ManualEdit,
+                          "later edit", "song", {}};
+    return svc.commit(req, ws::Actor::user()).ok();
+}
+
+int everyChange() {
+    Fixture f;
+    CHECK(seed(f));
+    auto& svc = *f.svc;
+    auto fl = orch::CandidateFlow::open(svc, "main").value();
+    auto a = fl.keep(proposal(svc, 2), details("generator.apply", 21), orch::CandidateSource::Tool);
+    CHECK(a.ok());
+    const auto* fa = fl.find(a.value());
+    CHECK(fa && fa->record.resultContent.empty());
+    const Json saved = orch::flowCandidateToJson(*fa, *fl.baseOf(a.value()), *fl.resultOf(a.value()));
+    CHECK(!saved.contains("resultContent"));  // AC-4: today's record bytes
+    auto parsed = orch::flowCandidateFromJson(saved);
+    CHECK(parsed.ok() && parsed.value().candidate.record.id == a.value() && parsed.value().candidate.record.resultContent.empty());
+
+    // apply, then a later tempo change: Undo is refused, names it, and the song keeps it
+    CHECK(fl.apply(a.value(), ws::Actor::user(), "raise").ok());
+    Composition later = svc.snapshot("main").value().envelope.score;
+    later.timeMap.setTempo(0, 101);
+    CHECK(commitScore(svc, later));
+    const std::string tempoHead = svc.snapshot("main").value().revision.id.str();
+    auto refused = fl.undo(a.value(), ws::Actor::user());
+    CHECK(CODE(refused, "candidate.stale"));
+    CHECK(refused.error().message.find("(tempo or metre)") != std::string::npos);
+    CHECK(svc.snapshot("main").value().revision.id.str() == tempoHead);
+    CHECK(fl.find(a.value())->state == orch::CandidateState::Approved);
+
+    // a controller-only candidate on the current version: kept with resultContent, reopened with the same id
+    auto head = svc.snapshot("main").value();
+    Composition withPedal = head.envelope.score;
+    withPedal.tracks[0].controls.push_back({kBar, ControlType::ControlChange, 64, 127});
+    // built as the AI verb path builds it (VerbCheck::proposal); makeScopedProposal admits note changes only
+    edit::ScopedProposal pp;
+    pp.baseToken = head.token.str();
+    pp.base = head.envelope.score;
+    pp.result = withPedal;
+    pp.scope = scopeOf(head.envelope.score);
+    pp.report.scope = pp.scope;
+    pp.report.eventHash = edit::canonicalEventHash(pp.result, pp.scope.tracks);
+    auto c = fl.keep(pp, details("ai.verb.section_edit", 22), orch::CandidateSource::AiVerb);
+    if (!c.ok()) std::printf("controller keep: %s %s\n", c.error().code.c_str(), c.error().message.c_str());
+    CHECK(c.ok());
+    CHECK(!fl.find(c.value())->record.resultContent.empty());
+    auto reopened = orch::CandidateFlow::open(svc, "main").value();
+    const auto* rc = reopened.find(c.value());
+    CHECK(rc && rc->record.id == c.value() && rc->record.resultContent == fl.find(c.value())->record.resultContent);
+    CHECK(reopened.apply(c.value(), ws::Actor::user(), "pedal").ok());
+    CHECK(svc.snapshot("main").value().envelope.score.tracks[0].controls == withPedal.tracks[0].controls);
+    CHECK(reopened.undo(c.value(), ws::Actor::user()).ok());
+    CHECK(svc.snapshot("main").value().envelope.score.tracks[0].controls == head.envelope.score.tracks[0].controls);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(candidate_flow_check) {
     if (int r = contractRows()) return r;
+    if (int r = everyChange()) return r;
     if (int r = reopenAndWindows()) return r;
     if (int r = crashWindow()) return r;
     if (int r = legacyAndOrphan()) return r;

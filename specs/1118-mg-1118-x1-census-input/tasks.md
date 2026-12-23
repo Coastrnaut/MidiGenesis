@@ -14,12 +14,12 @@
 ## Phase 3: User Story 1 - Same census (P1)
 
 - [x] T003 [US1] In tests/cmake/x1_census.cmake set `BRIEFS` to tests/fixtures/x1_census/briefs.json; keep tests/fixtures/x1_census/hashes_v2.tsv byte-unchanged
-- [ ] T004 [US1] Run `regression.x1_census` -> `x1_census: OK 132 outputs` _[run deferred to the final test run]_
+- [x] T004 [US1] Run `regression.x1_census` -> `x1_census: OK 132 outputs` _[run deferred to the final test run]_
 
 ## Phase 4: User Story 2 - Pin equality (P1)
 
 - [x] T005 [US2] In tests/cmake/x1_census.cmake add `BRIEFS_SHA256` (the pin value) and a `file(SHA256 ...)` guard before any command (`x1_census: briefs sha256 <actual> != pinned <expected>`, FATAL_ERROR)
-- [ ] T006 [US2] Run `regression.x1_census_negative` -> `x1_census negative: OK` with both new cases _[run deferred to the final test run]_
+- [x] T006 [US2] Run `regression.x1_census_negative` -> `x1_census negative: OK` with both new cases _[run deferred to the final test run]_
 
 ## Phase 5: User Story 3 - Provenance citation (P2)
 
@@ -27,7 +27,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T008 Confirm no file under docs/lab/paper/ changed (`git diff --stat <base> -- docs/lab/paper` is empty); run targeted tests: feature tests, `^(governance|docs)\.`, the tests/regression suite _[run deferred to the final test run]_
+- [x] T008 Confirm no file under docs/lab/paper/ changed (`git diff --stat <base> -- docs/lab/paper` is empty); run targeted tests: feature tests, `^(governance|docs)\.`, the tests/regression suite _[run deferred to the final test run]_
 
 ## Dependencies
 

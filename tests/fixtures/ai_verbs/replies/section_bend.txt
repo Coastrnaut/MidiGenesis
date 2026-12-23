@@ -1,0 +1,10 @@
+Add a small pitch bend to the drums here.
+BEGIN EDIT {{PLACEMENT}}
+PAT beat KIT
+BEND 1 0 2 4
+kick  X... ..X. X... ..X.
+snare .... X... .... X...
+hat   (x.x.)x4
+END EDIT
+{{CONTEXT}}
+REMOVED none

@@ -92,6 +92,36 @@ bool appendLine(const QString& file, const std::string& line) {
     return ok;
 }
 
+// MG-4067: a started send that returned no usable reply keeps what arrived in the song's provider folder (local, never in
+// the portable archive): a complete reply left unused by Cancel goes into the call's reply file, and the raw stream into
+// the call's stream file. The call record names how the reply was kept and the stream file. Nothing is sent again.
+bool writeProviderFile(const QString& path, const std::string& bytes) {
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly)) return false;
+    f.write(QByteArray::fromStdString(bytes));
+    return f.commit();
+}
+void keepCliReplyAndStream(CliSendOutcome& out, const ClaudeCodeCliProvider* cli, const Json& cell, const QString& folder) {
+    JsonObject rec = out.callRecord.asObject();
+    if (cell.isObject() && cell.contains("reply_kept")) rec["reply_kept"] = cell["reply_kept"];
+    if (cli && !out.response.ok) {
+        const QString base = QStringLiteral("replies/call-%1").arg(out.callNumber);
+        if (!cli->lastKeptReply().empty() && out.replyPath.isEmpty()) {
+            const QString path = QDir(folder).filePath(base + QStringLiteral(".txt"));
+            if (writeProviderFile(path, cli->lastKeptReply())) out.replyPath = path;
+        }
+        if (!cli->lastRawStream().empty()) {
+            const QString path = QDir(folder).filePath(base + QStringLiteral(".stream.jsonl"));
+            if (writeProviderFile(path, cli->lastRawStream())) {
+                out.streamPath = path;
+                rec["stream_path"] = (base + QStringLiteral(".stream.jsonl")).toStdString();
+            }
+        }
+    }
+    out.callRecord = Json(std::move(rec));
+}
+
 }  // namespace
 
 CliStudioRoute::CliStudioRoute(QString settingsFile, QString dataDir)
@@ -259,6 +289,7 @@ bool CliStudioRoute::probeHelp(CliProgram& prog) {
 
 bool CliStudioRoute::ensureProgram() {
     if (!state_.chosen) return false;
+    if (!program_ && offlineChosen()) return false;  // MG-4104: looking for the program starts it (--version, --help)
     if (!program_) setProgram(findProgram(state_.programPath));
     return program_.has_value();
 }
@@ -300,8 +331,16 @@ Status CliStudioRoute::withdrawAllConsent() {
     return save();
 }
 
+std::optional<Error> offlineRefusal(const std::function<bool()>& offline) {
+    if (!offline || !offline()) return std::nullopt;
+    return Error{"net.offline",
+                 "networking is off (offline mode), so Claude Code was not started and nothing was sent; to use it again choose "
+                 "Local only or Approved remote in Models > Network mode"};  // MG-4110: host and LAN edits store no mode
+}
+
 Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
                                                const std::string& system, const std::string& user) const {
+    if (auto off = offlineRefusal(offline_)) return *off;  // MG-4104: before the preview
     if (!state_.chosen) return Error{"route.not_chosen", "Claude Code is not the chosen AI; nothing was prepared"};
     if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
     // No model id is built into the product (the CLI needs a full id, never an alias): the person enters it once.
@@ -335,6 +374,7 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
     if (p.proofRun != ProofRun::None)
         if (auto r = readProofBudget(toPath(proofBudgetFile()), false); r) rows = std::move(r).take();
     p.callsLeft = callsLeft(state_.settings, state_.personalCallsStarted, rows);
+    p.networkModeChosen = !modeChosen_ || modeChosen_();  // MG-4110
     return p;
 }
 
@@ -418,6 +458,11 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         std::atomic<bool>& f;
         ~Done() { f = false; }
     } done{sending_};
+    if (auto off = offlineRefusal(offline_)) {  // MG-4104: a preview made before Offline was chosen starts nothing
+        out.decision.code = off->code;
+        out.decision.message = off->message;
+        return out;
+    }
     if (!state_.chosen || !program_) {
         out.decision.code = state_.chosen ? "cli.not_connected" : "route.not_chosen";
         out.decision.message = state_.chosen ? kCliNotConnectedText : "Claude Code is not the chosen AI; nothing was started";
@@ -581,6 +626,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     // written, so a record shows when they ever differ from the preview (MG-3592 SC-003; a mismatch is refused).
     rec["sent_sha256"] = transmittedSha;  // the bytes the invoker wrote (stdin plus the --system-prompt value)
     out.callRecord = Json(std::move(rec));
+    if (!p.projectDir.isEmpty()) keepCliReplyAndStream(out, dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter()), cell, folder);  // MG-4067
     if (!p.projectDir.isEmpty()) appendLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
     return out;
 }
@@ -950,8 +996,10 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
     std::optional<UsageReading> sharedUse;  // MG-3929
     bool folderStopSeen = false;            // MG-4108: paused by the folder stop, not by a read of this lane
     // MG-3908 FR-003: with no program a set API-key variable is still named, so the line says api_key_set, not subscription.
-    if (!program_) names = apiKeyVariables(processEnvironmentMap(), EnvMap{});
-    if (program_) {
+    if (!program_) names = apiKeyVariables(noProgramEnv_ ? noProgramEnv_() : processEnvironmentMap(), EnvMap{});
+    if (auto off = offlineRefusal(offline_)) {
+        r = *off;  // MG-4104: reading the usage starts Claude Code (`-p /usage`); while Offline nothing is started
+    } else if (program_) {
         const EnvMap parent = program_->environmentSource ? program_->environmentSource() : processEnvironmentMap();
         names = apiKeyVariables(parent, program_->extraEnv);
         if (!names.empty()) {

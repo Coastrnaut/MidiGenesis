@@ -33,3 +33,45 @@ if(MIDIGENESIS_BUILD_QT AND TARGET test_ai_activity_view)
     # MG-595: starts a studio window over an on-disk song workspace.
     set_tests_properties(test_ai_activity_view PROPERTIES TIMEOUT 300)
 endif()
+
+# MG-4048: a contextual AI action stores each answer before the next request; good, good, failure keeps two candidates,
+# counts three requests and names the failure; a store failure stops the sending; seams without onAnswer as before.
+mg_test_program(mg_core_tests mg4048_context_answers_kept core_standalone/mg4048_context_answers_kept.cpp)
+target_link_libraries(mg4048_context_answers_kept PRIVATE mg_core)
+mg_apply_flags(mg4048_context_answers_kept)
+add_test(NAME backlog.mg4048.ac01_answers_kept_core COMMAND mg_core_tests mg4048_context_answers_kept)
+set_tests_properties(backlog.mg4048.ac01_answers_kept_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4048_context_answers_kept ac01: OK" TIMEOUT 300)
+
+# MG-4131: an AI answer is judged with the tuning of its song (tuned_answer_check); a refused answer that was received says why
+# in words and is kept (refused_answer_check). Scripted MOCK answers only.
+foreach(_ta_program tuned_answer_check refused_answer_check)
+    mg_test_program(mg_core_tests ${_ta_program} core_standalone/${_ta_program}.cpp)
+    target_link_libraries(${_ta_program} PRIVATE mg_core)
+    mg_apply_flags(${_ta_program})
+endforeach()
+foreach(_ta "ac01_every_route;tuned_answer_check;routes" "ac02_ranges_as_before;tuned_answer_check;standard"
+            "ac03_opened_song;tuned_answer_check;opened" "ac04_no_repair_request;tuned_answer_check;repair"
+            "ac01_later_checks;tuned_answer_check;later" "ac05_refused_kept;refused_answer_check;kept"
+            "ac05_store_failure_stops;refused_answer_check;store_failure" "ac05_refused_revision;refused_answer_check;revision"
+            "ac05_old_song;refused_answer_check;old_song" "ac05_no_model_words;refused_answer_check;private"
+            "ac05_reason_in_words;refused_answer_check;words")
+    list(GET _ta 0 _ta_name)
+    list(GET _ta 1 _ta_program)
+    list(GET _ta 2 _ta_mode)
+    add_test(NAME backlog.mg_4131.${_ta_name} COMMAND mg_core_tests ${_ta_program} ${_ta_mode})
+    set_tests_properties(backlog.mg_4131.${_ta_name} PROPERTIES
+        PASS_REGULAR_EXPRESSION "${_ta_program} ${_ta_mode}: OK" TIMEOUT 300)
+endforeach()
+
+# MG-4148: a steered Regenerate or Vary stays in the range of the instrument, and a preview in which nothing changes says why.
+mg_test_program(mg_core_tests steering_range_check core_standalone/steering_range_check.cpp)
+target_link_libraries(steering_range_check PRIVATE mg_core)
+mg_apply_flags(steering_range_check)
+foreach(_sr "ac01_playable_instruments;instruments" "ac01_playable_edges;edges" "ac02_refusal_in_words;words"
+            "ac03_lead_and_unsteered_as_before;pin" "ac04_tuned_guitar;tuned")
+    list(GET _sr 0 _sr_name)
+    list(GET _sr 1 _sr_mode)
+    add_test(NAME backlog.mg_4148.${_sr_name} COMMAND mg_core_tests steering_range_check ${_sr_mode})
+    set_tests_properties(backlog.mg_4148.${_sr_name} PROPERTIES
+        PASS_REGULAR_EXPRESSION "steering_range_check ${_sr_mode}: OK" TIMEOUT 300)
+endforeach()

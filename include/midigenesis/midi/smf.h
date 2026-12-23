@@ -36,6 +36,9 @@ struct SmfFile {
     // marks inside the tracks). Not written.
     std::size_t tracksLeftOut = 0;
     std::size_t bytesLeftOut = 0;
+    // MG-2742: set by readSmf with ReadLimits::acceptMissingEot: the 0-based tracks read to their chunk end without End Of
+    // Track. The import reports each as import.missing_eot. Not written.
+    std::vector<int> tracksWithoutEot;
 };
 
 struct ReadLimits {
@@ -47,6 +50,10 @@ struct ReadLimits {
     // Scoring path only (MG-1045 kit check, S-6 G17): refuse bytes after a track's End Of Track inside its declared
     // chunk length (`midi.data_after_eot`). Off by default: the app's import stays tolerant and ignores such bytes.
     bool refuseDataAfterEot = false;
+    // MG-2742 (P-E-0039): keep a track chunk read to its declared end without an error but without End Of Track, and list it
+    // in SmfFile::tracksWithoutEot. Off by default: every reader but the person's own workspace import refuses it
+    // (`midi.missing_eot`).
+    bool acceptMissingEot = false;
 };
 
 Result<SmfFile> readSmf(const std::vector<std::uint8_t>& bytes, const ReadLimits& limits = {});
@@ -149,6 +156,9 @@ void namePartFile(SmfFile& f);
 // of the message.
 Result<SmfFile> joinTracks(const SmfFile& f, const TimeMap& map);
 
+// MG-2722: import.duplicate_note (a pitch struck again on the same file track and channel while it still sounds; value =
+// the pitch) and import.key_untrusted (a C major signature at tick 0 without mg:key text, with at least 16 note onsets off
+// channel 10 of which under 70% are in C major; value = that share in percent). Warnings only: the song is as read.
 struct ImportWarning {
     std::string code;
     std::string message;
@@ -156,6 +166,8 @@ struct ImportWarning {
     Tick tick = -1;
     std::string value;  // MG-879: the implausible value as read; empty for the codes before MG-879
 };
+// MG-2742: import.missing_eot (a track kept without End Of Track, ReadLimits::acceptMissingEot; track = the file track, tick = its
+// last event tick).
 // MG-879 (RP-178 F3-09): plausibility limits of an imported SMF. Values outside them are imported exactly as before
 // and reported as import.tempo_out_of_range, import.meter_zero_numerator, import.meter_denominator_out_of_range and
 // import.too_long (one warning per value; documented in docs/cli/README.md).

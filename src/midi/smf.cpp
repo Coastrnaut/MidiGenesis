@@ -1,6 +1,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/tuning_table.h"
 #include "midigenesis/midi/song_marks.h"
+#include "midigenesis/midi/plan_marks.h"
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
@@ -184,7 +185,8 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
         if (!isTrack) { pos = end; continue; }  // unknown chunk: skip per SMF spec
         TrackRead t;
         if (Status st = readTrack(b, lim, pos, end, totalEvents, t); !st) return st.error();
-        if (!t.sawEnd) return R::fail("midi.missing_eot", atOffset("track " + std::to_string(f.tracks.size()) + " lacks End Of Track", end));
+        if (!t.sawEnd && lim.acceptMissingEot && t.next == end) f.tracksWithoutEot.push_back(static_cast<int>(f.tracks.size()));  // MG-2742
+        else if (!t.sawEnd) return R::fail("midi.missing_eot", atOffset("track " + std::to_string(f.tracks.size()) + " lacks End Of Track", end));
         if (lim.refuseDataAfterEot && t.next != end)
             return R::fail("midi.data_after_eot", atOffset("data after End Of Track in track " + std::to_string(f.tracks.size()), t.next));
         f.bytesLeftOut += end - t.next;
@@ -882,6 +884,7 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
                 else if (e.metaType == 0x21 && e.data.size() == 1) { if (port < 0) port = e.data[0]; }
                 else if (isKeyText(e)) continue;  // F3-03: key information (pass 1), not an unsupported meta event
                 else if (isSongMark(e)) continue;  // MG-1527, MG-1532: chords (readChordMarks) and roles (markedRole)
+                else if (isPlanMark(e)) continue;  // MG-2723: sections, motifs and motif notes (readPlanMarks)
                 else if (const auto mark = aiMarkText(e)) c.metadata["ai_provenance"] = *mark;
                 else if (e.metaType == 0x02 && !c.metadata.count("licence")) c.metadata["licence"] = std::string(e.data.begin(), e.data.end());  // MG-2120
                 else if (e.metaType != 0x51 && e.metaType != 0x58 && e.metaType != 0x59 && e.metaType != 0x2F && e.metaType != 0x06) {
@@ -900,7 +903,12 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             tr.channel = ch;
             int kind = e.kind();
             if (kind == 0x90 && e.data[1] > 0) {
-                open[{ch, e.data[0]}].push_back({e.tick, e.data[1]});
+                auto& sounding = open[{ch, e.data[0]}];
+                if (!sounding.empty())  // MG-2722: struck again while it still sounds (or an identical second note)
+                    rep.warnings.push_back({"import.duplicate_note", "pitch " + std::to_string(e.data[0]) + " struck again on channel " +
+                                                                         std::to_string(ch + 1) + " while it still sounds",
+                                            static_cast<int>(ti), e.tick, std::to_string(e.data[0])});
+                sounding.push_back({e.tick, e.data[1]});
             } else if (kind == 0x80 || (kind == 0x90 && e.data[1] == 0)) {
                 auto& q = open[{ch, e.data[0]}];
                 if (q.empty()) {
@@ -998,7 +1006,34 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
         }
     }
     readChordMarks(smf, c, rep);
+    readDeclarationMarks(smf, c, rep);  // MG-2421
+    readPlanMarks(smf, c, rep);  // MG-2723
+    // MG-2722: a C major signature at tick 0 that the notes do not bear out is often a DAW's default; say so, keep the key.
+    if (c.keyDeclared && c.key == KeySignature{} && keyTexts.empty()) {
+        long long onsets = 0, inScale = 0;
+        for (const auto& t : c.tracks) {
+            if (t.channel == 9) continue;  // drums have no key
+            for (const auto& n : t.notes) {
+                ++onsets;
+                const int pc = ((n.pitch % 12) + 12) % 12;
+                if (pc == 0 || pc == 2 || pc == 4 || pc == 5 || pc == 7 || pc == 9 || pc == 11) ++inScale;
+            }
+        }
+        if (onsets >= 16 && inScale * 10 < onsets * 7) {
+            const long long share = inScale * 100 / onsets;
+            rep.warnings.push_back({"import.key_untrusted", "the C major key signature at tick 0 fits only " + std::to_string(share) +
+                                                                "% of the note onsets; a DAW may have written it by default",
+                                    -1, 0, std::to_string(share)});
+        }
+    }
     c.metadata["source"] = "smf-import";
+    for (const int t : smf.tracksWithoutEot) {  // MG-2742: tracks kept without End Of Track
+        if (t < 0 || t >= static_cast<int>(smf.tracks.size())) continue;
+        const auto& ev = smf.tracks[static_cast<std::size_t>(t)].events;
+        const Tick last = ev.empty() ? 0 : ev.back().tick;
+        rep.warnings.push_back({"import.missing_eot", "track " + std::to_string(t + 1) + " has no End Of Track; its chunk was read to its end at tick " +
+                                                          std::to_string(last), t, last, {}});
+    }
     // MG-879: bars from the start to the last event tick (a tick on a bar line ends the bar before it).
     if (fileEnd > 0) {
         const auto pos = c.timeMap.tickToBar(fileEnd);

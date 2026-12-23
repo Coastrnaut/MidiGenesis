@@ -116,7 +116,20 @@ void SaveTracker::committed(std::optional<RevisionToken> token) {
     view_.saving = false;
     pending_ = false;
     view_.error.reset();
+    view_.confirmedByReadBack = false;
     if (token) view_.token = std::move(token);
+    ++view_.commits;
+}
+
+void SaveTracker::confirmedFromReadBack(RevisionToken token) {
+    std::lock_guard g(mutex_);
+    if (view_.state != SaveState::Failed) return;
+    view_.state = SaveState::Saved;
+    view_.saving = false;
+    pending_ = false;
+    view_.error.reset();
+    view_.token = std::move(token);
+    view_.confirmedByReadBack = true;
     ++view_.commits;
 }
 

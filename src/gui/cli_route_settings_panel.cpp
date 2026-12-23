@@ -133,6 +133,9 @@ QString CliRouteSettingsPanel::setChosen(bool on) {
 }
 
 QString CliRouteSettingsPanel::findProgram() {
+    // MG-4104: finding Claude Code starts it (--version, --help); while Offline nothing is started and the program found
+    // before is kept.
+    if (auto off = qt::offlineRefusal(route_->offlineCheck())) return show(QString::fromStdString(off->code + ": " + off->message));
     auto prog = finder_(program_->text());
     route_->setProgram(prog);
     if (!prog) return show(QString::fromUtf8(qt::kCliNotConnectedText));

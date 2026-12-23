@@ -172,8 +172,8 @@ UsageReading reading(double week, std::int64_t at, const char* source = kUsageRe
 // MG-3929 AC-2/AC-3: the shared file: valid within 300 s of its source time, for its own login only; damaged, stale,
 // future-dated and other-login files are ignored; no key text or path is stored.
 void sharedCases() {
-    const std::string key = usageLoginKey("C:/Users/someone/.claude-b");
-    EXPECT(key.size() == 64 && key != usageLoginKey("") && key == usageLoginKey("C:/Users/someone/.claude-b"));
+    const std::string key = usageLoginKey("D:/logins/second/.claude-b");
+    EXPECT(key.size() == 64 && key != usageLoginKey("") && key == usageLoginKey("D:/logins/second/.claude-b"));
     SharedUsage s;
     s.reading = reading(42, 1000);
     const std::string text = sharedUsageText(s, key);

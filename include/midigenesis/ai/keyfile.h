@@ -20,9 +20,9 @@
 
 namespace mg::ai {
 
-// Same shape rules as MG-169 validateApiKey (Qt layer): trimmed, 20..512 printable ASCII characters without
-// spaces. Unfamiliar prefixes are accepted. Codes: cred.empty, cred.too_short, cred.too_long, cred.bad_chars.
-// Messages never contain the key.
+// MG-4060: the shape check of a Claude key, the same as validateClaudeKey (claude_connect.h): trimmed, 20..512
+// printable ASCII characters without spaces, no key of another provider, no web address. Other unfamiliar prefixes are
+// accepted. Codes cred.*; messages never contain the key.
 inline constexpr std::size_t kMinApiKeyChars = 20;
 inline constexpr std::size_t kMaxApiKeyChars = 512;
 Result<std::string> validateApiKeyShape(std::string_view key);

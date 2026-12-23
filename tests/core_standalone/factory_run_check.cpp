@@ -1666,6 +1666,27 @@ END OF SONG
                           "two bars are counted in " + pat.substr(0, pat.size() - 1) + " before " + bar + j.unresolvedNote);
                 }
             }
+            // MG-4253 at the count: at a join a drum row that stops inside a bar counts only its whole bars. Each held song would pass the rule
+            // if the row were filled. Planted: readAtJoin without kJoinReading.
+            const auto row = [](int halfSteps) { return "kick X" + std::string(static_cast<std::size_t>(halfSteps - 1), '.') + "\n"; };  // a bar has 32
+            struct HalfRow {
+                const char* what;
+                std::string pat, marker;
+                std::size_t off;
+                int places;
+                const char* why;  // "" = joined
+            };
+            for (const HalfRow& w : {HalfRow{"two bars, BAR 3", row(64) + "BAR 3\n" + row(32), "BAR 3", 0, 3, ""},
+                                     HalfRow{"a bar and a half step, BAR 3", row(33) + "BAR 3\n" + row(32), "BAR 3", 0, 3, "a bar may be missing at the seam before BAR 3"},
+                                     HalfRow{"two bars, BAR 3 twice", row(64) + "BAR 3\nBAR 3\n" + row(32), "BAR 3\nBAR 3", 8, 3, ""},
+                                     HalfRow{"a bar and a half step, BAR 3 twice", row(33) + "BAR 3\nBAR 3\n" + row(32), "BAR 3\nBAR 3", 8, 3, "stands twice at the seam, after 1 bar"},
+                                     HalfRow{"BAR 3 twice, two bars", row(64) + "BAR 3\nBAR 3\n" + row(64), "BAR 3\nBAR 3", 8, 4, ""},
+                                     HalfRow{"BAR 3 twice, a bar and a half step", row(64) + "BAR 3\nBAR 3\n" + row(33), "BAR 3\nBAR 3", 8, 4,
+                                             "the part has 3 bars, which its places don't confirm"}}) {
+                const Join j = joinContinued(pieces(bassSong("4/4", "PAT bassA KIT unit=0.5\n" + w.pat, w.places), w.marker, w.off, false), "funk");
+                const bool good = *w.why == '\0';
+                check(j.resolved == good && j.unresolvedNote.find(w.why) != std::string::npos, std::string("half steps: ") + w.what + ": " + (j.resolved ? "taken" : j.unresolvedNote));
+            }
             // damaged songs stay held; planted: the rule switched off
             struct Damaged {
                 const char* what;

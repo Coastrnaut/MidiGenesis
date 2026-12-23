@@ -224,13 +224,13 @@ private slots:
 #ifdef _WIN32
         const QString path = tmp.filePath("claude-effort.cmd");
         const QByteArray script = "@echo off\r\nif \"%~1\"==\"--help\" goto help\r\necho 9.9.9 (Claude Code)\r\nexit /b 0\r\n:help\r\n"
-                                  "echo Usage: claude [options]\r\necho   -p, --print   Print the response\r\n"
+                                  "echo Usage: claude [options]\r\necho   -p, --print   Print the response\r\necho   --max-turns ^<n^>   Turn limit\r\n"
                                   "echo   --effort ^<level^>   Effort level for the current session\r\n"
                                   "echo                      (low, medium, high, xhigh, max)\r\nexit /b 0\r\n";
 #else
         const QString path = tmp.filePath("claude-effort");
         const QByteArray script = "#!/bin/sh\nif [ \"$1\" = \"--help\" ]; then\n"
-                                  "  printf '%s\\n' 'Usage: claude [options]' '  -p, --print   Print the response'"
+                                  "  printf '%s\\n' 'Usage: claude [options]' '  -p, --print   Print the response' '  --max-turns <n>   Turn limit'"
                                   " '  --effort <level>   Effort level for the current session'"
                                   " '                     (low, medium, high, xhigh, max)'\n  exit 0\nfi\necho \"9.9.9 (Claude Code)\"\n";
 #endif
@@ -249,6 +249,7 @@ private slots:
         QVERIFY(found->helpRead);
         QVERIFY(found->support.effort);
         QCOMPARE(found->support.effortLevels, (std::vector<std::string>{"low", "medium", "high", "xhigh", "max"}));
+        QVERIFY(!found->support.maxTurns);  // FR-002: max-turns support is never taken from the listing
         // a help that does not list --effort is read, but leaves effort off (the factory then refuses an effort arm)
         const auto plain = CliStudioRoute::findProgram(plantedProgram(tmp));
         QVERIFY(plain);

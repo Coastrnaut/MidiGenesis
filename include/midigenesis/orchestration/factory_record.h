@@ -76,7 +76,8 @@ RecordCheck checkDecisions(const std::string& runDir);
 // MG-3672: regenerate a song's MIDI from its recorded chart with the product's chart builder, and append a `rebuild`
 // event. builder must equal chart::kTimingRules (factory.rebuild_builder). The record must check clean for chain and
 // schema, the chart must be recorded and unchanged, and the MIDI unchanged since its last event (or absent and never
-// recorded); else factory.record_*. A chart error is factory.rebuild_chart. Nothing is written on any refusal; the MIDI
+// recorded); else factory.record_*. A chart error is factory.rebuild_chart; so is a
+// drum row that stops inside a bar unless songReplies() is One (MG-4253: text may be missing there). Nothing is written on any refusal; the MIDI
 // is rewritten only when its bytes change.
 struct RebuildInput {
     std::string chart;    // relative path
@@ -86,7 +87,17 @@ struct RebuildInput {
     std::string credit = "MG Chart";
     EventInput event;     // author and reason; kind, files and data are set here
 };
+// MG-3912: was the song imported from an attempt with more than one reply? The song record says so: `from_cell` in its
+// header, or its result event. (The runner's own attempt record does not travel with the song.)
+bool importedSeveralReplies(const std::string& dir);
+// MG-4253: how many replies the song came from, as its record tells it. Several: imported so, posted so (joined_reply), or
+// joined by hand (a `join` event). One: its first attempt was posted by a build that knew this and filled a drum row, which a
+// post does only for one reply. Unknown: everything else; older records did not mark songs from several replies.
+enum class SongReplies { Unknown, One, Several };
+SongReplies songReplies(const std::string& dir);
+
 struct RebuildResult {
+    std::vector<std::string> filledRows;  // MG-4253: "CODE: line L: TEXT; pattern P, section S" for each drum row filled with rests
     bool changed = false;
     std::string after;  // sha256 of the MIDI
     Json event;
