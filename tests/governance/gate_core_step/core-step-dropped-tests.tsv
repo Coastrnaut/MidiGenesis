@@ -1453,6 +1453,7 @@ mcp.melody_harmonize	same test, same sources, runs in test-release	yes
 mcp.print_config	same test, same sources, runs in test-release	yes
 mcp.print_config_bad_host	same test, same sources, runs in test-release	yes
 mcp.print_config_refused	same test, same sources, runs in test-release	yes
+mcp.propose_candidate	same test, same sources, runs in test-release	yes
 mcp.r6_critique_check	same test, same sources, runs in test-release	yes
 mcp.r6_evaluate_adherence	same test, same sources, runs in test-release	yes
 mcp.r6_metrics_catalog_validity	same test, same sources, runs in test-release	yes

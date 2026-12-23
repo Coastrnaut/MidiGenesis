@@ -42,6 +42,15 @@ mg_apply_flags(mcp_song_workspace_core_check)
 add_test(NAME core.mcp_song_workspace_standalone COMMAND mg_core_tests mcp_song_workspace_core_check)
 set_tests_properties(core.mcp_song_workspace_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_song_workspace_check: OK")
 
+# MG-3953: a song refined over MCP is proposed by its candidate id: list, open, refine and keep, propose, approve without any
+# score text, on the server as midigenesis_ws_mcp sets it up; stale, locked and ungranted proposals and each wrong id refused
+# with nothing stored; calls by text answered as before. Five planted servers fail at their named step.
+mg_test_program(mg_core_tests mcp_propose_candidate_check core_standalone/mcp_propose_candidate_check.cpp)
+target_link_libraries(mcp_propose_candidate_check PRIVATE mg_mcp)
+mg_apply_flags(mcp_propose_candidate_check)
+add_test(NAME mcp.propose_candidate COMMAND mg_core_tests mcp_propose_candidate_check)
+set_tests_properties(mcp.propose_candidate PROPERTIES PASS_REGULAR_EXPRESSION "mcp_propose_candidate_check: OK")
+
 # MG-2057: the MCP song reader reads draft branches through the shared snapshot.read handler of the command-line route:
 # a song.propose draft read on both routes (same branch, revision, token, plan state and score), main unchanged, one
 # unknown-branch code on both routes, read-only still reads; a planted main-only reader fails.
