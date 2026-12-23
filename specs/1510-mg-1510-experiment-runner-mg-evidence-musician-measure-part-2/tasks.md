@@ -21,7 +21,7 @@
 ## Phase 3: Registration and evidence
 
 - [X] T005 Register both tests in `tests/evidence/CMakeLists.txt` and add two rows to `tests/test-audit.tsv`.
-- [ ] T006 Run the tests `evidence.harmonise_*` (quickstart.md). Run deferred to the final test run.
+- [X] T006 Run the tests `evidence.harmonise_*` (quickstart.md). Run deferred to the final test run. (met: evidence.harmonise_families and evidence.harmonise_one_family_refused passed in the gate on 5a4c65af3e, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

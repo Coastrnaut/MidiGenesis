@@ -27,6 +27,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/contrast.h"
 #include "midigenesis/mgl/direction_effects.h"
@@ -1068,6 +1069,19 @@ int cmdImport(const Args& a) {
     const std::string& in = a.positional[0];
     const std::string format = a.has("format") ? a.get("format") : endsWith(in, ".abc") ? "abc" : endsWith(in, ".json") ? "json" : "";
     if (format != "abc" && format != "json") return usage("import needs a .abc or .json file, or --format abc|json");
+    // MG-4064: a file above the import limit is refused from its size, before its text is read (same code and message
+    // as the import's own size check). A missing or unreadable file is left to readInput.
+    {
+        std::error_code sizeError;
+        const auto size = std::filesystem::file_size(pathFromUtf8(in), sizeError);
+        if (const mgl::LoadLimits limits; !sizeError && size > limits.maxBytes) {
+            mgl::Diagnostic d;
+            d.code = "mgl.schema.too_large";
+            d.message = "the input is " + std::to_string(size) + " bytes; limit is " + std::to_string(limits.maxBytes);
+            printDiagnostics(in, {d});
+            return code(mgl::cliExitCode({d}));
+        }
+    }
     int ec = 0;
     auto text = readInput(in, ec);
     if (!text) return ec;

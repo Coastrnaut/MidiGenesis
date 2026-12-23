@@ -2,6 +2,7 @@
 // place adds nothing, at most 50 places, return to the chosen place after the view drifted, settle and clear.
 #include "mg_test_main.h"
 #include <cstdio>
+#include <vector>
 
 #include "midigenesis/shell/view_history.h"
 
@@ -38,6 +39,25 @@ MG_TEST_MAIN(view_history_check) {
     CHECK(last - k == static_cast<int>(kViewHistoryMax) - 1);  // the oldest places were dropped
     h.clear();
     CHECK(h.size() == 0 && !h.back(place(0)) && !h.forward());
+    // MG-4127: the notes selected when a finding was opened travel with the place, and are not part of its identity
+    ViewPlace opened = place(1);
+    opened.keptNotes = {7, 8};
+    CHECK(opened == place(1));
+    h.visit(place(1));
+    h.visit(opened);  // the person had rested here: the same place takes the notes
+    CHECK(h.size() == 1);
+    h.visit(place(2));  // the finding's place
+    auto backTo = h.back(place(2));
+    CHECK(backTo && *backTo == place(1) && backTo->keptNotes == std::vector<mg::StableId>({7, 8}));
+    ViewPlace shown = place(1);
+    shown.scrollX = 95;  // clamped by the screen
+    h.settle(shown);
+    auto again = h.forward();
+    CHECK(again && *again == place(2) && again->keptNotes.empty());  // rested places remember no notes
+    backTo = h.back(place(2));
+    CHECK(backTo && backTo->scrollX == 95 && backTo->keptNotes == std::vector<mg::StableId>({7, 8}));  // settle kept them
+    h.visit(place(3));  // a place visited without notes leaves the earlier notes alone
+    CHECK(h.back(place(3)) == shown && h.forward() == place(3));
     std::printf("view_history_check: OK\n");
     return 0;
 }

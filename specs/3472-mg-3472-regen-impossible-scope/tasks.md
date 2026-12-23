@@ -23,7 +23,7 @@ Setup and shared ground: nothing to do, the feature uses what exists.
 ## Phase 3: Finish
 
 - [x] T004 Register the test and its audit row in `tests/test-audit.tsv`; compile
-- [ ] T005 Run the tests. Run deferred to the final test run.
+- [X] T005 Run the tests. Run deferred to the final test run. (met: core.regen_impossible_scope, core.regen_scope_standalone and core.variant_jobs passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Order
 

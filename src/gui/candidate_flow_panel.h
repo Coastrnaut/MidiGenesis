@@ -24,6 +24,7 @@ public:
     CandidateFlowPanel(ws::WorkspaceService& song, std::string branch, QWidget* parent = nullptr);
     bool refresh();  // re-reads the saved candidates (none is applied)
     int rowCount() const;
+    int damagedCount() const;  // MG-4186: kept records that cannot be read (shown as rows after the others)
     QString rowText(int row) const;
     QString idAt(int row) const;
     void selectRow(int row);
@@ -47,6 +48,9 @@ private:
     const orch::FlowCandidate* selected() const;
     bool editsStored();  // false (status set) when pending edits could not be stored
     std::function<QString()> beforeWrite_;
+    const orch::DamagedCandidate* selectedDamaged() const;  // MG-4186
+    void followSelection();                                 // MG-4186: buttons and status for the selected row
+    QString damageText(const orch::DamagedCandidate& d) const;
     ws::WorkspaceService* song_;
     std::string branch_;
     std::optional<orch::CandidateFlow> flow_;

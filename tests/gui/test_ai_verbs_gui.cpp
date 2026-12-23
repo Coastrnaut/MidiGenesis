@@ -32,6 +32,7 @@
 #include "accessible_naming.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
+#include "midigenesis/ai/claude_cli.h"
 #include "candidate_flow_panel.h"
 #include "composer_tabs.h"
 #include "document.h"
@@ -302,6 +303,30 @@ private slots:
         QCOMPARE(panel.outcomes()[0].kind, std::string("cancelled"));
         QCOMPARE(panel.outcomes()[0].callRecordId, std::string("call-blocked"));
         QVERIFY(!panel.confirmSend());  // never resent
+        QCOMPARE(s.hash(), before);
+    }
+
+    // MG-4119: a send that Claude's safety check stopped shows the code and the plain words; nothing is written and
+    // the send control offers no unchanged resend.
+    void safetyStopIsNamedAndNotResent() {
+        Song s;
+        const std::string before = s.hash();
+        AiVerbPanel panel(*s.svc, "main");
+        ai::StructuredResponse r;
+        r.failure = ai::makeFailure(ai::FailureKind::Refusal, "cli.safety_stop", ai::kCliSafetyStopWords);
+        auto p = std::make_shared<ai::ScriptedModelProvider>("verbs-mock", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
+        panel.setTransport(std::make_shared<ModelProviderVerbTransport>(p, QStringLiteral("Mock Claude Code"), 1024));
+        panel.setVerb(v::Verb::SectionEdit);
+        panel.setSelection(drums(s));
+        panel.setSentence("make the drums half-time here");
+        QVERIFY(panel.prepare() && panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
+        QVERIFY(panel.statusText().contains("cli.safety_stop"));
+        QVERIFY(panel.statusText().contains("it was not sent again"));
+        QVERIFY(panel.statusText().contains("Write the brief differently"));
+        QCOMPARE(panel.outcomes().size(), std::size_t{1});
+        QCOMPARE(panel.outcomes()[0].kind, std::string("refused"));
+        QVERIFY(!panel.confirmSend());  // no unchanged resend
         QCOMPARE(s.hash(), before);
     }
 

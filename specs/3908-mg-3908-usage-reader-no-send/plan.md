@@ -10,7 +10,7 @@ factory reader from retrying it. Planted fake-claude tests only.
 
 ## Technical Context
 
-**Language/Version**: C++20 (MSVC, Ninja presets) | **Primary Dependencies**: mg_core (Qt-free) for the parser and log
+**Language/Version**: C++20 (MSVC, Ninja presets) | **Primary Dependencies**: mg_ai (Qt-free) for the parser and log
 line; Qt 6 QProcess in `src/qt/cli_studio_route.cpp` | **Storage**: `usage-log.jsonl` lines (`mg.cli_usage_reading/1`)
 | **Testing**: CTest `core.cli_usage_reader`, `core.live_call_guard`, `qt.claude_cli_usage_reader`, `cli.factory_auto_usage`,
 `gui.cli_send_preview` | **Target Platform**: Windows x64 of record; Linux/macOS unchanged code paths | **Constraints**:
@@ -24,7 +24,8 @@ no live claude, no network, mg_core stays Qt-free; do not touch `cli_send_guard.
 - V Proportionate verification: planted fake only; targeted tests. PASS.
 - VII Privacy: the kept report text stays masked (MG-3773); no report text in the log. PASS.
 
-Re-check after design: PASS (no new dependency, no new schema version; two optional log fields).
+Re-check after design: PASS (no new dependency, no new schema version; new log fields `auth_mode`, `possible_send`,
+`at_utc` and `exit_code`).
 
 ## Design
 
@@ -32,7 +33,9 @@ Re-check after design: PASS (no new dependency, no new schema version; two optio
    `cli.usage.reader_model_reply_suspected` when no "Current week (all models):" line exists, the text has a non-space
    character and no usage label line (research.md R1); else as now. `usageLogEntry` adds `auth_mode` on every line and
    `possible_send: true` for the new code. Header comments updated.
-2. `src/qt/cli_studio_route.cpp`: keeps the raw masked text for the new code too (already: any parse failure). No other change.
+2. `src/qt/cli_studio_route.cpp`: keeps the raw masked text for the new code too (already: any parse failure), and
+   (FR-009, research) passes the exit code to the log line; `usageLogEntry` writes `at_utc` and `exit_code` on every
+   line. A usage read is never a cell, attempt or send (asserted in tests/cli/factory/test_factory_auto_usage.cpp).
 3. `src/cli_ws/factory_host.cpp`: the retry loop already retries only `cli.usage.reader_failed`; add the plain pause note
    for the new code, and pass `FAKE_CLAUDE_COUNT` to the planted fake.
 4. `tests/tools/fake_claude_cli.cpp`: `FAKE_CLAUDE_COUNT` file gets one appended line per start (args joined).

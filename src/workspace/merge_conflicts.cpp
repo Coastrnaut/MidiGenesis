@@ -157,6 +157,31 @@ void rememberCopies(StagedMerge& merge, const std::vector<WholeTrackAnswer>& ans
         merge.numbers[there] = copy;
     }
 }
+
+// MG-4155 (FR-002): an answer never sets or clears a lock. Every track, note, chord and section of the result takes the lock flag it
+// has in the current version, and an item the current version does not have comes unlocked; so "take base" cannot bring back the
+// common version's lock, and a typed value cannot add one (tracks and notes by number, chords by start, sections by start bar).
+void keepSongLockFlags(Composition& result, const Composition& current) {
+    std::map<StableId, bool> tracks, notes;
+    std::map<Tick, bool> chords;
+    std::map<int, bool> sections;
+    for (const Track& t : current.tracks) {
+        tracks[t.id] = t.locked;
+        for (const Note& n : t.notes) notes[n.id] = n.locked;
+    }
+    for (const ChordEvent& c : current.chords) chords[c.start] = c.locked;
+    for (const Section& s : current.sections) sections[s.startBar] = s.locked;
+    auto flag = [](const auto& known, const auto& key) {
+        const auto it = known.find(key);
+        return it != known.end() && it->second;
+    };
+    for (Track& t : result.tracks) {
+        t.locked = flag(tracks, t.id);
+        for (Note& n : t.notes) n.locked = flag(notes, n.id);
+    }
+    for (ChordEvent& c : result.chords) c.locked = flag(chords, c.start);
+    for (Section& s : result.sections) s.locked = flag(sections, s.startBar);
+}
 }  // namespace
 
 Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vector<ConflictResolution>& resolutions) {
@@ -246,6 +271,7 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     rememberCopies(out, wholeTracks, copies);
     rememberNumbers(result.score, numbersAfterMerge(staged.current.score, staged.incoming.score, out.numbers, out.numbersOf));
     setTrackFacts(result.score, staged, trackAnswers);  // MG-3552, MG-2232
+    keepSongLockFlags(result.score, staged.current.score);  // MG-4155
     auto env = envelopeWithScore(staged.current, result.score, "merge with resolved conflicts");
     if (!env.ok()) return env.error();
     RevisionEnvelope finalEnv = std::move(env).take();

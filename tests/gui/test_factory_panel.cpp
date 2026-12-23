@@ -79,7 +79,7 @@ void put(const fs::path& p, const std::string& text) {
     std::ofstream(p, std::ios::binary) << text;
 }
 
-void song(const fs::path& d, const std::string& title, int cell, const std::string& state) {
+void song(const fs::path& d, const std::string& title, int cell, const std::string& state, bool several = false) {
     fs::create_directories(d);
     writeHeader(d.string(), header(title, cell));
     if (state.empty()) return;
@@ -90,6 +90,7 @@ void song(const fs::path& d, const std::string& title, int cell, const std::stri
     put(d / "reply.txt", reply);
     auto r = ev("result", {"reply.txt"});
     r.data = JsonObject{{"outcome", "ok"}, {"reply_sha256", sha256Hex(reply)}};
+    if (several) r.data["joined_reply"] = true;
     appendEvent(d.string(), r);
     auto z = ev("state");
     z.data = JsonObject{{"value", state}, {"reasons", state == "held" ? JsonArray{Json("length 80 s")} : JsonArray{}}};
@@ -171,6 +172,7 @@ private slots:
     void keyboardAndNames();
     void runPlanApproveStartRerun();
     void runRouteUnavailableAndFlags();
+    void runPageTypedFiguresHonourTheStoredHold();
 };
 
 void TestFactoryPanel::briefsBuildCheckSave() {
@@ -340,6 +342,14 @@ void TestFactoryPanel::songsNotesDecisionsPicks() {
     const auto d = checkDecisions(run.string());
     QCOMPARE(d.events, 1);
     QVERIFY(d.problems.empty());
+
+    // MG-3912 FR-031: only the song from several replies says so
+    song(run / "cells" / "004", "Fourth", 4, "delivered", true);
+    panel.refreshSongs();
+    auto* rows = panel.findChild<QTableWidget*>(QStringLiteral("factorySongs"));
+    QCOMPARE(rows->rowCount(), 4);
+    QCOMPARE(rows->item(3, 4)->text(), QStringLiteral("clean; from several replies"));
+    QCOMPARE(rows->item(0, 4)->text(), QStringLiteral("clean"));
 
     // a record that does not check clean offers only Open record folder
     put(run / "cells" / "002" / "reply.txt", "changed\n");
@@ -563,11 +573,20 @@ void TestFactoryPanel::runRouteUnavailableAndFlags() {
     QCOMPARE(page->lastCode(), QStringLiteral("factory.route_unavailable"));
     QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 1)));
 
+    // MG-3912: the plan shows the warning of `factory plan` for effort max without allow_continuation, in the same words.
+    put(root / "max-arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"m","effort":"max","cli_version":"9.9.9"})");
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "max-arm.json").string()));
+    panel.setRunDir(QString::fromStdString((root / "run-max").string()));
+    QVERIFY(page->plan());
+    const std::string words = fac::continuationWarning(fac::readArm(root / "max-arm.json").value());
+    QVERIFY(!words.empty() && child<QLabel>(page, "factoryPlanSha")->text().contains(QString::fromStdString(words)));
+
     // The flags are the CLI's files.
     child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
     const fs::path run2 = root / "run2";
     panel.setRunDir(QString::fromStdString(run2.string()));
     QVERIFY(page->plan());
+    QVERIFY(!child<QLabel>(page, "factoryPlanSha")->text().contains(QStringLiteral("allow_continuation")));
     QVERIFY(page->pause());
     QVERIFY(fs::exists(run2 / "PAUSE"));
     QVERIFY(page->stop());
@@ -582,6 +601,12 @@ void TestFactoryPanel::runRouteUnavailableAndFlags() {
     QVERIFY(fs::exists(run2 / "usage.json"));
     const QString reading = child<QLabel>(page, "factoryReading")->text();
     QVERIFY2(reading.contains(QStringLiteral("12.5")) && reading.contains(QStringLiteral("entered")), qPrintable(reading));
+    // MG-3910 FR-015: a figure that the reading does not have is shown as unknown, never as 0 %.
+    QVERIFY(fac::writeUsage(run2, 0, 0, 1800000000, false, false).ok());
+    panel.setRunDir(QString::fromStdString(root.string()));
+    panel.setRunDir(QString::fromStdString(run2.string()));
+    const QString missing = child<QLabel>(page, "factoryReading")->text();
+    QVERIFY2(missing.contains(QStringLiteral("five-hour unknown, weekly unknown")) && !missing.contains(QStringLiteral("0.0")), qPrintable(missing));
 
     // Keyboard and names on the Run page.
     for (auto* b : page->findChildren<QPushButton*>()) {
@@ -591,4 +616,40 @@ void TestFactoryPanel::runRouteUnavailableAndFlags() {
 }
 
 MG_QTEST_MAIN(test_factory_panel, TestFactoryPanel)
+
+// MG-3929 amendment 001: on the Run page the person types the figures in, and the login's stored hold still counts:
+// while extra usage is held for the login the run stops before its first song with cli.usage.extra_usage and nothing
+// is sent. The studio wires the hold to its Claude Code route (studio_shell.cpp); here it is planted.
+void TestFactoryPanel::runPageTypedFiguresHonourTheStoredHold() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    auto* page = new FactoryRunPage(&switchable, &panel);
+    page->setSynchronous(true);
+    int looked = 0;
+    page->setUsageShare([](const std::string&) -> std::optional<mg::ai::UsageReading> { return std::nullopt; },
+                        [&looked]() -> std::optional<mg::Error> {
+                            ++looked;
+                            return mg::Error{"cli.usage.extra_usage", "planted: extra usage is held for this login"};
+                        });
+    panel.setRunPage(page);
+    const fs::path run = root / "run";
+    panel.setRunDir(QString::fromStdString(run.string()));
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
+    child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / "cells.json").string()));
+    struct Unguard {
+        ~Unguard() { gGuarded = false; }
+    } unguard;
+    gGuarded = true;
+    QVERIFY2(page->plan(), qPrintable(page->runStateText()));
+    QVERIFY2(page->approve(), qPrintable(page->runStateText()));
+    QVERIFY(fac::writeUsage(run, 10, 20, static_cast<std::int64_t>(std::time(nullptr)), true, true).ok());  // typed in
+    (void)page->start();
+    QVERIFY(looked >= 1);
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 1)));  // nothing was sent
+    QVERIFY2(page->lastCode() == QStringLiteral("cli.usage.extra_usage") || page->runStateText().contains(QStringLiteral("extra usage")),
+             qPrintable(page->lastCode() + " / " + page->runStateText()));
+}
+
 #include "test_factory_panel.moc"

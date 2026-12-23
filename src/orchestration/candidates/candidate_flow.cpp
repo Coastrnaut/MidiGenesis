@@ -208,6 +208,14 @@ Status CandidateFlow::reload() {
     store_ = edit::CandidateStore{};
     entries_.clear();
     legacy_.clear();
+    damaged_.clear();
+    keptNumbers_.clear();
+    // MG-4186: a kept record that cannot be read or restored is set aside (named by number, code and fixed words) and the
+    // reading goes on; a later readable copy of the same id, or a discard, clears it. Nothing is written.
+    std::map<std::string, DamagedCandidate> damagedById;
+    auto setAside = [&](const std::string& id, std::string code, const char* words) {
+        damagedById[id] = DamagedCandidate{keptNumbers_.count(id) ? keptNumbers_[id] : 0, id, std::move(code), words};
+    };
     struct Folded {
         ParsedFlowCandidate parsed;
         std::string blob;
@@ -228,18 +236,34 @@ Status CandidateFlow::reload() {
             const Json& p = payload.value();
             const std::string id = p["id"].asString();
             if (e.kind == kCandidateKeptEvent) {
+                keptNumbers_.emplace(id, static_cast<int>(keptNumbers_.size()) + 1);  // MG-4186: first keep numbers it
                 // A candidate kept again after it was discarded (the same proposal staged again) is listed again.
                 if (byId.count(id) && !byId[id].discarded) continue;
                 const std::string blob = p["record"].asString();
                 auto bytes = rd.value()->blobs().get(blob, ws::BlobKind::Candidate);
-                if (!bytes.ok()) return bytes.error();
+                if (!bytes.ok()) {
+                    setAside(id, bytes.error().code, "the saved record cannot be fetched");
+                    continue;
+                }
                 auto j = Json::parse(bytes.value());
-                if (!j.ok()) return Status::fail("candidate.record", "a saved candidate is not JSON");
+                if (!j.ok()) {
+                    setAside(id, "candidate.record", "the saved record is not a readable candidate");
+                    continue;
+                }
                 auto parsed = flowCandidateFromJson(j.value());
-                if (!parsed.ok()) return parsed.error();
-                if (parsed.value().candidate.record.id != id) return Status::fail("candidate.altered", "a saved candidate names another id");
+                if (!parsed.ok()) {
+                    setAside(id, "candidate.record", "the saved record is not a readable candidate");
+                    continue;
+                }
+                if (parsed.value().candidate.record.id != id) {
+                    setAside(id, "candidate.altered", "the saved record names another candidate or no longer matches its scores");
+                    continue;
+                }
+                damagedById.erase(id);
                 if (!byId.count(id)) order.push_back(id);
                 byId[id] = Folded{std::move(parsed).take(), blob, {}, false};
+            } else if (e.kind == kCandidateDiscardedEvent && damagedById.erase(id) && !byId.count(id)) {
+                continue;  // MG-4186: a discarded damaged record is not named
             } else if (auto it = byId.find(id); it != byId.end()) {
                 if (e.kind == kCandidateApprovedEvent) it->second.approval = {true, p["approver"].asString(), p["label"].asString()};
                 else if (e.kind == kCandidateUndoneEvent) it->second.approval = {};
@@ -278,7 +302,13 @@ Status CandidateFlow::reload() {
         if (!c.record.approval.approved && c.record.resultHash == headHash &&
             headReason.find("[candidate " + id + "]") != std::string::npos)
             c.record.approval = {true, "user", headReason};
-        if (auto st = store_.restore(c.record, f.parsed.base, f.parsed.result, c.extraProtected); !st.ok()) return st;
+        if (auto st = store_.restore(c.record, f.parsed.base, f.parsed.result, c.extraProtected); !st.ok()) {
+            // MG-4186: set aside, not a failure of the whole list.
+            setAside(id, st.error().code,
+                     st.error().code == "candidate.altered" ? "the saved record names another candidate or no longer matches its scores"
+                                                            : "the saved record cannot be restored");
+            continue;
+        }
         c.state = c.record.approval.approved ? CandidateState::Approved : CandidateState::Open;
         if (c.baseRevision.empty() || !service_->snapshotAt(c.baseRevision).ok()) c.state = CandidateState::Orphan;
         entries_.push_back(std::move(c));
@@ -297,7 +327,14 @@ Status CandidateFlow::reload() {
         c.blobHash = hash;
         legacy_.push_back(std::move(c));
     }
+    for (auto& [id, d] : damagedById) damaged_.push_back(std::move(d));
+    std::sort(damaged_.begin(), damaged_.end(), [](const DamagedCandidate& x, const DamagedCandidate& y) { return x.number < y.number; });
     return okStatus();
+}
+
+int CandidateFlow::keptNumber(const std::string& id) const {
+    auto it = keptNumbers_.find(id);
+    return it == keptNumbers_.end() ? 0 : it->second;
 }
 
 Result<ws::EventRecord> CandidateFlow::makeEvent(const char* kind, const std::string& id, const std::string& extra) {

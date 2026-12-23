@@ -17,8 +17,8 @@ namespace {
 QString usd(std::int64_t micros) { return QString::number(static_cast<double>(micros) / 1e6, 'f', 4) + QStringLiteral(" USD"); }
 }  // namespace
 
-ApiRouteVerbTransport::ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner)
-    : route_(std::move(route)), runner_(std::move(runner)) {}
+ApiRouteVerbTransport::ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner, CurrentRoute current)
+    : route_(std::move(route)), runner_(std::move(runner)), current_(std::move(current)) {}
 
 QString ApiRouteVerbTransport::label() const {
     const auto& o = route_->options();
@@ -55,6 +55,18 @@ bool ApiRouteVerbTransport::askConsent(const ai::apiroute::Preview& p) {
 
 VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request) {
     VerbSendResult out;
+    if (current_) {  // MG-4106: the settings may have changed since the preview the person confirmed
+        bool same = false;
+        const auto check = [this, &same] { same = current_() == route_; };
+        if (!qApp || QThread::currentThread() == qApp->thread()) check();
+        else QMetaObject::invokeMethod(qApp, check, Qt::BlockingQueuedConnection);
+        if (!same) {
+            route_->retire();
+            out.failureCode = "route.api.retired";
+            out.failureText = "the AI settings changed after this preview was made; nothing was sent; prepare the change again";
+            return out;
+        }
+    }
     const std::string project = projectId();
     if (auto rights = ai::sendrights::checkSend(request.material, request.rights, request.textSha256); !rights.ok()) {
         out.failureCode = rights.error().code;  // MG-3449: before consent, the journal and any provider call
@@ -127,7 +139,7 @@ void installApiVerbTransport(std::function<bool()> chosen, std::function<std::sh
     r.transport = [route, runner]() -> std::shared_ptr<VerbTransport> {
         auto rt = route ? route() : nullptr;
         if (!rt) return nullptr;
-        return std::make_shared<ApiRouteVerbTransport>(rt, runner);
+        return std::make_shared<ApiRouteVerbTransport>(rt, runner, route);
     };
     r.probe = std::move(probe);
     setVerbRoute("api", std::move(r));

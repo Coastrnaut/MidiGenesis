@@ -13,4 +13,6 @@
 ## Phase 2: Deferred
 
 - [ ] T008 A route for the scoped merge (window or MCP): request to the window lane
+  (Moved, not done. Lead ruling 2026-12-22: AC-3 moves with T008 to feature rhythm-guide-scoped-merge-route, because no
+  product route calls the merge yet.)
 - [ ] T009 Run the tests in the owner's final test run
