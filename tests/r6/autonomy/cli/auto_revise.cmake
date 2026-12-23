@@ -135,9 +135,9 @@ if(MODE STREQUAL "ac01")
     endif()
     # the brief re-check: every round that realised a candidate carries a recheck object (main-01 and its brief)
     set(_import "${_song}")
-    set(_r "${WORK}/r")
-    make_project("${_r}")
-    run("${WS}" o rc studio auto revise --project "${_r}" --plan "${_song}" --constraint "${_rev}/max-pitch.json" --arm resample
+    set(_b "${WORK}/brief")
+    make_project("${_b}")
+    run("${WS}" o rc studio auto revise --project "${_b}" --plan "${_song}" --constraint "${_rev}/max-pitch.json" --arm resample
         --rounds 3 --brief "${_brief}" ${_clock} --json)
     if(NOT rc EQUAL 0)
         fail("revise --brief: exit ${rc}: ${o}")
