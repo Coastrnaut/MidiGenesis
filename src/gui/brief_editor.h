@@ -166,6 +166,7 @@ private:
     AiAnswerBox* addBox(const SavedReply& reply, const QString& name);
     void addBoxes();
     void dropBoxes();
+    QString songGone();
     QString draftText() const;  // where the song of the run is stored, "" when nowhere
     void noteUnusedReplies(const QString& reason, QStringList lines = {});
     void openReplyFolder();

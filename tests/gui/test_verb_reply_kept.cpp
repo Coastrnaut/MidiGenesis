@@ -383,6 +383,8 @@ private slots:
     void newSongWindowClosesAfterTheStop();
     void mainWindowClosesAfterTheStop();
     void briefPartSaysWhereTheSongIs();
+    void briefAnswerWhoseSongIsGone_data();
+    void briefAnswerWhoseSongIsGone();
     void briefPartStoresTheNewSong();
     void storedSongKeepsTheWindowForOtherAnswers();
     void stoppedWholeAnswerThatWasNotSaved();
@@ -1248,6 +1250,58 @@ void TestVerbReplyKept::briefPartSaysWhereTheSongIs() {
     brief->cancelResult();
     QCOMPARE(brief->statusText(), QStringLiteral("Discarded. The main line is unchanged. ") + stored);
     QVERIFY(svc.snapshot(draft.toStdString()).ok());
+}
+
+// MG-4260 FR-031: the brief part's song could be applied, and then it can't: the rest of its answer is only in this window, so the
+// next Send and closing ask. Planted fault: the answer still counts as applied, and both drop it without a question.
+void TestVerbReplyKept::briefAnswerWhoseSongIsGone_data() {
+    QTest::addColumn<QString>("way");
+    for (const char* way : {"stale Apply", "new Write", "offline Write", "AI brief"}) QTest::newRow(way) << QString(way);
+}
+
+void TestVerbReplyKept::briefAnswerWhoseSongIsGone() {
+    QFETCH(QString, way);
+    Song s;
+    const std::string reply = proofFile("write_funk_clean.txt");
+    auto stub = std::make_shared<PaidStub>(reply);
+    AiVerbPanel panel(*s.svc, "main");
+    Person person;
+    person.answers(panel);
+    panel.setTransport(stub);
+    ProofEPanel* brief = panel.proofE();
+    brief->setSentence(kBand);
+    QVERIFY(brief->localBrief() && brief->write());
+    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText()));
+    QCOMPARE(QString::fromStdString(brief->run()->outcome), QStringLiteral("kept"));
+    const QString draft = QString::fromStdString(brief->run()->branch);
+    QVERIFY(panel.mayLoseReply());  // the song can be applied and is on its draft line
+    QVERIFY(person.asked.isEmpty());
+    if (way == "stale Apply") {
+        brief->editor()->tempoBox()->setValue(brief->editor()->tempoBox()->value() + 7);
+        QVERIFY(!brief->apply());
+        QVERIFY2(brief->statusText().contains("candidate.stale") && brief->statusText().contains("only in this window"), qPrintable(brief->statusText()));
+    } else if (way == "new Write") {
+        QVERIFY(brief->write());
+    } else if (way == "AI brief") {
+        QVERIFY(brief->prepareAiBrief());
+    } else {
+        panel.setTransport(nullptr);  // no AI connected: Write is offline
+        QVERIFY(brief->write() && brief->offlineResult());
+    }
+    auto* box = brief->findChild<AiAnswerBox*>("proofEAnswerBox1");
+    QVERIFY(box);
+    QCOMPARE(box->shownText().toStdString(), reply);
+    const QString question = QStringLiteral("The full text of this answer was paid for and is only in this window. If you go on, it is lost. Its song stays on the draft line %1.").arg(draft);
+    QVERIFY(!panel.mayLoseReply());  // closing
+    QCOMPARE(person.asked, QStringList{question});
+    panel.setTransport(stub);
+    QVERIFY(brief->write());
+    QVERIFY(!brief->confirmSend());  // the next Send
+    QCOMPARE(person.asked, (QStringList{question, question}));
+    QCOMPARE(stub->sends, 1);
+    QCOMPARE(box->shownText().toStdString(), reply);
+    person.yes = true;
+    QVERIFY(panel.mayLoseReply());
 }
 
 // Planted faults: Apply in the brief part leaves the new song in memory; closing drops it without a question.

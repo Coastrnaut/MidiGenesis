@@ -507,6 +507,7 @@ bool ProofEPanel::ensureRun() {
         setStatus(tr("Could not start the run (%1): %2").arg(q(r.error().code), q(r.error().message)));
         return false;
     }
+    (void)songGone();  // MG-4260 FR-031: Apply is for the new run from now on
     run_ = std::make_shared<se::Run>(r.value());
     runTransport_ = t;
     offline_.reset();
@@ -572,6 +573,7 @@ bool ProofEPanel::write() {
         auto head = song_->snapshot("main");
         offline_ = Offline{std::move(c), b, head.ok() ? head.value().token.str() : std::string()};
         run_.reset();
+        (void)songGone();  // MG-4260 FR-031: Apply is for the offline song from now on
         clearPreview();
         QStringList lines;
         lines << tr("OFFLINE: written by the local engines (preset %1), not by an AI. Nothing was sent.").arg(q(plan.value().request.preset));
@@ -819,6 +821,19 @@ void ProofEPanel::addBoxes() {
     }
 }
 
+// MG-4260 FR-031: the song of these answers can't be applied any more, so what they hold beside it is unsaved again. Returns
+// where the last of them is, "" when there is none.
+QString ProofEPanel::songGone() {
+    QString where;
+    for (AiAnswerBox* box : answerBoxes_)
+        if (box && box->applied()) {
+            box->setApplied(false);
+            if (box->routeFile().isEmpty()) box->setUnused();
+            where = box->whereText();
+        }
+    return where;
+}
+
 void ProofEPanel::dropBoxes() {
     for (AiAnswerBox* box : answerBoxes_) delete box;
     answerBoxes_.clear();
@@ -975,8 +990,10 @@ bool ProofEPanel::apply() {
     if (!run_) return false;
     auto a = se::applyKept(*song_, *run_, editor_->brief(), ws::Actor::user());
     if (!a.ok()) {
-        setStatus(tr("Apply refused (%1): %2. The main line is unchanged.").arg(q(a.error().code), q(a.error().message)));
-        if (a.error().code == "candidate.stale") se::cancelRun(*run_);
+        const bool stale = a.error().code == "candidate.stale";
+        if (stale) se::cancelRun(*run_);
+        const QString where = stale ? songGone() : QString();  // MG-4260 FR-031
+        setStatus((tr("Apply refused (%1): %2. The main line is unchanged.").arg(q(a.error().code), q(a.error().message)) + QLatin1Char(' ') + where).trimmed());
         updateButtons();
         return false;
     }
@@ -987,14 +1004,7 @@ bool ProofEPanel::apply() {
         resultStored(true);
         setStatus(tr("Applied as version %1 on the main line, with the brief and the run recorded.").arg(q(a.value().revision.str())));
     } else {  // MG-4260: as after Create, the replies are unsaved again
-        QString where;
-        for (AiAnswerBox* box : answerBoxes_)
-            if (box && box->applied()) {
-                box->setApplied(false);
-                if (box->routeFile().isEmpty()) box->setUnused();
-                where = box->whereText();
-            }
-        setStatus(tr("The new song was not stored: %1").arg(notStored_) + QLatin1Char(' ') + where);
+        setStatus(tr("The new song was not stored: %1").arg(notStored_) + QLatin1Char(' ') + songGone());
     }
     updateButtons();
     emit songChanged();
