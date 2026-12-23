@@ -1,0 +1,90 @@
+# Feature Specification: A locked track refuses a mute, solo, program or volume change, and tests prove it
+
+**Feature Branch**: `feat/spec-ahead-9` (spec ahead)
+**Feature id**: MG-3351 (Full-review group DRAFT-PROTECTED-TRACK-DIFF, 1 ask; scheduling group R7-G099, studio CLI)
+**Created**: 2026-12-22
+**Status**: Draft
+**Input**: full-review ask codex-wave-028:62/child, test-only: no assertion was found that a mute, solo, program or
+volume change on a locked track is refused.
+
+## What exists on main (already implemented; this feature adds the missing proof)
+
+- The workspace service refuses a commit that changes a locked track in any way: the lock check compares the whole
+  track before and after (src/orchestration/state.cpp `lockViolations`, used by src/workspace/service.cpp), so mute,
+  solo, program and control events (volume) are covered; the refusal code is `ws.service.locked`.
+- The plan transaction `adjust_track`, used by MCP `arrangement.apply` for mute and program, refuses a locked track
+  (src/mgl/transaction.cpp `adjustTrack`, code `mgl.tx.locked_track`).
+- Missing: tests that change exactly these four things on a locked track. Existing lock tests change notes, chords,
+  sections and regions.
+
+## Which source ask each criterion stands for
+
+| AC | Source ask | What it adds | Covered by |
+|----|-----------|--------------|------------|
+| AC-1 | codex-wave-028:62/child | A mute, solo, program and volume change on a locked track is each refused, with nothing stored; the same change on an unlocked track is accepted. | US1, US2 |
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - The workspace keeps a locked track's mix settings (Priority: P1)
+
+A person locks a track. Whatever proposes a change (an edit, an agent, a tool), a change of that track's mute, solo,
+program or volume is refused and the song stays as it was.
+
+**Why this priority**: the lock is the person's protection; a mix change slipping through a lock is silent damage.
+
+**Independent Test**: a song with two tracks, track A locked, track B not; for each of the four changes a proposal
+through the workspace service.
+
+**Acceptance Scenarios**:
+
+1. **Given** locked track A, **When** a proposal sets A muted, **Then** it is refused with `ws.service.locked` naming
+   track A, and the head revision and the stored song bytes are unchanged.
+2. The same for solo on, program 0 → 33, and a volume change (a controller 7 event added at tick 0 with value 64, and,
+   in a second case, an existing controller 7 event's value changed from 100 to 64).
+3. **Given** unlocked track B, **When** the same four proposals are made, **Then** each is accepted (control case, so
+   the refusals are due to the lock and not to the proposal).
+
+### User Story 2 - The plan tool keeps a locked part's sound (Priority: P1)
+
+**Independent Test**: the same song opened as a plan project through the MCP tools; `arrangement.apply` with
+`mute: true` and, separately, `program: 33` on locked part A.
+
+**Acceptance Scenarios**:
+
+1. **Given** locked part A, **When** `arrangement.apply` changes its mute or program, **Then** the tool fails with the
+   locked-track refusal, no candidate is left, and the project head is unchanged.
+2. **Given** unlocked part B, **When** the same calls are made, **Then** each succeeds.
+
+### Edge Cases
+
+- A proposal that changes the locked track and an unlocked one together: refused as a whole; neither change is stored.
+- A proposal that unlocks the track and mutes it in one step: refused (lock changes need their own kind of change,
+  `ws.service.locked` "lock changes need kind lock_change").
+- A volume change made as a controller 7 event outside the track's existing events (a new tick): refused like a change.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: A test MUST change each of mute, solo, program and volume (controller 7, added and changed) on a locked
+  track through the workspace service and assert the refusal code, the named track and that nothing is stored.
+- **FR-002**: The same test MUST make each change on an unlocked track and assert it is accepted.
+- **FR-003**: A test MUST call MCP `arrangement.apply` with mute and with program on a locked part and assert the
+  refusal and an unchanged head, and on an unlocked part assert success.
+- **FR-004**: The edge cases above (mixed proposal, unlock-and-mute) MUST each have one assertion.
+- **FR-005**: No product code, output or golden changes; if a test finds a path that lets such a change through, that
+  is reported as a fault and fixed under this id before it passes.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: 5 refusals (mute, solo, program, volume added, volume changed) and 5 acceptances through the workspace.
+- **SC-002**: 2 refusals and 2 acceptances through `arrangement.apply`.
+- **SC-003**: Each planted fault (lock check skipping mute, solo, program or controls) makes the test fail.
+
+## Assumptions
+
+- "Volume" is controller 7 on the track, as the song model stores it (the track has no separate volume field).
+- Channel, name and role changes are covered by the same whole-track rule but are not asked; they get no new case.
+- The studio window's mixer is a split for the studio window slot (GUI).
