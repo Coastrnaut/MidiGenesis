@@ -134,7 +134,9 @@ void TestRunningWorkFollowsOffline::offlineEndsRun() {
     const int sent = r.mock->requests.load();
     const std::size_t rowsBefore = r.session->service()->proposalRows().size();  // what arrived so far
     r.w->models()->setNetworkMode(qt::NetworkMode::Offline);
-    QVERIFY2(r.session->statusText().contains("network settings changed"), qPrintable(r.session->statusText()));
+    // MG-4227 FR-004: Offline names itself in the status (any other change keeps MG-4105's wording).
+    QVERIFY2(r.session->statusText().startsWith("Offline stopped the run; the results that arrived are kept."),
+             qPrintable(r.session->statusText()));
     QVERIFY(r.mock->cancelled.load());
     QTRY_VERIFY_WITH_TIMEOUT(!r.session->isRunning(), 10000);
     QCOMPARE(r.mock->requests.load(), sent);  // nothing resent
@@ -151,6 +153,7 @@ void TestRunningWorkFollowsOffline::equalSettingsKeepRun() {
     QVERIFY(r.session->isRunning());
     QVERIFY(!r.mock->cancelled.load());
     QVERIFY(!r.session->statusText().contains("network settings changed"));
+    QVERIFY(!r.session->statusText().contains("Offline stopped the run"));
     r.mock->released = true;
     QTRY_VERIFY_WITH_TIMEOUT(!r.session->isRunning(), 30000);
     QVERIFY(!r.mock->cancelled.load());
