@@ -494,10 +494,10 @@ that names an older base revision is refused (`ws.service.stale`). A commit that
 guarded only section metadata at commit. So a whole-score edit to a locked section's notes passed. X4 did not test
 section locks. The workspace also has a request journal, periodic checkpoints, startup recovery and archives meant to
 be portable (transfer tested on one machine; Section 3.4). These are covered by at least 18 tests registered in the repository (13
-recovery, archive and crash tests and 5 journal and checkpoint tests), but not by experiments in this paper. The design reasons come, by analogy, from transaction, recovery and
+recovery, archive and crash tests and 5 journal and checkpoint tests), but not by the experiments X1-X8. The design reasons come, by analogy, from transaction, recovery and
 groupware work, where these mechanisms are standard. Commit-time validation detects proposals invalidated by
 intervening commits, but only at the granularity of what is checked (Kung and Robinson 1981; Berenson et al. 1995).
-Section 3.4 gives the fuller rationale. No experiment here tests recovery, restoration, branching or transfer.
+Section 3.4 gives the fuller rationale. None of X1-X8 tests recovery, restoration, branching or transfer. Later, RC1 entry E08 tested commits and merges with stopped processes (Section 7.1), and an exploratory check on a later build (49b6103a98, not gated) read back all 377 stored versions of 25 made-up song folders, from the folder and from a restored backup (`research-review-audit/rp545-rp457-saved-versions.md`).
 
 ### 2.7 Evaluation layer (implemented, tested-repo, tested-X6, tested-X7)
 
@@ -673,8 +673,8 @@ layer was merged after the pin rather than fixed.
 | (P1a) plan-prompt tempo | The plan prompt added a default `Tempo: 120 BPM` line when no structured tempo was given (manuscript Section 5.11) | 08892d1e: when the structured fields are unset, the brief now reads a tempo or metre stated in the prose, so the plan prompt no longer defaults to 120 BPM in that case | None on X1-X7; the P1a Claude arm ran after this fix, the Qwen arm before it |
 | 1 (not a fix): album layer | No album, setlist or collection layer (manuscript Section 3.9) | MG-629/630, passed at the batch gate on main ef73eb90: `midigenesis_ws album`; at that gate, palette and harmonic signature stored but never checked; one fixed arc template. The later evidence build 3190b5597 also checks the palette, offers selectable order profiles and has a near-duplicate screen (`evidence/literature/C18.json`) | None: RQ18 not run; the layer is not evaluated (RC1 E31 not estimable, E32 not run). A later build (37b6567bed, not gated; exploratory check) also writes a record of what the album plans and what its songs hold. Of 12 planted cases 10 came out as planted; a wrong tempo and a wrong key were missed, because adding a song replaces the planned value (RP-220) The near-duplicate screen flagged 45 of 276 unrelated pairs, 37 of them without a shared passage, and found 17 of 20 copied 8-bar passages (`research-review-audit/rp581-rp642-rp539-album-errors.md`). |
 | 2, 3, 19: resend, model pinning, capabilities | A durable retry policy, called only by tests, would retry HTTP 500, 502, 503 and 408 up to twice; Claude connect picked the newest Opus, with no requested-versus-served check; capability checks used declared capabilities (manuscript Section 3.4, Section 2.4) | dde52f17: an uncertain outcome (500, 502, 503, 408, timeouts) is sent once and then held for the person; only rate limits and an unresolved host name before sending (proven unsent) are resent automatically by this policy (Generate > Compose with a local model still asked twice until MG-2570); an optional pinned Claude model is used as is, and connect fails with `connect.pinned_unavailable` instead of falling back; the audit writes `requested_model` when the served id differs; capabilities are labelled declared, not probed | None: no experiment used a provider; X8 replayed recorded answers |
-| 8 (in part), 10 (in part): lineage and export | The engine version was stored per workspace, not per revision; MusicXML export dropped later tempo and key changes without notice (manuscript Section 3.8) | 99d77469: workspace schema 9 stores `engine_version` per revision; MusicXML exports tempo and key changes and reports what it cannot write in `quality_report.json` and as CLI `musicxml_not_exported:` lines. The screen's settings and references are now stored as well (MG-669, MG-3807). Still open: MODULATE key changes and a MIDI overlap report (item 10) | None: no experiment used MusicXML or revision lineage |
-| 14: TENSION and CADENCE | Section TENSION was stored and measured but realised by no engine; CADENCE produced only a no-effect warning (Section 6.10) | 5189a7a7: the MGL engines realise section TENSION (melody notes move toward tension or stable chord tones) and harmony CADENCE (the goal chord is voiced with the target on top and the root at the bottom); goldens re-pinned; c9b11ec8: the song-engine path (plan JSON `tension` field, full-song composition) realises section TENSION through the same shared step | None for X1-X8. RC1 entry E03 later varied TENSION on the RC1 build (median rank correlation 0.993); no result uses CADENCE as a realised control |
+| 8 (in part), 10 (in part): lineage and export | The engine version was stored per workspace, not per revision; MusicXML export dropped later tempo and key changes without notice (manuscript Section 3.8) | 99d77469: workspace schema 9 stores `engine_version` per revision; MusicXML exports tempo and key changes and reports most of what it cannot write in `quality_report.json` and as CLI `musicxml_not_exported:` lines; on a later build (c1605ffea8) church-mode key signatures and notes after the last section were still lost without a notice (Section 10). The screen's settings and references are now stored as well (MG-669, MG-3807). MODULATE key changes and a MIDI overlap report came later (the row for the rest of item 10) | None: no experiment used MusicXML or revision lineage |
+| 14: TENSION and CADENCE | Section TENSION was stored and measured but realised by no engine; CADENCE produced only a no-effect warning (Section 6.10) | 5189a7a7: the MGL engines realise section TENSION (melody notes move toward tension or stable chord tones) and harmony CADENCE (the goal chord is voiced with the target on top and the root at the bottom; in an exploratory check on a later build (a9fe87a1e0, not gated), CADENCE AUTHENTIC changed no engine-part note in 11 of 28 songs, and in 8 of them the compiler gave no warning, `research-review-audit/rp601-rp606-rp214-seed-spread.md`); goldens re-pinned; c9b11ec8: the song-engine path (plan JSON `tension` field, full-song composition) realises section TENSION through the same shared step | None for X1-X8. RC1 entry E03 later varied TENSION on the RC1 build (median rank correlation 0.993); no result uses CADENCE as a realised control |
 | 11 (rest), 12 (route): adherence reach, plan tempo, revision loop | Adherence scorers ran only from test tools; an accepted plan's TEMPO and METER replaced the brief's without comparison; the critique/revision loop ran only through `real_validation` (Sections 6.9, 6.10) | c6c4fc05: `midigenesis adherence` and MCP `evaluate.adherence`; a differing plan tempo or metre is announced and the brief's value kept unless the person chooses the plan's; `midigenesis_ws compose` runs the offline full song with critique/revision rounds on draft branches; the reviser is still seeded regeneration | None for the pinned results; X8 scored the tempo each plan declared, which this build would replace with the brief's |
 | 10 (rest): MODULATE and MIDI overlaps | MGL MODULATE changed no song key; MIDI export version 2 rewrote same-pitch overlaps without a report (manuscript Sections 3.8, 5.5) | 2894e557: MODULATE writes song key changes; MIDI export reports every same-pitch overlap it rewrites | None for the counts: X5 and X8 counted the overlaps through the decompiler's warnings, which this report would duplicate, not change |
 | 24 (X8): rule-parser key and tempo reading | The rule parser read the stated key in 18 of 30 prompts and fell back to the genre default without notice; tempo reading covered few written phrasings (manuscript Section 5.8, Section 6.8) | 1fe09d72: the parser reads the stated key in all 30 tuning prompts, reads written tempi (units, tempo words, ranges as the midpoint) and announces a default key or tempo; the MG-286 benchmark keeps the earlier grammar so its committed report stays reproducible. On a later build (a9fe87a1e0), 150 new phrasings gave 356 of 465 stated values right, 35 wrong and 74 missed; "one forty BPM" was read as 40 (RP-409, exploratory, phrasings chosen by someone who knew the parser) | The P-text and P-hint key rows and the 18-of-30 count describe the pinned parser; the LLM rows are unaffected |
@@ -1898,7 +1898,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
    nothing about how often valid work is refused.
 7. **Literature is mostly indirect.** The reasons for transactional edits (C07) and persistence (C09) rest on
    transaction, recovery and groupware literature by analogy. The network boundaries (C10) and the provider layer
-   (C11) are design rationale. Persistence (C09) is designed, not measured. For role specialization (C04), the
+   (C11) are design rationale. Persistence (C09) was designed, not measured, at the first revision; RC1 entry E08 later measured stopped processes only (Section 7.1). For role specialization (C04), the
    in-domain comparisons found are mixed and unmatched. The one single-agent comparison is mixed on an automatic
    aesthetics predictor: the single agent beat ComposerX on all four axes but not CoComposer (Xing, Plaat and van Stein
    2025). One reason for roles is that staged workflows make failures attributable to a stage or role. Support for it
@@ -1913,7 +1913,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
 10. **Single model versions.** All provider observations used one Claude version and one Qwen version.
     Model versions were recorded, not pinned, at the pin: pinned snapshots were on offer but not used, and no check
     compared the requested with the served model (Section 2.4).
-11. **The direct-notes path and 11 of the 20 roles are untested** in any experiment here.
+11. **The direct-notes path and the musical work of 11 of the 20 roles are untested** in any experiment here. RC1 entry E36 only checked, with mocks, what the 17 roles that have tools may change.
 12. **Incomplete X5 procedure.** The preregistered MIDI export and re-import roundtrip and the tempo and metre map
     comparisons were not run.
 13. **No systems measurements** beyond command wall time (about 25 ms per logged command for X1-X3 and X5-X7; 132 s
@@ -1990,9 +1990,9 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
   measure. Persistent locks across actors rest on repository tests only (an agent's edit and an MCP proposal are refused).
 - **Not that the plan/engine separation causes any result.** No ablation tested it.
 - **Not originality or legal non-infringement.** Similarity measures can flag near-literal overlap with stated
-  references (Yin et al. 2022; Malandrino et al. 2022), at an error rate we did not measure. But see Velardo et al.
+  references (Yin et al. 2022; Malandrino et al. 2022), at an error rate that X1-X8 did not measure (made-up pairs were measured later; Table T11, RQ19). But see Velardo et al.
   (2016): melodic similarity has no agreed definition or shared ground truth, so a flag is not proof of copying.
-  Screening exists in the core but was not tested here. Neither provenance records nor such a screen trace material a
+  Screening exists in the core but was not tested in X1-X8. Neither provenance records nor such a screen trace material a
   language model imports from its training data. Reference and licence labels are user declarations checked only for
   form. The app version is stored per workspace, not per revision.
 
@@ -2028,7 +2028,7 @@ The notes below give the evidence behind some of these items. They are kept from
   references (Yin et al. 2022; Malandrino et al. 2022; studies with no copying ground truth or with cutoffs fitted on
   the authors' own cases). But see Velardo et al. (2016): melodic similarity has no agreed definition or shared ground
   truth. Similarity and diversity measures are corpus-relative diagnostics, not legal tests. A similarity screen is not
-  a sound check and must not become a revision target. The screen was not tested here.
+  a sound check and must not become a revision target. The screen was not tested in X1-X8; a later exploratory check on made-up pairs is in Table T11 (RQ19).
 
 ### 9.4 Future work (first revision)
 
@@ -2118,7 +2118,7 @@ paper:
   implementation after it, Table T2), so byte identity holds for one binary and runtime library (manuscript Section 5.1, manuscript limitation 10);
   the second wave added that these calls reach default humanisation and `contour_wave`.
 - **Locks and the command line** (systems). Locks bind roles, not authenticated callers, and every command-line call
-  acts as the person (manuscript Section 3.6, manuscript limitation 11). A fix and an end-to-end refusal test were planned after the pin; their status is not reported here.
+  acts as the person (manuscript Section 3.6, manuscript limitation 11). A partial fix is on main since then; an agent with shell access can still pass the option that clears a lock (manuscript limitation 11).
 - **Spend and resend bounds** (agents, systems). By construction the layer bounds, where a limit is set (by default for Claude in the AI song flow, not for a local model), the request count and declared
   output; the money bound is an estimate, and resend below the application layer is untested (manuscript Section 3.4).
 - **Editability and export losses** (HCI). "Editable" became "standard-format"; no export was opened in a DAW or

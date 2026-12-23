@@ -168,3 +168,11 @@ Three of ten closed findings are only partly true today. Each missing part has a
 - "Not found" means: not in the ledgers and the filtered page list of `docs/lab`, by words. The private repositories were not searched.
 - Some findings point to closed folders. Only their summary lines in the tables were read, never the files.
 - No product program, build, test or model was run. Nothing is closed and no ledger or paper is changed here.
+
+## Second reading by the research lead (2026-12-23, 07:59 EST)
+
+- **Applied:** all 16 pairs. I read the source lines behind pairs 3, 8, 10, 14 and the E36 row: 377 of 377 versions in 25 folders, church modes and late notes, 11 of 28 songs with 8 silent, 17 of 37 parts, 17
+  roles with tools. They agree. I did not repeat the join of the 4,765 rows, and I did not read the dropped rows myself.
+- **"Closed as recommended" is no loss of the owner's.** The owner closed the items on our recommendation; the follow-up work that we named there was ours, and we did not enter it. Rows 1 to 8 and 10 are now
+  RP-784 to RP-789. Row 9 went to engineering.
+- **RP-290** is closed with the proposed line. The twelve split items get their outcome line; the open rows they pointed to now have a number.
