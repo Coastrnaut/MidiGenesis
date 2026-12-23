@@ -31,13 +31,15 @@ byte-identical
 |-------|------|--------|
 | Per-reference counts | include/midigenesis/analysis/originality_spans.h, src/analysis/originality_spans.cpp | `SpanReport::perSource` (one entry per reference: passages found, total equal notes, the maximum run and the listed places as JSON); filled in the loop over `kept` before the 64-entry cap |
 | Summary | src/analysis/originality_screen.cpp (combined branch) | `local_summary` from `perSource` and, per source, the largest `overlap` of its match rows (0 with the note "no top-line rows" when none) against the report threshold and status; status rule of FR-002; statement line of FR-004 |
-| Test | tests/core_standalone/screen_modes_check.cpp, tests/screen_modes_core.cmake | case `local_summary`: one-motif song (status local_under_global, maximum run 8), R1 eight disjoint 8-quarter passages vs R2 one 64-note passage ((8,8,64) vs (64,1,64)), tempo-scaled copy (0.8 durations) found, global_and_local and global_only and no_local_match cases; planted fault "total only": a summary built from total_equal_notes alone gives R1 = R2 and is rejected |
+| Description and page | src/cli/studio/studio_screen.cpp (output description), docs/cli/README.md (`studio screen` rows) | name `--mode combined` and `local_summary` |
+| Test on the person's way | tests/core_standalone/screen_labels_cli_check.cpp (new), tests/screen_modes_core.cmake | `cli.screen_local_summary`: `studio screen --mode combined` in process on files, with a passage that has one changed note |
+| Test | tests/core_standalone/screen_modes_check.cpp, tests/screen_modes_core.cmake | case `local_summary`: one-motif song (status local_under_global, maximum run 8), R1 eight disjoint 8-quarter passages vs R2 one 64-note passage ((8,8,64) vs (64,1,64)), tempo-scaled copy (0.8 durations) found, global_and_local and global_only and no_local_match cases; planted fault "total only" is a patch file outside the repository (the run is taken from the total) |
 
-Test regex: `^(core\.screen_.*|core\.r6_screen|cli\.r6_studio_screen|backlog\.r8_360\..*)$`.
+Test regex: `^(core\.screen_.*|core\.r6_screen|cli\.r6_studio_screen|backlog\.r8_360\..*|cli\.screen_local_summary)$`.
 
 ## Project Structure
 
-Only the files in the Design table change.
+Only the files in the Design table change. The command catalog (generated) gains the new text of the description.
 
 ## Complexity Tracking
 
