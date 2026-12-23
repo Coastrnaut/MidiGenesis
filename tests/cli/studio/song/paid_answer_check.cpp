@@ -698,7 +698,7 @@ void proseMode() {
     }
     // T021: a refused turn 0, then a repair reply cut at the output limit. received is turn 1 (cut), received_earlier holds
     // turn 0 (refused, not usable); without --json both blocks stand in turn order.
-    // [planted: fill() without received_earlier -> turn 0 missing] [planted: add() leaves turn 0 whole -> usable true]
+    // [planted: fill() without received_earlier -> turn 0 missing] [planted: a refused reply is never marked -> usable true]
     for (const bool json : {true, false}) {
         const std::string name = json ? "repair-cut-json" : "repair-cut";
         project(name);
