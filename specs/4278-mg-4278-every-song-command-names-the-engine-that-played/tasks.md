@@ -105,3 +105,8 @@ T011 to T020 touch different files, except T018 and T022, which both change `src
 ## Implementation strategy
 
 First the texts and the window (T001 to T009): that alone is useful to a person. Then the commands, `generate`, the drafts of a model, the table, the page.
+
+## Phase 9: Convergence
+
+- [ ] T033 Show in `tests/gui/test_composer_resume_run.cpp` that a session resumed from its saved records names the swaps of its plan in the panel, and that one without a swap shows only the status, per FR-002 and US1/AC3 (partial)
+- [ ] T034 Add `studio metrics --seeds` and `studio lab rank` to `tests/cli/engine_swaps_commands.cmake`, each with a swap and without one, per FR-005, FR-006 and SC-001 (partial)
