@@ -681,6 +681,7 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         const VerbSendResult r = future.result();
         const bool arrived = !r.reply.empty() || !r.replyFile.empty() || r.unusedReply;
         if (self && arrived) self->replies_.push_back({q(r.replyFile), r.replyFileComplete, q(r.reply), r.onlyHere});  // MG-4046, MG-3939
+        if (self && !r.repeatsNote.empty()) self->repeatsNotes_ << q(r.repeatsNote);  // MG-4369 FR-007: said, never hidden
         if (r.cancelled || cancelled) return {cp::DispatchStatus::Cancelled, {}};
         if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
         return {cp::DispatchStatus::Ok, r.reply};
@@ -700,6 +701,7 @@ bool ProofEPanel::confirmSend() {
     if (!mayDropUnusedReply(tr("Nothing was sent. The earlier reply is kept above."))) return false;
     clearPreview();
     replies_.clear();
+    repeatsNotes_.clear();
     replyFolder_.clear();
     openReplyFolder_->hide();
     sending_ = true;
@@ -749,6 +751,8 @@ bool ProofEPanel::confirmSend() {
             noteUnusedReplies(tr("Write did not complete (%1): %2. The song is unchanged; nothing is resent.").arg(q(rec.error().code), q(rec.error().message)));
         }
     }
+    // MG-4369 FR-007: Claude Code repeated a request of this send by itself (brief, Write or repair): the status says so
+    if (!repeatsNotes_.isEmpty()) setStatus(statusText() + QLatin1Char(' ') + repeatsNotes_.join(QLatin1Char(' ')));
     sending_ = false;
     updateButtons();
     return ok;

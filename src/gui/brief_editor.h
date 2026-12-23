@@ -155,6 +155,7 @@ private:
     void noteUnusedReplies(const QString& reason, QStringList lines = {});
     void openReplyFolder();
     std::vector<SavedReply> replies_;
+    QStringList repeatsNotes_;  // MG-4369: Claude Code's own repeats in the sends of the running send, in plain words
     std::function<bool(const QString&)> mayLoseReply_;
     void setResult(const QString& text);  // replaces the result text, and with it a shown unused reply
     QString unusedDraftLine_;

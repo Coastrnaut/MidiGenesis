@@ -1177,23 +1177,27 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
 
         // MG-4116: Claude Code updates itself between two songs of one run, and the new program does not list a needed flag:
         // the song after the update is refused by name before the program starts, and the run stops there.
+        // MG-4369: the new program's help is read from helpFile (FAKE_CLAUDE_HELP_FILE): --help runs with the child
+        // environment of a send, so a variable of this process would not reach it.
+        const QString helpFile = d + "/update-help.txt";
         struct Updating : fac::RouteSender {
             std::unique_ptr<fac::RouteSender> inner;
-            QString program;
+            QString program, helpFile;
             int sends = 0;
             fac::SendOutcome send(const mg::ai::StructuredRequest& req, const std::filesystem::path& dir) override {
                 if (++sends == 2) {  // other bytes under the same path
                     QFile f(program);
                     if (f.open(QIODevice::Append)) (void)f.write("updated");
-                    qputenv("FAKE_CLAUDE_HELP", "no_flag:--no-session-persistence");
+                    QFile h(helpFile);
+                    if (h.open(QIODevice::WriteOnly | QIODevice::Truncate)) (void)h.write("no_flag:--no-session-persistence");
                 }
                 return inner->send(req, dir);
             }
         };
         struct UpdatingRoute : fac::Route {
             fac::Route& inner;
-            QString program;
-            UpdatingRoute(fac::Route& r, QString p) : inner(r), program(std::move(p)) {}
+            QString program, helpFile;
+            UpdatingRoute(fac::Route& r, QString p, QString h) : inner(r), program(std::move(p)), helpFile(std::move(h)) {}
             std::string name() const override { return inner.name(); }
             bool isMock() const override { return inner.isMock(); }
             bool usesSubscriptionGuard() const override { return false; }
@@ -1202,6 +1206,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                 auto s = std::make_unique<Updating>();
                 s->inner = inner.makeSender();
                 s->program = program;
+                s->helpFile = helpFile;
                 return s;
             }
         };
@@ -1216,6 +1221,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         u.program.environmentSource = cliBase.environmentSource;
         u.program.extraEnv = cliBase.extraEnv;
         u.program.extraEnv["FAKE_CLAUDE_COUNT"] = starts.toStdString();  // one line per send; --help and --version write none
+        u.program.extraEnv["FAKE_CLAUDE_HELP_FILE"] = helpFile.toStdString();
         u.model = "claude-opus-5-5";
         u.timeoutMs = 60000;
         auto updatingInner = mg::qt::makeFactoryCliRoute(std::move(u));
@@ -1227,9 +1233,8 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         o.runDir = std::filesystem::path((d + "/runUpdated").toStdWString());
         const auto updated = fac::runFactory(arm.value(), threeSongs.value(), "pool-sha",
                                              [&](const fac::Arm&, const std::filesystem::path&) -> mg::Result<std::unique_ptr<fac::Route>> {
-                                                 return std::unique_ptr<fac::Route>(new UpdatingRoute(*updatingInner, copy));
+                                                 return std::unique_ptr<fac::Route>(new UpdatingRoute(*updatingInner, copy, helpFile));
                                              }, o);
-        qunsetenv("FAKE_CLAUDE_HELP");
         const QJsonObject second = record(d + "/runUpdated", 2, 1);
         check(record(d + "/runUpdated", 1, 1).value("state").toString() == "replied" && read(starts).count('\n') == 1,
               "the song before the update is answered; the program was started for it alone");

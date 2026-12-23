@@ -248,12 +248,13 @@ std::string askProgram(const CliProgram& prog, const char* question, int limitMs
     QProcess p;
     p.setProgram(prog.program);
     p.setArguments(QStringList(prog.prefixArgs) << QString::fromLatin1(question));
-    if (!prog.extraEnv.empty()) {  // the fake's replay settings (test seam); credential names never pass
-        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-        for (const auto& [k, v] : prog.extraEnv)
-            if (!ai::isCredentialVariable(k)) env.insert(QString::fromStdString(k), QString::fromStdString(v));
-        p.setProcessEnvironment(env);
-    }
+    // MG-4369: the same child environment as a send (CLAUDE_CODE_MAX_RETRIES=0 included), the test seam's extraEnv on top;
+    // credential names never pass.
+    const EnvMap parent = prog.environmentSource ? prog.environmentSource() : processEnvironmentMap();
+    QProcessEnvironment env;
+    for (const auto& [k, v] : buildCliEnvironment(parent, prog.extraEnv, 0))
+        env.insert(QString::fromStdString(k), QString::fromStdString(v));
+    p.setProcessEnvironment(env);
     p.start();
     if (!p.waitForStarted(10000)) {
         problem = "did not start";

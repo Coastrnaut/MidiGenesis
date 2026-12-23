@@ -202,18 +202,19 @@ struct Api {
     }
 };
 
-// The Claude Code route over the fake program, which replays `reply`.
+// The Claude Code route over the fake program, which replays `reply` in the stream `base` (MG-4369: another base brings
+// Claude Code's own repeat lines, api_retry_two.jsonl).
 struct Cli {
     std::shared_ptr<qt::CliStudioRoute> route;
     std::shared_ptr<VerbTransport> transport;
     bool ok = false;
-    Cli(const QTemporaryDir& tmp, ws::WorkspaceService& svc, const std::string& reply) {
+    Cli(const QTemporaryDir& tmp, ws::WorkspaceService& svc, const std::string& reply, const char* base = "success.jsonl") {
         std::string quoted = Json(reply).dump();
         quoted = quoted.substr(1, quoted.size() - 2);
         const QString lines = tmp.filePath("reply.jsonl");
         QFile f(lines);
         if (!f.open(QIODevice::WriteOnly)) return;
-        f.write(QByteArray::fromStdString(replaceAll(cli::readAll(cli::fixture("success.jsonl")).toStdString(), "Fake plan text for tests.", quoted)));
+        f.write(QByteArray::fromStdString(replaceAll(cli::readAll(cli::fixture(base)).toStdString(), "Fake plan text for tests.", quoted)));
         f.close();
         route = std::make_shared<qt::CliStudioRoute>(tmp.filePath("cli-route.json"), tmp.filePath("data"));
         if (!route->choose(true).ok()) return;
@@ -459,6 +460,7 @@ private slots:
     void appliedSongHoldsTheChartText_data();
     void appliedSongHoldsTheChartText();
     void draftOfWriteHoldsTheChartText();
+    void codeRepeatsAreSaidInThePanel();
 };
 
 void TestVerbReplyKept::refusedReply_data() {
@@ -1294,6 +1296,27 @@ void TestVerbReplyKept::stoppedCodeSendKeepsThePlace() {
         QVERIFY2(text.endsWith(end), qPrintable(text));
         QCOMPARE(panel.replyFolderButton()->isHidden(), !saved);
     }
+}
+
+// MG-4369 R15 (SC-001, FR-007): Claude Code's two repeat lines in the stream reach the person through the studio route's
+// call record and CliRouteVerbTransport, said in plain words in the brief panel's status; the request was sent once.
+void TestVerbReplyKept::codeRepeatsAreSaidInThePanel() {
+    QTemporaryDir tmp;
+    Song s;
+    QVERIFY(s.ok);
+    Cli code(tmp, *s.svc, kProse, "api_retry_two.jsonl");
+    QVERIFY(code.ok);
+    ProofEPanel panel(*s.svc);
+    panel.setTransport(code.transport);
+    panel.setSentence(kBand);
+    QVERIFY(panel.prepareAiBrief());
+    QVERIFY(!panel.confirmSend());  // prose, not a brief: not used, and not resent
+    const QString text = panel.statusText();
+    QVERIFY2(text.startsWith("The AI brief was not used (brief."), qPrintable(text));
+    QVERIFY2(text.contains("Claude Code repeated the request 2 times by itself although no repeat was asked for (unknown, rate_limit 429)"),
+             qPrintable(text));
+    QCOMPARE(panel.run()->sends, 1);
+    QCOMPARE(code.route->programStarts(), 1);
 }
 
 MG_QTEST_MAIN(test_verb_reply_kept, TestVerbReplyKept)

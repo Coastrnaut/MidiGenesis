@@ -697,6 +697,36 @@ MG_TEST_MAIN(factory_run_check) {
         check(went.ok() && went.value().state == "incomplete" && mixed.planted.sends == 5, "an unknown error that does not repeat keeps today's behaviour");
     }
 
+    // --- MG-4369 T036 (SC-005): an old record without `repeats` reads as before (not measured, no note); one with it says so
+    {
+        Runner r;
+        r.run = root / "old_records";
+        r.planted.answer = [](int) { return ok("x"); };
+        auto done = r.go(arm, pool(2));
+        check(done.ok() && r.planted.sends == 2, "old records: two mock cells sent");
+        const fs::path oldPath = r.run / "cells" / "001" / "attempt-1" / "record.json";
+        const fs::path newPath = r.run / "cells" / "002" / "attempt-1" / "record.json";
+        check(!readJson(oldPath).contains("repeats"), "a route with no stream writes no repeats (absent = not measured)");
+        const auto before = runStatus(r.run, r.clock + 10);
+        Json measured = readJson(newPath);
+        CliRepeatLine a1, a2;
+        a1.attempt = 1;
+        a1.error = "unknown";
+        a2.attempt = 2;
+        a2.error = "rate_limit";
+        a2.status = 429;
+        measured["repeats"] = cliRepeatsJson({a1, a2}, {});
+        writeFile(newPath, measured.dump());
+        const auto after = runStatus(r.run, r.clock + 10);
+        const Json o0 = before.value()["cells"].asArray().at(0), o1 = after.value()["cells"].asArray().at(0);
+        check(before.ok() && after.ok() && o0.dump() == o1.dump() && !o1.contains("repeats") && !o1.contains("repeats_note"),
+              "the old record reads exactly as before: no repeats, no note");
+        const Json n1 = after.value()["cells"].asArray().at(1);
+        check(n1["repeats"]["count"].asInt(-1) == 2 && n1["repeats_note"].asString().find("repeated the request 2 times") != std::string::npos,
+              "a record with repeats shows the count and the plain words");
+        check(cellStates(r.run).value()[0].repeats.isNull() && cellStates(r.run).value()[0].repeatsNote.empty(),
+              "the old record's cell holds no repeats");
+    }
     // --- interrupted cell: uncertain, skipped; rerun is attempt 2 with the same request
     {
         Runner r;
