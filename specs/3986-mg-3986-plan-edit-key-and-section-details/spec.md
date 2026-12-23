@@ -116,8 +116,10 @@ A person starts `studio song create` with a brief file that has a key.
   major, because no mode was given; `em` is E minor.
 - More than a key in the field, such as `E and dark` or `D minor then F major`: refused. Half of a text is never used.
 - An unknown mode, such as `E happy`: refused with the same message.
+- A plan was approved before this change with a key that was ignored then, such as `E`: when the song is opened, the plan is shown in E major,
+  because that is what its key field says. If the text can't be read, the reason is shown. Music that was made from it doesn't change.
 - A section name with a space or another character that a plan can't have, such as `my verse`: refused with the row number and a name that
-  works (`my_verse`).
+  works (`my_verse`). A name can have letters, digits and `_`, and it can't start with a digit.
 - A row without a name: refused with the row number.
 - The button for a new row suggests a name that is allowed and not yet used.
 - A removed section that a track still names: the plan is refused as before; no track is changed behind the person's back.
@@ -158,15 +160,16 @@ A person starts `studio song create` with a brief file that has a key.
   | added row with a new name | name and length only |
   | added row with the name of a section that is in no other row (removed before) | that section again, with its details |
   | added row with the old name of a renamed section | name and length only |
-  | two rows with the same name | refused, with the name and both row numbers |
+  | two rows with the same name; capitals don't matter | refused, with the name and both row numbers |
   | row without a name, or with a name a plan can't have | refused, with the row number and, if possible, a name that works |
-  | removed row whose section a track names | refused as before |
+  | removed row whose section a track names | refused as before, also if another section was renamed to its name |
 
 - **FR-009**: The panel MUST suggest an allowed, unused name for a new row.
 
 **What stays**
 
 - **FR-010**: The generated text of a plan without edits, and of a plan with an edit that was used correctly before, MUST keep its exact bytes.
+  Used correctly before are: a key with a note, a space and a mode of the program; a changed length, order, tempo or metre; an added section.
 - **FR-011**: A stored plan without a renamed section MUST keep its exact bytes, so older versions can open it.
 - **FR-012**: If the text of an approved plan can't be made when it is shown again, the window MUST show the reason.
 - **FR-013**: The guide and the description of the brief file MUST say which key texts are read.
@@ -201,4 +204,6 @@ A person starts `studio song create` with a brief file that has a key.
 - The strict reader that measures how well a song follows its brief isn't changed. It gets the key in the form it knows.
 - The text that is sent to an AI doesn't change.
 - Keeping other edits of the plan editor (MG-3985), building after this feature (MG-3987) and MG-3988 are separate features.
+- Reading and refusing happen on this computer. Nothing here contacts an AI, sends a request again or changes the AI that was chosen.
 - Tests use made-up plans and the built-in planner. No test contacts an AI.
+- The window gets no new control, so its keyboard use and its names for screen readers stay as they are.
