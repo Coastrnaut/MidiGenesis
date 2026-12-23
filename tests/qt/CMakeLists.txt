@@ -1762,7 +1762,14 @@ if(MIDIGENESIS_BUILD_QT)
                   "backlog.mg4350.ac03_second_song_refused;secondSongInWindow"
                   "backlog.mg4350.ac04_new_song_after_open_steps;newSongWay"
                   "backlog.mg4350.ac05_draft_branch_close_normal;draftBranchClose"
-                  "backlog.mg4350.ac06_outside_checkpoint_stays_main;outsideCheckpointStaysMain")
+                  "backlog.mg4350.ac06_outside_checkpoint_stays_main;outsideCheckpointStaysMain"
+                  "backlog.mg4350.ac07_stop_on_draft_asked;crashOnDraft"
+                  "backlog.mg4350.ac08_recover_recent_song;recoverThroughRecent"
+                  "backlog.mg4350.ac09_plan_text_after_recover;planTextAfterRecover"
+                  "backlog.mg4350.ac10_outside_version_same_branch;outsideVersionSameBranch"
+                  "backlog.mg4350.ac11_export_not_written;exportNotWritten"
+                  "backlog.mg4350.ac12_updated_song_draft_close;updatedSongDraftClose"
+                  "backlog.mg4350.ac13_updated_song_real_stop;updatedSongRealStop")
         list(GET _door 0 _door_name)
         list(GET _door 1 _door_slot)
         add_test(NAME ${_door_name} COMMAND mg_studio_tests test_mg4350_recovery_every_door ${_door_slot})

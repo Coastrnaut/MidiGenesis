@@ -20,16 +20,35 @@
 //                      document.cpp:1066) is read at the next open of main as "did not record a normal close", and the
 //                      plan text kept on the draft is not offered (red: asked although the close was normal); after the
 //                      change the song opens on the branch last worked on, with its plan text, and the status names it
+// Reader CC's repairs (2026-12-23), each through the window's own screens (start screen list, Edit > Switch branch...,
+// the MGL editor, the question's buttons, the file dialog):
+//   crashOnDraft            a stop while a draft branch is shown is asked about, also when nothing but notes was stored there
+//   recoverThroughRecent    Recover through the start screen's list: writable, the stored notes, no question after a close
+//   planTextAfterRecover    plan text left on a draft before a stop is in the plan editor after Recover
+//   outsideVersionSameBranch  a version stored on the same branch from outside after a normal close: asked once, the reason
+//                           says so, nothing is lost
+//   exportNotWritten        Export into a file that exists, or that can't be written: the song still opens, read-only, and says why
+//   updatedSongDraftClose   a song last closed on a draft by a studio that did not remember the branch yet: no false question
+//   updatedSongRealStop     the same song after a real stop, with an outside close record on another branch: still asked
 // Not doors today (by reading): File > Open takes .mgproj and song texts only (mainwindow.cpp:772-776), the window takes
 // no drops, main.cpp reads only --workspace (a folder given by a double click is ignored), there is no second window in
 // one process (a second instance is the --workspace start, read-only under the lock, MG-325).
 #include "mg_test_main.h"
+#include <QAction>
 #include <QApplication>
+#include <QComboBox>
 #include <QCryptographicHash>
 #include <QFile>
-#include <QMessageBox>
+#include <QFileDialog>
+#include <QInputDialog>
 #include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QPointer>
 #include <QPushButton>
+#include <QSettings>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -39,9 +58,13 @@
 #include "mainwindow.h"
 #include "mgl_editor.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/shell/start_screen.h"
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
+#include "start_screen.h"
+#include "studio_shell.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -113,6 +136,114 @@ struct Answerer {
         timer.start();
     }
 };
+
+// Presses one button of the recovery question; after Export it types `file` in the file dialog, and says Yes when the
+// system asks whether to replace that file.
+struct Presser {
+    QString button, file, said;
+    int asked = 0;
+    bool filePicked = false;
+    QPointer<QMessageBox> last;
+    QTimer timer;
+    explicit Presser(const QString& which, const QString& exportTo = {}) : button(which), file(exportTo) {
+        timer.setInterval(20);
+        QObject::connect(&timer, &QTimer::timeout, [this] {
+            QWidget* modal = QApplication::activeModalWidget();
+            if (auto* files = qobject_cast<QFileDialog*>(modal)) {
+                if (filePicked) return;
+                filePicked = true;
+                files->setDirectory(QFileInfo(file).absolutePath());
+                if (auto* name = files->findChild<QLineEdit*>()) name->setText(QFileInfo(file).fileName());
+                QMetaObject::invokeMethod(files, "accept");
+                return;
+            }
+            auto* box = qobject_cast<QMessageBox*>(modal);
+            if (!box || box == last) return;
+            last = box;
+            if (box->windowTitle() != QStringLiteral("Recover song")) {
+                if (QAbstractButton* yes = box->button(QMessageBox::Yes)) yes->click();  // replace the file: yes
+                return;
+            }
+            ++asked;
+            said = box->text() + QLatin1Char('\n') + box->informativeText();
+            for (QAbstractButton* b : box->buttons())
+                if (b->text().remove(QLatin1Char('&')).startsWith(button)) return b->click();
+        });
+        timer.start();
+    }
+};
+
+MainWindow::Options shellOpts(QTemporaryDir& d) {
+    MainWindow::Options o = opts(d, QString());
+    o.extensionDir = d.filePath("extensions");
+    o.shell = QStringLiteral("studio2");
+    o.checkpointIntervalMs = 2000;
+    return o;
+}
+
+// Start screen > the song in the recent list > Open. "" when it could be pressed.
+QString openFromStartScreen(MainWindow& w, QTemporaryDir& d, const QString& song) {
+    {
+        QSettings recent(d.filePath("settings.recent.ini"), QSettings::IniFormat);
+        shell::RecentSongs list;
+        list.add(song.toStdString());
+        recent.setValue(QString::fromUtf8(shell::kStartRecentKey.data(), int(shell::kStartRecentKey.size())), QString::fromStdString(list.encode()));
+        recent.sync();
+    }
+    w.show();
+    w.findChild<QAction*>("actionStartScreen")->trigger();
+    StartScreenDialog* start = w.studioShell()->startScreen();
+    if (!start || start->recentList()->count() < 1) return QStringLiteral("no recent song on the start screen");
+    start->recentList()->setCurrentRow(0);
+    if (!start->openRecentButton()->isEnabled()) return QStringLiteral("the recent song cannot be opened");
+    start->openRecentButton()->click();
+    const QString said = start->isVisible() ? start->announcementLabel()->text() : QString();
+    if (start->isVisible()) start->reject();
+    return w.document()->attached() ? QString() : QStringLiteral("no song is open: ") + said;
+}
+
+// Edit > Switch branch... and the branch in its list.
+bool switchByMenu(MainWindow& w, const QString& branch) {
+    QTimer pick;
+    bool picked = false;
+    QObject::connect(&pick, &QTimer::timeout, [&] {
+        auto* dialog = qobject_cast<QInputDialog*>(QApplication::activeModalWidget());
+        if (!dialog || picked) return;
+        picked = true;
+        if (auto* list = dialog->findChild<QComboBox*>()) list->setCurrentText(branch);
+        dialog->accept();
+    });
+    pick.start(10);
+    w.findChild<QAction*>("actionSwitchBranch")->trigger();
+    return picked && w.document()->activeBranch() == branch;
+}
+
+int firstPitch(MainWindow& w) {
+    const Composition c = w.document()->comp();
+    return c.tracks.empty() || c.tracks.front().notes.empty() ? -1 : c.tracks.front().notes.front().pitch;
+}
+
+bool stored(MainWindow& w) {
+    return QTest::qWaitFor([&] { return w.document()->saveView().state == ws::SaveState::Saved; }, 10000);
+}
+
+// A song with one note and a branch "Draft"; closed normally on main.
+void songWithDraft(QTemporaryDir& d, const QString& song) {
+    MainWindow w(opts(d, song));
+    QVERIFY(w.document()->attached());
+    QVERIFY(w.document()->setComposition(seed(60), "seed"));
+    QVERIFY(w.document()->workspaceService()->createBranch("Draft", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    QVERIFY(w.close());
+}
+
+// What a studio of before MG-4350 left: the song without the remembered branch.
+void forgetShownBranch(const QString& song) {
+    auto store = ws::SqliteWorkspaceStore::open(QDir(song).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString());
+    QVERIFY(store.ok());
+    auto svc = ws::WorkspaceService::open(*store.value());
+    QVERIFY(svc.ok());
+    QVERIFY(svc.value().setViewPreference("studio.window", "shownBranch", "").ok());
+}
 }  // namespace
 
 class TestMg4350RecoveryEveryDoor : public QObject {
@@ -124,6 +255,14 @@ private slots:
     void newSongWay();
     void draftBranchClose();
     void outsideCheckpointStaysMain();
+    void crashOnDraft();
+    void recoverThroughRecent();
+    void planTextAfterRecover();
+    void outsideVersionSameBranch();
+    void exportNotWritten_data();
+    void exportNotWritten();
+    void updatedSongDraftClose();
+    void updatedSongRealStop();
 };
 
 void TestMg4350RecoveryEveryDoor::startupWorkspace() {
@@ -251,6 +390,201 @@ void TestMg4350RecoveryEveryDoor::outsideCheckpointStaysMain() {
     QCOMPARE(a.asked, 0);
     QCOMPARE(w.document()->activeBranch(), QStringLiteral("main"));
     qInfo("mg4350 outside checkpoint: opened on main, asked %d", a.asked);
+}
+
+void TestMg4350RecoveryEveryDoor::crashOnDraft() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    songWithDraft(d, song);
+    if (QTest::currentTestFailed()) return;
+    {
+        MainWindow w(shellOpts(d));
+        QCOMPARE(openFromStartScreen(w, d, song), QString());
+        QVERIFY(switchByMenu(w, QStringLiteral("Draft")));
+        QVERIFY(w.document()->apply("edit", [](Composition& c) {
+            c.tracks[0].notes[0].pitch = 72;
+            return okStatus();
+        }));
+        QVERIFY(stored(w));
+        // the studio stops here: no close, and only notes were stored on the draft
+    }
+    {
+        Presser p(QStringLiteral("Recover"));
+        MainWindow w(shellOpts(d));
+        QCOMPARE(openFromStartScreen(w, d, song), QString());
+        QVERIFY2(p.asked == 1, qPrintable(QStringLiteral("a stop on a draft branch was not noticed: asked %1 times").arg(p.asked)));
+        QCOMPARE(w.document()->activeBranch(), QStringLiteral("Draft"));
+        QCOMPARE(firstPitch(w), 72);
+        QVERIFY(w.close());
+    }
+    // A branch that was closed normally earlier: the next stop on it is noticed too.
+    {
+        MainWindow w(shellOpts(d));
+        QCOMPARE(openFromStartScreen(w, d, song), QString());
+        QCOMPARE(w.document()->activeBranch(), QStringLiteral("Draft"));
+        QVERIFY(switchByMenu(w, QStringLiteral("main")));  // main was closed normally, and nothing is stored on it now
+    }
+    Presser p(QStringLiteral("Open read-only"));
+    MainWindow w(shellOpts(d));
+    QCOMPARE(openFromStartScreen(w, d, song), QString());
+    QCOMPARE(w.document()->activeBranch(), QStringLiteral("main"));
+    QVERIFY2(p.asked == 1, "a stop on a branch that was closed normally earlier was not noticed");
+}
+
+void TestMg4350RecoveryEveryDoor::recoverThroughRecent() {
+    QTemporaryDir d;
+    const QString song = d.filePath("crashed.mgworkspace");
+    crashedSong(song);
+    if (QTest::currentTestFailed()) return;
+    {
+        Presser p(QStringLiteral("Recover"));
+        MainWindow w(shellOpts(d));
+        QCOMPARE(openFromStartScreen(w, d, song), QString());
+        QCOMPARE(p.asked, 1);
+        QVERIFY2(!w.document()->workspaceReadOnly(), "after Recover the song is read-only");
+        QCOMPARE(firstPitch(w), 64);
+        QCOMPARE(w.mglEditor()->planText(), QStringLiteral("MGL 1\n"));
+        QVERIFY(w.document()->apply("edit", [](Composition& c) {
+            c.tracks[0].notes[0].pitch = 65;
+            return okStatus();
+        }));
+        QVERIFY(stored(w));
+        QVERIFY(w.close());
+    }
+    Presser p(QStringLiteral("Recover"));
+    MainWindow w(shellOpts(d));
+    QCOMPARE(openFromStartScreen(w, d, song), QString());
+    QCOMPARE(p.asked, 0);
+    QCOMPARE(firstPitch(w), 65);
+}
+
+void TestMg4350RecoveryEveryDoor::planTextAfterRecover() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    songWithDraft(d, song);
+    if (QTest::currentTestFailed()) return;
+    {
+        MainWindow w(shellOpts(d));
+        QCOMPARE(openFromStartScreen(w, d, song), QString());
+        QVERIFY(switchByMenu(w, QStringLiteral("Draft")));
+        QPlainTextEdit* text = w.mglEditor()->textEdit();
+        text->selectAll();
+        QTest::keyClicks(text, QStringLiteral("MGL 1 typed on the draft"));
+        // the periodic checkpoint keeps what was typed (every 2 s here)
+        QTRY_VERIFY_WITH_TIMEOUT(w.document()->checkpointView() && !w.document()->checkpointView()->dirty, 15000);
+    }
+    Presser p(QStringLiteral("Recover"));
+    MainWindow w(shellOpts(d));
+    QCOMPARE(openFromStartScreen(w, d, song), QString());
+    QCOMPARE(p.asked, 1);
+    QCOMPARE(w.document()->activeBranch(), QStringLiteral("Draft"));
+    QVERIFY2(w.mglEditor()->planText().contains(QStringLiteral("typed on the draft")), "after Recover the plan text of the draft is not in the plan editor");
+    QVERIFY2(w.statusBar()->currentMessage().contains(QStringLiteral("Draft")), qPrintable(w.statusBar()->currentMessage()));
+}
+
+void TestMg4350RecoveryEveryDoor::outsideVersionSameBranch() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    songWithDraft(d, song);  // closed normally on main
+    if (QTest::currentTestFailed()) return;
+    {
+        auto store = ws::SqliteWorkspaceStore::open(QDir(song).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString());
+        QVERIFY(store.ok());
+        auto svc = ws::WorkspaceService::open(*store.value());
+        QVERIFY(svc.ok());
+        auto bridge = ws::DocumentBridge::attach(svc.value(), "main");  // as a command stores a version
+        QVERIFY(bridge.ok());
+        QVERIFY(bridge.value().edit(seed(67), "from a command").ok());
+    }
+    Presser p(QStringLiteral("Recover"));
+    MainWindow w(shellOpts(d));
+    QCOMPARE(openFromStartScreen(w, d, song), QString());
+    QCOMPARE(p.asked, 1);
+    QVERIFY2(p.said.contains(QStringLiteral("versions were stored after the last normal close")), qPrintable(p.said));
+    QVERIFY(!w.document()->workspaceReadOnly());
+    QCOMPARE(firstPitch(w), 67);  // the version from outside is shown
+}
+
+void TestMg4350RecoveryEveryDoor::exportNotWritten_data() {
+    QTest::addColumn<bool>("exists");
+    QTest::newRow("the file exists and the person says replace it") << true;
+    QTest::newRow("the file cannot be written") << false;
+}
+
+void TestMg4350RecoveryEveryDoor::exportNotWritten() {
+    QFETCH(bool, exists);
+    QTemporaryDir d;
+    const QString song = d.filePath("crashed.mgworkspace");
+    crashedSong(song);
+    if (QTest::currentTestFailed()) return;
+    const QByteArray before = songBytes(song);
+    QString target = d.filePath("mine.mgproj");
+    if (exists) {
+        QFile f(target);
+        QVERIFY(f.open(QIODevice::WriteOnly) && f.write("keep") == 4);
+    } else {
+        target = d.filePath("no such folder/mine.mgproj");
+    }
+    Presser p(QStringLiteral("Export"), target);
+    MainWindow w(shellOpts(d));
+    QCOMPARE(openFromStartScreen(w, d, song), QString());
+    QCOMPARE(p.asked, 1);
+    QVERIFY(p.filePicked);
+    QVERIFY(w.document()->workspaceReadOnly());
+    QCOMPARE(firstPitch(w), 64);
+    QVERIFY2(w.statusBar()->currentMessage().contains(QStringLiteral("not exported")), qPrintable(w.statusBar()->currentMessage()));
+    QCoreApplication::processEvents();
+    QVERIFY2(w.statusBar()->currentMessage().contains(QStringLiteral("not exported")), qPrintable(w.statusBar()->currentMessage()));
+    if (exists) QCOMPARE(QFileInfo(target).size(), qint64(4));
+    QVERIFY(w.close());
+    QCOMPARE(songBytes(song), before);
+}
+
+void TestMg4350RecoveryEveryDoor::updatedSongDraftClose() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    songWithDraft(d, song);
+    if (QTest::currentTestFailed()) return;
+    {
+        MainWindow w(shellOpts(d));
+        QCOMPARE(openFromStartScreen(w, d, song), QString());
+        QVERIFY(switchByMenu(w, QStringLiteral("Draft")));
+        QPlainTextEdit* text = w.mglEditor()->textEdit();
+        text->selectAll();
+        QTest::keyClicks(text, QStringLiteral("MGL 1 left on the draft"));
+        QVERIFY(w.close());
+    }
+    forgetShownBranch(song);
+    if (QTest::currentTestFailed()) return;
+    Presser p(QStringLiteral("Open read-only"));
+    MainWindow w(shellOpts(d));
+    QCOMPARE(openFromStartScreen(w, d, song), QString());
+    QVERIFY2(p.asked == 0, qPrintable(QStringLiteral("a false question at the first open after the update: ") + p.said));
+    QCOMPARE(w.document()->activeBranch(), QStringLiteral("Draft"));
+    QVERIFY(w.mglEditor()->planText().contains(QStringLiteral("left on the draft")));
+}
+
+void TestMg4350RecoveryEveryDoor::updatedSongRealStop() {
+    QTemporaryDir d;
+    const QString song = d.filePath("song.mgworkspace");
+    crashedSong(song);  // stopped on main
+    if (QTest::currentTestFailed()) return;
+    forgetShownBranch(song);
+    {
+        auto store = ws::SqliteWorkspaceStore::open(QDir(song).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString());
+        QVERIFY(store.ok());
+        auto svc = ws::WorkspaceService::open(*store.value());
+        QVERIFY(svc.ok());
+        QVERIFY(svc.value().createBranch("AI draft", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+        QTest::qWait(5);  // later than every record of the window
+        // the close record that Run controls and commands write: without the window's drafts
+        QVERIFY(svc.value().checkpoint("AI draft", ws::CheckpointReason::Close, std::nullopt, ws::Actor::user()).ok());
+    }
+    Presser p(QStringLiteral("Open read-only"));
+    MainWindow w(shellOpts(d));
+    QCOMPARE(openFromStartScreen(w, d, song), QString());
+    QVERIFY2(p.asked == 1, "a real stop was hidden by a close record from outside the window");
+    QCOMPARE(w.document()->activeBranch(), QStringLiteral("main"));
 }
 
 MG_QTEST_MAIN(test_mg4350_recovery_every_door, TestMg4350RecoveryEveryDoor)
