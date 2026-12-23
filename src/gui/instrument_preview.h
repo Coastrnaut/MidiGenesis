@@ -32,7 +32,16 @@ public:
     bool applyBackendSettings();            // saves the paths and resolves; true when FluidSynth is in use
     bool recordApproval(QString* error = nullptr);
     const qt::BackendResolution& resolution() const { return res_; }
-    std::shared_ptr<const exporter::SynthBackend> backend() const { return res_.backend; }
+    // MG-4052: every sound path takes the backend here, so the SoundFont is checked first (ensureCurrent): a file that
+    // was replaced, deleted or put back since the last resolution is resolved again before anything is rendered.
+    std::shared_ptr<const exporter::SynthBackend> backend() {
+        ensureCurrent();
+        return res_.backend;
+    }
+    // MG-4052: the SoundFont of the last applied settings is fingerprinted again (one stat when settled); when it differs
+    // from the last resolution's, the panel resolves again with those settings (banner, status, backendChanged). True
+    // when it resolved again.
+    bool ensureCurrent();
     const exporter::InstrumentIdentity& lastPreviewIdentity() const { return lastId_; }
     QString statusText() const;
 
@@ -44,6 +53,8 @@ private:
     void refreshTracks();
     void syncProgram();
     void resolve();
+    void resolveWith(const qt::AudioBackendSettings& a);
+    static QString fingerprintState(const qt::AudioBackendSettings& a);  // SHA-256, "missing:<code>", or empty
     void refreshRights();  // MG-514 rights label, approved list and fallback banner
     const Track* selectedTrack() const;
 
@@ -52,6 +63,8 @@ private:
     QString settingsFile_, userManifest_;
     QStringList manifests_;
     qt::BackendResolution res_;
+    qt::AudioBackendSettings lastSettings_;  // MG-4052: the settings of the last resolution (not half-typed fields)
+    QString seen_;                           // MG-4052: fingerprintState(lastSettings_) at the last resolution
     exporter::InstrumentIdentity lastId_;
     QComboBox *track_, *program_, *mode_;
     QPushButton *play_, *stop_, *apply_;
