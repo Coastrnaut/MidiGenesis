@@ -168,11 +168,12 @@ These commands give the same list and number:
 
 Without `--json`, `midigenesis_ws compose`, `mgl fix-preview`, `mgl contrast` and `mgl effects` print one line for each switch, as do
 `midigenesis batch` and `midigenesis reproduce`. In `generate`, the line of a track names the asked engine as `strategy=` and, when they differ, the engines that played as `played=`; `silent` stands there when nobody
-could write a section. The other commands of `studio lab`, `studio analyze seeds` and `studio critique consistency` add the list without a number;
-the last two only for the seeds with a switch, so there a missing `engine_swaps_by_seed` means that nothing was switched.
+could write a section. The other commands of `studio lab`, `studio analyze seeds`, `studio analyze seeds-compare` and `studio critique consistency` add the list without a number;
+the last three only for the seeds with a switch, so there a missing `engine_swaps_by_seed` means that nothing was switched. In `seeds-compare`
+it has one list for each plan, `spec` and `against`; an empty one means that nothing was switched in that plan.
 An AI role that checks or proposes a draft gets the list too.
 
-In the studio window a switch is named after a plan is applied in the plan editor or loaded in the composer workbench, when the workbench compares a
+In the studio window a switch is named in the preview of a fix, after a plan is applied in the plan editor or loaded in the composer workbench, when the workbench compares a
 proposal, behind the status of a composer session and behind each of its proposals. One message names at most three switches and says how many
 more there are.
 

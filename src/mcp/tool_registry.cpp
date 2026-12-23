@@ -9,6 +9,7 @@
 #include <optional>
 #include <stdexcept>
 #include <set>
+#include <utility>
 
 #include "midigenesis/core/text.h"
 #include "midigenesis/mcp/music_tools.h"
@@ -18,6 +19,7 @@
 #include "midigenesis/mcp/schema_validator.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mcp/write_class.h"
+#include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::mcp {
@@ -58,7 +60,8 @@ ToolOutcome issuesOutcome(const std::string& lead, const std::vector<ValidationI
     return o;
 }
 
-// MG-4285: one thing that a storing tool can leave behind: a candidate, a proposal, a song, an open project, a session or a branch.
+// MG-4285: one thing that a storing tool can leave behind: a candidate, a proposal, a song, an open project, a session, a branch or a
+// candidate kept with the song (chart.patch).
 struct KeptItem {
     std::string version;                      // the newest version of a song or branch; empty for the others
     ws::WorkspaceService* service = nullptr;  // where `version` can be read
@@ -99,7 +102,23 @@ std::optional<KeptItems> keptItems(const ToolContext& ctx) {
     if (ctx.songWorkspace) {
         auto branches = ctx.songWorkspace->branches();
         if (!branches.ok()) return std::nullopt;
-        for (const auto& b : branches.value()) kept["branch " + b.name] = KeptItem{b.head ? b.head->str() : std::string(), ctx.songWorkspace, {}};
+        auto reader = ctx.songWorkspace->store().read();
+        if (!reader.ok()) return std::nullopt;
+        for (const auto& b : branches.value()) {
+            kept["branch " + b.name] = KeptItem{b.head ? b.head->str() : std::string(), ctx.songWorkspace, {}};
+            // Only the ids are read, not the candidates: this runs before every storing call.
+            auto events = reader.value()->eventsFor(b.id.str());
+            if (!events.ok()) return std::nullopt;
+            for (const auto& e : events.value()) {
+                const bool added = e.kind == orch::kCandidateKeptEvent;
+                if (!added && e.kind != orch::kCandidateDiscardedEvent) continue;
+                const auto payload = Json::parse(e.payload);
+                if (!payload.ok() || !payload.value()["id"].isString()) continue;
+                const std::string name = "kept candidate " + payload.value()["id"].asString();
+                if (added) kept[name];
+                else kept.erase(name);
+            }
+        }
     }
     return kept;
 }
@@ -390,6 +409,13 @@ std::optional<ToolOutcome> ToolRegistry::call(std::string_view name, const Json&
     }
     if (auto issues = validate(spec->outputSchema, out.structured); !issues.empty())
         return issuesOutcome(lost("mcp.tool.bad_output: tool output failed its output schema"), issues);
+    // chart.patch refuses in a result, not in an error: its last reason names what is there all the same.
+    if (stores && std::as_const(out.structured)["verdict"].asString() == "refused" && !std::as_const(out.structured)["refusals"].asArray().empty())
+        if (const std::string stored = storedSince(before, ctx); !stored.empty()) {
+            Json& reason = out.structured["refusals"].mutArray().back();
+            reason["message"] = Json(std::as_const(reason)["message"].asString() + "; " + stored);
+            if (!out.text.empty()) out.text += "; " + stored;
+        }
     if (out.text.empty()) out.text = out.structured.dump();
     return out;
 }

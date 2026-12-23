@@ -885,6 +885,18 @@ StudioDocument::WorkerStoreFactory StudioDocument::workerStoreFactory() const {
     };
 }
 
+StudioDocument::WorkerStoreFactory StudioDocument::readStoreFactory() const {
+    if (!ws_ || ws_->dbPath.empty()) return {};
+    const std::string db = ws_->dbPath;
+    return [db]() -> Result<std::unique_ptr<ws::WorkspaceStore>> {
+        ws::SqliteOptions o;
+        o.readOnly = true;  // never modifies the file
+        auto s = ws::SqliteWorkspaceStore::open(db, o);
+        if (!s.ok()) return s.error();
+        return std::unique_ptr<ws::WorkspaceStore>(std::move(s).take());
+    };
+}
+
 bool StudioDocument::acceptWorkbenchPreview(const ws::WorkbenchPreview& preview, const QString& label, QString* error) {
     if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("No song workspace is open."), error);
     if (!flushKeeping(error)) return false;
@@ -1297,17 +1309,42 @@ QStringList StudioDocument::branchNames() const {
 
 namespace {
 // MG-4350: the branch the studio window last showed, kept as a view preference of the song. Only the studio writes this
-// scope (StudioDocument::switchBranch); checkpoints are not used, because other writers make them too (the workspace
+// scope (startOnShownBranch); checkpoints are not used, because other writers make them too (the workspace
 // command checkpoint.create, src/workspace/commands.cpp:173, used by the CLI and MCP; plan_bridge.cpp:213;
 // composer/quickstart.cpp:312), so a newer checkpoint from outside the window never chooses the branch a song opens on.
 constexpr const char* kShownBranchScope = "studio.window";
 constexpr const char* kShownBranchKey = "shownBranch";
 
+// A song last used by a studio that did not remember the branch: when main has no close at its end and the newest record of
+// the song is a close with the window's own drafts, the window last showed that branch. The close records of Run controls
+// and of commands hold no such drafts and never count; anything unclear gives "main", where the question is then asked.
+std::string branchClosedBefore(ws::WorkspaceService& service) {
+    const auto onMain = service.latestCheckpoint("main");
+    if (!onMain.ok() || !onMain.value() || onMain.value()->record.reason == ws::CheckpointReason::Close) return "main";
+    const auto branches = service.branches();
+    if (!branches.ok()) return "main";
+    std::string newest = "main";
+    ws::UtcTime at = onMain.value()->record.createdAt;
+    bool closedByWindow = false;
+    for (const auto& b : branches.value()) {
+        if (b.archived || b.name == "main") continue;
+        const auto last = service.latestCheckpoint(b.id.str());
+        if (!last.ok()) return "main";
+        if (!last.value() || last.value()->record.createdAt.ms <= at.ms) continue;
+        newest = b.id.str();
+        at = last.value()->record.createdAt;
+        closedByWindow = last.value()->record.reason == ws::CheckpointReason::Close && last.value()->draft &&
+                         ws::DraftBundle::parse(*last.value()->draft).ok();
+    }
+    return closedByWindow ? newest : std::string("main");
+}
+
 // The branch to open: the one the window last showed when it still exists and is not archived, else "main". Reads only;
 // anything that cannot be read gives "main", so an open never fails here.
 std::string shownBranch(ws::WorkspaceService& service) {
     auto shown = service.viewPreference(kShownBranchScope, kShownBranchKey);
-    if (!shown.ok() || !shown.value() || shown.value()->empty()) return "main";
+    if (!shown.ok()) return "main";
+    if (!shown.value() || shown.value()->empty()) return branchClosedBefore(service);
     auto branches = service.branches();
     if (!branches.ok()) return "main";
     for (const auto& b : branches.value())
@@ -1315,10 +1352,14 @@ std::string shownBranch(ws::WorkspaceService& service) {
     return "main";
 }
 
-// Remembers the branch the window shows now. A failure only loses the memory (the next open shows main); it never
-// blocks the switch. Read-only songs are never written.
-void rememberShownBranch(ws::WorkspaceService& service, const std::string& branchId) {
-    if (!service.readOnly()) (void)service.setViewPreference(kShownBranchScope, kShownBranchKey, branchId);
+// Marks the start of the session on the branch the window shows now, then remembers the branch. In this order: a branch
+// without a start mark would hide a crash, so without the mark the song still opens on the branch shown before, which has
+// one. A failure never blocks the open or the switch. Read-only songs are never written.
+void startOnShownBranch(ws::WorkspaceService& service, ws::CheckpointScheduler& checkpoints, const std::string& branchId, qint64 now) {
+    if (service.readOnly() || !checkpoints.stage(now).ok()) return;
+    const auto known = service.viewPreference(kShownBranchScope, kShownBranchKey);
+    if (known.ok() && known.value() && *known.value() == branchId) return;
+    (void)service.setViewPreference(kShownBranchScope, kShownBranchKey, branchId);
 }
 }  // namespace
 
@@ -1360,7 +1401,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
         tl::applyCarried(*selection, *carried);
         lastCarry_ = std::move(carried);
     }
-    rememberShownBranch(*ws_->service, ws_->bridge->head().branch.id.str());  // MG-4350: the next open shows this branch
+    startOnShownBranch(*ws_->service, *ws_->checkpoints, ws_->bridge->branchId().str(), clock_.elapsed());  // MG-4350: the next open shows this branch
     ok();
     emit saveStateChanged();
     emit changed();
@@ -1448,6 +1489,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     if (!forceReadOnly) {  // the read-only reopen after the question keeps what the question said
         recoveryTake_.clear();
         recoveryTakeNotes_.clear();
+        recoveryExportFailure_.clear();
     }
     readKeptEdits(*link, QDir(dir).absolutePath());  // MG-4370
     // MG-551 follow-up: the head the bridge just read and verified is reused (one head read per open, not two).
@@ -1467,11 +1509,11 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
             }
             const RecoveryChoice choice = recoveryDecider_ ? recoveryDecider_(*scan_) : RecoveryChoice{ws::RecoveryAction::Recover, {}};
             if (choice.action != ws::RecoveryAction::Recover) {
-                if (choice.action == ws::RecoveryAction::Export) {
-                    if (choice.exportPath.isEmpty() || QFileInfo::exists(choice.exportPath))
-                        return Status::fail("ws.recovery.exists", "export needs a new file; an existing file is never overwritten");
-                    if (auto st = saveProject(choice.exportPath.toStdString(), scan_->head.envelope.score); !st)
-                        return Status::fail("ws.recovery.export", st.error().message);
+                if (choice.action == ws::RecoveryAction::Export) {  // MG-4350: a failed export is said; the song opens all the same
+                    const Status written = choice.exportPath.isEmpty() || QFileInfo::exists(choice.exportPath)
+                                               ? Status::fail("ws.recovery.exists", "export needs a new file; an existing file is never overwritten")
+                                               : saveProject(choice.exportPath.toStdString(), scan_->head.envelope.score);
+                    if (!written.ok()) recoveryExportFailure_ = qs(written.error().message);
                 }
                 auto keep = scan_;
                 link.reset();  // nothing was written; the lock is released before the read-only open
@@ -1488,7 +1530,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         }
     }
     (void)proceed(ws::OpenPhase::SessionStart);
-    if (!link->bridge->readOnly()) (void)link->checkpoints->stage(clock_.elapsed());
+    startOnShownBranch(*link->service, *link->checkpoints, link->bridge->branchId().str(), clock_.elapsed());  // MG-4350
     // MG-833 (RP-178 F5-06): studio provider attempts left reserved or dispatched by an earlier run (crash, or an answer that could
     // not be recorded) are marked uncertain and stay charged at their reservation; nothing is sent or resent. The
     // workspace lock makes this process the only writer. Read-only openers leave the ledger untouched.

@@ -20,6 +20,7 @@
 //           refused after its repair turn, and a refused turn 0 with a cut repair reply (received_earlier, T021),
 //           each not usable (reader AA 6), also when the repair turn is refused by the budget and never sent; a refused
 //           turn 0 that the repair reply replaced is not shown (it is answered).
+//           And (merge with MG-4260) a failed call that brought the part of an answer (refusedText): shown, cut.
 //   stdout  core.mg4363.answer_stdout_fails: a failed standard output gives exit 3 and one sentence on standard error
 //           that says the answer could not be shown anywhere; no file is written.
 // Each block names the fault it catches as [planted: ...]; on the code before MG-4363 every mode fails.
@@ -49,7 +50,9 @@
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
+#include "midigenesis/ai/provider.h"
 #include "studio_core.h"
+#include "studio_provider.h"
 
 using mg::Json;
 using namespace mg::ws;
@@ -641,6 +644,54 @@ void outMode() {
 }
 
 // ---------------- prose ----------------
+// MG-4260 at the merge: a provider whose call fails after part of the answer came. As the Claude adapter returns a broken
+// stream: ok false, the part in refusedText, text empty. It wraps the mock, so the mock's reply is what came.
+class BrokenOffProvider final : public mg::ai::ModelProvider {
+public:
+    explicit BrokenOffProvider(std::unique_ptr<mg::ai::ModelProvider> inner) : inner_(std::move(inner)) {}
+    std::string name() const override { return inner_->name(); }
+    bool isMock() const override { return inner_->isMock(); }
+    mg::ai::ProviderCapabilities capabilities() const override { return inner_->capabilities(); }
+    mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override {
+        mg::ai::StructuredResponse r = inner_->send(req);
+        r.ok = false;
+        r.refusedText = std::move(r.text);
+        r.text.clear();
+        r.failure = mg::ai::makeFailure(mg::ai::FailureKind::Network, "stream.incomplete", "the connection broke off during the answer");
+        return r;
+    }
+
+private:
+    std::unique_ptr<mg::ai::ModelProvider> inner_;
+};
+
+// provider send, but through BrokenOffProvider.
+st::Registry brokenOffRegistry() {
+    st::Registry r;
+    for (st::CommandRow row : st::builtinRegistry().rows()) {
+        if (row.name == "provider send")
+            row.handler = [](st::Invocation& inv) -> mg::Result<Json> {
+                if (inv.arrived) inv.arrived->on = true;
+                auto p = st::resolveProvider(inv.params["provider"].asString());
+                if (!p.ok()) return p.error();
+                p.value().provider = std::make_unique<BrokenOffProvider>(std::move(p.value().provider));
+                mg::ai::StructuredRequest req;
+                req.model = "claude-test-model";
+                req.maxTokens = 1000;
+                mg::ai::ChatTurn t;
+                t.role = "user";
+                t.text = inv.params["prompt"].asString();
+                req.turns.push_back(std::move(t));
+                Json manifest;
+                auto d = st::dispatchProvider(inv, p.value(), req, "studio", &manifest);
+                if (d.ok()) return mg::Error{"test.unexpected", "the broken-off call was taken as an answer"};
+                return d.error();
+            };
+        r.add(row);
+    }
+    return r;
+}
+
 void proseMode() {
     const std::string prose = "Here is my idea for the song: MG4363-PROSE, a slow verse and a loud chorus.";
     const auto proseBlock = [&](const std::string& text) {
@@ -753,6 +804,26 @@ void proseMode() {
         EXPECT(r.code == 0 && attempts(name).size() == 2, name + ": the repair reply is the plan: " + describe(r) + " " + r.err);
         if (json) EXPECT(!r.result().contains("received") && !r.result().contains("received_earlier"), name + ": nothing is left to show: " + r.out);
         EXPECT(r.out.find("MG4363-REPLACED") == std::string::npos, name + ": the replaced reply is not shown");
+    }
+    // Merge with MG-4260: the part of an answer that came with a failed call (refusedText) is shown as cut, not usable.
+    // [planted: dispatchProvider holds only the replies of a call that succeeded (studio_provider.cpp)]
+    for (const bool json : {true, false}) {
+        const std::string name = json ? "broken-off-json" : "broken-off";
+        project(name);
+        consentAndBudget(name);
+        const std::string part = "MG4363-PART of an answer that broke off";
+        auto r = runWith(send(name, mockScript(name, {part})), json, brokenOffRegistry());
+        EXPECT(r.code != 0 && r.err.find("stream.incomplete") != std::string::npos, name + ": the call failed: " + describe(r) + " " + r.err);
+        if (json) {
+            const Json& got = r.result()["received"];
+            EXPECT(got["text"].asString() == part && got["usable"].isBool() && !got["usable"].asBool(), name + ": the part in received, not usable: " + got.dump());
+        } else {
+            EXPECT(r.out.find("\n" + part + "\n-----") != std::string::npos && r.out.find("----- start of the cut-off reply") != std::string::npos,
+                   name + ": the part between the marker lines of a cut reply: " + r.out);
+        }
+        EXPECT(r.err.find("MG4363-PART") == std::string::npos, name + ": no text on standard error");
+        EXPECT(storedNowhere(name, "MG4363-PART"), name + ": the part is stored in no record");
+        EXPECT(attempts(name).size() == 1, name + ": booked once, nothing sent again");
     }
 }
 

@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Write RESUME.md (stage, open tasks) in specs/2648-mg-2648-extends-mg-678-requested-form-completion-check-cap-hit-count/RESUME.md
+- [X] T001 Write RESUME.md (stage, open tasks) in specs/2648-mg-2648-extends-mg-678-requested-form-completion-check-cap-hit-count/RESUME.md (moved out of the repository to C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-2648/RESUME.md)
 
 ## Phase 2: Foundational
 
@@ -45,7 +45,7 @@
 ## Phase 7: Polish
 
 - [X] T013 Register `budget_form_ext_check` in tests/privacy_provider.cmake (`mg_test_program(mg_core_tests budget_form_ext_check ai/budget/budget_form_ext_check.cpp)`, link mg_core, `mg_apply_flags`) and `backlog.r8_375.ac01..ac04` (`mg_core_tests budget_form_ext_check acNN`, PASS_REGULAR_EXPRESSION "budget_form_ext_check: OK", TIMEOUT 300); a reviewed honesty entry (id, programs `budget_form_ext_check`, reason) in tests/r6/end_user_paths/honesty-reasons.json, checked with `mg_repo_check test-honesty`; rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv only if the core filter drops them
-- [ ] T014 Build `mg_core_tests`, run the test regex above, fill plan Results in specs/2648-mg-2648-extends-mg-678-requested-form-completion-check-cap-hit-count/plan.md, delete RESUME.md
+- [ ] T014 Build `mg_core_tests`, run the test regex above, fill plan Results in specs/2648-mg-2648-extends-mg-678-requested-form-completion-check-cap-hit-count/plan.md
 
 ## Dependencies
 

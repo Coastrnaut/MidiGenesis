@@ -499,6 +499,13 @@ public:
     // MG-490. Append returns the assigned sequence; link sets the result columns once (linkedAt = `at`).
     virtual Result<std::int64_t> appendProviderAudit(const ProviderAuditRecord& e) = 0;
     virtual Status linkProviderAudit(std::int64_t seq, const ResultLink& link, UtcTime at) = 0;
+    // MG-4207: deletes every audit row and what was stored with it (the kAuditBuildEvent events). All of them, because the
+    // rows are chained by hash; the next row starts a new chain. A number that was given once is never given again, so a
+    // change that still waits cannot be linked to a later exchange. ws.store.constraint while a transcript refers to a row.
+    virtual Status eraseProviderAudit(UtcTime at) {
+        (void)at;
+        return Status::fail("ws.store.not_supported", "this store cannot delete the records of AI exchanges");
+    }
     // MG-491. eraseTranscript overwrites the ciphertext with zeros, then deletes the row.
     virtual Status putTranscriptSettings(const TranscriptSettingsRecord& s) = 0;
     virtual Result<std::int64_t> insertTranscript(const ProviderTranscriptRecord& t) = 0;
@@ -595,7 +602,7 @@ public:
     }
     // MG-347: writes a consistent snapshot of the committed state into the new file `path` (never by copying the live
     // file), then removes the rows of `scrubTables` (only names from workspaceExportExclusions(), plus the MG-624
-    // kLocalOnlyDraftsExclusion "local_only_drafts") from the copy alone.
+    // kLocalOnlyDraftsExclusion "local_only_drafts" and the MG-4207 kExchangeRecordsExclusion) from the copy alone.
     // Outside any transaction on this store. Stores without a file format report ws.store.not_supported (default).
     virtual Status snapshotInto(const std::string& path, const std::vector<std::string>& scrubTables) {
         (void)path;

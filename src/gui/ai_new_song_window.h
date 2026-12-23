@@ -2,8 +2,10 @@
 // MG-3660: Create from the main text box with no song open. The AI verbs panel works on a temporary in-memory song; no
 // folder or file is written until the person applies a valid Create reply. Then a new song folder is made (in the songs
 // folder, named from the description with the quick start's rule), the chart is stored there as its first version and the
-// document is attached; the window closes. MG-4349: the song is complete on disk before the studio asks about an unsaved
-// song in its window, so Cancel there loses neither song. Close or an invalid reply writes no song. One window at a time.
+// document is attached. MG-4349: the song is complete on disk before the studio asks about an unsaved song in its window, so
+// Cancel there loses neither song. Close or an invalid reply writes no song. One window at a time.
+// MG-4260: every Apply in this window stores the song, also that of the brief part. The window stays open, and says that the
+// song is stored, while another paid answer is unsaved.
 // MG-3939: when the song cannot be stored, the reply stays in the panel, and closing asks while no file holds it in full.
 #include <QDialog>
 #include <QString>
@@ -48,15 +50,23 @@ public:
                                              const std::string& chartText, chart::Dialect dialect, const std::string& writer,
                                              const std::optional<ws::ProviderRef>& model = std::nullopt);
 
-    void reject() override;  // Close, Escape and the window's own button
-
 signals:
     void songStored(const QString& folder);  // the new song is attached and holds the chart
     void songKept(const QString& folder, const QString& text);  // MG-4349: it holds the chart and is not attached
 
+public slots:
+    void reject() override;  // MG-4260: Close, Escape and the window's X; asks before a paid answer is lost
+
 private:
-    void store();
+    // A free song folder in songsFolder named from title (made, not attached); fails when a song is already open.
+    static Result<QString> newFolder(StudioDocument* doc, const QString& songsFolder, const QString& title);
+    // MG-4349 for both kinds of song: `write` fills the new folder's song and the folder is closed, then the document is
+    // attached (StoredSong::notOpened when that fails). chart: `write` imports a chart (for the message when it fails).
+    static Result<StoredSong> storeSong(StudioDocument* doc, const QString& songsFolder, const QString& title,
+                                        const std::function<Status(ws::WorkspaceService&)>& write, bool chart);
+    bool mayCloseNow();
     void notStored(const QString& reason);
+    void store(const QString& sentence, bool wholeChart);
 
     StudioDocument* doc_;
     QString songsFolder_;

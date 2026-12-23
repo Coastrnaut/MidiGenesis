@@ -199,7 +199,7 @@ int ac04() {
     CHECK(cello.profile->name == "cello" && cello.source == theory::RangeSource::Program);
     CHECK(theory::instrumentForTrack(TrackRole::Bass, 0).profile->name == "synth_bass");
     // Planted fault: the version left at 1 is caught by the checks above.
-    CHECK_MSG(kRangeCheckVersion != 1, "the version must have risen");
+    static_assert(kRangeCheckVersion != 1, "the version must have risen");
     return 0;
 }
 

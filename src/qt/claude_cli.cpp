@@ -320,6 +320,17 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         }
         return continuations > before;
     };
+    bool silent = false, spoke = false;  // MG-4200: what was told
+    const auto tellSilence = [&](bool running) {
+        if (!cfg.onNoOutput || cfg.noOutputMs <= 0 || spoke) return;
+        if (!out.isEmpty()) {
+            spoke = true;  // output that came in time ends the watching, too
+            if (silent) cfg.onNoOutput(true);
+        } else if (running && !silent && total.elapsed() >= cfg.noOutputMs) {
+            silent = true;
+            cfg.onNoOutput(false);
+        }
+    };
     while (true) {
         const bool finished = p.state() == QProcess::NotRunning || p.waitForFinished(0);
         p.waitForReadyRead(finished ? 0 : 50);
@@ -329,6 +340,7 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
             writeNew();
             idle.restart();
         }
+        tellSilence(!finished);
         p.readAllStandardError();  // drained, never logged (may hold prompt echoes)
         if (finished || p.state() == QProcess::NotRunning) {
             out += p.readAllStandardOutput();
@@ -367,6 +379,7 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         r.end = CliRunEnd::Exited;
         r.exitCode = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -1;
     }
+    tellSilence(false);  // MG-4200: output in the last piece
     r.elapsedMs = total.elapsed();
     r.out = out.toStdString();
     r.stdoutSha256 = sha256Hex(out);

@@ -56,6 +56,7 @@ public:
     bool resume();
     bool cancel();
     bool saveAndClose();
+    void closeRefused();  // MG-4405: the window that closeRequested asked to close stayed open
     bool promote();
 
     QString statusText() const;
@@ -64,7 +65,7 @@ public:
 
 signals:
     void stateChanged();
-    void closeRequested();  // after a successful save & close
+    void closeRequested();  // after a successful save & close: the host closes its window
 
 private:
     void showState(const mg::orch::SessionControlState& s);

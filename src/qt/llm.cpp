@@ -427,11 +427,21 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     deadline.setSingleShot(true);
     QTimer poll;
     QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-    QObject::connect(&deadline, &QTimer::timeout, &loop, [&] { out.timedOut = true; reply->abort(); });
+    // MG-4260 (lead, 2026-12-23): without a reader, the bytes that came are taken before an abort drops them, up to the
+    // bound, so that a broken, timed-out, cancelled or too large answer can be shown as far as it came.
+    auto keepArrived = [&] {
+        if (r.onChunk) return;
+        const qint64 room = r.maxResponseBytes - out.body.size();
+        if (room > 0) out.body += reply->read(room);
+    };
+    QObject::connect(&deadline, &QTimer::timeout, &loop, [&] { out.timedOut = true; keepArrived(); reply->abort(); });
     LiveNetworkWatch live(r);  // MG-4227
     QObject::connect(&poll, &QTimer::timeout, &loop, [&] {
         const bool cancelAsked = cancel.load() || (r.shouldCancel && r.shouldCancel());
-        if (live.ends(out, cancelAsked, reply->isFinished())) reply->abort();  // MG-4227: an answer that is complete is kept
+        if (live.ends(out, cancelAsked, reply->isFinished())) {  // MG-4227: an answer that is complete is kept
+            keepArrived();
+            reply->abort();
+        }
     });
     if (r.method == "GET") QObject::connect(reply, &QNetworkReply::requestSent, &loop, [&] { out.getSent = true; });
     // MG-175: streaming reader with an idle bound; 2xx bytes go to onChunk, error bodies are collected (bounded).
@@ -462,7 +472,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
         if (total > 0 && sent >= total) out.uploadComplete = true;
     });
     QObject::connect(reply, &QNetworkReply::downloadProgress, &loop, [&](qint64 received, qint64) {
-        if (received > r.maxResponseBytes) { out.tooLarge = true; reply->abort(); }
+        if (received > r.maxResponseBytes) { out.tooLarge = true; keepArrived(); reply->abort(); }
     });
     deadline.start(r.timeoutMs);
     poll.start(25);
@@ -471,8 +481,11 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     out.status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     for (const auto& [name, value] : reply->rawHeaderPairs()) out.headers[name.toLower()] = value;
     if (r.onChunk) pump();  // bytes that arrived together with the end of the reply
-    else if (!out.timedOut && !out.cancelled && !out.tooLarge) out.body = reply->readAll();
-    if (out.body.size() > r.maxResponseBytes) { out.tooLarge = true; out.body.clear(); }
+    // MG-4260 (lead, 2026-12-23): without a reader the bytes that came are kept also after a timeout, a cancel or a body
+    // that is too large, up to the bound, so that a caller can show them as far as they came; the failure is decided by
+    // the flags as before (transportFailure looks at them first).
+    else out.body += reply->readAll();
+    if (out.body.size() > r.maxResponseBytes) { out.tooLarge = true; out.body.truncate(static_cast<qsizetype>(r.maxResponseBytes)); }
     out.networkError = reply->error() != QNetworkReply::NoError && !out.stoppedByReader;
     // RP-179: Qt wanted to resend after the connection dropped and the one-shot body refused: bytes were already sent.
     out.resendRefused = reply->error() == QNetworkReply::ContentReSendError;
@@ -502,7 +515,7 @@ std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult&
                                           : "; the call that was running was stopped before anything was sent"));
     }
     if (r.cancelled) return makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled");
-    if (r.idleTimedOut) return makeFailure(FailureKind::Timeout, "provider.stream_idle", "no data received from the stream in time; partial output discarded");
+    if (r.idleTimedOut) return makeFailure(FailureKind::Timeout, "provider.stream_idle", "no data received from the stream in time; the answer is not complete");
     if (r.timedOut) return makeFailure(FailureKind::Timeout, "provider.timeout", "timeout after " + std::to_string(r.timeoutMs) + " ms");
     if (r.tooLarge) return makeFailure(FailureKind::MalformedResponse, "response.malformed", "response too large", r.status);
     if (r.status >= 300 && r.status < 400) {

@@ -55,7 +55,7 @@
 ## Phase 6: Polish
 
 - [X] T012 Configure, build and run the tests of quickstart.md and the tests that call `loadSong`
-- [X] T013 Plant the fault of quickstart.md, note which tests fail, take it back; write `evidence/results.md`
+- [X] T013 Plant the fault of quickstart.md, note which tests fail, take it back; write `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3935-results.md` (result: 10 of 10 tests of quickstart.md passed, planted faults caught: 3935 by fiveCommandsOnALockedSong, waitingEditsAndOtherWriters, readOnlyFolder and more; the full record moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3935-results.md)
 
 ## Dependencies
 

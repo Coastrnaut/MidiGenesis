@@ -51,6 +51,12 @@ target_link_libraries(mg4112_plan_conflict_check PRIVATE mg_core)
 mg_apply_flags(mg4112_plan_conflict_check)
 add_test(NAME backlog.mg4112.ac02_plan_conflict_core COMMAND mg_core_tests mg4112_plan_conflict_check)
 set_tests_properties(backlog.mg4112.ac02_plan_conflict_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4112_plan_conflict ac02: OK" TIMEOUT 300)
+# MG-4112: merges on a song with a plan and locked bars, for a compiled plan and for one a project file brought along.
+mg_test_program(mg_core_tests mg4112_locked_bars_merge_check core_standalone/mg4112_locked_bars_merge_check.cpp)
+target_link_libraries(mg4112_locked_bars_merge_check PRIVATE mg_core)
+mg_apply_flags(mg4112_locked_bars_merge_check)
+add_test(NAME backlog.mg4112.locked_bars_merge_core COMMAND mg_core_tests mg4112_locked_bars_merge_check)
+set_tests_properties(backlog.mg4112.locked_bars_merge_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4112_locked_bars_merge: OK" TIMEOUT 300)
 
 # MG-321: Qt-free content-addressed blob layer check (dedupe, verified reads, corruption, no hash authorization), every preset.
 mg_test_program(mg_core_tests workspace_blob_core_check core_standalone/workspace_blob_check.cpp)
@@ -188,6 +194,14 @@ target_link_libraries(transcript_vault_core_check PRIVATE mg_core)
 mg_apply_flags(transcript_vault_core_check)
 add_test(NAME core.transcript_vault_standalone COMMAND mg_core_tests transcript_vault_core_check)
 set_tests_properties(core.transcript_vault_standalone PROPERTIES PASS_REGULAR_EXPRESSION "transcript_vault_check: OK")
+
+# MG-4207: Qt-free session record check (shared redaction builder, recorded hook, transcript keeping, accepted-score
+# link, open-on-use ports; test-only cipher).
+mg_test_program(mg_core_tests mg4207_session_record_check core_standalone/mg4207_session_record_check.cpp)
+target_link_libraries(mg4207_session_record_check PRIVATE mg_core)
+mg_apply_flags(mg4207_session_record_check)
+add_test(NAME core.mg4207_session_record_standalone COMMAND mg_core_tests mg4207_session_record_check)
+set_tests_properties(core.mg4207_session_record_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mg4207_session_record_check: OK")
 
 # MG-493: Qt-free provider failover policy check (decision table, pause log, authorization, accounting).
 mg_test_program(mg_core_tests failover_policy_core_check core_standalone/failover_policy_check.cpp)

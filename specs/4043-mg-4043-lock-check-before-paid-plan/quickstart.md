@@ -13,4 +13,4 @@ Expected: all pass. `lockedSongIsNotAsked` runs the five kinds of lock; `lockSet
 Planted fault, taken back afterwards: the check stands after the planning request. `lockedSongIsNotAsked` must fail on the number of requests.
 Second: the check before the approval is left out. `lockSetDuringTheRequest` must fail on the stored session.
 
-The results go to `evidence/results.md`.
+The results go to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4043-results.md`.

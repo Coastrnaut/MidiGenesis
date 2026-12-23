@@ -12,12 +12,14 @@
 #include <QStringList>
 #include <QWidget>
 
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <vector>
 
 #include "ai_verb_transport.h"
+#include "copy_notice.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/orchestration/candidate_flow.h"
 
@@ -32,6 +34,7 @@ class QFutureWatcher;
 
 namespace mg::gui {
 
+class AiAnswerBox;
 class AiVerbPreview;
 class NetworkModeButton;
 class ProofEPanel;
@@ -50,14 +53,14 @@ public:
     // MG-3939: asks before the only copy of a reply is lost, and before a kept reply is deleted; true = Yes. Empty: a modal
     // box, No is the default and Escape.
     using ReplyQuestionRunner = std::function<bool(const QString& question)>;
-    void setReplyQuestionRunner(ReplyQuestionRunner runner) { replyQuestion_ = std::move(runner); }
-    // True when nothing would be lost, or the person agrees to lose it. Asked before the next send and before the window closes.
+    void setReplyQuestionRunner(ReplyQuestionRunner runner);
+    // Whether the window may close now. A paid answer that nothing holds is asked about. While a paid request runs the
+    // person chooses: stop it (then false until readyToClose) or keep the window open (false).
     bool mayLoseReply();
-    bool mayLoseVerbReply();  // the same for this panel's own reply only (before its next send)
-    bool askLoseBriefReply(const QString& draftLine);  // MG-3939: the question about the brief part's unused reply
-    // The last reply was not used after all (the new song could not be stored): keeps it and returns the text that says where.
-    QString keepLastReply();
-    bool hasKeptReply() const { return kept_.has_value(); }
+    using StopQuestionRunner = std::function<bool(const QString& question)>;  // true = stop the request; empty: a message box
+    void setStopQuestionRunner(StopQuestionRunner runner) { stopQuestion_ = std::move(runner); }
+    bool closesWhenStopped() const { return closeWhenStopped_; }
+    bool hasKeptReply() const;  // an answer that was not used is offered below the preview
     QString keptReplyText() const;
     QString keptReplyFile() const;
     QString keptReplyPlace() const;  // the sentence that names the file, or says that the text is only in this window
@@ -65,7 +68,7 @@ public:
     // be kept, nothing is sent. Without a recorder the answer covers the one request only.
     using RightsRecorder = std::function<Status(ws::WorkspaceService& song, const std::string& origin, bool yes)>;
     void setRightsRecorder(RightsRecorder recorder) { rightsRecorder_ = std::move(recorder); }
-    void setVerb(ai::verbs::Verb verb);
+    void setVerb(ai::verbs::Verb verb);  // does nothing while a request runs (MG-4260 FR-030)
     ai::verbs::Verb verb() const;
     void setSentence(const QString& sentence);
     // The host's selection: occurrence, lanes and ticks (section edit), or an occurrence for Ask. Shown as the scope.
@@ -83,6 +86,9 @@ public:
     bool confirmSend();               // starts the one send; false when nothing is prepared or no backend
     void cancel();                    // stops a running send; nothing is written or resent
     bool busy() const;
+    // MG-4260 FR-032: the AI settings changed. A request that still runs on the old ones says so.
+    void settingsChanged();
+    static QString busyText();        // why nothing new is prepared while busy
 
     QString statusText() const;
     QString answerText() const;       // Ask answer or decline text, bar links marked
@@ -90,6 +96,19 @@ public:
     QStringList barLinks() const;     // "bar:<n>" of bars that exist
     void openBarLink(const QString& link);  // as a click on a bar link
     AiVerbPreview* preview() const { return preview_; }
+    // MG-4260: the answer as it came, where it is stored, and the question before a paid one is lost.
+    AiAnswerBox* answerBox() const { return answerBox_; }
+    // MG-4260: the next Prepare drops a result that could be applied. Asks when its answer is paid and unsaved; false = go back.
+    bool releaseResult();
+    // The host could not store an applied new song: the answer is unsaved again. Returns the sentence that says where it is.
+    QString answerNotStored(const QString& reason);
+    // The host stored the applied song in a folder: the answers it came from are safe. briefToo: its brief is stored there, too.
+    void answerStored(bool briefToo);
+    // MG-4260: the panel's song is only in memory (the new-song window): nothing kept in it is safe.
+    void setSongInMemory(bool on);
+    // MG-4260: this window's song isn't the one in whose record the studio keeps the calls (the new-song window): the open
+    // song, or null when none is open. The preview then names that song if it keeps an encrypted copy.
+    void setRecordSong(CopyNotice::RecordSong song);
     bool applyResult();               // the person's Apply
     // MG-4132 FR-007: stores the person's pending edits before Apply writes the song; returns why they could not be
     // stored, and then Apply does not run (the result stays, nothing is sent again). Unset: nothing is pending.
@@ -108,24 +127,25 @@ signals:
     void barRequested(int bar);
     void songChanged();
     void createApplied();
+    // Before songChanged, for each applied result: the new-song window stores the song now and reports answerStored() or
+    // answerNotStored(). wholeChart: the AI's chart is the song (Create, Write); else the song in the panel is.
+    void resultApplied(const QString& sentence, bool wholeChart);
+    void readyToClose();  // the request that the person stopped for closing has ended; closing asks about what arrived
 
 private:
+    bool paidRequestRuns() const;
+    bool mayStopRequest();
+    void requestEnded();
     void reply(const VerbSendResult& r);
     void record(std::string kind, std::string code, std::string version = {});
     void setStatus(const QString& s);
     void resetRun();
     void updateHeader();
     void showDifference();
-    struct Reply {
-        QString text;
-        QString file;           // "" when none
-        bool complete = false;  // the file equals the text
-        bool onlyHere = false;  // MG-3939: the route stores no text (Claude API): this window holds the only copy
-    };
-    void notUsed(const QString& reason);  // the status is `reason` and where the kept reply is
-    void deleteKeptReply();
-    void updateReply();
-    bool ask(const QString& title, const QString& question);
+    // MG-3939, MG-4260: the call's answer was not used: the box offers it, and the status is `reason` and where it is.
+    // inPreview: the reason also takes the place of the preview.
+    void notUsed(const QString& reason, bool inPreview = true);
+    void sayEncryptedCopy(std::int64_t exchange);  // MG-4260: whether the song's transcripts hold this call (written by the chain, MG-4207)
 
     ws::WorkspaceService* song_;
     std::string branch_;
@@ -164,14 +184,6 @@ private:
     bool filling_ = false;
     bool pinnedTransport_ = false;
     RightsRunner rightsRunner_;
-    ReplyQuestionRunner replyQuestion_;
-    Reply last_;                 // the reply that came last, used or not
-    std::optional<Reply> kept_;  // the one that was not used
-    QLabel* replyPlace_ = nullptr;
-    QPushButton* replyShow_ = nullptr;
-    QPushButton* replyCopy_ = nullptr;
-    QPushButton* replyDelete_ = nullptr;
-    QPlainTextEdit* replyText_ = nullptr;
     RightsRecorder rightsRecorder_;
     QPlainTextEdit* sentence_ = nullptr;
     QLineEdit* fields_ = nullptr;
@@ -187,6 +199,12 @@ private:
     NetworkModeButton* openNetworkMode_ = nullptr;  // MG-4279: under a "Local only" refusal
     QLabel* difference_ = nullptr;
     AiVerbPreview* preview_ = nullptr;
+    AiAnswerBox* answerBox_ = nullptr;
+    CopyNotice* copyNotice_ = nullptr;
+    QString notStored_;  // answerNotStored's reason while applyResult() runs
+    StopQuestionRunner stopQuestion_;
+    bool closeWhenStopped_ = false;
+    bool gotText_ = false;  // the last call brought text; the box holds it
     ProofEPanel* proofE_ = nullptr;
     QFutureWatcher<VerbSendResult>* watcher_ = nullptr;
     bool awaitingReply_ = false;  // from Send until reply() has handled the result

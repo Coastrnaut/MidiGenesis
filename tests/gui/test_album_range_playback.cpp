@@ -2,7 +2,8 @@
 // core MG-1422 boundary report entry by entry; selecting a row loads the core excerpt of that boundary's play range into
 // the studio transport (logical playback, no sound) as the "album-boundary" audition, plays it from 0 and stops at the
 // range's length; losing the transport ends the watch in words; with no audio output nothing is loaded and the refusal
-// is stated. The song is an original MGL plan written here; no provider, no network, nothing written to the album.
+// is stated. The focus alone, by Tab or when the window opens, chooses no track and plays nothing.
+// The song is an original MGL plan written here; no provider, no network, nothing written to the album.
 // The album header comes first: it uses the word "slots", which Qt's headers define as a keyword macro.
 #include "midigenesis/workspace/album_store.h"
 
@@ -12,8 +13,10 @@
 #include <optional>
 
 #include <QFile>
+#include <QLineEdit>
 #include <QListWidget>
 #include <QTemporaryDir>
+#include <QVBoxLayout>
 #include <QtTest>
 
 #include "accessible_naming.h"
@@ -77,6 +80,24 @@ struct Album {
     QString project() const { return tmp.filePath("ws"); }
 };
 
+const QStringList kNoTrack{"Select an album track to list its boundaries."};
+
+bool shownWithFocus(QWidget& window, QWidget* first) {
+    window.show();
+    window.activateWindow();
+    if (!QTest::qWaitForWindowActive(&window)) return false;
+    first->setFocus(Qt::TabFocusReason);
+    return QTest::qWaitFor([&] { return first->hasFocus(); });
+}
+
+// Tab from `from` must arrive in `list`.
+bool tabInto(QWidget* from, QListWidget* list) {
+    QTest::keyClick(from, Qt::Key_Tab);
+    return QTest::qWaitFor([&] { return list->hasFocus(); });
+}
+
+bool nothingChosen(const QListWidget* list) { return list->currentRow() == -1 && list->selectedItems().isEmpty(); }
+
 }  // namespace
 
 class TestAlbumRangePlayback : public QObject {
@@ -86,17 +107,17 @@ private slots:
         Album a;
         QVERIFY(a.ready);
         AlbumPanel panel(&a.doc, a.project());
-        panel.show();
-        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        auto* tracks = panel.findChild<QListWidget*>("albumTrackList");
+        QVERIFY(tracks && tracks->count() == 1);
+        // The window is open and the track list has the focus: no track is chosen for the person.
+        QVERIFY(shownWithFocus(panel, tracks));
+        QCOMPARE(panel.boundaryRows(), kNoTrack);
         const auto defects = namingDefects(&panel);
         for (const auto& d : defects) qWarning() << d.rule << d.path << d.name << d.detail;
         QVERIFY(defects.isEmpty());
-        QCOMPARE(panel.boundaryRows(), QStringList({"Select an album track to list its boundaries."}));
         QVERIFY(!panel.selectTrack("missing"));
 
         // Choosing the track in the track list lists its boundaries.
-        auto* tracks = panel.findChild<QListWidget*>("albumTrackList");
-        QVERIFY(tracks && tracks->count() == 1);
         tracks->setCurrentRow(0);
         const auto song = trackSong(a.doc);
         QVERIFY(song.has_value());
@@ -114,6 +135,90 @@ private slots:
                                                                 QString::fromStdString(e.sectionAfter)));
             }
         QVERIFY(sawDeclared);
+    }
+
+    // The focus alone chooses nothing and plays nothing; the keys and a click do.
+    void focusChoosesNothing() {
+        // Planted: a list of Qt's own kind. Tab into it makes the first row the current one, which would start its range.
+        {
+            QWidget window;
+            auto* layout = new QVBoxLayout(&window);
+            auto* before = new QLineEdit(&window);
+            auto* plain = new QListWidget(&window);
+            layout->addWidget(before);
+            layout->addWidget(plain);
+            plain->addItems({"1", "2", "3"});
+            int started = 0;
+            connect(plain, &QListWidget::currentRowChanged, &window, [&started](int) { ++started; });
+            QVERIFY(shownWithFocus(window, before));
+            QVERIFY(tabInto(before, plain));
+            QVERIFY2(!nothingChosen(plain), "the planted list must be caught");
+            QCOMPARE(plain->currentRow(), 0);
+            QCOMPARE(started, 1);
+        }
+
+        Album a;
+        QVERIFY(a.ready);
+        qt::TransportService transport(false);
+        AlbumPanel panel(&a.doc, a.project());
+        panel.setTransport(&transport);
+        panel.resize(700, 900);
+        auto* tracks = panel.findChild<QListWidget*>("albumTrackList");
+        auto* list = panel.findChild<QListWidget*>("albumBoundaryList");
+        QVERIFY(tracks && list);
+        const auto played = [&] { return panel.playedRange().has_value() ? panel.playedRange()->index : 0; };
+
+        // The window opens with the focus in the track list.
+        QVERIFY(shownWithFocus(panel, tracks));
+        QVERIFY(nothingChosen(tracks));
+        QCOMPARE(panel.boundaryRows(), kNoTrack);
+        QCOMPARE(spokenName(tracks), QString("Album tracks in order"));
+        // An arrow key chooses the first track. Nothing plays yet.
+        QTest::keyClick(tracks, Qt::Key_Down);
+        QCOMPARE(tracks->currentRow(), 0);
+        const int rows = list->count();
+        QVERIFY(rows >= 3);
+        QCOMPARE(transport.loadCount(), 0);
+
+        // Tab into the boundary list: no row is chosen, nothing is loaded, the message stays.
+        const QString message = panel.message();
+        QVERIFY(tabInto(tracks, list));
+        QVERIFY(nothingChosen(list));
+        QCOMPARE(transport.loadCount(), 0);
+        QVERIFY(!transport.isPlaying());
+        QCOMPARE(played(), 0);
+        QCOMPARE(panel.message(), message);
+        QCOMPARE(spokenName(list), QString("Section boundaries of the selected track"));
+        QTest::keyClick(list, Qt::Key_Return);  // no row to play
+        QCOMPARE(transport.loadCount(), 0);
+
+        // The keys choose and play: End the last row, Home the first, Down the second, Enter the same one again.
+        QTest::keyClick(list, Qt::Key_End);
+        QCOMPARE(list->currentRow(), rows - 1);
+        QCOMPARE(played(), rows);
+        QVERIFY(transport.isPlaying());
+        QTest::keyClick(list, Qt::Key_Home);
+        QCOMPARE(played(), 1);
+        QTest::keyClick(list, Qt::Key_Down);
+        QCOMPARE(played(), 2);
+        transport.stop();
+        QVERIFY(!transport.isPlaying());
+        QTest::keyClick(list, Qt::Key_Return);
+        QCOMPARE(played(), 2);
+        QVERIFY(transport.isPlaying());
+
+        // The arrow key and a click also reach the first row of a list where none was chosen.
+        QVERIFY(panel.selectTrack("one"));
+        QVERIFY(nothingChosen(list));
+        QVERIFY(!transport.isPlaying());
+        QTest::keyClick(list, Qt::Key_Down);
+        QCOMPARE(played(), 1);
+        QVERIFY(panel.selectTrack("one"));
+        tracks->setFocus(Qt::OtherFocusReason);
+        QTest::mouseClick(list->viewport(), Qt::LeftButton, Qt::NoModifier, list->visualItemRect(list->item(0)).center());
+        QCOMPARE(list->currentRow(), 0);
+        QCOMPARE(played(), 1);
+        QVERIFY(transport.isPlaying());
     }
 
     void selectingARowPlaysItsRange() {

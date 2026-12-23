@@ -150,7 +150,12 @@ library's review of the same version and the command's output for it.
   tool's review and the library's review are equal field by field (0 differences).
 - **SC-002**: For the A, B, A song, 3 sections are listed with first bars and bar counts that match the song's sections,
   the roles theme, contrast, return and the scheme `A B A`.
-- **SC-003**: A review run sends 0 requests and changes 0 bytes of the song folder.
+- **SC-003**: A review run sends 0 requests, adds no version, and changes, renames or removes no existing file of the song
+  folder; the database's two helper files (workspace.sqlite-shm, and workspace.sqlite-wal with 0 bytes) may appear. This
+  is narrower than the first wording ("changes 0 bytes of the song folder"): a measurement on 2026-12-23 (`studio info
+  --project` from program 751711186f, which opens a song the same read-only way) found every existing file unchanged but
+  SQLite's workspace.sqlite-shm (32,768 bytes) and an empty workspace.sqlite-wal left behind; that reading a song leaves
+  nothing behind in its folder is MG-4427.
 - **SC-004**: A planted copy that drops one field of the review (for example the climax) is caught by the equality check
   on each route.
 

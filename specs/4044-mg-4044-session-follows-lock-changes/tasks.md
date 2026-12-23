@@ -42,7 +42,7 @@
 
 - [X] T012 FR-009 of `specs/3947-mg-3947-composer-session-song-locks/spec.md` and its contract say what MG-4044 replaces; so does amendment 003 of MG-3932 for its AC-3
 - [x] T013 Run the tests of quickstart.md; all pass
-- [x] T014 Plant the five faults of quickstart.md one by one, note which test fails, take each back; write `specs/4044-mg-4044-session-follows-lock-changes/evidence/results.md`
+- [x] T014 Plant the five faults of quickstart.md one by one, note which test fails, take each back; write `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4044-results.md` (result: 6 of 6 tests of quickstart.md passed, planted faults caught: 4044a by followsTheLocksOfTheOpenSong, parallelRolesGetTheLocksTogether, lockDuringTheWorkRefusesItsChange and more; 4044b by parallelRolesGetTheLocksTogether, lockDuringTheWorkRefusesItsChange, unreadableLocksRefuseEveryChange; 4044c by takesOverLocks, seesOtherDifferencesThanLocks, followsTheLocksOfTheOpenSong and more; 4044d by anotherSongIsNotFollowed; 4044e by lockDuringTheWorkRefusesItsChange; 4044f by refusedChangeStaysWaiting, lockSetDuringTheSession, anotherSongIsNotFollowed; the full record moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4044-results.md)
 
 ## Dependencies
 

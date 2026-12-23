@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/json.h"
 
 namespace mg::ws {
@@ -427,6 +428,11 @@ Result<RetryRun> runWithRetryPolicy(RetryPolicy& policy, ai::ModelProvider& prov
         return Result<RetryRun>::fail("ws.retry.ledger", "a ledger link needs its budget port and the chain's adopt function");
     if (link && first.reserveMicros != 0)
         return Result<RetryRun>::fail("ws.journal.invalid", "a request linked to a provider ledger attempt keeps no reservation of its own");
+    // MG-4314: a text that is too long is refused before an intent, a reservation or a send exists.
+    if (const auto refusal = provider.refusalBeforeSend(request); refusal && refusal->code == ai::kPrivacyTextTooLong) {
+        run.stoppedBy = Error{refusal->code, refusal->message};
+        return run;
+    }
     // MG-494: the ledger attempt that holds the money of the attempt about to be dispatched.
     std::optional<ProviderAttemptId> ledgerAttempt;
     AttemptId current;

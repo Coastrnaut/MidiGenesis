@@ -46,6 +46,8 @@ MG_TEST_MAIN(connection_status_check) {
         CHECK(!connectionConsequence(makeFailure(k, "c", "m")));
         CHECK(!m.failed(makeFailure(k, "c", "m")).changed);
     }
+    // MG-4314: a text that is too long is refused on this computer; the provider did not refuse the connection.
+    CHECK(!m.failed(makeFailure(FailureKind::PolicyRefused, "privacy.text_too_long", "m")).changed);
     CHECK(m.status().state == ConnectionState::Connected);
 
     // Every connection-ending failure: announced (assertive), offline fallback, Retry, provider unchanged.

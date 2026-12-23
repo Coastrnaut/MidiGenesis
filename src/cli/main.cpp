@@ -117,6 +117,7 @@ int runChartCommand(const std::vector<std::string>&, const std::map<std::string,
 int runMglCommand(int argc, char** argv);  // src/cli/mgl_cli.cpp (MG-161)
 int runJudgeCommand(int argc, char** argv);  // src/cli/judge_cli.cpp (MG-631)
 int runFactoryCommand(int argc, char** argv);  // src/cli/factory_cli.cpp (MG-3653)
+void writeFactoryToolUsage(std::ostream& os);  // src/cli/factory_cli.cpp: the usage of brief, pool, record, ...
 int runNollmCommand(int argc, char** argv);    // src/cli/nollm_cli.cpp (MG-3674)
 int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
 int runTargetCommand(int argc, char** argv);  // src/cli/target_cli.cpp (MG-3715)
@@ -2140,6 +2141,7 @@ int cmdKickLock(const Args& a) {
         if (!built) return fail(4, built.error().message);
         for (const auto& problem : built.value().doc.problems)
             if (problem.severity == chart::Severity::Error) return fail(4, problem.text());
+        for (const auto& row : chart::filledRowWarnings(built.value().doc)) std::cerr << "warning " << row << "\n";  // MG-4253
         auto smf = midi::readSmf(built.value().smf);
         if (!smf) return fail(4, smf.error().message);
         midi::ImportReport report;
@@ -2429,7 +2431,14 @@ int cmdSongFromSource(const Args& a) {
 }
 
 // MG-3750: an edit result on stdout, indented; with --out the file holds the chart, so `source` gives way to `out`.
+// MG-4253: drum rows filled with rests, on standard error as midi-export names them.
+void printFilledRows(const Json& result) {
+    if (!result.contains("warnings")) return;
+    for (const auto& row : result["warnings"].asArray()) std::cerr << "warning " << row.asString() << "\n";
+}
+
 void printEditResult(Json result, const Args& a) {
+    printFilledRows(result);
     if (a.has("out") && result.isObject()) {
         result.mutObject().erase("source");
         result["out"] = a.get("out");
@@ -2469,6 +2478,7 @@ int cmdChartExtract(const Args& a) {
         const auto text = result.value()["request"].dump(2) + "\n";
         if (auto st = midi::writeFileAtomic(path, {text.begin(), text.end()}); !st) return fail(3, st.error().message);
     }
+    printFilledRows(result.value());
     std::cout << result.value().dump(2) << '\n';  // MG-3750: indented, no huge single line
     return 0;
 }
@@ -2797,6 +2807,7 @@ int cmdChartMidiExport(const Args& a) {
                 }
             return fail(4, problem.text());
         }
+        if (problem.code == "chart.count.bar_steps") std::cerr << "warning " << problem.code << ": ";  // MG-4253: a filled drum row
         std::cerr << problem.text() << "\n";
         if (problem.severity == chart::Severity::Warning) ++warnings;
     }
@@ -3651,6 +3662,13 @@ int main(int argc, char** argv) {
             return fail(2, cli::repeatedOptionMessage(twice, command) + " (run midigenesis without arguments for the usage)");
     }
     if (cmd == "experiment") return runExperiment(argc, argv);
+    if (cmd == "factory" && argc == 3 && (std::string(argv[2]) == "--help" || std::string(argv[2]) == "-h")) {
+        // Asking for help is no error: the batch runner's usage (with the text about a restart, MG-4397) and the usage of
+        // brief, pool, record, ... (MG-3653), both on stdout, exit 0. `factory` alone is still a usage error (exit 2).
+        const int rc = mg::cli::runFactoryCommand(std::vector<std::string>{"--help"}, std::cout, std::cerr, mg::cli::mockOnlyRoutes());
+        writeFactoryToolUsage(std::cout);
+        return rc;
+    }
     if (cmd == "factory" && argc >= 3 && mg::cli::isFactoryBatchCommand(argv[2])) {
         // MG-3656: the song factory batch runner (mock route here; cli in midigenesis_ws). Other factory commands
         // (brief, pool, record, ...) go to MG-3653's runFactoryCommand below.

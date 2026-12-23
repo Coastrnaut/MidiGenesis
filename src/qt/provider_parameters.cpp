@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::qt {
 
@@ -59,7 +60,7 @@ ParameterOverrides dropInvalid(const ModelMetadata& m, ParameterOverrides o, QSt
 ProviderParameterStore::ProviderParameterStore(QString settingsFile) : settingsFile_(std::move(settingsFile)) {}
 
 std::unique_ptr<QSettings> ProviderParameterStore::open() const {
-    return std::unique_ptr<QSettings>(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    return qt::openUserSettings(settingsFile_);
 }
 
 ParameterOverrides ProviderParameterStore::overrides(ProviderKind k) const {

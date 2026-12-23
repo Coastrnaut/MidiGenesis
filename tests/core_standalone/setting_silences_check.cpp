@@ -169,15 +169,19 @@ void rest() {
         for (const auto* d : cn) check(d->message.find("section CHORUS") != std::string::npos, what + ": only the chorus is named");
     }
     // An engine that writes nothing in a section is not silenced by its setting: no note whatever DENSITY says.
-    const std::string quietEngine = kHead + "TRACK LINE { ENGINE contour_arch; ROLE LEAD; REGISTER C5..C6; PARAM rest = 1; DENSITY 0.5 }\n" + kLead;
-    const std::string fullEngine = kHead + "TRACK LINE { ENGINE contour_arch; ROLE LEAD; REGISTER C5..C6; PARAM rest = 1 }\n" + kLead;
+    // call_response needs room for a call and its answer: in a section of one bar it writes no note.
+    const std::string shortHead = "MGL 1\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION VERSE 1 BARS { HARMONY h }\nSECTION CHORUS 1 BARS { HARMONY h }\n"
+                                  "HARMONY h { C }\n";
+    const std::string quietEngine = shortHead + "TRACK LINE { ENGINE call_response; ROLE LEAD; REGISTER C5..C6; DENSITY 0.5 }\n" + kLead;
+    const std::string fullEngine = shortHead + "TRACK LINE { ENGINE call_response; ROLE LEAD; REGISTER C5..C6 }\n" + kLead;
     const auto full = compileText(fullEngine);
     const Track* line = full.song ? trackOf(*full.song, "LINE") : nullptr;
-    check(line && line->notes.empty(), "the test engine writes nothing with PARAM rest = 1 (fixture)");
-    check(named(compileText(quietEngine).diags).empty(), "an engine that writes nothing is not named");
+    check(line && line->notes.empty(), "the test engine writes nothing in one bar (fixture)");
+    const auto quiet05 = compileText(quietEngine);
+    check(quiet05.song && named(quiet05.diags).empty(), "an engine that writes nothing is not named");
     // FR-002 over FR-004: DENSITY 0 is the setting known without the engine, so it is named even when the engine would write nothing,
     // and compile and validate agree.
-    const std::string quietZero = kHead + "TRACK LINE { ENGINE contour_arch; ROLE LEAD; REGISTER C5..C6; PARAM rest = 1; DENSITY 0 }\n" + kLead;
+    const std::string quietZero = shortHead + "TRACK LINE { ENGINE call_response; ROLE LEAD; REGISTER C5..C6; DENSITY 0 }\n" + kLead;
     const auto quietCompiled = compileText(quietZero);
     const Diags quietValidated = validated(quietZero);
     const auto qc = named(quietCompiled.diags), qv = named(quietValidated);

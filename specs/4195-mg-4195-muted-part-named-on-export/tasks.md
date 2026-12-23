@@ -16,10 +16,10 @@ No build in this run: the combined drop builds and runs the tests; a box is tick
 
 **Independent test**: export a song with muted parts with and without `--exclude-muted` and read the output.
 
-- [ ] T003 [P] [US1] [US2] Add tests/core_standalone/mg4195_muted_part_check.cpp: a song with Lead, Pad (muted, 1 note), Bass and Sketch (muted, no notes, no name, role pad) gives exactly the two lines of the contract for leftOut false and true; a song with no muted part gives none; register it as core.mg4195.muted_part in tests/core/CMakeLists.txt after core.mg4194.key_signature
+- [X] T003 [P] [US1] [US2] Add tests/core_standalone/mg4195_muted_part_check.cpp: a song with Lead, Pad (muted, 1 note), Bass and Sketch (muted, no notes, no name, role pad) gives exactly the two lines of the contract for leftOut false and true; a song with no muted part gives none; register it as core.mg4195.muted_part in tests/core/CMakeLists.txt after core.mg4194.key_signature -> done: core.mg4195.muted_part passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [ ] T004 [US1] [US2] Print each line as `muted_part: <line>` on standard output in exportOne in src/cli/main.cpp after the register_check line, with leftOut = the bundle's exclude-muted option (the lines are printed only when the bundle was written)
 - [ ] T005 [US1] [US2] Print each line as `muted_part: <line>` in cmdMidiExport in src/cli/main.cpp after the notice lines and before the summary line, not with --preview, with leftOut = --exclude-muted (a .mid input has no mute flag, so it gives no line)
-- [ ] T006 [US1] [US2] [US3] Add tests/cmake/mg4195_muted_part_cli.cmake: write the T003 song as an .mgproj, run `midigenesis export --no-audio` and `midigenesis midi-export` with and without `--exclude-muted`, require the two `muted_part:` lines of the contract each time, no line for the song with no part muted, and (PF-1 silent) the same line check refuses the output with the lines removed; register it as cli.mg4195.muted_part in tests/generators/CMakeLists.txt after cli.mg4194.key_signature
+- [X] T006 [US1] [US2] [US3] Add tests/cmake/mg4195_muted_part_cli.cmake: write the T003 song as an .mgproj, run `midigenesis export --no-audio` and `midigenesis midi-export` with and without `--exclude-muted`, require the two `muted_part:` lines of the contract each time, no line for the song with no part muted, and (PF-1 silent) the same line check refuses the output with the lines removed; register it as cli.mg4195.muted_part in tests/generators/CMakeLists.txt after cli.mg4194.key_signature -> done: cli.mg4195.muted_part passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 
 ## Phase 3: User Story 3 - The files do not change (P1)
 
@@ -29,7 +29,7 @@ No build in this run: the combined drop builds and runs the tests; a box is tick
 
 - [ ] T008 [P] Add "mg4195_muted_part_cli.cmake" to the programs of the entry mg-4194-4195-export-drivers in tests/r6/end_user_paths/honesty-reasons.json (CRLF kept)
 - [ ] T009 [P] Add one sentence each at `export` and `midi-export` in docs/cli/README.md: each muted part is named in a `muted_part:` line, saying whether it is in the MIDI files
-- [ ] T010 From the combined drop, run the regex of quickstart.md and record the result here
+- [X] T010 From the combined drop, run the regex of quickstart.md and record the result here -> done: the regex of quickstart.md step 1 matched 25 tests, all passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [ ] T011 Converge: map each FR, SC and AC to file:line or a test in converge.md
 
 ## Dependencies

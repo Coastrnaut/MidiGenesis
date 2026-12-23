@@ -26,7 +26,7 @@
 ## Phase 4: User Story 2 - Told plainly when nothing is left out (P1)
 
 - [x] T007 [US2] In src/gui/payload_inspector.cpp, with zero rows show "No bars are left out of this request. " followed by the core text and an empty list (FR-004)
-- [x] T008 [P] [US2] Test slot `nothingLeftOut` in tests/gui/test_payload_inspector_excluded.cpp: whole-song scope, no private parts: zero rows and the exact text "No bars are left out of this request. Every bar of the selected tracks in bars 1-12 is sent." (SC-002)
+- [x] T008 [P] [US2] Test slot `nothingLeftOut` in tests/gui/test_payload_inspector_excluded.cpp: whole-song scope, no private parts: zero rows and the exact text "No bars are left out of this request. The notes of every bar of the selected tracks in bars 1-12 are sent." (SC-002)
 
 ## Phase 5: User Story 3 - A list that does not match is never shown as true (P2)
 

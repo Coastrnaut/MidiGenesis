@@ -27,7 +27,7 @@ Each item was judged on its own; the note names the section that meets it.
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria (reader W 2026-12-23: FR-008 and FR-009 had no scenario; edge rows now name them; FR-001/002 map to US1, FR-003 to US2 and the song-file edge row, FR-004/005 to both, FR-006/007 to edge rows, FR-008 to the lock and guard row, FR-009 to the keyboard row; for the reader)
+- [x] All functional requirements have clear acceptance criteria (reader W 2026-12-23: FR-008 and FR-009 had no scenario; edge rows now name them; FR-001/002 map to US1, FR-003 to US2 and the song-file edge row, FR-004/005 to both, FR-006/007 to edge rows, FR-008 to the lock and guard row, FR-009 to the keyboard row; for the reader) -> reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right (FR-006's criterion is its own text and fr006_fr008_lock_surface_branch)
 - [x] User scenarios cover primary flows (met: Met: tab and command line, as AC-1.)
 - [x] Feature meets measurable outcomes defined in Success Criteria (met: Met: SC follow from FR.)
 - [x] No implementation details leak into specification (met: Met: no internals in requirements beyond the named store check.)

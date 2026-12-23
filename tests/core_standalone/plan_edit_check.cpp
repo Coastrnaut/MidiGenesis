@@ -260,6 +260,21 @@ void sectionCase() {
     for (std::size_t at = 0; (at = both.find("Outro", at)) != std::string::npos;) both.replace(at, 5, "VERSE");
     const auto own = mgl::loadPlanSource(both).document;
     expect(own.has_value() && composer::generationPlanText(both, draftOf(*own)).ok(), "an unedited plan with Verse and VERSE is used as it is");
+    // In that plan (Verse, Chorus, VERSE) one more row of either name, or a rename to it, is still refused with both row numbers.
+    const std::vector<Refusal> third = {
+        {{{"Verse", 8}, {"Chorus", 8}, {"VERSE", 4}, {"VERSE", 4}}, "sections 3 and 4 have the same name \"VERSE\"; give one of them another name"},
+        {{{"Verse", 8}, {"Chorus", 8}, {"VERSE", 4}, {"Verse", 4}}, "sections 1 and 4 have the same name \"Verse\"; give one of them another name"},
+        {{{"Verse", 8}, {"Chorus", 8}, {"VERSE", 4}, {"verse", 4}}, "sections 1 and 4 have the same name \"verse\"; give one of them another name"},
+        {{{"Verse", 8}, {"VERSE", 8, "Chorus"}, {"VERSE", 4}}, "sections 2 and 3 have the same name \"VERSE\"; give one of them another name"},
+    };
+    for (const auto& r : third) {
+        if (!own) break;
+        d = draftOf(*own);
+        d.sections = r.rows;
+        text = composer::generationPlanText(both, d);
+        const std::string got = text.ok() ? std::string("a plan") : text.error().code + ": " + text.error().message;
+        expect(got == "composer.flow.section: " + r.message, "a plan with Verse and VERSE: got " + got + ", expected " + r.message);
+    }
 
     expect(composer::allowedSectionName("section_4") == "section_4" && composer::allowedSectionName("section_4", {"Section_4", "section_4_2"}) == "section_4_3" &&
                composer::allowedSectionName(" 2nd verse!") == "section_2nd_verse" && composer::allowedSectionName("\xC3\xA9") == "section",

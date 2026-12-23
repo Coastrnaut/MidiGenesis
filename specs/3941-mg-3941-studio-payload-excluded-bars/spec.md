@@ -59,8 +59,8 @@ When the request carries every bar of the selected tracks, the inspector says so
 **Acceptance Scenarios**:
 
 1. **Given** a request that carries every bar of the selected tracks, **When** the inspector opens, **Then** the section
-   reads "No bars are left out of this request." followed by the core's line ("Every bar of the selected tracks in
-   bars 1-12 is sent."), and the list has no rows.
+   reads "No bars are left out of this request." followed by the core's line ("The notes of every bar of the
+   selected tracks in bars 1-12 are sent.", MG-2531 FR-004), and the list has no rows.
 
 ---
 

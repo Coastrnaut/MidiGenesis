@@ -170,7 +170,7 @@ int ac01() {
 const char* kSong =
     "MGL 1\nCOMPOSITION \"Order\"\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\n"
     "SECTION Verse 8 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION Chorus 8 BARS { TYPE CHORUS; ENERGY 0.8 }\n"
-    "SECTION Verse 8 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION Chorus 8 BARS { TYPE CHORUS; ENERGY 0.8 }\n"
+    "SECTION Verse2 8 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION Chorus2 8 BARS { TYPE CHORUS; ENERGY 0.8 }\n"
     "HARMONY main { C | F | G | C | Am | F | G | C }\n"
     "TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\nTRACK KEYS { ENGINE comp_block; ROLE PIANO }\n";
 
@@ -331,7 +331,11 @@ MG_TEST_MAIN_ARGS(budget_form_ext_check, int argc, char** argv) {
             std::printf("budget_form_ext_check: FAIL the planted song does not compile: %s\n", p.error().message.c_str());
             return 1;
         }
-        rc = which == "ac02" ? ac02(p.value().realised) : ac03(p.value().realised);
+        // A plan needs a name of its own for every section; the song under test repeats its two labels.
+        Composition song = p.value().realised;
+        FX_CHECK(song.sections.size() == 4);
+        for (std::size_t i = 0; i < song.sections.size(); ++i) song.sections[i].label = i % 2 ? "Chorus" : "Verse";
+        rc = which == "ac02" ? ac02(song) : ac03(song);
     } else {
         std::printf("usage: budget_form_ext_check ac01|ac02|ac03|ac04\n");
     }

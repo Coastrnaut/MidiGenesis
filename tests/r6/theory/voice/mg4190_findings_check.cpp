@@ -3,12 +3,14 @@
 //   crossed      (a) C4 to A4 against G4 to D4: 0 parallel-fifths findings, 1 counted place "crossed_parts" (AC-1);
 //   parallels    (b) C4 to D4 against G4 to A4, (c) an octave kept through a crossing, (d) the pitches of (a) in one
 //                track: reported as today (AC-3);
+//   held         (j) a held G4 against D5 to C4, (k) a held C5 against C4 to C6, (l) a held D5 against G4 to A5: the other
+//                part jumps over the held note, so 0 findings and 1 counted place "crossed_parts" each (AC-1);
 //   repeated     (e) B4 B4 C5, (f) B4 B4 A4, (g) B4 C5 and B4 A4, (h) B4 B4 B4 C5, (i) B4 B5 in C major (AC-2, AC-3);
 //   values       on every song (findings + counted places) / observations equals each version-1 raw value, and a
 //                reading without counted places has no "counted" key (AC-4).
 // Argument: ac01 | ac02 | ac03 | ac04 (each prints "mg4190_findings_check: OK <part>").
 // Planted (spec-handover patches on src/analysis/metric_voice_findings.cpp): planted-4190-cross.patch fails ac01,
-// planted-4190-repeat.patch fails ac02, planted-4190-drop.patch fails ac04.
+// planted-4190-repeat.patch fails ac02, planted-4190-drop.patch fails ac04, planted-4190-held.patch fails ac01 at (j), (k), (l).
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -78,6 +80,15 @@ const char* kOctaves = "metric.voice.parallel_octaves_unisons";
 const char* kLeading = "metric.voice.unresolved_leading_tone";
 
 Composition crossed() { return song({part("Rising", {{60}, {69}}), part("Falling", {{67}, {62}})}); }
+// One part holds its pitch and the other jumps over it: by rank both voices move, a fifth (an octave) apart. The held note
+// is struck again in the first two songs and is one long note in the third.
+Composition heldBelowThenAbove() { return song({part("Held", {{67}, {67}}), part("Jumping", {{74}, {60}})}); }
+Composition heldOctave() { return song({part("Held", {{72}, {72}}), part("Jumping", {{60}, {84}})}); }
+Composition heldAboveThenBelow() {
+    Track held = part("Held", {{74}});
+    held.notes.front().duration = 2 * kHalf;
+    return song({held, part("Jumping", {{67}, {81}})});
+}
 Composition trueFifths() { return song({part("Low", {{60}, {62}}), part("High", {{67}, {69}})}); }
 Composition octaveThroughCrossing() { return song({part("Leaping", {{60}, {85}}), part("Stepping", {{72}, {73}})}); }
 Composition oneTrack() { return song({part("Both", {{60, 67}, {69, 62}})}); }
@@ -102,6 +113,16 @@ int ac01() {
               j["counted"].asArray()[0]["mark"].asString() == "crossed_parts" &&
               j["counted"].asArray()[0]["schema"].asString() == "mg.theory.metric_counted/1",
           "(a) the report JSON does not carry the counted place");
+    const auto held = [](const Composition& s, const char* rule, const std::string& name) {
+        const auto h = theory::checkVoiceLeadingMetric(s);
+        check(countRule(h.findings, kFifths) == 0 && countRule(h.findings, kOctaves) == 0,
+              name + " a held note against a jump over it is reported as a parallel");
+        check(marks(h, rule) == std::vector<std::string>{"crossed_parts"}, name + " the place is not one counted place marked crossed_parts");
+        check(!h.counted.empty() && h.counted.front().finding.tracks == std::vector<int>({0, 1}), name + " the counted place does not name both parts");
+    };
+    held(heldBelowThenAbove(), kFifths, "(j)");
+    held(heldOctave(), kOctaves, "(k)");
+    held(heldAboveThenBelow(), kFifths, "(l)");
     return failures;
 }
 
@@ -141,7 +162,8 @@ int ac04() {
         {"voice.parallel_perfect_rate", {kFifths, kOctaves}},
         {"voice.unresolved_tendency", {kLeading, "metric.voice.unresolved_seventh"}}};
     const std::vector<Composition> songs = {crossed(), trueFifths(), octaveThroughCrossing(), oneTrack(), line({71, 71, 72}),
-                                            line({71, 71, 69}), line({71, 72}), line({71, 69}), line({71, 71, 71, 72}), line({71, 83})};
+                                            line({71, 71, 69}), line({71, 72}), line({71, 69}), line({71, 71, 71, 72}), line({71, 83}),
+                                            heldBelowThenAbove(), heldOctave(), heldAboveThenBelow()};
     int n = 0;
     for (const auto& c : songs) {
         ++n;

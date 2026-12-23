@@ -1,6 +1,6 @@
 # MG-4202: requirement by requirement
 
-Each row was judged by reading the code and the assertion. Whether the tests pass is in results.md.
+Each row was judged by reading the code and the assertion. Whether the tests pass is in C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-4202/results.md.
 
 | Requirement | Code | Assertion read | Verdict |
 |---|---|---|---|
@@ -18,8 +18,8 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | SC-001 | as above | 6 of 6 scenarios, two through the studio and the command line | met |
 | SC-002 | as FR-004 | the 5 damage cases and the file without a whole record | met |
 | SC-003 | as FR-005 | `longDamagedJournalIsReadQuickly`: below 10 seconds each | met |
-| SC-004 | none, it is about the tests | planted fault 4202a in results.md | met when results.md shows it |
-| AC-1 | as FR-001 | "scenario 1: a torn record behind it"; planted fault 4202a | met when results.md shows it |
+| SC-004 | none, it is about the tests | planted fault 4202a in C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-4202/results.md | met when that results.md shows it |
+| AC-1 | as FR-001 | "scenario 1: a torn record behind it"; planted fault 4202a | met when that results.md shows it |
 | AC-2 | as FR-002 | "scenario 2: a whole record behind it" | met |
 | AC-3 | as FR-004 | `journalReadsPastDamagedRecords` | met |
 | AC-4 | as FR-005 | `longDamagedJournalIsReadQuickly` with a limit of 10 seconds, not a measured proportion; planted faults 4202c and 4202d took 35 and 115 seconds for the same files | met |

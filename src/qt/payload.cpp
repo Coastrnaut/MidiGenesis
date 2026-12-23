@@ -119,7 +119,11 @@ QString renderPayloadPreview(const PayloadPreview& p) {
              .arg(p.report.emails)
              .arg(p.report.secrets)
              .arg(p.report.personal)
-             .arg(p.report.truncated ? QStringLiteral("; text was shortened") : QString());
+             .arg(!p.report.tooLong() ? QString()
+                  : p.report.withheld ? QStringLiteral("; a text is too long to be checked: this request would be refused, not cut")
+                                      : QStringLiteral("; a text has %1 bytes, over the limit of %2: this request would be refused, not cut")
+                                            .arg(p.report.longestText)
+                                            .arg(p.report.textLimit));  // MG-4314
     if (!p.retention.summary.empty()) s += QStringLiteral("Retention: %1\n").arg(QString::fromStdString(p.retention.summary));
     s += QStringLiteral("\nHeaders:\n");
     for (const auto& [name, value] : p.headers) {

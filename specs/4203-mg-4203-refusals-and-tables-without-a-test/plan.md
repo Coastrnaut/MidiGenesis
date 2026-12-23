@@ -51,7 +51,7 @@ Post-design re-check: PASS.
 specs/4203-mg-4203-refusals-and-tables-without-a-test/
 ├── plan.md, research.md, data-model.md, quickstart.md
 ├── contracts/refusals.md
-├── evidence/dispositions-comparison.md
+├── evidence/converge.md
 └── tasks.md
 ```
 

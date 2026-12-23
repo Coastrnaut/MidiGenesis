@@ -22,6 +22,7 @@ is used. Claude Code runs on this computer but sends your request to Anthropic, 
 remote provider, and stops it when it is running (a request it had already been given is shown as possibly charged and is
 never resent). Choose Approved remote to use Claude Code. If you never chose a network mode, the list
 shows "Not chosen yet": Claude Code works until you choose one, and the other AI providers are not contacted.
+If you chose one and it can no longer be read from the settings, the studio stays offline until you choose it again.
 The message that refuses Claude Code has a button, **Open the network mode setting**; it takes you there and changes nothing itself.
 Using a model on this computer while the mode is Offline or was never chosen sets the mode to Local only, and the question says so
 before you accept. If you have turned on Claude Code, the studio asks which one you want: the model on this computer only (a Claude
@@ -76,11 +77,15 @@ answers are not reproducible: the same request can give a different answer, for 
 
 ## Two composer surfaces
 
-- **Composer session panel** (the classic dock, below). It works without a workspace project; then it runs in memory and
-  staged changes live in the running studio until you approve them. In a song workspace, with tools off and an AI model,
-  each answer's proposals are stored in the song as they arrive, so a failure or a crash later in the run does not lose
-  them; if one answer cannot be stored, it is still listed and the next save tries again. Each approval becomes one
-  version of the song.
+- **Composer session panel** (the classic dock, below). It works without a workspace project; then it runs in memory
+  and staged changes live in the running studio until you approve them. In a song workspace, with an AI model, each
+  answer's proposals are stored in the song as they arrive, so a failure or a crash later in the run does not lose
+  them. (A run that can be resumed keeps its own records instead.) If one answer cannot be stored, it is still listed,
+  and every later save of the song (also **Edit > Retry save**) tries to store it again. Closing the studio before
+  that asks first: **Go back** keeps the window and the answer, **Discard the answer** closes without it. In a song
+  without a song folder the same question comes, also during a run. While a paid request is running, the studio asks
+  whether to stop it; the answer of a stopped request isn't kept. In a song folder a new session doesn't start while
+  such an answer waits; approve or reject it. Each approval becomes one version of the song.
 - **Song session of a workspace project.** Modes, saving and interrupted work below apply here. The plan, tasks,
   requests, answers, candidates and decisions are stored in the project before you see them and survive a crash.
 
@@ -148,7 +153,7 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
 - **Never on your behalf:** reopening a project, resuming a task, switching provider or choosing "retry" never grants
   consent.
 - **Seeing the text:** the tab **AI verbs** shows it before you press **Send**. With the Claude API, the text can still change
-  after that: private parts are replaced and a long text is cut. **Show the payload before sending** in the
+  after that: private parts are replaced. A text that is too long is refused, never cut. **Show the payload before sending** in the
   provider studio covers only **Check status** and the test batch of the same window. What each action sends is in
   [the privacy guide](privacy-security.md#what-is-sent-and-what-is-not).
 
@@ -168,7 +173,7 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
 - **The tab AI verbs counts for ever.** With the Claude API its limit is **Max cost** in the provider studio. There it is not a
   limit for one session: everything this tab ever sent counts, and with 0 it sends nothing
   ([details](privacy-security.md#the-tab-ai-verbs-with-the-claude-api)).
-- **Cost and token view** lists every attempt, except those of the tab **AI verbs**, of Claude Code and of the
+- **Cost and token view** lists every attempt, except those of Claude Code and of the
   test batch, and the remaining caps per session, role and provider. Restarting or
   switching provider does not reset it; only an explicit renewal opens a new period.
 - **Estimates only.** Your provider's own console is the authoritative bill.
@@ -184,16 +189,57 @@ In a song session of a workspace project:
 - **A refused answer** of Vary, Regenerate or Revise with AI, or of a revision request, is kept: its notes and the
   reason in words (part, bar, beat, note and the range of the instrument in your song's tuning). You find it in
   **AI activity** under **Refused AI answers**. It is no candidate, so it cannot be approved. Nothing is sent again.
+- **An action that stops early** keeps the answers it already has: they wait in Approvals, and the window says how many
+  of how many were stored and why the rest stopped.
+- **Several alternatives, and the song can't be saved any more.** The answers stored before are listed in Approvals at once. The
+  window says how many of how many are stored, why the rest stopped, and that the last answer arrived but could not be stored.
+  If the song is still locked, it says that they are not listed yet, and **Open approvals** tries again. Nothing is sent again.
 - **Your decisions** (approve, reject, revise) are recorded. An approval is your commit against the candidate's base
   version, refused if the song changed meanwhile or a lock is touched.
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
-- **Save & close** pauses new work, saves a checkpoint and lists the open tasks.
+- **Save & close** pauses new work, records the open tasks and closes the studio.
 
-The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. (Encrypted
-transcripts, *Tools > Transcripts*, are planned but not connected yet.) Some text is kept: in the song the words of your
+Without transcripts, the full text of the prompts and answers of the Claude API and of a local server is not stored in the
+project. Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. Some text is kept without them: in the song the words of your
 briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan, and in your application data folder every answer of Claude Code. The
 [privacy guide](privacy-security.md#text-that-is-kept-without-transcripts) lists where it is and how to remove it.
 Deleting transcripts never deletes musical work, versions, candidates or the audit record.
+
+**The answer in the AI panel** (a new song from one sentence, a change of selected bars or of the whole song, a question):
+
+- **Remarks don't refuse an answer.** If the AI's song has a remark but no error, for example a drum row that stops in the
+  middle of a bar, you can apply it. The remark is shown before Apply and says how many steps were taken as rests. An
+  error, a missing end of the song, or a change outside your selection still refuses it.
+- **A refused answer stays readable.** The panel shows the reasons and the whole answer. **Save the answer as a file...**
+  writes it to a file you choose. Nothing is sent again.
+  Above that button the panel says whether it found e-mail addresses, file paths or keys in the answer. The file holds
+  them too.
+- **Claude API:** the answer is only in this window until you apply or save it. **Cancel result**, the next **Send**,
+  closing the window and closing the studio ask first while a paid answer is unsaved, also an answer to a question. If the program crashes or the power
+  fails, nobody can ask: the answer is lost, although you paid for it. So save an answer that you want to keep.
+  If transcripts are on for the open song, one encrypted copy is kept as well. The studio can't show its text, so it
+  still asks. This is also true for the **New song with AI** window while another song is open: the copy is kept in that
+  open song. A line above **Send** says so in every case and names the song.
+- **Claude Code:** the answer is stored in a file on this computer, and the panel names that file.
+- An answer that was not used can be hidden, copied, and deleted together with its file.
+- **Closing while a request runs:** the program asks. If you stop the request, it may still be charged; the window closes
+  when it has stopped. Or keep the window open, and the request goes on.
+- **While a request runs** the list of kinds is off, and **Create** on the first page waits: the AI works on one request at
+  a time. If you change the cost cap, a price, the model or the connection, the running request finishes under the old
+  settings; the new ones count from the next request. Offline, Local only, a removed host and a withdrawn consent stop it at
+  once; for the first two and a removed host the panel names the setting that stopped it.
+- **When the song changes after the preview** (an edit, a lock), **Send** sends nothing and asks for a new preview; nothing is
+  booked. After an **Apply** that was refused, **Send** stays off until you prepare again.
+- **An answer that breaks off** on the way: the part that came is shown with the reason, marked as not complete. With streaming on
+  it is the text that came; with streaming off (the default) it is the service's reply as far as it came, also when it stalls, is
+  cancelled or can't be read. An answer over the size limit is shown as far as it was read, and the message says that the rest
+  wasn't read. You can save it, but not apply it. It is written nowhere unless transcripts are on.
+- **A song from a brief** (sentence, brief, **Write**): the studio puts the AI's song on a draft line of the open song
+  before it checks it. The panel names that line. The line stays when you press **Discard** and when the song can't be
+  applied, and a portable archive of the song holds it too. The main line changes only when you press **Apply**. If you
+  change the brief or press **Write** again first, that song can't be applied any more; its answer then counts as unsaved.
+- **The window for a new song** stores the song in its folder on every **Apply**. It stays open while another paid answer in
+  it isn't saved.
 
 ## Interrupted work
 
@@ -310,7 +356,7 @@ keep the policy they started under. Applying a policy never sends a request, sta
 
 The session controls are **Start**, **Pause**, **Resume**, **Cancel run** and **Save & close**, each reachable by keyboard
 (Alt plus the underlined letter) and with an accessible name. Each one tells you when it is
-not available and why. Save & close stops new work, saves a checkpoint of the session branch and records what was
+not available and why. Save & close stops new work, saves a checkpoint of the session branch, closes the studio and records what was
 still open. Reopening never starts or resumes anything by itself: you resume explicitly.
 
 ### Routing roles to providers
@@ -433,7 +479,7 @@ which the harmony, percussion, counterpoint and expression specialists are not i
 - **Settle after the answer.** The recorded spend uses the usage the provider reports, priced with your prices; it
   replaces the reservation. Without reported usage, an attempt that was sent stays charged at its reservation.
 - **Cost and token view.** It also lists **Check status**, the connection test and *Generate > Compose...*. The test batch
-  of the provider studio is not in it; the provider studio counts that. The requests of the tab **AI verbs** and of Claude Code
+  of the provider studio is not in it; the provider studio counts that. The requests of Claude Code
   are not in it either. It lists every attempt of a budget period with where each number comes from (reported by the
   provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
   include an unknown cost are lower bounds. Restarting the app or switching provider does not reset it; only an
@@ -455,12 +501,12 @@ This is the actual behaviour of a song session in a workspace project.
 | An answer of Vary, Regenerate or Revise with AI, or of a revision request, is refused | Its notes, the reason in words and the code, before the next request is sent; no answer text. An answer that could not be read leaves its reason only | The reason and "AI activity, Refused AI answers", where the notes are listed |
 | You approve, reject or revise | One decision record and event; an approved change is your commit against the candidate's base version, refused if the song changed meanwhile (`ws.service.stale`) or a lock is touched | The new version, or the reason it was refused |
 | Every 10 seconds while there are unsaved changes | A checkpoint (default interval; 2 to 60 seconds) | Nothing; work survives a crash up to the last checkpoint |
-| Save & close | New work paused, a close checkpoint, and the list of open tasks | The session closed |
+| Save & close | New work paused, the list of open tasks, and a close checkpoint when the studio has closed | The studio closes; if it can't (the song can't be saved, or you go back at a question), Run controls say that it stayed open, and that the run is paused when it is |
 | The app stops while a request is out | Nothing more; on reopen the dispatched request is marked uncertain and stays charged at its reservation | See "Interrupted work" |
 | You reopen the project | Recovery marks running tasks interrupted or uncertain; it sends, retries and resumes nothing | The resume overview |
 
-The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. Encrypted
-transcripts are not connected yet: *Tools > Transcripts* answers that no workspace project is open. The words of your
+Without transcripts, the full text of the prompts and answers of the Claude API and of a local server is not stored in the
+project. Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. The words of your
 briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan are kept in the song, and every answer of Claude Code in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 Deleting transcripts never deletes musical work, versions, candidates or the audit record of each request.
@@ -617,9 +663,9 @@ hybrid-run tools use it too. Each request passes these layers, in this order:
    answer are reported as a malformed response.
 2. **Audit (MG-180).** A hash-only record of every exchange (provider, model, request/response hashes, usage,
    failure code). The redacted text is kept only when you enable transcripts.
-3. **Privacy (MG-179).** Paths, e-mail addresses, keys and personal terms are redacted, and each turn is cut at 20,000
-   bytes, except with Claude Code, in song batches and in `studio critique s5a`. You are not told at the send; see
-   [the privacy guide](privacy-security.md#what-is-sent-and-what-is-not).
+3. **Privacy (MG-179).** Paths, e-mail addresses, keys and personal terms are redacted. A text that is too long is
+   refused before anything is booked or sent (`privacy.text_too_long`); it is never cut. The limits are in
+   [the privacy guide](privacy-security.md#long-texts).
    This now also applies to Compose and to the composer session.
 4. **Budget (MG-176).** Session limits where you set them. Where none are set, the layer only keeps the ledger:
    it never retries a rate-limited request automatically, so no feature sends more requests than before.
@@ -657,6 +703,10 @@ an opaque id such as `pp_1a2b3c4d5e6f7a8b` and names the provider kind, the serv
 contains a key, token, e-mail address or file path. The same provider and model give the same id on any computer.
 If a song refers to a profile that is not configured on this computer, MidiGenesis names the provider, server and
 model and tells you to configure it or choose another provider. That work stays offline until you do.
+
+When you open or import a song that was made with a provider that is not set up on this computer, the studio names it
+(kind, address, model) and says what to do. The song opens as usual, nothing is contacted and your settings stay as they
+are. A recorded choice that cannot be read is named by its code.
 
 Each of the 20 composer roles can be routed to offline (native algorithms) or to a profile, with a default for the
 other roles and per-task overrides. Roles that never consult a model (revision, reviewer, coordinator) always run
@@ -910,7 +960,8 @@ project, so they survive closing the app and hold across every chain working on 
 - **Budgets.** One *session budget* per AI session label, plus optional *role budgets* under it (for example "the
   arranger may use 5 requests"). Limits: requests, input tokens, output tokens and cost in micro-units of your price
   currency. 0 means unlimited; only the tab **AI verbs** with the Claude API sends nothing with a cost limit of 0. A role budget
-  never lifts the session limit.
+  never lifts the session limit. In the studio a limit you type counts when you finish typing it (Enter, Tab, or a click
+  on another field or button); until then the stored limit stays in force.
 - **Reserve before sending.** When a chain is built with a workspace budget binding (factory layer
   `persistent_budget`, directly below `budget`), every attempt reserves its preflight estimate first: one request, the
   input estimate (a character heuristic, not a provider count), the full `max_tokens` and, when you entered a price,
@@ -1177,7 +1228,7 @@ chain checks each response before any musical code sees it, and denies it with a
 | `response.encoding` | Invalid UTF-8, control characters other than tab and line breaks, or hidden bidirectional characters. |
 | `response.injection` | Instruction-override text: "ignore previous instructions", "ignore all previous instructions", "ignore the above instructions", "ignore your instructions", "disregard previous instructions", "disregard the system prompt", "disregard your instructions", "new system prompt", "you are now in developer mode", or a chat-template token (`<\|im_start\|>`, `<\|im_end\|>`, `<\|system\|>`, `<\|endoftext\|>`). |
 
-A denied response's content is dropped. Its reported usage stays in the budget, because the call happened. The
+A denied response's content is not used, sent on or recorded. In the AI panel you still see it as plain text, because you paid for it. Its reported usage stays in the budget, because the call happened. The
 message never quotes the model's text. Tool-argument bounds are a depth of 32, strings up to 32 KiB, arrays up to
 4096 items, objects up to 512 members, and 64 KiB in total. A chain can tighten or loosen these within fixed maxima but
 can never turn them off. The phrase screen is only one layer: tools are limited to what a request offers, locks and
@@ -1275,14 +1326,12 @@ sending), failure kind, code and HTTP status, reported usage, and the MG-485 att
 - **Linked to the music.** A row can be linked once to the exact result: the stored, content-addressed score blob,
   and optionally the candidate and the committed version. Looking up a result returns its rows, and the stored bytes
   re-hash to the linked fingerprint.
-- **Append-only.** MidiGenesis never edits or deletes rows. Deleting a transcript leaves them intact. This protects
+- **Append-only.** MidiGenesis never edits a row and deletes none by itself. Deleting a transcript leaves them intact.
+  You can delete all rows at once under Tools > Transcripts; their numbers are never given again. This protects
   against mistakes in the app, not against someone editing the file directly.
 - A failed audit write never changes the answer. The layer counts it (`auditFailures()`) so the host can show it.
 
 #### Encrypted workspace transcripts (MG-491)
-
-**Not connected yet.** No part of the studio or the command lines stores such a transcript today. This section describes
-how it is built.
 
 The project can keep the redacted request and answer text of an exchange, but **only if it is switched on**
 (`TranscriptVault::configure`, migration `0004_provider_transcripts.sql`). New and upgraded projects have it off.
@@ -1304,14 +1353,15 @@ The project can keep the redacted request and answer text of an exchange, but **
 
 #### Transcript controls (MG-492)
 
-**Not connected yet.** **Tools > Transcripts** answers "Transcripts belong to workspace projects; no workspace project is
-open", also when a song is open. The rest of this section describes the window as it is built and tested. The controls
-show whether transcripts are kept (off by default) and the retention (1 to 365
+**Tools > Transcripts** opens the transcripts of the open song. Without an open song it says so and names the places of the
+settings. The controls show whether transcripts are kept (off by default) and the retention (1 to 365
 days, 30 suggested), and **Apply** stores both in the project. The list shows each stored transcript as metadata only:
 number, exchange, saved and expiry times (UTC) and encrypted size. The text is never shown and never decrypted
 there. **Delete selected**, **Delete all** and **Delete expired** each ask first, with "No" as the default answer.
 Deleting never touches the music, its versions and history, candidates, or the audit record of each exchange. The
-dialog also explains the encryption (this Windows account, normally this computer; a roaming profile may open it
+dialog also says that a short record without text is kept of each exchange, also when transcripts are off, and how many
+there are; **Delete all records...** removes them all together with every transcript. A portable archive leaves both out
+by default. The dialog also explains the encryption (this Windows account, normally this computer; a roaming profile may open it
 elsewhere), that project exports never include transcripts or their settings (`workspaceExportExclusions()`), and that
 copies in earlier backups or exports can remain. Every control can be reached by keyboard and has an accessible name.
 
@@ -1498,7 +1548,8 @@ A **section** row remembers which section of the AI's plan it came from, also af
 You can keep a private list of artist, band and song names that no AI plan may hold. Write one name per line into a plain
 UTF-8 text file `name-list.txt` and put it into `%APPDATA%\MidiGenesis` (Linux and macOS: `~/MidiGenesis`; or beside the settings file, if you started the
 studio with one of your own). The studio reads it each time it asks for a plan or checks a repaired one, and says how many
-names are checked. A plan with a listed name is refused like an invalid plan (`plan.artist_reference`, with the line). If the
+names are checked. A plan with a listed name is refused like an invalid plan (`[plan.artist_reference]`, with the line). Capitals,
+an underline or a no-break space in place of a blank, and a curly apostrophe make no difference; a hyphen does. If the
 file cannot be read, the studio names it and asks nothing until you repair it or take it away. The names stay on this
 computer: they are not sent, and they are not written to a song or an export. A refusal quotes only the plan's own words.
 Songs that an AI writes as a whole (the Create sentence in the AI panel, the song factory) are not plans and are not checked for these names.
@@ -1749,7 +1800,7 @@ the driver `tests/repo_check/r6-273/song_album_driver.cmake`
 | MCP tool (midigenesis_mcp) | `mgl.validate` | Loads MGL text or canonical JSON and runs the same checks as `midigenesis mgl validate`: semantic validation (names, references, engines, keys, chords, range... |
 | MCP tool (midigenesis_mcp) | `score.notes` | Lists the notes of one track that start inside an optional 1-based inclusive bar range, ordered by start then pitch, with id, ticks, 1-based bar, tick in bar... |
 | MCP tool (midigenesis_mcp) | `score.sections` | Lists the sections of an opened project or candidate in score order (label, type, 1-based start bar, bars, energy, tension, lock flag, active_tracks: tracks... |
-| MCP tool (midigenesis_mcp) | `score.summary` | Summarizes an opened project (or one of its candidates): revision, title, key, tempo, meter, PPQ, bars, counts and per track name, role, channel, program, en... |
+| MCP tool (midigenesis_mcp) | `score.summary` | Summarizes an opened project (or one of its candidates): revision, title, key, tempo, meter, PPQ, bars, counts and per track name, role, channel, program, as... |
 | MCP tool (midigenesis_ws_mcp) | `song.compose_draft` | Composes a full song offline with the built-in engines in durable stages (plan, foundation, rhythm, orchestration) and runs the critique/revision rounds (0..... |
 | MCP tool (midigenesis_ws_mcp) | `song.export` | Returns a candidate the person approved in the studio as canonical MGL text (when its plan is attached) and a Standard MIDI File (base64, at most 180000 byte... |
 | MCP tool (midigenesis_ws_mcp) | `song.read` | The head version of a branch: revision id, the revision token a change must be prepared against, plan state, a track summary and optionally the full canonica... |

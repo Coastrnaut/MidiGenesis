@@ -2664,6 +2664,12 @@ target_link_libraries(factory_reprove_check PRIVATE mg_core)
 mg_apply_flags(factory_reprove_check)
 add_test(NAME core.factory_reprove COMMAND mg_core_tests factory_reprove_check "${MG_FIXTURE_DIR}/chart/funk-002.mgchart")
 set_tests_properties(core.factory_reprove PROPERTIES PASS_REGULAR_EXPRESSION "factory_reprove_check: OK" TIMEOUT 300)
+# MG-4253: a drum row filled with rests in the song factory: record, joins as strict as before, archived records (planted data).
+mg_test_program(mg_core_tests factory_filled_row_check core_standalone/factory_filled_row_check.cpp)
+target_link_libraries(factory_filled_row_check PRIVATE mg_core)
+mg_apply_flags(factory_filled_row_check)
+add_test(NAME core.factory_filled_row COMMAND mg_core_tests factory_filled_row_check)
+set_tests_properties(core.factory_filled_row PROPERTIES PASS_REGULAR_EXPRESSION "factory_filled_row_check: OK" TIMEOUT 300)
 # MG-3031: the take history of a factory song folder: each attempt's take link or its no-output reason (planted data).
 mg_test_program(mg_core_tests mg3031_take_history core_standalone/mg3031_take_history.cpp)
 target_link_libraries(mg3031_take_history PRIVATE mg_core)

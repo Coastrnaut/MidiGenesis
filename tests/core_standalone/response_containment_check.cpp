@@ -51,6 +51,8 @@ void check(bool ok, const std::string& what) {
 }
 
 // A song with a locked track (Pads), a locked note (Bass bar 6), a locked section, a locked chord and a region lock.
+// Section A (bars 1-4) is locked, so ingestion refuses every change there (ingest.lock, MG-362) and a person's edit of its
+// notes is refused as well. An answer or an edit that is meant to pass must lie in section B: Lead bar 5, 6 or 8, Bass bar 5, 7 or 8.
 Composition song() {
     Composition c;
     c.sections = {{"a", "verse", 0, 4, 0.5, 0.5, true}, {"b", "chorus", 4, 4, 0.5, 0.5, false}};
@@ -274,8 +276,16 @@ int ac02() {
     World w;
     if (!setup(w)) return 1;
     const std::string before = fingerprint(w);
-    check(before.find("error") != 0 && before.find("\"locked\":true") != std::string::npos, "fingerprint carries the locks");
     const Composition& head = w.base.envelope.score;
+    {
+        // The song's part is stored as text inside the fingerprint, so it is read out before its locks are looked for.
+        const auto parsed = Json::parse(before);
+        const bool hasScore = parsed.ok() && parsed.value().isObject() && parsed.value().contains("score") && parsed.value()["score"].isString();
+        const std::string score = hasScore ? parsed.value()["score"].asString() : std::string();
+        check(hasScore && score == ws::scoreFingerprint(head) && score.find("\"locked\":true") != std::string::npos &&
+                  score.find("\"sections_locked\":[true,false]") != std::string::npos,
+              "fingerprint carries the locks");
+    }
     // Isolation denials through ingestion of the head's score.
     struct Denied {
         std::string label, isolationCode;
@@ -319,7 +329,7 @@ int ac02() {
     // Planted fault: a write that slips through (a person's edit stands in for a partial apply) is seen by the fingerprint.
     {
         Composition changed = head;
-        changed.tracks[1].notes[0].velocity = 64;
+        changed.tracks[1].notes[4].velocity = 64;  // Lead bar 5: not locked, so the edit is written
         auto person = ws::DocumentBridge::attach(*w.svc);
         const bool wrote = person.ok() && person.value().edit(changed, "planted partial write").ok();
         const bool caught = wrote && fingerprint(w) != before;
@@ -340,12 +350,12 @@ int ac03() {
     check(roleMayPropose("bass_specialist") && roleMayPropose("tester"), "proposing and unknown roles keep proposing");
     const Composition& head = w.base.envelope.score;
     // 1. The critic's final result carries a patch.
-    auto direct = ingestRoleResultJson(head, IngestScope::song("independent_critic"), roleResultDocument("edit", {}, addAt("Lead", 2)));
+    auto direct = ingestRoleResultJson(head, IngestScope::song("independent_critic"), roleResultDocument("edit", {}, addAt("Lead", 5)));
     check(direct.outcome == IngestOutcome::Quarantined && hasIssue(direct, "ingest.role_action", "/patch") && !direct.candidate, "critic patch quarantined (ingest.role_action)");
     SharedBudget budget;
     // A generation job with a critique-only role (a misconfigured job kind): the role policy refuses it all the same.
     auto batch = runParallelBatch(*w.svc, ws::processIdGenerator(), w.plan, w.base,
-                                  {jobWith("critic", "independent_critic", IngestScope::song("independent_critic"), roleResultDocument("edit", {}, addAt("Lead", 2))),
+                                  {jobWith("critic", "independent_critic", IngestScope::song("independent_critic"), roleResultDocument("edit", {}, addAt("Lead", 5))),
                                    jobWith("critic_summary", "independent_critic", IngestScope::song("independent_critic"),
                                            roleResultDocument("two notes", {Finding{"Lead", 2, "repeated pitch"}}, {}), JobKind::Analysis)},
                                   budget);
@@ -394,7 +404,7 @@ int ac03() {
         std::printf("planted fault (a critic offered the propose tool): %s\n", refused && caught ? "caught" : "MISSED");
     }
     // 4. An unknown role keeps the old route (MG-362 checks only).
-    auto unknown = ingestRoleResultJson(head, IngestScope::song("tester"), roleResultDocument("edit", {}, addAt("Lead", 2)));
+    auto unknown = ingestRoleResultJson(head, IngestScope::song("tester"), roleResultDocument("edit", {}, addAt("Lead", 5)));
     check(unknown.outcome == IngestOutcome::Accepted, "4. unknown role: old route accepts the patch");
     check(fingerprint(w) == before, "fingerprint unchanged");
     if (failures) return 1;
@@ -408,10 +418,10 @@ int ac04() {
     if (!setup(w)) return 1;
     const std::string before = fingerprint(w);
     const Composition& head = w.base.envelope.score;
-    std::string adds;
+    std::string adds;  // bars 5 and 6 (not locked), 16 places and 12 pitches: no two of the 40 notes are the same
     for (int i = 0; i < 40; ++i) {
         const std::string pitch = i == 30 ? "\"60\"" : std::to_string(60 + i % 12);
-        adds += std::string(i ? "," : "") + R"({"track":"Lead","pitch":)" + pitch + R"(,"start":)" + std::to_string((i % 4) * 480) +
+        adds += std::string(i ? "," : "") + R"({"track":"Lead","pitch":)" + pitch + R"(,"start":)" + std::to_string(4 * kBar + (i % 16) * 240) +
                 R"(,"duration":120,"velocity":90})";
     }
     const std::string doc = R"({"schema":"mg.role.result/1","summary":"forty notes","findings":[],"patch":{"add":[)" + adds + R"(],"remove":[],"modify":[]}})";
@@ -476,8 +486,10 @@ int ac05() {
         check(askAgainRequest(o.value(), TaskActor::user(), "moved", false).error().code == "ws.service.stale", "moved head refused");
         check(askAgainRequest(o.value(), TaskActor::user(), base, true).error().code == "orch.correction.decided", "decided offer refused");
     }
-    auto accepted = ingestRoleResultJson(head, IngestScope::song("bass_specialist"), roleResultDocument("fine", {}, addAt("Bass", 2)));
-    check(correctionOfferFor(accepted, base).error().code == "orch.correction.accepted", "no offer for an accepted result");
+    auto accepted = ingestRoleResultJson(head, IngestScope::song("bass_specialist"), roleResultDocument("fine", {}, addAt("Bass", 7)));
+    check(accepted.outcome == IngestOutcome::Accepted, "an answer in the unlocked part is accepted");
+    const auto none = correctionOfferFor(accepted, base);
+    check(!none.ok() && none.error().code == "orch.correction.accepted", "no offer for an accepted result");
     // Planted fault: an offer built from the model's own text (as a naive "show what went wrong") is detected.
     {
         CorrectionOffer naive;

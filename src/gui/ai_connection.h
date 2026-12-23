@@ -161,11 +161,12 @@ public slots:
     // panel and re-bind the consumers.
     void configurationChanged();
     // MG-4071: the stored network settings may have changed (the Models panel's providerChanged). A kept provider built with
-    // other network settings has its running request cancelled (what arrived is kept; nothing is resent) and is dropped through
-    // configurationChanged(); when every kept provider matches the stored settings nothing happens.
+    // other network settings is dropped through configurationChanged(); when every kept provider matches the stored settings
+    // nothing happens. A running request of the compose chain is cancelled (what arrived is kept; nothing is resent), one of
+    // the AI panel only when the new settings don't allow it (MG-4260 FR-032).
     void networkSettingsChanged();
     // MG-4106: the Provider Studio saved its prefs (cap, prices, currency). A kept API route session built with other limits
-    // is retired at once, so a preview prepared before the change can never send with the old cap or prices.
+    // sends nothing more from now on, so a preview prepared before the change can never send with the old cap or prices.
     void verbApiLimitsChanged();
 
 signals:
@@ -202,7 +203,21 @@ private:
     QString verbApiNetKey_;     // MG-4071: the network settings the API route session was built with
     QString verbApiLimitsKey_;  // MG-4106: the cap, prices, output limit and model it was built with
     QString storedVerbApiLimitsKey() const;
-    bool retireStaleVerbApiRoute();  // MG-4106: retires and drops a kept session built with other settings; true if it did
+    QString openSongKey() const;
+    QString verbApiSongKey_;  // MG-4260: the song that was open when the session was built; its calls are kept in that record
+    bool verbApiSettingsCurrent() const;  // built with the network settings and limits stored now
+    bool retireStaleVerbApiRoute();  // MG-4106: drops a kept session built with other settings; true if it did
+    // MG-4260 FR-032: a dropped session sends nothing new, but its running request goes on under the settings it was sent with.
+    // It is stopped only when the stored settings don't allow it any more (Offline, Local only, its host no longer approved).
+    void leaveVerbApiRoute();
+    void stopForbiddenVerbApiSends();
+    void tellSendsAboutNewSettings() const;  // the panels say that a running request keeps its old settings
+    struct LeftSession {
+        std::weak_ptr<mg::ai::apiroute::ApiVerbRoute> route;
+        QString endpoint;
+    };
+    std::vector<LeftSession> leftVerbApiRoutes_;
+    QString verbApiEndpoint_;  // the address that the kept session sends to
     QString verbApiProblem_;
     std::function<bool(const mg::ai::apiroute::Preview&, const QString&)> verbApiConsent_;
     int built_ = 0;

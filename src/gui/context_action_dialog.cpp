@@ -137,7 +137,7 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     disconnect(buttons, &QDialogButtonBox::accepted, this, nullptr);
     connect(refresh_, &QPushButton::clicked, this, [this] { (void)refreshPreview(); });
     connect(create_, &QPushButton::clicked, this, [this] { (void)createCandidates(); });
-    connect(approvals_, &QPushButton::clicked, this, &ContextActionDialog::approvalsRequested);
+    connect(approvals_, &QPushButton::clicked, this, &ContextActionDialog::openApprovals);
     connect(close, &QPushButton::clicked, this, &QDialog::reject);
     auto again = [this] { (void)refreshPreview(); };
     connect(count_, &QSpinBox::valueChanged, this, again);
@@ -232,7 +232,39 @@ QString ContextActionDialog::storedStatusText(const orch::ContextActionView& vie
         .arg(n)
         .arg(view.count)
         .arg(QString::fromStdString(view.failure))
-        .arg(view.requests) + refused;
+        .arg(view.requests) + (view.unstored > 0 ? QLatin1Char(' ') + QString::fromStdString(view.unstoredText()) : QString()) + refused;
+}
+
+// MG-4400: the answers are in the song, but the song could not be written any more to list them, or to record the action's end.
+void ContextActionDialog::showUnfinished() {
+    const QString said = unfinished_->listed
+        ? tr("%1 of %2 answers are stored in the song and listed in Approvals, but the end of the action isn't recorded yet: %3. "
+             "Open approvals records it when the song can be written.")
+        : tr("%1 of %2 answers are stored in the song but are not listed in Approvals yet: %3. Press Open approvals to list them when "
+             "the song can be written; opening the song again lists them too.");
+    QString text = said.arg(unfinished_->candidates.size()).arg(unfinished_->asked).arg(QString::fromStdString(unfinished_->reason));
+    if (!unfinished_->unstoredText.empty()) text += QLatin1Char(' ') + QString::fromStdString(unfinished_->unstoredText);
+    status_->setText(text + tr(" Nothing was sent again. The song has not changed."));
+    approvals_->setEnabled(true);
+}
+
+bool ContextActionDialog::listUnfinished() {
+    if (!unfinished_) return true;
+    SessionService sessions(song_->store());
+    ContextActionService svc(*song_, sessions);
+    if (!svc.finish(*unfinished_).ok()) {
+        showUnfinished();
+        return false;
+    }
+    const std::string id = unfinished_->id;
+    unfinished_.reset();
+    if (const auto v = svc.load(id); v.ok()) status_->setText(storedStatusText(v.value()));
+    emit created(QString::fromStdString(id));
+    return true;
+}
+
+void ContextActionDialog::openApprovals() {
+    if (listUnfinished() || unfinished_->listed) emit approvalsRequested();
 }
 
 // MG-4036: before the first send of an imported song in this run, the person confirms they may send it (No by default).
@@ -275,14 +307,20 @@ bool ContextActionDialog::confirmRights(QString* why) {
 }
 
 bool ContextActionDialog::createCandidates() {
-    if (!preview_) return false;
+    if (!preview_ || !listUnfinished()) return false;  // MG-4400: nothing new is asked for before the paid answers are listed
     if (QString why; !confirmRights(&why)) {
         status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
         return false;
     }
     SessionService sessions(song_->store());
     ContextActionService svc(*song_, sessions);
-    auto v = svc.create(branch_.toStdString(), preview_->request, preview_->digest, TaskActor::user(), provider_.seam);
+    auto v = svc.create(branch_.toStdString(), preview_->request, preview_->digest, TaskActor::user(), provider_.seam, &unfinished_);
+    if (!v.ok() && unfinished_) {  // MG-4400: stored, so never "Not created", and not to be asked and paid for again
+        create_->setEnabled(false);
+        showUnfinished();
+        if (unfinished_->listed) emit created(QString::fromStdString(unfinished_->id));  // an open Approvals tab shows them now
+        return true;
+    }
     if (!v.ok()) {
         status_->setText(tr("Not created: %1").arg(QString::fromStdString(v.error().message)));
         if (v.error().code == "ctx.stale") (void)refreshPreview();

@@ -77,7 +77,9 @@ private slots:
         QVERIFY(!panel.screeningText().contains(QChar(0x200C)));
         auto* area = panel.findChild<QLabel*>(QStringLiteral("promptTemplateScreening"));
         QVERIFY(area);
-        QCOMPARE(area->accessibleName(), QStringLiteral("Template screening"));
+        // The area's own text is what is read out; what the area is for is its description (exposeLabelText).
+        QCOMPARE(area->accessibleName(), QString());
+        QCOMPARE(area->accessibleDescription(), QStringLiteral("Template screening"));
         QVERIFY(area->wordWrap());
         QVERIFY(panel.selectTemplate(QStringLiteral("clean_one")));
         QCOMPARE(panel.screeningText(), QStringLiteral("Screening found nothing in this template."));

@@ -85,7 +85,7 @@ sent or paid for.
 
 1. **Given** a run whose second answer cannot be stored, **When** that happens, **Then** no third request is sent, the
    run ends as failed with the storage reason in the session's status, and the first answer stays stored (AC-3); the
-   second answer is listed for approval, the status says it is not saved yet, and the next save stores it.
+   second answer is listed for approval, the status says it is not saved yet, and the next save (with every later save of the song, and at the next Approve, Reject or Cancel; MG-4399) stores it.
 
 ### Edge Cases
 
@@ -93,10 +93,10 @@ sent or paid for.
 - The person cancels during a run: answers received before the cancellation are kept; nothing further is sent.
 - The song changes or the reviewed version is stale when the person approves: refused as today (stale revision rule).
 - Locked tracks, chords or notes: a proposal touching them is refused as today.
-- Offline runs (no model) and runs with tools on: unchanged.
+- Offline runs (no model) and runs with tools on that can be resumed: unchanged (see FR-007).
 - The same answer is never stored twice (once while the run is in progress and again when it ends).
 - An answer cannot be stored (another program holds the song file, for example): the run stops before the next request;
-  that answer is still listed for approval, the status says it is not saved yet, and the session's next save stores it.
+  that answer is still listed for approval, the status says it is not saved yet, and the session's next save (with every later save of the song, and at the next Approve, Reject or Cancel; MG-4399) stores it.
 - The person edits the song while a request is in flight: the answer is stored on the version the run started from, so
   approving it later is refused as stale (the stale revision rule).
 - The person switches the branch while a request is in flight: the run stops before the next request with a reason that
@@ -117,7 +117,10 @@ sent or paid for.
 - **FR-006**: When an answer cannot be stored, the run MUST stop before the next request, end as failed and name the
   storage problem in the session's status. That answer MUST still be listed for approval, the status MUST say that it is
   not saved yet, and the session's next save MUST try to store it again.
-- **FR-007**: Runs with tools on, offline runs, approvals, locks and stale-revision refusals MUST behave as today.
+- **FR-007**: Offline runs, approvals, locks and stale-revision refusals MUST behave as today. A run with tools on that can be resumed
+  MUST behave as today too. Any other run with tools on MUST store each answer as FR-001 says.
+  (Changed 2026-12-23 with MG-4399, after reader FF: before, every run with tools on stayed as it was. Only a run from a plan with a song
+  session can be resumed from its records, so in all others a close or a crash lost every answer that had arrived.)
 - **FR-008**: The acceptance tests MUST go the person's way through the studio's composer session service on a studio
   document with a song workspace (offscreen, no window or panel; a scripted stand-in model, labelled a mock, passed to
   the session; no network, no spend) on new songs, with one planted fault (storing only
@@ -135,7 +138,7 @@ sent or paid for.
 - **SC-002**: After a crash after 2 answers: 2 proposals listed on reopening, the interrupted run named in the status, and
   0 requests sent by itself.
 - **SC-003**: With the second answer not storable: 2 requests sent in total; the first answer's proposals kept; the
-  second answer's proposals listed for approval and stored by the next save; the status names the reason and says what
+  second answer's proposals listed for approval and stored by the next save (with every later save of the song, and at the next Approve, Reject or Cancel; MG-4399); the status names the reason and says what
   is not saved yet.
 - **SC-004**: The planted fault (storing at the end only) makes at least one of the tests fail.
 

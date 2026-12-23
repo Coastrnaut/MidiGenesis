@@ -410,6 +410,8 @@ private slots:
     void parametersKeepNewer_data();
     void parametersKeepNewer();
     void resetSetsAllLimits();
+    void parametersOfAnotherProvider_data();
+    void parametersOfAnotherProvider();
     void providerStudioKeepsNewer_data() { addRows(studioPresses()); }
     void providerStudioKeepsNewer();
     void lastPressWins();
@@ -698,6 +700,66 @@ void TestMg4318SettingsKeepNewer::resetSetsAllLimits() {
     QCOMPARE(s.stored().limits.maxRequestsPerSession, ai::kClaudeDefaultMaxRequestsPerSession);
     QCOMPARE(s.stored().limits.maxOutputTokens, ai::kClaudeDefaultRequestOutputTokens);
     QVERIFY(storedParameters(s).empty());
+    nothingSentNoKey(s);
+}
+
+void TestMg4318SettingsKeepNewer::parametersOfAnotherProvider_data() {
+    QTest::addColumn<int>("chosen");
+    QTest::newRow("offline") << int(qt::ProviderChoice::Offline);
+    QTest::newRow("local server") << int(qt::ProviderChoice::LocalCompatible);
+}
+
+// The provider parameters are the ones of Claude. While another provider is chosen, Apply and Reset keep the three limits of the Models
+// panel; once Claude is chosen, the same presses set them (FR-004). Planted (spec-handover planted-4318-limits-of-another-provider.patch):
+// the limits are written whichever provider is chosen.
+void TestMg4318SettingsKeepNewer::parametersOfAnotherProvider() {
+    QFETCH(int, chosen);
+    StudioWindow s;
+    openStudio(s);
+    if (QTest::currentTestFailed()) return;
+    auto* page = parameters(s);
+    QVERIFY(page);
+    auto* provider = in<QComboBox>(s.w->models(), "providerKind");
+    const auto limitsAre = [&s](int requests, int tokens, int timeout) {
+        const auto l = s.stored().limits;
+        QCOMPARE(l.maxRequestsPerSession, requests);
+        QCOMPARE(l.maxOutputTokens, tokens);
+        QCOMPARE(l.timeoutSeconds, timeout);
+        modelsShowStoredLimits(s);
+    };
+    const auto applyLower = [&] {
+        set(page, "paramsEdit_max_requests_per_session", 5);
+        set(page, "paramsEdit_request_output_tokens", 700);
+        set(page, "paramsEdit_timeout_seconds", 40);
+        click(page, "paramsApply");
+        QCOMPARE(storedParameters(s).maxRequestsPerSession.value_or(-1), 5);  // the parameters themselves are stored
+    };
+    provider->setCurrentIndex(provider->findData(chosen));
+    QCOMPARE(int(s.stored().provider), chosen);
+    set(s.w->models(), "providerMaxRequests", 30);
+    set(s.w->models(), "providerMaxTokens", 1500);
+    set(s.w->models(), "providerTimeout", 90);
+    applyLower();
+    if (QTest::currentTestFailed()) return;
+    limitsAre(30, 1500, 90);
+    if (QTest::currentTestFailed()) return;
+    click(page, "paramsReset");
+    QVERIFY(storedParameters(s).empty());
+    limitsAre(30, 1500, 90);
+    if (QTest::currentTestFailed()) return;
+    QCOMPARE(int(s.stored().provider), chosen);
+
+    provider->setCurrentIndex(provider->findData(int(qt::ProviderChoice::Claude)));
+    limitsAre(30, 1500, 90);  // choosing the provider changes no limit
+    if (QTest::currentTestFailed()) return;
+    applyLower();
+    if (QTest::currentTestFailed()) return;
+    limitsAre(5, 700, 40);
+    if (QTest::currentTestFailed()) return;
+    click(page, "paramsReset");
+    QCOMPARE(s.stored().limits.maxRequestsPerSession, ai::kClaudeDefaultMaxRequestsPerSession);
+    QCOMPARE(s.stored().limits.maxOutputTokens, ai::kClaudeDefaultRequestOutputTokens);
+    modelsShowStoredLimits(s);
     nothingSentNoKey(s);
 }
 

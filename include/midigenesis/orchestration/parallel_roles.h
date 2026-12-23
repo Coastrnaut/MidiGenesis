@@ -135,6 +135,7 @@ private:
 // One per worker: every send reserves one call and inputEstimate + req.maxTokens tokens before the inner provider is
 // called; a refusal returns a LimitExceeded failure with code budget.shared_exhausted and the inner provider is not
 // called. Reported usage (input + cache + output) settles the reservation; otherwise the reservation stays charged.
+// MG-4314: a request that the privacy step would refuse (a text that is too long) is refused before the reservation.
 class SharedBudgetProvider final : public mg::ai::ModelProvider {
 public:
     SharedBudgetProvider(mg::ai::ModelProvider& inner, SharedBudget& budget, std::int64_t inputEstimate = 0);
@@ -142,6 +143,9 @@ public:
     bool isMock() const override { return inner_.isMock(); }
     mg::ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
+    std::optional<mg::ai::ProviderFailure> refusalBeforeSend(const mg::ai::StructuredRequest& req) const override {  // MG-4314
+        return inner_.refusalBeforeSend(req);
+    }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
     int sent() const { return sent_; }

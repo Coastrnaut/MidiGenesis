@@ -94,9 +94,9 @@ new details.
 
 1. **Given** any chord named today (for example ii7, V7, viih7 in major; iih7, VI in minor), **When** it is labelled,
    **Then** its name is unchanged.
-2. **Given** played notes that two or more chords fit equally well, one of them one of the four (for example C and E
-   alone in C major, which C major, A minor, A minor seventh, C major seventh and F major seventh all contain),
-   **When** the labeller breaks the tie, **Then** it chooses the same chord as before.
+2. **Given** played notes that two or more chords fit equally well, one of them one of the four (for example D F A C E
+   held equally in C major with F in the bass, which ii7 and IV7 fit equally: today ii7 wins, with the new names IV7
+   would), **When** the labeller breaks the tie, **Then** it chooses the same chord as before (ii7).
 3. **Given** a phrase end that touches one of the four, **When** the cadence check runs, **Then** it is not judged
    (not applicable, unknown chord), as before.
 4. **Given** every recorded result that reads the chord names, **When** this feature is planned, **Then** each one is
@@ -111,7 +111,8 @@ new details.
   without a name (Out of scope).
 - A chord-map span that already carries a written Roman numeral keeps it; the new names apply only to spans written
   with a chord symbol only.
-- A phrase end whose chord is unknown for another reason (bVII, V/V, a gap in the chord map) keeps an empty detail.
+- A phrase end whose chord is unknown for another reason (bVII, V/V, a gap in the chord map) keeps an empty detail (a key in another mode keeps its detail
+  `unsupported_mode`).
 
 ## Requirements *(mandatory)*
 
@@ -124,7 +125,7 @@ new details.
 - **FR-003**: When a phrase end is not judged because it touches one of the four chords, its "not applicable, unknown
   chord" entry MUST carry the chord's name alone as its detail, in the chord-map reading and in the played-notes reading
   alike (when both the penultimate and the final chord are among the four, the first one met, the penultimate); for any
-  other unknown chord the detail MUST stay empty.
+  other unknown chord the detail MUST stay empty (a key in another mode keeps its detail `unsupported_mode`).
 - **FR-004**: The cadence vocabulary MUST stay as frozen: a phrase end that touches one of the four is not judged, and
   every judged cadence keeps its type and evidence.
 - **FR-005**: The labeller's tie-break MUST use only the names given today, so the chord chosen (root, quality and
@@ -133,7 +134,7 @@ new details.
 - **FR-007**: Before any code changes, the plan MUST list every reader of the chord names and of the cadence results
   (metrics, recorded results and goldens), each with what changes for it; a reader whose value would change MUST get
   the change only as a new version.
-- **FR-008**: Tests MUST include a planted fault behind a switch for each acceptance criterion: the present table (fails
+- **FR-008**: Tests MUST include a planted fault, kept as a patch outside the product code, for each acceptance criterion: the present table (fails
   FR-001 and FR-002), a tie-break that uses the new names (fails FR-005), and a cadence vocabulary that includes the
   four (fails FR-004).
 

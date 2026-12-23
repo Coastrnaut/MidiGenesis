@@ -141,6 +141,7 @@
 #include "midigenesis/workspace/approval_author.h"
 #include "develop_idea_panel.h"
 #include "timeline_view.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
@@ -434,7 +435,7 @@ StudioShell::~StudioShell() {
 
 std::unique_ptr<QSettings> StudioShell::settings() const {
     const QString f = w_->opt_.settingsFile;
-    return std::unique_ptr<QSettings>(f.isEmpty() ? new QSettings() : new QSettings(f, QSettings::IniFormat));
+    return qt::openUserSettings(f);
 }
 
 void StudioShell::buildHeader() {
@@ -1361,13 +1362,14 @@ void StudioShell::consolidateDocks() {
                         connect(newSong_, &AiNewSongWindow::songKept, this, &StudioShell::tellSongKept);  // MG-4349
                     }
                     newSong_->prepareCreate(sentence);
-                    return QString();
+                    return newSong_->panel()->busy() ? AiVerbPanel::busyText() : QString();  // MG-4260 FR-030
                 }
                 QWidget* host = verbsHost->ensurePanel();
                 auto* verbs = host ? host->findChild<AiVerbPanel*>() : nullptr;
                 if (!verbs) return tr("Open or start a song first: the AI verbs need a song workspace.");
                 if (auto* dock = qobject_cast<QDockWidget*>(composer->parentWidget() ? composer->parentWidget()->parentWidget() : nullptr)) dock->show();
                 composer->setCurrentWidget(verbsHost);
+                if (verbs->busy()) return AiVerbPanel::busyText();  // MG-4260 FR-030: the running request stays as it is
                 verbs->setVerb(ai::verbs::Verb::Create);
                 verbs->setSentence(sentence);
                 (void)verbs->prepare();
@@ -1448,6 +1450,10 @@ void StudioShell::consolidateDocks() {
                             auto view = s.sessions.load(sid);
                             return view.ok() ? resumableItems(view.value()) : std::vector<ResumeItem>{};
                         });
+                        // MG-4405: Save & close closes this window as its own close does; only that records a normal close.
+                        connect(b, &SessionControlsBar::closeRequested, w_, [this, bar = QPointer<SessionControlsBar>(b)] {
+                            if (w_->isVisible() && !w_->close() && bar) bar->closeRefused();  // not visible: a second press
+                        }, Qt::QueuedConnection);
                         // MG-369 follow-up: the person's explicit promotion of the session's draft (autonomous or
                         // collaborative) into main, through the mode authority (one merge version, decision recorded).
                         b->setPromoter([this, &s](const ws::SessionId& sid) -> Result<QString> {

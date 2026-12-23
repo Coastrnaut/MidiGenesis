@@ -8,7 +8,10 @@ Build target: `mg_evidence` only. Spec ahead: a later build agent implements; no
 
 ## Phase 1: Setup
 
-- [X] T001 Write RESUME.md (stage, open tasks) in specs/1352-mg-1352-privacy-provider-experiment-runner-mg-evidence-system-measur/RESUME.md
+- [X] T001 Write RESUME.md (stage, open tasks) in specs/1352-mg-1352-privacy-provider-experiment-runner-mg-evidence-system-measur/RESUME.md (moved out of the repository to C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-1352/RESUME.md)
+
+Note from the hand-over note of 2026-12-22, word for word: "Deviation noted for review: the 13 kinds of T005 sit in two
+logs, because a content refusal ends a song and a second dispatch after it is refused by design (FR halt check)."
 
 ## Phase 2: Foundational
 
@@ -35,7 +38,7 @@ Build target: `mg_evidence` only. Spec ahead: a later build agent implements; no
 ## Phase 5: Polish
 
 - [ ] T009 Build `--target mg_evidence` through the build token; run the targeted regex through the test token; interface-index check mode (0 defects), `mg_repo_check test-honesty` (OK), `mg_repo_check cmake-script-policy` (OK)
-- [ ] T010 Run `/speckit-converge`, tick finished tasks, update RESUME.md, commit
+- [ ] T010 Run `/speckit-converge`, tick finished tasks, commit
 
 ## Dependencies
 

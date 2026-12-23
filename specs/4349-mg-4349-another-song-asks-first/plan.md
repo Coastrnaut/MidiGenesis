@@ -64,7 +64,8 @@ After the design: no change, no violation.
 ### The question (`src/gui/mainwindow.h`, `mainwindow.cpp`)
 
 - `askBeforeOtherSong(title, undoBringsItBack)`: today's box with true words, in a loop: when `revisionToken()` differs from the one
-  before the box, ask again. Save calls `saveCommand()`; a token that changed during the file dialog stops the way.
+  before the box, ask again. Save chooses the file first (the song's own, or the file dialog); a token that changed meanwhile stops
+  the way before anything is written, else `saveProjectAs()` writes the song.
   Errors: `doc.open.cancelled`, `doc.open.not_saved`; the message is a whole sentence for the person and is also on the status bar.
 - The empty song that File > New puts in place of a saved song is not asked about: `newSongCommand` keeps its token in
   `untouchedNewSong_`, and any later change gives another token. After Discard in File > New the token is not kept.

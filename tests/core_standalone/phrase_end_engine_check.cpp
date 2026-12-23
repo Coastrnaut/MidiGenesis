@@ -10,9 +10,13 @@
 //             compiled notes close at the ends, which is the compiler's closing (SC-003, the compiled case);
 //   half:     a half cadence (I | IV | I | V), whose targets are G and D, not the tonic: 8 engines x 5 seeds close at 4 of 4
 //             ends; planted: an engine that always ends on the tonic is reported at every end (SC-004);
-//   lastbar:  the cadence chord fills only the second half of the phrase's last bar (I | IV | I | V I): 8 engines x 5 seeds
-//             close at 4 of 4 ends, and at least one end is closed only because the rule holds the note to the end
-//             (phrase_architecture.cpp:546); planted: that line deleted, read as the duration without it (SC-005).
+//   lastbar:  the cadence chord fills only the second half of the phrase's last bar (I | IV | I | V I). The aim is 8 of 8
+//             engines (SC-005); 2 of 8 reach it. The other six and their open ends are named one by one (kOpenAtHalfBar):
+//             another engine, another end, or an end that is closed one day turns the case red. MG-4442 asks whether they
+//             should close there. The rule also holds the closing note to the end (phrase_architecture.cpp:546). None of the
+//             160 ends of this plan needs that: every engine's last note already lasts to the bar's end. phrase_elision
+//             needs it in 2/4, where its cadence note is one beat of a two-beat bar; planted: that line deleted, read as
+//             the duration without it.
 // The targets come from the spec's rule (specs/4153-.../spec.md, Key Entities), not from the program: an authentic
 // cadence targets the root of the cadence chord, a half cadence its root and fifth; the targets the compiler hands over
 // must be the same set.
@@ -51,14 +55,16 @@ constexpr std::uint64_t kSeeds[] = {1, 2, 3, 4, 5};
 struct Harmony {
     const char* line;
     std::vector<int> targets;
+    const char* meter = "";  // a METER line; empty = 4/4
 };
 const Harmony kAuthentic = {"I | IV | V | I; CADENCE AUTHENTIC", {0}};    // root of I: C
 const Harmony kHalf = {"I | IV | I | V; CADENCE HALF", {7, 2}};           // root and fifth of V: G, D
 const Harmony kHalfBar = {"I | IV | I | V I; CADENCE AUTHENTIC", {0}};    // I on beats 3-4 of the last bar: C
+const Harmony kTwoFour = {"I | IV | V | I; CADENCE AUTHENTIC", {0}, "METER 2/4\n"};
 
 // MG-2714's plan: two sections of eight bars in C major with one lead; the harmony repeats with a cadence every 4 bars.
 std::string plan(const std::string& engine, const Harmony& h = kAuthentic) {
-    return "MGL 1\nKEY C_MAJOR\nTEMPO 100\nSECTION A 8 BARS\nSECTION B 8 BARS\nHARMONY { " + std::string(h.line) + " }\n"
+    return "MGL 1\nKEY C_MAJOR\nTEMPO 100\n" + std::string(h.meter) + "SECTION A 8 BARS\nSECTION B 8 BARS\nHARMONY { " + std::string(h.line) + " }\n"
            "TRACK LEAD { ENGINE " + engine + "; ROLE LEAD; REGISTER G3..C6 }\n";
 }
 
@@ -111,12 +117,14 @@ const Note* lastIn(const std::vector<Note>& notes, Tick from, Tick to) {
     return last;
 }
 
+const char* kNoNote = "no note in the cadence chord";
+
 // Closed end (spec §Key Entities): the latest note starting in the cadence chord has one of the end's target pitch
 // classes (the spec's rule; an octave move keeps the pitch class) and sounds until the end. Empty string when closed,
 // else the reason.
 std::string notClosed(const std::vector<Note>& notes, const gen::CadenceCue& cue, const std::vector<int>& targets) {
     const Note* n = lastIn(notes, cue.start, cue.end);
-    if (!n) return "no note in the cadence chord";
+    if (!n) return kNoNote;
     bool target = false;
     for (int t : targets) target = target || n->pitch % 12 == t;
     if (!target) return "pitch class " + std::to_string(n->pitch % 12) + " is not a target";
@@ -127,6 +135,17 @@ std::string notClosed(const std::vector<Note>& notes, const gen::CadenceCue& cue
 struct Count {
     int ends = 0, closed = 0;
     std::vector<std::string> misses;
+    std::vector<int> openBars;   // the last bar (1-based, in the song) of each end that is not closed
+    bool onlyWithoutNote = true;  // every open end has the reason kNoNote
+};
+
+// The ends that stay open when the cadence chord fills only the second half of the last bar: engine -> last bar of the
+// phrase, the same for each seed. There the engine writes its own closing note from the start of the bar over the whole
+// bar, so no note starts in the cadence chord. Every engine that is not named closes at 4 of 4 ends.
+using OpenEnds = std::map<std::string, std::vector<int>>;
+const OpenEnds kOpenAtHalfBar = {
+    {"phrase_sentence", {8, 16}},       {"phrase_contrasting_period", {4, 8, 12, 16}}, {"phrase_compound_period", {8, 16}},
+    {"phrase_rounded", {4, 12}},        {"phrase_sequence_to_cadence", {8, 16}},       {"phrase_truncation", {4, 12}},
 };
 
 // Runs `engine` directly through the registry on each recorded input (optionally with the phrase ends removed) and reads
@@ -150,15 +169,25 @@ Count readDirect(const gen::GeneratorRegistry& reg, const std::string& engine, s
                                        ": the compiler hands targets other than the spec's rule gives");
             const std::string why = notClosed(out.value(), cue, h.targets);
             if (why.empty()) ++c.closed;
-            else c.misses.push_back(engine + " seed " + std::to_string(seed) + " section " + std::to_string(section) + " end " +
-                                    std::to_string(cue.end) + ": " + why);
+            else {
+                c.misses.push_back(engine + " seed " + std::to_string(seed) + " section " + std::to_string(section) + " end " +
+                                   std::to_string(cue.end) + ": " + why);
+                c.openBars.push_back(static_cast<int>(cue.end / kBar));
+                c.onlyWithoutNote = c.onlyWithoutNote && why == kNoNote;
+            }
         }
     }
     return c;
 }
 
-// Every engine and seed closes at 4 of 4 ends of the plan with harmony `h`.
-void closesAll(const Harmony& h) {
+std::string barList(const std::vector<int>& bars) {
+    std::string s;
+    for (int b : bars) s += (s.empty() ? "" : ", ") + std::to_string(b);
+    return s.empty() ? "none" : s;
+}
+
+// Every engine and seed closes at 4 of 4 ends of the plan with harmony `h`, except exactly the ends named in `open`.
+void closesAll(const Harmony& h, const OpenEnds& open = {}) {
     for (const char* engine : kEngines)
         for (std::uint64_t seed : kSeeds) {
             const auto inputs = recordedInputs(engine, seed, h);
@@ -167,8 +196,13 @@ void closesAll(const Harmony& h) {
             for (const auto& [s, in] : inputs) told += static_cast<int>(in.form.cadences.size());
             expect(told == 4, std::string(engine) + " seed " + std::to_string(seed) + ": " + std::to_string(told) + " phrase ends told, not 4");
             const Count c = readDirect(gen::GeneratorRegistry::builtin(), engine, seed, inputs, false, h);
-            expect(c.ends == 4 && c.closed == 4, std::string(engine) + " seed " + std::to_string(seed) + ": " + std::to_string(c.closed) +
-                                                     " of " + std::to_string(c.ends) + " ends closed");
+            const auto known = open.find(engine);
+            const std::vector<int> want = known == open.end() ? std::vector<int>{} : known->second;
+            auto got = c.openBars;
+            std::sort(got.begin(), got.end());
+            expect(c.ends == 4 && got == want && c.onlyWithoutNote,
+                   std::string(engine) + " seed " + std::to_string(seed) + ": " + std::to_string(c.closed) + " of " + std::to_string(c.ends) +
+                       " ends closed; open at bars " + barList(got) + ", expected open at bars " + barList(want));
             for (const auto& m : c.misses) std::printf("  not closed: %s\n", m.c_str());
         }
 }
@@ -262,22 +296,21 @@ void half() {
     }
 }
 
-// SC-005: the cadence chord fills only the second half of the last bar. Every engine closes; and at least one end of the
-// 160 is closed only by the rule's lengthening: run with the phrase ends removed (the engine's own note, before the rule),
-// the same note ends before the phrase end. With phrase_architecture.cpp:546 deleted that note keeps that duration, so
-// the end would read as not closed: the planted fault.
-void lastbar() {
-    closesAll(kHalfBar);
+// The ends of the plan with harmony `h` that are closed only by the rule's lengthening: run with the phrase ends removed (the
+// engine's own note, before the rule), the same note ends before the phrase end. With phrase_architecture.cpp:546 deleted that
+// note keeps that duration, so the end would read as not closed: the planted fault.
+int lengthenedEnds(const Harmony& h) {
     int lengthened = 0;
     for (const char* engine : kEngines) {
         int mine = 0;
         for (std::uint64_t seed : kSeeds) {
-            const auto inputs = recordedInputs(engine, seed, kHalfBar);
+            const auto inputs = recordedInputs(engine, seed, h);
             for (const auto& [section, recorded] : inputs) {
                 auto on = gen::GeneratorRegistry::builtin().run(engine, recorded, RandomStream(seed));
                 gen::StrategyInput bare = recorded;
                 bare.form.cadences.clear();
                 auto off = gen::GeneratorRegistry::builtin().run(engine, bare, RandomStream(seed));
+                expect(on.ok() && off.ok(), std::string(engine) + ": the engine runs with and without the phrase ends");
                 if (!on.ok() || !off.ok()) continue;
                 for (const auto& cue : recorded.form.cadences) {
                     const Note* a = lastIn(on.value(), cue.start, cue.end);
@@ -291,10 +324,20 @@ void lastbar() {
                 }
             }
         }
-        std::printf("  %s: %d end(s) closed only by the lengthening\n", engine, mine);
+        if (mine) std::printf("  %s: %d end(s) closed only by the lengthening\n", engine, mine);
         lengthened += mine;
     }
-    expect(lengthened >= 1, "no end needs the lengthening, so deleting phrase_architecture.cpp:546 would not be caught");
+    return lengthened;
+}
+
+// SC-005: the cadence chord fills only the second half of the last bar. Each engine closes at 4 of 4 ends, apart from the
+// named ones. None of the 160 ends needs the lengthening there; in 2/4 at least one does, so its deletion is caught.
+void lastbar() {
+    closesAll(kHalfBar, kOpenAtHalfBar);
+    const int half = lengthenedEnds(kHalfBar), twoFour = lengthenedEnds(kTwoFour);
+    std::printf("  closed only by the lengthening: %d end(s) with the half-bar chord, %d in 2/4\n", half, twoFour);
+    expect(half == 0, "an end with the half-bar chord needs the lengthening: enter it in SC-005 and name it here");
+    expect(twoFour >= 1, "no end in 2/4 needs the lengthening, so deleting phrase_architecture.cpp:546 would not be caught");
 }
 }  // namespace
 

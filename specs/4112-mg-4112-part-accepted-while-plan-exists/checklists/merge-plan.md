@@ -43,6 +43,17 @@
 
 - [x] CHK019 - Are the person's-way tests described as the command line in process and the studio window offscreen, with no provider and no network? [Non-functional, Spec §FR-007]
 - [x] CHK020 - Are the dependency (MG-4053) and "new songs only, no migration" stated? [Dependency, Spec §Input, §Assumptions]
+- [x] CHK021 Which public page names this behaviour, and does it change with this feature? (open: added by the record builder, PM rule of 2026-12-23; a reader answers it) -> right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 23 (reader EE at 4af90482cd): docs/cli/README.md:4768-4776 and :3716, no change; both stay true
+
+## Locked bars and a plan carried as text (2026-12-23)
+
+- [ ] CHK021 - Is it stated in one rule whose plan and whose locks the merged version carries? [Completeness, Spec §FR-008, Clarifications]
+- [ ] CHK022 - Is it stated what happens to a lock that only the incoming side has, so that it is not lost silently? [Completeness, Spec §FR-008, §Edge Cases]
+- [ ] CHK023 - Is "the plan of a side" defined for a song that has its plan only as text, also when that text cannot be read? [Clarity, Spec §FR-009, §Key Entities, §Edge Cases]
+- [ ] CHK024 - Are the points in time of the lock (never, before, after the drafts) and both kinds of song covered by scenarios and by a count? [Coverage, Spec §US4, §SC-005]
+- [ ] CHK025 - Is the difference between locking bars and editing a note by hand stated for applying a changed plan? [Consistency, Spec §FR-010, §Edge Cases]
+- [ ] CHK026 - Do FR-008 and the refusal of changes to locked material (FR-006) agree with the contract's points 4, 6 and 7? [Consistency, Contract]
+- [ ] CHK027 - Which public page names this behaviour, and does it change with this feature? [Completeness, docs/cli/README.md]
 
 ## Notes
 

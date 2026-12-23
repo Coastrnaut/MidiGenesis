@@ -506,6 +506,8 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     const ai::StructuredResponse r = p.provider->send(req);
     // MG-4363: from here on the delivered reply is held by the runner, before anything else can fail or throw.
     if (r.ok && inv.arrived && inv.arrived->on) inv.arrived->add(r.text, ai::stopReasonName(r.stopReason), replyIsCut(r) ? "cut" : "whole");
+    // MG-4260: what came of a refused or broken answer (refusedText) is held too, as a cut one: shown, never used.
+    if (!r.ok && !r.refusedText.empty() && inv.arrived && inv.arrived->on) inv.arrived->add(r.refusedText, ai::stopReasonName(r.stopReason), "cut");
     m["provider_calls"] = 1;
     const bool replayRefused = !r.ok && startsWith(r.failure.code, "replay.");
     const bool uncertain = !r.ok && r.failure.code == "mock.uncertain_delivery";

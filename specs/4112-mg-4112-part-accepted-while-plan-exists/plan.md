@@ -18,6 +18,26 @@ attached or detached state is left out. The conflict values (MergeValue.planHash
 are, so the question and its text do not change. The merged version's plan state is already decided by
 `envelopeWithScore(current, merged music, ...)` (step 5), which detaches the current plan when the music changed.
 
+### Addition of 2026-12-23: locked bars, and a plan carried as text (User Story 4)
+
+Until MG-3933 a lock on bars detached the plan, and that hid the fault above: on a song with locked bars the target was
+already "detached". With MG-3933 the lock leaves the plan attached, and a program with MG-3933 but without this feature
+asked the plan question for every draft (found by `research.r6_e06_dry_run` on e16ba99584). With the plan key of this
+feature the question is gone; the lock list is in no plan key.
+
+One case was left. A song opened from a project file has no stored plan (state "none"); its plan is the text the song
+carries. The first change of its music stores that text as a detached plan (`envelopeWithScore`). A draft with one edited
+note then had the plan H, base and target had "none", and the merge asked a plan question, with or without a lock. So a
+side without a stored plan that carries a plan text takes the key of the plan in that text, computed as the stored plan's
+hash is. Text that cannot be read keeps a key of its own bytes.
+
+The merged version is built on the target (`envelopeWithScore(current, ...)`), and the text of the plan is not among the
+settings a merge takes, so the result has the target's plan. Its locks are the target's; `region_lock:<id>` /
+`lock_not_merged` in `left_out` names a lock that only the draft has (both unchanged).
+
+Applying a plan beside locked bars needs no change here: with MG-3933 the plan stays attached, so `compileGuard` sees no
+hand edit, and the compile takes over the locked bars with their notes. This feature adds the test on the person's way.
+
 ## Technical Context
 
 **Language/Version**: C++20 (MSVC 2022; GCC/Clang presets)
@@ -67,7 +87,11 @@ tests/gui/test_mg4112_part_accepted_with_plan.cpp  # command line in process + s
 tests/qt/CMakeLists.txt                            # registration and mg_ws_cli link
 tests/core_standalone/mg4112_plan_conflict_check.cpp  # Qt-free: real plan changes stay conflicts
 tests/workspace/CMakeLists.txt                     # registration
-tests/governance/gate_core_step/core-step-dropped-tests.tsv  # sorted row for the Qt-free test
+tests/governance/gate_core_step/core-step-dropped-tests.tsv  # sorted row for the Qt-free tests
+tests/core_standalone/mg4112_locked_bars_merge_check.cpp  # Qt-free: locked bars, a plan carried as text, promotion
+tests/cli/studio/branch/merge_locked_bars.cmake    # two drafts merged with the real program, six cases
+tests/cli/studio/plan/plan_apply_locked_bars.cmake # a changed plan applied beside locked bars
+tests/cli/CMakeLists.txt                           # registration of the seven command-line tests
 ```
 
 **Structure Decision**: change only the conflict decision; keep the conflict values and the question as they are.

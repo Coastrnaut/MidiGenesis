@@ -90,6 +90,12 @@ ToolOutcome info(const Json&, ToolContext& ctx) {
     out["workspace"] = r.value();
     out["branches"] = b.value();
     out["read_only"] = Json(ctx.songWorkspace->readOnly());
+    if (ctx.songSavingStopped) {  // MG-4384: the song is damaged (or the check failed); it is open read-only for this server
+        Json s = Json::object();
+        s["code"] = ctx.songSavingStopped->code;
+        s["message"] = ctx.songSavingStopped->message;
+        out["saving_stopped"] = std::move(s);
+    }
     return ok(std::move(out));
 }
 
@@ -396,7 +402,8 @@ void registerSongWorkspaceTools(ToolRegistry& r, ProposeInput proposeInput) {
             "Read only; the workspace is reached through the shared workspace command contract as the assistant.",
             objectSchema({}, {}),
             parse(R"J({"type":"object","required":["workspace","branches","read_only"],"properties":{
-              "workspace":{"type":"object"},"branches":{"type":"object"},"read_only":{"type":"boolean"}}})J"),
+              "workspace":{"type":"object"},"branches":{"type":"object"},"read_only":{"type":"boolean"},
+              "saving_stopped":{"type":"object","required":["code","message"],"properties":{"code":{"type":"string"},"message":{"type":"string"}}}}})J"),
             {"score.read"}, SideEffect::ReadOnly, info);
     addTool(r, "song.read", "Read the current song version",
             "The head version of a branch: revision id, the revision token a change must be prepared against, plan state, "

@@ -54,3 +54,7 @@ MVP is US1 on the command line (T001-T005, T008); then the studio command, the w
 ## Phase 8: Reader W (2026-12-23, rechecks/read-w-studio.md)
 
 - [ ] T018 Spec FR-001, SC-001 and Assumptions: the studio part covers opening a song only; restore, compare and branch switch are MG-4386 (reserved, the lead's decision); "its whole version record" everywhere; the MCP place named as the song tools of midigenesis_ws_mcp --workspace DIR in the contract, quickstart and analysis; converge.md names ws_cli.cpp:178 for nameDamageLines; CHK001, CHK010 and the acceptance-criteria box reopened for the reader; CHK019 public page (open). No code change.
+
+## Phase 9: After the merge with MG-4036 (2026-12-23)
+
+- [ ] T019 src/cli_ws/mcp_main.cpp: both refusals of the server because of a version that cannot be read (at the start and before a request) end with the damaged version in the words of FR-001; backlog.mg_4114.ac01_mcp checks the refusal at the start without --send-rights-confirmed (exit 2, nothing on the output), ac01_mcp_confirmed song.read with it, ws_mcp_send_rights_live case E the later refusal (written, one-file checks only; open until the build has run them)

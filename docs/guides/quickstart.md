@@ -113,6 +113,8 @@ takes back; rejecting changes nothing. Locked tracks, chords and notes are never
    <kbd>Ctrl+Right</kbd> and <kbd>Ctrl+Left</kbd> and move them with <kbd>Up</kbd>, <kbd>Down</kbd>, <kbd>Left</kbd>
    and <kbd>Right</kbd>; <kbd>Delete</kbd> removes them.
 4. Or ask the AI about a selection: open the context menu and choose **AI Regenerate**, **AI Vary** or **AI Revise**.
+   They use the model you connected, Claude or a local one; with none connected the window says how to connect one, and
+   the offline engine still works.
    You see a preview first, and the result is a candidate for your approval, as in step 8. Regenerate and Vary can be
    sparser or denser, lower or higher, or follow another line. The offline engine keeps the new notes in the range of
    the instrument, and the preview says when a goal was not reached.
@@ -152,6 +154,11 @@ changes nothing. If saving fails, nothing is opened either. The question says wh
 song back after Discard: it can after an import or an exported song from the library, and it cannot after opening a
 project or a song folder. A new AI song is already saved in its own folder when the question comes, so Cancel does not
 lose it: the status bar names the folder and the recent songs list it.
+
+**The song changes while you choose a file.** Compose goes on while the window for the file is open. If its song takes the
+place of yours before you have chosen the file, nothing is saved, and nothing is closed, replaced or opened; the status bar
+says so. **Edit > Undo** brings your song back. This holds for **File > Save**, for closing the studio, for **File > New**
+and before another song is opened.
 
 **Watch experiment runs.** `midigenesis_studio.exe --monitor <folder>` opens a monitor window for the experiment
 runs saved in that folder: their state, each version of a song, the changed lines, the score changes and the saved
@@ -447,6 +454,8 @@ Tested by `test_approval_inbox_panel`, `core.approval_inbox` and `test_ai_song_f
    <kbd>Ctrl+Right</kbd> and <kbd>Ctrl+Left</kbd> and move them with <kbd>Up</kbd>, <kbd>Down</kbd>, <kbd>Left</kbd>
    and <kbd>Right</kbd>; <kbd>Delete</kbd> removes them.
 4. Or ask the AI about a selection: open the context menu and choose **AI Regenerate**, **AI Vary** or **AI Revise**.
+   They use the model you connected, Claude or a local one; with none connected the window says how to connect one, and
+   the offline engine still works.
    You see a preview first, and the result is a candidate for your approval, as in step 8. Regenerate and Vary can be
    sparser or denser, lower or higher, or follow another line. The offline engine keeps the new notes in the range of
    the instrument, and the preview says when a goal was not reached.
@@ -493,6 +502,11 @@ changes nothing. If saving fails, nothing is opened either. The question says wh
 song back after Discard: it can after an import or an exported song from the library, and it cannot after opening a
 project or a song folder. A new AI song is already saved in its own folder when the question comes, so Cancel does not
 lose it: the status bar names the folder and the recent songs list it.
+
+**The song changes while you choose a file.** Compose goes on while the window for the file is open. If its song takes the
+place of yours before you have chosen the file, nothing is saved, and nothing is closed, replaced or opened; the status bar
+says so. **Edit > Undo** brings your song back. This holds for **File > Save**, for closing the studio, for **File > New**
+and before another song is opened.
 
 ### Offline: the same song without AI
 

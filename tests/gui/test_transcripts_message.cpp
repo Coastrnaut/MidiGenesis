@@ -29,7 +29,7 @@ private slots:
         QVERIFY(transcripts);
         transcripts->trigger();
         const QString said = w.statusBar()->currentMessage();
-        QVERIFY2(said.startsWith("A song keeps no AI transcripts."), qPrintable(said));
+        QVERIFY2(said.startsWith("No song is open. A song keeps transcripts of its AI requests only when you switched them on: open the song, then choose Tools > Transcripts."), qPrintable(said));
         QVERIFY2(said.contains("View > Panels > Provider studio") && said.contains("\"Transcripts and sharing\""), qPrintable(said));
 
         auto* panel = w.findChild<QAction*>("actionShowProviderStudio");

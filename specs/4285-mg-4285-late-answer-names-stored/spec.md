@@ -111,6 +111,8 @@ stored; compare the version in the answer with the head of the branch.
 4. **Given** a draft of a whole song that fails after its first stage was stored, **When** the refusal comes, **Then** it keeps its own reason
    and names the drafts that are there.
 5. **Given** a merge refused because the song moved or has conflicts, **When** the refusal comes, **Then** it is the same as before.
+6. **Given** a patch of a chart that was kept with the song, **When** its answer is lost, or the tool says "refused" because the storing was
+   reported as failed, **Then** the answer names the kept candidate and says not to send the call again.
 
 ### Edge Cases
 
@@ -134,7 +136,7 @@ unexpected error (E), or the tool's own refusal after storing (R).
 | `song.compose_draft` | a draft branch for each stage and kept round | `proposal_branch`, `composed_branch`, number of stages | T S F E, R: a later stage failed |
 | `mgl.compile_candidate`, song | a draft branch with one version | `candidate_revision`, `candidate_hash`, `candidate_branch` | T S F E |
 | `mgl.compile_candidate`, session | a candidate, and a session project when none was given | `candidate_id`, `project_id` | T S F E |
-| `chart.patch` | a kept candidate on its draft branch | `candidate` | T F E |
+| `chart.patch` | a kept candidate in the song's list, no branch | `candidate` | T F E, R: the save was reported as failed |
 | `evolve.search` | up to `keep` candidates | `stored`, one id each | T (always, when the time ends the search) S F E |
 | `edit.apply`, `generator.apply`, `harmony.apply`, `melody.apply_motif`, `melody.harmonize`, `rhythm.apply`, `arrangement.apply`, `evolve.refine_keep` | one candidate | `candidate_id`, `revision` | T S F E |
 | `candidate.create` | one candidate | `candidate_id`, `revision` | T F E |
@@ -162,14 +164,14 @@ stays right.
 - **FR-006**: When the answer of a storing tool is lost because it is too large, has a wrong form or an unexpected error came, the refusal
   MUST keep its code, name each thing that was stored or removed during the call, and say not to send the call again. It MUST NOT advise to
   retry or to ask for less.
-- **FR-007**: In the cases of FR-006 with nothing stored, the refusal MUST say that nothing was stored. When the server cannot find out, it
-  MUST say that this is not known.
+- **FR-007**: In the cases of FR-006 with nothing stored, the refusal MUST say that nothing was stored. In the cases of FR-006 and FR-008, when
+  the server cannot find out, it MUST say that this is not known.
 - **FR-008**: When a storing tool refuses by itself and something it stored is still there, the refusal MUST keep its own words and name what is
   there. This includes a merge or promotion that was stored although its new version could not be read back or the storing was reported as
-  failed.
+  failed, and a `chart.patch` whose result says "refused" although the patch was kept.
 - **FR-009**: A refusal of a storing tool that stored nothing MUST stay as it is, for example a merge into a song that moved.
-- **FR-010**: A stored song version MUST be named with its branch or song id and its revision token, a candidate, proposal, song, project or
-  session with its id.
+- **FR-010**: A stored song version MUST be named with its branch or song id and its revision token, a candidate, kept candidate,
+  proposal, song, project or session with its id.
 
 ## Success Criteria *(mandatory)*
 
@@ -188,4 +190,5 @@ stays right.
 - Whether a tool stores is taken from the tool's own declaration, which the permission check already uses.
 - Undoing the stored work instead was rejected: the search result is good and was asked for.
 - A late answer has already been waited for; sending it costs no more time than sending the refusal.
-- What was stored is found by comparing the session and the song's branches before and after the call. No tool has to report it.
+- What was stored is found by comparing the session, the song's branches and the song's kept candidates before and after the call. No tool has
+  to report it.

@@ -144,8 +144,10 @@ void TestStudioRecovery::exportThenReadOnly() {
     {
         StudioDocument doc;
         doc.setRecoveryDecider([&](const ws::RecoveryScan&) { return StudioDocument::RecoveryChoice{ws::RecoveryAction::Export, existing}; });
-        auto st = doc.attachWorkspace(ws);
-        QVERIFY(!st.ok() && st.error().code == "ws.recovery.exists");
+        // MG-4350: the song opens read-only all the same, and the reason is kept for the window to say
+        QVERIFY(doc.attachWorkspace(ws).ok());
+        QVERIFY(doc.workspaceReadOnly());
+        QVERIFY(doc.recoveryExportFailure().contains("never overwritten"));
         QCOMPARE(QFile(existing).size(), qint64(4));  // never overwritten
     }
     const QString target = dir.filePath("copy.mgproj");

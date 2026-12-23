@@ -13,6 +13,7 @@
 #include "midigenesis/timeline/navigation.h"
 #include "pianoroll_raster.h"
 #include "system_prefs.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
@@ -20,7 +21,7 @@ namespace {
 std::optional<bool> g_systemOverride;
 
 std::unique_ptr<QSettings> openSettings(const QString& file) {
-    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+    return qt::openUserSettings(file);
 }
 
 const char* effectName(Qt::UIEffect e) {

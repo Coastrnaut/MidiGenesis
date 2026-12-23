@@ -52,7 +52,8 @@ normally, the studio checks it before anything is written and asks **Recover son
   uncertain and tasks that were running are marked interrupted; nothing is resent, no task is resumed and nothing is
   deleted. An uncertain request is retried only by you, after you confirm the possible duplicate charge.
 - **Open read-only** shows the song without changing it.
-- **Export...** saves a copy of the song as a `.mgproj` file that you choose.
+- **Export...** saves a copy of the song as a new `.mgproj` file that you choose, then shows the song without changing it.
+  An existing file is never overwritten; when nothing could be written, the window says why.
 
 If edits could not be saved before the crash, the studio then offers them: put them back, save them as a file, keep them for later
 or discard them ([Recovery](professional.md#recovery)). Do not delete the folder `kept-edits` of the song before that; it is the
@@ -204,7 +205,8 @@ normally, the studio checks it before anything is written and asks **Recover son
   uncertain and tasks that were running are marked interrupted; nothing is resent, no task is resumed and nothing is
   deleted. An uncertain request is retried only by you, after you confirm the possible duplicate charge.
 - **Open read-only** shows the song without changing it.
-- **Export...** saves a copy of the song as a `.mgproj` file that you choose.
+- **Export...** saves a copy of the song as a new `.mgproj` file that you choose, then shows the song without changing it.
+  An existing file is never overwritten; when nothing could be written, the window says why.
 
 If edits could not be saved before the crash, the studio then offers them: put them back, save them as a file, keep them for later
 or discard them ([Recovery](professional.md#recovery)). Do not delete the folder `kept-edits` of the song before that; it is the

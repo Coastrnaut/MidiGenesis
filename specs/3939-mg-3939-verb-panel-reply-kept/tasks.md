@@ -56,7 +56,7 @@ None.
 
 - [x] T010 `tools/repo_check/data/ux/capability-map.md`: rows for the new controls
 - [x] T011 Build and run the tests of quickstart.md
-- [x] T012 Plant the faults of quickstart.md, note which tests fail, take them back; write `evidence/results.md`
+- [x] T012 Plant the faults of quickstart.md, note which tests fail, take them back. Result: at 5c8867df96 each of a2 to a8 turned `test_verb_reply_kept` red (a6 also `core.api_verb_route`, a2 `test_ai_verbs_gui`); logs `C:/GIT/MidiGenesis-tmp/spec6-logs/one-answer/planted/<id>.log`, summary `C:/GIT/MidiGenesis-tmp/spec-handover/4260-resume/results-3939.md`; SC-005 in the new code is still owed (amendment 001)
 
 ## Dependencies
 

@@ -103,6 +103,8 @@ the plan, stores 114 as the song's value, and the add-track result says: tempo 1
   `key_source: planned` in `album order`, `album arc` and `album sequence` (before: the planned key passed as measured).
   This is the one existing case whose readings gain a field; cli.album_song_values_hold covers it. `album stage`, the window and
   `album show` give such a track its plan and no song values, and say that the song declares no key (song_note).
+- C major set by hand in a song whose plan has no KEY can't be told from the default: such a song counts as one that
+  declares no key, and the track keeps its planned key.
 - A track that is new to the album (no planned slot before): its planned values are the song's (there was no plan);
   the song values are stored too, so later views do not call the plan unknown.
 - Energy: the song's energy is an estimate from its plan (sections without ENERGY count 0.5); it is stored and shown

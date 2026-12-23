@@ -7,6 +7,7 @@
 
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/live_call_guard.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/orchestration/role.h"
 
 namespace mg::orch {
@@ -280,6 +281,7 @@ DispatchResult RoutedDispatcher::dispatch(std::string_view roleId, std::string_v
     rec.sent = true;
     out.response = provider->send(req);
     rec.ok = out.response.ok;
+    if (!rec.ok && out.response.failure.code == ai::kPrivacyTextTooLong) rec.sent = false;  // MG-4314: refused before the send
     rec.responseModel = out.response.model;
     if (!out.response.ok) {
         rec.failureCode = out.response.failure.code;

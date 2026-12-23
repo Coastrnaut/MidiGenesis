@@ -4,6 +4,7 @@
 // 429 pauses; an interrupted cell is uncertain and never resent; rerun is attempt 2 with the same request; cap; pilot
 // and release; frozen bytes; mixed arms refused; join_turns seam kinds, the empty turn and the held seam.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -12,6 +13,7 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <tuple>
 
 #include "midigenesis/ai/arm_envelope.h"
 #include "midigenesis/ai/claude_cli.h"
@@ -63,6 +65,7 @@ struct Planted {
     std::map<std::string, int> numberByText;
     std::function<void(const fs::path& attemptDir)> onFolder;  // called before the answer
     std::function<std::optional<Error>()> hold;                // MG-4227: why the route can send nothing now
+    std::function<void(RouteSender&)> during;                  // MG-4200: called while the send runs
 };
 class PlantedSender : public RouteSender {
 public:
@@ -70,6 +73,7 @@ public:
     SendOutcome send(const StructuredRequest& req, const fs::path& dir) override {
         ++p_.sends;
         if (p_.onFolder) p_.onFolder(dir);
+        if (p_.during) p_.during(*this);
         const int now = ++p_.inFlight;
         int old = p_.peak.load();
         while (now > old && !p_.peak.compare_exchange_weak(old, now)) {}
@@ -422,6 +426,92 @@ MG_TEST_MAIN(factory_run_check) {
         check(att.ok() && !listed, "the needs-a-person list does not list a live send");
         check(runStatus(r.run, r.clock + 10 + kTakeoverSeconds + 1, here).value()["cells"].asArray().at(0)["state"].asString() == "uncertain",
               "an old heartbeat is not live: uncertain");
+        {  // MG-4200: a running send that has written nothing; the clock is the test's
+            Runner s;
+            s.run = root / "silent";
+            const fs::path file = s.run / "cells" / "001" / "attempt-1" / "record.json";
+            const auto beat = [&](std::int64_t at) {  // the runner's heartbeat follows the test's clock
+                if (!fs::exists(s.run / "runner.lock")) return;
+                Json l = readJson(s.run / "runner.lock");
+                l["heartbeat_at"] = Json(at);
+                writeFile(s.run / "runner.lock", l.dump());
+            };
+            const auto cell = [&](std::int64_t at, const Liveness& who = {}) {
+                beat(at);
+                return runStatus(s.run, at, who).value()["cells"].asArray().at(0);
+            };
+            const auto says = [](const Json& c) { return c.contains("no_output_seconds") || c["note"].asString().find("no output") != std::string::npos; };
+            s.planted.answer = [](int) { return ok("SONG \"x\"\nEND OF SONG\n"); };
+            s.planted.during = [&](RouteSender& route) {
+                const std::int64_t t0 = s.clock;
+                const std::string record = readFile(file);
+                check(!says(cell(t0 + 400)), "nothing is said for a route that has not called: it may not see its output");
+                s.clock = t0 + 300;
+                route.onNoOutput(false);
+                const Json c = cell(t0 + 300);
+                check(c["state"].asString() == "sending" && c["class"].asString() == "live" && c["no_output_seconds"].asInt() == 300 &&
+                          c["note"].asString() == "no output for 5 min since the start; the request may have gone out; nothing is sent again by itself",
+                      "factory status names a silent send after 5 minutes: " + c.dump());
+                check(cell(t0 + 430)["no_output_seconds"].asInt() == 430 && cell(t0 + 430)["note"].asString().find("for 7 min") != std::string::npos,
+                      "the status shows the time at every reading");
+                check(!says(cell(t0 + 299)) && !says(cell(t0 - 50)), "no message when the clock was set back");
+                Liveness dead;
+                dead.alive = [](long long, const std::string&) { return false; };
+                check(cell(t0 + 300, dead)["state"].asString() == "uncertain" && !says(cell(t0 + 300, dead)), "without a live runner nothing is said about output");
+                fs::rename(s.run / "events.log", s.run / "events.away");
+                check(!says(cell(t0 + 300)), "without the run's notes nothing is said");
+                fs::rename(s.run / "events.away", s.run / "events.log");
+                check(readFile(file) == record, "the attempt's record is unchanged");
+                const auto seen = watchOnce(s.run, t0 + 310, kDefaultStallSeconds, 0);
+                check(seen.ok() && seen.value().text.find("\tno_output\t1\t1\tsending\tfactory.no_output\n") != std::string::npos && !seen.value().ended &&
+                          seen.value().exitCode == 0,
+                      "factory watch shows the entry and goes on");
+                // the state after a refused "first_output" entry: the last entry still says "no_output", but the stored answer has bytes
+                writeFile(file.parent_path() / "stream.jsonl", "{}\n");
+                check(!says(cell(t0 + 595)), "a song that is being written is never called silent, also when the entry about it is missing");
+                writeFile(file.parent_path() / "stream.jsonl", "");
+                check(says(cell(t0 + 595)), "an empty stored answer and the entry together give the message");
+                s.clock = t0 + 590;
+                route.onNoOutput(true);
+                check(!says(cell(t0 + 595)), "after the first output the status says nothing any more");
+                beat(t0 + 601);
+                const auto stalled = watchOnce(s.run, t0 + 601, kDefaultStallSeconds, 0);
+                check(stalled.ok() && stalled.value().stalled && stalled.value().text.find("\tfirst_output\t1\t1\tsending\t590\n") != std::string::npos,
+                      "the new entries are no progress for the stall alarm");
+            };
+            RunOptions one;
+            one.jobs = 1;
+            const auto done = s.go(arm, pool(1), one);
+            const auto printed = [&](const std::string& l) { return std::count(s.lines.begin(), s.lines.end(), l); };
+            check(done.ok() && s.planted.sends == 1 && readJson(file)["state"].asString() == "replied" &&
+                      printed("cell 1: Claude Code has written nothing for 5 min since its start. The request may have gone out; nothing is sent again by itself.") == 1 &&
+                      printed("cell 1: output has come, 9 min after the start.") == 1,
+                  "the run prints both lines once, sends nothing again and delivers the song");
+            check(!says(cell(s.clock + 1000)), "an ended send is not named");
+
+            Runner q;  // planted: the entry about the first output cannot be written; the runner writes it at a later heartbeat
+            q.run = root / "silent-refused";
+            q.planted.answer = s.planted.answer;
+            q.planted.during = [&](RouteSender& route) {
+                const fs::path log = q.run / "events.log", away = q.run / "events.away";
+                route.onNoOutput(false);
+                fs::rename(log, away);
+                fs::create_directory(log);
+                route.onNoOutput(true);
+                fs::remove(log);
+                fs::rename(away, log);
+                check(readFile(log).find("\tno_output\t1\t1\t") != std::string::npos && readFile(log).find("first_output") == std::string::npos,
+                      "the planted refusal of the entry worked");
+                for (int i = 0; i < 100 && readFile(log).find("first_output") == std::string::npos; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                check(readFile(log).find("\tfirst_output\t1\t1\tsending\t") != std::string::npos, "the missing entry is written at a heartbeat");
+            };
+            RunOptions soon;
+            soon.jobs = 1;
+            soon.heartbeatSeconds = 1;
+            (void)q.go(arm, pool(1), soon);
+            const std::string all = readFile(q.run / "events.log");
+            check(all.find("first_output") == all.rfind("first_output"), "and only once");
+        }
         const int before = r.planted.sends;
         RunOptions rerun;
         rerun.rerunCell = 1;
@@ -607,6 +697,36 @@ MG_TEST_MAIN(factory_run_check) {
         check(went.ok() && went.value().state == "incomplete" && mixed.planted.sends == 5, "an unknown error that does not repeat keeps today's behaviour");
     }
 
+    // --- MG-4369 T036 (SC-005): an old record without `repeats` reads as before (not measured, no note); one with it says so
+    {
+        Runner r;
+        r.run = root / "old_records";
+        r.planted.answer = [](int) { return ok("x"); };
+        auto done = r.go(arm, pool(2));
+        check(done.ok() && r.planted.sends == 2, "old records: two mock cells sent");
+        const fs::path oldPath = r.run / "cells" / "001" / "attempt-1" / "record.json";
+        const fs::path newPath = r.run / "cells" / "002" / "attempt-1" / "record.json";
+        check(!readJson(oldPath).contains("repeats"), "a route with no stream writes no repeats (absent = not measured)");
+        const auto before = runStatus(r.run, r.clock + 10);
+        Json measured = readJson(newPath);
+        CliRepeatLine a1, a2;
+        a1.attempt = 1;
+        a1.error = "unknown";
+        a2.attempt = 2;
+        a2.error = "rate_limit";
+        a2.status = 429;
+        measured["repeats"] = cliRepeatsJson({a1, a2}, {});
+        writeFile(newPath, measured.dump());
+        const auto after = runStatus(r.run, r.clock + 10);
+        const Json o0 = before.value()["cells"].asArray().at(0), o1 = after.value()["cells"].asArray().at(0);
+        check(before.ok() && after.ok() && o0.dump() == o1.dump() && !o1.contains("repeats") && !o1.contains("repeats_note"),
+              "the old record reads exactly as before: no repeats, no note");
+        const Json n1 = after.value()["cells"].asArray().at(1);
+        check(n1["repeats"]["count"].asInt(-1) == 2 && n1["repeats_note"].asString().find("repeated the request 2 times") != std::string::npos,
+              "a record with repeats shows the count and the plain words");
+        check(cellStates(r.run).value()[0].repeats.isNull() && cellStates(r.run).value()[0].repeatsNote.empty(),
+              "the old record's cell holds no repeats");
+    }
     // --- interrupted cell: uncertain, skipped; rerun is attempt 2 with the same request
     {
         Runner r;
@@ -1571,8 +1691,13 @@ END OF SONG
                       c.replies[0].text.compare(c.replies[0].text.size() - s->before.size(), s->before.size(), s->before) == 0,
                   "taken " + std::string(c.reading) + ": " + tag);
         }
-        check(!joinContinued(pieces(base, "C2 4 E2 8", 1, false)).resolved && !joinContinued(pieces(base, "C2 4 E2 8", 1, false), "unknown").resolved,
-              "with no dialect nothing is read: held as today");
+        for (const char* none : {"", "unknown"})  // MG-4210 FR-006, planted: the note without the reason (a silent hold)
+            for (const auto& cut : {pieces(base, "C2 4 E2 8", 1, false), pieces(base, "@90 A1", 2, false)}) {
+                const Join j = joinContinued(cut, none);
+                check(!j.resolved && j.unresolvedNote.rfind("the replies meet inside line ", 0) == 0 &&
+                          j.unresolvedNote.find("; no dialect was given to read the cut against (funk, industrial or mixed)") != std::string::npos,
+                      "with no dialect the cut is held and the note says so: " + j.unresolvedNote);
+            }
         {  // three pieces: a lost break, then a cut inside the next line; each seam alone, the others fixed
             const std::size_t a = base.find("BAR 1\nM @90") + 5, b = base.find("C2 4 E2 8") + 1;
             std::vector<StreamReply> v(3);
@@ -1610,8 +1735,9 @@ END OF SONG
             check(first.resolved && first.text == implicit, "note lines before the first BAR line are bar 1: no gap before BAR 2: " + first.unresolvedNote);
             const Join atSeam = joinContinued(pieces(again, "BAR 1\nM @84", 3, false), "funk");
             check(!atSeam.resolved, "a BAR that goes back at the seam still holds the song");
-            const std::string stutter = swap(base, "BAR 2\nM @84", "BAR 2\nBAR 2\nM @84");  // the BAR line written twice at the seam
-            check(!joinContinued(pieces(stutter, "BAR 2\nBAR 2", 3, false), "funk").resolved, "a BAR line on the seam and the same BAR right after it hold the song");
+            const std::string stutter = swap(base, "BAR 2\nM @84", "BAR 2\nBAR 2\nM @84");  // MG-4250: held before; two bars, as BARS says
+            const Join same = joinContinued(pieces(stutter, "BAR 2\nBAR 2", 3, false), "funk");
+            check(same.resolved && same.text == stutter, "an empty BAR line written twice at the seam loses nothing: " + same.unresolvedNote);
             std::vector<StreamReply> plan(2);
             plan[0].text = "# the plan, written first\n# then the chart";
             plan[1].text = base;
@@ -1629,6 +1755,219 @@ END OF SONG
             const Join j = joinContinued(v, "funk");
             check(j.resolved && !j.seams.empty() && (static_cast<unsigned char>(j.seams[0].before.front()) & 0xC0) != 0x80,
                   "the 60 characters before the seam start at a whole character");
+        }
+        // --- MG-4250: bars count as the chart reader counts them (made-up songs with the shapes of three real ones that were held for nothing)
+        const auto bassSong = [](const std::string& metre, const std::string& pat, int bars) {
+            const std::string n = std::to_string(bars);
+            return "SONG \"Bars\"\nTEMPO 100\nMETRE " + metre + "\n\n" + pat + "\nSECTION \"A\" bars=" + n + "\n1-" + n + " bassA\n\nEND OF SONG\n";
+        };
+        {
+            const std::string notes = "PAT bassA BASS\nM @90 A1 16\nM @88 C2 16\nM @92 D2 16\nM @86 E2 16\n", added = "N 13:2:E2:80\n";
+            const std::string fourBars = bassSong("4/4", notes + "BAR 4\n" + added, 4);
+            const std::string sevenEight = bassSong("7/8", "PAT bassA BASS\nM @90 A1 14 C2 14\nBAR 3\n" + added, 3);
+            const std::string twice = bassSong("4/4", "PAT bassA BASS\nBAR 1\nM @90 A1 16\nBAR 2\nM @88 C2 16\nBAR 3\n# the same again\n\nBAR 3\nM @92 D2 16\n", 3);
+            struct Whole {
+                const char* what;
+                const std::string& song;
+                const char* marker;
+                std::size_t off;
+            };
+            for (const Whole& w : {Whole{"four M lines and BAR 4, cut inside the BAR line", fourBars, "BAR 4", 2}, Whole{"cut before it", fourBars, "BAR 4", 0},
+                                   Whole{"cut inside the fourth M line", fourBars, "E2 16", 2}, Whole{"7/8, an M line of 28 steps and BAR 3, cut inside the BAR line", sevenEight, "BAR 3", 2},
+                                   Whole{"7/8, cut before it", sevenEight, "BAR 3", 0}, Whole{"BAR 3 twice with nothing between, cut inside the second", twice, "again\n\nBAR 3", 9},
+                                   Whole{"cut inside the first", twice, "BAR 3", 2}}) {
+                const Join j = joinContinued(pieces(w.song, w.marker, w.off, false), "funk");
+                check(chartMidi(w.song, "funk") && j.resolved && j.joined && j.barRule && j.barRuleVersion == 3 && j.text == w.song,
+                      std::string("a complete song is joined: ") + w.what + ": " + j.unresolvedNote);
+            }
+            const Join atEnd = joinContinued(pieces(twice, "BAR 3\n# the same", 6, false), "funk");
+            check(atEnd.resolved && atEnd.text == twice, "cut at the line end between them: joined as it came: " + atEnd.unresolvedNote);
+            // MG-4208 FR-002: the seam names the empty BAR line that was let stand; a song without one says nothing of it
+            const auto marked = [](const Join& j) {
+                for (const auto& s : j.seams)
+                    if (s.note.find("an empty BAR line (line ") != std::string::npos && s.note.find("counted once") != std::string::npos) return true;
+                return false;
+            };
+            for (const auto& [marker, off] : {std::pair<const char*, std::size_t>{"again\n\nBAR 3", 9}, {"BAR 3", 2}, {"BAR 3\n# the same", 6}}) {
+                const Join j = joinContinued(pieces(twice, marker, off, false), "funk");
+                check(j.resolved && marked(j), std::string("the seam names the empty BAR line counted once: ") + marker + ": " + j.unresolvedNote);
+            }
+            check(!marked(joinContinued(pieces(fourBars, "BAR 4", 2, false), "funk")), "no empty BAR line, no such mark");
+            // other bar lengths: a pattern's own metre, a sum of metres, unit=, a repeated group; G and S lines; cut before the last BAR line
+            for (const std::string& pat : {std::string("PAT bassA BASS metre=9/8\nM @90 A1 18 C2 18\n"), std::string("PAT bassA BASS metre=5/8+6/8\nM @90 A1 22\nM @90 C2 22\n"),
+                                           std::string("PAT bassA BASS unit=2\nM @90 A1 8 C2 8\n"), std::string("PAT bassA BASS\nN 1:4:A1:90 17:4:C2:90\n"),
+                                           std::string("PAT bassA BASS\nG x... .... x... .... | x... .... x... .... : A1\n"),
+                                           std::string("PAT bassA BASS\nS A1 C2 D2 E2 A1 C2 D2 E2 | A1 C2 D2 E2 A1 C2 D2 E2 | A1 C2 D2 E2 A1 C2 D2 E2 | A1 C2 D2 E2 A1 C2 D2 E2\n")}) {
+                for (const auto& [bar, good] : {std::pair{"BAR 3\n", true}, std::pair{"BAR 4\n", false}}) {
+                    const Join j = joinContinued(pieces(bassSong("4/4", pat + bar + "N 1:2:E2:80\n", 4), bar, 0, false), "funk");
+                    check(j.resolved == good && (good || j.unresolvedNote.find("bar rule 3: a bar may be missing at the seam before BAR 4") == 0),
+                          "two bars are counted in " + pat.substr(0, pat.size() - 1) + " before " + bar + j.unresolvedNote);
+                }
+            }
+            for (const auto& [bar, good] : {std::pair{"BAR 3\n", true}, std::pair{"BAR 4\n", false}}) {  // A lines: an anvil part, industrial only
+                const std::string anvil = std::string("PAT bassA ANVIL\nA a... .... f... .... | a... .... f... ....\n") + bar + "A a... .... .... ....\n";
+                const Join j = joinContinued(pieces(bassSong("4/4", anvil, 4), bar, 0, false), "industrial");
+                check(j.resolved == good && (good || j.unresolvedNote.find("bar rule 3: a bar may be missing at the seam before BAR 4") == 0),
+                      std::string("two bars are counted in an anvil part before ") + bar + j.unresolvedNote);
+            }
+            // MG-4253 at the count: at a join a drum row that stops inside a bar counts only its whole bars. Each held song would pass the rule
+            // if the row were filled. Planted: readAtJoin without kJoinReading.
+            const auto row = [](int halfSteps) { return "kick X" + std::string(static_cast<std::size_t>(halfSteps - 1), '.') + "\n"; };  // a bar has 32
+            struct HalfRow {
+                const char* what;
+                std::string pat, marker;
+                std::size_t off;
+                int places;
+                const char* why;  // "" = joined
+            };
+            for (const HalfRow& w : {HalfRow{"two bars, BAR 3", row(64) + "BAR 3\n" + row(32), "BAR 3", 0, 3, ""},
+                                     HalfRow{"a bar and a half step, BAR 3", row(33) + "BAR 3\n" + row(32), "BAR 3", 0, 3, "a bar may be missing at the seam before BAR 3"},
+                                     HalfRow{"two bars, BAR 3 twice", row(64) + "BAR 3\nBAR 3\n" + row(32), "BAR 3\nBAR 3", 8, 3, ""},
+                                     HalfRow{"a bar and a half step, BAR 3 twice", row(33) + "BAR 3\nBAR 3\n" + row(32), "BAR 3\nBAR 3", 8, 3, "stands twice at the seam, after 1 bar"},
+                                     HalfRow{"BAR 3 twice, two bars", row(64) + "BAR 3\nBAR 3\n" + row(64), "BAR 3\nBAR 3", 8, 4, ""},
+                                     HalfRow{"BAR 3 twice, a bar and a half step", row(64) + "BAR 3\nBAR 3\n" + row(33), "BAR 3\nBAR 3", 8, 4,
+                                             "the part has 3 bars, which its places don't confirm"}}) {
+                const Join j = joinContinued(pieces(bassSong("4/4", "PAT bassA KIT unit=0.5\n" + w.pat, w.places), w.marker, w.off, false), "funk");
+                const bool good = *w.why == '\0';
+                check(j.resolved == good && j.unresolvedNote.find(w.why) != std::string::npos, std::string("half steps: ") + w.what + ": " + (j.resolved ? "taken" : j.unresolvedNote));
+            }
+            // damaged songs stay held; planted: the rule switched off
+            struct Damaged {
+                const char* what;
+                std::string song;
+                const char* marker;
+                std::size_t off;
+                const char* why;
+            };
+            for (const Damaged& w :
+                 {Damaged{"BAR 6 after four bars", bassSong("4/4", notes + "BAR 6\n" + added, 6), "BAR 6", 0, "a bar may be missing at the seam before BAR 6"},
+                  Damaged{"BAR 6 after four bars, inside the line", bassSong("4/4", notes + "BAR 6\n" + added, 6), "BAR 6", 2, "a bar may be missing at the seam before BAR 6"},
+                  Damaged{"7/8 with one bar and BAR 3", bassSong("7/8", "PAT bassA BASS\nM @90 A1 14\nBAR 3\n" + added, 3), "BAR 3", 0, "a bar may be missing at the seam before BAR 3"},
+                  Damaged{"BAR 2 with nothing before it", bassSong("4/4", "PAT bassA BASS\nBAR 2\n" + added, 2), "BAR 2", 0, "a bar may be missing at the seam before BAR 2"},
+                  Damaged{"BAR 2 with nothing before it, cut right after the PAT line", bassSong("4/4", "PAT bassA BASS\nBAR 2\n" + added, 2), "BASS", 4,
+                          "a bar may be missing at the seam before BAR 2"},  // planted: a PAT line on the seam is forgotten
+                  Damaged{"BAR 3, notes and BAR 3 again", bassSong("4/4", "PAT bassA BASS\nBAR 3\nM @90 A1 16\nBAR 3\n" + added, 3), "16\nBAR 3", 5, "repeats a bar or goes back"},
+                  Damaged{"BARS 8 and four bars", bassSong("4/4", "PAT bassA BASS\nBARS 8\nM @90 A1 16\nM @88 C2 16\nM @92 D2 16\nM @86 E2 16\n", 8), "M @86", 0,
+                          "the last bar of PAT bassA may be missing"}}) {
+                const Join j = joinContinued(pieces(w.song, w.marker, w.off, false), "funk");
+                check(!j.resolved && j.text.empty() && j.barRuleVersion == 3 && j.unresolvedNote.find("bar rule 3: ") != std::string::npos &&
+                          j.unresolvedNote.find(w.why) != std::string::npos,
+                      std::string("held: ") + w.what + ": " + (j.resolved ? "taken" : j.unresolvedNote));
+            }
+            {  // the same cut with nothing lost: BAR 1 follows the PAT line
+                const std::string song = bassSong("4/4", "PAT bassA BASS\nBAR 1\n" + added + "BAR 2\n" + added, 2);
+                const Join j = joinContinued(pieces(song, "BASS", 4, false), "funk");
+                check(j.resolved && j.barRule && j.text == song, "cut right after the PAT line, BAR 1 follows: " + j.unresolvedNote);
+            }
+            // The next reply writes the PAT line again: the first copy is taken out, and the cut still lies right behind the PAT line.
+            // Planted: only a PAT line that was read as sent counts as a cut in its part.
+            const auto again = [&](const std::string& pat, const std::string& block, std::size_t left, const std::string& lost, int bars) {
+                const std::string song = bassSong("4/4", pat, bars);  // `block` ends at the cut and comes again; `left` characters of it are missing
+                const std::size_t from = song.find(block), end = from + block.size();
+                std::string rest = song.substr(end);
+                if (!lost.empty()) rest.erase(rest.find(lost), lost.size());
+                std::vector<StreamReply> v(2);
+                v[0].text = song.substr(0, end - left);
+                v[1].text = block + rest;
+                return std::pair{song, joinContinued(v, "funk")};
+            };
+            const std::string barOne = "BAR 1\nM @90 A1 16\n", barTwo = "BAR 2\nM @88 C2 16\n", drumsBefore = "PAT kitA KIT\nkick X... .... X... ....\n\n";
+            struct Again {
+                const char* what;
+                std::string pat, block;
+                std::size_t left;
+            };
+            for (const Again& w : {Again{"the PAT line, whole", "PAT bassA BASS\n" + barOne + barTwo, "PAT bassA BASS\n", 0},
+                                   Again{"the PAT line without its line break", "PAT bassA BASS\n" + barOne + barTwo, "PAT bassA BASS\n", 1},
+                                   Again{"the PAT line, cut inside", "PAT bassA BASS\n" + barOne + barTwo, "PAT bassA BASS\n", 3},
+                                   Again{"the PAT line and BARS", "PAT bassA BASS\nBARS 2\n" + barOne + barTwo, "PAT bassA BASS\nBARS 2\n", 0},
+                                   Again{"a drum line above the PAT line", drumsBefore + "PAT bassA BASS\n" + barOne + barTwo,
+                                         "kick X... .... X... ....\n\nPAT bassA BASS\n", 0}}) {
+                const auto [song, whole] = again(w.pat, w.block, w.left, "", 2);
+                check(whole.resolved && whole.barRule && whole.text == song && whole.seams.size() == 1 && whole.seams[0].kind == "repeat",
+                      std::string("comes again, nothing lost: ") + w.what + ": " + whole.unresolvedNote);
+                const Join lost = again(w.pat, w.block, w.left, barOne, 2).second;
+                check(!lost.resolved && lost.text.empty() && lost.unresolvedNote.find("bar rule 3: a bar may be missing at the seam before BAR 2 of PAT bassA") == 0,
+                      std::string("comes again and bar 1 is lost: ") + w.what + ": " + (lost.resolved ? "taken" : lost.unresolvedNote));
+            }
+            {  // the lost last bar of a part whose PAT and BARS lines come again
+                const Join lost = again("PAT bassA BASS\nBARS 3\nM @90 A1 16\nM @88 C2 16\nM @92 D2 16\n", "PAT bassA BASS\nBARS 3\n", 0, "M @88 C2 16\n", 3).second;
+                check(!lost.resolved && lost.unresolvedNote.find("the last bar of PAT bassA may be missing") != std::string::npos,
+                      "PAT and BARS come again and a bar is lost: " + (lost.resolved ? std::string("taken") : lost.unresolvedNote));
+            }
+            {  // a third reply, cut inside a line, after the repeated PAT line
+                const std::string song = bassSong("4/4", "PAT bassA BASS\n" + barOne + barTwo, 2);
+                const std::size_t end = song.find("PAT bassA BASS\n") + 15, inside = song.find("M @88 C2") + 6;
+                for (const bool lose : {false, true}) {
+                    std::vector<StreamReply> v(3);
+                    v[0].text = song.substr(0, end);
+                    v[1].text = "PAT bassA BASS\n" + song.substr(end + (lose ? barOne.size() : 0), inside - end - (lose ? barOne.size() : 0));
+                    v[2].text = song.substr(inside);
+                    const Join j = joinContinued(v, "funk");
+                    check(lose ? !j.resolved && j.unresolvedNote.find("a bar may be missing at the seam before BAR 2") != std::string::npos : j.resolved && j.text == song,
+                          std::string("three replies, the PAT line comes again, ") + (lose ? "bar 1 lost: " : "nothing lost: ") + (j.resolved ? "taken" : j.unresolvedNote));
+                }
+            }
+            {  // PAT names that differ only in upper and lower case are two parts (nine real songs have such names). Planted: the repeat is looked for without case.
+                const std::string small = "PAT crashes BASS\n", big = "PAT cRashes BASS\n";
+                const std::string song = bassSong("4/4", small + big + barOne + barTwo + "\nPAT bassA BASS\n" + barOne + barTwo, 2);
+                const std::size_t at = song.find(big);
+                std::vector<StreamReply> v(2);
+                v[0].text = song.substr(0, at);
+                v[1].text = song.substr(at);
+                const Join j = joinContinued(v, "funk");
+                check(j.resolved && j.text == song && j.seams.size() == 1 && j.seams[0].kind == "line_end",
+                      "a PAT name in other case is no repeat, both lines stay: " + (j.resolved ? j.seams[0].kind : j.unresolvedNote));
+            }
+            for (const std::size_t left : {std::size_t{0}, std::size_t{1}, std::size_t{3}}) {  // the second reply is the whole song again: used alone, as before
+                const std::string song = bassSong("4/4", "PAT bassA BASS\n" + barOne + barTwo, 2);
+                std::vector<StreamReply> v(2);
+                v[0].text = song.substr(0, song.find("PAT bassA BASS\n") + 15 - left);
+                v[1].text = song;
+                const Join j = joinContinued(v, "funk");
+                check(j.resolved && j.rule == "last_alone" && j.text == song && j.setAside == std::vector<int>{1} && j.seams.empty(),
+                      "a cut at a PAT line, then the whole song from SONG on: the second reply alone: " + j.unresolvedNote);
+            }
+            // A part that begins with the next text may start at any bar: a line lost at the cut would stand before its PAT line.
+            const std::string later = "PAT leadA BASS\nBAR 1\n" + added + "\nPAT bassA BASS\nBAR 2\n" + added;
+            for (const std::size_t off : {std::size_t{0}, std::size_t{1}}) {  // the first text ends without its last line break, or with it
+                const std::string song = bassSong("4/4", later, 2);
+                const Join j = joinContinued(pieces(song, "\nPAT bassA", off, false), "funk");
+                check(j.resolved && j.text == song, "a part that begins right after the cut may start at BAR 2: " + j.unresolvedNote);
+            }
+            // The same BAR line twice at the seam: joined only when nothing is on it or between the two and the part has all its bars.
+            const std::string one = "BAR 1\nM @90 A1 16\n", two = "BAR 2\nM @88 C2 16\n", pair = "BAR 3\nBAR 3\n", more = "M @92 D2 16\n";
+            for (const auto& [what, pat, places] : {std::tuple{"BARS 3 and three bars", "BARS 3\n" + one + two + pair + more, 3}, std::tuple{"three bars placed on six", one + two + pair + more, 6},
+                                                    std::tuple{"a comment on the line", one + two + "BAR 3 # again\nBAR 3\n" + more, 3}, std::tuple{"a fourth bar after them", one + two + pair + more + "BAR 4\n" + more, 4}}) {
+                const std::string song = bassSong("4/4", "PAT bassA BASS\n" + pat, places);
+                const Join j = joinContinued(pieces(song, "\nBAR 3\n", 3, false), "funk");
+                check(j.resolved && j.text == song, std::string("BAR 3 twice, joined: ") + what + ": " + j.unresolvedNote);
+            }
+            for (const auto& [what, pat, places, why] :
+                 {std::tuple{"notes between the two", one + two + "BAR 3\n" + more + "BAR 3\n" + more, 3, "repeats a bar or goes back"},  // only this condition holds it
+                  std::tuple{"three times", one + two + "BAR 3\n" + pair + more, 3, "repeats a bar or goes back"},
+                  std::tuple{"a bar too many before them", one + two + more + pair + more, 3, "stands twice at the seam, after 3 bars"},
+                  std::tuple{"a bar too few before them", one + pair + more, 3, "stands twice at the seam, after 1 bar"},
+                  std::tuple{"a bar too few for the place", one + two + pair + more, 4, "stands twice at the seam and the part has 3 bars, which its places don't confirm"},
+                  std::tuple{"a bar too many for the place", one + two + pair + more + "BAR 4\n" + more, 3, "the part has 4 bars, which its places don't confirm"},
+                  std::tuple{"a bar too few for BARS", "BARS 4\n" + one + two + pair + more, 4, "the last bar of PAT bassA may be missing"},
+                  std::tuple{"a bar too many for BARS", "BARS 3\n" + one + two + pair + more + "BAR 4\n" + more, 4, "the part has 4 bars, not 3 as BARS says"},
+                  std::tuple{"a gap after them", one + two + pair + more + "BAR 5\n" + more, 5, "a bar may be missing at the seam before BAR 5"}}) {
+                const std::string song = bassSong("4/4", "PAT bassA BASS\n" + pat, places), marker = pat.find(pair) == std::string::npos ? more + "BAR 3" : pair;
+                const Join j = joinContinued(pieces(song, marker.c_str(), marker.size() - 2, false), "funk");
+                check(!j.resolved && j.unresolvedNote.find("bar rule 3: ") != std::string::npos && j.unresolvedNote.find(why) != std::string::npos,
+                      std::string("BAR 3 twice, held: ") + what + ": " + (j.resolved ? "taken" : j.unresolvedNote));
+            }
+            {  // MG-4250 FR-013: a BARS line between the two is no blank line and no comment
+                const Join j = joinContinued(pieces(bassSong("4/4", "PAT bassA BASS\n" + one + two + "BAR 3\nBARS 3\nBAR 3\n" + more, 3), "BARS 3\nBAR 3", 0, false), "funk");
+                check(!j.resolved && j.unresolvedNote.find("repeats a bar or goes back") != std::string::npos,
+                      "BAR 3 twice, held: a BARS line between the two: " + (j.resolved ? std::string("taken") : j.unresolvedNote));
+            }
+            const std::string content = bassSong("4/4", "PAT bassA BASS\n" + one + two + "BAR 3\nBAR 3 A1\n" + more, 3);
+            check(!joinContinued(pieces(content, "BAR 3\nBAR 3", 8, false), "funk").resolved, "BAR 3 twice, held: a chord on the second line");
+            for (const char* d : {"industrial", "mixed", "unknown", ""})  // the lane is known in both dialects
+                check(joinContinued(pieces(fourBars, "BAR 4", 0, false), d).resolved && !joinContinued(pieces(bassSong("4/4", notes + "BAR 6\n" + added, 6), "BAR 6", 0, false), d).resolved,
+                      std::string("counted alike for the dialect \"") + d + "\"");
         }
         // through the runner: replied with the reading in the record, its own group in status, nothing sent again
         Arm carm = mockArm(root / "one-reading-arm");
@@ -1659,13 +1998,199 @@ END OF SONG
                   seam["reading"].asString() == "as_sent" && !seam["reason"].asString().empty() && !seam["before"].asString().empty() &&
                   !seam["after"].asString().empty() && readFile(dir / "joined.txt") == base && fs::exists(dir / "stream.jsonl") && fs::exists(dir / "reply.txt"),
               "the runner takes the one reading and records it: " + rec["code"].asString() + " " + rec["joined"].dump());
+        check(rec["joined"]["bar_rule"].asBool() && rec["joined"]["bar_rule_version"].asInt() == 3, "the record names the version of the BAR rule");
         check(runStatus(run.run).value()["counts"]["joined_inside_line"].asInt() == 1, "factory status counts the group joined inside a line");
         const auto read = songText(dir, rec);
         check(read.ok() && !read.value().warnings.empty() && read.value().warnings[0].find("joined inside line") != std::string::npos,
               "the reader of the song names the seam and its reading");
+        check(read.ok() && read.value().warnings[0].find("accepted by the BAR rule, version 3, not by a person") != std::string::npos, "and the version of the rule");
+        {  // MG-4250 FR-016: a record that an earlier version judged keeps its number, and every reader names that number. Planted: today's number is shown.
+            const std::string today = readFile(dir / "record.json");
+            check(runStatus(run.run).value()["cells"].asArray()[0]["bar_rule_version"].asInt() == 3, "factory status names the version that judged the song");
+            Json older = rec;
+            older["joined"]["bar_rule_version"] = Json(2);
+            const std::string stored = older.dump(1);
+            writeFile(dir / "record.json", stored);
+            const auto shown = songText(dir, readJson(dir / "record.json"));
+            check(runStatus(run.run).value()["cells"].asArray()[0]["bar_rule_version"].asInt() == 2, "factory status names version 2 for a record that names 2");
+            check(shown.ok() && shown.value().text == read.value().text && shown.value().warnings[0].find("accepted by the BAR rule, version 2, not by a person") != std::string::npos,
+                  "a record of version 2 stays readable and keeps its number: " + (shown.ok() ? shown.value().warnings[0] : shown.error().message));
+            check(readFile(dir / "record.json") == stored, "nothing in the record is rewritten");
+            older["joined"].mutObject().erase("bar_rule_version");
+            writeFile(dir / "record.json", older.dump(1));
+            check(!runStatus(run.run).value()["cells"].asArray()[0].contains("bar_rule_version"), "a record without a number gets none");
+            writeFile(dir / "record.json", today);
+        }
+        {  // MG-4250: held by the BAR rule: the note and the record name the version
+            const auto lost = pieces(bassSong("4/4", "PAT bassA BASS\nM @90 A1 16\nBAR 3\nM @88 C2 16\n", 3), "BAR 3", 0, false);
+            Runner gone;
+            gone.run = root / "bar-lost";
+            gone.planted.answer = [&](int) {
+                SendOutcome x = ok(lost[1].text);
+                x.response.stopReason = StopReason::EndTurn;
+                x.rawStream = line("a", lost[0].text) + R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})" "\n" + line("b", lost[1].text) +
+                              R"({"type":"result","num_turns":2,"usage":{"output_tokens":9}})" "\n";
+                return x;
+            };
+            (void)gone.go(carm, pool(1), o);
+            const Json heldRec = readJson(gone.run / "cells" / "001" / "attempt-1" / "record.json");
+            check(heldRec["state"].asString() == "held" && heldRec["joined"]["bar_rule_version"].asInt() == 3 && !heldRec["joined"].contains("bar_rule") &&
+                      heldRec["joined"]["note"].asString().rfind("bar rule 3: a bar may be missing", 0) == 0,
+                  "a song that the BAR rule holds names the version: " + heldRec["joined"].dump());
+        }
         run.planted.sends = 0;
         (void)run.go(carm, pool(1), o);
         check(run.planted.sends == 0, "and it is not sent again");
+        // MG-4250 FR-014: a song that only the program joined is named in the completion line until a person accepts it. Planted: not counted.
+        const std::string whole = "completion: delivered 1 of 1 (100%); target 95% attended: met";
+        check(completionLine(completion(run.run).value()) == whole + "; 1 of them was joined from several replies and not yet accepted by a person" &&
+                  runStatus(run.run).value()["completion"]["joined_not_accepted"].asInt(-1) == 1,
+              "the completion line names the joined song: " + completionLine(completion(run.run).value()));
+        const auto accepted = acceptJoin(run.run, 1, sha256Hex(base), "Person", 1);
+        check(accepted.ok() && completionLine(completion(run.run).value()) == whole && runStatus(run.run).value()["completion"]["joined_not_accepted"].asInt(-1) == 0,
+              "after a person accepted it the line is as for any other song: " + (accepted.ok() ? completionLine(completion(run.run).value()) : accepted.error().message));
+
+
+        // --- reading Claude Code's cell record leaves it as it is, with and without a stream
+        for (const char* text : {R"({"model":"m","stream":{"cost_estimate_usd":0.25,"lines":3}})", R"({"model":"m"})", R"({"stream":{"error_key":"k","limit":{"kind":"session"}}})", "null"}) {
+            const Json cell = Json::parse(text).value();
+            const std::string before = cell.dump();
+            const CliCellFacts told = cliCellFacts(cell);
+            const Json& cellStream = cell["stream"];
+            check(cell.dump() == before && told.costUsdEq.has_value() == cellStream["cost_estimate_usd"].isNumber() && told.costUsdEq.value_or(0.25) == 0.25 &&
+                      told.limit.isObject() == cellStream["limit"].isObject() && told.errorKey == cellStream["error_key"].asString(),
+                  std::string("the facts of a cell record, and no key is added: ") + text);
+        }
+
+        // --- MG-4210: the dialect of the plan
+        const std::string plain = readFile(run.run / "run.json");
+        check(!readJson(run.run / "run.json").contains("dialect"), "a dialect that is not given with --dialect (a pool's) is not written into the plan");
+        auto files = [](const fs::path& d) {  // every file with its text
+            std::map<std::string, std::string> all;
+            for (const auto& e : fs::recursive_directory_iterator(d))
+                if (e.is_regular_file()) all[fs::relative(e.path(), d).generic_string()] = readFile(e.path());
+            return all;
+        };
+        auto cutRunner = [&](const char* name) {
+            auto r = std::make_unique<Runner>();
+            r->run = root / name;
+            r->planted.answer = run.planted.answer;
+            return r;
+        };
+        RunOptions plan;
+        plan.jobs = 1;
+        plan.dryRun = plan.replanCaps = true;
+        plan.planDialect = "funk";
+        RunOptions bare;
+        bare.jobs = 1;
+        auto kept = cutRunner("dialect-kept");
+        const auto planned = kept->go(carm, pool(1), plan);
+        check(planned.ok() && readJson(kept->run / "run.json")["dialect"].asString() == "funk", "factory plan writes the dialect into the plan");
+        RunOptions planAgain = plan;
+        planAgain.planDialect.clear();
+        const std::string plannedBytes = readFile(kept->run / "run.json");
+        const auto shown = kept->go(carm, pool(1), planAgain);
+        check(shown.ok() && shown.value().planSha256 == planned.value().planSha256 && readFile(kept->run / "run.json") == plannedBytes && kept->planted.sends == 0,
+              "factory plan again without a dialect shows the same plan");
+        RunOptions wrong = bare;
+        wrong.planDialect = "industrial";
+        RunOptions wrongPlan = plan;
+        wrongPlan.planDialect = "industrial";
+        RunOptions wrongAgain = wrong;
+        wrongAgain.rerunCell = 1;
+        const auto before = files(kept->run);
+        for (const RunOptions* w : {&wrong, &wrongPlan, &wrongAgain}) {
+            const auto r = kept->go(carm, pool(1), *w);
+            check(!r.ok() && r.error().code == "factory.dialect_changed" && r.error().message.find("approved with the dialect funk, not industrial") != std::string::npos &&
+                      kept->planted.sends == 0 && files(kept->run) == before,
+                  "another dialect than the approved one is refused; nothing is sent or changed");
+        }
+        const auto used = kept->go(carm, pool(1), bare);
+        const Json keptRec = readJson(kept->run / "cells" / "001" / "attempt-1" / "record.json");
+        check(used.ok() && used.value().planSha256 == planned.value().planSha256 && keptRec["state"].asString() == "replied" &&
+                  readFile(kept->run / "cells" / "001" / "attempt-1" / "joined.txt") == readFile(dir / "joined.txt"),
+              "a run without a dialect uses the planned one: the same joined text as with it: " + keptRec["joined"].dump());
+        const auto label = envelope::readEnvelope(kept->run / "envelope.json");
+        check(label.ok() && label.value()["label"]["dialect"].asString() == "funk", "the summary file of the run names the planned dialect");
+        RunOptions same = bare;
+        same.planDialect = "funk";
+        same.rerunCell = 1;
+        const auto again = kept->go(carm, pool(1), same);
+        RunOptions bareAgain = bare;
+        bareAgain.rerunCell = 1;
+        const auto third = kept->go(carm, pool(1), bareAgain);
+        check(again.ok() && third.ok() && readJson(kept->run / "cells" / "001" / "attempt-3" / "record.json")["state"].asString() == "replied",
+              "the same dialect runs, and a rerun without one uses the planned one");
+
+        auto old = cutRunner("dialect-none");
+        RunOptions planOld = plan;
+        planOld.planDialect.clear();
+        const auto oldPlan = old->go(carm, pool(1), planOld);
+        check(oldPlan.ok() && readFile(old->run / "run.json") == plain, "a plan without a dialect is byte for byte as before");
+        const auto extended = old->go(carm, pool(1), plan);
+        check(!extended.ok() && extended.error().code == "factory.dialect_changed" && extended.error().message.find("give --dialect at factory run") != std::string::npos &&
+                  readFile(old->run / "run.json") == plain,
+              "factory plan does not add a dialect to an older plan");
+        const auto silent = old->go(carm, pool(1), bare);
+        const Json heldRec = readJson(old->run / "cells" / "001" / "attempt-1" / "record.json");
+        check(silent.ok() && silent.value().planSha256 == oldPlan.value().planSha256 && heldRec["state"].asString() == "held" &&
+                  heldRec["code"].asString() == "factory.seam_unresolved" && heldRec["joined"]["note"].asString().find("no dialect was given to read the cut against (funk, industrial or mixed); give --dialect at the next factory run or factory rerun") != std::string::npos,
+              "an old plan runs as today and the held cut names the missing dialect: " + heldRec["joined"].dump());
+        RunOptions named = same;
+        const auto late = old->go(carm, pool(1), named);
+        check(late.ok() && late.value().planSha256 == oldPlan.value().planSha256 &&
+                  readJson(old->run / "cells" / "001" / "attempt-2" / "record.json")["state"].asString() == "replied" && readFile(old->run / "run.json") == plain,
+              "a dialect given at the run is used with an old plan, and the plan stays as it is");
+        // FR-010: all runs of a plan without a dialect read their songs in the first one given. Planted: the kept dialect is not looked at.
+        check(readJson(old->run / "dialect.json")["dialect"].asString() == "funk", "the run folder keeps the dialect that was given at the run");
+        const auto beforeOther = files(old->run);
+        RunOptions other = wrongAgain, otherRun = wrong;
+        const int sentBefore = old->planted.sends;
+        for (const RunOptions* w : {&other, &otherRun}) {
+            const auto r = old->go(carm, pool(1), *w);
+            check(!r.ok() && r.error().code == "factory.dialect_changed" && r.error().message.find("read its songs in the dialect funk, not industrial") != std::string::npos &&
+                      old->planted.sends == sentBefore && files(old->run) == beforeOther,
+                  "a second dialect for a plan without one is refused; nothing is sent or changed: " + (r.ok() ? std::string("ran") : r.error().message));
+        }
+        const auto noWord = old->go(carm, pool(1), bareAgain);
+        const auto keptLabel = envelope::readEnvelope(old->run / "envelope.json");
+        check(noWord.ok() && readJson(old->run / "cells" / "001" / "attempt-3" / "record.json")["state"].asString() == "replied" && keptLabel.ok() &&
+                  keptLabel.value()["label"]["dialect"].asString() == "funk" && readFile(old->run / "run.json") == plain,
+              "a later run without a dialect uses the kept one, and the summary file names it");
+        {  // a folder that an older program ran with --dialect: only its summary file names the dialect
+            fs::remove(old->run / "dialect.json");
+            const auto r = old->go(carm, pool(1), other);
+            check(!r.ok() && r.error().code == "factory.dialect_changed" && !fs::exists(old->run / "dialect.json"), "an older run's dialect is read from its summary file");
+        }
+        for (const char* bad : {"{", "", "{}", R"({"dialect":"jazz"})", R"({"dialect":7})"}) {  // it cannot be read: refused by name, never taken for "no dialect"
+            writeFile(old->run / "dialect.json", bad);
+            const auto beforeBad = files(old->run);
+            const int sent = old->planted.sends;
+            RunOptions funkAgain = same;
+            for (const RunOptions* w : {&bare, &bareAgain, &funkAgain}) {
+                const auto r = old->go(carm, pool(1), *w);
+                check(!r.ok() && r.error().code == "factory.dialect_unreadable" && old->planted.sends == sent && files(old->run) == beforeBad,
+                      std::string("dialect.json cannot be read, nothing is sent or changed: ") + bad);
+            }
+        }
+        check(!fs::exists(kept->run / "dialect.json") && !fs::exists(run.run / "dialect.json"), "a plan with a dialect and a pool's dialect need no such file");
+
+        for (const char* planDialect : {"", "funk"}) {  // planted: the plan read with [] on a changeable object, which adds an empty "dialect" (factory.mixed)
+            auto stopped = cutRunner(*planDialect ? "stopped-funk" : "stopped-none");
+            stopped->planted.answer = [&](int) { return ok(base); };
+            RunOptions p = plan;
+            p.planDialect = planDialect;
+            const auto first = stopped->go(carm, pool(2), p);
+            const std::string bytes = readFile(stopped->run / "run.json");
+            RunOptions one = bare;
+            one.capCells = 1;
+            const auto paused = stopped->go(carm, pool(2), one);
+            const int sent = stopped->planted.sends;
+            const auto on = stopped->go(carm, pool(2), bare);
+            check(first.ok() && paused.ok() && paused.value().code == "factory.cap" && sent == 1 && on.ok() && on.value().state == "done" &&
+                      on.value().planSha256 == first.value().planSha256 && stopped->planted.sends == 2 && readFile(stopped->run / "run.json") == bytes,
+                  std::string("a run stopped after one song goes on with the same plan, dialect \"") + planDialect + "\": " + (on.ok() ? on.value().state : on.error().code));
+        }
 
         // MG-3912 FR-023: a person accepts what the runner joined, also when it added a line break or took a repeat out
         std::vector<StreamReply> twice = pieces(base, "C2 4 E2 8", 1, false);

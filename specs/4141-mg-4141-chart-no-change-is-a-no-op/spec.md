@@ -6,7 +6,7 @@
 **Input**: Fault from the re-check of passed features (2026-12-22), predecessor MG-3752. An edit that adds and removes
 no note gets the parent's bytes back only in the command line, after the writer has built and checked a rewritten
 candidate that is never written. Ledger acceptance: AC-1 source_sha256 and midi_sha256 of the receipt equal the written
-file, also with a protection record [planted: today's receipt]; AC-2 a chart just under the size limit takes
+file (the MIDI: its export with the chart's own credit line, see Session 2026-12-23), also with a protection record [planted: today's receipt]; AC-2 a chart just under the size limit takes
 `--transpose 0`; AC-3 MCP `chart.write` and `chart.morph` have the same rule and the overlap note; AC-4 tests for the
 `chart-morph` no-op, its overlap note, overlaps the parent already had, and drum lanes.
 
@@ -46,11 +46,18 @@ Read on fb5dd0b012 (merged into the branch at ef8d378849):
   note (as in MG-3752).
 - Q: Is `register_overlaps` present when the edit makes no new overlap? → A: No (recommended: as the command line
   today); the field is present only with at least one entry, and never on a no-op.
-- Q: Does a real edit of a section whose parent already has overlapping same-pitch notes stay refused? → A: Yes
-  (recommended: today's `chart.write.overlap` refusal is unchanged for every edit that changes notes; only a no-op is
-  exempt, because nothing is written).
+- Q: Does an edit that makes two notes of one pitch overlap stay refused? → A: Yes (recommended: today's
+  `chart.write.overlap` refusal is unchanged for every edit that changes notes; only a no-op is exempt, because nothing
+  is written).
 - Q: What does the edit trace of a no-op say? → A: (recommended) it is the trace of the parent against itself:
   `after_sha256` is the parent's hash, with no added or removed occurrences, as the command line reports today.
+
+### Session 2026-12-23
+
+- Q: Which MIDI does the receipt's `midi_sha256` name? → A (lead decision 2026-12-23): the export of the written file with the
+  chart's own credit line, as before this feature. Plain `midi-export` writes "MG Chart" as its credit, so its hash is another
+  one. For a funk chart the command is `midi-export W --dialect funk --credit "Composed by Claude, 2026-12-13" --out F.mid`.
+  The receipt does not change.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -68,8 +75,8 @@ file; compare the receipt with both files.
 
 1. **Given** funk-002, an extraction of BASS section 3 and a protection record for it, **When** `chart-write ...
    --transpose 0 --out W` runs, **Then** it exits 0, `unchanged` is true, and the receipt's `source_sha256` equals the
-   SHA-256 of W (and of the parent) and its `midi_sha256` equals the SHA-256 of `midi-export W`. Planted: today's code
-   keeps the candidate's hashes and fails this.
+   SHA-256 of W (and of the parent) and its `midi_sha256` equals the SHA-256 of the MIDI that `midi-export W --dialect funk --credit
+   "Composed by Claude, 2026-12-13"` writes (the chart's own credit line). Planted: today's code keeps the candidate's hashes and fails this.
 2. **Given** the same without a protection record, **When** it runs, **Then** W has the parent's bytes and
    `source_sha256` names them (MG-3752 behaviour kept).
 
@@ -82,9 +89,11 @@ file; compare the receipt with both files.
 1. **Given** a chart of 262000 to 262144 bytes whose rewritten TAKE line would pass 262144 bytes, **When**
    `chart-write --transpose 0` runs on one of its sections, **Then** it exits 0 and writes the parent's bytes. Planted:
    today's code refuses with `chart.write.size`.
-2. **Given** a parent lane whose section already holds two overlapping same-pitch notes, **When** the unchanged
-   extraction is written, **Then** it exits 0 with the parent's bytes; a real edit of that section is still refused
-   with `chart.write.overlap`. Planted: today's code refuses the no-op with `chart.write.overlap`.
+2. **Given** a chart whose two patterns of one lane overlap on the same pitch (the reader ends the first note before the
+   second starts, so the read notes don't overlap), **When** the unchanged extraction is written, **Then** it exits 0
+   with the parent's bytes; an edit that makes the first note reach into the second is refused with
+   `chart.write.overlap`. (Corrected 2026-12-23: the first text said that such a lane holds overlapping notes and that
+   every edit of it is refused; the test showed that neither is so.)
 
 ---
 

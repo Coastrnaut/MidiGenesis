@@ -52,3 +52,12 @@ itself), and with exit 0 it stays `cli.uncertain`.
 
 `success_opus56.jsonl`, `success_sonnet56.jsonl` (MG-3909): `success.jsonl` answered by `claude-opus-5-6` and by
 `claude-sonnet-5-6`, for a model alias that resolves to a newer model mid-run and for an answer outside the alias family.
+
+`FAKE_CLAUDE_QUESTION_ENV=<file>` (MG-4369): the stand-in adds one line to the file for each `--version` or `--help` start,
+the question, the value of `CLAUDE_CODE_MAX_RETRIES` ("unset" when absent) and how many credential-named variables were
+set, for example `--help 0 credentials=0`. These two questions write no record, so this is how a test reads their
+environment.
+
+`FAKE_CLAUDE_HELP_FILE=<file>` (MG-4369): while the file exists, its first line is the `FAKE_CLAUDE_HELP` value. The
+studio starts `--version` and `--help` with the child environment of a send, so a variable of the test's own process does
+not reach them; a test that changes the help in mid-run (Claude Code updated itself) writes this file instead.

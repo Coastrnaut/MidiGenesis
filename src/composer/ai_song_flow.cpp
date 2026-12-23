@@ -146,9 +146,9 @@ std::string trimmed(std::string_view text) {
 }
 
 // The reason why the sections' names cannot be used, or "". Capitals make no difference, except between two names that the AI's
-// plan has itself (`planned`): a plan without edits stays as it is.
+// plan has itself (`planned`): a plan without edits stays as it is. Each row is compared with every row before it, because the plan
+// can have both `Verse` and `VERSE`.
 std::string sectionNameProblem(const std::vector<orch::PlanSection>& rows, const std::map<std::string, std::size_t>& planned) {
-    std::map<std::string, std::size_t> seen;
     std::vector<std::string> names;
     for (const auto& r : rows) names.push_back(r.label);
     for (std::size_t i = 0; i < rows.size(); ++i) {
@@ -157,10 +157,11 @@ std::string sectionNameProblem(const std::vector<orch::PlanSection>& rows, const
         if (name.empty()) return "section " + number + " has no name";
         if (!mgl::isIdentifier(name))
             return "section " + number + ": \"" + name + "\" can't be a section name; use letters, digits and _, for example " + allowedSectionName(name, names);
-        const auto [first, isNew] = seen.emplace(lowered(name), i + 1);
-        const std::string& other = rows[first->second - 1].label;
-        if (!isNew && (name == other || !planned.count(name) || !planned.count(other)))
-            return "sections " + std::to_string(first->second) + " and " + number + " have the same name \"" + name + "\"; give one of them another name";
+        for (std::size_t before = 0; before < i; ++before) {
+            const std::string& other = rows[before].label;
+            if (name == other || (lowered(name) == lowered(other) && (!planned.count(name) || !planned.count(other))))
+                return "sections " + std::to_string(before + 1) + " and " + number + " have the same name \"" + name + "\"; give one of them another name";
+        }
     }
     return {};
 }

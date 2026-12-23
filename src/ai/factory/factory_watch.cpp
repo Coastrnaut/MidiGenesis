@@ -213,11 +213,13 @@ Json resetWaiting(const fs::path& runDir, std::int64_t now, const Liveness& live
     return (*st)["waiting"];
 }
 
-void appendEvent(const fs::path& runDir, std::int64_t now, const std::string& kind, int cell, int attempt,
+bool appendEvent(const fs::path& runDir, std::int64_t now, const std::string& kind, int cell, int attempt,
                  const std::string& state, const std::string& code) {
     std::lock_guard<std::mutex> lock(fileMutex());
     std::ofstream out(runDir / "events.log", std::ios::binary | std::ios::app);
     out << iso(now) << '\t' << kind << '\t' << cell << '\t' << attempt << '\t' << clean(state) << '\t' << clean(code) << '\n';
+    out.flush();
+    return static_cast<bool>(out);  // false: the entry is not there (MG-4200)
 }
 
 Status writeStatusTsv(const fs::path& runDir, bool runnerLive) {
@@ -246,7 +248,10 @@ Result<Completion> completion(const fs::path& runDir) {
     Completion c;
     c.cells = static_cast<int>(cells.value().size());
     for (const auto& s : cells.value())
-        if (s.state == "replied") ++c.delivered;
+        if (s.state == "replied") {
+            ++c.delivered;
+            if (s.joinNotAccepted) ++c.joinedNotAccepted;
+        }
     c.percent = c.cells == 0 ? 0.0 : 100.0 * c.delivered / c.cells;
     const Json st = loadJson(runDir / "status.json").value_or(Json::object());
     c.attended = st["attended"].isNull() ? true : st["attended"].asBool(true);
@@ -259,6 +264,9 @@ std::string completionLine(const Completion& c) {
     std::ostringstream o;
     o << "completion: delivered " << c.delivered << " of " << c.cells << " (" << static_cast<int>(c.percent) << "%); target "
       << c.target << "% " << (c.attended ? "attended" : "unattended") << ": " << (c.met ? "met" : "below");
+    if (c.joinedNotAccepted > 0)  // MG-4250 FR-014: no person has accepted these joins yet
+        o << "; " << c.joinedNotAccepted << " of them " << (c.joinedNotAccepted == 1 ? "was" : "were")
+          << " joined from several replies and not yet accepted by a person";
     return o.str();
 }
 

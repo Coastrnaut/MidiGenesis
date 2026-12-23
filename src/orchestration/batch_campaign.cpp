@@ -6,6 +6,7 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/content_hash.h"
 
@@ -801,6 +802,12 @@ Result<CampaignRunReport> BatchCampaign::run(std::string_view campaign, Campaign
             if (unrecordedCost()) break;
             ai::StructuredRequest req = handler.request(ctx);
             req.maxTokens = st.maxOutputTokens;
+            // MG-4314: a text that is too long stops the run before anything is reserved, recorded or sent.
+            if (const auto refusal = lane.provider->refusalBeforeSend(req); refusal && refusal->code == ai::kPrivacyTextTooLong) {
+                rep.stop = "text_too_long";
+                rep.stopDetail = refusal->code + ": " + refusal->message;
+                break;
+            }
             auto rr = lane.reservationFor(req);
             if (!rr.ok()) return rr.error();
             if (rr.value().sessionLabel != hdr.budget || rr.value().role != laneName)

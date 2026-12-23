@@ -42,7 +42,7 @@
 
 - [X] T010 [P] docs/mcp/README.md: `mgl.lint` reports every error `mgl.validate` reports, with its code and line, and is not ok when there is one; docs/architecture/README.md:612 (`--grant-merge BRANCH`): the option may be given once, and an archived branch is refused
 - [X] T011 Re-read: no file on the fault brief's do-not-touch list is edited; no new diagnostic code; the lint schema text unchanged
-- [ ] T012 Build and run (shared build): `ctest -N -R "mg4121|cap_0255|mgl_lint|mcp_mgl|test_mcp_registry"` lists the tests, then run them; also the MCP tool catalogue hash check (tests/fixtures/mcp/interop/tools.catalog.txt), which should not change because the schema and description are unchanged (regenerate it only if the description is edited)
+- [X] T012 Build and run (shared build): `ctest -N -R "mg4121|cap_0255|mgl_lint|mcp_mgl|test_mcp_registry"` lists the tests, then run them; also the MCP tool catalogue hash check (tests/fixtures/mcp/interop/tools.catalog.txt), which should not change because the schema and description are unchanged (regenerate it only if the description is edited) -> done: the 18 tests of the regex passed by name (mcp.mg4121_lint_validate.named, .fixtures, .valid, backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok, backlog.cap_0255.ac03_grant_refuses_missing_or_pathlike_branch, test_mcp_registry, core.mgl_lint and the cli.mgl_lint cases), and governance.r6_mcp_interop_structural passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 
 ## Dependencies
 

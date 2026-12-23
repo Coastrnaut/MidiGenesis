@@ -10,3 +10,6 @@
 1350-mg-1350-privacy-provider-experiment-runner-mg-evidence-system-guard/contracts/cap-prefix.md	cap-prefix	-	MG-1350 is pending: the contract plans this command, not built yet
 1351-mg-1351-privacy-provider-experiment-runner-mg-evidence-system-intera/contracts/pacing.md	pacing	-	MG-1351 is pending: the contract plans this command, not built yet
 1351-mg-1351-privacy-provider-experiment-runner-mg-evidence-system-intera/contracts/provider-outage.md	provider-outage	-	MG-1351 is pending: the contract plans this command, not built yet
+1336-mg-1336-privacy-provider-spend-ledger-operator-interact/contracts/spend-reconcile.md	spend-reconcile	-	MG-1336 is pending: the contract plans this command, not built yet
+3515-mg-3515-token-bound-recorded-calls/contracts/token-bound-summary.md	token-bound	--expect-calls	MG-3515 is pending: the contract plans this option, not built yet
+3515-mg-3515-token-bound-recorded-calls/contracts/token-bound-summary.md	token-bound	--summary-out	MG-3515 is pending: the contract plans this option, not built yet

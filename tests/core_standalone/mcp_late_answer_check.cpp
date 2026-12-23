@@ -2,6 +2,7 @@
 //   mcp_late_answer_check late      MG-4285: a late answer names what was stored, or nothing was stored
 //   mcp_late_answer_check merge     MG-4285: song.merge stored a version and its answer is lost: the reply names the version
 //   mcp_late_answer_check lost      MG-4285: the same for candidates, session songs, drafts and a closed session
+//   mcp_late_answer_check patch     MG-4285: a patch that chart.patch kept is named, also when the tool itself says "refused"
 //   mcp_late_answer_check approval  MG-4283: what edit.apply tells a person about keeping the music is true
 //   mcp_late_answer_check storage   MG-4283: full storage names what can be done, and that works
 #include "mg_test_main.h"
@@ -17,6 +18,9 @@
 #include <thread>
 
 #include "midigenesis/mcp/song_workspace.h"
+#include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/orchestration/chart_patch.h"
+#include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -319,6 +323,90 @@ int lost() {
     return 0;
 }
 
+// A song made from a chart, and a patch of its lead that chart.patch keeps for the person to apply.
+struct ChartSong {
+    ws::MemoryWorkspaceStore store;
+    std::optional<ws::WorkspaceService> service;
+    mcp::ToolRegistry tools = mcp::builtinRegistry();
+
+    ChartSong() {
+        service.emplace(ws::WorkspaceService::create(store, "chart").take());
+        const char* text = "SONG \"Kept patch\"\nTEMPO 100\nMETRE 4/4\nSWING 55\nSEED 7\n\nPAT lead TPT\nM A4 4 B4 4 r 8\n\nPAT kit KIT\nkick X... x... x... ....\n\n"
+                           "SECTION \"A\" bars=2\n1-2 lead, kit\n\nEND OF SONG\n";
+        if (!ws::chartproj::importChart(*service, "main", text, chart::Dialect::Funk, "test-writer", ws::Actor::user()).ok()) throw std::runtime_error("no chart song");
+    }
+    Json patch() {
+        const ws::Snapshot head = service->snapshot("main").value();
+        const Composition& song = head.envelope.score;
+        const std::string text = ws::chartproj::chartSourceOf(song).value();
+        const auto block = orch::chartpatch::findBlock(text, chart::Dialect::Funk, {"PAT", "lead"}).value();
+        std::int64_t lane = 0;
+        for (const auto& t : song.tracks)
+            for (const auto& n : t.notes)
+                if (n.motifId.rfind("chart:lead#", 0) == 0) lane = static_cast<std::int64_t>(t.id);
+        Json a = Json::parse(R"({"block":{"kind":"PAT","name":"lead"},"new_block":"PAT lead TPT\nM A4 4 C5 4 r 8","fields":["pitch"],)"
+                             R"("scope":{"lanes":[)" + std::to_string(lane) + R"(],"begin":0,"end":1000000}})").value();
+        a["project_id"] = Json(head.workspace.str());
+        a["base_revision"] = Json(head.revision.id.str());
+        a["source_sha256"] = Json(sha256Hex(text));
+        a["old_block_sha256"] = Json(sha256Hex(orch::chartpatch::blockText(text, block)));
+        return a;
+    }
+    // The kept patches, as the studio and `studio chart` list them.
+    std::set<std::string> kept() {
+        const auto flow = orch::CandidateFlow::open(*service, "main");
+        if (!flow.ok()) throw std::runtime_error("the kept candidates cannot be read");
+        std::set<std::string> ids;
+        for (const auto& c : flow.value().list()) ids.insert("kept candidate " + c.record.id);
+        return ids;
+    }
+    Answer call(const std::string& tool, const Json& a) { return callTool(&*service, tools, kPlenty, tool, a); }
+};
+
+// User Story 4, scenarios 2, 3 and 6: a kept patch is an entry in the song's list, not a branch.
+int patch() {
+    for (Lose how : {Lose::Size, Lose::Form, Lose::Error, Lose::Refuse}) {
+        ChartSong s;
+        addLosing(s.tools, "chart.patch", "test.lost_patch", how);
+        Json stale = s.patch();
+        stale["base_revision"] = Json("rev_old");
+        const auto none = s.call("test.lost_patch", stale);
+        std::printf("%s\n", none.text.c_str());
+        CHECK(s.kept().empty());
+        CHECK(none.refused && startsWith(none.text, codeOf(how)) && !has(none.text, "stored during this call"));
+        CHECK(how == Lose::Refuse || has(none.text, "; nothing was stored"));
+        const auto r = s.call("test.lost_patch", s.patch());
+        const auto stored = s.kept();
+        CHECK(stored.size() == 1);
+        CHECK(honest(r, how, stored));
+        CHECK(!has(r.text, "nothing was stored") && !has(r.text, "branch "));
+    }
+    {  // Stored, but the save was reported as failed: the tool says "refused" in its result.
+        ChartSong s;
+        s.store.reportNextCommitFailedForTest();
+        const auto r = s.call("chart.patch", s.patch());
+        std::printf("%s\n", r.text.c_str());
+        const auto stored = s.kept();
+        CHECK(stored.size() == 1 && !r.refused && r.result["verdict"].asString() == "refused");
+        const auto& reasons = r.result["refusals"].asArray();
+        CHECK(reasons.size() == 1 && reasons[0]["code"].asString() == "ws.store.io");
+        const std::string why = reasons[0]["message"].asString();
+        CHECK(has(why, "stored during this call: " + *stored.begin()) && has(why, "do not send the call again") && has(r.text, *stored.begin()));
+    }
+    {  // A patch that is kept, and one that is refused with nothing kept: both answers are the tool's own.
+        ChartSong s;
+        Json stale = s.patch();
+        stale["base_revision"] = Json("rev_old");
+        const auto refused = s.call("chart.patch", stale);
+        CHECK(refused.result["verdict"].asString() == "refused" && s.kept().empty() && !has(refused.text, "stored during this call") &&
+              !has(refused.text, "do not send the call again"));
+        const auto r = s.call("chart.patch", s.patch());
+        CHECK(r.result["verdict"].asString() == "staged" && !has(r.text, "stored during this call"));
+        CHECK(s.kept() == std::set<std::string>{"kept candidate " + r.result["candidate"].asString()});
+    }
+    return 0;
+}
+
 // User Story 1: a search that the time limit ends. How long a search takes depends on the machine, so the limit grows until the
 // search stops between its first accepted version and its end; every answer on the way must be honest as well.
 int search() {
@@ -463,12 +551,14 @@ MG_TEST_MAIN_ARGS(mcp_late_answer_check, int argc, char** argv) {
             if (merge()) return 1;
         } else if (mode == "lost") {
             if (lost()) return 1;
+        } else if (mode == "patch") {
+            if (patch()) return 1;
         } else if (mode == "approval") {
             if (approval()) return 1;
         } else if (mode == "storage") {
             if (storage()) return 1;
         } else {
-            std::fprintf(stderr, "usage: mcp_late_answer_check late|merge|lost|approval|storage\n");
+            std::fprintf(stderr, "usage: mcp_late_answer_check late|merge|lost|patch|approval|storage\n");
             return 2;
         }
     } catch (const std::exception& e) {

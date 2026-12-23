@@ -36,10 +36,17 @@ public:
     void deleteSelected();
     void deleteAll();
     void deleteExpired();
+    void deleteRecords();  // MG-4207: every record of an AI exchange, and every transcript with it
 
     QString infoText() const;
     QString statusText() const;
     int rowCount() const;
+    // MG-4207: whether this computer can encrypt transcripts (default true); and why an empty list is empty ("" when the
+    // list has rows): transcripts off, this computer cannot encrypt, or none kept yet (expired or deleted).
+    void setEncryptionAvailable(bool available);
+    QString emptyReasonText() const;
+    // MG-4207: what is kept without text, also when transcripts are off, and how many records there are now.
+    QString recordsText() const;
 
 private:
     void setStatus(const QString& text);
@@ -55,8 +62,13 @@ private:
     QPushButton* deleteOne_ = nullptr;
     QPushButton* deleteAll_ = nullptr;
     QPushButton* purge_ = nullptr;
+    QPushButton* deleteRecords_ = nullptr;  // MG-4207
+    QLabel* records_ = nullptr;             // MG-4207: transcriptRecordsLabel
+    std::size_t recordCount_ = 0;
     QLabel* info_ = nullptr;
     QLabel* status_ = nullptr;
+    QLabel* empty_ = nullptr;  // MG-4207: transcriptEmptyLabel
+    bool canEncrypt_ = true;
 };
 
 }  // namespace mg::gui

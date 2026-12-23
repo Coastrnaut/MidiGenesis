@@ -362,6 +362,8 @@ private slots:
         // The fake received the user text byte for byte on standard input.
         const Json fake = readJson(r.record());
         QCOMPARE(fake["stdin_sha256"].asString(), sha("make the chorus brighter"));
+        // MG-4369 T021: the studio's start asks Claude Code for no repeat of its own; the record names it, not confirmed
+        QCOMPARE(QString::fromStdString(fake["env"]["CLAUDE_CODE_MAX_RETRIES"].asString()), QString("0"));
         // The call record: every FR-009 field, names and hashes only.
         const Json& rec = out.callRecord;
         QCOMPARE(QString::fromStdString(rec["schema"].asString()), QString("mg.studio_cli_call/1"));
@@ -380,6 +382,9 @@ private slots:
         QCOMPARE(QString::fromStdString(rec["run_end"].asString()), QString("exited"));
         QVERIFY(rec["failure_code"].asString().empty());
         QVERIFY(rec["mock"].asBool());
+        QCOMPARE(rec["repeats"]["limit_requested"].asInt(-1), std::int64_t(0));
+        QVERIFY(rec["repeats"]["limit_confirmed"].isBool() && !rec["repeats"]["limit_confirmed"].asBool(true));
+        QCOMPARE(rec["repeats"]["count"].asInt(-1), std::int64_t(0));
         bool sawPrint = false, sawSystemHash = false, sawBare = false;
         for (const auto& f : rec["flags"].asArray()) {
             sawPrint |= f.asString() == "-p" || f.asString() == "--print";
@@ -466,6 +471,28 @@ private slots:
         QVERIFY(block.open(QIODevice::WriteOnly));
         block.close();
         QVERIFY(keepNewCallFile(tmp.path(), 1, ".txt", "text").isEmpty());
+    }
+    // MG-4369 T028: a broken connection is said in the studio's words: what had come back, that it may have been
+    // processed, and that it is not sent again by itself; one start only, and the call record holds what came back.
+    void networkFaultIsSaidAndNotResent() {
+        Rig r;
+        r.open(true, "net_fault_text.jsonl");
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const auto p = r.prepare();
+        r.t += 5;
+        const auto out = r.route->send(p, UsageReading{40, 30, r.t - 2, "entered"});
+        QVERIFY2(out.started, out.decision.code.c_str());
+        QVERIFY(!out.response.ok);
+        QCOMPARE(QString::fromStdString(out.response.failure.code), QString("cli.network"));
+        const QString words = QString::fromStdString(out.response.failure.message);
+        QVERIFY2(words.contains("the connection to Claude broke during the send"), qPrintable(words));
+        QVERIFY(words.contains("part of the reply had come back"));
+        QVERIFY(words.contains("whether the request was processed is not known"));
+        QVERIFY(words.contains("it is not sent again by itself"));
+        QVERIFY(!out.response.failure.retryable);
+        QCOMPARE(r.route->programStarts(), 1);
+        QCOMPARE(QString::fromStdString(out.callRecord["network"]["came_back"].asString()), QString("text"));
+        QCOMPARE(QString::fromStdString(out.callRecord["failure_code"].asString()), QString("cli.network"));
     }
     void guardRefusalsStartNothing() {
         Rig r;

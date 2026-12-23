@@ -15,7 +15,7 @@
 
 namespace mg::mgl {
 
-inline constexpr const char* kSettingSilencesCode = "mgl.compile.setting_silences";
+extern const char* const kSettingSilencesCode;  // "mgl.compile.setting_silences", defined in src/mgl/silent_cells.cpp beside its message
 
 // MG-3756: the ENERGY below which an ENGINE cell rests under ARRANGE ENERGY: its PARAM energy_entry, else 0.4 for pad,
 // strings, arpeggio, winds, brass and percussion; none for other roles.

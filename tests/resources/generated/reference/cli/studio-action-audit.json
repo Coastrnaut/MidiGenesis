@@ -1101,6 +1101,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:QFileDialog:Save the AI's answer",
+      "kind": "dialog",
+      "name": "Save the AI's answer",
+      "task": "create",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:QFileDialog:SoundFont",
       "kind": "dialog",
       "name": "SoundFont",
@@ -1341,6 +1349,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:QMessageBox:Settings file damaged",
+      "kind": "dialog",
+      "name": "Settings file damaged",
+      "task": "song",
+      "value": "studio setting; headless commands take their options per call"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:QMessageBox:Start a new composer session",
       "kind": "dialog",
       "name": "Start a new composer session",
@@ -1370,6 +1386,14 @@
       "name": "Register planner",
       "task": "arrange",
       "value": "proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:ResumeChoiceDialog",
+      "kind": "dialog",
+      "name": "Resume this run?",
+      "task": "create",
+      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
       "coverage": "none",
@@ -2049,6 +2073,18 @@
     },
     {
       "command": "backup",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "candidate edit",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "candidate export",
       "coverage": "legacy",
       "program": "midigenesis_ws",
       "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
@@ -2808,11 +2844,11 @@
         "studio": 17
       },
       "ia": {
-        "none": 107,
+        "none": 110,
         "studio": 50
       },
       "legacy": {
-        "legacy": 103,
+        "legacy": 105,
         "planned": 5,
         "studio": 21
       },
@@ -2823,8 +2859,8 @@
       }
     },
     "experiments": 18,
-    "ia": 157,
-    "legacy": 129,
+    "ia": 160,
+    "legacy": 131,
     "mcp": 103,
     "unmapped": 0,
     "violations": 0

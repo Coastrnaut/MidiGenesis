@@ -40,6 +40,15 @@ conditions); (b) recompile or re-attach the incoming plan (rejected: plans are n
 | att:A | att:C | att:B | conflict | conflict |
 | att:A | att:A | none | conflict | conflict |
 
+Added 2026-12-23 ("text:A" = no stored plan, the song carries plan A as text; a lock changes no row):
+
+| base | current | incoming | before | after |
+|------|---------|----------|--------|-------|
+| text:A | text:A | det:A (a note edited in the draft) | conflict | clean, the target keeps A (detached when the music changed) |
+| text:A | det:A | det:A (the second draft) | clean | clean |
+| text:A | text:A | att:B or text:B | conflict | conflict |
+| text:X that cannot be read | the same text | the same text | clean | clean |
+
 ## R5 Person's way
 
 Command line: mg::wscli::run in process (as tests/workspace_qt/test_mg4113_save_check.cpp) on a song folder in a temporary
@@ -75,3 +84,18 @@ existing path lists the proposal as accepted, which `backlog.mg4112.ac01_accept_
 `slot7-plant-4112.patch` in the slot's scratch folder (not committed): under `MG_PLANT_MG4112` the three keys are set back
 to the shown values "<state>:<hash>", which is today's comparison. Expected with it: the three ac01 slots and case (a)/(d)
 of the core check fail.
+
+## R10 Locked bars and a plan carried as text (2026-12-23)
+
+- `research.r6_e06_dry_run` on e16ba99584 (Mac): 3 of 3 merges refused with plan_not_merged. That commit has MG-3933 but not
+  this feature. By reading: base and target "attached:H", draft "detached:H"; the lock list is in neither.
+- Tried with the read-only drop build-proto-751711186f (neither MG-3933 nor this feature), scripts of the tests above: with
+  bars locked before or after, both merges go through, because the lock had already detached the plan; with no lock, both are
+  refused with plan_not_merged, for a song from a plan and for one from a project file.
+- Same drop, a changed plan beside locked bars: refused with ws.plan.replace and "the notes you edited by hand", although no
+  note was edited (research RP-790, item A). Cause: the lock detached the plan (repaired by MG-3933).
+
+Decision: the plan text a song carries is its plan when no plan is stored. Rationale: `envelopeWithScore` turns exactly this
+text into the stored plan, so both keys are equal without a rule of their own. Alternatives: store the plan already when the
+project file is opened (rejected: stored versions of older songs would keep the fault); leave locks out of a key (nothing to
+do: no key has them); narrow MG-3933 (rejected: not the cause).

@@ -388,19 +388,6 @@ Result<Json> checkSong(const std::string& songDir) {
     return out;
 }
 
-// MG-3912: was the song imported from an attempt with more than one reply? The song record says so: `from_cell` in its header,
-// or its result event. (The runner's own attempt record does not travel with the song.)
-static bool importedSeveralReplies(const fs::path& song) {
-    if (auto h = readFile(pathToUtf8(song / frec::kRecordFile)); h.ok())
-        if (auto j = Json::parse(h.value()); j.ok() && j.value()["from_cell"]["joined_reply"].asBool(false)) return true;
-    auto events = readFile(pathToUtf8(song / frec::kEventsFile));
-    if (!events.ok()) return false;
-    std::istringstream lines(events.value());
-    for (std::string line; std::getline(lines, line);)
-        if (auto e = Json::parse(line); e.ok() && e.value()["kind"].asString() == "result" && e.value()["data"]["joined_reply"].asBool(false)) return true;
-    return false;
-}
-
 // MG-3912: the seam warnings that the import wrote in the song record's header; only for the imported text itself.
 static std::vector<std::string> importedSeamWarnings(const fs::path& song, const std::string& textSha) {
     std::vector<std::string> out;
@@ -413,6 +400,46 @@ static std::vector<std::string> importedSeamWarnings(const fs::path& song, const
     for (const auto& w : text["warnings"].asArray()) out.push_back(w.asString());
     return out;
 }
+
+namespace {
+
+constexpr const char* kFilledRowCode = "chart.count.bar_steps";
+
+// MG-4253: one remark for each drum row that was filled with rests; a remark never holds a song.
+Json filledRowRemarks(const chart::ChartCheck& check) {
+    Json remarks = Json::array();
+    for (const auto& row : check.filledRows)
+        for (const auto& d : check.findings) {
+            if (d.code != kFilledRowCode || d.span.line != row.line) continue;
+            Json r = Json::object();
+            r["code"] = d.code;
+            r["line"] = row.line;
+            r["message"] = "line " + std::to_string(row.line) + ": " + d.message;
+            r["steps"] = row.steps;
+            r["bar"] = row.barSteps == std::round(row.barSteps) ? Json(static_cast<std::int64_t>(row.barSteps)) : Json(row.barSteps);
+            remarks.push(r);
+            break;
+        }
+    return remarks;
+}
+
+// MG-4253: the index note of a delivered song with filled drum rows, "" without any.
+std::string filledRowNote(const Json& record) {
+    int rows = 0;
+    std::string first;
+    if (record["remarks"].isArray())
+        for (const auto& m : record["remarks"].asArray()) {
+            if (m["code"].asString() != kFilledRowCode || rows++ > 0) continue;
+            char bar[32];
+            std::snprintf(bar, sizeof bar, "%g", m["bar"].asDouble());
+            first = "line " + std::to_string(m["line"].asInt()) + ", " + std::to_string(m["steps"].asInt()) + " steps, bar of " + bar;
+        }
+    if (rows == 0) return {};
+    if (rows == 1) return "; 1 drum row filled with rests (" + first + ")";
+    return "; " + std::to_string(rows) + " drum rows filled with rests (first: " + first + ")";
+}
+
+}  // namespace
 
 Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& replyBytes, int attempt, std::optional<int> parent,
                                         const std::string& number) {
@@ -528,17 +555,23 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
     record["built_with_errors"] = 0;
 
     std::string midiSha;
+    Json filledRows = Json::array();  // MG-4253: remarks
     Json soundAbs;  // MG-3678: the absolute sound check of the built MIDI (null when not built or no key map)
     if (!hasChartStatement(chartText)) {
         reasons.push(reason("factory.reply.no_chart", "the reply holds no chart (no SONG or PAT line)"));
     } else {
-        const auto check = chart::checkChart(chartText, o.dialect);
+        // MG-4253: in a joined reply a drum row that stops inside a bar may be text lost at the join, so it is not filled.
+        const bool wholeDrumRows = o.wholeDrumRows || joinedReply;
+        chart::CheckOptions checkOptions;
+        checkOptions.wholeDrumRows = wholeDrumRows;
+        const auto check = chart::checkChart(chartText, o.dialect, checkOptions);
+        filledRows = filledRowRemarks(check);
         Json c = Json::object();
         c["accepted"] = check.accepted;
         c["errors"] = check.errors;
         c["warnings"] = check.warnings;
         c["first_error"] = chart::firstErrorText(check);
-        c["rules"] = check.version >= 3 ? chart::kCheckRulesV3 : check.version == 2 ? chart::kCheckRulesV2 : chart::kCheckRules;
+        c["rules"] = check.rules();
         record["check"] = c;
         judge::ChartFindings findings;
         for (const auto& d : check.findings) {
@@ -558,6 +591,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         } else {
             chart::ExpandOptions eo;
             eo.credit = o.credit.empty() ? "MG Chart" : o.credit;
+            eo.wholeDrumRows = wholeDrumRows;
             auto built = chart::compileChart(chartText, o.dialect, eo);
             if (!built.ok()) {
                 reasons.push(reason("factory.build.failed", built.error().code + ": " + built.error().message));
@@ -717,6 +751,11 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
                                                                                                        : std::to_string(sound["unknown"].asInt()) + " notes on keys the map has not probed")));
     if ((o.kind == "repair" || o.kind == "hand") && o.ownerOrder.empty())
         reasons.push(reason("factory.repair.no_owner_order", "an edit to model text needs a logged owner order (--owner-order); it cannot be delivered"));
+    if (filledRows.size() > 0) {  // MG-4253: after the remarks that are there already
+        Json remarks = record.contains("remarks") ? record["remarks"] : Json::array();
+        for (const auto& m : filledRows.asArray()) remarks.push(m);
+        record["remarks"] = remarks;
+    }
     record["inputs"] = inputs;
     record["outputs"] = outputs;
     record["files"] = files;
@@ -805,7 +844,9 @@ Result<PostResult> postReply(const PostOptions& o) {
             return R::fail("factory.usage", "parent attempt " + std::to_string(*parent) + " does not exist");
     }
     PostOptions made = o;
-    if (o.kind == "first" && !o.joinedReply && importedSeveralReplies(dir)) made.joinedReply = true;  // MG-3912
+    if (o.kind == "first" && !o.joinedReply && frec::importedSeveralReplies(o.songDir)) made.joinedReply = true;  // MG-3912
+    // MG-4253: also a later attempt of such a song, and a text that was joined by hand, may have lost text in a drum row.
+    if (o.kind == "join" || frec::songReplies(o.songDir) == frec::SongReplies::Several) made.wholeDrumRows = true;
     if (seamWarnings.empty()) seamWarnings = importedSeamWarnings(dir, sha256Hex(reply.value()));
     auto computed = computeAttempt(made, reply.value(), attempt, parent, number);
     if (!computed.ok()) return computed.error();
@@ -842,6 +883,12 @@ Result<PostResult> postReply(const PostOptions& o) {
         if (parent) d["parent_attempt"] = *parent;
         if (!o.ownerOrder.empty()) d["owner_order"] = o.ownerOrder;
         if (step == "scores") d["sound"] = sound;  // MG-3678
+        if (step == "scores" && record["remarks"].isArray()) {  // MG-4253: factory notes and the studio read them here
+            Json texts = Json::array();
+            for (const auto& m : record["remarks"].asArray())
+                if (m["code"].asString() == kFilledRowCode) texts.push(m["code"].asString() + ": " + m["message"].asString());
+            if (texts.size() > 0) d["remarks"] = texts;
+        }
         if (!step.empty()) {
             d["name"] = step;
             d["input_sha256"] = in;
@@ -1179,6 +1226,7 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
                 if (e["kind"].asString() == "override" && e["data"]["attempt"].asInt(-1) == attempt && e["data"]["rule"].asString().rfind("factory.likeness.", 0) == 0)
                     note += "; likeness exemption: " + e["reason"].asString();
             if (rec["joined_reply"].asBool(false)) note += "; from several replies";  // MG-3912
+            note += filledRowNote(rec);  // MG-4253
             const Json& facts = rec["judge"]["facts"];
             std::map<std::string, std::string> cells = {
                 {"path", indexPath}, {"idea_in_words", (o.idea.empty() ? rec["dialect"].asString() : o.idea) + " - " + rec["title"].asString()},

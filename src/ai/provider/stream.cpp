@@ -86,7 +86,8 @@ std::string clip(const std::string& s, std::size_t n) { return s.size() > n ? s.
 bool MessageStreamAccumulator::fail(FailureKind k, const std::string& code, const std::string& msg) {
     state_ = State::Failed;
     failure_ = makeFailure(k, code, msg);
-    text_.clear();  // nothing partial survives a failure
+    arrived_ = std::move(text_);  // MG-4260 FR-033: only for showing it to the person who paid for it
+    text_.clear();  // no preview survives a failure
     return false;
 }
 
@@ -249,10 +250,12 @@ StructuredResponse MessageStreamAccumulator::result() const {
     }
     if (state_ == State::Failed) {
         r.failure = failure_;
+        r.refusedText = arrivedText();
         return r;
     }
     if (state_ != State::Complete) {
-        r.failure = makeFailure(FailureKind::MalformedResponse, "stream.incomplete", "the stream ended before message_stop; partial output is discarded");
+        r.failure = makeFailure(FailureKind::MalformedResponse, "stream.incomplete", "the stream ended before message_stop; the answer is not complete");
+        r.refusedText = arrivedText();
         return r;
     }
     bool thinking = false;

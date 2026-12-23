@@ -1,0 +1,87 @@
+#pragma once
+// MG-4260: the AI's answer as it came. The AI verbs panel gives every received answer to this box. It says where the
+// answer is stored, saves it as a file when the person asks, and asks before a paid answer, or one that nobody could use, is
+// lost. An answer that was not used (MG-3939) is shown, and can be hidden, copied and deleted. The box never
+// stores anything by itself. Rules: specs/4260-mg-4260-ai-new-song-kept-with-remarks/data-model.md.
+#include <QString>
+#include <QWidget>
+
+#include <functional>
+#include <optional>
+#include <string>
+
+class QLabel;
+class QPlainTextEdit;
+class QPushButton;
+
+namespace mg::gui {
+
+class AiAnswerBox : public QWidget {
+    Q_OBJECT
+public:
+    struct Answer {
+        std::string text;     // the bytes as they came
+        std::string callId;   // for the suggested file name
+        bool paid = false;    // from a real AI (a subscription's too), not from a stand-in
+        QString routeFile;    // the file that holds all of it, written by the route ("" when there is none)
+    };
+    enum class Choice { Save, Discard, GoBack };
+    enum class Leave { Cancel, Send, Close };  // what would drop the answer
+    using QuestionRunner = std::function<bool(const QString& question)>;    // MG-3939: true = go on; empty: a message box
+    using DropRunner = std::function<Choice()>;                             // the question; empty: a message box
+    using SavePathRunner = std::function<QString(const QString& suggested)>;  // where to save; empty: a file dialog
+
+    explicit AiAnswerBox(QWidget* parent = nullptr);
+
+    void setAnswer(Answer answer);
+    void clear();
+    bool hasAnswer() const { return answer_.has_value(); }
+    const std::string& bytes() const;  // "" without an answer
+    void setUnused();                  // refused, or not storable, or not applied after all: shown, and offered to the person
+    bool unused() const { return answer_ && unused_; }
+    void resultGone();                 // the preview was closed another way: a paid answer stays, as unused
+    bool textOpen() const;
+    QString shownText() const;
+    QString whereText() const;
+    QString privateText() const;  // whether it holds private parts; shown above Save, and in the question
+    QString routeFile() const { return answer_ ? answer_->routeFile : QString(); }
+
+    void setApplied(bool on) { applied_ = on; }
+    bool applied() const { return applied_; }
+    void setKeptInSong(bool on) { keptInSong_ = on; }  // its edit is a kept candidate of the song
+    // The song itself is only in memory (the new-song window): neither applied nor kept in it makes the answer safe.
+    void setSongInMemory(bool on) { songInMemory_ = on; }
+    // The draft line of the open song that holds the song of this answer ("" when none does); said in whereText.
+    void setDraftLine(const QString& line);
+    void setCopyNote(const QString& note);             // what the song's encrypted transcripts did with it
+
+    bool save();  // asks for a place and writes the bytes; false when nothing was written
+    // Whether the answer may be dropped now; asks the person when it would be lost. Closing leaves a kept candidate in the song.
+    bool mayDrop(Leave how);
+
+    void setQuestionRunner(QuestionRunner runner) { questionRunner_ = std::move(runner); }
+    void setDropRunner(DropRunner runner) { dropRunner_ = std::move(runner); }
+    void setSavePathRunner(SavePathRunner runner) { savePathRunner_ = std::move(runner); }
+
+signals:
+    void said(const QString& status);  // what Copy and Delete did
+
+private:
+    void updateWhere();
+    void updateControls();
+    bool onDisk() const;  // a file holds all of it now
+    void remove();        // the person's Delete: the text here and the route's file
+    Choice ask();
+
+    std::optional<Answer> answer_;
+    bool applied_ = false, keptInSong_ = false, unused_ = false, songInMemory_ = false;
+    QString savedFile_, saveError_, copyNote_, draftLine_;
+    DropRunner dropRunner_;
+    QuestionRunner questionRunner_;
+    SavePathRunner savePathRunner_;
+    QLabel *where_ = nullptr, *private_ = nullptr;
+    QPlainTextEdit* text_ = nullptr;
+    QPushButton *save_ = nullptr, *show_ = nullptr, *copy_ = nullptr, *delete_ = nullptr;
+};
+
+}  // namespace mg::gui

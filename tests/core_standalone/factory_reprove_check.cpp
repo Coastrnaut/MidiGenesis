@@ -171,6 +171,17 @@ MG_TEST_MAIN_ARGS(factory_reprove_check, int argc, char** argv) {
                   "the re-proving build is recorded");
             check(fs::exists(root / "out1" / "reprove.json") && !fs::exists(root / "out1" / "reprove.json.tmp"), "report in place");
         }
+        // MG-4250 FR-016: a joined song names the BAR rule version it was judged by, as its record says; the record stays as it is.
+        const std::string header = R"({"purpose":"dev","from_cell":{"text":{"warnings":["repeated lines taken out before line 9 of joined.txt, not yet accepted by a person: x",)"
+                                   R"("joined at a line end after line 4 of joined.txt, accepted by the BAR rule, version 2, not by a person"]}}})";
+        write(root / "songs" / "judged" / "record.json", header);
+        write(root / "songs" / "earlier" / "record.json", R"({"purpose":"dev","from_cell":{"text":{"warnings":["joined at line 4 of joined.txt, accepted by the BAR rule, not by a person"]}}})");
+        auto judged = run(R"({"schema":"mg.factory.reprove.plan/1","items":[{"id":"j","kind":"song","dir":"songs/judged"},{"id":"e","kind":"song","dir":"songs/earlier"}]})", "outBar");
+        check(judged.ok() && judged.value().report["results"].asArray().at(0)["bar_rule_version"].asInt() == 2 &&
+                  !judged.value().report["results"].asArray().at(1).contains("bar_rule_version"),
+              "a result names version 2, and a record without a number gets none");
+        std::ifstream kept(root / "songs" / "judged" / "record.json", std::ios::binary);
+        check(std::string((std::istreambuf_iterator<char>(kept)), std::istreambuf_iterator<char>()) == header, "the song record is not rewritten");
         // The same folder again is refused; so is a folder inside a song folder.
         auto again = run(R"({"schema":"mg.factory.reprove.plan/1","items":[{"id":"gone","kind":"song","dir":"songs/none"}]})", "out1");
         check(!again.ok() && again.error().code == "factory.usage", "an existing report folder is refused");

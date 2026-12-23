@@ -138,6 +138,17 @@ to the end.
   ends closed for 5 of 5 seeds.
 - **SC-005**: half-bar cadence chord: 8 of 8 engines close at 4 of 4 ends for 5 of 5 seeds; at least 1 of the 160 ends
   needs the lengthening (and is read as not closed without it).
+  Result beside the aim (the test's own run on c8dd57bfd3, 2026-12-23): test built, AC-1 not met. Six engines leave these ends
+  open, the same for 5 of 5 seeds, all because no note starts in the half-bar cadence chord: `phrase_sentence`,
+  `phrase_compound_period` and `phrase_sequence_to_cadence` at bars 8 and 16, `phrase_contrasting_period` at bars 4, 8, 12 and
+  16, `phrase_rounded` and `phrase_truncation` at bars 4 and 12. `phrase_antecedent_expansion` and `phrase_elision` close at
+  4 of 4 ends by accident, because their own closing bar is not the declared end; that is no proof of the rule. 0 of the 160
+  ends need the lengthening: every engine's last note already lasts to the end of the bar. So that its deletion is caught all
+  the same, the test also reads a plan in 2/4, where `phrase_elision` ends its phrase on one beat of a two-beat bar.
+  The test names the open ends exactly, so another engine, another end or a repaired engine turns it red. That these engines
+  are reported also shows FR-003 on real engines, beside the planted one. Open question MG-4442: should an engine close on the
+  chord, or is a target note held from the start of the bar a proper ending; and if it is, should an engine say that a declared
+  end was not used? A new answer is a new measure with its own name on all eight engines, and these counts stay.
 - **SC-004**: 0 product files change.
 
 ## Assumptions

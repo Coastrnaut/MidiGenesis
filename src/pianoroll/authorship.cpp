@@ -57,7 +57,8 @@ std::map<StableId, NoteAuthor> step(const std::map<StableId, NoteAuthor>& prevAu
                 continue;
             }
         }
-        out[id] = next.author;
+        const bool persons = std::find(next.personNotes.begin(), next.personNotes.end(), id) != next.personNotes.end();
+        out[id] = persons ? NoteAuthor::Person : next.author;  // MG-4428
     }
     return out;
 }
@@ -67,6 +68,15 @@ std::map<StableId, NoteAuthor> step(const std::map<StableId, NoteAuthor>& prevAu
 NoteAuthor NoteAuthorship::of(StableId note) const {
     const auto it = notes.find(note);
     return it == notes.end() ? NoteAuthor::Unknown : it->second;
+}
+
+std::vector<StableId> changedNotes(const Composition& before, const Composition& after) {
+    const auto old = notesOf(before);
+    std::vector<StableId> out;
+    for (const auto& [id, placed] : notesOf(after))
+        if (const auto b = old.find(id); b == old.end() || !sameNote(b->second, placed)) out.push_back(id);
+    std::sort(out.begin(), out.end());
+    return out;
 }
 
 NoteAuthorship noteAuthorship(const std::vector<AuthoredVersion>& oldestFirst, bool truncated) {
@@ -194,13 +204,17 @@ Result<NoteAuthorship> AuthorshipTracker::update(ws::WorkspaceService& service, 
         const auto& m = md.value();
         AuthoredVersion v;
         v.song = snap.value().envelope.score;
-        if (m.authorType == ws::ActorKind::Agent || m.provider) v.author = NoteAuthor::Model;
+        // MG-4428: a model's candidate with the person's edit; only the kept candidate tells their notes apart
+        const bool edited = m.authorType == ws::ActorKind::User && m.provider && m.provider->profile == ws::kEditedCandidateProfile;
+        if (m.authorType == ws::ActorKind::Agent || (m.provider && !edited)) v.author = NoteAuthor::Model;
         else if (m.authorType == ws::ActorKind::User) {
-            v.author = NoteAuthor::Person;
-            if (const auto a = lookup ? lookup(m) : std::nullopt)  // MG-4146: an approval stored before the model was named
+            v.author = edited ? NoteAuthor::Unknown : NoteAuthor::Person;
+            if (const auto a = lookup ? lookup(m) : std::nullopt) {  // MG-4146: an approval stored before the model was named
                 v.author = a->author == ws::StoredAuthor::Model     ? NoteAuthor::Model
                            : a->author == ws::StoredAuthor::Unknown ? NoteAuthor::Unknown
                                                                     : NoteAuthor::Person;
+                v.personNotes = a->personNotes;
+            }
         }
         else v.author = NoteAuthor::Unknown;
         if (m.target) {

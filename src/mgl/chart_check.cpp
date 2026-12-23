@@ -232,10 +232,21 @@ void chordFit(const ChartDocument& doc, const BuiltSong& song, ChartCheck& out) 
 
 }  // namespace
 
+bool rulesFillDrumRows(std::string_view rules) {
+    return rules == kCheckRulesFilled || rules == kCheckRulesFilledV2 || rules == kCheckRulesFilledV3;
+}
+
+const char* ChartCheck::rules() const {
+    if (!newDrumRule) return version >= 3 ? kCheckRulesV3 : version == 2 ? kCheckRulesV2 : kCheckRules;
+    return version >= 3 ? kCheckRulesFilledV3 : version == 2 ? kCheckRulesFilledV2 : kCheckRulesFilled;
+}
+
 ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions& options) {
     ChartCheck out;
     out.dialect = dialect;
-    ChartDocument doc = readChart(text, dialect);
+    ChartDocument doc = readChart(text, dialect, {options.wholeDrumRows});
+    out.filledRows = doc.filledRows;
+    out.newDrumRule = doc.newDrumRule;
     std::optional<BuiltSong> song;
     if (!doc.fatal.empty()) {
         out.findings = doc.problems;
@@ -278,7 +289,7 @@ std::string firstErrorText(const ChartCheck& check) {
 Json checkJson(const ChartCheck& c) {
     Json j = Json::object();
     j["schema"] = kCheckSchema;
-    j["rules"] = kCheckRules;
+    j["rules"] = c.rules();
     j["timing"] = kTimingRules;
     j["dialect"] = dialectName(c.dialect);
     j["accepted"] = c.accepted;
@@ -321,7 +332,6 @@ Json checkJson(const ChartCheck& c) {
     if (c.version >= 2) {
         s["sections_with_chords"] = c.summary.sectionsWithChords;
         s["chord_fit_observed"] = c.summary.chordFitObserved;
-        j["rules"] = c.version >= 3 ? kCheckRulesV3 : kCheckRulesV2;
         j["timing"] = c.version >= 3 ? kTimingRulesV3 : kTimingRules;
         j["dialect_version"] = c.version;
     }
@@ -372,6 +382,7 @@ CheckSide side(const std::string& path, Dialect d, std::string* bytes) {
     if (bytes) *bytes = text.value();
     const ChartCheck c = checkChart(text.value(), d);
     s.state = "checked";
+    if (c.newDrumRule) s.rules = kCheckRulesFilled;
     s.errors = c.errors;
     s.warnings = c.warnings;
     s.notes = c.notes;
@@ -457,7 +468,7 @@ std::string checkCorpusTableText(const CheckCorpusRun& run) {
         "raw_accepted\traw_errors\traw_warnings\traw_notes\traw_first_error\traw_error_codes\t"
         "source_accepted\tsource_errors\tsource_warnings\tsource_notes\tsource_first_error\tsource_error_codes\n";
     for (const auto& r : run.rows) {
-        s += r.id + "\t" + r.dialect + "\t" + r.group + "\t" + r.rawFrom + "\t" + kCheckRules + "\t" + (r.rawEqualsSource ? "yes" : "no");
+        s += r.id + "\t" + r.dialect + "\t" + r.group + "\t" + r.rawFrom + "\t" + (r.raw.rules != kCheckRules ? r.raw.rules : r.source.rules) + "\t" + (r.rawEqualsSource ? "yes" : "no");
         for (const CheckSide* x : {&r.raw, &r.source})
             s += "\t" + accepted(*x) + "\t" + std::to_string(x->errors) + "\t" + std::to_string(x->warnings) + "\t" +
                  std::to_string(x->notes) + "\t" + x->firstError + "\t" + joined(x->codes);

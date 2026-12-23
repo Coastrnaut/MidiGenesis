@@ -19,7 +19,7 @@ The fix stays in the MG-2169 rule and leaves the MG-1238 rule as it is:
 2. After the context check, when the proposal and the head both changed the tempo since the common version, to different
    values, `checkStaleCandidate` returns `ws.merge.conflicts`: "the song and the proposal both changed the tempo (the song
    100 bpm, the proposal 90 bpm); to keep the song's tempo, accept the proposal on the newest version of the song; to take the
-   proposal's, set the song to that tempo first and accept again" (reader's finding 2026-12-22: the merge window has no tempo
+   proposal's, accept it the same way and then change the song's tempo to it" (reader's finding 2026-12-22: the merge window has no tempo
    choice, so "choose in the studio" named nothing a person can do).
 3. `checkProposal` (src/workspace/stale_parts.cpp:63) shows that refusal as state `conflict` (not `stale`).
 4. `studio proposals accept` (src/cli/studio/studio_proposals.cpp:150): when `--merge-stale` was not given and the merge's

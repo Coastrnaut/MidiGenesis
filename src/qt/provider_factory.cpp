@@ -20,7 +20,8 @@ using namespace mg::ai;
 // Outermost layer: a request that is invalid for the chain's capabilities never reaches audit, budget, consent or
 // the adapter; a response whose tool calls are malformed is reported as a malformed response; MG-489: every response
 // is isolated as untrusted data (injection, malformed JSON, oversized content, unexpected tools and hidden
-// characters are denied; the content is dropped, usage, model, request id and stop reason are kept).
+// characters are denied; no content reaches `text`, usage, model, request id and stop reason are kept). MG-4260: the words
+// stand in `refusedText`, for showing them to the person only, and the reply still names its row in the song's record.
 class ValidatingProvider : public ModelProvider {
 public:
     ValidatingProvider(ModelProvider& inner, IsolationLimits limits) : inner_(inner), limits_(limits) {}
@@ -45,6 +46,8 @@ public:
                 // still known as truncated (it fails as malformed JSON here) and counted per role.
                 bad.stopReason = r.stopReason;
                 bad.stopReasonRaw = r.stopReasonRaw;
+                bad.recordedExchange = r.recordedExchange;
+                bad.refusedText = std::move(r.text);
                 return bad;
             }
         }
@@ -136,6 +139,9 @@ void ProviderChain::cancel() {
     top_->cancel();
 }
 void ProviderChain::resetCancel() { top_->resetCancel(); }
+std::optional<mg::ai::ProviderFailure> ProviderChain::refusalBeforeSend(const mg::ai::StructuredRequest& req) const {
+    return privacy_->refusalBeforeSend(withCaching(req));
+}
 
 mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& req) {
     // MG-4036: the common send-rights check of every way, before any layer, observer or connection: imported material
@@ -162,8 +168,9 @@ mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& 
     seen.model = req.model.empty() ? planModel_ : req.model;
     seen.prepared = privacy_->preparedCount() > preparedBefore;
     if (seen.prepared) {
-        seen.cut = privacy_->lastReport().truncated;
         seen.replacements = privacy_->lastReport().total();
+    } else {
+        seen.tooLong = !r.ok && r.failure.code == mg::ai::kPrivacyTextTooLong;  // MG-4314: refused whole, never cut
     }
     if (localCfg_) seen.bind = endpointIsLoopback(localCfg_->baseUrl) ? mg::ai::BindCheck::ThisComputer : mg::ai::BindCheck::NotThisComputer;
     seen.networkRequests = networkRequestsOfThisThread() - startedBefore;
@@ -419,14 +426,17 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
              "failover_policy");
     }
     {
+        // MG-4379: a limit that was lost stops every request that can cost money, also with a mock adapter in its place. A model
+        // on this computer and the Claude Code subscription are not paid per request and go on.
+        const bool paidDestination = o.claude ? !endpointIsLoopback(o.claude->baseUrl) : o.local ? remote : false;
+        if (!paidDestination) limits.unconfirmed.clear();
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
         if (o.budgetSession) b->continueFrom(o.budgetSession->used);  // MG-4280
         // RP-179 C12-R1: a real adapter at a non-loopback destination is billable; without a price it needs the
         // person's recorded approval (budget.price_missing otherwise, nothing sent).
         // MG-1208 (owner Q3): the CLI backend runs on the person's Claude Code subscription; not billable per token.
-        const bool billableDestination = o.claude ? !endpointIsLoopback(o.claude->baseUrl) : o.local ? remote : false;
-        b->setUnpricedAdmission({billableDestination && !mockAdapter, o.unpricedApproved});
+        b->setUnpricedAdmission({paidDestination && !mockAdapter, o.unpricedApproved});
         if (o.accountLabel) b->setAccountLabel(std::move(o.accountLabel));
         if (o.retryOwner == RetryOwner::DurablePolicy) {
             RetryPolicy none;  // MG-177 loop disabled: one call per send
@@ -455,6 +465,9 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
             *cur, *chain->auditPort_,
             mg::ws::AuditBinding{o.persistentAudit->sessionLabel, o.persistentAudit->role, o.persistentAudit->providerProfile},
             std::move(attempts));
+        if (o.persistentAudit->onRecorded)  // MG-4207
+            layer->setRecordedHook([cb = o.persistentAudit->onRecorded, policy](std::int64_t seq, const StructuredRequest& req,
+                                                                               const StructuredResponse& resp) { cb(seq, req, resp, policy); });
         chain->persistentAudit_ = layer.get();
         push(std::move(layer), "persistent_audit");
     }

@@ -170,8 +170,8 @@ int ac05(const std::string& folder) {
     CHECK_MSG(older.size() == 4 && std::all_of(older.begin(), older.end(), [](const SpecFinding& f) { return f.rule == "plan.spec.statement"; }), lines(older));
     CHECK_MSG(newer.empty(), lines(newer));
     const std::vector<Planted> wrongUses = {
-        {"plan.spec.statement", "FOLLOW HARMONY;", "FOLLOW TRACK BASS;"},
-        {"plan.spec.statement", "VARIATION 0.3", "VARIATION 0.3; FOLLOW HARMONY"},
+        {"plan.spec.statement", "FOLLOW HARMONY verse;", "FOLLOW TRACK BASS;"},
+        {"plan.spec.statement", "VARIATION 0.3", "VARIATION 0.3; FOLLOW HARMONY verse"},
         {"plan.spec.follow", "ENERGY 0.5 TO 0.8", "ENERGY 0.2 TO 0.8"},
     };
     for (const Planted& p : wrongUses) {

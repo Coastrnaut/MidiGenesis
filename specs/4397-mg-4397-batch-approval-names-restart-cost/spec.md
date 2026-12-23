@@ -89,14 +89,15 @@ This text never costs a person who approved a plan a new approval.
 1. **Given** the same songs and settings, **When** they are planned before and after the change, **Then** the plan, its fingerprint and every request
    are equal byte for byte.
 2. **Given** an approval recorded before the change, **When** the batch is started after it, **Then** the rules that decide whether it counts are the
-   same as before: the plan's fingerprint, Claude Code's version, the approval's age and the program that recorded it.
+   same as before: the plan's fingerprint, Claude Code's version, the approval's age, the program that recorded it and
+   the login's folder (`CLAUDE_CONFIG_DIR`, MG-3911).
 
 ### Edge Cases
 
 - A song that Claude Code cut off and the program continues in further requests: this is a setting of the plan with its own warning beside this
   text (MG-3912). It isn't a restart.
 - A batch that waits for a new usage period (`--wait-for-reset`) sends only songs that it has not sent; the help says so already.
-- The approval has expired: a rerun is refused until the plan is approved again.
+- The approval has expired: a start and a rerun are refused until the plan is approved again.
 - The program itself was replaced by a newer one: Claude Code sends of that run are refused with `consent.stale` until the same plan is approved
   again. This rule is older (MG-3675), holds for every new program and is not changed here; "as long as it holds" in the text covers it.
 - A finished song can be rerun on the command line; the window offers a rerun only for held, failed, refused and uncertain songs.

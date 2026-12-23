@@ -185,6 +185,8 @@ MG id from the lead (reader AA fault 5, 2026-12-23). Until then the error and do
 - **FR-001**: From the moment a provider reply with text has arrived in song create or provider send, the command MUST
   hold the reply and its facts (stop reason, bytes, SHA-256, turn) until it ends. It holds them outside anything that can
   fail or throw, in the command-line runner and in the request runner (studio script, the album panel).
+  The part of an answer that came with a call that failed (MG-4260's `refusedText`: a broken stream, a body read only as
+  far as it came) is such a reply too, held as cut (`usable: false`).
 - **FR-002**: Every way such a command ends in an error MUST show each reply that is neither seen nor kept. With `--json`
   it goes in the error result's one field `received` {`text`, `bytes`, `sha256`, `stop_reason`, `turn`, `usable`}, plus
   `received_earlier` (a list of such objects) when there were several, and never as loose text beside the envelope.

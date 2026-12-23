@@ -302,6 +302,23 @@ MG_TEST_MAIN_ARGS(studio_critique_local_ws_check, int argc, char** argv) {
             EXPECT(!r.env["result"]["provenance"]["sent"].asBool(), what + "not sent");
             EXPECT(server.connections == before && critiques() == 1, what + "zero connections, nothing recorded");
         }
+        // MG-4379: a mode was chosen in the studio and its line is lost. Before that repair this counted as "never chosen" and was sent.
+        storeStudioMode("");
+        {
+            QSettings s(g_studioSettings, QSettings::IniFormat);
+            s.setValue(QStringLiteral("network/modeChosen"), true);
+        }
+        QFile kept(g_studioSettings);
+        EXPECT(kept.open(QIODevice::ReadOnly), "the scratch settings can be read");
+        const QByteArray bytes = kept.readAll();
+        kept.close();
+        const auto lost = runWs(exe, args(origin), store);
+        EXPECT(lost.code == 7 && errCode(lost) == "studio.provider.offline", "lost mode: exit 7 studio.provider.offline " + describe(lost));
+        const std::string why = lost.env["error"]["message"].isString() ? lost.env["error"]["message"].asString() : std::string();
+        EXPECT(why.find("stored network mode cannot be read") != std::string::npos, "lost mode: the message names the setting: " + why);
+        EXPECT(server.connections == before && critiques() == 1, "lost mode: zero connections, nothing recorded");
+        EXPECT(kept.open(QIODevice::ReadOnly) && kept.readAll() == bytes, "lost mode: the command line only reads the studio's settings");
+        kept.close();
         storeStudioMode("local");
         const auto r = runWs(exe, args(origin), store);
         EXPECT(r.code == 0 && server.connections == before + 1 && critiques() == 2, "stored Local only: sent as before " + describe(r));

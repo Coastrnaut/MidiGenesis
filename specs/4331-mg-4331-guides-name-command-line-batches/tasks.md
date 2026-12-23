@@ -22,7 +22,7 @@ None.
 
 **Independent Test**: read the three places.
 
-- [ ] T002 [US1] Check: the sentence stands once in each of the three guides, after the heading words of its place; "nothing leaves this computer" is said of no mode; the guides still say that both modes stop Claude Code in the studio; seen to fail before T003, tests/docs/command_line_batches/command_line_batches.cmake
+- [ ] T002 [US1] Check: the sentence stands once in each of the three guides, after the heading words of its place; "nothing leaves this computer" and "everything stays offline" are said of no mode; the guides still say that both modes stop Claude Code in the studio; seen to fail before T003, tests/docs/command_line_batches/command_line_batches.cmake
 - [ ] T003 [US1] The three guides, docs/guides/ai-composer.md, docs/guides/privacy-security.md, docs/cli/README.md
 
 ## Phase 4: User Story 2 - The sentence is true and the batches go on (P1)

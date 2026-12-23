@@ -27,8 +27,8 @@ namespace {
 
 constexpr std::size_t kMaxFactoryFileBytes = 16u * 1024u * 1024u;
 
-int factoryUsage() {
-    std::cerr << "usage:\n"
+void writeUsage(std::ostream& os) {
+    os << "usage:\n"
                  "  midigenesis factory brief --profile ID --seed S [--title T] [--tempo N] [--metre A/B] [--swing N]\n"
                  "        [--scale \"TONIC MODE\"] [--family F] [--front L,L[,L,L]] [--grid \"...\"]\n"
                  "        [--hook \"LANE:NOTE/STEPS,...^TOP\"] [--form \"DENSITY:NAME=BARS,...\"] [--surprise T] [--ending T]\n"
@@ -42,7 +42,7 @@ int factoryUsage() {
                  "  midigenesis factory record init DIR --header FILE.json\n"
                  "  midigenesis factory record event DIR --kind K --author-kind person|tool|agent --author NAME\n"
                  "        [--author-version V] [--session ID] [--reason TEXT] [--file REL]... [--data FILE.json | --attempt ATTEMPT.json]\n"
-                 "  midigenesis factory record from-cell --run RUN --cell N --song DIR [--pool POOL.json] [--gate-ref TEXT]\n"
+                 "  midigenesis factory record from-cell --run RUN --cell N --song DIR [--pool POOL.json] [--sent-briefs FILE] [--gate-ref TEXT]\n"
                  "  midigenesis factory record check DIR [--study]\n"
                  "  midigenesis factory record show DIR\n"
                  "  midigenesis factory rebuild DIR --chart REL --midi REL --dialect funk|industrial --builder ID\n"
@@ -52,7 +52,16 @@ int factoryUsage() {
                  "  midigenesis factory decision check|show RUN\n"
                  "  midigenesis factory notes write|check|show DIR\n"
                  "  midigenesis factory pick RUN [--count N]\n";
+}
+// A usage error: the usage on stderr, exit 2.
+int factoryUsage() {
+    writeUsage(std::cerr);
     return 2;
+}
+// Asked for with --help or -h: no error, so the usage goes to stdout with exit 0.
+int factoryHelp() {
+    writeUsage(std::cout);
+    return 0;
 }
 
 int factoryFail(int code, const std::string& id, const std::string& msg) {
@@ -318,9 +327,9 @@ int cmdPrompt(const cli::ParsedOptions& o) {
 // MG-3771: a replied run cell becomes a song record (header, send and result events) without hand assembly.
 int cmdFromCell(const std::vector<std::string>& args) {
     cli::OptionTable t;
-    t.valued = {"run", "cell", "song", "pool", "gate-ref"};
+    t.valued = {"run", "cell", "song", "pool", "sent-briefs", "gate-ref"};
     const auto o = cli::parseOptions(args, 4, t, "factory record from-cell");
-    if (o.help) return factoryUsage();
+    if (o.help) return factoryHelp();
     if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
     if (!o.positional.empty() || !o.values.count("run") || !o.values.count("cell") || !o.values.count("song")) return factoryUsage();
     factory::FromCellInput in;
@@ -328,6 +337,10 @@ int cmdFromCell(const std::vector<std::string>& args) {
     in.songDir = o.values.at("song");
     if (!smallInt(o.values.at("cell"), in.cell) || in.cell < 1) return factoryFail(2, "cli.usage", "--cell is a whole number from 1");
     if (o.values.count("pool")) in.poolPath = o.values.at("pool");
+    if (o.values.count("sent-briefs")) {
+        in.sentBriefsPath = o.values.at("sent-briefs");
+        if (in.sentBriefsPath.empty()) return factoryFail(2, "cli.usage", "--sent-briefs names the plan's list of stored briefs");
+    }
     if (o.values.count("gate-ref")) {
         in.gateRef = o.values.at("gate-ref");
         if (in.gateRef.empty() || in.gateRef.size() > 200 || in.gateRef.find_first_of("\r\n") != std::string::npos)
@@ -363,7 +376,7 @@ int cmdRecord(const std::vector<std::string>& args) {
     for (std::size_t i = 4; i + 1 < args.size(); ++i)
         if (args[i] == "--file") files.push_back(args[i + 1]);
     const auto o = cli::parseOptions(args, 4, t, "factory record " + action);
-    if (o.help) return factoryUsage();
+    if (o.help) return factoryHelp();
     if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
     if (o.positional.size() != 1) return factoryUsage();
     const std::string dir = o.positional[0];
@@ -457,7 +470,7 @@ int cmdRebuild(const std::vector<std::string>& args) {
     cli::OptionTable t;
     t.valued = {"chart", "midi", "dialect", "builder", "author-kind", "author", "author-version", "session", "reason", "credit"};
     const auto o = cli::parseOptions(args, 3, t, "factory rebuild");
-    if (o.help) return factoryUsage();
+    if (o.help) return factoryHelp();
     if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
     if (o.positional.size() != 1) return factoryUsage();
     for (const char* k : {"chart", "midi", "dialect", "builder", "author-kind", "author", "reason"})
@@ -471,6 +484,7 @@ int cmdRebuild(const std::vector<std::string>& args) {
     in.event = authorOf(o);
     auto r = factory::rebuildMidi(o.positional[0], in);
     if (!r) return refusal(r.error());
+    for (const auto& row : r.value().filledRows) std::cerr << "warning " << row << "\n";  // MG-4253
     std::cout << "rebuild: " << in.midi << " " << (r.value().changed ? "changed" : "unchanged") << " " << r.value().after
               << " event " << r.value().event["seq"].asInt() << "\n";
     return 0;
@@ -483,7 +497,7 @@ int cmdDecision(const std::vector<std::string>& args) {
     if (action == "add") t.valued = {"rule", "value", "author-kind", "author", "author-version", "session", "reason", "ref"};
     else if (action != "check" && action != "show") return factoryUsage();
     const auto o = cli::parseOptions(args, 4, t, "factory decision " + action);
-    if (o.help) return factoryUsage();
+    if (o.help) return factoryHelp();
     if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
     if (o.positional.size() != 1) return factoryUsage();
     const std::string run = o.positional[0];
@@ -573,6 +587,8 @@ int cmdPick(const std::vector<std::string>& args) {
 
 }  // namespace
 
+void writeFactoryToolUsage(std::ostream& os) { writeUsage(os); }
+
 int runFactoryCommand(int argc, char** argv) {
     if (argc < 3) return factoryUsage();
     const std::string sub = argv[2];
@@ -593,7 +609,7 @@ int runFactoryCommand(int argc, char** argv) {
     else if (sub == "prompt") t.valued = {"sheet", "brief", "number", "out-dir", "x1-brief-sha256", "sent-brief", "x1-twist"};
     else return factoryUsage();
     const auto o = cli::parseOptions(args, 3, t, "factory " + sub);
-    if (o.help) return factoryUsage();
+    if (o.help) return factoryHelp();
     if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
     if (sub == "brief") return o.positional.empty() ? cmdBrief(o) : factoryUsage();
     if (sub == "pool") return o.positional.empty() ? cmdPool(o) : factoryUsage();

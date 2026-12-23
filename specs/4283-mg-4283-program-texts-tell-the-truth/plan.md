@@ -48,7 +48,7 @@ recorded tool lists made anew by the program after the build
 
 ```text
 specs/4283-mg-4283-program-texts-tell-the-truth/
-├── spec.md  plan.md  research.md  quickstart.md  tasks.md  analysis.md
+├── spec.md  plan.md  research.md  quickstart.md  tasks.md  converge.md
 ├── contracts/texts.md
 └── checklists/
 ```

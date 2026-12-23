@@ -16,7 +16,7 @@ inline constexpr int kOfflineWatchMs = 250;
 // MG-4279: what the studio's stored network mode says about Claude Code, which sends to Anthropic. A check that answers true or
 // false still works: true means Offline.
 struct NetworkHold {
-    enum Reason { None, Offline, LocalOnly };
+    enum Reason { None, Offline, LocalOnly, ModeLost };  // ModeLost (MG-4379): a mode was stored and cannot be read any more
     Reason reason = None;
     NetworkHold(bool offline = false) : reason(offline ? Offline : None) {}
     NetworkHold(Reason r) : reason(r) {}

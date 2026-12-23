@@ -32,11 +32,11 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 |---|---|
 | Command palette only | 15 |
 | In Arrange:  | 15 |
-| In Create:  | 26 |
+| In Create:  | 28 |
 | In Edit:  | 12 |
 | In Header:  | 74 |
 | In Review:  | 42 |
-| In Start:  | 22 |
+| In Start:  | 23 |
 | Panels > AI roles | 7 |
 | Panels > Create and AI composer | 3 |
 | Panels > Edit | 1 |
@@ -268,7 +268,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (77)
+## Dialogs (80)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -308,6 +308,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Open project (`dialog:QFileDialog:Open project`) | Pick a song file to open. | new_user, composer | every session | song | no | File > Open | In Start: open | - | Ctrl+O | MG-586 | Pick the song to open. |
 | Save alternative as new song (`dialog:QFileDialog:Save alternative as new song`) | Save an arrangement-template alternative as a new file. | composer, producer | rare | arrange | no | Arrangement templates > Create alternative | In Arrange: templates | - | Ctrl+3, Templates | MG-596 | Choose where to save the alternative as a new song. Existing files are never replaced. |
 | Save project (`dialog:QFileDialog:Save project`) | Pick where to save a song file. | new_user, composer | sometimes | song | no | File > Save (first time) | In Header: save state | - | Ctrl+S | MG-596 | Choose where to save the song the first time. |
+| Save the AI's answer (`dialog:QFileDialog:Save the AI's answer`) | Save a paid AI answer that is only in the window as a text file. | new_user, composer | rare | create | no | AI composer > the answer box > Save as a file | In Create: ai verbs | - | Tab to Save as a file... in the answer box, then Enter | MG-596 | Choose where to save the full text of the answer. The song does not change. |
 | SoundFont (`dialog:QFileDialog:SoundFont`) | Pick a SoundFont file. | producer | rare | settings | no | Instrument preview > SoundFont | Settings > Audio and MIDI | - | Settings > Audio and MIDI | MG-601 | Pick a SoundFont file for richer instrument sound. |
 | Generate with extension (`dialog:QInputDialog:Generate with extension`) | Pick the extension to generate with. | producer, developer | rare | create | no | Tools > Generate (extension) | Command palette only | - | Alt+T, G | MG-598 | Pick which extension fills the selected track. |
 | Named backup (`dialog:QInputDialog:Named backup`) | Name a backup. | composer | rare | song | no | File > Create Named Backup | In Review: history | - | Alt+F, M | MG-600 | Give the backup a name you will recognise. |
@@ -339,8 +340,10 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Restore backup (result) (`dialog:QMessageBox:Restore backup`) | Backup restored or refused. | composer | rare | song | no | File > Restore Backup | In Start: open | - | Alt+F, R | MG-586 | Tells you whether the backup was restored, or why not. |
 | Restore version (confirm) (`dialog:QMessageBox:Restore version`) | Confirm restoring an older version. | composer, producer | sometimes | review | no | Edit > Restore version | In Review: history | - | Alt+E, V | MG-600 | Confirms bringing back the older version as a new version. |
 | Send again (`dialog:QMessageBox:Send again`) | Confirm re-sending a revision request. | composer, reviewer | rare | review | no | Revision requests > Send | In Review: compare | - | Ctrl+4, Compare, Revision | MG-600 | Confirms sending a request again. Uncertain requests are never re-sent by themselves. |
+| Settings file damaged (`dialog:QMessageBox:Settings file damaged`) | Tell at start that the settings file could not be read. | new_user, composer | rare | song | no | At start when the settings file is damaged | In Start: recovery | - | Shown at start | MG-586 | The settings file could not be read. The message says what became of it. |
 | Start a new composer session (`dialog:QMessageBox:Start a new composer session`) | Confirm replacing the in-memory session. | composer | sometimes | create | no | Composer session > New | In Create: session | - | Ctrl+1, Session | MG-592 | Confirms starting a new session; staged changes you did not approve are dropped. |
 | Unsaved changes (`dialog:QMessageBox:Unsaved changes`) | Offer to save before closing. | new_user, composer | sometimes | song | no | On close | In Header: save state | - | Shown on close | MG-596 | Save your changes before closing, close without saving, or cancel. |
+| Resume this run? (`dialog:ResumeChoiceDialog`) | Show what continues before a stopped AI run is resumed. | new_user, composer | sometimes | create | no | Run controls > Resume | In Create: progress | - | Ctrl+1, then Resume | MG-595 | Shows which parts are finished and which continue from the saved records. Not now changes nothing. |
 | Storage and clean-up (`dialog:StorageDialog`) | Storage use and candidate removal. | composer, developer | rare | settings | no | Tools > Storage and cleanup | Settings > Advanced | - | Alt+T, S | MG-601 | See storage use and remove old candidates. |
 | Register planner (`dialog:RegisterPlannerDialog`) | Per-part bands, colliding parts and collisions before and after the proposal. | composer, producer | sometimes | arrange | no | Tools > Register planner... | In Arrange: lanes | - | Alt+T, R | MG-596 | Review the suggested octave moves. Apply makes them one undoable step; Close changes nothing. |
 | Transcripts (`dialog:TranscriptControlsDialog`) | Transcript keeping, export and deletion. | composer, reviewer, developer | rare | settings | no | Tools > Transcripts | Settings > AI | - | Alt+T, T | MG-601 | Choose whether AI transcripts are kept (encrypted, off by default) and delete them. |

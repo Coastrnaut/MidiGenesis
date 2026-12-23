@@ -4,10 +4,12 @@
 // no server, no LM Studio, no key, nothing sent.
 #include "mg_test_main.h"
 #include <QElapsedTimer>
+#include <QFile>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QtTest>
@@ -67,6 +69,8 @@ private slots:
         dir_ = std::make_unique<QTemporaryDir>();
         store_ = std::make_shared<MemoryStore>();
         policy_ = defaultPrivacyPolicy();
+        // A local server is chosen, so the notice names what is sent; offlineHasNothingToMark removes this choice again.
+        QVERIFY(chooseProvider(ProviderChoice::LocalCompatible));
         posts_.clear();
         detects_ = 0;
         keyTests_ = 0;
@@ -117,6 +121,54 @@ private slots:
         QCOMPARE(AiSettingsPage::noticeLineName("track_names"), QString("track names"));
         QCOMPARE(AiSettingsPage::noticeLineName("score_context"), QString("song summary"));
         QCOMPARE(AiSettingsPage::noticeLineName("local_server_log"), QString("local server log"));
+    }
+
+    // The default, offline: the notice says that nothing is sent, so a changed sharing choice makes no line of it wrong. As soon
+    // as a server is chosen elsewhere, the notice is wrong and is marked.
+    void offlineHasNothingToMark() {
+        QVERIFY(QFile::remove(dir_->filePath("settings.ini")));  // nothing was ever chosen
+        AiSettingsPage page(deps());
+        QCOMPARE(int(page.settings().provider), int(ProviderChoice::Offline));
+        const QString text = page.privacyText();
+        QVERIFY2(text.contains("Nothing is sent: AI requests are off"), qPrintable(text));
+        const auto shown = ai::describeWhatIsSent(privacyInputFor(page.settings(), policy_));
+        // How many of the three changed choices are marked; the notice text and the alerts are checked beside it.
+        const auto base = policy_;
+        const auto marked = [&](AiSettingsPage& p) {
+            int n = 0;
+            for (int k = 0; k < 3; ++k) {
+                policy_ = base;
+                if (k == 0) policy_.shareTitle = !policy_.shareTitle;
+                if (k == 1) policy_.shareTrackNames = !policy_.shareTrackNames;
+                if (k == 2) policy_.maxContextChars = policy_.maxContextChars == 4000 ? 6000 : 4000;
+                const bool mark = !p.checkNotice().isEmpty();
+                if (mark == p.noticeMark().isEmpty() || mark != p.findChild<QLabel*>("aiPrivacyStale")->isVisibleTo(&p)) return -1;
+                n += mark ? 1 : 0;
+            }
+            policy_ = base;
+            return n;
+        };
+        QCOMPARE(marked(page), 0);
+        QCOMPARE(page.privacyText(), text);
+        QVERIFY(posts_.empty());
+        page.findChild<QPushButton*>("aiPrivacyRefresh")->click();
+        QCOMPARE(page.privacyText(), text);
+
+        // A server is chosen elsewhere: "nothing is sent" is no longer true, and the notice says so until it is read again.
+        QVERIFY(chooseProvider(ProviderChoice::LocalCompatible));
+        const QStringList ids = page.checkNotice();
+        QVERIFY2(ids.contains("recipient") && ids.contains("recipient_header"), qPrintable(ids.join(", ")));
+        ProviderSettings local;
+        local.provider = ProviderChoice::LocalCompatible;
+        QCOMPARE(page.noticeMark(), expectedMark(page, shown, local, policy_));
+        QCOMPARE(posts_.size(), std::size_t{1});
+
+        // Planted: this case run with a server instead of offline (as init leaves it) is caught, every change is marked.
+        AiSettingsPage withServer(deps());
+        QVERIFY(!withServer.privacyText().contains("Nothing is sent: AI requests are off"));
+        QCOMPARE(marked(withServer), 3);
+        QCOMPARE(detects_.load(), 0);
+        QCOMPARE(keyTests_.load(), 0);
     }
 
     // US2: Refresh notice shows the core text for the current choices and clears the mark.
@@ -191,6 +243,15 @@ private slots:
     }
 
 private:
+    bool chooseProvider(ProviderChoice choice) {
+        ProviderSettings chosen;
+        chosen.provider = choice;
+        QSettings ini(dir_->filePath("settings.ini"), QSettings::IniFormat);
+        saveProviderSettings(ini, chosen);
+        ini.sync();
+        return ini.status() == QSettings::NoError;
+    }
+
     AiSettingsDeps deps() {
         AiSettingsDeps d;
         d.store = store_;

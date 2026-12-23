@@ -43,7 +43,7 @@ None: the lock check exists (MG-3558).
 
 - [x] T007 Configure, build and run the tests of quickstart.md; compare the files, the text and the JSON of an unlocked song and of a chart with
   the copy of T001
-- [x] T008 Plant the two faults of quickstart.md, note which tests fail, take them back; write `evidence/results.md`
+- [x] T008 Plant the two faults of quickstart.md, note which tests fail, take them back; write `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3936-results.md` (result: 5 of 5 tests of quickstart.md passed, planted faults caught: 3936a by locks_before_saving_check; 3936b by locks_before_saving_check; the full record moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3936-results.md)
 
 ## Dependencies
 

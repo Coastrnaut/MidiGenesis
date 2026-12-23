@@ -23,6 +23,12 @@ inline constexpr const char* kCheckRules = "mgchart-check/3";
 inline constexpr const char* kCheckRulesV2 = "mgchart-check/4";  // MG-3599: version-2 charts (CHORDS codes, chord fit)
 // MG-3620 step 2: CHART 3 charts (owner decision 126) were /5; MG-3695 adds the warning chart.directive.no_effect (/6).
 inline constexpr const char* kCheckRulesV3 = "mgchart-check/6";
+// MG-4253: the same three for a chart with a drum row that was refused before and is accepted now (filled with rests, a
+// warning). Every other chart is checked as before and keeps its version, so older records stay comparable.
+inline constexpr const char* kCheckRulesFilled = "mgchart-check/7";
+inline constexpr const char* kCheckRulesFilledV2 = "mgchart-check/8";
+inline constexpr const char* kCheckRulesFilledV3 = "mgchart-check/9";
+bool rulesFillDrumRows(std::string_view rules);  // true for the three versions above
 // MG-3599: the lanes the chord-fit observation reads (industrial BASS SUB SEQ, funk BASS SYNB).
 std::vector<std::string> bassLanes(Dialect d);
 inline constexpr const char* kCheckSchema = "mg.chart.check/1";
@@ -53,6 +59,7 @@ Result<LaneManifest> laneManifestFromJson(const Json& j);
 struct CheckOptions {
     const LaneManifest* lanes = nullptr;              // none: no manifest
     const exporter::LaneLayout* layout = nullptr;     // none: no layout; without both, range is "unassessed"
+    bool wholeDrumRows = false;                       // MG-4253: ReadOptions::wholeDrumRows
 };
 
 struct CheckSummary {
@@ -66,6 +73,9 @@ struct CheckSummary {
 struct ChartCheck {
     Dialect dialect = Dialect::Industrial;
     int version = 1;  // MG-3599: the chart's dialect version; version-2 output adds dialect_version and the chord summary
+    std::vector<FilledRow> filledRows;  // MG-4253: drum rows filled with rests
+    bool newDrumRule = false;           // MG-4253: ChartDocument::newDrumRule
+    const char* rules() const;          // the version of the check's rules that applies to this chart
     std::vector<Diagnostic> findings;  // in order: reading, expansion, then the check's own (lane hook)
     int errors = 0, warnings = 0, notes = 0;
     bool accepted = false;               // no error
@@ -106,6 +116,7 @@ struct CheckSide {
     std::string state;  // checked | missing
     int errors = 0, warnings = 0, notes = 0;
     bool accepted = false;
+    std::string rules = kCheckRules;  // MG-4253: another version with ChartDocument::newDrumRule
     std::string firstError;          // <code>@<line>
     std::vector<std::string> codes;  // distinct error codes, sorted
 };

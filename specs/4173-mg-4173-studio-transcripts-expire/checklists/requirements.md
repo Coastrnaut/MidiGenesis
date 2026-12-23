@@ -31,7 +31,7 @@
 - [x] All functional requirements have clear acceptance criteria. Reopened 2026-12-22 (reader a44, lead ruling 3): FR-011..013 map to US4 and US5.
   - Right (rechecks/round3-boxes-l.md): FR-011 US5-AC1 and SC-005; FR-012 US4 and SC-007; FR-013 US5-AC3; FR-009 and FR-010 carry their own check.
 - [x] User scenarios cover primary flows. Note: start, running, lowering, off, failure and foreign files.
-- [ ] Feature meets measurable outcomes defined in Success Criteria. Note: SC-001..004 each tied to a story.
+- [x] Feature meets measurable outcomes defined in Success Criteria (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md (reader EE at bba6e5b68f): test_provider_studio and test_privacy_payload passed at fd41692173 (batch-p-logs/r3-tests-rerun3-fd41692173.log; test_provider_studio failed in r3-tests-final.log); the gate must show test_provider_studio green again)
   - Opened again 2026-12-23 (lead decision): ticked too early (rechecks/round3-boxes-l.md); open until the log of the green run exists.
 - [x] No implementation details leak into specification. Note: see the first item.
 

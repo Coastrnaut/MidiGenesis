@@ -6,7 +6,13 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Write RESUME.md (stage, open tasks) in specs/2322-mg-2322-extends-mg-106-reproducibility-manifest-privacy-provider-con/RESUME.md
+- [X] T001 Write RESUME.md (stage, open tasks) in specs/2322-mg-2322-extends-mg-106-reproducibility-manifest-privacy-provider-con/RESUME.md (moved out of the repository to C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-2322/RESUME.md)
+
+Notes from the hand-over note, word for word:
+
+- structured output is observed only on calls without tools whose schema hash differs from the no-schema hash
+  (research.md R2 amendment), because the stored schema hash is never empty.
+- 2026-12-22 20:10 EST: the written tasks were read against the tree and ticked; open: T013, T014 (build, catalogue regeneration and the targeted run; nothing built or run yet after the merge of main ddf6e82066).
 
 ## Phase 2: Foundational
 
@@ -35,7 +41,7 @@
 
 - [X] T012 Register `backlog.r8_049.ac01` (model_support_check, PASS_REGULAR_EXPRESSION "model_support_check: OK", TIMEOUT 300) in tests/privacy_provider.cmake; rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops either test (kept sorted); honesty entries in tests/r6/end_user_paths/honesty-reasons.json for the new driver program and script
 - [ ] T013 Regenerate tests/resources/generated/reference/interfaces/interface-index.json for the schema literal `mg.model_support/1` and check with -DMODE=check ("0 defects")
-- [ ] T014 Build the needed targets, run the test regex above, fill plan Results in specs/2322-mg-2322-extends-mg-106-reproducibility-manifest-privacy-provider-con/plan.md, delete RESUME.md
+- [ ] T014 Build the needed targets, run the test regex above, fill plan Results in specs/2322-mg-2322-extends-mg-106-reproducibility-manifest-privacy-provider-con/plan.md
 
 ## Dependencies
 

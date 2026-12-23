@@ -41,7 +41,7 @@ SECTION A 4 BARS
 SECTION B 4 BARS
 HARMONY main { i | VI | III | VII }
 TRACK BASS { ROLE bass; ENGINE bass_octave; FOLLOW HARMONY; REGISTER D2..D3 }
-TRACK LEAD { ROLE lead; ENGINE contour_arch }
+TRACK LEAD { ROLE lead; ENGINE contour_arch; REGISTER C4..C6 }
 )";
 
 // The reader: an answer names its verdict's version when it has the verdict and the version equals the gate's.

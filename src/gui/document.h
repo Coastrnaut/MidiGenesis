@@ -208,6 +208,9 @@ public:
     // read-only.
     using WorkerStoreFactory = std::function<Result<std::unique_ptr<ws::WorkspaceStore>>()>;
     WorkerStoreFactory workerStoreFactory() const;
+    // MG-4207: a read-only connection per call to the open song's database (also for a song opened read-only here);
+    // empty when no song workspace is open.
+    WorkerStoreFactory readStoreFactory() const;
 
     // MG-329: commits exactly the stored workbench candidate (hash-verified) as the person's approval, prepared against
     // the preview's base token. Refusals: ws.workbench.*, ws.service.{stale,locked,read_only}; doc.ws.no_workspace.
@@ -343,7 +346,7 @@ public:
     // attachWorkspace scans the previous session (read-only, no provider) before it writes the new session-start
     // marker. When the scan needs attention the decider chooses; without a decider the choice is Recover, which only
     // records recovery marks (no destructive default). Export writes the stored version to a new .mgproj (an existing
-    // path is refused: ws.recovery.exists) and, like Open read-only, then opens the song read-only (nothing written).
+    // file is never overwritten) and, like Open read-only, then opens the song read-only (nothing written in the song).
     struct RecoveryChoice {
         ws::RecoveryAction action;
         QString exportPath;  // Export only
@@ -356,6 +359,7 @@ public:
     // asked; empty when no recovery question was due.
     const QString& recoveryTakeText() const { return recoveryTake_; }
     const QString& recoveryTakeDetails() const { return recoveryTakeNotes_; }
+    const QString& recoveryExportFailure() const { return recoveryExportFailure_; }  // MG-4350: why the chosen Export wrote nothing
 
     // ---- MG-342 manual edit autosave (attached mode) ----
     // Completed gestures become pending steps stored after the debounce (default 0 = at once, the MG-327 behaviour;
@@ -532,6 +536,7 @@ private:
     SongDamage damage_;  // MG-4049: the integrity report of the attached song
     RecoveryDecider recoveryDecider_;                 // MG-346
     QString recoveryTake_, recoveryTakeNotes_;        // MG-3816
+    QString recoveryExportFailure_;                   // MG-4350
     std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan
     std::shared_ptr<const mg::tl::CarriedSelection> lastCarry_;  // MG-382: selection carried by the last switch
     QElapsedTimer clock_;           // MG-342: monotonic milliseconds for the autosave deadline

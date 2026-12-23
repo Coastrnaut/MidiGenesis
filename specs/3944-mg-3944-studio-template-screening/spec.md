@@ -87,7 +87,8 @@ choices, too long, braces) shows only the core's refusal message and no explanat
 - **FR-004**: When the core gives no explanation, the panel MUST add none: no reason, fix or count of its own.
 - **FR-005**: Each row's tooltip MUST hold the same explanation area text for that template, so the result is reachable
   without selecting the row.
-- **FR-006**: The explanation area MUST be a named, word-wrapped label ("Template screening") that is text, not colour.
+- **FR-006**: The explanation area MUST be a word-wrapped label that is text, not colour: its text is what is spoken, "Template screening" is its
+  description (MG-529 FR-004).
 - **FR-007**: Showing the screening MUST change nothing else: the filter, selection, preview, apply and the brief behave as
   before; nothing is sent.
 
