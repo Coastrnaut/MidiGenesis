@@ -8,7 +8,8 @@
 //                                 page, the Ask view, Send of an earlier preview and Prepare refuse; nothing starts
 //   updatedVersionIsNotSentTo     the replaced file answers with another version: the Run page and Send of an earlier preview
 //                                 refuse, a new Prepare shows the new version
-//   unlistedEffortRefused         the studio's factory refuses an effort that --help does not list, as the command line does
+//   unlistedEffortRefused         the studio's factory refuses an effort that --help does not confirm (the level or --effort not
+//                                 listed, the help failing or empty) on both pages, and when a run takes its route
 //   findKeepsTheWindowAlive       Find Claude Code waits for a slow program without holding the window still
 #include "mg_test_main.h"
 #include <QFile>
@@ -115,11 +116,12 @@ struct Studio {
         return !QFile::exists(record()) &&
                !QFile::exists(QString::fromStdString(ai::factory::attemptFolder(runDir().toStdString(), 1, 1).string()));
     }
-    ai::factory::Arm arm() const {
+    ai::factory::Arm arm(const std::string& effort = {}) const {
         ai::factory::Arm a;
         a.route = "cli";
         a.model = "claude-opus-5-5";
         a.cliVersion = route->program()->cliVersion;
+        a.effort = effort;
         return a;
     }
 };
@@ -203,18 +205,29 @@ private slots:
         QVERIFY(!s.route->hasConsent("proj-1"));  // consent is per version: the person is asked again
         QVERIFY(s.nothingSent());
     }
+    void unlistedEffortRefused_data() {
+        QTest::addColumn<QByteArray>("help");
+        QTest::newRow("level not listed") << QByteArray("no_level");
+        QTest::newRow("no --effort flag") << QByteArray("no_effort");
+        QTest::newRow("help fails") << QByteArray("fail");  // these two also miss every flag: the effort's code comes first
+        QTest::newRow("help prints nothing") << QByteArray("empty");
+    }
     void unlistedEffortRefused() {
+        QFETCH(QByteArray, help);
         Studio s;
         QVERIFY(s.open("0.0.0-fake", "max"));
-        qputenv("FAKE_CLAUDE_HELP", "no_level");
+        qputenv("FAKE_CLAUDE_HELP", help);
         QVERIFY2(s.plan("max"), qPrintable(s.page()->runStateText()));
         QVERIFY(!s.page()->start());
         QCOMPARE(s.page()->lastCode(), QStringLiteral("factory.cli_effort_unavailable"));
         auto env = FactoryAskView::envFor(s.w.get());
-        QVERIFY(env);
+        QVERIFY(env && env->arm && env->resolve);
         const auto arm = env->arm();
         QVERIFY(!arm.ok());
         QCOMPARE(QString::fromStdString(arm.error().code), QString("factory.cli_effort_unavailable"));
+        const auto route = env->resolve(s.arm("max"), std::filesystem::path(s.runDir().toStdString()));
+        QVERIFY(!route.ok());
+        QCOMPARE(QString::fromStdString(route.error().code), QString("factory.cli_effort_unavailable"));
         QVERIFY(s.nothingSent());
     }
     void findKeepsTheWindowAlive() {
