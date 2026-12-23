@@ -17,14 +17,19 @@ counts the alternatives and the time. Press Cancel request during the second: on
 
 Each is a patch file outside the repository (`spec-handover/planted-4443-*.patch`), never a switch in the code.
 
-| Fault | Test that fails |
-|---|---|
-| the request is sent on the window's thread again | `actionsReachTheModel` and every other test but the two controls |
-| keys and clicks are left out while the request runs | `cancelStopsTheRest` |
-| Cancel doesn't stop the remaining alternatives | `cancelStopsTheRest` |
-| Create candidate stays on during a request | `oneRequestPerPress` |
-| a second action window may send | `oneActionAsks` |
-| the action window closes without a question | `closingTheWindowAsks` |
-| the studio closes without a question | `closingTheStudioAsks` |
-| Stop closes the window although an answer was not stored | `unstoredAnswerKeepsItOpen` |
-| Cancel in the action ends the request of "Compose with AI" | `composeWithAiKeepsItsRequest` |
+| Patch (`planted-4443-...`) | Fault | Test that fails |
+|---|---|---|
+| `window-thread` | the request is sent on the window's thread again | `actionsReachTheModel` and every other test but the two controls |
+| `no-clicks` | keys and clicks are left out while the request runs | `cancelStopsTheRest` |
+| `cancel-goes-on` | Stop doesn't stop the remaining alternatives | `closingTheWindowAsks` |
+| `second-press` | Create candidate stays on during a request | `oneRequestPerPress` |
+| `two-actions` | a second action window may send | `oneActionAsks` |
+| `cancel-ends-the-others` | Cancel in the action ends the request of "Compose with AI" | `composeWithAiKeepsItsRequest` |
+| `window-closes-unasked` | the action window closes without a question | `closingTheWindowAsks`, `unstoredAnswerKeepsItOpen` |
+| `studio-closes-unasked` | the studio stops the action without a question | `closingTheStudioAsks`, `unstoredAnswerKeepsItOpen` |
+| `studio-ignores-action` | the studio closes while an action asks | `closingTheStudioAsks`, `standInClosesWithoutQuestion`, `unstoredAnswerKeepsItOpen` |
+| `closes-over-lost-answer` | the action window closes although an answer was not stored | `unstoredAnswerKeepsItOpen` |
+| `studio-closes-over-lost-answer` | the studio does the same | `unstoredAnswerKeepsItOpen` |
+| `stand-in-is-paid` | a stand-in counts as a paid request | `standInClosesWithoutQuestion` |
+
+Without a planted fault: `noSendWithoutConsentOrNetwork` guards rules that this feature doesn't change (the consent question and MG-4227). The table is what the code says; it counts as proven when T018 has been run.

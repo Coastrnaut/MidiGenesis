@@ -11,44 +11,44 @@
 
 ## Phase 2: Foundation
 
-- [ ] T002a Let actionsReachTheModel go on to Vary and Revise when an earlier action is red, in tests/gui/test_mg4443_actions_reach_the_model.cpp, so that a red run names all three
-- [ ] T003 [P] Give `runOffUiThread` the events that are handled meanwhile, default as today, in src/gui/off_ui_thread.h
-- [ ] T004 [P] Add `ContextProviderCall::onRequest` as the last member, and the code `ctx.cancelled`, in include/midigenesis/orchestration/contextual_actions.h
-- [ ] T005 Move the hooks of the stand-ins that touch the song file to the window's thread in tests/gui/test_mg4400_earlier_answers_listed.cpp and tests/gui/test_mg4048_vary_keeps_paid.cpp
+- [x] T002a Let actionsReachTheModel go on to Vary and Revise when an earlier action is red, in tests/gui/test_mg4443_actions_reach_the_model.cpp, so that a red run names all three
+- [x] T003 [P] Give `runOffUiThread` the events that are handled meanwhile, default as today, in src/gui/off_ui_thread.h
+- [x] T004 [P] Add `ContextProviderCall::onRequest` as the last member, and the code `ctx.cancelled`, in include/midigenesis/orchestration/contextual_actions.h
+- [x] T005 Move the hooks of the stand-ins that touch the song file to the window's thread in tests/gui/test_mg4400_earlier_answers_listed.cpp and tests/gui/test_mg4048_vary_keeps_paid.cpp
 
 ## Phase 3: User Story 1 - The action reaches the connected model (P1)
 
 **Goal**: a press of Create candidate sends. **Independent test**: `actionsReachTheModel`.
 
-- [ ] T006 [US1] Send each request of `contextReply` on a worker in src/gui/ai_connection.cpp
-- [ ] T007 [US1] Give the actions and "Compose with AI" one turn at a time on the shared chain in src/gui/ai_connection.h and src/gui/ai_connection.cpp
+- [x] T006 [US1] Send each request of `contextReply` on a worker in src/gui/ai_connection.cpp
+- [x] T007 [US1] Give the actions and "Compose with AI" one turn at a time on the shared chain in src/gui/ai_connection.h and src/gui/ai_connection.cpp
 
 ## Phase 4: User Story 2 - Progress and Cancel (P1)
 
 **Goal**: the person sees what is asked and can stop it. **Independent test**: the tests of T008.
 
-- [ ] T008 [US2] Write `oneRequestPerPress`, `cancelStopsTheRest`, `oneActionAsks` and `composeWithAiKeepsItsRequest` in tests/gui/test_mg4443_actions_reach_the_model.cpp and register them in tests/qt/CMakeLists.txt
-- [ ] T009 [US2] Progress row, Cancel, controls off, one asking window, words after Cancel in src/gui/context_action_dialog.h and src/gui/context_action_dialog.cpp
+- [x] T008 [US2] Write `oneRequestPerPress`, `cancelStopsTheRest`, `oneActionAsks` and `composeWithAiKeepsItsRequest` in tests/gui/test_mg4443_actions_reach_the_model.cpp and register them in tests/qt/CMakeLists.txt
+- [x] T009 [US2] Progress row, Cancel, controls off, one asking window, words after Cancel in src/gui/context_action_dialog.h and src/gui/context_action_dialog.cpp
 
 ## Phase 5: User Story 3 - Closing doesn't lose a paid answer (P1)
 
 **Goal**: closing asks, and what has arrived is stored. **Independent test**: the tests of T010.
 
-- [ ] T010 [US3] Write `closingTheWindowAsks`, `closingTheStudioAsks`, `standInClosesWithoutQuestion` and `unstoredAnswerKeepsItOpen` in tests/gui/test_mg4443_actions_reach_the_model.cpp and register them in tests/qt/CMakeLists.txt
-- [ ] T011 [US3] Ask in `reject()`, stop, and close when the action has ended in src/gui/context_action_dialog.cpp
-- [ ] T012 [US3] Count a running action in `mayStopSessionRequest` in src/gui/mainwindow.cpp and src/gui/mainwindow.h
+- [x] T010 [US3] Write `closingTheWindowAsks`, `closingTheStudioAsks`, `standInClosesWithoutQuestion` and `unstoredAnswerKeepsItOpen` in tests/gui/test_mg4443_actions_reach_the_model.cpp and register them in tests/qt/CMakeLists.txt
+- [x] T011 [US3] Ask in `reject()`, stop, and close when the action has ended in src/gui/context_action_dialog.cpp
+- [x] T012 [US3] Count a running action in `mayStopSessionRequest` in src/gui/mainwindow.cpp and src/gui/mainwindow.h
 
 ## Phase 6: User Story 4 - What is asked and removed before a send stays (P1)
 
 **Goal**: consent and the network rules act before each send. **Independent test**: the test of T013.
 
-- [ ] T013 [US4] Write `noSendWithoutConsentOrNetwork` (No at the consent question; Offline between two alternatives) in tests/gui/test_mg4443_actions_reach_the_model.cpp and register it in tests/qt/CMakeLists.txt
+- [x] T013 [US4] Write `noSendWithoutConsentOrNetwork` (No at the consent question; Offline between two alternatives) in tests/gui/test_mg4443_actions_reach_the_model.cpp and register it in tests/qt/CMakeLists.txt
 
 ## Phase 7: Finish
 
-- [ ] T014 [P] Describe progress, Cancel and closing in docs/guides/ai-composer.md and docs/guides/quickstart.md, and list the new controls in tools/repo_check/data/ux/capability-map.md
-- [ ] T015 Write one planted fault per rule as a patch outside the repository, and check that each applies and compiles
-- [ ] T016 Check the syntax of every changed source file
+- [x] T014 [P] Describe progress, Cancel and closing in docs/guides/ai-composer.md and docs/guides/quickstart.md, and list the new controls in tools/repo_check/data/ux/capability-map.md
+- [x] T015 Write one planted fault per rule as a patch outside the repository, and check that each applies and compiles. Result: 12 patches, each applies and passes the syntax check
+- [x] T016 Check the syntax of every changed source file. Result: no error (compiler, syntax only; not built)
 - [ ] T017 Build `mg_studio_tests` and run the tests named in quickstart.md: all green
 - [ ] T018 Apply each planted fault, build, and note the test that failed
 
