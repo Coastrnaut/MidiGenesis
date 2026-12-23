@@ -563,7 +563,7 @@ void addBranchCommands(Registry& r) {
 
     add(r, "branch merge",
         "merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; "
-        "musical clashes: exit 7 unless --accept-semantic)",
+        "musical clashes: exit 7 unless --accept-semantic; a merge that takes nothing: exit 7 ws.merge.nothing_taken)",
         true, {0, 1, 2, 3, 4, 5, 7}, cmdBranchMerge,
         info(closed(branch + ", " + strProp("from", 256, kRefDesc) +
                         R"js(, "accept_semantic": {"type": "boolean", "description": "explicit approval of the merge's semantic findings (--accept-semantic)"})js" +
