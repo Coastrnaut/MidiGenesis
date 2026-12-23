@@ -20,10 +20,9 @@ C11 arguments name both. No paper cites either. Works 4 and 5 were screened out 
 - **Found** (arXiv v3). On 25 tasks with machine-made rewordings, 10 showed weak agreement between the model rankings of different wordings, 13 medium and 2 strong.
   Wording made a significant difference on 21 of the 25 (Table 4, p. 5). One model ranked first with one wording and ninth with another (p. 5).
   Four OpenAI models were also sensitive, in a small test (Section 7, pp. 9-11).
-- **Limits.** 16 open models up to 15 billion parameters and four older OpenAI models, short tasks, 100 samples per wording, no music.
-  Part of the ranking change can be sampling noise.
+- **Limits.** 16 open models up to 15 billion parameters, four older OpenAI models, short tasks, no music; 100 samples per wording, so part may be noise.
 - **Why cite it.** C11-R1 already admits that a fixed contract is itself a treatment. The papers do not say so. The manuscript names "one
-  template per line" as a fact, but leaves wording out of the list of things the results may not carry over to.
+  template per line", but leaves wording out of the list of things the results may not carry over to.
 
 ## 2. Petrov et al., unequal token counts (C11-R3)
 - **Found.** The factor of 15 compares *languages within one tokenizer* (Shan against English for ChatGPT and GPT-4, Table 1, p. 3). It does not
@@ -40,15 +39,14 @@ C11 arguments name both. No paper cites either. Works 4 and 5 were screened out 
 - **Dylan Castillo** (dylancastillo.co, 8 December 2024, changed 20 May 2025). He confirmed that result for the same model. On GPT-4o-mini two tasks were level, but
   on Shuffled Objects structured output stayed worse: 95.1 against 89.8 without examples, 92.7 against 65.9 with three (constrained decoding, Table 2).
 - **Tam et al. on the same points.** They averaged over nine prompt combinations and themselves name the order of the fields as a cause.
-- **Why no change.** Both papers already say that later work found a small effect or a gain. The replies point the same way, and one of
-  them still finds a loss. The label "contested" in our files is right.
+- **Why no change.** Both papers already say that later work found a small effect or a gain; one reply still finds a loss. "Contested" in our files is right.
 
 ## 4. Fekete et al., snapshot isolation (C07-R1)
 - **Found, second hand.** Dennis Shasha, a co-author, restates Theorem 2.1 with its proof (cs.nyu.edu/~shasha/papers/serializablesnap). If two edits
   start from the same version and only overlapping *writes* are refused, the result can still be one that no one-after-the-other order
   gives. Every such case contains two steps in a row in which an edit read something that a concurrent edit changed.
 - **Bearing.** On one branch our check compares the whole version, so any commit in between refuses the edit, and this cannot happen. A
-  merge of two branches is the open case, and C07-R1 says so. The manuscript has the musical form of it: a merge accepted 22 of 24 planted clashes (Section 3.6).
+  merge of two branches is the open case, and C07-R1 says so. The manuscript has the musical form of it: on a later build a merge accepted 22 of 24 planted clashes (Section 3.6).
 - **Error found on the way.** Technical report Section 3.4 says that commit-time validation "misses write skew" and cites Kung and Robinson.
   Their check compares what was *read* with what others wrote (pp. 218, 221), so it catches this. The check that misses it
   is the write-only one in Berenson et al. Both works are in our archive and bibliography, so Fekete is not needed for the correction.
@@ -88,5 +86,5 @@ Counting the tokens of the 183 recorded plans under both tokenizers would settle
 ## Not read, and where I tried
 - **Fekete article:** the author's link on O'Neil's page is dead (404); Shasha's slides refused (403). I fetched a copy from a university course page, saw that it was
   not the authors' or publisher's, read only its first page (abstract) and deleted it. ACM was not tried: it refused automated access to work 5 earlier.
-- **Collberg article:** ACM refused on 2 December (search log). The authors' project site refused both the start page and the longer report (403).
-- **Also unread:** Petrov's appendices, the code behind both web articles, most of TR 13-03. Downloads: `C:/GIT/MidiGenesis-tmp/research-r/runs112/`.
+- **Collberg article:** ACM refused on 2 December (search log). The authors' project site refused the start page and the longer report (403); a library page with the abstract blocked us too.
+- **Also unread:** Petrov's appendices, the code behind both web articles, most of TR 13-03. Downloads and the reports read: `C:/GIT/MidiGenesis-tmp/research-r/runs112/`.
