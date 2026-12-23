@@ -8,6 +8,18 @@ passed core work df571c84cd). AC-1: a role model change shows the announcement b
 AC-2: the announcement names the role, the old and the new model | AC-3: no send happens until it is shown; offscreen
 test."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (lead's standing rule: recommended option taken, recorded here, reversible).
+
+- Q: What does the panel show when the candidate's proposal detail cannot be read (no record of what made it)? → A: No
+  line and no gate: the core gives no comparison then, and the panel never guesses one; the send behaves as before.
+- Q: Which side counts as "the request" for a new request: the panel's fields or the saved request? → A: The saved
+  request (the one about to be dispatched), so a new request and a resend follow one rule; for a new request it equals
+  the panel's fields at the moment it is saved.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See the change before the request goes out (Priority: P1)
@@ -58,6 +70,7 @@ shows the line; the second send calls the sender once.
 - A candidate whose proposal records no model: the core words it "(no model recorded)"; the panel shows it as it is.
 - A request refused before sending for another reason (no sender, no consent, busy): the change gate adds nothing to
   that refusal and counts as no send.
+- A candidate whose proposal detail cannot be read: no line and no gate; the send behaves as before.
 - The line names profiles and models only: no request text, key or reply is in it.
 - The change area is text, not colour, and is read by assistive technology.
 
@@ -72,7 +85,7 @@ shows the line; the second send calls the sender once.
 - **FR-002**: The line MUST be the core's text unchanged: it names the role, the side that made the proposal and the side
   the request goes to.
 - **FR-003**: Before any provider send (a new request or a resend), the panel MUST compute the change line for the
-  request being sent. When that line is not empty and differs from the text in the change area, the panel MUST put the
+  saved request being sent (its profile, model and mock flag against the candidate's proposal detail). When that line is not empty and differs from the text in the change area, the panel MUST put the
   line in the area, set the status to "Not sent yet: the model for role <role> changed. Check the line above, then send
   again.", and send nothing (no consent question, no dispatch record, no sender call).
 - **FR-004**: When the line is empty or equals the text in the change area, the send MUST go on exactly as before this
