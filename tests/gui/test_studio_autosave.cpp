@@ -150,7 +150,8 @@ void TestStudioAutosave::offThreadStoreIsHonest() {
 
 // MG-4265: an edit made while the writer thread stores the one before it stays in the window when that store is refused
 // or finds nothing to save. A second connection holds the database's write lock, so that the store is certainly still
-// running when the newer edit is made.
+// running when the newer edit is made. An edit of an older version is refused before that lock is asked for, so the newer
+// edit is made at the moment the store starts, whatever refuses it.
 void TestStudioAutosave::newerEditSurvivesRefusal_data() {
     QTest::addColumn<QString>("first");
     QTest::addColumn<bool>("actionWaits");
@@ -189,18 +190,27 @@ void TestStudioAutosave::newerEditSurvivesRefusal() {
         QVERIFY(other->edit(theirs, "other writer").ok());
     }
     const Stored before = readStored(ws);
+    std::string newer;  // the song with both edits, read when the second one is made
     {
         auto writeLock = store.value()->write();
         QVERIFY(writeLock.ok());
-        QTRY_VERIFY_WITH_TIMEOUT(doc.storeInFlight(), 3000);
-        QVERIFY(doc.apply("second", [&](Composition& c) {
-            if (first == "locked") c.tracks.front().notes[1].pitch -= 1;  // puts the locked note back
-            c.tracks.front().notes[2].pitch += 2;
-            return okStatus();
-        }));
-        QVERIFY(doc.storeInFlight());
+        bool started = false;
+        bool made = false;
+        const auto onStart = connect(&doc, &StudioDocument::saveStateChanged, &doc, [&] {
+            if (started || !doc.storeInFlight()) return;
+            started = true;
+            made = doc.apply("second", [&](Composition& c) {
+                if (first == "locked") c.tracks.front().notes[1].pitch -= 1;  // puts the locked note back
+                c.tracks.front().notes[2].pitch += 2;
+                return okStatus();
+            }) && doc.storeInFlight();
+            newer = canon(doc.comp());
+        });
+        QTRY_VERIFY_WITH_TIMEOUT(started, 3000);
+        QVERIFY(disconnect(onStart));
+        QVERIFY(made);
+        if (first != "elsewhere") QVERIFY(doc.storeInFlight());
     }  // the write lock is given back: the store runs now
-    const std::string newer = canon(doc.comp());
     if (actionWaits) {
         doc.undo();  // waits for the save, is stopped by its refusal, and leaves the newer edit to the timer
         QCOMPARE(doc.lastErrorCode(), QStringLiteral("ws.service.locked"));
