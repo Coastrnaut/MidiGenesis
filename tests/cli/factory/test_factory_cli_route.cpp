@@ -659,7 +659,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                                  {"FAKE_CLAUDE_FIXTURE=" + stream});
             QJsonObject rec = record(folder, 1, 1);
             const QJsonObject joined = rec.value("joined").toObject(), seam = joined.value("seams").toArray().at(0).toObject();
-            const std::string shown = (sent.out + sent.err + plan.err).left(600).toStdString() + QJsonDocument(joined).toJson().left(600).toStdString();
+            const std::string shown = (sent.out + sent.err + planOut.err).left(600).toStdString() + QJsonDocument(joined).toJson().left(600).toStdString();
             check(rec.value("state").toString() == "replied" && rec.contains("joined") == (c.cut > 0), name + ": the runner takes the song: " + shown);
             if (c.cut) {
                 check(seam.value("kind").toString() == c.name && read(attempt("marks/" + QString(c.name)) + "/joined.txt") == chart.toUtf8(),
@@ -679,7 +679,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             const QJsonObject from = QJsonDocument::fromJson(read(song + "/record.json")).object().value("from_cell").toObject();
             const QString kept = from.value("text").toObject().value("warnings").toArray().at(0).toString();
             check(from.value("joined_reply").toBool() == (c.cut > 0) && kept.contains(c.warning) && kept.isEmpty() == (c.cut == 0) &&
-                      kept.contains("not yet accepted by a person") == (c.cut > 0) && taken.err.contains("warning: joined") == (c.cut > 0),
+                      kept.contains("accepted by the BAR rule, not by a person") == (c.cut > 0) && taken.err.contains("warning: joined") == (c.cut > 0),
                   name + ": the song's header says how it was joined: " + kept.toStdString());
             check(QJsonDocument::fromJson(read(song + "/record.json")).object().value("schema").toString() == "mg.factory.song/2" &&
                       read(song + "/events.jsonl").contains("\"joined_reply\":true") == (c.cut > 0),
@@ -699,7 +699,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             write(folder + "/index.csv", "sha256,path,note,bars\n");
             check(QDir().mkpath(folder + "/album"), "the album folder");
             const Out delivered = run(cli, {"factory", "deliver", song, "--album", folder + "/album", "--run", folder, "--idea", "Dev funk", "--index",
-                                            folder + "/index.csv", "--index-root", folder, "--prompt", song + "/request.txt", "--json"});
+                                            folder + "/index.csv", "--index-root", folder, "--json"});
             const QString row = QString::fromUtf8(read(folder + "/index.csv")).section('\n', 1, 1);
             check(delivered.code == 0 && row.contains("not listened to") && row.contains("from several replies") == (c.cut > 0),
                   name + ": the index note says it: " + (row + delivered.err).toStdString());
@@ -720,7 +720,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             const QJsonObject text = QJsonDocument::fromJson(read(second + "/record.json")).object().value("from_cell").toObject().value("text").toObject();
             const QString want = QStringLiteral("joined at line %1 of joined.txt, accepted by Person").arg(chart.left(c.cut).count('\n') + 1);
             check(yes.code == 0 && accepted.code == 0 && text.value("accepted_by").toString() == "Person" && text.value("sha256").toString() == joinedSha &&
-                      text.value("warnings").toArray().at(0).toString() == want && accepted.err.contains(want) && !accepted.err.contains("not yet accepted"),
+                      text.value("warnings").toArray().at(0).toString() == want && accepted.err.contains(want) && !accepted.err.contains("not by a person"),
                   "an accepted join at a line end names the person at the import: " + (yes.err + accepted.err).toStdString());
             check(read(folder + "/cells/001/attempt-1/record.json") == untouched, "the acceptance leaves the attempt's record as it was");
         }
