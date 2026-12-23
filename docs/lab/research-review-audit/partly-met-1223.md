@@ -80,3 +80,14 @@ before sealing, and the tool accepts six faulty plans. *RP-372 is finished:* it 
 ## Not checked
 
 The session record that might show the first Factory-200 wording; the CHART plan text; request logs; whether a role held back on purpose; the cause of the critic's loss; other builds. File times can be altered.
+
+## Second reading (research lead, 2026-12-23)
+
+- **Planted plans, corrected: 5 of 8 faulty plans were accepted, not 6 of 9.** The plan called "margin of zero" also names a margin of 0.3, so accepting it is
+  right, and main's own test expects that. With a real margin of 0 or 0.0 the tool refuses. A margin of -0.5, tried by me, is accepted. The other five hold; I repeated two of them
+  (smallest n above the planned n, stated power 0.99). None of the five is promised by the tool's contract, so they are missing checks, not broken ones.
+- **Critic against random, counted again from the raw files:** -0.111 (2 songs better, 22 worse) and -0.159 (0 and 24). The first is -0.1115, so the table's -0.112 is a
+  rounding slip. Both arms made the same number of proposals, but the critic's arm had about 10% fewer songs scored (61.5 against 68.1 per run, 246.6 against 269.9), because more of its
+  proposals were refused. The score is not musical quality.
+- **T2:** 11 songs with 6 loops each ran in the 8-turn arm; the offered turns are 5 to 8, as the page says.
+- **Statistics file:** main holds `1cb0d0c8…` since 7299a328fd (amendment 19). All five paper changes are made, with -0.111.

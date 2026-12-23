@@ -408,8 +408,8 @@ not checked); reframe §49 decisions 222-226 -->
 
 Factory-200 asks a descriptive question: do songs from today's factory resemble the historical 400? It is an
 exploratory development run, not a study of record, and it is not a test of whether the new factory reproduces the old
-one. That test is a separate, paired design, and Factory-200 is never pooled with it or cited as confirming it. The
-protocol was written before the first send.
+one. That test is a separate, paired design, and Factory-200 is never pooled with it or cited as confirming it. By its file time,
+the protocol was created about 2 h 24 min before the first send. It was edited later, and no hash of the first version was kept.
 <!-- no §1.3 row; context, not a claim; src: factory200-protocol.md (purpose, (a), (c)) -->
 
 **Design.** The factory wrote 100 new funk and 100 new industrial charts through the CLI route, one headless call per
@@ -777,7 +777,7 @@ artists teaches "sound like those bands". It moved Punk (top-3 share 0.529, 98% 
 descriptive. That leaves 8 profiles: Rock, Pop, Metal, Country, Electronic and RnB, plus Latin and Jazz at a lower
 level. Funk is scored against RnB (top-3 share 0.076) and industrial against Metal (0.147). Metal is flagged
 "single-source dominated: GigaMIDI".
-<!-- src: research-lakh.md §31 (genre-statistics.json fc030899…; 22,202 files, 7,315 groups; 7 level-A and 2 level-C
+<!-- src: research-lakh.md §31 (genre-statistics.json 1cb0d0c8…, after amendment 19; first run fc030899…; 22,202 files, 7,315 groups; 7 level-A and 2 level-C
 profiles), amendment 12 (artist variant groups), amendment 19 (genre-concentration.tsv 12f90f37…), §33 (single-source
 flag, threshold chosen after seeing shares, disclosed); CLAUDE.md dataset rule (files outside repositories, aggregate
 statistics only). "8 profiles" = 9 listed in §31 minus Punk. -->
@@ -1257,7 +1257,7 @@ revisers (owner decision 228e).
 | 70 industrial twist songs, 24/23/23 | eng-twist-flags.tsv 9b1ff2c5… | engineering derivation, read by research |
 | Rule versions; MG-3676 and MG-3628 0 verdict changes over 1,032 steps; what-if 10 + 68 refused under every version | f-programme/mg3676-rule-version.md; mg3628-t014-side-by-side.md, via reframe-mgchart-study2.md | settled as engineering's side-by-side, read by research |
 | 8 grandfathered + 2 prospective (017-s011 90.004, 124-s004 90.001), a third logged later (025-s009 90.096), 0 of 13 in the official reading (velterm.tsv 7ab5ea4a); hooks 0/14, 0/5; denominators | reframe-mgchart-study2.md "Two prospective crossings"; music-crossing-denominators.tsv 2b8ccd4e… | provisional; [after parity] and the 203 re-proof |
-| Corpus 22,202 files, 7,315 groups; Punk descriptive (0.529) | genre-statistics.json fc030899…; genre-concentration.tsv 12f90f37… via research-lakh.md §31-32 | record |
+| Corpus 22,202 files, 7,315 groups; Punk descriptive (0.529) | genre-statistics.json 1cb0d0c8… (after amendment 19; first run fc030899…); genre-concentration.tsv 12f90f37… via research-lakh.md §31-32 | record |
 | Range score 161/165 at 1.0; c16 120/165 | research-r/epre/run1 ranking.tsv 8cc69788 via research-epre.md §9 | record (E-pre cancelled) |
 | Fault rules: stab 68%, clash 86%, clutter 83% of RnB files fire | rules 57a2c2e7…, target-proto/F/report.md via target-dialogue/DIALOGUE.md | engineering's table, not recomputed by research |
 | CHART v2 (corpus-graded) attempt 1: C7 10.9%, C8 6.0%, C10 1.5% | chart2/s9.json 028b0c9c via research-chart2.md §9 | failed; attempt 2 locked in 7 genres, then report-only |
