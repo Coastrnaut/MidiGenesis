@@ -100,3 +100,10 @@ T	679	MODULATE writes a key change; overlaps in the MIDI export are listed	2894e
 T	681	118 metrics at that commit	c68c9b4d	right	docs/metrics/metric-registry.json (count 118); 110 at the pin, 124 at 3190b5597
 T	682	Overlapping notes move to an overflow lane	f75e3cb3	right	decompiler.cpp:470
 T	683	One-shot upload body	185e8261, 3190b5597	right	llm.cpp:63-89,324
+T	671	One shared soft tempo penalty; the AI layer still warns only beyond 10%	4f7b94c6	right	song.cpp:101; genre_specialist.cpp:76,126; ai.cpp (tempoRangeDeviation)
+T	673	A tempo or metre written in the prose reaches the plan	08892d1e	right	composer/brief.cpp
+T	674	RC1 album layer: palette and three selectable order profiles	3190b5597	right	composer/album.cpp:290-321
+T M	677, 258-259	TENSION moves melody notes; CADENCE voices the goal chord with the target on top and the root at the bottom	5189a7a7	right	mgl/directives.cpp:217-355
+T	680	The MG-286 benchmark keeps the earlier key and tempo grammar	1fe09d72	right	ai/ai.h:103,127
+T	685	The census pins 132 output hashes	abe6b4e4	right	tests/fixtures/x1_census/hashes_v1.tsv (132 rows)
+M T	257-258, 687	The fallback to a default genre is announced	3190b5597	right	ai.cpp:302,550

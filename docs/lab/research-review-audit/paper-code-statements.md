@@ -30,8 +30,8 @@ and a function that do not exist. The script found the first two names and repor
 
 - The script found 753 names (500 different ones) on 398 lines of the two papers. This list also holds names that belong to the experiment
   records rather than to the product, for example `not_estimable`.
-- 101 statements about code were checked by reading (`runs-53/checked.tsv`). One row can cover the same statement in both
-  papers. **89 are right, 8 are wrong and 4 are unclear.**
+- 108 statements about code were checked by reading (`runs-53/checked.tsv`). One row can cover the same statement in both
+  papers. **96 are right, 8 are wrong and 4 are unclear.**
 - No wrong statement changes a number of X1-X8 or RC1. The statements about locks, stale edits, exports, the decompiler,
   the repair turn, the retry policy and missing latency records all hold at their commit.
 - Two of the wrong ones are only a wrong line number.
@@ -87,10 +87,9 @@ T17 already says that files are named as they stood at their commit.
 
 - Counts that need a run or a full count: 292 strategies, 52 profiles, 126 constructs (101, 9 and 16), 66, 5 and 108 from
   the inventory, and the numbers of registered tests (78, 13, 5). The 32 keywords of the old grammar text were not counted.
-- Table T2: the rows for grammar, revision loop, tempo rule, plan-prompt tempo, album, TENSION and CADENCE, parser
-  reading, line endings, X1 census, genre name and tuning. For these only the commit was checked: it exists, is later
-  than the pin and is in RC1 (the album, genre-name and tuning rows were not checked at all). The T2 rows in
-  `checked.tsv` were checked for the named thing at the commit, not by reading the whole change.
+- Table T2: the grammar, revision-loop, line-ending and tuning rows were not read. The other rows were checked for the
+  named thing at the commit, not by reading the whole change, and their measured numbers were not checked. The 21 fix
+  commits tried (from 6a3fe843 to b9fd5893) exist, are later than the pin and are contained in RC1.
 - The section on `phrase_sentence` (T2381-2575) describes a proposal and a build that was never committed as such. Its
   names `fragmentOf`, `isStrongBeat` and `cadenceNote` exist at `3190b5597`; `theme_reuse` and the engine field `themeKey`
   do not, as the text says ("such as").
