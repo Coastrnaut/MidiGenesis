@@ -225,7 +225,8 @@ public:
     void setRecoveryFolderChooser(std::function<QString()> f) { recoveryFolderChooser_ = std::move(f); }
     // Edit > Save Recovery Copy...: writes the music shown now (unsaved changes included) to a new project file in a
     // chosen folder outside the song workspace. False when nothing was written (cancelled or failed).
-    bool saveRecoveryCopyInteractive(QString* written = nullptr);
+    // MG-4370: with `keptEditId`, the music of those edits instead of the music shown.
+    bool saveRecoveryCopyInteractive(QString* written = nullptr, const QString& keptEditId = {});
     // MG-539 test seam: replaces only the "Save project" file dialog of File > Save and of the close prompt (an empty
     // answer is a cancelled dialog). The save command itself is unchanged.
     void setSavePathProvider(std::function<QString()> f) { savePathProvider_ = std::move(f); }
@@ -458,6 +459,7 @@ private:
     void installRecoveryQuestion();
     // MG-4350: plan text, composer session, autosave, recovery summary, storage warning, save badge and backups after an attach.
     void afterSongAttached();
+    void offerKeptEdits();  // MG-4370: the last of these steps: edits that an earlier session could not save
     qt::TransportService* transport_ = nullptr;
     InstrumentPreviewPanel* instrumentPreview_ = nullptr;
     InstrumentBrowserPanel* instrumentBrowser_ = nullptr;  // MG-515

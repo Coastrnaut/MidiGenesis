@@ -41,7 +41,7 @@ struct KeptEdits {
 };
 
 // Writes the file at once (all or nothing), over an earlier one with the same id. Names and reason are cut to their
-// limits. A file name in the reason's words is not kept: the words are then "the save failed".
+// limits. Words of the reason that hold a path are not kept: they are then "the save failed".
 // Errors: ws.kept.write.
 Status writeKeptEdit(const std::string& folder, KeptEdit& edit);
 

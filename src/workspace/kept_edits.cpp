@@ -8,6 +8,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/disk_fault.h"
 #include "midigenesis/workspace/ids.h"
 
 // MG-4370: see kept_edits.h.
@@ -103,7 +104,7 @@ Status writeKeptEdit(const std::string& folder, KeptEdit& edit) {
         edit.stepsLeftOut += extra;
     }
     for (auto& s : edit.steps) s = cut(s, kMaxKeptEditStepBytes);
-    if (edit.reasonWords.find_first_of("/\\") != std::string::npos) edit.reasonWords = "the save failed";
+    if (containsRawPath(edit.reasonWords)) edit.reasonWords = "the save failed";
     edit.reasonWords = cut(edit.reasonWords, kMaxKeptEditReasonBytes);
 
     std::error_code ec;
