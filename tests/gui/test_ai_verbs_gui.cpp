@@ -128,17 +128,25 @@ v::VerbScope drums(Song& s) {
     return sc;
 }
 
+// MG-4133: a controller or bend in a KIT pattern reaches every drum lane, so its scope holds all six.
+v::VerbScope kit(Song& s) {
+    v::VerbScope sc = drums(s);
+    sc.lanes = {"KICK", "SNARE", "HATS", "CYM", "TOMS", "MACH"};
+    return sc;
+}
+
 // The request the panel will build (the same inputs give the same bytes) and the reply with the echoed blocks filled.
-std::string sectionReply(Song& s, const std::string& name) {
+std::string sectionReply(Song& s, const std::string& name, const std::optional<v::VerbScope>& scope = std::nullopt,
+                         const std::string& sentence = "make the drums half-time here") {
     const Composition base = s.score();
     auto head = s.svc->snapshot("main").value();
     v::VerbInput in;
     in.verb = v::Verb::SectionEdit;
-    in.sentence = "make the drums half-time here";
+    in.sentence = sentence;
     in.baseRevision = head.revision.id.str();
     in.baseToken = head.token.str();
     in.song = &base;
-    in.scope = drums(s);
+    in.scope = scope ? *scope : drums(s);
     const auto req = *v::buildVerbRequest(in).value().request;
     auto probe = v::checkVerbReply(req, &base, filled(name, req, "none"));
     std::string removed = "none";
@@ -450,13 +458,14 @@ private slots:
     // controllers, applied, and undone in the Kept candidates tab; the notes never change.
     void controllerOnlyEditIsKept() {
         for (const char* name : {"section_controller.txt", "section_bend.txt"}) {
+            const std::string sentence = std::string(name) == "section_bend.txt" ? "add a bend to the drums here" : "add a controller swell to the drums here";
             Song s;
             const Composition before = s.score();
             AiVerbPanel panel(*s.svc, "main");
-            panel.setTransport(mock(sectionReply(s, name)));
+            panel.setTransport(mock(sectionReply(s, name, kit(s), sentence)));
             panel.setVerb(v::Verb::SectionEdit);
-            panel.setSelection(drums(s));
-            panel.setSentence(std::string(name) == "section_bend.txt" ? "add a bend to the drums here" : "add a controller swell to the drums here");
+            panel.setSelection(kit(s));
+            panel.setSentence(sentence);
             QVERIFY(panel.prepare());
             QVERIFY(panel.confirmSend());
             QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
@@ -484,7 +493,7 @@ private slots:
         Song s;
         const std::string before = s.hash();
         AiVerbPanel panel(*s.svc, "main");
-        panel.setTransport(mock(sectionReply(s, "section_noop.txt")));
+        panel.setTransport(mock(sectionReply(s, "section_noop.txt", std::nullopt, "add a controller swell to the drums here")));
         panel.setVerb(v::Verb::SectionEdit);
         panel.setSelection(drums(s));
         panel.setSentence("add a controller swell to the drums here");
@@ -504,12 +513,12 @@ private slots:
     // stays off, and nothing is sent again by itself; Cancel closes it without a second outcome.
     void notKeptReplyStaysReadable() {
         Song s;
-        const std::string reply = sectionReply(s, "section_controller.txt");
+        const std::string reply = sectionReply(s, "section_controller.txt", kit(s), "add a controller swell to the drums here");
         {
             AiVerbPanel first(*s.svc, "main");
             first.setTransport(mock(reply));
             first.setVerb(v::Verb::SectionEdit);
-            first.setSelection(drums(s));
+            first.setSelection(kit(s));
             first.setSentence("add a controller swell to the drums here");
             QVERIFY(first.prepare());
             QVERIFY(first.confirmSend());
@@ -520,7 +529,7 @@ private slots:
         AiVerbPanel panel(*s.svc, "main");
         panel.setTransport(counted(reply, provider));
         panel.setVerb(v::Verb::SectionEdit);
-        panel.setSelection(drums(s));
+        panel.setSelection(kit(s));
         panel.setSentence("add a controller swell to the drums here");
         QVERIFY(panel.prepare());
         QVERIFY(panel.confirmSend());

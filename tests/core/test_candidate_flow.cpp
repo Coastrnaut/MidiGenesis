@@ -307,9 +307,15 @@ int everyChange() {
     auto head = svc.snapshot("main").value();
     Composition withPedal = head.envelope.score;
     withPedal.tracks[0].controls.push_back({kBar, ControlType::ControlChange, 64, 127});
-    auto pp = edit::makeScopedProposal(head.envelope.score, head.token.str(), withPedal, scopeOf(head.envelope.score));
-    CHECK(pp.ok());
-    auto c = fl.keep(pp.value(), details("ai.verb.section_edit", 22), orch::CandidateSource::AiVerb);
+    // built as the AI verb path builds it (VerbCheck::proposal); makeScopedProposal admits note changes only
+    edit::ScopedProposal pp;
+    pp.baseToken = head.token.str();
+    pp.base = head.envelope.score;
+    pp.result = withPedal;
+    pp.scope = scopeOf(head.envelope.score);
+    pp.report.scope = pp.scope;
+    pp.report.eventHash = edit::canonicalEventHash(pp.result, pp.scope.tracks);
+    auto c = fl.keep(pp, details("ai.verb.section_edit", 22), orch::CandidateSource::AiVerb);
     if (!c.ok()) std::printf("controller keep: %s %s\n", c.error().code.c_str(), c.error().message.c_str());
     CHECK(c.ok());
     CHECK(!fl.find(c.value())->record.resultContent.empty());

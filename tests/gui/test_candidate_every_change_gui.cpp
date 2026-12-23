@@ -59,11 +59,11 @@ edit::ScopedProposal proposal(ws::WorkspaceService& svc, int semitones) {
     return edit::makeScopedProposal(base, head.token.str(), r, s).value();
 }
 
-bool commitScore(ws::WorkspaceService& svc, const Composition& score) {
+bool commitScore(ws::WorkspaceService& svc, const Composition& score, ws::ChangeKind kind = ws::ChangeKind::ManualEdit) {
     auto head = svc.snapshot("main").value();
     auto env = ws::applyManualEdit(head.envelope, score, "later edit");
     if (!env.ok()) return false;
-    ws::ChangeRequest req{"main", head.token.str(), env.value(), ws::ChangeKind::ManualEdit, "later edit", "song", {}};
+    ws::ChangeRequest req{"main", head.token.str(), env.value(), kind, "later edit", "song", {}};
     return svc.commit(req, ws::Actor::user()).ok();
 }
 
@@ -114,7 +114,9 @@ private slots:
             QVERIFY(panel.confirmApply());
             Composition later = svc.snapshot("main").value().envelope.score;
             k.change(later);
-            QVERIFY2(commitScore(svc, later), k.name);
+            // a lock is changed through the lock path (the service refuses lock changes in a manual edit)
+            const auto kind = std::string(k.name) == "lock" ? ws::ChangeKind::LockChange : ws::ChangeKind::ManualEdit;
+            QVERIFY2(commitScore(svc, later, kind), k.name);
             const std::string kept = headRevision(svc);
             QSignalSpy changed(&panel, &CandidateFlowPanel::songChanged);
             panel.selectRow(0);
