@@ -10,6 +10,21 @@
 Claude accounts and choose one of them. The Create page, and Vary, Regenerate and Revise with AI, ignore that choice and
 always use the key stored in the Credential Manager. Another account than the chosen one can be billed.
 
+## Clarifications
+
+### Session 2026-12-23 (documented defaults; nobody was asked)
+
+- Q: What is used when a key file is loaded and no account was picked? → A: The first account of the file, as the user guide
+  and the Models panel say (FR-001).
+- Q: Is a missing key file also refused when no account was picked? → A: Yes. The person chose the file; taking the stored key
+  instead would be the silent switch this feature removes (FR-002).
+- Q: Does the Create page move on to the next account after a rejected key? → A: No. It must not send again by itself. After
+  an announced move by Compose it uses the account that the Models panel shows as active (Edge Cases).
+- Q: Which account is chosen after connecting with a pasted key? → A: The Credential Manager key, because entering a key and
+  pressing Connect is a choice (FR-006).
+- Q: Does a missing file stop accounts that are already loaded? → A: No, only a start or a reload reads the file, as for the
+  other requests (Edge Cases).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The Create page bills the account I chose (Priority: P1)
