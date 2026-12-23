@@ -111,127 +111,83 @@ n and, for shares, an exact 95% interval (Clopper-Pearson). The songs are not a 
 - P2 had one quote and one wrong key. Here every song and every seam is used, with controls. No test suite is run.
 - "Keep-what" controls against temperature, attempts until a version is accepted, and what a listener hears cannot be tested here.
 
-## Results (2026-12-22, 20:25 EST)
+## Results (2026-12-22, 21:07 EST)
 
-Both runs were complete and equal in every note, refusal and judgement: 28 songs for kinds, changes and quotes, 7 albums for seams. About 12,000
-commands. One script fault was corrected after the first seam run stopped: album song names may hold no underscore, so `01_ignition` went in as
-`01-ignition`. No rule changed. The script is now `e_seams.py` 16c499707ba95400; albums 1 to 6 had finished before the correction.
+Both runs were complete and equal in every note, refusal and judgement: 28 songs, 7 albums, about 12,000 commands. One script fault was corrected after the first seam run stopped: song names in an album may hold no underscore, so `01_ignition` went in as `01-ignition`. Albums 1 to 6 were finished by then; no rule changed. The script is now `e_seams.py` 16c499707ba95400.
 
 ### RP-628: kinds of variant
 
-56 places, 1313 versions. No version changed anything outside its bars; all 1313 planted changes outside were found; all six known versions were
-judged right at every place. Medians over songs (n songs in brackets):
+56 places, 1313 versions. None changed anything outside its bars; all 1313 planted changes outside were found; all six known versions were judged right at every place. Medians over songs, n in brackets:
 
-| Kind | L: written lead | | | E: engine-written part | | |
+| Kind | L: changed | Rhythm kept | Contour kept | E: changed | Rhythm kept | Contour kept |
 |---|---|---|---|---|---|---|
-| | Changed | Rhythm kept | Contour kept | Changed | Rhythm kept | Contour kept |
-| A. New notes | 0.81 (28) | 0.38 | 0.50 | 0.25 (27) | 1.00 | 0.86 |
-| B. Joined | 0.81 (28) | 0.38 | 0.50 | 0.25 (27) | 1.00 | 0.86 |
-| C. Joined, section named | 0.81 (28) | 0.38 | 0.50 | 0.25 (27) | 1.00 | 0.86 |
+| A, B, C (the same medians) | 0.81 (28) | 0.38 | 0.50 | 0.25 (27) | 1.00 | 0.86 |
 | D. Other engine | 0.88 (28) | 0.44 | 0.35 | 0.77 (27) | 0.50 | 0.34 (26) |
 | F. Ornamented | 0.27 (28) | 0.72 | 0.83 | 0.24 (28) | 0.76 | 0.89 |
 | G. Plan engine, new seed | 1 song only | | | 0.00 (28) | 1.00 | 1.00 |
 
-Contour by chance is 0.33 to 0.42. So another engine (0.34, 0.35) keeps no more contour than chance.
+Contour by chance is 0.33 to 0.42, so another engine keeps no more contour than chance.
 
-**Differences between kinds** (median difference, first minus second; exact sign test, Holm over 15):
+**Shown differences** (median difference between songs, exact sign test, Holm over 15):
+- L: A changes 0.56 more than F, and keeps 0.33 less rhythm and 0.36 less contour (all p <= 4e-05).
+- E: D changes 0.48 more than A (p 1.2e-05) and keeps 0.39 less rhythm (p 0.0003). G changes 0.25 less than A (p 7.9e-05).
+- All others: not shown. A-B and B-C have a median difference of 0. A-G at L: one song, not estimable.
 
-| Pair | L | E |
-|---|---|---|
-| A-F | shown: changed +0.56 more, rhythm 0.33 less, contour 0.36 less (all p <= 4e-05) | not shown |
-| A-D | not shown | shown: D changes 0.48 more (p 1.2e-05), keeps 0.39 less rhythm (p 0.0003); contour not shown (p 0.066) |
-| A-G | one song, not estimable | shown: G changes 0.25 less (p 7.9e-05); rhythm and contour not shown |
-| A-B, B-C | median difference 0 | median difference 0 |
+**Equal at the same seed.** B and C: all 227 versions, in 55 of 55 places [0.94, 1.00]. A and B: in every version at 20 of 28 L places [0.51, 0.87] and 22 of 27 E places [0.62, 0.94]. By the protocol's rule A, B and C are the same in practice. A never equals D, F or G.
 
-**How often equal, at the same seed.** B and C: all 227 versions, in 55 of 55 places [0.94, 1.00]. A and B: 100 of 140 versions at L, 66 of 87 at E;
-all versions equal in 20 of 28 places [0.51, 0.87] and in 22 of 27 [0.62, 0.94]. By the protocol's rule A, B and C are the same in practice.
-A equals D, F or G in no case.
+**Equal within a kind.** A to D: never, because the command drops equal versions. So it may offer fewer: one instead of five at 12 of 28 E places, none at one. F: 16 of 560 pairs; 21 of 280 versions are the old bars. G: 65 of 140 versions are the old bars, all five in 13 of 28 songs.
 
-**Equal within a kind, or equal to the old bars.** A, B, C, D: none, by design; the command drops them. The price is fewer versions: the engine of the
-part had only one new version for five wanted in 12 of 28 E places, and none in one. F: 16 of 560 pairs equal, 21 of 280 versions are the old
-bars unchanged. G: 65 of 140 versions are the old bars, all five in 13 of 28 songs; `mgl patch` reports success all the same.
+**Refused.** A, B, C: 1 of 56 places each (nothing new to offer). D: 15 of 140 at L, 58 of 140 at E, often because the register is too narrow or the span too short. F: none. G: 135 of 140 at L (`mgl.tx.no_engine`; 27 leads are written themes). `proposals accept` refused all 372 versions tried (`plan_not_merged`, known, MG-4112); a merge that keeps the plan took all 372 with the right notes.
 
-**Refused.** A, B, C: 1 of 56 places (nothing new to offer). D: engines refused 15 of 140 times at L and 58 of 140 at E, often because the register is narrower
-than 24 semitones or the span is under five or eight bars. F: none. G: 135 of 140 at L (`mgl.tx.no_engine`): 27 of 28 leads are written themes.
-Into the song: `proposals accept` was refused for all 372 versions tried (`ws.merge.conflicts`, `plan_not_merged`; known, MG-4112);
-the merge with the plan kept took all 372, with the right notes.
+**H, named changes** (counts only): 2240 asked, 298 not possible there, with a reason; none touched notes outside. `rhythm.quantize_sixteenth` had nothing to do at all 56 places. Contour and equality are not estimable, because the notes are not returned. **Mixed:** not_run, no such kind.
 
-**H, named changes** (preview, counts only): 2240 asked, 298 not possible at the place, with a reason; none touched notes outside. 39 of the 40 changes worked in at
-least 5 songs at E or L. `rhythm.quantize_sixteenth` had nothing to do in all 56 places. Contour and equality are not estimable: the notes are not returned.
-
-**Mixed:** not_run, no such kind.
-
-**Answer.** "Kind" is a real difference only between new notes, another engine, and changes of the old notes. Which one keeps more depends on the part: for a
-written lead, ornamenting keeps most; for an engine-written part, a new seed often changes little or nothing. "Joined" and "section named" are
-not kinds of their own here.
+**Answer.** New notes, another engine and changes of the old notes differ. "Joined" and "section named" are not kinds of their own here. For a written lead, ornamenting keeps most. For an engine-written part, a new plan seed often changes nothing.
 
 ### RP-399: quotes
 
-20 of 28 songs have the place (8 donors have no passage of 8 notes over 8 beats); 17 have one for the self-quote. Found = exact or named, 95% intervals.
+20 of 28 songs have the place (8 donors have no fitting passage); 17 have one for the self-quote. Exact or named:
 
 | Case | `top` | `all_voice` | `combined` |
 |---|---|---|---|
 | Quote | 20/20 [0.83, 1.00] | 20/20 [0.83, 1.00] | 18/20 [0.68, 0.99], **fail** |
-| Changed quote | 0/20 (not required) | 0/20 (not required) | 11/20 [0.32, 0.77], **fail** |
-| Self-quote | 0/17 (not required) | 0/17 (not required) | 13/17 [0.50, 0.93], **fail** |
-| Nothing planted, same rhythm, four-note close | 0/20 each [0, 0.17] | 0/20 each | 0/20 each |
+| Changed quote | 0/20, not required | 0/20, not required | 11/20 [0.32, 0.77], **fail** |
+| Self-quote | 0/17, not required | 0/17, not required | 13/17 [0.50, 0.93], **fail** |
+| The three controls | 0/20 each [0, 0.17] | 0/20 each | 0/20 each |
 
-`top` and `all_voice` pass. `combined`, the only mode for changed quotes and reuse, does not. Planted wrong answers: another source was accepted 0 times; another place once, in
-`main-01` self-quote. There the song really has the same phrase at the second place too, so the planted answer was not wrong.
+Planted wrong source: accepted 0 times. Planted wrong place: once, in the `main-01` self-quote, where the song really has the phrase at that place too. With nothing planted the outcome is still `hit` in 8 (`top`), 11 (`all_voice`) and 15 (`combined`) of 20 songs. The songs share engines. Read the places, not the word.
 
-The word `hit` says little about these songs: with nothing planted it comes 8 of 20 times in `top`, 11 in `all_voice`, 15 in `combined`. The songs share engines and
-patterns, so these are shared figures, not false alarms by the tool's own rule. Read the places, not the word.
+**Why `combined` misses** (not planned; `h_alone.py` 8e90eab921ccf81a, twice and equal; `i_hidden.py` d2e51356a1bf5690):
+- 5 changed quotes were my fault: the last note was an altered one, so less than the tool's minimum of 8 beats stayed equal. Of the 15 others, 11 were found.
+- 10 misses meet the minimum. With only the two parts concerned left in the songs, 7 of them were named to the tick. In the full report of these 7:
+  - 3 are covered by a longer passage of **another part** (`main-03` changed quote; `main-24` and `03_squall_line` self-quote);
+  - 2 (`02_long_watch`) are listed for LEAD_A and LEAD_O read as one line, far too long, instead of for LEAD_A;
+  - 2 (`main-08`, `01_ignition`) fall in reports cut at 64 entries (70 and 30 left out); that is the likely cause, not a tested one.
+- 3 stay missed: a longer passage of the same part swallows them. In `main-21` it is four times too long, because note spacing is not compared.
 
-*Not planned, done after the misses were seen* (`g_misses.py` d34b3c0eb81955d1, `h_alone.py` 8e90eab921ccf81a; twice, equal):
-- 5 of the 9 missed changed quotes were my fault: the last note was one of the altered ones, so what stays equal is shorter than the tool's own minimum of 8
-  beats. Of the 15 that meet the minimum, 11 were found.
-- 10 misses meet the minimum. I left only the two parts concerned in the songs and ran the same command. **7 of 10 were then named to the tick.** In the full songs a longer
-  shared passage of *another* part at the same time took the place (often the bass), and in 3 of the 7 the list was also cut at its limit of 64.
-- 3 stay missed alone (`main-21` quote, `main-05` and `02_long_watch` self-quote): the place is swallowed by a longer passage of the same part. In
-  `main-21` it is listed, but four times too long, because note spacing is not compared.
-
-### RP-399: seams
-
-**Pass.** All 7 clean albums report no failure. 21 of 21 seams right in each of the four cases (84 of 84; 21/21 is [0.84, 1.00]): the right field, the right two songs,
-no other seam. Planted wrong answers accepted: 0 of 252. My tempo ratios agree at every seam. The relation was "free" at 4 of 21 seams, since no word fits.
-Limit: the key itself is the program's reading, and moved songs were read as moved in all 21 cases.
-
-### For engineering
-
-1. **A quote in one part is hidden by a longer one in another part.** `overlap()` in `src/analysis/originality_spans.cpp:178` compares only times, not parts; `onePerPlace` (line 182 on) then
-   drops the shorter passage, and it is not counted in `dropped`. Command: `midigenesis_ws.exe studio screen --references run1/02_long_watch/refs-0.json
-   --project run1/02_long_watch/Q --branch q0 --mode combined --json`: LEAD_A bars from tick 97920 are missing; with two parts (`M.refs.json`, `M`) they are listed exactly.
-   Confirmed twice. Acceptance: both are listed, or the hidden ones are counted.
-2. **`--context-section` changes no note.** Same command with and without it, `studio part alternatives --track 4 --start-bar 4 --end-bar 8 --n 5 --seed 20261203 --context
-   [--context-section 1]`, song `main-01`: 227 of 227 versions equal over 55 places. By reading only: `applyContext` (`src/generators/region_context.cpp:112`) never uses the notes or chord of
-   the chosen section; only the motif step does (`edit.cpp`, `spec.motif`), and this command has no option for it. The report names the section as read.
-   Acceptance: offer the motif step, or say in the help and the report that the section changes nothing without it.
-3. **`mgl patch` with `regenerate_phrase` reports success when no note changed** (65 of 140). The dead seed is known; the missing message is the point.
-
-### Not checked
-
-Sound and preference; mixed variants; the notes of the catalogue's changes; variant jobs of the window; locked first and last songs (MG-3881); ordering by likeness; a search for a melody over
-a bass (no command); changed quotes with added or left-out notes (see `rp582-rp768-rp539-runs.md`); real music. RP-399 therefore stays partly measured.
-
-### Sentences in the papers
-
-No sentence is contradicted. Two additions are proposed:
-- `docs/lab/paper/technical-report.md:1789` (RQ19). Old: "Measured on made-up pairs only (2026-12-22, a later ungated build)". Proposed: "Measured on made-up pairs and on passages planted in
-  the project's own songs (2026-12-22, later builds)", and at the end of the cell: "In 20 songs with one planted passage, the exact modes named the place in 20 of 20 and the combined mode in 18 of 20
-  (`research-review-audit/rp628-rp399-variants-and-places.md`)."
-- `docs/lab/paper/manuscript.md:467`. Old: "implemented, tested-repo; no CLI entry point". Proposed: "implemented, tested-repo; no CLI entry point at the pin (later builds have `studio screen`)".
-
-### Small planted case for finding 1 (written 21:01 EST, before it ran)
-
-Script `j_planted.py` 31e48c569df2c219. Two songs of random notes with a LEAD and a BASS. A LEAD passage of 12 notes is in both. Five draws per row, on both program copies.
-If the tool compares only times, then:
+**Small planted case** (`j_planted.py` 31e48c569df2c219; predictions committed before it ran, fa08ee87c5). Two songs of random notes with a LEAD and a BASS; a LEAD passage of 12 notes is in both; five draws per row. All 30 came out as predicted, and equal on the later program copy 1996e5c352:
 
 | BASS passage shared by both songs | LEAD named | BASS named |
 |---|---|---|
-| none | yes | no |
-| 40 notes, no LEAD passage (control) | no | yes |
-| 40 notes, over the LEAD passage in both songs | **no** | yes |
-| 40 notes, over it in the song only, or in the source only | yes | yes |
-| 9 notes, over it in both songs | yes | **no** |
+| none | 5/5 | 0/5 |
+| 40 notes, no LEAD passage (control) | 0/5 | 5/5 |
+| 40 notes, over the LEAD passage in both songs | **0/5** | 5/5 |
+| 40 notes, over it only in the song; only in the source | 5/5; 5/5 | 5/5; 5/5 |
+| 9 notes, over it in both songs | 5/5 | **0/5** |
 
-One row that comes out otherwise in one draw means the cause is not shown.
+So the longer passage hides the shorter one of another part when they overlap in time in both songs. `dropped` was 0 each time.
+
+### RP-399: seams
+
+**Pass.** The 7 clean albums report no failure. In each of the four cases 21 of 21 seams are right [0.84, 1.00], 84 of 84 in all: the right field, the right two songs, no other seam. Planted wrong answers accepted: 0 of 252. At 4 seams no relation word fits ("free").
+
+### For engineering (all three come again on program copy 1996e5c352; `k_new.py` 5022724edf31567e)
+
+1. **`studio screen --mode combined` hides a quote behind a longer one of another part**, and does not count it in `dropped`. Cause: `overlap()`, `src/analysis/originality_spans.cpp:178`, compares only times. In folder `runs-20`: `midigenesis_ws.exe studio screen --references run1/main-03/refs-2.json --project run1/main-03/Q --branch q2 --mode combined --json`: no entry for LEAD at tick 46080; with `run1/main-03/M.refs.json` and `run1/main-03/M` (two parts) it is there. Acceptance: the third row of the table above names both.
+2. **`--context-section` changes no note.** `studio part alternatives --track 4 --start-bar 4 --end-bar 8 --n 5 --seed 20261203 --context --context-section 1` on `main-01` gives the five versions of the same command without the section, and reports the section as read. By reading only: `applyContext` (`src/generators/region_context.cpp:112`) does not use the section's notes; only the motif step does, and this command has no option for it. Acceptance: offer that step, or say that the section has no effect.
+3. **`mgl patch` with `regenerate_phrase` reports notes added and removed when every note is the same**: `main-01`, BASS, bars 1 to 4, seed 20261203: `notesAdded` 32, `notesRemoved` 32, and start, length, pitch and loudness of every note are as before. Acceptance: it says that nothing changed.
+
+### Not checked, and the papers
+
+Sound and preference; locked first and last songs (MG-3881); ordering by likeness; a search for a melody over a bass (no command); changed quotes with added or left-out notes (see `rp582-rp768-rp539-runs.md`); real music. RP-399 stays partly measured. No sentence of the papers is contradicted. Two additions are proposed:
+- `docs/lab/paper/technical-report.md:1789`, after "(`research-review-audit/rp582-rp768-rp539-runs.md`)": "In 20 of the project's own songs with one planted passage, the exact modes named the place in 20 of 20 and the combined mode in 18 of 20 (`research-review-audit/rp628-rp399-variants-and-places.md`)". The old words "on made-up pairs only" become "on made-up pairs and planted passages".
+- `docs/lab/paper/manuscript.md:467`. Old: "implemented, tested-repo; no CLI entry point". Proposed: "implemented, tested-repo; no CLI entry point at the pin (later builds have `studio screen`)".
