@@ -73,3 +73,11 @@ All code tasks touch few and partly the same files, so one person does them in o
 ## Strategy
 
 User Story 1 alone is already useful: it names signs, holds nothing, and gives research its measurement.
+
+## Where this stands (2026-12-23, 01:40 EST)
+
+Code, tests and guide are written on feat/mg-4251-lost-lines, on top of the joint tip 45f754ec7a, the fix for empty keys in records (0386191dc2)
+and the test fixes of the joint tip (fix/joint-tip-tests). Nothing of it is compiled yet, so no task but T001 is ticked.
+
+Next, in this order: build this branch; core.factory_run, core.factory_seam_damage, core.factory_interleave, cli.factory_from_cell and
+cli.factory_cli_route; the five planted faults, one build each (T016); the converge table; the product guards. T019 stays open for research.
