@@ -4,6 +4,7 @@
 file; it does not mean that it sounds good. The rules are in `songs-vs-request-plan.md`, committed before any count (f617b7039a). The four sets had different
 titles at different hours. **They are not ranked against each other.** Songs 922 to 941 count in totals and are never named.
 
+**Numbers corrected 2026-12-22 21:45 EST:** songs of lane f200 are 200 + cell; the first version named them one too low.
 **Songs.** 456 finished songs in `f200`, ended by 20:00 EST on 2026-12-22. Six make no MIDI file (last section), so 450 are judged. Run twice, 20:02 to 20:15 EST: all 456 texts, 450 MIDI
 files and the result file were the same by hash.
 
@@ -59,8 +60,8 @@ The new wording lost one sentence after 19:07 (61 songs). Before and after: surp
   KICK, SNARE, HATS, GTR, EP, CONGA, SYNB) never. A trumpet that rests is normal; "half of the bars" is this page's limit, and the request gives none.
 - **Form (70 songs, all "near").** In 42 a section stands in the right place under another name. In 23 of these it is the last section; 21 of the 23 are asked to stop dead after a build, and call it "Build" and "Stop". By rule we cannot tell "renamed" from "replaced".
   In 28 a kind of section has fewer bars than asked; in 21 of them the asked form, at the asked tempo, would last longer than 3:45. So the songs kept the time limit and cut the form.
-- **One lane alone (3 songs: 206, 244, 298).** Same cause each time: in the last bar of the solo the pickup lane FX plays a reversed hit into the return. The request itself describes FX that way.
-- **Others, one song each.** 1958: the turned backbeat holds one bar of two, then a fill. 279: stops on the one, but the 8 bars before do not grow. 293: 5 of 9 lanes hold the last chord. 224: the slow hook has rounded lengths (6 steps become 8).
+- **One lane alone (3 songs: 207, 245, 299).** Same cause each time: in the last bar of the solo the pickup lane FX plays a reversed hit into the return. The request itself describes FX that way.
+- **Others, one song each.** 1958: the turned backbeat holds one bar of two, then a fill. 280: stops on the one, but the 8 bars before do not grow. 294: 5 of 9 lanes hold the last chord. 225: the slow hook has rounded lengths (6 steps become 8).
 - **The rule was wrong, the song is right (3, by reading).** 557 (the left hand of the same lane hid the tune), 2028 (the chord is held for 28 steps and struck once more on the last beat), 1139 (the kick's phrase has a rest inside). They stay "not met" in the table.
 - **Swing (3 songs)**: the header is right; uneven notes moved the measured middle.
 
@@ -79,7 +80,7 @@ In 3/4, 4/4, 5/4 and 7/8 all 399 songs have the asked number. In compound metre 
 - The same source file has the missing sentence, lines 536 to 539: "Compound metre: each beat is a dotted quarter of 6 steps. Write TEMPO [N x 1.5] (the felt N bpm times 1.5)." It belongs to a block named `METRE`.
 - The funk sheets (`resources/factory/guides/harness-funk-prompt.md` on main, lines 4 to 21, and `funk-write-early-001-200`) hold only the blocks `BRIEF`, `FORMAT` and `EXAMPLE`. Only the program's other built-in sheet names `METRE` (line 38). Here it is never sent: 0 of 456 requests contain "dotted quarter" or "Compound metre".
 
-So the program's own meaning is the dotted quarter. By that meaning 27 of 51 compound songs (53% [38, 67]) run at two thirds of the asked speed; the writers could not know it. Open songs: 201, 215, 233, 237, 243, 264, 267, 279, 363, 557,
+So the program's own meaning is the dotted quarter. By that meaning 27 of 51 compound songs (53% [38, 67]) run at two thirds of the asked speed; the writers could not know it. Open songs: 202, 216, 234, 238, 244, 265, 268, 280, 363, 557,
 610, 642, 889, 1102, 1298, 1456, 1550, 2014, 2047, 2053, 2058, 2059, 2104, 2137. (`song-faults-and-likeness.md` had 12 of 28 on an earlier, smaller list.)
 
 **Smallest change:** put the `METRE` block into the funk sheet, or write the brief line as "Tempo: 98 bpm (dotted quarter); write TEMPO 147" in 6/8 and 12/8. Whether finished songs should be changed is the owner's and the Music session's choice; a new number in the TEMPO line changes speed and total length.
@@ -111,7 +112,7 @@ request and a way round it (low drum for low notes, a rim for the top, or "hi-ha
 
 ## Six songs that make no file
 
-The program refuses them: 290 (17 hits, 14 notes), 295 and 504 (a melody line in a drum pattern), 308 (a line of 29 steps in a bar of 16), 2002 (a pattern called in a section but never written), 347 (`PAT hatP HAT`: the lane is HATS). Not repaired here.
+The program refuses them: 291 (17 hits, 14 notes), 296 and 504 (a melody line in a drum pattern), 308 (a line of 29 steps in a bar of 16), 2002 (a pattern called in a section but never written), 347 (`PAT hatP HAT`: the lane is HATS). Not repaired here.
 Command: `midigenesis.exe midi-export w347-funk-001.mgchart --dialect funk --out OUT.mid`.
 
 ## Papers

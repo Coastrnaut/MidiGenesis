@@ -5,7 +5,7 @@ Research group R47, 2026-12-22 (EST). Nothing was sent, no product program was r
 **Answer: yes, but not yet.** Batch P sends the same request text as 954f71a85c, and it is the better base, because it
 really passes `--effort high`. Before the first send it needs all of these:
 - a product dry run (`factory plan`) that confirms the pin rows below, and research's diff of the new plans;
-- the addendum below, with its three open wording points decided;
+- the addendum below, dated and added to the protocol;
 - **new owner consent to the new plan hashes. Nothing goes out without it;**
 - the weekly reset. **Nothing goes out before Thursday 24 December, 16:00 EST.**
 
@@ -79,29 +79,32 @@ if the CLI version, protocol hash, pin lock, wall limit or a cap changes.
 > **Addendum, [date and time EST]: X3 and X4 on batch P (research).** Written before any X3 or X4 cell was sent. It holds
 > for every arm. The build is fb5dd0b012 with the pin rows above. Effort "high" is now really passed. The weekly stop is
 > the program's own, 100%. Old and new X3 replies are checked with the same midigenesis.exe.
-> 1. **Joined and held replies.** The main analysis takes the product's own record. A joined reply that exports and passes
->    counts as a song. A held reply counts as no song. Nobody repairs or joins by hand. Every main figure is reported a
+> 1. **Joined and held replies.** The main analysis takes the product's own record. A joined reply is judged like
+>    any other reply: in X3 by mgchart-check/1 alone (L297), with export reported beside it; in X4 as L732 says. A held
+>    reply counts as not accepted. Nobody repairs or joins by hand. Every main figure is reported a
 >    second time with only the one-piece replies. Joined and held counts are given per arm. For a joined cell the text
 >    checked is `joined.txt`, and its hash must equal the record's `joined.sha256`.
-> 2. **Complete reply after the wall limit.** It is uncertain, not a song, and never sent again. The record marks it
+> 2. **Complete reply after the wall limit.** It is uncertain, not a song, and never resent
+>    automatically (L68). Only the frozen text's own way stays open: a new dated amendment (L65-66). The record marks it
 >    `send_identity.cell.reply_kept = complete_after_end`. The result is also reported with these replies counted, and
 >    their number is given per arm.
 > 3. **Stop at max_tokens.** This is not a complete reply, so it is no song, even where the record's class says ok. The
->    analysis reads the stop reason itself. If the product continued the reply and the join passed, ruling 1 applies.
+>    table step writes the status `cutoff` from the record; the analysis script and its input rule (L738) stay as they are. If the product continued the reply and the join passed, ruling 1 applies.
 > 4. **Wall limit.** It stays at 3600 s for all arms and never changes after the first send. Time and cost at effort high
 >    are unknown for Opus 5.6, so the cost worst case is unsupported. A limit that is too short would show up as uncertain
 >    cells.
 
-## Where a ruling meets the frozen wording (open, for the research lead)
+## Where a ruling met the frozen wording (decided 2026-12-22: the frozen wording wins)
+The addendum above already has the decided text. The first rulings, and why they changed:
 1. **Ruling 1, "exports and passes", for X3.** L297: "**Primary:** per dialect, the share of fresh first replies accepted by
    mgchart-check/1". X3's main result has no export condition, and the script tests none for X3 (line 55). X4 has one
-   (L732). As worded, ruling 1 adds a condition to X3. **Open.**
+   (L732). The first wording added a condition to X3. **Dropped.**
 2. **Ruling 2, "never sent again".** L68: "It is never resent automatically". L65-66, on refused cells: "A rerun of any cell
-   is a new dated amendment." The frozen text leaves a rerun by amendment possible; the ruling closes it. **Open.** The
+   is a new dated amendment." The frozen text leaves a rerun by amendment possible; the first ruling closed it. **Dropped.** The
    rest of ruling 2 agrees with L67, which names a timeout as a failure.
 3. **Ruling 3, "reads the stop reason itself"** (and the marks that rulings 1 and 2 need). L738: "Its input is a TSV built
    only from the run records' status, check and diagnostic fields." The stop reason is another field, although L316 and L517
-   already report it. The script can stay as it is if the table step writes `cutoff`. **Open.**
+   already report it. The script can stay as it is if the table step writes `cutoff`. **Done that way.**
 
 Ruling 4 has no conflict (L363, L571). Two gaps are not conflicts, but need one line each:
 - The script has no status "held". Proposed: write `invalid`, and give the held count beside it (L80-81 allow four reasons).

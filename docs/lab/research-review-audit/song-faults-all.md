@@ -1,7 +1,7 @@
 # Faults in all finished songs (group R44): results
 
 **Read this first.** Exploratory: no registered entry, no quality verdict, no ranking of models, no song changed, nothing listened to. The rules are in `song-faults-all-plan.md`, committed before the run
-(8183452880). This page extends `song-faults-and-likeness.md` (271 songs). Songs 922 to 941 are a closed group: they count in totals and are never named.
+(8183452880). This page extends `song-faults-and-likeness.md` (271 songs). Songs 922 to 941 are a closed group: they count in totals and are never named. **Numbers corrected 21:45 EST:** songs of lane f200 are 200 + cell; the first version named them one too low.
 
 **Songs.** 527 finished songs (all lanes, ended by 21:05 EST on 2026-12-22). 7 make no MIDI file, so **520** are judged: 375 written in one piece, 145 joined from two. Run twice, 21:07 to 21:29 EST: 520 MIDI files and
 all remarks are the same by hash; the result rows are the same (in one file two rows stood in another order).
@@ -72,19 +72,19 @@ Song number, then bar or text line. How to repeat: export the song and open the 
 
 | what | where |
 |---|---|
-| swell never plays: move the line above its notes, or write BAR before it (text lines) | ORGAN: 202 (79-82, 86, 87), 219 (143, 144), 227 (157), 230 (236), 246 (185), 258 (152), 297 (91, 95), 825 (356, 582), 1122 (230, 418), 1490 (302, 384), 1990 (168), 2035 (179, 220), 2058 (197), 2143 (137). TPT, BONE: 219 (166, 170). SYNPAD: 1490 (327, 402). STRINGS: 1490 (397) |
-| bend back to normal never plays, looks harmless | TALK 212 (218); SYNB 1476 (45, 158, 290, 455) |
+| swell never plays: move the line above its notes, or write BAR before it (text lines) | ORGAN: 203 (79-82, 86, 87), 220 (143, 144), 228 (157), 231 (236), 247 (185), 259 (152), 298 (91, 95), 825 (356, 582), 1122 (230, 418), 1490 (302, 384), 1990 (168), 2035 (179, 220), 2058 (197), 2143 (137). TPT, BONE: 220 (166, 170). SYNPAD: 1490 (327, 402). STRINGS: 1490 (397) |
+| bend back to normal never plays, looks harmless | TALK 213 (218); SYNB 1476 (45, 158, 290, 455) |
 | percussion silenced by `mute KIT`: name the lanes to mute instead | **1999 bar 44, the lunch bell**; 2048 bars 48 and 60; 2123 bar 52 |
-| snare accent lost: write `over`, or leave the ghost out of the bar | 288 (10, 38, 74), 559 (44), 921 (12, 16, 54), 1759 (40), 2020 (32), 2036 (20), 2053 (4, 68), 2125 (4), 2131 (12, 28, 48) |
+| snare accent lost: write `over`, or leave the ghost out of the bar | 289 (10, 38, 74), 559 (44), 921 (12, 16, 54), 1759 (40), 2020 (32), 2036 (20), 2053 (4, 68), 2125 (4), 2131 (12, 28, 48) |
 | the snare row stands twice in one pattern (a correction beside the old row) | 2008, `snBreak`, lines 46 and 47; bars 50, 52, 74 |
-| hi-hat closed and open together | 220 (49-52, 73-76, 81-83), 221 (16 bars, every second or fourth from 4), 279 (32, 36, 40), 297 (8, 16, 40, 56, 68), 889 (16), 858 (46), 1035 (14), 1314 (48), 1928 (3), 2053 (68), 2059 (52) |
-| two notes at once in one horn | 227: BONE bar 20, SAX bar 36; 289: TPT bar 84 |
-| VIBES 3 to 5 half steps outside F3 to F6 | 228, 248, 264, 288 (too low), 363, 1600, 2078 |
+| hi-hat closed and open together | 221 (49-52, 73-76, 81-83), 222 (16 bars, every second or fourth from 4), 280 (32, 36, 40), 298 (8, 16, 40, 56, 68), 889 (16), 858 (46), 1035 (14), 1314 (48), 1928 (3), 2053 (68), 2059 (52) |
+| two notes at once in one horn | 228: BONE bar 20, SAX bar 36; 290: TPT bar 84 |
+| VIBES 3 to 5 half steps outside F3 to F6 | 229, 249, 265, 289 (too low), 363, 1600, 2078 |
 | four or more hands before the end | 332 (61), 541 (78), 755 (38), 2125 (64) |
 
 ## Songs without a file
 
-290, 295, 308, 347, 504, 2002: the same as in `songs-vs-request.md`. 2094: one line break is missing (known, a repaired copy exists).
+291, 296, 308, 347, 504, 2002: the same as in `songs-vs-request.md`. 2094: one line break is missing (known, a repaired copy exists).
 
 ## Checks and changes
 
