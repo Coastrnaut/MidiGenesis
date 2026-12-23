@@ -169,6 +169,15 @@ private slots:
             if (auto* it = tab->findChild<QTableWidget*>("candidateFlowTable")->item(r, 0); it && it->toolTip() == QStringLiteral("child of kept candidate 1"))
                 childRow = r;
         QVERIFY2(childRow >= 0, "no row names its parent");
+        {  // FR-006: recorded as the person's edit in the studio
+            auto flow = orch::CandidateFlow::open(*w.document()->workspaceService(), "main");
+            QVERIFY(flow.ok());
+            const auto* child = flow->find(tab->idAt(childRow).toStdString());
+            QVERIFY(child);
+            QCOMPARE(QString::fromStdString(child->record.details.tool), QStringLiteral("person.edit"));
+            const auto& ps = child->record.details.parameters;
+            QVERIFY2(ps.count("surface") && ps.at("surface") == "studio", "the child does not name the studio");
+        }
         QCOMPARE(tab->rowText(rowOfId(*tab, *parent)), parentRow);  // the parent is unchanged
         QCOMPARE(QString::fromStdString(headOf(w)), QString::fromStdString(head));  // the song is unchanged
         // the same candidate again raises the open window; the damaged row offers nothing

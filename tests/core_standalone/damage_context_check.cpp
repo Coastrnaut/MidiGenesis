@@ -91,6 +91,19 @@ int run() {
     // FR-005: nothing written
     CHECK(store.read().value()->maxSequence().value() == maxBefore);
     CHECK(store.read().value()->events(100000).value().size() == eventsBefore);
+    // Edge case (T014): a version without a name, the only one using its music: no name part, no count
+    {
+        ws::MemoryWorkspaceStore one;
+        auto made = ws::WorkspaceService::create(one, "damage");
+        CHECK(made.ok());
+        ws::WorkspaceService s1 = std::move(made).take();
+        CHECK(commit(s1, 72));
+        const ws::Snapshot h1 = s1.snapshot("main").value();
+        CHECK(one.corruptBlobForTest(h1.revision.scoreHash, "not the music"));
+        const std::string m1 = "blob " + h1.revision.scoreHash + " does not match its hash";
+        CHECK(ws::withDamageContext(one, "ws.blob.corrupt", m1) == m1 + "; version #" + std::to_string(h1.revision.sequence) + " (" +
+                                                                       h1.revision.id.str() + ") of " + dateOf(h1.revision.createdAt) + " UTC, its music");
+    }
     std::printf("damage_context_check: OK\n");
     return 0;
 }

@@ -40,3 +40,7 @@ T001 → T002 → T003 → T004..T007 → T008..T011 → T012 → T013. T008, T0
 ## Strategy
 
 MVP is US1 on the command line (T001-T005, T008); then the studio command, the window, US2 and the polish.
+
+## Phase 6: Convergence
+
+- [ ] T014 tests/core_standalone/damage_context_check.cpp: a version without a name, the only one using the damaged music, gives "version #N (rev_...) of <date> UTC, its music" with no name part and no count, per the edge case "A version without a name: no name part; never an invented label" (partial)

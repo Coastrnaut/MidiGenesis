@@ -42,3 +42,8 @@ MVP is US2 (the command, smaller) or US1 first by priority; both before T009.
 - [X] T010 tests/cli/ws_provider/test_mg4145_candidate_edit_cli.cpp slot `commandLineLockSurfaceBranch` (backlog.mg_4145.fr006_fr008_lock_surface_branch): the child records tool person.edit and surface "command line"; the command is refused with ws.cli.in_use while another session holds the song's lock; `--branch` defaults to main; an unknown branch is refused; nothing kept on a refusal, per FR-006 and FR-008 (partial: only the tool name was asserted, the lock and the branch were not tested). Written 2026-12-23, not yet compiled
 - [X] T011 tests/gui/test_candidate_edit_child.cpp: Edit as child is not offered for a legacy candidate or on a read-only song (opened while another session holds the lock), per FR-007 (partial: only the damaged row is tested); written 2026-12-23 as slot `notOfferedLegacyReadOnly` (backlog.mg_4145.fr007_not_offered_legacy_read_only), not yet compiled
 - [X] T012 The planted runs of T009 use the patches C:/GIT/MidiGenesis-tmp/spec-handover/planted-4145-no-keepedit.patch and planted-4145-no-scope.patch (no switch in product code, lead 2026-12-23)
+
+## Phase 7: Convergence
+
+- [ ] T013 tests/gui/test_candidate_edit_child.cpp slot studioChild: the kept child records tool person.edit and parameter surface "studio" (read through CandidateFlow on the window's song), per FR-006 (partial: only the command-line surface was asserted)
+- [ ] T014 tests/cli/ws_provider/test_mg4145_candidate_edit_cli.cpp slot commandLineLockSurfaceBranch: `--note TEXT` is kept as the child's note and the JSON reply carries `branch` main, per FR-003 (partial: --note and the branch key were not asserted)

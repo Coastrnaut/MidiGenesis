@@ -190,9 +190,10 @@ private slots:
         const std::string dir = d.filePath("song").toStdString();
         const auto m = makeSong(dir);
         QVERIFY(m);
-        const Out e = runWs({"candidate", "edit", dir, "--id", m->parent, "--from", writeScore(d, "child.json", raised(m->parentResult, 1920)), "--json"});
+        const Out e = runWs({"candidate", "edit", dir, "--id", m->parent, "--from", writeScore(d, "child.json", raised(m->parentResult, 1920)), "--note", "my edit", "--json"});
         QVERIFY2(e.code == 0, (e.out + e.err).c_str());
         const std::string child = e.json()["child"].asString();
+        QCOMPARE(QString::fromStdString(e.json()["branch"].asString()), QStringLiteral("main"));  // FR-003 (T014)
         {
             auto store = ws::sqliteStoreOpener()(dir + "/" + ws::kDatabaseFileName, true);
             QVERIFY(store.ok());
@@ -203,6 +204,7 @@ private slots:
             const auto* c = flow->find(child);
             QVERIFY2(c, "the child is not on main");
             QCOMPARE(QString::fromStdString(c->record.details.tool), QStringLiteral("person.edit"));
+            QCOMPARE(QString::fromStdString(c->note), QStringLiteral("my edit"));  // FR-003 --note (T014)
             const auto& ps = c->record.details.parameters;
             QVERIFY2(ps.count("surface") && ps.at("surface") == "command line", "the child does not name the command line");
         }
