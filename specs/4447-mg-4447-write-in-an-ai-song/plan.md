@@ -43,7 +43,8 @@ writes nothing
 **Constraints**: the owner's rule of 2026-12-13 unchanged outside the run's own line; mg_core stays Qt-free; no request
 before Send; no automatic resend
 
-**Scale/Scope**: 4 source files (service.h/.cpp, chart_project.h/.cpp, sentence_song.cpp, brief_editor.cpp), 2 test files
+**Scale/Scope**: 3 source areas (service.h/.cpp, chart_project.h/.cpp, sentence_song.cpp); brief_editor.cpp only if a test
+shows it is needed; 2 test files
 
 ## Constitution Check
 

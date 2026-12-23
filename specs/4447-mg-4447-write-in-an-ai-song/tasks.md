@@ -48,6 +48,8 @@ through the test token. Logs go to `C:/GIT/MidiGenesis-tmp/mg-4447/`, never into
   - (a) the snare locked on the AI chart song (`Song::lockSnare`): Write refused with the reason in the status, Send off,
     0 requests and 0 starts;
   - (b) a lock added after a good preview: Send sends nothing, says why, 0 requests.
+  - (c) the AI chart song made read-only (`MemoryWorkspaceStore::setReadOnly(true)`) before Write: Write refused with the
+    reason, Send off, 0 requests and 0 starts.
 - [ ] T006 [US1] Change `draftOfWriteHoldsTheChartText` in `tests/gui/test_verb_reply_kept.cpp` back to the AI chart song
   (`Song s;`), as before gate 1, and keep one empty-song case (`emptySongWritesAsToday`: `Song s(false)`, 1 send, song on the
   draft).
