@@ -609,7 +609,7 @@ std::vector<std::string> requestNotes(const SongBrief& b) {
     const auto c = ai::compilePrompt(b.prompt, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, briefReading(b));
     std::vector<std::string> out;
     for (auto& line : ai::requestNoteLines(c))
-        if (!(b.tempo && line.rfind("tempo ", 0) == 0)) out.push_back(std::move(line));
+        if (!(b.tempo && (line.rfind("tempo ", 0) == 0 || line.find(" is not read as a new tempo") != std::string::npos))) out.push_back(std::move(line));
     return out;
 }
 

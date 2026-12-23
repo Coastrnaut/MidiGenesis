@@ -536,34 +536,47 @@ std::size_t tempoUnitAt(const std::string& s, std::size_t i) {
     return std::string::npos;
 }
 // MG-4134 (reading 3, contracts/reading3.md §2 of specs/4134-mg-4134-brief-text-read-right): after the tempo that ends at
-// `end`, a correction word and a number replace it ("120 bpm, no, 126"); the index after the last correction. The number
-// counts only with a tempo unit or at the end of its phrase (punctuation or the end of the text after it), and only from 20 to
-// 300 BPM, the studio brief's tempo range; otherwise the first tempo stays.
+// `end`, words of correction and a number may replace it; returns the index after the last correction. The words: "no" and
+// the stronger "make that", "make it", "or rather", "rather", "i mean", "actually", "sorry", "wait", in any sequence ("no,
+// make that", "no wait"), across commas, dashes and a sentence end ("120 bpm. No, 126."). The number, 20 to 300 BPM, replaces
+// the tempo when nothing but punctuation or the end of the text follows it (with or without a unit), or, after a stronger
+// word, when a tempo unit follows it ("actually 85 bpm with vinyl crackle"). "no" alone before a tempo with more words after
+// it refuses that tempo ("no 140 bpm stuff"). Whenever such a number is not taken (and is not a count of something, such as
+// "no 808 drums"), the first tempo stays and t.unread names the phrase.
 constexpr double kCorrectionTempoLow = 20.0, kCorrectionTempoHigh = 300.0;
 std::size_t tempoCorrection(const std::string& s, std::size_t end, StatedTempo& t) {
     const auto skip = [&](std::size_t k) {
-        while (k < s.size() && (s[k] == ' ' || s[k] == '\t' || s[k] == ',')) ++k;
+        while (k < s.size() && (s[k] == ' ' || s[k] == '\t' || s[k] == ',' || s[k] == '.' || s[k] == ';' || s[k] == '!' || s[k] == '-')) ++k;
         return k;
     };
     for (;;) {
         const std::size_t j = skip(end);
-        std::size_t w = std::string::npos;
-        for (const char* word : {"or rather", "make that", "i mean", "actually", "sorry", "rather", "no"})
-            if (keyStartsWith(s, j, word) && keyWordEnd(s, j + std::char_traits<char>::length(word))) {
-                w = j + std::char_traits<char>::length(word);
-                break;
-            }
-        if (w == std::string::npos) return end;
-        const auto n = tempoNumberAt(s, skip(w));
-        if (!n) return end;
-        std::size_t e = n->end;
-        if (const auto u = tempoUnitAt(s, e); u != std::string::npos) {
-            e = u;
-        } else {  // without a unit only a number at the end of its phrase: "no, 126" and "no 126." but not "no 808 drums" or "no 16 bar intro"
-            const std::size_t k = tempoSpaces(s, e);
-            if (k < s.size() && !(s[k] == ',' || s[k] == '.' || s[k] == ';' || s[k] == '!' || s[k] == '?' || s[k] == ')')) return end;
+        std::size_t w = j;
+        bool any = false, strong = false;
+        for (bool found = true; found;) {
+            found = false;
+            for (const char* word : {"or rather", "make that", "make it", "i mean", "actually", "sorry", "rather", "wait", "no"})
+                if (keyStartsWith(s, w, word) && keyWordEnd(s, w + std::char_traits<char>::length(word))) {
+                    strong = strong || std::string_view(word) != "no";
+                    any = found = true;
+                    w = skip(w + std::char_traits<char>::length(word));
+                    break;
+                }
         }
-        if (n->value < kCorrectionTempoLow || n->value > kCorrectionTempoHigh) return end;  // in doubt the first tempo stays
+        if (!any) return end;
+        const auto n = tempoNumberAt(s, w);
+        if (!n) return end;
+        const std::size_t unit = tempoUnitAt(s, n->end);
+        const bool hasUnit = unit != std::string::npos;
+        const std::size_t e = hasUnit ? unit : n->end;
+        const std::size_t k = tempoSpaces(s, e);
+        const bool endsPhrase = k >= s.size() || s[k] == ',' || s[k] == '.' || s[k] == ';' || s[k] == '!' || s[k] == '?' || s[k] == ')';
+        const bool inRange = n->value >= kCorrectionTempoLow && n->value <= kCorrectionTempoHigh;
+        if (!(inRange && (endsPhrase || (strong && hasUnit)))) {  // in doubt the first tempo stays, and is said
+            const bool countOfSomething = !hasUnit && k < s.size() && (keyWordChar(s[k]) || s[k] == '/' || s[k] == '%' || s[k] == ':');  // "no 808 drums", "12/8"
+            if (!countOfSomething) t.unread.push_back(s.substr(j, e - j));
+            return hasUnit ? e : end;  // a refused tempo is no second tempo
+        }
         if (t.correctedFrom == 0) t.correctedFrom = t.bpm;
         t.bpm = n->value;
         t.range = false;
@@ -938,8 +951,11 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     std::smatch m;
     // tempo (MG-064 tempo fix: grammar documented in ai.h; Round1 = the historical regex)
     const auto tempi = statedTemposInPrompt(prompt, tempoGrammar, reading);
-    for (const auto& t : tempi)  // MG-4134: a correction is named, never silent
+    for (const auto& t : tempi) {  // MG-4134: a correction is named, never silent; so is one not taken
         if (t.correctedFrom != 0) c.conflicts.push_back("tempo " + formatBpm(t.correctedFrom) + " corrected to " + formatBpm(t.bpm));
+        for (const auto& u : t.unread)
+            c.conflicts.push_back("\"" + u + "\" is not read as a new tempo, so the tempo stays " + formatBpm(t.bpm));
+    }
     if (!tempi.empty()) {
         c.tempo = tempi.front().bpm;
         c.explicitChoices.push_back("tempo");
@@ -1166,7 +1182,8 @@ std::vector<std::string> requestNoteLines(const ConstraintSet& c) {
     std::vector<std::string> out;
     for (const auto& line : c.conflicts)
         if (line.find("\" is not understood: the text cannot leave a part out") != std::string::npos ||
-            (line.rfind("tempo ", 0) == 0 && line.find(" corrected to ") != std::string::npos))
+            (line.rfind("tempo ", 0) == 0 && line.find(" corrected to ") != std::string::npos) ||
+            line.find("\" is not read as a new tempo, so the tempo stays ") != std::string::npos)
             out.push_back(line);
     return out;
 }
