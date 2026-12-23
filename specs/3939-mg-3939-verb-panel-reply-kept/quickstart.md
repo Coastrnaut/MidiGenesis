@@ -16,4 +16,4 @@ Planted faults, taken back afterwards:
 2. The API route does not save the reply: the rows with the API connection fail on the place, and so does the check of the route.
 3. `mayLoseReply()` always says yes: the cases for closing and for the next send fail.
 
-The results go to `evidence/results.md`.
+The results go to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3939-results.md`.
