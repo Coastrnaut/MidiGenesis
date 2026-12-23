@@ -1808,6 +1808,8 @@ END OF SONG
                   Damaged{"BAR 6 after four bars, inside the line", bassSong("4/4", notes + "BAR 6\n" + added, 6), "BAR 6", 2, "a bar may be missing at the seam before BAR 6"},
                   Damaged{"7/8 with one bar and BAR 3", bassSong("7/8", "PAT bassA BASS\nM @90 A1 14\nBAR 3\n" + added, 3), "BAR 3", 0, "a bar may be missing at the seam before BAR 3"},
                   Damaged{"BAR 2 with nothing before it", bassSong("4/4", "PAT bassA BASS\nBAR 2\n" + added, 2), "BAR 2", 0, "a bar may be missing at the seam before BAR 2"},
+                  Damaged{"BAR 2 with nothing before it, cut right after the PAT line", bassSong("4/4", "PAT bassA BASS\nBAR 2\n" + added, 2), "BASS", 4,
+                          "a bar may be missing at the seam before BAR 2"},  // planted: a PAT line on the seam is forgotten
                   Damaged{"BAR 3, notes and BAR 3 again", bassSong("4/4", "PAT bassA BASS\nBAR 3\nM @90 A1 16\nBAR 3\n" + added, 3), "16\nBAR 3", 5, "repeats a bar or goes back"},
                   Damaged{"BARS 8 and four bars", bassSong("4/4", "PAT bassA BASS\nBARS 8\nM @90 A1 16\nM @88 C2 16\nM @92 D2 16\nM @86 E2 16\n", 8), "M @86", 0,
                           "the last bar of PAT bassA may be missing"}}) {
@@ -1815,6 +1817,11 @@ END OF SONG
                 check(!j.resolved && j.text.empty() && j.barRuleVersion == 2 && j.unresolvedNote.find("bar rule 2: ") != std::string::npos &&
                           j.unresolvedNote.find(w.why) != std::string::npos,
                       std::string("held: ") + w.what + ": " + (j.resolved ? "taken" : j.unresolvedNote));
+            }
+            {  // the same cut with nothing lost: BAR 1 follows the PAT line
+                const std::string song = bassSong("4/4", "PAT bassA BASS\nBAR 1\n" + added + "BAR 2\n" + added, 2);
+                const Join j = joinContinued(pieces(song, "BASS", 4, false), "funk");
+                check(j.resolved && j.barRule && j.text == song, "cut right after the PAT line, BAR 1 follows: " + j.unresolvedNote);
             }
             // The same BAR line twice at the seam: joined only when nothing is on it or between the two and the part has all its bars.
             const std::string one = "BAR 1\nM @90 A1 16\n", two = "BAR 2\nM @88 C2 16\n", pair = "BAR 3\nBAR 3\n", more = "M @92 D2 16\n";
