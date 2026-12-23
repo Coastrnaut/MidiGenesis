@@ -6,6 +6,7 @@
 #include <memory>
 
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/transcripts.h"
@@ -140,6 +141,7 @@ int recordedHookRunsOncePerAppendedRow() {
     audited.setRecordedHook([&](std::int64_t seq, const ai::StructuredRequest&, const ai::StructuredResponse&) { seen.push_back(seq); });
     const auto r = audited.send(plantedRequest());
     CHECK(r.ok && seen.size() == 1 && audited.lastSeq() && seen.front() == *audited.lastSeq());
+    CHECK(r.recordedExchange && *r.recordedExchange == seen.front());  // the result says which exchange it came from
 
     FailingPort failing;
     PersistentAuditProvider broken(inner, failing, AuditBinding{"studio_1", "composer_session", "prof"});
@@ -148,6 +150,7 @@ int recordedHookRunsOncePerAppendedRow() {
     const auto r2 = broken.send(plantedRequest());
     CHECK(r2.ok && r2.text == r.text);  // the answer is unchanged
     CHECK(calls == 0 && broken.auditFailures() == 1);
+    CHECK(!r2.recordedExchange);  // nothing stored, so no exchange to name
     return 0;
 }
 
@@ -180,26 +183,23 @@ int keepExchangeTranscriptFollowsTheSwitch() {
     return 0;
 }
 
-// Fault: the oldest row, or another session's row, is linked.
-int linkLatestOpenExchangeLinksTheNewestUnlinked() {
-    MemoryWorkspaceStore store;
-    auto svc = WorkspaceService::create(store, "link");
-    CHECK(svc.ok());
-    auto snap = svc->snapshot("main");
-    CHECK(snap.ok());
-    ProviderAuditLog log(store);
-    const auto s1 = log.append(row("S")), s2 = log.append(row("S")), s3 = log.append(row("S")), t1 = log.append(row("T"));
-    CHECK(s1.ok() && s2.ok() && s3.ok() && t1.ok());
-    const ResultLink link{snap->revision.scoreHash, std::nullopt, snap->revision.id};
-    CHECK(log.link(s1.value(), link).ok());
-    auto first = linkLatestOpenExchange(store, "S", link);
-    CHECK(first.ok() && first.value() == s3.value());
-    CHECK(!log.entry(s2.value())->value().resultHash);  // the earlier exchange stays unlinked
-    CHECK(!log.entry(t1.value())->value().resultHash);  // another session is not touched
-    auto second = linkLatestOpenExchange(store, "S", link);
-    CHECK(second.ok() && second.value() == s2.value());
-    auto none = linkLatestOpenExchange(store, "S", link);
-    CHECK(none.ok() && !none.value());
+// Fault: today's rule (newest unlinked exchange) links an offline change; here the author carries the exchange only
+// when the provider's answer was used.
+int authorCarriesItsOwnExchangeOnly() {
+    namespace orch = mg::orch;
+    orch::Provenance used;
+    used.source = orch::ProvenanceSource::Model;
+    used.provider = "claude";
+    used.exchange = 7;
+    const auto a = orch::ProposalAuthor::fromProvenance(used);
+    CHECK(a.kind == orch::ProposalAuthorKind::Provider && a.exchange && *a.exchange == 7);
+    orch::Provenance offline;  // the offline engines: no exchange, even when one was recorded earlier
+    offline.exchange = 7;
+    CHECK(!orch::ProposalAuthor::fromProvenance(offline).exchange);
+    orch::Provenance fellBack = used;  // a consulted answer that was not used
+    fellBack.fallbackReason = "answer is not JSON";
+    CHECK(fellBack.source == orch::ProvenanceSource::Model && !orch::ProposalAuthor::fromProvenance(fellBack).exchange);
+    CHECK(orch::ProposalAuthor::fromProvenance(fellBack).kind == orch::ProposalAuthorKind::OfflineEngine);
     return 0;
 }
 
@@ -240,7 +240,7 @@ MG_TEST_MAIN(mg4207_session_record_check) {
         if (keptTextIsRedactedAndAnswerHasToolLines()) return 1;
         if (recordedHookRunsOncePerAppendedRow()) return 1;
         if (keepExchangeTranscriptFollowsTheSwitch()) return 1;
-        if (linkLatestOpenExchangeLinksTheNewestUnlinked()) return 1;
+        if (authorCarriesItsOwnExchangeOnly()) return 1;
         if (openOnUsePortsOpenPerCall()) return 1;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "unexpected exception: %s\n", e.what());

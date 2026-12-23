@@ -37,6 +37,7 @@
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/orchestration/contextual_actions.h"
+#include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/transcript_cipher.h"
@@ -110,6 +111,16 @@ public:
         const int n = ++calls;
         if (fail) return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Overloaded, "mock.overloaded", "overloaded", 529));
         ai::StructuredResponse out;
+        if (alternate && n % 2 == 0) {
+            out.ok = true;
+            out.providerName = name();
+            out.providerKind = ai::ProviderKind::Claude;
+            out.isMock = true;
+            out.model = r.model;
+            out.text = "this is not a role answer";
+            out.stopReason = ai::StopReason::EndTurn;
+            return out;
+        }
         out.providerName = name();
         out.providerKind = ai::ProviderKind::Claude;
         out.isMock = true;
@@ -127,6 +138,7 @@ public:
     void cancel() override {}
     std::atomic<int> calls{0};
     std::atomic<bool> fail{false};
+    std::atomic<bool> alternate{false};  // even answers are not JSON (the role falls back to the offline engines)
 };
 class Forwarder : public ai::ModelProvider {
 public:
@@ -541,44 +553,69 @@ void TestMg4207SessionRecord::deletingAKeptTranscriptChangesNoMusic() {
     QCOMPARE(int(s.rows().size()), 1);
 }
 
-// Planted fault: no link is ever written (or the oldest row, or another session's row, is linked).
+// Planted fault: today's rule (link the newest unlinked exchange of the session), which links an offline change to a
+// paid exchange it did not come from. The composer session runs with a MOCK Claude whose odd answers are used and whose
+// even answers are not JSON (so those roles fall back to the offline engines): both kinds of change wait together.
 void TestMg4207SessionRecord::approvalLinksTheAcceptedScore() {
     Studio s;
     QVERIFY(s.open());
-    auto other = ws::ProviderAuditLog(s.store()).append(plantedRow("another studio session"));
-    auto mine = ws::ProviderAuditLog(s.store()).append(plantedRow(s.w->spendPeriod().toStdString()));
-    QVERIFY(other.ok() && mine.ok());
-    ComposerSessionService* svc = s.w->composerSession()->service();
-    ComposerSessionService::StartParams p;  // offline engines; the planted row stands for the session's exchange
-    p.durationSeconds = 16;
-    p.maxSteps = 6;
-    QVERIFY(svc->startFromBrief(p));
-    svc->waitForRun();
+    auto adapter = std::make_shared<AnswerMock>();
+    adapter->alternate = true;
+    s.w->providerFactory().setAdapterBuilder([adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> {
+        return std::make_unique<Forwarder>(adapter);
+    });
+    s.w->setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+    ModelManager* m = s.w->models();
+    m->setProvider(qt::ProviderChoice::Claude);
+    QVERIFY(m->setProviderModel("test-model"));
+    m->setProviderEndpoint("http://127.0.0.1:9");  // never contacted: the adapter is a MOCK
+    m->setNetworkMode(qt::NetworkMode::LocalOnly);
+    QVERIFY(m->saveApiKey(kFakeKey));
+    auto* panel = s.w->composerSession();
+    panel->providerCheck()->setChecked(true);
+    QVERIFY2(panel->startFromBrief(), qPrintable(panel->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!panel->isRunning(), 60000);
     QApplication::processEvents();
-    auto approvable = [&] {
+    ComposerSessionService* svc = panel->service();
+    auto waiting = [&](orch::ProposalAuthorKind kind) {
         const auto rows = svc->proposalRows();
         for (int i = 0; i < int(rows.size()); ++i)
-            if (rows[std::size_t(i)].approvable) return i;
+            if (rows[std::size_t(i)].approvable && svc->coordinator()->proposals()[std::size_t(i)].author.kind == kind) return i;
         return -1;
     };
-    const int row = approvable();
-    QVERIFY2(row >= 0, "the offline session staged no change");
-    QVERIFY(svc->approveRow(row));
+    const int offline = waiting(orch::ProposalAuthorKind::OfflineEngine);
+    const int paid = waiting(orch::ProposalAuthorKind::Provider);
+    QVERIFY2(offline >= 0 && paid >= 0, qPrintable(QStringLiteral("need one offline and one provider change waiting (%1, %2); %3 MOCK requests")
+                                                       .arg(offline).arg(paid).arg(adapter->calls.load())));
+    const std::optional<std::int64_t> own = svc->coordinator()->proposals()[std::size_t(paid)].author.exchange;
+    QVERIFY2(own, "the provider's change does not say which exchange it came from");
+    auto linkedRows = [&] {
+        int n = 0;
+        for (const auto& r : s.rows()) n += r.resultHash ? 1 : 0;
+        return n;
+    };
+    QVERIFY(s.rows().size() >= 2);
+    QCOMPARE(linkedRows(), 0);
+
+    // The offline change: no exchange is linked (planted fault: the newest unlinked exchange gets its score).
+    QVERIFY(svc->approveRow(offline));
+    QApplication::processEvents();
+    QCOMPARE(linkedRows(), 0);
+    QVERIFY(s.w->sessionRecordNote().isEmpty());  // an offline change has a known origin: its version names the offline engine (MG-834)
+
+    // The provider's own change: exactly its exchange is linked, with the version the approval made.
+    const int again = waiting(orch::ProposalAuthorKind::Provider);
+    QVERIFY(again >= 0);
+    QVERIFY(svc->approveRow(again));
     QApplication::processEvents();
     const auto head = s.svc().snapshot("main").value().revision;
-    auto linked = ws::ProviderAuditLog(s.store()).entry(mine.value());
+    QCOMPARE(linkedRows(), 1);
+    auto linked = ws::ProviderAuditLog(s.store()).entry(*own);
     QVERIFY(linked.ok() && linked->has_value());
-    QVERIFY2(linked->value().resultHash && *linked->value().resultHash == head.scoreHash, "the accepted score was not linked");
+    QVERIFY(linked->value().resultHash && *linked->value().resultHash == head.scoreHash);
     QVERIFY(linked->value().revision && linked->value().revision->str() == head.id.str());
-    QVERIFY(!ws::ProviderAuditLog(s.store()).entry(other.value())->value().resultHash);
-    const int next = approvable();
-    if (next >= 0) {  // a second approval with no unlinked row: nothing linked, the approval stands
-        QVERIFY(svc->approveRow(next));
-        QApplication::processEvents();
-        QVERIFY(s.svc().snapshot("main").value().revision.id.str() != head.id.str());
-        QVERIFY(!ws::ProviderAuditLog(s.store()).entry(other.value())->value().resultHash);
-        QCOMPARE(*ws::ProviderAuditLog(s.store()).entry(mine.value())->value().resultHash, head.scoreHash);
-    }
+    qInfo("mg4207 accepted score: offline change linked nothing; provider change linked exchange %lld of %d rows",
+          static_cast<long long>(*own), int(s.rows().size()));
 }
 
 // Planted fault: a failed append is silent, or the request is sent again.
