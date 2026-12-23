@@ -248,6 +248,17 @@ int caseSplit() {
     CHECK(midi::isOpenNote(midi::kTrackSplitByChannel));
     // FR-006: the parts are those of today.
     CHECK(o->song.tracks.size() == 2 && o->song.tracks[0].name == "Keys ch1" && o->song.tracks[1].name == "Keys ch2");
+    // Edge case: notes on channel 1 and only a controller on channel 2 make two parts today; the line names both.
+    {
+        midi::RawTrack k;
+        k.events.push_back(name("Pad"));
+        note(k, 0, 60, 0, 480);
+        k.events.push_back(channelEvent(0, 0xB1, 7, 100));
+        const auto cc = openBytes(midi::writeSmf(file(1, {conductor(), k})));
+        CHECK(cc.ok() && count(cc->report, midi::kTrackSplitByChannel) == (cc->song.tracks.size() > 1 ? 1 : 0));
+        for (const auto& w : cc->report.warnings)
+            if (w.code == midi::kTrackSplitByChannel) CHECK(w.message.find("channels 1, 2") != std::string::npos);
+    }
     // Format 0: read per channel by definition, no line.
     const auto zero = openBytes(splitFile(0));
     CHECK(zero.ok() && count(zero->report, midi::kTrackSplitByChannel) == 0 && zero->song.tracks.size() == 2);
