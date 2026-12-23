@@ -266,7 +266,7 @@ private slots:
         QVERIFY(doc.flushAutosave(nullptr));
         ws::WorkspaceService& svc = *doc.workspaceService();
         const Composition a = svc.snapshot("main").value().envelope.score;
-        const sr::Material ma = sr::materialOf(&a, edit::canonicalEventHash(a), svc.info().id.str());
+        const sr::Material ma = sr::materialOf(&a, mg::edit::canonicalEventHash(a), svc.info().id.str());
         QVERIFY(ma.imported() && ma.importMark.size() == 32);
         // (a) The mark never leaves the computer: it is in no stored version, so in no request, export or file.
         QVERIFY(toJson(a).dump().find(ma.importMark) == std::string::npos);
@@ -312,7 +312,7 @@ private slots:
         doc.loadSong(importedSong(), QStringLiteral("Import MIDI"));  // B: the same notes, another import
         QVERIFY(doc.flushAutosave(nullptr));
         const Composition b = svc.snapshot("main").value().envelope.score;
-        const sr::Material mb = sr::materialOf(&b, edit::canonicalEventHash(b), svc.info().id.str());
+        const sr::Material mb = sr::materialOf(&b, mg::edit::canonicalEventHash(b), svc.info().id.str());
         QVERIFY(toJson(b).dump().find(mb.importMark) == std::string::npos);
         answer = false;
         run();  // B: asked, No, nothing sent
