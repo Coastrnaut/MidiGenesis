@@ -63,7 +63,7 @@ public:
     QString keptReplyText() const;
     QString keptReplyFile() const;
     QString keptReplyPlace() const;  // the sentence that names the file, or says that the text is only in this window
-    void setVerb(ai::verbs::Verb verb);
+    void setVerb(ai::verbs::Verb verb);  // does nothing while a request runs (MG-4260 FR-030)
     ai::verbs::Verb verb() const;
     void setSentence(const QString& sentence);
     // The host's selection: occurrence, lanes and ticks (section edit), or an occurrence for Ask. Shown as the scope.
@@ -81,6 +81,7 @@ public:
     bool confirmSend();               // starts the one send; false when nothing is prepared or no backend
     void cancel();                    // stops a running send; nothing is written or resent
     bool busy() const;
+    static QString busyText();        // why nothing new is prepared while busy
 
     QString statusText() const;
     QString answerText() const;       // Ask answer or decline text, bar links marked

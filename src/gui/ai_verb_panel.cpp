@@ -265,7 +265,9 @@ void AiVerbPanel::setTransport(std::shared_ptr<VerbTransport> transport) {
     updateHeader();
 }
 
-void AiVerbPanel::setVerb(v::Verb verb) { verbBox_->setCurrentIndex(verbBox_->findData(static_cast<int>(verb))); }
+void AiVerbPanel::setVerb(v::Verb verb) {
+    if (!busy()) verbBox_->setCurrentIndex(verbBox_->findData(static_cast<int>(verb)));
+}
 v::Verb AiVerbPanel::verb() const { return static_cast<v::Verb>(verbBox_->currentData().toInt()); }
 void AiVerbPanel::setSentence(const QString& s) { sentence_->setPlainText(s); }
 
@@ -325,6 +327,7 @@ void AiVerbPanel::updateHeader() {
     scope_->setText(scopeText());
     fields_->setEnabled(verb() == v::Verb::GlobalChange);
     const bool running = busy();
+    verbBox_->setEnabled(!running);  // MG-4260 FR-030: the list shows the kind of request that runs
     prepare_->setEnabled(!running);
     send_->setEnabled(!running && request_.has_value() && transport_ != nullptr && !check_);
     cancel_->setEnabled(running);
@@ -335,6 +338,7 @@ void AiVerbPanel::updateHeader() {
 }
 
 void AiVerbPanel::resetRun() {
+    if (busy()) return;  // MG-4260 FR-030: the answer that is on its way needs its request
     question_.reset();
     request_.reset();
     base_.reset();
@@ -425,6 +429,9 @@ QString AiVerbPanel::outboundText() const { return outbound_->toPlainText(); }
 // Busy until the result is handled, not only until the call ends: between the two the request is still set, and a Send
 // would send it a second time.
 bool AiVerbPanel::busy() const { return awaitingReply_; }
+QString AiVerbPanel::busyText() {
+    return tr("The AI is still working on the request before this one. Nothing new was prepared; its answer comes into the AI panel.");
+}
 
 QString AiVerbPanel::questionText() const { return question_ ? q(question_->text) : QString(); }
 QStringList AiVerbPanel::questionChoices() const {
@@ -805,6 +812,7 @@ bool AiVerbPanel::applyResult() {
 }
 
 void AiVerbPanel::cancelResult() {
+    if (busy()) return;
     if (!check_ && !answerBox_->hasAnswer()) return;
     if (!answerBox_->mayDrop(AiAnswerBox::Leave::Cancel)) {  // MG-4260
         setStatus(tr("Nothing was discarded: the answer is still here."));

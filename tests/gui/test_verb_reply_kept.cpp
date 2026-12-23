@@ -7,6 +7,7 @@
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QClipboard>
+#include <QComboBox>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -15,6 +16,7 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QThread>
 #include <QTimer>
@@ -293,6 +295,31 @@ private:
     std::string arrived_;
 };
 
+// Counts as paid. Answers when the test lets it.
+class HeldStub : public VerbTransport {
+public:
+    explicit HeldStub(std::string reply) : reply_(std::move(reply)) {}
+    QString label() const override { return QStringLiteral("held stub"); }
+    bool isMock() const override { return false; }
+    VerbSendResult send(const v::VerbRequest& request) override {
+        ++sends;
+        sentence = request.sentence;
+        for (int i = 0; i < 2000 && !go && !stopped; ++i) QThread::msleep(10);
+        VerbSendResult r;
+        r.ok = !stopped;
+        r.cancelled = stopped;
+        r.reply = reply_;
+        return r;
+    }
+    void cancel() override { stopped = true; }
+    std::atomic<bool> go{false}, stopped{false};
+    std::atomic<int> sends{0};
+    std::string sentence;
+
+private:
+    std::string reply_;
+};
+
 // The person's answers to the panel's questions.
 struct Person {
     bool yes = false;
@@ -351,6 +378,8 @@ private slots:
     void unusedBriefReplyIsOffered();
     void paidQuestionAnswerStays();
     void runningPaidRequestIsAskedAbout();
+    void anotherRequestLeavesTheRunningOne();
+    void createOnTheFirstPageLeavesTheRunningRequest();
     void newSongWindowClosesAfterTheStop();
     void mainWindowClosesAfterTheStop();
     void briefPartSaysWhereTheSongIs();
@@ -1050,6 +1079,74 @@ void TestVerbReplyKept::runningPaidRequestIsAskedAbout() {
         person.yes = true;
         QVERIFY(panel.mayLoseReply());
         QCOMPARE(questions.size(), 2);
+    }
+}
+
+// MG-4260 FR-030: while a request runs, nothing takes away what its answer needs. Planted fault: another kind of request or
+// another selection empties it, and the answer that arrives can't be used.
+void TestVerbReplyKept::anotherRequestLeavesTheRunningOne() {
+    Song s;
+    auto held = std::make_shared<HeldStub>(sectionReply(*s.svc, "section_valid.txt"));
+    AiVerbPanel panel(*s.svc, "main");
+    panel.setTransport(held);
+    QVERIFY(prepareSection(panel, *s.svc));
+    const QString outbound = panel.outboundText();
+    QVERIFY(panel.confirmSend());
+    auto* list = child<QComboBox>(panel, "aiVerbKind");
+    QVERIFY(list && !list->isEnabled());
+    panel.setVerb(v::Verb::Ask);
+    QVERIFY(panel.verb() == v::Verb::SectionEdit);
+    list->setCurrentIndex(0);  // as if the list were used all the same
+    panel.setSelection(v::VerbScope{});
+    panel.cancelResult();
+    QVERIFY(!panel.prepare());
+    QCOMPARE(panel.outboundText(), outbound);
+    QVERIFY(panel.busy() && !held->stopped);
+    held->go = true;
+    QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 30000);
+    QVERIFY(list->isEnabled());
+    QVERIFY2(panel.preview()->applyEnabled(), qPrintable(panel.statusText()));
+    const std::string before = dumpOf(*s.svc);
+    QVERIFY2(panel.applyResult(), qPrintable(panel.statusText()));
+    QVERIFY(dumpOf(*s.svc) != before);
+    QCOMPARE(held->sends, 1);
+}
+
+// Create on the first page while a request runs, in the AI panel of the open song and in the new-song window: the page says why
+// nothing is prepared, and the answer comes to the sentence that was sent. Planted fault: Create takes over the panel.
+void TestVerbReplyKept::createOnTheFirstPageLeavesTheRunningRequest() {
+    for (const bool openSong : {true, false}) {
+        QTemporaryDir dir;
+        auto options = studioOptions(dir);
+        if (!openSong) options.workspaceDir.clear();
+        MainWindow w(options);
+        w.show();
+        auto held = std::make_shared<HeldStub>(verbFile("replies/create_valid.txt"));
+        VerbRoute route;
+        route.chosen = [] { return true; };
+        route.transport = [held] { return held; };
+        setVerbRoute("api", route);
+        const auto clear = qScopeGuard([] { clearVerbRoute("api"); });
+        auto* page = w.studioShell()->composePage();
+        const QString first = QStringLiteral("an industrial metal song at 140 BPM");
+        page->promptEdit()->setPlainText(first);
+        QVERIFY(page->create());
+        auto* panel = w.findChild<AiVerbPanel*>();
+        QVERIFY(panel);
+        panel->setReplyQuestionRunner([](const QString&) { return true; });
+        const QString outbound = panel->outboundText();
+        QVERIFY(panel->confirmSend());
+        page->promptEdit()->setPlainText(QStringLiteral("a slow waltz"));
+        QVERIFY(!page->create());
+        QVERIFY2(page->stateLabel()->text().contains("The AI is still working on the request before this one"), qPrintable(page->stateLabel()->text()));
+        QVERIFY(panel->busy());
+        QCOMPARE(panel->outboundText(), outbound);
+        held->go = true;
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 30000);
+        QCOMPARE(panel->answerBox()->bytes(), verbFile("replies/create_valid.txt"));
+        QCOMPARE(held->sentence, first.toStdString());
+        QVERIFY2(panel->preview()->applyEnabled(), qPrintable(panel->statusText()));
+        QCOMPARE(held->sends, 1);
     }
 }
 

@@ -87,7 +87,7 @@ void AiNewSongWindow::notStored(const QString& reason) {
 }
 
 void AiNewSongWindow::prepareCreate(const QString& sentence) {
-    if (!panel_->releaseResult()) {  // MG-4260: the person goes back to the unsaved song
+    if (panel_->busy() || !panel_->releaseResult()) {  // MG-4260: a request runs, or the person goes back to the unsaved song
         show();
         raise();
         activateWindow();
