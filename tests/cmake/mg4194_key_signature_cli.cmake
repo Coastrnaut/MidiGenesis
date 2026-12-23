@@ -2,6 +2,9 @@
 # of A minor (FF 59 02 00 01: no sharps or flats, minor) and names it on stderr; a second midi-export of the written file
 # names the same exact key, so it was read back. PF-1: the signature of the present choice (FF 59 02 03 00, A major) is
 # given to the same byte check, which must refuse it. The projects are written here by hand; bytes are read from the file.
+# The bundle (`midigenesis export --dir`): full_composition.mid, score.musicxml and score.abc of the same song all say
+# A minor (FF 59 02 00 01; <fifths>0</fifths><mode>minor</mode>; K:Am). PF-4: the score of the choice before
+# (<fifths>3</fifths><mode>major</mode>) is refused by the same score check.
 # cmake -DCLI=<midigenesis> -DWORK=<dir> -P mg4194_key_signature_cli.cmake
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
@@ -31,6 +34,17 @@ function(a_minor_signature out hex)
     endif()
 endfunction()
 
+# TRUE when a score's first key is A minor (no sharps or flats) and no key of A major is in it.
+function(a_minor_score out xml)
+    string(FIND "${xml}" "<key><fifths>0</fifths><mode>minor</mode></key>" _minor)
+    string(FIND "${xml}" "<key><fifths>3</fifths><mode>major</mode></key>" _major)
+    if(_minor GREATER_EQUAL 0 AND _major LESS 0)
+        set(${out} TRUE PARENT_SCOPE)
+    else()
+        set(${out} FALSE PARENT_SCOPE)
+    endif()
+endfunction()
+
 foreach(_scale IN ITEMS minor_pentatonic blues)
     write_project("${WORK}/${_scale}.mgproj" ${_scale})
     execute_process(COMMAND "${CLI}" midi-export "${WORK}/${_scale}.mgproj" --dir "${WORK}/${_scale}" --name song
@@ -49,10 +63,26 @@ foreach(_scale IN ITEMS minor_pentatonic blues)
                     RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
     check("${_scale} again: exit ${_rc}: ${_out}${_err}" _rc EQUAL 0)
     check("${_scale} again: the key was not read back: ${_err}" _err MATCHES "key A ${_scale} at bar 1 written as a minor key signature")
+    # The bundle: the MIDI file, the score and the text score of one export say the same key.
+    execute_process(COMMAND "${CLI}" export "${WORK}/${_scale}.mgproj" --dir "${WORK}/${_scale}-bundle" --name song --no-audio --text-notation
+                    RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+    check("${_scale} bundle: exit ${_rc}: ${_out}${_err}" _rc EQUAL 0)
+    file(READ "${WORK}/${_scale}-bundle/song/full_composition.mid" _bhex HEX)
+    a_minor_signature(_ok "${_bhex}")
+    check("${_scale} bundle: full_composition.mid has no A minor key signature" _ok)
+    file(READ "${WORK}/${_scale}-bundle/song/score.musicxml" _xml)
+    a_minor_score(_ok "${_xml}")
+    check("${_scale} bundle: score.musicxml does not say A minor" _ok)
+    file(READ "${WORK}/${_scale}-bundle/song/score.abc" _abc)
+    check("${_scale} bundle: score.abc does not say K:Am" _abc MATCHES "\nK:Am\n")
 endforeach()
 
 # PF-1: the present choice (A major, three sharps) is refused by the same check.
 string(REPLACE "ff59020001" "ff59020300" _planted "${_hex}")
 a_minor_signature(_ok "${_planted}")
 check("planted: the signature of the present choice passed the check" NOT _ok)
+# PF-4: the score of the choice before (A major, three sharps) is refused by the same score check.
+string(REPLACE "<key><fifths>0</fifths><mode>minor</mode></key>" "<key><fifths>3</fifths><mode>major</mode></key>" _planted "${_xml}")
+a_minor_score(_ok "${_planted}")
+check("planted: the score of the choice before passed the check" NOT _ok)
 message("mg4194_key_signature_cli: OK")
