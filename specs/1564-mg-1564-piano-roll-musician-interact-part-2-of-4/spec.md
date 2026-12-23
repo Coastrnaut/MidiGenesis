@@ -18,7 +18,7 @@
 
 - Q: How does the initial-axis option decide the axis? → A: A roll option "Keep the first drag direction" (off by default, saved with the view settings like the other roll options). With it on, a move-drag locks to the axis of the first 6 pixels of travel: mostly horizontal keeps every note's pitch, mostly vertical keeps every start. A tie (equal) locks to time. With it off, today's behaviour is unchanged: a free drag, and Shift held limits the move to the axis with the larger displacement so far, re-evaluated on every move (MG-421, include/midigenesis/pianoroll/gesture.h:89-91), which is how pitch can drift today.
 - Q: How do the option and Shift combine? → A: With the option on, every move drag is locked to its first-6-px axis for the whole drag, with or without Shift; the axis is never re-evaluated. Resizes are not affected (as for Shift today).
-- Q: What does "reach" mean for a locked note? → A: The note cursor stops on locked notes in the same order as other notes (start, pitch, id), the status line and accessible text say "locked", and every edit key on it is refused with the existing lock refusal (`pianoroll.note_locked` or `pianoroll.track_locked`, src/pianoroll/edit.cpp:169-170); the song is unchanged. The scope's other rules (hidden tracks, other tracks outside a multi-track edit) are unchanged.
+- Q: What does "reach" mean for a locked note? → A: The note cursor stops on locked notes in the same order as other notes (start, pitch, id), the status line and accessible text say "locked", and the selection stays empty on that stop, so every edit key is refused with the existing refusals (`pianoroll.empty_selection` for selection edits; `pianoroll.note_locked` or `pianoroll.track_locked`, src/pianoroll/edit.cpp:169-170, for keys aimed at the cursor note); the song is unchanged. The scope's other rules (hidden tracks, other tracks outside a multi-track edit) are unchanged.
 - Q: Which track becomes active when a finding spans two tracks? → A: The track of the finding's first note (the one the cursor lands on today). The other note is selected too when it is in the new edit scope; otherwise only the first track's note is selected and the status line names the other track (replacing today's refusal of the whole finding).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -37,7 +37,7 @@
 **Independent Test**: cap_0197.ac04 on a dense chord passage (four bars of five-note chords, one chord's notes locked, the last bar's notes late in the bar).
 
 1. **When** the musician presses Ctrl+Right from the first note to the end, **Then** the cursor visits every note once, locked ones included, in (start, pitch, id) order.
-2. **Given** the cursor on a locked note, **When** an edit key (move, delete, velocity, length), **Then** it is refused with the lock message and the song revision is unchanged.
+2. **Given** the cursor on a locked note, **When** an edit key (move, delete, velocity, length), **Then** it is refused (empty selection or lock refusal, see Clarifications) and the song revision is unchanged.
 3. **Then** after the whole walk the song revision is unchanged.
 4. **Given** a planted order that skips locked notes (today's), **Then** scenario 1 fails on the count.
 

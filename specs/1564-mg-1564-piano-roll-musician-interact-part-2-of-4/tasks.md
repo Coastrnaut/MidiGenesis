@@ -2,11 +2,11 @@
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/roll-texts.md](contracts/roll-texts.md), [quickstart.md](quickstart.md)
 **State**: spec ahead; every box stays open until built and run in a shared round. Tests first. Plants live in the tests only.
-**Regex**: `^backlog\.cap_0197\.ac0[345]_|^backlog\.cap_0192\.ac03_`
+**Regex**: `^(backlog\.cap_0197\.ac0[345]_.*|backlog\.cap_0192\.ac03_.*|core\.pianoroll_mg1564)$`
 
 ## Phase 1: Setup
 
-- [ ] T001 In tests/pianoroll.cmake (pattern of lines 119-121: `mg_test_program(mg_core_tests ...)`, link mg_core, `mg_apply_flags`) add the Qt-free program pianoroll_mg1564_check (tests/core_standalone/pianoroll_mg1564_check.cpp); in tests/qt/CMakeLists.txt beside line 985 (RESOURCE_LOCK qt-offscreen, TIMEOUT 300, the same ENVIRONMENT) register backlog.cap_0197.ac03_drag_keeps_initial_axis `COMMAND mg_studio_tests test_mg1564_axis_drag`, backlog.cap_0197.ac04_keyboard_reaches_dense_notes `COMMAND mg_studio_tests test_mg1564_dense_keyboard`, backlog.cap_0197.ac05_open_finding_in_roll `COMMAND mg_studio_tests test_mg1564_open_finding`
+- [ ] T001 In tests/pianoroll.cmake (pattern of lines 119-121: `mg_test_program(mg_core_tests ...)`, link mg_core, `mg_apply_flags`) add the Qt-free program pianoroll_mg1564_check (tests/core_standalone/pianoroll_mg1564_check.cpp) with `add_test(NAME core.pianoroll_mg1564 COMMAND mg_core_tests pianoroll_mg1564_check)` and PASS_REGULAR_EXPRESSION "pianoroll_mg1564_check: OK" (as lines 122-123); in tests/qt/CMakeLists.txt beside line 985 (RESOURCE_LOCK qt-offscreen, TIMEOUT 300, the same ENVIRONMENT) register backlog.cap_0197.ac03_drag_keeps_initial_axis `COMMAND mg_studio_tests test_mg1564_axis_drag`, backlog.cap_0197.ac04_keyboard_reaches_dense_notes `COMMAND mg_studio_tests test_mg1564_dense_keyboard`, backlog.cap_0197.ac05_open_finding_in_roll `COMMAND mg_studio_tests test_mg1564_open_finding`
 
 ## Phase 2: User Story 2 - Reach every note from the keyboard (P1)
 
