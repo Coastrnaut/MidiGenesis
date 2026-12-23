@@ -67,8 +67,8 @@ number, reason code and plain words.
 ### Edge Cases
 
 - Every kept record damaged: the list is empty, each is named, and the tab and the command say so; nothing fails.
-- A child whose parent record is damaged: the child cannot be restored either and is named as damaged with its own
-  reason (it is not silently dropped).
+- A child whose parent record is damaged: if the store refuses to restore the child, it is named as damaged with the
+  store's own code; otherwise it is listed as usual. It is never silently dropped.
 - A damaged record that was later discarded: a discarded candidate is not listed and is not named as damaged.
 - The same id kept again after a damaged copy: the readable copy is listed; the damaged copy is not named twice.
 - Reading the store itself fails (not one record): that is still a failure of the whole list, as today.

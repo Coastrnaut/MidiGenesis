@@ -5,13 +5,13 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `struct DamagedCandidate {int number; std::string id, code, reason;}` and `const std::vector<DamagedCandidate>& damaged() const` with `damaged_` to include/midigenesis/orchestration/candidate_flow.h
+- [ ] T001 Add `struct DamagedCandidate {int number; std::string id, code, reason;}` `const std::vector<DamagedCandidate>& damaged() const` with `damaged_`, and `int keptNumber(const std::string& id) const` (0 when unknown) to include/midigenesis/orchestration/candidate_flow.h
 
 ## Phase 2: Foundational
 
-- [ ] T002 In src/orchestration/candidates/candidate_flow.cpp CandidateFlow::reload: number kept events per branch (1-based, first keep of an id), set aside fetch/JSON/record/id-mismatch failures with codes per research R5 ("number" never reused); a readable later copy clears the id's damage; discarded ids are not named
+- [ ] T002 In src/orchestration/candidates/candidate_flow.cpp CandidateFlow::reload: number kept events per branch (1-based, first keep of an id; kept for every id, readable or damaged, for keptNumber), set aside fetch/JSON/record/id-mismatch failures with codes per research R5 ("number" never reused); a readable later copy clears the id's damage; discarded ids are not named
 - [ ] T003 In the same reload, a failing `store_.restore` sets the record aside (its own code, fixed words) instead of returning; store-wide failures still return (FR-008)
-- [ ] T004 [P] Core check tests/core_standalone/damaged_candidate_check.cpp: planted not-JSON-candidate record, a record naming another id, a child of a damaged parent, all-damaged, discarded damaged, re-kept; codes, numbers, words without bytes, event and blob counts unchanged; registered as backlog.mg_4186.ac03_nothing_deleted in tests/privacy_provider.cmake
+- [ ] T004 [P] Core check tests/core_standalone/damaged_candidate_check.cpp: planted not-JSON-candidate record, a record naming another id, a child of a damaged parent (assert whichever the store does: named with its code, or listed), all-damaged, discarded damaged, re-kept; codes, numbers, words without bytes, event and blob counts unchanged; registered as backlog.mg_4186.ac03_nothing_deleted in tests/privacy_provider.cmake
 
 ## Phase 3: User Story 1 - the tab (P1)
 
