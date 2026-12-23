@@ -92,6 +92,9 @@ private slots:
     void closeStoresPendingOrRefuses();
     void separateUndoStepsWithDefaultPause();
     void offThreadStoreIsHonest();  // MG-547 fix of the MG-545 drag-release measurement
+    void newerEditSurvivesRefusal_data();
+    void newerEditSurvivesRefusal();  // MG-4265
+    void messageNamesUnsavedOnly();   // MG-4265
 };
 
 // MG-547: with a debounce the completed edit is stored on the workspace writer thread; every badge state observed while
@@ -143,6 +146,120 @@ void TestStudioAutosave::offThreadStoreIsHonest() {
     const Stored s2 = readStored(ws);
     QCOMPARE(s2.versions, s1.versions + 2);
     QCOMPARE(s2.score, last);
+}
+
+// MG-4265: an edit made while the writer thread stores the one before it stays in the window when that store is refused
+// or finds nothing to save. A second connection holds the database's write lock, so that the store is certainly still
+// running when the newer edit is made.
+void TestStudioAutosave::newerEditSurvivesRefusal_data() {
+    QTest::addColumn<QString>("first");
+    QTest::addColumn<bool>("actionWaits");
+    QTest::newRow("locked") << QStringLiteral("locked") << false;
+    QTest::newRow("locked, an action waits") << QStringLiteral("locked") << true;
+    QTest::newRow("changed elsewhere") << QStringLiteral("elsewhere") << false;
+    QTest::newRow("nothing to save") << QStringLiteral("nothing") << false;
+}
+
+void TestStudioAutosave::newerEditSurvivesRefusal() {
+    QFETCH(QString, first);
+    QFETCH(bool, actionWaits);
+    QTemporaryDir dir;
+    const QString ws = dir.filePath("song.mgworkspace");
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(ws).ok());
+    doc.setComposition(seed(), "seed");
+    QVERIFY(doc.apply("lock", [](Composition& c) { c.tracks.front().notes[1].locked = true; return okStatus(); }));
+    QVERIFY(doc.setAutosaveOptions({100, 2000}).ok());
+    QVERIFY(doc.storesOffUiThread());
+    auto store = ws::SqliteWorkspaceStore::open((ws + "/" + ws::kDatabaseFileName).toStdString(), ws::SqliteOptions{});
+    QVERIFY(store.ok());
+
+    QVERIFY(doc.apply("first", [&](Composition& c) {
+        if (first == "locked") c.tracks.front().notes[1].pitch += 1;
+        if (first == "elsewhere") c.tracks.front().notes[0].pitch += 1;
+        return okStatus();
+    }));
+    if (first == "elsewhere") {
+        auto svc = ws::WorkspaceService::open(*store.value());
+        QVERIFY(svc.ok());
+        auto other = ws::DocumentBridge::attach(svc.value());
+        QVERIFY(other.ok());
+        Composition theirs = other->score();
+        theirs.tracks.front().notes[3].pitch += 9;
+        QVERIFY(other->edit(theirs, "other writer").ok());
+    }
+    const Stored before = readStored(ws);
+    {
+        auto writeLock = store.value()->write();
+        QVERIFY(writeLock.ok());
+        QTRY_VERIFY_WITH_TIMEOUT(doc.storeInFlight(), 3000);
+        QVERIFY(doc.apply("second", [&](Composition& c) {
+            if (first == "locked") c.tracks.front().notes[1].pitch -= 1;  // puts the locked note back
+            c.tracks.front().notes[2].pitch += 2;
+            return okStatus();
+        }));
+        QVERIFY(doc.storeInFlight());
+    }  // the write lock is given back: the store runs now
+    const std::string newer = canon(doc.comp());
+    if (actionWaits) {
+        QString why;
+        QVERIFY(!doc.flushAutosave(&why));
+        QVERIFY(!why.isEmpty());
+        QVERIFY(doc.hasPendingEdits());
+    }
+    QTRY_VERIFY_WITH_TIMEOUT(!doc.storeInFlight(), 10000);
+    QCOMPARE(canon(doc.comp()), newer);
+    if (first == "elsewhere") {
+        QTest::qWait(500);  // well past the pause: the timer doesn't try it
+        QVERIFY(doc.hasPendingEdits());
+        QCOMPARE(canon(doc.comp()), newer);
+        QCOMPARE(doc.saveBadge().state, ws::BadgeState::Failed);
+        QCOMPARE(readStored(ws).score, before.score);
+        QCOMPARE(readStored(ws).versions, before.versions);
+        return;
+    }
+    QTRY_VERIFY_WITH_TIMEOUT(!doc.hasPendingEdits(), 5000);  // saved by the timer, without another step
+    const Stored after = readStored(ws);
+    QCOMPARE(after.score, newer);
+    QCOMPARE(after.versions, before.versions + 1);
+    QCOMPARE(canon(doc.comp()), newer);
+    QCOMPARE(doc.saveBadge().state, ws::BadgeState::Saved);
+}
+
+// MG-4265: the message before an action names the edits that are unsaved after the attempt. The first edit arrived
+// although its save was reported as failed; only the second one is unsaved.
+void TestStudioAutosave::messageNamesUnsavedOnly() {
+    QTemporaryDir dir;
+    const QString ws = dir.filePath("song.mgworkspace");
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(ws).ok());
+    doc.setComposition(seed(), "seed");
+    QVERIFY(doc.setAutosaveOptions({2000, 10000}).ok());
+    doc.setOffThreadStoreAllowed(false);
+    auto* sql = dynamic_cast<ws::SqliteWorkspaceStore*>(&doc.workspaceService()->store());
+    QVERIFY(sql);
+    QVERIFY(doc.apply("raise first", [](Composition& c) { return bump(c, 1); }));
+    sql->setStatementHookForTest([](const ws::StatementInfo& s) -> std::optional<Error> {
+        if (s.phase == ws::StatementPhase::After && s.sql == "COMMIT") return Error{"ws.store.io", "acknowledgement lost"};
+        return std::nullopt;
+    });
+    QVERIFY(!doc.flushAutosave());
+    sql->setStatementHookForTest({});
+    auto store = ws::SqliteWorkspaceStore::open((ws + "/" + ws::kDatabaseFileName).toStdString(), ws::SqliteOptions{});
+    QVERIFY(store.ok());
+    auto svc = ws::WorkspaceService::open(*store.value());
+    QVERIFY(svc.ok());
+    auto other = ws::DocumentBridge::attach(svc.value());
+    QVERIFY(other.ok());
+    Composition theirs = other->score();
+    theirs.tracks.front().notes[3].pitch += 9;
+    QVERIFY(other->edit(theirs, "other writer").ok());
+    QVERIFY(doc.apply("raise second", [](Composition& c) { c.tracks.front().notes[2].pitch += 2; return okStatus(); }));
+    const std::string shown = canon(doc.comp());
+    const QString why = doc.storePendingEdits();
+    QVERIFY2(why.contains("raise second") && !why.contains("raise first"), qPrintable(why));
+    QCOMPARE(canon(doc.comp()), shown);
+    QCOMPARE(readStored(ws).score, canon(theirs));
 }
 
 void TestStudioAutosave::debouncedStoreAndBadge() {
