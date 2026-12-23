@@ -37,7 +37,8 @@ inline constexpr const char* kSongConsentAnchorKey = "anchor";
 // MG-1196: the number of the consent text a provider grant was given under. A grant with a lower number is asked for again.
 // MG-4437: raise the number whenever the text changes, to a number that no text has had; test_consent_dialog holds each text
 // beside its number. A grant of one kind of recipient never counts for another: the provider and the address differ.
-//   Claude API and other approved servers: 1 first text, 4 names the parts of a request and the tools (MG-2528).
+//   Claude API and other approved servers: 1 first text, 4 names the parts of a request and the tools (MG-2528) and
+//     says that a song with a part marked private is never sent (MG-4342).
 //   A server on this computer: 1 first text, 2 names the whole plan that `studio critique s5a` sends (MG-1196), 5 as 4.
 inline constexpr int kConsentTextVersion = 4;
 inline constexpr int kLocalConsentTextVersion = 5;

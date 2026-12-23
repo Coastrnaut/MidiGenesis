@@ -87,7 +87,7 @@ const QString kPartsAndTools = QStringLiteral(
     "mgl.validate, rhythm.accent, rhythm.drums, rhythm.fill, rhythm.groove, rhythm.polyrhythm, song.check_draft, "
     "song.harmony, song.history, song.metrics, song.motifs, song.notes, song.plan, song.propose, song.propose_change, "
     "song.read, song.sections, song.summary");
-const QString kLimits = QStringLiteral("\nLimits: up to 2048 output tokens per request, 20 requests per session\n");
+const QString kLimits = QStringLiteral("\nA song with a part marked private is never sent.\nLimits: up to 2048 output tokens per request, 20 requests per session\n");
 const QString kChoices = QStringLiteral(
     "\nAllow for this session only\nAlways allow for this destination and model (you can revoke it later)\nDo not allow\nAllow");
 }  // namespace
@@ -267,6 +267,8 @@ void TestConsentDialog::anEarlierYesIsAskedAgainAndCountsForOneKindOnly() {
             QCOMPARE(store.grantFor(earlier), ConsentScope::Persistent);
             QVERIFY2(store.grantFor(r) == ConsentScope::None, qPrintable(r.destination));
         }
+        store.grant(r, ConsentScope::Persistent);  // MG-4342: the new sentence and the parts of MG-2528 share a number: asked once
+        QVERIFY2(store.grantFor(r) == ConsentScope::Persistent, qPrintable(r.destination));
         ConsentRequest highest = r;
         highest.textVersion = 1000;
         store.grant(highest, ConsentScope::Persistent);

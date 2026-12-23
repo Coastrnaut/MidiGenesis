@@ -108,7 +108,7 @@ Status checkArmsNotPooled(const std::vector<Json>& records) {
 std::string consentText(const Preview& p, const std::string& song) {
     return "Allow the Claude API for the song \"" + song + "\"?\n\nModel: " + p.model + "\nKey: " + p.keyLabel + "\nCost limit: " + usd(p.capMicros) +
            "\nWorst case of this request: " + usd(p.worstMicros) +
-           "\n\nEach request is shown before it is sent. Nothing is sent again by itself.";
+           "\n\nEach request is shown before it is sent. Nothing is sent again by itself. A song with a part marked private is never sent.";
 }
 
 std::string projectKey(const std::string& projectId) { return sha256Hex(projectId).substr(0, 16); }
@@ -269,6 +269,7 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
                       "the AI settings changed after this Claude API route was made; nothing was sent; prepare the change again");
 
     if (const auto no = privateRefusal(content)) return refuse(no->code, no->message);  // MG-4338
+    if (const auto no = privateTextRefusal({text})) return refuse(no->code, no->message);
     // MG-4314: a text that is too long is refused before the consent, the reservation and the call record.
     if (const auto refusal = refusalBeforeSend(text)) return refuse(refusal->code, refusal->message);
     if (!consentCovers(projectId))

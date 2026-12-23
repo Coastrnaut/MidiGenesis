@@ -344,7 +344,8 @@ private slots:
         // The whole question. The test has its own copy: a change of these words is the owner's decision.
         const QRegularExpression whole(
             "^Allow the Claude API for the song \"[^\"]+\"\\?\n\nModel: claude-test-model\nKey: studio\nCost limit: 5\\.0000 USD\n"
-            "Worst case of this request: 0\\.\\d{4} USD\n\nEach request is shown before it is sent\\. Nothing is sent again by itself\\.$");
+            "Worst case of this request: 0\\.\\d{4} USD\n\nEach request is shown before it is sent\\. Nothing is sent again by itself\\. "
+            "A song with a part marked private is never sent\\.$");
         QVERIFY2(whole.match(questions[0]).hasMatch(), qPrintable(questions[0]));
 
         allow = true;

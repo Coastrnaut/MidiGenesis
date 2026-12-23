@@ -38,6 +38,7 @@ QString describeConsentRequest(const ConsentRequest& r) {
     if (r.unencrypted) s += QStringLiteral("Sent unencrypted over your local network: other devices on it could read it.\n");
     s += QStringLiteral("Provider: %1\nModel: %2\nData sent: %3\n").arg(r.providerName, r.model, r.dataCategories.join("; "));
     for (const QString& line : r.outboundFields) s += line + "\n";  // MG-2528
+    s += QStringLiteral("A song with a part marked private is never sent.\n");  // MG-4342
     s += QStringLiteral("Limits: up to %1 output tokens per request").arg(r.maxOutputTokensPerRequest);
     s += r.maxRequestsPerSession > 0 ? QStringLiteral(", %1 requests per session").arg(r.maxRequestsPerSession) : QStringLiteral(", no per-session request limit");
     if (!r.costNote.isEmpty()) s += "\nCost: " + r.costNote;
