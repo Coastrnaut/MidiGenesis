@@ -33,7 +33,7 @@
 
 - [x] T012 Register governance.r6_bundle_{canonical,verify,volatile_split} in tests/r6/experiments.cmake (LABELS governance, PASS_REGULAR_EXPRESSION "<name>: OK", TIMEOUT 900)
 - [x] T013 [P] Document the commands in scripts/experiments/README.md and the evidence.py docstring
-- [ ] T014 Run the three tests and the MG-786 pipeline tests; record the run of record as the only open item (divergence note)
+- [X] T014 Run the three tests and the MG-786 pipeline tests; record the run of record as the only open item (divergence note). 2026-12-22 slot 1: governance.r6_bundle_canonical, _verify, _volatile_split pass (agent-ninja-release, with the evidence.run_preflight_selftest fixture). Divergence: MG-786 is parked (owner decision 298), so no run of record exists; the bundle of a registered run is built when MG-786 runs, with no change to this feature
 
 ## Dependencies
 

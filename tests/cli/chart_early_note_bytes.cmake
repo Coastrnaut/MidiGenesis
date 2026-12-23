@@ -1,3 +1,4 @@
+cmake_minimum_required(VERSION 3.25)
 # MG-4037: every chart fixture exports the same MIDI bytes and the same standard error as before the early-note change.
 # before.tsv was written by the binary of main 9a930de72b: fixture, dialect, plain|programs (--sound-programs), exit code,
 # MIDI SHA-256 ("-" when none), standard-error SHA-256. Run from the repository root (the fixture paths are relative).

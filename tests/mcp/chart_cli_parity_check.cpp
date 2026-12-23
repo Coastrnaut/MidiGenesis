@@ -121,6 +121,26 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
         expect(doc["schema"].asString() == mcp::kCliParitySchema && doc["rows"].size() == rows.size(), "parity map JSON");
     }
 
+    // MG-4253: a drum row that stops inside a bar (made-up chart): chart.check accepts it, chart.export_midi gives the MIDI of
+    // the row written out and names code, line and steps. Planted fault: the old rule (both refuse).
+    for (const char* dialect : {"funk", "industrial"}) {
+        auto song = [](const std::string& rests) {
+            return "CHART 3\nSONG \"Test Row\"\nTEMPO 100\nMETRE 4/4\nKEY E F# G A B C D\nPAT low BASS\nN 1:4:E2:100\nPAT beat KIT\n"
+                   "snare (....X...)x4...x" + rests + "\nSECTION \"Groove\" bars=6\n1-6 low, beat\nEND OF SONG\n";
+        };
+        const auto cut = call("chart.export_midi", JsonObject{{"dialect", dialect}, {"source", song("")}});
+        const auto written = call("chart.export_midi", JsonObject{{"dialect", dialect}, {"source", song("............")}});
+        expect(!cut.isError && !written.isError && cut.structured["midi_sha256"] == written.structured["midi_sha256"] && written.structured["warnings"].size() == 0,
+               std::string("chart.export_midi fills a drum row, ") + dialect + ": " + cut.text);
+        expect(!cut.isError && cut.structured["warnings"].size() == 1 &&
+                   cut.structured["warnings"].asArray()[0].asString().rfind("chart.count.bar_steps: line 9: the drum row stops inside a bar: 36 steps, bars here have 16;", 0) == 0,
+               std::string("and names it, ") + dialect);
+        const auto checked = call("chart.check", JsonObject{{"dialect", dialect}, {"source", song("")}});
+        expect(!checked.isError && checked.structured["accepted"].asBool() && checked.structured["counts"]["warning"].asInt() == 1 &&
+                   checked.structured["rules"].asString() == "mgchart-check/9",
+               std::string("chart.check accepts it with a warning, ") + dialect);
+    }
+
     // 2. chart-extract and chart.extract.
     const Json extractArgs = JsonObject{{"dialect", "funk"}, {"source", source}, {"section", 3}, {"lane", "BASS"},
                                         {"boundary_policy", "preserve"}};

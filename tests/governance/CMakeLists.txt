@@ -597,6 +597,17 @@ add_test(NAME governance.temp_leak_selftest COMMAND ${CMAKE_COMMAND} "-DCTEST=${
          -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak_selftest.cmake")
 set_tests_properties(governance.temp_leak_selftest PROPERTIES LABELS governance TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "temp_leak_selftest: OK")
+# MG-3303 (residual near MG-660): only the guarded transport creates network objects and its managers never follow a
+# redirect; the two planted copies (a socket in another file, a manager without the manual policy) must be caught.
+add_test(NAME governance.network_census COMMAND ${CMAKE_COMMAND} "-DROOT=${CMAKE_SOURCE_DIR}"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/network_census/network_census.cmake")
+foreach(_mg_nc_mode plant_file plant_policy)
+    add_test(NAME governance.network_census_${_mg_nc_mode} COMMAND ${CMAKE_COMMAND} "-DROOT=${CMAKE_SOURCE_DIR}" "-DMODE=${_mg_nc_mode}"
+             "-DWORK=${CMAKE_BINARY_DIR}/network_census" -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/network_census/network_census.cmake")
+    set_tests_properties(governance.network_census_${_mg_nc_mode} PROPERTIES LABELS governance TIMEOUT 300
+                         PASS_REGULAR_EXPRESSION "network_census: planted caught")
+endforeach()
+set_tests_properties(governance.network_census PROPERTIES LABELS governance TIMEOUT 300 PASS_REGULAR_EXPRESSION "network_census: OK")
 # MG-963 T015: tests whose old side loads the pre-MG-963 run_experiment.py from the evidence.r7_oracle_runner export. The
 # deferred call below gives each registered one the fixture and MG_R7_ORACLE_RUNNER; a name that is not registered is skipped.
 set_property(GLOBAL PROPERTY MG963_ORACLE_RUNNER_TESTS research.r6_e02 research.r6_e03 research.r6_e17 research.r6_e32
@@ -806,6 +817,28 @@ add_test(NAME backlog.r8_493.ac01 COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOU
     -P "${PROJECT_SOURCE_DIR}/tests/governance/repo_structure/input_builders.cmake")
 set_tests_properties(backlog.r8_493.ac01 PROPERTIES LABELS governance TIMEOUT 120
     PASS_REGULAR_EXPRESSION "input builders: OK \\(5 builders, [0-9]+ scripts ordered, 7 planted rejected\\)")
+# MG-2778 (R8-505, extends MG-983): CMAKE_OSX_DEPLOYMENT_TARGET in the macos-base preset (MAC-PKG-001). ac01 the value
+# (version, major >= 26, named in the description), ac02 the reach (every macOS preset inherits macos-base and sets
+# nothing itself; no other preset sets it). 4 planted copies each, built in WORK; reads CMakePresets.json only.
+foreach(_mg2778_part IN ITEMS ac01 ac02)
+    add_test(NAME backlog.r8_505.${_mg2778_part} COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
+        "-DWORK=${CMAKE_BINARY_DIR}/governance/backlog.r8_505.${_mg2778_part}" "-DPART=${_mg2778_part}"
+        -P "${PROJECT_SOURCE_DIR}/tests/governance/portability/macos_deployment_target_test.cmake")
+    set_tests_properties(backlog.r8_505.${_mg2778_part} PROPERTIES LABELS governance TIMEOUT 120
+        PASS_REGULAR_EXPRESSION "backlog\\.r8_505\\.${_mg2778_part}: OK \\(.*, 4 planted refused\\)"
+        FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
+endforeach()
+# MG-2780 (R8-507, extends MG-993): macOS CI is a workflow of its own. ac01 the macOS side (macos-ci.yml present, named
+# macos-ci, every cmake/ctest job on a macos- runner, no call into another workflow), ac03 the other side (no macOS runner
+# or preset in windows-ci or linux-ci, workflow names unique and equal to their file names). 4 and 3 planted trees.
+foreach(_mg2780_part IN ITEMS ac01 ac03)
+    add_test(NAME backlog.r8_507.${_mg2780_part} COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
+        "-DWORK=${CMAKE_BINARY_DIR}/governance/backlog.r8_507.${_mg2780_part}" "-DPART=${_mg2780_part}"
+        -P "${PROJECT_SOURCE_DIR}/tests/governance/portability/ci_workflow_separation_test.cmake")
+    set_tests_properties(backlog.r8_507.${_mg2780_part} PROPERTIES LABELS governance TIMEOUT 120
+        PASS_REGULAR_EXPRESSION "backlog\\.r8_507\\.${_mg2780_part}: OK \\(.*, [34] planted refused\\)"
+        FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
+endforeach()
 # MG-1026 (F08-4): no product or tool build compiles an oracle source and no product or tool source includes an oracle
 # header, except the reasoned entries of oracle_contamination_allow.txt; both plantings must be reported on every run.
 add_test(NAME governance.r8_oracle_contamination COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"

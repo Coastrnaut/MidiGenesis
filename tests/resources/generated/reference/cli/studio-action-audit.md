@@ -9,7 +9,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 | Section | Rows | Coverage |
 |---|---|---|
 | ia | 155 | none 107, studio 48 |
-| legacy | 126 | legacy 101, planned 5, studio 20 |
+| legacy | 129 | legacy 103, planned 5, studio 21 |
 | mcp | 102 | mcp 79, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
@@ -212,6 +212,7 @@ None.
 | midigenesis | experiment resume | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
 | midigenesis | experiment status | legacy | experiment lifecycle, title memory or revision store command (MG-3609, MG-3629..3634) over records the person names; the studio experiment monitor reads the same records |
 | midigenesis | export | studio | export |
+| midigenesis | export-guided | studio | export |
 | midigenesis | factory binding-check | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | factory brief | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | factory check-pool | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
@@ -220,6 +221,7 @@ None.
 | midigenesis | factory pool | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | factory post | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | factory state | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
+| midigenesis | factory takes | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | generate | studio | song create |
 | midigenesis | harmonize | legacy | file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs |
 | midigenesis | judge flip | legacy | research or listening tool of the legacy CLI; stays available, not for the experiment runs |
@@ -289,6 +291,7 @@ None.
 | midigenesis_ws | album set | planned | MG-3783 |
 | midigenesis_ws | album show | planned | MG-3783 |
 | midigenesis_ws | backup | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
+| midigenesis_ws | candidates | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | check-archive | legacy | workspace upkeep command of midigenesis_ws outside the studio family; stays available |
 | midigenesis_ws | command | studio | do |
 | midigenesis_ws | compose | studio | song create |

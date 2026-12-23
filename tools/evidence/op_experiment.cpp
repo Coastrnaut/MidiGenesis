@@ -7,11 +7,15 @@
 #include "op_lint.h"
 #include "run.h"
 
+#include <cctype>
 #include <regex>
+#include <tuple>
 
 namespace mgevidence::op {
 
 namespace {
+
+const char* const kValidatedMethodsRecord = "scripts/experiments/validated_methods.json";
 
 const char* const kPreregFields[] = {"Research question", "Claims and reasons", "Evidence weight", "Claim family (Holm)",
                                      "Claim reasons it may move", "Features", "Design (arms, baselines, ablations)",
@@ -84,6 +88,161 @@ std::map<std::string, std::string> preregFields(const std::string& text) {
     return found;
 }
 
+
+// MG-1876 (AC-3, AC-4): the optional design.json sealing guards. Without design.json none of this runs.
+struct DesignVerdict {
+    mg::Json methods = mg::Json::array();
+    mg::Json arms = mg::Json::array();
+    std::string designSha;
+};
+
+[[noreturn]] void designRefuse(const std::string& code, const std::string& message) {
+    throw OpError("refused", "op.freeze." + code, message);
+}
+
+bool credentialName(std::string key) {
+    for (auto& c : key) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    for (const char* bad : {"api_key", "apikey", "token", "password", "secret", "authorization"})
+        if (key == bad) return true;
+    return false;
+}
+
+// Refuses a credential-named key at any depth; names the path, never the value.
+void refuseCredentials(const mg::Json& v, const std::string& path, const std::string& arm) {
+    if (v.isObject()) {
+        for (const auto& [k, child] : v.asObject()) {
+            const std::string p = path.empty() ? k : path + "." + k;
+            if (credentialName(k)) designRefuse("credential", "arm " + arm + ": request field " + p + " is a credential; requests never carry credentials");
+            refuseCredentials(child, p, arm);
+        }
+    } else if (v.isArray()) {
+        for (const auto& child : v.asArray()) refuseCredentials(child, path, arm);
+    }
+}
+
+bool coveredByVaried(const std::string& path, const std::vector<std::string>& varied) {
+    for (const auto& f : varied)
+        if (path == f || (path.size() > f.size() && path.compare(0, f.size(), f) == 0 && path[f.size()] == '.')) return true;
+    return false;
+}
+
+// The first dotted path where a and b differ outside the varied fields (objects compared key by key, other values whole).
+std::optional<std::string> unregisteredDifference(const mg::Json& a, const mg::Json& b, const std::string& path,
+                                                  const std::vector<std::string>& varied) {
+    if (!path.empty() && coveredByVaried(path, varied)) return std::nullopt;
+    if (a.isObject() && b.isObject()) {
+        std::set<std::string> keys;
+        for (const auto& kv : a.asObject()) keys.insert(kv.first);
+        for (const auto& kv : b.asObject()) keys.insert(kv.first);
+        for (const auto& k : keys) {
+            const std::string p = path.empty() ? k : path + "." + k;
+            if (!a.contains(k) || !b.contains(k)) {
+                if (!coveredByVaried(p, varied)) return p;
+                continue;
+            }
+            if (auto d = unregisteredDifference(a[k], b[k], p, varied)) return d;
+        }
+        return std::nullopt;
+    }
+    if (canonical(a) == canonical(b)) return std::nullopt;
+    return path.empty() ? std::string("(request)") : path;
+}
+
+std::vector<std::string> stringList(const mg::Json& v, const std::string& field, bool required) {
+    std::vector<std::string> out;
+    if (v.isNull() && !required) return out;
+    if (!v.isArray()) designRefuse("design", "design.json field " + field + ": not a list of strings");
+    for (const auto& s : v.asArray()) {
+        if (!s.isString() || s.asString().empty()) designRefuse("design", "design.json field " + field + ": not a list of non-empty strings");
+        out.push_back(s.asString());
+    }
+    return out;
+}
+
+std::optional<std::int64_t> plannedCount(const mg::Json& design, const std::string& field) {
+    const mg::Json& v = design[field];
+    if (v.isNull()) return std::nullopt;
+    if (!v.isInt() || v.asInt() < 0) designRefuse("design", "design.json field " + field + ": not a whole number >= 0");
+    return v.asInt();
+}
+
+std::optional<DesignVerdict> checkDesign(const fs::path& folder, const fs::path& root) {
+    const fs::path file = folder / "design.json";
+    if (!isFile(file)) return std::nullopt;
+    const auto text = readBytes(file);
+    const auto doc = text ? parseJson(*text) : std::nullopt;
+    if (!doc || !doc->isObject()) designRefuse("design", "design.json: not a JSON object");
+    const mg::Json& design = *doc;
+    const auto methods = stringList(design["methods"], "methods", true);
+    if (methods.empty()) designRefuse("design", "design.json field methods: empty");
+    const auto varied = stringList(design["varied_fields"], "varied_fields", false);
+    const auto plannedN = plannedCount(design, "planned_n");
+    const auto clusters = plannedCount(design, "clusters");
+    if (!design["arms"].isNull() && !design["arms"].isArray()) designRefuse("design", "design.json field arms: not a list");
+
+    DesignVerdict out;
+    out.designSha = fileSha(file).asString();
+    // AC-3: every minimum comes from the methods validation record, never from this check.
+    const auto rtext = readBytes(root / pathFromUtf8(kValidatedMethodsRecord));
+    const auto record = rtext ? parseJson(*rtext) : std::nullopt;
+    for (const auto& m : methods) {
+        const mg::Json& row = record ? (*record)["methods"][m] : mg::Json();
+        if (!row.isObject() || row["status"].asString() != "validated")
+            designRefuse("method_not_validated", "method " + m + ": not validated in " + kValidatedMethodsRecord);
+        mg::Json verdict = mg::Json::object();
+        verdict["method"] = m;
+        verdict["minimum"] = mg::Json();
+        verdict["planned"] = mg::Json();
+        verdict["verdict"] = "no_validated_minimum";
+        for (const auto& [kind, planned, label] :
+             {std::tuple<const char*, std::optional<std::int64_t>, const char*>{"min_clusters", clusters, "clusters"},
+              std::tuple<const char*, std::optional<std::int64_t>, const char*>{"min_n", plannedN, "planned_n"}}) {
+            if (!row[kind].isNumber()) continue;
+            const double minimum = row[kind].asDouble();
+            if (!planned)
+                designRefuse("method_minimum", "method " + m + ": " + label + " not stated; its validated " + kind + " is " + canonical(row[kind]));
+            if (static_cast<double>(*planned) < minimum)
+                designRefuse("method_minimum", "method " + m + ": " + label + " " + std::to_string(*planned) + " is below its validated " +
+                                                   kind + " " + canonical(row[kind]));
+            mg::Json mn = mg::Json::object();
+            mn["kind"] = kind;
+            mn["value"] = row[kind];
+            verdict["minimum"] = mn;
+            verdict["planned"] = mg::Json(*planned);
+            verdict["verdict"] = "meets";
+        }
+        out.methods.push(verdict);
+    }
+    // AC-4: arms differ only in the registered varied fields, and no two arms are identical.
+    struct Arm { std::string id; mg::Json request; };
+    std::vector<Arm> arms;
+    std::set<std::string> ids;
+    if (design["arms"].isArray()) {
+        for (const auto& a : design["arms"].asArray()) {
+            if (!a.isObject() || !a["id"].isString() || a["id"].asString().empty() || !a["request"].isObject())
+                designRefuse("design", "design.json field arms: each arm needs a non-empty id and a request object");
+            if (!ids.insert(a["id"].asString()).second) designRefuse("design", "design.json field arms: arm id " + a["id"].asString() + " repeats");
+            arms.push_back({a["id"].asString(), a["request"]});
+        }
+    }
+    for (const auto& a : arms) refuseCredentials(a.request, "", a.id);
+    for (std::size_t i = 0; i < arms.size(); ++i)
+        for (std::size_t j = i + 1; j < arms.size(); ++j) {
+            if (canonical(arms[i].request) == canonical(arms[j].request))
+                designRefuse("identical_arms", "arms " + arms[i].id + " and " + arms[j].id + " have identical requests");
+            if (const auto d = unregisteredDifference(arms[i].request, arms[j].request, "", varied))
+                designRefuse("unregistered_difference", "arms " + arms[i].id + " and " + arms[j].id + " differ in " + *d +
+                                                            ", which is not a registered varied field");
+        }
+    for (const auto& a : arms) {
+        mg::Json rec = mg::Json::object();
+        rec["id"] = a.id;
+        rec["request_sha256"] = sha256(canonical(a.request));
+        out.arms.push(rec);
+    }
+    return out;
+}
+
 }  // namespace
 
 mg::Json opNewExperiment(const std::vector<std::string>& tokens) {
@@ -139,8 +298,14 @@ mg::Json opFreeze(const std::vector<std::string>& tokens) {
             throw OpError("refused", "op.freeze.fixture_hash", "fixture " + path + ": sha256 differs or file missing");
         listed.push_back(path);
     }
+    const auto design = checkDesign(x.folder, x.root);
     mg::Json lock = mg::Json::object();
     lock["schema"] = kLockSchema;
+    if (design) {  // MG-1876: only with design.json, so older locks stay byte-identical
+        lock["design_sha256"] = design->designSha;
+        lock["methods"] = design->methods;
+        lock["arms"] = design->arms;
+    }
     lock["name"] = x.name;
     lock["prereg_sha256"] = fileSha(x.folder / "prereg.md");
     lock["run_sha256"] = fileSha(x.folder / "run.py");

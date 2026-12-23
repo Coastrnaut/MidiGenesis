@@ -264,7 +264,9 @@ earlier section (`notes_cross_section`), and markers on one bar line merge into 
 `midi-export FILE.mgchart --dialect ...` prints `midi-export: warnings=W unplayed_controls=U programs=N` on standard
 output (MG-3742): U counts the authored controls the export cannot play (`chart.control.outside`,
 `chart.control.ramp_past_end`, `chart.velocity.not_carried`, `chart.velocity.rest_only`, `chart.mark.short_ignored`).
-`--strict-warnings` makes any warning exit 5 before a file is written. `midigenesis chart lint FILE --dialect
+`--strict-warnings` makes any warning exit 5 before a file is written. A drum row longer than one bar that stops inside a
+bar is filled with rests and named on standard error with its line, its steps and the steps of a bar
+(`warning chart.count.bar_steps: line 10: ...`, MG-4253). `midigenesis chart lint FILE --dialect
 funk|industrial [--json]` lists the same unplayed-control findings (`mg.chart.lint/1` with `--json`; exit 0 clean,
 5 findings, 4 a broken chart). `--sound-programs` (MG-3747) writes each lane's `SOUND` program as one program change at
 tick 0 (the `LANE` line, then the lane's own `SOUND`, then `SOUND KIT` for drum lanes) and lists them on standard error; without
@@ -695,7 +697,13 @@ midigenesis factory status|pause|resume|stop --run DIR [--json]
 `ARM.json` (`mg.factory.arm/1`) is the factory arm label: `route` (`mock` here; `cli` runs in `midigenesis_ws factory
 ...`, the same commands; `api` comes with MG-3655), `sheet` (`create-v1`), `model`, `effort`, `max_tokens`,
 `pause_limit` (1-95, default 95), `cli_version` (cli) and `mock` (a `mg.factory.mock/1` script). Its sha256 is the label;
-a run folder holds one label and one pool, and anything else is refused `factory.mixed`. `POOL.json`
+a run folder holds one label and one pool, and anything else is refused `factory.mixed`. On the `cli` route an arm
+that names an `effort` (MG-3915) is passed as `--effort LEVEL` only when Claude Code's own `--help` lists `--effort` and
+that level; otherwise `factory run`, `rerun` and `interleave` refuse with `factory.cli_effort_unavailable` (the help could
+not be read, does not list `--effort`, or does not list that level), before consent and before any send. An interleave
+checks the arm of every run that still has a cell to send before its first position, so a refusal means no cell of any
+run was sent. Each cell record holds `effort_control` (`passed`, `not_controlled_by_cli` or `not_requested`) and
+`effort` (the level passed, or empty). `POOL.json`
 is either a cell list (`mg.factory.cells/1`: `number` 1-9999, `title`, `brief` (the Create sentence) and `seed`) or an
 MG-3653 brief pool (`mg.factory.pool/1`, checked first): each brief becomes a cell with its number, title and seed and,
 as the Create sentence, MG-3654's brief block. `run.json` pins the file's sha256 and schema; any other schema is refused
@@ -887,7 +895,8 @@ Without it a run ends when weekly usage is at 100% (`cli.usage.weekly_stop`) or 
   attempt or a send. During a quiet window (`QUIET`, `gate.lock`) no reading starts.
 - While the usage figures are missing (a slow, failed or empty report) the run stays `paused` with `factory.usage_unknown`,
   sends nothing and asks again at the next interval. While the login's failed reads hold every read
-  (`cli.usage.folder_limit`), it asks again when that hold ends. `status.json` counts these readings in `waiting.figures_missing`. This
+  (`cli.usage.folder_limit`), it asks again when that hold ends. When Claude Code names a limit without a weekly figure, the figure is
+  unknown: `weekly_percent` is null with `weekly_reported` false, the event says `weekly=unknown`, and nothing is sent on it. `status.json` counts these readings in `waiting.figures_missing`. This
   also covers a run that was refused at the limit and got no report after it.
 - An answer that looks like a model reply, or a set API-key variable, ends the wait at once: `factory.usage_unknown`, exit 4.
   The run does not ask again.
@@ -2491,6 +2500,10 @@ in `midigenesis analyze`. The track name must match exactly one nonempty pitched
 track. Both selectors apply to the baseline melody metrics and their contribution
 to the composite. Other measurements, including extended metrics in `--all`,
 still use the full score. Omit the selector for automatic lead detection.
+`midigenesis analyze FILE --drums` adds `drumReview`: the percussion review of the drum tracks
+(playability findings) with each section-end fill listed apart as a fill intent (`fill_intents`: track, bar,
+section, reason `toms` or `density`, hits, the other bars' mean) and every finding marked `in_fill` when it lies in a
+fill bar. A fill is never a playability problem. Without `--drums` the output is unchanged.
 For the 200 industrial titles, `--lead-title 001` (MG-3684, industrial only, not with `--lead-lane`) takes the lane
 from the pinned lead-lane map (`resources/factory/industrial/lead-lanes.tsv`) and adds `lead_map` (title, lane, state
 mapped, unknown or absent, the map's and the original chart's sha256, and whether this chart is that original). A title
@@ -2535,7 +2548,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | Command | What it does |
 |---|---|
 | `--version [--json]` | Version; `--json` prints the build provenance as one JSON object |
-| `generate [--preset ID \| --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N \| --duration SECONDS\|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints "A;B"] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass \| --drums-follow-parts] [--drum-rules 1\|2] [--no-guard-pad-bass] [--one-note-riff ROLE[,ROLE]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj]` | Composes a song. `--prompt` uses the offline rule-based planner. `--bars 48 --meter 3/4` gives a song of exactly 48 bars in 3/4; the sections of the form keep their order and share. `--duration 90` (or `1:30`) takes the nearest whole number of bars at the song's tempo and metre and prints the length it made. With `--beats dotted` a song in 6/8, 9/8 or 12/8 (from `--meter`, the profile or the prompt) has drum, bass, arpeggio and chord patterns that count dotted beats (three eighths); the project file (.mgproj) remembers it for bars made later. A .mid file does not carry the dotted counting, only the .mgproj does. Without it the patterns count every eighth, as before; in any other metre it is refused. `--instruments piano,flute` chooses the parts by whole words (an unknown word is refused with the list of known ones) and prints them with the parts that the profile keeps (its drums, bass, lead and pad). `--mood`, `--constraints`, `--layers` and `--tuning` are fields of a brief that only AI songs use: they are checked, kept in the project file and answered with a `notice:` line, and change no note. `--lyrics "'ev-ery 'night I 'dream / of 'you"` sets the lead line of the first verse to one note per syllable (hyphens split syllables, `/` splits lines, an apostrophe marks a stressed syllable, which lands on a strong beat; stress is never guessed) and prints `note: lyric:` lines with the number of syllables set and left out. Opt-in switches (off by default, stored in the project): `--reuse-theme` restates an earlier section's theme in a later section of the same type and length, re-fitting its strong beats to the new chords; `--independent-bass` keeps each bass section's rhythm with its own chord tones; `--drum-rules 2` asks the drum engines for drum rules 2 (no closed hi-hat under an open one; fewer hits below energy 0.5); 1, the default, is the pattern every stored song was made with. `--drums-follow-bass` (off by default) moves each section's kicks onto the bass onsets on the eighth-note grid (the downbeat kick stays) and prints one `note:` line per changed section with the number of kicks added or removed. `--drums-follow-parts` (off by default) goes further: bars without drums stay silent, a bar in which the bass rests gets its kicks on the chord changes, and the fill in the last bar before a section change fits the other parts (a hit on every part onset, no hit off the eighth notes where no part plays), with one `note:` line per fill. `--kick-bass` cannot be combined with either. The pad and bass guard (on for a new song, `--no-guard-pad-bass` switches it off) repairs pad and bass lines that hold one pitch too long and prints one `pad_bass_repair:` line per repaired section (section, track, bars, engine, reasons). Engines that hold notes on purpose (drones, pedal points, `ambient_texture`) are left alone, a pad is judged by its whole chord, and `--one-note-riff Bass` keeps an intended one-note part. `--kick-bass` guides each section's bass by its kick (off by default); `--bass-budget N` then keeps at most N bass notes per section and prints a `note:` line for every kick whose bass note was dropped. `--boundary-melody` (off by default) ends each section's lead line on a chord tone held to the end of the section, longer than the section's median note, and prints one `note:` line per changed section; the song and the project remember it. |
+| `generate [--preset ID \| --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N \| --duration SECONDS\|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints "A;B"] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass \| --drums-follow-parts] [--drum-rules 1\|2] [--no-guard-pad-bass] [--one-note-riff ROLE[,ROLE]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj]` | Composes a song. `--prompt` uses the offline rule-based planner. For a new `--prompt` brief, an instrument the prompt names (for example "with a cello") is played by a part and printed as `prompt instrument: cello for <part>: realised (program ...)`, or with the fallback and its reason when no part can play it; a metre, tempo beat and length come from the prompt's words ("in 4/4", "waltz", "two minutes long") and a last `sources:` line says where each came from (explicit, inherited or default). Stored briefs and projects replay unchanged. `--bars 48 --meter 3/4` gives a song of exactly 48 bars in 3/4; the sections of the form keep their order and share. `--duration 90` (or `1:30`) takes the nearest whole number of bars at the song's tempo and metre and prints the length it made. With `--beats dotted` a song in 6/8, 9/8 or 12/8 (from `--meter`, the profile or the prompt) has drum, bass, arpeggio and chord patterns that count dotted beats (three eighths); the project file (.mgproj) remembers it for bars made later. A .mid file does not carry the dotted counting, only the .mgproj does. Without it the patterns count every eighth, as before; in any other metre it is refused. `--instruments piano,flute` chooses the parts by whole words (an unknown word is refused with the list of known ones) and prints them with the parts that the profile keeps (its drums, bass, lead and pad). `--mood`, `--constraints`, `--layers` and `--tuning` are fields of a brief that only AI songs use: they are checked, kept in the project file and answered with a `notice:` line, and change no note. `--lyrics "'ev-ery 'night I 'dream / of 'you"` sets the lead line of the first verse to one note per syllable (hyphens split syllables, `/` splits lines, an apostrophe marks a stressed syllable, which lands on a strong beat; stress is never guessed) and prints `note: lyric:` lines with the number of syllables set and left out. Opt-in switches (off by default, stored in the project): `--reuse-theme` restates an earlier section's theme in a later section of the same type and length, re-fitting its strong beats to the new chords; `--independent-bass` keeps each bass section's rhythm with its own chord tones; `--drum-rules 2` asks the drum engines for drum rules 2 (no closed hi-hat under an open one; fewer hits below energy 0.5); 1, the default, is the pattern every stored song was made with. `--drums-follow-bass` (off by default) moves each section's kicks onto the bass onsets on the eighth-note grid (the downbeat kick stays) and prints one `note:` line per changed section with the number of kicks added or removed. `--drums-follow-parts` (off by default) goes further: bars without drums stay silent, a bar in which the bass rests gets its kicks on the chord changes, and the fill in the last bar before a section change fits the other parts (a hit on every part onset, no hit off the eighth notes where no part plays), with one `note:` line per fill. `--kick-bass` cannot be combined with either. The pad and bass guard (on for a new song, `--no-guard-pad-bass` switches it off) repairs pad and bass lines that hold one pitch too long and prints one `pad_bass_repair:` line per repaired section (section, track, bars, engine, reasons). Engines that hold notes on purpose (drones, pedal points, `ambient_texture`) are left alone, a pad is judged by its whole chord, and `--one-note-riff Bass` keeps an intended one-note part. `--kick-bass` guides each section's bass by its kick (off by default); `--bass-budget N` then keeps at most N bass notes per section and prints a `note:` line for every kick whose bass note was dropped. `--boundary-melody` (off by default) ends each section's lead line on a chord tone held to the end of the section, longer than the section's median note, and prints one `note:` line per changed section; the song and the project remember it. |
 | `additive-compare --groups A+B+C --with D+E+F [--hats-per-unit 1..4] [--bars N] [--out FOLDER]` | Compares one additive drum request (eighth-note unit) under two groupings of the same bar, for example 3+2+2 and 2+2+3 in 7/8: for each role (kick, snare, hats) the stated places, the places read from the notes and whether they agree, the counts read from the notes (kicks, kick accents, snares, hats, hat accents) and the roles that differ. `--hats-per-unit` sets the hats' density apart from the unit. `--out FOLDER` also writes both versions as MIDI files (`additive-3-2-2.mid`, ...) to hear side by side. Exit 0 when every role is as stated, 1 if not, 2 for a malformed option (`--bars 2x`, a word), 3 when a file cannot be written, 5 for bad groupings, bars or hats. |
 | `beat-feel FILE.mgproj\|FILE.mid --track NAME [--delay-beats B[,B]] [--delay-ms MS] [--swing R \| --regions A-B:R[,...]] --out FILE.mgproj\|FILE.mid` | One track's feel; every other track stays as it was. `--delay-beats 1 --delay-ms 30` plays the track's downbeats 30 ms late (0..60 ms, converted at the tempo there); `--swing R` (0.5..0.75) moves the off-beat eighths. A note is either delayed or swung, never both. Locked notes, notes that sound in locked bars and notes that would move into them stay, and the command says so ([locks](#locks)). `--regions 1-4:0.6,5-8:0.66` swings bar regions on their own and prints each region as done or not done with the reason (overlaps an earlier region, nothing to swing, bad ratio). Exit 2 for a malformed option or `--swing` with `--regions`, 5 for a refused value or an unknown or locked track. |
 | `bass-lag FILE.mgproj\|FILE.mid --bass NAME --drums NAME [--window TICKS]` | How late the bass plays against the kick: each bass note is matched to the latest kick at or before it within the window (default a quarter of the beat). Prints the matched notes and the offsets, and `constant lag: N ticks (M ms)` when the bass is late by the same amount everywhere, else `constant lag: none`. |
@@ -2555,6 +2568,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `export FILE --out OUT.mid [--ports N] [--no-source-routes]` | Writes the song as MIDI with every lane on a port and channel that keeps its sound: lanes share a channel only when that changes nothing, and a song that needs more than 16 channels is refused unless `--ports` allows more files (`OUT-port1.mid`, `OUT-port2.mid`, ...). An imported MIDI file goes back to the ports and channels it came from unless `--no-source-routes` is given. Prints the port and channel of every lane. |
 | `export FILE --out OUT.mid --routing R.json` | Exports through a routing file that maps each track role to a DAW instrument name, a MIDI channel (1..16) and a program (1..128). When `R.json` does not exist it is written from the song and the MIDI file is the same as without it; an existing file is only read, so your edits are used for every track of each role. A file with a bad entry, a role the song has but the file lacks, or two roles on one channel that cannot share it is refused and nothing is written. Prints one `routing_change` line per track it changed. |
 | `midi-export ...` | Production MIDI folder for a DAW ([below](#production-midi-export)) |
+| `export-guided FILE --dir DIR` | The studio's guided export (File > Guided export) as questions in the terminal (MG-1528): the seven yes/no questions of the dialog in its order, each shown as `QUESTION? [Y/n]` or `[y/N]` with its default, then `Name [TITLE]:`. Answers are read from standard input only (`y`, `yes`, `n`, `no`, or empty for the default; three wrong answers exit 2). It lists the files (`will write` or `will replace`), asks `Replace N existing files? [y/N]` before replacing any, and writes `DIR/NAME/` with the same files and bytes as the studio for the same answers. DIR must exist. Audio previews use the built-in sounds. Exit 0 written, 1 cancelled or nothing selected, 2 usage, 3 or 4 the song cannot be read. |
 | `lanes list\|show\|check\|copy\|set\|remove\|export\|album ...` | One named track per lane of your DAW set, the same for every song ([below](#lanes-of-a-daw-set)) |
 | `batch CONFIG.json --dir DIR` | Runs a batch of jobs. Each item has the pad and bass guard; `"guardPadBass": false` switches it off |
 | `campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on\|off]`, `campaign --resume DIR [--max-jobs N]` | Unattended compose and evolve jobs with checkpoints ([below](#campaigns)) |
@@ -2773,7 +2787,7 @@ event carries `trace {state, sha256}`: `recorded` with the file's sha256, `none`
 sha256 and chain head (MG-3686).
 
 ```text
-midigenesis factory record from-cell --run RUN --cell N --song DIR [--pool POOL.json] [--gate-ref TEXT]
+midigenesis factory record from-cell --run RUN --cell N --song DIR [--pool POOL.json] [--sent-briefs FILE] [--gate-ref TEXT]
 ```
 
 `from-cell` (MG-3771) turns a replied run cell into a version 2 song record with no hand assembly and sends nothing. It
@@ -2787,12 +2801,21 @@ folders written before this change: run id from the run label, version and commi
 the bench settings, the gate from `--gate-ref` (else `gated` false) and times from the epoch fields. The output is one
 line, `from-cell: cell N attempt K header SHA fallbacks n`, then one `fallback FIELD: SOURCE` line per fallback.
 
+A plan with stored briefs (`sent_briefs` in the arm) sent its own brief texts, not the pool's (MG-4228). For such a cell the command
+reads the plan's list (`--sent-briefs`, default `sent-briefs.json` beside the run folder) and this cell's brief file. The list must have the
+sha256 that the plan keeps, and the brief the one in the list. The song folder then holds the text as `brief.txt`, the header's
+`brief.sha256` is its hash, and `from_cell.brief` says `source: plan` with the hash of the list, the hash of the pool's brief and the twist
+if it is not 0. A record without `from_cell.brief` has the pool's brief. The run folder keeps only the list's hash, so keep the
+list and the brief files.
+
 Every refusal exits 5 and writes nothing:
 - `factory.from_cell_refused`: not replied, ok, done or model-reached; a mock, void or plugin-loaded attempt; no
   attempt; or a text whose bytes do not match its recorded sha256.
 - `factory.from_cell_route`: a non-cli arm.
 - `factory.from_cell_prompt`: the prompt re-assembles to another user, system or brief sha256.
 - `factory.from_cell_pool`: an unusable pool.
+- `factory.from_cell_brief`: the plan's list of stored briefs is missing, is another list, has no entry for the cell, or the brief was
+  changed (the message names the cell and both hashes); or `--sent-briefs` for a plan without stored briefs.
 - `factory.from_cell_build`: the making build cannot be named.
 - `factory.record_exists`: the song folder holds files.
 
@@ -2808,7 +2831,7 @@ midigenesis factory decision add RUN --rule R --value V --author-kind K --author
 midigenesis factory decision check|show RUN
 ```
 
-`rebuild` regenerates a song's MIDI from its recorded chart with the product's chart builder. `--builder` must name that builder (`mgchart-timing/1` today), so a record never claims a builder that did not run. The song's record must check clean for the chart and the MIDI: a file changed since its last event is refused with `factory.record_mismatch`, a broken log with `factory.record_chain`, and a chart that does not build with `factory.rebuild_chart`. Nothing is written when a rebuild is refused. The MIDI is rewritten only when its bytes change. Either way a `rebuild` event records the author, the reason, the builder, the chart hash and the MIDI hash before and after, and the command prints `rebuild: <midi> changed|unchanged <sha256> event <n>`. Delivery copies and indexes are left to the delivery step.
+`rebuild` regenerates a song's MIDI from its recorded chart with the product's chart builder. `--builder` must name that builder (`mgchart-timing/1` today), so a record never claims a builder that did not run. The song's record must check clean for the chart and the MIDI: a file changed since its last event is refused with `factory.record_mismatch`, a broken log with `factory.record_chain`, and a chart that does not build with `factory.rebuild_chart`. A drum row that stops inside a bar is filled with rests when the record says that the song came from one reply (its first attempt was posted with a filled row); standard error then names the row with its line, steps, pattern and sections (`warning chart.count.bar_steps: ...`), and the event keeps the text. For a song from several replies, or when the record does not say, such a chart is refused, because text may be missing there (MG-4253). Nothing is written when a rebuild is refused. The MIDI is rewritten only when its bytes change. Either way a `rebuild` event records the author, the reason, the builder, the chart hash and the MIDI hash before and after, and the command prints `rebuild: <midi> changed|unchanged <sha256> event <n>`. Delivery copies and indexes are left to the delivery step.
 
 `decision add` appends a run decision (a guard threshold, an exemption, a builder tolerance change) to `RUN/decisions.jsonl`. Each decision is a hash-chained `decision` event with a rule, a value, an optional reference to an owner decision, an author and a reason. `decision check` verifies the chain (exit 5 on any problem) and `decision show` lists the decisions.
 
@@ -3029,6 +3052,17 @@ Importing or checking a MIDI file (`midigenesis validate`, `midigenesis_ws impor
 | `import.meter_zero_numerator` | numerator 1 or more; 0 is imported as 1 |
 | `import.meter_denominator_out_of_range` | denominator 1 to 64 (exponent 0 to 6); a larger one is imported as 64 |
 | `import.too_long` | at most 1024 bars (the MGL section limit) |
+
+The other `midigenesis` commands that read a song file (`render`, `analyze` and the rest) print the same warnings on the
+error output, one line each: the line above after `warning `, every other import warning as `warning [<code>] <message>`
+(for example `import.meta_unsupported` for a lyric the song cannot keep). Their output and files do not change (MG-2742).
+
+`midigenesis_ws import` also (MG-2742):
+
+- keeps a track whose chunk is complete but has no End Of Track mark, with the warning `import.missing_eot xN` (N tracks;
+  every other reader still refuses such a file with `midi.missing_eot`);
+- says which of tempo, time signature and key signature the file does not set at tick 0, so that 120 qpm, 4/4 or no key
+  were assumed: `import.defaults_assumed: the file sets no key signature at tick 0; the import assumed no key`.
 
 ### MIDI files from other programs
 
@@ -3483,19 +3517,23 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio album cue-sheet` | the album's cue sheet: every song in album order with start time, length and the gap after it, as album.cues.json and album.cues.csv plus a manifest (--out DIR [--gap S] or [--gaps LIST]) (MG-2204) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-cue-sheet) |
 | `studio album transition` | preview the transition from song N to song N+1: its last seconds, the gap and the first seconds of the next song as one MIDI file, plus a report and a manifest (--from N --out DIR [--tail S] [--head S] [--gap S] [--wav]) (MG-2204) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-transition) |
 | `studio album arc` | album order score under a named order profile against all other orders (--order-profile NAME; none: no profile chosen) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-arc) |
+| `studio album findings` | advisory findings of the album checks (palette, reprise, near-duplicate), each located by track and position; nothing is changed (MG-1419) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-findings) |
 | `studio album timbre` | graded timbre consistency of the album's songs against the declared palette (exact, family, distance; a descriptor) (MG-2667) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-timbre) |
 | `studio album motif-map` | where each bible motif occurs per song, voice, section and bar, with a chance baseline per coverage figure | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-motif-map) |
 | `studio album links` | share of each song's undeclared melodic figures found in another song of the album, with a chance baseline | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-links) |
 | `studio album duplicates` | near-duplicate passages between the album's songs in three representations, declared motif uses masked | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-duplicates) |
 | `studio album relations` | song-to-song key, tempo and seam relations of the album tracks against the relation plan (--plan FILE, the album's plan or the default; outcome pass/fail/measured) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-relations) |
 | `studio album sequence` | best order of the album's measured tracks under its relation plan and an optional order profile, with the permutation baseline (positions among the album's orders, not quality) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-sequence) |
+| `studio album bible-check` | the album plan and its songs checked against the album bible: keys, motifs, registers and names (read-only, nothing repaired) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-bible-check) |
+| `studio album boundaries` | section boundaries of one album track with their transition measures and novelty, proposed boundaries at novelty peaks, and the bars played around a selected one (advisory, read-only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-boundaries) |
+| `studio album seam-window` | join measures at the section boundaries of one album track with onsets near a boundary read at it (onset window in ticks, default the humaniser's maximum shift; advisory, read-only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-seam-window) |
 | `studio auto run` | autonomous loop run on a new draft branch auto/run-N (--plan FILE --provider offline, or --mock-script FILE --provider mock; --arm loop/best-of-n/single/resample/greedy); never promotes | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-run) |
 | `studio auto status` | outcome, counters, branch and state check of autonomous run N (--run N) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-status) |
 | `studio auto log` | decision records of autonomous run N with the hash-chain check (--trace: the E29 trace, anytime AUC and stop rule) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-log) |
 | `studio auto curve` | anytime-quality points of autonomous run N | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-curve) |
 | `studio auto faults` | fault counts per taxonomy code (mg-763/1) of autonomous run N | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-faults) |
 | `studio auto stop` | record the person's stop on autonomous run N; later runs on it are refused | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-stop) |
-| `studio auto revise` | the MG-682 bounded revision loop on a new draft branch auto/revise-N: located repair or resample at a matched number of rounds against one located constraint (--plan FILE --constraint FILE --arm located-repair/resample [--rounds 1..8] [--brief FILE]); offline only, never promotes (MG-2720) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-revise) |
+| `studio auto revise` | the MG-682 bounded revision loop on a new draft branch auto/revise-N: located repair or resample at a matched number of rounds against one located constraint (--plan FILE --constraint FILE --arm located-repair/resample [--rounds 1..8] [--brief FILE]); offline only, never promotes (MG-2720). It starts from the song on main, which must hold the given plan: hand edits, the seed, locks, settings and constraints are kept, resample takes only the located part, a round that would change locked music is refused, and the output names `start_revision` (MG-4158) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-revise) |
 | `studio auto album` | autonomous album run on draft branches auto-album/run-N: a song loop per track, the album checks, located single-track repairs (--album-brief FILE, --provider offline, or --scripts FILE --provider mock); never promotes | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-album) |
 | `studio auto album-status` | anytime curve, decision log and fault counts of autonomous album run N (--album-run N), the view of the studio album loop panel (MG-1596) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-album-status) |
 | `studio bench run` | headless benchmark of engines, MGL compile, analyze-all, critic, exports and the song pipeline (no song needed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-bench-run) |
@@ -3528,7 +3566,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio branch create` | new draft (or --kind alternative) branch --name N whose head is --from REF (default: head of --branch) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-create) |
 | `studio branch switch` | verify --branch and report its head, undo state and pending work (switching writes nothing) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-switch) |
 | `studio branch diff` | compare two versions (--from REF [--to REF], default the head of --branch) by stable identity | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-diff) |
-| `studio branch merge` | merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; musical clashes: exit 7 unless --accept-semantic) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-merge) |
+| `studio branch merge` | merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; musical clashes: exit 7 unless --accept-semantic; a merge that takes nothing: exit 7 ws.merge.nothing_taken) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-merge) |
 | `studio branch promote` | promote an assistant candidate into --branch NAME; the person names it with --promote (needs --candidate, --hash, --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-promote) |
 | `studio revision restore` | append one version to --branch whose content equals --target REF (history is never rewritten) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-revision-restore) |
 | `studio revision show` | facts of one version (--revision ID, default the head of --branch): hashes, operation, author, parents | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-revision-show) |
@@ -3632,7 +3670,13 @@ midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--numbe
     [--parent PARENT.mgchart --binding BINDING.json [--coverage RECEIPT.json]] [--pin NAME=FILE]...
     [--keymap KIT.json | --genre-keymap] [--require-sound] [--json]
 midigenesis factory state DIR [--json]
+midigenesis factory takes DIR [--json]
 ```
+
+- `takes` (MG-3031) lists every attempt folder in order with its take (`attempt-N/song.mid` and its sha256, equal to the
+  post record) or one no-output reason: `factory.take.not_posted`, `factory.take.not_built` (with the post reasons),
+  `factory.take.missing`, `factory.take.differs`, `factory.take.unreadable`. It reads the attempt folders only and writes
+  nothing; exit 0 clean, 5 when a take is missing, changed or unreadable.
 
 - DIR is a song record made first with `factory record init DIR --header FILE` (above); `post` refuses a folder without
   one (`factory.record_missing`), a record that does not check clean, or one with an open send.
@@ -3646,6 +3690,11 @@ midigenesis factory state DIR [--json]
   `built_with_errors`). Checker warnings never hold under either set. The record names the rule set, the rule id of every
   guard, the judge constants hash and the song's facts (bars, seconds, lanes, own parts, doubles, track roles, industrial
   tuning) (MG-3670).
+- A drum row that stops inside a bar is filled with rests and never holds the song (MG-4253). `post` prints
+  `remark chart.count.bar_steps: line L: ...`; `post.json` lists it under `remarks` {code, line, message, steps, bar}, and
+  `factory notes` and the studio's song list show it. reply.txt keeps the row as it came. A reply joined from several parts is
+  held for such a row (`factory.check.error`), because text may be lost at the join. `factory reprove` reads an older record
+  by the rule it was made with.
 - `--keymap KIT.json` (the render setup's `mg.kit.keymap/1`, MG-3678) checks each note's own key state, as
   `studio sound check` does without a parent: `post.json` and the `scores` step event carry `sound` {status
   pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song
@@ -3672,7 +3721,8 @@ midigenesis factory state DIR [--json]
   "Title - version N.mid" beside it. A held or hand-changed song, a folder of the same number the factory did not create
   (`factory.folder_foreign`) and a different print under the same number (`factory.prints.duplicate`) are refused. The
   index row uses the index's own header, line endings and BOM, never twice for one path, with the note "not listened to"
-  plus every likeness exemption. `--prompt` adds prompt.txt when its hash is the post's `pin:prompt`. The delivery is a
+  plus every likeness exemption and the number of drum rows filled with rests (with line, steps and bar length of the first).
+  `--prompt` adds prompt.txt when its hash is the post's `pin:prompt`. The delivery is a
   record `state` event `delivered`. Delivery writes only inside the arm's run folder `--run` (owner decision 208): a song,
   album, index or print store outside it is refused (`factory.deliver.outside_run`), and nothing is ever written into
   `MidiGenesis-out` (`factory.deliver.out_repo`); copying and pushing there stays outside the app. No preview is rendered;
@@ -4302,6 +4352,7 @@ and the restore procedure are in the [workspace format guide](../architecture/RE
 | `midigenesis_ws create DIR --title TEXT` | New workspace in a missing or empty directory | creates it |
 | `midigenesis_ws info DIR [--trace]` | Identity, title, schema, branches and heads, newest version, whether another session is editing; `interrupted` with the drafts of a session that ended early; `--trace`: one step per request with role, answer, candidate and applied version, and where to go on | no |
 | `midigenesis_ws history DIR [--branch B] [--limit N]` | Versions of a branch, newest first (N 1..1000, default 20) | no |
+| `midigenesis_ws candidates DIR [--branch B]` | Kept candidates of a branch (number, id, state, source, tool), then each kept record that cannot be read, by number, code and reason; damaged records stay stored and cannot be applied (MG-4186) | no |
 | `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes | no |
 | `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version; a .mid copy prints its export report (rewrites, approximated keys) on stderr and in `--json` as `export_report` (MG-830) | no |
 | `midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--overwrite]` | Writes the whole song, every version, into one checked archive file; stored AI transcripts and AI drafts that were refused or not accepted are left out | no |
@@ -4355,7 +4406,9 @@ midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi
   the line format of the 26-track songs, MG-3545). The format comes from the extension unless `--format` is given.
 - `--journal` adds the old studio's recovery journal (`recovery.mgj`): its last complete snapshot becomes the draft
   branch `recovered-journal` next to the imported project (compare and decide; nothing is merged). A journal alone
-  becomes the main version.
+  becomes the main version. A journal that holds no complete snapshot gives, beside a project, one warning
+  (`<file>: the journal holds no complete snapshot; only the project was imported`) and only the project is imported;
+  alone it is refused with exit 5 (MG-4054, `specs/4054-mg-4054-import-continues-without-journal/contracts/import-journal.md`).
 - DIR must be new or empty. Every source is read and checked first; if anything fails, whatever the import created is
   removed. Source files are never changed.
 - The imported version holds exactly the score the legacy reader produces (same content hash), keeps locks, and
@@ -4393,6 +4446,11 @@ midigenesis_ws library forget  ID --index FILE [--json]
   never chosen); otherwise at its single new location (the library is updated); with several copies and no
   remembered location it reports "ambiguous" and lets you choose; a different song now living at the remembered
   location is never returned.
+- `opened DIR` records a song folder picked by hand, also one that is not in the recent list or was moved (its entry
+  moves with it; one entry per identity). MG-2446: a picked folder that is not a song folder is refused with one
+  sentence naming folders by name only, and the library file is not touched: `ws.library.inside_song` (names the song
+  folder above it), `ws.library.importable` (holds files that `import` reads), `ws.library.not_song`,
+  `ws.library.not_folder` (a file), all exit 7, and `ws.library.folder_missing` (exit 3).
 - "Interrupted" means the last session ended without closing the workspace, or the composer session has tasks not
   finished or proposals waiting for a decision. Nothing is resumed or sent automatically.
 - `library rebuild` never loses a damaged library file: it copies it to `FILE.damaged-DATE-TIME` beside it, prints that
@@ -4520,7 +4578,7 @@ reason: `both_changed`, `delete_modify`, `add_add`, `locked`, `plan_not_merged`,
 lists conflicts. `--apply` needs `--base TOKEN`, the target token from the preview: the merge is stored as you against
 that version, so if the target changed since you reviewed it the command is refused (`ws.service.stale`, exit 7). Any
 conflict refuses the apply (`ws.merge.conflicts`, exit 7); a change to a locked region refuses the merge
-(`ws.merge.locked`, exit 7); resolve conflicts in the studio, or answer them as its merge window does (MG-3564): `--answers KEY=CHOICE,...` with the keys of the preview (`note:42`) and `keep_current`, `take_incoming` or `take_base`, `*=CHOICE` for every conflict not named; `--track ID` or `--bars FROM-TO` merge only one track or some bars (with their chords and sections), as the window's scope. `studio branch merge` takes the same three options. A conflict left without an answer still refuses the apply; an unknown or repeated key is refused (`ws.merge.resolution`). `promote` checks that `--candidate` is an assistant's version
+(`ws.merge.locked`, exit 7); resolve conflicts in the studio, or answer them as its merge window does (MG-3564): `--answers KEY=CHOICE,...` with the keys of the preview (`note:42`) and `keep_current`, `take_incoming` or `take_base`, `*=CHOICE` for every conflict not named; `--track ID` or `--bars FROM-TO` merge only one track or some bars (with their chords and sections), as the window's scope. `studio branch merge` takes the same three options. MG-4159: a merge of the whole song also takes changed chords, sections and settings (stored song entries such as `pad_bass_guard`), or names them in `left_out` (`both_changed`, `locked`); `--track` and `--bars` name every chord, section, constraint and setting they leave behind as `outside_scope`; a merge that would take nothing (every question kept) is refused with `ws.merge.nothing_taken` (exit 7, nothing written) and its report says `nothing_taken`. A conflict left without an answer still refuses the apply; an unknown or repeated key is refused (`ws.merge.resolution`). `promote` checks that `--candidate` is an assistant's version
 whose content hash is `--hash` (`ws.promote.hash` / `ws.promote.candidate`, exit 7). Already merged sources exit 7
 (`ws.merge.nothing`), unknown sources exit 2 (`ws.merge.unknown`). Like other write commands `--apply` takes the
 project lock (exit 7 while the studio holds it). Refusals write nothing. The stored version (kind merge, the incoming

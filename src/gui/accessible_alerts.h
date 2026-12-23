@@ -22,7 +22,10 @@ class QWidget;
 
 namespace mg::gui {
 
-enum class AlertKind { Save, Provider, Approval, Rendering };  // MG-549: Rendering = drawing fell back to software
+// MG-549: Rendering = drawing fell back to software. MG-2430: AiChange = an AI role's change was applied or refused
+// (each decision is announced, also with the same words as the previous one). MG-2522: Edit = a piano roll edit was
+// refused (each refusal is announced; focus, selection and note cursor stay as they are).
+enum class AlertKind { Save, Provider, Approval, Rendering, AiChange, Edit };
 enum class AlertLevel { Polite, Assertive };
 inline constexpr std::size_t kAlertHistory = 20;
 
@@ -32,6 +35,12 @@ struct Alert {
     QString text;
     QDateTime time;
 };
+
+// MG-2522: what the person can do after the roll refused an edit with `code` (pianoroll.* codes): unlock the track, the
+// note or region, choose an editable track, or (any other refusal) another note.
+QString rollRefusalNextStep(const QString& code, const QString& message);
+// "<message> Selected: <note words>. <next step>"; no Selected part when `noteWords` is empty.
+QString rollRefusalAnnouncement(const QString& code, const QString& message, const QString& noteWords);
 
 // Composer session status texts that are provider, network or run errors (assertive); nullopt for other texts.
 std::optional<AlertLevel> composerAlertLevel(const QString& status);
@@ -54,7 +63,7 @@ private:
     QWidget* source_;
     std::function<void(const QString&)> show_;
     std::deque<Alert> history_;
-    QString last_[4];
+    QString last_[6];
     mg::ws::BadgeState lastBadge_ = mg::ws::BadgeState::Clean;
     int lastAwaiting_ = 0;
     QString lastNotice_, lastStatus_;

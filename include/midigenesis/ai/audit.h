@@ -47,7 +47,9 @@ inline constexpr const char* kAuditRecordFields[] = {"seq",          "provider",
 // Written only when it applies: the requested (pinned) model id when the provider served a different id (mismatch item 3).
 // MG-3798: model_reported (false) only on an accepted answer that named no model.
 // MG-1155: previous_capability_fingerprint only on a capability.changed refusal (the run's first fingerprint).
-inline constexpr const char* kAuditRecordOptionalFields[] = {"requested_model", "previous_capability_fingerprint", "model_reported"};
+// MG-2596: effort_accepted only on a local-compatible call that handed a reasoning setting over (honoured | ignored | unknown).
+inline constexpr const char* kAuditRecordOptionalFields[] = {"requested_model", "previous_capability_fingerprint", "model_reported",
+                                                             "effort_accepted"};
 inline constexpr const char* kAuditTranscriptFields[] = {"request", "response_text", "tool_calls", "stop_reason", "usage", "redaction_altered"};
 
 // MG-677 (R6-043): local-model telemetry. Every record carries provider_class (mock | replay | local | cloud | offline)
@@ -102,6 +104,10 @@ struct AuditRecord {
     // MG-2620: the effort value this call carried when handed to the transport (at most 16 printable characters);
     // JSON "effort_sent", null when none was sent (and in audits written before it).
     std::string effortSent;
+    // MG-2596: whether the local runtime's own report shows the reasoning setting was followed: "" (no verdict: no setting
+    // handed over, not local-compatible, or mock) | honoured | ignored | unknown (reasoningVerdict). JSON "effort_accepted",
+    // written only when non-empty; absent in older audits (no verdict).
+    std::string effortAccepted;
     std::string schemaHash;
     std::string requestHash;
     std::string responseHash;  // empty for failures
@@ -199,6 +205,11 @@ struct AuditExport {
 AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices);
 
 // Outermost decorator: forwards every request and records it in `audit` (which must outlive the provider).
+// MG-2596: the verdict for a reasoning setting handed to a local server, from the reply's own report only (no request,
+// no reasoning text): "" when effortSent is empty; "off" -> honoured when the breakdown is reported with 0 reasoning
+// tokens, ignored when above 0; low | medium | high -> honoured when reported above 0; every other case unknown.
+std::string reasoningVerdict(const std::string& effortSent, const TokenUsage& usage);
+
 class RecordingProvider : public ModelProvider {
 public:
     RecordingProvider(ModelProvider& inner, SessionAudit& audit, bool recordTranscript, PrivacyPolicy policy);

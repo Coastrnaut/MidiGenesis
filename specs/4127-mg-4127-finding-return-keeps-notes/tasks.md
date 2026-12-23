@@ -1,0 +1,43 @@
+# Tasks: MG-4127 Coming back from a finding keeps the selected notes
+
+**Input**: [plan.md](plan.md), [spec.md](spec.md), [data-model.md](data-model.md), [contracts/return-selection.md](contracts/return-selection.md)
+**Tests**: required (each AC on the person's way, each with its planted fault).
+
+## Phase 1: Setup
+
+- [X] T001 Confirm the fault on fb5dd0b012 by reading src/pianoroll/gesture.cpp:30-35 and src/gui/studio_shell.cpp:2392-2407 (done in specify; recorded in spec.md).
+
+## Phase 2: Foundational (view history carries the remembered notes)
+
+- [X] T002 Add `std::vector<StableId> keptNotes` to `ViewPlace` in include/midigenesis/shell/view_history.h with a hand-written `operator==` over the view fields only ("not part of identity", data-model.md); comment MG-4127.
+- [X] T003 In src/shell/view_history.cpp: `visit` of a place equal to the current one copies a non-empty `keptNotes` onto it; `settle` keeps the current place's `keptNotes`.
+- [X] T004 [P] Extend tests/core_standalone/view_history_check.cpp (core.view_history): a place with keptNotes equals the same place without; visit-equal adopts the notes; back returns them; settle keeps them.
+
+## Phase 3: User Story 1 - back from a finding, my notes are still selected (P1)
+
+**Independent test**: backlog.mg_4127.ac01_return_keeps_notes and backlog.mg_4127.ac02_deleted_note_left_out.
+
+- [X] T005 [US1] In `StudioShell::showPlace` (src/gui/studio_shell.cpp) record `shownPlace()` with `keptNotes = roll_->gesture().selectedIds()` (FR-001).
+- [X] T006 [US1] In `StudioShell::stepView` after the viewport restore: when `to->keptNotes` is not empty and every id in `roll_->gesture().selectedIds()` is among them, `roll_->adoptSelection(to->keptNotes)` (FR-002, FR-003, FR-008); no document call (FR-005).
+- [X] T007 [US1] tests/gui/test_finding_audition.cpp slot `returnKeepsNotes`: two notes of the "Work" track selected (focus mode), Enter on the finding of the imported track, Alt+Left: the roll's and `s->selection().notes()` are the two ids; the song JSON and undo/redo are unchanged. Planted (comment in the test): without T005/T006 the roll holds 0 notes.
+- [X] T008 [US1] Same file, slot `returnLeavesOutDeleted`: one of the two notes deleted through `doc->apply` while the finding is shown; Alt+Left selects the other only. Also (FR-003): a note of the finding's track chosen meanwhile means the remembered notes are not adopted; the roll then holds what the restored scope leaves (none).
+
+## Phase 4: User Story 2 - the roll and the inspector agree (P1)
+
+**Independent test**: backlog.mg_4127.ac03_roll_and_inspector_agree.
+
+- [X] T009 [US2] In `LayeredRollWidget::setEditScope` (src/gui/pianoroll_raster.cpp:844) remember `gesture_.selectedIds()` before `setScope`; when it changed, `statusText_ = selectionText()` and `emit selectionChanged()` (FR-004).
+- [X] T010 [US2] Same test file, slot `rollAndInspectorAgree`: after Enter, the roll's selection, `s->selection().notes()` and the inspector's `currentSelection().notes` are equal (empty); after Alt+Left all three hold the two notes. Planted: without T009 the shared selection still names two notes while the roll holds none. Same track: opening a finding of the "Work" track keeps the two notes (US2 scenario 2).
+
+## Phase 5: Polish
+
+- [X] T011 Register in tests/qt/CMakeLists.txt beside the MG-3113 block: backlog.mg_4127.ac01_return_keeps_notes;returnKeepsNotes, backlog.mg_4127.ac02_deleted_note_left_out;returnLeavesOutDeleted, backlog.mg_4127.ac03_roll_and_inspector_agree;rollAndInspectorAgree (RESOURCE_LOCK qt-offscreen, TIMEOUT 300, offscreen environment).
+- [ ] T012 After the gate has ended: one build `--target mg_core_tests mg_studio_tests` (-j 5, token), then tests through the test pool with the quickstart regex plus `^backlog\.mg_4127\.`; also the tests of the touched areas by name (`^(gui\.(pianoroll|layered_roll|context_inspector|shared_selection)|core\.view_history)`, adjusted to the registered names); check the programs are newer than the last source edit. Plant each fault once (revert T005/T006, then T009) and record that the matching test fails.
+
+## Dependencies
+
+T002-T003 before T005-T006; T009 is independent of T002-T006 (different files) [P]; T007, T008, T010 after their code; T011 with the tests; T012 last. AC-4: MG-4126 touches studio_shell.cpp:946-950 and track_manager_panel.cpp; no shared lines.
+
+## Strategy
+
+US1 first (the reported fault), US2 next; both in one build.

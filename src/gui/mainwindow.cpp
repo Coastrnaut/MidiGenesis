@@ -3,6 +3,7 @@
 #include "import_preview_dialog.h"
 #include "midigenesis/analysis/import_preview.h"
 #include "dock_reach.h"  // MG-1660
+#include "focus_ring.h"  // MG-2557
 #include "lock_warning_box.h"  // MG-2213
 #include "storage_status.h"    // MG-2808
 
@@ -23,6 +24,7 @@
 #include "text_scale.h"
 #include "motion_prefs.h"
 #include "accessible_alerts.h"
+#include "pianoroll_accessible.h"  // MG-2522
 #include "pianoroll_raster.h"
 #include "promotion_notice.h"
 #include "button_space_guard.h"
@@ -30,6 +32,7 @@
 #include "context_ai_actions.h"
 #include "ai_activity_view.h"
 #include "notification_area.h"  // MG-1696
+#include "ai_connection.h"       // MG-4105: networkSettingsKey
 
 #include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/fluidsynth.h"
@@ -38,6 +41,7 @@
 #include "midigenesis/workspace/provider_budget.h"  // MG-833
 #include "midigenesis/orchestration/role_configuration.h"  // MG-611
 #include "theme_palette.h"
+#include "play_status.h"  // MG-2300
 
 #include <QAction>
 #include <QCheckBox>
@@ -88,6 +92,7 @@
 #include "midigenesis/qt/provider_profiles.h"
 #include "midigenesis/workspace/archive_import.h"
 #include "midigenesis/workspace/lineage_check.h"
+#include "midigenesis/composer/quickstart.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/migration_safety.h"
 #include "midigenesis/workspace/restore.h"
@@ -141,6 +146,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     if (opt_.extensionDir.isEmpty()) opt_.extensionDir = QCoreApplication::applicationDirPath() + "/extensions";
     build();
     resize(1400, 900);
+    connect(doc_, &StudioDocument::projectOpened, this, &MainWindow::announceSongProvider);  // MG-4128, before the first open
     // ---- MG-327 migration flag: attach the studio document to a song workspace (legacy .mgproj mode otherwise) ----
     if (!opt_.workspaceDir.isEmpty()) {
         if (opt_.workspaceRecoveryPrompt)  // MG-346: keyboard-accessible standard dialog with mnemonics
@@ -560,6 +566,9 @@ void MainWindow::build() {
         a.provider = std::shared_ptr<ai::ModelProvider>(std::move(chain).take());
         return a;
     });
+    // MG-4105: a run going on a provider built with other network settings ends when the Models panel changes them.
+    session_->setNetworkKeySource([this] { return networkSettingsKey(models_->networkSettings()); });
+    connect(models_, &ModelManager::providerChanged, session_, [this] { session_->networkSettingsChanged(); });
     tabifyDockWidget(m, dock(session_, tr("Composer session"), "dockComposerSession", Qt::RightDockWidgetArea));
 
     // MG-292: provider studio (offline by default; shares this window's consent store; never contacts anything by itself).
@@ -703,6 +712,9 @@ void MainWindow::build() {
             for (const auto& row : svc->proposalRows()) awaiting += row.approvable ? 1 : 0;
             alerts_->onComposer(svc->statusText(), svc->providerNotice(), awaiting);
         });
+        connect(svc, &ComposerSessionService::aiChangeDecided, alerts_, [this](bool, const QString& text) {
+            if (aiChangeAnnouncements_) alerts_->post(AlertKind::AiChange, AlertLevel::Polite, text);  // MG-2430
+        });
     }
 
     // MG-382: the active branch, as text (never colour only); shown for song workspaces.
@@ -741,7 +753,10 @@ void MainWindow::build() {
     connect(backupTimer_, &QTimer::timeout, this, [this] { (void)doc_->tickBackups(); });
     updateBackupStatus();
     autosave_ = new QTimer(this);
-    connect(autosave_, &QTimer::timeout, this, [this] { if (doc_->dirty()) doc_->autosave(); });
+    autosaveLabel_ = new QLabel(this);  // MG-3913
+    autosaveLabel_->setObjectName("autosaveStatusLabel");
+    statusBar()->addPermanentWidget(autosaveLabel_);
+    connect(autosave_, &QTimer::timeout, this, [this] { (void)runAutosave(); });
     if (opt_.autosaveMs > 0) autosave_->start(opt_.autosaveMs);
     closeDecider_ = [this] {
         // RP-178 F2-01: in a song workspace the close prompt appears only when the final save failed; its buttons say
@@ -776,6 +791,16 @@ void MainWindow::build() {
         if (LayeredRollWidget* roll = shell_->layeredRoll(); roll && alerts_)
             connect(roll, &LayeredRollWidget::renderFallback, alerts_,
                     [this](const QString& text) { alerts_->post(AlertKind::Rendering, AlertLevel::Polite, text); });
+        // MG-2522: a refused roll edit is announced with the selected note and a next step; the announcement is raised
+        // on the status bar, so focus, selection and the note cursor stay where they are.
+        if (LayeredRollWidget* roll = shell_->layeredRoll(); roll && alerts_)
+            connect(roll, &LayeredRollWidget::editRefused, alerts_, [this, roll](const QString& code, const QString& message) {
+                const auto ids = roll->gesture().selectedIds();
+                const QString words = ids.size() == 1 ? describeRollNote(*roll, ids.front())
+                                      : ids.empty()   ? QString()
+                                                      : tr("%n notes", "", int(ids.size()));
+                alerts_->post(AlertKind::Edit, AlertLevel::Assertive, rollRefusalAnnouncement(code, message, words));
+            });
     } else if (!opt_.shell.isEmpty() && opt_.shell != QStringLiteral("classic"))
         statusBar()->showMessage(tr("Unknown shell \"%1\"; the classic studio is shown (use classic or studio2).").arg(opt_.shell));
     (void)installContextAiActions(this);  // MG-594: AI actions in the editors' context menus and the AI actions toolbar
@@ -1191,6 +1216,7 @@ void MainWindow::buildMenus() {
     act(view, tr("Save la&yout"), "actionSaveLayout", QKeySequence(), [this] { saveLayout(); });
     // MG-528: F6 / Shift+F6 move between the window's regions (Windows pane convention); Tab order follows regions.
     nav_ = new FocusNavigator(this);
+    FocusRing::install(this);  // MG-2557: a 3:1 keyboard focus cue in every theme
     // Application scope so F6 also works from a floating (undocked) panel window.
     act(view, tr("Ne&xt panel"), "actionNextPanel", QKeySequence(Qt::Key_F6), [this] { nav_->focusRegion(1); })->setShortcutContext(Qt::ApplicationShortcut);
     act(view, tr("Pre&vious panel"), "actionPreviousPanel", QKeySequence(Qt::SHIFT | Qt::Key_F6), [this] { nav_->focusRegion(-1); })
@@ -1285,9 +1311,9 @@ void MainWindow::togglePlayback() {
     if (!st) { statusBar()->showMessage(QString::fromStdString(st.error().message)); return; }
     if (mixer_->isVisible() && !meters_->measured()) measureMeters();  // MG-517 (stems of the same backend)
     st = transport_->play();
-    const QString synth = instrumentPreview_->resolution().usingFluidSynth ? tr("FluidSynth %1").arg(instrumentPreview_->resolution().fluidVersion)
-                                                                          : tr("original oscillator synth");
-    statusBar()->showMessage(st ? tr("%1 (%2)").arg(transport_->describe(), synth) : QString::fromStdString(st.error().message));
+    // MG-2300: names the sound source and, on a FluidSynth fallback, its cause.
+    statusBar()->showMessage(st ? playStatusText(transport_->describe(), instrumentPreview_->resolution())
+                                : QString::fromStdString(st.error().message));
 }
 
 Status MainWindow::measureMeters() {
@@ -1544,6 +1570,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         }
         auto prov = result->metadata.find("planProvenance");
         if (state == "done" && prov != result->metadata.end()) msg += tr(" (plan: %1)").arg(QString::fromStdString(prov->second));
+        if (state == "done") msg += announcePlanFallback(*result);  // MG-4051
         // MG-1696 AC-1: a section written by a fallback engine is announced per section, never played silently.
         fallbackNotices_.clear();
         if (state == "done" && fallbacks)
@@ -1565,6 +1592,18 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         statusBar()->showMessage(msg);
     });
     return id;
+}
+
+// MG-4051 (MG-2570): Compose with Claude and Compose with the local model are the only writers of planNote
+// (composeWithProvider, composeWithLocalLlm). A provider failure that made the song offline is announced, never silent.
+QString MainWindow::announcePlanFallback(const Composition& song) {
+    const auto prov = song.metadata.find("planProvenance");
+    const auto note = song.metadata.find("planNote");
+    if (prov == song.metadata.end() || note == song.metadata.end() || prov->second != "algorithmic") return QString();
+    if (note->second.rfind("provider ", 0) != 0) return QString();  // "no provider configured" is no failure
+    const std::string text = "Compose: the AI plan failed - " + note->second + ". The song was made offline with the algorithmic planner.";
+    if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text));
+    return tr(" - made offline: the AI plan failed (see notices)");
 }
 
 int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs) {
@@ -2458,7 +2497,44 @@ QString MainWindow::exportArchive(const QString& target) {
 }
 
 // MG-3814: with a progress window and Cancel.
-QString MainWindow::importArchive(const QString& archive, const QString& target) { return importArchiveWithProgress(this, archive, target); }
+QString MainWindow::importArchive(const QString& archive, const QString& target) {
+    QString message = importArchiveWithProgress(this, archive, target);
+    // MG-4128: the imported song's recorded provider, read from the new folder (read-only; nothing is contacted).
+    auto store = ws::sqliteStoreOpener()(QDir(target).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString(), true);
+    if (!store.ok()) return message;  // not imported: the message above says why
+    auto svc = ws::WorkspaceService::open(*store.value());
+    if (!svc.ok()) return message;
+    const auto profiles = providerProfiles();
+    const auto notice = mg::composer::songProviderNotice(svc.value(), "main", &profiles);
+    if (notice.needsNotice()) message += QLatin1Char(' ') + QString::fromStdString(notice.message);
+    return message;
+}
+
+void MainWindow::announceSongProvider() {
+    auto* hub = findChild<NotificationHub*>();
+    ws::WorkspaceService* svc = doc_ ? doc_->workspaceService() : nullptr;
+    mg::composer::SongProviderNotice notice;
+    if (svc) {
+        const auto profiles = providerProfiles();
+        notice = mg::composer::songProviderNotice(*svc, doc_->activeBranch().toStdString(), &profiles);
+    }
+    if (!notice.needsNotice()) {
+        if (hub) (void)hub->center().resolve("song.provider");
+        return;
+    }
+    if (hub) {
+        mg::shell::Notice n;
+        n.key = "song.provider";
+        n.severity = mg::shell::Severity::Warning;
+        n.source = mg::shell::NoticeSource::Provider;
+        n.title = notice.state == mg::composer::SongProviderState::Missing ? "The song's provider is not set up here"
+                                                                            : "The song's provider choice cannot be read";
+        n.happened = notice.message;
+        n.safe = "The song is open and unchanged; nothing was contacted.";
+        (void)hub->center().post(std::move(n));
+    }
+    statusBar()->showMessage(QString::fromStdString(notice.message));
+}
 
 // MG-1394: when the open song has copies from before a file upgrade, a list offers them next to choosing a backup folder.
 bool MainWindow::chooseUpgradeCopy(QString* folder) {
@@ -2878,5 +2954,24 @@ void MainWindow::openTranscriptControls() {
 }
 
 bool MainWindow::composeWithAi() { return shell_ ? shell_->composeWithAi() : false; }
+
+Status MainWindow::runAutosave() {
+    if (!doc_->dirty()) return okStatus();
+    Status st = doc_->autosave();
+    if (st) {
+        // A good write ends the streak: the label and a failure message still on the status bar are cleared.
+        if (autosaveFailing_ && statusBar()->currentMessage().startsWith(tr("Autosave failed:"))) statusBar()->clearMessage();
+        autosaveFailing_ = false;
+        autosaveLabel_->clear();
+        return st;
+    }
+    autosaveLabel_->setText(tr("Autosave failed"));
+    if (!autosaveFailing_) {  // MG-3913: once per failure streak, never a dialog
+        autosaveFailing_ = true;
+        statusBar()->showMessage(tr("Autosave failed: %1. The song is not saved in the recovery journal; save it with File > Save.")
+                                     .arg(QString::fromStdString(st.error().message)));
+    }
+    return st;
+}
 
 }  // namespace mg::gui

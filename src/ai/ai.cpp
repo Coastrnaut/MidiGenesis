@@ -71,7 +71,20 @@ Json planToJson(const SongPlan& p) {
     j["title"] = p.title;
     j["genre"] = p.genre;
     j["tempo"] = p.tempo;
+    if (!p.sources.empty()) {  // MG-3385: a new brief's plan only
+        Json s = Json::object();
+        for (const auto& [control, source] : p.sources) s[control] = source;
+        j["sources"] = s;
+    }
     if (p.tempoEnd) j["tempo_end"] = *p.tempoEnd;  // MG-2550: only for an accelerando, so other plans are unchanged
+    if (p.tempoBeat) {  // MG-3384: only for a tempo written with another note value
+        Json b = Json::object();
+        b["quarters_per_beat"] = p.tempoBeat->quartersPerBeat;
+        b["per_minute"] = p.tempoBeat->perMinute;
+        b["written"] = p.tempoBeat->written;
+        j["tempo_beat"] = b;
+    }
+    if (p.instrumentsApplied) j["instruments_applied"] = true;  // MG-3321
     Json key = Json::object(); key["tonic"] = p.key.tonic; key["scale"] = p.key.scale; j["key"] = key;
     j["meter"] = Json(JsonArray{Json(p.meterNumerator), Json(p.meterDenominator)});
     j["mood"] = p.mood;
@@ -113,6 +126,31 @@ Result<SongPlan> planFromJson(const Json& j) {
     if (j.contains("tempo_end")) {  // MG-2550
         if (!j["tempo_end"].isNumber() || j["tempo_end"].asDouble() < 40 || j["tempo_end"].asDouble() > 200) return R::fail("plan.tempo_end", "tempo_end must be 40..200");
         p.tempoEnd = j["tempo_end"].asDouble();
+    }
+    if (j.contains("sources")) {  // MG-3385: absent = no sources (every plan before MG-3385 and replayed briefs)
+        if (!j["sources"].isObject()) return R::fail("plan.sources", "sources must be an object");
+        for (const auto& [control, source] : j["sources"].asObject()) {
+            if (control != "meter" && control != "length") return R::fail("plan.sources", "unknown control '" + control + "' in sources");
+            const std::string v = source.asString();
+            if (!source.isString() || (v != "explicit" && v != "inherited" && v != "default"))
+                return R::fail("plan.sources", "source of " + control + " must be explicit, inherited or default");
+            p.sources[control] = v;
+        }
+    }
+    if (j.contains("instruments_applied")) {  // MG-3321: absent = the tracks' instrument names are not played
+        if (!j["instruments_applied"].isBool()) return R::fail("plan.instruments_applied", "instruments_applied must be true or false");
+        p.instrumentsApplied = j["instruments_applied"].asBool();
+    }
+    if (j.contains("tempo_beat")) {  // MG-3384: absent = no beat unit (every plan before MG-3384)
+        const Json& b = j["tempo_beat"];
+        if (!b.isObject() || !b["quarters_per_beat"].isNumber() || !b["per_minute"].isNumber() || !b["written"].isString() ||
+            b["quarters_per_beat"].asDouble() <= 0 || std::abs(b["quarters_per_beat"].asDouble() - 1) < 1e-9 ||
+            b["per_minute"].asDouble() <= 0 || b["written"].asString().empty())
+            return R::fail("plan.tempo_beat", "tempo_beat needs quarters_per_beat > 0 and not 1, per_minute > 0 and the written text");
+        TempoBeat beat{b["quarters_per_beat"].asDouble(), b["per_minute"].asDouble(), b["written"].asString().substr(0, 200)};
+        if (std::abs(std::clamp(beat.perMinute * beat.quartersPerBeat, 40.0, 200.0) - p.tempo) > 0.01)
+            return R::fail("plan.tempo_beat", "tempo_beat per_minute x quarters_per_beat does not give the plan tempo");
+        p.tempoBeat = beat;
     }
     const Json& key = j["key"];
     if (!key["tonic"].isInt() || key["tonic"].asInt() < 0 || key["tonic"].asInt() > 11 || !key["scale"].isString() || !theory::findScale(key["scale"].asString()))
@@ -315,7 +353,9 @@ Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& pro
     if (provider) {
         auto p = requestPlan(*provider, prompt, maxAttempts, &rep.retries);
         if (p) { rep.usedProvider = true; rep.note = "plan from " + p.value().provenance; return p; }
-        rep.note = "provider failed (" + p.error().message + "); algorithmic fallback";
+        // MG-4051: the note names the failure, how many requests were sent and that none was sent again.
+        rep.note = "provider failed (" + p.error().message + ") after " + std::to_string(rep.retries.attempts) +
+                   " request(s); algorithmic fallback; nothing was sent again";
     } else {
         rep.note = "no provider configured; algorithmic planner";
     }
@@ -566,8 +606,14 @@ std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::st
     if (!c.tempoResolution.word.empty()) {  // MG-2603: a tempo word read the preset's band
         auto p = gen::findPreset(c.tempoResolution.wordPreset);
         const std::string end = c.tempoResolution.wordKind == "slow" ? "the low end" : c.tempoResolution.wordKind == "fast" ? "the high end" : "the default";
-        std::string line = "prompt tempo: " + formatBpm(used) + " BPM (tempo word \"" + c.tempoResolution.word + "\": " + end + " of preset " + c.tempoResolution.wordPreset;
-        if (p) line += ", " + formatBpm(p.value().tempoMin) + "-" + formatBpm(p.value().tempoMax) + " BPM";
+        std::string line = "prompt tempo: " + formatBpm(used) + " BPM (tempo word \"" + c.tempoResolution.word + "\": ";
+        if (c.tempoResolution.rangeHigh > 0)  // MG-1405: the word's fixed range, then the preset band
+            line += "the " + formatBpm(c.tempoResolution.rangeLow) + "-" + formatBpm(c.tempoResolution.rangeHigh) + " BPM range, preset " + c.tempoResolution.wordPreset +
+                    (p ? " " + formatBpm(p.value().tempoMin) + "-" + formatBpm(p.value().tempoMax) + " BPM" : std::string());
+        else {
+            line += end + " of preset " + c.tempoResolution.wordPreset;
+            if (p) line += ", " + formatBpm(p.value().tempoMin) + "-" + formatBpm(p.value().tempoMax) + " BPM";
+        }
         if (std::abs(used - *c.tempo) > 1e-9) line += ", clamped to 40-200 BPM";
         line += ")";
         if (!c.tempoResolution.otherWords.empty()) {
@@ -610,7 +656,7 @@ std::vector<TempoWord> tempoWordsInPrompt(const std::string& prompt) {
     return out;
 }
 
-void applyTempoWords(ConstraintSet& c, const std::string& prompt) {
+void applyTempoWords(ConstraintSet& c, const std::string& prompt, TempoWordRoute route) {
     const auto words = tempoWordsInPrompt(prompt);
     if (words.empty()) return;
     if (c.tempoResolution.stated) { c.tempoResolution.unusedWord = words.front().word; return; }
@@ -618,13 +664,23 @@ void applyTempoWords(ConstraintSet& c, const std::string& prompt) {
     auto p = gen::findPreset(preset);
     if (!p) return;
     const auto& w = words.front();
-    const double bpm = w.kind == "slow" ? p.value().tempoMin : w.kind == "fast" ? p.value().tempoMax : p.value().tempoDefault;
+    double bpm = w.kind == "slow" ? p.value().tempoMin : w.kind == "fast" ? p.value().tempoMax : p.value().tempoDefault;
+    std::string kind = w.kind;
+    double lo = 0, hi = 0;
+    if (route == TempoWordRoute::Ranges) {  // MG-1405
+        if (w.word == "upbeat") { kind = "upbeat"; bpm = p.value().tempoDefault; lo = 110; hi = 130; }
+        else if (kind == "slow") { lo = 60; hi = 80; }
+        else if (kind == "fast") { lo = 130; hi = 160; }
+        if (hi > 0) bpm = std::clamp(bpm, lo, hi);
+    }
     c.tempo = bpm;
     c.explicitChoices.push_back("tempo");
     c.tempoResolution = {true, w.word, false, 1};
     c.tempoResolution.word = w.word;
-    c.tempoResolution.wordKind = w.kind;
+    c.tempoResolution.wordKind = kind;
     c.tempoResolution.wordPreset = preset;
+    c.tempoResolution.rangeLow = lo;
+    c.tempoResolution.rangeHigh = hi;
     for (std::size_t i = 1; i < words.size(); ++i) c.tempoResolution.otherWords.push_back(words[i].word);
 }
 
@@ -703,8 +759,24 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     if (keys.size() > 1) c.conflicts.push_back("several keys requested; using the first (" + theory::spellPitchClass(keys[0].tonic, false) + " " + keys[0].scale + ")");
     if (std::regex_search(s, m, std::regex(R"((\d+(?:\.\d+)?)\s*(?:minutes|minute|mins|min)\b)"))) { c.durationSeconds = std::stod(m[1]) * 60.0; c.durationText = m[0]; }
     else if (std::regex_search(s, m, std::regex(R"((\d+)\s*(?:seconds|second|secs|sec)\b)"))) { c.durationSeconds = std::stod(m[1]); c.durationText = m[0]; }
-    if (std::regex_search(s, m, std::regex(R"(\b(\d{1,2})\s*/\s*(2|4|8|16)\b)"))) { c.meter = std::make_pair(std::stoi(m[1]), std::stoi(m[2])); c.meterText = m[0]; }
-    else if (s.find("waltz") != std::string::npos) { c.meter = std::make_pair(3, 4); c.meterText = "waltz"; }
+    if (std::regex_search(s, m, std::regex(R"(\b(\d{1,2})\s*/\s*(2|4|8|16)\b)"))) { c.meter = std::make_pair(std::stoi(m[1]), std::stoi(m[2])); c.meterText = m[0]; c.meterSource = "explicit"; }
+    else if (s.find("waltz") != std::string::npos) { c.meter = std::make_pair(3, 4); c.meterText = "waltz"; c.meterSource = "inherited"; }
+    if (grammar == PromptKeyGrammar::Current) {  // MG-3385: a length in number words, kept apart (readAsNewBrief takes it)
+        static const std::vector<std::pair<const char*, int>> numbers = {
+            {"one", 1}, {"two", 2}, {"three", 3}, {"four", 4}, {"five", 5}, {"six", 6}, {"seven", 7}, {"eight", 8}, {"nine", 9},
+            {"ten", 10}, {"eleven", 11}, {"twelve", 12}, {"thirteen", 13}, {"fourteen", 14}, {"fifteen", 15}, {"sixteen", 16},
+            {"seventeen", 17}, {"eighteen", 18}, {"nineteen", 19}, {"twenty", 20}, {"thirty", 30}, {"forty", 40}, {"fifty", 50},
+            {"sixty", 60}, {"ninety", 90}};
+        std::string alternatives;
+        for (const auto& n : numbers) alternatives += (alternatives.empty() ? "" : "|") + std::string(n.first);
+        if (std::regex_search(s, m, std::regex("\\b(" + alternatives + ")[ -](minutes|minute|seconds|second)\\b"))) {
+            int value = 0;
+            for (const auto& n : numbers)
+                if (m[1] == n.first) value = n.second;
+            c.proseDurationSeconds = value * (m[2].str().rfind("minute", 0) == 0 ? 60.0 : 1.0);
+            c.proseDurationText = prompt.substr(static_cast<std::size_t>(m.position(0)), static_cast<std::size_t>(m.length(0)));
+        }
+    }
     for (const auto& [kw, role] : instrumentWords())
         if (s.find(kw) != std::string::npos && std::find(c.instruments.begin(), c.instruments.end(), role) == c.instruments.end()) c.instruments.push_back(role);
     for (const char* mood : {"dark", "bright", "happy", "sad", "calm", "energetic", "melancholic", "uplifting", "tense", "dreamy", "nostalgic", "epic"})
@@ -722,6 +794,7 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     }
     if (c.mood && *c.mood == "calm" && c.tempo && *c.tempo > 150) c.conflicts.push_back("calm mood requested with a fast tempo");
     if (c.tempo && (*c.tempo < 40 || *c.tempo > 200)) c.conflicts.push_back("tempo outside 40-200 BPM");
+    if (grammar == PromptKeyGrammar::Current) c.instrumentRequests = instrumentRequestsInPrompt(prompt);  // MG-3321
     return c;
 }
 
@@ -777,6 +850,9 @@ std::string promptReading(const ConstraintSet& c) {
     o << ";m=" << (c.meter ? std::to_string(c.meter->first) + "/" + std::to_string(c.meter->second) : std::string("-"));
     o << ";i=";
     for (auto r : c.instruments) o << static_cast<int>(r) << ",";
+    o << ";pd=" << c.proseDurationText << ";ms=" << c.meterSource;  // MG-3385: a length in words is read
+    o << ";ir=";  // MG-3321: an instrument name is read, so the MG-2207 notice does not list it
+    for (const auto& r : c.instrumentRequests) o << r.instrument << "@" << static_cast<int>(r.role) << "/" << r.takenBy << ",";
     o << ";mood=" << c.mood.value_or("-") << ";cr=" << c.creativity << ";cx=" << c.complexity << ";c=";
     for (const auto& x : c.conflicts) o << x << "|";
     return o.str();
@@ -850,8 +926,16 @@ Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed)
         const double start = std::clamp(*c.tempoStart, 40.0, 200.0), end = std::clamp(*c.tempoEnd, 40.0, 200.0);
         if (std::abs(end - start) > 1e-9) { p.tempo = start; p.tempoEnd = end; }
     }
+    // MG-3384: a steady tempo written with another note value keeps its unit and the number as written.
+    if (c.newBrief && !p.tempoEnd && c.tempo && c.tempoResolution.stated && std::abs(c.tempoResolution.quartersPerBeat - 1) > 1e-9 &&
+        c.tempoResolution.quartersPerBeat > 0 && !c.tempoResolution.matched.empty())
+        p.tempoBeat = TempoBeat{c.tempoResolution.quartersPerBeat, *c.tempo / c.tempoResolution.quartersPerBeat, c.tempoResolution.matched};
     p.key = c.key.value_or(preset.defaultKey);
     if (c.meter) { p.meterNumerator = c.meter->first; p.meterDenominator = c.meter->second; }
+    if (c.newBrief) {  // MG-3385: where the metre and the length came from
+        p.sources["meter"] = !c.meter ? "default" : c.meterSource == "inherited" ? "inherited" : "explicit";
+        p.sources["length"] = c.durationSeconds ? "explicit" : c.genre ? "inherited" : "default";
+    }
     p.mood = c.mood.value_or("");
     auto form = gen::formTemplate(preset.form).value();
     int templateBars = 0;
@@ -869,10 +953,42 @@ Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed)
         p.sections.push_back({form[i].label, form[i].type, std::max(1, bars), form[i].energy, ""});
     }
     p.tracks = partsForInstruments(preset, c.instruments);
+    for (const auto& r : c.instrumentRequests) {  // MG-3321: a catalogued instrument name gives its part that instrument
+        if (!c.newBrief || r.instrument.empty() || !r.takenBy.empty()) continue;  // a replayed brief plans as before
+        auto t = std::find_if(p.tracks.begin(), p.tracks.end(), [&](const TrackPlan& x) { return x.role == r.role; });
+        if (t == p.tracks.end()) {
+            p.tracks.push_back({r.role, defaultStrategyFor(r.role), "", "added from prompt"});
+            t = p.tracks.end() - 1;
+        }
+        t->instrument = r.instrument;
+        p.instrumentsApplied = true;
+    }
     p.themes = {"main theme: seed-derived 6-note motif recurring in high-energy sections (seed " + std::to_string(seed) + ")"};
     if (c.creativity > 0.7) p.themes.push_back("adventurous variation: wider transformations");
     p.provenance = "algorithmic";
     return p;
+}
+
+void readAsNewBrief(ConstraintSet& c) {
+    c.newBrief = true;
+    if (!c.durationSeconds && c.proseDurationSeconds) {
+        c.durationSeconds = c.proseDurationSeconds;
+        c.durationText = c.proseDurationText;
+    }
+}
+
+std::string sourcesLine(const std::vector<SourceItem>& items) {
+    std::string out = "prompt sources:";
+    const std::pair<const char*, const char*> columns[] = {{"requested", "explicit"}, {"inherited", "inherited"}, {"defaulted", "default"}};
+    bool first = true;
+    for (const auto& [column, source] : columns) {
+        std::string listed;
+        for (const auto& it : items)
+            if (it.source == source) listed += (listed.empty() ? "" : ", ") + it.control + " " + it.value + (it.option.empty() ? "" : " (" + it.option + ")");
+        out += std::string(first ? " " : "; ") + column + " " + (listed.empty() ? "none" : listed);
+        first = false;
+    }
+    return out;
 }
 
 gen::ComposeRequest requestFromPlan(const SongPlan& p, std::uint64_t seed) {
@@ -891,6 +1007,7 @@ gen::ComposeRequest requestFromPlan(const SongPlan& p, std::uint64_t seed) {
         // MG-621 amendment 2026-12-03 (second): an AI- or planner-written lead runs with the chord snap when its engine
         // declares it (composeSong ignores the value otherwise); the engine default stays 0.
         if (t.role == TrackRole::Lead) r.roleParams[TrackRole::Lead]["chord_snap"] = 1.0;
+        if (p.instrumentsApplied && !t.instrument.empty()) r.instrumentOverride[t.role] = t.instrument;  // MG-3321
     }
     r.seed = seed;
     return r;
@@ -987,6 +1104,9 @@ Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, S
         replaceRegion(parsed.value().notes);
         out.usedModel = true;
         out.engine = p.isMock() ? "mock" : "llm:" + resp.model;
+        out.source = p.isMock() ? "mock" : "model";  // MG-2302: mocks never count as model validation
+        out.modelValidation = !p.isMock();
+        out.validationNote = p.isMock() ? "mock result: not model validation" : "";
         for (const auto& r : parsed.value().rejected) out.log.push_back("rejected " + r);
         return out;
     }
@@ -1002,6 +1122,8 @@ Result<PhraseOutcome> generatePhraseWithModel(PlanProvider& p, Composition& c, S
     replaceRegion(notes.value());
     out.engine = fallbackStrategy;
     out.log.push_back("model output unusable; deterministic fallback " + fallbackStrategy);
+    out.source = "fallback";  // MG-2302
+    out.validationNote = "fallback: not model validation";
     return out;
 }
 

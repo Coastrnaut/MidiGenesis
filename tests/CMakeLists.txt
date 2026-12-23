@@ -153,6 +153,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/agent_insight.cmake")
 # playback and loop region audition (Qt-free checks in every preset).
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_comparison.cmake")
 
+# MG-2787: the accessibility gate extended to canvas text contrast, panel reading order and tree rules (Qt-free part).
+include("${CMAKE_CURRENT_SOURCE_DIR}/accessibility_gate_ext.cmake")
+
 # Studio 2.0 agent visualization controls (MG-477..MG-481): filters, queue controls, per-role configuration, reviewer
 # dashboard and the visualization integration (Qt-free checks in every preset).
 include("${CMAKE_CURRENT_SOURCE_DIR}/agent_controls.cmake")
@@ -267,6 +270,7 @@ endif()
 
 # MG-3840: window user flows (gui.window_user_flows, gui.studio_missing_runtime).
 include("${CMAKE_CURRENT_SOURCE_DIR}/gui/window_user_flows.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/privacy_provider_r7.cmake")  # R7-G006 (privacy and provider, local models)
 
 # Link every mg_test_program into its runner (mg_core_tests, mg_qt_tests, mg_studio_tests).
 # MG-1035 (refactor group F25): native fixtures replacing recorded entry archives (pilot E07); declares a core-runner program, so

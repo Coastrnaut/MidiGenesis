@@ -54,6 +54,9 @@ struct PostOptions {
     // MG-3680: set by a re-proof to the archived record's joined_reply (the runner's attempt record beside the reply is
     // not part of the archive); unset: read from the record beside the reply, as MG-3681 does.
     std::optional<bool> joinedReply;
+    // MG-4253: read drum rows as before that feature (chart::ReadOptions::wholeDrumRows): a row that stops inside a bar
+    // holds the song. Set by a re-proof of a record made with that reading. A joined reply is always read so.
+    bool wholeDrumRows = false;
     // MG-3689: an mg.edit.trace/1 file (MG-3649) for this chart; another schema is factory.post_trace. For a version 2
     // record the chart event carries trace {state none|pending|recorded, sha256}; version 1 events are unchanged.
     std::string trace;

@@ -268,6 +268,27 @@ void resets(const fs::path& root) {
         check(ended(r.wait(), "done", "", 0), "a rejected weekly and five-hour window: the run waits, then goes on");
         check(r.sent == std::vector<int>{1, 2} && countOf(r.events(), "\treset_wait\t") == 1, "one wait, every song sent once");
     }
+    {  // FR-015: Claude Code names the five-hour limit without a weekly figure: "unknown" everywhere, never 0%, and never a send
+        Rig r(root, "weekly_unknown", 2);
+        Json seen;
+        r.figures = [&](int call) -> std::optional<UsageReading> {
+            if (call == 5) seen = readJson(r.run / "status.json");  // after a poll that still holds the rejection
+            UsageReading u = r.reading(call == 1 || call > 5 ? 40 : 0);
+            if (call > 1 && call < 6) {
+                u.fiveHourPercent = 0;
+                u.fiveHourReported = u.weeklyReported = false;
+                u.fiveHourRejected = call != 5;  // call 5: no figure and no rejection is no reading at all
+            }
+            return u;
+        };
+        check(ended(r.wait(), "done", "", 0) && r.sent == std::vector<int>({1, 2}) && r.readAt.size() > 5 && countOf(r.events(), "\treset_wait\t") == 1,
+              "an unknown weekly figure: the run waits, and goes on only after a reading with figures");
+        check(seen["waiting"]["weekly_percent"].isNull() && seen["waiting"]["five_hour_percent"].isNull() && seen["waiting"]["figures_missing"].asInt(-1) == 0,
+              "the status shows no weekly figure: " + seen["waiting"].dump());
+        check(r.events().find("weekly=unknown") != std::string::npos && r.events().find("weekly=0") == std::string::npos, "the events say unknown: " + r.events());
+        const Json after = r.record(1)["budget"]["usage_after"];
+        check(after["weekly_percent"].isNull() && after["weekly_reported"].isBool() && !after["weekly_reported"].asBool(true), "the record too: " + after.dump());
+    }
     {  // MG-3929: extra usage during the wait stops the run, also when the figures are low
         Rig r(root, "overage", 2);
         r.figures = [&](int call) -> std::optional<UsageReading> {

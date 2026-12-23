@@ -107,6 +107,7 @@ Json flowCandidateToJson(const FlowCandidate& c, const Composition& base, const 
     j["baseToken"] = Json(r.baseToken);
     j["baseHash"] = Json(r.baseHash);
     j["resultHash"] = Json(r.resultHash);
+    if (!r.resultContent.empty()) j["resultContent"] = Json(r.resultContent);  // MG-4133: absent in older records
     Json scope = Json::object();
     scope["tracks"] = idsJson(r.scope.tracks);
     scope["begin"] = Json(static_cast<std::int64_t>(r.scope.begin));
@@ -149,6 +150,10 @@ Result<ParsedFlowCandidate> flowCandidateFromJson(const Json& j) {
     r.baseToken = j["baseToken"].asString();
     r.baseHash = j["baseHash"].asString();
     r.resultHash = j["resultHash"].asString();
+    if (j.contains("resultContent")) {  // MG-4133: optional; records without it read as before
+        if (!j["resultContent"].isString()) return bad("resultContent");
+        r.resultContent = j["resultContent"].asString();
+    }
     const Json& scope = j["scope"];
     auto tracks = idsFrom(scope["tracks"]);
     if (!tracks.ok()) return bad("scope");
@@ -202,6 +207,14 @@ Status CandidateFlow::reload() {
     store_ = edit::CandidateStore{};
     entries_.clear();
     legacy_.clear();
+    damaged_.clear();
+    keptNumbers_.clear();
+    // MG-4186: a kept record that cannot be read or restored is set aside (named by number, code and fixed words) and the
+    // reading goes on; a later readable copy of the same id, or a discard, clears it. Nothing is written.
+    std::map<std::string, DamagedCandidate> damagedById;
+    auto setAside = [&](const std::string& id, std::string code, const char* words) {
+        damagedById[id] = DamagedCandidate{keptNumbers_.count(id) ? keptNumbers_[id] : 0, id, std::move(code), words};
+    };
     struct Folded {
         ParsedFlowCandidate parsed;
         std::string blob;
@@ -222,18 +235,34 @@ Status CandidateFlow::reload() {
             const Json& p = payload.value();
             const std::string id = p["id"].asString();
             if (e.kind == kCandidateKeptEvent) {
+                keptNumbers_.emplace(id, static_cast<int>(keptNumbers_.size()) + 1);  // MG-4186: first keep numbers it
                 // A candidate kept again after it was discarded (the same proposal staged again) is listed again.
                 if (byId.count(id) && !byId[id].discarded) continue;
                 const std::string blob = p["record"].asString();
                 auto bytes = rd.value()->blobs().get(blob, ws::BlobKind::Candidate);
-                if (!bytes.ok()) return bytes.error();
+                if (!bytes.ok()) {
+                    setAside(id, bytes.error().code, "the saved record cannot be fetched");
+                    continue;
+                }
                 auto j = Json::parse(bytes.value());
-                if (!j.ok()) return Status::fail("candidate.record", "a saved candidate is not JSON");
+                if (!j.ok()) {
+                    setAside(id, "candidate.record", "the saved record is not a readable candidate");
+                    continue;
+                }
                 auto parsed = flowCandidateFromJson(j.value());
-                if (!parsed.ok()) return parsed.error();
-                if (parsed.value().candidate.record.id != id) return Status::fail("candidate.altered", "a saved candidate names another id");
+                if (!parsed.ok()) {
+                    setAside(id, "candidate.record", "the saved record is not a readable candidate");
+                    continue;
+                }
+                if (parsed.value().candidate.record.id != id) {
+                    setAside(id, "candidate.altered", "the saved record names another candidate or no longer matches its scores");
+                    continue;
+                }
+                damagedById.erase(id);
                 if (!byId.count(id)) order.push_back(id);
                 byId[id] = Folded{std::move(parsed).take(), blob, {}, false};
+            } else if (e.kind == kCandidateDiscardedEvent && damagedById.erase(id) && !byId.count(id)) {
+                continue;  // MG-4186: a discarded damaged record is not named
             } else if (auto it = byId.find(id); it != byId.end()) {
                 if (e.kind == kCandidateApprovedEvent) it->second.approval = {true, p["approver"].asString(), p["label"].asString()};
                 else if (e.kind == kCandidateUndoneEvent) it->second.approval = {};
@@ -272,7 +301,13 @@ Status CandidateFlow::reload() {
         if (!c.record.approval.approved && c.record.resultHash == headHash &&
             headReason.find("[candidate " + id + "]") != std::string::npos)
             c.record.approval = {true, "user", headReason};
-        if (auto st = store_.restore(c.record, f.parsed.base, f.parsed.result, c.extraProtected); !st.ok()) return st;
+        if (auto st = store_.restore(c.record, f.parsed.base, f.parsed.result, c.extraProtected); !st.ok()) {
+            // MG-4186: set aside, not a failure of the whole list.
+            setAside(id, st.error().code,
+                     st.error().code == "candidate.altered" ? "the saved record names another candidate or no longer matches its scores"
+                                                            : "the saved record cannot be restored");
+            continue;
+        }
         c.state = c.record.approval.approved ? CandidateState::Approved : CandidateState::Open;
         if (c.baseRevision.empty() || !service_->snapshotAt(c.baseRevision).ok()) c.state = CandidateState::Orphan;
         entries_.push_back(std::move(c));
@@ -291,7 +326,14 @@ Status CandidateFlow::reload() {
         c.blobHash = hash;
         legacy_.push_back(std::move(c));
     }
+    for (auto& [id, d] : damagedById) damaged_.push_back(std::move(d));
+    std::sort(damaged_.begin(), damaged_.end(), [](const DamagedCandidate& x, const DamagedCandidate& y) { return x.number < y.number; });
     return okStatus();
+}
+
+int CandidateFlow::keptNumber(const std::string& id) const {
+    auto it = keptNumbers_.find(id);
+    return it == keptNumbers_.end() ? 0 : it->second;
 }
 
 Result<ws::EventRecord> CandidateFlow::makeEvent(const char* kind, const std::string& id, const std::string& extra) {
@@ -386,19 +428,38 @@ const FlowCandidate* CandidateFlow::find(const std::string& id) const {
 const Composition* CandidateFlow::baseOf(const std::string& id) const { return store_.baseOf(id); }
 const Composition* CandidateFlow::resultOf(const std::string& id) const { return store_.resultOf(id); }
 
-Result<ws::CommitResult> CandidateFlow::apply(const std::string& id, const ws::Actor& person, const std::string& label) {
-    using R = Result<ws::CommitResult>;
-    if (person.kind != ws::ActorKind::User)
-        return refusal("candidate.person_only", "only the person applies a candidate to the song");
+Result<std::optional<Error>> CandidateFlow::flowRefusal(const std::string& id, const ws::Actor& actor) {
+    using R = std::optional<Error>;
+    if (actor.kind != ws::ActorKind::User) return R(refusal("candidate.person_only", "only the person applies a candidate to the song"));
     if (auto st = reload(); !st.ok()) return st.error();
     const FlowCandidate* c = find(id);
-    if (!c) return refusal("candidate.unknown", "there is no candidate " + id);
-    if (c->legacy) return refusal("candidate.legacy", "this is an older candidate record; it is listed only");
-    if (c->state == CandidateState::Orphan) return refusal("candidate.orphan", "the version this candidate was made on is gone");
+    if (!c) return R(refusal("candidate.unknown", "there is no candidate " + id));
+    if (c->legacy) return R(refusal("candidate.legacy", "this is an older candidate record; it is listed only"));
+    if (c->state == CandidateState::Orphan) return R(refusal("candidate.orphan", "the version this candidate was made on is gone"));
     // MG-3596 FR-009: a chart patch or repair candidate is applied only after its rechecks against the head, on every
     // surface (the kept candidates panel, the studio, chartpatch::applyPatch).
     if (chartpatch::isChartPatchCandidate(*c))
-        if (auto st = chartpatch::recheckApply(*service_, *this, id); !st.ok()) return st.error();
+        if (auto st = chartpatch::recheckApply(*service_, *this, id); !st.ok()) return R(st.error());
+    return R();
+}
+
+Result<ApplyAnswer> CandidateFlow::applyCheck(const std::string& id, const ws::Actor& actor) {
+    auto no = [](const Error& e) { return ApplyAnswer{false, e.code, e.message}; };
+    auto pre = flowRefusal(id, actor);
+    if (!pre.ok()) return pre.error();
+    if (pre.value()) return no(*pre.value());
+    auto head = service_->snapshot(branchId_);
+    if (!head.ok()) return head.error();
+    if (auto st = store_.check(id, head.value().envelope.score, head.value().token.str()); !st.ok()) return no(st.error());
+    return ApplyAnswer{true, {}, {}};
+}
+
+Result<ws::CommitResult> CandidateFlow::apply(const std::string& id, const ws::Actor& person, const std::string& label) {
+    using R = Result<ws::CommitResult>;
+    auto pre = flowRefusal(id, person);  // MG-3012: the same checks the proposal screen asks
+    if (!pre.ok()) return pre.error();
+    if (pre.value()) return *pre.value();
+    const FlowCandidate* c = find(id);
     auto head = service_->snapshot(branchId_);
     if (!head.ok()) return head.error();
     const std::string token = head.value().token.str();

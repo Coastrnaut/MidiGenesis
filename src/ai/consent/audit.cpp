@@ -9,6 +9,7 @@
 #include <optional>
 
 #include "midigenesis/ai/record_text.h"
+#include "midigenesis/ai/redaction_surfaces.h"
 #include "midigenesis/core/project.h"
 
 namespace mg::ai {
@@ -50,8 +51,9 @@ TokenUsage usageFrom(const Json& j) {
     return u;
 }
 std::string redactedRequestText(const StructuredRequest& r, const PrivacyPolicy& p) {
-    std::string s = "system: " + redactText(r.system, p) + "\n";
-    for (const auto& t : r.turns) s += t.role + ": " + redactText(t.text, p) + "\n";
+    // MG-3474: the CLI transcript's free text is the one shared surface redaction.
+    std::string s = "system: " + redactSurfaceText(r.system, p) + "\n";
+    for (const auto& t : r.turns) s += t.role + ": " + redactSurfaceText(t.text, p) + "\n";
     return s;
 }
 
@@ -155,6 +157,7 @@ Json auditToJson(const SessionAudit& a) {
         o["weight_format"] = Json(r.weightFormat);
         o["quantisation"] = Json(r.quantisation);
         o["effort_sent"] = r.effortSent.empty() ? Json() : Json(r.effortSent);  // MG-2620: null when none was sent
+        if (!r.effortAccepted.empty()) o["effort_accepted"] = Json(r.effortAccepted);  // MG-2596: only with a verdict
         o["capability_fingerprint"] = Json(r.capabilityFingerprint);  // MG-1155
         if (!r.previousCapabilityFingerprint.empty()) o["previous_capability_fingerprint"] = Json(r.previousCapabilityFingerprint);
         records.push_back(Json(o));
@@ -226,6 +229,10 @@ Result<SessionAudit> auditFromJson(const Json& j) {
         if (v["requested_model"].isString()) r.requestedModel = v["requested_model"].asString();
         r.modelReported = v["model_reported"].asBool(true);  // MG-3798: absent = reported
         if (v["effort_sent"].isString()) r.effortSent = v["effort_sent"].asString();  // MG-2620: absent or null = none
+        if (v["effort_accepted"].isString()) {  // MG-2596: absent = no verdict; only the three words are read
+            const std::string e = v["effort_accepted"].asString();
+            if (e == "honoured" || e == "ignored" || e == "unknown") r.effortAccepted = e;
+        }
         r.schemaHash = v["schema_hash"].asString();
         r.requestHash = v["request_hash"].asString();
         r.responseHash = v["response_hash"].asString();
@@ -349,6 +356,8 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.modelReported = !(r.ok && r.model.empty());  // MG-3798: the requested id above is not a served one
     if (!r.model.empty() && !req.model.empty() && r.model != req.model) rec.requestedModel = req.model;  // served != requested
     rec.effortSent = boundedEffort(r.sentEffort);  // MG-2620: the effort this call carried, beside the served model
+    if (rec.providerKind == providerKindName(ProviderKind::LocalCompatible) && !rec.mock)
+        rec.effortAccepted = reasoningVerdict(rec.effortSent, r.usage);  // MG-2596
     rec.selection = selectionReasonName(sel.selection);
     rec.pinnedModel = sel.selection == SelectionReason::Pinned ? sel.pinnedModel : std::string();
     rec.capabilityProbe = sel.capabilityProbe.empty() ? std::string(kCapabilityProbeNotProbed) : sel.capabilityProbe;
@@ -376,7 +385,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     if (transcript_) {
         AuditTranscript t;
         t.request = redactedRequestText(req, policy_);
-        t.responseText = redactText(r.text, policy_);
+        t.responseText = redactSurfaceText(r.text, policy_);
         t.toolCalls = r.toolCalls;
         t.stopReason = rec.stopReason;
         t.usage = r.usage;
@@ -599,6 +608,14 @@ AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices) {
     }
     e.jsonl = callLines + summaryLines;
     return e;
+}
+
+std::string reasoningVerdict(const std::string& effortSent, const TokenUsage& usage) {
+    if (effortSent.empty()) return {};
+    if (!usage.reasoningReported) return "unknown";
+    if (effortSent == "off") return usage.reasoningTokens == 0 ? "honoured" : "ignored";
+    if (effortSent == "low" || effortSent == "medium" || effortSent == "high") return usage.reasoningTokens > 0 ? "honoured" : "unknown";
+    return "unknown";
 }
 
 }  // namespace mg::ai

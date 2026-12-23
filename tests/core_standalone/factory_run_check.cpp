@@ -1677,6 +1677,27 @@ END OF SONG
                           "two bars are counted in " + pat.substr(0, pat.size() - 1) + " before " + bar + j.unresolvedNote);
                 }
             }
+            // MG-4253 at the count: at a join a drum row that stops inside a bar counts only its whole bars. Each held song would pass the rule
+            // if the row were filled. Planted: readAtJoin without kJoinReading.
+            const auto row = [](int halfSteps) { return "kick X" + std::string(static_cast<std::size_t>(halfSteps - 1), '.') + "\n"; };  // a bar has 32
+            struct HalfRow {
+                const char* what;
+                std::string pat, marker;
+                std::size_t off;
+                int places;
+                const char* why;  // "" = joined
+            };
+            for (const HalfRow& w : {HalfRow{"two bars, BAR 3", row(64) + "BAR 3\n" + row(32), "BAR 3", 0, 3, ""},
+                                     HalfRow{"a bar and a half step, BAR 3", row(33) + "BAR 3\n" + row(32), "BAR 3", 0, 3, "a bar may be missing at the seam before BAR 3"},
+                                     HalfRow{"two bars, BAR 3 twice", row(64) + "BAR 3\nBAR 3\n" + row(32), "BAR 3\nBAR 3", 8, 3, ""},
+                                     HalfRow{"a bar and a half step, BAR 3 twice", row(33) + "BAR 3\nBAR 3\n" + row(32), "BAR 3\nBAR 3", 8, 3, "stands twice at the seam, after 1 bar"},
+                                     HalfRow{"BAR 3 twice, two bars", row(64) + "BAR 3\nBAR 3\n" + row(64), "BAR 3\nBAR 3", 8, 4, ""},
+                                     HalfRow{"BAR 3 twice, a bar and a half step", row(64) + "BAR 3\nBAR 3\n" + row(33), "BAR 3\nBAR 3", 8, 4,
+                                             "the part has 3 bars, which its places don't confirm"}}) {
+                const Join j = joinContinued(pieces(bassSong("4/4", "PAT bassA KIT unit=0.5\n" + w.pat, w.places), w.marker, w.off, false), "funk");
+                const bool good = *w.why == '\0';
+                check(j.resolved == good && j.unresolvedNote.find(w.why) != std::string::npos, std::string("half steps: ") + w.what + ": " + (j.resolved ? "taken" : j.unresolvedNote));
+            }
             // damaged songs stay held; planted: the rule switched off
             struct Damaged {
                 const char* what;
@@ -1857,6 +1878,23 @@ END OF SONG
         check(late.ok() && late.value().planSha256 == oldPlan.value().planSha256 &&
                   readJson(old->run / "cells" / "001" / "attempt-2" / "record.json")["state"].asString() == "replied" && readFile(old->run / "run.json") == plain,
               "a dialect given at the run is used with an old plan, and the plan stays as it is");
+
+        for (const char* planDialect : {"", "funk"}) {  // planted: the plan read with [] on a changeable object, which adds an empty "dialect" (factory.mixed)
+            auto stopped = cutRunner(*planDialect ? "stopped-funk" : "stopped-none");
+            stopped->planted.answer = [&](int) { return ok(base); };
+            RunOptions p = plan;
+            p.planDialect = planDialect;
+            const auto first = stopped->go(carm, pool(2), p);
+            const std::string bytes = readFile(stopped->run / "run.json");
+            RunOptions one = bare;
+            one.capCells = 1;
+            const auto paused = stopped->go(carm, pool(2), one);
+            const int sent = stopped->planted.sends;
+            const auto on = stopped->go(carm, pool(2), bare);
+            check(first.ok() && paused.ok() && paused.value().code == "factory.cap" && sent == 1 && on.ok() && on.value().state == "done" &&
+                      on.value().planSha256 == first.value().planSha256 && stopped->planted.sends == 2 && readFile(stopped->run / "run.json") == bytes,
+                  std::string("a run stopped after one song goes on with the same plan, dialect \"") + planDialect + "\": " + (on.ok() ? on.value().state : on.error().code));
+        }
 
         // MG-3912 FR-023: a person accepts what the runner joined, also when it added a line break or took a repeat out
         std::vector<StreamReply> twice = pieces(base, "C2 4 E2 8", 1, false);

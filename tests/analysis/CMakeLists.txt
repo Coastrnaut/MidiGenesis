@@ -184,6 +184,12 @@ add_test(NAME core.analysis.boundary_cadence_labels COMMAND mg_core_tests bounda
 set_tests_properties(core.analysis.boundary_cadence_labels PROPERTIES PASS_REGULAR_EXPRESSION "boundary_cadence_check labels: OK" TIMEOUT 300)
 add_test(NAME core.analysis.punch_joins COMMAND mg_core_tests boundary_cadence_check joins)
 set_tests_properties(core.analysis.punch_joins PROPERTIES PASS_REGULAR_EXPRESSION "boundary_cadence_check joins: OK" TIMEOUT 300)
+# MG-1422 (part 2): the boundary report, novelty proposals and the play range (constructed songs, no copied music).
+mg_test_program(mg_core_tests boundary_report_check "${CMAKE_CURRENT_LIST_DIR}/boundary_report_check.cpp")
+target_link_libraries(boundary_report_check PRIVATE mg_core)
+mg_apply_flags(boundary_report_check)
+add_test(NAME core.analysis.boundary_novelty_proposals COMMAND mg_core_tests boundary_report_check)
+set_tests_properties(core.analysis.boundary_novelty_proposals PROPERTIES PASS_REGULAR_EXPRESSION "boundary_report_check: OK" TIMEOUT 300)
 # MG-3716: the edit gates match notes by lane and onset and count against the parent's section map (v4 pilot false positives).
 add_test(NAME analysis.fault_gate_matching COMMAND mg_core_tests v4_target_check gate_matching "${PROJECT_SOURCE_DIR}/tests/fixtures/target/gate-matching")
 set_tests_properties(analysis.fault_gate_matching PROPERTIES PASS_REGULAR_EXPRESSION "v4_target_check gate_matching: OK" TIMEOUT 300)
@@ -274,3 +280,9 @@ target_link_libraries(import_preview_check PRIVATE mg_core)
 mg_apply_flags(import_preview_check)
 add_test(NAME midi.import_preview_lead COMMAND mg_core_tests import_preview_check)
 set_tests_properties(midi.import_preview_lead PROPERTIES PASS_REGULAR_EXPRESSION "import_preview_check: OK")
+# MG-2277 (extends MG-017): correct an imported song's opening key and meter without changing its timing (Qt-free).
+mg_test_program(mg_core_tests mg2277_notation_correction core_standalone/mg2277_notation_correction.cpp)
+target_link_libraries(mg2277_notation_correction PRIVATE mg_core)
+mg_apply_flags(mg2277_notation_correction)
+add_test(NAME backlog.r8_004.ac01 COMMAND mg_core_tests mg2277_notation_correction)
+set_tests_properties(backlog.r8_004.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2277_notation_correction ac01: OK" TIMEOUT 300)

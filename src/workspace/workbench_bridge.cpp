@@ -62,7 +62,11 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
     const Actor agent = Actor::agent(agentRole);
     // Refuse before creating a branch what the commit would refuse anyway (MG-331: refusals leave nothing behind): an
     // invalid envelope, a lock change by an agent, or changed locked material. The commit re-checks all of it.
-    if (auto enc = encodeEnvelope(candidate); !enc.ok()) return enc.error();
+    auto enc = encodeEnvelope(candidate);
+    if (!enc.ok()) return enc.error();
+    // A candidate equal to `head` changes nothing; the commit would refuse it after the draft branch exists.
+    if (enc.value().contentHash() == head.token.contentHash)
+        return Result<SavedCandidate>::fail("ws.service.noop", "the change does not alter the version");
     if (orch::lockSummaryToJson(head.envelope.locks).dump() != orch::lockSummaryToJson(candidate.locks).dump())
         return Result<SavedCandidate>::fail("ws.service.not_permitted", "only the person can lock or unlock material");
     if (auto v = orch::lockViolations(head.envelope.score, candidate.score); !v.empty())

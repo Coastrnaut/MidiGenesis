@@ -1,0 +1,40 @@
+# Tasks: MG-2576 One-step Claude connect residual
+
+**Input**: spec.md, plan.md, data-model.md, contracts/connect-reopen.md, quickstart.md
+**Tests**: requested (FR-006: backlog.r8_303.ac01, backlog.r8_303.ac02)
+
+## Phase 1: Setup
+
+- [x] T001 Declare SavedConnection, ReopenCheck, NextStepModel, ConnectEntry, DetectedLocal and ConnectFlow with their functions in include/midigenesis/ai/connect_reopen.h (state one of `old_route` | `current` | `retired_offer` | `retired_no_offer`; requestsSent always 0)
+
+## Phase 2: Foundational
+
+- [x] T002 Create src/ai/provider/connect_reopen.cpp with the JSON helpers reopenCheckToJson and connectFlowToJson (keys `state`, `announcement`, `requests_sent`, `offered_model`; `entry`, `steps`, `local_offer`)
+
+## Phase 3: User Story 1 - retired saved model announced on reopen (P1)
+
+**Independent test**: backlog.r8_303.ac01
+
+- [x] T003 [US1] Implement checkSavedModelOnReopen in src/ai/provider/connect_reopen.cpp: old route without a kept list or saved model in it; offer by selectNewestOpus over the kept list; the clarified announcement wording
+- [x] T004 [US1] Implement applyReopenAnswer and nextStepModel (held with `connect.saved_model_retired`) in src/ai/provider/connect_reopen.cpp
+- [x] T005 [US1] Write mode `reopen` of tests/core_standalone/mg2576_connect_reopen_check.cpp: the five acceptance scenarios, 0 requests, no key text, and a planted reverted decision (saved retired model used silently) that must be caught
+
+## Phase 4: User Story 2 - one connect flow, consent first, loopback LM Studio (P2)
+
+**Independent test**: backlog.r8_303.ac02
+
+- [x] T006 [US2] Implement connectFlowSteps in src/ai/provider/connect_reopen.cpp (same steps for `file_connect_ai` and `settings_ai_section`; `consent_statement`, [`local_offer`], `connect`; local offer only when isLoopbackHost(host))
+- [x] T007 [US2] Write mode `flow` of tests/core_standalone/mg2576_connect_reopen_check.cpp: both entries equal, consent first, loopback offered, remote and none not offered; planted reverted decisions (consent after connect; remote host offered) caught
+
+## Phase 5: Polish
+
+- [x] T008 Register the program and backlog.r8_303.ac01/ac02 in tests/privacy_provider_r7.cmake and add their rows to tests/governance/gate_core_step/core-step-dropped-tests.tsv
+- [x] T009 Reconfigure, build mg_core_tests and run the quickstart regex; tick the tasks
+
+## Dependencies
+
+T001 → T002 → US1 (T003-T005) and US2 (T006-T007) → T008 → T009. US1 and US2 share one source and one test file, so they run in order.
+
+## Implementation strategy
+
+MVP is US1 (AC-1); US2 adds the flow decision. The window wiring is the slot 8 split named in plan.md.

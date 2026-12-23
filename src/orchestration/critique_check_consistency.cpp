@@ -119,6 +119,41 @@ std::vector<ConsistencySlice> criticSlices(const Composition& score, const std::
 
 PairComparison compareScores(const Composition& a, const Composition& b) { return compareSlices(criticSlices(a), criticSlices(b)); }
 
+std::vector<ReclassifiedBar> reclassifiedBars(const Composition& before, const Composition& after, double precision) {
+    std::vector<ReclassifiedBar> out;
+    std::vector<std::string> ids = defaultCriticMetrics();
+    std::sort(ids.begin(), ids.end());
+    for (const auto& id : ids) {
+        analysis::LocalizationOptions o;
+        o.flagThreshold = kConsistencyThreshold;
+        o.kinds = {analysis::SliceKind::Bar};
+        auto a = analysis::localizeMetric(before, id, o);
+        auto b = analysis::localizeMetric(after, id, o);
+        if (!a.ok() || !b.ok() || !a->typicalBar || !b->typicalBar) continue;
+        auto flags = [](const analysis::MetricLocalization& l) {
+            std::vector<bool> f(l.slices.size(), false);
+            for (const auto& x : l.flagged) f[x.slice] = true;
+            return f;
+        };
+        const auto fa = flags(a.value()), fb = flags(b.value());
+        std::map<int, std::size_t> byBar;  // start bar -> slice index in `after`
+        for (std::size_t j = 0; j < b->slices.size(); ++j)
+            if (b->slices[j].kind == analysis::SliceKind::Bar) byBar.emplace(b->slices[j].startBar, j);
+        for (std::size_t i = 0; i < a->slices.size(); ++i) {
+            const auto& s = a->slices[i];
+            if (s.kind != analysis::SliceKind::Bar) continue;
+            auto it = byBar.find(s.startBar);
+            if (it == byBar.end()) continue;
+            const auto& t = b->slices[it->second];
+            if (s.unknown || t.unknown || std::abs(s.value - t.value) > precision + 1e-12 || fa[i] == fb[it->second]) continue;
+            char text[160];
+            std::snprintf(text, sizeof text, "local value unchanged; the song reference moved from %.4f to %.4f", *a->typicalBar, *b->typicalBar);
+            out.push_back({id, s.startBar + 1, s.value, *a->typicalBar, *b->typicalBar, fa[i], fb[it->second], text});
+        }
+    }
+    return out;
+}
+
 RepeatIdentity repeatIdentity(const Composition& score) {
     CriticInput in;
     in.score = score;

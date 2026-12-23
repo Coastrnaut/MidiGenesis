@@ -208,6 +208,7 @@ schema	mcp:evaluate.critique_support:in/project_id	data-only	mcp-args	-
 schema	mcp:evaluate.critique_support:in/session_id	data-only	mcp-args	-
 schema	mcp:evaluate.critique_support:in/tool_results/*	data-only	mcp-args	-
 schema	mcp:evaluate.diagnose:in/candidate_id	data-only	mcp-args	-
+schema	mcp:evaluate.diagnose:in/exempt/section	data-only	mcp-args	-
 schema	mcp:evaluate.diagnose:in/metric	data-only	mcp-args	-
 schema	mcp:evaluate.diagnose:in/project_id	data-only	mcp-args	-
 schema	mcp:evaluate.diagnose:in/session_id	data-only	mcp-args	-
@@ -662,6 +663,7 @@ tool-result	mcp:evaluate.critique_support:out/basis	data-only	mcp-results	-
 tool-result	mcp:evaluate.critique_support:out/marked	data-only	mcp-results	-
 tool-result	mcp:evaluate.critique_support:out/schema	data-only	mcp-results	-
 tool-result	mcp:evaluate.diagnose:out/assessment/statement	data-only	mcp-results	-
+tool-result	mcp:evaluate.diagnose:out/exempted/section	data-only	mcp-results	-
 tool-result	mcp:evaluate.diagnose:out/flagged/*/kind	data-only	mcp-results	-
 tool-result	mcp:evaluate.diagnose:out/flagged/*/label	data-only	mcp-results	-
 tool-result	mcp:evaluate.diagnose:out/flagged/*/suggestion	data-only	mcp-results	-

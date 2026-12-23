@@ -56,6 +56,8 @@ inline constexpr const char* kLlmPlanRequestEvent = "plan.llm.request";
 inline constexpr const char* kLlmPlanResultEvent = "plan.llm.result";
 inline constexpr const char* kLlmPlanAdoptedEvent = "plan.llm.adopted";
 inline constexpr const char* kLlmPlanRepairEvent = "plan.llm.repair";  // MG-624
+// MG-1961: the announced fix of a refused attempt, staged for the person's review (the attempt stays refused).
+inline constexpr const char* kLlmPlanFixStagedEvent = "plan.llm.fix_staged";
 // MG-624: event payload field naming a `draft` blob that stays local (left out of portable archives by default).
 inline constexpr const char* kLocalOnlyDraftField = "localOnlyDraft";
 inline constexpr std::size_t kMaxLlmPlanReplyBytes = 65536;
@@ -132,6 +134,9 @@ struct PlanPromptOptions {
     bool lessons = false;  // MG-1975: add the advisory plan.lessons v1 block to the system text (not v1)
     bool counterexamples = false;  // MG-2708: end a repair turn with the typed counterexamples and the statements to keep (not v1)
     bool grammar = false;  // MG-2709: end the system text with plan.grammar v1 and the MGL grammar (EBNF), as `mgl grammar` prints it (not v1)
+    // MG-1965: send a tempo or metre nobody chose as a marked default line (planRequestBriefText) and record
+    // `defaultsMarked: true` on the request event (not v1). Off: every request is byte-identical to before.
+    bool markDefaults = false;
 };
 struct PlanCheckOptions {
     bool lintErrorsRefuse = false;  // MG-619 lint errors become refusal reasons (the planner sets this for model replies)
@@ -228,6 +233,12 @@ struct PlanRepairPayload {
 std::string planConflictSetText(const std::vector<PlanReason>& hard, const std::vector<PlanReason>& soft);
 ai::StructuredRequest llmPlanRepairRequest(const PlanDraft& base, const std::string& model, int maxTokens, const PlanRepairPayload& repair,
                                      const PlanPromptOptions& options);
+// MG-1965: the brief lines of a plan request. planBriefText(base) unless options.markDefaults is set (version 2 and
+// later); then a tempo or metre nobody chose is sent as "Tempo: 120 BPM (a default: the person did not choose it, so the
+// plan may set another)" (the same for Metre), in planBriefText's order. The stored session brief never carries the mark.
+inline constexpr const char* kPlanDefaultMark = " (a default: the person did not choose it, so the plan may set another)";
+std::string planRequestBriefText(const PlanDraft& base, const PlanPromptOptions& options);
+bool planRequestMarksDefaults(const PlanPromptOptions& options);  // markDefaults and not version 1
 std::string llmPlanRequestDigest(const ai::StructuredRequest& req);  // SHA-256 hex of the canonical request JSON
 std::optional<std::string> extractMgl(std::string_view reply);
 
@@ -318,6 +329,17 @@ struct PlanStep {
     std::optional<LlmPlanOutcome> outcome;           // set when the attempt finished
 };
 
+// MG-1961 (contract specs/1961-mg-1961-mgl-plan-and-diagnostics-system-create-part-1-of-part-4/contracts/stage-fix.md):
+// a staged fix of a refused plan. The song and the attempt are unchanged; the person adopts `text` with repairRefused.
+struct StagedPlanFix {
+    std::string attempt;
+    std::string code;       // the diagnostic the fix answers
+    std::string rationale;  // the fix's one-line rationale, <= 300 bytes
+    std::string text;       // the staged plan (the refused text with the fix applied), <= kMaxLlmPlanReplyBytes
+    std::string refusedHash, stagedHash;  // Draft content hashes
+    bool passes = false;    // the staged text passes the checks repairRefused applies
+};
+
 struct PlanAttemptView {
     std::string attempt;
     LlmPlanStatus status = LlmPlanStatus::Uncertain;
@@ -393,6 +415,13 @@ public:
     // refused (new reasons, refusedMgl = the edit) or proposed (draft, mgl, provenance.personRepaired), stored before
     // it is returned. Never contacts a provider.
     Result<LlmPlanOutcome> repairRefused(std::string_view attempt, std::string_view text, const PlanDraft& base, const TaskActor& actor);
+    // MG-1961: stages the announced fix of a refused attempt: the first offered MGL fix (MG-750) of the first error
+    // diagnostic, in the checker's order, that carries one, applied to a copy of the kept text. Stores the staged text
+    // as a local-only draft and one plan.llm.fix_staged event before returning; changes no revision, branch or attempt
+    // status and never contacts a provider. Any actor may stage; only the person adopts (repairRefused). Errors:
+    // ws.service.read_only, orch.llmplan.unknown, orch.llmplan.not_refused, orch.llmplan.no_fix (no kept text, no
+    // offered fix, or the fix does not apply), orch.llmplan.repair_text (staged text over kMaxLlmPlanReplyBytes), ws.store.*.
+    Result<StagedPlanFix> stageRefusedFix(std::string_view attempt, const PlanDraft& base);
     Result<std::vector<PlanAttemptView>> history();  // oldest first; read-only
     Result<std::optional<PlanAttemptView>> attempt(std::string_view id);
     Result<std::optional<PlanProvenance>> provenanceOf(std::string_view plan);

@@ -4,7 +4,10 @@
 namespace mg::shell {
 
 void ViewHistory::visit(const ViewPlace& p) {
-    if (!places_.empty() && places_[at_] == p) return;
+    if (!places_.empty() && places_[at_] == p) {
+        if (!p.keptNotes.empty()) places_[at_].keptNotes = p.keptNotes;  // MG-4127
+        return;
+    }
     if (!places_.empty()) places_.erase(places_.begin() + static_cast<std::ptrdiff_t>(at_) + 1, places_.end());
     places_.push_back(p);
     if (places_.size() > kViewHistoryMax) places_.erase(places_.begin());
@@ -24,7 +27,10 @@ std::optional<ViewPlace> ViewHistory::forward() {
 }
 
 void ViewHistory::settle(const ViewPlace& shown) {
-    if (!places_.empty()) places_[at_] = shown;
+    if (places_.empty()) return;
+    std::vector<StableId> kept = std::move(places_[at_].keptNotes);  // MG-4127
+    places_[at_] = shown;
+    places_[at_].keptNotes = std::move(kept);
 }
 
 void ViewHistory::clear() {

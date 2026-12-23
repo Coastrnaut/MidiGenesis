@@ -1247,7 +1247,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "c276d30c4f61c8a4dd6dd14e901014b53d30d4151b064b5e91847dbbacc18bc6",
+   "description_sha256": "ec9a089c0126e6f850539024382363dba911e03842487badcd6741e92c0e8877",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -1257,7 +1257,7 @@
    "name": "evaluate.diagnose",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "fbc39910c0e38566b7e3357856929b68a0970c74487f02683d4058bcd027d214",
+   "schema_sha256": "0bbe10ff04a4effca905b21d7ffe4d772101f3fdb071087dc32e3c514d823f55",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,

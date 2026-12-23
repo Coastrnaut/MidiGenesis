@@ -16,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/ai/ai.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -40,6 +41,11 @@ struct ArmRequest {
     std::optional<std::string> genreHint;
     int budget = kDefaultArmBudget;  // A1 and A3 refinement proposals (1..10000)
     bool keyReport = false;          // MG-889: add key_report (opt-in; without it the result is unchanged)
+    // MG-1405: "ranges" reads the prompt's tempo words as `midigenesis generate --prompt` does (the fixed ranges of
+    // new briefs). Every newly created request carries it (this default), so P-text keeps equal to generate (MG-2603).
+    // Missing (a stored request read back by armRequestFromManifest without the field) is the MG-2603 preset band, so
+    // recorded requests replay byte-identically. Any other value is the usage error lab.usage.tempo_words.
+    std::optional<std::string> tempoWords = std::string("ranges");
 };
 struct ArmOutput {
     Json result;      // arm, constraint_set, defaulted, midi_sha256, bars, tracks, notes, manifest [, key_report]
@@ -47,9 +53,13 @@ struct ArmOutput {
 };
 // Errors: lab.usage.arm, lab.usage.budget, lab.arm (generation failed; the library message is kept).
 Result<ArmOutput> runArm(const ArmRequest& request);
+// MG-1405: a stored arm manifest (result.manifest) read back as the request that made it: arm, prompt, prompt_id, seed,
+// tempo_hint, genre_hint, critique_budget, tempo_words. A missing tempo_words stays missing (the MG-2603 reading).
+// Error lab.request: not an object, or no arm, prompt or whole seed.
+Result<ArmRequest> armRequestFromManifest(const Json& manifest);
 // P-text / P-hint request exactly as `midigenesis generate --prompt --seed [--tempo] [--preset]` builds it.
 Result<Composition> generateLikeCli(const std::string& prompt, std::uint64_t seed, std::optional<double> tempo,
-                                    std::optional<std::string> preset);
+                                    std::optional<std::string> preset, ai::TempoWordRoute route);
 
 // Every A0 cell (status ok) of an MG-286 report re-realised for its prompt and seed: match | drift | prompt_missing.
 // Errors: lab.report (not a report with a cells array).
