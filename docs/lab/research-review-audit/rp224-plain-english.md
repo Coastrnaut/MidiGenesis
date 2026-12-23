@@ -168,7 +168,7 @@ places read they only cite it, except the check for deleted script names, which 
 | Document | What is open |
 |---|---|
 | docs/lab/paper/argument-map.md | the claim table is not reworded; 8 long sentences |
-| docs/lab/paper/experiments.md | sections 7 to 9 and the merged parts (lines 1199 to 1423); sections 4 to 6 were done on 2026-12-23 (last section of this page), second reader owed |
+| docs/lab/paper/experiments.md | sections 7 to 9 and the merged parts (lines 1199 to 1423); sections 4 to 6 were done on 2026-12-23 and read by a second reader (last section of this page) |
 | candidate-studies.md, findings-backlog.md, reviews.md (in docs/lab/paper) | not started |
 | docs/lab/paper/protocol.md, docs/lab/research-review.md, docs/lab/agents/README.md | left; the leads decide whether they are records or living text |
 | manuscript.md, technical-report.md, SOURCES.md, macos.md, x06-research-closeout-checklist.md | outside this pass, reasons above |
@@ -233,3 +233,10 @@ their anchors exist. No line was added or removed above the term list. Scripts a
 
 One thing seen and not changed: line 458 says that the output files were not opened, while section 5.3 was filled from them later. Line 32 explains this.
 Not checked: whether another document quotes one of the reworded sentences word for word, and the documents and governance tests.
+
+**Second reading (research lead, 2026-12-23, 01:10 EST).** All changed lines and the 28 new terms were read, old text beside new text. A separately
+written count of numbers, ids, hashes and paths found only moved punctuation. The counts of "not", "no", "never" and "only" differ where a phrase was
+rewritten, and each of those lines was read. Checked against its source: line 136 (deviation item 9), line 211 (table of section 4.7), line 1063 (spend plan
+section 4, points 2 and 4) and line 1083 (spend plan line 107; the report also says "provider drift"). Two rewrites were corrected: line 651 ("for a
+reason with two parts" is "because" again) and line 994 ("was meant to go" said more than the source; it is now "the decision to use research money").
+Not checked: the other rows of the list of ten that need a run record, and whether another document quotes a reworded sentence.

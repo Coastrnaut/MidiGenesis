@@ -648,7 +648,7 @@ The facts for each entry, in short. E43 and E63 are in section 5.5.
 - **E15: not run.** The full run was made twice (E15-r3 and E15-r4). Each time all steps completed, but the run could
   not write its bundle at the end ("would need zip64", a larger archive format). So there is no result.json, and no result is reported (deviation
   items 65 and 69; rulings §172).
-- **E26: not run.** It was never started, for a reason with two parts: its frozen steps re-run every registered entry live, and that set
+- **E26: not run.** It was never started, because its frozen steps re-run every registered entry live, and that set
   includes sealed entries (deviation item 54; rulings §98). No reproducibility claim is made from it.
 - **E32: not run.** The frozen build's analysis step stopped with an error, because it tried to write a fitted threshold
   that was infinite. The same step on a corrected build is reported separately, beside this status and never in its place
@@ -991,7 +991,7 @@ Builds and agents on the machine are not covered. 38 of the 50 windows overlap a
 Sections 6.1-6.3 cover the two registered paid lines, RP-031 stage 1 and paid supplement stage 2. (A paid line is a planned series of runs that send paid requests.) Neither is one of
 the 42 entries. Both are exploratory by the owner's ruling of 2026-12-09. Neither changes a claim, and neither joins the
 17-primary family (the main tests that are corrected together). The pinned versions and hashes come from `rp031-report-v2.md` section 2. Section 6.5 adds the RC1 exploratory supplement (item 36).
-Section 6.6 records the research money that was meant to go to the MIDI lane, which is not evidence (item 37). Paid lines and offline entries share
+Section 6.6 records the decision to use research money for the MIDI lane, which is not evidence (item 37). Paid lines and offline entries share
 the machine. The order of the offline entries is in section 5.4.
 
 ### 6.1 Registered fields
