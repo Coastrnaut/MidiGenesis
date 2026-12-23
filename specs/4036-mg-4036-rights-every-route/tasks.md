@@ -19,7 +19,7 @@ nothing; the lead's combined build runs them.
 - [ ] T007 [US1] W2 `StudioAiConnection::contextReply` (src/gui/ai_connection.cpp) copies material onto each request; marker.
 - [ ] T008 [US1] W3 `ComposerSessionService::chooseProvider` (src/gui/composer_session.cpp, .h `setRightsPrompter`): ask, record, wrap in `MaterialTaggingProvider`.
 - [ ] T009 [US1] W4 `studio critique run --provider local:qwen --send-rights-confirmed` (src/cli/studio/studio_critique.cpp); `studio.consent.send_rights_unconfirmed` exit 8 otherwise.
-- [ ] T010 [US1] W5 same for `studio critique s5a --song` (src/cli/studio/studio_critique_s5a.cpp).
+- [ ] T010 [US1] W5 `studio critique s5a --song`: confirm that its MGL plan never carries an import source (the compiler writes no `source`), so W5 sends own material and needs no question; note it in the file header (src/cli/studio/studio_critique_s5a.cpp).
 - [ ] T011 [US1] Host check in src/cli_ws/studio_host.cpp before its chain; marker.
 - [ ] T012 [US1] W6 src/cli_ws/mcp_main.cpp: every branch head at start; `--send-rights-confirmed`; exit 2 otherwise.
 - [ ] T013 [US1] Markers in src/qt/cli_studio_route.cpp, src/qt/factory_cli_route.cpp, src/gui/panels.cpp, src/gui/provider_studio.cpp, src/gui/mainwindow.cpp.

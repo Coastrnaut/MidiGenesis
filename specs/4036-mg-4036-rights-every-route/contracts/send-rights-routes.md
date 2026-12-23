@@ -8,11 +8,11 @@
 | `consent.rights_required` | consent gate | imported material without a song confirmation, whatever network grant |
 | `send.rights_declined` | contextual action dialog, composer session | the person answered No or closed the question |
 | `send.rights_record_failed` | every way | the confirmation line could not be written |
-| `studio.consent.send_rights_unconfirmed` (exit 8) | `studio critique run --provider local:qwen`, `studio critique s5a --song` | imported song without `--send-rights-confirmed` |
+| `studio.consent.send_rights_unconfirmed` (exit 8) | `studio critique run --provider local:qwen` | imported song without `--send-rights-confirmed` |
 
 ## Flags
 
-- `midigenesis_ws studio critique run ... --send-rights-confirmed` and `studio critique s5a ... --send-rights-confirmed`.
+- `midigenesis_ws studio critique run ... --send-rights-confirmed`.
 - `midigenesis_ws mcp --project DIR --send-rights-confirmed`; without it an imported song gives exit 2 and the line
   `midigenesis_ws_mcp: send.rights_unconfirmed: ...` on standard error.
 

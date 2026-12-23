@@ -10,6 +10,8 @@
 // switch to another provider, no remote fallback. A run on a build with MG-1196 is a new segment: hashes.json names the
 // build and such runs are never pooled with runs of record made on the frozen binaries. Qt-free, network-free: the
 // request itself is made by the host.
+// MG-4036: W5 sends an MGL plan file. The MGL compiler never writes an import `source`, so the plan is the person's own
+// material and needs no send-rights question (an imported song is reached only through `critique run`, W4).
 #include <algorithm>
 #include <cctype>
 #include <filesystem>

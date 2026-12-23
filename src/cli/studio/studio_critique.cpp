@@ -17,6 +17,8 @@
 // (Host::localModel). A server that cannot be reached (nothing sent) is refused as studio.provider.unavailable (7); nothing
 // is recorded on any failure, nothing is retried, resent or sent to another provider. Later verbs of the group (check, counterfactual, consistency)
 // are registered by other features in their own files. Qt-free, network-free.
+#include <cstdio>
+#include <ctime>
 #include <string>
 #include <vector>
 
@@ -25,6 +27,8 @@
 #include "studio_provider.h"
 
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/ai/send_rights.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/workspace/consent_store.h"
 
 #include "midigenesis/orchestration/independent_critic.h"
@@ -61,6 +65,7 @@ public:
         call.endpoint = endpoint_;
         call.timeoutSeconds = timeout_;
         call.request = req;
+        if (material) call.request.material = material;  // MG-4036: the song's material travels with every request
         last_ = host_.localModel(call);
         ++sends_;
         ai::StructuredResponse r;
@@ -78,6 +83,7 @@ public:
     }
     const std::optional<LocalModelOutcome>& last() const { return last_; }
     int sends() const { return sends_; }
+    std::optional<ai::sendrights::Material> material;  // MG-4036: set for an imported song the person confirmed
 
 private:
     const Host& host_;
@@ -172,6 +178,7 @@ R cmdCritiqueRun(Invocation& inv) {
 
     ResolvedProvider provider;
     std::unique_ptr<HostLocalCritic> localCritic;
+    Json sendRights;  // MG-4036: the confirmation line (null when nothing needed confirming)
     Json localInfo;
     if (critic == "role" && local) {
         // MG-1459: endpoint, consent (no connection without it), loopback, the host's network code; in that order.
@@ -196,6 +203,22 @@ R cmdCritiqueRun(Invocation& inv) {
             return R::fail("studio.host.no_local_model", (inv.host ? inv.host->program : std::string("this host")) +
                                                              " has no network code, so it cannot reach a local model; nothing was sent or recorded");
         localCritic = std::make_unique<HostLocalCritic>(*inv.host, ep->origin, timeout);
+        // MG-4036: an imported song leaves the machine only with the person's --send-rights-confirmed for this command.
+        const Composition& score = snap->envelope.score;
+        const auto material = ai::sendrights::materialOf(&score, edit::canonicalEventHash(score), inv.service.info().id.str());
+        if (material.imported()) {
+            if (!inv.params["send_rights_confirmed"].asBool(false))
+                return R::fail("studio.consent.send_rights_unconfirmed",
+                               "this song was imported from a file; give --send-rights-confirmed to confirm you may send it to the local "
+                               "model; nothing was sent or recorded");
+            if (!inv.dryRun) {
+                const std::int64_t at = static_cast<std::int64_t>(std::time(nullptr));
+                sendRights = ai::sendrights::songRecordLine(material, kLocalProvider, at);
+                std::fprintf(stderr, "send-rights: %s\n", sendRights.dump().c_str());
+                ai::sendrights::rightsBook().grant(material, kLocalProvider, at);
+                localCritic->material = material;
+            }
+        }
         localInfo = Json::object();
         localInfo["endpoint"] = ep->origin;
         localInfo["model"] = model;
@@ -235,6 +258,7 @@ R cmdCritiqueRun(Invocation& inv) {
         prov["endpoint"] = localInfo["endpoint"];
         prov["model"] = localInfo["model"];
         prov["sent"] = localSent;
+        if (!sendRights.isNull()) prov["send_rights"] = sendRights;  // MG-4036
     }
     prov["cost_usd"] = Json(0);
     prov["calls"] = Json(static_cast<std::int64_t>(report.provenance.calls));
@@ -400,7 +424,8 @@ void addCritiqueCommands(Registry& r) {
                "provider": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "role critic: mock:<mock script>, replay:<session audit> or local:qwen"},
                "endpoint": {"type": "string", "minLength": 1, "maxLength": 2048, "description": "local:qwen only: the loopback server (default http://127.0.0.1:1234)"},
                "model": {"type": "string", "minLength": 1, "maxLength": 256, "description": "local:qwen only: the local model (default qwen/qwen3.8-27b)"},
-               "timeout_s": {"type": "integer", "minimum": 1, "maximum": 900, "description": "local:qwen only: default 300"})J"),
+               "timeout_s": {"type": "integer", "minimum": 1, "maximum": 900, "description": "local:qwen only: default 300"},
+               "send_rights_confirmed": {"type": "boolean", "description": "local:qwen only: you confirm you may send this imported song (MG-4036)"})J"),
         kRecord, {},
         {{{"studio", "critique", "run", "--input", "{song}", "--json"}, 0, "the independent critic's report of the head of main"},
          {{"studio", "critique", "run", "--critic", "role", "--input", "{song}", "--json"}, 7,

@@ -18,7 +18,7 @@ notes, its chart or plan text kept with the song, a region payload, or findings 
 | W2 | Contextual AI actions (the region action dialog) on Claude or a local model | yes: the region's notes | none | asks once per song, then the common check |
 | W3 | Composer session on an open song (plan text kept with the song, role requests) | yes, when the open song is imported | none | asks once per song, then the common check |
 | W4 | `studio critique --critic role --provider local:qwen` (the local model on this computer) | yes: findings of the song's notes | none | refused unless `--send-rights-confirmed` is given for an imported song |
-| W5 | `studio critique s5a` with `--song` | yes, when the named song is imported | none | as W4 |
+| W5 | `studio critique s5a` with `--song` | no: it sends an MGL plan file, and the MGL compiler never marks a plan with an import source, so its material is always the person's own | none | none needed (own material) |
 | W6 | The song-workspace MCP host (`midigenesis_ws mcp`), whose client is an AI that reads the song's notes | yes | none | refuses to start for an imported song unless `--send-rights-confirmed` is given |
 | W7 | Compose with Claude or a local model, the AI song flow, the brief editor's Create | no: the brief and the model's own plan only | n/a | declared "no opened song"; the common check passes |
 | W8 | The song factory: Run page, Factory Ask, factory command line (Claude Code CLI) | no: pool briefs and prompt sheets only | n/a | declared "no opened song" |
@@ -192,7 +192,7 @@ nothing is sent later by itself.
 - **FR-006**: W2 and W3 MUST ask the person once per song per run before the first send (default No, Escape and closing
   count as No, an accessible name, no new shortcut); on Yes they write one `mg.send_rights/1` line with the song identity to
   `send-rights.jsonl` in the studio's per-user data folder and hold the confirmation for the run; on No they refuse with `send.rights_declined` and send nothing.
-- **FR-007**: W4 and W5 MUST refuse an imported song with `studio.consent.send_rights_unconfirmed` (exit 8, the studio
+- **FR-007**: W4 MUST refuse an imported song with `studio.consent.send_rights_unconfirmed` (exit 8, the studio
   command line's consent family) before any connection unless the person gives `--send-rights-confirmed`; with it they write one confirmation line on standard error before the first send, name it in
   the result, and send.
 - **FR-008**: W6 MUST check the head of every branch of the bound song (archived ones included) when it starts; if any is imported or cannot be read, it
@@ -234,8 +234,9 @@ nothing is sent later by itself.
 
 - A confirmation per song per run is the conservative reading of "asks before its first send"; remembering it across
   restarts would need a durable per-song grant and is left out.
-- The workspace song id identifies a song across its edits; a song read only from a file (W5 without a workspace) is
-  identified by the hash of its notes, so an edit asks again.
+- The workspace song id identifies a song across its edits; a song known only by its score is identified by the
+  hash of its notes, so an edit asks again. W5 reads an MGL plan, which never carries an import source (implementation
+  finding, 2026-12-22), so it needs no question.
 - The MCP host may open the song read-only, so its confirmation line goes to its log (standard error), not into the
   song folder.
 - Tests use stand-in providers and stand-in local servers only: no real model, key or network, no spend.
