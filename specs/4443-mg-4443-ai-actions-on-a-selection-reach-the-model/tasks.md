@@ -6,8 +6,8 @@
 
 ## Phase 1: The proof
 
-- [ ] T001 Write `actionsReachTheModel` and the controls `sameWayWithoutTheThread` and `composeReachesTheModel` in tests/gui/test_mg4443_actions_reach_the_model.cpp and register them in tests/qt/CMakeLists.txt
-- [ ] T002 Build the test program on the code before the repair and run the three tests: the first red with `net.ui_thread`, the controls green
+- [x] T001 Write `actionsReachTheModel` and the controls `sameWayWithoutTheThread` and `composeReachesTheModel` in tests/gui/test_mg4443_actions_reach_the_model.cpp and register them in tests/qt/CMakeLists.txt
+- [x] T002 Build the test program on the code before the repair and run the three tests: the first red with `net.ui_thread`, the controls green. Result at 9914250bfe: Regenerate red, "failed (net.ui_thread)", 0 requests (the test stopped there, so Vary and Revise were not reached with the thread named); both controls green
 
 ## Phase 2: Foundation
 
@@ -29,7 +29,7 @@
 - [ ] T008 [US2] Write `oneRequestPerPress`, `cancelStopsTheRest`, `oneActionAsks` and `composeWithAiKeepsItsRequest` in tests/gui/test_mg4443_actions_reach_the_model.cpp and register them in tests/qt/CMakeLists.txt
 - [ ] T009 [US2] Progress row, Cancel, controls off, one asking window, words after Cancel in src/gui/context_action_dialog.h and src/gui/context_action_dialog.cpp
 
-## Phase 5: User Story 3 - Closing doesn't lose a paid answer (P2)
+## Phase 5: User Story 3 - Closing doesn't lose a paid answer (P1)
 
 **Goal**: closing asks, and what has arrived is stored. **Independent test**: the tests of T010.
 
@@ -37,7 +37,7 @@
 - [ ] T011 [US3] Ask in `reject()`, stop, and close when the action has ended in src/gui/context_action_dialog.cpp
 - [ ] T012 [US3] Count a running action in `mayStopSessionRequest` in src/gui/mainwindow.cpp and src/gui/mainwindow.h
 
-## Phase 6: User Story 4 - What is asked and removed before a send stays (P2)
+## Phase 6: User Story 4 - What is asked and removed before a send stays (P1)
 
 **Goal**: consent and the network rules act before each send. **Independent test**: the test of T013.
 
