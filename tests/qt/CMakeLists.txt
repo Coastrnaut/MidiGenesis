@@ -1568,7 +1568,7 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4280: Generate > Compose keeps the Provider studio limits and enters each request in the song's cost record
     # (tests/gui/test_mg4280_compose_limits.cpp, offscreen, MOCK adapter behind the real chain; no network).
-    foreach(_cl "token_limit;tokenLimit" "cost_limit;costLimit" "cost_limit_without_price;costLimitWithoutPrice"
+    foreach(_cl "token_limit;tokenLimit" "cost_limit;costLimit" "cost_limit_without_price;costLimitWithoutPrice" "token_limit_without_workspace;tokenLimitWithoutWorkspace"
                 "request_limit_over_two_composes;requestLimitOverTwoComposes" "request_limit_stops_repair;requestLimitStopsRepair"
                 "cancelled_wait_sends_nothing;cancelledWaitSendsNothing" "no_limit_sends_both;noLimitSendsBoth"
                 "record_before_and_after;recordBeforeAndAfter" "record_unwritable_sends_nothing;recordUnwritableSendsNothing")

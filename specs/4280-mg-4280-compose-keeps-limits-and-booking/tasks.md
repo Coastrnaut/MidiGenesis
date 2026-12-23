@@ -57,3 +57,8 @@ T010 and T011 can run side by side once T009 is written.
 ## Implementation strategy
 
 User Story 1 alone already stops spending past a limit. User Story 2 adds one line per job and its tests. Both go in together.
+
+## Phase 6: Convergence
+
+- [ ] T015 Test in tests/gui/test_mg4280_compose_limits.cpp: a raised request limit lets exactly the difference through, what was used before still counts per Edge Cases "limit is changed" (partial)
+- [ ] T016 Test in tests/gui/test_mg4280_compose_limits.cpp: the limits hold with no song workspace open per Edge Cases "no song workspace" (partial)

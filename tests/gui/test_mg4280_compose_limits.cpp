@@ -190,9 +190,10 @@ std::vector<ws::ProviderAttemptRecord> songRecord(const QString& database, const
 }
 
 // One Compose with a limit that its request could cross: nothing is sent, the song is made offline, one notice says why.
-void stoppedByLimit(Way way, const Limits& limits, const char* limitWord) {
+void stoppedByLimit(Way way, const Limits& limits, const char* limitWord, bool workspace = true) {
     QTemporaryDir d;
-    const auto o = opts(d);
+    auto o = opts(d);
+    if (!workspace) o.workspaceDir.clear();
     enterLimits(o.settingsFile, limits);
     Mock mock;
     MainWindow w(o);
@@ -206,7 +207,7 @@ void stoppedByLimit(Way way, const Limits& limits, const char* limitWord) {
     QCOMPARE(notes.size(), std::size_t(1));
     QVERIFY2(has(notes[0], limitWord) && has(notes[0], "0 request(s) were sent") && has(notes[0], "nothing was sent") && has(notes[0], "made offline"),
              notes[0].c_str());
-    QCOMPARE(songRecord(databaseOf(o), w.spendPeriod().toStdString()).size(), std::size_t(0));
+    if (workspace) QCOMPARE(songRecord(databaseOf(o), w.spendPeriod().toStdString()).size(), std::size_t(0));
 }
 }  // namespace
 
@@ -232,6 +233,13 @@ private slots:
         }
     }
 
+    void tokenLimitWithoutWorkspace() {
+        for (const Way way : {Way::Claude, Way::Local}) {
+            stoppedByLimit(way, {0, 100, 0, true}, "your token limit", false);
+            if (QTest::currentTestFailed()) return;
+        }
+    }
+
     // A request limit of 1 and two Compose jobs started one right after the other: one request in all.
     void requestLimitOverTwoComposes() {
         for (const Way way : {Way::Claude, Way::Local}) {
@@ -250,6 +258,12 @@ private slots:
             const auto notes = planNotices(w);
             QCOMPARE(notes.size(), std::size_t(1));
             QVERIFY2(has(notes[0], "your request limit") && has(notes[0], "0 request(s) were sent"), notes[0].c_str());
+            // The person raises the limit to 2: what was used still counts, so one more request goes out, then none.
+            enterLimits(o.settingsFile, {2, 0, 0, true});
+            QVERIFY(finished(w, pressCompose(w)));
+            QCOMPARE(mock.sends.load(), 2);
+            QVERIFY(finished(w, pressCompose(w)));
+            QCOMPARE(mock.sends.load(), 2);
         }
     }
 
