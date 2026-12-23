@@ -10,7 +10,9 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/orchestration/collaborative_mode.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/stale_edit.h"
 
@@ -45,6 +47,37 @@ std::string regionText(const InboxItem& i) {
     if (i.kind == InboxItemKind::Milestone) return "milestone '" + i.milestone + "'";
     if (i.wholeSong) return "whole song";
     return "bars " + std::to_string(i.fromBar) + "-" + std::to_string(i.toBar);
+}
+
+// MG-2468: the guided analysis line of one candidate, offline: the stored evaluation (recomputed in memory when a record
+// stored before kept no measures), the tracks touched and the lock check against the candidate's base.
+void analyse(InboxItem& it, const CandidateRecord& rec, const Composition* base, const Composition* candidate, const std::string& failure) {
+    if (!base || !candidate) {
+        it.analysisFailed = true;
+        it.analysis = "Analysis not available: " + failure + ". You can reject this candidate; it is not approved by default.";
+        return;
+    }
+    CandidateEvaluation ev = rec.evaluation;
+    if (!ev.metricsAvailable) ev = evaluateCandidate(*base, *candidate, Footprint{});
+    std::string t = "Analysis: " + std::to_string(ev.added) + " added, " + std::to_string(ev.removed) + " removed, " +
+                    std::to_string(ev.modified) + " changed; tracks ";
+    if (it.tracks.empty()) t += "none";
+    for (std::size_t i = 0; i < it.tracks.size(); ++i) t += (i ? ", " : "") + it.tracks[i];
+    const Status locks = checkLocksBeforeSaving(*base, *candidate);
+    t += locks.ok() ? std::string("; locks ok") : "; locks refused: " + locks.error().message;
+    if (!ev.metricsAvailable || ev.baseMetrics.size() != ev.candidateMetrics.size()) {
+        t += "; measures not available.";
+    } else {
+        std::size_t known = 0, changed = 0;
+        for (std::size_t i = 0; i < ev.baseMetrics.size(); ++i) {
+            const auto& b = ev.baseMetrics[i].second;
+            const auto& c = ev.candidateMetrics[i].second;
+            if (b && c) ++known;
+            if (b != c) ++changed;
+        }
+        t += "; symbolic measures: " + std::to_string(known) + " measured, " + std::to_string(changed) + " changed.";
+    }
+    it.analysis = t;
 }
 
 std::set<std::string> tracksOf(const Composition& base, const NotePatch& p) {
@@ -124,6 +157,9 @@ std::string InboxItem::text() const {
         if (recovered) t += " RECOVERED after an interruption: not approved; promote it to a branch to review it.";
         if (!replacedBy.empty()) t += " Replaced by " + replacedBy.substr(0, 12) + " on a newer version.";
         if (!replaces.empty()) t += " Replaces " + replaces.substr(0, 12) + ".";
+        if (!editedFrom.empty()) t += " Edited by you from " + role + "'s candidate " + editedFrom.substr(0, 12) + ".";
+        if (superseded) t += " Superseded by a newer edit of the same candidate.";
+        if (!analysis.empty()) t += " " + analysis;
     }
     if (kind == InboxItemKind::Plan && lastPlanChoice) t += " Last decision on this plan: " + std::string(decisionChoiceName(*lastPlanChoice)) + ".";
     return t;
@@ -224,8 +260,20 @@ Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionServ
             std::vector<std::pair<std::string, std::string>> pairs;
             if (auto rp = rebasedPairs(song.store(), t.record.id); rp.ok()) pairs = std::move(rp).take();
             else inbox.notes.push_back("replacements of task " + t.key + " could not be read (" + rp.error().code + ")");
+            // MG-2468: the newest edit of each original that is not discarded supersedes the earlier ones.
+            std::map<std::string, std::string> newestEdit;  // original record -> newest edit record
+            std::set<std::string> discarded;
             for (const auto& c : cs.value()) {
-                if (decided.count(c.recordHash)) continue;
+                if (!c.record.editedFrom || decided.count(c.recordHash)) continue;
+                auto disp = candidateDisposition(song, c.record.candidateRevision);
+                if (disp.ok() && disp.value().rejected) {
+                    discarded.insert(c.recordHash);
+                    continue;
+                }
+                newestEdit[*c.record.editedFrom] = c.recordHash;  // storage order: the last one is the newest
+            }
+            for (const auto& c : cs.value()) {
+                if (decided.count(c.recordHash) || discarded.count(c.recordHash)) continue;
                 InboxItem it = base;
                 it.kind = InboxItemKind::Patch;
                 it.stage = stageForTaskKind(t.kind);
@@ -245,11 +293,17 @@ Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionServ
                 it.modified = c.record.evaluation.modified;
                 it.createdAt = c.record.createdAt;
                 it.stale = !headToken.empty() && c.record.baseToken != headToken;
+                if (c.record.editedFrom) {
+                    it.editedFrom = *c.record.editedFrom;
+                    it.superseded = newestEdit[*c.record.editedFrom] != c.recordHash;
+                }
                 for (const auto& [original, replacement] : pairs) {
                     if (original == c.recordHash) it.replacedBy = replacement;
                     if (replacement == c.recordHash) it.replaces = original;
                 }
                 auto loaded = loadCandidate(song, c.recordHash);
+                std::string failure = loaded.ok() ? std::string() : "the stored candidate could not be read (" + loaded.error().code + ")";
+                bool analysed = false;
                 if (loaded.ok()) {
                     auto baseSnap = song.snapshotAt(c.record.baseRevision.str());
                     if (baseSnap.ok()) {
@@ -257,8 +311,14 @@ Result<ApprovalInbox> buildApprovalInbox(ws::WorkspaceService& song, SessionServ
                         it.tracks.assign(tr.begin(), tr.end());
                         if (it.stale)
                             it.harmony = ws::harmonyWarning(baseSnap.value().envelope.score, head.value().envelope.score, loaded.value().envelope.score);
+                        if (it.mode == ws::SessionMode::Guided)
+                            analyse(it, c.record, &baseSnap.value().envelope.score, &loaded.value().envelope.score, failure);
+                        analysed = true;
+                    } else {
+                        failure = "the candidate's base version could not be read (" + baseSnap.error().code + ")";
                     }
                 }
+                if (!analysed && it.mode == ws::SessionMode::Guided) analyse(it, c.record, nullptr, nullptr, failure);
                 it.recovered = recovered;
                 if (recovered) inbox.recovered.push_back(std::move(it));
                 else inbox.items.push_back(std::move(it));
