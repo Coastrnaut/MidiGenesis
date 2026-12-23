@@ -48,7 +48,9 @@
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/ai/factory_ask.h"
+#include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/verbs.h"
+#include "midigenesis/composer/brief.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/local_detect.h"
 #include "midigenesis/qt/netpolicy.h"
@@ -649,6 +651,7 @@ private slots:
         QVERIFY2(text.contains("sets the network mode to \"Local only\"") && text.contains("Claude Code is turned off") &&
                      text.contains("song or request") && text.contains("may be charged") && text.contains("not sent again"),
                  qPrintable(text));
+        QVERIFY(!dlg->useButton()->isDefault() && !dlg->useButton()->autoDefault());  // the song is not ended by Enter
         QVERIFY(!done.load());  // asking stops nothing
         QElapsedTimer clock;
         clock.start();

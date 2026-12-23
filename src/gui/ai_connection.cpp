@@ -210,7 +210,8 @@ StudioAiConnection::LocalOfferMode StudioAiConnection::localOfferMode() const {
     MainWindow* w = window();
     auto* wiring = w ? w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
     const auto claudeCode = wiring ? wiring->cliRoute() : nullptr;
-    return claudeCode && claudeCode->state().chosen ? LocalOfferMode::AskWhich : LocalOfferMode::SetsLocalOnly;
+    if (claudeCode && claudeCode->state().chosen) return LocalOfferMode::AskWhich;
+    return qt::claudeCliRunsNow() > 0 ? LocalOfferMode::EndsClaudeCode : LocalOfferMode::SetsLocalOnly;
 }
 
 Result<qt::ProviderSettings> StudioAiConnection::useLocalOffer(const qt::LocalModelOffer& offer, std::optional<qt::NetworkMode> agreed) {
@@ -655,7 +656,11 @@ LocalModelOfferDialog::LocalModelOfferDialog(const qt::LocalModelOffer& offer, S
                      "The local model and Claude Code: this sets the network mode to \"Approved remote\". Claude Code and the online "
                      "providers on your list may then be used.")
                 : tr("Using it sets the network mode to \"Local only\": only models on this computer or on an approved local server are "
-                     "used, and Claude Code is not used until you allow it (choose Approved remote in Models > Network mode)."),
+                     "used, and Claude Code is not used until you allow it (choose Approved remote in Models > Network mode).") +
+                      (mode == Mode::EndsClaudeCode
+                           ? QStringLiteral("\n\n") + tr("Claude Code is turned off, but a song or request that it was given is still running. It then "
+                                                         "ends; it may be charged and is not sent again.")
+                           : QString()),
             this);
         note->setObjectName(QStringLiteral("localModelOfferMode"));
         note->setTextFormat(Qt::PlainText);
@@ -696,7 +701,12 @@ LocalModelOfferDialog::LocalModelOfferDialog(const qt::LocalModelOffer& offer, S
         setTabOrder(both_, claude_);
     } else {
         row->addWidget(use_);
-        use_->setDefault(true);  // contact with a loopback model was already accepted; using it sends nothing yet
+        if (mode == Mode::EndsClaudeCode) {  // the answer ends a song: never by Enter without reading
+            use_->setAutoDefault(false);
+            cancel_->setDefault(true);
+        } else {
+            use_->setDefault(true);  // contact with a loopback model was already accepted; using it sends nothing yet
+        }
         setTabOrder(use_, claude_);
     }
     lay->addLayout(row);
@@ -711,7 +721,7 @@ LocalModelOfferDialog::LocalModelOfferDialog(const qt::LocalModelOffer& offer, S
     });
     connect(cancel_, &QPushButton::clicked, this, &QDialog::reject);
     exposeLabelTextTree(this);
-    (ask ? cancel_ : use_)->setFocus(Qt::OtherFocusReason);
+    (ask || mode == Mode::EndsClaudeCode ? cancel_ : use_)->setFocus(Qt::OtherFocusReason);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -775,8 +785,13 @@ private:
     // `asked`: what the question said about the network mode; `agreed`: the mode of the answer.
     void useLocal(const qt::LocalModelOffer& offer, StudioAiConnection::LocalOfferMode asked, qt::NetworkMode agreed) {
         if (!done_ || !c_) return;
-        if (c_->localOfferMode() != asked) {  // MG-4279: it changed while the question was open (Claude Code turned on, another
-            showOffer(offer);                 // window's mode): the answer was given to other words, so the person is asked again
+        // MG-4279: it changed while the question was open (Claude Code turned on, another window's mode, a next song of a
+        // batch started): the answer was given to other words, so the person is asked again. A song that has ended by itself
+        // meanwhile takes nothing from the answer.
+        using Mode = StudioAiConnection::LocalOfferMode;
+        const Mode now = c_->localOfferMode();
+        if (now != asked && !(asked == Mode::EndsClaudeCode && now == Mode::SetsLocalOnly)) {
+            showOffer(offer);
             return;
         }
         auto stored = c_->useLocalOffer(offer, asked == StudioAiConnection::LocalOfferMode::Unchanged ? std::nullopt : std::optional(agreed));
