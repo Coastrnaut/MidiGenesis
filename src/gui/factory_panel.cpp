@@ -475,7 +475,8 @@ void FactoryPanel::refreshSongs() {
     for (const auto& s : songs_) {
         const int row = songTable_->rowCount();
         songTable_->insertRow(row);
-        const QString check = s.problems.empty() ? tr("clean") : qs(s.problems.front().code) + (s.problems.size() > 1 ? tr(" (+%1)").arg(s.problems.size() - 1) : QString());
+        QString check = s.problems.empty() ? tr("clean") : qs(s.problems.front().code) + (s.problems.size() > 1 ? tr(" (+%1)").arg(s.problems.size() - 1) : QString());
+        if (s.severalReplies) check += tr("; from several replies");  // MG-3912 FR-031: the words of the index note
         setRow(songTable_, row, {qs(s.rel), qs(s.title), qs(s.state), QString::number(s.events), check});
         if (s.rel == keepRel) select = row;
     }

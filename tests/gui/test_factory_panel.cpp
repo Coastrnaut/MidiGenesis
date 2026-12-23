@@ -79,7 +79,7 @@ void put(const fs::path& p, const std::string& text) {
     std::ofstream(p, std::ios::binary) << text;
 }
 
-void song(const fs::path& d, const std::string& title, int cell, const std::string& state) {
+void song(const fs::path& d, const std::string& title, int cell, const std::string& state, bool several = false) {
     fs::create_directories(d);
     writeHeader(d.string(), header(title, cell));
     if (state.empty()) return;
@@ -90,6 +90,7 @@ void song(const fs::path& d, const std::string& title, int cell, const std::stri
     put(d / "reply.txt", reply);
     auto r = ev("result", {"reply.txt"});
     r.data = JsonObject{{"outcome", "ok"}, {"reply_sha256", sha256Hex(reply)}};
+    if (several) r.data["joined_reply"] = true;
     appendEvent(d.string(), r);
     auto z = ev("state");
     z.data = JsonObject{{"value", state}, {"reasons", state == "held" ? JsonArray{Json("length 80 s")} : JsonArray{}}};
@@ -340,6 +341,14 @@ void TestFactoryPanel::songsNotesDecisionsPicks() {
     const auto d = checkDecisions(run.string());
     QCOMPARE(d.events, 1);
     QVERIFY(d.problems.empty());
+
+    // MG-3912 FR-031: only the song from several replies says so
+    song(run / "cells" / "004", "Fourth", 4, "delivered", true);
+    panel.refreshSongs();
+    auto* rows = panel.findChild<QTableWidget*>(QStringLiteral("factorySongs"));
+    QCOMPARE(rows->rowCount(), 4);
+    QCOMPARE(rows->item(3, 4)->text(), QStringLiteral("clean; from several replies"));
+    QCOMPARE(rows->item(0, 4)->text(), QStringLiteral("clean"));
 
     // a record that does not check clean offers only Open record folder
     put(run / "cells" / "002" / "reply.txt", "changed\n");
