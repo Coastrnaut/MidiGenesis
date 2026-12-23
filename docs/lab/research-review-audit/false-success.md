@@ -183,4 +183,5 @@ moved to NAMED for that. In three NAMED trials it matched the wrong line, but th
 - A backup with a missing file was refused as "neither a backup folder nor an archive"; which file was missing decides that, so other losses in a backup are open. The campaign
   whose guard should refuse everything did not refuse anything, so that case is open too.
 - `edit apply` can put a note on another note of the same pitch and time and says so only as "Move 1 note". Both stay in the file.
-- How often the four faults occur in real work was not measured. No sentence in the papers was checked against this.
+- How often the four faults occur in real work was not measured. A word search in
+  `manuscript.md` and `technical-report.md` (left out, silently, merge) found no sentence that these results contradict.
