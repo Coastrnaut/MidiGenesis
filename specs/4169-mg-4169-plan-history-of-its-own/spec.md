@@ -89,7 +89,7 @@ hashes and errors as before this change (AC-3).
 - **FR-002**: Listing, loading, saving, rejecting, branching and starting MUST give the same results for a plan whatever
   the number of other records in the workspace.
 - **FR-003**: When the plan history cannot be read, every plan operation MUST fail with `orch.plan.history_unreadable`,
-  a message that says the plan history could not be read and the store's reason; no partial list is returned.
+  a message that says the plan history could not be read and the store's reason; no partial list is returned and nothing is written.
 - **FR-004**: An unreadable plan record MUST keep failing with `orch.plan.record` naming the record (unchanged).
 - **FR-005**: For workspaces under the old window, plans, revisions, decisions, statuses, hashes and error codes MUST be
   identical to before (no stored format change, no migration).

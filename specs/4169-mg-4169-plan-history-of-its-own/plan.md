@@ -63,7 +63,7 @@ Post-design re-check: pass.
    comments gains `orch.plan.history_unreadable`.
 3. **store.h / store.cpp**:
    - `MemoryWorkspaceStore::failSubjectReadsForTest()` sets `State::subjectReadsFailForTest`; it is copied into every
-     later state, like the other test hooks;
+     later state, like the other test hooks; no product code calls it (only tests), so product reads are unchanged;
    - `eventsFor` in the reader and transaction macro returns `ws.store.io` "simulated subject read failure (test hook)"
      while it is set;
    - `events()` and all other reads are unchanged.
