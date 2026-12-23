@@ -4870,7 +4870,21 @@ Since MG-896 the studio CLI and the studio window share one consent store: a per
 explicit settings file uses `consent-store.json` beside it. A CLI grant holds the scope, the actor `cli` and the time,
 and is bound to the song: to its project id and to a random consent anchor that the first grant writes into the song.
 A grant for one song never covers another song, even one with the same project id minted again by a pinned run. The
-song keeps only the anchor, never the consent itself, so a copied or archived song carries no consent. `consent show`
+song keeps only the anchor, never the consent itself. Since MG-4218 the grant is also tied to the song's place: a
+fingerprint of its folder's full path and one of its database file, never the path itself. So a copied folder, a
+restored backup or an unpacked archive carries no consent, and neither does a moved song: each shows `recorded` false
+with a `note` (`copy` or `moved`) and the sentence `note_text`, and a provider call there is refused until you consent
+again in it. Consenting again in a copy leaves the original's consent alone. Saving, autosave, crash recovery and
+reopening keep the consent. Consents recorded before MG-4218 have no place. Such an old consent keeps covering its
+song and is tied to the song's place the first time one of these commands uses it without `--dry-run` on a song opened
+for writing: `studio consent show`, `studio provider show`, or a command that sends to the mock or replay provider
+(`studio provider send`, `studio song create`, `studio album bible`). Until then every copy of the song carries the old
+consent too, whenever the copy was made, and the first song to use it keeps it; the other then asks again. Recording
+consent again in a copy never removes the old consent. This applies only to mock and replay, which send nothing to
+anyone; a scope that reaches a real provider would never accept a consent without a place. A database file that cannot
+be identified gives no consent: `consent show`, the send and `consent record` are refused with `studio.consent.place`.
+Where the file system gives no creation time for the database file (some Linux file systems), the song is recognised by
+its folder and its file number only; `consent show` then adds `place_file` `unknown` and nothing is refused. `consent show`
 also lists the window's persistent provider grants (`provider_grants`); its session grants are never stored. Nothing
 in the store is a credential, a key or prompt text.
 

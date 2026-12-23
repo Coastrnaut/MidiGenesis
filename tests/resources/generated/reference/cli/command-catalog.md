@@ -1419,6 +1419,16 @@ Output schema (`result`):
     "consents": {
       "items": {
         "properties": {
+          "note": {
+            "enum": [
+              "moved",
+              "copy"
+            ],
+            "type": "string"
+          },
+          "note_text": {
+            "type": "string"
+          },
           "recorded": {
             "type": "boolean"
           },
@@ -1433,6 +1443,15 @@ Output schema (`result`):
         "type": "object"
       },
       "type": "array"
+    },
+    "place_file": {
+      "enum": [
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "place_file_text": {
+      "type": "string"
     },
     "provider_grants": {
       "items": {

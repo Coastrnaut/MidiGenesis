@@ -149,8 +149,30 @@ void ConsentStore::revokeAll() {
     for (const auto& k : keys) notify(k);
 }
 
-bool ConsentStore::songGrant(mg::ws::WorkspaceService& song, const QString& scope) {
-    auto g = mg::ws::findSongConsent(*shared_, song, scope.toStdString(), !song.readOnly(), mg::ws::utcNow());
+bool ConsentStore::songGrant(mg::ws::WorkspaceService& song, const QString& scope, const QString& songFolder) {
+    if (songFolder.isEmpty()) {  // MG-4218: the folder is required (an empty place would match a copy)
+        lastError_ = QStringLiteral("ws.consent.place_required");
+        return false;
+    }
+    auto place = mg::ws::songPlaceOf(songFolder.toUtf8().toStdString());  // MG-4218
+    if (!place.ok()) {
+        lastError_ = QString::fromStdString(place.error().code);
+        return false;
+    }
+    if (!place.value().known()) {  // a folder without the song's database file has no place
+        lastError_ = QStringLiteral("ws.consent.place_required");
+        return false;
+    }
+    auto g = mg::ws::findSongConsent(*shared_, song, scope.toStdString(), !song.readOnly(), mg::ws::utcNow(), place.value());
+    if (!g.ok()) {
+        lastError_ = QString::fromStdString(g.error().code);
+        return false;
+    }
+    return g.value().has_value();
+}
+
+bool ConsentStore::songGrantInMemory(mg::ws::WorkspaceService& song, const QString& scope) {
+    auto g = mg::ws::findSongConsent(*shared_, song, scope.toStdString(), !song.readOnly(), mg::ws::utcNow(), {});
     if (!g.ok()) {
         lastError_ = QString::fromStdString(g.error().code);
         return false;

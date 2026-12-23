@@ -17,6 +17,7 @@
 #include <fstream>
 #include <map>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -272,8 +273,14 @@ int modeCross(const fs::path&, const fs::path& scratch) {
     auto song = songOf(projects, "a");
     mg::qt::ConsentStore window(settings);
     CHECK(window.storePath() == QString::fromStdWString(storePath.wstring()));
-    CHECK(window.songGrant(song, "mock"));
-    CHECK(!window.songGrant(song, "replay"));
+    CHECK(window.songGrantInMemory(song, "mock"));
+    CHECK(!window.songGrantInMemory(song, "replay"));
+    // MG-4218: the folder form needs the folder; without it there is no grant (planted: an optional folder matched as before).
+    CHECK(!window.songGrant(song, "mock", QString()) && window.lastError() == QStringLiteral("ws.consent.place_required"));
+    // A folder that holds no song database has no place either: no grant, although this song has one without a place.
+    fs::create_directories(d / "no-database");
+    CHECK(!window.songGrant(song, "mock", QString::fromStdWString((d / "no-database").wstring())) &&
+          window.lastError() == QStringLiteral("ws.consent.place_required"));
     // The song holds the anchor only, never a consent row.
     CHECK(song.viewPreference(ws::kSongConsentScope, ws::kSongConsentAnchorKey).value().has_value());
     CHECK(!song.viewPreference(ws::kSongConsentScope, "mock").value().has_value());
@@ -296,7 +303,7 @@ int modeCross(const fs::path&, const fs::path& scratch) {
     // Dry run records nothing.
     auto dry = runStudio({"studio", "consent", "record", "--project", "a", "--scope", "replay", "--i-agree", "--dry-run"}, host);
     CHECK_MSG(dry.code == 0, describe(dry));
-    CHECK(!window.songGrant(song, "replay"));
+    CHECK(!window.songGrantInMemory(song, "replay"));
     std::printf("r6_consent_single_store: OK cross\n");
     return 0;
 }
@@ -418,11 +425,99 @@ int modeNarrow(const fs::path& fx, const fs::path& scratch) {
     return 0;
 }
 
+// MG-4218 (lead rulings 2026-12-22), through the test hook for the file identity:
+//   a song folder whose database file cannot be identified: consent show and a send are refused with
+//   studio.consent.place, nothing sent, and consent record records nothing;
+//   a file system with no creation time: consent show flags "file unknown" and nothing is refused;
+//   the rule: an old consent without a place may cover only the scopes that send nothing (mock, replay).
+int modePlace(const fs::path& fx, const fs::path& scratch) {
+    const fs::path d = freshDir(scratch, "place");
+    setEnv(ws::kConsentStoreEnv, mg::pathToUtf8(d / "consent-store.json"));
+    auto projects = std::make_shared<Projects>();
+    const st::Host host = testHost(projects);
+    const std::string mock = "mock:" + (fx / "ok.mock.json").generic_string();
+    const fs::path song = d / "Song";
+    fs::create_directories(song);
+    writeFile(song / ws::kSongDatabaseFileName, "x");  // the in-memory host serves the song; the place reads this file
+    const std::string dir = mg::pathToUtf8(song);
+    CHECK(runStudio({"studio", "consent", "record", "--project", dir, "--scope", "mock", "--i-agree"}, host).code == 0);
+    // A send also needs a budget session (studio budget set); it is not what this mode checks.
+    CHECK(runStudio({"studio", "budget", "set", "--project", dir, "--session", "studio", "--max-requests", "100"}, host).code == 0);
+    auto ok = runStudio({"studio", "provider", "send", "--project", dir, "--prompt", "hello", "--provider", mock}, host);
+    CHECK_MSG(ok.code == 0, describe(ok));
+    CHECK(!ok.result().isNull() && runStudio({"studio", "consent", "show", "--project", dir}, host).result()["place_file"].isNull());
+
+    // The file cannot be identified.
+    ws::setSongFileIdentityForTest([](const fs::path&, bool*) { return std::optional<std::string>{}; });
+    auto show = runStudio({"studio", "consent", "show", "--project", dir}, host);
+    CHECK_MSG(show.code != 0 && show.errCode() == "studio.consent.place", describe(show));
+    auto send = runStudio({"studio", "provider", "send", "--project", dir, "--prompt", "hello", "--provider", mock}, host);
+    CHECK_MSG(send.code != 0 && send.errCode() == "studio.consent.place" && send.out.find("\"reply\"") == std::string::npos, describe(send));
+    const std::string before = readFile(d / "consent-store.json");
+    auto rec = runStudio({"studio", "consent", "record", "--project", dir, "--scope", "replay", "--i-agree"}, host);
+    CHECK_MSG(rec.code != 0 && rec.errCode() == "studio.consent.place" && readFile(d / "consent-store.json") == before, describe(rec));
+    std::printf("place: an unidentified database file refuses show, send and record (studio.consent.place)\n");
+
+    // No creation time: matched on the folder and file number, flagged, nothing refused.
+    ws::setSongFileIdentityForTest([](const fs::path&, bool* complete) {
+        if (complete) *complete = false;
+        return std::optional<std::string>("1:2");
+    });
+    const std::string other = mg::pathToUtf8(d / "Other");
+    fs::create_directories(d / "Other");
+    writeFile(d / "Other" / ws::kSongDatabaseFileName, "x");
+    CHECK(runStudio({"studio", "consent", "record", "--project", other, "--scope", "mock", "--i-agree"}, host).code == 0);
+    CHECK(runStudio({"studio", "budget", "set", "--project", other, "--session", "studio", "--max-requests", "100"}, host).code == 0);
+    auto flagged = runStudio({"studio", "consent", "show", "--project", other}, host);
+    CHECK_MSG(flagged.code == 0 && flagged.result()["place_file"].asString() == "unknown" && recorded(flagged, "mock"), describe(flagged));
+    auto sent = runStudio({"studio", "provider", "send", "--project", other, "--prompt", "hello", "--provider", mock}, host);
+    CHECK_MSG(sent.code == 0, describe(sent));
+    ws::setSongFileIdentityForTest(nullptr);
+    std::printf("place: no creation time is flagged file unknown and not refused\n");
+
+    // The file system fails while the database file is looked up (reader round 3): that is an unreadable place, never
+    // "a song held in memory", which would match the consent of any copy. Two forms: no type at all, and a type that the
+    // file system would not tell. A file that is not there stays a song without a place.
+    for (const auto type : {fs::file_type::none, fs::file_type::unknown}) {
+        ws::setSongFileStatusForTest([type](const fs::path&, std::error_code& ec) {
+            ec = type == fs::file_type::none ? std::make_error_code(std::errc::io_error) : std::error_code();
+            return fs::file_status(type);
+        });
+        const auto place = ws::songPlaceOf(dir);
+        CHECK(!place.ok() && place.error().code == "ws.consent.place");
+        auto blindShow = runStudio({"studio", "consent", "show", "--project", dir}, host);
+        CHECK_MSG(blindShow.code != 0 && blindShow.errCode() == "studio.consent.place", describe(blindShow));
+        auto blindSend = runStudio({"studio", "provider", "send", "--project", dir, "--prompt", "hello", "--provider", mock}, host);
+        CHECK_MSG(blindSend.code != 0 && blindSend.errCode() == "studio.consent.place" && blindSend.out.find("\"reply\"") == std::string::npos,
+                  describe(blindSend));
+        const std::string held = readFile(d / "consent-store.json");
+        auto blindRecord = runStudio({"studio", "consent", "record", "--project", dir, "--scope", "replay", "--i-agree"}, host);
+        CHECK_MSG(blindRecord.code != 0 && blindRecord.errCode() == "studio.consent.place" && readFile(d / "consent-store.json") == held,
+                  describe(blindRecord));
+    }
+    ws::setSongFileStatusForTest([](const fs::path&, std::error_code& ec) {
+        ec = std::make_error_code(std::errc::no_such_file_or_directory);  // some libraries set the code for a missing file too
+        return fs::file_status(fs::file_type::not_found);
+    });
+    const auto missing = ws::songPlaceOf(dir);
+    CHECK(missing.ok() && !missing.value().known());
+    ws::setSongFileStatusForTest(nullptr);
+    const auto back = ws::songPlaceOf(dir);
+    CHECK(back.ok() && back.value().known());
+    std::printf("place: a file system error is an unreadable place (studio.consent.place), a missing file is not\n");
+
+    // The rule for old consents.
+    CHECK(ws::oldSongConsentMayCover("mock") && ws::oldSongConsentMayCover("replay"));
+    for (const char* real : {"claude", "local", "cloud", "remote", "api", ""}) CHECK(!ws::oldSongConsentMayCover(real));
+    std::printf("r6_consent_single_store: OK place\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_consent_single_store, int argc, char** argv) {
     if (argc != 4) {
-        std::fprintf(stderr, "usage: r6_consent_single_store store|concurrent|path|cross|migrate|narrow|all <fixtures> <scratch>\n");
+        std::fprintf(stderr, "usage: r6_consent_single_store store|concurrent|path|cross|migrate|narrow|place|all <fixtures> <scratch>\n");
         return 2;
     }
     QCoreApplication app(argc, argv);
@@ -433,7 +528,8 @@ MG_TEST_MAIN_ARGS(r6_consent_single_store, int argc, char** argv) {
     fs::create_directories(scratch, ec);
     using Fn = int (*)(const fs::path&, const fs::path&);
     const std::vector<std::pair<std::string, Fn>> modes = {{"store", modeStore},     {"concurrent", modeConcurrent}, {"path", modePath},
-                                                           {"cross", modeCross},     {"migrate", modeMigrate},       {"narrow", modeNarrow}};
+                                                           {"cross", modeCross},     {"migrate", modeMigrate},       {"narrow", modeNarrow},
+                                                           {"place", modePlace}};
     int rc = 0;
     bool found = false;
     for (const auto& [name, fn] : modes)

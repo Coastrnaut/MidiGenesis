@@ -58,7 +58,12 @@ public:
     void revoke(const ConsentRequest& r);                      // removes session and persistent grants, notifies listeners
     void revokeAll();
     // The song grant (scope mock|replay) that the studio CLI recorded for this song: the same entry point the CLI reads.
-    bool songGrant(mg::ws::WorkspaceService& song, const QString& scope);
+    // MG-4218: `songFolder` is the song's folder (its place) and is required: an empty folder gives no grant
+    // (lastError ws.consent.place_required), so a copy can never pass for lack of a folder.
+    bool songGrant(mg::ws::WorkspaceService& song, const QString& scope, const QString& songFolder);
+    // The same for a song held in memory only (no folder on disk; tests and in-memory hosts). Never for a song opened from
+    // a folder: such a song has a place, and songGrant must be given it.
+    bool songGrantInMemory(mg::ws::WorkspaceService& song, const QString& scope);
     QString storePath() const;
     // The last store error ("" when none): a failed persistent write leaves no grant.
     QString lastError() const { return lastError_; }
