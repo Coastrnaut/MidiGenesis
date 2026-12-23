@@ -32,6 +32,8 @@
 - [ ] T009 [US1] Write `tests/mgl/chart_filled_row_check.cpp` and register `mgl.chart_filled_row` in `tests/mgl/CMakeLists.txt`: both dialects, chart versions 1 to 3, 4/4 and 7/8, step sizes 0.5 and 1.3333, extra steps that are rests, several rows, over 64 bars, G line still refused, rules version, old reading with the option
 - [ ] T010 [US1] Write `tests/cli/chart_filled_row.cmake` part 1 and register `cli.chart_filled_row` in `tests/cli/CMakeLists.txt`: exports with the recorded hashes, `--strict-warnings`, a song without such a row unchanged
 
+- [ ] T018 [US1] Extend the existing test of the AI clients' tools `chart.export_midi` and `chart.check`: a made-up row of 36 steps exports with the warning and is accepted (FR-006)
+
 ## Phase 5: User Story 2 - A possible miscount is pointed out (P1)
 
 **Independent test**: export a row of 33 steps and read the warning.
@@ -55,7 +57,7 @@
 ## Dependencies & Execution Order
 
 - T001 first. T002 to T004 block all stories. T005 needs T002; T006 needs T005.
-- T007 needs T004. T012 needs T007 (same file). T013 needs T012. T014 and T015 need T012 and T013.
+- T018 is placed in its story and needs T002 to T004. T007 needs T004. T012 needs T007 (same file). T013 needs T012. T014 and T015 need T012 and T013.
 - T016 can be written beside any other task. T017 is last and needs a free build slot.
 
 ## Implementation Strategy

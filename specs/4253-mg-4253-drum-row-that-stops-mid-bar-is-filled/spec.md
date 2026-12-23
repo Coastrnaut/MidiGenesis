@@ -171,7 +171,8 @@ a build from before the change.
   each with MIDI equal to that of the filled row.
 - **SC-002**: For each of them the person finds the line and the two step counts in four places: the output, the record, the index and the
   studio.
-- **SC-003**: Songs without such a row give the same MIDI, messages and records as before, with no difference.
+- **SC-003**: Songs without such a row give the same MIDI, messages and records as before, with no difference. The one exception is a row
+  that was refused only because its step size was rounded (see Edge Cases): it is now read as whole bars.
 - **SC-004**: All join cases and all proofs of archived songs give the results they gave before.
 
 ### Coverage of the ledger acceptance
