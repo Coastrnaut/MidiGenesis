@@ -1502,8 +1502,22 @@ Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& stag
         if (scope != "merge") what += "; " + scope;
         return person.partialMerge(std::move(proposed), staged.currentToken, staged.incomingRevision, what, std::move(label), staged.target.id);
     }
-    return person.merge(staged.proposed, staged.currentToken, {staged.incomingRevision}, std::move(label), staged.target.id,
-                        std::move(scope));
+    // MG-4263 (data model): a complete merge of the draft makes its decided answers part of the history; they are dropped.
+    RevisionEnvelope proposed = staged.proposed;
+    if (auto it = proposed.score.metadata.find(kMergeDecidedKey); it != proposed.score.metadata.end()) {
+        auto decided = Json::parse(it->second);
+        auto graph = person.service().graph();
+        if (decided.ok() && decided->isObject() && graph.ok()) {
+            Json kept = Json::object();
+            for (const auto& [version, items] : decided->asObject()) {
+                const auto id = RevisionId::parse(version);
+                if (!id.ok() || !graph->isAncestor(id.value(), staged.incomingRevision)) kept[version] = items;
+            }
+            if (kept.asObject().empty()) proposed.score.metadata.erase(it);
+            else it->second = kept.dump();
+        }
+    }
+    return person.merge(proposed, staged.currentToken, {staged.incomingRevision}, std::move(label), staged.target.id, std::move(scope));
 }
 
 }  // namespace mg::ws

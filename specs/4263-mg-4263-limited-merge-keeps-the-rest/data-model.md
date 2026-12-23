@@ -11,5 +11,7 @@
 - **Unclear item**: an item of M whose value is neither its first parent's nor the draft's, or whose versions cannot be
   read; reported in `unclear` and asked.
 - Rules: merge.decided entries are written only by a commit; a later partial merge adds to the map; a full merge of a
-  draft drops the entries of that draft's versions (they are part of the target then). Bounded together with merge.numbers
-  (kMaxRememberedNumbers).
+  draft drops the entries of that draft's versions (they are part of the target then). No separate size limit: there is one
+  entry per limited merge or promotion that kept an answer, and each holds only the items answered "keep current"; a
+  complete merge removes them (reader C, 2026-12-23). A removed item's hash is the fixed word `absent`; a locked item's
+  only answer is not stored.

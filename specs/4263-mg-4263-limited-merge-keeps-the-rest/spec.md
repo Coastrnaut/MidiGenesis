@@ -119,7 +119,8 @@ it on apply; the person can leave it out again in the window, and that counts as
 **Acceptance Scenarios**:
 
 1. **Given** such a workspace, **When** the person previews the full merge, **Then** each item the earlier merge left out
-   is listed with the reason `earlier_partial` (and the version of that merge) before anything is written.
+   is listed in `earlier_partial` with the reason `left_out_by_earlier_merge` (and the version of that merge) before
+   anything is written.
 2. **Given** the person changed such an item on main after the earlier merge, **When** they merge, **Then** it is a
    conflict and a question, never an overwrite.
 3. **Given** the three versions do not show clearly whether an item was left out or decided, **When** they merge,

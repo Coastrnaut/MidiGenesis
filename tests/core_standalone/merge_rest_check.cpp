@@ -342,6 +342,7 @@ int checkDecidedOnlyLeft() {
     CHECK(second.ok() && second->clean() && !second->partial());
     CHECK(std::none_of(second->leftOut.begin(), second->leftOut.end(), [&](const MergeLeftOut& l) { return l.part == key; }));
     CHECK(commitMerge(main, second.value(), "bars 6-7").ok());
+    CHECK(main.score().metadata.count(kMergeDecidedKey) == 0);  // a complete merge drops the draft's answers
     auto whole = stageMerge(svc, "main", "idea", MergeScope{});
     CHECK(!whole.ok() && whole.error().code == "ws.merge.nothing");
     return 0;
