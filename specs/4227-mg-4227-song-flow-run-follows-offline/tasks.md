@@ -115,7 +115,7 @@ with -x); not the whole branch. From fix/mg-4227-live-network: eb160a33f6 (the s
   (written; run by hand 01:27 EST: 6 sites OK; planted copy with the batch source removed and a new unlisted site: both named, FAILED as wanted)
 - [X] T029 Unreadable settings stop a running call: runningListingStoppedWhenSettingsUnreadable; a stopped sent request is
   net.uncertain_delivery (runningCallStoppedByOffline) (written, not built)
-- [ ] T030 Offline wording: src/gui/panels.cpp tooltip and docs/guides/ai-composer.md (written)
+- [ ] T030 Offline wording: src/gui/panels.cpp tooltip and docs/guides/ai-composer.md (written; reader EE, rechecks/read-ee-gate1.md items 18 and 24: written right, but "nothing leaves this computer" too wide, a song batch started in a command line goes on while Offline is chosen; both places now say "the studio sends nothing" with that half-sentence (lead 2026-12-23; no test compares the old tooltip: git grep in tests/gui, tests/qt, tests/backlog); open until a reader has seen it and the joint run is green)
 - [X] T031 Open, not mine to change: the studio's Offline check for Claude Code (src/gui/ai_connection_wiring.cpp, MG-4104) (done: both points are answered: the first by T032 (lead decision of 23-12, MG-4104), the redirect test by T033 (redirectIsNeverFollowed))
   reads unreadable settings as "not Offline", so the factory watch goes on when the file cannot be read; a test that the
   loopback detection refuses a redirect off this computer is not written yet
