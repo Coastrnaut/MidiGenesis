@@ -16,6 +16,9 @@
 //                          panel refuse too
 //   factoryRouteSendRefusedOffline  MG-4227 US3: a factory route the studio made while online (the Ask view's resolver) is
 //                          refused net.offline at its next send after Offline is chosen; the stand-in never starts
+//   factoryRunningProgramEndedByOffline, factoryCompleteAnswerKeptOnOffline, factoryAnswerEndedWhileOfflineRead,
+//   factoryOfflineJustBeforeStart  MG-4227 layer 2: a running factory send stops and may be charged; a complete answer is
+//                          always kept; Offline just before the start starts nothing
 #include "mg_test_main.h"
 #include <QComboBox>
 #include <QSettings>
@@ -37,10 +40,12 @@
 #include "factory_run_page.h"
 #include <QFile>
 #include <QLineEdit>
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/factory.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/qt/cli_studio_route.h"
+#include "midigenesis/qt/factory_cli_route.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "panels.h"
 
@@ -121,11 +126,73 @@ bool refusesOffline(CliStudioRoute& route, QString* why) {
 }
 ai::UsageReading reading() { return ai::UsageReading{40, 30, QDateTime::currentSecsSinceEpoch(), "entered"}; }
 
+// The text of the complete stand-in stream, as the parser reads it.
+QString completeText() {
+    ai::CliExpectations e;
+    e.model = "claude-opus-5-5";
+    return QString::fromStdString(ai::parseCliStream(readAll(fixture("success.jsonl")).toStdString(), e, true).response.text);
+}
+ai::StructuredRequest factoryRequest(const std::string& model) {
+    ai::StructuredRequest req;
+    req.model = model;
+    req.system = "factory system text";
+    req.turns = {{"user", "make the chorus brighter", {}, {}}};
+    return req;
+}
+int linesIn(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? static_cast<int>(f.readAll().count('\n')) : 0;
+}
+
 }  // namespace
 
 class TestOfflineStopsClaudeCode : public QObject {
     Q_OBJECT
 private:
+    // One factory send through the Run page's route with a stand-in that writes `fixtureName` and then hangs; Offline is
+    // chosen once everything it writes has been written. The program must end long before the arm's 20 s limit.
+    void factorySendThenOffline(const char* fixtureName, ai::factory::SendOutcome* out, int* starts) {
+        QTemporaryDir d;
+        storeMode(d, NetworkMode::ApprovedRemote);
+        MainWindow w(opts(d));
+        auto route = connectRoute(w, d, "hang");
+        QVERIFY(route && route->program());
+        CliProgram prog = *route->program();
+        const QString count = d.filePath("starts.txt"), mark = d.filePath("replayed.txt");
+        prog.extraEnv["FAKE_CLAUDE_COUNT"] = count.toStdString();
+        prog.extraEnv["FAKE_CLAUDE_REPLAYED"] = mark.toStdString();
+        prog.extraEnv["FAKE_CLAUDE_FIXTURE"] = fixture(fixtureName).toStdString();
+        route->setProgram(prog);
+        auto* page = w.findChild<FactoryRunPage*>();
+        QVERIFY(page && page->routeResolver());
+        ai::factory::Arm arm;
+        arm.route = "cli";
+        arm.model = "claude-opus-5-5";
+        arm.cliVersion = route->program()->cliVersion;
+        arm.wallLimitS = 20;
+        auto made = page->routeResolver()(arm, std::filesystem::path(d.filePath("run").toStdString()));
+        QVERIFY2(made.ok(), made.ok() ? "" : made.error().code.c_str());
+        auto sender = made.value()->makeSender();
+        QVERIFY(sender);
+        const auto attempt = std::filesystem::path(d.filePath("attempt").toStdString());
+        std::filesystem::create_directories(attempt);
+        std::atomic<bool> done{false};
+        std::thread run([&] {
+            *out = sender->send(factoryRequest(arm.model), attempt);
+            done = true;
+        });
+        for (int i = 0; i < 1500 && !QFileInfo::exists(mark); ++i) QTest::qWait(10);
+        const bool replayed = QFileInfo::exists(mark);
+        QElapsedTimer t;
+        t.start();
+        w.models()->setNetworkMode(NetworkMode::Offline);
+        for (int i = 0; i < 2500 && !done.load(); ++i) QTest::qWait(10);
+        const qint64 took = t.elapsed();
+        run.join();  // the arm's limit ends the stand-in in every case
+        *starts = linesIn(count);
+        QVERIFY2(replayed, "the stand-in did not write its stream in time");
+        QVERIFY2(took < 8000, "the running program was not ended by Offline; it ran to the arm's limit");
+    }
     void factoryRouteSendRefusedOfflineWith(bool runPage) {
         QTemporaryDir d;
         storeMode(d, NetworkMode::LocalOnly);
@@ -392,55 +459,77 @@ private slots:
         QCOMPARE(QString::fromStdString(out.response.failure.code), QString("net.offline"));
         QVERIFY2(!QFileInfo::exists(starts), "Claude Code was started although the settings could not be read");
     }
-    // MG-4227 layer 2 (FR-008, MG-4104 AC-2): a factory send whose Claude Code program is already running (the stand-in
-    // hangs) is ended when Offline is chosen: the send returns net.offline long before the arm's 20 s limit, the program
-    // was started once and is not started again.
+    // MG-4227 layer 2 (FR-008): a factory send whose Claude Code program is running and has not given its whole answer (the
+    // stand-in writes a stream with no result line and hangs) is ended when Offline is chosen: the send returns net.offline
+    // long before the arm's 20 s limit, says that it may be charged, and the program is not started again.
     void factoryRunningProgramEndedByOffline() {
-        QTemporaryDir d;
-        storeMode(d, NetworkMode::LocalOnly);
-        MainWindow w(opts(d));
-        auto route = connectRoute(w, d, "hang");
-        QVERIFY(route && route->program());
-        CliProgram prog = *route->program();
-        const QString starts = d.filePath("starts.txt");
-        prog.extraEnv["FAKE_CLAUDE_COUNT"] = starts.toStdString();
-        route->setProgram(prog);
-        auto* page = w.findChild<FactoryRunPage*>();
-        QVERIFY(page && page->routeResolver());
-        ai::factory::Arm arm;
-        arm.route = "cli";
-        arm.model = "claude-opus-5-5";
-        arm.cliVersion = route->program()->cliVersion;
-        arm.wallLimitS = 20;
-        auto made = page->routeResolver()(arm, std::filesystem::path(d.filePath("run").toStdString()));
-        QVERIFY2(made.ok(), made.ok() ? "" : made.error().code.c_str());
-        auto sender = made.value()->makeSender();
-        QVERIFY(sender);
-        ai::StructuredRequest req;
-        req.model = arm.model;
-        req.system = "factory system text";
-        req.turns = {{"user", "make the chorus brighter", {}, {}}};
-        const auto attempt = std::filesystem::path(d.filePath("attempt").toStdString());
-        std::filesystem::create_directories(attempt);
-        std::atomic<bool> done{false};
         ai::factory::SendOutcome out;
-        QElapsedTimer t;
-        t.start();
-        std::thread run([&] {
-            out = sender->send(req, attempt);
-            done = true;
-        });
-        QTRY_VERIFY_WITH_TIMEOUT(QFileInfo::exists(starts), 15000);  // the program is running
-        QTest::qWait(500);
-        w.models()->setNetworkMode(NetworkMode::Offline);
-        QTRY_VERIFY_WITH_TIMEOUT(done.load(), 25000);
-        run.join();
-        QVERIFY2(t.elapsed() < 15000, "the running program was not ended by Offline; it ran to the arm's limit");
+        int starts = 0;
+        factorySendThenOffline("truncated.jsonl", &out, &starts);
+        if (QTest::currentTestFailed()) return;
         QVERIFY(!out.response.ok);
         QCOMPARE(QString::fromStdString(out.response.failure.code), QString("net.offline"));
-        QFile f(starts);
-        QVERIFY(f.open(QIODevice::ReadOnly));
-        QCOMPARE(f.readAll().count('\n'), qsizetype(1));  // started once, never again
+        QVERIFY2(out.response.failure.message.find("may be charged") != std::string::npos, out.response.failure.message.c_str());
+        QVERIFY(out.reachedModel.value_or(false));
+        QCOMPARE(starts, 1);  // started once, never again
+    }
+    // The reader's fault 1 (lead, 23 December): the whole answer has arrived and the program has not ended yet when Offline is
+    // chosen. The program is ended, and the answer, already paid for, is the send's result.
+    void factoryCompleteAnswerKeptOnOffline() {
+        ai::factory::SendOutcome out;
+        int starts = 0;
+        factorySendThenOffline("success.jsonl", &out, &starts);
+        if (QTest::currentTestFailed()) return;
+        QVERIFY2(out.response.ok, out.response.failure.code.c_str());
+        QCOMPARE(QString::fromStdString(out.response.text), completeText());
+        QCOMPARE(QString::fromStdString(out.identity["cell"]["reply_kept"].asString()), QString("complete_after_offline"));
+        QCOMPARE(starts, 1);
+    }
+    // The same moment from the other side: the program has ended by itself with its whole answer while the Offline check is
+    // being read, and that check then says Offline. The answer stays the send's result.
+    void factoryAnswerEndedWhileOfflineRead() {
+        QTemporaryDir d;
+        const QString mark = d.filePath("replayed.txt");
+        FactoryCliRouteFacts f;
+        f.program = stand_in(d.filePath("rec.json"), "slow:300");  // long enough for the check to be read while it runs
+        f.program.extraEnv["FAKE_CLAUDE_REPLAYED"] = mark.toStdString();
+        f.model = "claude-opus-5-5";
+        f.timeoutMs = 60000;
+        const auto sending = std::this_thread::get_id();
+        std::atomic<int> readWhileRunning{0};
+        f.offline = [&] {
+            if (std::this_thread::get_id() == sending) return false;  // the checks before the start: online
+            ++readWhileRunning;
+            for (int i = 0; i < 2400 && !QFileInfo::exists(mark); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(25));
+            std::this_thread::sleep_for(std::chrono::milliseconds(2000));  // the program has ended by now
+            return true;
+        };
+        const auto attempt = std::filesystem::path(d.filePath("attempt").toStdString());
+        std::filesystem::create_directories(attempt);
+        const auto out = makeFactoryCliRoute(f)->makeSender()->send(factoryRequest(f.model), attempt);
+        QVERIFY2(readWhileRunning.load() >= 1, "the Offline check was not read while the program ran");
+        QVERIFY2(out.response.ok, out.response.failure.code.c_str());
+        QCOMPARE(QString::fromStdString(out.response.text), completeText());
+    }
+    // Offline chosen after the send began and before the program starts: nothing starts and nothing may be charged.
+    void factoryOfflineJustBeforeStart() {
+        QTemporaryDir d;
+        const QString starts = d.filePath("starts.txt");
+        FactoryCliRouteFacts f;
+        f.program = stand_in(d.filePath("rec.json"), "replay");
+        f.program.extraEnv["FAKE_CLAUDE_COUNT"] = starts.toStdString();
+        f.model = "claude-opus-5-5";
+        f.timeoutMs = 60000;
+        std::atomic<int> reads{0};
+        f.offline = [&] { return ++reads > 1; };  // online at the first look, Offline from the second
+        const auto attempt = std::filesystem::path(d.filePath("attempt").toStdString());
+        std::filesystem::create_directories(attempt);
+        const auto out = makeFactoryCliRoute(f)->makeSender()->send(factoryRequest(f.model), attempt);
+        QVERIFY(!out.response.ok);
+        QCOMPARE(QString::fromStdString(out.response.failure.code), QString("net.offline"));
+        QVERIFY2(out.response.failure.message.find("may be charged") == std::string::npos, out.response.failure.message.c_str());
+        QVERIFY(!out.reachedModel.value_or(false));
+        QVERIFY2(!QFileInfo::exists(starts), "Claude Code was started after Offline was chosen");
     }
 };
 
