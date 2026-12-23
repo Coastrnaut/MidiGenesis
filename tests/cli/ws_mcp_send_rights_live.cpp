@@ -321,6 +321,7 @@ MG_TEST_MAIN_ARGS(ws_mcp_send_rights_live, int argc, char** argv) {
         const std::string reply = host.request("tools/list");
         const bool caught = refused(reply) && reply.find("can no longer be read") != std::string::npos;
         expect(caught, "E: refused, naming a branch that can no longer be read: " + reply.substr(0, 300));
+        expect(reply.find("; version #") != std::string::npos, "E: the refusal names the damaged version (MG-4114): " + reply.substr(0, 600));
         std::printf("E planted fault (an unreadable head refused only without the flag): %s\n", caught ? "caught" : "MISSED");
         host.stop();
     }

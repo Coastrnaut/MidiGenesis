@@ -2156,7 +2156,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
         add_dependencies(mg4114_damage_cli midigenesis_ws_mcp)
     endif()
     foreach(_dm "ac01_command_line;commandLineNamesVersion" "ac03_codes_and_exits;codesAndExitsKept" "ac01_studio_command;studioCommandNamesVersion"
-                "ac01_mcp;mcpServerNamesVersion" "fr001_command_route;commandRouteNamesVersion")
+                "ac01_mcp;mcpServerNamesVersion" "ac01_mcp_confirmed;mcpToolNamesVersion" "fr001_command_route;commandRouteNamesVersion")
         list(GET _dm 0 _dm_name)
         list(GET _dm 1 _dm_slot)
         add_test(NAME backlog.mg_4114.${_dm_name} COMMAND mg_qt_tests mg4114_damage_cli ${_dm_slot})

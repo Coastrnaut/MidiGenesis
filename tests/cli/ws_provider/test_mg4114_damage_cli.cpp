@@ -119,6 +119,35 @@ std::string words(const Made& m) {
     return "version #" + std::to_string(m.sequence) + " (" + m.revision + ") of " + m.date + " UTC, named 'Chorus', its music; 3 versions use it (newest named)";
 }
 
+#ifdef MG_WS_MCP_EXE
+struct ServerRun {
+    bool finished = false;
+    int exitCode = -1;
+    std::string out, err;
+};
+
+// The real server on the song: initialize, then song.read (id 2), then the end of the input.
+ServerRun askServer(const std::string& dir, const QStringList& flags) {
+    QProcess p;
+    p.start(QStringLiteral(MG_WS_MCP_EXE), QStringList{QStringLiteral("--workspace"), QString::fromStdString(dir)} + flags);
+    ServerRun r;
+    if (!p.waitForStarted(20000)) {
+        r.err = p.errorString().toStdString();
+        return r;
+    }
+    for (const char* line : {R"({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"t","version":"1"}}})",
+                             R"({"jsonrpc":"2.0","method":"notifications/initialized"})",
+                             R"({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"song.read","arguments":{}}})"})
+        p.write(QByteArray(line) + "\n");
+    p.closeWriteChannel();
+    r.finished = (p.waitForFinished(60000) || p.state() == QProcess::NotRunning) && p.exitStatus() == QProcess::NormalExit;
+    r.exitCode = p.exitCode();
+    r.out = p.readAllStandardOutput().toStdString();
+    r.err = p.readAllStandardError().toStdString();
+    return r;
+}
+#endif
+
 }  // namespace
 
 class TestMg4114DamageCli : public QObject {
@@ -195,8 +224,8 @@ private slots:
                  r.out.c_str());
     }
 
-    // AC-1 (MCP): the real `midigenesis_ws_mcp --workspace DIR` server over its standard input and output: song.read of
-    // the damaged newest version is refused with the code, the hash and the same words. No provider; no network.
+    // AC-1 (MCP): the real `midigenesis_ws_mcp --workspace DIR` server on a song whose newest version is damaged. It does not
+    // start (MG-4036 FR-008): nothing is served, and the refusal names the version with the code, the hash and the same words.
     void mcpServerNamesVersion() {
 #ifndef MG_WS_MCP_EXE
         QSKIP("midigenesis_ws_mcp is not built");
@@ -206,22 +235,36 @@ private slots:
         const auto m = makeSong(dir);
         QVERIFY(m);
         QVERIFY(damageBlob(dir, m->music));
-        QProcess p;
-        // MG-4036 FR-008: a song with a version that cannot be read is served only after the person's confirmation.
-        p.start(QStringLiteral(MG_WS_MCP_EXE), {QStringLiteral("--workspace"), QString::fromStdString(dir), QStringLiteral("--send-rights-confirmed")});
-        QVERIFY2(p.waitForStarted(20000), qPrintable(p.errorString()));
-        for (const char* line : {R"({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"t","version":"1"}}})",
-                                 R"({"jsonrpc":"2.0","method":"notifications/initialized"})",
-                                 R"({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"song.read","arguments":{}}})"})
-            p.write(QByteArray(line) + "\n");
-        p.closeWriteChannel();
-        QVERIFY2(p.waitForFinished(60000), qPrintable(p.errorString()));
+        const ServerRun r = askServer(dir, {});
+        QVERIFY2(r.finished, r.err.c_str());
+        QCOMPARE(r.exitCode, 2);
+        QVERIFY2(r.out.empty(), r.out.c_str());
+        const auto code = r.err.find("; ws.blob.");
+        QVERIFY2(code != std::string::npos, r.err.c_str());
+        const std::string named = r.err.substr(code);
+        QVERIFY2(named.find(m->music) != std::string::npos && named.find("; " + words(*m)) != std::string::npos, r.err.c_str());
+#endif
+    }
+
+    // AC-1 (MCP) after the person's confirmation: the server starts, and song.read of the damaged version is refused with the
+    // code, the hash and the same words. No provider; no network.
+    void mcpToolNamesVersion() {
+#ifndef MG_WS_MCP_EXE
+        QSKIP("midigenesis_ws_mcp is not built");
+#else
+        QTemporaryDir d;
+        const std::string dir = d.filePath("song").toStdString();
+        const auto m = makeSong(dir);
+        QVERIFY(m);
+        QVERIFY(damageBlob(dir, m->music));
+        const ServerRun r = askServer(dir, {QStringLiteral("--send-rights-confirmed")});
+        QVERIFY2(r.finished, r.err.c_str());
         std::map<std::int64_t, Json> replies;
-        for (const QByteArray& line : p.readAllStandardOutput().split('\n')) {
+        for (const QByteArray& line : QByteArray::fromStdString(r.out).split('\n')) {
             auto j = Json::parse(line.trimmed().toStdString());
             if (j.ok() && j.value().contains("id")) replies[j.value()["id"].asInt()] = j.value();
         }
-        QVERIFY(replies.count(2));
+        QVERIFY2(replies.count(2), r.err.c_str());
         const Json reply = replies[2];
         QVERIFY2(reply["result"]["isError"].asBool(false), reply.dump().c_str());
         const Json content = reply["result"]["content"];  // kept alive for the reads below
