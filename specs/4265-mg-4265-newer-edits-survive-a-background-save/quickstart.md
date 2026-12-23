@@ -9,5 +9,6 @@ ctest --preset agent-ninja-release -R "mg4265|workspace_autosave|fault_autosave|
 
 Expected: all pass. The core test prints one line per case and `mg4265_newer_edits_check: OK`.
 
-By hand: open a song in two studio windows. In the first, lock a note, then change the locked note and at once another note.
-The second change stays in the window.
+By hand: another program (the command line, or an AI over MCP) stores a version of the open song. In the window, change a note
+and, while the badge says "Saving", another one. Both changes stay in the window, "Save failed" names the reason, and Undo takes
+them out.

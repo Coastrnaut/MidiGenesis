@@ -2,11 +2,12 @@
 
 **Input**: specs/4265-mg-4265-newer-edits-survive-a-background-save/ (spec, plan, research, data-model, contracts)
 **Tests**: requested: one per case, first red on today's code; planted faults as patches outside the repository
-(C:/GIT/MidiGenesis-tmp/spec-handover/planted-4265-*.patch), never as a switch in the product.
+(C:/GIT/MidiGenesis-tmp/spec-handover/planted-4132-4265.patch, one patch for MG-4132 and MG-4265; the environment variable
+MG_PLANT, which exists only in the patch, chooses the fault), never as a switch in the product.
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the new core test `core.mg4265_newer_edits` (tests/core_standalone/mg4265_newer_edits_check.cpp, linked with mg_core, passes on "mg4265_newer_edits_check: OK") in tests/workspace_saving.cmake; every case is a function of its own, all run, and each prints its name with ok or FAILED
+- [X] T001 Register the new core test `core.mg4265_newer_edits` (tests/core_standalone/mg4265_newer_edits_check.cpp, linked with mg_core, passes on "mg4265_newer_edits_check: OK") in tests/workspace_saving.cmake; every case is a function of its own, all run, and each prints its name with ok or FAILED
 
 ## Phase 2: Foundational
 
@@ -17,38 +18,40 @@ No shared groundwork: the feature changes existing functions.
 **Goal**: newer edits stay after a refusal; saved next, or held when the song was changed elsewhere.
 **Independent test**: cases refusedByLock and changedElsewhere; the studio document with its writer thread.
 
-- [ ] T002 [US1] Case refusedByLock in tests/core_standalone/mg4265_newer_edits_check.cpp: the edit in flight changes a locked note, the newer one puts it back and moves another note; after the refusal the newer edit is shown, pending and has a deadline, the badge isn't "saved"; the next store writes exactly one version with it (FR-001, FR-002, SC-002)
-- [ ] T003 [US1] Case refusedAgain in the same file: the newer edit leaves the locked note changed; it's still pending after the first refusal; its own store is refused, it's taken back with the error, the stored song is unchanged (Edge Cases)
-- [ ] T004 [US1] Case changedElsewhere in the same file: two newer edits; after the refusal both are pending in order without a deadline, the badge is failed, the bridge still names the old version, the other version is current; a store forced afterwards is refused and the other version is still current (FR-003, FR-007, SC-004)
-- [ ] T005 [P] [US1] tests/gui/test_studio_autosave.cpp, newerEditSurvivesRefusal: a real workspace and writer thread; the newer edit is made while the store runs; (a) lock: saved by the timer without another step; (b) changed elsewhere: still shown, the other version current; (c) `flushAutosave` called while the store runs: refused with the reason, the newer edit is still shown and saved by the timer (US1 scenario 3)
-- [ ] T006 [US1] src/workspace/autosave.cpp `finishAsync`: a refusal keeps the newer edits (contract rule 3); the rule in words in include/midigenesis/workspace/autosave.h; tests/core_standalone/workspace_autosave_check.cpp: the case that asserted the loss ("drag 4") now expects it held
-- [ ] T007 [US1] src/gui/document.cpp `flushPending`: set the save timer again before the early return after a refused running save (research R6)
+- [X] T002 [US1] Case refusedByLock in tests/core_standalone/mg4265_newer_edits_check.cpp: the edit in flight changes a locked note, the newer one puts it back and moves another note; after the refusal the newer edit is shown, pending and has a deadline, the badge isn't "saved"; the next store writes exactly one version with it (FR-001, FR-002, SC-002)
+- [X] T003 [US1] Case refusedAgain in the same file: the newer edit leaves the locked note changed; it's still pending after the first refusal; its own store is refused, it's taken back with the error, the stored song is unchanged (Edge Cases)
+- [X] T004 [US1] Case changedElsewhere in the same file: two newer edits; after the refusal both are pending in order without a deadline, the badge is failed, the bridge still names the old version, the other version is current; a store forced afterwards is refused and the other version is still current (FR-003, FR-007, SC-004)
+- [X] T005 [P] [US1] tests/gui/test_studio_autosave.cpp, newerEditSurvivesRefusal: a real workspace and writer thread; the newer edit is made while the store runs; (a) lock: saved by the timer without another step; (b) changed elsewhere: still shown, the other version current; (c) `flushAutosave` called while the store runs: refused with the reason, the newer edit is still shown and saved by the timer (US1 scenario 3)
+- [X] T006 [US1] src/workspace/autosave.cpp `finishAsync`: a refusal keeps the newer edits (contract rule 3); the rule in words in include/midigenesis/workspace/autosave.h; tests/core_standalone/workspace_autosave_check.cpp: the case that asserted the loss ("drag 4") now expects it held
+- [X] T007 [US1] src/gui/document.cpp `flushPending`: set the save timer again before the early return after a refused running save (research R6)
 
 ## Phase 4: User Story 2 - The next edit survives a save that had nothing to save (P1)
 
 **Independent test**: case nothingToSave.
 
-- [ ] T008 [US2] Case nothingToSave in tests/core_standalone/mg4265_newer_edits_check.cpp, and the same with the writer thread in tests/gui/test_studio_autosave.cpp (newerEditSurvivesEmptySave): the newer edit is pending with a deadline, the badge is pending, the next store writes one version with it (FR-004, SC-002)
-- [ ] T009 [US2] src/workspace/autosave.cpp `finishAsync`: "nothing to save" keeps the newer edits (contract rule 2)
+- [X] T008 [US2] Case nothingToSave in tests/core_standalone/mg4265_newer_edits_check.cpp, and the same with the writer thread in tests/gui/test_studio_autosave.cpp (newerEditSurvivesEmptySave): the newer edit is pending with a deadline, the badge is pending, the next store writes one version with it (FR-004, SC-002)
+- [X] T009 [US2] src/workspace/autosave.cpp `finishAsync`: "nothing to save" keeps the newer edits (contract rule 2)
 
 ## Phase 5: User Story 3 - A save that arrived is said to be saved (P2)
 
 **Independent test**: the arrived cases, with the store's test hook that writes and then reports an error.
 
-- [ ] T010 [US3] Cases in tests/core_standalone/mg4265_newer_edits_check.cpp: arrived (background retry: confirmed, no second version), arrivedWithNewer (the newer edit is stored once, on top), arrivedThenOther (something stored on top: confirmed, nothing written, the other version shown), arrivedThenOtherWithNewer (the newer edit held, the arrived one no longer in the list), arrivedTwoSteps (both edits of one save count), arrivedTwice (two saves in a row arrive and are reported as failed), arrivedPlanDetached (a song whose attached plan the edit detached), and arrivedWithNewer and arrivedThenOther once more through retry on this thread; notArrived (someone else's version directly after the base is never taken for an own save) (FR-005, FR-006, FR-007, SC-003)
-- [ ] T011 [US3] src/workspace/autosave.cpp: the private helpers `arrivedSteps` and `confirmArrived`, used by `flush` and `finishAsync` (contract "Stored already"; research R4)
-- [ ] T012 [US3] src/gui/document.cpp `storePendingEdits`: name the edits that are unsaved after the attempt; case in tests/gui/test_studio_autosave.cpp (messageNamesUnsavedOnly) (research R5)
+- [X] T010 [US3] Cases in tests/core_standalone/mg4265_newer_edits_check.cpp: arrived (background retry: confirmed, no second version), arrivedWithNewer (the newer edit is stored once, on top), arrivedThenOther (something stored on top: confirmed, nothing written, the other version shown), arrivedThenOtherWithNewer (the newer edit held, the arrived one no longer in the list), arrivedTwoSteps (both edits of one save count), arrivedTwice (two saves in a row arrive and are reported as failed), arrivedPlanDetached (a song whose attached plan the edit detached), and arrivedWithNewer and arrivedThenOther once more through retry on this thread; notArrived (someone else's version directly after the base is never taken for an own save) (FR-005, FR-006, FR-007, SC-003)
+- [X] T011 [US3] src/workspace/autosave.cpp: the private helpers `arrivedSteps` and `confirmArrived`, used by `flush` and `finishAsync` (contract "Stored already"; research R4)
+- [X] T012 [US3] src/gui/document.cpp `storePendingEdits`: name the edits that are unsaved after the attempt; case in tests/gui/test_studio_autosave.cpp (messageNamesUnsavedOnly) (research R5)
 
 ## Phase 6: Polish and proof
 
-- [ ] T013 Red run: the new tests on today's code, before T006, T007, T009, T011, T012; log C:/GIT/MidiGenesis-tmp/slot6-4265-red.log; result per case in research.md R7. A case that isn't red is named there as not real, or as a guard
+- [X] T013 Red run: the new tests on today's code, before T006, T007, T009, T011, T012; log C:/GIT/MidiGenesis-tmp/slot6-4265-red.log; result per case in research.md R7. A case that isn't red is named there as not real, or as a guard
 - [ ] T014 Merge main, configure, build mg_core_tests and mg_studio_tests, run the feature's tests and those of the touched folders (`mg4265|workspace_|fault_|disk|autosave|document|studio_|candidate|ai_verb|approval|journey`) and `agent-ninja-product`; log and counts in research.md R7
-- [ ] T015 Planted faults, one patch each: P1 refusal clears the newer edits, P2 "nothing to save" clears them, P3 no stored check in `finishAsync`, P4 only the current version is compared, P5 the window reads the new version under held edits and the timer goes on, P6 the timer isn't set again after a stopped action, P7 the message names the edits before the attempt; each makes its tests fail, then the clean code passes; table in research.md
+- [ ] T015 Planted faults, all in the one patch, one chosen by MG_PLANT for each run: P1 refusal clears the newer edits, P2 "nothing to save" clears them, P3 no stored check in `finishAsync`, P4 only the current version is compared, P5 the window reads the new version under held edits and the timer goes on, P6 the timer isn't set again after a stopped action, P7 the message names the edits before the attempt; each makes its tests fail, then the clean code passes; table in research.md
 - [ ] T016 analysis.md: each FR, SC and AC with file:line and test; "the check can't read the song" is shown there by reading (no hook makes a single read fail)
+- [ ] T017 The refused edit's name goes to the edit made on top of it (src/workspace/autosave.cpp `finishAsync`; FR-001); expected in refusedByLock, changedElsewhere, checkAsyncStore and newerEditSurvivesRefusal; to be run with the joint build
+- [ ] T018 In the merge with integ/round3-small: MG-3931 refuses an edit of locked music where it is made, so the two lock rows of newerEditSurvivesRefusal use a song that only the folder refuses; `takenBack` (MG-3934) stays empty while the refused edit is part of a newer one, and "nothing to save" stays "no change"; C:/GIT/MidiGenesis-tmp/rechecks/merge-4132-4265.md
 
 ## Dependencies
 
-T001 -> T002..T005, T008, T010 -> T013 -> T006, T007, T009, T011, T012 -> T014 -> T015 -> T016.
+T001 -> T002..T005, T008, T010 -> T013 -> T006, T007, T009, T011, T012 -> T014 -> T017 -> T018 -> T015 -> T016.
 
 ## Parallel examples
 

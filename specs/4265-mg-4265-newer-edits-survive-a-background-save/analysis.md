@@ -1,0 +1,28 @@
+# Analysis: MG-4265, before the joint build with MG-4132 (2026-12-23)
+
+Lines of commit 7b9bff2475. "Green" means the log C:/GIT/MidiGenesis-tmp/slot6-4265-green.log of commit 1e33789bcc; the red run of the
+same tests is slot6-4265-red.log. What changed after that commit is marked "not run yet". The table is filled in again after the joint
+run (T014 to T018), and only then counts as the converge table.
+
+| Id | AC | Code (file:line) | Test | State |
+|----|----|------------------|------|-------|
+| FR-001 the newer edits stay, in order | AC-1 | src/workspace/autosave.cpp:345 (newer edits kept) | refusedByLock, refusedAgain, changedElsewhere (tests/core_standalone/mg4265_newer_edits_check.cpp:105, :125, :144); newerEditSurvivesRefusal (tests/gui/test_studio_autosave.cpp:164) | red, then green |
+| FR-001 the refused edit is named with the next one | AC-1 | autosave.cpp:349-354 (combinedLabel) | the same tests, names "first; second" | not run yet |
+| FR-002 saved next by the timer, also after Undo waited | AC-1 | autosave.cpp:357-361 (armed again); src/gui/document.cpp flushPending, armSaveTimer before the early return | refusedByLock; newerEditSurvivesRefusal (Undo waits) | red, then green; the studio rows change in the merge |
+| FR-003 changed elsewhere: held | AC-1, AC-4 | autosave.cpp:355-356 (report, no deadline, the version isn't read again) | changedElsewhere; newerEditSurvivesRefusal (changed elsewhere) | red, then green |
+| FR-004 nothing to save: newer edits stay and are saved | AC-2 | autosave.cpp:345, :357-361 | nothingToSave (:168); newerEditSurvivesRefusal (nothing to save) | red, then green |
+| FR-005 is it stored already? | AC-3 | autosave.cpp:155 arrivedSteps, :196 confirmArrived; used at :244 and :327 | arrived, arrivedPlanDetached, arrivedThenOther (:187, :203, :241) | red, then green |
+| FR-006 stored edits aren't stored again | AC-3, AC-4 | autosave.cpp:196 confirmArrived removes them; flush :244 goes on with the rest | arrivedWithNewer, arrivedTwoSteps, arrivedTwice, arrivedThenOtherWithNewer (:219, :297, :313, :258) | red, then green |
+| FR-007 never over a newer version | AC-4 | the store refuses a save on an older version; the held edits keep theirs (autosave.cpp:355) | changedElsewhere, arrivedThenOther, notArrived (:334) | green; notArrived is a guard and was green before too |
+| FR-008 never "saved" with unsaved edits | AC-1 | autosave.cpp:357-361 markPending, :356 report | badgeHonest() at the end of the cases | green |
+| FR-009 without a newer edit as today | AC-1 | autosave.cpp:366-375 | core.workspace_autosave_standalone, core.fault_autosave_uncertain_standalone, test_fault_edit_race | green (slot6-ctest-4265.log) |
+| SC-001 0 newer edits gone | AC-1, AC-2 | as FR-001, FR-004 | all cases with a newer edit | green |
+| SC-002 stored within 2 s as one version | AC-1, AC-2 | as FR-002 | newerEditSurvivesRefusal (versions + 1, by the timer) | green |
+| SC-003 0 false "not saved", 0 second versions | AC-3, AC-4 | as FR-005, FR-006 | the arrived cases | green |
+| SC-004 the other version stays current | AC-4 | as FR-007 | changedElsewhere; newerEditSurvivesRefusal (changed elsewhere) | green |
+| SC-005 today's program fails | AC-1, AC-2, AC-3 | the code before the repair | slot6-4265-red.log: 14 of 15 cases | red as required |
+
+By reading only: "the check itself can't read the song" (autosave.cpp:155 arrivedSteps returns "none stored" after each read error). No test
+hook makes a single read fail.
+
+Open: the planted faults (T015), the refused edit's name (T017), the merge (T018).

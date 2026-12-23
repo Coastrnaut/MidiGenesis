@@ -57,4 +57,38 @@ left to save then. Now a newer edit can be left, so the timer is set again.
 
 ## R7 Results
 
-Filled in from the logs.
+Built and run on 2026-12-23 in the build folder of slot 6; the logs are in C:/GIT/MidiGenesis-tmp.
+
+| Run | Commit | Result | Log |
+|---|---|---|---|
+| New tests on the old code | 68ff563f75 with the tests of today | core.mg4265_newer_edits: 14 of 15 cases fail; notArrived passes, as a guard. core.workspace_autosave_standalone fails. test_studio_autosave: 9 pass, 5 fail (all four rows of newerEditSurvivesRefusal, messageNamesUnsavedOnly) | slot6-4265-red.log |
+| The same with the repair | 1e33789bcc | both core tests pass, test_studio_autosave 14 of 14, test_refused_edit_stays 23 of 23 | slot6-4265-green.log |
+| Wider tests | 1e33789bcc | 332 of 337 pass | slot6-ctest-4265.log |
+
+In the red run test_refused_edit_stays also has 1 failure (namesAnEditOnItsWay). That is not this fault: the run had an older
+version of that test.
+
+The five failures of the wider run:
+
+- test_document_workspace (refusedSongIsNotAnnounced): it still expected MG-1562's old way at that commit. The batch replaces the
+  case (MG-3935); the merge takes the batch's version.
+- test_ai_verbs_gui (storeThatCannotBeOpened): MG-4186, new on main, sets a damaged kept record aside, so the store that the test
+  damaged opens again. The program is right; the test is written anew in the merge.
+- cli.r6_journeys: the expected values changed on main (MG-4159, MG-4120), and midigenesis_mcp.exe in that folder is of
+  2026-12-22. Inferred from the dates, not proven; it must pass in the joint run with a new build of that program.
+- workspace.switch_journey and backlog.cap_0290.ac01: mg_qt_tests and the evidence cells weren't built.
+
+After these runs one more fault was found by reading and repaired, not run yet: an edit made on top of a refused one didn't carry
+the refused edit's name, so no message and no history entry named it (T017).
+
+Planted faults (T015): filled in from the log of the joint run. Expected:
+
+| Plant | Fault | Must be caught by |
+|---|---|---|
+| P1 | a refusal clears the newer edits | refusedByLock, changedElsewhere; newerEditSurvivesRefusal |
+| P2 | "nothing to save" clears them | nothingToSave; newerEditSurvivesRefusal (nothing to save) |
+| P3 | no stored check in `finishAsync` | arrived, arrivedWithNewer (background) |
+| P4 | only the current version is compared | arrivedThenOther, arrivedWithNewer (this thread); messageNamesUnsavedOnly |
+| P5 | the window reads the new version under held edits and the timer goes on | changedElsewhere; newerEditSurvivesRefusal (changed elsewhere) |
+| P6 | the timer isn't set again after a stopped action | newerEditSurvivesRefusal (Undo waits) |
+| P7 | the message names the edits before the attempt | messageNamesUnsavedOnly; namesAnEditOnItsWay (MG-4132's P16, the same fault) |
