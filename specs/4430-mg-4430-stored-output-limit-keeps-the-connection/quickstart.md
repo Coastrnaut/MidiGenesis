@@ -20,7 +20,7 @@ ctest -R "mg4430|provider_settings|provider_parameters|mg_4318"
 
 | Patch | Fault | Must fail |
 |---|---|---|
-| `planted-4430-reset-at-save.patch` | the save resets the group | the 4 studio tests (all store 9000 first), `test_provider_settings` |
+| `planted-4430-reset-at-save.patch` | the save resets the group | the 4 studio tests (each stores a limit that does not fit first), `test_provider_settings` |
 | `planted-4430-reset-at-read.patch` | the read resets the group | the same |
 | `planted-4430-reset-for-request.patch` | the request's connection is reset | `test_provider_settings` only |
 | `planted-4430-no-note.patch` | the panel says "Ready" | `panel_names_both` only |

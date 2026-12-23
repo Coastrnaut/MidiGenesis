@@ -1830,6 +1830,15 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4318.${_kn_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4430: an output limit that does not fit the local context changes the limit only
+    # (tests/gui/test_mg4430_limit_keeps_connection.cpp, offscreen, a stand-in server on 127.0.0.1 that gets no request).
+    foreach(_lk "limit_keeps_values;limitKeepsValues" "panel_names_both;panelNamesBoth" "other_fields_saved;otherFieldsSaved" "apply_keeps_limit;applyKeepsLimit")
+        list(GET _lk 0 _lk_name)
+        list(GET _lk 1 _lk_slot)
+        add_test(NAME backlog.mg4430.${_lk_name} COMMAND mg_studio_tests test_mg4430_limit_keeps_connection ${_lk_slot})
+        set_tests_properties(backlog.mg4430.${_lk_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     if(TEST test_mg4318_settings_keep_newer)  # the glob's whole-program test opens every window of the file in one run
         set_tests_properties(test_mg4318_settings_keep_newer PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
     endif()

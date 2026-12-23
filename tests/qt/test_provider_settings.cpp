@@ -512,11 +512,19 @@ void TestProviderSettings::localModelSettingsForLargeModels() {
         QVERIFY(c.apiToken);
         QCOMPARE(tokenReads, 0);  // read on demand only
     }
-    {  // an inconsistent stored value loads as the defaults
+    {  // MG-4430: a damaged value alone goes back to its default, stored or given
         QSettings s(path, QSettings::IniFormat);
-        s.setValue("providers/local/contextTokens", 10);
-        QCOMPARE(loadProviderSettings(s).local.contextTokens, 0);
-        QVERIFY(loadProviderSettings(s).local.supportsTools);  // the whole group falls back
+        s.setValue("providers/local/contextTokens", "many");
+        auto q = loadProviderSettings(s);
+        QCOMPARE(q.local.contextTokens, 0);
+        QCOMPARE(q.local.timeoutSeconds, 600);
+        QVERIFY(!q.local.supportsTools);
+        q.local.contextTokens = 32768;
+        q.local.timeoutSeconds = kMaxLocalTimeoutSeconds + 1;
+        saveProviderSettings(s, q);
+        QCOMPARE(s.value("providers/local/timeoutSeconds").toInt(), 0);
+        QCOMPARE(s.value("providers/local/contextTokens").toInt(), 32768);
+        QCOMPARE(s.value("providers/local/supportsTools").toString(), QString("false"));
     }
     // The configured context length refuses an oversized request before any connection.
     MockHttpServer srv;
@@ -531,6 +539,25 @@ void TestProviderSettings::localModelSettingsForLargeModels() {
     const auto r = prov.send(req);
     QVERIFY(!r.ok);
     QCOMPARE(r.failure.kind, FailureKind::ContextExhausted);
+    QTest::qWait(50);
+    QCOMPARE(srv.connections, 0);
+    // MG-4430: an output limit that does not fit is stored with the connection as it is, and its requests are not sent.
+    p.limits.maxOutputTokens = 9000;
+    p.local = {8192, 600, false, true};
+    QSettings s(path, QSettings::IniFormat);
+    saveProviderSettings(s, p);
+    const auto q = loadProviderSettings(s);
+    QCOMPARE(q.local.contextTokens, 8192);
+    QCOMPARE(q.local.timeoutSeconds, 600);
+    QVERIFY(!q.local.supportsTools);
+    OpenAiCompatibleProvider misfit(localConfigFrom(q, net, {}));
+    req.turns = {{"user", "hello"}};
+    req.maxTokens = q.limits.maxOutputTokens;
+    const auto refused = misfit.send(req);
+    QVERIFY(!refused.ok);
+    QCOMPARE(refused.failure.kind, FailureKind::ContextExhausted);
+    QVERIFY2(refused.failure.message.find("9000") != std::string::npos && refused.failure.message.find("8192") != std::string::npos,
+             refused.failure.message.c_str());
     QTest::qWait(50);
     QCOMPARE(srv.connections, 0);
 }
