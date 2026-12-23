@@ -16,6 +16,14 @@ local model the AI actions of the context menu offer only the offline engine, wi
 - Confirmed: when no route can be built, the binding throws away the reason, so the menu offers only the offline engine
   and never says why.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: After the local model fails, does the action switch to the offline engine by itself, or does the person choose it? → A: The person chooses it; the action ends with the failure and its reason, offers the offline engine, and an offline result is labelled offline (no switch by itself).
+- Q: When Claude is the chosen provider and a local model is also running, which route do the actions use? → A: Only the chosen provider (Claude); a detected local model is not used until the person chooses it.
+- Q: Where does the action say what is missing: in the menu entry, in the action window, or both? → A: In the action window's route choice and status line, the place the person picks the route; the menu entries stay as they are.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The three actions use the connected local model (Priority: P1)
@@ -103,9 +111,12 @@ of outbound requests names only the loopback address.
 - **FR-002**: Each candidate made through it MUST be stored as today and MUST name the local model's provider profile.
 - **FR-003**: When the local model is the chosen provider, the actions MUST NOT send to Claude or any other route; a
   failed answer ends the action with its reason and nothing is sent again by itself.
-- **FR-004**: An offline result after a failure or without a model MUST be announced as offline (never silent).
-- **FR-005**: When no route can be used, the action MUST say what is missing, with the same reason the studio uses
-  elsewhere (no model connected, no model selected, server not reachable, network mode).
+- **FR-004**: After a failure the action MUST NOT switch to the offline engine by itself; the person chooses it, and an
+  offline result MUST be announced as offline (never silent).
+- **FR-004a**: The actions MUST use only the chosen provider; a detected but not chosen local model is not used.
+- **FR-005**: When no route can be used, the action window MUST say what is missing in its route choice and status line,
+  with the same reason the studio uses elsewhere (no model connected, no model selected, server not reachable, network
+  mode); the menu entries stay as they are.
 - **FR-006**: In local-only network mode the actions MUST work with a loopback local model and send nothing elsewhere.
 - **FR-007**: Claude and the Claude API route of the actions MUST behave as today.
 - **FR-008**: The tests MUST go the person's way through the studio window (offscreen) with a stand-in local model on a
