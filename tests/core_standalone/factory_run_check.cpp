@@ -1566,6 +1566,23 @@ END OF SONG
             v[1].text = "Here is another chart.\n\n" + base;  // the opening line differs: not this exception
             check(joinContinued(v, "funk").rule != "restart", "a different first line is no restart of the reply");
         }
+        {  // the replay of 2026-12-22: the model's own BAR lines away from the seam, and note lines before the first BAR line
+            const std::string again = swap(base, "BAR 2\nM @84 D2", "BAR 1\nM @84 D2");  // exports; no seam near it
+            const Join away = joinContinued(pieces(again, "# played", 0, false), "funk");
+            check(away.resolved && away.text == again, "a BAR that goes back away from every seam does not hold the song: " + away.unresolvedNote);
+            const std::string implicit = swap(base, "BAR 1\nM @90 A1 4 C2 4 E2 8\n", "M @90 A1 4 C2 4 E2 8\n");  // bar 1 without its BAR line
+            const Join first = joinContinued(pieces(implicit, "C2 4 E2 8", 1, false), "funk");
+            check(first.resolved && first.text == implicit, "note lines before the first BAR line are bar 1: no gap before BAR 2: " + first.unresolvedNote);
+            const Join atSeam = joinContinued(pieces(again, "BAR 1\nM @84", 3, false), "funk");
+            check(!atSeam.resolved, "a BAR that goes back at the seam still holds the song");
+            // a cut between the CHART line and SONG is a seam, not a restart (the damage check found it)
+            const std::string chart = "CHART 2\n" + base;
+            const Join between = joinContinued(pieces(chart, "SONG ", 0, false), "funk");
+            check(between.resolved && between.rule != "last_alone" && between.text == chart, "a cut between CHART and SONG joins: " + between.rule);
+            const Join lost = joinContinued(pieces(chart, "\nSONG ", 0, true), "funk");
+            check(lost.resolved && lost.text == chart && !lost.seams.empty() && lost.seams[0].reading == "with_break",
+                  "and with its line break lost it is read with a break: " + lost.unresolvedNote);
+        }
         {  // 60 whole characters on each side, never half a character
             auto v = pieces(swap(base, "# the groove", "# the gröövé gröövé gröövé gröövé gröövé gröövé gröövé gröövé"), "# played", 0, false);
             const Join j = joinContinued(v, "funk");

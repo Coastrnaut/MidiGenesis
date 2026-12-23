@@ -215,7 +215,11 @@ Join joinTurns(const std::vector<std::string>& all) {
         if (!blank(t)) turns.push_back(t);
     if (turns.empty()) return j;
     j.joined = turns.size() > 1;
-    if (turns.size() > 1) {  // MG-4199: a restart of the whole reply is taken alone, before any repeat is looked for
+    const bool begun = std::any_of(turns.begin(), turns.end() - 1, [](const std::string& x) {
+        const auto lines = splitLines(x);
+        return std::any_of(lines.begin(), lines.end(), [](const std::string& l) { return l.rfind("SONG ", 0) == 0; });
+    });
+    if (turns.size() > 1 && begun) {  // MG-4199: a restart of the whole reply is taken alone, before any repeat is looked for
         const int restart = restartsReply(turns[0], turns.back());
         if (restart < 0) {
             j.resolved = false;
@@ -304,7 +308,8 @@ std::string barProblem(const std::string& text, const std::set<int>& seamLines) 
     bool copied = false, seam = false;
     int last = 0, length = 0, n = 0;
     int grid = 0;  // MG-4182 (lead 2026-12-22): the bars 1..grid that the pattern's drum grid lines cover count as present
-    const auto endLost = [&] { return !pattern.empty() && seam && !copied && std::max(last, grid) < length; };
+    bool firstBar = false;  // MG-4182: note lines before the first BAR line are bar 1
+    const auto endLost = [&] { return !pattern.empty() && seam && !copied && std::max({last, grid, firstBar ? 1 : 0}) < length; };
     for (const auto& line : splitLines(text)) {
         ++n;
         seam = seam || seamLines.count(n) > 0;
@@ -318,6 +323,7 @@ std::string barProblem(const std::string& text, const std::set<int>& seamLines) 
             copied = false;
             while (words >> next) copied = copied || next == "=";
             last = length = grid = 0;
+            firstBar = false;
             seam = false;
         } else if (word == "SECTION" || word == "END") {
             pattern.clear();
@@ -327,12 +333,14 @@ std::string barProblem(const std::string& text, const std::set<int>& seamLines) 
             int bar = 0;
             words >> bar;
             const std::string where = "BAR " + std::to_string(bar) + " of PAT " + pattern + " (line " + std::to_string(n) + ")";
-            if (bar <= last) return where + " repeats a bar or goes back";
-            if (seam && !copied && bar > std::max(last, grid) + 1) return "a bar may be missing at the seam before " + where;
+            // MG-4182 (research 2026-12-22): only BAR lines at a seam are judged; the model's own text away from it is not
+            if (seam && bar <= last) return where + " repeats a bar or goes back";
+            if (seam && !copied && bar > std::max({last, grid, firstBar ? 1 : 0}) + 1) return "a bar may be missing at the seam before " + where;
             last = bar;
             seam = false;
         } else if (!pattern.empty()) {
             if (const auto shape = drumShape(line); shape.second > 0) grid = std::max(grid, shape.first);
+            else if (last == 0 && (word == "M" || word == "G" || word == "N" || word == "S" || word == "A")) firstBar = true;
         }
     }
     return {};
@@ -375,6 +383,12 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
     std::vector<int> earlier;
     for (std::size_t i = 0; i + 1 < replies.size(); ++i)
         if (!blank(replies[i].text)) earlier.push_back(static_cast<int>(i + 1));
+    // The last reply can start the song again only when an earlier one began it: a cut between CHART and SONG is a seam.
+    const bool begun = std::any_of(replies.begin(), replies.end() - 1, [](const StreamReply& r) {
+        const auto lines = splitLines(r.text);
+        return std::any_of(lines.begin(), lines.end(), [](const std::string& l) { return l.rfind("SONG ", 0) == 0; });
+    });
+    if (!begun) earlier.clear();
     if (!earlier.empty() && startsSong(replies.back().text)) {  // never added to the earlier text
         if (!endsSong(replies.back().text)) return hold("the last reply starts the song again and is not a whole song");
         j.rule = "last_alone";
