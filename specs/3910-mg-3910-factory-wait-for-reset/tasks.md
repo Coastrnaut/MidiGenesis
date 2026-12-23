@@ -47,7 +47,7 @@
 
 - [x] T013 Docs: the flag, options, codes and what is never sent in docs/cli/README.md (FR-013)
 - [x] T015 The rejected windows, the named limits, the known reset time and extra usage in src/ai/factory/factory_run.cpp; tests in tests/core_standalone/factory_reset_wait_check.cpp (FR-016)
-- [ ] T014 Run the quickstart.md tests, the existing factory, usage and guard tests, and the two governance checks (FR-001, SC-004)
+- [x] T014 Run the quickstart.md tests, the existing factory, usage and guard tests, and the two governance checks (FR-001, SC-004)
 
 ## Dependencies
 
@@ -64,7 +64,7 @@ MVP: phases 1 to 5 together (a wait without its safety rules is never delivered)
 
 ## Phase 9: Follow-up of the lead's review
 
-- [ ] T017 Ask again at the time that the reader names (`cli.usage.folder_limit`), else one interval later (`cli.usage.start_record_unwritable`), in src/qt/cli_studio_route.cpp, src/cli_ws/factory_host.cpp and src/ai/factory/factory_run.cpp; tests in tests/core_standalone/factory_reset_wait_check.cpp and tests/cli/factory/test_factory_reset_wait.cpp; one planted build that ignores the time (FR-015)
+- [x] T017 Ask again at the time that the reader names (`cli.usage.folder_limit`), else one interval later (`cli.usage.start_record_unwritable`), in src/qt/cli_studio_route.cpp, src/cli_ws/factory_host.cpp and src/ai/factory/factory_run.cpp; tests in tests/core_standalone/factory_reset_wait_check.cpp and tests/cli/factory/test_factory_reset_wait.cpp; one planted build that ignores the time (FR-015)
 - [x] T018 core.factory_reset_wait names a refusal of the reader that is asked again, and does not run into its time limit (FR-006)
 
 ## Phase 10: An unknown weekly figure (independent reader, lead 2026-12-22)
@@ -74,4 +74,8 @@ MVP: phases 1 to 5 together (a wait without its safety rules is never delivered)
 
 ## Results
 
-Ticked on 2026-12-22 after these results: the 44 tests of 79b9c75c26 (among them core.factory_run, core.factory_interleave, core.factory_reset_wait, cli.factory_reset_wait, test_claude_cli_stream, test_claude_cli_usage_reader, test_factory_panel, test_ai_verbs_gui, cli.factory_post, cli.factory_from_cell) and cli.factory_cli_route on 7b7ccd80e2 (538.48 s). The planted faults were built together on 7b7ccd80e2: with a weekly number printed that nobody reported, core.factory_reset_wait failed as it should (T020). T014 and T017 stay open: the two governance checks and the planted build that ignores the time have not run yet.
+Ticked on 2026-12-22 after these results: the 44 tests of 79b9c75c26 (among them core.factory_run, core.factory_interleave, core.factory_reset_wait, cli.factory_reset_wait, test_claude_cli_stream, test_claude_cli_usage_reader, test_factory_panel, test_ai_verbs_gui, cli.factory_post, cli.factory_from_cell) and cli.factory_cli_route on 7b7ccd80e2 (538.48 s). The planted faults were built together on 7b7ccd80e2: with a weekly number printed that nobody reported, core.factory_reset_wait failed as it should (T020).
+
+Planted fault of T017, 2026-12-23, on main's code 5a4c65af3e, whose gate had passed without the patch (.autonomy/evidence/MG-1807/20261223T064613Z). Four independent faults were in this one build (3910, 3911, 3912, 4119); log C:/GIT/MidiGenesis-tmp/mg4119-logs/planted-main-ctest.log, patch C:/GIT/MidiGenesis-tmp/spec-handover/planted-3910-T017.patch: with the reader's time ignored, core.factory_reset_wait failed for all four cases "asked again once, at the time the reader named" (300 and 7200 seconds, at the start and at a poll), and cli.factory_reset_wait failed with "folder limit: the next reading is at the time the reader names". T014: the quickstart's two tests, the factory, usage and guard tests, governance.interface_index and governance.r6_test_honesty passed in the gate named above.
+
+Log of the planted fault of T020 (7b7ccd80e2, 2026-12-22 22:59 EST): C:/GIT/MidiGenesis-tmp/mg4119-logs/planted-7b7ccd80e2.log:87-97. core.factory_reset_wait fails with "the events say unknown", and the printed events have `weekly=0.0` (lines 91 and 94) although nobody reported a weekly figure. No other fault of that build changes this text. Patch C:/GIT/MidiGenesis-tmp/spec-handover/planted-3910-T020-3912-T039-on-7b7ccd80e2.patch; the patch file and the header of the log were made on 2026-12-23 from the unchanged script that planted the faults. The files of this rule and its tests are the same on 7b7ccd80e2 and on main 5a4c65af3e, but for one check of the usage hold that MG-3929 added to src/ai/factory/factory_run.cpp and one line of src/ai/provider/claude_cli_stream.cpp.

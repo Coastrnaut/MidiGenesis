@@ -41,7 +41,7 @@
 
 **Goal**: same fields and values. **Independent test**: the existing suites and a field check.
 
-- [ ] T009 [US4] Check in both new tests that `consent.json`, `run.json` and the attempts hold no new field without the variable, and run the existing factory and Claude Code tests (FR-006, FR-007, SC-004)
+- [X] T009 [US4] Check in both new tests that `consent.json`, `run.json` and the attempts hold no new field without the variable, and run the existing factory and Claude Code tests (FR-006, FR-007, SC-004) (met: tests/cli/factory/test_factory_config_dir.cpp:126-137 and tests/core_standalone/factory_config_dir_check.cpp:135-137; cli.factory_config_dir, core.factory_config_dir and the other factory and claude_cli tests passed in the gate on 5a4c65af3e, judged by the independent reader 2026-12-23)
 
 ## Phase 7: Polish
 
@@ -57,4 +57,8 @@ T003 is never delivered without T005 and T006: passing the variable without the 
 
 ## Phase 8: Follow-up of the lead's review
 
-- [ ] T013 Test another login through `factory rerun` in tests/cli/factory/test_factory_config_dir.cpp: refused, then approved again; one planted build without the check (FR-003)
+- [x] T013 Test another login through `factory rerun` in tests/cli/factory/test_factory_config_dir.cpp: refused, then approved again; one planted build without the check (FR-003)
+
+## Results
+
+Planted fault of T013, 2026-12-23, on main's code 5a4c65af3e, whose gate had passed without the patch (.autonomy/evidence/MG-1807/20261223T064613Z). Four independent faults were in this one build (3910, 3911, 3912, 4119); log C:/GIT/MidiGenesis-tmp/mg4119-logs/planted-main-ctest.log, patch C:/GIT/MidiGenesis-tmp/spec-handover/planted-3911-T013.patch: without the comparison of the login folder, cli.factory_config_dir failed with "rerun: another login is refused" (twice, once for each wrong login) and "rerun: nothing was started or written"; core.factory_config_dir failed for the start, the running and the waiting case. The unplanted tests passed in the gate.
