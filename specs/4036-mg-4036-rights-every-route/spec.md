@@ -184,14 +184,16 @@ nothing is sent later by itself.
   so no adapter, budget, journal or consent layer runs for a refused request.
 - **FR-005**: The consent gate MUST refuse an imported request without a song confirmation with
   `consent.rights_required`, whatever network grant is recorded; the MG-2530 rights statement on a network grant no
-  longer counts as a confirmation on its own.
+  longer counts as a confirmation on its own. Inside a provider chain the chain check (FR-004) refuses first with
+  `send.rights_unconfirmed`, so such a request never reaches the gate; AC-3's `consent.rights_required` is the gate's own
+  code where the gate is used on its own (the composer session adds one).
 - **FR-006**: W2 and W3 MUST ask the person once per song per run before the first send (default No, Escape and closing
   count as No, an accessible name, no new shortcut); on Yes they write one `mg.send_rights/1` line with the song identity to
   `send-rights.jsonl` in the studio's per-user data folder and hold the confirmation for the run; on No they refuse with `send.rights_declined` and send nothing.
 - **FR-007**: W4 and W5 MUST refuse an imported song with `studio.consent.send_rights_unconfirmed` (exit 8, the studio
   command line's consent family) before any connection unless the person gives `--send-rights-confirmed`; with it they write one confirmation line on standard error before the first send, name it in
   the result, and send.
-- **FR-008**: W6 MUST check every branch head of the bound song when it starts; if any is imported or cannot be read, it
+- **FR-008**: W6 MUST check the head of every branch of the bound song (archived ones included) when it starts; if any is imported or cannot be read, it
   starts only with `--send-rights-confirmed`, and it then writes one confirmation line to its log.
 - **FR-009**: If a confirmation line cannot be written, the way MUST refuse with `send.rights_record_failed` and send
   nothing.
@@ -224,7 +226,7 @@ nothing is sent later by itself.
 - **SC-003**: With a persistent network grant and no song confirmation, 0 imported requests are sent.
 - **SC-004**: Own songs: 0 changed request bytes and 0 changed expected outputs in the existing route tests.
 - **SC-005**: Planting out the check on any one way, or the chain check, or a way's declaration, makes a named test
-  fail (one planted fault per way).
+  fail (one planted fault per way; tasks.md names each fault and its test).
 
 ## Assumptions
 
