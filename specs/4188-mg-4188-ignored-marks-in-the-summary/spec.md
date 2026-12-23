@@ -1,0 +1,147 @@
+# Feature Specification: A finished song names the marks that had no effect
+
+**Feature Branch**: `feat/mg-4187-4188-chart-marks` (spec folder `specs/4188-mg-4188-ignored-marks-in-the-summary`)
+
+**Created**: 2026-12-23
+
+**Status**: Draft
+
+**Input**: User description: "MG-4188 (ledger row 'A finished song names the marks that had no effect'; predecessor MG-3907; research R22, 2026-12-22). The chart remarks chart.mark.short_ignored and chart.velocity.not_carried exist (and MG-4187 adds chart.mark.exact_ignored, chart.option.len_unused, chart.option.copy_unused and chart.swing.compound_metre), but neither a factory song's record nor the run's summary shows them. AC-1 the record and the summary name the song, the remark and the number of notes [planted: not shown]; AC-2 the song stays finished, no state changes; AC-3 a song without such a remark has the same record as today."
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - The person reading a run sees which songs carry marks that did nothing (Priority: P1)
+
+A person runs a batch of songs through the song factory. Some charts the model wrote use marks or options that the
+chart format reads but does not play (a short mark on a G line, a louder mark on an N line, a length on a pattern
+with only M lines, an `@` that does not carry to a later line, swing in 6/8). Today the chart check warns about these
+at export time, but the warning is gone by the time the song is filed: the song's record and the run's summary say
+nothing. The person reading the run's summary should see, per song, each such remark and how many notes it concerns,
+so they know which finished songs do not sound the way their chart reads.
+
+**Why this priority**: this is the whole feature (ledger AC-1); without it the remarks never reach the person.
+
+**Independent Test**: run the factory's post step on a made-up mock song whose chart has a short mark on a G line;
+read the song's record and the run's summary; both name the song, `chart.mark.short_ignored` and the note count.
+
+**Acceptance Scenarios**:
+
+1. **Given** a mock song whose chart has 4 short marks on one G line, **When** the song is finished and filed,
+   **Then** the song's record holds one entry naming `chart.mark.short_ignored`, its chart line and 4 notes, and the
+   run's summary lists the song with that code and 4 notes.
+2. **Given** a mock song whose chart has two different such remarks, **When** it is filed, **Then** both are listed,
+   each with its own code and count, in the order the chart check gives them.
+3. **Given** the planted fault "the remark is not written into the record", **When** the test runs, **Then** it fails.
+
+---
+
+### User Story 2 - A remark never changes what happens to the song (Priority: P1)
+
+The remarks are information. A song with such a remark is finished, filed and counted exactly as a song without one:
+no hold, no refusal, no retry, no new send, no changed state.
+
+**Why this priority**: ledger AC-2; a remark that held songs would change paid runs and the owner's song ledger.
+
+**Independent Test**: file the same mock song with and without the mark; the song's state and every other field of
+its record are the same, and no extra send or event of another kind is recorded.
+
+**Acceptance Scenarios**:
+
+1. **Given** a mock song with a remark, **When** it is filed, **Then** its state is `delivered` (as without the remark)
+   and the run's counts of finished, held and failed songs are unchanged.
+2. **Given** a run with `--strict-warnings` or any other export option the factory already uses, **When** a song has
+   a remark, **Then** the factory's outcome for that song is the same as today.
+
+---
+
+### User Story 3 - Songs without remarks keep today's record (Priority: P2)
+
+A song whose chart has none of these remarks gets exactly the record it gets today, byte for byte, and older records
+are read as before.
+
+**Why this priority**: ledger AC-3; approved and filed songs, their hashes and checkRecord must not change.
+
+**Independent Test**: file a mock song without remarks with the current build and with the feature; the record and
+event files are byte-identical (apart from fields that already differ between any two runs, such as times, which the
+test fixes).
+
+**Acceptance Scenarios**:
+
+1. **Given** a mock song with no remark, **When** it is filed, **Then** its record and events are byte-identical to
+   today's, and the run's summary has no remark lines for it.
+2. **Given** a song folder filed before this feature, **When** the record is checked or the summary rebuilt, **Then**
+   it checks clean and shows no remarks (none were recorded).
+
+### Edge Cases
+
+- A remark without a note count (for example `chart.velocity.not_carried`, which names lines): the count is the number
+  of notes on the listed lines that play at 100; where the check cannot count notes, the entry says "lines" with the
+  line count instead of inventing a note count.
+- The same code on several lines: one entry per code per song, with the sum of notes and the list of lines.
+- A song whose chart is refused (an error): it is not finished, so this feature adds nothing; its refusal is recorded
+  as today.
+- A joined song (several replies joined into one chart): the remarks are those of the joined chart that is filed.
+- A rebuild of a filed song (the rebuild event): the remarks are those of the rebuilt chart, written in the rebuild's
+  event, not by rewriting record.json.
+- Notes (`chart.note.over_kit`, `chart.note.layer_skipped`) are not unplayed controls; they are not listed by this
+  feature (a later entry may add them).
+- More than 20 remark entries for one song: all are kept in the record; the summary shows the first 20 and the number
+  left out.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: When a factory song is finished, the factory MUST collect the chart check's unplayed-control warnings
+  of the filed chart: `chart.mark.short_ignored`, `chart.velocity.not_carried`, `chart.velocity.rest_only`,
+  `chart.control.outside`, `chart.control.ramp_past_end` and, once MG-4187 is merged, `chart.mark.exact_ignored`,
+  `chart.option.len_unused`, `chart.option.copy_unused` and `chart.swing.compound_metre` (the same list the export's
+  `unplayed_controls` counts).
+- **FR-002**: For each such code the song's record MUST hold one entry with the code, the chart lines it was found on
+  and the number of notes it concerns (or the number of lines where notes are not counted, labelled so).
+- **FR-003**: The run's summary MUST list, for every song with at least one entry, the song's name, each code and its
+  count, and MUST give a run total per code.
+- **FR-004**: Entries MUST be written in a new event of the song's event log (append only, hash-chained as every
+  other event); record.json, once written, MUST NOT be rewritten.
+- **FR-005**: A remark MUST NOT change the song's state, its files, its MIDI bytes, the run's counts, or cause a
+  hold, refusal, retry or send.
+- **FR-006**: A song with no such remark MUST get no new event and no new field; its record and event files MUST be
+  byte-identical to today's.
+- **FR-007**: Records and run folders written before this feature MUST check clean and read as having no remarks.
+- **FR-008**: The entries MUST hold no chart text beyond the code, line numbers and counts (no lyrics, prompt or
+  model reply), so a record stays free of outbound content and secrets.
+- **FR-009**: The run's summary MUST show the remark lines in the same text and JSON forms it already has, with the
+  codes spelled exactly as the chart check spells them.
+
+### Key Entities
+
+- **Ignored-mark entry**: code, lines (sorted, unique), count, count unit (`notes` or `lines`); one per code per song.
+- **Song record**: the existing record.json plus events.jsonl; gains one event kind carrying the song's entries.
+- **Run summary**: the existing run-level listing; gains per-song remark lines and a per-code total.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: For each of at least 5 made-up mock songs, each with a different one of the codes in FR-001, the record
+  and the summary name the song, the code and the exact count the test chart was written to produce (5 of 5).
+- **SC-002**: The planted fault "entry not written" and the planted fault "summary drops the entry" each make the test
+  fail (2 of 2).
+- **SC-003**: For a mock song with a remark and its twin without, the song's state and the run's counts are equal
+  (0 differences), and no send happens in either (mock only).
+- **SC-004**: For at least 3 mock songs without remarks, record.json and events.jsonl are byte-identical to the ones
+  the base revision writes with the same fixed times (3 of 3).
+- **SC-005**: Every song folder in the repository's factory test fixtures checks clean after the change (0 new flags).
+
+## Assumptions
+
+- Base is the joint factory tip 45f754ec7a (agent acd7d6cb6add149d6); its changes in the factory and chart code are
+  the starting point. factory_run.cpp is touched only after agreeing the change with that agent.
+- The "run's summary" is the existing run-level listing the factory already writes for a run folder; this feature
+  adds lines to it and creates no new file unless the plan finds no such listing.
+- Counts come from the chart check of the filed chart (the same check midi-export runs); no new chart reading.
+- No provider and no live run: tests use small made-up charts and mock songs only, never real song names or run
+  folders.
+- The record schema version is not raised: the new event kind is optional and older readers skip unknown kinds (to be
+  confirmed in the plan; if not, the version change is named there).
+- Notes (`chart.note.*`) are out of scope (see Edge Cases).
