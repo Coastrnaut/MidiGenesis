@@ -1,0 +1,109 @@
+# Do the public documents describe today's program?
+
+RP-735, group R62. Plan committed 2026-12-23 02:11 EST, before the results. By reading only: no program was run and nothing was built.
+
+## Method (fixed before the results)
+
+- **Build.** Documents and code are both read at main 86b04d6225 (2026-12-23).
+- **Texts.** README.md, CONTRIBUTING.md, docs/README.md, docs/cli/README.md, docs/guides/*.md, docs/mcp/README.md, docs/mgl/README.md,
+  docs/architecture/README.md and examples/README.md. Not `docs/mgl/chart.md` (group R60), not `docs/lab`, not `specs`.
+- **What counts as a statement.** A sentence about a command, an option, a default, an exit code, a file that is written, a limit, a provider or consent.
+- **Two passes.** First by name: every command and option in the documents is looked up in the program's option tables, and every option in the
+  tables is looked up in the documents. Then by meaning: the statements about network use, cost, consent, overwriting, deletion, defaults and exit codes
+  are read against the code that does the work.
+- **Verdicts.** *Right*, *wrong*, *was right before* (with the commit that changed it), *missing* (the program has it, no document names it).
+- **Rank.** A: a reader who follows the text loses work or sends something unasked. B: a command that fails. C: the rest.
+- **Planted check.** One true and one false made-up statement go through the same reading:
+  P1 "`midigenesis render` can move a loop up or down with `--transpose`"; P2 "`midigenesis export` replaces an existing bundle without asking".
+- The documents are not edited here. Proposals only.
+
+## Short result
+
+Seventeen passages are wrong today: five at rank A, one at rank B, eleven at rank C. Nine of them were right when they were written and the program moved on.
+Two behaviours at rank A and a list of options are named in no document. Every other command and option that the documents name was found in the
+program. Most rank A errors have one cause: the Claude Code route (December 2026) was added to the program, and the general sentences about
+network, consent and stored text were not changed with it.
+
+Short names below: **CLI** = docs/cli/README.md, **MCP** = docs/mcp/README.md; `ai-composer`, `privacy-security`, `professional`, `quickstart` and
+`troubleshooting` are the pages in docs/guides. Line numbers are those at 86b04d6225.
+
+## Rank A: the reader loses work, or something is sent or kept that they did not expect
+
+| No. | The document says | The program does | Verdict | Proposed sentence |
+|---|---|---|---|---|
+| A1 | CLI:5-9 "every command below works offline"; "All of them work offline: they make no network connections and never contact" a model. Again at CLI:3008-3010, 3914, 3939-3940, 4106 and 4378-4382 ("Nothing connects to a network") | `midigenesis_ws factory run`, `rerun` and `interleave` with a `cli` arm start Claude Code and send (`src/cli_ws/factory_host.cpp:1-7`). `studio critique s5a` and `studio critique run --provider local:qwen` send to a model server on this computer (`src/cli_ws/studio_host.cpp:13-17`, `src/cli/studio/studio_critique_s5a.cpp:1-15`). The same document describes both at CLI:695-763 and 3159-3190. | was right before (`cea688e223`, 2026-12-17, for the factory) | "The three command lines work offline unless you ask for a model. `midigenesis_ws factory run`, `rerun` and `interleave` with a `cli` arm send to Claude through Claude Code, after `factory consent`. `studio critique s5a` and `studio critique run --provider local:qwen` send to a model server on this computer, after your recorded consent. `midigenesis` never connects." Shorten the other six places to a link to this sentence. |
+| A2 | CLI:4302-4304: on a folder without a workspace `compose` stops with `ws.service.no_workspace` and leaves two files behind; "delete that folder and run `create`" | It refuses before it opens anything, with `ws.cli.not_found` or `ws.cli.not_workspace`, exit 3, and creates nothing (`src/cli_ws/ws_cli.cpp:636-649`). A reader who follows the text deletes a folder that may hold other files. CLI:2960-2963 has it right. | was right before (`7598b3ebce`, 2026-12-06) | "`compose` needs an existing workspace: create it first. On a missing folder or a folder without a workspace it stops with `ws.cli.not_found` or `ws.cli.not_workspace` (exit 3) and leaves the folder as it was." |
+| A3 | troubleshooting:230-233: if the docks become unusable, delete the registry key `HKEY_CURRENT_USER\Software\MidiGenesis\MidiGenesis Studio` | That key holds every setting of the studio, not only the layout: request, token and cost limits (`src/qt/studioprefs.cpp:84-104`), the provider choice, key bindings (`src/gui/keymap.cpp:311`) and the recent songs (`include/midigenesis/shell/start_screen.h:17`). Without them the limits return to 0, which means unlimited (`include/midigenesis/qt/studioprefs.h:30-32`). The layout itself is only `window/...` (`src/gui/mainwindow.cpp:1325-1332`, `src/shell/integration.cpp:84`). | wrong | "If the docks become unusable, close the studio and delete only the subkey `window` under that key. Do not delete the whole key: it also holds your spending limits, provider settings, keyboard shortcuts and recent songs." |
+| A4 | privacy-security:160-161 and 367-368 "Prompt and answer text is stored only when you switch transcripts on, and then redacted"; ai-composer:158 and 417 the same; ai-composer:1150 "What MidiGenesis keeps. Nothing by default." | With Claude Code every answer is written as plain text into the song folder, `provider/claude-cli/replies/call-N.txt`, with one line per call in `calls.jsonl` and, after a failure, the raw stream (`src/qt/cli_studio_route.cpp:93-111`, `125-127`, `591-617`). The factory keeps `reply.txt` for each answered attempt (`src/ai/factory/factory_run.cpp:741`). No switch turns this off in the code read. Archives and backups are made from the database, so they leave the files out (`src/workspace/archive.cpp:404-405`); a copy of the song folder carries them. | was right before (`7a3e0c9dba`, 2026-12-14) | "Prompt and answer text of the Claude API and of local servers is stored only when you switch transcripts on. Claude Code is different: each answer is kept as plain text in the song's folder `provider/claude-cli/replies`, whatever the transcript setting. Delete those files if you do not want to keep them, and before you give somebody a copy of the folder." |
+| A5 | privacy-security:475-476 no provider is contacted until you "approve the request (consent gate and payload preview ...)"; 495-496, 526 and 563 never sent: "requests you did not approve" | Consent is given for a destination and a model, for the session or for good; after that requests go without a further question. The approval of each request is a setting that is off by default (`inspectPayload = false`, `include/midigenesis/qt/studioprefs.h:36`). A tool loop sends several requests. ai-composer:362-371 has it right. Only the Claude Code route asks before each send. | wrong (too broad) | "No provider is contacted until you configure one and allow that destination and model. After that, requests go without another question. To see and approve each request before it is sent, tick **Show the payload before sending** in the provider studio." |
+
+**Missing, rank A**
+
+| No. | What no document says | Code | Proposed sentence |
+|---|---|---|---|
+| M1 | The file options of `midigenesis` replace an existing file without asking: `generate --out` and `--project`, `render --out` and others. A replaced `.mid` or `.wav` leaves no copy (`src/midi/smf.cpp:1087-1098`); a replaced `.mgproj` leaves a backup copy (`include/midigenesis/core/project.h:37`). `export`, `midi-export` and `midigenesis_ws export` refuse instead, so a reader will expect the same here. | `src/cli/main.cpp:796`, `:831`, `:1205` | After CLI:2373: "`--out` and `--project` of `midigenesis generate` and `render` replace an existing file without asking. Only a project file leaves a backup copy. `export`, `midi-export` and `midigenesis_ws export` refuse an existing target." |
+| M2 | No guide says how the studio works with Claude Code: that it is off by default, that consent is per project, program version and model and stays after a restart, that every send is shown first, that it stops at a usage limit, what it keeps (A4). The guides only name it in the counts at privacy-security:78-83. The list "What providers say they keep" (98-106) and the table of what is kept (85-91) leave it out. | `src/gui/cli_route_settings_panel.cpp:31-90`, `src/qt/cli_studio_route.cpp:290-311` | A short section "Claude Code (subscription)" in privacy-security and ai-composer. The program's own consent text (`cli_studio_route.cpp:290-300`) is accurate for sending and can be reused, with the sentence of A4 added. |
+
+## Rank B: a command that fails
+
+| No. | The document says | The program does | Verdict | Proposed sentence |
+|---|---|---|---|---|
+| B1 | professional:1002 "`midigenesis studio song replay --input SONG --json`" | `midigenesis` has no command `studio` (dispatch in `src/cli/main.cpp`; no such name). The family belongs to `midigenesis_ws` and `midigenesis_studio_core`, as CLI:3942-3949 says. | wrong | "`midigenesis_ws studio song replay --input SONG --json` makes every version ..." |
+
+## Rank C: the rest
+
+| No. | The document says | The program does | Verdict | Proposed sentence |
+|---|---|---|---|---|
+| C1 | CLI:3690 "A number has the same meaning (key) wherever it is used", with the table at 3692-3704 (and again at 4050-4061): `midigenesis` never exits 1 or 7, `midigenesis_ws` never 9 | `midigenesis` exits 7 for refusals (`src/cli/main.cpp:3251`, `src/cli/factory_batch_cli.cpp:39`; CLI:935-936 says so for `memory check`) and 1 when `export-guided` is cancelled (`main.cpp:3153`, `3156`, `3166`, `3169`; CLI:2355). `factory` uses 3, 4 and 5 for a cell uncertain or failed, paused and stopped (CLI:725-727). `midigenesis_ws compose --time-limit` exits 9 (`ws_cli.cpp:2116`; CLI:2923). | wrong (too broad) | "The numbers usually have the meaning below. Exceptions: `export-guided` exits 1 when you cancel, `factory` uses 3, 4 and 5 for an uncertain or failed cell, paused and stopped, and `midigenesis_ws compose --time-limit` exits 9 when the time is up." Set "yes" for 7 under `midigenesis` and for 9 under `midigenesis_ws`. |
+| C2 | CLI:3697: 3 = file missing or unreadable, for `midigenesis` too | `render`, `export --dir`, `av`, `shape`, `beat-feel`, `bass-lag`, `kick-lock`, `harmonize`, `restyle` and `song-from-source` answer 4 for every load failure, a missing file included (`main.cpp:1160`, `1199`, `1397`, `1435`, `1829`, `1952`, `2034`, `2115`, `2184`, `2249`, `2299`). `analyze`, `export --out`, `export-guided` and `midi-export` answer 3 (`:969`, `:1333`, `:3110`, `:3184`). | wrong | Better mended in the program. Until then: "Some commands, `render` and `export --dir` among them, exit 4 also for a file that is missing." |
+| C3 | professional:194-196: at the recovery question "**No** discards the journal" | No, Escape and closing keep the journal and offer it again; only Discard deletes it, after a second question (`src/gui/mainwindow.cpp:772-776`). troubleshooting:208-212 has it right. | was right before (`cc35ae755d`, 2026-12-19) | "**Yes** restores the newest valid snapshot; **No** keeps the journal and asks again at the next start; **Discard** deletes it after you confirm." |
+| C4 | CLI:3235 and 4022: `studio consent record` is "stored in the song"; 3234 lists only the song's own records | Consent is kept in a file for the user; the song holds only an anchor (`src/cli/studio/studio_provider.cpp:883-891`). CLI:4425-4436 has it right. | was right before (MG-896) | Take the text of the program: "record consent for one provider scope; only with --i-agree (non-interactive, stored in the per-user consent store for this song)", and the matching text of `consent show`. |
+| C5 | CLI:913-914: the revision store "is a library for now"; its commands come later | `midigenesis revisions` exists (`src/cli/main.cpp:279`) | was right before (`ea164d7df2`, 2026-12-16) | "The revision store behind private selections ... is used through `midigenesis revisions`." |
+| C6 | privacy-security:367-380, second table of "the exact JSON fields written" | Leaves out `capability_fingerprint`, `effort_sent`, three optional audit fields and several fields of the wire log. The first table (166-173) has them (`include/midigenesis/ai/audit.h:41-52`). | was right before (`c5ff9aac9b`, 2026-12-11, for the first field) | Delete the second table and link to the first. |
+| C7 | quickstart:582-583 "the MIDI writer (SMF export version 2)" | The version is 3 (`include/midigenesis/midi/smf.h:108`). professional:291 has it right. | was right before (`63cd34150c`, 2026-12-04) | "the MIDI writer (since SMF export version 2) ends the earlier note ..." |
+| C8 | MCP:15-16 and 395-396: `midigenesis_mcp` "reads only the workspace roots named with `--root`" | It also reads the memory folder named with `--memory-root` or `MG_ROOT` (`src/mcp/main.cpp:141-142`). MCP:167-170 says so. The usage lines at MCP:22, 189 and 402 leave the option out; the program's own usage has it (`main.cpp:59`). | wrong (too broad) | "... reads only the workspace roots named with `--root` and, for `memory.check`, the memory folder named with `--memory-root` (else `MG_ROOT`)." |
+| C9 | CLI:2915-2930, table of the `midigenesis_ws` commands | Leaves out `check-archive` and `reference`, which CLI:4123 and 4125 list | wrong (incomplete list) | Add the two rows, or keep one of the two tables. |
+| C10 | CLI:2349, the row of `export` | Leaves out `--replace`, the only way to write over an existing bundle (`src/cli/main.cpp:241`, `1241-1243`) | wrong (incomplete row) | Add `[--replace]` and "an existing bundle is refused unless you add `--replace`". |
+| C11 | professional:465-466, exit codes of `midi-export`: "3 I/O, 4 input not readable" | A missing or unreadable input exits 3; 4 is for a file that cannot be parsed (`src/cli/main.cpp:3184`) | was right before (`7598b3ebce`, 2026-12-06) | "Exit codes: 2 usage, 3 I/O (also an input that is missing or cannot be read), 4 an input that cannot be parsed, 5 invalid map/lanes/composition." |
+
+## Options and commands that no document names
+
+Each is in the program's help or option table (`src/cli/main.cpp` unless another file is named). None is urgent.
+
+- `generate --read-back` (:235); `analyze --range-profile-file` (:157, not in the help either); `suggest --score-batch` and `--midi-dir` (:260);
+  `chart check --identity` (:265); `chart-patch-profile` (:273); `aliases --profiles` (:291); `seam-preview --seam` (:312).
+- `export --roundtrip-report`, `--length-report`, `--ai-disclosure`, `--plan-marks` (:241); `midi-export --plan-marks` (:274).
+- `factory ask --sentence`, `factory plan --cap-usd-eq` and `--cell-worst-usd-eq`, `factory ... --claude PATH`, `factory interleave --order`
+  (`src/cli/factory_batch_cli.cpp`, usage text).
+- `lanes --color` and `--description`; `lifecycle --reserve` and `--tokens`; `listen --repeats`; `memory --note` and `--supersede`;
+  `recipes --use-case`; `revisions --generation` and `--holder`.
+- `provider-calls.jsonl` in the application data folder is described at troubleshooting:84-91, but not in the table of what is kept at privacy-security:85-91.
+
+## The program's own help is behind too
+
+- `src/cli/main.cpp:232` says exit 2 covers an unknown name. An unknown preset, strategy or role exits 5 (`:742`, `:1690`, `:1781`). The document (CLI:3706) is right.
+- `src/cli_ws/main.cpp:3` says that only `studio critique s5a` uses the network, and the usage text of `midigenesis_ws` says "offline" (see A1).
+- The usage text of `midigenesis_ws_mcp` leaves out `song.export` and `song.compose_draft` (`src/cli_ws/mcp_main.cpp`, `usage()`); MCP:205-207 names both.
+
+## Checked and right
+
+- **Planted statements.** P1 came out right (`src/cli/main.cpp:169`, `:240`). P2 came out wrong, as it should: an existing bundle is refused
+  with `bundle.exists` unless `--replace` is given (`src/export/package.cpp:1432`, `src/cli/main.cpp:1241-1243`).
+- **By name.** The index of `studio` commands and the program's catalog both hold the same 199 names. All commands of `midigenesis_ws` that the documents
+  name exist. All options named in the guides and in the MCP, MGL and architecture pages exist, apart from options of developer tools and of other
+  programs (`mg_repo_check`, `real_validation`, `cmake`, `claude`), which were not looked up.
+- **Numbers.** Checkpoint every 10 s (2 to 60); 16 tools for each role, 20 strict tools, 4 calls for each role, 32 calls for a song; 8 recent songs; rate
+  limit 2 retries and 60 s; 39 baseline metrics; workspace schema 11; factory jobs 1 to 16 (default 8), pause limit 95 %, consent 24 h, retries after 3, 30 and 60 s;
+  the default parameters for Claude (8,192 output tokens, effort medium, 120 s, 50 requests and 2,000,000 tokens for a session). No model id with a version and no price is built in.
+- **Behaviour.** An unknown option exits 2; `compose` limits; the seven questions of `export-guided`; `midi-export` on an existing folder; the look for a local
+  model server when the AI settings are opened (README.md:21-22, `src/gui/ai_settings_page.cpp:352`); the grants of both MCP servers.
+
+## Not read, or open
+
+- docs/mgl/chart.md (group R60), docs/mgl/grammar.md, docs/licenses, scripts/README.md, scripts/experiments/README.md, resources/factory/guides.
+- Only by the names of commands and options, not by meaning: CLI:421-594, 916-2233, 2460-2775 and 3431-3676; docs/guides/build.md and engines.md; docs/mgl/README.md;
+  docs/architecture/README.md; ai-composer from line 880; professional from line 700; MCP from line 460; CONTRIBUTING.md.
+- The counts in README.md (strategies, profiles, metrics, tools, constructs) are written by a checker and were not counted again.
+- Statements about what providers keep were not compared with the providers' pages.
+- Open: whether each Claude Code call also adds a row to the project's audit (privacy-security:150). The code for this was not followed.
+- Nothing was run, so every verdict rests on reading. A test may exist that a reader of the code would not expect.
