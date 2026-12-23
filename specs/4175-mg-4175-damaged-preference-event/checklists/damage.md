@@ -8,14 +8,14 @@ Ownership: `[x]` means a reviewer who did not write the spec judged the item met
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is every kind of damaged entry listed (not readable data, not a record, another format label, unknown choice value)? [Completeness, Spec §Edge Cases] (wrong in rechecks/round3-boxes-l.md: a known choice without both takes was not named; the text is corrected 2026-12-23, a reader judges it again)
+- [x] CHK001 - Is every kind of damaged entry listed (not readable data, not a record, another format label, unknown choice value)? [Completeness, Spec §Edge Cases] (right in the second reading of rechecks/round3-boxes-l.md, 2026-12-23: Edge Cases 1 lists the four kinds and says what happens to a known choice without both takes, as the scan in preference_feedback.cpp does; first reading wrong: that choice was not named)
 - [x] CHK002 - Is it stated which readers get the readable choices and which of them name the damaged entries? [Completeness, Spec §FR-002, §Clarifications] (right, rechecks/round3-boxes-l.md: FR-002, Clarifications 1)
 - [x] CHK003 - Are the reset outcomes defined for every window state (readable only, readable and damaged, damaged only, empty)? [Completeness, Spec §US2, §FR-004] (right, rechecks/round3-boxes-l.md: US2-AC1 both, AC2 damaged only, AC4 empty; readable only FR-004 and SC-005)
 - [x] CHK004 - Is the effect of section choices on damaged entries stated? [Completeness, Spec §Edge Cases] (right, rechecks/round3-boxes-l.md: Edge Cases 4)
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is "named" defined (number and record ids, and where they appear)? [Clarity, Spec §FR-002, §FR-003] (wrong in rechecks/round3-boxes-l.md: Edge Cases 1 promised a reason that the panel does not show; the text is corrected 2026-12-23, a reader judges it again)
+- [x] CHK005 - Is "named" defined (number and record ids, and where they appear)? [Clarity, Spec §FR-002, §FR-003] (right in the second reading of rechecks/round3-boxes-l.md, 2026-12-23: Edge Cases 1 "by its record id", FR-002 and FR-003 number and ids; the panel line shows exactly these, preference_feedback_panel.cpp:197; first reading wrong: Edge Cases 1 promised a reason that the panel does not show)
 - [x] CHK006 - Is "the window" (after the task's latest reset) defined consistently wherever damaged entries are counted? [Clarity, Spec §FR-001, §FR-006] (right, rechecks/round3-boxes-l.md: "after the task's latest reset" in FR-001, FR-004, FR-006)
 
 ## Requirement Consistency
