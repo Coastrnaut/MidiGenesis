@@ -22,9 +22,9 @@
 - [ ] T006 [P] [US1] Test of the builder's last check in tests/qt/test_claude_cli_flags.cpp: buildCliArgs with `support.helpRead` true and `--no-session-persistence` in missingRequired refuses with `cli.flags_missing`; with helpRead false it builds as today (FR-008)
 - [ ] T007 [P] [US1] Studio tests in tests/qt/test_claude_cli_studio_route.cpp: `FAKE_CLAUDE_HELP=no_flag:--no-session-persistence` makes prepare() and send() refuse with `cli.flags_missing` naming the flag, with no preview and only the `--version` and `--help` starts (FAKE_CLAUDE_COUNT); `FAKE_CLAUDE_HELP=fail` gives the unreadable-help refusal
 - [ ] T008 [P] [US1] Factory test in tests/cli/factory/test_factory_cli_effort.cpp: `midigenesis_ws factory` with the stand-in lacking `--no-session-persistence` exits with `cli.flags_missing` before consent and starts no send
-- [ ] T009 [US1] Keep the report in probeHelp (support.helpRead, support.missingRequired, the unreadable reason) in src/qt/cli_studio_route.cpp
+- [ ] T009 [US1] Keep the report in probeHelp in src/qt/cli_studio_route.cpp: set support.helpRead together with the existing CliProgram::helpRead (the two always agree), support.missingRequired from checkCliHelp, and a new CliProgram::helpProblem text ("did not start", "did not end within 20 s", "ended with code N", "printed nothing") in include/midigenesis/qt/cli_studio_route.h for the unreadable message
 - [ ] T010 [US1] Refuse in prepare() after the connected check and again in send() before the guard with `cliFlagsRefusal(program_->support, false)` in src/qt/cli_studio_route.cpp
-- [ ] T011 [US1] Refuse after findProgram and the version check, before consent, in src/cli_ws/factory_host.cpp
+- [ ] T011 [US1] Refuse after findProgram and the version check, before the effort check and before consent, in src/cli_ws/factory_host.cpp (an unreadable help now refuses every factory run, not only one naming an effort, per FR-003)
 - [ ] T012 [US1] Add the builder's last check to buildCliArgs in src/ai/provider/claude_cli_args.cpp: when `inv.support.helpRead`, any flag on the built line that is in missingRequired refuses with `cli.flags_missing`
 
 ## Phase 4: User Story 2 - Tool flags are demanded only where tools are used (P2)
