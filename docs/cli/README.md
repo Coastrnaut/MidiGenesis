@@ -2858,10 +2858,12 @@ import):
   channel, and `import.tempo_inside_bar` when a tempo change is not on a bar line (it stays at its tick). Every other line keeps its
   `warning` label, also `import.tracks_left_out`, `import.bytes_left_out` and `import.release_velocity`, which report a loss. Losses come
   first, and several tempo notes are one line with their number and the first place (`40 tempo changes are inside a bar and kept at
-  their ticks; the first: ...`); the full list stays in the report. The Studio's import message counts only warnings, names the
-  losses first and the tempo notes in one sentence. `validate` also warns
-  `score.overlap_across_tracks` when two tracks on one channel (not channel 10, not muted) hold the same key at once: in the file the
-  first note-off ends both. `midigenesis adherence --findings` reports `form.extra_bars` also for a note that starts in time but rings
+  their ticks; the first: ...`); the full list stays in the report. `analyze`, `lanes export` and the other commands that open a MIDI
+  file print the same lines on the error output, a loss as `lost: <message>` (before MG-4163 it said `note:`) and another note as
+  `note: <message>`. The Studio's import message counts only warnings, names the losses first and the tempo notes in one sentence.
+  `validate` also warns `score.overlap_across_tracks` when two tracks on one channel of one port (not channel 10, not muted) hold the
+  same key at once: in the file the first note-off ends both. A part is on the port it came from while it keeps its channel; every
+  other part is on the first port, and a warning on another port names it (`on channel 1 of port 2`). `midigenesis adherence --findings` reports `form.extra_bars` also for a note that starts in time but rings
   more than one bar past the requested length.
 
 ## Adherence
