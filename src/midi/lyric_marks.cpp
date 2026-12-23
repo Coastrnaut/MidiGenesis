@@ -9,7 +9,7 @@
 namespace mg::midi {
 namespace {
 bool validText(const std::string& s, std::size_t maxBytes) {
-    if (s.empty() || s.size() > maxBytes || !isValidUtf8(s)) return false;
+    if (s.empty() || s.size() > maxBytes || !text::isValidUtf8(s)) return false;
     for (unsigned char ch : s)
         if (ch < 0x20 && ch != '\n' && ch != '\t') return false;
     return true;
