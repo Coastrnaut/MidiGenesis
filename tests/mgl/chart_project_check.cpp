@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <fstream>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <tuple>
@@ -217,6 +218,73 @@ MG_TEST_MAIN_ARGS(chart_project_check, int argc, char** argv) {
         PJ_CHECK(env.ok());
         ws::ChangeRequest add{"main", h.token.str(), env.value(), ws::ChangeKind::ManualEdit, "engine adds a track", "song", {}};
         PJ_CHECK(svc.commit(add, ws::Actor::cli()).ok());
+    }
+
+    // MG-4447: the person's run marks its own draft line when it makes it; the run's writer may store its first song there
+    // over the AI notes copied from the open song, and nowhere else (the owner's rule of 2026-12-13 holds on every other line).
+    {
+        const auto codeOf = [](const auto& r) { return r.ok() ? std::string("ok") : r.error().code; };
+        auto runSong = cp::chartEnvelope(text, dialect, "claude-run");     // the AI's whole new song (another writer)
+        auto laterSong = cp::chartEnvelope(text, dialect, "claude-later");  // a later change over the run's song
+        PJ_CHECK(runSong.ok() && laterSong.ok());
+        const std::string mainBefore = envHash(svc.snapshot("main").value());
+        const auto patchOf = [&](ws::WorkspaceService& on, const std::string& line, const ws::RevisionEnvelope& env, std::optional<std::string> run) {
+            ws::ChangeRequest r{line, on.snapshot(line).value().token.str(), env, ws::ChangeKind::AgentPatch, "the run's song", "song", {}};
+            r.ownRun = std::move(run);
+            return r;
+        };
+        const ws::Actor writerAgent = ws::Actor::agent("writer");
+        // (e) only the person in an interactive program makes a marked line; a script, an agent or a file import does not
+        PJ_CHECK(codeOf(svc.createRunBranch("brief/run_cli", "main", "run_cli", ws::Actor::cli())) == "ws.service.not_permitted");
+        PJ_CHECK(codeOf(svc.createRunBranch("brief/run_agent", "main", "run_agent", writerAgent)) == "ws.service.not_permitted");
+        PJ_CHECK(codeOf(svc.createRunBranch("brief/run_import", "main", "run_import", person)) == "ws.service.not_permitted");
+        PJ_CHECK(codeOf(svc.createRunBranch("brief/run_empty", "main", "", ws::Actor::user())) == "ws.service.own_run");
+        PJ_CHECK(codeOf(svc.createRunBranch("brief/run_long", "main", std::string(65, 'r'), ws::Actor::user())) == "ws.service.own_run");
+        for (const char* none : {"brief/run_cli", "brief/run_agent", "brief/run_import", "brief/run_empty", "brief/run_long"})
+            PJ_CHECK(!svc.snapshot(none).ok());  // no line was made
+        PJ_CHECK(svc.createRunBranch("brief/run_a", "main", "run_a", ws::Actor::user()).ok());
+        PJ_CHECK(svc.createRunBranch("brief/run_b", "main", "run_b", ws::Actor::user()).ok());
+        PJ_CHECK(svc.createBranch("brief/run_c", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());  // a draft without a mark
+        // (c) a line without the mark, (d) another run's line, and no run named: refused as today
+        PJ_CHECK(codeOf(svc.commit(patchOf(svc, "brief/run_c", runSong.value(), "run_c"), writerAgent)) == cp::kProtectedCode);
+        PJ_CHECK(codeOf(svc.commit(patchOf(svc, "brief/run_b", runSong.value(), "run_a"), writerAgent)) == cp::kProtectedCode);
+        PJ_CHECK(codeOf(svc.commit(patchOf(svc, "brief/run_a", runSong.value(), std::nullopt), writerAgent)) == cp::kProtectedCode);
+        // (f) the run is named only by the run writer's agent patch
+        {
+            auto r = patchOf(svc, "brief/run_a", runSong.value(), "run_a");
+            r.kind = ws::ChangeKind::ManualEdit;
+            PJ_CHECK(codeOf(svc.commit(r, ws::Actor::user())) == "ws.service.own_run");
+            PJ_CHECK(codeOf(svc.commit(r, ws::Actor::cli())) == "ws.service.own_run");
+        }
+        // (a) the run's first song on its own line: staging writes nothing, the store is accepted, the main line is unchanged
+        {
+            const std::string headBefore = envHash(svc.snapshot("brief/run_a").value());
+            PJ_CHECK(svc.stage(patchOf(svc, "brief/run_a", runSong.value(), "run_a"), writerAgent).ok());
+            PJ_CHECK(envHash(svc.snapshot("brief/run_a").value()) == headBefore);
+            PJ_CHECK(svc.commit(patchOf(svc, "brief/run_a", runSong.value(), "run_a"), writerAgent).ok());
+            PJ_CHECK(svc.snapshot("brief/run_a").value().envelope.score.metadata.at(cp::kWriterKey) == "claude-run");
+            PJ_CHECK(envHash(svc.snapshot("main").value()) == mainBefore);
+        }
+        // (b) once the line holds the run's song, a later change over those AI notes is refused, even naming the run
+        PJ_CHECK(codeOf(svc.commit(patchOf(svc, "brief/run_a", laterSong.value(), "run_a"), writerAgent)) == cp::kProtectedCode);
+        PJ_CHECK(codeOf(svc.commit(patchOf(svc, "brief/run_a", laterSong.value(), "run_a"), ws::Actor::agent("arranger"))) == cp::kProtectedCode);
+        // (g) the main line: a script's change over the AI notes is refused, and an agent never changes the main line
+        {
+            auto h = svc.snapshot("main").value();
+            ws::ChangeRequest script{"main", h.token.str(), runSong.value(), ws::ChangeKind::ManualEdit, "script", "song", {}};
+            PJ_CHECK(codeOf(svc.commit(script, ws::Actor::cli())) == cp::kProtectedCode);
+            PJ_CHECK(codeOf(svc.commit(patchOf(svc, "main", runSong.value(), "run_a"), writerAgent)) == "ws.service.not_permitted");
+            PJ_CHECK(envHash(svc.snapshot("main").value()) == mainBefore);
+        }
+        // (h) the mark is the song's own record: it holds after the song is opened again
+        {
+            auto reopened = ws::WorkspaceService::open(store);
+            PJ_CHECK(reopened.ok());
+            auto& again = reopened.value();
+            PJ_CHECK(codeOf(again.commit(patchOf(again, "brief/run_c", runSong.value(), "run_c"), writerAgent)) == cp::kProtectedCode);
+            PJ_CHECK(again.commit(patchOf(again, "brief/run_b", runSong.value(), "run_b"), writerAgent).ok());
+            PJ_CHECK(envHash(again.snapshot("main").value()) == mainBefore);
+        }
     }
 
     std::printf("chart_project_check: OK\n");

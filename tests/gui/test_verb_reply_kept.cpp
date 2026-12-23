@@ -567,6 +567,14 @@ private slots:
     void refusedApplyLeavesSendOff();
     void personalQuestionCancelKeepsTheSong();
     void songChangedAfterThePreviewSendsNothing();
+    // MG-4447: Write of the brief part in a song made from an AI chart
+    void writeInAnAiSong_data();
+    void writeInAnAiSong();
+    void writeAndRepairInAnAiSong_data();
+    void writeAndRepairInAnAiSong();
+    void writeThatCannotBeStoredSendsNothing_data();
+    void writeThatCannotBeStoredSendsNothing();
+    void emptySongWritesAsToday();
 };
 
 void TestVerbReplyKept::refusedReply_data() {
@@ -997,7 +1005,8 @@ void TestVerbReplyKept::appliedSongHoldsTheChartText() {
 // MG-4398: Write in the brief part stores the chart in the song's draft at once, without Apply; the main version is unchanged.
 void TestVerbReplyKept::draftOfWriteHoldsTheChartText() {
     QTemporaryDir tmp;
-    Song s(false);  // the brief part writes a new song
+    Song s;  // MG-4447: a song made from an AI chart, as before gate 1
+    QVERIFY(s.ok);
     std::ifstream f(std::string(MG_FIXTURE_DIR) + "/proof_e/write_funk_clean.txt", std::ios::binary);
     std::ostringstream text;
     text << f.rdbuf();
@@ -2081,6 +2090,190 @@ void TestVerbReplyKept::songChangedAfterThePreviewSendsNothing() {
     QVERIFY2(prepareSection(panel, *s.svc), qPrintable(panel.statusText()));
     QVERIFY(sendAndWait(panel));
     QCOMPARE(api.provider->calls(), 1);
+}
+
+namespace {
+// MG-4447: one route of the brief part, the Claude API (scripted provider) or Claude Code (the fake program), with its
+// requests counted where they leave: the provider's calls, or the program's starts.
+struct BriefRoute {
+    std::optional<Api> api;
+    std::optional<Cli> code;
+    BriefRoute(const QTemporaryDir& tmp, ws::WorkspaceService& svc, bool claudeCode, const std::vector<std::string>& replies) {
+        if (claudeCode) {
+            code.emplace(tmp, svc, replies.front());
+        } else {
+            std::vector<ai::StructuredResponse> script;
+            for (const auto& r : replies) script.push_back(answer(r));
+            api.emplace(tmp.filePath("api"), std::move(script));
+        }
+    }
+    bool ok() const { return api || (code && code->ok); }
+    std::shared_ptr<VerbTransport> transport() const { return code ? code->transport : api->transport; }
+    int requests() const { return code ? code->route->programStarts() : api->provider->calls(); }
+    bool next(const std::string& reply) const { return !code || code->setReply(reply); }  // what Claude Code answers next
+};
+
+int mainVersions(ws::WorkspaceService& svc) { return static_cast<int>(svc.history("main", 1000).value().size()); }
+}  // namespace
+
+void TestVerbReplyKept::writeInAnAiSong_data() {
+    QTest::addColumn<bool>("claudeCode");
+    QTest::newRow("Claude API") << false;
+    QTest::newRow("Claude Code") << true;
+}
+
+// MG-4447 US1: in a song made from an AI chart, Write stores the AI's song on the run's own draft line (one send) and the
+// main line is byte for byte as before; Discard leaves it so, and Apply of a second run makes one new main version.
+// [planted: plants-4447 p2 (the run's mark not compared) and p1 (the main line counted as the run's own) are caught by
+// core.chart_project; this case fails while the owner's rule refuses the run's own line (the fault before MG-4447)]
+void TestVerbReplyKept::writeInAnAiSong() {
+    QFETCH(bool, claudeCode);
+    QTemporaryDir tmp;
+    Song s;
+    QVERIFY(s.ok);
+    const std::string reply = proofFile("write_funk_clean.txt");
+    BriefRoute route(tmp, *s.svc, claudeCode, {reply, reply});
+    QVERIFY(route.ok());
+    AiVerbPanel panel(*s.svc, "main");
+    Person person;
+    person.yes = true;
+    person.answers(panel);
+    panel.setTransport(route.transport());
+    ProofEPanel* brief = panel.proofE();
+    const std::string before = dumpOf(*s.svc);
+    const int versions = mainVersions(*s.svc);
+    brief->setSentence(kBand);
+    QVERIFY2(brief->localBrief() && brief->write(), qPrintable(brief->statusText()));
+    QVERIFY(brief->sendButton()->isEnabled());
+    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText()));
+    QCOMPARE(QString::fromStdString(brief->run()->outcome), QStringLiteral("kept"));
+    QCOMPARE(route.requests(), 1);
+    const auto draft = s.svc->snapshot(brief->run()->branch);
+    QVERIFY(draft.ok());
+    QCOMPARE(cp::chartSourceOf(draft.value().envelope.score).value(), chartIn(reply));
+    QCOMPARE(dumpOf(*s.svc), before);
+    QCOMPARE(mainVersions(*s.svc), versions);
+    // Discard: the main line is unchanged.
+    brief->cancelResult();
+    QVERIFY2(brief->statusText().startsWith(QStringLiteral("Discarded. The main line is unchanged.")), qPrintable(brief->statusText()));
+    QCOMPARE(dumpOf(*s.svc), before);
+    QCOMPARE(mainVersions(*s.svc), versions);
+    // A second run, then Apply: the main line takes the song as one new version.
+    QVERIFY2(brief->write(), qPrintable(brief->statusText()));
+    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText()));
+    QCOMPARE(route.requests(), 2);
+    QCOMPARE(dumpOf(*s.svc), before);
+    QVERIFY2(brief->apply(), qPrintable(brief->statusText()));
+    QCOMPARE(mainVersions(*s.svc), versions + 1);
+    QCOMPARE(cp::chartSourceOf(scoreOf(*s.svc)).value(), chartIn(reply));
+}
+
+void TestVerbReplyKept::writeAndRepairInAnAiSong_data() { writeInAnAiSong_data(); }
+
+// MG-4447 FR-007: Write and its one repair request in a song made from an AI chart. The repair keeps its song as the run's
+// candidate; the main line changes only at Apply.
+void TestVerbReplyKept::writeAndRepairInAnAiSong() {
+    QFETCH(bool, claudeCode);
+    QTemporaryDir tmp;
+    Song s;
+    QVERIFY(s.ok);
+    const std::string bad = proofFile("write_industrial_error.txt");
+    const std::string repair = proofFile("repair_industrial.txt");
+    BriefRoute route(tmp, *s.svc, claudeCode, {bad, repair});
+    QVERIFY(route.ok());
+    AiVerbPanel panel(*s.svc, "main");
+    Person person;
+    person.yes = true;
+    person.answers(panel);
+    panel.setTransport(route.transport());
+    ProofEPanel* brief = panel.proofE();
+    QStringList shown;
+    brief->setRepairConfirm([&](const QString& request) {
+        shown << request;
+        return route.next(repair);
+    });
+    const std::string before = dumpOf(*s.svc);
+    brief->setSentence(kMetal);
+    QVERIFY2(brief->localBrief() && brief->write(), qPrintable(brief->statusText()));
+    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText()));
+    QCOMPARE(shown.size(), 1);
+    QCOMPARE(QString::fromStdString(brief->run()->outcome), QStringLiteral("kept"));
+    QVERIFY2(brief->resultText().contains(QStringLiteral("Repair: repaired")), qPrintable(brief->resultText()));
+    QCOMPARE(route.requests(), 2);
+    QCOMPARE(dumpOf(*s.svc), before);
+    const std::string kept = brief->run()->chart;
+    QVERIFY2(brief->apply(), qPrintable(brief->statusText()));
+    QCOMPARE(cp::chartSourceOf(scoreOf(*s.svc)).value(), kept);
+}
+
+void TestVerbReplyKept::writeThatCannotBeStoredSendsNothing_data() {
+    QTest::addColumn<bool>("claudeCode");
+    QTest::addColumn<QString>("refusal");
+    for (const char* refusal : {"locked", "locked after the preview", "read-only"})
+        for (bool code : {false, true})
+            QTest::newRow(qPrintable(QStringLiteral("%1, %2").arg(refusal, code ? "Claude Code" : "Claude API"))) << code << QString(refusal);
+}
+
+// MG-4447 US2: a Write whose song could not be stored on the run's draft line is refused before the send: the reason is said,
+// Send is off, and no provider is started and no request made.
+// [planted: plants-4447 p3 (no check before the send) makes the first two rows send once]
+void TestVerbReplyKept::writeThatCannotBeStoredSendsNothing() {
+    QFETCH(bool, claudeCode);
+    QFETCH(QString, refusal);
+    QTemporaryDir tmp;
+    Song s;
+    QVERIFY(s.ok);
+    if (refusal == "locked") QVERIFY(s.lockSnare());
+    const std::string reply = proofFile("write_funk_clean.txt");
+    BriefRoute route(tmp, *s.svc, claudeCode, {reply});
+    QVERIFY(route.ok());
+    AiVerbPanel panel(*s.svc, "main");
+    Person person;
+    person.yes = true;
+    person.answers(panel);
+    panel.setTransport(route.transport());
+    ProofEPanel* brief = panel.proofE();
+    brief->setSentence(kBand);
+    QVERIFY2(brief->localBrief(), qPrintable(brief->statusText()));
+    if (refusal == "read-only") s.store.setReadOnly(true);
+    const bool prepared = brief->write();
+    if (refusal == "locked after the preview") {
+        QVERIFY2(prepared && brief->sendButton()->isEnabled(), qPrintable(brief->statusText()));
+        QVERIFY(s.lockSnare());
+    } else {
+        QVERIFY2(!prepared, qPrintable(brief->statusText()));
+        QVERIFY(!brief->sendButton()->isEnabled());
+    }
+    const std::string before = dumpOf(*s.svc);
+    const QString why = brief->statusText();
+    QVERIFY(!brief->confirmSend());
+    const QString status = refusal == "locked after the preview" ? brief->statusText() : why;
+    const QString code = refusal == "read-only" ? QStringLiteral("ws.service.read_only") : QStringLiteral("ws.service.not_permitted");
+    QVERIFY2(status.contains(code), qPrintable(status));
+    if (refusal != "read-only") QVERIFY2(status.contains(QStringLiteral("nothing was sent")), qPrintable(status));
+    QVERIFY(!brief->sendButton()->isEnabled());
+    QCOMPARE(route.requests(), 0);
+    QCOMPARE(dumpOf(*s.svc), before);
+}
+
+// MG-4447 FR-009: an empty song writes as before: one send, the song on the run's draft line, main unchanged.
+void TestVerbReplyKept::emptySongWritesAsToday() {
+    QTemporaryDir tmp;
+    Song s(false);
+    QVERIFY(s.ok);
+    const std::string reply = proofFile("write_funk_clean.txt");
+    BriefRoute route(tmp, *s.svc, false, {reply});
+    AiVerbPanel panel(*s.svc, "main");
+    panel.setTransport(route.transport());
+    ProofEPanel* brief = panel.proofE();
+    const std::string before = dumpOf(*s.svc);
+    brief->setSentence(kBand);
+    QVERIFY2(brief->localBrief() && brief->write(), qPrintable(brief->statusText()));
+    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText()));
+    QCOMPARE(route.requests(), 1);
+    QCOMPARE(QString::fromStdString(brief->run()->outcome), QStringLiteral("kept"));
+    QCOMPARE(cp::chartSourceOf(s.svc->snapshot(brief->run()->branch).value().envelope.score).value(), chartIn(reply));
+    QCOMPARE(dumpOf(*s.svc), before);
 }
 
 MG_QTEST_MAIN(test_verb_reply_kept, TestVerbReplyKept)
