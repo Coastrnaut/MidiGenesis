@@ -319,6 +319,8 @@ and the header To start button.
 | `actionShowMotifLane` | View > Panels > Motif lane | window | none | Alt+V, P, O |
 | `actionShowEnergyCurve` | View > Panels > Energy curve | window | none | Alt+V, P, Y |
 | `actionShowAlbum` | View > Panels > Album | window | none | Alt+V, P, B |
+| `actionShowBoundaryCadences` | View > Panels > Boundary cadences | window | none | Alt+V, P, D |
+| `actionShowPunchJoins` | View > Panels > Punch joins | window | none | Alt+V, P, U |
 | `actionShowInspector` | View > Panels > Context inspector | window | none | Alt+V, P, X |
 | `actionShowFindingAudition` | View > Panels > Finding audition | window | Ctrl+Alt+F | Ctrl+Alt+F or Alt+V, P, A |
 | `actionShowNotifications` | View > Panels > Notifications | window | none | Alt+V, P, F |
