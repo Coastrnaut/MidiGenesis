@@ -36,3 +36,16 @@ is an answer with a mark), `safety_stop_retry_held.jsonl` (the same stream, used
 continuation: held) and `safety_stop_retry_text.jsonl` (song text before the stop, then the retry line and a complete
 answer: held for a person).
 - `weekly_limit_shape.jsonl` (MG-4047 FR-018): made up, in the shape of a real weekly limit of 2026-12-22: a first reply with text, a continuation line, a rejected seven_day rate_limit_event, a `<synthetic>` message with error rate_limit and api_error_status 429, and an error result with Claude Code's words.
+- MG-4369 (made up; what Claude Code writes for a network fault without a repeat is not confirmed, so the structure decides
+  and the words only add to it): `api_retry_two.jsonl` (two `system/api_retry` lines, error "unknown" without a status and
+  "rate_limit" with 429, then a complete answer); `net_fault_nothing.jsonl`, `net_fault_text.jsonl`, `net_fault_usage.jsonl`
+  (Claude Code's error mark, `error` on its `<synthetic>` message and `terminal_reason` "api_error" on the result, without
+  an HTTP status; before it nothing, part of the model's text, or only usage figures came back); `net_fault_words_only.jsonl`
+  (the same words without the mark: not a network fault); `rate_429.jsonl` (the server refused with 429).
+
+`net_break_no_result.jsonl` (MG-4369, made up): the init line and part of a reply, then nothing; replayed with
+`FAKE_CLAUDE_MODE=exit:1` it is the second shape of a broken connection (no result line, the program ended non-zero by
+itself), and with exit 0 it stays `cli.uncertain`.
+
+`net_fault_other_class.jsonl` (MG-4369, made up): `net_fault_nothing.jsonl` with an error class not known here; it stays
+`cli.uncertain` (research ruling 262).

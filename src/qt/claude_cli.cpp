@@ -195,6 +195,7 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
                        "the CLI cell folder lies inside a git repository; nothing was started");
 
     const EnvMap childEnv = buildCliEnvironment(parent, cfg.extraEnv, cfg.maxOutputTokens);
+    r.repeatNotPassed = cliRepeatVariablesNotPassed(parent, cfg.extraEnv);  // MG-4369: named, never passed
     QProcessEnvironment env;
     for (const auto& [k, v] : childEnv) {
         env.insert(QString::fromStdString(k), QString::fromStdString(v));

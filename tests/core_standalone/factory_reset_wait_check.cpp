@@ -19,6 +19,9 @@
 #include "midigenesis/core/project.h"
 
 namespace {
+
+// MG-4369: a run and its consent name the same program sum; an empty or "unknown" sum never matches (consent.stale binary).
+const std::string kTestProgramSha256(64, 'e');
 int failures = 0;
 void check(bool ok, const std::string& what) {
     if (!ok) {
@@ -80,7 +83,7 @@ struct Rig {
         planSha = go(plan).value().planSha256;
         approve();
     }
-    void approve() { check(writeConsent(run, planSha, clock).ok(), "consent recorded"); }
+    void approve() { check(writeConsent(run, planSha, clock, kTestProgramSha256).ok(), "consent recorded"); }
     std::int64_t tick() {
         const std::int64_t t = clock += step;
         if (onClock) onClock(t);
@@ -142,6 +145,7 @@ private:
 
 Result<RunResult> Rig::go(RunOptions o) {
     o.runDir = run;
+    if (o.programSha256.empty() || o.programSha256 == "unknown") o.programSha256 = kTestProgramSha256;  // MG-4369 (the default is "unknown")
     o.clock = [this] { return tick(); };
     o.print = [this](const std::string& l) {
         std::lock_guard<std::mutex> lock(m);
