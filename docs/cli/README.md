@@ -733,7 +733,10 @@ labels are not experiment arms: songs of two labels become two experiment arms (
 `plan` writes `run.json`, each cell's exact outbound bytes (`cells/NNN/request.txt`, frozen: every send checks their
 hash), prints cell 1's bytes and the plan sha256, and sends nothing. `consent` approves that exact plan once (owner
 decision 201); any change to the plan needs a new approval. A song that you rerun is sent again
-with the same text and uses your Claude usage again; the approval covers it as long as it holds. `--cap-cells N` counts the
+with the same text and uses your Claude usage again; the approval covers it as long as it holds. When you start `run` again, it
+sends only songs that were not tried yet. The same songs in a new run folder are a new plan: it needs its own approval, and
+every song is sent and costs again. `ask`, `plan`, `run --dry-run`, `interleave --dry-run`, `consent` and the help say this
+before you approve. `--cap-cells N` counts the
 sends of this start only. `run` sends each cell that has no attempt yet, at most `--jobs`
 (default 8) at a time. Before each send it checks, in order, the `STOP` file (stop), the `PAUSE` file (pause), the cap,
 and for the CLI route consent and a fresh usage reading: a reading is typed in with `factory usage` and is valid for 10

@@ -94,6 +94,13 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir);
 // MG-3912 FR-027: what a person should know before a cli arm with effort max and without allow_continuation is approved; ""
 // for every other arm. Only shown: it changes no request, no plan and no default.
 std::string continuationWarning(const Arm& arm);
+// MG-4397: what starting again, a rerun and a new plan send and cost. Shown wherever a person reads a plan before the approval; it
+// is no part of the plan, the requests or the approval.
+inline constexpr const char* kRestartCostText =
+    "If you start this batch again, only songs that were not tried yet are sent; a finished, held, refused, failed or uncertain "
+    "song is not sent again by itself. If you rerun a song, or make the batch again as a new plan, songs are sent again and cost "
+    "again; an uncertain song may already have cost once. This approval covers reruns as long as it holds; a new plan needs its "
+    "own.";
 // Errors: factory.pool (a bad cell list), factory.pool_schema (any schema other than mg.factory.cells/1; an MG-3653
 // brief pool is converted by the factory commands before this, never guessed here).
 Result<std::vector<Cell>> parsePool(const Json& j);

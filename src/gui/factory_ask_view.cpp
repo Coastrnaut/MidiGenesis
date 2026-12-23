@@ -159,7 +159,8 @@ bool FactoryAskView::plan(const mg::ai::BatchRequest& request) {
         lines << tr("Guard: pauses at %1% of the five-hour window, stops at %2% of the week; your usage is read before every send")
                      .arg(a.pauseLimit)
                      .arg(mg::ai::kCliWeeklyStopPercent);
-    lines << tr("Worst case: %1 sends of at most %2 output tokens each; nothing is resent").arg(request.count).arg(a.maxTokens);
+    lines << tr("Worst case: %1 sends of at most %2 output tokens each").arg(request.count).arg(a.maxTokens);
+    lines << tr(fac::kRestartCostText);  // MG-4397
     if (const std::string w = fac::continuationWarning(a); !w.empty()) lines << tr("Warning: %1").arg(QString::fromStdString(w));  // MG-3912
     lines << tr("Plan sha256: %1").arg(QString::fromStdString(plan_->planSha256));
     lines << tr("Run folder: %1").arg(QDir::toNativeSeparators(QString::fromStdString(pathToUtf8(run_))));

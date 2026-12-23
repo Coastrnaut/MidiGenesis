@@ -213,7 +213,10 @@ the right to send it. The answer is **No** unless you choose **Yes**. A yes is w
 fingerprints, without text. This also holds for the Claude API.
 
 **Batches.** A song batch (**Make a batch of songs**, or the **Song factory** tab) with Claude Code asks once for the whole
-plan, not before every send. It keeps the text of each request and each answer in its run folder.
+plan, not before every send. It keeps the text of each request and each answer in its run folder. When you start the batch
+again, only songs that were not tried yet are sent. A rerun of one song sends it again and costs again under the same approval.
+The same batch as a new plan sends every song again, costs again and needs its own approval. The plan says this before you
+approve.
 
 ### The tab AI verbs with the Claude API
 
