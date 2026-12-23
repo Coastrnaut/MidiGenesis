@@ -1,0 +1,44 @@
+# Tasks: Set and see private marks (MG-4341)
+
+**Input**: Design documents from `specs/4341-mg-4341-private-window-cli/` and the shared contracts of `specs/4303-mg-4303-private-marks/`
+
+**Tests**: required and written first. "PF": the patch `planted-4303-*.patch` that must make exactly this test fail; its log is named beside the tick.
+
+## Phase 1: User Story 3 - the command line (P2, first because the other tests use it)
+
+**Independent test**: `ctest -R "^private\.cli"`
+
+- [ ] T001 [US3] Test `private.cli` in `tests/cli/studio/private_marks_cli_check.cpp`: list, add of each kind, remove without and with the word, an assistant's session, settle; PF: remove without the word
+- [ ] T002 [US3] `src/cli/studio/studio_private.cpp`, registered in `src/cli/studio/studio_catalog.cpp` and `studio_sources.cmake`
+
+## Phase 2: User Story 1 - mark something in the window (P1)
+
+- [ ] T003 [US1] Test `private.window.marks` in `tests/gui/test_private_marks_panel.cpp`: four kinds, mouse and keyboard, at most 3 steps, signs in words, question at removal; PF: removal without the question
+- [ ] T004 [US1] Test `private.window.sent_before` in `tests/gui/test_private_marks_panel.cpp`; PF: only sends since the program start are named
+- [ ] T005 [US1] Set, settle and remove as one step in `src/gui/document.cpp`
+- [ ] T006 [US1] Panel `src/gui/private_marks_panel.h`, `.cpp`; its place in `src/gui/studio_shell.cpp` and `src/shell/`
+- [ ] T007 [US1] Signs in words in `src/gui/track_manager_panel.cpp`, `src/gui/section_edit_panel.cpp`, `src/gui/pianoroll_accessible.cpp`
+
+## Phase 3: User Story 2 - know before each send (P1)
+
+- [ ] T008 [US2] Test `private.window.line` in `tests/gui/test_private_line.cpp` for each place of the contract; PF: the line is missing in Regenerate
+- [ ] T009 [US2] `src/gui/private_line.h`, `.cpp` and its use at each place
+
+## Phase 4: Closing
+
+- [ ] T010 Lists of actions, commands and shortcuts made again; list, guide and accessibility tests run; name the logs here
+- [ ] T011 Apply each PF, run, name log and line here
+- [ ] T012 Converge: FR and SC with file and line or test
+
+**Dependencies**: MG-4303, MG-4338, MG-4339 and MG-4340 first.
+
+## Coverage
+
+| Item | Tasks | Test |
+|---|---|---|
+| FR-001, FR-002, FR-003, SC-001 | T003, T005 to T007 | `private.window.marks` |
+| FR-004 | T004, T006 | `private.window.sent_before`, `private.window.marks` |
+| FR-005, SC-002 | T008, T009 | `private.window.line` |
+| FR-006, FR-007 | T001, T002 | `private.cli` |
+| FR-008 | T010 | list tests |
+| SC-003 | T011 | logs |
