@@ -98,7 +98,7 @@ string(REPLACE "DENSITY 0 }" "DENSITY 0.01 }" _small_text "${_small_text}")
 set(_small "${WORK}/small.mgl")
 file(WRITE "${_small}" "${_small_text}")
 execute_process(COMMAND "${MG}" mgl validate "${_small}" RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
-string(FIND "${_err}" "setting_silences" _at)
+string(FIND "${_err}" "mgl.compile.setting_silences" _at)  # not the name alone: the test folder has it too
 if(NOT _at LESS 0)
     fail("mgl validate names the DENSITY 0.01 part, but it runs no engine: ${_err}")
 endif()
