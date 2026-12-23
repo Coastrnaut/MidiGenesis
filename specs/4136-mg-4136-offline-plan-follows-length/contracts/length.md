@@ -12,4 +12,4 @@
    stored brief's `reading_note` text of item 5) and `length_note` of `midigenesis_ws compose`.
 4. With reading 1 or 2, or without a stated length: today's draft; the section rows say `default`.
 5. A brief without a reading field whose text states a length: `reading_note` names `its plan keeps the default length, not "<phrase>"`.
-6. markNewBrief marks a brief with reading 3 when its text states a length.
+6. markNewBrief marks a brief with reading 3 when its text states a length, also while its length field is set (the field still wins).
