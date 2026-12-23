@@ -1067,6 +1067,18 @@ void StudioShell::buildShellDocks() {
 }
 
 namespace {
+// The studio's Claude Code route, looked up on the window's thread (nullptr: none).
+std::shared_ptr<qt::CliStudioRoute> studioCliRoute(const QPointer<QWidget>& win) {
+    std::shared_ptr<qt::CliStudioRoute> route;
+    auto read = [&] {
+        auto* wiring = win ? win->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
+        route = wiring ? wiring->cliRoute() : nullptr;
+    };
+    if (!win || QThread::currentThread() == win->thread()) read();
+    else QMetaObject::invokeMethod(win, read, Qt::BlockingQueuedConnection);
+    return route;
+}
+
 // MG-3661: the Song factory Run page's route resolver. The scripted mock (never a real model), or Claude Code through
 // MG-3665's shared route (mg::qt::makeFactoryCliRoute) with the program of the studio's connected route, whose version
 // must equal the arm's. Any other route is refused; nothing is sent and nothing falls back. The runner may call this on
@@ -1098,6 +1110,7 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         f.model = arm.model;
         f.effort = arm.effort;
         f.maxTokens = arm.maxTokens;
+        f.allowContinuation = arm.allowContinuation;
         f.timeoutMs = arm.wallLimitS * 1000;
         return R(qt::makeFactoryCliRoute(std::move(f)));
     };
@@ -1441,7 +1454,23 @@ void StudioShell::consolidateDocks() {
         auto* factoryPanel = new FactoryPanel(composer);
         // The Run page runs the same runner as `midigenesis_ws factory` on MG-3665's shared Claude Code route
         // (mg::qt::makeFactoryCliRoute), through the studio's connected route (no second path, no program started here).
-        factoryPanel->setRunPage(new FactoryRunPage(factoryPanelRoutes(w_), factoryPanel));
+        auto* runPage = new FactoryRunPage(factoryPanelRoutes(w_), factoryPanel);
+        // MG-3929 amendment 001: the Run page shares each reply with the login and honours its stored hold, as the
+        // ask view does, although its figures are typed in.
+        QPointer<QWidget> win(w_);
+        runPage->setUsageShare(
+            [win](const std::string& raw) -> std::optional<ai::UsageReading> {
+                auto route = studioCliRoute(win);
+                if (!route) return std::nullopt;
+                auto u = route->shareReplyReading(raw);
+                if (u) u->source = u->shared ? "shared-" + u->source : u->source;
+                return u;
+            },
+            [win]() -> std::optional<Error> {
+                auto route = studioCliRoute(win);
+                return route ? route->storedUsageHold() : std::nullopt;
+            });
+        factoryPanel->setRunPage(runPage);
         addTab(factoryPanel, "song_factory", tr("Song factory"));
         connect(factoryPanel, &FactoryPanel::statusPosted, this, post);
     }
@@ -2371,6 +2400,7 @@ void StudioShell::stepView(bool back) {
         w_->statusBar()->showMessage(back ? tr("There is no earlier view.") : tr("There is no later view."));
         return;
     }
+    const std::vector<StableId> held = roll_->gesture().selectedIds();  // MG-4127: before the scope changes back
     viewRestoring_ = true;
     (void)rollEditor_->setActiveTrack(to->activeTrack);  // a deleted track is refused: the active one stays
     roll::Viewport vp = roll_->unfoldedViewport();
@@ -2381,6 +2411,14 @@ void StudioShell::stepView(bool back) {
     vp.clampScroll();
     roll_->manualHorizontalNavigation();  // while playing, the view stays where the person went
     if (vp.validate().ok()) roll_->restoreUnfoldedViewport(vp);
+    // MG-4127: back at a place a finding was opened from, its notes are selected again, unless the person chose
+    // something else meanwhile (a held note that is not among them). Notes deleted or not editable here are left out.
+    if (!to->keptNotes.empty()) {
+        const bool chosenElse = std::any_of(held.begin(), held.end(), [&](StableId n) {
+            return std::find(to->keptNotes.begin(), to->keptNotes.end(), n) == to->keptNotes.end();
+        });
+        if (!chosenElse) roll_->adoptSelection(to->keptNotes);
+    }
     viewRestoring_ = false;
     viewHistory_.settle(shownPlace());
     scheduleViewSave();
@@ -2391,7 +2429,9 @@ void StudioShell::stepView(bool back) {
 void StudioShell::showPlace(int track, Tick tick, int pitch) {
     if (!roll_ || !rollEditor_ || !viewRest_) return;
     viewRest_->stop();
-    viewHistory_.visit(shownPlace());
+    shell::ViewPlace here = shownPlace();
+    here.keptNotes = roll_->gesture().selectedIds();  // MG-4127: the notes come back with this place
+    viewHistory_.visit(here);
     (void)showTopTab(shell::TopTab::Studio);
     if (workspace() != Workspace::Edit) (void)switchTo(Workspace::Edit, CommandSource::Button);
     const Composition& c = w_->document()->comp();

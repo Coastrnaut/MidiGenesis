@@ -25,6 +25,11 @@ main since then.
 - Q: Does every configuration change (connect dialog, local offer, AI settings page) also cancel a running request, or only a network change? → A: Only a change of the stored network settings cancels; the other changes keep today's behaviour (drop the kept chains, the running request finishes) (FR-003, FR-004).
 - Q: How does the connection know the network settings changed? → A: It compares the route key part built from the stored settings with the one it last saw; a Models panel change notifies it, and every route reads the stored settings again, so a writer outside the panel is covered by the key (FR-001, FR-002).
 - Q: Which running requests are cancelled? → A: Requests of the providers the studio connection keeps (compose chain, verb chain, API verb route session); a composer session run already going and an open Proof E run are named for registration, not cancelled here (FR-003, FR-006).
+- Q: (added 2026-12-22 ~19:55 EST, lead: a cold build of the old commit takes a build place others need) What is "the code
+  before the fix" for SC-006? → A: The fix's product lines reverted in place on the current branch by a planted patch
+  (MG_PLANT_4071_BEFORE_FIX: the network settings left out of the route key, networkSettingsChanged doing nothing, the API
+  verb route session not compared with the stored network settings), with the tests unchanged; built, run red with its
+  log kept, then reverted. A cold build of 36f24c043f^ was not made.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -145,7 +150,8 @@ Lines are on main at e3f74f7f30.
 - **SC-003**: A request waiting when Offline is chosen ends within 10 seconds, with 0 further requests.
 - **SC-004**: Removing the LAN server and removing the host each lead to a new provider on the next route (2 of 2).
 - **SC-005**: The route-key check catches both planted faults (network settings left out of the key; only the mode in the key).
-- **SC-006**: The new check fails on the code before the fix (failing log kept) and passes after it.
+- **SC-006**: The new check fails on the code before the fix (the fix reverted by a planted patch, see Clarifications;
+  failing log kept) and passes after it.
 
 ## Assumptions
 

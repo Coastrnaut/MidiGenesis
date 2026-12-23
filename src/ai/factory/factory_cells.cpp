@@ -1,9 +1,12 @@
 // MG-3526: the bench part of a factory attempt record and the cells reader (see midigenesis/ai/factory.h and
 // specs/3526-mg-3526-cell-charge-settings). Qt-free; reads records only, never request, reply or system text.
+#include <algorithm>
 #include <map>
 
 #include "midigenesis/ai/factory.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
+#include "midigenesis/core/project.h"
 
 namespace fs = std::filesystem;
 
@@ -48,11 +51,279 @@ std::string benchProblem(const Json& b) {
     return "";
 }
 
+// The line of the joined text after which the texts were joined, from 1; 0 when it is not certain. `quoted` is the start of that line
+// (at most 60 bytes, from the seam's note). The raw last reply ends the joined text when it came after this seam; else only a line
+// that stands in the text once is certain.
+int lineEndSeam(const std::string& text, const std::string& quoted, std::string lastReply) {
+    lastReply.erase(0, std::min(lastReply.find_first_not_of("\r\n"), lastReply.size()));
+    const std::size_t split = !lastReply.empty() && text.size() > lastReply.size() && text.compare(text.size() - lastReply.size(), std::string::npos, lastReply) == 0
+                                  ? text.size() - lastReply.size() : 0;
+    int found = 0, times = 0, number = 0;
+    for (std::size_t start = 0; start < text.size();) {
+        std::size_t end = std::min(text.find('\n', start), text.size());
+        std::string line = text.substr(start, end - start);
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        ++number;
+        if (line.substr(0, 60) == quoted) {
+            if (end + 1 == split && !quoted.empty()) return number;
+            found = number;
+            ++times;
+        }
+        start = end + 1;
+    }
+    return times == 1 && !quoted.empty() ? found : 0;
+}
+
 }  // namespace
+
+bool severalReplies(const Json& r) {
+    return r["joined"].isObject() || r["continuation"].isObject() || r["turns"].asInt() > 1;
+}
+
+namespace {
+constexpr const char* kAcceptanceSchema = "mg.factory.join_acceptance/1";
+
+// The seams of a text that the runner joined itself, each with its line and the mark, as a person reads them before they accept.
+// A repeat keeps the lines that were taken out, so they stay in every later warning.
+std::vector<Seam> runnerSeams(const std::string& text, const Json& seams) {
+    std::vector<std::string> lines;
+    for (std::size_t from = 0; from <= text.size();) {
+        const std::size_t end = std::min(text.find('\n', from), text.size());
+        lines.push_back(text.substr(from, end - from));
+        if (!lines.back().empty() && lines.back().back() == '\r') lines.back().pop_back();
+        from = end + 1;
+    }
+    std::vector<Seam> shown;
+    for (const auto& s : seams.asArray()) {
+        const auto line = static_cast<std::size_t>(std::max<std::int64_t>(0, s["line"].asInt(0)));  // 0: an older record without the line
+        Seam out{s["kind"].asString() == "repeat" ? "repeat" : "accepted", s["note"].asString(), static_cast<int>(line)};
+        out.removed = s["removed"].asString();
+        const std::string before = s["before"].asString(), after = s["after"].asString();  // up to 60 characters each, inside a line
+        if (s["reading"].asString() == "as_sent") out.note += ": " + before.substr(before.rfind('\n') + 1) + " <<SEAM>> " + after.substr(0, after.find('\n'));
+        else if (line > 1 && line <= lines.size()) out.note += ": " + lines[line - 2] + " <<SEAM>> " + lines[line - 1];
+        if (!out.removed.empty()) out.note += "; taken out: " + out.removed;
+        shown.push_back(std::move(out));
+    }
+    return shown;
+}
+
+struct Offered {
+    fs::path dir;
+    JoinOffer offer;
+};
+Result<Offered> offered(const fs::path& run, int cell) {
+    using R = Result<Offered>;
+    const auto no = [&](const std::string& why) { return R::fail("factory.accept_join", "cell " + std::to_string(cell) + ": " + why); };
+    const int k = lastAttempt(run, cell);
+    if (k == 0) return no("it has no attempt");
+    Offered o;
+    o.dir = attemptDir(run, cell, k);
+    auto rec = loadJsonFile(o.dir / "record.json");
+    if (!rec.ok()) return R(rec.error());
+    const Json& r = rec.value();
+    const bool byRunner = r["joined"]["resolved"].asBool(false);  // the runner joined it itself; a person can still accept each seam (FR-023)
+    if (r["class"].asString() != "ok" || !r["joined"].isObject() || (byRunner && r["joined"]["seams"].size() == 0))
+        return no("its last attempt has no join that waits for a person");
+    auto stream = platform::readLimited(o.dir / "stream.jsonl", std::size_t{64} << 20);
+    if (!stream.ok()) return no("stream.jsonl cannot be read: " + stream.error().message);
+    const StreamFacts facts = streamFacts(stream.value());
+    const Json& known = r["continuation"]["replies"];
+    if (known.isArray())  // the stream must still hold the replies that the record names
+        for (std::size_t i = 0; i < known.asArray().size(); ++i) {
+            const std::string want = known.asArray()[i]["text_sha256"].asString();
+            if (!want.empty() && (i >= facts.replies.size() || sha256Hex(facts.replies[i].text) != want))
+                return no("stream.jsonl does not hold reply " + std::to_string(i + 1) + " of the record");
+        }
+    const Join j = joinExactly(facts.replies);
+    if (!j.joined) return no("stream.jsonl holds fewer than two texts");
+    if (byRunner && sha256Hex(j.text) != r["joined"]["sha256"].asString()) {
+        // The runner took repeated lines out or added a line break: its own text is the song that is offered.
+        for (const auto& s : r["joined"]["seams"].asArray())
+            if (s["kind"].asString() == "repeat" && s["removed"].asString().empty()) return no("the record of an earlier version does not hold the lines that were taken out");
+        auto whole = platform::readLimited(o.dir / "joined.txt", std::size_t{16} << 20);
+        if (!whole.ok() || sha256Hex(whole.value()) != r["joined"]["sha256"].asString()) return no("joined.txt is missing or is not the text that the runner joined");
+        o.offer = JoinOffer{whole.value(), r["joined"]["sha256"].asString(), runnerSeams(whole.value(), r["joined"]["seams"])};
+        return o;
+    }
+    o.offer = JoinOffer{j.text, sha256Hex(j.text), j.seams};
+    return o;
+}
+}  // namespace
+
+Result<JoinOffer> offerJoin(const fs::path& run, int cell) {
+    auto o = offered(run, cell);
+    if (!o.ok()) return Result<JoinOffer>(o.error());
+    return o.value().offer;
+}
+
+Status acceptJoin(const fs::path& run, int cell, const std::string& joinedSha256, const std::string& author, std::int64_t now) {
+    if (author.empty() || author.size() > 120) return Status::fail("factory.accept_join", "--author NAME (1..120 characters) is required");
+    auto o = offered(run, cell);
+    if (!o.ok()) return Status(o.error());
+    const JoinOffer& offer = o.value().offer;
+    const fs::path& dir = o.value().dir;
+    if (offer.sha256 != joinedSha256) return Status::fail("factory.accept_join", "--joined-sha256 is not the sha256 of the text that was shown; nothing was written");
+    if (fs::exists(dir / "acceptance.json")) return Status::fail("factory.accept_join", "the join is already accepted");
+    if (auto s = platform::saveAtomic(dir / "joined.txt", offer.text); !s.ok()) return s;
+    JsonArray seams;
+    for (const auto& s : offer.seams) {
+        Json seam(JsonObject{{"kind", Json(s.kind)}, {"note", Json(s.note)}, {"line", Json(s.line)}});
+        if (!s.removed.empty()) seam["removed"] = Json(s.removed);
+        seams.push_back(std::move(seam));
+    }
+    return platform::saveAtomic(dir / "acceptance.json", Json(JsonObject{{"schema", Json(kAcceptanceSchema)}, {"cell", Json(cell)}, {"author", Json(author)},
+                                                                    {"accepted_at", Json(now)}, {"joined_sha256", Json(offer.sha256)},
+                                                                    {"seams", Json(seams)}}).dump() + "\n");
+}
+
+Status acceptRetry(const fs::path& run, int cell, const std::string& replySha256, const std::string& author, std::int64_t now) {
+    const auto no = [](const std::string& why) { return Status::fail("factory.accept_retry", why + "; nothing was written"); };
+    if (author.empty() || author.size() > 120) return no("--author NAME (1..120 characters) is required");
+    const int k = lastAttempt(run, cell);
+    if (k == 0) return no("cell " + std::to_string(cell) + " has no attempt");
+    const fs::path dir = attemptDir(run, cell, k);
+    auto rec = loadJsonFile(dir / "record.json");
+    if (!rec.ok() || rec.value()["class"].asString() != "safety_retried")
+        return no("the last attempt of cell " + std::to_string(cell) + " is no answer from Claude Code's own second try");
+    auto text = platform::readLimited(dir / "reply.txt", std::size_t{16} << 20);
+    if (!text.ok() || sha256Hex(text.value()) != rec.value()["reply_sha256"].asString()) return no("reply.txt is missing or changed");
+    if (sha256Hex(text.value()) != replySha256) return no("--reply-sha256 is not the sha256 of reply.txt");
+    if (rec.value()["safety_stop"]["also_continued"].asBool(false))
+        return no("the answer was also continued past the output limit, so reply.txt is only its last part; read stream.jsonl by hand");
+    if (fs::exists(dir / "acceptance.json")) return no("the answer is already accepted");
+    return platform::saveAtomic(dir / "acceptance.json", Json(JsonObject{{"schema", Json(kRetryAcceptanceSchema)}, {"cell", Json(cell)},
+                                                                    {"author", Json(author)}, {"accepted_at", Json(now)},
+                                                                    {"reply_sha256", Json(replySha256)}}).dump() + "\n");
+}
+
+std::string safetyStopOf(const fs::path& run, int cell) {
+    const int k = lastAttempt(run, cell);
+    if (k == 0) return "";
+    const fs::path dir = attemptDir(run, cell, k);
+    auto rec = loadJsonFile(dir / "record.json");
+    if (!rec.ok()) return "";
+    const std::string code = rec.value()["code"].asString();
+    if (rec.value()["safety_stop"].isObject()) return code.empty() ? "answered_after_safety_stop" : code;  // our own block
+    if (code == "cli.safety_stop" || code == "factory.safety_retried") return code;
+    if (code != "cli.model_swap" && code != "cli.error_result" && code != "factory.cli_continued") return "";
+    auto stream = platform::readLimited(dir / "stream.jsonl", std::size_t{64} << 20);
+    if (!stream.ok()) return "";
+    const StreamFacts f = streamFacts(stream.value());
+    return (f.safetyStop || f.refusalEvent || f.refusalRetries > 0) && !f.otherModel ? code : std::string();
+}
+
+std::string unfinishedAnswer(const Json& r) {
+    const std::string cls = r["class"].asString(), state = r["state"].asString();
+    // Only these two are finished answers. A new class is refused until it is added here.
+    if (cls == "ok" && state == "replied") return "";
+    if (cls == "safety_retried" && state == "replied" && !r["safety_stop"]["accepted_by"].asString().empty()) return "";
+    static const std::map<std::string, const char*> kWhy = {
+        {"truncated", "the reply was cut off at the output limit"},
+        {"continued", "Claude Code continued the reply past the output limit, and this arm does not allow it"},
+        {"limit_reached", "the output limit was reached before the song was finished"},
+        {"safety_stop", "Claude's safety check stopped the request; text that came before the stop is not a song"},
+        {"safety_retry_limit_reached", "Claude's safety check stopped the first answer and the second try reached the output limit"},
+        {"safety_retried", "the answer came from Claude Code's own second try after Claude's safety check stopped the first, and nobody has "
+                           "accepted it (factory accept-retry)"},
+        {"refused_by_model", "the model declined the request"},
+        {"timeout", "the call passed its wall limit"},
+        {"malformed", "no usable answer came"}};
+    if (cls == "ok") return "class ok, state " + state + (state == "held" ? ": the answer waits for a person (" + r["code"].asString() + ")" : ": no finished reply");
+    if (cls.empty()) return "no class (state " + (state.empty() ? "unknown" : state) + "): the attempt did not end";
+    const auto why = kWhy.find(cls);
+    return "class " + cls + ": " + (why != kWhy.end() ? why->second : "it is not a finished answer");
+}
+
+Json safetyMark(const Json& r) {
+    const Json& s = r["safety_stop"];
+    if (!s.isObject()) return Json();
+    Json mark(JsonObject{{"stops", s["safety_stops"]}, {"retries", s["retries"]}, {"category", s["category"]}});
+    if (s["accepted_by"].isString()) mark["accepted_by"] = s["accepted_by"];
+    return mark;
+}
+
+Json withAcceptedJoin(const fs::path& dir, Json r) {
+    if (r["class"].asString() == "safety_retried") {  // MG-4119: an answer of Claude Code's own second try, accepted by a person
+        auto a = loadJsonFile(dir / "acceptance.json");
+        if (a.ok() && a.value()["schema"].asString() == kRetryAcceptanceSchema && a.value()["reply_sha256"].asString() == r["reply_sha256"].asString() &&
+            r["state"].asString() == "held") {
+            r["state"] = Json("replied");
+            r["safety_stop"]["accepted_by"] = a.value()["author"];
+        }
+        return r;
+    }
+    auto a = loadJsonFile(dir / "acceptance.json");
+    if (!a.ok() || a.value()["schema"].asString() != kAcceptanceSchema || !r["joined"].isObject() || r["class"].asString() != "ok") return r;
+    r["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", a.value()["joined_sha256"]}, {"parent_sha256", r["reply_sha256"]},
+                                  {"seams", a.value()["seams"]}, {"accepted_by", a.value()["author"]}});
+    if (r["state"].asString() == "held") r["state"] = Json("replied");
+    return r;
+}
+
+Result<SongText> songText(const fs::path& dir, const Json& record) {
+    using R = Result<SongText>;
+    const Json r = withAcceptedJoin(dir, record);
+    SongText s;
+    s.lastReplySha256 = r["reply_sha256"].asString();
+    s.rule = r["continuation"]["rule"].asString();
+    s.severalReplies = severalReplies(r);
+    const Json& joined = r["joined"];
+    s.file = joined.isObject() ? "joined.txt" : "reply.txt";
+    if (joined.isObject() && !joined["resolved"].asBool(false))
+        return R::fail("factory.joined_unresolved", "the replies of this song could not be joined (" + joined["note"].asString() + "); read them by hand");
+    auto text = platform::readLimited(dir / s.file, std::size_t{16} << 20);
+    if (!text.ok() && joined.isObject())
+        return R::fail("factory.joined_missing", "the record says that the song is in joined.txt, but it cannot be read: " + text.error().message);
+    if (!text.ok()) return R::fail("cli.io", "cannot read " + pathToUtf8(dir / s.file) + ": " + text.error().message);
+    s.text = text.value();
+    s.sha256 = sha256Hex(s.text);
+    if (s.sha256 != (joined.isObject() ? joined["sha256"].asString() : s.lastReplySha256))
+        return joined.isObject() ? R::fail("factory.joined_mismatch", "joined.txt does not hash to the sha256 in the attempt's record")
+                                 : R::fail("factory.reply_mismatch", "reply.txt does not hash to the attempt's reply_sha256");
+    if (joined.isObject()) {
+        const std::string person = joined["accepted_by"].asString();
+        const std::string who = " of joined.txt, " + (!person.empty() ? "accepted by " + person
+                                                      : joined["bar_rule"].asBool(false) ? std::string("accepted by the BAR rule, not by a person")
+                                                                                         : std::string("not yet accepted by a person"));
+        for (const auto& seam : joined["seams"].asArray()) {
+            const std::string note = seam["note"].asString();
+            const auto known = seam["line"].asInt();  // the line on which the next text begins; not in older records
+            if (seam["kind"].asString() == "accepted") s.warnings.push_back("joined at line " + std::to_string(known) + who);
+            if (seam["kind"].asString() == "repeat") {
+                std::string gone = seam["removed"].asString();
+                for (std::size_t at = 0; (at = gone.find('\n', at)) != std::string::npos; at += 3) gone.replace(at, 1, " / ");
+                if (gone.size() > 200) gone = gone.substr(0, 200) + "...";
+                s.warnings.push_back(gone.empty() ? note + " by an older rule, a bar can be missing" + who  // older records do not hold the lines
+                                                  : "repeated lines taken out before line " + std::to_string(known) + who + ": " + gone);
+            }
+            if (seam["kind"].asString() == "inside_line")  // MG-4182: decided by the two readings, not by a person
+                s.warnings.push_back("joined inside line " + std::to_string(known) + " (" +
+                                     (seam["reading"].asString() == "with_break" ? std::string("with a line break") : std::string("as sent")) +
+                                     "): " + seam["reason"].asString() + who);
+            if (seam["kind"].asString() == "line_end") {  // a line that is lost here shows in no count
+                std::string quoted = note.substr(std::min(note.find(": "), note.size()));
+                quoted.erase(0, 2);
+                if (!quoted.empty() && quoted.back() == '\r') quoted.pop_back();
+                const auto raw = platform::readLimited(dir / "reply.txt", std::size_t{16} << 20);
+                const auto line = known > 1 ? known - 1
+                                            : lineEndSeam(s.text, quoted, raw.ok() && sha256Hex(raw.value()) == s.lastReplySha256 ? raw.value() : std::string());
+                s.warnings.push_back("joined at a line end after " + (line > 0 ? "line " + std::to_string(line) : "the line \"" + quoted + "\"") + who);
+            }
+            if (seam["kind"].asString() != "cut_line") continue;
+            const auto colon = note.find(": ");  // the note ends with the text around the seam
+            const auto at = colon == std::string::npos ? std::string::npos : s.text.find(note.substr(colon + 2));
+            const std::string where = at == std::string::npos ? "" : " " + std::to_string(1 + std::count(s.text.begin(), s.text.begin() + static_cast<std::ptrdiff_t>(at), '\n'));
+            s.warnings.push_back("joined inside line" + where + who);
+        }
+    }
+    return s;
+}
 
 std::string benchState(const std::string& recordState, const std::string& cls) {
     if (recordState == "replied" || recordState == "delivered") return "done";
-    if (recordState == "held") return cls == "refused_by_model" ? "refused" : "done";
+    if (recordState == "held")  // MG-4119: a safety stop is refused; a song of Claude Code's own second try waits for a person
+        return cls == "refused_by_model" || cls == "safety_stop" ? "refused"
+               : cls == "truncated" || cls == "continued" || cls == "safety_retried" || cls == "safety_retry_limit_reached" ? "stopped" : "done";
     if (recordState == "refused") return "refused";
     return "stopped";  // failed, sending, uncertain and anything unknown: started and not finished
 }

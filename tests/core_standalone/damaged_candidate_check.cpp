@@ -1,0 +1,140 @@
+// MG-4186: a damaged kept candidate no longer blocks the list (specs/4186-mg-4186-damaged-kept-candidate-named). Kept
+// candidates 1 and 3 readable, 2 not a readable record, 4 a copy of 1 under another id: reading lists 1 and 3, names 2
+// (candidate.record) and 4 (candidate.altered) by number, writes nothing, and refuses to apply or discard a damaged one;
+// a damaged copy of a readable id is not named; a discarded damaged record is not named; an all-damaged branch lists
+// none and names each. Planted: reading stops at the first damaged record (the old behaviour) and these checks fail.
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "damaged_candidate_plant.h"
+#include "midigenesis/generators/edit.h"
+#include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
+
+#define CHECK(x) do { if (!(x)) { std::printf("damaged_candidate_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (0)
+
+namespace {
+using namespace mg;
+
+Composition song() {
+    Composition c;
+    c.title = "damaged";
+    Track lead;
+    lead.id = c.allocateId();
+    lead.name = "Lead";
+    for (int beat = 0; beat < 16; ++beat) lead.notes.push_back({c.allocateId(), beat * 480, 400, 64 + beat % 5, 90});
+    c.tracks = {lead};
+    return c;
+}
+
+edit::ScopedProposal proposal(ws::WorkspaceService& svc, int semitones) {
+    auto head = svc.snapshot("main").value();
+    const Composition& base = head.envelope.score;
+    Composition r = base;
+    for (auto& n : r.tracks[0].notes)
+        if (n.start >= 1920 && n.start < 3840) n.pitch += semitones;
+    edit::RegenScope s;
+    s.tracks = {base.tracks[0].id};
+    s.begin = 1920;
+    s.end = 3840;
+    return edit::makeScopedProposal(base, head.token.str(), r, s).value();
+}
+
+edit::CandidateDetails details(std::uint64_t seed) {
+    edit::CandidateDetails d;
+    d.tool = "generator.apply";
+    d.parameters = {{"bars", "2"}};
+    d.seed = seed;
+    return d;
+}
+
+std::optional<ws::WorkspaceService> seeded(ws::MemoryWorkspaceStore& store) {
+    auto created = ws::WorkspaceService::create(store, "damaged");
+    if (!created.ok()) return std::nullopt;
+    ws::WorkspaceService svc = std::move(created).take();
+    auto head = svc.snapshot("main").value();
+    ws::ChangeRequest req{"main", head.token.str(), ws::envelopeFromScore(song()).value(), ws::ChangeKind::ManualEdit, "song", "song", {}};
+    if (!svc.commit(req, ws::Actor::user()).ok()) return std::nullopt;
+    return svc;
+}
+
+const char* kNotACandidate = R"({"schema":"mg.candidate/2","note":"cut short"})";
+
+int listPastDamage() {
+    ws::MemoryWorkspaceStore store;
+    auto svc = seeded(store);
+    CHECK(svc);
+    auto fl = orch::CandidateFlow::open(*svc, "main").value();
+    auto a = fl.keep(proposal(*svc, 2), details(1), orch::CandidateSource::Tool);
+    CHECK(a.ok());
+    const std::string branchId = fl.find(a.value())->branch;
+    CHECK(test4186::plantKept(*svc, branchId, "kept-damaged-2", kNotACandidate));
+    auto b = fl.keep(proposal(*svc, 4), details(2), orch::CandidateSource::Tool);
+    CHECK(b.ok());
+    CHECK(test4186::plantKept(*svc, branchId, "kept-copy-4", test4186::recordBytes(*svc, fl.find(a.value())->blobHash)));
+    CHECK(test4186::plantKept(*svc, branchId, b.value(), kNotACandidate));  // a damaged copy of a readable id
+
+    const auto before = test4186::eventIds(*svc);
+    auto again = orch::CandidateFlow::open(*svc, "main");
+    CHECK(again.ok());  // planted: the old reading failed here with candidate.record
+    auto& f2 = again.value();
+    const auto l = f2.list();
+    CHECK(l.size() == 2 && l[0].record.id == a.value() && l[1].record.id == b.value());
+    CHECK(f2.keptNumber(a.value()) == 1 && f2.keptNumber(b.value()) == 3 && f2.keptNumber("nothing") == 0);
+    const auto& d = f2.damaged();
+    CHECK(d.size() == 2);
+    CHECK(d[0].number == 2 && d[0].id == "kept-damaged-2" && d[0].code == "candidate.record");
+    CHECK(d[1].number == 4 && d[1].id == "kept-copy-4" && d[1].code == "candidate.altered");
+    for (const auto& x : d) CHECK(x.reason.find("mg.candidate") == std::string::npos && x.reason.find("cut short") == std::string::npos);
+    CHECK(f2.reload().ok() && f2.damaged().size() == 2);
+    CHECK(test4186::eventIds(*svc) == before);  // reading wrote nothing
+
+    // the damaged ones cannot be applied or discarded; a readable one applies as usual
+    for (const char* id : {"kept-damaged-2", "kept-copy-4"}) {
+        auto ap = f2.apply(id, ws::Actor::user(), "damaged");
+        CHECK(!ap.ok() && ap.error().code == "candidate.unknown");
+        auto ds = f2.discard(id);
+        CHECK(!ds.ok() && ds.error().code == "candidate.unknown");
+    }
+    CHECK(test4186::eventIds(*svc) == before);
+    CHECK(f2.apply(b.value(), ws::Actor::user(), "b").ok());
+    CHECK(f2.reload().ok() && f2.damaged().size() == 2);
+    CHECK(f2.find(b.value()) && f2.find(b.value())->state == orch::CandidateState::Approved);
+
+    // a discarded damaged record is no longer named
+    CHECK(test4186::plantEvent(*svc, orch::kCandidateDiscardedEvent, branchId, "kept-damaged-2", nullptr));
+    CHECK(f2.reload().ok());
+    CHECK(f2.damaged().size() == 1 && f2.damaged()[0].id == "kept-copy-4");
+    return 0;
+}
+
+int allDamaged() {
+    // a song whose only kept records are damaged
+    ws::MemoryWorkspaceStore store2;
+    auto svc2 = seeded(store2);
+    CHECK(svc2);
+    const std::string branch2 = svc2->snapshot("main").value().revision.branch.str();
+    CHECK(test4186::plantKept(*svc2, branch2, "first", kNotACandidate));
+    CHECK(test4186::plantKept(*svc2, branch2, "second", "not json at all"));
+    auto f = orch::CandidateFlow::open(*svc2, "main");
+    CHECK(f.ok());
+    CHECK(f.value().list().empty());
+    CHECK(f.value().damaged().size() == 2 && f.value().damaged()[0].number == 1 && f.value().damaged()[1].number == 2);
+    CHECK(f.value().damaged()[1].code == "candidate.record");
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN(damaged_candidate_check) {
+    if (int r = listPastDamage()) return r;
+    if (int r = allDamaged()) return r;
+    std::printf("damaged_candidate_check: OK\n");
+    return 0;
+}

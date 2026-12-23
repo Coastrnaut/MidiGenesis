@@ -156,6 +156,12 @@ MergeActionOutcome runMergeAction(WorkspaceService& svc, const MergeActionReques
         }
         staged = std::move(s).take();
     }
+    // MG-4159: a merge that takes nothing says so (not the same as ws.merge.nothing, the source already being part of the target, which
+    // stageMerge refuses before staging): nothing taken and no answered conflict that offered a choice. An answer, even "keep
+    // current" for every conflict, is the person's decision: that merge is written and the branch counts as merged, as in the
+    // window (lead ruling 2026-12-22). A question with keep current as its only answer (the plan, a locked item) is no choice.
+    // Promotions keep their own rules.
+    bool answeredAny = false;
     // MG-3564: the answers to the conflicts, as the window gives them (every conflict once; plan and lock questions keep current).
     if (!r.promote && (!r.answers.empty() || r.answerRest)) {
         const auto rows = conflictRows(staged);
@@ -176,6 +182,7 @@ MergeActionOutcome runMergeAction(WorkspaceService& svc, const MergeActionReques
             for (const auto& [key, c] : r.answers)
                 if (key == row.key) choice = c;
             if (!choice) continue;
+            answeredAny = answeredAny || row.options.size() > 1;
             resolutions.push_back({row.key, *choice, std::nullopt});
             answered.emplace_back(row.key + "=" + std::string(conflictChoiceName(*choice)));
         }
@@ -193,7 +200,17 @@ MergeActionOutcome runMergeAction(WorkspaceService& svc, const MergeActionReques
     } else {
         out.report = mergeActionReport(staged, promotion ? &*promotion : nullptr, r.promote, r.acceptSemantic);
     }
+    const bool nothingTaken = !promotion && staged.applied.empty() && staged.clean() && !answeredAny;
+    if (out.report) (*out.report)["nothing_taken"] = Json(nothingTaken);
     if (!r.apply) return out;
+    if (nothingTaken) {
+        std::string left;
+        for (const auto& l : staged.leftOut) left += (left.empty() ? "" : ", ") + l.part + " (" + l.reason + ")";
+        out.error = Error{"ws.merge.nothing_taken", "the merge takes nothing from '" + r.from + "'; left out: " +
+                                                        (left.empty() ? std::string("none (it has no change for this target)") : left) +
+                                                        "; nothing was written"};
+        return out;
+    }
     if (!staged.clean()) {
         out.error = Error{"ws.merge.conflicts", std::to_string(staged.conflicts.size()) +
                                                     " conflict(s) must be resolved in the studio before merging; nothing was written"};

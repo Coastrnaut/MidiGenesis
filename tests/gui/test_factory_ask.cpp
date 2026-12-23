@@ -7,6 +7,7 @@
 #include <QPlainTextEdit>
 #include <QProcessEnvironment>
 #include <QPushButton>
+#include <QThread>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -16,6 +17,7 @@
 #include <fstream>
 #include <memory>
 #include <sstream>
+#include <vector>
 
 #include "ai_new_song_window.h"
 #include "ai_verb_transport.h"
@@ -23,6 +25,7 @@
 #include "mainwindow.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/factory_cli_route.h"
 #include "simple_compose_page.h"
 #include "studio_shell.h"
@@ -62,15 +65,17 @@ int attemptCount(const QString& run) {
 }
 
 // The fake Claude Code route; `weekly` is the planted weekly usage percent of every reading.
-FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0, bool fiveHourReported = true) {
+// `stream`: a file with the fake program's answer in several replies, for an arm that allows them (MG-3912).
+FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0, bool fiveHourReported = true, const std::string& stream = {}) {
     FactoryAskView::Env env;
     env.runsFolder = runs;
-    env.arm = []() -> Result<fac::Arm> {
+    env.arm = [several = !stream.empty()]() -> Result<fac::Arm> {
         Json j(JsonObject{{"schema", Json(fac::kArmSchema)}, {"route", Json("cli")}, {"model", Json("claude-opus-5-5")},
                           {"cli_version", Json(kFakeVersion)}});
+        if (several) j["allow_continuation"] = Json(true);
         return fac::parseArm(j, std::filesystem::path());
     };
-    env.resolve = [](const fac::Arm& arm, const std::filesystem::path&) -> Result<std::unique_ptr<fac::Route>> {
+    env.resolve = [stream](const fac::Arm& arm, const std::filesystem::path&) -> Result<std::unique_ptr<fac::Route>> {
         qt::FactoryCliRouteFacts f;
         f.program.program = QStringLiteral(MG_FAKE_CLAUDE);
         f.program.prefixArgs = {QStringLiteral(MG_FAKE_CLAUDE_PROGRAM)};
@@ -86,7 +91,8 @@ FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0, bool five
                     env[k.toStdString()] = sys.value(k).toStdString();
             return env;
         };
-        f.program.extraEnv["FAKE_CLAUDE_FIXTURE"] = std::string(MG_CLAUDE_CLI_FIXTURES) + "/factory_two_turns.jsonl";
+        f.program.extraEnv["FAKE_CLAUDE_FIXTURE"] = stream.empty() ? std::string(MG_CLAUDE_CLI_FIXTURES) + "/factory_one_reply.jsonl" : stream;
+        f.allowContinuation = arm.allowContinuation;
         f.model = arm.model;
         f.maxTokens = arm.maxTokens;
         f.timeoutMs = 60000;
@@ -154,10 +160,13 @@ private slots:
     void threeSongsNoRelease();
     void weeklyStopSendsNothing();
     void weekly99Sends();
+    void extraUsageInReplyStopsTheBatch_data();
+    void extraUsageInReplyStopsTheBatch();
     void weeklyOnlyReadingNotReported();
     void closeBeforeApproveSendsNothing();
     void shellRoutesBatchAndOpensSong();
     void liveCellReadsSending();
+    void acceptedJoinOpens();
 };
 
 // "make 12 funk songs ..." -> plan 12 / pilot 4 with 0 sends; Approve -> 4 sends, waiting; nothing -> 0 more;
@@ -243,6 +252,91 @@ void TestFactoryAsk::weeklyStopSendsNothing() {
     QCOMPARE(attemptCount(v.runDir()), 0);
 }
 
+// MG-3929 FR-014 (lead, 2026-12-22): in the studio's batch every song's reply goes to the login's shared reading, as
+// the command line's --auto-usage does; extra usage reported there holds the batch before its next song. The readings
+// come from a real route on the planted stand-in with a named share folder. (Before: the view never passed the reply
+// on, and the batch went on sending.)
+void TestFactoryAsk::extraUsageInReplyStopsTheBatch_data() {
+    QTest::addColumn<int>("startDelayMs");
+    QTest::newRow("quick starts: the pilot goes, Release starts nothing") << 0;
+    // Usage is looked at before every song, one song at a time: slow starts let the first reply in before the pilot is out.
+    QTest::newRow("slow starts: the batch stops within the pilot") << 1500;
+}
+
+void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
+    QFETCH(int, startDelayMs);
+    QTemporaryDir d;
+    QVERIFY(QDir().mkpath(d.filePath("share")));
+    const QString stream = d.filePath("overage.jsonl");
+    {
+        std::string reply = readAll(QStringLiteral(MG_CLAUDE_CLI_FIXTURES "/factory_one_reply.jsonl"));
+        const std::size_t first = reply.find('\n') + 1;
+        // 20 s ahead of the clock: newer than the reading before song 1, within the 60 s a reading may be ahead
+        const std::string at = QDateTime::currentDateTimeUtc().addSecs(20).toString(Qt::ISODate).toStdString();
+        reply.insert(first, "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\",\"rateLimitType\":\"seven_day\","
+                            "\"isUsingOverage\":true,\"unifiedWindows\":{\"seven_day\":{\"utilization\":0.20,\"status\":\"allowed\"}}},"
+                            "\"written_at\":\"" + at + "\"}\n");
+        std::ofstream(stream.toStdString(), std::ios::binary) << reply;
+    }
+    // The studio's own route on the planted stand-in: song replies from the stream, /usage from the planted report.
+    auto route = std::make_shared<qt::CliStudioRoute>(d.filePath("settings/cli-route.json"), d.filePath("data"));
+    QVERIFY(route->load().ok());
+    QVERIFY(route->choose(true).ok());
+    auto s = route->state().settings;
+    s.model = "claude-opus-5-5";
+    QVERIFY(route->setSettings(s).ok());
+    qt::CliProgram p;
+    p.program = QStringLiteral(MG_FAKE_CLAUDE);
+    p.prefixArgs = {QStringLiteral(MG_FAKE_CLAUDE_PROGRAM)};
+    p.fake = true;
+    p.cliVersion = kFakeVersion;
+    p.environmentSource = [] {
+        mg::ai::EnvMap env;
+        const QProcessEnvironment sys = QProcessEnvironment::systemEnvironment();
+        for (const QString& k : sys.keys())
+            if (!k.startsWith(QLatin1String("ANTHROPIC_")) && !k.startsWith(QLatin1String("CLAUDE_CODE_")) && k != QLatin1String("AWS_BEARER_TOKEN_BEDROCK"))
+                env[k.toStdString()] = sys.value(k).toStdString();
+        return env;
+    };
+    p.extraEnv = {{"FAKE_CLAUDE_MODE", "replay"},
+                  {"FAKE_CLAUDE_FIXTURE", stream.toStdString()},
+                  {"FAKE_CLAUDE_USAGE_FIXTURE", MG_CLAUDE_CLI_FIXTURES "/usage_ok.txt"}};
+    route->setProgram(p);
+    route->setUsageShareFolder(d.filePath("share"));
+    // The real wiring of the studio's batch, as envFor builds it for Claude Code.
+    FactoryAskView::Env env = FactoryAskView::cliEnv(route);
+    env.runsFolder = d.filePath("runs");
+    env.author = QStringLiteral("tester");
+    if (startDelayMs > 0)
+        env.usage = [usage = env.usage, startDelayMs] {
+            QThread::msleep(static_cast<unsigned long>(startDelayMs));
+            return usage();
+        };
+    FactoryAskView v(env);
+    // The batch sends up to 8 songs at once (RunOptions::jobs), so usually the 4 pilot songs all start before the first
+    // reply is in, and Release then starts nothing. On a busy machine the first reply can be in before the last pilot song
+    // starts; that song is then held and the batch has stopped by itself. Both orders are right; a song sent after the
+    // stop, or more than the pilot's 4, never is.
+    QVERIFY(v.plan(ask("make 12 funk songs")));
+    QVERIFY(v.approve());
+    QVERIFY(v.waitIdle(120000));
+    const int pilotSends = v.sendsTotal();
+    if (startDelayMs > 0) QVERIFY2(pilotSends < 4, qPrintable(v.statusText()));  // this row must show the early stop
+    QVERIFY2(pilotSends >= 1 && pilotSends <= 4, qPrintable(QString::number(pilotSends) + "\n" + v.statusText()));
+    qInfo("pilot songs sent: %d, then %s", pilotSends, qPrintable(v.runState()));  // the log names which order ran
+    if (v.runState() == "waiting_for_release") {
+        QCOMPARE(pilotSends, 4);
+        QVERIFY(v.release());
+        QVERIFY(v.waitIdle(120000));
+    } else {
+        QVERIFY2(pilotSends < 4, qPrintable(v.statusText()));
+        QVERIFY(!v.release());  // a batch stopped by extra usage has nothing to release
+    }
+    QVERIFY2(v.runState() != "done" && v.runState() != "waiting_for_release", qPrintable(v.statusText()));
+    QCOMPARE(v.runCode(), QStringLiteral("cli.usage.extra_usage"));
+    QCOMPARE(v.sendsTotal(), pilotSends);
+}
+
 // MG-3907: a planted weekly reading of 99% no longer stops the batch; every song is sent; the plan names the 100% stop.
 void TestFactoryAsk::weekly99Sends() {
     QTemporaryDir d;
@@ -320,6 +414,60 @@ void TestFactoryAsk::shellRoutesBatchAndOpensSong() {
     QCOMPARE(stub->sends.load(), 0);
     clearVerbRoute("api");
     FactoryAskView::setEnvSource({});
+}
+
+// MG-3912 T020: a song in two replies whose cut lies inside a number is held and does not open; after a person accepted the join it
+// opens whole, with a message that names the person. A song whose join nobody accepted stays shut.
+void TestFactoryAsk::acceptedJoinOpens() {
+    QTemporaryDir d;
+    const std::string song = fixtureText("replies/create_valid.txt");
+    const std::size_t cut = song.find("TEMPO 140") + 7;  // between 1 and 40
+    QVERIFY(cut > 7 && cut < song.size());
+    std::ifstream two(std::string(MG_CLAUDE_CLI_FIXTURES) + "/factory_continued_in_line.jsonl", std::ios::binary);
+    std::string stream;
+    int replies = 0;
+    for (std::string line; std::getline(two, line);) {
+        auto j = Json::parse(line);
+        if (!j.ok()) continue;
+        Json o = j.value();
+        if (o["type"].asString() == "assistant") {
+            const std::string text = replies++ == 0 ? song.substr(0, cut) : song.substr(cut);
+            o["message"]["content"] = Json(JsonArray{Json(JsonObject{{"type", Json("text")}, {"text", Json(text)}})});
+        }
+        if (o["type"].asString() == "result") o["result"] = Json(song.substr(cut));
+        stream += o.dump() + "\n";
+    }
+    QCOMPARE(replies, 2);
+    const QString file = d.filePath("two.jsonl");
+    std::ofstream(pathFromUtf8(file.toStdString()), std::ios::binary) << stream;
+
+    auto env = fakeEnv(d.filePath("runs"), 10.0, true, file.toStdString());
+    std::vector<std::string> opened;
+    env.openSong = [&](const QString&, const std::string& chart, chart::Dialect) {
+        opened.push_back(chart);
+        return QString();
+    };
+    FactoryAskView v(std::move(env));
+    QVERIFY(v.plan(ask("make 3 funk songs")));
+    QVERIFY(v.approve());
+    QVERIFY(v.waitIdle(120000));
+    const auto run = pathFromUtf8(v.runDir().toStdString());
+    const auto states = fac::cellStates(run);
+    QVERIFY(states.ok());
+    QVERIFY2(states.value()[0].state == "held" && states.value()[0].code == "factory.seam_unresolved", qPrintable(firstRecord(v.runDir())));
+    QVERIFY(!v.openDelivered(1));
+    QVERIFY(opened.empty());
+
+    const auto offer = fac::offerJoin(run, 1);
+    QVERIFY2(offer.ok(), offer.ok() ? "" : offer.error().message.c_str());
+    QCOMPARE(offer.value().text, song);
+    QVERIFY(fac::acceptJoin(run, 1, offer.value().sha256, "Person", nowS()).ok());
+    QVERIFY2(v.openDelivered(1), qPrintable(v.statusText()));
+    QCOMPARE(static_cast<int>(opened.size()), 1);
+    QVERIFY(opened[0].find("TEMPO 140") != std::string::npos && opened[0].find("SECTION \"Bridge\"") != std::string::npos);
+    QVERIFY2(v.statusText().contains("Warning: joined at line 4 of joined.txt, accepted by Person"), qPrintable(v.statusText()));
+    QVERIFY(!v.openDelivered(2));  // nobody accepted this one
+    QCOMPARE(static_cast<int>(opened.size()), 1);
 }
 
 MG_QTEST_MAIN(test_factory_ask, TestFactoryAsk)

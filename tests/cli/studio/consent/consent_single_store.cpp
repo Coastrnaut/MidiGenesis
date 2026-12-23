@@ -208,15 +208,20 @@ int modeConcurrent(const fs::path&, const fs::path& scratch) {
         auto song1 = ws::WorkspaceService::create(s1, "one").take();
         auto song2 = ws::WorkspaceService::create(s2, "two").take();
         std::vector<int> songFailures(2, 0);
+        std::vector<std::string> songErrors(2);  // the first refusal of each recorder, printed when it fails
         std::vector<std::thread> recorders;
         ws::WorkspaceService* songs[2] = {&song1, &song2};
         for (int t = 0; t < 2; ++t)
             recorders.emplace_back([&, t] {
                 ws::ConsentStoreFile store(path, ws::ConsentStoreOptions{std::chrono::milliseconds(20000)});
                 for (int i = 0; i < 10; ++i)
-                    if (!ws::recordSongConsent(store, *songs[t], i % 2 ? "replay" : "mock", "cli", ws::utcNow()).ok()) ++songFailures[t];
+                    if (auto st = ws::recordSongConsent(store, *songs[t], i % 2 ? "replay" : "mock", "cli", ws::utcNow()); !st.ok()) {
+                        if (songFailures[t]++ == 0) songErrors[t] = "song " + std::to_string(t + 1) + " call " + std::to_string(i + 1) + ": " + st.error().code + " " + st.error().message;
+                    }
             });
         for (auto& th : recorders) th.join();
+        for (const auto& e : songErrors)
+            if (!e.empty()) std::fprintf(stderr, "r6_consent_single_store: %s\n", e.c_str());
         CHECK(songFailures[0] == 0 && songFailures[1] == 0);
         ws::ConsentStoreFile check(path);
         for (auto* sg : songs)

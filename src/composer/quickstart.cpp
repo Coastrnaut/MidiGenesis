@@ -314,4 +314,65 @@ Result<ws::CheckpointRecord> storeNewSongDrafts(ws::WorkspaceService& service, s
     return storeNewSongDrafts(d, saver);
 }
 
+// ---------------- MG-4128 ----------------
+std::string_view songProviderStateName(SongProviderState s) {
+    switch (s) {
+        case SongProviderState::None: return "none";
+        case SongProviderState::SetUp: return "set_up";
+        case SongProviderState::Missing: return "missing";
+        case SongProviderState::Recorded: return "recorded";
+        case SongProviderState::Unreadable: return "unreadable";
+    }
+    return "none";
+}
+
+SongProviderNotice songProviderNotice(const std::optional<std::string>& stored, const ai::ProviderProfileRegistry* profiles) {
+    SongProviderNotice n;
+    if (!stored) return n;
+    auto ref = parseProviderChoice(*stored);
+    if (!ref.ok()) {
+        n.state = SongProviderState::Unreadable;
+        n.code = ref.error().code;
+        n.message = "The song's recorded provider choice cannot be read (" + n.code +
+                    "). The song opens as usual and nothing was contacted. Choose a provider for the song's roles again.";
+        return n;
+    }
+    const ai::ProfileReference& r = ref.value();
+    if (r.kind == ai::ProviderKind::Offline) return n;
+    n.reference = r;
+    if (!profiles) {
+        n.state = SongProviderState::Recorded;
+        n.message = "Recorded provider: " + ai::providerKindName(r.kind) + (r.origin.empty() ? std::string() : " at " + r.origin) +
+                    ", model " + r.model + " (" + r.id +
+                    "). This command does not read this computer's provider settings; the studio says when it is not set up here.";
+        return n;
+    }
+    if (profiles->find(r.id)) {
+        n.state = SongProviderState::SetUp;
+        return n;
+    }
+    n.state = SongProviderState::Missing;
+    n.message = ai::describeMissingProfile(r) + " The song opens as usual; nothing was contacted and the connected provider is unchanged.";
+    return n;
+}
+
+SongProviderNotice songProviderNotice(ws::WorkspaceService& service, std::string_view branch, const ai::ProviderProfileRegistry* profiles) {
+    auto drafts = ws::latestDrafts(service, branch);
+    if (!drafts.ok()) return {};
+    return songProviderNotice(drafts.value().get(kProviderDraftKey), profiles);
+}
+
+Json songProviderNoticeJson(const SongProviderNotice& n) {
+    if (n.state == SongProviderState::None) return Json();
+    Json j = Json::object();
+    j["state"] = std::string(songProviderStateName(n.state));
+    j["kind"] = n.reference ? ai::providerKindName(n.reference->kind) : std::string();
+    j["origin"] = n.reference ? n.reference->origin : std::string();
+    j["model"] = n.reference ? n.reference->model : std::string();
+    j["id"] = n.reference ? n.reference->id : std::string();
+    j["code"] = n.code;
+    j["message"] = n.message;
+    return j;
+}
+
 }  // namespace mg::composer

@@ -715,7 +715,59 @@ decision 201); any change to the plan needs a new approval. `run` sends each cel
 and for the CLI route consent and a fresh usage reading: a reading is typed in with `factory usage` and is valid for 10
 minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,
 `factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 100%, MG-3907). A spend, usage-limit or login
-refusal stops the run; a rate limit pauses it; nothing is retried, resent or switched. Each attempt's record
+refusal stops the run; a rate limit and the session limit (below) pause it; nothing is retried, resent or switched.
+
+When Claude Code itself ends a reply with a usage limit, no further cell starts (MG-4047). The run and the attempt's record
+(`limit`: `kind`, `source`, `words`, `model`, `reset_text`, `resets_at`) name the limit. `source` is `event` when the reply held
+a rejected rate-limit event, else `text`, the words of the error:
+
+| Limit | Record code | The run | Run code |
+| --- | --- | --- | --- |
+| session (five hours) | `cli.session_limit` | pauses, exit 4 | `factory.session_limit` |
+| weekly | `cli.weekly_limit` | stops, exit 5 | `factory.weekly_limit` |
+| spend limit, budget or usage credits | `cli.credit_limit` | stops, exit 5 | `factory.credit_limit` |
+| one model family, for example Opus | `cli.model_limit` | stops, exit 5; an interleave goes on with the arms of other models | `factory.model_limit` |
+| a limit with an unknown name | `cli.usage_limit` | stops, exit 5 | `factory.spend_refusal` |
+
+Two other endings also end the run: a login that has ended or is refused stops it (`cli.login`, `factory.login`, exit 5), and
+servers without room pause it (`cli.overload`, `factory.overload`, exit 4). An error that no rule knows fails its cell and
+the run goes on; when the next cell ends with the same unknown error, the run stops (`factory.repeated_error`, exit 5).
+
+Only Claude Code's own error result counts; the same words in a song or an ordinary answer do not. The refused cell stays
+open: a later `factory run` sends the cells that were not sent, and only `factory rerun --cell N` sends the refused one again.
+A run with such a cell ends as `incomplete` (exit 3), not as `done`. `reset_text` is the time as Claude Code wrote it; it names
+no time zone, so the program does not work out a clock time from it. When Claude Code gives the reset time in seconds
+(`resets_at`), a session limit also holds later runs and reruns of the folder, and all runs of an interleave, until that
+time. "Server is temporarily limiting requests (not your usage limit)" and "Request rejected (429)" are no usage limits: the
+run pauses with `factory.rate_limited`.
+
+Whether a refusal stops the run is decided by its kind and code, never by words in the program's own messages: a rate limit
+or an overload pauses (`factory.rate_limited`, exit 4) whatever its message says. Only another provider's invalid request or
+server error is searched for the words "usage limit", "credit balance", "spend limit" and "spending limit" (MG-4047 FR-017).
+
+Claude's safety check (MG-4119). A Claude Code result that is an error with stop reason `refusal` is a safety stop, code
+`cli.safety_stop`, after the usage-limit rules and before every other error rule. The cell is `held`, class `safety_stop`,
+with the next step "Claude's safety check stopped this request; it was not sent again. Write the brief differently in a new
+plan, or leave this song out." It never pauses or stops the run and never counts toward `factory.repeated_error`. The record's
+`safety_stop` block names the category (the system event's `api_refusal_category`, else `unknown`), the stop reason, the
+terminal reason, `safety_stops` and how often Claude Code tried again by itself (`retries`); the explanation text stays in
+`stream.jsonl`. Model text that came before the stop is kept in `reply.txt` with `text_kept` and `incomplete`; it is never
+joined, and `factory post` refuses it (`factory.reply_incomplete`). `factory run` never takes the cell again, and
+`factory rerun --cell N` refuses it with `factory.safety_stop_unchanged` before consent and before any program starts. Records
+of earlier builds that named such a stop `cli.model_swap`, `cli.error_result` or `factory.cli_continued` are decided by their
+`stream.jsonl` (a result with stop reason `refusal`, the system event `model_refusal_no_fallback` or a retry line, and replies
+of one model): the rerun refuses them too, and `factory status` names them "a safety stop recorded under an older name (CODE)"
+without changing any file. Claude Code's own retry line (a user message with `isSynthetic` and `refusal_retry`) is no
+continuation. An answer that came after such a retry is held as `safety_retried` (code `factory.safety_retried`) when the arm
+allows no continuation or when model text came before the stop; `factory accept-retry --run DIR --cell N --author NAME
+--reply-sha256 SHA` lets a person accept it (it writes `acceptance.json`, schema `mg.factory.retry_acceptance/1`; until then
+`factory post` refuses with `factory.safety_retry_unaccepted`, and `factory record event --attempt` and `factory record from-cell`
+refuse too; after it the song can be filed and its result event keeps the mark `safety_stop` with the person's name). With `allow_continuation` and no text before the stop it is an
+answer with the `safety_stop` block as its mark, under the usual join checks. Every cell with a `safety_stop` block counts once
+in the status count `safety_stopped`, and its bench part has `safety_stop: true`, so comparisons of arms can report it as its
+own group. A safety-stopped cell counts as refused.
+
+Each attempt's record
 (`cells/NNN/attempt-K/record.json`, `mg.factory.attempt/1`: song id, `purpose` from `plan --purpose` (default `dev`),
 `route_assigned`/`route_actual`/`route_match`, `consent_receipt_id`, `budget` (the usage reading it went on), and an
 `actor` on the record and on each join) is written before the send and again before its line is
@@ -723,7 +775,7 @@ printed; an attempt with no outcome is `uncertain` and is sent again only by `fa
 the same request. A reply in several turns is flagged; `joined.txt` joins it by the seam rule (`repeat`, `line_end`,
 `cut_line`, each recorded; a turn with no text is no seam) and a seam the rule cannot read holds the cell
 (`factory.seam_unresolved`). With `--pilot N` only the first N cells run until `factory release --author NAME`. Exit 0
-every cell has an outcome, 3 a cell is uncertain or failed, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
+every cell has an outcome, 3 a cell is uncertain, refused or failed, 4 paused (also waiting for release), 5 stopped, 2 refused, 7
 the route is not in this program.
 
 #### Song factory: automatic usage readings (MG-3769)
@@ -738,11 +790,37 @@ environment the sends get, input closed, stopped after 90 s) and reads its two l
 figure) and "Current week (all models)"; after the send it reads again to settle that cell's budget. The guard is
 unchanged except the stop moved to 100% (MG-3907): weekly at 100% stops the run (`cli.usage.weekly_stop`), five-hour at or above the arm's pause limit
 pauses it (`cli.usage.five_hour_pause`), and consent, the outbound byte checks and no resend or switch all still hold.
+A reply's own rate-limit event (MG-3929; statuses as in the Agent SDK reference, SDKRateLimitEvent): `allowed` and
+`allowed_warning` go by the percentage; `rejected` for the weekly window stops the run (`cli.usage.weekly_stop`), for the
+five-hour window pauses it until the reset (`cli.usage.five_hour_pause`); an unknown or missing status gives no reading
+and a normal usage read follows. `isUsingOverage` true stops the run with `cli.usage.extra_usage` (further sends could
+cost money), for every run of the login for 24 h.
 A report that fails, gives no answer, cannot be read, or an API-key variable in the environment (`cli.usage.api_key_set`,
 nothing started) pauses the run with `factory.usage_unknown` and sends nothing; no figure is estimated. Output with no
 "Current week (all models)" line and no usage label at all looks like a model reply, so the command may have been sent to
 the model as a prompt (MG-3908): it is `cli.usage.reader_model_reply_suspected`, its usage-log line carries
-`possible_send: true` so the person can count it, it is never tried again, and the run pauses sending nothing else.
+`possible_send: true` so the person can count it, it is not tried again by that run, and the run pauses sending nothing
+else. MG-4108, the limit for all runs of one login (one shared reading file): the first suspected model reply stops every
+usage read of the login, with no expiry, until a person checks `usage-log.jsonl` for the possible send and runs
+`midigenesis_ws factory usage --clear-suspected` (with the runs' Claude Code settings; it removes only the stop, keeps
+the failure count, and starts and sends nothing). After 8 failed reads in a row no read starts for 30 minutes
+(`cli.usage.folder_limit`), then one single read; if it fails, the next 30 minutes begin at once. Only a successful usage
+read sets the count to zero; a reply's reading is used as before but does not. Before each read the run writes "read N
+started at T" into the shared file; if that cannot be written nothing is started (`cli.usage.start_record_unwritable`),
+and a read that never ended (its run died) counts as one failure once the read limit has passed. Every pause names its
+reason, the failures in a row, when the next read is due (or the clearing step) and what a person can do. Whether
+`--auto-usage` is turned on for real runs is research's call. Each login (Claude Code settings folder) has its own file,
+`midigenesis-claude-usage-state-v4-<16 hex digits>.json` (schema `mg.cli_usage_shared/3`; the digits are the start of the
+sha256 of the settings folder, so the name shows no account or path), and one login's reads never change another's stop
+or counts (MG-4198). A login with no file of its own takes over the MG-4108 file `midigenesis-claude-usage-shared-v3.json`
+once if that file names it, and ignores it if it names another login; this build never writes, renames or removes it. A
+state file that cannot be read (damaged, another schema, no login named) stops every read of that login
+(`cli.usage.state_unreadable`) and is left as it is: check it, then repair or remove it. A build before MG-4108 uses
+`midigenesis-claude-usage-shared.json` (/2), which this build never reads or writes, so an older build can never erase the
+stop or the count. Lanes of an older and a newer build do not see each other's counts, so do not run both builds on one
+login at the same time. A read's end looks at the shared file as it is then, so extra usage or a rejection another
+run wrote during a long read stops this run too; a time in the file more than 60 s ahead of the clock never drops a
+note that stops (it counts from now and is written back once), only an allowed reading dated ahead is dropped.
 Other unreadable reports (`cli.usage.reader_failed`) are tried again after 3, 30 and 60 seconds. Every usage-log line
 names its `auth_mode` (`subscription`, or `api_key_set`). Each record's
 `budget` shows `usage_source` `reader`, `usage_before`, `usage_after`, `settled` and `source_documented: false` (the
@@ -804,6 +882,137 @@ and no attempt started or ended for the stall limit (default 10 minutes) it prin
 failed cell and the run-level items (no consent, no fresh usage reading, a pilot waiting for release, the `PAUSE` or `STOP` file,
 a stall, a dead runner, a finished batch below its completion target), each with its next command, and decides none of
 them.
+
+Waiting for a usage reset (MG-3910). `factory run` and `factory interleave` with `--auto-usage` take `--wait-for-reset`.
+Without it a run ends when weekly usage is at 100% (`cli.usage.weekly_stop`) or five-hour usage is at the pause limit
+(`cli.usage.five_hour_pause`). With it the run stays alive and `paused`, with code `cli.usage.weekly_full` or
+`cli.usage.five_hour_pause`:
+
+- It reads Claude Code's usage report (`-p /usage`, no model call) every 10 minutes; `--reset-poll-minutes` takes 5 to
+  120. Each reading is a `reset_poll` line in `events.log` and a line in `usage-log.jsonl`. A reading is never a cell, an
+  attempt or a send. During a quiet window (`QUIET`, `gate.lock`) no reading starts.
+- While the usage figures are missing (a slow, failed or empty report) the run stays `paused` with `factory.usage_unknown`,
+  sends nothing and asks again at the next interval. While the login's failed reads hold every read
+  (`cli.usage.folder_limit`), it asks again when that hold ends. When Claude Code names a limit without a weekly figure, the figure is
+  unknown: `weekly_percent` is null with `weekly_reported` false, the event says `weekly=unknown`, and nothing is sent on it. `status.json` counts these readings in `waiting.figures_missing`. This
+  also covers a run that was refused at the limit and got no report after it.
+- An answer that looks like a model reply, or a set API-key variable, ends the wait at once: `factory.usage_unknown`, exit 4.
+  The run does not ask again.
+- The wait also begins when Claude Code ends a reply with the session or the weekly limit and the reading after it shows a
+  reached limit or no figures. A session limit's own reset time (`resets_at`) is waited for before the next reading; a new
+  command that finds such a time in the records waits with `factory.session_limit`. In an
+  interleave such a reply still ends the command; start it again with the same options, and it waits.
+- When a reading says that the login uses extra usage, the run stops (`cli.usage.extra_usage`, exit 5).
+- When both figures are under their limits, the plan and the consent are checked again. A changed plan ends the run with
+  `factory.plan_changed`, a consent that no longer holds with `consent.stale`; both exit 4 and nothing is sent. A consent
+  holds for 24 hours: approve the same plan again with `factory consent` during a longer wait.
+- Then a `reset_resume` line marks the boundary and the run sends only the cells it has not sent yet. An uncertain, refused,
+  held or failed cell is never sent again without `factory rerun`.
+- The wait ends after 168 hours at the latest (`factory.reset_wait_expired`, exit 4); `--reset-max-wait-hours` takes 1 to
+  192. `factory stop` and `factory pause` end it within seconds. `factory status` and `factory watch` show the wait.
+
+A second factory on a second login (MG-3911). Claude Code keeps each login in its own config folder, named by the
+environment variable `CLAUDE_CONFIG_DIR`. Set it to the second login's folder (a full path) in a second terminal, then use
+`factory plan`, `factory consent` and `factory run` there with a run folder of its own:
+
+- Sends and usage readings both go to that login, so the usage limits are checked against the login that is used.
+- `factory consent` prints the folder and records its path in `consent.json`; every attempt names it too. The folder itself
+  is never opened, listed or copied: it holds the login's credentials.
+- A run whose folder is not the approved one (set against not set counts too) is refused with
+  `factory.config_dir_changed`, exit 2, before any program starts. Set the variable back, or approve the plan again for this
+  login. When the approval changes during a run, the run pauses with the same code (exit 4).
+- A session limit that one login met does not hold a run that you approved again for the other login.
+- A relative path is refused with `factory.config_dir_invalid`. Paths are compared as text; upper and lower case count.
+- An API-key variable still refuses the run. Without `CLAUDE_CONFIG_DIR` nothing changes.
+
+A reply cut off at the output limit (MG-3912). When the last stop reason of a reply is `max_tokens` or
+`model_context_window_exceeded`, the song is not finished: the cell is `held`, class `truncated`, code
+`factory.reply_truncated`, and is never sent again by itself. The text that came stays in the attempt's `reply.txt`. Read it,
+then send the song again with `factory rerun --cell N`; a higher `max_tokens` is a new arm with its own plan and consent.
+
+A reply that Claude Code continued by itself (MG-3912). At the output limit Claude Code can ask the model to go on, and a
+second request is spent. The factory ends its own Claude Code process at that moment. The cell is `held`, class `continued`,
+code `factory.cli_continued`, also when the last reply ended normally. Its record has a `continuation` block: what showed it,
+the number of turns, the rule that was used and what the stream says about each reply. The text of each reply is kept as
+`reply-1.txt`, `reply-2.txt` and so on. Nothing is sent again by itself; use `factory rerun --cell N`.
+
+To allow extra replies, put `"allow_continuation": true` into the arm (route `cli` only). Plan and consent show it, and it
+changes the plan hash. The process is then not ended. The song is replied when its last reply is complete and its text needs
+no guess (`continuation.rule`):
+
+- `one_text`: only one reply holds text; the others hold thinking only.
+- `last_alone`: the last reply starts the song again from its header and is a whole song. It is used alone; the earlier text is
+  set aside (`continuation.set_aside`) and never added to it.
+- `joined`: the next reply repeats the end of the one before, or the split is at a line end. `joined.txt` holds the song. In every
+  `PAT` the `BAR` numbers must go up, and no bar may be missing at the seam; only a `PAT` copied from another one may leave
+  bars out. The record names the line of each seam.
+  Repeated lines are joined once when the last line was cut off in the middle, when they are drum or `N` lines, or when the
+  last bar is written again with the same lines (or its first copy was cut off). The record (`removed`) and the import warning show
+  the lines that were taken out. A whole `M`, `G`, `S` or `A` line that comes again can be a second bar, so it holds the cell; so do
+  a bar with another line in it and more than one bar again. A `SECTION` line among them can be the same section played a second
+  time (Verse, Chorus, Verse, Chorus), so it holds the cell too (MG-4199).
+
+- `one_reading` (MG-4182): the replies meet inside a line, and only one way of joining them reads as a song. The factory builds
+  both readings, as sent and with a line break, and turns each whole song into MIDI as `midi-export` does for the run's dialect
+  (funk, industrial or mixed; a run with no dialect is not read). A reading counts only when it exports and passes the `BAR` rule
+  above and the repeat and drum-line rules. The only reading that counts is taken; when both give the same MIDI bytes, the text
+  as sent is taken; when both count and the MIDI differs, or neither counts, the cell is held as below. Digits directly on both
+  sides of the cut hold the cell, since a number may be cut in two (research's ruling of 2026-12-22). With more than two replies each seam is decided with the earlier seams as decided and
+  the later replies as sent, and the whole song must export at the end. The record names the seam as `inside_line` with its
+  `reading` (`as_sent` or `with_break`), the `reason` and 60 characters on each side (`before`, `after`); `factory status`
+  counts these songs as `joined_inside_line`, so a person can listen to them first. The rule chooses between two readings; it
+  does not show that nothing is missing. In a drum pattern the bars that its grid lines cover count as present for the `BAR` rule.
+`BAR` lines are judged only at a seam (and the `BAR` line right after a `BAR` line on the seam), so a `BAR` written twice across the
+cut is held while `BAR` numbers elsewhere are the model's own; note lines before a pattern's first `BAR` line count as bar 1. A
+cut between the CHART line and the SONG line is a seam only when the earlier replies hold a CHART line and no SONG line;
+otherwise a last reply with the whole song is taken alone (`last_alone`).
+
+- `restart` (MG-4199): the last reply begins with the very first line of the whole reply and holds the whole song, from a
+  `SONG` line to `END OF SONG`. It is taken alone, before repeated lines are looked for, and the earlier replies are set aside;
+  without `END OF SONG` the cell is held.
+
+Every other case is held with `factory.seam_unresolved` (rule `undecided`), with both readings named when the seam is inside a
+line. A person can accept such a join. `factory accept-join --run DIR --cell N` shows each seam's line with the mark `<<SEAM>>` and the sha256 of the
+whole text. With `--author NAME --joined-sha256 SHA` it writes `joined.txt` and `acceptance.json` beside the attempt. The
+attempt's own record never changes, and the run's counts keep the cell as held; import, post and the studio then use
+`joined.txt`. The texts are put together exactly as they came: a line or bar that both replies hold stands there twice, and when the
+earlier reply ended without a line break, the two texts meet on one line.
+A song that the runner joined itself can be accepted the same way, to take the words "not by a person" out of its warnings. When the
+runner took repeated lines out or added a line break, the text that is shown and accepted is the runner's `joined.txt`; the lines that
+were taken out are shown and stay in every later warning. A record of an earlier version that does not hold those lines is refused.
+
+At effort `max` a first reply often reaches the output limit before any chart text comes. `factory plan`, `factory ask` and a dry
+run therefore print a warning when an arm has effort `max` and not this setting. The plan itself does not change.
+
+Later steps use the song text that the runner chose: `joined.txt` when the record says joined, else `reply.txt`, after its
+sha256 was checked. This holds for `factory record from-cell`, `factory record event --attempt`, `factory post` on an
+attempt's `reply.txt` and the studio. They refuse with `factory.joined_unresolved`, `factory.joined_missing` or
+`factory.joined_mismatch`; the last part is never used in its place. An imported song's `reply.txt` is the whole song and
+`reply-last.txt` the raw last reply. A song from several replies is never a first pass (`joined_reply`). Songs that an earlier
+version imported from such a cell can hold only the last part: import them again into a new folder. A record that was joined
+inside a line or at a line end gives a warning that names the line: nobody has accepted that seam yet, and a line that is lost at
+a line end shows in no count. `factory post` on the imported text repeats the warning. The words tell who accepted the join:
+`not yet accepted by a person`, `accepted by the BAR rule, not by a person`, or `accepted by NAME` after `factory accept-join`. The
+`BAR` rule sees a lost bar, but no other lost line.
+
+An answer that ends with Claude Code's output limit error is `failed`, class `limit_reached`, code
+`factory.reply_limit_reached`. The record names the number of replies, the output tokens and whether text came
+(`limit_reached`). Text that came stays in `reply.txt`; `factory post` refuses it with `factory.reply_incomplete`, as it does for
+cut-off and continued replies. The same settings may well end the same way: choose a lower effort in a new arm. On an arm
+without `allow_continuation`, a continued answer that ends this way is held as `factory.cli_continued`. Records of an
+earlier version call this case `cli.model_swap`, because Claude Code writes its error under the model name `<synthetic>`.
+
+A reply that cannot be stored (MG-3930). When `stream.jsonl`, `reply.txt`, `joined.txt` or the file of one
+reply (`reply-1.txt` and so on) cannot be written, for example on a full disk, the cell is `held` with
+`factory.reply_unsaved` and never counts as finished. Its `record.json` names each such file in
+`unsaved` and holds the text (for `stream.jsonl` the text of each reply). A cell that failed for another reason keeps its own
+code. The run stops before the next send with `factory.reply_unsaved` and exit code 5, also when the cell met the session limit or a
+model limit; a weekly, credit or login stop keeps its own code. Make room on the disk, take the text from
+`record.json`, and start `factory run` again: it sends only songs that were never sent. When `record.json` cannot be written
+either, the cell is uncertain and the run stops with `factory.io`.
+
+`stream.jsonl` grows while Claude Code answers, so a long song can be followed. Each time Claude Code goes on after the output limit,
+`events.log` gets a line `continuation` with its number and time.
 
 A send the runner is still making (MG-3772). While a live runner holds `runner.lock` (the rule above: on this host its
 process with the same start time and a fresh heartbeat; on another host a fresh heartbeat; an unreadable lock counts as
@@ -2555,8 +2764,9 @@ midigenesis factory record event DIR --kind result --attempt ATTEMPT.json --file
 
 `--attempt` builds the result from the runner's attempt record (`mg.factory.attempt/1`): the reply hash, the model the
 route reported as serving the reply (`served_model`, with `served_by`, the route), the requested model from the header,
-the attempt file's sha256 and its order stamp. A named file must hold the reply. It refuses an attempt with no reply
-(`factory.record_attempt`) and a mock flag, cell, order or reply that disagree (`factory.record_attempt_mismatch`), and
+the attempt file's sha256 and its order stamp. A named file must hold the reply. Only a finished answer is taken: class `ok` with
+state `replied`, or class `safety_retried` that a person accepted with `factory accept-retry`. Every other class is refused by name
+(`factory.record_attempt`; the same rule holds for `factory record from-cell` and `factory post`). It also refuses a mock flag, cell, order or reply that disagree (`factory.record_attempt_mismatch`), and
 needs a version 2 record and `--kind result` without `--data` (exit 2).
 
 In a version 2 study record a `hand_edit` or `override` is refused (`factory.record_study_edit`); in other version 2
@@ -2574,7 +2784,7 @@ midigenesis factory record from-cell --run RUN --cell N --song DIR [--pool POOL.
 ```
 
 `from-cell` (MG-3771) turns a replied run cell into a version 2 song record with no hand assembly and sends nothing. It
-reads `run.json`, the cell's `request.txt` and `system.txt`, its latest attempt's `record.json` and `reply.txt`, and
+reads `run.json`, the cell's `request.txt` and `system.txt`, its latest attempt's `record.json` and song text, and
 the brief pool (`--pool`, default `pool.json` beside the run folder). It writes `record.json`, the copied texts and two
 events, a `send` and an `ok` result built as `--attempt` builds it, stamped with the attempt's original send and reply
 times. The header takes the run id, the build, the brief and seed from the pool, the re-assembled prompt manifest's
@@ -3321,7 +3531,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio auto curve` | anytime-quality points of autonomous run N | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-curve) |
 | `studio auto faults` | fault counts per taxonomy code (mg-763/1) of autonomous run N | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-faults) |
 | `studio auto stop` | record the person's stop on autonomous run N; later runs on it are refused | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-stop) |
-| `studio auto revise` | the MG-682 bounded revision loop on a new draft branch auto/revise-N: located repair or resample at a matched number of rounds against one located constraint (--plan FILE --constraint FILE --arm located-repair/resample [--rounds 1..8] [--brief FILE]); offline only, never promotes (MG-2720) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-revise) |
+| `studio auto revise` | the MG-682 bounded revision loop on a new draft branch auto/revise-N: located repair or resample at a matched number of rounds against one located constraint (--plan FILE --constraint FILE --arm located-repair/resample [--rounds 1..8] [--brief FILE]); offline only, never promotes (MG-2720). It starts from the song on main, which must hold the given plan: hand edits, the seed, locks, settings and constraints are kept, resample takes only the located part, a round that would change locked music is refused, and the output names `start_revision` (MG-4158) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-revise) |
 | `studio auto album` | autonomous album run on draft branches auto-album/run-N: a song loop per track, the album checks, located single-track repairs (--album-brief FILE, --provider offline, or --scripts FILE --provider mock); never promotes | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-album) |
 | `studio auto album-status` | anytime curve, decision log and fault counts of autonomous album run N (--album-run N), the view of the studio album loop panel (MG-1596) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-album-status) |
 | `studio bench run` | headless benchmark of engines, MGL compile, analyze-all, critic, exports and the song pipeline (no song needed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-bench-run) |
@@ -3354,7 +3564,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio branch create` | new draft (or --kind alternative) branch --name N whose head is --from REF (default: head of --branch) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-create) |
 | `studio branch switch` | verify --branch and report its head, undo state and pending work (switching writes nothing) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-switch) |
 | `studio branch diff` | compare two versions (--from REF [--to REF], default the head of --branch) by stable identity | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-diff) |
-| `studio branch merge` | merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; musical clashes: exit 7 unless --accept-semantic) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-merge) |
+| `studio branch merge` | merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; musical clashes: exit 7 unless --accept-semantic; a merge that takes nothing: exit 7 ws.merge.nothing_taken) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-merge) |
 | `studio branch promote` | promote an assistant candidate into --branch NAME; the person names it with --promote (needs --candidate, --hash, --base-revision unless --dry-run) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-branch-promote) |
 | `studio revision restore` | append one version to --branch whose content equals --target REF (history is never rewritten) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-revision-restore) |
 | `studio revision show` | facts of one version (--revision ID, default the head of --branch): hashes, operation, author, parents | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-revision-show) |
@@ -4134,6 +4344,7 @@ and the restore procedure are in the [workspace format guide](../architecture/RE
 | `midigenesis_ws create DIR --title TEXT` | New workspace in a missing or empty directory | creates it |
 | `midigenesis_ws info DIR [--trace]` | Identity, title, schema, branches and heads, newest version, whether another session is editing; `interrupted` with the drafts of a session that ended early; `--trace`: one step per request with role, answer, candidate and applied version, and where to go on | no |
 | `midigenesis_ws history DIR [--branch B] [--limit N]` | Versions of a branch, newest first (N 1..1000, default 20) | no |
+| `midigenesis_ws candidates DIR [--branch B]` | Kept candidates of a branch (number, id, state, source, tool), then each kept record that cannot be read, by number, code and reason; damaged records stay stored and cannot be applied (MG-4186) | no |
 | `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes | no |
 | `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version; a .mid copy prints its export report (rewrites, approximated keys) on stderr and in `--json` as `export_report` (MG-830) | no |
 | `midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--overwrite]` | Writes the whole song, every version, into one checked archive file; stored AI transcripts and AI drafts that were refused or not accepted are left out | no |
@@ -4187,7 +4398,9 @@ midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi
   the line format of the 26-track songs, MG-3545). The format comes from the extension unless `--format` is given.
 - `--journal` adds the old studio's recovery journal (`recovery.mgj`): its last complete snapshot becomes the draft
   branch `recovered-journal` next to the imported project (compare and decide; nothing is merged). A journal alone
-  becomes the main version.
+  becomes the main version. A journal that holds no complete snapshot gives, beside a project, one warning
+  (`<file>: the journal holds no complete snapshot; only the project was imported`) and only the project is imported;
+  alone it is refused with exit 5 (MG-4054, `specs/4054-mg-4054-import-continues-without-journal/contracts/import-journal.md`).
 - DIR must be new or empty. Every source is read and checked first; if anything fails, whatever the import created is
   removed. Source files are never changed.
 - The imported version holds exactly the score the legacy reader produces (same content hash), keeps locks, and
@@ -4357,7 +4570,7 @@ reason: `both_changed`, `delete_modify`, `add_add`, `locked`, `plan_not_merged`,
 lists conflicts. `--apply` needs `--base TOKEN`, the target token from the preview: the merge is stored as you against
 that version, so if the target changed since you reviewed it the command is refused (`ws.service.stale`, exit 7). Any
 conflict refuses the apply (`ws.merge.conflicts`, exit 7); a change to a locked region refuses the merge
-(`ws.merge.locked`, exit 7); resolve conflicts in the studio, or answer them as its merge window does (MG-3564): `--answers KEY=CHOICE,...` with the keys of the preview (`note:42`) and `keep_current`, `take_incoming` or `take_base`, `*=CHOICE` for every conflict not named; `--track ID` or `--bars FROM-TO` merge only one track or some bars (with their chords and sections), as the window's scope. `studio branch merge` takes the same three options. A conflict left without an answer still refuses the apply; an unknown or repeated key is refused (`ws.merge.resolution`). `promote` checks that `--candidate` is an assistant's version
+(`ws.merge.locked`, exit 7); resolve conflicts in the studio, or answer them as its merge window does (MG-3564): `--answers KEY=CHOICE,...` with the keys of the preview (`note:42`) and `keep_current`, `take_incoming` or `take_base`, `*=CHOICE` for every conflict not named; `--track ID` or `--bars FROM-TO` merge only one track or some bars (with their chords and sections), as the window's scope. `studio branch merge` takes the same three options. MG-4159: a merge of the whole song also takes changed chords, sections and settings (stored song entries such as `pad_bass_guard`), or names them in `left_out` (`both_changed`, `locked`); `--track` and `--bars` name every chord, section, constraint and setting they leave behind as `outside_scope`; a merge that would take nothing (every question kept) is refused with `ws.merge.nothing_taken` (exit 7, nothing written) and its report says `nothing_taken`. A conflict left without an answer still refuses the apply; an unknown or repeated key is refused (`ws.merge.resolution`). `promote` checks that `--candidate` is an assistant's version
 whose content hash is `--hash` (`ws.promote.hash` / `ws.promote.candidate`, exit 7). Already merged sources exit 7
 (`ws.merge.nothing`), unknown sources exit 2 (`ws.merge.unknown`). Like other write commands `--apply` takes the
 project lock (exit 7 while the studio holds it). Refusals write nothing. The stored version (kind merge, the incoming

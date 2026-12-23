@@ -14,7 +14,10 @@
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/branch_switch.h"
+#include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/merge_conflicts.h"
+#include "midigenesis/workspace/merge_numbers.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/version_diff.h"
 
 namespace mg::ws {
@@ -421,6 +424,16 @@ void takeKey(Composition& song, const Composition& from) {
     song.keyDeclared = from.keyDeclared;
     song.keyChanges = from.keyChanges;
 }
+// MG-4120: the metre of `from` with the tempo of `song` (only for a song without notes).
+void takeMetre(Composition& song, const Composition& from) {
+    TimeMap map(song.timeMap.ppq());
+    map.setMeters(from.timeMap.meters());
+    map.setTempos(song.timeMap.tempos());
+    song.timeMap = std::move(map);
+}
+bool withoutNotes(const Composition& song) {
+    return std::all_of(song.tracks.begin(), song.tracks.end(), [](const Track& t) { return t.notes.empty(); });
+}
 std::optional<MotifDef> motifOf(const Composition& song, const std::string& id) {
     for (const auto& m : song.motifs)
         if (m.id == id) return m;
@@ -519,6 +532,58 @@ void placeMovedNotes(RevisionEnvelope& merged, const StagedMerge& staged, Stable
     }
 }
 
+// MG-4155: a merge never sets or clears a lock (only the person's own lock change does). Each lock flag of a track, note, chord or
+// section of the other version is set here, before any decision, to the flag the item has in the current version (the common
+// version's flag for an item the current version no longer has, unlocked for a new item). So the rest of the item still merges, and
+// no answer to a conflict can bring a lock along or put back a lock the current version cleared. Each lock the other version changed
+// since the common one is named (lock:<kind>:<identity>, lock_not_merged) unless the current version already has that flag. A lock
+// is yes or no, so there is no both-changed case.
+void keepLocksOfCommon(StagedMerge& out) {
+    const Composition& common = out.base.score;
+    const Composition& here = out.current.score;
+    Composition& there = out.incoming.score;
+    // `was`, `now`: the item's flag in the common and the current version, if it is there. Names a lock change of the other version
+    // and returns the flag the item takes.
+    auto settle = [&](const std::string& part, bool flag, std::optional<bool> was, std::optional<bool> now) {
+        const bool common_ = was.value_or(false);
+        if (flag != common_ && !(now && *now == flag)) out.leftOut.push_back({part, "lock_not_merged"});
+        return now ? *now : common_;
+    };
+    auto trackIn = [](const Composition& song, StableId id) -> std::optional<bool> {
+        for (const Track& t : song.tracks)
+            if (t.id == id) return t.locked;
+        return std::nullopt;
+    };
+    auto noteIn = [](const Composition& song, StableId id) -> std::optional<bool> {
+        for (const Track& t : song.tracks)
+            for (const Note& n : t.notes)
+                if (n.id == id) return n.locked;
+        return std::nullopt;
+    };
+    for (Track& t : there.tracks) {
+        t.locked = settle("lock:track:" + std::to_string(t.id), t.locked, trackIn(common, t.id), trackIn(here, t.id));
+        for (Note& n : t.notes)
+            n.locked = settle("lock:note:" + std::to_string(n.id), n.locked, noteIn(common, n.id), noteIn(here, n.id));
+    }
+    for (ChordEvent& c : there.chords) {
+        auto flagIn = [&](const Composition& song) -> std::optional<bool> {
+            for (const ChordEvent& x : song.chords)
+                if (x.start == c.start) return x.locked;
+            return std::nullopt;
+        };
+        c.locked = settle("lock:chord:" + std::to_string(c.start), c.locked, flagIn(common), flagIn(here));
+    }
+    for (Section& x : there.sections) {
+        auto flagIn = [&](const Composition& song) -> std::optional<bool> {
+            for (const Section& y : song.sections)
+                if (y.startBar == x.startBar) return y.locked;
+            return std::nullopt;
+        };
+        x.locked = settle("lock:section:" + std::to_string(x.startBar), x.locked, flagIn(common), flagIn(here));
+    }
+    out.incoming.locks = orch::lockSummaryOf(there);
+}
+
 }  // namespace
 
 std::vector<std::pair<StableId, StableId>> placeWholeTracks(RevisionEnvelope& merged, const StagedMerge& staged,
@@ -567,6 +632,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
     out.base = withNumbers(*common, known.inCurrent);
     out.incoming = withNumbers(theirs, out.numbers);
     separateChannels(out.base.score, current.score, out.incoming.score);
+    keepLocksOfCommon(out);  // MG-4155: before any decision; needs out.current
     out.scope = chosen;  // the chosen tracks are those of the other version
     const Side other = tracksOf(theirs.score);
     for (StableId& id : out.scope.tracks)
@@ -690,43 +756,57 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         (void)applyMergeValue(R, MergeItemKind::Track, std::to_string(id), MergeValue{});
         out.applied.push_back("track:" + std::to_string(id));
     }
-    // 3. Chords and sections in the region.
-    if (scope.chords) {
+    // 3. Chords and sections in the region. MG-4159: a merge of the whole song takes them like notes; every chord, section and intent
+    // constraint that the other version changed and that the scope does not take is named as left out.
+    const bool wholeSong = scope.tracks.empty() && !scope.begin && !scope.end;
+    auto outsideScope = [&](MergeItemKind kind, const std::string& id, const MergeValue& b, const MergeValue& c, const MergeValue& i) {
+        if (!(i == b) && !(i == c)) out.leftOut.push_back({std::string(mergeItemKindName(kind)) + ":" + id, "outside_scope"});
+    };
+    {
         std::set<Tick> keys;
         for (const auto* side : {&B, &C, &I})
             for (const auto& [t, c] : side->chords) keys.insert(t);
         for (Tick t : keys) {
-            if (!inRegion(scope, t)) continue;
             const MergeValue b = chordValue(B, t), c = chordValue(C, t), i = chordValue(I, t);
+            if (!(scope.chords || wholeSong) || !inRegion(scope, t)) {
+                outsideScope(MergeItemKind::Chord, std::to_string(t), b, c, i);
+                continue;
+            }
             const bool locked = (c.chord && c.chord->locked) || locks.regionCovers(0, t, kRegionChords);
             if (auto s = decide(MergeItemKind::Chord, std::to_string(t), b, c, i, locked); !s.ok()) return s.error();
         }
     }
-    if (scope.sections) {
+    {
         std::set<int> keys;
         for (const auto* side : {&B, &C, &I})
             for (const auto& [bar, x] : side->sections) keys.insert(bar);
         for (int bar : keys) {
-            if (!inRegion(scope, current.score.timeMap.barToTick(bar))) continue;
             const MergeValue b = sectionValue(B, bar), c = sectionValue(C, bar), i = sectionValue(I, bar);
+            if (!(scope.sections || wholeSong) || !inRegion(scope, current.score.timeMap.barToTick(bar))) {
+                outsideScope(MergeItemKind::Section, std::to_string(bar), b, c, i);
+                continue;
+            }
             if (auto s = decide(MergeItemKind::Section, std::to_string(bar), b, c, i, c.section && c.section->locked); !s.ok()) return s.error();
         }
     }
-    if (scope.constraints) {
+    {
         std::set<std::string> keys;
         for (const auto* side : {&B, &C, &I})
             for (const auto& [id, x] : side->constraints) keys.insert(id);
         for (const auto& id : keys) {
             const MergeValue b = constraintValue(B, id), c = constraintValue(C, id), i = constraintValue(I, id);
+            if (!scope.constraints) {
+                outsideScope(MergeItemKind::Constraint, id, b, c, i);
+                continue;
+            }
             if (auto s = decide(MergeItemKind::Constraint, id, b, c, i, false); !s.ok()) return s.error();
         }
     }
     // MG-3563: the song-wide parts. Tempo and key come when only the other version changed them, the merge covers the whole song and
     // the locked music of the current version stays as it was; motifs when only the other version changed them; metre and region locks
-    // never. Every part not taken is named.
+    // never. Every part not taken is named. MG-4120: the title as tempo and key; the metre too when the current song has no notes.
     {
         const Composition &bs = base.score, &cs = current.score, &is = incoming.score;
-        const bool wholeSong = scope.tracks.empty() && !scope.begin && !scope.end;
         auto leave = [&](const std::string& part, const char* reason) { out.leftOut.push_back({part, reason}); };
         // 0: nothing new from the other version; 1: only the other version changed it; 2: both changed it differently.
         auto change = [](bool ib, bool ic, bool cb) { return ib || ic ? 0 : cb ? 1 : 2; };
@@ -742,7 +822,11 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         };
         takeWhole("tempo", change(sameTempo(is, bs), sameTempo(is, cs), sameTempo(cs, bs)), [&](Composition& s) { takeTempo(s, is); });
         takeWhole("key", change(sameKey(is, bs), sameKey(is, cs), sameKey(cs, bs)), [&](Composition& s) { takeKey(s, is); });
-        if (const int how = change(sameMetre(is, bs), sameMetre(is, cs), sameMetre(cs, bs)))
+        // MG-4120: the title follows the key's rule; the metre comes only into a song without notes (no bar lines to keep).
+        takeWhole("title", change(is.title == bs.title, is.title == cs.title, cs.title == bs.title), [&](Composition& s) { s.title = is.title; });
+        if (const int how = change(sameMetre(is, bs), sameMetre(is, cs), sameMetre(cs, bs)); how && withoutNotes(cs))
+            takeWhole("metre", how, [&](Composition& s) { takeMetre(s, is); });
+        else if (how)
             leave("metre", how == 2 ? "both_changed" : "metre_not_merged");
         std::set<std::string> motifs;
         for (const Composition* song : {&bs, &cs, &is})
@@ -768,6 +852,28 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         for (const auto& id : lockIds) {
             const auto b = lockText(lb, id), c = lockText(lc, id), i = lockText(li, id);
             if (const int how = change(i == b, i == c, c == b)) leave("region_lock:" + id, how == 2 ? "both_changed" : "lock_not_merged");
+        }
+        // MG-4159: the song's settings (its other stored entries) come like tempo and key, or are named. The entries the merge keeps by
+        // its own rules are not settings: each track's engine record and preview sound, the region locks, the merge's note numbers, the
+        // copy of the plan (never merged) and the project id.
+        auto isSetting = [](const std::string& k) {
+            return k.rfind("engines.bars.", 0) != 0 && k.rfind("preview.sound.", 0) != 0 && k != kRegionLocksKey && k != kMergeNumbersKey &&
+                   k != kPlanMirrorKey && k != kProjectIdMetadataKey;
+        };
+        auto settingOf = [](const Composition& song, const std::string& k) {
+            const auto found = song.metadata.find(k);
+            return found == song.metadata.end() ? std::optional<std::string>() : std::optional<std::string>(found->second);
+        };
+        std::set<std::string> settings;
+        for (const Composition* song : {&bs, &cs, &is})
+            for (const auto& [k, v] : song->metadata)
+                if (isSetting(k)) settings.insert(k);
+        for (const auto& k : settings) {
+            const auto b = settingOf(bs, k), c = settingOf(cs, k), i = settingOf(is, k);
+            takeWhole("setting:" + k, change(i == b, i == c, c == b), [&](Composition& song) {
+                if (i) song.metadata[k] = *i;
+                else song.metadata.erase(k);
+            });
         }
     }
     // Each answer is tried alone; one that would change locked music is not offered.

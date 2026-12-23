@@ -5,6 +5,7 @@
 #include <cctype>
 #include <set>
 
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::album {
@@ -90,14 +91,17 @@ std::vector<BibleFinding> checkBible(const BibleCandidate& c) {
             // registers
             for (const auto& part : (*song)->tracks) {
                 if (!pitched(part)) continue;
-                const auto inst = theory::instrumentForTrack(part.role, part.program);
-                if (!inst.profile) continue;
+                const auto inst = theory::instrumentInSong(**song, part.role, part.program);
+                const auto usual = theory::instrumentForTrack(part.role, part.program);
+                if (!inst.profile || !usual.profile) continue;
+                // MG-4131: with the song's low tuning; the wider end of both ranges, as for the notes of an answer.
+                const int low = std::min(inst.profile->low, usual.profile->low), high = std::max(inst.profile->high, usual.profile->high);
                 int outside = 0;
                 for (const auto& n : part.notes)
-                    if (n.pitch < inst.profile->low || n.pitch > inst.profile->high) ++outside;
+                    if (n.pitch < low || n.pitch > high) ++outside;
                 if (outside > 0)
                     add("register", part.name, std::to_string(outside) + " note(s) of part '" + part.name + "' lie outside " +
-                                                   theory::midiPitchName(inst.profile->low) + ".." + theory::midiPitchName(inst.profile->high));
+                                                   theory::midiPitchName(low) + ".." + theory::midiPitchName(high));
             }
             // names: song parts
             if (!parts.empty())

@@ -150,6 +150,9 @@ In a song session of a workspace project:
   If saving fails, new requests pause.
 - **A valid answer** is stored as a candidate with its proposal and usage before it appears. A failed answer stores
   only the failure code and usage.
+- **A refused answer** of Vary, Regenerate or Revise with AI, or of a revision request, is kept: its notes and the
+  reason in words (part, bar, beat, note and the range of the instrument in your song's tuning). You find it in
+  **AI activity** under **Refused AI answers**. It is no candidate, so it cannot be approved. Nothing is sent again.
 - **Your decisions** (approve, reject, revise) are recorded. An approval is your commit against the candidate's base
   version, refused if the song changed meanwhile or a lock is touched.
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
@@ -408,6 +411,7 @@ This is the actual behaviour of a song session in a workspace project.
 | A tool-loop turn | A record before every model turn and after every answer; each tool call is bracketed by start and result records | Progress of the tool loop |
 | A valid answer arrives | The candidate (the complete proposed version), the proposal, usage and the task's waiting-for-review state, in one save | The candidate appears only after this save |
 | An answer fails validation | The failure code and usage only; no answer text | The task failed with the code |
+| An answer of Vary, Regenerate or Revise with AI, or of a revision request, is refused | Its notes, the reason in words and the code, before the next request is sent; no answer text. An answer that could not be read leaves its reason only | The reason and "AI activity, Refused AI answers", where the notes are listed |
 | You approve, reject or revise | One decision record and event; an approved change is your commit against the candidate's base version, refused if the song changed meanwhile (`ws.service.stale`) or a lock is touched | The new version, or the reason it was refused |
 | Every 10 seconds while there are unsaved changes | A checkpoint (default interval; 2 to 60 seconds) | Nothing; work survives a crash up to the last checkpoint |
 | Save & close | New work paused, a close checkpoint, and the list of open tasks | The session closed |

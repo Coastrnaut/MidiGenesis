@@ -201,6 +201,21 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.r8_511.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2784_close_compaction ${_mg_case}: OK"
             TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4167 (extends MG-2784): a read-only open never drops this program's record locks on a song it has open (POSIX:
+    # closing any handle of a file drops them all). The other program is song_lock_probe in the same runner.
+    mg_test_program(mg_qt_tests song_lock_probe tools/song_lock_probe.cpp)
+    target_link_libraries(song_lock_probe PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(song_lock_probe)
+    mg_test_program(mg_qt_tests mg4167_song_locks workspace_qt/mg4167_song_locks.cpp)
+    target_link_libraries(mg4167_song_locks PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg4167_song_locks)
+    target_compile_definitions(mg4167_song_locks PRIVATE MG_SONG_LOCK_PROBE="$<TARGET_FILE:mg_qt_tests>"
+        MG_SONG_LOCK_PROBE_PROGRAM="song_lock_probe" MG_SOURCE_ROOT="${PROJECT_SOURCE_DIR}")
+    foreach(_mg_case ac01 ac01_save ac02 ac03)
+        add_test(NAME backlog.mg4167.${_mg_case} COMMAND mg_qt_tests mg4167_song_locks ${_mg_case})
+        set_tests_properties(backlog.mg4167.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4167_song_locks ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2482 (extends MG-391): a rejected alternate stays available through reopen, edits, export and import until a
     # confirmed cleanup; the history shows the same after a refresh and a new change at once.
     mg_test_program(mg_qt_tests mg2482_history_alternate workspace_qt/mg2482_history_alternate.cpp)
@@ -582,8 +597,8 @@ if(MIDIGENESIS_BUILD_QT)
         if(n STREQUAL "test_candidate_flow_gui")  # MG-3590 T001
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
-        # MG-3588/MG-3592 (MG-4104): the Claude Code route's GUI tests start the fake claude only (never the real program).
-        if(n MATCHES "^test_(cli_send_preview|proof_d_cases|factory_ask|offline_stops_claude_code)$")
+        # MG-3588/MG-3592 (MG-4104, MG-4110): the Claude Code route's GUI tests start the fake claude only (never the real program).
+        if(n MATCHES "^test_(cli_send_preview|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode)$")
             target_compile_definitions(${n} PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli" MG_PROOF_D_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/proof_d")
             target_include_directories(${n} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/qt")
@@ -1471,11 +1486,31 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-3794: the panel docked in the studio window, and kept on the song the studio shows (one ctest per acceptance slot).
     # MG-3113: Enter on a finding shows its bar in the roll; Alt+Left returns to the earlier view.
-    foreach(_fa "gui.finding_opens_in_roll;opensInRollAndReturns" "gui.critique.finding_audition_docked;docked" "gui.critique.finding_audition_refreshes_on_revision;refreshesOnRevision")
+    # MG-4127: back from a finding the selected notes come back; the roll, the shared selection and the inspector agree.
+    foreach(_fa "gui.finding_opens_in_roll;opensInRollAndReturns" "gui.critique.finding_audition_docked;docked" "gui.critique.finding_audition_refreshes_on_revision;refreshesOnRevision"
+            "backlog.mg_4127.ac01_return_keeps_notes;returnKeepsNotes" "backlog.mg_4127.ac02_deleted_note_left_out;returnLeavesOutDeleted"
+            "backlog.mg_4127.ac03_roll_and_inspector_agree;rollAndInspectorAgree")
         list(GET _fa 0 _fa_name)
         list(GET _fa 1 _fa_slot)
         add_test(NAME ${_fa_name} COMMAND mg_studio_tests test_finding_audition ${_fa_slot})
         set_tests_properties(${_fa_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4186: the Kept candidates tab names a damaged kept candidate; the others stay usable.
+    foreach(_dc "backlog.mg_4186.ac01_tab_names_damaged;tabNamesDamaged" "backlog.mg_4186.ac02_damaged_not_applied;damagedNotApplied")
+        list(GET _dc 0 _dc_name)
+        list(GET _dc 1 _dc_slot)
+        add_test(NAME ${_dc_name} COMMAND mg_studio_tests test_damaged_candidate ${_dc_slot})
+        set_tests_properties(${_dc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4128: opening or importing a song names its recorded provider when it is not set up here.
+    foreach(_sp "backlog.mg_4128.ac01_studio_open_names_provider;opensAndNamesProvider" "backlog.mg_4128.ac02_import_names_provider;importNamesProvider"
+            "backlog.mg_4128.ac04_damaged_choice_opens;damagedChoiceOpens")
+        list(GET _sp 0 _sp_name)
+        list(GET _sp 1 _sp_slot)
+        add_test(NAME ${_sp_name} COMMAND mg_studio_tests test_song_provider_notice ${_sp_slot})
+        set_tests_properties(${_sp_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-3808: the page Originality in the studio window, and the screen file of the window's bundle export.
@@ -1501,6 +1536,25 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.mg4048.ac01_vary_keeps_paid_studio COMMAND mg_studio_tests test_mg4048_vary_keeps_paid)
     set_tests_properties(backlog.mg4048.ac01_vary_keeps_paid_studio PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4131: answers in the song's own tuning are kept, and a refused one says why and is found again
+    # (tests/gui/test_mg4131_tuned_answers.cpp, offscreen, MOCK models list and MOCK adapter behind the real chain; no network).
+    foreach(_tu "ac01_studio_tuned_notes_accepted;tunedNotesAccepted" "ac05_studio_refused_answer_kept;refusedAnswerKept"
+                "ac05_studio_refused_revision;refusedRevision")
+        list(GET _tu 0 _tu_name)
+        list(GET _tu 1 _tu_slot)
+        add_test(NAME backlog.mg_4131.${_tu_name} COMMAND mg_studio_tests test_mg4131_tuned_answers ${_tu_slot})
+        set_tests_properties(backlog.mg_4131.${_tu_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4148: "lower" on a violin gives notes a violin can play, and a refused preview says why in the status line
+    # (tests/gui/test_mg4148_steering_range.cpp, offscreen, offline engine only).
+    foreach(_sr "ac01_studio_violin_lower;violinLower" "ac02_studio_refused_says_why;refusedSaysWhy")
+        list(GET _sr 0 _sr_name)
+        list(GET _sr 1 _sr_slot)
+        add_test(NAME backlog.mg_4148.${_sr_name} COMMAND mg_studio_tests test_mg4148_steering_range ${_sr_slot})
+        set_tests_properties(backlog.mg_4148.${_sr_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4051: a failed Compose plan on each route is announced (tests/gui/test_mg4051_compose_fallback_announced.cpp,
     # offscreen, MOCK adapter behind the real chain; no network).
     foreach(_fb "backlog.mg4051.ac01_claude_failure_announced;claudeFailureAnnounced"
@@ -1525,8 +1579,12 @@ if(MIDIGENESIS_BUILD_QT)
     endif()
     # MG-3050: the merge window names the parts that need another look. MG-3038: the inspector shows the album's id.
     add_test(NAME gui.merge.stale_parts_shown COMMAND mg_studio_tests test_studio_merge stalePartsShown)
+    # MG-4159: the window's whole song brings chords, sections and settings; a track or bar range names what it leaves out.
+    add_test(NAME backlog.mg4159.ac02_window COMMAND mg_studio_tests test_studio_merge wholeSongBringsAndNames)
+    # MG-4159: every conflict answered "keep current" is a decision: the window writes the merge, as the command line does.
+    add_test(NAME backlog.mg4159.ac03_window COMMAND mg_studio_tests test_studio_merge keepCurrentIsADecision)
     add_test(NAME gui.album.inspector_album_id COMMAND mg_studio_tests test_context_inspector albumIdShown)
-    set_tests_properties(gui.merge.stale_parts_shown gui.album.inspector_album_id PROPERTIES TIMEOUT 300 ENVIRONMENT
+    set_tests_properties(gui.merge.stale_parts_shown backlog.mg4159.ac02_window backlog.mg4159.ac03_window gui.album.inspector_album_id PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1385 section values in the Compare metrics panel: one ctest for the acceptance slot.
     add_test(NAME gui.compare_metrics.section_trajectory_unmeasured COMMAND mg_studio_tests test_compare_metrics_panel sectionTrajectoryUnmeasured)

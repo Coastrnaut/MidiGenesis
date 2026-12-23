@@ -6,10 +6,13 @@
 #include <tuple>
 
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/compiler.h"
+#include "midigenesis/mgl/engine_coverage.h"
 #include "midigenesis/mgl/timeline.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/critique_iteration.h"
+#include "midigenesis/orchestration/lock_check.h"
 
 namespace mg::orch {
 namespace {
@@ -38,6 +41,53 @@ std::string firstErrorCode(const std::vector<mgl::Diagnostic>& ds) {
     for (const auto& d : ds)
         if (d.severity == mgl::Severity::Error) return d.code;
     return "refused";
+}
+
+// MG-4158: the plan must describe the start's time (resolution, tempos, metres), or no round can be placed in it.
+bool sameTime(const TimeMap& a, const TimeMap& b) {
+    const auto &ta = a.tempos(), &tb = b.tempos();
+    const auto &ma = a.meters(), &mb = b.meters();
+    return a.ppq() == b.ppq() &&
+           std::equal(ta.begin(), ta.end(), tb.begin(), tb.end(),
+                      [](const TempoChange& x, const TempoChange& y) { return x.tick == y.tick && x.microsPerQuarter == y.microsPerQuarter; }) &&
+           std::equal(ma.begin(), ma.end(), mb.begin(), mb.end(),
+                      [](const MeterChange& x, const MeterChange& y) { return x.bar == y.bar && x.numerator == y.numerator && x.denominator == y.denominator; });
+}
+
+// MG-4158: sha256 over every note of every track but `track` (the resample arm may change only that one).
+std::string otherPartsHash(const Composition& song, const std::string& track) {
+    std::vector<std::string> rows;
+    for (const auto& t : song.tracks) {
+        if (t.name == track) continue;
+        for (const Note& n : t.notes)
+            rows.push_back(t.name + "|" + std::to_string(n.id) + "|" + std::to_string(n.start) + "|" + std::to_string(n.duration) + "|" +
+                           std::to_string(n.pitch) + "|" + std::to_string(n.velocity) + "|" + std::to_string(static_cast<int>(n.articulation)) +
+                           "|" + (n.locked ? "1" : "0") + "|" + n.motifId);
+    }
+    std::sort(rows.begin(), rows.end());
+    std::string all;
+    for (const auto& r : rows) all += r + "\n";
+    return sha256Hex(all);
+}
+
+// MG-4158: the resample candidate: the start with the unlocked notes of `track` replaced by that track's notes in `made`
+// (new numbers from the start's counter); the track's bars now all come from the plan's engines.
+mgl::Project takeTrack(const mgl::Project& start, const Composition& made, const std::string& track) {
+    mgl::Project p = start;
+    Track* t = nullptr;
+    for (auto& x : p.score.tracks)
+        if (x.name == track) t = &x;
+    const Track* from = trackOf(made, track);
+    if (!t || !from) return p;
+    std::erase_if(t->notes, [](const Note& n) { return !n.locked; });
+    for (Note n : from->notes) {
+        n.id = p.score.allocateId();
+        n.locked = false;
+        t->notes.push_back(std::move(n));
+    }
+    t->sortEvents();
+    mgl::setEngineBars(p.plan, p.score, *t, mgl::plannedEngineBars(p.plan, track));
+    return p;
 }
 
 }  // namespace
@@ -119,15 +169,19 @@ Json ArmRecord::json() const {
     return Json(std::move(o));
 }
 
-Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::Document& plan, const LocatedConstraint& c,
+Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::Project& start, const LocatedConstraint& c,
                          const ArmOptions& o) {
     if (auto bad = validateArmOptions(o)) return Result<ArmRecord>::fail("revision.bad_options", *bad);
-    mgl::CompileOptions co;
-    co.seed = 1;
-    const mgl::CompileResult initial = mgl::compile(plan, co);
-    if (!initial.ok()) return Result<ArmRecord>::fail("revision.initial", "the plan does not compile at seed 1: " + firstErrorCode(initial.diagnostics));
-    auto d0 = constraintDistance(c, plan, *initial.composition);
+    const mgl::Document& plan = start.plan;
+    const Composition& initial = start.score;  // MG-4158: the person's song, not a new realisation of the plan
+    auto d0 = constraintDistance(c, plan, initial);
     if (!d0.ok()) return d0.error();
+    if (std::none_of(plan.tracks.begin(), plan.tracks.end(), [&](const mgl::TrackStmt& t) { return t.name == c.track; }))
+        return Result<ArmRecord>::fail("revision.start_mismatch", "the plan has no track '" + c.track + "'; the song's part does not come from this plan");
+    if (const mgl::TimelineResult tl = mgl::buildTimeline(plan); !tl.ok() || !sameTime(tl.timeline->timeMap(), initial.timeMap))
+        return Result<ArmRecord>::fail("revision.start_mismatch",
+                                       "the song's resolution, tempo or metre no longer agree with the plan; nothing was revised");
+    const gen::PadBassGuard guard = gen::padBassGuardOf(initial);  // MG-1544: the song's own setting
 
     ArmRecord rec;
     rec.arm = revisionArmName(arm);
@@ -135,7 +189,7 @@ Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::
     rec.budget = o.rounds;
     rec.initialDistance = rec.finalDistance = d0.value();
     rec.satisfied = d0.value() == 0;
-    mgl::Project best{plan, *initial.composition};
+    mgl::Project best = start;
     int bestDistance = d0.value();
 
     if (arm == RevisionArm::LocatedRepair) {  // dry run: the track must play with an engine in every located bar
@@ -181,8 +235,10 @@ Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::
         } else {
             mgl::CompileOptions rc;
             rc.seed = round.seed;
+            rc.guardPadBass = guard.on;
+            rc.oneNoteRiff = guard.oneNoteRiff;
             const mgl::CompileResult res = mgl::compile(plan, rc);
-            if (res.ok()) cand = mgl::Project{plan, *res.composition};
+            if (res.ok()) cand = takeTrack(best, *res.composition, c.track);  // MG-4158: only the located part
             else round.refusal = "compile:" + firstErrorCode(res.diagnostics);
         }
         if (cand) {
@@ -192,14 +248,18 @@ Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::
                 round.hashBefore = hb.ok() ? hb.value() : std::string();
                 round.hashAfter = ha.ok() ? ha.value() : std::string();
                 if (round.hashBefore.empty() || round.hashBefore != round.hashAfter) round.refusal = "span_leak";
+            } else if (otherPartsHash(best.score, c.track) != otherPartsHash(cand->score, c.track)) {
+                round.refusal = "part_leak";
             }
+            // MG-4158: the start's locks hold for every candidate (locked notes, tracks, sections, region locks, heard as before).
+            if (round.refusal.empty() && !checkLocksBeforeSaving(initial, cand->score).ok()) round.refusal = "locked";
             auto dist = constraintDistance(c, plan, cand->score);
             if (dist.ok()) {
                 round.distance = dist.value();
                 round.satisfied = dist.value() == 0;
             }
             if (round.refusal.empty() && o.brief) {
-                auto rc = recheckBriefConstraints(*o.brief, *initial.composition, cand->score);
+                auto rc = recheckBriefConstraints(*o.brief, initial, cand->score);
                 if (!rc.ok()) round.refusal = "recheck:" + rc.error().code;
                 else {
                     round.recheck = rc.value().toJson();

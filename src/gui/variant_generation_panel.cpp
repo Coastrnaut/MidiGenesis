@@ -37,6 +37,8 @@ QString rowStateText(const mg::orch::VariantRow& row) {
                 return QObject::tr("stored (same as variant %1)").arg(*row.result->sameAs + 1);
             return QObject::tr("stored");
         case VariantRowState::Refused:
+            if (row.result && !row.result->message.empty())  // MG-4131: why, in words, with the code
+                return QObject::tr("refused: %1 (%2)").arg(QString::fromStdString(row.result->message), QString::fromStdString(row.result->code));
             return QObject::tr("refused: %1").arg(QString::fromStdString(row.result ? row.result->code : std::string()));
         case VariantRowState::Failed:
             if (row.result && !row.result->message.empty() && !row.result->code.empty())  // MG-3852: the refusal's code too

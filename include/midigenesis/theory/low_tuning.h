@@ -2,6 +2,7 @@
 // lowest bass note stays E1. Part of mg_core: no Qt, no network.
 #pragma once
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -53,5 +54,15 @@ const InstrumentProfile& roleRangeInSong(const Composition& song, TrackRole role
 
 // instrumentForTrack, but with the ranges described above.
 ResolvedInstrument instrumentInSong(const Composition& song, TrackRole role, int program);
+
+// MG-4131: the range for judging the notes of an answer. The usual range of the program and the range in this song
+// (instrumentInSong) may differ at either end; the wider end counts, so a song with a tuning never refuses a note that the same
+// song without it accepts. The name is that of the instrument in this song. nullopt: drums and programs without an entry of
+// their own, whose notes are not judged.
+struct NoteRange {
+    std::string name;
+    int low = 0, high = 127;
+};
+std::optional<NoteRange> noteRangeInSong(const Composition& song, TrackRole role, int program);
 
 }  // namespace mg::theory
