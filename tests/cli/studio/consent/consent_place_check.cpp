@@ -338,8 +338,8 @@ MG_TEST_MAIN_ARGS(consent_place_check, int argc, char** argv) {
         fs::copy(u, uc, fs::copy_options::recursive, ec);
         fs::remove(uc / ws::kLockFileName, ec);
         EXPECT(send(uc).code == 0, "limit: the copy used first is covered by the old consent");
-        const auto s = shown(u);
-        EXPECT(!s.first, "limit: the original then asks again");
+        const auto origShown = shown(u);
+        EXPECT(!origShown.first, "limit: the original then asks again");
         EXPECT(consent(u) && shown(u).first && shown(uc).first, "limit: consenting again in the original covers it; the copy keeps its tie");
         std::printf("limit: a copy used first carries the old consent; the original asks again\n");
     }
