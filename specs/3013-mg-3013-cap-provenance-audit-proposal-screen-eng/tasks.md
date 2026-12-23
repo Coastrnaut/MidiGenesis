@@ -66,3 +66,8 @@ Tests:
 ## Implementation strategy
 
 MVP = Phase 2 + 3013b (the misleading "completed"), then 3013a. About 3 h; split as proposed.
+
+## Phase 6: Convergence
+
+- [ ] T015 Add a composer-session run with a mock provider that answers at the output limit (StopReason::MaxTokens) and check that the status names the cut-off role as "answer cut off" and never says "All roles finished." in tests/gui/test_composer_session.cpp per US2/AC3, FR-008 (partial)
+- [ ] T016 Check in tests/gui/test_composer_session.cpp rejectAndCancel that a cancelled session never says "All roles finished." and that every role named in its roles line is "not started" per US2/AC4, FR-008 (partial)
