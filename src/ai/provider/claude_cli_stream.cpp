@@ -237,6 +237,7 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
     std::vector<ToolCall> lastToolCalls;
     std::string lastAssistantStop;
     TokenUsage assistantSum;
+    bool ownErrorMark = false, errorStatusSeen = false;  // MG-4369: the structure of a network fault (FR-009 A)
     Json result;
     std::size_t pos = 0;
     int lineNo = 0;
@@ -274,11 +275,20 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
                 rec.mcpServers = names(ev["mcp_servers"]);
                 rec.plugins = names(ev["plugins"]);
             }
+        } else if (type == "system" && subtype == "api_retry") {  // MG-4369: Claude Code repeated the request by itself
+            CliRepeatLine r;
+            r.attempt = ev["attempt"].asInt();
+            r.error = ev["error"].asString();
+            if (ev["error_status"].isNumber()) r.status = ev["error_status"].asInt();
+            rec.repeatLines.push_back(std::move(r));
         } else if (type == "assistant") {
             if (!rec.sawInit) assistantBeforeInit = true;
             const Json& msg = ev["message"];
             std::string m = msg["model"].asString();
             const bool own = m == kCliSyntheticModel;
+            // MG-4369: Claude Code's error mark (an `error` on its own message) and any HTTP status it names
+            if (own && ev.contains("error") && !ev["error"].isNull()) ownErrorMark = true;
+            if (ev["api_error_status"].isNumber()) errorStatusSeen = true;
             if (own) m.clear();  // MG-3912: Claude Code's own message; no model served it
             if (!m.empty() && !contains(rec.servedModels, m)) rec.servedModels.push_back(m);
             if (!expect.model.empty() && !m.empty() && m != expect.model && modelSwapSeen.empty()) modelSwapSeen = m;
@@ -295,10 +305,12 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
                 }
             }
             if (!text.empty()) (own ? ownText : modelText) = text;
+            if (!own && !text.empty()) rec.modelTextSeen = true;
             lastAssistantText = std::move(text);
             lastToolCalls = std::move(calls);
             lastAssistantStop = msg["stop_reason"].asString();
             const TokenUsage u = usageFromSnake(msg["usage"]);
+            if (u.reported && !own) rec.modelUsageSeen = true;
             if (u.reported) {
                 assistantSum.inputTokens += u.inputTokens;
                 assistantSum.outputTokens += u.outputTokens;
@@ -328,6 +340,8 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
 
     // Result facts (recorded even when a rule below refuses the cell).
     if (rec.sawResult) {
+        if (result["terminal_reason"].asString() == "api_error") ownErrorMark = true;  // MG-4369
+        if (result["api_error_status"].isNumber()) errorStatusSeen = true;
         if (result["is_error"].asBool() && result["stop_reason"].asString() == "refusal") {  // MG-4119
             rec.safetyStop = true;
             if (rec.safetyCategory.empty()) rec.safetyCategory = "unknown";
@@ -431,6 +445,15 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
             resp.failure.retryable = false;
             return rec;
         }
+        // MG-4369 FR-009 (A): Claude Code's error mark without any HTTP status: no answer of the server came, the connection
+        // broke. Decided by structure only; the words are never read here. Whether the request was processed is unknown,
+        // so nothing marks it for a repeat.
+        if (ownErrorMark && !errorStatusSeen) {
+            rec.network = CliNetworkFault{rec.modelTextSeen ? "text" : rec.modelUsageSeen ? "usage" : "nothing", "error_mark"};
+            fail(FailureKind::Network, "cli.network", cliNetworkWords(*rec.network));
+            resp.failure.retryable = false;
+            return rec;
+        }
         rec.errorKey = cliErrorKey(words);
         return fail(FailureKind::ServerError, "cli.error_result", "the CLI reported an error result");
     }
@@ -510,7 +533,75 @@ Json streamRecordJson(const CliStreamRecord& rec) {
     if (!rec.limit.kind.empty()) j["limit"] = cliLimitJson(rec.limit);  // MG-4047: only then, other records keep their bytes
     if (rec.refusalRetries > 0) j["refusal_retries"] = Json(static_cast<std::int64_t>(rec.refusalRetries));  // MG-4119
     if (rec.safetyStop || rec.refusalRetries > 0) j["safety_stop"] = cliSafetyStopJson(rec);
+    JsonObject repeats{{"count", Json(static_cast<std::int64_t>(rec.repeatLines.size()))}};  // MG-4369: measured, so always
+    repeats["lines"] = cliRepeatsJson(rec.repeatLines, {})["lines"];
+    j["repeats"] = Json(std::move(repeats));
+    if (rec.network) j["network"] = cliNetworkJson(*rec.network);
     return j;
+}
+
+Json cliRepeatsJson(const std::vector<CliRepeatLine>& lines, const std::vector<std::string>& notPassed) {
+    JsonArray ls;
+    for (const auto& l : lines)
+        ls.push_back(Json(JsonObject{{"attempt", Json(l.attempt)}, {"error", Json(l.error)}, {"status", l.status ? Json(*l.status) : Json()}}));
+    JsonArray np;
+    for (const auto& n : notPassed) np.push_back(Json(n));
+    return Json(JsonObject{{"limit_requested", Json(std::int64_t(0))},
+                           {"limit_confirmed", Json(false)},
+                           {"count", Json(static_cast<std::int64_t>(lines.size()))},
+                           {"lines", Json(std::move(ls))},
+                           {"not_passed", Json(std::move(np))}});
+}
+
+Json cliRepeatsPlanJson() {
+    return Json(JsonObject{{"limit_requested", Json(std::int64_t(0))}, {"limit_confirmed", Json(false)}});
+}
+
+std::vector<CliRepeatLine> cliRepeatLinesFromJson(const Json& repeats) {
+    std::vector<CliRepeatLine> out;
+    if (!repeats.isObject() || !repeats["lines"].isArray()) return out;
+    for (const auto& l : repeats["lines"].asArray()) {
+        CliRepeatLine r;
+        r.attempt = l["attempt"].asInt();
+        r.error = l["error"].asString();
+        if (l["status"].isNumber()) r.status = l["status"].asInt();
+        out.push_back(std::move(r));
+    }
+    return out;
+}
+
+std::string cliRepeatsSentence(const std::vector<CliRepeatLine>& lines) {
+    if (lines.empty()) return {};
+    std::string what;
+    for (const auto& l : lines) {
+        if (!what.empty()) what += ", ";
+        what += l.error.empty() ? std::string("unknown") : l.error;
+        if (l.status) what += " " + std::to_string(*l.status);
+    }
+    const std::size_t n = lines.size();
+    return "Claude Code repeated the request " + std::to_string(n) + (n == 1 ? " time" : " times") +
+           " by itself although no repeat was asked for (" + what + "); each repeat can use allowance.";
+}
+
+bool cliMarkNoResultBreak(CliStreamRecord& rec, int exitCode, bool endedByItself) {
+    if (!endedByItself || exitCode == 0 || !rec.sawInit || rec.sawResult || rec.response.ok) return false;
+    if (rec.response.failure.code != "cli.uncertain") return false;  // only the "ended without a result" outcome
+    rec.network = CliNetworkFault{rec.modelTextSeen ? "text" : rec.modelUsageSeen ? "usage" : "nothing", "no_result"};
+    rec.response.failure = makeFailure(FailureKind::Network, "cli.network", cliNetworkWords(*rec.network));
+    rec.response.failure.retryable = false;
+    return true;
+}
+
+std::string cliNetworkWords(const CliNetworkFault& n) {
+    const std::string back = n.cameBack == "text"    ? "part of the reply had come back"
+                             : n.cameBack == "usage" ? "only usage figures had come back, no text"
+                                                     : "nothing had come back";
+    return "the connection to Claude broke during the send (" + back +
+           "); whether the request was processed is not known, so it is not sent again by itself";
+}
+
+Json cliNetworkJson(const CliNetworkFault& n) {
+    return Json(JsonObject{{"came_back", Json(n.cameBack)}, {"shape", Json(n.shape)}, {"processed", Json(std::string("unknown"))}});
 }
 
 }  // namespace mg::ai
