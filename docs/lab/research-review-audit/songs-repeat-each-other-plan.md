@@ -62,3 +62,16 @@ Everything runs twice, from two exports. Extra looks are labelled "not planned".
 - `toyorigin.py` `8f5d097b8f7f7aa7af4542518b8b37971ac2d31e34168cd53160e39e664536cd`
 - `example.mgchart` `fe2bbe628d8c12ffa4dbf0accd1979efc983ccbaacba6e2d39a4790c435cf013`
 - `midigenesis.exe` `f0e8f64ac7bd71d825bd03d4cb62a6e4ef02095a0ab4cdbf2dc619ae50acd2a4`
+
+## Amendment 1, 21:26 EST, after the first look at the counts
+
+No measure and no limit changes. Four repairs:
+
+1. **The shuffled baseline was wrong, twice.** Equal bars were shuffled alike in *all* songs, so real repeats stayed repeats. And a scale run, once shuffled, no longer counted as a stock bar: in the lead lanes the
+   shuffled songs shared *more* (633 to 745 pairs) than the real ones (315). Now stock bars are taken out before the shuffle, and equal bars are shuffled alike only inside one song. Both results are kept (`shuf-v1.json`, `shuf2.json`).
+2. The line "songs with a bar of another song" was wrong (521 of 521: the script made an entry for every song it asked about). Repaired; the same numbers without stock bars are added.
+3. **Song numbers.** Lanes f200, f300 and f500 begin at 201, 301 and 501, not at 200, 300 and 500: 610 requests in f300 and f500 equal the request with the next number in the other lanes. For f200 there is no second copy;
+   the lane's sheet name says 001 to 200 were used before. So these 109 songs are named one higher than "lane + cell - 1" gives. No closed song is touched.
+4. Added, not planned: `extra.py` (loudness letters, several example bars in one song) and `dupreq.py` (repeats among all requests, sent or not).
+
+sha256 now: `cache.py` `588a8e1f4d4050c4b3cd4321a1a99bf8e9bc95776c137fbd2dec24cbf3dffbf6`, `count.py` `fe42afaa298ba5c8e5568e1ee7ae19b582795b5f795f35f98be17c040889f454`, `extra.py` `0bf565413a80ee31ed00a92dfbcfbca7067d9e2b56107faa6a1ba04dd32459ef`, `dupreq.py` `cc8438cab10848369892688c7c56514259251fe212a5b79d2e0f2b1c3c5742fc`.
