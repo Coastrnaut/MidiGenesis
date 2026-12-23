@@ -181,7 +181,8 @@ the title". The lower cost limit stays.
 - **FR-011**: Detect in AI settings and "What is sent and to whom" MUST use the settings stored at that moment. "What is sent and to
   whom" MUST be shown again when the provider settings change in the Models panel.
 - **FR-012**: The local address and model that the Models panel uses for "Test connection" and local planning MUST become the stored ones
-  when the stored ones change, when the local server becomes the provider, and when the panel holds none.
+  when the stored ones change and when the local server becomes the provider; and at the next change of any setting there, when the
+  local server is the provider and the panel holds none.
 - **FR-013**: The message about the pinned model MUST stay readable when another step of AI settings shows its own message.
 
 ### Key Entities
@@ -194,7 +195,8 @@ the title". The lower cost limit stays.
 
 ### Measurable Outcomes
 
-- **SC-001**: In 100 % of the saves of FR-002 to FR-005 (except Reset to automatic, and a press on that limit itself) a request limit lowered elsewhere meanwhile is still the lower one afterwards.
+- **SC-001**: In 100 % of the saves of FR-002 to FR-005 (except Reset to automatic, and a press on that limit itself) a request limit lowered
+  elsewhere meanwhile is still the lower one afterwards.
 - **SC-002**: After each of these saves the stored settings differ from those before it only in the settings of that step.
 - **SC-003**: With the same setting changed in 2 places, the stored value is that of the last press.
 - **SC-004**: The existing tests of these pages pass unchanged.
@@ -203,6 +205,8 @@ the title". The lower cost limit stays.
 
 - Within one program, AI settings, the Models panel, the provider parameters and Connect AI store the same settings. A second program
   of the same person stores them too.
+- When the studio starts with the local server as the stored provider, the Models panel's own local address is empty until the first
+  change, as today: nothing is contacted from it before.
 - Two saves of two programs in the same instant are not covered; the person presses one button at a time.
 - Settings in a place of their own stay as they are: the Claude Code route, the stored keys, the choice "AI or offline" of the start
   screen and the list of known provider profiles. The Claude Code route keeps an old copy too, for two programs; the plan names it for
