@@ -98,6 +98,11 @@ add_test(NAME backlog.r8_195.ac01 COMMAND mg_core_tests guided_edit_check ac01)
 set_tests_properties(backlog.r8_195.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "guided_edit_check ac01: OK")
 add_test(NAME backlog.r8_195.ac04 COMMAND mg_core_tests guided_edit_check ac04)
 set_tests_properties(backlog.r8_195.ac04 PROPERTIES PASS_REGULAR_EXPRESSION "guided_edit_check ac04: OK")
+mg_test_program(mg_core_tests mode_matrix_check core_standalone/mode_matrix_check.cpp)
+target_link_libraries(mode_matrix_check PRIVATE mg_core)
+mg_apply_flags(mode_matrix_check)
+add_test(NAME core.mode_transition_matrix COMMAND mg_core_tests mode_matrix_check)
+set_tests_properties(core.mode_transition_matrix PROPERTIES PASS_REGULAR_EXPRESSION "mode_matrix_check: OK")
 
 # MG-590: Qt-free AI connection status state machine (every preset incl. core-only).
 mg_test_program(mg_core_tests connection_status_check core_standalone/connection_status_check.cpp)
