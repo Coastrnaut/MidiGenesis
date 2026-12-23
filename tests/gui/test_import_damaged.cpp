@@ -207,7 +207,7 @@ void TestImportDamaged::estimateIsAFileType() {
 
 MG_QTEST_MAIN(test_import_damaged, TestImportDamaged)
 // MG-4163 (reader a44): the status line counts only warnings, names the real losses first and the 40 tempo notes in one
-// sentence. PF-7: the message as it was built before (every line counted, notes in report order, losses after the notes).
+// sentence (the Studio keeps release velocity, so two losses here). PF-7: the message as it was built before (every line counted, notes in report order, losses after the notes).
 void TestImportDamaged::lossesBeforeTempoNotes() {
     QTemporaryDir d;
     QVERIFY(d.isValid());
@@ -220,7 +220,9 @@ void TestImportDamaged::lossesBeforeTempoNotes() {
     const Status st = w.importMidiFileCommand();
     QVERIFY2(st.ok(), st.ok() ? "" : st.error().message.c_str());
     const QString m = w.statusBar()->currentMessage();
-    auto opened = midi::openSong(bytes, path.toStdString(), {});
+    midi::OpenOptions kept;
+    kept.keepReleaseVelocity = true;  // as the Studio imports (MG-3556): the release velocity is kept, not lost
+    auto opened = midi::openSong(bytes, path.toStdString(), kept);
     QVERIFY(opened.ok());
     const int warnings = midi::importWarningCount(opened->report);
     QVERIFY2(m.contains(QStringLiteral(" notes, %1 import warnings.").arg(warnings)), qPrintable(m));
@@ -228,7 +230,7 @@ void TestImportDamaged::lossesBeforeTempoNotes() {
     const int lost = m.indexOf(QStringLiteral("Lost: the file has 1 more track"));
     const int tempo = m.indexOf(QStringLiteral("Note: 40 tempo changes are inside a bar and kept at their ticks; the first: tempo change to 120 BPM at bar 1 beat 1 (tick 120)"));
     QVERIFY2(lost > 0 && tempo > lost, qPrintable(m));
-    QVERIFY2(m.contains(QStringLiteral("Lost: 2 bytes after the end mark")) && m.contains(QStringLiteral("Lost: release velocity")), qPrintable(m));
+    QVERIFY2(m.contains(QStringLiteral("Lost: 2 bytes after the end mark")) && !m.contains(QStringLiteral("release velocity")), qPrintable(m));
     QCOMPARE(m.count(QStringLiteral("tempo change to")), 1);
     // PF-7: the message before counted every line and named each tempo change, losses last.
     QString before = QStringLiteral("%1 import warnings.").arg(opened->report.warnings.size());
