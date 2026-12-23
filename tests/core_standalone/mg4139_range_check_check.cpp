@@ -2,15 +2,21 @@
 // program, also when that instrument is catalogued for another role (a cello in the bass role is a cello); the tuned and
 // opened-file ranges come first, unchanged; the result names every range used and the check version; the lookup that
 // makes notes (instrumentInSong, instrumentForTrack) is unchanged. Each case also runs its planted fault and checks that
-// the case would catch it.
+// the case would catch it. ac05 (lead ruling 2026-12-22): the export package's quality_report.json names the version
+// beside hardGatePassed.
 #include "mg_test_main.h"
 
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <random>
+#include <sstream>
 #include <string>
 #include <vector>
 
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 
@@ -185,6 +191,45 @@ int ac04() {
     CHECK_MSG(kRangeCheckVersion != 1, "the version must have risen");
     return 0;
 }
+
+// The verdict of a quality report as a reader takes it: the version that gave it (absent = 1, a package made before
+// MG-4139), or 0 when the report carries no verdict. Planted faults are fed through the same reader.
+int reportVersion(const std::string& text) {
+    auto j = Json::parse(text);
+    if (!j.ok() || !j.value().contains("hardGatePassed")) return 0;
+    return j.value().contains("hardGateRangeCheckVersion") ? static_cast<int>(j.value()["hardGateRangeCheckVersion"].asInt()) : 1;
+}
+
+int ac05() {
+    namespace fs = std::filesystem;
+    const fs::path root = fs::temp_directory_path() / ("mg4139_export_" + std::to_string(std::random_device{}()));
+    fs::create_directories(root);
+    exporter::BundleOptions bo;
+    bo.renderAudio = false;
+    bo.includeVariations = false;
+    bo.includeMusicXml = false;
+    auto report = [&](const Composition& c, const char* name) -> std::string {
+        auto b = exporter::exportBundle(c, nullptr, root.string(), name, bo);
+        if (!b.ok()) return "export failed: " + b.error().message;
+        std::ifstream in(fs::path(b.value().directory) / "quality_report.json", std::ios::binary);
+        std::stringstream ss;
+        ss << in.rdbuf();
+        return ss.str();
+    };
+    const std::string cello = report(oneTrack(TrackRole::Bass, 42, {28, 29, 33, 38}), "cello");
+    const std::string synth = report(oneTrack(TrackRole::Bass, 38, {28, 29, 33, 38}), "synth");
+    std::error_code ec;
+    fs::remove_all(root, ec);
+    CHECK_MSG(has(cello, "\"hardGatePassed\": false") && reportVersion(cello) == kRangeCheckVersion, cello);
+    CHECK_MSG(has(synth, "\"hardGatePassed\": true") && reportVersion(synth) == kRangeCheckVersion, synth);
+    // Planted fault: the same report without the field reads as version 1, a verdict of the old check.
+    std::string old = cello;
+    const auto at = old.find("\"hardGateRangeCheckVersion\"");
+    CHECK(at != std::string::npos);
+    old.erase(at, old.find('\n', at) + 1 - at);
+    CHECK_MSG(reportVersion(old) == 1 && reportVersion(old) != kRangeCheckVersion, old);
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mg4139_range_check_check, int argc, char** argv) {
@@ -194,6 +239,7 @@ MG_TEST_MAIN_ARGS(mg4139_range_check_check, int argc, char** argv) {
     else if (name == "ac02") rc = ac02();
     else if (name == "ac03") rc = ac03();
     else if (name == "ac04") rc = ac04();
+    else if (name == "ac05") rc = ac05();
     else CHECK_MSG(false, "unknown case " + name);
     if (rc != 0) return 1;
     std::printf("mg4139_range_check_check %s: OK\n", name.c_str());

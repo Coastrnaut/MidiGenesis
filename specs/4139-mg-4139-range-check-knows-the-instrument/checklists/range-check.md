@@ -38,6 +38,8 @@ write the spec (lead rule 2026-12-22).
 
 - [ ] CHK013 Is the ruling that the CHART does not read this check stated as an assumption with its source? [Assumption, Spec §Assumptions]
 - [ ] CHK014 Is the change to stored analysis outputs (a new block in every analysis) stated, with how old outputs are treated? [Gap, Spec §FR-004]
+- [ ] CHK015 Does FR-004 name every place that gives a range verdict (analysis, compile line, export package, the four MCP tools, suggest), and is "added, none renamed or removed" stated? [Completeness, Spec §FR-004, §Clarifications]
+- [ ] CHK016 Is the reading of a package without the version field (version 1) stated, and does the suggest refusal requirement say which track and note it names? [Clarity, Spec §FR-004, §US4]
 
 ## Notes
 

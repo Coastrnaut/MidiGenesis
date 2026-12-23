@@ -796,7 +796,8 @@ Contract: `specs/192-mg-192-evaluation-tools/contracts/evaluation-tools.md`. All
 or candidate; nothing in the session changes.
 
 - `evaluate.gate`: hard gate (structural validity, optional `required_roles`, `exact_bars`, `enforce_ranges`; a candidate is checked
-  against its project's locked material, `lock_reference: project`); `passed`, counts and at most 200 diagnostics. Never refuses.
+  against its project's locked material, `lock_reference: project`); `passed`, `range_check_version` (the hard gate's range
+  check that gave the verdict, 2 since MG-4139), counts and at most 200 diagnostics. Never refuses.
 - Measuring tools — `evaluate.metrics` (symbolic registered metrics, paged, `family`/`ids` filters, optional `style` interpreted
   against the MG-273 calibrated band when available, else the MG-261 advisory range: `fit`, `fit_source`), `evaluate.diagnose`
   (MG-272 localization: flagged bar/part/phrase slices with note ids, confidence and advisory suggestions never applied),
@@ -830,7 +831,10 @@ Contract: `specs/193-mg-193-evolution-tools/contracts/evolution-tools.md`.
   `deadline`. Lineage: every evaluated individual (`i<n>`) with `parents`, `operation` initial|mutation|recombination,
   `generation`, `genome`, objective values or `rejected`. Deterministic replay: all draws from `seed`; the same request reproduces
   lineage and candidate revisions (`replay.deterministic` false only after a deadline stop), and each `stored[].transaction` re-creates
-  its candidate with `candidate.create`. All-rejected searches store nothing (`mcp.evolve.no_candidate`).
+  its candidate with `candidate.create`. All-rejected searches store nothing (`mcp.evolve.no_candidate`). Wherever an evolve tool
+  gives a gate verdict it names the range check version beside it: `gate_range_check_version` beside `gate_passed`
+  (`evolve.search` `stored[]`, `evolve.rank` `ranked[]`) and `best_gate_range_check_version` beside `best_gate_passed`
+  (`evolve.refine`).
 - Read-only: `evolve.operators` (`catalog.read`; MG-277 mutation catalog, MG-278 crossover kinds, MG-280 methods), `evolve.rank`
   (project and ≤ 16 candidates, MG-274 fronts, crowding, preference, archive; on the stated objectives only), and previews on copies
   `evolve.mutate` (one catalog operator, seeded; note ids ≤ 256), `evolve.recombine` (crossover with provenance spans and origins)

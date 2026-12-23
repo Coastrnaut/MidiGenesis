@@ -668,7 +668,8 @@ Json suggest(const std::string& path, const Options& o) {
     check(selected && !selected->notes.empty() && selected->role!=TrackRole::Drums &&
         selected->role!=TrackRole::Percussion,"Missing pitched reference lead");
     const auto gate=analysis::hardGate(imported,{});
-    if (!gate.passed) throw std::runtime_error("Reference hard gate failed: "+analysis::gateReasonsJson(imported,gate).dump());
+    if (!gate.passed) throw std::runtime_error("Reference hard gate failed (range check "+std::to_string(gate.rangeCheckVersion)+"): "+  // MG-4139
+        analysis::gateReasonsJson(imported,gate).dump());
     cli::classSoundLanes(imported,weights);  // MG-3636: analysis only, after the gate judged the MIDI as written
     Composition isolated=imported;
     isolated.tracks={*selected};

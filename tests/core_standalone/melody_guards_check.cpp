@@ -80,6 +80,8 @@ void stripNew(Json& j) {
     if (j.isObject()) {
         auto& o = j.mutObject();
         for (const char* k : {"guards", "gate_passed", "eligible", "guard_findings", "guard_alarms", "best_guard_findings", "best_gate_passed",
+                              // MG-4139: the range check version beside each gate verdict (additive, descriptive)
+                              "gate_range_check_version", "best_gate_range_check_version",
                               // MG-627 score labels and the named failing gene (additive, descriptive)
                               "score", "metric_value", "rejected_gene", "compact", "individuals_omitted"}) o.erase(k);
         if (o.count("strategy") && o.count("seed"))  // MG-627: a search genome entry names its gene's region

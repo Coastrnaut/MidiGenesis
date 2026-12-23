@@ -41,7 +41,15 @@
 ## Phase 7: Polish
 
 - [X] T017 Register mg4139_range_check_check (ac01..ac04) and cli.mg4139_range_check in tests/mgl/CMakeLists.txt
-- [ ] T018 Combined build later: build and run `-R "mg4139|gate_reasons|catalogue_ranges|opened_song|mgl_gate|r6_studio_analyze_seeds|chart_bytes_mg3527|s5a"`
+## Phase 8: Every place names the version (lead ruling 2026-12-22)
+
+- [X] T019 [US4] quality_report.json gives `hardGateRangeCheckVersion` beside `hardGatePassed` in src/export/package.cpp; check case ac05 (a failing and a passing package; planted: the report without the field reads as version 1)
+- [X] T020 [US4] MCP `evaluate.gate` gives `range_check_version`; `evolve.search`/`evolve.rank` give `gate_range_check_version`, `evolve.refine` `best_gate_range_check_version`, with their output schemas, in src/mcp/tools/evaluation_tools.cpp and evolution_tools.cpp; new check tests/core_standalone/mg4139_gate_version_mcp_check.cpp (gate, evolve; planted: each answer without the version); core.melody_guards' legacy view strips the two evolve fields
+- [X] T021 [US4] `suggest` refusal names the version in src/cli/suggest.cpp; recorded industrial-035.suggest.txt of cli.chart_bytes_mg3527 updated; cli.mg4139_range_check AC-5 (track and note named; planted: the old refusal text)
+- [X] T022 [US4] Docs: docs/guides/quickstart.md (quality report field, version 1 without it), docs/mcp/README.md (evaluate.gate, evolve), docs/cli/README.md (suggest refusal)
+- [ ] T023 At the build: regenerate tests/fixtures/mcp/interop/tools.catalog.txt, tests/cli/studio/toolsafety/census.golden.json and the interface index with the built programs (research.md R6)
+
+- [ ] T018 Combined build later: build and run `-R "mg4139|melody_guards|mcp\.stdio|r6_tool_contract_audit|r6_role_subset_census|r6_toolsafety_audit|interface_index|mcp_evaluation|evaluate_adherence|r6_mcp_screen|recipe_tools|gate_reasons|catalogue_ranges|opened_song|mgl_gate|r6_studio_analyze_seeds|chart_bytes_mg3527|s5a"`
 
 ## Dependencies
 

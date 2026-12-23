@@ -36,6 +36,15 @@ Autonomous run: recommended, reversible defaults.
   view, the composer, register planning and editing keep today's lookup.
 - Q: Does a verdict change for a passing song? → A: Only where a track's program is catalogued in another role than its
   own; such a track is now judged by that instrument. A program unknown to the catalogue keeps the role default.
+- Q: Which other places give a range verdict, and must they name the version? → A: Lead ruling 2026-12-22 (after the
+  reader's review): every place that gives the verdict names the version beside it, as an added field, with nothing
+  renamed or removed. The export package's `quality_report.json` gives `hardGateRangeCheckVersion` beside
+  `hardGatePassed` (a package written before has no field, which means version 1); the MCP tool `evaluate.gate` gives
+  `range_check_version` beside `passed`; `evolve.search` (`stored[]`) and `evolve.rank` (`ranked[]`) give
+  `gate_range_check_version` beside `gate_passed`, and `evolve.refine` gives `best_gate_range_check_version` beside
+  `best_gate_passed`; `midigenesis suggest` refuses a reference that fails the hard gate with
+  `Reference hard gate failed (range check 2): ` followed by every reason with its track and note. `suggest` can now
+  refuse a reference it accepted before; that is right because the refusal says which track and note to change.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -106,6 +115,11 @@ before.
 
 1. **Given** any analysis that lists the ranges, and any failing compile gate line, **When** read, **Then** it carries
    version 2.
+3. **Given** an export package, the MCP `evaluate.gate` answer, and the `evolve.search`, `evolve.rank` and
+   `evolve.refine` answers, **When** read, **Then** each gate verdict has the version 2 beside it; a package written
+   before has no version field and its verdict is from version 1.
+4. **Given** a reference MIDI that fails the hard gate, **When** `midigenesis suggest` reads it, **Then** it exits 5 and
+   its refusal names `range check 2` and, for each reason, the track and the note.
 2. **Given** each committed plan, **When** compiled, **Then** its MIDI equals the MIDI from before this change.
 
 ### Edge Cases
@@ -126,8 +140,11 @@ before.
 - **FR-003**: An analysis asked with `--gate-ranges`, and every analysis whose range check fails, MUST name for every
   range-checked track the instrument, its range and its source, written `program`, `tuning` or `role_default`, whether
   the track passes or not.
-- **FR-004**: Each range verdict MUST carry the check version, 2 from this change, where a person reads it (analysis output
-  and the compile gate line, see Clarifications); earlier verdicts are not rewritten.
+- **FR-004**: Each range verdict MUST carry the check version, 2 from this change, in every place that gives it: the
+  analysis output and the compile gate line, the export package's `quality_report.json`, the MCP tools `evaluate.gate`,
+  `evolve.search`, `evolve.rank` and `evolve.refine`, and the refusal of `midigenesis suggest`, which also names the
+  track and the note of each reason (see Clarifications). The version is an added field; no field is renamed or removed.
+  A package without the field is read as version 1; earlier verdicts are not rewritten.
 - **FR-005**: The instrument lookup used to make or move notes MUST stay unchanged, so committed plans keep their MIDI.
 - **FR-006**: The out-of-range reason MUST keep today's form, with the source now able to be the program of another role.
 - **FR-007**: An analysis without `--gate-ranges` whose range check passes MUST be byte for byte as before this change;
@@ -147,12 +164,15 @@ before.
   uncatalogued one says role default); 1 of 1 failing song lists them unasked; 1 of 1 passing song without the flag has no
   list.
 - **SC-003**: 2 of 2 special songs (tuned, opened) keep today's range and verdict.
-- **SC-004**: every listing of the ranges and every failing compile gate line carries version 2; the 21 committed plans of MG-4137's base table compile to the
+- **SC-004**: every listing of the ranges, every failing compile gate line, 2 of 2 export packages (one failing, one
+  passing), the answers of 4 of 4 MCP tools (`evaluate.gate`, `evolve.search`, `evolve.rank`, `evolve.refine`) and 1 of 1
+  `suggest` refusal carry version 2, and each has a planted fault (the answer without the version) that is refused; the 21 committed plans of MG-4137's base table compile to the
   bytes recorded with the gated fb5dd0b012 programs.
 
 ## Assumptions
 
-- "The check" is the hard gate's range check (analyse, compile gate line, export, evaluation tools). Other range users
+- "The check" is the hard gate's range check (analyse, compile gate line, export, the evaluation and evolution tools,
+  and the reference check of `midigenesis suggest`). Other range users
   (the composer, register planning, editing moves) keep today's lookup by the ruling.
 - The CHART does not read this check (research ruling), so no CHART value changes.
 - Version 1 is today's check; version 2 is this one. No stored verdict is rewritten.

@@ -3,6 +3,8 @@
 # when a range check fails, keeps the tuned and opened-file ranges, and every committed plan compiles to the bytes the
 # gated fb5dd0b012 programs made. Plans in tests/fixtures/mgl/mg4139 (original material); each check also refuses its
 # planted fault.
+# AC-5 (lead ruling 2026-12-22): `suggest` refuses a reference whose range check fails with the check's version and a
+# reason naming the track and the note.
 # cmake -DEXE=<midigenesis> -DDIR=<work dir> -DROOT=<repository root> -P mg4139_range_check.cmake
 cmake_minimum_required(VERSION 3.25)
 set(FX "${ROOT}/tests/fixtures/mgl/mg4139")
@@ -139,5 +141,31 @@ endforeach()
 # planted: a changed hash must not compare equal
 if("${hash}" STREQUAL "0${want_hash}")
     message(FATAL_ERROR "AC-4 planted: a changed hash compared equal")
+endif()
+# AC-5: suggest refuses a reference whose hard gate fails, naming the range check version, the track and the note, so
+# the person can act (the industrial-035 chart of cli.chart_bytes_mg3527: track 07 Metal hits, PROGRAM 113, plays D2).
+function(suggest_refusal text)
+    set(PROBLEM "" PARENT_SCOPE)
+    if(NOT text MATCHES "suggest: Reference hard gate failed \\(range check 2\\): ")
+        set(PROBLEM "no refusal naming range check 2 in:\n${text}" PARENT_SCOPE)
+    elseif(NOT text MATCHES "\"track\":\"07 Metal hits\"" OR NOT text MATCHES "note D2 \\(38\\) at bar 6 is below")
+        set(PROBLEM "the refusal does not name the track and the note:\n${text}" PARENT_SCOPE)
+    endif()
+endfunction()
+set(chart "${ROOT}/tests/fixtures/chart/industrial-035.mgchart")
+run(0 midi-export "${chart}" --dialect industrial --out "${DIR}/industrial-035.mid" --credit "Fixture credit")
+execute_process(COMMAND "${EXE}" suggest "${chart}" --reference-midi "${DIR}/industrial-035.mid" --dialect industrial
+                --weights industrial --lead LEAD --json RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(NOT rc EQUAL 5)
+    message(FATAL_ERROR "AC-5: suggest exit ${rc}, expected 5\nstderr:\n${err}")
+endif()
+suggest_refusal("${err}")
+if(PROBLEM)
+    message(FATAL_ERROR "AC-5: ${PROBLEM}")
+endif()
+# planted: the refusal as it was before (no range check version) must be refused
+suggest_refusal("suggest: Reference hard gate failed: [{\"code\":\"gate.range\",\"message\":\"track 07 Metal hits: note D2 (38) at bar 6 is below choir range\",\"tick\":11160,\"track\":\"07 Metal hits\"}]\n")
+if(NOT PROBLEM)
+    message(FATAL_ERROR "AC-5 planted: a refusal without the range check version was accepted")
 endif()
 message(STATUS "mg4139_range_check: OK")

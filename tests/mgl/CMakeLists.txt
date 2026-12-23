@@ -727,9 +727,17 @@ set_tests_properties(cli.mg4137_cadence_names PROPERTIES PASS_REGULAR_EXPRESSION
 mg_test_program(mg_core_tests mg4139_range_check_check core_standalone/mg4139_range_check_check.cpp)
 target_link_libraries(mg4139_range_check_check PRIVATE mg_core)
 mg_apply_flags(mg4139_range_check_check)
-foreach(_mg4139_case IN ITEMS ac01 ac02 ac03 ac04)
+foreach(_mg4139_case IN ITEMS ac01 ac02 ac03 ac04 ac05)
     add_test(NAME mgl.mg4139_range_check.${_mg4139_case} COMMAND mg_core_tests mg4139_range_check_check ${_mg4139_case})
     set_tests_properties(mgl.mg4139_range_check.${_mg4139_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4139_range_check_check ${_mg4139_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-4139 (lead ruling 2026-12-22): the MCP gate verdicts name the range check version (evaluate.gate, evolve.*).
+mg_test_program(mg_core_tests mg4139_gate_version_mcp_check core_standalone/mg4139_gate_version_mcp_check.cpp)
+target_link_libraries(mg4139_gate_version_mcp_check PRIVATE mg_mcp)
+mg_apply_flags(mg4139_gate_version_mcp_check)
+foreach(_mg4139_case IN ITEMS gate evolve)
+    add_test(NAME mcp.mg4139_gate_version.${_mg4139_case} COMMAND mg_core_tests mg4139_gate_version_mcp_check ${_mg4139_case})
+    set_tests_properties(mcp.mg4139_gate_version.${_mg4139_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4139_gate_version_mcp_check ${_mg4139_case}: OK" TIMEOUT 600)
 endforeach()
 add_test(NAME cli.mg4139_range_check COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/mg4139_range_check" "-DROOT=${PROJECT_SOURCE_DIR}"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mg4139_range_check.cmake")

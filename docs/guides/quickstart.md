@@ -590,7 +590,9 @@ one length, duplicate pitches, same-key overlaps and more) as one item with file
 prints its path and an `export_drop:` count per kind. Bundle contents: `full_composition.mid`, `tracks\NN_<role>.mid` (one file
 per track, all with the same tempo map), `variations\` (alternative melody, bass and arrangement), `score.musicxml`,
 `preview.wav`, `composition.json`, `chord_progression.json`, `musical_structure.json`, `quality_report.json`,
-`generation_settings.json`, `export_report.json` and `manifest.json` (SHA-256 of every file). The independent oracle `oracle.cli_bundle`
+`generation_settings.json`, `export_report.json` and `manifest.json` (SHA-256 of every file). `quality_report.json` gives
+`hardGateRangeCheckVersion` beside `hardGatePassed`, the range check that gave the verdict (2 since MG-4139); a package
+written before that has no such field, and its verdict is from version 1. The independent oracle `oracle.cli_bundle`
 checks this bundle in CTest. An import into REAPER has been observed by an automated check; other DAWs have not been observed
 ([DAW compatibility](professional.md#reference-daw-compatibility-mg-104)).
 

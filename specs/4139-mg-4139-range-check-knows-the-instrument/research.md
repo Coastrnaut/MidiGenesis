@@ -38,3 +38,22 @@
   tempo_key_changes the lead (program 56) moves from the role default synth_lead
   to trumpet 54..82; its notes 67..77 stay inside, so `hardGatePassed` stays true.
 - The S5a prompt kit counts gate reasons through the same hardGate on both sides of its reference comparison.
+
+## R6 Every place that gives the verdict names the version (lead ruling 2026-12-22, after the reader's review)
+- Places read on the branch: src/export/package.cpp:1538-1540 (`hardGatePassed` in quality_report.json),
+  src/mcp/tools/evaluation_tools.cpp:269-300 (`evaluate.gate` `passed`), src/mcp/tools/evolution_tools.cpp:619, 711, 935
+  (`gate_passed` in `evolve.search` stored and `evolve.rank` ranked, `best_gate_passed` in `evolve.refine`),
+  src/cli/suggest.cpp:670-671 (the reference refusal).
+- Decision: an added field beside each verdict (`hardGateRangeCheckVersion`, `range_check_version`,
+  `gate_range_check_version`, `best_gate_range_check_version`), added to each output schema as required; the suggest
+  refusal reads `Reference hard gate failed (range check 2): ` and keeps its reasons, which already name the track (with
+  its name and tick) and the note and bar in the message.
+- Effect on compared outputs: core.chart_bytes_mg3527's industrial-035.suggest.txt is that refusal (07 Metal hits,
+  PROGRAM 113, D2), so its recorded text gains ` (range check 2)`; no other recorded byte changes. The legacy views of
+  core.melody_guards remove the two new evolve fields as they remove the other added ones. quality_report.json is only
+  read by substring and key checks (gate_reasons, refsong, test_export); export_chord_symbols excludes it from its
+  byte comparison.
+- To regenerate at the build (needs the built programs): the MCP tool catalogue hashes
+  (tests/fixtures/mcp/interop/tools.catalog.txt: evaluate.gate, evolve.search, evolve.rank, evolve.refine), the tool
+  safety census schema hashes (tests/cli/studio/toolsafety/census.golden.json), and the interface index (which lists
+  tools by name only, so it is expected unchanged).
