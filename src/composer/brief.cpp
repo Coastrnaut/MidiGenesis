@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <iterator>
 #include <optional>
 #include <set>
 
@@ -476,132 +477,302 @@ std::vector<TempoPhrase> tempoPhrasesNotUsed(std::string_view t) {
 }
 
 namespace {
-bool barWordAt(const std::string& s, std::size_t i, std::size_t& end) {  // "bar" or "bars" as a whole word at i
-    if (s.compare(i, 3, "bar") != 0) return false;
-    end = i + 3;
-    if (end < s.size() && s[end] == 's') ++end;
-    return end >= s.size() || !std::isalnum(static_cast<unsigned char>(s[end]));
+// MG-4136 (the second reader's finding of 22 December): every length and time of a text, then what each belongs to, from the
+// words around it in the same clause. See lengthMentions in brief.h and contracts/length.md.
+bool alphaAt(const std::string& s, std::size_t i) { return i < s.size() && std::isalpha(static_cast<unsigned char>(s[i])); }
+bool alnumAt(const std::string& s, std::size_t i) { return i < s.size() && std::isalnum(static_cast<unsigned char>(s[i])); }
+bool digitAt(const std::string& s, std::size_t i) { return i < s.size() && std::isdigit(static_cast<unsigned char>(s[i])); }
+
+// A lower-case whole word at i; returns its end.
+std::optional<std::size_t> wordIs(const std::string& s, std::size_t i, std::string_view w) {
+    if (i + w.size() > s.size() || (i > 0 && alnumAt(s, i - 1)) || s.compare(i, w.size(), w) != 0 || alnumAt(s, i + w.size())) return std::nullopt;
+    return i + w.size();
 }
-
-// MG-4136: an "N bars" phrase of the text (lower case `s`), with where it starts and ends and whether the text says it is the
-// song's length. It is, only when the text really says so: "32 bars long", "32 bars in total", "32 bars total", "a 32-bar
-// song" (song, track, tune, piece, groove, jam, number), "length 32 bars", "lasting 32 bars", or bars as the only content of
-// a phrase ("funk in E, 32 bars", "32 bars."). A form name ("a 12-bar blues"), "every 4 bars", "after 8 bars", "an 8 bar
-// intro" and the like say nothing about the length.
-struct BarsPhrase {
-    std::size_t at = 0, end = 0;
-    int bars = 0;
-    bool length = false;
-};
-
-bool phraseEdge(char c) { return c == ',' || c == '.' || c == ';' || c == ':' || c == '!' || c == '?' || c == '(' || c == ')' || c == '\n' || c == '\r'; }
-
 std::string wordBefore(const std::string& s, std::size_t i) {  // the word that ends just before i (spaces skipped)
     std::size_t e = i;
     while (e > 0 && s[e - 1] == ' ') --e;
     std::size_t b = e;
-    while (b > 0 && std::isalpha(static_cast<unsigned char>(s[b - 1]))) --b;
+    while (b > 0 && alphaAt(s, b - 1)) --b;
     return s.substr(b, e - b);
 }
+std::size_t spaces(const std::string& s, std::size_t i) {
+    while (i < s.size() && s[i] == ' ') ++i;
+    return i;
+}
 
-std::vector<BarsPhrase> barsPhrases(const std::string& s) {
-    static const std::set<std::string, std::less<>> songWords = {"song", "track", "tune", "piece", "groove", "jam", "number", "composition", "arrangement"};
-    static const std::set<std::string, std::less<>> lengthWords = {"length", "lasting", "lasts", "runs", "running"};
-    std::vector<BarsPhrase> out;
-    for (std::size_t i = 0; i < s.size(); ++i) {
-        if (!std::isdigit(static_cast<unsigned char>(s[i])) || (i > 0 && (std::isalnum(static_cast<unsigned char>(s[i - 1])) || s[i - 1] == '.' || s[i - 1] == '/'))) continue;
+enum class Unit { Bars, Minutes, Seconds };
+// A unit word at i (after one space or hyphen, or none): its kind, its end and whether it is the singular ("a 32-bar song").
+struct UnitWord { Unit unit; std::size_t end; bool singular; bool hyphen; };
+std::optional<UnitWord> unitAt(const std::string& s, std::size_t i) {
+    bool hyphen = false;
+    if (i < s.size() && s[i] == '-') { hyphen = true; ++i; }
+    else if (i < s.size() && s[i] == ' ') i = spaces(s, i);
+    struct Form { const char* word; Unit unit; bool singular; };
+    static constexpr Form kForms[] = {{"bars", Unit::Bars, false}, {"bar", Unit::Bars, true}, {"measures", Unit::Bars, false},
+                                      {"measure", Unit::Bars, true}, {"minutes", Unit::Minutes, false}, {"minute", Unit::Minutes, true},
+                                      {"mins", Unit::Minutes, false}, {"min", Unit::Minutes, true}, {"seconds", Unit::Seconds, false},
+                                      {"second", Unit::Seconds, true}, {"secs", Unit::Seconds, false}, {"sec", Unit::Seconds, true}};
+    for (const Form& f : kForms)
+        if (const auto e = wordIs(s, i, f.word)) return UnitWord{f.unit, *e, f.singular, hyphen};
+    return std::nullopt;
+}
+
+// A number at i: digits (a decimal point allowed), number words ("thirty-two", "two and a half"), or "a"/"an" (one) before
+// "minute" or "second". Returns its value, its end and whether it is whole.
+struct Count { double value; std::size_t end; bool whole; };
+std::optional<Count> countAt(const std::string& s, std::size_t i) {
+    if (i > 0 && (alnumAt(s, i - 1) || s[i - 1] == '.' || s[i - 1] == '/' || s[i - 1] == ':')) return std::nullopt;
+    std::optional<Count> c;
+    if (digitAt(s, i)) {
         std::size_t j = i;
-        while (j < s.size() && std::isdigit(static_cast<unsigned char>(s[j]))) ++j;
-        const std::size_t digits = j;
-        if (j < s.size() && (s[j] == '.' || s[j] == ',' || s[j] == '/')) {  // part of a longer number or a fraction
-            i = j;
+        while (digitAt(s, j)) ++j;
+        if (j - i > 5) return std::nullopt;
+        bool whole = true;
+        if (j + 1 < s.size() && s[j] == '.' && digitAt(s, j + 1)) {
+            whole = false;
+            ++j;
+            while (digitAt(s, j)) ++j;
+        }
+        if (j < s.size() && (s[j] == '/' || s[j] == ':' || s[j] == '%' || (s[j] == '.' && digitAt(s, j + 1)))) return std::nullopt;  // 4/4, 2:30
+        c = Count{std::stod(s.substr(i, j - i)), j, whole};
+    } else if (const auto a = wordIs(s, i, "a"); a || wordIs(s, i, "an")) {
+        const std::size_t j = spaces(s, a ? *a : i + 2);
+        if (!wordIs(s, j, "minute") && !wordIs(s, j, "second")) return std::nullopt;
+        c = Count{1, a ? *a : i + 2, true};
+    } else if (const auto w = ai::readNumberWords(s, i)) {
+        c = Count{w->first, w->second, true};
+    }
+    if (!c) return std::nullopt;
+    // "two and a half", "2 and a half", "2-and-a-half"
+    for (const char* tail : {" and a half", "-and-a-half"})
+        if (s.compare(c->end, std::char_traits<char>::length(tail), tail) == 0 && !alnumAt(s, c->end + std::char_traits<char>::length(tail))) {
+            c->value += 0.5;
+            c->end += std::char_traits<char>::length(tail);
+            c->whole = false;
+        }
+    return c;
+}
+
+struct Found {
+    LengthMention m;
+    std::size_t at = 0, end = 0;
+    bool adjectival = false;  // "a 32-bar song", "a 30 second intro": the unit word describes the noun after it
+};
+std::vector<Found> findLengths(const std::string& s, const std::string& original) {
+    std::vector<Found> out;
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (i > 0 && alnumAt(s, i - 1)) continue;
+        const auto c = countAt(s, i);
+        if (!c) continue;
+        auto u = unitAt(s, c->end);
+        if (!u) {
+            i = c->end > i ? c->end - 1 : i;
             continue;
         }
-        if (j < s.size() && (s[j] == ' ' || s[j] == '-')) ++j;
-        std::size_t end = 0;
-        if (!barWordAt(s, j, end)) {
-            i = digits;
-            continue;
+        if ((u->unit == Unit::Minutes || u->unit == Unit::Seconds) && c->value == 1 && !digitAt(s, i)) {
+            const std::string w = wordBefore(s, i);  // "90 beats a minute" is a tempo, not a time
+            if (w == "beats" || w == "beat" || w == "per" || w == "times") {
+                i = u->end - 1;
+                continue;
+            }
         }
-        BarsPhrase ph;
-        ph.at = i;
-        ph.end = end;
-        ph.bars = digits - i <= 4 ? std::atoi(s.substr(i, digits - i).c_str()) : 0;
-        // what follows: "long", "in total", "total", a song word after "N-bar", or the end of the phrase
-        std::size_t w = end;
-        while (w < s.size() && s[w] == ' ') ++w;
-        std::size_t we = w;
-        while (we < s.size() && std::isalpha(static_cast<unsigned char>(s[we]))) ++we;
-        const std::string next = s.substr(w, we - w);
-        std::size_t w2 = we;
-        while (w2 < s.size() && s[w2] == ' ') ++w2;
-        std::size_t we2 = w2;
-        while (we2 < s.size() && std::isalpha(static_cast<unsigned char>(s[we2]))) ++we2;
-        const std::string next2 = s.substr(w2, we2 - w2);
-        const bool phraseEnds = w >= s.size() || phraseEdge(s[w]);
-        // what comes before: the start of a phrase (articles and "in", "of", "about" allowed), or a length word
-        std::size_t b = i;
-        std::string before = wordBefore(s, b);
-        bool linked = false;  // "a song of 32 bars", "the song is 32 bars", "a groove for 32 bars"
-        while (before == "a" || before == "an" || before == "about" || before == "around" || before == "roughly" || before == "of" || before == "is" ||
-               before == "just" || before == "only" || before == "exactly" || before == "for") {
-            linked = linked || before == "of" || before == "is" || before == "for";
-            std::size_t k = b;
-            while (k > 0 && s[k - 1] == ' ') --k;
-            b = k - before.size();
-            before = wordBefore(s, b);
+        Found f;
+        f.at = i;
+        f.end = u->end;
+        f.adjectival = u->hyphen || (u->singular && c->value != 1);
+        double seconds = u->unit == Unit::Minutes ? c->value * 60 : c->value;
+        if (u->unit == Unit::Minutes && !u->singular) {  // "a minute and a half", "2 minutes 30 seconds", "2 minutes and 30 seconds"
+            if (s.compare(f.end, 11, " and a half") == 0 && !alnumAt(s, f.end + 11)) {
+                seconds += 30;
+                f.end += 11;
+            } else {
+                std::size_t j = spaces(s, f.end);
+                if (const auto a = wordIs(s, j, "and")) j = spaces(s, *a);
+                if (j > f.end)
+                    if (const auto sc = countAt(s, j))
+                        if (const auto su = unitAt(s, sc->end); su && su->unit == Unit::Seconds && !su->hyphen) {
+                            seconds += sc->value;
+                            f.end = su->end;
+                        }
+            }
+        } else if (u->unit == Unit::Minutes && s.compare(f.end, 11, " and a half") == 0 && !alnumAt(s, f.end + 11)) {
+            seconds += 30;
+            f.end += 11;
         }
-        std::size_t k = b;
-        while (k > 0 && s[k - 1] == ' ') --k;
-        const bool phraseStarts = k == 0 || phraseEdge(s[k - 1]);
-        ph.length = next == "long" || (next == "in" && next2 == "total") || next == "total" || next == "overall" ||  // "32 bars long", "in total"
-                    (songWords.count(next) > 0 && wordBefore(s, i) != "every") ||  // "a 32-bar song", "a 32 bar track"
-                    lengthWords.count(before) > 0 ||                                // "length 32 bars", "lasting 32 bars of funk"
-                    (linked && songWords.count(before) > 0) ||                      // "a song of 32 bars", "the song is 32 bars"
-                    (phraseStarts && phraseEnds);                                   // "funk in E, 32 bars"
-        if (ph.bars < 1 || ph.bars > 2048) ph.length = false;
-        out.push_back(ph);
-        i = end;
+        f.m.text = original.substr(f.at, f.end - f.at);
+        if (u->unit == Unit::Bars) {
+            if (!c->whole) {  // "1.5 bars" is no count of bars
+                i = u->end - 1;
+                continue;
+            }
+            f.m.bars = static_cast<int>(c->value);
+            if (c->value < 1 || c->value > 2048) f.m.owner = LengthOwner::OutOfRange;
+        } else {
+            const long secs = std::lround(seconds);
+            f.m.seconds = static_cast<int>(std::clamp<long>(secs, 0, 1'000'000));
+            if (secs < 1 || secs > 3600) f.m.owner = LengthOwner::OutOfRange;
+        }
+        out.push_back(f);
+        i = f.end - 1;
     }
     return out;
 }
 
-std::optional<std::pair<std::size_t, StatedLength>> statedBars(const std::string& s, const std::string& original) {
-    for (const auto& ph : barsPhrases(s)) {
-        if (!ph.length) continue;
-        StatedLength len;
-        len.bars = ph.bars;
-        len.text = original.substr(ph.at, ph.end - ph.at);
-        return std::make_pair(ph.at, len);
+// Clause bounds: punctuation (not a decimal point) and the words "then", "and", "with", "but", "plus", "followed", outside the
+// lengths themselves ("two and a half minutes").
+std::vector<std::pair<std::size_t, std::size_t>> clauses(const std::string& s, const std::vector<Found>& lengths) {
+    const auto inside = [&](std::size_t i) {
+        return std::any_of(lengths.begin(), lengths.end(), [&](const Found& f) { return i >= f.at && i < f.end; });
+    };
+    std::vector<std::pair<std::size_t, std::size_t>> out;
+    std::size_t start = 0;
+    const auto close = [&](std::size_t end) {
+        if (end > start) out.push_back({start, end});
+    };
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (inside(i)) continue;
+        const char ch = s[i];
+        if (ch == ',' || ch == ';' || ch == '!' || ch == '?' || ch == '\n' || ch == '\r' || (ch == '.' && !(i > 0 && digitAt(s, i - 1) && digitAt(s, i + 1)))) {
+            close(i);
+            start = i + 1;
+            continue;
+        }
+        if (!alphaAt(s, i) || (i > 0 && alnumAt(s, i - 1))) continue;
+        for (const char* w : {"then", "and", "with", "but", "plus", "followed"})
+            if (const auto e = wordIs(s, i, w)) {
+                close(i);
+                start = i;  // the word opens the next clause
+                i = *e - 1;
+                break;
+            }
     }
-    return std::nullopt;
+    close(s.size());
+    return out;
+}
+
+struct Token { std::string word; std::size_t at; };
+std::vector<Token> tokens(const std::string& s, std::size_t from, std::size_t to, const std::vector<Found>& lengths) {
+    std::vector<Token> out;
+    for (std::size_t i = from; i < to;) {
+        if (!alphaAt(s, i)) { ++i; continue; }
+        std::size_t j = i;
+        while (j < to && (alphaAt(s, j) || (s[j] == '\'' && alphaAt(s, j + 1)))) ++j;
+        const bool inLength = std::any_of(lengths.begin(), lengths.end(), [&](const Found& f) { return i >= f.at && i < f.end; });
+        if (!inLength) out.push_back({s.substr(i, j - i), i});
+        i = j;
+    }
+    return out;
+}
+
+LengthOwner ownerOf(const Found& f, const std::vector<Token>& clause, const std::vector<Token>& previous) {
+    static const std::set<std::string, std::less<>> kSong = {"song", "songs", "track", "tracks", "tune", "tunes", "piece", "pieces", "jam",
+                                                             "composition", "arrangement", "jingle", "instrumental", "cue", "ditty",
+                                                             "anthem", "ballad", "single", "demo", "banger"};
+    static const std::set<std::string, std::less<>> kPart = {
+        "intro", "intros", "introduction", "verse", "verses", "chorus", "choruses", "prechorus", "pre", "bridge", "bridges", "outro",
+        "outros", "solo", "solos", "fill", "fills", "break", "breaks", "breakdown", "breakdowns", "drop", "drops", "build", "builds",
+        "buildup", "section", "sections", "part", "parts", "interlude", "interludes", "hook", "hooks", "refrain", "coda", "ending",
+        "tag", "head", "middle", "fade", "fadeout", "transition", "riser", "countdown", "silence"};
+    static const std::set<std::string, std::less<>> kRepeat = {"blues", "progression", "progressions", "cycle", "cycles", "pattern",
+                                                               "patterns", "phrase", "phrases", "riff", "riffs", "loop", "loops", "groove",
+                                                               "grooves", "vamp", "ostinato", "motif", "motifs", "figure", "turnaround",
+                                                               "sequence", "chord", "chords", "theme", "themes"};
+    static const std::set<std::string, std::less<>> kRepeatBefore = {"every", "each", "after", "before", "per", "within", "first",
+                                                                     "next", "another", "extra", "other", "over", "until", "till",
+                                                                     "following", "opening", "closing", "final"};
+    static const std::set<std::string, std::less<>> kFiller = {"a", "an", "the", "about", "around", "roughly", "approximately", "approx",
+                                                               "exactly", "just", "only", "some", "maybe", "circa", "under", "nearly",
+                                                               "almost", "max", "maximum", "at", "most", "least", "or", "so", "of",
+                                                               "please", "like", "total", "length", "long", "then", "and", "with",
+                                                               "but", "plus", "followed", "by"};
+    static const std::set<std::string, std::less<>> kCue = {"length", "lasting", "lasts", "last", "runs", "run", "running", "duration",
+                                                            "make", "give", "want", "need", "like", "keep", "write", "compose", "create",
+                                                            "generate", "produce", "total"};
+    static const std::set<std::string, std::less<>> kStart = {"a", "an", "just", "only", "one", "me", "give", "make", "i", "want",
+                                                              "need", "write", "create", "generate", "compose", "please", "like", "i'd"};
+    if (f.m.owner == LengthOwner::OutOfRange) return LengthOwner::OutOfRange;
+    std::vector<std::string> before, after;
+    for (const auto& t : clause) (t.at < f.at ? before : after).push_back(t.word);
+    const auto in = [](const auto& set, const std::string& w) { return set.count(w) > 0; };
+    // 1. "a 32-bar funk song", "a 30 second intro", "a 12-bar blues": the noun the length describes
+    if (f.adjectival)
+        for (std::size_t k = 0; k < after.size() && k < 3; ++k) {
+            const std::string& w = after[k];
+            if (in(kPart, w)) return LengthOwner::Part;
+            if (w == "loop" || w == "groove")  // "a 16-bar house loop" is the song; "built on a 2-bar groove" is a pattern in it
+                return std::all_of(before.begin(), before.end(), [&](const std::string& b) { return in(kStart, b); }) ? LengthOwner::Song
+                                                                                                                         : LengthOwner::Repeat;
+            if (in(kSong, w)) return LengthOwner::Song;
+            if (in(kRepeat, w)) return LengthOwner::Repeat;
+        }
+    // 2. the word just before (fillers skipped): "every 4 bars", "after 8 bars", "the first 8 bars"
+    for (auto it = before.rbegin(); it != before.rend(); ++it) {
+        if (in(kRepeatBefore, *it)) return LengthOwner::Repeat;
+        if (*it == "last" && std::next(it) != before.rend() && *std::next(it) == "the") return LengthOwner::Repeat;  // "the last 8 bars"
+        if (!in(kFiller, *it)) break;
+    }
+    // 3. the words just after: "16 bars each", "32 bars in total", "8 bars of intro"
+    const std::string next = after.empty() ? "" : after[0], next2 = after.size() > 1 ? after[1] : "";
+    if (next == "each" || next == "per" || next == "apiece") return LengthOwner::Repeat;
+    if (next == "overall" || next == "altogether" || next == "total" || (next == "in" && (next2 == "total" || next2 == "all"))) return LengthOwner::Song;
+    if (next == "of") {
+        for (std::size_t k = 1; k < after.size() && k < 4; ++k) {
+            if (in(kPart, after[k])) return LengthOwner::Part;
+            if (in(kRepeat, after[k])) return LengthOwner::Repeat;
+        }
+    }
+    // 4. a part or a pattern named in the clause: "the intro is 8 bars long", "Intro: 8 bars", "a drum groove for 8 bars"
+    for (const auto& w : before) if (in(kPart, w)) return LengthOwner::Part;
+    for (const auto& w : after) if (in(kPart, w)) return LengthOwner::Part;
+    for (const auto& w : before) if (in(kRepeat, w)) return LengthOwner::Repeat;
+    for (const auto& w : after) if (in(kRepeat, w)) return LengthOwner::Repeat;
+    // 5. the song named in the clause, or words that set a length: "the song is 40 bars", "give me 32 bars", "running 52 bars"
+    for (const auto& w : before) if (in(kSong, w) || in(kCue, w)) return LengthOwner::Song;
+    for (const auto& w : after) if (in(kSong, w) || w == "long") return LengthOwner::Song;
+    // 6. the length is the whole clause ("funk in E minor, 32 bars"), unless the clause before names a part ("the bridge, 8 bars")
+    const bool bare = std::all_of(before.begin(), before.end(), [&](const std::string& w) { return in(kFiller, w); }) &&
+                      std::all_of(after.begin(), after.end(), [&](const std::string& w) { return in(kFiller, w); });
+    if (bare) {
+        for (std::size_t k = previous.size(), n = 0; k-- > 0 && n < 2; ++n)
+            if (in(kPart, previous[k].word)) return LengthOwner::Part;
+        return LengthOwner::Song;
+    }
+    return LengthOwner::Unclear;
 }
 }  // namespace
 
-StatedLength lengthFromText(std::string_view t, ai::RequestReading reading) {
-    if (reading < ai::RequestReading::NoteValues) return {};
-    const std::string original(t);
+std::vector<LengthMention> lengthMentions(std::string_view text) {
+    const std::string original(text);
     std::string s = original;
     for (char& ch : s) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-    std::optional<std::pair<std::size_t, StatedLength>> timed;
-    ai::ConstraintSet c = ai::compilePrompt(original, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, reading);
-    ai::readAsNewBrief(c);  // a length in words ("three minutes", MG-3385) counts too
-    if (c.durationSeconds && std::isfinite(*c.durationSeconds) && !c.durationText.empty()) {
-        const long secs = std::lround(*c.durationSeconds);
-        std::string phrase = c.durationText;
-        for (char& ch : phrase) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-        const std::size_t at = s.find(phrase);
-        if (secs >= 1 && secs <= 3600 && at != std::string::npos) {
-            StatedLength len;
-            len.seconds = static_cast<int>(secs);
-            len.text = original.substr(at, c.durationText.size());
-            timed = std::make_pair(at, len);
+    auto found = findLengths(s, original);
+    const auto parts = clauses(s, found);
+    std::vector<LengthMention> out;
+    for (auto& f : found) {
+        std::size_t c = 0;
+        while (c + 1 < parts.size() && !(f.at >= parts[c].first && f.at < parts[c].second)) ++c;
+        const auto clause = parts.empty() ? std::vector<Token>{} : tokens(s, parts[c].first, parts[c].second, found);
+        const auto previous = c == 0 || parts.empty() ? std::vector<Token>{} : tokens(s, parts[c - 1].first, parts[c - 1].second, found);
+        f.m.owner = ownerOf(f, clause, previous);
+        out.push_back(f.m);
+    }
+    return out;
+}
+
+StatedLength lengthFromText(std::string_view t, ai::RequestReading reading) {
+    if (reading < ai::RequestReading::NoteValues) return {};
+    StatedLength chosen;
+    for (const auto& m : lengthMentions(t)) {
+        if (m.owner != LengthOwner::Song) continue;
+        if (!chosen.any()) {
+            chosen.seconds = m.seconds;
+            chosen.bars = m.bars;
+            chosen.text = m.text;
+        } else if (chosen.seconds != m.seconds || chosen.bars != m.bars) {
+            return {};  // several lengths for the whole song that differ: in doubt the default stays (lengthNote says so)
         }
     }
-    const auto bars = statedBars(s, original);
-    if (timed && (!bars || timed->first <= bars->first)) return timed->second;
-    if (bars) return bars->second;
-    return {};
+    return chosen;
 }
 
 std::vector<std::string> requestNotes(const SongBrief& b) {
@@ -609,24 +780,31 @@ std::vector<std::string> requestNotes(const SongBrief& b) {
     const auto c = ai::compilePrompt(b.prompt, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, briefReading(b));
     std::vector<std::string> out;
     for (auto& line : ai::requestNoteLines(c))
-        if (!(b.tempo && (line.rfind("tempo ", 0) == 0 || line.find(" is not read as a new tempo") != std::string::npos))) out.push_back(std::move(line));
+        if (!(b.tempo && (line.rfind("tempo ", 0) == 0 || line.find(" is not read as a new tempo") != std::string::npos ||
+                          line.find(" is refused, so it is not the tempo") != std::string::npos)))
+            out.push_back(std::move(line));
     return out;
 }
 
 std::string lengthNote(const SongBrief& b) {
     // any reading: no earlier reading reads a length, and when the newest finds one an unmarked brief's reading note speaks
     if (b.durationSeconds || lengthFromText(b.prompt, ai::kNewestRequestReading).any()) return "";
-    std::string s = b.prompt;
-    for (char& ch : s) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-    std::string quoted;
-    std::size_t n = 0;
-    for (const auto& ph : barsPhrases(s)) {
-        quoted += (quoted.empty() ? "\"" : ", \"") + b.prompt.substr(ph.at, ph.end - ph.at) + "\"";
-        ++n;
+    const auto mentions = lengthMentions(b.prompt);
+    if (mentions.empty()) return "";
+    std::string seen;
+    int songs = 0;
+    for (const auto& m : mentions) {
+        const char* what = m.owner == LengthOwner::Song      ? "the whole song"
+                           : m.owner == LengthOwner::Part    ? "a part of the song"
+                           : m.owner == LengthOwner::Repeat  ? "a repeat or a form"
+                           : m.owner == LengthOwner::OutOfRange ? "outside 1 to 2048 bars or 1 second to 60 minutes"
+                                                                : "unclear";
+        songs += m.owner == LengthOwner::Song ? 1 : 0;
+        seen += (seen.empty() ? "\"" : ", \"") + m.text + "\" (" + what + ")";
     }
-    if (n == 0) return "";
-    return "note: " + quoted + (n == 1 ? " is" : " are") + " not read as the song's length, so the plan keeps the default length; write "
-           "\"32 bars long\" or a time such as \"3 minutes\" to set it";
+    return std::string("note: the plan keeps the default length, as the text gives ") +
+           (songs > 1 ? "several lengths for the whole song that differ" : "no length for the whole song") + ": " + seen +
+           "; write one length for the whole song, such as \"32 bars long\" or \"3 minutes\", to set it";
 }
 
 std::optional<Meter> meterFromText(std::string_view t, ai::RequestReading reading) {

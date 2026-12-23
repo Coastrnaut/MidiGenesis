@@ -139,12 +139,25 @@ std::vector<TempoPhrase> tempoPhrasesNotUsed(std::string_view text);
 // MG-3952: with the reading NoteValues (3) or later, the rule of ai::statedMeterInPrompt instead, the same rule the
 // prompt compiler uses ("1/16 hats" is no metre; "waltz" is 3/4 when no fraction states one).
 std::optional<Meter> meterFromText(std::string_view text, ai::RequestReading reading = ai::RequestReading::Earlier);
-// MG-4136: the first length of a song written in the text, with the reading NoteValues (3) or later (empty before): seconds
-// or minutes as the prompt compiler reads them (1..3600 seconds), or N bars (1..2048) only where the text says they are the
-// song's length: "32 bars long", "32 bars in total", "32 bars overall", "a 32-bar song" (song, track, tune, piece, groove,
-// jam, number), "length 32 bars", "running 32 bars", "a song of 32 bars", or bars as the whole of a phrase ("funk in E, 32
-// bars"). A form name ("a 12-bar blues"), "every 4 bars", "after 8 bars" and "an 8-bar intro" are no length. `text` is the
-// phrase as written.
+// MG-4136 (rule of 22 December, contracts/length.md): every length and time of a text ("32 bars", "a 3-minute", "2 minutes 30
+// seconds", "two and a half minutes", "sixteen-bar"), in text order, with what it belongs to, decided from the words around it
+// in its clause (clauses end at punctuation and at "then", "and", "with", "but", "plus", "followed"): the noun a "N-bar" or
+// "N-minute" describes ("a 32-bar funk song", "a 30 second intro", "a 12-bar blues"); a repeat word before or after it
+// ("every", "after", "the first", "each", "per"); "in total", "overall"; a part or pattern named in the clause ("the intro is
+// 8 bars long", "Intro: 8 bars", "a drum groove for 8 bars"); the song or a length word named in it ("the song is 40 bars",
+// "give me 32 bars", "running 52 bars"); or the length alone in its clause ("funk in E minor, 32 bars"), unless the clause before
+// names a part ("the bridge, 8 bars"). Anything else is unclear.
+enum class LengthOwner { Song, Part, Repeat, Unclear, OutOfRange };
+struct LengthMention {
+    std::optional<int> seconds;
+    std::optional<int> bars;
+    std::string text;  // as written
+    LengthOwner owner = LengthOwner::Unclear;
+};
+std::vector<LengthMention> lengthMentions(std::string_view text);
+// MG-4136: the length of the whole song written in the text, with the reading NoteValues (3) or later (empty before): the one
+// length of lengthMentions that belongs to the whole song (1..2048 bars or 1..3600 seconds). None, or several that differ, give
+// no length: the plan keeps the default and lengthNote says so. `text` is the phrase as written.
 struct StatedLength {
     std::optional<int> seconds;
     std::optional<int> bars;
@@ -154,9 +167,11 @@ struct StatedLength {
 };
 StatedLength lengthFromText(std::string_view text, ai::RequestReading reading = ai::RequestReading::Earlier);
 // MG-4136: in doubt the plan keeps the default length and says so. For a brief without a duration field and without a length
-// in its text (by the newest reading), whose text has bar counts that are not read as the song's length, the
-// line `note: "4 bars" is not read as the song's length, so the plan keeps the default length; write "32 bars long" or a
-// time such as "3 minutes" to set it` (each such phrase quoted, joined by ", "; "are" for several); else empty.
+// in its text (by the newest reading), whose text has lengths, the line `note: the plan keeps the default length, as the text
+// gives no length for the whole song: "8 bars" (a part of the song), "4 bars" (a repeat or a form); write one length for the
+// whole song, such as "32 bars long" or "3 minutes", to set it` ("several lengths for the whole song that differ" when it
+// gives more than one; the owners "the whole song", "a part of the song", "a repeat or a form", "unclear", "outside 1 to 2048
+// bars or 1 second to 60 minutes"); else empty.
 std::string lengthNote(const SongBrief& b);
 // MG-4134: the refusal and correction lines of the brief's text, read with the brief's reading (ai::requestNoteLines); a
 // correction only when the brief has no tempo field (the field wins). Empty for a brief read with an earlier reading,
