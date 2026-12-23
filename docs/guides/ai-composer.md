@@ -182,7 +182,10 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
   when it has stopped. Or keep the window open, and the request goes on.
 - **While a request runs** the list of kinds is off, and **Create** on the first page waits: the AI works on one request at
   a time. If you change the cost cap, a price, the model or the connection, the running request finishes under the old
-  settings; the new ones count from the next request. Offline, Local only and a withdrawn consent stop it at once.
+  settings; the new ones count from the next request. Offline, Local only and a withdrawn consent stop it at once, and the
+  panel names the setting that stopped it.
+- **When the song changes after the preview** (an edit, a lock), **Send** sends nothing and asks for a new preview; nothing is
+  booked. After an **Apply** that was refused, **Send** stays off until you prepare again.
 - **An answer that breaks off** on the way: the part that came is shown with the reason, marked as not complete. With streaming on
   it is the text that came; with streaming off (the default) it is the service's reply as far as it came, also when it stalls, is
   cancelled or can't be read. An answer over the size limit is shown as far as it was read, and the message says that the rest
