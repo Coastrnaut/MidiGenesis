@@ -32,7 +32,7 @@ test_ws_cli, test_fault_corruption and cli.r6_studio_edit); the planted fault, o
 
 ## Round 3 (reader K, C:/GIT/MidiGenesis-tmp/rechecks/round3-read-k.md), at combo/slot7-r2
 
-Results are filled in from the round-3 run (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/round3/: targeted-clean.log, neighbours-clean.log, plant-<switch>.log, plants.txt). Until then each result reads "pending".
+Results are filled in from the round-3 run (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/round3/: targeted-clean.log, neighbours-clean.log, plant-<switch>.log, plants.txt). Run 2026-12-23 on combo/slot7-r2 b96424f2be: the 4113 tests passed in targeted-clean.log (79 of 79); FR-003 stays open by reading.
 
 | Point | Met by (code / test) | Evidence | Result |
 |---|---|---|---|
