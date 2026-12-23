@@ -194,7 +194,8 @@ change can be applied, and the remark is shown first.
   guide say so beforehand.
 - Windows logs off or shuts down while an answer is unsaved (lead, 2026-12-23): the person's own edits are kept first (MG-4370), then
   the answer is tried once more to be stored; only if a paid answer is still held by the window alone does the question stay, and the
-  log-off waits for it. Keeping such an answer by itself, without the question, is MG-4451 (later). This is an exception to MG-345 FR-009
+  log-off waits for it. MG-4441 builds this (today the studio closes without a question). Keeping such an answer by itself,
+  without the question, is MG-4451 (later). This is an exception to MG-345 FR-009
   (amendment 002 there).
 - The answer holds an e-mail address, a file path or a key: the panel says so above the Save button and in the question. The answer isn't
   changed; a file that the person saves holds these parts too.
