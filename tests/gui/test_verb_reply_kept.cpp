@@ -331,6 +331,8 @@ struct StudioWindow {
     QTimer person;
     bool allow = false;
     QStringList asked;
+    bool enters = true;      // the person types both figures; else (MG-4439) they wait for the ones that the window reads
+    QStringList seenAtSend;  // MG-4439: what the window said about the usage at each press of Send
 
     ~StudioWindow() {
         person.stop();
@@ -397,6 +399,13 @@ struct StudioWindow {
             for (QAbstractButton* b : box->buttons())
                 if (b->text() == (allow ? QStringLiteral("Allow") : QStringLiteral("Do not allow"))) b->click();
         } else if (auto* dlg = qobject_cast<CliSendPreviewDialog*>(front)) {
+            if (!enters) {
+                if (!dlg->refusedCode().isEmpty()) return dlg->findChild<QPushButton*>("cliPreviewCancel")->click();
+                if (!dlg->sendButton()->isEnabled() || (!seenAtSend.isEmpty() && dlg->readingText() == seenAtSend.last())) return;
+                seenAtSend << dlg->readingText();
+                QTimer::singleShot(0, dlg->sendButton(), &QPushButton::click);
+                return;
+            }
             if (dlg->property("mgSendPressed").toBool()) {
                 if (!dlg->refusedCode().isEmpty()) dlg->findChild<QPushButton*>("cliPreviewCancel")->click();
                 return;
@@ -467,6 +476,7 @@ private slots:
     void draftOfWriteHoldsTheChartText();
     void draftOfWriteHoldsTheBrief_data();
     void draftOfWriteHoldsTheBrief();
+    void personSeesUsageThenSends();
 };
 
 void TestVerbReplyKept::refusedReply_data() {
@@ -773,6 +783,34 @@ void TestVerbReplyKept::questionSaysWhereAnswersAre() {
     QVERIFY(panel->prepare());
     QVERIFY(s.send(*panel));
     QCOMPARE(s.asked.size(), 3);
+    QVERIFY(s.w->close());
+}
+
+// MG-4439: the consent promises that both figures are seen before every send. The first send of a song: Send, question, yes, figures,
+// Send. The next one: the figures, Send. No answer is stored before the figures were there.
+void TestVerbReplyKept::personSeesUsageThenSends() {
+    StudioWindow s;
+    QVERIFY(s.open(true));
+    s.allow = true;
+    s.enters = false;
+    AiVerbPanel* panel = s.create();
+    QVERIFY(panel);
+    const QString figures = QStringLiteral("Five-hour usage 40%, weekly usage 50% (source: claude /usage");
+    QVERIFY2(s.send(*panel), qPrintable(panel->statusText()));
+    QCOMPARE(s.asked.size(), 1);
+    QCOMPARE(s.seenAtSend.size(), 2);
+    QVERIFY2(s.seenAtSend[0].contains("is read after you allow Claude Code"), qPrintable(s.seenAtSend[0]));
+    QVERIFY2(s.seenAtSend[1].startsWith(figures), qPrintable(s.seenAtSend[1]));
+    QCOMPARE(s.answers().size(), 1);
+    QCOMPARE(s.starts(), 2);  // the usage report and the send
+    s.seenAtSend.clear();
+    QTest::qWait(1100);  // a reading from the second in which the last send started does not count
+    QVERIFY(panel->prepare());
+    QVERIFY2(s.send(*panel), qPrintable(panel->statusText()));
+    QCOMPARE(s.asked.size(), 1);
+    QCOMPARE(s.seenAtSend.size(), 1);
+    QVERIFY2(s.seenAtSend[0].startsWith(figures), qPrintable(s.seenAtSend[0]));
+    QCOMPARE(s.answers().size(), 2);
     QVERIFY(s.w->close());
 }
 

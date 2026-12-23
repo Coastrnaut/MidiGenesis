@@ -2002,6 +2002,66 @@ private slots:
         QVERIFY(!QJsonDocument::fromJson(r.logLines().last().toUtf8()).object().contains("possible_send"));
     }
 
+    // MG-4439: the person closes the send window (or enters figures) while the usage is read. The program ends; it is no failed
+    // reading of the login, so the next reading starts at once.
+    void aPersonStopsARunningReading() {
+        Rig r;
+        r.open("usage_ok.txt", "0", "usage_hang");
+        r.route->setUsageShareFolder(r.tmp.path());
+        r.route->setUsageReadTimeoutMs(60000);
+        std::atomic<bool> stop{false};
+        QElapsedTimer t;
+        std::thread person([&] {
+            for (int i = 0; i < 800 && r.starts().isEmpty(); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(25));
+            t.start();
+            stop = true;
+        });
+        auto u = r.route->readUsage(std::nullopt, &stop);
+        person.join();
+        QVERIFY2(t.elapsed() < 5000, qPrintable(QString::number(t.elapsed())));
+        QVERIFY(!u.ok());
+        QCOMPARE(QString::fromStdString(u.error().code), QString("cli.usage.read_stopped"));
+        QCOMPARE(r.starts().size(), 1);
+        QCOMPARE(r.logLines().size(), 1);
+        const QJsonObject line = QJsonDocument::fromJson(r.logLines().last().toUtf8()).object();
+        QCOMPARE(line.value("code").toString(), QString("cli.usage.read_stopped"));
+        QVERIFY(line.value("possible_send").toBool(false));
+        {  // closed before the next read
+            QFile f(r.tmp.filePath(kOwnState));
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            const auto s = parseSharedUsage(f.readAll().toStdString(), usageLoginKey(std::string()), r.t, 60);
+            QVERIFY(s && s->failedReads == 0 && !s->openStart);
+        }
+        r.route->setProgram(r.program("usage_ok.txt"));
+        auto next = r.route->readUsage();
+        QVERIFY2(next.ok(), next.ok() ? "" : next.error().message.c_str());
+        QCOMPARE(r.starts().size(), 2);
+    }
+
+    // MG-4439: the same while another run of the login reads: this one starts nothing.
+    void aPersonStopsTheWaitForATurn() {
+        Rig r;
+        r.open();
+        r.route->setUsageShareFolder(r.tmp.path());
+        r.route->setUsageReadTimeoutMs(60000);
+        QLockFile other(r.tmp.filePath("midigenesis-claude-usage.lock"));
+        QVERIFY(other.tryLock(1000));
+        std::atomic<bool> stop{false};
+        QElapsedTimer t;
+        std::thread person([&] {
+            std::this_thread::sleep_for(std::chrono::milliseconds(600));
+            t.start();
+            stop = true;
+        });
+        auto u = r.route->readUsage(std::nullopt, &stop);
+        person.join();
+        QVERIFY2(t.elapsed() < 5000, qPrintable(QString::number(t.elapsed())));
+        QVERIFY(!u.ok());
+        QCOMPARE(QString::fromStdString(u.error().code), QString("cli.usage.read_stopped"));
+        QCOMPARE(r.starts().size(), 0);
+        QVERIFY(!QJsonDocument::fromJson(r.logLines().last().toUtf8()).object().contains("possible_send"));
+    }
+
     // AC-5: an unknown reading is never 0%: a failure's log line carries no figure, and the result holds none.
     void unknownIsNeverZero() {
         Rig r;

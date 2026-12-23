@@ -62,7 +62,7 @@ None.
 - [ ] T022 Planted fault `planted-4439-missing-figure-is-zero.patch`: exactly T006 fails, src/gui/cli_send_preview.cpp
 - [ ] T023 Planted fault `planted-4439-stop-counts-as-failure.patch`: exactly T001 (the running reading) fails, src/qt/cli_studio_route.cpp
 - [ ] T024 Planted fault `planted-4439-wait-not-stopped.patch`: exactly T001 (the wait for a turn) fails, src/qt/cli_studio_route.cpp
-- [ ] T025 The tests of the changed areas and of lists, guides and rules pass with current programs; the guard's own tests are unchanged (SC-004), tests/ai/cli_send_guard_check.cpp
+- [ ] T025 The tests of the changed areas and of lists, guides and rules pass with current programs; the guard's own tests are unchanged (SC-004), tests/core_standalone/cli_send_guard_check.cpp
 
 ## Dependencies & Execution Order
 

@@ -236,7 +236,10 @@ private slots:
         m.model = "claude-opus-5-5";
         m.proofRun = ai::ProofRun::D;
         QVERIFY(route->setSettings(m).ok());
-        route->setProgram(caseProgram(*c, tmp.filePath("rec.json")));
+        CliProgram program = caseProgram(*c, tmp.filePath("rec.json"));
+        program.extraEnv["FAKE_CLAUDE_COUNT"] = tmp.filePath("starts.txt").toStdString();
+        program.extraEnv["FAKE_CLAUDE_USAGE_FIXTURE"] = fixture("usage_ok.txt").toStdString();
+        route->setProgram(program);
         QVERIFY(route->recordConsent(svc.info().id.str()).ok());
         auto transport = std::make_shared<CliRouteVerbTransport>(route, tmp.filePath("data"));  // the studio's own modal window
         AiVerbPanel panel(svc, "main");
@@ -270,7 +273,8 @@ private slots:
         QCOMPARE(shown, QString("cli.usage.weekly_stop: weekly usage is 100% (entered), at or above the 100% stop; Claude Code sends stop for this session"));
         QCOMPARE(starts, 0);
         QCOMPARE(route->programStarts(), 0);
-        QVERIFY(!QFileInfo::exists(tmp.filePath("rec.json")));  // the fake never ran
+        // MG-4439: the window may have started the usage report before the person typed; nothing else ran.
+        for (const QByteArray& start : readAll(tmp.filePath("starts.txt")).split('\n')) QVERIFY2(start.isEmpty() || start.contains("/usage"), start.constData());
         QCOMPARE(panel.outcomes().back().kind, std::string("refused"));
         QCOMPARE(panel.outcomes().back().code, std::string("cli.usage.weekly_stop"));
         QVERIFY(panel.statusText().contains("cli.usage.weekly_stop"));

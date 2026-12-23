@@ -3,8 +3,12 @@
 // the first send; each refusal shows its code and starts nothing; a send runs only on Send. The settings section is
 // opt-in and announces "Claude Code (subscription) <version>". Fake claude only; never a real call.
 // MG-4374: a consent that was given to another consent text, or whose fingerprint is missing or damaged, asks again.
+// MG-4439: the usage is read when the window opens and shown before Send can send.
 #include "mg_test_main.h"
 #include <QCheckBox>
+#include <QDateTime>
+#include <QDoubleSpinBox>
+#include <QElapsedTimer>
 #include <QLabel>
 #include <QCryptographicHash>
 #include <map>
@@ -74,6 +78,21 @@ std::unique_ptr<CliStudioRoute> openRoute(const QTemporaryDir& tmp, const std::s
     route->setProgram(p);
     return route;
 }
+
+// MG-4439: a song that has the person's consent; every start of the stand-in is one line of `starts.txt`.
+std::unique_ptr<CliStudioRoute> openCounted(const QTemporaryDir& tmp, bool consent, const std::map<std::string, std::string>& env = {}) {
+    auto route = openRoute(tmp);
+    if (!route) return nullptr;
+    CliProgram p = *route->program();
+    p.extraEnv["FAKE_CLAUDE_COUNT"] = tmp.filePath("starts.txt").toStdString();
+    for (const auto& [name, value] : env) p.extraEnv[name] = value;
+    route->setProgram(p);
+    if (consent && !route->recordConsent("proj-1").ok()) return nullptr;
+    return route;
+}
+QStringList linesOf(const QString& file) { return QString::fromUtf8(readAll(file)).split(QLatin1Char('\n'), Qt::SkipEmptyParts); }
+QStringList startsIn(const QTemporaryDir& tmp) { return linesOf(tmp.filePath("starts.txt")); }
+const QString kUsageOk = QStringLiteral("Five-hour usage 40%, weekly usage 50% (source: claude /usage");
 }  // namespace
 
 class TestCliSendPreview : public QObject {
@@ -174,8 +193,11 @@ private slots:
         QVERIFY(!QFileInfo::exists(route->usageLogFile()));
         QCOMPARE(route->programStarts(), 0);
         QCOMPARE(readJson(file)["consents"].dump(), before);
-        // Allowed: the send runs, and the same text does not ask again, also after another start of the studio.
+        // Allowed: the usage is shown first (MG-4439), then the send runs, and the same text does not ask again, also after another
+        // start of the studio.
         allow = true;
+        QCOMPARE(dlg.pressSend(), QString("usage.shown"));
+        QCOMPARE(route->programStarts(), 0);
         QCOMPARE(dlg.pressSend(), QString("allow"));
         QCOMPARE(asked, 3);
         QCOMPARE(route->programStarts(), 1);
@@ -185,6 +207,7 @@ private slots:
         QVERIFY(q.ok());
         CliSendPreviewDialog again(*next, q.value(), nullptr, ask);
         again.setSynchronous(true);
+        QCOMPARE(again.pressSend(), QString("usage.shown"));
         QCOMPARE(again.pressSend(), QString("allow"));
         QCOMPARE(asked, 3);
     }
@@ -203,12 +226,13 @@ private slots:
             int asked = 0;
             CliSendPreviewDialog dlg(*route, p.value(), nullptr, [&](const QString&) { ++asked; return false; });
             dlg.setSynchronous(true);
+            QCOMPARE(dlg.pressSend(), QString("usage.shown"));
             QCOMPARE(dlg.pressSend(), QString("allow"));
             QCOMPARE(asked, 0);
         }
     }
     // MG-3662: no fresh reading at Send -> Claude Code's usage report is read first; a failed reading refuses with its
-    // code and starts nothing; a valid one is used (source shown) and the send runs once.
+    // code and starts nothing; a valid one is shown (MG-4439), and the next press sends once.
     void sendReadsUsageAutomatically() {
         QTemporaryDir tmp;
         CliStudioRoute route(tmp.filePath("cli-route.json"), tmp.filePath("data"));
@@ -229,11 +253,175 @@ private slots:
         CliProgram good = fakeProgramFor(tmp.filePath("rec.json"));
         good.extraEnv["FAKE_CLAUDE_USAGE_FIXTURE"] = fixture("usage_ok.txt").toStdString();
         route.setProgram(good);
+        QCOMPARE(dlg.pressSend(), QString("usage.shown"));
+        QVERIFY2(dlg.readingText().startsWith(kUsageOk), qPrintable(dlg.readingText()));
+        QCOMPARE(route.programStarts(), 0);
         QCOMPARE(dlg.pressSend(), QString("allow"));
         QCOMPARE(route.programStarts(), 1);
         QFile log(route.usageLogFile());
         QVERIFY(log.open(QIODevice::ReadOnly));
         QCOMPARE(QString::fromUtf8(log.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts).size(), 2);
+    }
+    // MG-4439 US1: the window of a song with a consent. It reads the usage beside itself; Send is off until both figures are shown;
+    // nothing is sent before the press.
+    void openedWindowShowsUsageBeforeSend() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_USAGE_DELAY_MS", "1500"}});
+        QVERIFY(route);
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        QVERIFY(p.ok());
+        CliSendPreviewDialog dlg(*route, p.value());
+        QElapsedTimer opening;
+        opening.start();
+        dlg.show();
+        QVERIFY2(opening.elapsed() < 1400, "the window stood still while the usage was read");
+        QVERIFY2(dlg.readingText().startsWith("Reading your five-hour and weekly usage"), qPrintable(dlg.readingText()));
+        QVERIFY(!dlg.sendButton()->isEnabled());
+        QVERIFY(dlg.findChild<QPushButton*>("cliPreviewCancel")->isEnabled());
+        QCOMPARE(dlg.pressSend(), QString("cli.busy"));
+        QTRY_VERIFY_WITH_TIMEOUT(dlg.sendButton()->isEnabled(), 20000);
+        QVERIFY2(dlg.readingText().startsWith(kUsageOk), qPrintable(dlg.readingText()));
+        QCOMPARE(route->programStarts(), 0);
+        QCOMPARE(startsIn(tmp).size(), 1);
+        QVERIFY2(startsIn(tmp)[0].contains("/usage"), qPrintable(startsIn(tmp)[0]));
+        dlg.sendButton()->click();
+        QTRY_VERIFY_WITH_TIMEOUT(dlg.outcome().has_value(), 20000);
+        QVERIFY(dlg.outcome()->started);
+        QCOMPARE(route->programStarts(), 1);
+        QCOMPARE(startsIn(tmp).size(), 2);  // no second reading
+    }
+    // MG-4439 US1: Claude Code is not started before the person's yes, also not for its usage report.
+    void nothingIsReadBeforeTheConsent() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, false);
+        QVERIFY(route);
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        QVERIFY(p.ok());
+        bool allow = false;
+        CliSendPreviewDialog dlg(*route, p.value(), nullptr, [&](const QString&) { return allow; });
+        dlg.show();
+        QVERIFY2(dlg.readingText().startsWith("Your five-hour and weekly usage is read after you allow Claude Code"), qPrintable(dlg.readingText()));
+        QVERIFY(dlg.sendButton()->isEnabled());
+        dlg.sendButton()->click();
+        QCOMPARE(dlg.refusedCode(), QString("consent.required"));
+        QTest::qWait(300);
+        QCOMPARE(startsIn(tmp), QStringList{});
+        QVERIFY(!QFileInfo::exists(route->usageLogFile()));
+        allow = true;
+        dlg.sendButton()->click();
+        QTRY_VERIFY_WITH_TIMEOUT(dlg.readingText().startsWith(kUsageOk), 20000);
+        QVERIFY2(dlg.statusText().contains("Nothing was sent yet"), qPrintable(dlg.statusText()));
+        QCOMPARE(dlg.refusedCode(), QString());
+        QTest::qWait(300);
+        QCOMPARE(route->programStarts(), 0);
+        QCOMPARE(startsIn(tmp).size(), 1);
+        dlg.sendButton()->click();
+        QTRY_VERIFY_WITH_TIMEOUT(dlg.outcome().has_value(), 20000);
+        QCOMPARE(route->programStarts(), 1);
+    }
+    // MG-4439 US1: a shown reading that got too old is not sent on, and the new one is shown before the send.
+    void anOldReadingIsShownAnewBeforeTheSend() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, true);
+        QVERIFY(route);
+        std::int64_t clock = QDateTime::currentSecsSinceEpoch();
+        route->setClock([&clock] { return clock; });
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        QVERIFY(p.ok());
+        CliSendPreviewDialog dlg(*route, p.value());
+        dlg.setSynchronous(true);
+        dlg.enterReading(12, 34);
+        clock += 11 * 60;
+        QCOMPARE(dlg.pressSend(), QString("usage.shown"));
+        QVERIFY2(dlg.readingText().startsWith(kUsageOk), qPrintable(dlg.readingText()));
+        QCOMPARE(route->programStarts(), 0);
+        QCOMPARE(dlg.pressSend(), QString("allow"));
+        QCOMPARE(route->programStarts(), 1);
+    }
+    // MG-4439 FR-008: a plan without a five-hour figure.
+    void aMissingFigureIsNotReported() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_USAGE_FIXTURE", fixture("usage_week_only.txt").toStdString()}});
+        QVERIFY(route);
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        QVERIFY(p.ok());
+        CliSendPreviewDialog dlg(*route, p.value());
+        dlg.show();
+        QTRY_VERIFY_WITH_TIMEOUT(dlg.sendButton()->isEnabled(), 20000);
+        QVERIFY2(dlg.readingText().startsWith("Five-hour usage not reported, weekly usage 0% (source: claude /usage"), qPrintable(dlg.readingText()));
+    }
+    // MG-4439 US2: the window names the reason; nothing is sent; a press reads again and shows the figures; the next one sends.
+    void anUnreadableUsageIsNamedAndNothingIsSent() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_USAGE_FIXTURE", fixture("usage_malformed.txt").toStdString()}});
+        QVERIFY(route);
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        QVERIFY(p.ok());
+        CliSendPreviewDialog dlg(*route, p.value());
+        dlg.show();
+        QTRY_VERIFY_WITH_TIMEOUT(dlg.sendButton()->isEnabled(), 20000);
+        const QString failed = QStringLiteral("Your usage could not be read (cli.usage.reader_failed: ");
+        QVERIFY2(dlg.readingText().startsWith(failed), qPrintable(dlg.readingText()));
+        QCOMPARE(dlg.refusedCode(), QString());  // nobody pressed Send: closing now is a cancel, not a refusal
+        dlg.sendButton()->click();
+        QTRY_COMPARE_WITH_TIMEOUT(dlg.refusedCode(), QString("cli.usage.reader_failed"), 20000);
+        QVERIFY2(dlg.readingText().startsWith(failed) && dlg.statusText().endsWith("nothing was sent."), qPrintable(dlg.statusText()));
+        QCOMPARE(startsIn(tmp).size(), 2);
+        CliProgram good = *route->program();
+        good.extraEnv["FAKE_CLAUDE_USAGE_FIXTURE"] = fixture("usage_ok.txt").toStdString();
+        route->setProgram(good);
+        dlg.sendButton()->click();
+        QTRY_VERIFY_WITH_TIMEOUT(dlg.readingText().startsWith(kUsageOk), 20000);
+        QCOMPARE(dlg.refusedCode(), QString());
+        QTest::qWait(300);
+        QCOMPARE(route->programStarts(), 0);
+        dlg.sendButton()->click();
+        QTRY_VERIFY_WITH_TIMEOUT(dlg.outcome().has_value(), 20000);
+        QCOMPARE(route->programStarts(), 1);
+    }
+    // MG-4439 US3: the person closes the window while a report that takes a minute is read.
+    void closingTheWindowEndsTheReading() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_USAGE_DELAY_MS", "60000"}});
+        QVERIFY(route);
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        QVERIFY(p.ok());
+        QElapsedTimer t;
+        {
+            CliSendPreviewDialog dlg(*route, p.value());
+            dlg.show();
+            QTRY_COMPARE_WITH_TIMEOUT(startsIn(tmp).size(), 1, 20000);
+            t.start();
+            dlg.findChild<QPushButton*>("cliPreviewCancel")->click();
+            QVERIFY(!dlg.isVisible() && !dlg.outcome());
+            QVERIFY2(linesOf(route->usageLogFile()).size() == 1, "the reading goes on after the window was closed");
+        }
+        QVERIFY2(t.elapsed() < 5000, qPrintable(QString::number(t.elapsed())));
+        QVERIFY2(linesOf(route->usageLogFile())[0].contains("cli.usage.read_stopped"), qPrintable(linesOf(route->usageLogFile())[0]));
+        QCOMPARE(route->programStarts(), 0);
+    }
+    // MG-4439 US3: figures that the person enters end the reading; its result never takes their place.
+    void enteredFiguresEndTheReading() {
+        QTemporaryDir tmp;
+        auto route = openCounted(tmp, true, {{"FAKE_CLAUDE_USAGE_DELAY_MS", "2000"}});
+        QVERIFY(route);
+        auto p = route->prepare("proj-1", tmp.filePath("project"), "create", "", "a funk song");
+        QVERIFY(p.ok());
+        CliSendPreviewDialog dlg(*route, p.value());
+        dlg.show();
+        QTRY_COMPARE_WITH_TIMEOUT(startsIn(tmp).size(), 1, 20000);
+        dlg.findChild<QDoubleSpinBox*>("cliPreviewFiveHour")->setValue(12);
+        dlg.findChild<QDoubleSpinBox*>("cliPreviewWeekly")->setValue(34);
+        dlg.findChild<QPushButton*>("cliPreviewUseReadings")->click();
+        const QString entered = QStringLiteral("Five-hour usage 12%, weekly usage 34% (source: entered");
+        QVERIFY2(dlg.readingText().startsWith(entered), qPrintable(dlg.readingText()));
+        QTest::qWait(2500);
+        QVERIFY2(dlg.readingText().startsWith(entered), qPrintable(dlg.readingText()));
+        QVERIFY(dlg.sendButton()->isEnabled());
+        dlg.sendButton()->click();
+        QTRY_VERIFY_WITH_TIMEOUT(dlg.outcome().has_value(), 20000);
+        QCOMPARE(dlg.outcome()->callRecord["usage"]["source"].asString(), std::string("entered"));
+        QCOMPARE(startsIn(tmp).size(), 2);
     }
     void proofRunCallsLeftAndPersonalCap() {
         QTemporaryDir tmp;
