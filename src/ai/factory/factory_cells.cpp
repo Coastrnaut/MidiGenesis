@@ -178,6 +178,36 @@ std::string safetyStopOf(const fs::path& run, int cell) {
     return (f.safetyStop || f.refusalEvent || f.refusalRetries > 0) && !f.otherModel ? code : std::string();
 }
 
+std::string unfinishedAnswer(const Json& r) {
+    const std::string cls = r["class"].asString(), state = r["state"].asString();
+    // Only these two are finished answers. A new class is refused until it is added here.
+    if (cls == "ok" && state == "replied") return "";
+    if (cls == "safety_retried" && state == "replied" && !r["safety_stop"]["accepted_by"].asString().empty()) return "";
+    static const std::map<std::string, const char*> kWhy = {
+        {"truncated", "the reply was cut off at the output limit"},
+        {"continued", "Claude Code continued the reply past the output limit, and this arm does not allow it"},
+        {"limit_reached", "the output limit was reached before the song was finished"},
+        {"safety_stop", "Claude's safety check stopped the request; text that came before the stop is not a song"},
+        {"safety_retry_limit_reached", "Claude's safety check stopped the first answer and the second try reached the output limit"},
+        {"safety_retried", "the answer came from Claude Code's own second try after Claude's safety check stopped the first, and nobody has "
+                           "accepted it (factory accept-retry)"},
+        {"refused_by_model", "the model declined the request"},
+        {"timeout", "the call passed its wall limit"},
+        {"malformed", "no usable answer came"}};
+    if (cls == "ok") return "class ok, state " + state + (state == "held" ? ": the answer waits for a person (" + r["code"].asString() + ")" : ": no finished reply");
+    if (cls.empty()) return "no class (state " + (state.empty() ? "unknown" : state) + "): the attempt did not end";
+    const auto why = kWhy.find(cls);
+    return "class " + cls + ": " + (why != kWhy.end() ? why->second : "it is not a finished answer");
+}
+
+Json safetyMark(const Json& r) {
+    const Json& s = r["safety_stop"];
+    if (!s.isObject()) return Json();
+    Json mark(JsonObject{{"stops", s["safety_stops"]}, {"retries", s["retries"]}, {"category", s["category"]}});
+    if (s["accepted_by"].isString()) mark["accepted_by"] = s["accepted_by"];
+    return mark;
+}
+
 Json withAcceptedJoin(const fs::path& dir, Json r) {
     if (r["class"].asString() == "safety_retried") {  // MG-4119: an answer of Claude Code's own second try, accepted by a person
         auto a = loadJsonFile(dir / "acceptance.json");
