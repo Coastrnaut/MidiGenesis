@@ -69,6 +69,12 @@ std::vector<TrackAlias> effectiveTrackAliases(const std::vector<TrackAlias>& tra
 std::string replaceTrackNames(std::string_view text, const std::vector<TrackAlias>& aliases, bool restore, int* count = nullptr);
 Json replaceTrackNamesInJson(const Json& value, const std::vector<TrackAlias>& aliases, bool restore, int* count = nullptr);
 
+// MG-660, MG-4171: the one redaction of a tool-call input, for what is sent (sanitizeRequest) and what is kept (the session
+// audit's transcript). Object keys, numbers, booleans and structure stay; every string value at any depth is redacted as
+// text (redactText), and any value under a credential name (password, api_key, accessToken and the like, any case, with or
+// without '_' and '-') becomes "[secret]" whatever its type; null stays null. Idempotent.
+Json redactJson(const Json& value, const PrivacyPolicy& p, RedactionReport* report = nullptr);
+
 // Redacts and caps the system prompt, every turn and every tool result; redacts the string values of earlier tool-call
 // inputs (MG-660: keys, numbers and structure kept; values under credential keys become "[secret]"); redacts tool descriptions (names and schemas
 // are product constants and stay unchanged). MG-611/MG-179: unless the policy shares track names, the request's song
