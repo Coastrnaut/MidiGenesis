@@ -450,7 +450,12 @@ CliLoopOutcome runCliToolLoop(const ai::StructuredRequest& req, const std::vecto
     if (s.numTurns) rec["num_turns_reported"] = *s.numTurns;
     rec["cost_estimate_usd"] = s.cost;
     rec["cost_basis"] = "estimate_subscription";
-    rec["repeats"] = ai::cliRepeatsJson(s.repeats, ai::cliRepeatVariablesNotPassed({}, ro.extraEnv));  // MG-4369
+    {  // MG-4369: Claude Code's repeats, and the names (never the values) of the person's own settings not passed on
+        ai::EnvMap parent;
+        const auto sys = QProcessEnvironment::systemEnvironment();
+        for (const QString& k : sys.keys()) parent[k.toStdString()] = std::string();
+        rec["repeats"] = ai::cliRepeatsJson(s.repeats, ai::cliRepeatVariablesNotPassed(parent, ro.extraEnv));
+    }
     rec["failure"] = r.ok ? std::string() : r.failure.code;
     // Census: the API definitions against the tools the host serves to the bridge, and the CLI's session-start list.
     CensusInput cin;
