@@ -112,10 +112,11 @@ Command campaignCheckCommand() {
             }
         }
         // the cell an output file belongs to: its name starts with "<attempt id>-"
-        auto owner = [&](const std::string& name) -> Cell* {
+        auto owner = [&](const std::string& name) -> Cell* {  // the longest matching id
+            Cell* best = nullptr;
             for (auto& cell : cells)
-                if (name.rfind(cell.id + "-", 0) == 0) return &cell;
-            return nullptr;
+                if (name.rfind(cell.id + "-", 0) == 0 && (!best || cell.id.size() > best->id.size())) best = &cell;
+            return best;
         };
         if (const auto idx = readBytes(root / "index.csv")) {
             std::istringstream in(*idx);
