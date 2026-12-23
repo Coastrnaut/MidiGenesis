@@ -5,6 +5,8 @@
 # The bundle (`midigenesis export --dir`): full_composition.mid, score.musicxml and score.abc of the same song all say
 # A minor (FF 59 02 00 01; <fifths>0</fifths><mode>minor</mode>; K:Am). PF-4: the score of the choice before
 # (<fifths>3</fifths><mode>major</mode>) is refused by the same score check.
+# AC-2 (no note changes): the same song in A minor, whose signature was exact before, is exported too; the part's track of
+# each song.mid is byte for byte the one of A minor. PF-2: a copy with one note a semitone higher is refused by the same check.
 # cmake -DCLI=<midigenesis> -DWORK=<dir> -P mg4194_key_signature_cli.cmake
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
@@ -45,6 +47,35 @@ function(a_minor_score out xml)
     endif()
 endfunction()
 
+# The bytes (hex) of the last track of a MIDI file: the notes of Lead. The key signature and the key text are in the first.
+function(part_track out hex)
+    string(FIND "${hex}" "4d54726b" _first)
+    string(FIND "${hex}" "4d54726b" _last REVERSE)
+    if(_first LESS 0 OR _first EQUAL _last)
+        set(${out} "" PARENT_SCOPE)
+        return()
+    endif()
+    string(SUBSTRING "${hex}" ${_last} -1 _track)
+    set(${out} "${_track}" PARENT_SCOPE)
+endfunction()
+# TRUE when the part's track of a file is the one of the A minor song and holds its two notes (A3 and C4, velocity 90).
+function(notes_unchanged out hex)
+    part_track(_got "${hex}")
+    if("${_got}" STREQUAL "${_a_minor_notes}" AND _got MATCHES "90395a" AND _got MATCHES "3c5a")
+        set(${out} TRUE PARENT_SCOPE)
+    else()
+        set(${out} FALSE PARENT_SCOPE)
+    endif()
+endfunction()
+write_project("${WORK}/minor.mgproj" minor)
+execute_process(COMMAND "${CLI}" midi-export "${WORK}/minor.mgproj" --dir "${WORK}/minor" --name song
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+check("minor: exit ${_rc}: ${_out}${_err}" _rc EQUAL 0)
+file(READ "${WORK}/minor/song/song.mid" _hex HEX)
+part_track(_a_minor_notes "${_hex}")
+notes_unchanged(_ok "${_hex}")
+check("minor: the song file has no second track with the two notes: ${_a_minor_notes}" _ok)
+
 foreach(_scale IN ITEMS minor_pentatonic blues)
     write_project("${WORK}/${_scale}.mgproj" ${_scale})
     execute_process(COMMAND "${CLI}" midi-export "${WORK}/${_scale}.mgproj" --dir "${WORK}/${_scale}" --name song
@@ -53,6 +84,8 @@ foreach(_scale IN ITEMS minor_pentatonic blues)
     file(READ "${WORK}/${_scale}/song/song.mid" _hex HEX)
     a_minor_signature(_ok "${_hex}")
     check("${_scale}: the song file has no A minor key signature" _ok)
+    notes_unchanged(_ok "${_hex}")
+    check("${_scale}: the notes of song.mid are not those of the same song in A minor" _ok)
     string(HEX "mg:key A ${_scale}" _text)
     string(FIND "${_hex}" "${_text}" _at)
     check("${_scale}: the exact key text is missing" _at GREATER_EQUAL 0)
@@ -82,6 +115,10 @@ endforeach()
 string(REPLACE "ff59020001" "ff59020300" _planted "${_hex}")
 a_minor_signature(_ok "${_planted}")
 check("planted: the signature of the present choice passed the check" NOT _ok)
+# PF-2: the last file with C4 one semitone higher is refused by the same note check.
+string(REPLACE "3c5a" "3d5a" _planted "${_hex}")
+notes_unchanged(_ok "${_planted}")
+check("planted: a moved note passed the check" NOT _ok)
 # PF-4: the score of the choice before (A major, three sharps) is refused by the same score check.
 string(REPLACE "<key><fifths>0</fifths><mode>minor</mode></key>" "<key><fifths>3</fifths><mode>major</mode></key>" _planted "${_xml}")
 a_minor_score(_ok "${_planted}")
