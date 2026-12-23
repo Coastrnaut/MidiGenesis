@@ -23,7 +23,9 @@ notes, articulation, controllers, tempo or metre, key, sections, chords, tracks,
 - sections / chords: their lists with lock flags left out.
 - tracks: the track list without notes, controllers and lock flags.
 - locks: lock flags of tracks, notes, sections and chords, and the region lock list.
-- other: any remaining difference except the id counter.
+- other: any remaining difference except the id counter. The chart's stored text and its hashes (metadata keys
+  starting "mgchart.") follow every chart edit, so they count only when nothing else differs (a chart edit of
+  controllers reads "controllers"; a chart text change alone reads "other" and is still refused by Undo).
 
 ## Saved record (mg.candidate/2)
 
