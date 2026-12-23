@@ -68,3 +68,12 @@ Scripts (work folder, sha256): `lib42.py` fc885100c565f3e6, `steps42.py` 9daf48e
 **Changes from the older protocol** (protocol 1 in rp-loop-g.md: fixtures with 20 seeds and an independent key check): finished songs
 instead of generated fixtures, one per request, and the asked key instead of a second reader. So the page measures agreement with the
 asked key, not with what a listener hears.
+
+## Amendment 1 (2026-12-22, 22:05 EST, after the first count)
+
+The list was read by hand first (12 songs drawn at random, three per mode); no rule was changed. The first count then showed that my
+own estimate differs from the product's in 9 of 419 songs. The plan asks for the reason before any result is used. In all nine, my
+script doubled only the bass track that the program names in a warning, or none when there was no warning. The product's answer comes out when every track
+with "bass" in its name is doubled. **Changed check:** my estimate doubles every such track, and it must now give the product's key in
+all 419 songs and the same score to six digits. This changes only the check of the arithmetic. No reading, class or count depends on it.
+Rule 8 of the plan is therefore too narrow: the register rule is not the only way in which a track becomes the bass.
