@@ -2123,13 +2123,13 @@ END OF SONG
             check(!offerJoin(root / "sign-empty_bar-all", 1).ok(), "a changed joined-held.txt is not offered");
         }
         {  // a song in one piece has no such entry
-            Runner whole;
-            whole.run = root / "sign-one-piece";
-            whole.planted.answer = [&](int) { return ok(threeBars); };
+            Runner single;
+            single.run = root / "sign-one-piece";
+            single.planted.answer = [&](int) { return ok(threeBars); };
             Arm chosen = carm;
             chosen.joinChecks = allChecks;
-            (void)whole.go(chosen, pool(1), o);
-            const Json r = readJson(whole.run / "cells" / "001" / "attempt-1" / "record.json");
+            (void)single.go(chosen, pool(1), o);
+            const Json r = readJson(single.run / "cells" / "001" / "attempt-1" / "record.json");
             check(r["state"].asString() == "replied" && !r.contains("joined"), "a song in one piece is not checked");
         }
         {  // the last answer is the whole song: it stands alone and was not joined

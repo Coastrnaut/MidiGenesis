@@ -927,10 +927,10 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                   "a part of 3 bars on 4 holds the song: " + (sent.out + sent.err).left(600).toStdString() + QJsonDocument(joined).toJson().left(900).toStdString());
             const QStringList accept = {"factory", "accept-join", "--run", folder, "--cell", "1"};
             const Out seen = run(cli, accept);
-            const QString sha = QString::fromLatin1(QCryptographicHash::hash(whole, QCryptographicHash::Sha256).toHex());
-            check(seen.code == 0 && seen.out.startsWith("held: a line may be missing or doubled at the cut (join check part_length") && seen.out.contains(sha),
+            const QString heldSha = QString::fromLatin1(QCryptographicHash::hash(whole, QCryptographicHash::Sha256).toHex());
+            check(seen.code == 0 && seen.out.startsWith("held: a line may be missing or doubled at the cut (join check part_length") && seen.out.contains(heldSha),
                   "accept-join says why it is held: " + (seen.out + seen.err).toStdString());
-            const Out yes = run(cli, accept + QStringList{"--author", "Person", "--joined-sha256", sha});
+            const Out yes = run(cli, accept + QStringList{"--author", "Person", "--joined-sha256", heldSha});
             const Out post = run(cli, {"factory", "post", dir + "/reply.txt", "--dialect", "funk", "--song", folder + "/songs/001"});
             check(post.err.contains("warning: join check part_length, line 5") && post.err.contains("accepted by Person"),
                   "factory post still names the sign, beside the person: " + (post.out + post.err).left(600).toStdString());
