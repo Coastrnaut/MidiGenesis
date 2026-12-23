@@ -1,0 +1,107 @@
+# Tasks: A lost or damaged protective setting is never read as permission
+
+**Input**: Design documents from `specs/4379-mg-4379-lost-setting-is-no-permission/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/reading-rules.md
+
+**Tests**: asked for by the lead: written first, one for each row and way, each red on the code before the repair, and planted faults.
+
+**State on 2026-12-23**: tests, code and guides are written and committed, nothing is built or run (the lead gives the word). Every box stays
+open until its proof exists: a saved log for a run, an independent reader for a text.
+
+## Phase 1: Setup
+
+- [ ] T001 Two stores for tests in tests/support/mg4379_stores.h: a file in a folder of its own; on Windows a registry key of its own under `Software\MidiGenesisTests`, removed again
+- [ ] T002 Register every case as `backlog.mg_4379.*` in tests/qt/CMakeLists.txt, and give the window test the stand-in claude program
+
+## Phase 2: Foundational
+
+- [ ] T003 One place that opens the person's settings, in include/midigenesis/qt/usersettings.h and src/qt/usersettings.cpp: check the text, copy, tell, write anew, stand-in without a copy
+- [ ] T004 Route every opener in src/gui/*.cpp, src/qt/consent.cpp, src/qt/claude_connect_service.cpp, src/qt/provider_parameters.cpp and src/qt/netpolicy.cpp through it; only the recent-songs file and the system's own keys stay outside
+
+## Phase 3: User Story 1 - My Offline holds (P1)
+
+**Goal**: a lost mode is Offline for every sender. **Independent test**: `ctest -R "mg_4379.*(mode|key_check|claude|offline)"`
+
+- [ ] T005 [P] [US1] Cases for both stores in tests/qt/test_mg4379_lost_network_mode.cpp
+- [ ] T006 [P] [US1] Case lostModeStartsNoClaude in tests/gui/test_mg4379_lost_settings_window.cpp and modePutRight in tests/gui/test_mg4379_damaged_settings_file.cpp
+- [ ] T007 [P] [US1] The lost mode on the command line in tests/cli/studio/critique/critique_local_ws_check.cpp: exit 7, 0 connections, the settings file unchanged
+- [ ] T008 [US1] Marks, `networkModeLost`, both live sources and the sentence in src/qt/netpolicy.cpp
+- [ ] T009 [US1] Hold for Claude Code and its text in src/qt/cli_studio_route.cpp, used in src/gui/ai_connection_wiring.cpp
+- [ ] T010 [US1] Two different notes in the Models panel in src/gui/panels.cpp; a host edit is no choice
+
+## Phase 4: User Story 2 - A lost limit is not "no limit" (P1)
+
+**Goal**: 0 paid requests while a limit is lost. **Independent test**: `ctest -R "mg_4379.*(limit|version|free_local)"`
+
+- [ ] T011 [P] [US2] Cases for each limit, each kind of nonsense and the version, both stores, in tests/qt/test_mg4379_lost_limits.cpp
+- [ ] T012 [P] [US2] Compose, Check status and the free local model in tests/gui/test_mg4379_lost_settings_window.cpp; limitsPutRight in tests/gui/test_mg4379_damaged_settings_file.cpp
+- [ ] T013 [US2] Lost limits in src/qt/studioprefs.cpp: "number in range, 0 included" is known, all else is lost beside other lines of the group
+- [ ] T014 [US2] Refusal `budget.limits_unconfirmed` in src/ai/keys/budget.cpp and src/ai/provider/batch_route.cpp; cleared for free destinations in src/qt/provider_factory.cpp
+- [ ] T015 [US2] Note, button "Use these limits" and early refusal in src/gui/provider_studio.cpp; the Compose notice and the chain keys in src/gui/mainwindow.cpp and src/gui/ai_connection.cpp
+- [ ] T016 [US2] Cases for the ways without a case of their own yet, in tests/gui/test_mg4379_lost_settings_window.cpp: AI song flow, Composer session, AI verbs with the Claude API, "Test connection" to a server elsewhere, and the batch offer
+
+## Phase 5: User Story 4 - A damaged file is kept and told (P1)
+
+**Goal**: no write without a copy. **Independent test**: `ctest -R "mg_4379.*(copy|damage|told|smoke|closing)"`
+
+- [ ] T017 [P] [US4] Case closingKeepsTheDamagedFile in tests/gui/test_mg4379_lost_settings_window.cpp
+- [ ] T018 [P] [US4] The cases for the copy, for no copy, the start, the start test and the open window in tests/gui/test_mg4379_damaged_settings_file.cpp
+- [ ] T019 [US4] Message before the window exists, and the notice in the open window, in src/gui/mainwindow.cpp
+- [ ] T020 [US4] Retention after damage deletes nothing, in src/qt/studioprefs.cpp
+
+## Phase 6: User Story 5 - Nothing changes for everybody else (P1)
+
+**Goal**: 0 new questions. **Independent test**: `ctest -R "mg_4379.*(never_chosen|as_before|zero|mark)"`
+
+- [ ] T021 [P] [US5] New installation, old complete settings and a stored 0 in tests/qt/test_mg4379_lost_limits.cpp; hosts without a mode in tests/qt/test_mg4379_lost_network_mode.cpp
+- [ ] T022 [US5] The mark at a normal close, in src/gui/mainwindow.cpp, and its case closeAddsTheMark
+
+## Phase 7: User Story 3 - A lost "show the payload" shows it (P2)
+
+**Goal**: the payload is shown. **Independent test**: `ctest -R "mg_4379.*payload"`
+
+- [ ] T023 [P] [US3] lostPayloadChoiceShows in tests/qt/test_mg4379_lost_limits.cpp, lostPayloadChoiceAsks in tests/gui/test_mg4379_lost_settings_window.cpp, payloadPutRight in tests/gui/test_mg4379_damaged_settings_file.cpp
+- [ ] T024 [US3] The rule in src/qt/studioprefs.cpp and the note in src/gui/provider_studio.cpp
+
+## Phase 8: Proof and polish
+
+- [ ] T025 Guides: docs/guides/ai-composer.md, docs/guides/privacy-security.md, docs/cli/README.md
+- [ ] T026 Run the tests of fa736a393b on the code of fd41692173 and save the log: every case marked "(red before)" fails; a green one is taken out of spec.md and named to the lead
+- [ ] T027 Build the branch; run `backlog.mg_4379.*`, `critique_local` and the neighbours named in quickstart.md; save the logs
+- [ ] T028 Run the planted faults (scratch patch `mg4379-plants.patch`, one environment variable `MG_PLANT_4379_<name>` each) and save the log:
+
+  | Plant | What it does | Case that must fail |
+  |---|---|---|
+  | MODE_STATUS_ONLY | only Qt's status decides | lost_mode_counts_as_stored, lost_mode_starts_no_claude, damaged_text_stops_key_check |
+  | HOST_CHOOSES | a host edit stores the mode | mode_put_right |
+  | LIMIT_ZERO | a lost limit is 0 | lost_limit_sends_nothing, lost_limit_sends_no_paid_plan, lost_limit_sends_no_paid_check |
+  | VERSION_FREES | an unknown version gives no limits | unreadable_version_sends_nothing |
+  | FREE_STOPPED | a local model is stopped too | free_local_model_goes_on |
+  | SAVE_CONFIRMS | any save confirms | limits_put_right |
+  | PAYLOAD_OFF | a lost payload choice is "off" | lost_payload_choice_shows, lost_payload_choice_asks |
+  | NO_COPY | no copy is made | closing_keeps_the_damaged_file, copy_is_never_written_over |
+  | COPY_OVER | the copy always has the same name | copy_is_never_written_over |
+  | WRITE_WITHOUT_COPY | written although no copy exists | without_copy_nothing_is_written |
+  | TRUST_THE_REST | no marks after damage | everything_lost_after_damage |
+  | TELL_LATE | the start does not tell first | told_before_anything_is_written |
+  | SMOKE_WRITES | the start test repairs the file | smoke_start_leaves_file_alone |
+  | NEW_IS_LOST | a new installation has lost limits | new_installation_as_before |
+  | NO_MARK_AT_CLOSE | old settings never get the mark | close_adds_the_mark |
+
+- [ ] T029 Merge with MG-4318 by contracts/reading-rules.md and run the cases of both features in src/gui/panels.cpp and src/gui/provider_studio.cpp
+- [ ] T030 Independent reader: the boxes of checklists/requirements.md and checklists/protection.md
+
+## Dependencies & Execution Order
+
+- T001 to T004 come first. US1, US2, US4 and US3 then build on them and not on each other; US5 guards all of them.
+- T026 before T027 (red before green), T028 after T027, T029 when both branches go into one batch.
+
+## Parallel Example
+
+T005, T011, T017 and T021 are different files and can be written at the same time; so can T008 and T014.
+
+## Implementation Strategy
+
+US1 alone already stops sends against the person's choice; US2 stops the cost; US4 keeps what was lost. They ship together, because a
+repair of the file without the marks would make a loss final.
