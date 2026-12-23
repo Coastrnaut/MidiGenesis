@@ -24,7 +24,7 @@
 
 - [ ] T003 [US1] Test in the main window: the question box shows the sentence once, at the end; **Do not allow** starts nothing and stores no answer; a consent to the text without the sentence asks again; seen to fail without the sentence, tests/gui/test_verb_reply_kept.cpp
 - [ ] T004 [P] [US1] Test of the exact text: the old part byte for byte (its fingerprint) and then the sentence, tests/qt/test_claude_cli_studio_route.cpp
-- [ ] T005 [US1] The consent text ends with the constant, src/qt/cli_studio_route.cpp
+- [ ] T005 [US1] The consent text ends with the constant; the text that is sent, the limits and the place of the files stay (FR-006), src/qt/cli_studio_route.cpp
 
 ## Phase 4: User Story 2 - The sentence is true (P1)
 
