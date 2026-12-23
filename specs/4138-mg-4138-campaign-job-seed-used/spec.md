@@ -94,6 +94,9 @@ campaign (version 1 says so in the run; version 2 refuses it), and describes ver
   refuses either, version 1 names each given value. The copy keeps only the request, so after a resume the note names the
   request's seed.
 - A version 2 job rejected by the guard (MG-4180) writes a result.json without a request seed, like a finished job.
+- Known limit (research reading B; lead 2026-12-22): the version 1 note is printed when the run ends, not before the first
+  job, so a run that stops with a write fault or `campaign.job_failed`, or is killed, gives the note only on its resume.
+  Printing it before the first job goes with the later id that checks each job's form before a campaign starts.
 - Version 3 or any other unknown version stays refused as today (`campaign.bad_version`, exit 4).
 - A version 2 job without `evolutionSeed` uses evolutionSeed 1 as in version 1; it may still not give `seed`.
 - The checkpoint and the report keep their schemas and versions; only the report gains `notes`, written only when there is
