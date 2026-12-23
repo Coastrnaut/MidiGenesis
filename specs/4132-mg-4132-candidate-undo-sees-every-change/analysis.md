@@ -55,4 +55,6 @@ Gaps and open points: AC-5's command-line part has no Apply or Undo command to t
 the command line meets the shared rule where it keeps candidates (`studio chart patch`). The lead decides whether a
 command is wanted (a new id). AC-4 is tested in the store and through the saved project (CandidateFlow::open), not in
 the studio window. Final run 47 of 47 (MidiGenesis-tmp/slot6-4133-converge.log, same build).
-
+| FR-001 (plan text, with MG-4053) | AC-1, AC-2 | src/orchestration/candidates/candidate_flow.cpp undo: the song compared without "mgl.plan"; a present text that is neither the candidate's nor what Apply writes is named "plan" | tests/core/test_candidate_flow.cpp planText (Undo at once with the text removed, after a note edit "(notes)", after a plan edit "(plan)", older build with the text kept); trial merge with fix/recheck-studio-2 (see the report) |
+| FR-007 (every way) | AC-1, AC-3 | src/gui/studio_shell.cpp StudioShell::storePendingEdits, wired to the kept candidates, AI verbs, approvals and compare dock; src/gui/ai_verb_panel.cpp applyResult; src/gui/approval_inbox_panel.cpp decide (not Reject) | tests/gui/test_ai_verbs_gui.cpp applyStoresPendingEditsFirst (studio window), applyNotRunWhenEditsCannotBeStored; tests/gui/test_approval_inbox_panel.cpp approvalStoresPendingEditsFirst |
+| SC-003 (planted, reader's findings) | AC-1 | research.md R7: P6, P7, P8, P9 | each caught (slot6-plantC.log, slot6-plantD.log) |
