@@ -13,7 +13,7 @@ work is done.
 - [x] CHK002 Is it stated for each page which limits hold and since when they count? [Completeness, Spec FR-001, FR-003] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 14 (reader EE at 4af90482cd))
 - [x] CHK003 Is it stated when an entry is written and when it is completed? [Completeness, Spec FR-002, FR-003] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 14 (reader EE at 4af90482cd))
 - [x] CHK004 Is it specified what the person reads for a limit and for an entry that cannot be written? [Completeness, Spec FR-004, FR-005] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 14 (reader EE at 4af90482cd))
-- [ ] CHK005 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec Assumptions]
+- [ ] CHK005 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec Assumptions] (answer right, one page sentence wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 14: the AI verbs requests are entered (applySpendSafety -> enterInSongRecord); "AI verbs" taken out of docs/guides/ai-composer.md "Cost and token view" (both places); open until a reader has seen it)
 
 ## Requirement Clarity
 
@@ -30,7 +30,7 @@ work is done.
 ## Acceptance Criteria Quality
 
 - [x] CHK012 Can every success criterion be decided by a count? [Measurability, Spec SC-001 to SC-006] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 14 (reader EE at 4af90482cd))
-- [ ] CHK013 Does every requirement have an acceptance scenario or an edge case? [Coverage, Spec FR-001 to FR-009]
+- [ ] CHK013 Does every requirement have an acceptance scenario or an edge case? [Coverage, Spec FR-001 to FR-009] (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 14: FR-008 and the first half of FR-007 had no scenario or edge case; the edge case is added as the reader wrote; open until a reader has seen it)
 
 ## Edge Case Coverage
 

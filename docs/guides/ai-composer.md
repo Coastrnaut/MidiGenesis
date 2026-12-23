@@ -163,7 +163,7 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
 - **The tab AI verbs counts for ever.** With the Claude API its limit is **Max cost** in the provider studio. There it is not a
   limit for one session: everything this tab ever sent counts, and with 0 it sends nothing
   ([details](privacy-security.md#the-tab-ai-verbs-with-the-claude-api)).
-- **Cost and token view** lists every attempt, except those of the tab **AI verbs**, of Claude Code and of the
+- **Cost and token view** lists every attempt, except those of Claude Code and of the
   test batch, and the remaining caps per session, role and provider. Restarting or
   switching provider does not reset it; only an explicit renewal opens a new period.
 - **Estimates only.** Your provider's own console is the authoritative bill.
@@ -431,7 +431,7 @@ which the harmony, percussion, counterpoint and expression specialists are not i
 - **Settle after the answer.** The recorded spend uses the usage the provider reports, priced with your prices; it
   replaces the reservation. Without reported usage, an attempt that was sent stays charged at its reservation.
 - **Cost and token view.** It also lists **Check status**, the connection test and *Generate > Compose...*. The test batch
-  of the provider studio is not in it; the provider studio counts that. The requests of the tab **AI verbs** and of Claude Code
+  of the provider studio is not in it; the provider studio counts that. The requests of Claude Code
   are not in it either. It lists every attempt of a budget period with where each number comes from (reported by the
   provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
   include an unknown cost are lower bounds. Restarting the app or switching provider does not reset it; only an
