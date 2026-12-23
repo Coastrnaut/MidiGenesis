@@ -18,7 +18,7 @@ src/arrange/song_from_source.cpp | 2 | warns | a note in the report; the second 
 src/cli/main.cpp | 2 | tells | generate and batch
 src/cli/mgl_cli.cpp | 11 | tells | compile, patch and fill; seven calls are its own loadPlan, which only reads the plan; the dry run of patch says no engine
 src/cli/studio/studio_album_export.cpp | 2 | tells | analyze and metrics over seeds; a plan as a track of an album: MG-4262
-src/cli/studio/studio_analyze_seeds.cpp | 1 | tells | list per seed (registered experiments)
+src/cli/studio/studio_analyze_seeds.cpp | 2 | tells | list per seed (registered experiments); the second call: both plans of seeds-compare
 src/cli/studio/studio_auto.cpp | 1 | tells | the draft and the kept song of auto run; the album and its status show the lists of its loops (MG-4262)
 src/cli/studio/studio_bench.cpp | 2 | nobody | running times of fixed plans
 src/cli/studio/studio_core.cpp | 1 | warns | a song given with --input: one warning line for each swap, for every studio command
