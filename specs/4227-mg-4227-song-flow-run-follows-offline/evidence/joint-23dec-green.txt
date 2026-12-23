@@ -1,0 +1,24 @@
+Joint branch trial/offline-cost, 23 December 2026, Windows x64 Release (Ninja, MSVC), QT_QPA_PLATFORM=offscreen; fakes and loopback only, no provider, no spend.
+Green: the 183 joint tests on cef5a4eaf1 (this feature's programs listed).
+Excerpt of <tmp>/spec6-logs/offline-cost/joint-183-green-cef5a4eaf1.log (ctest summary and failure lines; the full log stays outside the repository).
+
+  4/183 Test #1424: test_factory_ask ....................................   Passed   13.12 sec
+  8/183 Test  #499: core.factory_run ....................................   Passed   18.44 sec
+ 24/183 Test #1592: test_studio_chain_live_network ......................   Passed   26.06 sec
+ 27/183 Test #1135: test_claude_cli_usage_reader ........................   Passed  166.25 sec
+ 32/183 Test #1508: test_offline_switch_stops_sending ...................   Passed    6.87 sec
+ 37/183 Test #2895: cli.studio_critique.local_qwen ......................   Passed   22.67 sec
+ 40/183 Test #2893: cli.studio_critique_s5a_loopback ....................   Passed   13.32 sec
+ 46/183 Test #2473: cli.factory_ask .....................................   Passed    8.26 sec
+ 68/183 Test #2103: governance.connection_sites .........................   Passed    3.66 sec
+ 81/183 Test #1620: test_verb_api_route_follows_limits ..................   Passed    7.05 sec
+ 82/183 Test #1565: test_running_work_follows_offline ...................   Passed    6.09 sec
+116/183 Test #1359: test_api_verb_route .................................   Passed    0.59 sec
+117/183 Test  #470: core.api_verb_route .................................   Passed    0.44 sec
+131/183 Test #2827: core.studio_provider_exit_table_runs ................   Passed    0.40 sec
+136/183 Test #2828: core.studio_provider_exit_table_census ..............   Passed    0.31 sec
+137/183 Test #2826: core.studio_provider_exit_table_contract ............   Passed    0.26 sec
+141/183 Test  #473: core.cli_usage_reader ...............................   Passed    0.29 sec
+152/183 Test #1507: test_offline_stops_claude_code ......................   Passed   39.61 sec
+100% tests passed out of 183
+rc=0 Wed Dec 23 06:46:07 EST 2026
