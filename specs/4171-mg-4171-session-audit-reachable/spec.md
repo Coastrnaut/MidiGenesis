@@ -20,7 +20,8 @@ No later feature makes the session audit reachable for the person:
   src/workspace/transcripts.cpp:54, in src/), so MG-492's Tools > Transcripts lists an empty
   vault.
 - MG-180's audit file store (save, purge, delete) and the accepted score hash (AuditStore, src/qt/auditstore.cpp:105, 127,
-  137 and 142; markAccepted, src/ai/consent/audit.cpp:137) have no caller in src/.
+  137 and 142; markAccepted, src/ai/consent/audit.cpp:116,
+  line 137 since this feature) have no caller in src/.
 
 **Split (proposed, reversible lead decision under the standing rule)**: this part A carries AC-1 (this section), AC-3 and
 AC-4. Part B carries AC-2 and the accepted score hash, because it needs a ruling on which store the person's audit lives

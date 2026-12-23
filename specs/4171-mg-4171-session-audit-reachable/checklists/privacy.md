@@ -19,7 +19,7 @@ stay open until a reader who did not write the spec judges them (lead rule 2026-
 
 - [x] CHK006 - Is "redacted like text" defined as the same redaction the answer text gets, so the two cannot drift? [Clarity, Spec §FR-001] (right, rechecks/round3-boxes-l.md: FR-001)
 - [x] CHK007 - Is the line form of tool calls and tool results in the kept request text given exactly, including the error mark? [Clarity, Spec §Clarifications, Data model] (right, rechecks/round3-boxes-l.md: Clarifications 1; data-model.md)
-- [ ] CHK008 - Is the flag's meaning defined as one rule (any part a replay serves back was changed by redaction) rather than a list that could miss a part? [Clarity, Spec §FR-003] (wrong as worded in rechecks/round3-boxes-l.md: the question asked for "any kept part"; the question is corrected 2026-12-23, a reader judges it again)
+- [x] CHK008 - Is the flag's meaning defined as one rule (any part a replay serves back was changed by redaction) rather than a list that could miss a part? [Clarity, Spec §FR-003] (right in the second reading of rechecks/round3-boxes-l.md, 2026-12-23: the question asks for FR-003's own rule, "any part a replay serves back"; first reading wrong: the question asked for "any kept part")
 - [x] CHK009 - Is "changed by redaction" defined for the request text, given that the kept request text has no unredacted twin stored? [Clarity, Ambiguity, Spec §FR-003] (right, rechecks/round3-boxes-l.md: FR-003, redaction of the request does not set the flag; it shows by its markers, US2-AC2)
 
 ## Requirement Consistency
@@ -45,7 +45,7 @@ stay open until a reader who did not write the spec judges them (lead rule 2026-
 
 - [x] CHK020 - Is the Qt-free and network-free rule for the recorder stated? [Non-Functional, Spec §FR-007] (right, rechecks/round3-boxes-l.md: FR-007)
 - [x] CHK021 - Is the split (AC-2 and the accepted score hash in part B) stated with the ruling it needs and who gives it? [Scope, Spec §AC-1 decision] (right, rechecks/round3-boxes-l.md: lines 23-26 of the spec)
-- [ ] CHK022 - Is the AC-1 decision backed by named file and line references that a reader can check? [Traceability, Spec §AC-1 decision] (wrong in rechecks/round3-boxes-l.md: two of four points had no file; the text is corrected 2026-12-23, a reader judges it again)
+- [ ] CHK022 - Is the AC-1 decision backed by named file and line references that a reader can check? [Traceability, Spec §AC-1 decision] (wrong in rechecks/round3-boxes-l.md: two of four points had no file; wrong again in its second reading: audit.cpp:137 is not the line at 9562ff2ffb, 116 is; corrected again 2026-12-23, another reader judges it)
 - [x] CHK023 - Is it stated that no person can reach this path today, so no test the person's way exists in this part? [Assumption, Plan §Reachability] (right, rechecks/round3-boxes-l.md: plan.md "Reachability"; nothing in src/ sets auditTranscript at 556753f787)
 
 ## Credential Names and One Rule (2026-12-23)
