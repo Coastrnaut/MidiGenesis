@@ -75,8 +75,9 @@ was booked.
 1. **Given** a text one byte over the limit, **When** the person sends it over any route of the list, **Then** the provider
    gets no request, no reservation, cost, counted call or open call record exists, and the result carries the route's code
    (FR-002).
-2. **Given** the same refusal, **When** the person reads the message, **Then** it names the size, the limit, that nothing was
-   sent, and one thing to do.
+2. **Given** the same refusal with the code `privacy.text_too_long` or `batch.privacy_refused`, **When** the person reads the
+   message, **Then** it names the size, the limit, that nothing was sent, and one thing to do. (Claude Code and
+   `studio critique s5a` have their own message, FR-002.)
 3. **Given** a tab **AI verbs** without consent for this song, **When** the text is over the limit, **Then** the refusal comes
    before the question for consent.
 4. **Given** a text of more than 8 MiB, which the check for private data does not read, **When** it is sent, **Then** it is
