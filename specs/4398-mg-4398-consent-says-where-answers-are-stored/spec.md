@@ -29,7 +29,8 @@ No person was asked by this session. Each answer is the careful and reversible d
 - Q: Where are the answers really stored? → A: In the program's data folder, under the song's internal id, on both studio ways (read in the code,
   research.md section 1). The chart of an answer is also stored in the song (research.md section 2).
 - Q: Which parts of an answer are in the song before the person accepts them? → A: The chart that **Write** puts into a draft, the brief it was written
-  from (also when the AI filled it in), and a changed section that waits as a candidate. A new song from the tab **AI verbs** puts nothing into the song before **Apply** (FR-009).
+  from (also when the AI filled it in), and a changed section that waits as a candidate. A new song from the tab **AI verbs** puts nothing into the song
+  before **Apply** (FR-009).
 - Q: What does "delete the song" mean, when the studio can't delete one? → A: The sentence holds for both real cases, and both are tested: **Delete**
   in the library, and deleting the song's folder outside the studio (FR-003, SC-003). The guide names both (FR-007).
 - Q: Does the sentence name the exact path? → A: No. The path depends on the system; the guide gives it (FR-007).
@@ -70,6 +71,8 @@ What they say holds for each action of the studio that this consent covers.
 3. **Given** the same, **When** the song is removed from the library, **Then** the file with the answer is still there.
 4. **Given** the same, **When** the song's folder is deleted, **Then** the file with the answer is still there.
 5. **Given** a brief, **When** the AI writes a song from it with **Write**, **Then** a draft of the song holds the chart before the person accepts it.
+6. **Given** a brief that the AI filled in, **When** the AI writes the song from it with **Write**, **Then** the draft holds this brief before the
+   person accepts anything; of a brief of 12 KB or more only its fingerprint.
 
 ### Edge Cases
 
@@ -94,7 +97,8 @@ What they say holds for each action of the studio that this consent covers.
 - **FR-006**: The text that is sent, the limits and the place where answers are stored MUST NOT change.
 - **FR-007**: The privacy guide MUST say the same thing as the approved words, removal from the library included.
 - **FR-008**: The tests MUST use a stand-in for Claude Code; no real program and no provider.
-- **FR-009**: Tests MUST show what the song itself holds of an answer: before **Apply**, after it, and in the draft of **Write**.
+- **FR-009**: Tests MUST show what the song itself holds of an answer: before **Apply**, after it, and in the draft of **Write**, with the brief
+  that the AI filled in. Of a brief of 12 KB or more the draft holds only a fingerprint.
 
 ### Key Entities
 

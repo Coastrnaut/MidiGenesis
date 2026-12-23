@@ -6,7 +6,7 @@
 // asked about before the next send and before the window for a new song and the main window close; delete; the portable archive.
 // MG-4398: in the studio's own window the question for Claude Code says where answers are stored, and what it says is true: the file
 // is in the data folder and stays when the song is deleted; the song also holds the chart of an answer, word for word: at Apply, and by
-// Write in the draft before the person accepts it.
+// Write in the draft before the person accepts it, together with the brief, also one that the AI filled in.
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QClipboard>
@@ -44,7 +44,9 @@
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/api_verb_route.h"
+#include "midigenesis/ai/brief.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/workspace/archive_container.h"
 #include "midigenesis/workspace/chart_project.h"
@@ -208,14 +210,18 @@ struct Cli {
     std::shared_ptr<qt::CliStudioRoute> route;
     std::shared_ptr<VerbTransport> transport;
     bool ok = false;
-    Cli(const QTemporaryDir& tmp, ws::WorkspaceService& svc, const std::string& reply, const char* base = "success.jsonl") {
+    // What the stand-in answers from its next start on.
+    static bool answers(const QTemporaryDir& tmp, const std::string& reply, const char* base = "success.jsonl") {
         std::string quoted = Json(reply).dump();
         quoted = quoted.substr(1, quoted.size() - 2);
+        QFile f(tmp.filePath("reply.jsonl"));
+        if (!f.open(QIODevice::WriteOnly)) return false;
+        const QByteArray lines = QByteArray::fromStdString(replaceAll(cli::readAll(cli::fixture(base)).toStdString(), "Fake plan text for tests.", quoted));
+        return f.write(lines) == lines.size();
+    }
+    Cli(const QTemporaryDir& tmp, ws::WorkspaceService& svc, const std::string& reply, const char* base = "success.jsonl") {
         const QString lines = tmp.filePath("reply.jsonl");
-        QFile f(lines);
-        if (!f.open(QIODevice::WriteOnly)) return;
-        f.write(QByteArray::fromStdString(replaceAll(cli::readAll(cli::fixture(base)).toStdString(), "Fake plan text for tests.", quoted)));
-        f.close();
+        if (!answers(tmp, reply, base)) return;
         route = std::make_shared<qt::CliStudioRoute>(tmp.filePath("cli-route.json"), tmp.filePath("data"));
         if (!route->choose(true).ok()) return;
         auto m = route->state().settings;
@@ -461,6 +467,8 @@ private slots:
     void appliedSongHoldsTheChartText();
     void draftOfWriteHoldsTheChartText();
     void codeRepeatsAreSaidInThePanel();
+    void draftOfWriteHoldsTheBrief_data();
+    void draftOfWriteHoldsTheBrief();
 };
 
 void TestVerbReplyKept::refusedReply_data() {
@@ -879,6 +887,80 @@ void TestVerbReplyKept::draftOfWriteHoldsTheChartText() {
     QVERIFY2(chartText.ok(), chartText.ok() ? "" : qPrintable(panel.statusText()));
     QVERIFY(chartText.value().find(kChartMarker) != std::string::npos);
     QVERIFY(reply.find(chartText.value()) != std::string::npos);
+    QCOMPARE(dumpOf(*s.svc), before);  // not applied
+}
+
+void TestVerbReplyKept::draftOfWriteHoldsTheBrief_data() {
+    QTest::addColumn<int>("bytes");  // of the brief as it is stored; 0 = as the AI filled it in
+    QTest::addColumn<bool>("stored");
+    QTest::newRow("as the AI filled it in") << 0 << true;
+    QTest::newRow("one byte below 12 KB") << 12 * 1024 - 1 << true;
+    QTest::newRow("12 KB: only a fingerprint") << 12 * 1024 << false;
+}
+
+// MG-4398: the AI fills in the brief, then Write. Before the person accepts anything, the draft holds the brief the song was written
+// from, with the AI's words; of a brief of 12 KB or more it holds the fingerprint and none of the words.
+void TestVerbReplyKept::draftOfWriteHoldsTheBrief() {
+    namespace br = mg::ai::brief;
+    namespace se = mg::orch::sentence;
+    QFETCH(int, bytes);
+    QFETCH(bool, stored);
+    const auto file = [](const std::string& name) {
+        std::ifstream f(std::string(MG_FIXTURE_DIR) + "/proof_e/" + name, std::ios::binary);
+        std::ostringstream text;
+        text << f.rdbuf();
+        return text.str();
+    };
+    const std::string sentence = "a funk song at 104 BPM with a slap bass and a long horn break";
+    const std::string aiWords = "MARKER OF A FILLED BRIEF 4398";
+    auto filled = br::readBriefReply(replaceAll(file("brief_funk.json"), "sixteenth pocket", aiWords), sentence);
+    QVERIFY2(filled.ok(), filled.ok() ? "" : filled.error().message.c_str());
+    br::Brief brief = filled.value();
+    if (bytes > 0) {
+        const int missing = bytes - static_cast<int>(br::briefJson(brief).size());
+        QVERIFY(missing > 0);
+        brief.feel += std::string(static_cast<std::size_t>(missing), 'x');
+        QCOMPARE(static_cast<int>(br::briefJson(brief).size()), bytes);
+    }
+
+    QTemporaryDir tmp;
+    Song s;
+    Cli code(tmp, *s.svc, br::briefJson(brief));
+    QVERIFY(code.ok);
+    const std::string before = dumpOf(*s.svc);
+    ProofEPanel panel(*s.svc);
+    panel.setTransport(code.transport);
+    panel.setSentence(QString::fromStdString(sentence));
+    QVERIFY2(panel.prepareAiBrief(), qPrintable(panel.statusText()));
+    QVERIFY2(panel.confirmSend(), qPrintable(panel.statusText()));
+    QCOMPARE(br::briefJson(panel.editor()->brief()), br::briefJson(brief));
+    QVERIFY(Cli::answers(tmp, file("write_funk_clean.txt")));
+    QVERIFY2(panel.write(), qPrintable(panel.statusText()));
+    panel.setRepairConfirm([](const QString&) { return false; });
+    (void)panel.confirmSend();
+    QVERIFY(panel.run());
+    QCOMPARE(code.route->programStarts(), 2);
+
+    auto draft = s.svc->snapshot(panel.run()->branch);
+    QVERIFY2(draft.ok(), draft.ok() ? "" : draft.error().message.c_str());
+    auto tx = s.store.read();
+    QVERIFY(tx.ok());
+    auto events = tx.value()->events(1000);
+    QVERIFY(events.ok());
+    int briefs = 0, withTheWords = 0;
+    for (const auto& e : events.value()) {
+        withTheWords += e.payload.find(aiWords) != std::string::npos;
+        if (e.kind != se::kBriefEvent) continue;
+        ++briefs;
+        QCOMPARE(e.subject.value_or(""), draft.value().branch.id.str());
+        auto j = Json::parse(e.payload);
+        QVERIFY(j.ok());
+        QCOMPARE(j.value()["brief_sha256"].asString(), br::briefHash(brief));
+        QCOMPARE(j.value().contains("brief"), stored);
+        if (stored) QCOMPARE(j.value()["brief"].asString(), br::briefJson(brief));
+    }
+    QCOMPARE(briefs, 1);
+    QCOMPARE(withTheWords, stored ? 1 : 0);
     QCOMPARE(dumpOf(*s.svc), before);  // not applied
 }
 
