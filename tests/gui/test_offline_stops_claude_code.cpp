@@ -10,6 +10,10 @@
 //   noStoredModeOldRoute   a window that never stored a mode keeps the old route (prepare succeeds); picking the Offline
 //                          entry the panel already shows stores it, and Claude Code then refuses net.offline
 //   plantedModeNotRead     planted fault: a route whose check never reads the mode is caught by the same check
+//   sendPressedStartsNothing  reader's gap of af3cac54eb: Send pressed in the dialog on an earlier preview, with no fresh
+//                          usage reading, refuses net.offline before reading the usage; every start of the stand-in is
+//                          counted (usage reads included) and is 0; readUsage() itself and Find Claude Code in the settings
+//                          panel refuse too
 #include "mg_test_main.h"
 #include <QComboBox>
 #include <QSettings>
@@ -21,6 +25,8 @@
 
 #include "ai_connection_wiring.h"
 #include "claude_cli_test_util.h"
+#include "cli_route_settings_panel.h"
+#include "cli_send_preview.h"
 #include "cli_verb_transport.h"
 #include "factory_ask_view.h"
 #include "factory_panel.h"
@@ -257,6 +263,46 @@ private slots:
         route->setOfflineCheck([] { return false; });
         QVERIFY2(!refusesOffline(*route, &why), "planted fault (the mode not read) not caught");
         qInfo("planted fault (the network mode not read by the Claude Code route): caught (%s)", qPrintable(why));
+    }
+    void sendPressedStartsNothing() {
+        QTemporaryDir d;
+        storeMode(d, NetworkMode::LocalOnly);
+        MainWindow w(opts(d));
+        auto route = connectRoute(w, d);
+        QVERIFY(route && route->program());
+        // Every start of the stand-in, a usage read included, appends one line here.
+        CliProgram prog = *route->program();
+        const QString starts = d.filePath("starts.txt");
+        prog.extraEnv["FAKE_CLAUDE_COUNT"] = starts.toStdString();
+        prog.extraEnv["FAKE_CLAUDE_USAGE_FIXTURE"] = fixture("usage_ok.txt").toStdString();
+        route->setProgram(prog);
+        auto early = route->prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter");
+        QVERIFY2(early.ok(), early.ok() ? "" : early.error().code.c_str());
+        QVERIFY(route->recordConsent("proj-1").ok());  // so nothing but the mode stands between Send and the usage read
+        w.models()->setNetworkMode(NetworkMode::Offline);
+
+        // The person presses Send in the dialog of the earlier preview; there is no fresh usage reading.
+        CliSendPreviewDialog dlg(*route, early.value(), nullptr, [](const QString&) {
+            qWarning("consent asked while Offline");
+            return false;
+        });
+        QCOMPARE(dlg.pressSend(), QString("net.offline"));
+        QVERIFY2(!QFileInfo::exists(starts), "Claude Code was started (a usage read) after Offline was chosen");
+        // Every caller of the usage read meets the same refusal.
+        auto r = route->readUsage();
+        QVERIFY(!r.ok());
+        QCOMPARE(QString::fromStdString(r.error().code), QString("net.offline"));
+        // Find Claude Code in the settings panel starts nothing either.
+        int finds = 0;
+        CliRouteSettingsPanel panel(route, [&finds](const QString&) -> std::optional<CliProgram> {
+            ++finds;
+            return std::nullopt;
+        });
+        QVERIFY(panel.findProgram().contains(QStringLiteral("net.offline")));
+        QCOMPARE(finds, 0);
+        QVERIFY(route->program());  // the program found before is kept: nothing was looked up
+        QVERIFY2(!QFileInfo::exists(starts), "Claude Code was started after Offline was chosen");
+        QCOMPARE(route->programStarts(), 0);
     }
 };
 
