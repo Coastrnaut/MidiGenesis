@@ -800,6 +800,17 @@ foreach(mode_test IN ITEMS "resume;ac01_resume_without_replay" "caps;ac02_campai
                      -P "${CMAKE_CURRENT_LIST_DIR}/campaign/campaign.cmake")
     set_tests_properties(backlog.cap_0036.${name} PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "campaign: OK")
 endforeach()
+# MG-1322: after a resume every cell has its own seed's output; a rerun cell whose preparation failed is not started.
+# Exit status only.
+foreach(mode_test IN ITEMS "seeds;campaign_seeds" "prepare;campaign_rerun_prepare")
+    list(GET mode_test 0 mode)
+    list(GET mode_test 1 name)
+    add_test(NAME evidence.${name}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/campaign"
+                     "-DKIT=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/campaign_${mode}" "-DMODE=${mode}"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/campaign/campaign.cmake")
+    set_tests_properties(evidence.${name} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()
 
 # MG-1324 (CAP-0038): record-scan finds keys, request ids, absolute paths and personal strings before a record leaves the
 # private repository, naming only file, line and kind.

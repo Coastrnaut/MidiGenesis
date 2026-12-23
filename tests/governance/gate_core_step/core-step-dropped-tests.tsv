@@ -1224,6 +1224,8 @@ evaluation.calibration_degenerate_bands	same test, same sources, runs in test-re
 evaluation.chord_fit_span	same test, same sources, runs in test-release	yes
 evaluation.form_inference	same test, same sources, runs in test-release	yes
 evidence.brief_grammar	same test, same sources, runs in test-release	yes
+evidence.campaign_rerun_prepare	same test, same sources, runs in test-release	yes
+evidence.campaign_seeds	same test, same sources, runs in test-release	yes
 evidence.cli_backend_check	same test, same sources, runs in test-release	yes
 evidence.cli_backend_fields	same test, same sources, runs in test-release	yes
 evidence.composite_resists_hack	same test, same sources, runs in test-release	yes

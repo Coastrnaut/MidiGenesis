@@ -237,8 +237,9 @@ Command runCommand() {
                     if (!v.ok()) continue;
                     const std::string id = v.value()["attempt_id"].asString();
                     if (v.value()["attempt"].asInt() == 2) secondTry.insert(id);
-                    if (v.value()["status"].asString() == "failed" && v.value()["code"].asString() == "evidence.kit.interrupted")
-                        interruptedAt[id] = n;
+                    const std::string st = v.value()["status"].asString();
+                    if (st == "failed" && v.value()["code"].asString() == "evidence.kit.interrupted") interruptedAt[id] = n;
+                    else if (kTerminal.count(st)) interruptedAt.erase(id);  // it finished for its own reason later
                 }
             }
             for (const auto& [id, n] : interruptedAt) {
@@ -348,6 +349,12 @@ Command runCommand() {
                     l["message"] = p.message;
                     l["reason"] = p.message;
                     for (const auto& [k, v] : p.fields.asObject()) l[k] = v;
+                    // MG-1322: a rerun whose preparation failed has had its second try; it is not started below or later
+                    if (const auto again = rerun.find(id); again != rerun.end()) {
+                        l["attempt"] = std::int64_t{2};
+                        l["rerun_of"] = again->second;
+                        rerun.erase(again);
+                    }
                     record(l);
                     continue;
                 }

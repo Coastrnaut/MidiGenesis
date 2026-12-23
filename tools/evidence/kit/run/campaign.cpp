@@ -25,7 +25,7 @@ struct Cell {
     const Operation* op = nullptr;
     std::int64_t attempts = 0, okLines = 0, notSent = 0, mockCalls = 0, maxSeenCalls = 0, bytes = 0, maxSeenBytes = 0;
     std::int64_t indexRows = 0, files = 0;
-    bool okWithOutput = false, startedAfterOk = false, secondWithoutFirst = false, interrupted = false;
+    bool okWithOutput = false, startedAfterFinish = false, secondWithoutFirst = false, interrupted = false;
 };
 
 bool zeroBudget(const std::string& usd) {
@@ -77,7 +77,7 @@ Command campaignCheckCommand() {
             std::istringstream in(*journal);
             std::vector<std::string> raw;
             for (std::string l; std::getline(in, l);) raw.push_back(l);
-            std::map<std::string, bool> sawOk;
+            std::map<std::string, bool> finished;  // a finish line other than the interrupted record of a resume
             for (std::size_t n = 0; n < raw.size(); ++n) {
                 auto v = mg::Json::parse(raw[n]);
                 if (!v.ok()) {
@@ -91,14 +91,15 @@ Command campaignCheckCommand() {
                 const std::string st = l["status"].asString();
                 if (st == "started") {
                     ++cell.attempts;
-                    if (sawOk[cell.id]) cell.startedAfterOk = true;
+                    if (finished[cell.id]) cell.startedAfterFinish = true;
                     if (l["attempt"].asInt() == 2 && !cell.interrupted) cell.secondWithoutFirst = true;
                 }
-                if (st == "failed" && l["code"].asString() == "evidence.kit.interrupted") cell.interrupted = true;
+                const bool interrupted = st == "failed" && l["code"].asString() == "evidence.kit.interrupted";
+                if (interrupted) cell.interrupted = true;
+                if (!interrupted && st != "planned" && st != "started") finished[cell.id] = true;
                 if (st == "not_sent") ++cell.notSent;
                 if (st == "ok") {
                     ++cell.okLines;
-                    sawOk[cell.id] = true;
                     if (!l["artifact"].isNull()) {
                         finishedNames.insert(l["artifact"]["name"].asString());
                         if (fs::exists(root / "artifacts" / pathFromUtf8(l["artifact"]["name"].asString()), ec)) cell.okWithOutput = true;
@@ -167,9 +168,9 @@ Command campaignCheckCommand() {
             if (results == 0) fail("no_result", cell.id, dry ? "no not_sent line" : "no ok line with its output");
             if (outputs > 1 || cell.okLines > 1 || (dry && cell.notSent > 1))
                 fail("extra_output", cell.id, std::to_string(outputs) + " outputs and " + std::to_string(cell.okLines) + " ok lines");
-            if (cell.startedAfterOk) {
+            if (cell.startedAfterFinish) {
                 ++replayed;
-                fail("replayed", cell.id, "a started line follows an ok line of the same cell");
+                fail("replayed", cell.id, "a started line follows a finish line of the same cell");
             }
             if (cell.attempts > 2 || cell.secondWithoutFirst)
                 fail("attempts", cell.id, cell.attempts > 2 ? std::to_string(cell.attempts) + " attempts (at most 2)" : "an attempt 2 without an interrupted attempt 1");

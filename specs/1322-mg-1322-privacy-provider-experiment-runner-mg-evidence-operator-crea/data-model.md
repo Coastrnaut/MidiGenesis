@@ -14,10 +14,13 @@ Rerun artifact name: `<attempt id>-a2-<artifact name>` (attempt 1 keeps `<attemp
 ## Rerun eligibility (kit run --resume --rerun-interrupted)
 
 A cell is rerun when all hold: mode in {offline_development, mock, replay}; its journal has a `failed` line with code
-`evidence.kit.interrupted`; it has no line with `attempt` 2; no non-`.part` file `artifacts/<id>-*` exists.
+`evidence.kit.interrupted` and no finish line of its own after it; it has no line with `attempt` 2; no non-`.part` file `artifacts/<id>-*` exists.
 paid, local_model: exit 7 `evidence.kit.rerun_not_allowed` before any write. `--rerun-interrupted` without `--resume`:
 exit 2 `evidence.usage.argument`. dry_run: option accepted, nothing rerun (no dry-run cell is ever interrupted with an
 output).
+
+A rerun whose preparation fails before its start gets one `failed` line with `attempt` 2 and `rerun_of` and no `started`
+line. That was its second attempt: neither this resume nor a later one starts it.
 
 ## Campaign check rules (`mg.kit.campaign_check/1`)
 
@@ -25,7 +28,7 @@ output).
 |---|---|---|
 | C1 | `evidence.kit.campaign.no_result` | a planned cell has no result (no ok line with its output, or in dry_run no `not_sent` line) |
 | C2 | `evidence.kit.campaign.extra_output` | a cell has more than one output (index rows or artifacts) or more than one ok line |
-| C3 | `evidence.kit.campaign.replayed` | a cell has a `started` line after an `ok` line of the same cell |
+| C3 | `evidence.kit.campaign.replayed` | a cell has a `started` line after a finish line of the same cell (any status but `planned` and `started`, the `evidence.kit.interrupted` record of a resume excepted) |
 | C4 | `evidence.kit.campaign.attempts` | a cell has more than 2 attempts, or an attempt 2 without an interrupted attempt 1 |
 | C5 | `evidence.kit.campaign.calls` | an attempt's `spy.mock_calls` exceeds its operation's `maxCalls` |
 | C6 | `evidence.kit.campaign.output_size` | an output's bytes exceed its operation's `maxOutputBytes` |

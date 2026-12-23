@@ -3,11 +3,11 @@
   "id": "dev-campaign",
   "question": "A planned mock campaign that is interrupted and resumed without replaying finished cells (MG-1322).",
   "brief_set": {"id": "dev-three", "version": 1},
-  "seeds": [1],
+  "seeds": [1, 2],
   "design": {"unit": "brief_seed", "pairing": "brief_seed"},
   "arms": [
     {"id": "reply", "operation": "mock_reply", "version": 1, "params": {}},
-    {"id": "again", "operation": "mock_reply", "version": 1, "params": {}}
+    {"id": "tune", "operation": "regen_basic", "version": 1, "params": {}}
   ],
   "checks": ["reply-present"],
   "analysis": {"primary": "reply-present", "method": "count"},
