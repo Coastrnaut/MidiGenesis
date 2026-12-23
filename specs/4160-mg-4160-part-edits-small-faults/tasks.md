@@ -50,3 +50,7 @@ Parallel: T006 and T008 touch different functions but T004/T008 share src/cli/mg
 ## Implementation strategy
 
 MVP = US1 (the fill fault). Then US2, US3, AC-4 check, one build, targeted tests.
+
+## Phase 7: Convergence
+
+- [ ] T014 Run `^(cli|mcp)\.mg4160\.|^mgl\.arrange\.fill|^cli\.mgl_fill|^core\.mgl_rename_stable` and the mgl usage-readme test from a77's q-try drop of integ/w1-batch-q-try, then plant the five faults of converge.md once each and record them caught, per SC-001..SC-004 (partial: written, not yet built or run)
