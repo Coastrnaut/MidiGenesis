@@ -221,8 +221,7 @@ reported. If they matter to you, put the beginning on your list without a slash 
 
 **What it can miss:**
 
-- A name with accents is found only as you wrote it: `É` and `é` are different. Put every spelling on your list. On Windows do
-  not type such a name after `--account` or `--computer`: it is not found that way.
+- A name with accents is found only as you wrote it: `É` and `é` are different. Put every spelling on your list.
 - Some logs, often those copied from a web page, contain leftovers of colour codes such as `[36m`. A path directly behind one is
   not found. Check the original log, or put a space behind each code.
 - A path at the very start of a comment on one file inside a zip can be missed. Unpack the zip and check the files.

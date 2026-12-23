@@ -5,7 +5,8 @@ mg_evidence record-scan <record file or folder> [--personal FILE] [--account NAM
 ```
 
 Read-only. Writes nothing, starts no program, opens no connection. `--account`/`--computer` replace the operating
-system's names (for planted tests); they cannot be empty (usage error), so no option turns a check off.
+system's names (for planted tests); they cannot be empty (usage error), so no option turns a check off. Names and paths may
+hold any letters, also on Windows.
 
 ## Exit codes (cli.h table)
 
@@ -16,6 +17,7 @@ system's names (for planted tests); they cannot be empty (usage error), so no op
 | 7 | - | at least one part not checked, with or without hits (verdict `not_complete`); the full report is printed |
 | 2 | `evidence.usage` | missing record argument, empty `--account`/`--computer`, personal entry under 3 characters |
 | 7 | `evidence.record_scan.input` | record or personal list missing or unreadable; a personal list that is not UTF-8 or UTF-16 text; a folder with nothing to check |
+| 7 | `evidence.record_scan.name` | the account or computer name, given or supplied by the system, is not valid UTF-8 or holds U+FFFD (a letter that was lost); nothing is scanned |
 | 7 | `evidence.record_scan.repository` | a `.git` folder under the record |
 
 The error message names the entry (relative path, hidden names replaced) only, never file contents.
@@ -92,7 +94,6 @@ The text of a window title or terminal link stays and is searched.
 | Limit | What to do |
 |-------|------------|
 | An accented letter matches only in the same spelling and case (`É` is not `é`; `e` with a separate accent is not `é`) | put every spelling on the personal list |
-| On Windows an accented name given with `--account` or `--computer` is not matched, although the summary says "checked" | leave the option out, or put the name on the personal list |
 | Paths that begin with `/tmp`, `/var`, `/Volumes`, `/etc`, `/opt` are no hits | put the beginning on the personal list without a slash at its end: `/Volumes`; it is then reported as `personal` |
 | A colour code without its escape character hides a path directly behind it (`[36m/home/x`) | scan the original log, or put a space behind each code in the copy |
 | A path at the very start of a zip entry's comment, when the entry also has an extra field | unpack the zip and pack it again without comments |

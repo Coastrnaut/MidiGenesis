@@ -75,6 +75,14 @@ After a third independent reading (same standing). The scan stays as it is; thes
 - Q: What can the operator do about a false hit? → A: Look at the named line, then change or leave out that text in a copy of
   the record and scan the copy again. There is no way to mark a hit as harmless.
 
+After trying these limits (same standing). On Windows a name with accents after `--account` or `--computer` was called
+"checked" although it could not be found:
+
+- Q: Which spelling of a name given with `--account` or `--computer` counts? → A: The one given, on every platform. `é` as one
+  sign and `e` with a separate accent are two spellings, and `É` is another; the others go on the personal list.
+- Q: What happens with a name that cannot be read as text? → A: It could never be found, so the scan refuses (exit 7) and
+  names the option, before it reads the record; the same when the system supplies the name. It is never called "checked".
+
 ## Operator boundary
 
 Moving a record out of the private results repository (MidiGenesis-out) into the public repository is an **operator
@@ -169,9 +177,9 @@ holding a leak; the scan reports the nested leak, names the unreadable subfolder
 - A `.git` folder under the scanned path is an input error.
 - There is no allow-list: a pass always means 0 hits.
 - Names: `<Name>` and `<NAME>` are the same for the letters A to Z only. `É` and `é`, or an `é` written as `e` plus a separate
-  accent, are different; a name with such letters is a miss unless each spelling is on the personal list. An accented name
-  given with `--account` or `--computer` on Windows is missed even in the same spelling; the name the system supplies and
-  the personal list are not affected.
+  accent, are different; only the spelling given, or supplied by the system, is found. The other spellings are a miss
+  unless each is on the personal list.
+- A name that is not readable text (not valid UTF-8, or with the sign U+FFFD in place of a lost letter): refused, exit 7.
 - A path directly behind a colour code without its escape character (`[36m/home/<name>`) is not found.
 - A comment on a single zip entry that has an extra field before it: a path at the very start of the comment can be missed.
 - A WAV file with real audio nearly always has false `absolute_path` hits, so a record that holds one does not pass; a silent
@@ -203,7 +211,9 @@ holding a leak; the scan reports the nested leak, names the unreadable subfolder
   to the personal list.
 - **FR-005**: The `personal` kind MUST match the operator's account name and the computer name (both from the operating
   system, whole word with `_` as a separator in contents and names alike, case-insensitive for the letters A to Z, at least 3 characters), any e-mail address, and every entry of an optional personal list file named
-  on the command line.
+  on the command line. A name given on the command line replaces the system's name and MUST be found in the spelling given,
+  letters with accents included, on every platform. A name that cannot be read as text MUST be refused and MUST NOT be
+  reported as checked.
 - **FR-006**: Each hit MUST be reported as one line `<relative file>:<line>: <kind>` (line 0 for the name of the file or
   folder itself); the matched text, the account and computer names and the personal list entries MUST NOT appear in any
   output, error messages included, and a file or folder name that holds a leak MUST be replaced by `[hidden name <n>]`.
@@ -211,7 +221,8 @@ holding a leak; the scan reports the nested leak, names the unreadable subfolder
   was read completely and no hit was found. It MUST exit 7 when any part was not checked, also when hits were found, and
   the report MUST then name every such part as `<relative file>: not checked (<reason>)` beside all hits found, and MUST
   NOT say "0 hits". It MUST exit 5 when everything was read and a hit was found, 2 on a usage error, and 7 when the record
-  or the personal list file is missing or unreadable or the folder holds nothing to check.
+  or the personal list file is missing or unreadable, the folder holds nothing to check, or the account or computer name
+  cannot be read as text.
 - **FR-008**: The command MUST NOT write, move, copy or change any file, MUST NOT run any other program, and MUST NOT open
   any network connection.
 - **FR-009**: A `--json` option MUST print the same result as one JSON object (schema `mg.evidence.record_scan/1`:
