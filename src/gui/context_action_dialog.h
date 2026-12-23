@@ -23,6 +23,7 @@ struct ContextProviderInfo {
     orch::ContextProviderSeam seam;  // empty = no provider available
     QString profile, model;
     bool mock = false;
+    QString unavailable;  // MG-4165: why no model can be used (empty when there is a seam, or when not known)
 };
 
 class ContextActionDialog : public QDialog {
@@ -48,6 +49,8 @@ signals:
 
 private:
     QString storedStatusText(const orch::ContextActionView& view) const;  // MG-4048
+    QString noProviderLabel() const;   // MG-4165: the route item without a model, with the reason when known
+    QString noProviderStatus() const;  // MG-4165: the status line without a model, with the reason when known
     ws::WorkspaceService* song_;
     QString branch_;
     orch::ContextActionRequest base_;

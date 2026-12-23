@@ -480,7 +480,7 @@ void StudioAiConnection::bindContextActions(ContextAiActions* actions) {
     if (!actions_) return;
     const Route r = peek(qt::ProviderEntryPoint::StudioComposeClaude);
     if (!r.provider) {
-        actions_->setProviderSeam({}, {}, {}, false);  // unavailable: the offline engine is offered
+        actions_->setProviderSeam({}, {}, {}, false, r.unavailable);  // the offline engine is offered; MG-4165: with the reason
         return;
     }
     QPointer<StudioAiConnection> self(this);
