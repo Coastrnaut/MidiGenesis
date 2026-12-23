@@ -1,6 +1,6 @@
 # MG-3931: requirement by requirement
 
-Each row was judged by reading the code and the assertion. Whether the tests pass is in results.md.
+Each row was judged by reading the code and the assertion. Whether the tests pass is in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3931-results.md.
 
 | Requirement | Code | Assertion read | Verdict |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | FR-011 | without a lock `src/workspace/lock_rule.cpp:119` (delta.before.empty()) returns before any other question | `tests/gui/test_classic_lock_rule.cpp:273` (withoutLocksNothingChanges): song and saved file equal those of the edit made on a plain copy | met |
 | SC-001 | as FR-001 | the table and the passage test above. A passage undo has no folder half (FR-002) | met |
 | SC-002 | as FR-005 to FR-007 | `lockStepsAlone`, `undoInPassage`, `loadingOverALockedSong`, `comparingSongsWithDifferentLocks` | met |
-| SC-003 | none, it is about the tests | planted faults 3931a to 3931d in results.md | met |
+| SC-003 | none, it is about the tests | planted faults 3931a to 3931d in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3931-results.md | met |
 | SC-004 | as FR-011 | `withoutLocksNothingChanges` | met |
 | AC-1 | as FR-001 | the ledger names an autosave delay of 0 and one test over every path: `everyWayAgainstEveryLock` runs the folder without a delay | met |
 | AC-2 | as FR-004 | `tests/gui/test_composer_session.cpp:296` (refusedPlanStaysWaiting): a session from a brief, the Lead locked while its plan waits, approval refused naming LEAD, song the same. Since MG-3947 such a session does not start over a lock that is set earlier: `tests/gui/test_composer_session.cpp:475` (lockedSongRefusesTheStart) | met |
