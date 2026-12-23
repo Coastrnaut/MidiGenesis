@@ -49,3 +49,7 @@ Fix I1 in the spec wording (no FR/SC id change), then implement.
 Open points: AC-3 names MG-3939; this change keeps the reply readable in the panel and does not change MG-3939's
 storage of call records. Final run: 47 of 47 pass (MidiGenesis-tmp/slot6-4132-4133-final.log).
 
+After convergence (T017-T019): the unchanged rule is now at src/generators/candidate_record.cpp:183, the whole-result
+hash decision at :187 (chart text through chartTextDiffers at :77); FR-002's test adds the chart-text pair in
+keepsEveryChange (core.candidate_records). Final run 47 of 47 (MidiGenesis-tmp/slot6-4133-converge.log).
+

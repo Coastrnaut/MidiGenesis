@@ -44,3 +44,14 @@
 - In-process proposals: makeScopedProposal admits note changes only, so the core and flow cases build the proposal as the
   verb path does (VerbCheck::proposal).
 
+## R6. Convergence (2026-12-22)
+
+- T017 (FR-002): the whole-result hash is now decided apart from the kinds' wording. A result whose notes change and
+  whose chart text (the "mgchart." keys) also changes carries it, so two chart edits with equal notes and different
+  chart text are two candidates; the kept line still reads "notes". Notes-only results without chart text, and every
+  record saved before, keep today's text and id (recordsKeptBefore).
+- T018: the panel test checks that a kept note edit says "(changes: notes".
+- T019: the "Changes: <kinds>" line in the Kept candidates Apply preview (candidate_flow_panel.cpp:154) stays. AC-1 asks
+  that a controller-only candidate is "shown as such"; that preview lists added and removed notes per track and would
+  otherwise show nothing for it. The words are MG-4132's fixed list; no new code or wording.
+
