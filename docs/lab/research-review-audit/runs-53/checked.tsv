@@ -1,33 +1,33 @@
 paper	lines	statement (short)	commit	verdict	where the code shows it
-T	371	Brief fields, 64-byte limit, tempo 120 and 4/4 defaults always written	f30c9b8d	right	plan_editing.h:35,45-54; plan_editing.cpp:427-446
-T	371	Unknown genre falls to progressive_trance; tempo conflicts are flags	f30c9b8d	right	ai.cpp:347-354,361
-T	372	Request fields; caller's limit, 4,096 only for 0	f30c9b8d	right	llm_song_plan.cpp:159; llm_song_plan.h:50; ai_connection.cpp:350-352
-T	372	21 failure kinds; refusal and truncation end as provider_failed	f30c9b8d	right	provider.h:83-88; llm_song_plan.cpp:344-356
-T	372	Request digest is a sha256 of the canonical request	f30c9b8d	right	llm_song_plan.cpp:170-184
-T	373	64 KiB reply limit; first MGL fence, else first MGL line; three codes	f30c9b8d	right	llm_song_plan.cpp:186-229
-T	374	20 reasons, 300 bytes, one repair turn, then refused	f30c9b8d	right	llm_song_plan.h:46-49; llm_song_plan.cpp:358-380
-T M	374, 1206, 781	Repair request carries codes and places, not the rejected plan	f30c9b8d	right	llm_song_plan.cpp:161-165
-T	374-375	Exit classes 4, 5 and 6	f30c9b8d	right	exit_codes.cpp:8-16
-T	375	Compile result, source map, 1,000,000-note limit	f30c9b8d	right	compiler.h:26-61
-T	376	Score units, change request, commit result, refusal codes, exit 7	f30c9b8d	right	time.h:13; score.h:18-29,115; service.h:75-104,217-220; ws_cli.cpp:34,976
-T	377	MIDI format 1, 480 PPQ, version 2 default, overlaps rewritten	f30c9b8d	right	smf.h:27-31,46-61; smf.cpp:267-330
-T	377	Decompiler drops same-pitch overlaps with a counted code	f30c9b8d	right	decompiler.cpp:44,382
-T	378	analyze loads, fails with 3 or 4, reports the 39 baseline metrics	f30c9b8d	right	main.cpp:185-192; analysis.cpp metricCatalog (39 entries)
-T	379	X8 script: records, hash stop, 600 s timeout	f35e7e9c5	right	exp/x8_run.py:35-51,62-65,95,166-170
-T	389, 1238	Energy ramp ends, DEVELOPMENT, VARIATION, VOICING recorded; cadence goals validated	f30c9b8d	right	coverage.cpp:60,70,99,110,133,142,148; compiler.cpp:105-107
-T M	392, 327	53 lexer keywords	f30c9b8d	right	lexer.cpp:16-22
+T	370	Brief fields, 64-byte limit, tempo 120 and 4/4 defaults always written	f30c9b8d	right	plan_editing.h:35,45-54; plan_editing.cpp:427-446
+T	370	Unknown genre falls to progressive_trance; tempo conflicts are flags	f30c9b8d	right	ai.cpp:347-354,361
+T	371	Request fields; caller's limit, 4,096 only for 0	f30c9b8d	right	llm_song_plan.cpp:159; llm_song_plan.h:50; ai_connection.cpp:350-352
+T	371	21 failure kinds; refusal and truncation end as provider_failed	f30c9b8d	right	provider.h:83-88; llm_song_plan.cpp:344-356
+T	371	Request digest is a sha256 of the canonical request	f30c9b8d	right	llm_song_plan.cpp:170-184
+T	372	64 KiB reply limit; first MGL fence, else first MGL line; three codes	f30c9b8d	right	llm_song_plan.cpp:186-229
+T	373	20 reasons, 300 bytes, one repair turn, then refused	f30c9b8d	right	llm_song_plan.h:46-49; llm_song_plan.cpp:358-380
+T T M	373, 1206, 781	Repair request carries codes and places, not the rejected plan	f30c9b8d	right	llm_song_plan.cpp:161-165
+T	373-374	Exit classes 4, 5 and 6	f30c9b8d	right	exit_codes.cpp:8-16
+T	374	Compile result, source map, 1,000,000-note limit	f30c9b8d	right	compiler.h:26-61
+T	375	Score units, change request, commit result, refusal codes, exit 7	f30c9b8d	right	time.h:13; score.h:18-29,115; service.h:75-104,217-220; ws_cli.cpp:34,976
+T	376	MIDI format 1, 480 PPQ, version 2 default, overlaps rewritten	f30c9b8d	right	smf.h:27-31,46-61; smf.cpp:267-330
+T	376	Decompiler drops same-pitch overlaps with a counted code	f30c9b8d	right	decompiler.cpp:44,382
+T	377	analyze loads, fails with 3 or 4, reports the 39 baseline metrics	f30c9b8d	right	main.cpp:185-192; analysis.cpp metricCatalog (39 entries)
+T	378	X8 script: records, hash stop, 600 s timeout	f35e7e9c5	right	exp/x8_run.py:35-51,62-65,95,166-170
+T	389-390, 1238	Energy ramp ends, DEVELOPMENT, VARIATION, VOICING recorded; cadence goals validated	f30c9b8d	right	coverage.cpp:60,70,99,110,133,142,148; compiler.cpp:105-107
+T M	393, 327	53 lexer keywords	f30c9b8d	right	lexer.cpp:16-22
 M	329	Each track-section cell has a substream keyed by the two names	f30c9b8d	right	compiler.cpp:267
 T	416-418	0.01 BPM tolerance in the genre specialist; plus or minus 10% in the AI layer	f30c9b8d	right	genre_specialist.cpp:66,192; ai.cpp:347-352
 T	429	Unreported structured output or tool use is assumed	f30c9b8d	right	model_parameters.cpp:242-246; local_detect.cpp:60
 T	429-430	The build turns the support off only after the server rejects a request	f30c9b8d	wrong	see the table of wrong statements
-T	444-447	Tool results are not redacted; system, turns and tool descriptions are	f30c9b8d	right	privacy.cpp:250-258
-T	446-447	song.notes sends bar, tick, duration, pitch, velocity, at most 200	f30c9b8d	right	song_tools.cpp:62-64
-T	450-452	401 or 403 resends with the next account's key	f30c9b8d	right	keyfile.cpp:351,373-392; provider_factory.cpp:257; mainwindow.cpp:1344
+T	445	Tool results are not redacted; system, turns and tool descriptions are	f30c9b8d	right	privacy.cpp:250-258
+T	447	song.notes sends bar, tick, duration, pitch, velocity, at most 200	f30c9b8d	right	song_tools.cpp:62-64
+T	450-451	401 or 403 resends with the next account's key	f30c9b8d	right	keyfile.cpp:351,373-392; provider_factory.cpp:257; mainwindow.cpp:1344
 T	453-456	Durable retry policy: two automatic retries for 500, 502, 503, 408, DNS; others to the person; no product caller	f30c9b8d	right	retry_policy.cpp:55-98; retry_policy.h:45; no other caller in src
 T	458-460	Audit and attempt records hold no latency	f30c9b8d	right	audit.h:40-57; budget.h:97-111
 T	465-466	ReplayProvider stops with replay.diverged	72aae59f, f30c9b8d	right	audit.cpp:235-246
 T	468-470	Capability checks use declared capabilities and a table	f30c9b8d	right	provider.cpp:184-187; claude_connect.cpp:175; model_parameters.cpp:94-123
-T M	475, 369	20 role profiles, 9 in the coordinator's list, the other 11 as named	f30c9b8d	right	role.cpp:90; coordinator.cpp:29-36
+T M	476-478, 369	20 role profiles, 9 in the coordinator's list, the other 11 as named	f30c9b8d	right	role.cpp:90; coordinator.cpp:29-36
 T M	478-479, 369	Role tools come from the registry that the MCP server serves	f30c9b8d	wrong	see the table of wrong statements
 T M	478-480, 369	At most 16 tools per role, 20 strict tools per request; read, analyze or propose only	f30c9b8d	right	role_tools.h:26; toolloop.h:20; toolloop.cpp:58; role_tools.cpp:31-93
 T	614-615	11 of 20 role tool sets include song.notes	f30c9b8d	right	role_tools.cpp:31-93
@@ -37,9 +37,9 @@ M	370, 1829	Example of the offline fallback: the melody specialist	f30c9b8d	uncl
 M	370	A refused comment is dropped	f30c9b8d	right	specialist_util.cpp:146-167
 T	1942-1943	Fallback label	f30c9b8d	right	role.cpp:260
 T	1947-1949	Fallback label, author of a proposal, one label per logged stage	3190b5597	right	role.cpp:265-276; coordinator.cpp:312-321,518-535
-M T	374, 490	Stale base refused; the whole head is compared	f30c9b8d	right	service.cpp:493-496
+M T	375, 490	Stale base refused; the whole head is compared	f30c9b8d	right	service.cpp:493-496
 M T	378, 491	Locks checked on tracks, notes, chords, section records, bar regions	f30c9b8d	right	service.cpp:507-524; state.cpp:333-371
-M T	380, 494	Section lock guards only the section record	f30c9b8d	right	state.cpp:363-368
+M T	380, 493	Section lock guards only the section record	f30c9b8d	right	state.cpp:363-368
 M	378-379	Only the person may change a lock	f30c9b8d	right	service.cpp:512-515
 M	379, 438	No operation names a track or note by reference	f30c9b8d	unclear	see the table of unclear statements
 T	493	change.commit takes a whole replacement score	f30c9b8d	right	commands.cpp:66-80,154
@@ -52,15 +52,15 @@ M T	392, 515-516	campaign evolves on the composite score alone	f30c9b8d	right	ca
 M T	394, 520-521, 1856, 2767	The analyzer reads only the first lead track	f30c9b8d	wrong	see the table of wrong statements
 M T	395, 521	theme recurrence is unknown without motifs	f30c9b8d	right	analysis.cpp:429
 T	2767, 2790	theme recurrence "reads 0"	f30c9b8d	unclear	see the table of unclear statements
-M T	415-417, 540-543	MusicXML: percussion dropped with notice; first tempo, one key, duplicate pitches, longest duration without notice	f30c9b8d	right	package.cpp:181-258
-M	418-420	MIDI export writes no chord map, motifs, energy or tension; defaults 0.5; roles guessed from channel and program	f30c9b8d	right	smf.cpp:267-346; score.h:72-73
-M	423-424	No provenance mark in MIDI; MusicXML names only the software	3190b5597	right	smf.cpp:373 (key text only); package.cpp:251
-M	256-261	RC1: latency field not saved by the studio, model pin, single upload body, shared tension step	3190b5597	right	audit.h:36-41; provider_factory.cpp:337; llm.cpp:63-89,324; audit.cpp:261; tension.cpp:33
-M	427-428	No album layer, no command for the overlap screen	f30c9b8d	right	no caller of screenOriginality in src; no album code
-M	251-253, 648-655	Humanisation: three Gaussian draws and a sine arc per non-drum note; wave contour	f30c9b8d	right	rhythm_arrangement.cpp:661-671; song.cpp:296; random.cpp:69-74; melody.cpp:45
+M T	412-414, 530-534	MusicXML: percussion dropped with notice; first tempo, one key, duplicate pitches, longest duration without notice	f30c9b8d	right	package.cpp:181-258
+M	414-415	MIDI export writes no chord map, motifs, energy or tension; defaults 0.5; roles guessed from channel and program	f30c9b8d	right	smf.cpp:267-346; score.h:72-73
+M	415-417	No provenance mark in MIDI; MusicXML names only the software	3190b5597	right	smf.cpp:373 (key text only); package.cpp:251
+M	257-261	RC1: latency field not saved by the studio, model pin, single upload body, shared tension step	3190b5597	right	audit.h:36-41; provider_factory.cpp:337; llm.cpp:63-89,324; audit.cpp:261; tension.cpp:33
+M	422-423	No album layer, no command for the overlap screen	f30c9b8d	right	no caller of screenOriginality in src; no album code
+M	652-653	Humanisation: three Gaussian draws and a sine arc per non-drum note; wave contour	f30c9b8d	right	rhythm_arrangement.cpp:661-671; song.cpp:296; random.cpp:69-74; melody.cpp:45
 M	1759-1761	Four chaotic maps and at least six more generator files call the C maths library	f30c9b8d	right	dynamical_systems.cpp:48,55,73,78; nine other files
-T M	931-934, 684-686	density is 1 to 4 and truncated without a warning	f30c9b8d	right	catalog.cpp:181,244
-T	962-964	Section ENERGY feeds a drum energy only where no PARAM energy is given	f30c9b8d	right	compiler.cpp:264-266
+T M	929-934, 684-686	density is 1 to 4 and truncated without a warning	f30c9b8d	right	catalog.cpp:181,244
+T	960	Section ENERGY feeds a drum energy only where no PARAM energy is given	f30c9b8d	right	compiler.cpp:264-266
 T	955	MidiGenesis does not measure articulation	f30c9b8d	wrong	see the table of wrong statements
 T	1186-1191, 1205	Benchmark loop: repairs counter, two repairs, message text	d1a4b24a	right	comparative_benchmark.h:151; comparative_benchmark.cpp:529-572
 T	1193, 1205	Product allows one repair turn	f30c9b8d	right	llm_song_plan.h:49
@@ -93,3 +93,10 @@ T	686	Portable maths in the sampler and four chaotic engines; ds_ikeda_dynamics 
 T	681	"124 in the current registry"	undated	unclear	see the table of unclear statements
 M	1763	Lock override option and recorded driver	4ed0625108	right	ws_cli.cpp:105,2289-2290; commands.cpp:235
 M	1946-1950	Tools of the tool arm depend on --rich-tools	3190b5597	right	real_validation.cpp:2029-2041; full_song_workflow.h:87-91
+T	667	A locked section's notes, controller events and chords are protected on every track	027ec269	right	state.cpp:372-376 at that commit
+T	675	Uncertain outcomes are held; pinned model is refused, not replaced	dde52f17	right	retry_policy.cpp; claude_connect.cpp (connect.pinned_unavailable)
+T	678	adherence command, evaluate.adherence tool, compose command	c6c4fc05	right	cli/main.cpp:663; evaluation_tools.cpp:794; ws_cli.cpp:1492
+T	679	MODULATE writes a key change; overlaps in the MIDI export are listed	2894e557	right	coverage.cpp (modulation.key); cli/main.cpp:292
+T	681	118 metrics at that commit	c68c9b4d	right	docs/metrics/metric-registry.json (count 118); 110 at the pin, 124 at 3190b5597
+T	682	Overlapping notes move to an overflow lane	f75e3cb3	right	decompiler.cpp:470
+T	683	One-shot upload body	185e8261, 3190b5597	right	llm.cpp:63-89,324
