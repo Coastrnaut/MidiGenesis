@@ -985,7 +985,13 @@ SessionStatus Coordinator::run() {
         const std::size_t queuedBefore = queued_.size();
         const bool withTools = static_cast<bool>(ctx.tools);
         collect(role, stage, std::move(out));
-        if (!withTools && !keepAnswer(role, stage, queuedBefore, *snap)) return finish(SessionStatus::Failed);  // MG-4103
+        if (!withTools && !keepAnswer(role, stage, queuedBefore, *snap)) {
+            // MG-4103 (reader K 1, 2): the answer that could not be stored (a busy song file, a changed branch) is reviewed
+            // with the others before the run ends, so it is listed for approval and the session's save stores it once the
+            // song file takes writes again; nothing more is sent.
+            review(snap);
+            return finish(SessionStatus::Failed);
+        }
         ++next_;
         if (role == kLeadComposerRole) {
             review(snap);

@@ -25,8 +25,10 @@ request is sent".
 ### Session 2026-12-22
 
 - Q: Is resuming an interrupted tools-off run part of this feature? → A: No. Reopening lists the stored answers and sends
-  nothing; a new run is started only by the person, and the stored answers stay listed beside it. (A resume of tools-off
-  runs would be a new capability with its own id.)
+  nothing; a new run is started only by the person. A new run lists only its own answers: the answers an earlier run
+  stored stay in the song as draft versions ("session/<id>") but leave the session's list (corrected 2026-12-23 after
+  reader K 5; keeping them listed beside a new run would need its own id). (A resume of tools-off runs would be a new
+  capability with its own id.)
 - Q: When do answers stored during a run become approvable? → A: When the run has ended or failed, as today (nothing is
   approvable while a run is in progress); storing early only makes them survive a failure or crash.
 - Q: What does the person see on reopening after a crash? → A: The stored answers listed for approval, and a status line
@@ -82,7 +84,8 @@ sent or paid for.
 **Acceptance Scenarios**:
 
 1. **Given** a run whose second answer cannot be stored, **When** that happens, **Then** no third request is sent, the
-   run ends as failed with the storage reason in the session's status, and the first answer stays stored (AC-3).
+   run ends as failed with the storage reason in the session's status, and the first answer stays stored (AC-3); the
+   second answer is listed for approval, the status says it is not saved yet, and the next save stores it.
 
 ### Edge Cases
 
@@ -92,6 +95,12 @@ sent or paid for.
 - Locked tracks, chords or notes: a proposal touching them is refused as today.
 - Offline runs (no model) and runs with tools on: unchanged.
 - The same answer is never stored twice (once while the run is in progress and again when it ends).
+- An answer cannot be stored (another program holds the song file, for example): the run stops before the next request;
+  that answer is still listed for approval, the status says it is not saved yet, and the session's next save stores it.
+- The person edits the song while a request is in flight: the answer is stored on the version the run started from, so
+  approving it later is refused as stale (the stale revision rule).
+- The person switches the branch while a request is in flight: the run stops before the next request with a reason that
+  says the branch changed; the answer in flight is listed for approval and saved when the session saves on its branch.
 
 ## Requirements *(mandatory)*
 
@@ -106,10 +115,12 @@ sent or paid for.
 - **FR-005**: On reopening after a crash the status line MUST say that the run was interrupted and nothing was sent
   again. Resuming a tools-off run is out of scope (clarification 1).
 - **FR-006**: When an answer cannot be stored, the run MUST stop before the next request, end as failed and name the
-  storage problem in the session's status.
+  storage problem in the session's status. That answer MUST still be listed for approval, the status MUST say that it is
+  not saved yet, and the session's next save MUST try to store it again.
 - **FR-007**: Runs with tools on, offline runs, approvals, locks and stale-revision refusals MUST behave as today.
-- **FR-008**: The acceptance tests MUST go the person's way through the studio's composer session (offscreen, a scripted
-  stand-in model behind the real provider chain, no network, no spend) on new songs, with one planted fault (storing only
+- **FR-008**: The acceptance tests MUST go the person's way through the studio's composer session service on a studio
+  document with a song workspace (offscreen, no window or panel; a scripted stand-in model, labelled a mock, passed to
+  the session; no network, no spend) on new songs, with one planted fault (storing only
   at the end) that they detect.
 
 ### Key Entities
@@ -123,7 +134,9 @@ sent or paid for.
   record counts 3 requests.
 - **SC-002**: After a crash after 2 answers: 2 proposals listed on reopening, the interrupted run named in the status, and
   0 requests sent by itself.
-- **SC-003**: With the second answer not storable: 2 requests sent in total, 1 proposal kept, the status names the reason.
+- **SC-003**: With the second answer not storable: 2 requests sent in total; the first answer's proposals kept; the
+  second answer's proposals listed for approval and stored by the next save; the status names the reason and says what
+  is not saved yet.
 - **SC-004**: The planted fault (storing at the end only) makes at least one of the tests fail.
 
 ## Assumptions

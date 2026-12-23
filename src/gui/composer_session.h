@@ -247,6 +247,7 @@ private:
     std::optional<std::string> keepAnswerNow(const std::string& role, const orch::Snapshot& base,
                                              const std::vector<orch::SessionProposal>& answer);  // the window's thread
     Status persistRunning();  // the record while the run goes on: status running, the stored proposals staged
+    void noteUnsavedAnswer();  // MG-4103: after a run that could not store an answer, says what is not saved yet
     std::vector<ws::SessionProposalRecord> runKept_;  // MG-4103: proposals stored during the run, in order
     std::optional<ws::Snapshot> runBase_;              // MG-4103: the version the current run's answers are made from
     std::vector<std::size_t> keptOnly() const;         // MG-4103: runKept_ indices the coordinator does not list

@@ -4,15 +4,17 @@
 //   keptAsTheyArrive  US1: at the third request the song folder already holds a candidate for every proposal answered so
 //                     far; after the run they are listed once each and reused, not stored twice
 //   reopenAfterCrash  US2: the session is torn down while the third request is in flight; reopening lists the stored
-//                     proposals as approvable, names the interrupted run and sends nothing
+//                     proposals as approvable, names the interrupted run and says nothing was sent again
 //   storingFails      US3: the song folder refuses a write after an answer; the run stops there and sends nothing more;
-//                     the stored answer stays listed and approvable, also after a later save (reader C 2)
+//                     the stored answer stays listed and approvable, also after a later save (reader C 2); the answer
+//                     that could not be stored is listed too and stored by the next save (reader K 1)
 // Reader C (round2-read-c.md), each failing on 4c0a0b809f:
 //   decisionsKeepTheirStatus  a rejected and an approved proposal keep their status in the record (tools off, offline)
 //   cancelKeepsStored         Cancel during a run: the stored proposals stay listed, approvable and in the record
 //   editDuringRun             the person edits the song while a request is in flight: the answer is stored on the run's
 //                             version, and approving it is refused as stale
-//   branchChangeStops         the branch changes while a request is in flight: the run stops before the next request
+//   branchChangeStops         the branch changes while a request is in flight: the run stops before the next request,
+//                             and the answer in flight is listed (reader K 2)
 //   briefPlanOnce             a session from a brief: during its second part the plan is listed once
 // The requests whose answers bring proposals on this song are found by a probe run (the stored proposals counted at each
 // request; a role may send more than one request), so
@@ -270,6 +272,9 @@ void TestMg4103ComposerKeepsEach::keptAsTheyArrive() {
     for (const auto& p : after->proposals) candidates += p.candidateRevision ? 1 : 0;
     QCOMPARE(sessionBranches(*doc.workspaceService()), candidates);  // one candidate per proposal, none twice
     QVERIFY(model->sent.load() >= k[1] + 1);
+    // FR-003: the session's record of requests counts every request the provider received, the failed one included.
+    QVERIFY(svc.coordinator());
+    QCOMPARE(svc.coordinator()->usage().providerCalls, model->sent.load());
     QCOMPARE(doc.revisionToken(), songBefore);  // nothing is applied to the song without the person's approval
     bool failureNamed = false;  // the run's record names the third request's failure
     for (const auto& e : svc.coordinator()->log().entries()) failureNamed = failureNamed || e.message.find("mock.overloaded") != std::string::npos;
@@ -315,6 +320,7 @@ void TestMg4103ComposerKeepsEach::reopenAfterCrash() {
     QVERIFY(svc2.restoreFromWorkspace());
     QCOMPARE(supplierAsked.load(), 0);  // nothing is prepared or sent on reopen
     QVERIFY2(svc2.statusText().contains(QStringLiteral("interrupted")), qPrintable(svc2.statusText()));
+    QVERIFY2(svc2.statusText().contains(QStringLiteral("nothing was sent again")), qPrintable(svc2.statusText()));  // FR-005
     int approvable = 0;
     for (const auto& r : svc2.proposalRows())
         if (early.count(r.id.toStdString())) {
@@ -368,10 +374,19 @@ void TestMg4103ComposerKeepsEach::storingFails() {
         QVERIFY2(row >= 0, id.c_str());
         QVERIFY2(svc.proposalRows()[static_cast<std::size_t>(row)].approvable, id.c_str());
     }
+    // Reader K 1: the second answer, the one that could not be stored, is not lost: it is listed for approval too, the
+    // status says it is not saved yet, and the next save (the lock is released now) stores it with a candidate.
+    std::vector<std::string> second;
+    for (const auto& row : svc.proposalRows())
+        if (row.approvable && !first.count(row.id.toStdString())) second.push_back(row.id.toStdString());
+    QVERIFY2(!second.empty(), qPrintable(status));
+    QVERIFY2(status.contains(QStringLiteral("not saved yet")), qPrintable(status));
     QVERIFY(svc.persist().ok());
     const auto after = record(doc);
     QVERIFY(after.has_value());
     for (const auto& [id, rev] : first) QCOMPARE(QString::fromStdString(stored(*after)[id]), QString::fromStdString(rev));
+    for (const auto& id : second) QVERIFY2(stored(*after).count(id) == 1, id.c_str());
+    qInfo("mg4103 ac03: the answer that could not be stored: %zu proposal(s) listed, stored by the next save", second.size());
 }
 
 // Reader C 1: after the person rejects one proposal and approves another, the record says so (no "withdrawn").
@@ -508,6 +523,15 @@ void TestMg4103ComposerKeepsEach::branchChangeStops() {
     QVERIFY(svc.coordinator());
     QCOMPARE(svc.coordinator()->status(), orch::SessionStatus::Failed);
     QVERIFY2(QString::fromStdString(svc.coordinator()->error()).contains(QStringLiteral("branch changed")), svc.coordinator()->error().c_str());
+    // Reader K 2: the answer in flight when the branch changed is listed for approval, not lost.
+    const auto rows = svc.proposalRows();
+    QVERIFY2(!rows.empty(), qPrintable(svc.statusText()));
+    const std::string role = model->roles().back();  // the role whose answer was in flight
+    if (!role.empty()) {
+        bool listed = false;
+        for (const auto& row : rows) listed = listed || row.role.toStdString() == role;
+        QVERIFY2(listed, role.c_str());
+    }
 }
 
 // Reader C 4: a session from a brief runs in two parts (the plan, its approval, the rest); during the second part the

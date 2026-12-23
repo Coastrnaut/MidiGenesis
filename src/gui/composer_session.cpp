@@ -156,6 +156,7 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
     connect(watcher_, &QFutureWatcher<void>::finished, this, [this] {
         finishRefresh();
         persist();  // MG-330: outcomes are saved before they are listed as approvable in a later panel or session
+        noteUnsavedAnswer();  // MG-4103 (reader K 1)
         settleResumeRecord();  // MG-611 follow-up
         emit updated();
     });
@@ -984,6 +985,21 @@ bool ComposerSessionService::decideKept(int keptRow, bool approve) {
                       : tr("Approved %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
     emit updated();
     return true;
+}
+
+// MG-4103 (reader K 1): a run that ended because an answer could not be stored lists that answer for approval; the status
+// says whether its proposals are saved yet (the run's own save may have succeeded) and that a later save tries again.
+void ComposerSessionService::noteUnsavedAnswer() {
+    if (!coordinator_ || isRunning() || coordinator_->status() != orch::SessionStatus::Failed) return;
+    if (coordinator_->error().rfind("orch.coord.keep", 0) != 0) return;
+    int unsaved = 0;
+    for (const auto& p : coordinator_->proposals())
+        if (awaiting(p.status) && !saved_.count(p.id)) ++unsaved;
+    if (unsaved > 0)
+        setStatus(status_ + tr(" The answer that could not be stored is listed for approval: %n proposal(s) are not saved yet; the "
+                               "session's next save tries again.", nullptr, unsaved));
+    else
+        setStatus(status_ + tr(" The answer that could not be stored then is listed for approval and saved now."));
 }
 
 Status ComposerSessionService::persistRunning() {

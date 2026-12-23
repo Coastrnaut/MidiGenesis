@@ -172,7 +172,9 @@ MG_TEST_MAIN(mg4103_answer_hook_check) {
     }
     CHECK(failIndex < g.events.size() && keepsBefore >= 2);  // stored before the failing request was sent
 
-    // 2. The caller cannot store the first answer: the run ends failed, nothing more is sent, nothing waits.
+    // 2. The caller cannot store the first answer: the run ends failed and nothing more is sent, but that paid answer is
+    // not lost: the review before the end lists every proposal handed over, and they wait for the person's approval
+    // (reader K 1: before this, the run ended without a review and the answer was listed nowhere).
     const Run refused = session(0, 1, false);
     print("refused", refused);
     CHECK(refused.status == SessionStatus::Failed);
@@ -183,7 +185,9 @@ MG_TEST_MAIN(mg4103_answer_hook_check) {
         ++sendsBeforeKeep;
     }
     CHECK(refused.sent == sendsBeforeKeep);
-    CHECK(refused.waiting == 0);
+    CHECK(!refused.handed.empty());
+    for (const auto& id : refused.handed) CHECK(refused.collected.count(id) == 1);  // listed by the review
+    CHECK(refused.waiting >= 1);  // staged, waiting for approval
 
     // 3. Planted record: a run without the hook hands nothing over; the judge must name it.
     const Run none = session(0, 0, true);

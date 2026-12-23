@@ -10,15 +10,19 @@ candidates and the session record only when the run ends (composer_session.cpp:7
 1. **An answer hook in the coordinator** (mg_core, Qt-free): after a tools-off role's answer is collected and before the
    next role runs, the coordinator calls an optional hook with the role and the proposals of that answer. A hook error
    ends the run as failed with that reason before any further request (AC-3).
-2. **The composer service stores each answer on the run's thread**: each proposal of the answer becomes a candidate in
-   the song folder, written through a workspace service over a store connection opened on the run's own thread (the
-   factory the durable tool loops already use; SQLite connections are thread-bound). The candidate is the session score
-   with the proposal applied to the run's base, named after the run and the proposal, with the same author as today.
+2. **The composer service stores each answer on the window's thread** (corrected 2026-12-23 after reader K): the run's
+   thread hands the answer to the window's thread (a queued call) and waits until it is stored there; closing the
+   session ends the wait at once with a reason, so the run sends nothing more. Each proposal of the answer becomes a
+   candidate in the song folder, the session score with the proposal applied to the run's base (the version the run
+   started from when the person edited meanwhile), named after the run and the proposal, with the same author as
+   today; the session record is then written with the status "running". When an answer cannot be stored, or the
+   branch changed, the coordinator reviews the queued proposals before it ends the run as failed, so that answer is
+   listed for approval and the save at the end of the run (or a later one) stores it.
 3. **No double storing**: when the run ends, the existing save step reuses the candidate already stored for the same
    proposal (its "carried over" path keyed by proposal id, role and summary) instead of storing it again.
-4. **Reopening after a crash**: the candidates are in the song folder, so the approvals list shows them; a small run
-   marker written before the first request (GUI thread) and cleared at the normal end lets the reopened studio say that
-   the run was interrupted and nothing was sent again. Nothing is sent on reopening.
+4. **Reopening after a crash**: the candidates are in the song folder, and the session record written during the run
+   says "running"; no separate run marker is written. Reopening lists the stored answers and says that the run was
+   interrupted and nothing was sent again. Nothing is sent on reopening.
 
 Tools-on runs (durable loops), offline runs and approval rules are unchanged.
 
@@ -55,4 +59,4 @@ tests/gui/test_mg4103_composer_keeps_each.cpp      # AC-1..AC-3 through the comp
 
 | Item | Why needed | Simpler alternative rejected because |
 |------|------------|--------------------------------------|
-| Store on the run thread | the run is in progress; the GUI thread's save step cannot run then | a blocking hand-off to the GUI thread deadlocks when the GUI thread waits for the run (close, waitForRun) |
+| Store on the window's thread while the run waits | SQLite connections are thread-bound and the song's connection lives on the window's thread | storing on the run's thread needs a second connection per run; the hand-off's deadlock on close or waitForRun is avoided by ending the wait with a reason when the session closes |
