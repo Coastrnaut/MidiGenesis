@@ -564,6 +564,8 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             s.safetyStop = r && (*r)["safety_stop"].isObject();  // MG-4119
             if (r && (*r)["joined"]["seams"].isArray())  // MG-4182: its own group
                 for (const auto& seam : (*r)["joined"]["seams"].asArray()) s.insideLine = s.insideLine || seam["kind"].asString() == "inside_line";
+            if (r && (*r)["joined"]["resolved"].asBool(false) && (*r)["joined"]["seams"].size() > 0)  // MG-4250 FR-014
+                s.joinNotAccepted = withAcceptedJoin(attemptDir(runDir, s.number, s.attempt), *r)["joined"]["accepted_by"].asString().empty();
             const bool recovered = fs::exists(attemptDir(runDir, s.number, s.attempt) / "recovery.json");
             if (s.state == "sending" && runnerLive && !recovered) {  // MG-3772: a live runner is sending it now
                 s.cls = "live";
@@ -652,7 +654,8 @@ Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness&
     st["pause_file"] = Json(fs::exists(runDir / "PAUSE"));
     st["stop_file"] = Json(fs::exists(runDir / "STOP"));
     if (auto done = completion(runDir); done.ok())
-        st["completion"] = Json(JsonObject{{"delivered", Json(done.value().delivered)}, {"cells", Json(done.value().cells)},
+        st["completion"] = Json(JsonObject{{"delivered", Json(done.value().delivered)},
+                                           {"joined_not_accepted", Json(done.value().joinedNotAccepted)}, {"cells", Json(done.value().cells)},
                                            {"percent", Json(done.value().percent)}, {"attended", Json(done.value().attended)},
                                            {"target_percent", Json(done.value().target)}, {"met", Json(done.value().met)}});
     return st;
