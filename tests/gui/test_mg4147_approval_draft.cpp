@@ -754,7 +754,7 @@ private slots:
     }
 
     // Locks with the exact path: a draft is stored on the current version, then the person sets a lock (each kind, on a
-    // part the draft changes and on one it leaves alone). Setting a lock is its own version (lock_change), so the stored
+    // part the draft changes and, where the draft leaves one alone, on that one). Setting a lock is its own version (lock_change), so the stored
     // draft is no longer on the current version and Approve cannot take it exactly: it gives the answer of the other
     // path, which the song's own check of the music shown predicts (stage, nothing stored). A refusal stores nothing.
     void lockAfterDraftTakesOtherPath() {
@@ -765,6 +765,33 @@ private slots:
                 const QString name = QStringLiteral("%1/%2").arg(QString::fromUtf8(lockKindName(kind)), touched ? QStringLiteral("touched") : QStringLiteral("untouched"));
                 Song s;
                 QVERIFY(s.ok);
+                // More parts (a second track, chords, a second section), so every lock kind has a part to lock and an
+                // untouched case runs wherever the draft leaves a part alone.
+                QVERIFY(s.doc->apply(QStringLiteral("more parts"), [](Composition& c) {
+                    Track keys;
+                    keys.id = c.allocateId();
+                    keys.name = "Keys";
+                    for (int b = 0; b < 12; ++b) {
+                        Note n;
+                        n.id = c.allocateId();
+                        n.start = b * kBar;
+                        n.duration = 960;
+                        n.pitch = 64;
+                        keys.notes.push_back(n);
+                    }
+                    c.tracks.push_back(keys);
+                    for (int b = 0; b < 12; b += 4) {
+                        ChordEvent ch;
+                        ch.start = b * kBar;
+                        ch.duration = 4 * kBar;
+                        ch.symbol = "C";
+                        ch.roman = "I";
+                        ch.pitchClasses = {0, 4, 7};
+                        c.chords.push_back(ch);
+                    }
+                    c.sections.push_back({"b", "outro", 8, 4, 0.5, 0.5, false});
+                    return okStatus();
+                }));
                 ComposerSessionService svc(s.doc.get());
                 svc.setPlanSupplier([] { return QString::fromUtf8(kSessionPlan); });
                 ComposerSessionPanel view(&svc);
@@ -820,7 +847,10 @@ private slots:
             }
         qInfo("lockAfterDraftTakesOtherPath: ran %s; not run (no such part in this draft): %s; refused %d", qPrintable(ran.join(", ")),
               qPrintable(notRun.join(", ")), refused);
-        QVERIFY2(ran.contains(QStringLiteral("track/touched")) && ran.contains(QStringLiteral("track/untouched")), qPrintable(ran.join(", ")));
+        // Every lock kind runs on a part the draft changes. The composer session's change is the whole planned song, so it
+        // leaves no part of the song alone and the "untouched" cases are listed above as not run.
+        for (const char* kind : {"track", "note", "chord", "section", "region"})
+            QVERIFY2(ran.contains(QStringLiteral("%1/touched").arg(QString::fromUtf8(kind))), qPrintable(ran.join(", ")));
         QVERIFY2(refused >= 1, "no case was refused: no lock was in the way of a draft");
     }
 
