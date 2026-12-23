@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <functional>
 #include <optional>
 #include <string>
@@ -153,6 +154,22 @@ int checkTempoClash() {
     CHECK(refused(clash, "ws.merge.conflicts", "to keep the song's tempo, accept the proposal on the newest version of the song"));
     CHECK(refused(clash, "ws.merge.conflicts", "to take the proposal's, set the song to that tempo first and accept again"));
     CHECK(clash.status.error().message.find("choose in the studio") == std::string::npos);
+    // The reader's point (2026-12-22): the tempo is shown with the digits it takes to type it in exactly. 92.25 reads 92.25 (it was
+    // 92.3, and setting 92.3 was refused again); setting the shown value then merges. 92.3 reads 92.3, and the two read apart.
+    {
+        Composition quarter = proposal(base);
+        quarter.timeMap.setTempo(0, 92.25);
+        CHECK(refused(check(base, quarter, head), "ws.merge.conflicts", "the song 100 bpm, the proposal 92.25 bpm"));
+        Composition typed = base;
+        typed.timeMap.setTempo(0, std::strtod("92.25", nullptr));  // what the person types from the message
+        CHECK(check(base, quarter, typed).status.ok());
+        Composition tenth = proposal(base);
+        tenth.timeMap.setTempo(0, 92.3);
+        CHECK(refused(check(base, tenth, head), "ws.merge.conflicts", "the song 100 bpm, the proposal 92.3 bpm"));
+        Composition songQuarter = base;
+        songQuarter.timeMap.setTempo(0, 92.25);
+        CHECK(refused(check(base, tenth, songQuarter), "ws.merge.conflicts", "the song 92.25 bpm, the proposal 92.3 bpm"));
+    }
     Composition later = head;
     later.timeMap.setTempo(later.timeMap.barToTick(2), 92.5);
     CHECK(refused(check(base, cand, later), "ws.merge.conflicts", "the song 100 bpm with 1 later change, the proposal 90 bpm"));
