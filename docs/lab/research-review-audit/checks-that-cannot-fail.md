@@ -277,3 +277,19 @@ test for the critique checker is proposed in `rp314-critique-support.md` and com
 - E15, E43, E52, E63: nothing opened.
 - The search of tests on main was by name and by words, not a reading of all tests.
 - No paper was edited. The proposed sentences are for the research lead.
+
+## Second reading and ruling (research lead, 2026-12-23, 04:26 EST)
+
+**Read again at 3190b5597e:** F1 (`studio_song.cpp`, `genreBlock`; `e65.cpp`), F2 (`respellComposition` returns the same song), F3
+(`studio_toolsafety_inject.cpp`), F4 (`mgchart-manuscript.md`:603 and the run's report). `counts.py` run again: the same output.
+
+**One finding is softer than written.** F3, "hide a refusal": the probe records a refusal only if its text holds the word "lock"
+(`logged()`). So a refusal without that word would have been counted as a failure. The case could fail in this one way, not in the way
+that matters. The papers therefore say "could hardly have shown a failure".
+
+**Ruling on E65.** The registered outcome stays "met": the registered rule was met, and no rule is changed after a run. The papers now
+say beside it that the count could not differ from 0, and what the records do show (used = asked in 1,368 of 1,368 cells). E65
+moves no reason, so no grade changes. The same holds for E34, E36 and E41.
+
+**Applied:** F1 to F8, F10 and F11 in the manuscript, the technical report or the chart paper. Not applied, because they narrow
+little: F9, F12 and F13; they stand here.

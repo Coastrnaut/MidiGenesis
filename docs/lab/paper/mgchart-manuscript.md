@@ -522,7 +522,7 @@ the guards make CHART a valid target.
 <!-- CT-B6, CT-C4 (silence control needs new experiments); src: research-r/r7/report.md §3, §6 deviation 1 -->
 
 **A finding about the guards themselves.** The plan expected C8 to pass the harmony guard by construction, because it
-moves a note to a chord tone sounding at that moment. It passed RG7 on 564 of 564 executed rows but the harmony check
+moves a note to a chord tone sounding at that moment. It passed RG7 on 564 of 564 executed rows, as it must (no note moves by more than 7 semitones), but the harmony check
 pcset30 on only 102. pcset30 compares a lane's pitch classes with the same lane's pitch classes in O, so a chord tone
 borrowed from another lane counts as new. The project therefore uses two different notions of "harmonically safe".
 <!-- CT-B6; src: research-r/r7/report.md §3 "C8 and harmony pcset30" -->
