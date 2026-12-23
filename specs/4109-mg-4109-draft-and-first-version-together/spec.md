@@ -122,9 +122,12 @@ new suggestion on the same version is stored on it; a refused one leaves it as i
 
 - **SC-001**: 2 of 2 refused lock-mark suggestions (track, section) leave the branch and record counts unchanged; with the
   old order planted back, 1 branch and 1 record more are found (caught).
-- **SC-002**: 1 of 1 planted storage failures leaves the counts unchanged and returns an error.
-- **SC-003**: A second reader sees the branch with its version in 1 of 1 saved cases and no new branch in 1 of 1 refused cases.
-- **SC-004**: 1 of 1 planted old empty drafts stays listed, readable and reused.
+- **SC-002**: 1 of 1 planted storage failures leaves the counts unchanged and returns an error; with the old order planted
+  back, 1 branch and 1 record more (caught).
+- **SC-003**: A second reader sees the branch with its version in 1 of 1 saved cases and no new branch in 1 of 1 refused cases;
+  with the old order planted back, it sees an empty draft between the two steps (caught).
+- **SC-004**: 1 of 1 planted old empty drafts stays listed, readable and reused, and a refused suggestion leaves it as it was
+  (planted: the old draft removed before the check, the listing fails, caught).
 
 ## Assumptions
 
