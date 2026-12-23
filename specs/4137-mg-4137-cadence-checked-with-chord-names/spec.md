@@ -141,8 +141,12 @@ mismatch.
 - **SC-002**: 5 of 5 right named cadences (four in C major, one in D minor) pass, and 1 of 1 plan with a key change is
   read in the new key.
 - **SC-003**: 2 of 2 unreadable cases (borrowed chord, no key) are named as not checked; 0 say "as planned".
-- **SC-004**: All 21 tracked plans with a cadence goal (listed in research R5) still compile with no cadence mismatch and
-  give the same notes as the compiler before this change.
+- **SC-004**: 19 of the 21 tracked plans with a cadence goal (listed in research R5) still compile with no cadence
+  mismatch and give the same notes as the compiler before this change. The other 2, the formatter fixtures
+  tests/fixtures/mgl/format/extended.canonical.mgl and extended.loose.mgl (one plan in two layouts), are refused before
+  and after this change, exit 5 and no MIDI: they exist to test the formatter's layout and carry a numeral half-cadence
+  goal over iv -> V7/V (a half cadence ends on V, and V7/V is not V) and an unknown engine parameter (`swing` on
+  `bass_walking`). That is the cadence check of numerals, unchanged by this feature, and not a fault.
 
 ## Assumptions
 
@@ -150,10 +154,11 @@ mismatch.
   degree 7, as numerals realise it. Anything else is unreadable.
 - The 28 committed plans named by research are in the owner's song folders, which this work does not open; the
   repository's committed plans with a cadence goal stand in for them.
-- No MGL grammar or schema change; no new diagnostic code; `instrumentForTrack` and other frozen items untouched. The
+- No MGL grammar or schema change; no new diagnostic code; the instrument lookup the composer uses and other frozen
+  items untouched. The
   registry row of `mgl.harm.cadence_mismatch` keeps severity error (its census seed uses numerals); the warning form for
   names is named in the hint and in this spec.
 - This id replaces MG-152's old expectation that absolute chords carry a cadence goal "as intent (not checked)"
-  (tests/unit/test_mgl_harmony.cpp cadenceGoals, MG-152 plan "if both are roman numerals"): chord names are checked
+  (the cadence-goal case of the Qt harmony test, MG-152 plan "if both are roman numerals"): chord names are checked
   from MG-4137 on (lead 2026-12-22).
 - The finding wording for names uses the names as written ("Dm -> F is not a cadence").

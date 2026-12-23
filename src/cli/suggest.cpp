@@ -690,7 +690,9 @@ Json suggest(const std::string& path, const Options& o) {
     Json out=JsonObject{{"schema","mg.chart.suggest/1"},{"verified",true},{"source_sha256",chartHash},
         {"midi_sha256",midiHash},{"credit",options.credit},{"tracks",static_cast<std::int64_t>(smf->tracks.size())},{"lead",lead},{"track",name},
         {"weights",weights},{"dialect",dialect},{"protections",plan},{"require_above",goal},{"chart",chartBounds},
-        {"midi",midiBounds},{"hard_gate",true},{"assumptions","Fixed known terms, coverage, lead and profile. Conditional ceilings are not predictions."}};
+        {"midi",midiBounds},{"hard_gate",true},
+        {"hard_gate_range_check_version",static_cast<std::int64_t>(analysis::kRangeCheckVersion)},  // MG-4139
+        {"assumptions","Fixed known terms, coverage, lead and profile. Conditional ceilings are not predictions."}};
     out["reader"]=reviewReader(built->doc);
     if (o.contains("prior")) out["prior"]=summarize(o.at("prior"),out);
     Json tempos=Json::array(),meters=Json::array();

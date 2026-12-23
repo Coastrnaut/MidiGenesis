@@ -42,7 +42,8 @@ Autonomous run: recommended, reversible defaults.
   `hardGatePassed` (a package written before has no field, which means version 1); the MCP tool `evaluate.gate` gives
   `range_check_version` beside `passed`; `evolve.search` (`stored[]`) and `evolve.rank` (`ranked[]`) give
   `gate_range_check_version` beside `gate_passed`, and `evolve.refine` gives `best_gate_range_check_version` beside
-  `best_gate_passed`; `midigenesis suggest` refuses a reference that fails the hard gate with
+  `best_gate_passed`; `midigenesis suggest` gives `hard_gate_range_check_version` beside `hard_gate` when the reference
+  passes, and refuses a reference that fails the hard gate with
   `Reference hard gate failed (range check 2): ` followed by every reason with its track and note. `suggest` can now
   refuse a reference it accepted before; that is right because the refusal says which track and note to change.
 
@@ -121,6 +122,8 @@ before.
 4. **Given** a reference MIDI that fails the hard gate, **When** `midigenesis suggest` reads it, **Then** it exits 5 and
    its refusal names `range check 2` and, for each reason, the track and the note.
 2. **Given** each committed plan, **When** compiled, **Then** its MIDI equals the MIDI from before this change.
+5. **Given** a reference MIDI that passes the hard gate, **When** `midigenesis suggest` reads it, **Then** its answer
+   gives `hard_gate_range_check_version` 2 beside `hard_gate` true.
 
 ### Edge Cases
 
@@ -129,6 +132,9 @@ before.
 - Drums and percussion are not range-checked, as today; role exceptions in the gate settings still apply.
 - A program the catalogue does not know at all: role default, named as such (US2).
 - A declared REGISTER is still shown next to the range, as today.
+- A low-tuned song (for example drop C) in which another instrument plays the bass role, such as a cello (PROGRAM 42):
+  the bass role takes the tuned bass range (24..67 in drop C, source `tuning`) whatever its program, as before. The
+  tuning comes first (FR-002), so the cello's own range is not used there.
 
 ## Requirements *(mandatory)*
 
@@ -140,11 +146,16 @@ before.
 - **FR-003**: An analysis asked with `--gate-ranges`, and every analysis whose range check fails, MUST name for every
   range-checked track the instrument, its range and its source, written `program`, `tuning` or `role_default`, whether
   the track passes or not.
-- **FR-004**: Each range verdict MUST carry the check version, 2 from this change, in every place that gives it: the
-  analysis output and the compile gate line, the export package's `quality_report.json`, the MCP tools `evaluate.gate`,
-  `evolve.search`, `evolve.rank` and `evolve.refine`, and the refusal of `midigenesis suggest`, which also names the
-  track and the note of each reason (see Clarifications). The version is an added field; no field is renamed or removed.
-  A package without the field is read as version 1; earlier verdicts are not rewritten.
+- **FR-004**: Each range verdict MUST carry the check version, 2 from this change, where it is given: the analysis
+  output when it lists the ranges and the compile gate line, the export package's `quality_report.json`, the MCP tools
+  `evaluate.gate`, `evolve.search`, `evolve.rank` and `evolve.refine`, and `midigenesis suggest`, both its success
+  answer (`hard_gate_range_check_version` beside `hard_gate`) and its refusal, which also names the track and the note
+  of each reason (see Clarifications). The version is an added field; no field is renamed or removed. A package without
+  the field is read as version 1; earlier verdicts are not rewritten. Two places give the verdict without the version, on
+  purpose: (a) an analysis without `--gate-ranges` whose range check passes, which stays byte for byte as before
+  (FR-007); (b) the hard-gate fact of the S5a critic prompt ("hard gate passed (N reasons)"), which is text sent to a
+  model whose bytes are frozen by research ruling 165 (MG-1196 compares them by sha256); adding the version there would
+  change the approved prompt.
 - **FR-005**: The instrument lookup used to make or move notes MUST stay unchanged, so committed plans keep their MIDI.
 - **FR-006**: The out-of-range reason MUST keep today's form, with the source now able to be the program of another role.
 - **FR-007**: An analysis without `--gate-ranges` whose range check passes MUST be byte for byte as before this change;
@@ -165,8 +176,8 @@ before.
   list.
 - **SC-003**: 2 of 2 special songs (tuned, opened) keep today's range and verdict.
 - **SC-004**: every listing of the ranges, every failing compile gate line, 2 of 2 export packages (one failing, one
-  passing), the answers of 4 of 4 MCP tools (`evaluate.gate`, `evolve.search`, `evolve.rank`, `evolve.refine`) and 1 of 1
-  `suggest` refusal carry version 2, and each has a planted fault (the answer without the version) that is refused; the 21 committed plans of MG-4137's base table compile to the
+  passing), the answers of 4 of 4 MCP tools (`evaluate.gate`, `evolve.search`, `evolve.rank`, `evolve.refine`), 1 of 1
+  `suggest` success and 1 of 1 `suggest` refusal carry version 2, and each has a planted fault (the answer without the version) that is refused; the 21 committed plans of MG-4137's base table compile to the
   bytes recorded with the gated fb5dd0b012 programs.
 
 ## Assumptions

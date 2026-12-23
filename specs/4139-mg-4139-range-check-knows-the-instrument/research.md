@@ -53,6 +53,14 @@
   core.melody_guards remove the two new evolve fields as they remove the other added ones. quality_report.json is only
   read by substring and key checks (gate_reasons, refsong, test_export); export_chord_symbols excludes it from its
   byte comparison.
+- Second reading (lead, 2026-12-22): suggest's success answer gives `hard_gate_range_check_version` beside `hard_gate`
+  (src/cli/suggest.cpp, added field only); the 7 recorded success outputs of core.chart_bytes_mg3527 gain
+  `"hard_gate_range_check_version":2,` after `"hard_gate":true,` (keys are written in sorted order). Two places keep the
+  verdict without the version: the passing analysis without the flag (FR-007) and the S5a critic fact "hard gate passed
+  (N reasons)" (src/orchestration/prompt_kit_s5a.cpp:66), whose text is sent to a model and is frozen by sha256
+  (tests/core_standalone/s5a_reference_check.cpp, research ruling 165).
+- A low-tuned song with a cello in the bass role: the tuned bass range applies whatever the program (low_tuning.cpp
+  tunedRange: the tuned instrument of the role first), source tuning; kept as before (FR-002), check ac03.
 - To regenerate at the build (needs the built programs): the MCP tool catalogue hashes
   (tests/fixtures/mcp/interop/tools.catalog.txt: evaluate.gate, evolve.search, evolve.rank, evolve.refine), the tool
   safety census schema hashes (tests/cli/studio/toolsafety/census.golden.json), and the interface index (which lists

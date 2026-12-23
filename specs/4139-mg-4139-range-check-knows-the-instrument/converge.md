@@ -10,6 +10,9 @@ Written by hand: each requirement with the code line that meets it and the asser
 | FR-004 version 2 where read | analysis.h kRangeCheckVersion, GateResult::rangeCheckVersion; src/cli/mgl_cli.cpp:669 | ac04 :172-185; cli cello_objected (`range check 2`), VERSION == 2 checks |
 | FR-004 (ruling 2026-12-22) export package | src/export/package.cpp, `hardGateRangeCheckVersion` after `hardGatePassed` | mg4139_range_check_check.cpp ac05 (failing and passing package; planted: report without the field reads as 1) |
 | FR-004 (ruling) MCP | evaluation_tools.cpp `range_check_version` + schema; evolution_tools.cpp three fields + three schemas | mg4139_gate_version_mcp_check.cpp gate, evolve (planted: each answer without the version refused) |
+| FR-004 (ruling) suggest success | src/cli/suggest.cpp `hard_gate_range_check_version` beside `hard_gate` | cli AC-5 success (single chart; planted: no version refused); chart_bytes_mg3527 7 success recordings |
+| FR-004 exceptions | passing analysis without the flag (FR-007); S5a critic fact frozen by sha256 | r6_studio_analyze_seeds goldens; s5a_reference |
+| Edge case: low-tuned song, cello in bass role | low_tuning.cpp tuning first | ac03 tunedCello (planted: the cello's range objects) |
 | FR-004 (ruling) suggest | src/cli/suggest.cpp:671 `Reference hard gate failed (range check N): ` | cli AC-5 (exit 5, range check 2, track 07 Metal hits, note D2 bar 6; planted: old text refused); chart_bytes_mg3527 industrial-035.suggest.txt |
 | FR-005 lookup that makes notes unchanged | instrumentForTrack and instrumentInSong not edited | ac04 :180 (instrumentInSong cello bass = synth_bass), cli AC-4 (21 plans, base-hashes.tsv) |
 | FR-006 reason keeps its form | analysis.cpp rangeReasons text unchanged; Program branch | ac01 :78 "cello range C2..E5 (36..76, from PROGRAM 42)" |

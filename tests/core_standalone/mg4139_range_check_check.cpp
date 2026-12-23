@@ -153,6 +153,15 @@ int ac03() {
     CHECK(t.ranges.size() == 1 && t.ranges[0].source == "tuning" && t.ranges[0].low == 24);
     // Planted fault: the lookup without the tuning step judges the electric bass E1..G4 and objects to C1.
     CHECK_MSG(objects(tuned, theory::instrumentForTrack(TrackRole::Bass, 33)), "the planted lookup must object, so this case catches it");
+    // Edge case (lead, 2026-12-22): in a low-tuned song another instrument in the bass role (a cello, PROGRAM 42) is judged by
+    // the tuned bass range, as before: the tuning comes first. Planted fault: the cello's own range would object to C1.
+    Composition tunedCello = oneTrack(TrackRole::Bass, 42, {24, 26, 27, 31});
+    tunedCello.metadata[theory::kLowTunedMetadata] = "drop_c";
+    const GateResult tc = hardGate(tunedCello, GateConfig{});
+    CHECK(tc.passed);
+    CHECK(tc.ranges.size() == 1 && tc.ranges[0].source == "tuning" && tc.ranges[0].low == 24);
+    CHECK_MSG(objects(tunedCello, {theory::catalogueInstrumentForProgram(42), theory::RangeSource::Program}),
+              "the planted order must object, so this case catches it");
 
     Composition opened = oneTrack(TrackRole::Bass, 38, {23, 28, 31});  // B0 from a MIDI file
     opened.metadata[kSourceKey] = "smf-import";

@@ -16,7 +16,7 @@ assertion must refuse.
 | SC-001 / AC-1 | as FR-002 + effects lists the finding direction_effects.cpp:360 | ac01 (3 pairs), cli AC-1 | ac01 :118, :124; cli planted |
 | SC-002 / AC-2 | as FR-001 | ac02, cli AC-2 (4 plans, JSON goal met) | ac02 :151-152 |
 | SC-003 / AC-3 | as FR-004/FR-008 | ac03 (3 cases), cli AC-3 | ac03 :180, cli planted |
-| SC-004 / AC-4 | as FR-005 | ac04: 21 plans, 0 cadence findings | ac04 planted |
+| SC-004 / AC-4 | as FR-005 | ac04: 21 plans: 19 compile with 0 cadence findings; the 2 format fixtures keep their numeral half-cadence finding (iv -> V7/V) and exit 5, as before | ac04 planted |
 
 Old expectation changed: tests/unit/test_mgl_harmony.cpp cadenceGoals (MG-152 said names are "not checked"); coverage
 text src/mgl/coverage.cpp:85 and its generated matrix.
