@@ -188,6 +188,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/composer.cmake")
 
 # AI song flow (MG-592, MG-593): Qt-free planner check in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/ai_song_flow.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/orchestration/song_outcome/song_outcome.cmake")
 # Refused plan retention (MG-624).
 include("${CMAKE_CURRENT_SOURCE_DIR}/refused_plan.cmake")
 # Prompt kit in the product (MG-625).

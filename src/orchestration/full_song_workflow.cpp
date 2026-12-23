@@ -7,6 +7,7 @@
 #include <chrono>
 #include <cmath>
 #include <iterator>
+#include <mutex>
 #include <utility>
 
 #include "midigenesis/ai/budget.h"
@@ -109,7 +110,7 @@ const Track* trackNamed(const Composition& c, const std::string& name) {
     return nullptr;
 }
 
-[[maybe_unused]] std::string sectionLabel(const Section& s, int index) {
+std::string sectionLabel(const Section& s, int index) {
     std::string l = s.label.empty() ? "section" + std::to_string(index + 1) : s.label;
     if (l.size() > 64) l.resize(64);
     return l;
@@ -283,6 +284,8 @@ Json FullSongReport::toJson() const {
     Json m = Json::object();
     for (const auto& [k, v] : metrics) m[k] = v;
     j["metrics"] = m;
+    // MG-4432: only when something is missing or was left empty, so the report of a complete song keeps its bytes.
+    if (songOutcome(*this) != SongOutcome::Complete || !leftEmpty.empty()) addSongOutcome(j, *this);
     j["basis"] = kMeasurementBasis;
     if (timeStop) {  // MG-1631: only after a time stop, so other reports keep their bytes
         Json t = Json::object();
@@ -340,6 +343,117 @@ struct Stage {
     const char* name;
     std::vector<std::vector<TaskKind>> batches;  // run one after the other; a later batch reads the earlier one's merged draft
 };
+
+// The windows of one parallel batch: even or odd windows of the given kinds. MG-4432: a harmony batch holds one track,
+// because two harmony tracks over the same bars would hold each other back (MG-1237); the second is written after the
+// first is merged.
+std::vector<std::vector<const StudyWindow*>> stageBatches(const std::vector<StudyWindow>& windows, const Stage& stage, int parity) {
+    std::vector<std::vector<const StudyWindow*>> out;
+    for (const auto& kinds : stage.batches) {
+        std::vector<const StudyWindow*> batch;
+        for (const auto& w : windows) {
+            if (w.index % 2 != parity || std::find(kinds.begin(), kinds.end(), w.kind) == kinds.end()) continue;
+            if (w.kind == TaskKind::Harmony && !batch.empty() && batch.back()->track != w.track) {
+                out.push_back(std::move(batch));
+                batch.clear();
+            }
+            batch.push_back(&w);
+        }
+        if (!batch.empty()) out.push_back(std::move(batch));
+    }
+    return out;
+}
+
+// MG-1370: a refusal is known only by the answer's stop reason or the failure kind, never by its text.
+bool isRefusal(const ai::StructuredResponse& r) {
+    return r.ok ? r.stopReason == ai::StopReason::Refusal : r.failure.kind == ai::FailureKind::Refusal;
+}
+
+// The declined windows of a song and the flag every job looks at before it sends.
+class SongStop {
+public:
+    void declined(const std::string& key, std::string code) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        codes_.emplace(key, std::move(code));
+        stopped_.store(true);
+    }
+    bool stopped() const { return stopped_.load(); }
+    const std::map<std::string, std::string>& codes() const { return codes_; }  // read after the workers joined
+
+private:
+    std::atomic<bool> stopped_{false};
+    std::mutex mutex_;
+    std::map<std::string, std::string> codes_;
+};
+
+// Wraps the provider of one window: sends nothing once the song has stopped, and stops the song on a refusal. A tool
+// conversation sends through it too, so every turn is covered.
+class StopOnRefusalProvider final : public ai::ModelProvider {
+public:
+    StopOnRefusalProvider(ai::ModelProvider& inner, SongStop& stop, std::string key) : inner_(inner), stop_(stop), key_(std::move(key)) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        if (stop_.stopped())
+            return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, kSongStoppedCode, "the song stopped; nothing was sent"));
+        ai::StructuredResponse r = inner_.send(req);
+        if (isRefusal(r)) stop_.declined(key_, r.ok ? std::string("refusal") : r.failure.code);
+        return r;
+    }
+    void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }
+
+private:
+    ai::ModelProvider& inner_;
+    SongStop& stop_;
+    std::string key_;
+};
+
+struct WindowEnd {
+    JobOutcome outcome = JobOutcome::Failed;
+    std::string code;
+};
+
+// MG-4432: compares what was planned with what the final draft holds.
+void recordMissingParts(FullSongReport& report, const Composition& reference, const Composition& finalScore, const std::vector<StudyWindow>& windows,
+                        const std::map<std::string, WindowEnd>& ends) {
+    for (std::size_t i = 0; i < reference.sections.size(); ++i) {  // MG-1592
+        const Section& s = reference.sections[i];
+        SectionState state;
+        state.label = sectionLabel(s, static_cast<int>(i));
+        state.fromBar = s.startBar + 1;
+        state.toBar = s.startBar + s.bars;
+        report.sections.push_back(std::move(state));
+    }
+    for (const auto& w : windows) {
+        SectionState& section = report.sections[static_cast<std::size_t>(w.section)];
+        const auto it = ends.find(w.key);
+        const WindowEnd end = it == ends.end() ? WindowEnd{JobOutcome::Cancelled, kSongStoppedCode} : it->second;
+        if (end.outcome == JobOutcome::Merged) {
+            ++section.planned;
+            ++section.written;
+            section.draftBranch = report.finalBranch;
+            continue;
+        }
+        if (end.code == kSongStoppedCode && windowPatch(reference, w).add.empty()) continue;  // never asked for, nothing planned
+        MissingPart p{w.key, w.track, sectionLabel(reference.sections[static_cast<std::size_t>(w.section)], w.section), w.fromBar, w.toBar,
+                      missingReasonFor(end.outcome, end.code), end.code};
+        if (end.outcome == JobOutcome::Analysis) {
+            if (windowPatch(reference, w).add.empty()) continue;  // nothing was planned here
+            const Track* t = trackNamed(finalScore, w.track);
+            if (t && !t->notes.empty()) {
+                ++section.planned;
+                ++section.empty;
+                report.leftEmpty.push_back(std::move(p));
+                continue;
+            }
+        }
+        ++section.planned;
+        ++(isPausedReason(p.reason) ? section.paused : section.failed);
+        report.missing.push_back(std::move(p));
+    }
+}
 
 void tally(StageReport& sr, const BatchReport& br) {
     for (const auto& j : br.jobs) {
@@ -541,6 +655,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     auto base = service.snapshot(skeleton.value().branch);
     if (!base.ok()) return base.error();
 
+    SongStop songStop;  // MG-1370
     std::atomic<std::int64_t> toolCalls{0}, repairs{0};
     int clipped = 0;
     for (const auto& w : windows) (void)windowPatch(reference, w, &clipped);
@@ -554,7 +669,9 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     const std::vector<Stage> stages{{"foundation", {{TaskKind::Harmony}, {TaskKind::Motif}}},
                                     {"rhythm", {{TaskKind::Bass, TaskKind::Rhythm}}},
                                     {"orchestration", {{TaskKind::Orchestration}}}};
+    std::map<std::string, WindowEnd> ends;  // MG-4432: how each window's job ended
     for (const auto& stage : stages) {
+        if (songStop.stopped()) break;
         StageReport sr;
         sr.name = stage.name;
         progress.start(stage.name, static_cast<std::size_t>(std::count_if(windows.begin(), windows.end(), [&stage](const StudyWindow& w) {
@@ -562,10 +679,11 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                               [&w](const auto& kinds) { return std::find(kinds.begin(), kinds.end(), w.kind) != kinds.end(); });
                        })));
         for (int parity = 0; parity < 2; ++parity)
-            for (const auto& kinds : stage.batches) {
+            for (const auto& batch : stageBatches(windows, stage, parity)) {
+                if (songStop.stopped()) break;
                 std::vector<RoleJob> jobs;
-                for (const auto& w : windows) {
-                    if (w.index % 2 != parity || std::find(kinds.begin(), kinds.end(), w.kind) == kinds.end()) continue;
+                for (const StudyWindow* window : batch) {
+                    const StudyWindow& w = *window;
                     RoleJob job;
                     job.key = w.key;
                     job.task = ids.next<ws::IdKind::Task>().take();
@@ -587,12 +705,13 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                         job.model = report.mock ? "scripted-mock" : "provider";
                         record->provider = true;
                         const IngestScope scope = job.scope;
-                        job.work = [&options, &toolCalls, &repairs, w, scope, record](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
+                        job.work = [&options, &toolCalls, &repairs, &songStop, w, scope, record](const ws::Snapshot& b, SharedBudget& shared) -> Result<Json> {
                             std::unique_ptr<ai::ModelProvider> provider = options.providers();
                             if (!provider) return Error{"orch.fullsong.provider", "the provider factory returned nothing"};
                             // MG-611/MG-179: requests carry the song's tracks so a privacy layer withholds their names.
                             ai::SongScopedProvider scopedProvider(*provider, b.envelope.score);
-                            SharedBudgetProvider guarded(scopedProvider, shared, options.inputTokenEstimate);
+                            SharedBudgetProvider budgeted(scopedProvider, shared, options.inputTokenEstimate);
+                            StopOnRefusalProvider guarded(budgeted, songStop, w.key);
                             std::vector<std::string> issues, issueLines;  // of the last rejected draft, for the repair turn
                             Json last;
                             std::optional<std::pair<std::size_t, DraftCheck>> rejected;  // MG-3818: the last readable rejected draft
@@ -624,6 +743,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                 return c;
                             };
                             for (int attempt = 0; attempt <= options.maxRepairs; ++attempt) {
+                                if (songStop.stopped()) return Error{kSongStoppedCode, "the song stopped; nothing was sent"};
                                 if (attempt > 0) ++repairs;
                                 ai::StructuredRequest req;
                                 req.maxTokens = options.maxOutputTokens;
@@ -640,6 +760,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                     auto r = guarded.send(req);
                                     att.text = r.text;
                                     if (!r.ok) failed(r.failure);
+                                    if (isRefusal(r)) return Error{kSongRefusedCode, "the AI service declined the request"};
                                     if (!r.ok) return Error{r.failure.code, "the provider request failed"};
                                     text = r.text;
                                 } else if (options.variant == WorkflowVariant::PlanFeedback) {
@@ -651,6 +772,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                         auto r = guarded.send(req);
                                         att.text = r.text;
                                         if (!r.ok) failed(r.failure);
+                                        if (isRefusal(r)) return Error{kSongRefusedCode, "the AI service declined the request"};
                                         if (!r.ok) return Error{r.failure.code, "the provider request failed"};
                                         checked = checkDraft(r.text);
                                         if (checked->accepted || sent >= bound) break;
@@ -697,6 +819,10 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                     att.stoppedAtToolLimit = lr.limitReached || lr.failure.code == "cli.max_turns";  // MG-3518
                                     att.text = lr.text;
                                     if (!lr.ok) failed(lr.failure);
+                                    if (!lr.ok && lr.failure.kind == ai::FailureKind::Refusal) {
+                                        songStop.declined(w.key, lr.failure.code);  // also a loop runner that does not send through `guarded`
+                                        return Error{kSongRefusedCode, "the AI service declined the request"};
+                                    }
                                     if (!lr.ok) return Error{lr.failure.code, "the tool loop failed"};
                                     text = lr.text;
                                 }
@@ -743,6 +869,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                     records[j.key].outcome = j.outcome;
                     records[j.key].errorCode = j.errorCode;
                 }
+                for (const auto& jr : br.value().jobs) ends[jr.key] = WindowEnd{jr.outcome, jr.errorCode.empty() ? jr.conflictKind : jr.errorCode};
                 if (br.value().mergedBranch) {
                     auto next = service.snapshot(*br.value().mergedBranch);
                     if (!next.ok()) return next.error();
@@ -790,6 +917,10 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
             gen::writeOverEngineSwaps(report.engineSwaps, w.track, w.fromBar, w.toBar, {});
     }
 
+    for (const auto& w : windows)  // MG-1370: the first declined window in plan order is the one named
+        if (const auto it = songStop.codes().find(w.key); !report.stop && it != songStop.codes().end())
+            report.stop = StopRecord{w.key, w.track, w.fromBar, w.toBar, it->second};
+
     // ---- final draft and review ----
     const ws::Snapshot finalDraft = base.value();
     report.finalBranch = finalDraft.branch.name;
@@ -798,6 +929,11 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     if (report.timeStop) {  // MG-1631: no review after a time stop
         report.critiqueStop = kTimeStopCritique;
         report.critiqueDetail = "the review stage did not run: the time limit was reached";
+        if (options.critiqueRounds > 0) {
+            progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
+            progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);
+        }
+    } else if (report.stop) {  // MG-1370: nothing more is asked; the review stage is shown as not run
         if (options.critiqueRounds > 0) {
             progress.start("review", static_cast<std::size_t>(options.critiqueRounds));
             progress.end(0, static_cast<std::size_t>(options.critiqueRounds), 0);
@@ -835,6 +971,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
     }
 
     const Composition& c = finalDraft.envelope.score;
+    recordMissingParts(report, reference, c, windows, ends);
     report.tracks = c.tracks.size();
     report.bars = c.totalBars();
     report.seconds = c.timeMap.tickToSeconds(c.timeMap.barToTick(report.bars));

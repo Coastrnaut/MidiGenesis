@@ -223,6 +223,41 @@ struct TimeStop {
     std::vector<RemainingWindow> remaining;  // plan order
 };
 
+// MG-4432: a planned bar range of one track that the song does not have. Reasons: the constants in `missing`.
+struct MissingPart {
+    std::string key;      // window key
+    std::string track;
+    std::string section;  // section label
+    int fromBar = 1, toBar = 1;  // 1-based, inclusive
+    std::string reason;
+    std::string code;     // the job's error or clash code, "" when there is none
+};
+namespace missing {
+inline constexpr const char* kInvalid = "invalid";      // no valid answer after the allowed tries
+inline constexpr const char* kClash = "clash";          // held back: it clashes with another part
+inline constexpr const char* kFailed = "failed";        // the request failed
+inline constexpr const char* kBudget = "budget";        // the budget is used up
+inline constexpr const char* kCancelled = "cancelled";
+inline constexpr const char* kNoNotes = "no_notes";     // valid answers, but the whole track is empty
+inline constexpr const char* kRefused = "refused";      // MG-1370: the AI service declined the request
+inline constexpr const char* kNotAsked = "not_asked";   // MG-1370: the song stopped before this range was finished
+}  // namespace missing
+
+// MG-1370: the bar range whose request the AI service declined. It ends the song: no retry, no further request.
+struct StopRecord {
+    std::string key, track;
+    int fromBar = 1, toBar = 1;
+    std::string code;  // refusal (the answer's stop reason) or the provider's failure code
+};
+
+// MG-1592: the state of one section. planned = written + paused + failed + empty, in bar ranges.
+struct SectionState {
+    std::string label;
+    int fromBar = 1, toBar = 1;  // 1-based, inclusive
+    std::size_t planned = 0, written = 0, paused = 0, failed = 0, empty = 0;
+    std::string draftBranch;  // the draft that holds the written ranges, "" when there are none
+};
+
 struct FullSongReport {
     WorkflowVariant variant = WorkflowVariant::Offline;
     bool mock = false;
@@ -249,8 +284,36 @@ struct FullSongReport {
     // MG-4274: parts of the proposed draft (the newest version the review kept, else the final draft) that another engine wrote
     // or that are silent; only bars an engine was asked for, never those of a provider or of a part not written. Not in toJson.
     std::vector<gen::EngineSwap> engineSwaps;
+    // MG-4432, both in plan order: what the song lacks, and single ranges a valid answer left empty in a track that has
+    // notes elsewhere (information only).
+    std::vector<MissingPart> missing, leftEmpty;
+    std::optional<StopRecord> stop;  // MG-1370
+    std::vector<SectionState> sections;  // MG-1592, song order
     Json toJson() const;
 };
+
+// MG-4432: a song with a
+// missing part is never complete. The sentence and the lines are the text the person reads; the lines join neighbouring
+// bar ranges of one track and reason.
+// MG-1592: paused = every missing part was stopped by a limit or by the person, and nothing failed.
+enum class SongOutcome { Complete, Incomplete, Stopped, Paused };
+SongOutcome songOutcome(const FullSongReport& report);
+std::string_view songOutcomeName(SongOutcome outcome);  // complete | incomplete | stopped | paused
+std::string songOutcomeSentence(const FullSongReport& report);
+std::vector<std::string> missingPartLines(const FullSongReport& report);
+std::vector<std::string> leftEmptyLines(const FullSongReport& report);
+// The missing parts in two lists without a common range: stopped by a limit or the person, and everything else.
+bool isPausedReason(const std::string& reason);  // budget | cancelled
+std::vector<MissingPart> pausedParts(const FullSongReport& report);
+std::vector<MissingPart> failedParts(const FullSongReport& report);
+// "Verse (bars 17-48): 20 of 28 ranges written, 8 paused; draft parallel/batch-5", one line per section.
+std::vector<std::string> sectionLines(const FullSongReport& report);
+// Everything below the sentence: "missing: ..", "paused: ..", "empty: .." and, when the song is not complete, "section: ..".
+std::vector<std::string> songOutcomeDetails(const FullSongReport& report);
+std::string missingReasonFor(JobOutcome outcome, const std::string& code);
+// Adds outcome, complete, missing_parts (each with paused true or false), left_empty, stopped_at (null unless a request
+// was declined) and sections to a JSON object.
+void addSongOutcome(Json& out, const FullSongReport& report);
 
 // Errors: orch.fullsong.options, orch.fullsong.provider, orch.fullsong.reference, MG-373 / MG-374 / ws errors.
 Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const FullSongOptions& options);

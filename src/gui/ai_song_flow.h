@@ -19,6 +19,7 @@
 // proposal (marked repaired by the person) and the flow moves to plan review. Nothing is sent.
 #include <QFutureWatcher>
 #include <QObject>
+#include <QStringList>
 #include <QWidget>
 #include <functional>
 #include <memory>
@@ -28,6 +29,7 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 
 class QLabel;
@@ -92,6 +94,17 @@ public:
     // MG-624: the newest plan attempt when it is refused (its kept text and reasons), read from the song.
     std::optional<orch::PlanAttemptView> refusedAttempt() const;
     bool hasRefusedPlan() const { return refused_; }
+    // MG-1592: the status line of the last step, worded by how the generation really ended.
+    struct GenerationEnd {
+        orch::SessionStatus status = orch::SessionStatus::Completed;
+        int open = 0;             // changes waiting for a decision
+        QString details;          // the session service's own sentence (the reason of a failure is there)
+        QString roles;            // MG-3013: whether every role finished, as its own sentence ("" when the details hold it)
+        QString notRun;           // MG-3517: the specialists that did not work, as a sentence
+        QStringList staged;       // "<role> <count>"
+        QStringList waiting;      // MG-1592: sections with changes waiting, "<label> (bars a-b): <count>"
+    };
+    static QString generationEndText(const GenerationEnd& end);
     // Local check of an edited plan (nothing stored, nothing sent), with the person's name list as it is now (MG-4149).
     std::vector<orch::PlanReason> checkRepair(const QString& text) const;
     // The person's repair of the refused attempt: saved, then shown; a valid plan moves the flow to Review.

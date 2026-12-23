@@ -161,9 +161,10 @@ midigenesis mgl contrast PLAN [--seed N] [--json]
     lists, for each pair of neighbouring sections, what each track plays; a report, never a score
 midigenesis mgl effects PLAN [--seed N] [--sound-rules 1|2|3] [--json]
     compiles PLAN without each ENERGY, TENSION, VOICING, CADENCE, PARAM and so on, and says what it changes in the notes
-midigenesis mgl spec SPEC.json [--plan PLAN] [--prompt plan] [--json]
+midigenesis mgl spec SPEC.json [--plan PLAN] [--prompt plan] [--prompt-version 1|2] [--json]
 midigenesis mgl spec --prompt spec --brief TEXT [--json]
     checks a song spec (form, harmony, parts, engine limits) and a plan against it, or prints the prompt texts; sends nothing
+    --prompt-version 2: the prompt and the check allow FOLLOW HARMONY, VARIATION, DEVELOPMENT and ENERGY a TO b (default 1)
 midigenesis mgl phrase-ends PLAN [--json]
     says for each planned phrase end whether a long note and a harmonic arrival meet it; a report, never a score
 midigenesis mgl transitions PLAN|FOLDER... [--json] [--out FILE]

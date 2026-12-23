@@ -1213,6 +1213,14 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME ux.r6_metric_tooltip COMMAND mg_studio_tests test_r6_metric_tooltip)
     set_tests_properties(ux.r6_metric_tooltip PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1592: the song flow's last step names the real ending and the sections with changes waiting.
+    mg_test_program(mg_studio_tests test_status_text_outcome ${CMAKE_CURRENT_SOURCE_DIR}/gui/status_text/test_status_text_outcome.cpp)
+    target_link_libraries(test_status_text_outcome PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets Qt6::Network)
+    set_target_properties(test_status_text_outcome PROPERTIES AUTOMOC ON)
+    mg_apply_flags(test_status_text_outcome)
+    add_test(NAME backlog.cap_0216.ac01_song_flow_ending COMMAND mg_studio_tests test_status_text_outcome)
+    set_tests_properties(backlog.cap_0216.ac01_song_flow_ending PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-832 (plan item 256, RP-178 F5-02): composer Cancel and close stop the provider request in flight within 2 s (scripted
     # slow provider, offscreen, no network). Named test gui.r6_composer_cancel_stops_request.
     mg_test_program(mg_studio_tests test_r6_composer_cancel_stops_request ${CMAKE_CURRENT_SOURCE_DIR}/r6/provider_cancel/test_composer_cancel_stops_request.cpp)

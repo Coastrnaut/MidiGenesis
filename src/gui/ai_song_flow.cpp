@@ -21,6 +21,7 @@
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/guided_mode.h"
+#include "midigenesis/orchestration/section_changes.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "network_mode_link.h"
 #include "midigenesis/workspace/name_list.h"
@@ -607,24 +608,43 @@ void AiSongFlow::composerUpdated() {
     if (!composer_ || !composer_->isRunning()) refreshAdoptedPlan(false);  // MG-3775: a decision or a finished run changes the states
     if (!generating_ || !composer_ || composer_->isRunning()) return;
     generating_ = false;
-    int open = 0;
-    for (const auto& r : composer_->proposalRows()) open += r.approvable ? 1 : 0;
-    // MG-614: how many proposals each role staged (0 included), so the person and research see which roles contributed.
-    QStringList staged;
-    QString notRun;  // MG-3517: the specialists that did not work on this song
-    QString roles;   // MG-3013: whether every role finished, as its own sentence (never folded into "finished")
+    GenerationEnd end;
+    for (const auto& r : composer_->proposalRows()) end.open += r.approvable ? 1 : 0;
+    end.details = composer_->statusText();
     if (const orch::Coordinator* c = composer_->coordinator()) {
-        for (const auto& [role, n] : c->stagedByRole()) staged << QStringLiteral("%1 %2").arg(qs(role)).arg(n);
-        notRun = qs(orch::songSpecialistsText(orch::songSpecialists(c->roleOrder(), c->usage().skippedRoles, c->usage().startedRoles)));
-        roles = qs(orch::roleCompletionText(orch::roleCompletions(c->roleOrder(), c->usage(), c->roleOutcomes(), c->status())));
+        end.status = c->status();
+        // MG-3013: whether every role finished, as its own sentence (never folded into "finished"); MG-3517: who did not work.
+        const QString roles = qs(orch::roleCompletionText(orch::roleCompletions(c->roleOrder(), c->usage(), c->roleOutcomes(), c->status())));
+        if (!end.details.contains(roles)) end.roles = roles;
+        end.notRun = qs(orch::songSpecialistsText(orch::songSpecialists(c->roleOrder(), c->usage().skippedRoles, c->usage().startedRoles)));
+        // MG-614: how many proposals each role staged (0 included), so the person and research see which roles contributed.
+        for (const auto& [role, n] : c->stagedByRole()) end.staged << QStringLiteral("%1 %2").arg(qs(role)).arg(n);
+        if (const orch::CompositionState* state = composer_->state())
+            for (const auto& s : orch::sectionsWithChanges(state->current()->project.score, c->proposals()))
+                end.waiting << tr("%1 (bars %2-%3): %4").arg(qs(s.label)).arg(s.fromBar).arg(s.toBar).arg(s.waiting);
+    } else {
+        end.status = orch::SessionStatus::Failed;  // a run that left no session did not finish
     }
-    const QString session = composer_->statusText();
     setStep(composer::AiFlowStep::Approve);
-    setStatus(tr("Step 5 of 5: generation finished; %n change(s) wait for your decision in the Session tab. %1", "", open)
-                  .arg(session) +
-              (roles.isEmpty() || session.contains(roles) ? QString() : QLatin1Char(' ') + roles) +
-              (staged.isEmpty() ? QString() : tr(" Staged per role: %1.").arg(staged.join(QStringLiteral(", ")))) +
-              (notRun.isEmpty() ? QString() : QLatin1Char(' ') + notRun));
+    setStatus(generationEndText(end));
+}
+
+QString AiSongFlow::generationEndText(const GenerationEnd& end) {
+    QString how;
+    switch (end.status) {
+        case orch::SessionStatus::Completed: how = tr("generation finished"); break;
+        case orch::SessionStatus::BudgetExhausted: how = tr("generation is paused at its step limit"); break;
+        case orch::SessionStatus::Cancelled: how = tr("generation is paused, it was cancelled"); break;
+        case orch::SessionStatus::Failed: how = tr("generation failed"); break;
+        case orch::SessionStatus::Idle:
+        case orch::SessionStatus::AwaitingApproval: how = tr("generation waits for a decision"); break;
+    }
+    QString text = tr("Step 5 of 5: %1; %n change(s) wait for your decision in the Session tab. %2", "", end.open).arg(how, end.details);
+    if (!end.roles.isEmpty()) text += QLatin1Char(' ') + end.roles;
+    if (!end.waiting.isEmpty()) text += tr(" Sections with changes waiting: %1.").arg(end.waiting.join(QStringLiteral(", ")));
+    if (!end.staged.isEmpty()) text += tr(" Staged per role: %1.").arg(end.staged.join(QStringLiteral(", ")));
+    if (!end.notRun.isEmpty()) text += QLatin1Char(' ') + end.notRun;
+    return text;
 }
 
 void AiSongFlow::cancel() {

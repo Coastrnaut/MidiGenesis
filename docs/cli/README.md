@@ -4841,6 +4841,18 @@ the options above win over it. What to expect:
   with the earlier metre and tempo rules, `"reading": 3` all of them. The studio writes the field only when it reads a new or changed
   text differently. Any other value of `reading` is refused (`composer.brief.reading`).
 
+A song with a missing part is never called complete (MG-4432). When a planned bar range has no notes in the draft, the
+output starts with `NOT COMPLETE` or says that the song is paused, and exit 5 is returned (exit 9 after `--time-limit`):
+
+- `missing: Lead, bars 1-16: held back, it clashes with another part` names the track, the bars and the reason.
+- `paused: ...` is work that a limit or a cancel stopped; nothing failed, and what was written is kept (MG-1592).
+- `section: verse (bars 17-48): 20 of 28 ranges written, 8 paused; draft ...` counts the ranges of each section.
+
+With `--json` the fields are `outcome` (`complete`, `incomplete`, `paused` or `stopped`), `complete`, `missing_parts`,
+`left_empty`, `stopped_at` and `sections`, and `ok` is false for a song that is not complete. The MCP tool
+`song.compose_draft` returns the same fields. In a run with an AI provider a request that the service declines stops the
+song: nothing more is sent, and `stopped_at` names the bar range (MG-1370).
+
 Without `--title` the song is named after the brief, else after its preset. `compose`
 needs an existing workspace: create it first. On a missing folder (`ws.cli.not_found`) or a folder without a workspace
 (`ws.cli.not_workspace`) it stops with exit 3 and leaves the folder as it was.

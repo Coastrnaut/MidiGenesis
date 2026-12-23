@@ -47,6 +47,11 @@ inline constexpr const char* kRoleSharesRule =
     "rest (share - used - open) is split evenly among the jobs not yet ended, the remainder one each in plan order; ended "
     "jobs receive nothing; a rest with no job left to receive it is stranded (never used)";
 
+// MG-1370: a full song ends when the AI service declines a request. The declined job fails with the first code; a job
+// that then starts or continues no request ends with the second, which counts as cancelled.
+inline constexpr const char* kSongRefusedCode = "orch.fullsong.refused";
+inline constexpr const char* kSongStoppedCode = "orch.fullsong.stopped";
+
 struct SharedBudgetLimits {
     std::int64_t maxCalls = 0;   // 0 = unlimited (every dimension)
     std::int64_t maxTokens = 0;  // input + output, reserved worst case until settled

@@ -2484,10 +2484,12 @@ int cmdCompose(Ctx& c, const Args& a) {
             review = st.draftBranch;
             reviewHash = st.draftHash;
         }
+    const bool complete = orch::songOutcome(rep) == orch::SongOutcome::Complete;  // MG-4432: a song with a hole is not done
     if (c.json) {
         Json j = Json::object();
-        j["ok"] = true;
+        j["ok"] = complete && mainUnchanged;
         j["title"] = rep.title;
+        orch::addSongOutcome(j, rep);
         j["report"] = rep.toJson();
         j["proposal"] = Json(JsonObject{{"branch", Json(review)}, {"hash", Json(reviewHash)}, {"composed_branch", Json(rep.finalBranch)}});
         j["main_unchanged"] = mainUnchanged;
@@ -2520,7 +2522,10 @@ int cmdCompose(Ctx& c, const Args& a) {
             for (const auto& part : ts.remaining)
                 c.out << "  section " << (part.section + 1) << ", " << part.track << ", bars " << part.fromBar << "-" << part.toBar << " (" << part.stage << ")\n";
         }
-        c.out << "composed \"" << rep.title << "\" offline: " << rep.tracks << " tracks, " << rep.bars << " bars, " << rep.notes << " notes in "
+        if (!complete && !rep.timeStop) c.out << orch::songOutcomeSentence(rep) << "\n";
+        for (const auto& line : orch::songOutcomeDetails(rep))
+            if (!rep.timeStop || line.rfind("missing: ", 0) == 0) c.out << "  " << line << "\n";  // after a time stop the unwritten parts are listed above
+        c.out << (complete ? "composed \"" : "NOT COMPLETE, only the written parts of \"") << rep.title << "\" offline: " << rep.tracks << " tracks, " << rep.bars << " bars, " << rep.notes << " notes in "
               << rep.stages.size() << " stages (critique stop: " << (rep.critiqueStop.empty() ? std::string("none") : rep.critiqueStop);
         if (!rep.critiqueStop.empty())  // MG-834 (RP-178 F5-09): how many rounds ran and why they stopped
             c.out << "; " << rep.roundsRun << " of " << o.critiqueRounds << " rounds ran; " << rep.critiqueDetail;
@@ -2536,7 +2541,8 @@ int cmdCompose(Ctx& c, const Args& a) {
               << "listen: midigenesis_ws export " << dir << " --branch " << review << " --out FILE.mid; approve it in the studio to make it main\n";
     }
     if (!mainUnchanged) return kExitValidation;
-    return rep.timeStop ? mg::exitcode::kBudget : kExitOk;  // MG-1631: 9 (budget) after a time stop
+    if (rep.timeStop) return mg::exitcode::kBudget;  // MG-1631: 9 (budget) after a time stop
+    return complete ? kExitOk : kExitValidation;     // MG-4432
 }
 
 // ---------------- merge / promote (MG-654, R6-025) ----------------

@@ -319,7 +319,7 @@ struct WorkerResult {
 
 JobOutcome outcomeForError(const std::string& code) {
     if (code == kSharedBudgetExhausted || code == kRoleShareRefused || code.rfind("orch.parallel.budget_", 0) == 0) return JobOutcome::BudgetExhausted;
-    if (code == "orch.parallel.cancelled" || code == "budget.cancelled") return JobOutcome::Cancelled;
+    if (code == "orch.parallel.cancelled" || code == "budget.cancelled" || code == kSongStoppedCode) return JobOutcome::Cancelled;
     return JobOutcome::Failed;
 }
 
