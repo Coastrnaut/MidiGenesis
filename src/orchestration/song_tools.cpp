@@ -19,6 +19,7 @@
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_text.h"
 #include "midigenesis/orchestration/chart_patch.h"
+#include "midigenesis/orchestration/role.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/parser.h"
@@ -606,6 +607,8 @@ ai::ToolOutcome checkDraft(const Json& in, const SongToolTarget& t) {
 
 ai::ToolOutcome propose(const Json& in, const SongToolTarget& t) {
     if (!t.propose) return err("orch.songtool.unavailable", "proposals are not taken in this context");
+    // MG-2534: the role policy, independent of the tool set the role was offered; nothing reaches the sink.
+    if (!roleMayPropose(t.role)) return err("orch.songtool.not_permitted", "this role does not propose changes");
     const std::string kind = in["kind"].asString();
     if (kind != "transaction" && kind != "plan") return err("orch.songtool.input", "kind must be transaction or plan");
     std::string reason = in["reason"].asString();

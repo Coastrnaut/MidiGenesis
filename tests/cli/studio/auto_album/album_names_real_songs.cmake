@@ -121,13 +121,13 @@ function(refusal what first second pattern)
 endfunction()
 refusal(second good bad "^track t2 \"Second\" [(]line 5[)]: .mgl[.]parse[.]bad_chord. .*H7")
 refusal(both bad bad "^track t1 \"First\" [(]line 5[)]: .*; track t2 \"Second\" [(]line 5[)]: ")
-refusal(no_part no_part good "^track t1 \"First\".*: .(mgl|lint)[.]")
+refusal(no_part no_part good "^track t1 \"First\": .orch[.]auto[.]loop[.]no_part. ")
 refusal(dry good bad "^track t2 \"Second\" " --dry-run)
 
 # ---- warned and quiet ----
 # The warning of the compiler and the entry of the list; `none` for the good song.
 set(_warning_silent "mgl[.]compile[.]engine_fallback: .*BASS.* silent")
-set(_warning_swapped "mgl[.]compile[.]engine_fallback: .*BASS.* played")
+set(_warning_swapped "mgl[.]compile[.]engine_fallback: .*BASS.* written by fallback engine")
 function(expect_warning what name silent_flag)
     if("${name}" STREQUAL "good")
         expect_no_text(out "engine_swaps|track_warnings|missing_tracks|engine_fallback" "${what}")

@@ -606,6 +606,14 @@ StreamFacts streamFacts(std::string_view stream) {
         if (!parsed.ok() || !parsed.value().isObject()) continue;
         const Json& ev = parsed.value();
         const std::string type = ev["type"].asString();
+        if (type == "system" && ev["subtype"].asString() == "api_retry") {  // MG-4369: Claude Code repeated the request
+            CliRepeatLine r;
+            r.attempt = ev["attempt"].asInt();
+            r.error = ev["error"].asString();
+            if (ev["error_status"].isNumber()) r.status = ev["error_status"].asInt();
+            f.repeatLines.push_back(std::move(r));
+            continue;
+        }
         if (type == "system" && ev["subtype"].asString() == "model_refusal_no_fallback") {
             if (f.safetyCategory.empty()) f.safetyCategory = ev["api_refusal_category"].asString();
             f.refusalEvent = true;

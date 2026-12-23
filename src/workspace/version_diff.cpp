@@ -6,7 +6,11 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/workspace/content_hash.h"
+#include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/merge_numbers.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::ws {
@@ -46,6 +50,17 @@ std::map<StableId, NoteAt> notesOf(const Composition& c) {
     return out;
 }
 
+int releaseOf(const Note& n) { return n.releaseVelocity == 0 ? 64 : n.releaseVelocity; }
+
+// MG-4161: the same note in every way but its number.
+bool sameContent(const NoteChange& removed, const NoteChange& added) {
+    const Note& x = *removed.before;
+    const Note& y = *added.after;
+    return removed.fromTrack == added.toTrack && x.start == y.start && x.duration == y.duration && x.pitch == y.pitch &&
+           x.velocity == y.velocity && releaseOf(x) == releaseOf(y) && x.articulation == y.articulation && x.motifId == y.motifId &&
+           x.locked == y.locked;
+}
+
 std::vector<std::string> noteFields(const NoteAt& a, const NoteAt& b) {
     std::vector<std::string> f;
     const Note& x = *a.note;
@@ -54,6 +69,7 @@ std::vector<std::string> noteFields(const NoteAt& a, const NoteAt& b) {
     if (x.duration != y.duration) f.push_back("duration");
     if (x.motifId != y.motifId) f.push_back("motif");
     if (x.pitch != y.pitch) f.push_back("pitch");
+    if (releaseOf(x) != releaseOf(y)) f.push_back("release_velocity");  // MG-4161 (MG-3955: 0 is written as 64)
     if (x.start != y.start) f.push_back("start");
     if (a.track != b.track) f.push_back("track");
     if (x.velocity != y.velocity) f.push_back("velocity");
@@ -137,7 +153,7 @@ std::string planHash(const RevisionEnvelope& e) {
 
 bool VersionDiff::empty() const {
     return notes.empty() && tracks.empty() && chords.empty() && sections.empty() && constraints.empty() && locks.empty() && !plan &&
-           song.empty();
+           song.empty() && renumbered.empty();
 }
 
 std::size_t VersionDiff::count(DiffKind k) const {
@@ -153,6 +169,7 @@ std::string VersionDiff::summary() const {
       << " changed. Locks: " << locks.size() << " changed.";
     if (plan) s << " Plan changed.";
     if (!song.empty()) s << " Song settings changed: " << song.size() << ".";
+    if (!renumbered.empty()) s << " Renumbered: " << renumbered.size() << ".";  // MG-4161
     return s.str();
 }
 
@@ -195,6 +212,26 @@ VersionDiff diffEnvelopes(const RevisionEnvelope& from, const RevisionEnvelope& 
             c.after = *ib->second.note;
         }
         d.notes.push_back(std::move(c));
+    }
+    // MG-4161: a removed note and an added note of equal content are one note with a new number, not a removal and an
+    // addition. Removed notes in number order, each with the first unpaired added note.
+    {
+        std::vector<bool> paired(d.notes.size(), false);
+        for (std::size_t r = 0; r < d.notes.size(); ++r) {
+            if (d.notes[r].kind != DiffKind::Removed) continue;
+            for (std::size_t a2 = 0; a2 < d.notes.size(); ++a2) {
+                if (paired[a2] || d.notes[a2].kind != DiffKind::Added || !sameContent(d.notes[r], d.notes[a2])) continue;
+                paired[r] = paired[a2] = true;
+                d.renumbered.emplace_back(d.notes[r].note, d.notes[a2].note);
+                break;
+            }
+        }
+        // Into a new list: moving an entry onto itself (keep == i) empties its fields on some standard libraries.
+        std::vector<NoteChange> kept;
+        kept.reserve(d.notes.size());
+        for (std::size_t i = 0; i < d.notes.size(); ++i)
+            if (!paired[i]) kept.push_back(std::move(d.notes[i]));
+        d.notes = std::move(kept);
     }
 
     // Tracks by stable id.
@@ -272,6 +309,23 @@ VersionDiff diffEnvelopes(const RevisionEnvelope& from, const RevisionEnvelope& 
         if (!same) d.song.push_back("meters");
     }
     if (a.timeMap.ppq() != b.timeMap.ppq()) d.song.push_back("ppq");
+    // MG-4161: the song settings, by the rule of the merge (MG-4159, selective_merge.cpp): every stored entry except the ones
+    // kept by their own rules (engine records, preview sounds, region locks, merge numbers, the plan copy, the project id).
+    {
+        auto isSetting = [](const std::string& k) {
+            return k.rfind("engines.bars.", 0) != 0 && k.rfind("preview.sound.", 0) != 0 && k != kRegionLocksKey && k != kMergeNumbersKey &&
+                   k != kPlanMirrorKey && k != kProjectIdMetadataKey;
+        };
+        std::set<std::string> keys;
+        for (const Composition* song : {&a, &b})
+            for (const auto& [k, v] : song->metadata)
+                if (isSetting(k)) keys.insert(k);
+        for (const auto& key : keys) {
+            const auto x = a.metadata.find(key), y = b.metadata.find(key);
+            const bool inA = x != a.metadata.end(), inB = y != b.metadata.end();
+            if (inA != inB || (inA && x->second != y->second)) d.song.push_back("setting:" + key);
+        }
+    }
     {
         const auto& ta2 = a.timeMap.tempos();
         const auto& tb2 = b.timeMap.tempos();

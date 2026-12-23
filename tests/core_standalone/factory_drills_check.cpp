@@ -25,6 +25,9 @@
 #include "midigenesis/core/project.h"
 
 namespace {
+
+// MG-4369: a run and its consent name the same program sum; an empty or "unknown" sum never matches (consent.stale binary).
+const std::string kTestProgramSha256(64, 'e');
 int failures = 0;
 void check(bool ok, const std::string& what) {
     if (!ok) {
@@ -142,6 +145,7 @@ struct Drill {
     Result<RunResult> go(const Arm& arm, const std::vector<Cell>& cells, RunOptions o = {}) {
         for (const auto& c : cells) planted.numberByText[cellRequestText(c).value()] = c.number;
         o.runDir = run;
+        if (o.programSha256.empty() || o.programSha256 == "unknown") o.programSha256 = kTestProgramSha256;  // MG-4369 (the default is "unknown")
         if (!o.clock) o.clock = [this] { return clock; };
         if (!o.usage && usage) o.usage = usage;
         RouteResolver r = [this](const Arm&, const fs::path&) -> Result<std::unique_ptr<Route>> {
@@ -154,7 +158,7 @@ struct Drill {
         o.dryRun = true;
         return go(arm, pool(n), o).value().planSha256;
     }
-    void consent(const Arm& arm, int n) { (void)writeConsent(run, plan(arm, n), clock); }
+    void consent(const Arm& arm, int n) { (void)writeConsent(run, plan(arm, n), clock, kTestProgramSha256); }
 };
 
 }  // namespace
@@ -237,7 +241,7 @@ MG_TEST_MAIN(factory_drills_check) {
     {
         Drill d(root / "consent");
         const std::string sha = d.plan(arm, 2);
-        (void)writeConsent(d.run, sha, kT0 - 90000);
+        (void)writeConsent(d.run, sha, kT0 - 90000, kTestProgramSha256);
         auto age = d.go(arm, pool(2));
         check(age.ok() && age.value().code == "consent.stale" && has(age.value().message, "(age)") && age.value().exitCode == 4 &&
                   d.planted.sends == 0, "consent older than 24 h: paused, nothing sent");
@@ -269,6 +273,21 @@ MG_TEST_MAIN(factory_drills_check) {
         auto bin = b.go(arm, pool(2), other);
         check(bin.ok() && bin.value().code == "consent.stale" && has(bin.value().message, "(binary)") && b.planted.sends == 0,
               "a different program binary: refused");
+        // MG-4369 FR-013: an empty or unreadable sum, on either side, is never a match
+        {
+            Json given = readJson(b.run / "consent.json");
+            const std::string planSha = given["plan_sha256"].asString();
+            const std::int64_t at = given["accepted_at"].asInt();
+            check(consentStale(given, planSha, "", kTestProgramSha256, at, 3600).empty(), "the same sum on both sides: covered");
+            check(consentStale(given, planSha, "", "", at, 3600) == "binary", "the run names no sum: binary");
+            check(consentStale(given, planSha, "", "unknown", at, 3600) == "binary", "the run's sum is unreadable: binary");
+            for (const char* planted : {"", "unknown"}) {
+                Json e = given;
+                e["binary_sha256"] = Json(std::string(planted));
+                check(consentStale(e, planSha, "", kTestProgramSha256, at, 3600) == "binary",
+                      std::string("the consent names the sum '") + planted + "': binary");
+            }
+        }
 
         Drill m(root / "consent-pool");
         m.consent(arm, 2);
@@ -472,7 +491,7 @@ MG_TEST_MAIN(factory_drills_check) {
 
         // settled sends at 0.75 under a cap of 3 with a worst case of 1: three sends, the fourth refused before it starts
         Drill a(root / "cap-settled");
-        (void)writeConsent(a.run, planCapped(a, 5, "3", "1"), a.clock);
+        (void)writeConsent(a.run, planCapped(a, 5, "3", "1"), a.clock, kTestProgramSha256);
         a.planted.answer = costly(0.75);
         auto ra = a.go(arm, pool(5), one);
         check(ra.ok() && ra.value().code == "factory.cap_usd" && ra.value().exitCode == 4 && a.planted.sends == 3 &&
@@ -488,7 +507,7 @@ MG_TEST_MAIN(factory_drills_check) {
 
         // an unsettled receipt counts at the worst case (cap 2.9, worst 1, cost 0.45: 4 sends, not 5)
         Drill u(root / "cap-unsettled");
-        (void)writeConsent(u.run, planCapped(u, 6, "2.9", "1"), u.clock);
+        (void)writeConsent(u.run, planCapped(u, 6, "2.9", "1"), u.clock, kTestProgramSha256);
         u.planted.answer = costly(0.45);
         int calls = 0;
         u.usage = [&]() -> std::optional<UsageReading> {
@@ -503,7 +522,7 @@ MG_TEST_MAIN(factory_drills_check) {
 
         // a typed-in reading never settles: every such send counts at the worst case even with a tiny reported cost
         Drill t(root / "cap-typed");
-        (void)writeConsent(t.run, planCapped(t, 4, "2", "1"), t.clock);
+        (void)writeConsent(t.run, planCapped(t, 4, "2", "1"), t.clock, kTestProgramSha256);
         t.planted.answer = costly(0.01);
         t.usage = nullptr;
         for (int i = 0; i < 2; ++i) {
@@ -525,7 +544,7 @@ MG_TEST_MAIN(factory_drills_check) {
               "factory plan re-pins the cap and logs it");
         auto stale = a.go(arm, pool(5), one);
         check(stale.ok() && stale.value().code == "consent.stale" && a.planted.sends == 3, "the old consent does not cover the new cap");
-        (void)writeConsent(a.run, newSha, a.clock);
+        (void)writeConsent(a.run, newSha, a.clock, kTestProgramSha256);
         auto more = a.go(arm, pool(5), one);
         check(more.ok() && more.value().state == "done" && a.planted.sends == 5, "with consent for the new cap the run finishes (2.25 + 1.5 <= 5)");
 

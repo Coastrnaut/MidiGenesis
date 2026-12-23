@@ -59,6 +59,7 @@ public:
         cfg.consent = [] { return true; };  // the run checked consent.json before any send (FR-014)
         cfg.fake = f_.program.fake;
         cfg.cliVersion = f_.program.cliVersion;
+        // MG-4036 send-rights: no-opened-song: a factory cell sends its recorded brief and prompt, never an opened song.
         ProviderChainOptions po;
         po.entry = ProviderEntryPoint::ExperimentCli;
         po.retryOwner = RetryOwner::DurablePolicy;  // one call per send: never retried or resent

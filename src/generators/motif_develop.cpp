@@ -517,4 +517,63 @@ std::string relationReportText(const RelationReport& r) {
     return o;
 }
 
+
+Result<AnswerProposal> answerProposal(const Composition& c, std::string baseToken, const AnswerRequest& r) {
+    using R = Result<AnswerProposal>;
+    const int ti = trackIndexOf(c, r.track);
+    if (ti < 0) return R::fail("motif.invalid", "the song has no part with id " + std::to_string(r.track));
+    const Track& t = c.tracks[static_cast<std::size_t>(ti)];
+    const int length = r.endBar - r.startBar;
+    if (r.startBar < 0 || length <= 0 || length > 100000 || r.atBar < 0 || r.atBar > 100000)
+        return R::fail("motif.invalid", "the source bars must satisfy 0 <= start bar < end bar and the answer bar must be 0 or more");
+    auto bars = [&](int first) { return length == 1 ? "bar " + std::to_string(first + 1) : "bars " + std::to_string(first + 1) + "-" + std::to_string(first + length); };
+    const std::string sourceBars = bars(r.startBar), answerBars = bars(r.atBar);
+    if (r.atBar < r.endBar && r.startBar < r.atBar + length)
+        return R::fail("motif.invalid", "the answer (" + answerBars + ") would overlap the source (" + sourceBars + ") of part '" + t.name + "'");
+    const Tick begin = c.timeMap.barToTick(r.startBar), end = c.timeMap.barToTick(r.endBar);
+    const Tick at = c.timeMap.barToTick(r.atBar), atEnd = c.timeMap.barToTick(r.atBar + length);
+    if (std::none_of(t.notes.begin(), t.notes.end(), [&](const Note& n) { return n.start >= begin && n.start < end; }))
+        return R::fail("motif.empty", "no note of part '" + t.name + "' starts in " + sourceBars + ", so there is nothing to answer");
+    if (t.locked) return R::fail("motif.locked", "part '" + t.name + "' is locked");
+    auto locks = regionLocksOf(c);
+    if (!locks) return R::fail("motif.locked", "the song's region locks cannot be read (" + locks.error().message + ")");
+    const RegionLock span{"answer", at, atEnd, {}, kRegionNotes, "answer", "range", "all"};
+    for (const auto& n : t.notes)
+        if (n.locked && noteSoundsIn(n, span))
+            return R::fail("motif.locked", "part '" + t.name + "' has a locked note in " + answerBars + " (pitch " + std::to_string(n.pitch) +
+                                               " at tick " + std::to_string(n.start) + ")");
+    for (const auto& l : locks.value())
+        if ((l.kinds & kRegionNotes) && regionLockCovers(l, r.track) && l.start < atEnd && at < l.end)
+            return R::fail("motif.locked", "region lock " + l.id + " covers part '" + t.name + "' in " + answerBars + " (reason: " + l.reason + ")");
+    for (const auto& l : lockedSectionRegions(c))
+        if (l.start < atEnd && at < l.end)
+            return R::fail("motif.locked", "the locked section " + l.reason + " covers " + answerBars);
+    SourceSelection sel;
+    sel.track = r.track;
+    sel.begin = begin;
+    sel.end = end;
+    auto figure = figureFromNotes(c, sel);
+    if (!figure) return figure.error();
+    AnswerSpec spec;
+    spec.targetBegin = at;
+    spec.mode = r.mode;
+    spec.semitones = r.semitones;
+    spec.steps = r.steps;
+    spec.allowOctave = r.allowOctave;
+    auto made = answer(c, figure.value(), spec);
+    if (!made) return made.error();
+    AnswerProposal out;
+    out.notes = static_cast<int>(made->first.size());
+    out.report = made->second;
+    out.reportText = relationReportText(out.report);
+    edit::RegenScope scope;
+    scope.tracks = {r.track};
+    scope.begin = at;
+    scope.end = atEnd;
+    auto placed = placeDevelopment(c, std::move(baseToken), r.track, std::move(made->first), scope);
+    if (!placed) return placed.error();
+    out.proposal = std::move(placed.value());
+    return out;
+}
+
 }  // namespace mg::gen::motif

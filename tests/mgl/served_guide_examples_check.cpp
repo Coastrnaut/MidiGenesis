@@ -106,7 +106,7 @@ MG_TEST_MAIN_ARGS(served_guide_examples_check, int argc, char** argv) {
     const std::string older = mgl::modelReference();
     expect(sha256Hex(older) == mgl::kModelReferenceSha256, "the older reference keeps its recorded SHA-256");
     for (int v = orch::kPlanPromptVersionMg593; v <= orch::kPlanPromptVersionLast; ++v) {
-        const bool corrected = v == orch::kPlanPromptVersionRanges || v == orch::kPlanPromptVersionRangesVoicing;
+        const bool corrected = v == orch::kPlanPromptVersionRanges || v == orch::kPlanPromptVersionRangesVoicing || v == orch::kPlanPromptVersionRangesDirections;
         const std::string system = orch::composedPlanSystemPrompt(v);
         expect(contains(system, corrected ? guide : older) && !contains(system, corrected ? older : guide),
                "plan prompt version " + std::to_string(v) + " carries the " + (corrected ? "served" : "older") + " reference");

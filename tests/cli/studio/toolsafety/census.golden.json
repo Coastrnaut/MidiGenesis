@@ -3237,7 +3237,7 @@
    ],
    "class": "candidate_write",
    "closed": true,
-   "description_sha256": "b04ee7505bed30d7dca8305378bcc1924bcdd3af7378f6de11c876f4caf46188",
+   "description_sha256": "4bdb80e112f08752a8f50c46c5b61637fa886158c86b91be167828be4861d15d",
    "grant": "",
    "hosts": [
     "midigenesis_ws_mcp"
@@ -3260,7 +3260,7 @@
     "rhythm_specialist",
     "transition_specialist"
    ],
-   "schema_sha256": "3721cb48a696fe137ac7e186544147bd5b6da3b6f02d41649b216fe38ffb4f1e",
+   "schema_sha256": "c145fbd73d4c36234a072b6c3f3a29ed81d4e0810e2c06ca1f6c699c7db815d9",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,

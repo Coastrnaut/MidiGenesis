@@ -446,6 +446,26 @@ mg_apply_flags(r6_theory_voice_consistency_check)
 add_test(NAME core.r6_theory_voice_consistency COMMAND mg_core_tests r6_theory_voice_consistency_check
          "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_metrics_baseline.json")
 set_tests_properties(core.r6_theory_voice_consistency PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_consistency_check: OK" TIMEOUT 300)
+# MG-4190: crossed parts and repeated leading tones are counted by the version-1 voice formulas but not reported.
+mg_test_program(mg_core_tests mg4190_findings_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/mg4190_findings_check.cpp)
+target_link_libraries(mg4190_findings_check PRIVATE mg_core)
+mg_apply_flags(mg4190_findings_check)
+foreach(_vf "ac01_crossed_parts;ac01" "ac02_repeated_leading_tone;ac02" "ac03_true_parallels;ac03" "ac04_values_kept;ac04")
+    list(GET _vf 0 _vf_name)
+    list(GET _vf 1 _vf_arg)
+    add_test(NAME backlog.mg_4190.${_vf_name} COMMAND mg_core_tests mg4190_findings_check ${_vf_arg})
+    set_tests_properties(backlog.mg_4190.${_vf_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg4190_findings_check: OK ${_vf_arg}" TIMEOUT 120)
+endforeach()
+# MG-4191: the chord checker names vi7, I7, IV7 and i7 in every key, keeps today's names and ties and judges no cadence on them.
+mg_test_program(mg_core_tests mg4191_seventh_names_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence/mg4191_seventh_names_check.cpp)
+target_link_libraries(mg4191_seventh_names_check PRIVATE mg_core)
+mg_apply_flags(mg4191_seventh_names_check)
+foreach(_sn "ac01_named;ac01" "ac02_names_kept;ac02" "ac03_cadences_kept;ac03")
+    list(GET _sn 0 _sn_name)
+    list(GET _sn 1 _sn_arg)
+    add_test(NAME backlog.mg_4191.${_sn_name} COMMAND mg_core_tests mg4191_seventh_names_check ${_sn_arg})
+    set_tests_properties(backlog.mg_4191.${_sn_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg4191_seventh_names_check: OK ${_sn_arg}" TIMEOUT 120)
+endforeach()
 # MG-2696: the key of a phrase, ties on the song card, every option combination and what may change an estimate.
 mg_test_program(mg_core_tests key_phrase_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_phrase_check.cpp)
 target_link_libraries(key_phrase_check PRIVATE mg_core)
@@ -604,6 +624,9 @@ target_link_libraries(template_tempo_check PRIVATE mg_core)
 mg_apply_flags(template_tempo_check)
 add_test(NAME backlog.cap_0211.ac02_template_keeps_tempo_ramp COMMAND mg_core_tests template_tempo_check)
 set_tests_properties(backlog.cap_0211.ac02_template_keeps_tempo_ramp PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "template_tempo_check: OK")
+# MG-3919 (CAP-0501 AC-5): a bridge moved by a template keeps its tempo changes at the same offset from its start.
+add_test(NAME backlog.cap_0501.ac05_keep_relative_tempo_change_when_appl COMMAND mg_core_tests template_tempo_check bridge)
+set_tests_properties(backlog.cap_0501.ac05_keep_relative_tempo_change_when_appl PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "template_tempo_check bridge: OK")
 # MG-1584 a selected bar range reaches the change request as the same musical range (CAP-0211).
 mg_test_program(mg_core_tests context_range_check core_standalone/context_range_check.cpp)
 target_link_libraries(context_range_check PRIVATE mg_core)
@@ -943,6 +966,23 @@ add_test(NAME composer.plan_length_replay COMMAND mg_core_tests plan_length_chec
 add_test(NAME composer.plan_length_planted COMMAND mg_core_tests plan_length_check planted "${PROJECT_SOURCE_DIR}/tests/cli/studio/song/briefs/main-08.json")
 set_tests_properties(composer.plan_length_stated composer.plan_length_default composer.plan_length_replay composer.plan_length_planted
                      PROPERTIES PASS_REGULAR_EXPRESSION "plan_length_check: OK" TIMEOUT 300)
+# MG-4183: a setting that leaves a part without notes is named (compile and the shared check of validate, MCP and the
+# studio); the notes stay; rest cases are not named; the planted mode proves today's silence is caught.
+mg_test_program(mg_core_tests setting_silences_check core_standalone/setting_silences_check.cpp)
+target_link_libraries(setting_silences_check PRIVATE mg_core)
+mg_apply_flags(setting_silences_check)
+foreach(_mode named same rest planted)
+    add_test(NAME core.setting_silences_${_mode} COMMAND mg_core_tests setting_silences_check ${_mode})
+    set_tests_properties(core.setting_silences_${_mode} PROPERTIES PASS_REGULAR_EXPRESSION "setting_silences_check: OK" TIMEOUT 300)
+endforeach()
+# MG-4184: the value-range command tries REGISTER and names the settings it never tries (checked against docs/mgl/grammar.md).
+mg_test_program(mg_core_tests value_ranges_register_check core_standalone/value_ranges_register_check.cpp)
+target_link_libraries(value_ranges_register_check PRIVATE mg_core)
+mg_apply_flags(value_ranges_register_check)
+foreach(_mode register nottried same planted)
+    add_test(NAME core.value_ranges_register_${_mode} COMMAND mg_core_tests value_ranges_register_check ${_mode} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(core.value_ranges_register_${_mode} PROPERTIES PASS_REGULAR_EXPRESSION "value_ranges_register_check: OK" TIMEOUT 600)
+endforeach()
 # MG-3841: hand-worked calibration examples for the derived and neutral analysis profiles, with a planted weight change.
 mg_test_program(mg_core_tests profile_calibration_examples_check core_standalone/profile_calibration_examples_check.cpp)
 target_link_libraries(profile_calibration_examples_check PRIVATE mg_core)
@@ -1445,6 +1485,22 @@ foreach(_mg3524 ac01 ac02)
              "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/backlog_mg3524_${_mg3524}")
     set_tests_properties(backlog.mg3524.${_mg3524} PROPERTIES PASS_REGULAR_EXPRESSION "export_take_check: OK ${_mg3524}" TIMEOUT 600)
 endforeach()
+# MG-3922 (part c of MG-2119): an interrupted studio export of a .mid or .musicxml leaves the old file or the complete new
+# one and no temporary file, at every save step (test-only fault switch through the real atomic writer). In process, Qt-free.
+mg_test_program(mg_core_tests atomic_export_check cli/studio/export/atomic_export_check.cpp)
+target_link_libraries(atomic_export_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(atomic_export_check)
+add_test(NAME backlog.cap_0502.ac04_atomic_export COMMAND mg_core_tests atomic_export_check
+         "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0502_ac04")
+set_tests_properties(backlog.cap_0502.ac04_atomic_export PROPERTIES PASS_REGULAR_EXPRESSION "atomic_export_check: OK" TIMEOUT 600)
+# MG-3923 (part d of MG-2119): `studio export --song-marks` stores the plan fields (MG-2723 plan marks) and the import
+# restores chords, section energy and tension, motifs and roles; without marks the bytes are unchanged. In process, Qt-free.
+mg_test_program(mg_core_tests plan_marks_roundtrip_check cli/studio/export/plan_marks_roundtrip_check.cpp)
+target_link_libraries(plan_marks_roundtrip_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(plan_marks_roundtrip_check)
+add_test(NAME backlog.cap_0502.ac05_plan_fields_round_trip_midi COMMAND mg_core_tests plan_marks_roundtrip_check
+         "${MG_FIXTURE_DIR}/r6/main/songs/main-01.mgl" "${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0502_ac05")
+set_tests_properties(backlog.cap_0502.ac05_plan_fields_round_trip_midi PROPERTIES PASS_REGULAR_EXPRESSION "plan_marks_roundtrip_check: OK" TIMEOUT 600)
 # MG-1417: `studio album check` reports undeclared cross-track links (written and compiled, not run).
 add_test(NAME cli.studio.album_check_undeclared_links COMMAND mg_core_tests r6_studio_album_export_check links
          "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_album_check_undeclared_links")
@@ -1547,6 +1603,20 @@ target_link_libraries(r6_studio_branch_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(r6_studio_branch_check)
 add_test(NAME core.r6_studio_branch COMMAND mg_core_tests r6_studio_branch_check)
 set_tests_properties(core.r6_studio_branch PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_branch_check: OK" TIMEOUT 300)
+# MG-4161: studio branch diff counts renumbered notes, release velocities and song settings right, and a whole-song merge
+# takes or names every change it counts (Qt-free; in-memory workspaces; specs/4161-*).
+mg_test_program(mg_core_tests mg4161_branch_diff_check cli/studio/branch/mg4161_branch_diff_check.cpp)
+target_link_libraries(mg4161_branch_diff_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(mg4161_branch_diff_check)
+add_test(NAME core.mg4161.branch_diff COMMAND mg_core_tests mg4161_branch_diff_check)
+set_tests_properties(core.mg4161.branch_diff PROPERTIES PASS_REGULAR_EXPRESSION "mg4161_branch_diff_check: OK" TIMEOUT 300)
+# MG-4151: studio motif answer stores the answer of chosen bars as a waiting proposal with its relation report and refuses
+# empty source bars and locked answer bars with the reason (Qt-free; in-memory workspaces; specs/4151-*).
+mg_test_program(mg_core_tests mg4151_motif_answer_check cli/studio/motif/mg4151_motif_answer_check.cpp)
+target_link_libraries(mg4151_motif_answer_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(mg4151_motif_answer_check)
+add_test(NAME core.mg4151.motif_answer COMMAND mg_core_tests mg4151_motif_answer_check)
+set_tests_properties(core.mg4151.motif_answer PROPERTIES PASS_REGULAR_EXPRESSION "mg4151_motif_answer_check: OK" TIMEOUT 300)
 # MG-686: studio plan show|lint|diff|apply on in-memory fixtures: checks before any commit, located diagnostics,
 # exit 4/5 refusals that write nothing, base revision, compile guard (--replace), locks, dry run (Qt-free; every preset).
 mg_test_program(mg_core_tests r6_studio_plan_apply_check cli/studio/plan/studio_plan_core_check.cpp)
@@ -2096,6 +2166,17 @@ set_tests_properties(core.r6_album_dup_mask PROPERTIES PASS_REGULAR_EXPRESSION "
 # MG-2704: the guard controls (palettes, baseline, planted-copy probes with miss rates, mask specificity; planted faults).
 add_test(NAME core.album_dup_controls COMMAND mg_core_tests album_dup_controls_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.album_dup_controls PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_controls_check: OK" TIMEOUT 900)
+
+# MG-4196: the guard's hints (contour-only pairs keep verdict flagged and get level worth_a_look; bent prime-form motif
+# reprises are masked; other reports keep their bytes; `studio album duplicates` in process). Planted faults per case.
+mg_test_program(mg_core_tests album_dup_hints_check "${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album_duplicates/album_dup_hints_check.cpp")
+target_link_libraries(album_dup_hints_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(album_dup_hints_check)
+foreach(_hints_mode contour mode bent same studio)
+    add_test(NAME core.album_dup_hints_${_hints_mode} COMMAND mg_core_tests album_dup_hints_check ${_hints_mode} "${MG_FIXTURE_DIR}"
+             "${CMAKE_CURRENT_BINARY_DIR}/core_album_dup_hints_${_hints_mode}")
+    set_tests_properties(core.album_dup_hints_${_hints_mode} PROPERTIES PASS_REGULAR_EXPRESSION "album_dup_hints_check: OK ${_hints_mode}" TIMEOUT 300)
+endforeach()
 
 # MG-917 (the platform plan G3): the studio smf event model against values pinned from the Python it replaces (synthetic and
 # planted inputs only).
@@ -2874,6 +2955,46 @@ target_link_libraries(mg1525_drop_report_check PRIVATE mg_core)
 mg_apply_flags(mg1525_drop_report_check)
 add_test(NAME backlog.cap_0173.ac04_drop_report_per_file COMMAND mg_core_tests mg1525_drop_report_check)
 set_tests_properties(backlog.cap_0173.ac04_drop_report_per_file PROPERTIES PASS_REGULAR_EXPRESSION "mg1525_drop_report_check: OK" TIMEOUT 300)
+# MG-3920 (part a of MG-2119): the score export keeps or reports every tempo and key change.
+mg_test_program(mg_core_tests musicxml_keeps_or_reports_check core_standalone/musicxml_keeps_or_reports_check.cpp)
+target_link_libraries(musicxml_keeps_or_reports_check PRIVATE mg_core)
+mg_apply_flags(musicxml_keeps_or_reports_check)
+add_test(NAME backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports COMMAND mg_core_tests musicxml_keeps_or_reports_check)
+set_tests_properties(backlog.cap_0502.ac01_musicxml_keeps_tempo_key_or_reports PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_keeps_or_reports_check: OK" TIMEOUT 120)
+# MG-3924 (CAP-0502 AC-6): a failed or successful bundle replace leaves similar-named neighbour folders unchanged; colliding
+# section clip names get two folders, an explicit list with both is refused as duplicate name.
+mg_test_program(mg_core_tests bundle_neighbour_check core_standalone/bundle_neighbour_check.cpp)
+target_link_libraries(bundle_neighbour_check PRIVATE mg_core)
+mg_apply_flags(bundle_neighbour_check)
+add_test(NAME backlog.cap_0502.ac06_replace_keeps_similar_folder COMMAND mg_core_tests bundle_neighbour_check
+    "${CMAKE_CURRENT_BINARY_DIR}/bundle_neighbour_check")
+set_tests_properties(backlog.cap_0502.ac06_replace_keeps_similar_folder PROPERTIES PASS_REGULAR_EXPRESSION "bundle_neighbour_check: OK" TIMEOUT 600)
+# MG-3921 (CAP-0502 AC-3): bank select MSB, then LSB, then the program at tick 0; the round trip keeps bytes and roles.
+mg_test_program(mg_core_tests bank_order_roundtrip_check core_standalone/bank_order_roundtrip_check.cpp)
+target_link_libraries(bank_order_roundtrip_check PRIVATE mg_core)
+mg_apply_flags(bank_order_roundtrip_check)
+add_test(NAME backlog.cap_0502.ac03_bank_select_before_program COMMAND mg_core_tests bank_order_roundtrip_check)
+set_tests_properties(backlog.cap_0502.ac03_bank_select_before_program PROPERTIES PASS_REGULAR_EXPRESSION "bank_order_roundtrip_check: OK" TIMEOUT 120)
+# MG-3916 (part a of MG-2118): tuned notes without a free bend channel are tuned by key and reported.
+mg_test_program(mg_core_tests tuning_gap_kept_check core_standalone/tuning_gap_kept_check.cpp)
+target_link_libraries(tuning_gap_kept_check PRIVATE mg_core)
+mg_apply_flags(tuning_gap_kept_check)
+add_test(NAME backlog.cap_0501.ac01_fix_remaining_midi_export_drop COMMAND mg_core_tests tuning_gap_kept_check)
+set_tests_properties(backlog.cap_0501.ac01_fix_remaining_midi_export_drop PROPERTIES PASS_REGULAR_EXPRESSION "tuning_gap_kept_check: OK" TIMEOUT 120)
+# MG-3917 (part b of MG-2118): swells, pedalling and tempo runs reach the score as marks.
+mg_test_program(mg_core_tests musicxml_expression_marks_check core_standalone/musicxml_expression_marks_check.cpp)
+target_link_libraries(musicxml_expression_marks_check PRIVATE mg_core)
+mg_apply_flags(musicxml_expression_marks_check)
+add_test(NAME backlog.cap_0501.ac02_keep_dynamics_musicxml_export COMMAND mg_core_tests musicxml_expression_marks_check)
+set_tests_properties(backlog.cap_0501.ac02_keep_dynamics_musicxml_export PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_expression_marks_check: OK" TIMEOUT 120)
+# MG-3918 (CAP-0501 AC-3, AC-4): controller curves and note order survive a V3 MIDI write and read.
+mg_test_program(mg_core_tests controller_roundtrip_check core_standalone/controller_roundtrip_check.cpp)
+target_link_libraries(controller_roundtrip_check PRIVATE mg_core)
+mg_apply_flags(controller_roundtrip_check)
+add_test(NAME backlog.cap_0501.ac03_keep_editable_swell_breakpoint_throu COMMAND mg_core_tests controller_roundtrip_check swell)
+set_tests_properties(backlog.cap_0501.ac03_keep_editable_swell_breakpoint_throu PROPERTIES PASS_REGULAR_EXPRESSION "controller_roundtrip_check swell: OK" TIMEOUT 120)
+add_test(NAME backlog.cap_0501.ac04_keep_imported_cc_curve_export COMMAND mg_core_tests controller_roundtrip_check curve)
+set_tests_properties(backlog.cap_0501.ac04_keep_imported_cc_curve_export PROPERTIES PASS_REGULAR_EXPRESSION "controller_roundtrip_check curve: OK" TIMEOUT 120)
 # MG-2742 (extends MG-879): the planted files and core rules of backlog.r8_469.ac01..ac03 (tests in tests/cli/CMakeLists.txt).
 mg_test_program(mg_core_tests mg2742_import_warnings_check core_standalone/mg2742_import_warnings_check.cpp)
 target_link_libraries(mg2742_import_warnings_check PRIVATE mg_core)
@@ -2899,6 +3020,27 @@ target_link_libraries(mg4123_lyric_fit_check PRIVATE mg_core)
 mg_apply_flags(mg4123_lyric_fit_check)
 add_test(NAME core.mg4123.fit COMMAND mg_core_tests mg4123_lyric_fit_check)
 set_tests_properties(core.mg4123.fit PROPERTIES PASS_REGULAR_EXPRESSION "mg4123_lyric_fit_check: OK" TIMEOUT 300)
+# MG-4194 core.mg4194.key_signature: version 3 writes a key without an exact signature with its root's minor or major
+# signature by its third (276 keys; PF-1 the present choice, PF-2 a moved note, PF-3 an old file without its text).
+mg_test_program(mg_core_tests mg4194_key_signature_check core_standalone/mg4194_key_signature_check.cpp)
+target_link_libraries(mg4194_key_signature_check PRIVATE mg_core)
+mg_apply_flags(mg4194_key_signature_check)
+add_test(NAME core.mg4194.key_signature COMMAND mg_core_tests mg4194_key_signature_check)
+set_tests_properties(core.mg4194.key_signature PROPERTIES PASS_REGULAR_EXPRESSION "mg4194_key_signature_check: OK" TIMEOUT 300)
+# MG-4195 core.mg4195.muted_part: export and midi-export name each muted part and whether it is in the MIDI files
+# (specs/4195-mg-4195-muted-part-named-on-export).
+mg_test_program(mg_core_tests mg4195_muted_part_check core_standalone/mg4195_muted_part_check.cpp)
+target_link_libraries(mg4195_muted_part_check PRIVATE mg_core)
+mg_apply_flags(mg4195_muted_part_check)
+add_test(NAME core.mg4195.muted_part COMMAND mg_core_tests mg4195_muted_part_check)
+set_tests_properties(core.mg4195.muted_part PROPERTIES PASS_REGULAR_EXPRESSION "mg4195_muted_part_check: OK" TIMEOUT 120)
+# MG-4292 core.mg4292.muted_part_studio: studio export, snapshot --out and album export name each muted part in
+# `muted_parts`; the files do not change (mg_studio_cli in process, Qt-free, scratch folder).
+mg_test_program(mg_core_tests mg4292_muted_part_studio_check cli/studio/mg4292/mg4292_muted_part_studio_check.cpp)
+target_link_libraries(mg4292_muted_part_studio_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(mg4292_muted_part_studio_check)
+add_test(NAME core.mg4292.muted_part_studio COMMAND mg_core_tests mg4292_muted_part_studio_check "${CMAKE_CURRENT_BINARY_DIR}/mg4292_muted_part_studio")
+set_tests_properties(core.mg4292.muted_part_studio PROPERTIES PASS_REGULAR_EXPRESSION "mg4292_muted_part_studio_check: OK" TIMEOUT 600)
 # MG-2722 backlog.r8_449.ac03..ac06 (extends MG-830): import.key_untrusted and import.duplicate_note on import, with proofs of
 # the key approximation report, the provenance mark and plan fields. ac01..ac02 are in the proposed split.
 mg_test_program(mg_core_tests mg2722_import_trust_check core_standalone/mg2722_import_trust_check.cpp)
@@ -2942,6 +3084,29 @@ foreach(_g146 findings:album_finding_located tie:album_arc_identical_tie motif:a
     add_test(NAME cli.studio.${_g146_name} COMMAND mg_core_tests album_g146_check ${_g146_mode}
              "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_${_g146_name}")
     set_tests_properties(cli.studio.${_g146_name} PROPERTIES PASS_REGULAR_EXPRESSION "album_g146_check: OK ${_g146_mode}" TIMEOUT 600)
+endforeach()
+# MG-4154: adding a song keeps the album's planned key, tempo and energy; plan, song version and song values shown together.
+# In process on a memory workspace (mg_studio_cli, Qt-free, every preset) over MG-3824's planted cases (read only).
+mg_test_program(mg_core_tests album_planned_check "${PROJECT_SOURCE_DIR}/tests/cli/studio/album_planned/album_planned_check.cpp")
+target_link_libraries(album_planned_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(album_planned_check)
+foreach(_planned cases:album_planned_cases old:album_planned_old_album help:album_planned_help together:album_planned_together)
+    string(REPLACE ":" ";" _planned "${_planned}")
+    list(GET _planned 0 _planned_mode)
+    list(GET _planned 1 _planned_name)
+    add_test(NAME cli.studio.${_planned_name} COMMAND mg_core_tests album_planned_check ${_planned_mode}
+             "${MG_FIXTURE_DIR}/album_stage/planted" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_${_planned_name}")
+    set_tests_properties(cli.studio.${_planned_name} PROPERTIES PASS_REGULAR_EXPRESSION "album_planned_check: OK ${_planned_mode}" TIMEOUT 600)
+endforeach()
+# MG-4117: the album stage record (version 3) names each song's version and bible; --check FILE reads records 1, 2 and 3.
+# In process on a memory workspace (mg_studio_cli, Qt-free, every preset) over MG-3824's planted cases (read only).
+mg_test_program(mg_core_tests album_versions_check "${PROJECT_SOURCE_DIR}/tests/cli/studio/album_versions/album_versions_check.cpp")
+target_link_libraries(album_versions_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(album_versions_check)
+foreach(_versions_mode bible versions check old)
+    add_test(NAME cli.studio.album_versions_${_versions_mode} COMMAND mg_core_tests album_versions_check ${_versions_mode}
+             "${MG_FIXTURE_DIR}/album_stage/planted" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_album_versions_${_versions_mode}")
+    set_tests_properties(cli.studio.album_versions_${_versions_mode} PROPERTIES PASS_REGULAR_EXPRESSION "album_versions_check: OK ${_versions_mode}" TIMEOUT 600)
 endforeach()
 # R7-G147 album checks (MG-1422, MG-1423, MG-1880, MG-1983, MG-1984): one in-process driver on a memory workspace
 # (mg_studio_cli, Qt-free, every preset; synthetic MGL songs written by the test). Sources in tests/cli/studio/album_g147.

@@ -1,0 +1,22 @@
+# Data Model: MG-3337
+
+- PreviewItem:
+  - target: "mid" or "musicxml";
+  - kind: a risk id, drop kind, notation kind or loss kind;
+  - scope: note, bar, track or score;
+  - part: from 1, or 0 for the conductor or the score;
+  - part_name;
+  - voice: from 1, or 0 when the item belongs to no voice;
+  - bar, beat: from 1, or 0 when there is no single place;
+  - tick: -1 when there is none;
+  - pitch: null when there is none;
+  - detail.
+- Preview:
+  - schema `mg.export.preview/1`;
+  - target;
+  - outcome: clean or at_risk;
+  - counts: {kind: n};
+  - items: ordered by bar, beat, part, voice, kind, pitch;
+  - text: one line per item.
+- scoreVoices key: (track, start, pitch, length), with the voice from 1.
+- ScoreFinding.voice: an int, 0 when unknown. It is not written by toJson() or text().

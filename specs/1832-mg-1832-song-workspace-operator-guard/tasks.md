@@ -1,0 +1,50 @@
+# Tasks: Archive cross-machine round trip with the schema version checked (MG-1832)
+
+**Input**: spec.md, plan.md, research.md, contracts/archive-roundtrip.md
+**Feature test regex**: `^workspace\.archive_cross_machine_roundtrip$` (slots `crossMachineRoundtrip` and
+`missingSchemaVersionRefused` of `test_workspace_archive_import`). Reruns:
+`^test_workspace_archive_import$|^core\.workspace_archive_import_standalone$|^test_fault_archive_portability$`.
+**Planted faults** (each must fail the test): (a) the manifest check accepts a missing `schemaVersion` (default 1) →
+the missing case imports; (b) the import keeps the source's absolute path for the database → fails once the source is
+deleted; (c) the alternative branch not exported → its head hash is missing; (d) the range check accepts 0.
+**Split**: none (about 1 h). **Song kinds**: workspace songs (portable archives hold workspace songs only).
+
+## Phase 1: Setup
+
+- [ ] T001 Re-read `src/workspace/archive.cpp:139-195` and `src/workspace/archive_import.cpp:150-165`, and the slots
+  `initTestCase`, `importEqualsSourceAndLeavesSourcesUnchanged` and `newerSchemaRefused` in
+  `tests/workspace_qt/test_workspace_archive_import.cpp`; no changes.
+
+## Phase 2: User Story 1 - round trip to another machine (P1)
+
+- [ ] T002 [US1] Add slot `crossMachineRoundtrip` to `tests/workspace_qt/test_workspace_archive_import.cpp`: copy the
+  fixture song into a slot folder, add an alternative with one edit, record each branch head's content hash, close the store,
+  export an archive with an `ExportRequest` that has no assets (assets are MG-1639's check), copy only the archive into a new `QTemporaryDir`, delete the slot's song folder, import into that new tree →
+  ok; for main and the alternative the imported head's content hash equals the recorded one; the imported song's
+  schema version equals `ArchiveManifest::schemaVersion`; the archive file's SHA-256 is unchanged. Only the archive and
+  SQLite modules are used: no network object exists in the test (FR-004).
+
+## Phase 3: User Story 2 - missing schema version refused (P1)
+
+- [ ] T003 [US2] Add slot `missingSchemaVersionRefused`: rebuild the archive as in `newerSchemaRefused` with the top
+  manifest's `schemaVersion` field removed → import refused with `ws.archive.manifest` and the target folder absent;
+  the same with `schemaVersion` 0 → `ws.archive.manifest`, target absent.
+- [ ] T004 [US2] Register in `tests/workspace_saving.cmake` after the `test_workspace_archive_import` lines:
+  `add_test(NAME workspace.archive_cross_machine_roundtrip COMMAND mg_qt_tests test_workspace_archive_import
+  crossMachineRoundtrip missingSchemaVersionRefused)` with the ENVIRONMENT of the `mg_add_qtest` test, RUN_SERIAL TRUE
+  and TIMEOUT 300.
+
+## Phase 4: Polish
+
+- [ ] T005 Re-configure, build `mg_qt_tests`, run the feature regex and the reruns; apply planted faults (a)-(d) one at
+  a time (in a scratch copy, never committed) and confirm each fails; add the honesty-reasons entry
+  (`tests/r6/end_user_paths/honesty-reasons.json`) and run `^governance\.(interface_index|r6_test_honesty)$`. If the
+  check finds a real fault, fix it in a scoped change and note it here.
+
+## Dependencies
+
+T001 → T002 → T003 → T004 → T005 (one test file).
+
+## Implementation strategy
+
+Both stories in one pass; test-only unless a fault appears.

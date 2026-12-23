@@ -381,6 +381,7 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
     ctx.workspace = options_.workspace;
     ctx.songWorkspace = options_.songWorkspace;  // MG-331
     ctx.songMergeTarget = options_.songMergeTarget;  // MG-654
+    ctx.songWritten = options_.songWritten;          // MG-4036
     if (options_.songSaveState) ctx.songSavingStopped = options_.songSaveState();  // MG-4384
     ctx.aiRole = true;  // MG-3579: the stdio client is an AI (Claude Code); host controls need the person's --grant-merge
     ctx.exportAllowed = options_.permissions.granted("export.render") && (!restriction || restriction->count("export.render"));

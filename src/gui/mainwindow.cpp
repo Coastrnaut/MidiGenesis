@@ -473,6 +473,7 @@ void MainWindow::build() {
         ComposerSessionPanel::ProviderAccess a;
         const auto ps = models_->providerSettings();
         const QString why = models_->providerGateReason();
+        // MG-4036 send-rights: checked-by src/gui/composer_session.cpp: the session asks once per imported song and tags its requests.
         qt::ProviderChainOptions o;
         o.liveNetwork = qt::perUserNetworkSettingsSource(opt_.settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
         o.entry = qt::ProviderEntryPoint::ComposerSession;
@@ -2010,6 +2011,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         if (!waitForTurn(turn, ctx)) return Error{"compose.cancelled", "cancelled before the plan was asked for; nothing was sent"};
         // MG-482: shared pipeline. Built on the job thread, so consent is the embedded epoch/limit check (not the
         // GUI-thread store); no automatic retries.
+        // MG-4036 send-rights: no-opened-song: compose with Claude plans a new song from the typed prompt.
         qt::ProviderChainOptions o;
         o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
         o.entry = qt::ProviderEntryPoint::StudioComposeClaude;
@@ -2089,6 +2091,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
     return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, lines, repairs, guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
+        // MG-4036 send-rights: no-opened-song: compose with the local model plans a new song from the typed prompt.
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
@@ -2299,6 +2302,8 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
         leftovers += tr("; %n mistake(s) in the notation of the score, first: ", nullptr, mistakes) + QString::fromStdString(r.value().notation.front().text());
     // MG-1533 (CAP-0178 AC-6): the register check's one line beside the success message (it never blocks the export).
     leftovers += QStringLiteral("; ") + QString::fromStdString(exporter::registerCheck(doc_->comp()).line);
+    // MG-4292: each muted part, in the message itself (in the files unless the person left muted parts out).
+    for (const auto& line : exporter::mutedPartLines(doc_->comp(), opt.excludeMuted, false)) leftovers += QStringLiteral("; ") + QString::fromStdString(line);
     statusBar()->showMessage(tr("Exported to %1%2%3%4").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity, drops) +
                              leftovers);
     // MG-1533 (CAP-0178 AC-5): the export report view, one row per item of export_report.json in the same order; the
@@ -2484,7 +2489,14 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
         options.lenient = true;
         opened = midi::openSong(bytes.value(), path.toStdString(), options);
         if (!opened.ok() && midi::isOverLimit(opened.error().code)) return refuseOverLimit(opened.error());
-        if (!opened.ok()) return refuse("import.not_midi", tr("is not a standard MIDI file"));
+        if (!opened.ok()) {
+            // MG-3460: a file without the MIDI signature is not MIDI at all; any other refusal names the reader's own error.
+            const auto& b = bytes.value();
+            const bool signature = b.size() >= 4 && b[0] == 'M' && b[1] == 'T' && b[2] == 'h' && b[3] == 'd';
+            if (!signature) return refuse("import.not_midi", tr("is not a standard MIDI file"));
+            return refuse("import.refused", tr("was refused by the MIDI reader: %1: %2")
+                                                .arg(QString::fromStdString(opened.error().code), QString::fromStdString(opened.error().message)));
+        }
         const auto hasNotes = [](const Track& t) { return !t.notes.empty(); };
         if (std::none_of(opened->song.tracks.begin(), opened->song.tracks.end(), hasNotes))
             return refuse("import.not_midi", tr("is damaged, and no note of it can be read"));
@@ -2572,7 +2584,9 @@ Status MainWindow::exportProductionMidiTo(const QString& parentDir, const QStrin
     auto r = exporter::exportProductionMidi(doc_->comp(), parentDir.toStdString(), opt);
     if (!r) { showExportFailure(r.error(), parentDir, name); return r.error(); }
     statusBar()->setToolTip(QString());
-    statusBar()->showMessage(tr("Exported production MIDI to %1 (%2 stems)").arg(QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)))).arg(r.value().stems));
+    QString done = tr("Exported production MIDI to %1 (%2 stems)").arg(QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)))).arg(r.value().stems);
+    for (const auto& line : exporter::mutedPartLines(doc_->comp(), opt.excludeMuted, false)) done += QStringLiteral("; ") + QString::fromStdString(line);  // MG-4292
+    statusBar()->showMessage(done);
     return okStatus();
 }
 
@@ -2593,12 +2607,13 @@ Status MainWindow::exportPlannedMidiTo(const QString& path, bool split, std::opt
     }
     for (const auto& line : exporter::plannedExportReportLines(planned.value())) lastExportPlanReport_ << QString::fromStdString(line);
     const auto& plan = planned.value().plan;
-    const QString text = tr("Exported %n MIDI file(s)", nullptr, static_cast<int>(planned.value().files.size())) +
+    QString text = tr("Exported %n MIDI file(s)", nullptr, static_cast<int>(planned.value().files.size())) +
                          tr("; %1 lane(s) on %2 port(s), %3 shared channel(s); source routes %4")
                              .arg(plan.routes.size())
                              .arg(plan.ports)
                              .arg(plan.shares.size())
                              .arg(planned.value().sourceRoutesKept ? tr("kept") : tr("not used"));
+    for (const auto& line : exporter::mutedPartLines(doc_->comp(), false, false)) text += QStringLiteral("; ") + QString::fromStdString(line);  // MG-4292
     statusBar()->showMessage(text);
     statusBar()->setToolTip(lastExportPlanReport_.join(QLatin1Char('\n')));
     return okStatus();

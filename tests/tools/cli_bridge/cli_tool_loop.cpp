@@ -2,6 +2,8 @@
 #include "cli_tool_loop.h"
 
 #include <algorithm>
+#include <cctype>
+#include <iterator>
 #include <set>
 
 #include <QDir>
@@ -15,6 +17,7 @@
 
 #include "bridge_host.h"
 #include "cli_tool_census.h"
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/project.h"
 
@@ -53,6 +56,7 @@ struct Stream {
     std::optional<std::int64_t> numTurns;
     ai::TokenUsage usage;
     double cost = 0.0;
+    std::vector<ai::CliRepeatLine> repeats;  // MG-4369: Claude Code's own repeats (`system/api_retry` lines)
 };
 std::string textOf(const Json& content) {
     if (content.isString()) return content.asString();
@@ -69,6 +73,14 @@ Stream readCliStream(const std::vector<std::string>& lines, const std::string& p
         if (!parsed.ok() || !parsed.value().isObject()) continue;
         const Json& e = parsed.value();
         const std::string type = e["type"].asString();
+        if (type == "system" && e["subtype"].asString() == "api_retry") {  // MG-4369
+            ai::CliRepeatLine r;
+            r.attempt = e["attempt"].asInt();
+            r.error = e["error"].asString();
+            if (e["error_status"].isNumber()) r.status = e["error_status"].asInt();
+            s.repeats.push_back(std::move(r));
+            continue;
+        }
         if (type == "system" && e["subtype"].asString() == "init") {
             s.sessionId = e["session_id"].asString();
             s.initModel = e["model"].asString();
@@ -167,6 +179,16 @@ std::map<std::string, std::string> allowListedEnvironment(const std::map<std::st
     env["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"] = "1";
     for (const auto& [k, v] : extra)
         if (!isKeyVariable(k)) env[k] = v;
+    // MG-4369: no repeat by Claude Code itself, from the same function as every other start; set last, so `extra` cannot
+    // change it (names compared without case)
+    const auto upper = [](std::string t) {
+        for (auto& c : t) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+        return t;
+    };
+    for (const auto& [name, value] : ai::cliRepeatVariables()) {
+        for (auto it = env.begin(); it != env.end();) it = upper(it->first) == name ? env.erase(it) : std::next(it);
+        env[name] = value;
+    }
     return env;
 }
 
@@ -393,6 +415,7 @@ CliLoopOutcome runCliToolLoop(const ai::StructuredRequest& req, const std::vecto
                                "Give your final answer now, without tools.", ro.wallClockMs, {}};
             const CliRun fr = invoker.run(finv, {});
             const Stream fs = readCliStream(fr.lines, ro.model);
+            s.repeats.insert(s.repeats.end(), fs.repeats.begin(), fs.repeats.end());  // MG-4369: the final turn's repeats too
             r.iterations += static_cast<int>(fs.messageIds.size());
             for (const auto& t : fs.transcript) r.transcript.push_back(t);
             rec["final_turn"] = "resumed_without_tools";
@@ -427,6 +450,12 @@ CliLoopOutcome runCliToolLoop(const ai::StructuredRequest& req, const std::vecto
     if (s.numTurns) rec["num_turns_reported"] = *s.numTurns;
     rec["cost_estimate_usd"] = s.cost;
     rec["cost_basis"] = "estimate_subscription";
+    {  // MG-4369: Claude Code's repeats, and the names (never the values) of the person's own settings not passed on
+        ai::EnvMap parent;
+        const auto sys = QProcessEnvironment::systemEnvironment();
+        for (const QString& k : sys.keys()) parent[k.toStdString()] = std::string();
+        rec["repeats"] = ai::cliRepeatsJson(s.repeats, ai::cliRepeatVariablesNotPassed(parent, ro.extraEnv));
+    }
     rec["failure"] = r.ok ? std::string() : r.failure.code;
     // Census: the API definitions against the tools the host serves to the bridge, and the CLI's session-start list.
     CensusInput cin;

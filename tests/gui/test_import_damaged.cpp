@@ -100,6 +100,7 @@ class TestImportDamaged : public QObject {
 private slots:
     void asksBeforeOpening();
     void refusesWithoutNotes();
+    void refusalGivesTheReadersReason();
     void estimateIsAFileType();
     void lossesBeforeTempoNotes();
 };
@@ -167,7 +168,44 @@ void TestImportDamaged::refusesWithoutNotes() {
     const std::string before = edit::canonicalEventHash(w.document()->comp());
     const Status st = w.importMidiFileCommand();  // a question here would wait for an answer until the test's time limit
     QVERIFY(!st.ok());
+    // MG-3460 changed this refusal from import.not_midi to import.refused: the file has the MIDI signature, so the message
+    // now gives the reader's own reason. What MG-1604 asks for still holds: no question, no notes, the song unchanged.
+    QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("import.refused"));
+    QCOMPARE(edit::canonicalEventHash(w.document()->comp()), before);
+}
+
+// MG-3460: a MIDI file the reader refuses even in lenient mode names the reader's own code and text (import.refused); a
+// file without the MIDI signature still "is not a standard MIDI file" (import.not_midi). The song is unchanged each time.
+void TestImportDamaged::refusalGivesTheReadersReason() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    MainWindow w(options(d));
+    w.show();
+    QString path;
+    w.setImportPathProvider([&] { return path; });
+    const std::string before = edit::canonicalEventHash(w.document()->comp());
+    Bytes smpte = damagedFile({0x00, 0xFF, 0x2F, 0x00});
+    smpte[12] = 0xE7;  // SMPTE time division (25 frames, 40 ticks)
+    Bytes format2 = damagedFile({0x00, 0xFF, 0x2F, 0x00});
+    format2[9] = 2;  // SMF format 2
+    const std::pair<Bytes, const char*> refused[] = {{smpte, "midi.smpte_division"}, {format2, "midi.unsupported_format"}};
+    for (const auto& [bytes, code] : refused) {
+        path = d.filePath(QStringLiteral("refused.mid"));
+        QVERIFY(save(path, bytes));
+        const Status st = w.importMidiFileCommand();
+        QVERIFY(!st.ok());
+        QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("import.refused"));
+        const QString shown = w.statusBar()->currentMessage();
+        QVERIFY2(shown.contains(QLatin1String(code)) && shown.contains("refused.mid") && shown.contains("The song is unchanged."), qPrintable(shown));
+        QVERIFY2(!shown.contains("is not a standard MIDI file") && !shown.contains(d.path()), qPrintable(shown));
+        QCOMPARE(edit::canonicalEventHash(w.document()->comp()), before);
+    }
+    path = d.filePath(QStringLiteral("notes.mid"));
+    QVERIFY(save(path, Bytes{'n', 'o', 't', ' ', 'm', 'i', 'd', 'i'}));
+    const Status st = w.importMidiFileCommand();
+    QVERIFY(!st.ok());
     QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("import.not_midi"));
+    QVERIFY2(w.statusBar()->currentMessage().contains("is not a standard MIDI file"), qPrintable(w.statusBar()->currentMessage()));
     QCOMPARE(edit::canonicalEventHash(w.document()->comp()), before);
 }
 

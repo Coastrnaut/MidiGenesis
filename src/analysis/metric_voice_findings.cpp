@@ -42,6 +42,22 @@ std::vector<int> tracksSounding(const Composition& c, Tick t, int pitch) {
     return out;
 }
 
+// MG-4190: true when one pitched track sounds lowBefore then highAfter and another sounds highBefore then lowAfter
+// (each pitch by exactly that one track), and the two parts are not parallel when paired by part: both move the same
+// way and the interval between them mod 12 is 0 or 7 at both onsets. False when the parts cannot be told apart.
+[[maybe_unused]] bool crossedNotParallel(const Composition& c, Tick before, Tick after, int lowBefore, int highBefore, int lowAfter, int highAfter) {
+    const auto only = [&](Tick t, int pitch) {
+        const auto tr = tracksSounding(c, t, pitch);
+        return tr.size() == 1 ? tr.front() : -1;
+    };
+    const int p = only(before, lowBefore), q = only(before, highBefore);
+    if (p < 0 || q < 0 || p == q || only(after, highAfter) != p || only(after, lowAfter) != q) return false;
+    const int mp = highAfter - lowBefore, mq = lowAfter - highBefore;
+    if (mp == 0 || mq == 0) return false;  // the v1 rule counts only pairs whose voices both move
+    const int ia = ((highBefore - lowBefore) % 12 + 12) % 12, ib = ((lowAfter - highAfter) % 12 + 12) % 12;
+    return !((mp > 0) == (mq > 0) && ia == ib && (ia == 0 || ia == 7));
+}
+
 void locate(const Composition& c, MetricFinding& f) {
     const auto bp = c.timeMap.tickToBar(f.tick);
     const Tick perBeat = c.timeMap.ticksPerBeat(bp.bar);
@@ -64,6 +80,11 @@ MetricReport checkVoiceLeadingMetric(const Composition& c) {
     auto add = [&](MetricFinding f) {
         locate(c, f);
         r.findings.push_back(std::move(f));
+    };
+    // MG-4190: counted by the version-1 formula, but not reported as a finding.
+    auto addCounted = [&](MetricFinding f, const char* mark) {
+        locate(c, f);
+        r.counted.push_back(CountedPlace{std::move(f), mark});
     };
 
     // voice.parallel_perfect_rate: transitions between differing consecutive sonorities of equal size n >= 2.
@@ -93,6 +114,15 @@ MetricReport checkVoiceLeadingMetric(const Composition& c) {
                     w["from"] = Json(JsonObject{{"pitches", intArray(x)}, {"tick", Json(son[s - 1].tick)}});
                     w["to"] = Json(JsonObject{{"pitches", intArray(y)}, {"tick", Json(son[s].tick)}});
                     w["ranks"] = intArray({static_cast<int>(j), static_cast<int>(i)});
+                    // MG-4190: the ranks swapped parts when one part goes from the lower pitch to the upper one and
+                    // another from the upper to the lower; such a pair is judged by part (the rule of
+                    // voice.parallel_perfect_rate_v2) and, when not parallel by part, counted but not reported.
+                    if (crossedNotParallel(c, son[s - 1].tick, son[s].tick, x[i], x[j], y[i], y[j])) {
+                        w["crossed"] = Json(true);
+                        f.witness = Json(std::move(w));
+                        addCounted(std::move(f), "crossed_parts");
+                        continue;
+                    }
                     f.witness = Json(std::move(w));
                     add(std::move(f));
                 }
@@ -187,10 +217,17 @@ MetricReport checkVoiceLeadingMetric(const Composition& c) {
                 const int step = line[i + 1].pitch - line[i].pitch;
                 const int p = theory::pc(line[i].pitch);
                 std::string rule;
+                const char* mark = nullptr;  // MG-4190: counted, not reported
                 JsonObject w;
                 if (p == lt) {
                     ++tend;
                     if (step != 1) rule = "metric.voice.unresolved_leading_tone";
+                    // MG-4190: a leading tone followed by the same pitch is judged where the line leaves the pitch.
+                    if (step == 0) {
+                        std::size_t k = i + 1;
+                        while (k < line.size() && line[k].pitch == line[i].pitch) ++k;
+                        mark = k < line.size() && line[k].pitch - line[i].pitch == 1 ? "repeated_then_resolved" : "repeated";
+                    }
                 } else {
                     const ChordEvent* ch = chordSoundingAt(c, line[i].start);
                     if (!ch) continue;
@@ -215,7 +252,12 @@ MetricReport checkVoiceLeadingMetric(const Composition& c) {
                 w["tick"] = Json(line[i].start);
                 w["pitch"] = line[i].pitch;
                 w["next_pitch"] = line[i + 1].pitch;
+                if (mark) w["repeated"] = Json(true);
                 f.witness = Json(std::move(w));
+                if (mark) {
+                    addCounted(std::move(f), mark);
+                    continue;
+                }
                 add(std::move(f));
             }
         }
@@ -223,6 +265,10 @@ MetricReport checkVoiceLeadingMetric(const Composition& c) {
     }
 
     std::stable_sort(r.findings.begin(), r.findings.end(), [](const MetricFinding& a, const MetricFinding& b) {
+        return std::tie(a.tick, a.ruleId, a.voices, a.tracks) < std::tie(b.tick, b.ruleId, b.voices, b.tracks);
+    });
+    std::stable_sort(r.counted.begin(), r.counted.end(), [](const CountedPlace& x, const CountedPlace& y) {
+        const MetricFinding &a = x.finding, &b = y.finding;
         return std::tie(a.tick, a.ruleId, a.voices, a.tracks) < std::tie(b.tick, b.ruleId, b.voices, b.tracks);
     });
     return r;

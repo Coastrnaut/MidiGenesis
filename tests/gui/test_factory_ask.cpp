@@ -172,6 +172,8 @@ private slots:
     void liveCellReadsSending();
     void acceptedJoinOpens();
     void offlinePausesResumeGoesOn();
+    void approvalNamesThisProgram();
+    void anotherOrEmptyProgramSumIsStale();
 };
 
 // "make 12 funk songs ..." -> plan 12 / pilot 4 with 0 sends; Approve -> 4 sends, waiting; nothing -> 0 more;
@@ -210,6 +212,45 @@ void TestFactoryAsk::planPilotRelease() {
     QVERIFY2(v.runState() == "done", qPrintable(v.statusText() + "\n" + firstRecord(v.runDir())));
     QCOMPARE(v.sendsTotal(), 12);
     QCOMPARE(attemptCount(v.runDir()), 12);
+}
+
+// MG-4369 FR-013: the Ask view's approval names this program's sum (it named none, so a run approved here and resumed by another
+// program was not caught). Plant: the old call without the sum.
+void TestFactoryAsk::approvalNamesThisProgram() {
+    QTemporaryDir d;
+    FactoryAskView v(fakeEnv(d.filePath("runs")));
+    QVERIFY(v.plan(ask("make 3 funk songs")));
+    QVERIFY(v.approve());
+    QVERIFY(v.waitIdle(120000));
+    const Json c = Json::parse(readAll(v.runDir() + "/consent.json")).value();
+    const std::string sum = c["binary_sha256"].asString();
+    QVERIFY2(sum.size() == 64 && sum.find_first_not_of("0123456789abcdef") == std::string::npos, sum.c_str());
+    QVERIFY2(v.runState() == "done", qPrintable(v.statusText() + "\n" + firstRecord(v.runDir())));
+}
+
+// MG-4369 FR-013: a consent that names another program, or no sum at all, no longer covers the rest of the batch: Release
+// stops with consent.stale "binary" and sends nothing more; an empty sum is never a match.
+void TestFactoryAsk::anotherOrEmptyProgramSumIsStale() {
+    for (const char* planted : {"0000000000000000000000000000000000000000000000000000000000000000", ""}) {
+        QTemporaryDir d;
+        FactoryAskView v(fakeEnv(d.filePath("runs")));
+        QVERIFY(v.plan(ask("make 12 funk songs")));
+        QVERIFY(v.approve());
+        QVERIFY(v.waitIdle(120000));
+        QVERIFY2(v.runState() == "waiting_for_release", qPrintable(v.statusText()));
+        const int sent = v.sendsTotal();
+        Json c = Json::parse(readAll(v.runDir() + "/consent.json")).value();
+        c["binary_sha256"] = Json(std::string(planted));  // as if another program, or one whose sum could not be read, approved it
+        QFile f(v.runDir() + "/consent.json");
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write(QByteArray::fromStdString(c.dump()));
+        f.close();
+        QVERIFY(v.release());
+        QVERIFY(v.waitIdle(120000));
+        QCOMPARE(v.runCode(), QStringLiteral("consent.stale"));
+        QVERIFY2(v.statusText().contains("binary"), qPrintable(v.statusText()));
+        QCOMPARE(v.sendsTotal(), sent);
+    }
 }
 
 // MG-4227: Offline chosen after the plan was approved, or while the batch runs, pauses the batch: no song is marked

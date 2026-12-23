@@ -7,6 +7,7 @@
 #include <algorithm>
 
 #include "midigenesis/ai/budget.h"  // MG-4051: failedBeforeSending
+#include "midigenesis/ai/send_rights.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/transport_counters.h"
 
@@ -136,6 +137,10 @@ void ProviderChain::cancel() {
 void ProviderChain::resetCancel() { top_->resetCancel(); }
 
 mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& req) {
+    // MG-4036: the common send-rights check of every way, before any layer, observer or connection: imported material
+    // passes only when the person confirmed its song in this run.
+    if (auto rights = mg::ai::sendrights::checkRequest(req.material); !rights.ok())
+        return mg::ai::failedResponse(*top_, mg::ai::makeFailure(mg::ai::FailureKind::ConsentRequired, rights.error().code, rights.error().message));
     // MG-590: the outcome observer (studio connection status) sees the start and the typed outcome; nothing else.
     ChainOutcome outcome;
     if (outcome_) {

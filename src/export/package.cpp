@@ -33,6 +33,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/theory/low_tuning.h"
+#include "midigenesis/theory/theory.h"
 
 #include "bundle_recovery.h"
 
@@ -236,7 +237,12 @@ std::string typeFor(Tick dur, int div, bool& dotted) {
 }
 int fifthsFor(const KeySignature& k) {
     static const int sf[12] = {0, -5, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5};
-    bool minor = k.scale == "minor" || k.scale == "aeolian" || k.scale == "harmonic_minor" || k.scale == "melodic_minor";
+    // MG-4194: a scale without an exact signature follows the rule of the third shared with the MIDI file and score.abc
+    // (theory::minorThirdOnly: A minor_pentatonic and A blues are A minor). The church modes keep the score's earlier
+    // signature (the root's major key); they are not part of MG-4194.
+    const bool church = k.scale == "dorian" || k.scale == "phrygian" || k.scale == "lydian" || k.scale == "mixolydian" || k.scale == "locrian";
+    const bool minor = k.scale == "minor" || k.scale == "aeolian" || k.scale == "harmonic_minor" || k.scale == "melodic_minor" ||
+                       (!church && theory::minorThirdOnly(k.scale));
     return sf[pc(minor ? k.tonic + 3 : k.tonic)];
 }
 std::string keyXml(const KeySignature& k) {
@@ -256,6 +262,67 @@ std::string tempoDirection(double bpm, Tick offset) {
                     "</per-minute></metronome></direction-type>";
     if (offset != 0) d += "<offset sound=\"yes\">" + std::to_string(offset) + "</offset>";
     return d + "<sound tempo=\"" + std::to_string(t) + "\"/></direction>\n";
+}
+// MG-3917: a hairpin, pedal mark or tempo word, placed by the rule of the tempo marks (an offset inside a note).
+std::string markDirection(const char* placement, const std::string& type, Tick offset) {
+    std::string d = std::string("<direction placement=\"") + placement + "\"><direction-type>" + type + "</direction-type>";
+    if (offset != 0) d += "<offset sound=\"yes\">" + std::to_string(offset) + "</offset>";
+    return d + "</direction>\n";
+}
+struct ScoreMark {
+    Tick tick;
+    int order;  // at one tick, stops (0) before starts (1)
+    const char* placement;
+    std::string type;
+};
+// MG-3917: the marks of a part from its controllers. Hairpins: runs of controller 11 or 7 in one direction that change by at
+// least 16 over at least one quarter note (a run's last event may start the next run). Pedal marks: controller 64 on a part
+// that is not a percussion part; a press still down at the end stops at the end of the last note. `written` counts the
+// controller events the marks stand for; events at or after the end of the score are not written.
+std::vector<ScoreMark> scoreMarks(const Track& t, bool perc, int ppq, Tick endOfScore, std::size_t& written) {
+    std::vector<ScoreMark> out;
+    written = 0;
+    const auto inTime = [&](int number) {
+        std::vector<const ControlEvent*> ev;
+        for (const auto& e : t.controls)
+            if (e.type == ControlType::ControlChange && e.a == number && e.tick < endOfScore) ev.push_back(&e);
+        std::stable_sort(ev.begin(), ev.end(), [](const ControlEvent* a, const ControlEvent* b) { return a->tick < b->tick; });
+        return ev;
+    };
+    for (const int number : {11, 7}) {
+        const auto ev = inTime(number);
+        std::vector<bool> used(ev.size(), false);
+        for (std::size_t i = 0; i + 1 < ev.size();) {
+            const int dir = (ev[i + 1]->b > ev[i]->b) - (ev[i + 1]->b < ev[i]->b);
+            if (dir == 0) { ++i; continue; }
+            std::size_t j = i + 1;
+            while (j + 1 < ev.size() && (ev[j + 1]->b - ev[j]->b) * dir > 0) ++j;
+            if (std::abs(ev[j]->b - ev[i]->b) >= 16 && ev[j]->tick - ev[i]->tick >= ppq) {
+                out.push_back({ev[i]->tick, 1, "below", std::string("<wedge type=\"") + (dir > 0 ? "crescendo" : "diminuendo") + "\"/>"});
+                out.push_back({ev[j]->tick, 0, "below", "<wedge type=\"stop\"/>"});
+                for (std::size_t k = i; k <= j; ++k) used[k] = true;
+            }
+            i = j;
+        }
+        written += static_cast<std::size_t>(std::count(used.begin(), used.end(), true));
+    }
+    if (!perc) {
+        bool down = false;
+        for (const ControlEvent* e : inTime(64)) {
+            ++written;
+            const bool press = e->b >= 64;
+            if (press == down) continue;
+            down = press;
+            out.push_back({e->tick, press ? 1 : 0, "below", std::string("<pedal type=\"") + (press ? "start" : "stop") + "\" line=\"yes\"/>"});
+        }
+        if (down) {
+            Tick last = 0;
+            for (const auto& n : t.notes) last = std::max(last, n.start + n.duration);
+            out.push_back({std::min(last, endOfScore), 0, "below", "<pedal type=\"stop\" line=\"yes\"/>"});
+        }
+    }
+    std::stable_sort(out.begin(), out.end(), [](const ScoreMark& a, const ScoreMark& b) { return a.tick != b.tick ? a.tick < b.tick : a.order < b.order; });
+    return out;
 }
 
 // ---------------- MG-2246 chord symbols ----------------
@@ -405,11 +472,48 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
         laterTempi.push_back(tc);
     }
     std::sort(laterTempi.begin(), laterTempi.end(), [](const TempoChange& a, const TempoChange& b) { return a.tick < b.tick; });
+    // MG-3917: two or more successive tempo changes, each slower (faster) than the tempo before, give "rit." ("accel.") at the
+    // first of them, written right after its metronome mark in the first part.
+    std::map<std::size_t, const char*> tempoWords;
+    {
+        double before = c.timeMap.bpmAt(0);
+        int runDir = 0;
+        std::size_t runStart = 0, runLength = 0;
+        for (std::size_t i = 0; i < laterTempi.size(); ++i) {
+            const double now = laterTempi[i].bpm();
+            const int d = now < before ? -1 : (now > before ? 1 : 0);
+            if (d != 0 && d == runDir) {
+                ++runLength;
+            } else {
+                runDir = d;
+                runStart = i;
+                runLength = d != 0 ? 1 : 0;
+            }
+            if (runLength == 2) tempoWords[runStart] = d < 0 ? "rit." : "accel.";
+            before = now;
+        }
+    }
     for (const auto& k : c.keyChanges)
         if (k.bar >= bars) {
             unsupported.insert("key change after the last measure not exported");
             drop("key_change", "dropped", -1, "", c.timeMap.barToTick(k.bar), -1, "key change to " + keyName(k.key) + " at bar " + std::to_string(k.bar + 1) + " is after the last measure (" + std::to_string(bars) + " bars)");
         }
+    // MG-3920 (part a of MG-2119): a key change inside the song that the score cannot show is reported, not lost silently. The score keeps
+    // only the last change of a bar (keyAtBarOf), and a change to a key with the signature of the bar before writes no
+    // new key. The score bytes do not change; only the report gains these items.
+    for (std::size_t i = 0; i < c.keyChanges.size(); ++i) {
+        const KeyChange& k = c.keyChanges[i];
+        if (k.bar < 0 || k.bar >= bars) continue;
+        const std::string what = "key change to " + keyName(k.key) + " at bar " + std::to_string(k.bar + 1);
+        bool replaced = false;
+        for (std::size_t j = i + 1; j < c.keyChanges.size() && !replaced; ++j) replaced = c.keyChanges[j].bar == k.bar;
+        if (replaced) {
+            drop("key_change", "dropped", -1, "", c.timeMap.barToTick(k.bar), -1, what + ": replaced by a later key change in bar " + std::to_string(k.bar + 1));
+            continue;
+        }
+        if (k.bar > 0 && keyXml(k.key) == keyXml(keyAtBarOf(c, k.bar - 1)))
+            drop("key_change", "changed", -1, "", c.timeMap.barToTick(k.bar), -1, what + ": same signature as before; written as no change");
+    }
     std::ostringstream x;
     x << "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n"
       << "<!DOCTYPE score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\">\n"
@@ -478,9 +582,14 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
                 drop("microtiming", "changed", tIdx, tName, -1, -1, std::to_string(offGrid) + " note onsets quantized to 1/32 notes; performed onsets kept as note attack offsets");
             }
         }
-        if (!t.controls.empty()) {
+        // MG-3917: swells and pedalling become marks; the item counts only the controller events still not written.
+        std::size_t writtenControls = 0;
+        const std::vector<ScoreMark> partMarks = scoreMarks(t, perc, div, endOfScore, writtenControls);
+        if (writtenControls < t.controls.size()) {
             unsupported.insert("controllers (CC, pitch bend, aftertouch) not represented");
-            drop("controllers", "dropped", tIdx, tName, -1, -1, std::to_string(t.controls.size()) + " controller events not written");
+            const std::string all = std::to_string(t.controls.size());
+            drop("controllers", "dropped", tIdx, tName, -1, -1,
+                 (writtenControls == 0 ? all : std::to_string(t.controls.size() - writtenControls) + " of " + all) + " controller events not written");
         }
         unsupported.insert("note velocities written as eight dynamics levels (ppp to fff)");
         // Build note groups by onset (quantized to 1/32), clipped to the next onset for notation. MG-1267/MG-1268: each
@@ -545,6 +654,7 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
         std::map<std::size_t, Carry> voiceCarry;  // further voices tied across a bar line
         bool inLegato = false;  // MG-2319: the last voice-1 onset of this part was legato
         std::size_t ti = 0;  // next tempo change to write (first part only)
+        std::size_t mi = 0;  // MG-3917: next mark of this part to write
         for (int b = 0; b < bars; ++b) {
             Tick m0 = c.timeMap.barToTick(b), m1 = c.timeMap.barToTick(b + 1);
             auto meter = c.timeMap.meterAtBar(b);
@@ -565,11 +675,15 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
             if (b == 0 && pi == 0) x << "<direction placement=\"above\"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>" << static_cast<int>(std::lround(c.timeMap.bpmAt(0)))
                                      << "</per-minute></metronome></direction-type><sound tempo=\"" << static_cast<int>(std::lround(c.timeMap.bpmAt(0))) << "\"/></direction>\n";
             // Tempo changes and chord symbols falling before `until` are written at position `pos` (sounding offset when inside a note).
-            auto flushTempi = [&](Tick pos, Tick until) {
+            auto flushTempi = [&](Tick pos, Tick until, bool atEnd = false) {
                 while (pi == 0 && ti < laterTempi.size() && laterTempi[ti].tick < until) {
                     x << tempoDirection(laterTempi[ti].bpm(), laterTempi[ti].tick - pos);
+                    if (const auto w = tempoWords.find(ti); w != tempoWords.end())
+                        x << markDirection("above", std::string("<words>") + w->second + "</words>", laterTempi[ti].tick - pos);
                     ++ti;
                 }
+                for (; mi < partMarks.size() && (partMarks[mi].tick < until || (atEnd && partMarks[mi].tick <= until)); ++mi)
+                    x << markDirection(partMarks[mi].placement, partMarks[mi].type, partMarks[mi].tick - pos);
                 if (pi != chordPart) return;
                 for (; ci < chords.size() && chords[ci]->start < until; ++ci) x << chordSymbolXml(*chords[ci], flats, chords[ci]->start - pos);
             };
@@ -651,7 +765,7 @@ Result<MusicXmlReport> toMusicXml(const Composition& c, const AiProvenanceMark* 
             }
             if (cursor < m1 && carryStart < 0) emitRest(m1 - cursor);
             else if (cursor < m1 && carryStart >= 0) emitRest(m1 - cursor);
-            flushTempi(std::max(cursor, m1), m1);  // safety: anything left in this measure, placed by a backward offset
+            flushTempi(std::max(cursor, m1), m1, b + 1 == bars);  // safety: anything left in this measure, placed by a backward offset; marks at the score's end
             // MG-1267/MG-1268: further voices follow voice 1, from the measure start; gaps are forward moves.
             for (std::size_t v = 2; v <= maxVoice; ++v) {
                 const std::size_t li = v - 2;
@@ -890,6 +1004,7 @@ void addSeedAndPlanRecords(const Composition& c, const gen::ComposeRequest* requ
     if (recorded && !recorded->model.empty()) {
         models.insert(recorded->model);
         if (recorded->auditId) model["auditId"] = Json(*recorded->auditId);
+        if (recorded->support) model["support"] = *recorded->support;  // MG-2322: only with a readable recorded call
     } else {
         for (const auto& t : c.tracks)
             if (t.engine.rfind("llm:", 0) == 0) models.insert(t.engine.substr(4));
@@ -1320,6 +1435,17 @@ ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::ve
         for (const auto& g : m.lyricsLeftOut)  // MG-4123
             r.items.push_back({target, "lyric_left_out", "dropped", g.track, g.trackName, g.tick, -1,
                                "fitted syllable '" + g.text + "' at bar " + std::to_string(g.bar) + " left out: no note starts at its place any more"});
+        for (const auto& g : m.tuningGaps) {  // MG-3916: tuning gaps are listed, never silent
+            if (g.track < 0) {
+                r.items.push_back({target, "tuning_gap", "dropped", -1, "", 0, -1, "the tuning record cannot be read"});
+                continue;
+            }
+            if (g.keyTuned > 0)
+                r.items.push_back({target, "tuning_gap", "changed", g.track, g.trackName, 0, -1, std::to_string(g.keyTuned) + " notes tuned by key, not by bend"});
+            if (g.notKept > 0)
+                r.items.push_back({target, "tuning_gap", "dropped", g.track, g.trackName, 0, -1,
+                                   std::to_string(g.notKept) + " notes kept on the channel's bend (same key overlap or bend change during the note)"});
+        }
     }
     if (score) {
         r.items.insert(r.items.end(), score->drops.begin(), score->drops.end());
@@ -1382,6 +1508,22 @@ Result<Composition> withoutMutedTracks(const Composition& song) {
     if (std::any_of(song.tracks.begin(), song.tracks.end(), hasMusic) && std::none_of(heard.tracks.begin(), heard.tracks.end(), hasMusic))
         return Result<Composition>::fail("bundle.all_muted", "every track with music is muted, so nothing would be left to export");
     return heard;
+}
+
+// MG-4195: the muted parts named for the output; the written files do not change.
+std::vector<std::string> mutedPartLines(const Composition& song, bool leftOut, bool optionHint, const std::string& where) {
+    std::vector<std::string> out;
+    for (std::size_t i = 0; i < song.tracks.size(); ++i) {
+        const Track& t = song.tracks[i];
+        if (!t.muted) continue;
+        const std::size_t n = t.notes.size();
+        const std::string count = n == 0 ? "no notes" : n == 1 ? "1 note" : std::to_string(n) + " notes";
+        std::string line = "track " + std::to_string(i + 1) + " '" + (t.name.empty() ? roleName(t.role) : t.name) + "' is muted in the song ";
+        if (leftOut) line += "and is left out of " + where + " (" + count + ")";
+        else line += "but is in " + where + " with " + (n == 0 ? count : "its " + count + ", so it plays there") + (optionHint ? " (--exclude-muted leaves it out)" : "");
+        out.push_back(std::move(line));
+    }
+    return out;
 }
 
 // ---------------- MG-103 ----------------
@@ -1554,6 +1696,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     analysis::GateConfig gc;
     auto gate = analysis::hardGate(c, gc);
     q["hardGatePassed"] = gate.passed;
+    q["hardGateRangeCheckVersion"] = gate.rangeCheckVersion;  // MG-4139: the range check that gave the verdict
     if (!gate.passed) q["hardGateReasons"] = analysis::gateReasonsJson(c, gate);  // MG-618
     q["disclaimer"] = "Metrics are explained estimates, not aesthetic judgements; no originality or noninfringement guarantee.";
     // MG-102 / research mismatch item 10: the MusicXML fidelity report (what score.musicxml cannot carry) and the

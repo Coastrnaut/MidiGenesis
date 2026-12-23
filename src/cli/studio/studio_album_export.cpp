@@ -39,6 +39,7 @@
 #include "midigenesis/export/package.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/midi/plan_marks.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/workspace/ai_provenance.h"
 #include "midigenesis/orchestration/candidate_flow.h"
@@ -298,7 +299,10 @@ Result<Json> cmdExport(Invocation& inv) {
         if (format == "mid") {
             midi::SmfExportReport changes;
             auto file = midi::compositionToSmf(score, midi::SmfExportVersion::V3, &changes);  // the studio's song MIDI (production song file)
-            if (songMarks) midi::addSongMarks(score, file);
+            if (songMarks) {
+                midi::addSongMarks(score, file);
+                midi::addPlanMarks(score, file);  // MG-3923: the sections (energy, tension) and the motifs too (MG-2723 marks)
+            }
             report = exporter::makeExportDropReport(nullptr, {{"song.mid", changes}});
             if (aiMark) exporter::addToSmf(*aiMark, file);
             exporter::addLicenceToSmf(licence, file);  // MG-2120: before the mark
@@ -379,6 +383,7 @@ Result<Json> cmdExport(Invocation& inv) {
             opt.licence = licence;  // MG-2120
             opt.excludeMuted = excludeMuted;
             opt.songMarks = songMarks;
+            opt.planMarks = songMarks;  // MG-3923: full_composition.mid carries the plan as well
             if (exportReport) opt.revision = versionOf;
             // MG-1041: --overwrite is the person's explicit replace choice (checkTargets already refused without it).
             opt.replace = inv.params["overwrite"].asBool();
@@ -506,6 +511,11 @@ Result<Json> cmdExport(Invocation& inv) {
         j["notices"] = n;
     }
     if (bundleNotes.size() > 0) j["notes"] = bundleNotes;  // only when there is something to say
+    if (format == "mid" || format == "musicxml" || format == "package" || format == "production") {  // MG-4292: each muted part
+        Json muted = Json::array();
+        for (const auto& line : exporter::mutedPartLines(whole, excludeMuted, true, format == "musicxml" ? "the score" : "the MIDI files")) muted.push(line);
+        if (muted.size() > 0) j["muted_parts"] = muted;
+    }
     return j;
 }
 
@@ -994,6 +1004,9 @@ Result<Json> cmdAlbumAddTrack(Invocation& inv) {
     j["branch"] = added->branch.name;
     j["branch_id"] = added->branch.id.str();
     j["song_revision"] = added->song.revision.str();
+    // MG-4154: planned values beside the song's values and the version they were read from.
+    for (const auto& tr : added->album.album.tracks)
+        if (tr.id == t.id) j["plan"] = album::planEntryToJson(album::planEntry(tr));
     return j;
 }
 
@@ -1160,6 +1173,11 @@ Result<Json> cmdAlbumExport(Invocation& inv) {
     j["manifest"] = m.value();
     j["engine_version"] = std::string(ws::kEngineVersion);
     j["written"] = !inv.dryRun;
+    Json muted = Json::array();  // MG-4292: each muted part of each track's song, after the manifest (never in it)
+    for (std::size_t i = 0; i < al.tracks.size() && i < inputs->size(); ++i)
+        if (inputs.value()[i].score)
+            for (const auto& line : exporter::mutedPartLines(*inputs.value()[i].score, false, false)) muted.push(al.tracks[i].id + ": " + line);
+    if (muted.size() > 0) j["muted_parts"] = muted;
     return j;
 }
 
@@ -1359,7 +1377,7 @@ CatalogInfo exportCatalog() {
         "chord_symbols": {"type": "boolean", "description": "musicxml and package: write the song's chords above the first part that is not drums (off by default)"},
         "articulations": {"type": "string", "enum": ["none", "keyswitch-basic", "cc-basic"], "description": "production only: the articulation map (default none)"},
         "exclude_muted": {"type": "boolean", "description": "mid, musicxml, package and production: leave muted tracks out (off by default)"},
-        "song_marks": {"type": "boolean", "description": "mid and package: write the chords and the role of each part as text events that a later import reads back (off by default)"},
+        "song_marks": {"type": "boolean", "description": "mid and package: write the chords, the role of each part, the sections (energy and tension) and the motifs as text events that a later import reads back (off by default)"},
         "export_report": {"type": "boolean", "description": "mid and musicxml: also write song.<format>.export_report.json, which lists what the file says differently and names the version (mid: also the take, the sha256 of song.mid, checked by studio export verify); package: name the version in export_report.json"},
         "no_program_changes": {"type": "boolean", "description": "production only: no program changes and no bank selects; the sounds are chosen in the DAW"},
         "clips": {"type": "string", "description": "production only: also write sections as clips, one MIDI file per track: all, or a comma-separated list of section names and NAME=FIRST-LAST bars"},
@@ -1572,11 +1590,12 @@ void addAlbumExportCommands(Registry& r) {
                   "slot": {"type": "string", "enum": ["opener", "up", "down", "closer", "unassigned"]},
                   "album_base": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album token the change is prepared against, default the head"},
                   "reason": {"type": "string", "minLength": 1, "maxLength": 2000}}})js",
-                           R"js({"type": "object", "required": ["outcome", "album", "branch", "branch_id", "song_revision"], "properties": {
+                           R"js({"type": "object", "required": ["outcome", "album", "branch", "branch_id", "song_revision", "plan"], "properties": {
                   "outcome": {"type": "string", "enum": ["added"]},
                   "engine_swaps": {"type": "array", "items": {"type": "object"}, "description": "when another engine wrote a part of the song, or a part is silent: track, section, asked, played, silent, code, reason, message"},
                   "album": @ALBUM@, "branch": {"type": "string"},
-                  "branch_id": {"type": "string"}, "song_revision": {"type": "string"}}})js",
+                  "branch_id": {"type": "string"}, "song_revision": {"type": "string"},
+                  "plan": {"type": "object", "description": "the track's planned key, tempo and energy (kept as planned), the song's own values, the song version they were read from and which of key and tempo differ"}}})js",
                            "write",
                            {{{"studio", "album", "add-track", "--project", "{project}", "--mgl", "{song}", "--id", "one", "--json"}, 7,
                              "without an album the track is refused with ws.album.none"},

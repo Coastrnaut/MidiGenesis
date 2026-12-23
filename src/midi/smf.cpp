@@ -433,8 +433,21 @@ WrittenKey v3KeySignature(const KeySignature& k) {
     else if (k.scale == "lydian") offset = 5;
     else if (k.scale == "mixolydian") offset = 7;
     else if (k.scale == "locrian") { offset = 11; minor = true; }
-    if (offset < 0) return legacyKeySignature(k);
+    if (offset < 0) {
+        // MG-4194: any other scale gets the signature of the major or minor key with its root and its third: a minor third
+        // (3 semitones) without a major third (4) gives the root's minor signature (A minor_pentatonic, A blues: no sharps
+        // or flats), everything else the root's major signature (no third or both thirds included).
+        if (theory::minorThirdOnly(k.scale)) return {majorSf(k.tonic + 3), true};  // the shared rule (theory.h)
+        return {majorSf(k.tonic), false};
+    }
     return {majorSf(k.tonic - offset), minor};
+}
+// The version 3 signature written before MG-4194 (every scale that is not a church mode as in version 2). Reader only: a
+// file written then keeps three sharps beside "mg:key A minor_pentatonic", and its exact key must still be read back.
+WrittenKey v3KeySignatureBefore4194(const KeySignature& k) {
+    if (k.scale == "dorian" || k.scale == "phrygian" || k.scale == "lydian" || k.scale == "mixolydian" || k.scale == "locrian")
+        return v3KeySignature(k);
+    return legacyKeySignature(k);
 }
 const std::string kKeyTextPrefix = "mg:key ";
 std::string keyText(const KeySignature& k) { return kKeyTextPrefix + theory::spellPitchClass(k.tonic, theory::keyPrefersFlats(k.tonic, k.scale)) + " " + k.scale; }
@@ -508,8 +521,13 @@ std::vector<std::string> SmfExportReport::describe() const {
     }
     for (const auto& g : tuningGaps) {  // MG-1424
         out.push_back(g.track < 0 ? "the song's tuning cannot be read, so the file has the ordinary tuning"
-                                  : "track " + std::to_string(g.track + 1) + " '" + g.trackName + "': " + std::to_string(g.notes) +
-                                        " notes could not be tuned, because the file's 15 melodic channels are used");
+                                  : g.keyTuned == 0
+                                      ? "track " + std::to_string(g.track + 1) + " '" + g.trackName + "': " + std::to_string(g.notes) +
+                                            " notes could not be tuned, because the file's 15 melodic channels are used"
+                                      : "track " + std::to_string(g.track + 1) + " '" + g.trackName + "': " + std::to_string(g.notes) +
+                                            " notes found no free channel for their bend, because the file's 15 melodic channels are used; " +
+                                            std::to_string(g.keyTuned) + " tuned by key" +
+                                            (g.notKept > 0 ? ", " + std::to_string(g.notKept) + " could not be tuned" : std::string()));
     }
     return out;
 }
@@ -708,13 +726,16 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
         std::vector<ControlEvent> controls = t.controls;
         std::size_t programAfter = 0;  // number of leading controls written before the initial program
         if (v3) {
-            // V3 (F3-05): at tick 0 the bank select controls (CC0/CC32) come first, then the program, then the other
+            // V3 (F3-05): at tick 0 the bank select controls (CC0, then CC32) come first, then the program, then the other
             // controls (each group in score order). A tick-0 program change stored in the controls (projects imported
             // before this fix) is the track's program, so the track program is not written in front of it.
             auto zeroEnd = std::find_if(controls.begin(), controls.end(), [](const ControlEvent& ce) { return ce.tick != 0; });
             auto bankEnd = std::stable_partition(controls.begin(), zeroEnd, [](const ControlEvent& ce) {
                 return ce.type == ControlType::ControlChange && (ce.a == 0 || ce.a == 32);
             });
+            // MG-3921: inside the bank group the MSB (CC0) comes before the LSB (CC32), as General MIDI 2 asks; a stored
+            // LSB-first pair was written LSB first and some synthesizers then ignored the LSB.
+            std::stable_partition(controls.begin(), bankEnd, [](const ControlEvent& ce) { return ce.a == 0; });
             auto pcEnd = std::stable_partition(bankEnd, zeroEnd, [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
             if (pcEnd != bankEnd) initialProgram = false;
             programAfter = static_cast<std::size_t>(bankEnd - controls.begin());
@@ -920,20 +941,29 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
     // scale than the signature itself; no further text can agree with it then.
     using Place = std::tuple<Tick, int, int, std::string>;  // tick, track, tonic and scale of the written signature
     std::map<Place, std::deque<PendingKeyText*>> textsAt;
+    // MG-4194: a text also waits under the signature written before MG-4194 when that differs, so older files read back;
+    // a text taken from one queue is skipped in the other.
     for (auto& kt : keyTexts)
         if (kt.key) {
-            const WrittenKey w = v3KeySignature(*kt.key);
-            const KeySignature written = signatureKey(w.sf, w.minor);
-            textsAt[{kt.tick, kt.track, written.tonic, written.scale}].push_back(&kt);
+            const WrittenKey now = v3KeySignature(*kt.key), before = v3KeySignatureBefore4194(*kt.key);
+            std::vector<WrittenKey> signatures{now};
+            if (before.sf != now.sf || before.minor != now.minor) signatures.push_back(before);
+            for (const WrittenKey& w : signatures) {
+                const KeySignature written = signatureKey(w.sf, w.minor);
+                textsAt[{kt.tick, kt.track, written.tonic, written.scale}].push_back(&kt);
+            }
         }
     for (auto& k : keys) {
         const KeySignature written = k.key;
         const auto waiting = textsAt.find({k.tick, k.track, written.tonic, written.scale});
         if (waiting == textsAt.end()) continue;
-        while (!waiting->second.empty() && k.key == written) {
-            k.key = *waiting->second.front()->key;
-            waiting->second.front()->used = true;
-            waiting->second.pop_front();
+        auto& queue = waiting->second;
+        while (true) {
+            while (!queue.empty() && queue.front()->used) queue.pop_front();
+            if (queue.empty() || !(k.key == written)) break;
+            k.key = *queue.front()->key;
+            queue.front()->used = true;
+            queue.pop_front();
         }
     }
     for (const auto& kt : keyTexts)

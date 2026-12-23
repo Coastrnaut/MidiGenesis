@@ -10,6 +10,7 @@
 #include <functional>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/claude_cli.h"
@@ -19,6 +20,9 @@
 #include "midigenesis/core/platform.h"
 
 namespace {
+
+// MG-4369: a run and its consent name the same program sum; an empty or "unknown" sum never matches (consent.stale binary).
+const std::string kTestProgramSha256(64, 'e');
 int failures = 0;
 void check(bool ok, const std::string& what) {
     if (!ok) {
@@ -59,7 +63,7 @@ struct Rig {
         plan.dryRun = true;
         planSha = go(plan).value().planSha256;
     }
-    Status approve() { return writeConsent(run, planSha, clock); }
+    Status approve() { return writeConsent(run, planSha, clock, kTestProgramSha256); }
     Result<RunResult> go(RunOptions o = {});
     Json consent() const { return Json::parse(readFile(run / "consent.json")).value(); }
     Json record(int cell) const {
@@ -97,6 +101,7 @@ private:
 
 Result<RunResult> Rig::go(RunOptions o) {
     o.runDir = run;
+    if (o.programSha256.empty() || o.programSha256 == "unknown") o.programSha256 = kTestProgramSha256;  // MG-4369 (the default is "unknown")
     o.jobs = 1;
     o.clock = [this] { return clock += 5; };
     if (!o.usage) o.usage = [this]() -> std::optional<UsageReading> { return UsageReading{10, 10, clock, "reader"}; };
@@ -120,6 +125,17 @@ void environmentList() {
     check(env.count("CLAUDE_CONFIG_DIR") == 1 && env.at("CLAUDE_CONFIG_DIR") == "/logins/b", "the folder reaches the program unchanged");
     check(!env.count("CLAUDE_CODE_OTHER") && !env.count("ANTHROPIC_API_KEY") && !env.count("SOMETHING"), "other variables are still dropped");
     check(!buildCliEnvironment({{"CLAUDE_CONFIG_DIR", ""}}, {}, 1000).count("CLAUDE_CONFIG_DIR"), "an empty value is not passed");
+    // MG-4369: Claude Code repeats nothing by itself; the number is passed on purpose in every child environment, and a value
+    // of the person's own (parent) or of a caller (extra, planted 5) never replaces it. It is no isolation variable.
+    using Vars = std::map<std::string, std::string>;
+    const Vars none, own = {{"CLAUDE_CODE_MAX_RETRIES", "7"}}, extra = {{"CLAUDE_CODE_MAX_RETRIES", "5"}};
+    const std::pair<Vars, Vars> cases[] = {{none, none}, {own, none}, {none, extra}, {own, extra}};
+    for (const auto& [p, x] : cases) {
+        const auto e = buildCliEnvironment(p, x, 0);
+        check(e.count("CLAUDE_CODE_MAX_RETRIES") == 1 && e.at("CLAUDE_CODE_MAX_RETRIES") == "0", "CLAUDE_CODE_MAX_RETRIES=0 reaches the program");
+    }
+    check(cliIsolationVariables().size() == 4 && cliIsolationVariables().count("CLAUDE_CODE_MAX_RETRIES") == 0,
+          "the isolation list keeps its four names");
 }
 }  // namespace
 

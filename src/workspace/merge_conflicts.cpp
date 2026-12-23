@@ -8,6 +8,7 @@
 #include <sstream>
 
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/theory/checkers.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -253,6 +254,12 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
             continue;
         }
         if (auto s = applyMergeValue(result, c.kind, c.identity, *chosen); !s.ok()) return s.error();
+    }
+    // MG-4036: an answer that takes something of another version takes its origin too. A value set by hand may start from the
+    // other version's track, so it counts as one.
+    for (const auto& r : resolutions) {
+        if (r.choice == ConflictChoice::TakeIncoming || r.choice == ConflictChoice::Manual) keepImportOrigin(result.score, staged.incoming.score);
+        if (r.choice == ConflictChoice::TakeBase) keepImportOrigin(result.score, staged.base.score);
     }
     for (const MergeValue& wanted : broughtByTrack) {
         const auto answer = std::find_if(wholeTracks.begin(), wholeTracks.end(), [&](const WholeTrackAnswer& a) { return a.track == wanted.noteTrack; });

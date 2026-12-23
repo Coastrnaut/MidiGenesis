@@ -16,3 +16,17 @@ target_link_libraries(r6_seed_variance_check PRIVATE mg_core)
 mg_apply_flags(r6_seed_variance_check)
 add_test(NAME core.r6_seed_variance COMMAND mg_core_tests r6_seed_variance_check)
 set_tests_properties(core.r6_seed_variance PROPERTIES PASS_REGULAR_EXPRESSION "r6_seed_variance_check: OK")
+
+# MG-2630 (extends MG-667) backlog.r8_357.ac01: the seed-aware comparison and the sample statement of the single-sample
+# comparison reports (MCP evaluate.compare through the tool registry, the evaluate_compare role tool, MG-502);
+# backlog.r8_357.ac02: the per-leap response report. Qt-free, no provider.
+mg_test_program(mg_core_tests seed_comparison_check core_standalone/seed_comparison_check.cpp)
+target_link_libraries(seed_comparison_check PRIVATE mg_mcp)
+mg_apply_flags(seed_comparison_check)
+add_test(NAME backlog.r8_357.ac01 COMMAND mg_core_tests seed_comparison_check)
+set_tests_properties(backlog.r8_357.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "seed_comparison_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests leap_response_check core_standalone/leap_response_check.cpp)
+target_link_libraries(leap_response_check PRIVATE mg_core)
+mg_apply_flags(leap_response_check)
+add_test(NAME backlog.r8_357.ac02 COMMAND mg_core_tests leap_response_check)
+set_tests_properties(backlog.r8_357.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "leap_response_check: OK" TIMEOUT 300)

@@ -187,12 +187,11 @@ Result<AlbumTrackAdded> AlbumService::addTrack(std::string_view baseToken, album
     auto it = std::find_if(next.tracks.begin(), next.tracks.end(), [&](const album::Track& t) { return t.id == track.id; });
     if (it != next.tracks.end()) {
         if (it->branch) return R::fail("ws.album.track", "track '" + track.id + "' already has a song (" + *it->branch + "); nothing was stored");
-        it->key = track.key;
-        it->tempo = track.tempo;
-        it->energy = track.energy;
+        // MG-4154: the planned key, tempo and energy stay as planned; the song's values are kept beside them (below).
     } else {
         track.branch.reset();
-        next.tracks.push_back(track);
+        track.song.reset();
+        next.tracks.push_back(track);  // a new slot: the song's values are also its plan
         it = next.tracks.end() - 1;
     }
     const std::size_t index = static_cast<std::size_t>(it - next.tracks.begin());
@@ -228,7 +227,10 @@ Result<AlbumTrackAdded> AlbumService::addTrack(std::string_view baseToken, album
     std::optional<AlbumRevision> written;
     const WorkspaceId workspace = svc_->info().id;
     const UtcTime at = now();
-    req.alsoInTransaction = [&](StoreTransaction& tx, const RevisionId&) -> Status {
+    req.alsoInTransaction = [&](StoreTransaction& tx, const RevisionId& songVersion) -> Status {
+        // MG-4154: the song's own values and the version they were read from, stored with that version.
+        next.tracks[index].song = album::SongValues{track.key, track.tempo, track.energy, songVersion.str()};
+        if (auto v = album::validateAlbum(next); !v.ok()) return v;
         auto r = writeAlbumRevision(tx, workspace, *ids_, at, next, baseToken, reason, caller);
         if (!r.ok()) return r.error();
         written = r.value();
@@ -258,6 +260,27 @@ Result<std::vector<AlbumTrackSource>> AlbumService::trackSources(const album::Al
             s.snapshot = snap.value();
         }
         out.push_back(std::move(s));
+    }
+    return out;
+}
+
+std::vector<album::PlanEntry> AlbumService::planEntries(const album::Album& a) {
+    std::vector<album::PlanEntry> out;
+    for (const auto& t : a.tracks) {
+        std::optional<album::SongValues> now;
+        std::optional<std::string> note;
+        if (t.branch && !t.song) {
+            if (auto snap = svc_->snapshot(*t.branch); snap.ok()) {
+                const auto& env = snap.value().envelope;
+                now = album::songValuesOf(env.score, env.plan ? &*env.plan : nullptr, snap.value().revision.id.str());
+                if (!now) note = "the song declares no key";  // third reading: never "no song yet" for a song
+            } else {
+                note = "the song could not be read";
+            }
+        }
+        auto e = album::planEntryWith(t, now);
+        if (!e.song) e.songNote = note;
+        out.push_back(std::move(e));
     }
     return out;
 }

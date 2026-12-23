@@ -128,6 +128,20 @@ add_test(NAME cli.midi_export.exclude_muted_song_file COMMAND ${CMAKE_COMMAND} "
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_exclude_muted.cmake")
 set_tests_properties(cli.midi_export.exclude_muted_song_file PROPERTIES TIMEOUT 120
     PASS_REGULAR_EXPRESSION "midi_export_exclude_muted: OK")
+# MG-4194: A minor_pentatonic and A blues are written with A minor's key signature and named; the file reads back.
+add_test(NAME cli.mg4194.key_signature COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4194_key_signature_cli" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mg4194_key_signature_cli.cmake")
+set_tests_properties(cli.mg4194.key_signature PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "mg4194_key_signature_cli: OK")
+# MG-4195: export and midi-export name each muted part and whether it is in the MIDI files; the files do not change.
+add_test(NAME cli.mg4195.muted_part COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4195_muted_part_cli" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mg4195_muted_part_cli.cmake")
+set_tests_properties(cli.mg4195.muted_part PROPERTIES TIMEOUT 180 PASS_REGULAR_EXPRESSION "mg4195_muted_part_cli: OK")
+# MG-4292: midigenesis_ws export and mgl compile --out name each muted part they write; the files do not change.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.mg4292.muted_part COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4292_muted_part_cli" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mg4292_muted_part_cli.cmake")
+    set_tests_properties(cli.mg4292.muted_part PROPERTIES TIMEOUT 180 PASS_REGULAR_EXPRESSION "mg4292_muted_part_cli: OK")
+endif()
 # MG-1520: missing folders of --dir are made; a refused export leaves none behind.
 add_test(NAME cli.midi_export.creates_folders COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_export_creates_folders"
@@ -643,6 +657,17 @@ add_test(NAME backlog.r8_441.ac02 COMMAND mg_core_tests position_response_check 
 set_tests_properties(backlog.r8_441.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "position_response_check told: OK" TIMEOUT 300)
 add_test(NAME backlog.r8_441.ac03 COMMAND mg_core_tests position_response_check response)
 set_tests_properties(backlog.r8_441.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "position_response_check response: OK" TIMEOUT 300)
+# MG-4153: the phrase-end check reads the engine itself, on the input the compiler hands it (direct, planted: rule switched
+# off, ignoring: an engine that ignores the ends is reported while its compiled notes still close; half: G and D targets,
+# a planted tonic engine reported; lastbar: the lengthening is needed, its deletion caught).
+mg_test_program(mg_core_tests phrase_end_engine_check core_standalone/phrase_end_engine_check.cpp)
+target_link_libraries(phrase_end_engine_check PRIVATE mg_core)
+mg_apply_flags(phrase_end_engine_check)
+foreach(_mg4153_case IN ITEMS direct planted ignoring half lastbar)
+    add_test(NAME core.mg4153_phrase_end_engine.${_mg4153_case} COMMAND mg_core_tests phrase_end_engine_check ${_mg4153_case})
+    set_tests_properties(core.mg4153_phrase_end_engine.${_mg4153_case} PROPERTIES
+        PASS_REGULAR_EXPRESSION "phrase_end_engine_check ${_mg4153_case}: OK" TIMEOUT 600)
+endforeach()
 # MG-1546: brass, guitar and winds name strategies of their own (six new catalog strategies, family profiles).
 mg_test_program(mg_core_tests family_strategies_check core_standalone/family_strategies_check.cpp)
 target_link_libraries(family_strategies_check PRIVATE mg_core)

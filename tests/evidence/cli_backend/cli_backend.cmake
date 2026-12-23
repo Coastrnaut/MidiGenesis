@@ -21,14 +21,20 @@ add_test(NAME evidence.lane_switch
                  "-DWORK=${CMAKE_BINARY_DIR}/evidence/lane_switch" -P "${CMAKE_CURRENT_LIST_DIR}/switch.cmake")
 set_tests_properties(evidence.lane_switch PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "lane_switch: OK")
 
-# MG-1224: the CLI backend runbook's commands match the built tools' help (docs check, help output only).
+# MG-1224: the CLI backend runbook's commands match the built tools' help (docs check, help output only). MG-3467: the
+# mg_real_run lines too, against `mg_real_run --help` (help only: it reads and sends nothing; the client stays outside
+# every test's command, which is cmake).
+set(_mg_real_run_help "")
+if(TARGET mg_real_run)
+    set(_mg_real_run_help "-DREAL_RUN=$<TARGET_FILE:mg_real_run>")
+endif()
 add_test(NAME docs.cli_runbook
-         COMMAND ${CMAKE_COMMAND} "-DEVIDENCE=$<TARGET_FILE:mg_evidence>" "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
+         COMMAND ${CMAKE_COMMAND} "-DEVIDENCE=$<TARGET_FILE:mg_evidence>" "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" ${_mg_real_run_help}
                  "-DRUNBOOK=${CMAKE_SOURCE_DIR}/docs/lab/engineering/runs/cli-backend-runbook.md"
                  -P "${CMAKE_CURRENT_LIST_DIR}/runbook.cmake")
 set_tests_properties(docs.cli_runbook PROPERTIES LABELS docs TIMEOUT 300 PASS_REGULAR_EXPRESSION "cli-runbook: OK commands=")
 add_test(NAME docs.cli_runbook_selftest
-         COMMAND ${CMAKE_COMMAND} "-DEVIDENCE=$<TARGET_FILE:mg_evidence>" "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
+         COMMAND ${CMAKE_COMMAND} "-DEVIDENCE=$<TARGET_FILE:mg_evidence>" "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" ${_mg_real_run_help}
                  "-DSRC=${CMAKE_CURRENT_LIST_DIR}" -DSELF_TEST=ON -P "${CMAKE_CURRENT_LIST_DIR}/runbook.cmake")
 set_tests_properties(docs.cli_runbook_selftest PROPERTIES LABELS docs TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "cli-runbook self-test: OK")

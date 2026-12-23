@@ -137,11 +137,12 @@ std::string workspaceListingSha256(const fs::path& dir) {
 Command runCommand() {
     Command c;
     c.name = "kit run";
-    c.summary = "MG-1043: run a kit plan (no-send modes through the transport spy; paid and local_model refused)";
+    c.summary = "MG-1043: run a kit plan (no-send modes through the transport spy; paid and local_model refused); "
+                "MG-1322: --resume --rerun-interrupted runs an interrupted cell once more (no-send modes only)";
     c.schema = kResultSchema;
-    c.usage = "--plan FILE --run-dir DIR [--environment FILE] [--studio EXE] [--pins FILE] [--mock-replies DIR] [--resume]";
+    c.usage = "--plan FILE --run-dir DIR [--environment FILE] [--studio EXE] [--pins FILE] [--mock-replies DIR] [--resume [--rerun-interrupted]]";
     c.valueOptions = {"plan", "run-dir", "environment", "studio", "pins", "mock-replies", "test-pause-file", "test-pause-at"};
-    c.flagOptions = {"resume"};
+    c.flagOptions = {"resume", "rerun-interrupted"};
     c.run = [](const Args& a) {
         const auto planFile = a.value("plan"), runDir = a.value("run-dir");
         if (!planFile || !runDir) usage("--plan and --run-dir are required");
@@ -154,6 +155,12 @@ Command runCommand() {
         if (plan["plan_sha256"].asString() != planSha256(plan))
             refuse7("plan_tampered", "the plan's content does not match its plan_sha256; plan again instead of editing it");
         const std::string mode = plan["mode"].asString();
+        // MG-1322: a cell the run stopped in may be run once more, only on resume and only where nothing is sent for
+        // real; refused before plan.json, artifacts/ or work/ is written
+        const bool rerunInterrupted = a.flag("rerun-interrupted");
+        if (rerunInterrupted && !resume) usage("--rerun-interrupted needs --resume");
+        if (rerunInterrupted && (mode == "paid" || mode == "local_model"))
+            refuse7("rerun_not_allowed", "mode " + mode + " never reruns an interrupted cell; an uncertain send is not resent");
         const auto& attempts = plan["attempts"].asArray();
         std::vector<const Operation*> ops;
         for (std::size_t i = 0; i < attempts.size(); ++i) {
@@ -214,6 +221,35 @@ Command runCommand() {
                     lines.push_back(l);
                     last[id] = "failed";
                 }
+            }
+        }
+        // MG-1322 (data-model.md): the cells run once more, each with the 1-based journal line of its interrupted line
+        std::map<std::string, std::int64_t> rerun;
+        if (rerunInterrupted && (mode == "offline_development" || mode == "mock" || mode == "replay")) {
+            std::map<std::string, std::int64_t> interruptedAt;
+            std::set<std::string> secondTry;
+            if (const auto bytes = readBytes(j.path)) {
+                std::istringstream in(*bytes);
+                std::int64_t n = 0;
+                for (std::string l; std::getline(in, l);) {
+                    ++n;
+                    auto v = mg::Json::parse(l);
+                    if (!v.ok()) continue;
+                    const std::string id = v.value()["attempt_id"].asString();
+                    if (v.value()["attempt"].asInt() == 2) secondTry.insert(id);
+                    const std::string st = v.value()["status"].asString();
+                    if (st == "failed" && v.value()["code"].asString() == "evidence.kit.interrupted") interruptedAt[id] = n;
+                    else if (kTerminal.count(st)) interruptedAt.erase(id);  // it finished for its own reason later
+                }
+            }
+            for (const auto& [id, n] : interruptedAt) {
+                if (secondTry.count(id) || last[id] != "failed") continue;
+                bool kept = false;
+                for (const auto& e : fs::directory_iterator(root / "artifacts", ec)) {
+                    const std::string name = pathToUtf8(e.path().filename());
+                    if (e.path().extension() != ".part" && name.rfind(id + "-", 0) == 0) kept = true;
+                }
+                if (!kept) rerun[id] = n;
             }
         }
         auto record = [&](const mg::Json& l) {
@@ -305,7 +341,7 @@ Command runCommand() {
         if (runStatus.empty()) {
             for (std::size_t i = 0; i < attempts.size(); ++i) {
                 const std::string id = attempts[i]["attempt_id"].asString();
-                if ((last.count(id) && kTerminal.count(last[id])) || !ops[i]->prepare) continue;
+                if ((last.count(id) && kTerminal.count(last[id]) && !rerun.count(id)) || !ops[i]->prepare) continue;
                 const PrepOutcome p = ops[i]->prepare(makeCtx(i));
                 if (!p.ok) {
                     mg::Json l = line(id, "failed", mode);
@@ -313,6 +349,12 @@ Command runCommand() {
                     l["message"] = p.message;
                     l["reason"] = p.message;
                     for (const auto& [k, v] : p.fields.asObject()) l[k] = v;
+                    // MG-1322: a rerun whose preparation failed has had its second try; it is not started below or later
+                    if (const auto again = rerun.find(id); again != rerun.end()) {
+                        l["attempt"] = std::int64_t{2};
+                        l["rerun_of"] = again->second;
+                        rerun.erase(again);
+                    }
                     record(l);
                     continue;
                 }
@@ -328,8 +370,18 @@ Command runCommand() {
             for (std::size_t i = 0; i < attempts.size(); ++i) {
                 const mg::Json& at = attempts[i];
                 const std::string id = at["attempt_id"].asString();
-                if (last.count(id) && kTerminal.count(last[id])) continue;
+                if (last.count(id) && kTerminal.count(last[id]) && !rerun.count(id)) continue;
                 const Operation& op = *ops[i];
+                // MG-1322: the rerun's lines say which try they are and which interrupted line they rerun
+                const std::int64_t rerunOf = rerun.count(id) ? rerun.at(id) : 0;
+                rerun.erase(id);
+                auto tryOf = [&](mg::Json l) {
+                    if (rerunOf) {
+                        l["attempt"] = std::int64_t{2};
+                        l["rerun_of"] = rerunOf;
+                    }
+                    return l;
+                };
                 if (mode == "dry_run") {
                     mg::Json l = withPrepared(line(id, "not_sent", mode), id);
                     mg::Json w = mg::Json::object();
@@ -347,8 +399,8 @@ Command runCommand() {
                 try {
                     work = freshCellWorkspace(root, id);
                 } catch (const EvidenceError& e) {
-                    record(started);
-                    mg::Json l = line(id, "failed", mode);
+                    record(tryOf(started));
+                    mg::Json l = tryOf(line(id, "failed", mode));
                     l["code"] = e.code;
                     l["message"] = e.what();
                     l["reason"] = e.what();
@@ -358,7 +410,7 @@ Command runCommand() {
                 started["workspace"] = "work/" + id;
                 started["cache"] = "work/" + id + "/cache";
                 started["workspace_listing_sha256"] = workspaceListingSha256(work);
-                record(started);
+                record(tryOf(started));
                 const auto before = filesOutside(root);
                 OpContext ctx = makeCtx(i);
                 ctx.workDir = work;
@@ -369,7 +421,7 @@ Command runCommand() {
                 transport.beginAttempt(id);
                 const std::int64_t callsBefore = transport.mockCalls;
                 OpOutcome o = op.fn(ctx);
-                mg::Json l = withPrepared(line(id, o.status, mode), id);
+                mg::Json l = tryOf(withPrepared(line(id, o.status, mode), id));
                 for (const auto& [k, v] : o.fields.asObject()) l[k] = v;
                 l["code"] = o.code;
                 l["message"] = o.message;
@@ -393,7 +445,7 @@ Command runCommand() {
                     l["code"] = "evidence.kit.output_too_large";
                     l["message"] = "the output is larger than the operation's declared maximum";
                 } else if (o.status == "ok") {
-                    const std::string name = id + "-" + o.artifactName;
+                    const std::string name = id + (rerunOf ? "-a2-" : "-") + o.artifactName;
                     const fs::path part = root / "artifacts" / (name + ".part"), final = root / "artifacts" / name;
                     // MG-1044 FR-006: never write onto an accepted artifact
                     if (fs::exists(final, ec))

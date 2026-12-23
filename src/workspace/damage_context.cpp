@@ -121,6 +121,21 @@ std::string withDamageContext(WorkspaceStore& store, std::string_view code, std:
     return withDamageContext(DamageIndex::build(store), code, std::move(message));
 }
 
+void nameDamageLines(WorkspaceStore& store, std::vector<std::string>& lines) {
+    std::optional<DamageIndex> index;
+    for (auto& line : lines) {
+        for (const char* prefix : {"ws.blob.", "ws.envelope."}) {
+            const auto at = line.find(prefix);
+            if (at == std::string::npos) continue;
+            if (!firstContentHash(line)) break;
+            if (!index) index = DamageIndex::build(store);
+            const auto end = line.find_first_of(" :", at);
+            line = withDamageContext(*index, line.substr(at, end == std::string::npos ? std::string::npos : end - at), line);
+            break;
+        }
+    }
+}
+
 static const std::set<std::string>& historyRemarkCodes() {
     static const std::set<std::string> remarks = {};
     return remarks;

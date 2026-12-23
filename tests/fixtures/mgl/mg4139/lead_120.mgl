@@ -1,0 +1,13 @@
+MGL 1
+// MG-4139 fixture (original material): a passing song whose lead has PROGRAM 120, which the catalogue does not know, so
+// the lead is judged by the lead role's default range; the bass (PROGRAM 33) is catalogued.
+COMPOSITION "Unknown Lead Program"
+TEMPO 100
+KEY C_MAJOR
+METER 4/4
+SECTION VERSE 2 BARS { TYPE verse }
+HARMONY { C | G }
+THEME HOOK { MOTIF C5 E5 G5 E5; RHYTHM 1/4 1/4 1/4 1/4 }
+THEME ROOT { MOTIF C2 G2 C3 G2; RHYTHM 1/4 1/4 1/4 1/4 }
+TRACK LEAD { ROLE lead; THEME HOOK; PROGRAM 120 }
+TRACK BASS { ROLE bass; THEME ROOT; PROGRAM 33 }

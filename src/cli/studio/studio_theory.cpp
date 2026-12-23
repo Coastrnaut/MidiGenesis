@@ -287,6 +287,9 @@ Result<Json> cmdTheoryCheck(Invocation& inv) {
             const std::set<std::string> keep(metric.begin(), metric.end());
             r.findings.erase(std::remove_if(r.findings.begin(), r.findings.end(), [&](const theory::MetricFinding& f) { return !keep.count(f.ruleId); }),
                              r.findings.end());
+            // MG-4190: counted places (counted by the formula, not reported) follow the same rule selection
+            r.counted.erase(std::remove_if(r.counted.begin(), r.counted.end(), [&](const theory::CountedPlace& cp) { return !keep.count(cp.finding.ruleId); }),
+                            r.counted.end());
             std::vector<std::string> ro;
             for (const auto& id : metric) {
                 const bool hit = std::any_of(r.findings.begin(), r.findings.end(), [&](const theory::MetricFinding& f) { return f.ruleId == id; });

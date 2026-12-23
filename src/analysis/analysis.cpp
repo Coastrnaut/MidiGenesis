@@ -29,8 +29,9 @@ std::string pitchLabel(int p) { return theory::midiPitchName(p) + " (" + std::to
 
 // MG-618: every out-of-range note of one track (up to the cap, then a summary), naming the instrument range used, where it
 // came from (the track's PROGRAM or the role default) and any REGISTER the plan declared.
-void rangeReasons(const Composition& c, const Track& t, const GateConfig& cfg, std::vector<Diagnostic>& out) {
-    const theory::ResolvedInstrument ri = theory::instrumentInSong(c, t.role, t.program);
+// MG-4139: the range comes from instrumentForRangeCheck (version 2) and is returned for the result's list of ranges.
+RangeUse rangeReasons(const Composition& c, const Track& t, const GateConfig& cfg, std::vector<Diagnostic>& out) {
+    const theory::ResolvedInstrument ri = theory::instrumentForRangeCheck(c, t.role, t.program);
     const theory::InstrumentProfile& inst = *ri.profile;
     const std::string prog = "PROGRAM " + std::to_string(t.program);
     std::string range = inst.name + " range " + theory::midiPitchName(inst.low) + ".." + theory::midiPitchName(inst.high) + " (" +
@@ -65,6 +66,8 @@ void rangeReasons(const Composition& c, const Track& t, const GateConfig& cfg, s
                        label + ": " + std::to_string(count) + " notes outside " + range + "; " + std::to_string(count - listed) +
                            " not listed; lowest " + pitchLabel(lo) + ", highest " + pitchLabel(hi),
                        t.id, 0, firstOmitted});
+    return {t.name, inst.name, inst.low, inst.high,
+            ri.source == theory::RangeSource::Program ? "program" : ri.source == theory::RangeSource::Tuning ? "tuning" : "role_default"};
 }
 }  // namespace
 
@@ -86,6 +89,23 @@ Json gateReasonsJson(const Composition& c, const GateResult& g) {
     return out;
 }
 
+Json gateRangesJson(const GateResult& g) {  // MG-4139
+    Json tracks = Json::array();
+    for (const auto& u : g.ranges) {
+        Json e = Json::object();
+        e["track"] = u.track;
+        e["instrument"] = u.instrument;
+        e["low"] = u.low;
+        e["high"] = u.high;
+        e["source"] = u.source;
+        tracks.push(e);
+    }
+    Json out = Json::object();
+    out["tracks"] = tracks;
+    out["version"] = g.rangeCheckVersion;
+    return out;
+}
+
 GateResult hardGate(const Composition& c, const GateConfig& cfg) {
     GateResult r;
     r.diagnostics = validateComposition(c, cfg.validation);
@@ -99,7 +119,7 @@ GateResult hardGate(const Composition& c, const GateConfig& cfg) {
         for (const auto& t : c.tracks) {
             if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) continue;
             if (std::find(cfg.rangeExceptions.begin(), cfg.rangeExceptions.end(), t.role) != cfg.rangeExceptions.end()) continue;
-            rangeReasons(c, t, cfg, r.diagnostics);
+            r.ranges.push_back(rangeReasons(c, t, cfg, r.diagnostics));
         }
     if (cfg.lockReference) {
         for (const auto& rt : cfg.lockReference->tracks) {
