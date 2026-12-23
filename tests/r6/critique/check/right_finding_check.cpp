@@ -463,10 +463,10 @@ void studioCases(const std::filesystem::path& dir) {
     const auto eventId = ids.next<ws::IdKind::Event>();
     const auto head = ws::WorkspaceService::open(*store).value().snapshot("main").value().revision.id.str();
     {
-        auto write = store->write();
-        check(write.ok() && eventId.ok(), "the store takes a stored critique");
-        if (!write.ok() || !eventId.ok()) return;
-        const auto blob = write.value()->writeBlobs().put(ws::BlobKind::Diagnostic, oldReport.dump());
+        auto tx = store->write();
+        check(tx.ok() && eventId.ok(), "the store takes a stored critique");
+        if (!tx.ok() || !eventId.ok()) return;
+        const auto blob = tx.value()->writeBlobs().put(ws::BlobKind::Diagnostic, oldReport.dump());
         check(blob.ok(), "the old report is stored");
         if (!blob.ok()) return;
         Json payload = Json::object();
@@ -479,7 +479,7 @@ void studioCases(const std::filesystem::path& dir) {
         payload["findings"] = 1;
         payload["report_hash"] = blob.value().ref.hash;
         const ws::EventRecord event{eventId.value(), "studio.critique.recorded", head, payload.dump(), ws::utcNow()};
-        check(write.value()->appendEvent(event).ok() && write.value()->commit().ok(), "the old critique is stored");
+        check(tx.value()->appendEvent(event).ok() && tx.value()->commit().ok(), "the old critique is stored");
     }
     std::ostringstream out, err;
     std::istringstream in;
