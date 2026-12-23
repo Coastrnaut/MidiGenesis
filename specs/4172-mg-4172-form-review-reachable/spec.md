@@ -69,7 +69,7 @@ and compare its output with the library's review of the same song version.
 **Acceptance Scenarios**:
 
 1. **Given** a song with sections A, B (new material) and a copy of A, **When** the person runs
-   `midigenesis studio analyze form-review` on it, **Then** the output lists the three sections in score order with
+   `midigenesis_ws studio analyze form-review` on it, **Then** the output lists the three sections in score order with
    first bar and bars, the roles theme, contrast and return, the scheme `A B A`, and the findings.
 2. **Given** the same song, **When** the output is compared with the library's review of the same song version,
    **Then** they are equal field by field (AC-3).
@@ -154,7 +154,7 @@ library's review of the same version and the command's output for it.
 
 ## Assumptions
 
-- "A studio command" in AC-2 means a command of the studio command line family (`midigenesis studio ...`), as every
+- "A studio command" in AC-2 means a command of the studio command line family (`midigenesis_ws studio ...`, also `midigenesis_studio_core`), as every
   other studio analysis is offered; a studio window menu entry is not asked for. Reversible lead decision.
 - The review is the library's offline review with no request constraints; the command includes the song's own intent
   constraints (a `form` letter scheme), as the form specialist role does. The MCP name `score.form` sits beside the other `score.*` inspection tools.

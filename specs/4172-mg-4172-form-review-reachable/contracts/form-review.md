@@ -1,6 +1,6 @@
 # Contract: form review routes (MG-4172)
 
-## `midigenesis studio analyze form-review [--project DIR | --input SONG] [--branch NAME] [--json]`
+## `midigenesis_ws studio analyze form-review [--project DIR | --input SONG] [--branch NAME] [--json]`
 - Reads the head of `--branch` (default `main`); writes nothing; no provider.
 - `--json`: the studio envelope with `result = {"schema": "mg.form_review/1", "branch", "revision", "review", "text"}`.
 - Without `--json`: `text` only:
