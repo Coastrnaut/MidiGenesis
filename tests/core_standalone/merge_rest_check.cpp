@@ -6,6 +6,7 @@
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
+#include <functional>
 #include <optional>
 #include <string>
 
@@ -158,6 +159,111 @@ int checkDecidedStays() {
     return 0;
 }
 
+// MG-4263 fault 1 (reader C, lead rule 2026-12-23): what a limited merge took counts as merged, with the draft version
+// at that merge as the base of those parts. A later change or deletion on main stands; a draft that changed the same note
+// after that merge is a conflict when main changed it too, and taken when main did not.
+// [planted: today's base (the old common version) takes the reverted note again and brings the deleted note back]
+struct Taken {
+    MemoryWorkspaceStore store;
+    std::optional<WorkspaceService> svc;
+    StableId a = 0, b = 0, added = 0;
+    bool built = false;
+    Taken() {
+        auto s = WorkspaceService::create(store, "taken");
+        if (!s.ok()) return;
+        svc.emplace(std::move(s).take());
+        auto main = DocumentBridge::attach(*svc).take();
+        if (!main.edit(song(), "seed").ok()) return;
+        if (!svc->createBranch("idea", BranchKind::Alternative, "main", Actor::user()).ok()) return;
+        auto idea = DocumentBridge::attach(*svc, "idea").take();
+        mg::Composition d = idea.score();
+        d.tracks[0].notes[0].pitch = 65;  // A, in bar 1 (was 40)
+        d.tracks[0].notes[6].pitch = 80;  // B, the rest
+        mg::Note n = d.tracks[0].notes[0];
+        n.id = d.allocateId();
+        n.start = 480;
+        n.pitch = 52;
+        d.tracks[0].notes.push_back(n);  // a new note in bar 1
+        a = d.tracks[0].notes[0].id;
+        b = d.tracks[0].notes[6].id;
+        added = n.id;
+        if (!idea.edit(d, "idea").ok()) return;
+        MergeScope bar1;
+        bar1.begin = 0;
+        bar1.end = 960;
+        auto staged = stageMerge(*svc, "main", "idea", bar1);
+        if (!staged.ok() || !staged->clean() || !staged->partial()) return;
+        if (!commitMerge(main, staged.value(), "bar 1").ok()) return;
+        built = true;
+    }
+    const mg::Note* noteOn(const std::string& branch, StableId id) {
+        static mg::Composition keep;
+        keep = svc->snapshot(branch)->envelope.score;
+        for (const auto& n : keep.tracks[0].notes)
+            if (n.id == id) return &n;
+        return nullptr;
+    }
+    bool editMain(const std::function<void(mg::Composition&)>& f) {
+        auto main = DocumentBridge::attach(*svc).take();
+        mg::Composition c = main.score();
+        f(c);
+        return main.edit(c, "main by hand").ok();
+    }
+    bool editIdea(const std::function<void(mg::Composition&)>& f) {
+        auto idea = DocumentBridge::attach(*svc, "idea").take();
+        mg::Composition c = idea.score();
+        f(c);
+        return idea.edit(c, "idea again").ok();
+    }
+};
+mg::Note* find(mg::Composition& c, StableId id) {
+    for (auto& n : c.tracks[0].notes)
+        if (n.id == id) return &n;
+    return nullptr;
+}
+
+int checkTakenStaysTaken() {
+    {  // set back on main: the whole merge brings B only
+        Taken f;
+        CHECK(f.built && f.noteOn("main", f.a) && f.noteOn("main", f.a)->pitch == 65);
+        CHECK(f.editMain([&](mg::Composition& c) { find(c, f.a)->pitch = 40; }));
+        auto whole = stageMerge(*f.svc, "main", "idea", MergeScope{});
+        CHECK(whole.ok() && whole->clean());
+        CHECK(!has(whole->applied, "note:" + std::to_string(f.a)) && has(whole->applied, "note:" + std::to_string(f.b)));
+        auto person = DocumentBridge::attach(*f.svc, "main");
+        CHECK(person.ok() && commitMerge(person.value(), whole.value(), "the rest").ok());
+        CHECK(f.noteOn("main", f.a)->pitch == 40 && f.noteOn("main", f.b)->pitch == 80);
+    }
+    {  // the taken new note deleted on main stays deleted
+        Taken f;
+        CHECK(f.built && f.noteOn("main", f.added));
+        CHECK(f.editMain([&](mg::Composition& c) {
+            auto& v = c.tracks[0].notes;
+            v.erase(std::remove_if(v.begin(), v.end(), [&](const mg::Note& n) { return n.id == f.added; }), v.end());
+        }));
+        auto whole = stageMerge(*f.svc, "main", "idea", MergeScope{});
+        CHECK(whole.ok() && whole->clean());
+        CHECK(!find(whole->proposed.score, f.added));
+    }
+    {  // a third value on main: kept, not asked
+        Taken f;
+        CHECK(f.built && f.editMain([&](mg::Composition& c) { find(c, f.a)->pitch = 70; }));
+        auto whole = stageMerge(*f.svc, "main", "idea", MergeScope{});
+        CHECK(whole.ok() && whole->clean() && find(whole->proposed.score, f.a)->pitch == 70);
+    }
+    {  // the draft changes A again: taken while main is unchanged, asked when main changed it too
+        Taken f;
+        CHECK(f.built && f.editIdea([&](mg::Composition& c) { find(c, f.a)->pitch = 67; }));
+        auto quiet = stageMerge(*f.svc, "main", "idea", MergeScope{});
+        CHECK(quiet.ok() && quiet->clean() && find(quiet->proposed.score, f.a)->pitch == 67);
+        CHECK(f.editMain([&](mg::Composition& c) { find(c, f.a)->pitch = 70; }));
+        auto asked = stageMerge(*f.svc, "main", "idea", MergeScope{});
+        CHECK(asked.ok() && std::any_of(asked->conflicts.begin(), asked->conflicts.end(),
+                                        [&](const MergeConflict& c) { return c.identity == std::to_string(f.a); }));
+    }
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(mg4263_merge_rest_core_check) {
@@ -166,6 +272,7 @@ MG_TEST_MAIN(mg4263_merge_rest_core_check) {
     fails += checkChangedSinceIsAsked();
     fails += checkUnclearIsAsked();
     fails += checkDecidedStays();
+    fails += checkTakenStaysTaken();
     if (fails) {
         std::fprintf(stderr, "merge_rest_check: %d group(s) failed\n", fails);
         return 1;
