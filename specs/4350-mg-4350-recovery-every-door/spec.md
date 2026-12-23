@@ -175,7 +175,7 @@ song again.
   successful attach, whichever door it came from.
 - **FR-005**: A song MUST open on the branch the studio window last showed (when it still exists and is not archived),
   else on main, so that a normal close is read as a normal close whichever branch was active at the close. When a song
-  has no remembered branch yet (last used before this feature), a close that carries the window's own drafts, newer than
+  has no remembered branch yet (last used before this feature) and main has no close at its end, a close that carries the window's own drafts, newer than
   every other record of the song, names the branch the window last showed. No other record written from outside the window
   chooses the branch. A damaged song keeps MG-4049's rule (the newest intact version of main).
 - **FR-006**: Plan text left unsaved on the branch the window last showed MUST be in the plan editor at the next open,
