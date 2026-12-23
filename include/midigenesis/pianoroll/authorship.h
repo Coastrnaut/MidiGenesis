@@ -24,11 +24,14 @@ namespace mg::roll {
 enum class NoteAuthor { Unknown, Person, Model };
 
 // One version of the song, oldest first in a list. `restores`: index of an earlier list entry whose content this version
-// brings back (restore, undo, redo); restored notes take the author they had there.
+// brings back (restore, undo, redo); restored notes take the author they had there. MG-4428: `personNotes`: notes that the
+// person wrote or changed in a version that is otherwise the model's; of these, the ones this version adds or changes are
+// the person's.
 struct AuthoredVersion {
     Composition song;
     NoteAuthor author = NoteAuthor::Unknown;
     std::optional<std::size_t> restores;
+    std::vector<StableId> personNotes = {};
 };
 
 struct NoteAuthorship {
@@ -43,6 +46,10 @@ struct TrackAuthorship {
     int person = 0, model = 0, unknown = 0;
     bool operator==(const TrackAuthorship&) const = default;
 };
+
+// MG-4428: the notes of `after`, ascending, that a version storing it over `before` adds or changes (the rule of the marks:
+// track, start, length, pitch, velocity, articulation, motif; a lock is no change).
+std::vector<StableId> changedNotes(const Composition& before, const Composition& after);
 
 // Folds `oldestFirst` (at least one entry; empty gives known = false).
 NoteAuthorship noteAuthorship(const std::vector<AuthoredVersion>& oldestFirst, bool truncated = false);
@@ -68,6 +75,7 @@ public:
     // as one more person version on top (never cached).
     // MG-4146 (AC-5): `lookup` (optional) reads the person's approvals stored without a provider (a model's work applied
     // before the model was named): Model, Person or Unknown from the kept candidate; asked once per version folded.
+    // MG-4428: it also names the person's notes of an edited candidate; without an answer such a version's notes are Unknown.
     Result<NoteAuthorship> update(ws::WorkspaceService& service, std::string_view branch, const Composition* shown = nullptr,
                                   const ws::ApprovalAuthorLookup& lookup = {});
     void reset();
