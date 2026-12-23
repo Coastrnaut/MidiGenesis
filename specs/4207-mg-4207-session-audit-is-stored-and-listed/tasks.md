@@ -81,3 +81,10 @@ One commit per phase; no build now.
 - [X] T027 In MW `pa.onRecorded`, keep no transcript for an exchange with neither request nor answer text (no turn text, no tool call or result, empty answer), and add a CS case for it per Edge Cases (a failed or refused exchange) (partial)
 - [X] T028 In ST, add `transcriptSaveFailureIsNamed`: a planted vault refusal (a second keep for the same row, or a failing cipher seam) leaves the recorded row, keeps no text and puts "Not kept with the song: the transcript (ws.transcript.<code>)" on the status line per Edge Cases (saving the transcript fails) and FR-011 (partial)
 - [X] T029 In ST, add `failedExchangeIsRecorded`: a MOCK answer that fails (overloaded) gives 1 row with outcome failed and, with transcripts on and Windows, 1 kept transcript holding the redacted request only per Edge Cases (a failed exchange) and FR-001 (partial)
+
+## Phase 9: Lead correction of FR-010 (2026-12-22)
+
+- [X] T030 [US5] In P and PA, `StructuredResponse::recordedExchange` (set after a stored row, never sent, hashed or shown); remove `linkLatestOpenExchange` (it replaces T016's link part) (FR-010)
+- [X] T031 [US5] In R and C, keep the used answer's exchange in `Provenance::exchange` (single request; the tool loop's last answer) and copy it into `ProposalAuthor::exchange` for a provider's change only (FR-010)
+- [X] T032 [US5] In CSV and MW, `ComposerSessionService::approvedAuthor()` (nullopt for a saved session's change); `linkAcceptedScore()` links exactly the carried exchange, links nothing for an offline change, and for a provider's change without a known exchange says "The accepted score is not linked: the AI exchange this change came from is not known." (it replaces T023's rule) (FR-010, FR-011)
+- [X] T033 [US5] Tests: CS `authorCarriesItsOwnExchangeOnly` and the response's row in `recordedHookRunsOncePerAppendedRow` (they replace T005); ST `approvalLinksTheAcceptedScore` rewritten: a paid exchange waits unlinked, an offline change is approved and nothing is linked, then the provider's own change is approved and exactly its exchange is linked (planted fault: the newest-unlinked rule) (US5 AS1-3, SC-006)

@@ -37,9 +37,12 @@ composer-session AI change links the new head version's score to the session's l
 2. `include/midigenesis/workspace/provider_audit.h`, `src/workspace/provider_audit.cpp`:
    - `OpenOnUseAuditPort` (one store connection per append, as `OpenOnUseBudgetPort`).
    - `PersistentAuditProvider::setRecordedHook(hook)`: called with the row seq, request and response after a successful
-     append; never alters the response.
-   - `linkLatestOpenExchange(store, sessionLabel, link)`: links the newest row of the session without a result; returns
-     the seq or none.
+     append; never alters the answer. After a stored row the response carries the seq in
+     `StructuredResponse::recordedExchange` (a record annotation, never sent, hashed or shown).
+   - The exchange travels with the result: the role step keeps the used answer's `recordedExchange` in
+     `Provenance::exchange` (orchestration/roles/role.cpp, both the single request and the tool loop's last answer), and
+     `ProposalAuthor::fromProvenance` copies it for a provider's change only; `ComposerSessionService::approvedAuthor()`
+     gives it to MainWindow, which links exactly that row with `ProviderAuditLog::link` (lead decision 2026-12-22).
 3. `include/midigenesis/workspace/transcripts.h`, `src/workspace/transcripts.cpp`:
    - `keepExchangeTranscript(store, seq, req, resp, policy, cipher)`: false when transcripts are off (nothing done),
      true when kept, vault errors otherwise.

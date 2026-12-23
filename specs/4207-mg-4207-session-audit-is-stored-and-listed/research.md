@@ -19,7 +19,9 @@
 
 ## R4 Accepted score
 - Decision: after `aiChangeDecided(true)` (both approval paths of composer_session.cpp), read the active branch head
-  (`WorkspaceService::snapshot`) and link its `scoreHash` and revision id to the session's newest unlinked row.
+  (`WorkspaceService::snapshot`) and link its `scoreHash` and revision id to the exchange the approved change carries
+  (`ProposalAuthor::exchange`). Superseded alternative: the session's newest unlinked row (it could tie an offline
+  change to a paid exchange it did not come from; lead decision 2026-12-22).
 - Risk: `ProviderAuditLog::link` requires the result hash to be a stored blob; the head score is stored by its hash
   (MG-327 revision content). The studio test asserts the link.
 

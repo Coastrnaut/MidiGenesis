@@ -52,44 +52,43 @@ construction); ambiguity 0; duplication 0; critical 0; high 2 (A1, A2).
 
 A1, A2 in tasks.md; A3 in spec.md Assumptions (wording only, no FR or SC changed); A4 in plan.md; A7 adds T026.
 
-## Converge table (2026-12-22, at 6e7c8876e2; written only, nothing compiled: T024 owed)
+## Converge table (2026-12-22, redone after the lead's FR-010 correction; written only, nothing compiled: T024 owed)
 
-Paths: MW src/gui/mainwindow.cpp, TC src/gui/transcript_controls.cpp, A src/ai/consent/audit.cpp, PA
-src/workspace/provider_audit.cpp, TV src/workspace/transcripts.cpp, PF src/qt/provider_factory.cpp, D
-src/gui/document.cpp; CS tests/core_standalone/mg4207_session_record_check.cpp, ST tests/gui/test_mg4207_session_record.cpp.
+Paths: MW src/gui/mainwindow.cpp, CSV src/gui/composer_session.cpp, TC src/gui/transcript_controls.cpp, A
+src/ai/consent/audit.cpp, P include/midigenesis/ai/provider.h, PA src/workspace/provider_audit.cpp, TV
+src/workspace/transcripts.cpp, PF src/qt/provider_factory.cpp, D src/gui/document.cpp, R src/orchestration/roles/role.cpp,
+C src/orchestration/coordinator.cpp; CS tests/core_standalone/mg4207_session_record_check.cpp, ST
+tests/gui/test_mg4207_session_record.cpp.
 
 | Item | Met by (code) | Met by (test) | Gap |
 |---|---|---|---|
-| FR-001 recorded with the song; read-only records nothing, said once | MW:310-345 (applySessionRecord, read-only note MW:318), PF:431, PA:221, PA:251 | CS:126, ST:348, ST:399 | failed-exchange row untested in the studio (T029) |
-| FR-002 kept text redacted as MG-4171, encrypted, expiry | A:311, A:329, MW:333, TV:203 | CS:109, CS:148, ST:427 | - |
-| FR-003 off keeps no text | TV:203 (off returns false before anything) | CS:148, ST:376 | - |
-| FR-004 no new MG-180 writer | no change to any .mgaudit writer (diff checked) | - | by construction |
-| FR-005 Tools > Transcripts for any song, read-only says why | MW:3023, D:659, TV:214 | CS:200, ST:348, ST:399 | - |
-| FR-006 empty list says why | TC:78, TC:193, MW:3047 | ST:376, ST:348 (other platforms) | - |
-| FR-007 expiry at open and hourly, told | MW:355, MW:825, MW:828 | ST:465 | - |
-| FR-008 archive leaves transcripts out | unchanged MG-491 exclusions | ST:498 | - |
-| FR-009 deleting changes no music | unchanged MG-492 dialog | ST:514 | - |
-| FR-010 accepted score on the newest unlinked exchange | PA:228, MW:373, MW:820 | CS:177, ST:541 | - |
-| FR-011 failures named, never retried | MW:293 (exchange), MW:333 (transcript), MW:373 (score) | CS:126, ST:581 | transcript failure not tested in the studio (T028) |
+| FR-001 recorded with the song; read-only records nothing, said once | MW:310 (applySessionRecord; read-only note MW:318), PF:431, PA:221, PA:240 | CS:134, ST:364, ST:415, ST:655 | - |
+| FR-002 kept text redacted as MG-4171, encrypted, expiry | A:311, A:329, MW:333, TV:203 | CS:110, CS:158, ST:443 | - |
+| FR-003 off keeps no text | TV:203 (off returns false before anything) | CS:158, ST:392 | - |
+| FR-004 no new MG-180 writer | no change to any .mgaudit writer | - | by construction |
+| FR-005 Tools > Transcripts for any song, read-only says why | MW:3034, D:659, TV:214 | CS:207, ST:364, ST:415 | - |
+| FR-006 empty list says why | TC:78, TC:193, MW:3058 | ST:392, ST:364 (other platforms) | - |
+| FR-007 expiry at open and hourly, told | MW:356, MW:836, MW:839 | ST:481 | - |
+| FR-008 archive leaves transcripts out | unchanged MG-491 exclusions | ST:514 | - |
+| FR-009 deleting changes no music | unchanged MG-492 dialog | ST:530 | - |
+| FR-010 accepted score only on the exchange the change carries | P:184, PA:239, R:99, R:483, R:519, C:337, CSV:560, CSV:598, MW:374, MW:399, MW:831 | CS:134 (the response names its row), CS:188, ST:559 | known limits named in the spec (saved session, replayed turns, no song record) |
+| FR-011 failures named, never retried | MW:293 (exchange), MW:333 (transcript), MW:374 (score) | CS:134, ST:622, ST:638 | - |
 | FR-012 no network | no network code added | - | by construction |
-| Edge: store not writable | MW:293 | ST:581 | - |
-| Edge: transcript save fails | MW:333 | - | T028 |
-| Edge: failed or refused exchange; nothing to keep | PA:251 (hook after every appended row) | - | T027, T029 |
-| Edge: legacy project | MW:3023 (unchanged message) | - | not tested here (unchanged behaviour) |
-| SC-001 1 row, 1 kept, 1 listed | as FR-001/002 | ST:348 | - |
-| SC-002 off: 1 row, 0 kept, reason | as FR-003/006 | ST:376 | - |
-| SC-003 0 planted values | A:311 | CS:109, ST:427 (Windows; 0 kept elsewhere, ST:348) | - |
-| SC-004 expired gone at reopen, "1 removed" | MW:355 | ST:465 | - |
-| SC-005 fingerprint and version count unchanged | - | ST:514 | - |
-| SC-006 exactly 1 row names the accepted score | MW:373 | ST:541 | - |
-| AC-1 session run keeps its record (planted: no layer) | PF:431, MW:310 | ST:348 | - |
-| AC-2 off: nothing (no text), list says why | TV:203, TC:193 | ST:376 | reading of "nothing" in Assumptions |
-| AC-3 redacted, encrypted, expires, out of archive | A:311, TV:203, MW:355 | CS:109, CS:148, ST:427, ST:465, ST:498 | - |
-| AC-4 deleting changes no music | - | ST:514 | - |
-| AC-5 accepted score hash stored with its session | PA:228, MW:373 | CS:177, ST:541 | - |
+| Edge: store not writable | MW:293 | ST:622 | - |
+| Edge: transcript save fails | MW:333 | ST:638 | - |
+| Edge: failed or refused exchange; nothing to keep | PA:240, A:338, MW:335 | CS:110, ST:655 | - |
+| Edge: legacy project | MW:3034 (unchanged message) | - | unchanged behaviour, not tested here |
+| SC-001 1 row, 1 kept, 1 listed | as FR-001/002 | ST:364 | - |
+| SC-002 off: 1 row, 0 kept, reason | as FR-003/006 | ST:392 | - |
+| SC-003 0 planted values | A:311 | CS:110, ST:443 (Windows; 0 kept elsewhere, ST:364) | - |
+| SC-004 expired gone at reopen, "1 removed" | MW:356 | ST:481 | - |
+| SC-005 fingerprint and version count unchanged | - | ST:530 | - |
+| SC-006 offline approval links 0, own change links exactly its exchange | as FR-010 | ST:559 | - |
+| AC-1 session run keeps its record (planted: no layer) | PF:431, MW:310 | ST:364 | - |
+| AC-2 off: nothing (no text), list says why | TV:203, TC:193 | ST:392 | reading of "nothing" in Assumptions |
+| AC-3 redacted, encrypted, expires, out of archive | A:311, TV:203, MW:356 | CS:110, CS:158, ST:443, ST:481, ST:514 | - |
+| AC-4 deleting changes no music | - | ST:530 | - |
+| AC-5 accepted score hash stored with its own exchange | as FR-010 | CS:188, ST:559 | - |
 
-Observation for the reader (not a gap by the spec's words): FR-010 links on any approved composer-session AI change,
-also one made by the offline engines while an earlier exchange of the same window is unlinked.
-Outcome: tasks_appended (T027-T029, Phase 8), then done in the next commit: T027 `exchangeHasText` (A, MW onRecorded) with a
-CS case in keptTextIsRedactedAndAnswerHasToolLines; T028 ST transcriptSaveFailureIsNamed; T029 ST failedExchangeIsRecorded.
-No gap is left in the table above except the owed run T024 (nothing compiled).
+Outcome: converged except the owed run T024. The earlier "newest unlinked exchange" rule (linkLatestOpenExchange, T005,
+T016, T023) is replaced by T030-T033 (lead decision 2026-12-22); its planted fault is today's rule, caught by ST:559.

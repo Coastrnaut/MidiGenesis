@@ -122,17 +122,21 @@ stay as they were.
 ### User Story 5 - The accepted score is tied to its session (Priority: P2)
 
 When the person approves an AI change of the composer session, the stored score that was accepted is recorded with the
-session's latest exchange that has no accepted score yet.
+exchange that change came from, and with no other exchange. A change made by the offline engines links nothing.
 
-**Independent Test**: After an AI exchange, approve a staged AI change: the latest recorded exchange of this studio
-session names the accepted score's fingerprint and version.
+**Independent Test**: With a paid exchange waiting unlinked, approve a change the offline engines made: no exchange is
+linked. Then approve the change that came from the exchange: that exchange, and only it, names the accepted score's
+fingerprint and version.
 
 **Acceptance Scenarios**:
 
-1. **Given** a recorded exchange of this session and a staged AI change, **When** the person approves it, **Then** the
-   exchange names the accepted score's fingerprint and version.
-2. **Given** no recorded exchange of this session is left without an accepted score, **When** a change is approved,
-   **Then** nothing is linked and the approval itself is unchanged.
+1. **Given** a staged change that came from a recorded exchange, **When** the person approves it, **Then** that exchange
+   names the accepted score's fingerprint and version, and no other exchange does.
+2. **Given** an unlinked recorded exchange and a staged change made by the offline engines, **When** the person approves
+   the offline change, **Then** nothing is linked; the new version already names the offline engine (MG-834), and the
+   approval itself is unchanged.
+3. **Given** a staged change whose exchange is not known (see Known limits), **When** the person approves it, **Then**
+   nothing is linked, the status line says the exchange it came from is not known, and the approval is unchanged.
 
 ### Edge Cases
 
@@ -169,10 +173,13 @@ session names the accepted score's fingerprint and version.
 - **FR-008**: A portable archive with default options (the export as started, without changing any option) MUST leave
   transcripts and their settings out (MG-491 rule, unchanged; asserted here).
 - **FR-009**: Deleting kept transcripts MUST change no music, version, history or recorded exchange.
-- **FR-010**: Approving a composer-session AI change MUST record the accepted score on the most recently recorded
-  exchange (the highest record number) of this studio session that has no accepted score yet; earlier exchanges stay
-  unlinked. The accepted score is the score of the song version the approval created: its version id and its score
-  fingerprint. When no such exchange is left, nothing is linked and the approval proceeds.
+- **FR-010**: Approving a composer-session AI change MUST record the accepted score only on the exchange the approved
+  change carries: the recorded exchange whose answer the change came from (for a tool loop, its last answer). It is
+  never chosen by time or order ("the newest unlinked exchange" is not used). The accepted score is the score of the song
+  version the approval created: its version id and its score fingerprint. A change made by the offline engines carries
+  no exchange: nothing is linked, and its version names the offline engine (MG-834). A provider's change whose exchange
+  is not known links nothing, and the status line says "The accepted score is not linked: the AI exchange this change
+  came from is not known." The approval itself always proceeds unchanged.
 - **FR-011**: A failure to record an exchange, keep its transcript or link an accepted score MUST NOT change the answer
   or the approval, MUST NOT be retried by itself and MUST be named to the person on the studio status line with its
   reason code.
@@ -197,7 +204,8 @@ session names the accepted score's fingerprint and version.
   transcripts nothing is kept (US2 AS4), so SC-003 is met there by 0 kept transcripts.
 - **SC-004**: An expired transcript is gone after reopening the song, with a message naming 1 removed.
 - **SC-005**: After deleting a kept transcript, the song's current version fingerprint and version count are unchanged.
-- **SC-006**: After approving an AI change, exactly 1 recorded exchange names the accepted score.
+- **SC-006**: After approving an offline change while a paid exchange waits, 0 recorded exchanges name a score; after
+  approving the change that came from that exchange, exactly 1 does, and it is that exchange.
 
 ## Assumptions
 
@@ -211,6 +219,10 @@ session names the accepted score's fingerprint and version.
   Tools > Transcripts (MG-491/MG-492), not the Provider Studio's transcript folder setting.
 - The fake provider of the tests is a scripted mock at the studio's chain-building seam; it is labelled a mock and is
   never a real model.
+- Known limits of FR-010 (nothing is linked there): a change approved from a saved session after reopening (the saved
+  proposals do not carry their exchange); a change from tool-loop turns replayed from an earlier run's records; a change
+  made while the song had no record (read-only or legacy song). Lead decision 2026-12-22 (it replaces the earlier
+  "newest unlinked exchange" rule, which could record an origin that was not true).
 - Only composer-session approvals link an accepted score (FR-010); workbench previews and branch promotion are not AI
   exchanges of a session and are out of scope.
 - Covered chains: the composer session and the AI song flow. Out of scope: the Provider Studio's status check (it keeps
