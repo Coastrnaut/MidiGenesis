@@ -14,6 +14,17 @@
 - The same check can refuse names from a list. No file, setting or option gives it one, so names are never refused.
 - The field in which a person repairs a refused plan checks without a list, too.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Nobody could be asked; the recommended answers were taken. They can be changed later.
+
+- Q: Which file counts when there are several places? → A: The file beside the settings file, when the studio was started with its own settings file; else the file named in the environment (`MIDIGENESIS_NAME_LIST`); else `name-list.txt` in the settings folder of MidiGenesis. Only one file is used. This is the order in which the stored consents are found.
+- Q: Is a missing file that the environment names an error? → A: Yes. The person named it on purpose, so the program says that it cannot be read. Only the usual place may be empty.
+- Q: Does an unreadable list stop work without an AI? → A: No. It stops a question to an AI and the check of a repair, nothing else.
+- Q: Is a plan checked again that was accepted before the name was put on the list? → A: No. The list counts for answers and repairs that arrive while it is there.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A plan with a listed name is refused (Priority: P1)
@@ -82,6 +93,8 @@ The list says something about its owner. It stays in its file.
 
 - The file is empty or holds only remarks: it is a list with 0 names, and the program says 0.
 - The file starts with the mark that some Windows editors put before plain text: the first name still counts.
+- The environment names a file that is not there: this is said like any other list that cannot be read.
+- A plan was accepted before a name was put on the list: it stays accepted.
 - The file was changed while the program runs: the next question to an AI, and the next check of a repair, uses the new content.
 - A listed short name inside a longer word: no refusal, also when the letter next to it has an accent.
 - A listed name next to curly quotation marks or a long dash: refused.
@@ -92,11 +105,11 @@ The list says something about its owner. It stays in its file.
 
 ### Functional Requirements
 
-- **FR-001**: The person MUST be able to give the program a list by putting one plain text file at one documented place: `name-list.txt` in the folder of the program's settings. A setting of the environment MUST be able to name another file.
+- **FR-001**: The person MUST be able to give the program a list by putting one plain text file at one documented place: `name-list.txt` in the folder of the program's settings. The environment setting `MIDIGENESIS_NAME_LIST` MUST be able to name another file. The order of the places is that of the Clarifications.
 - **FR-002**: The studio window and `studio song create` MUST read the list each time just before they ask an AI for a plan, and use it for the first answer and for the answer to the repair request.
 - **FR-003**: A plan that holds a listed name MUST be refused with `plan.artist_reference` and its line, and MUST NOT be offered for approval.
 - **FR-004**: The repair field MUST check with the current list and show the same reason.
-- **FR-005**: A file that exists and cannot be read as plain text (not a file, larger than 256 KiB, no permission, or not plain UTF-8 text) MUST be reported with its path and the cause before a request is recorded or sent. It MUST NOT count as an empty list. Without a file there is no list and no message.
+- **FR-005**: A file that exists and cannot be read as plain text (not a file, larger than 256 KiB, no permission, or not plain UTF-8 text) MUST be reported with its path and the cause before a request is recorded or sent. It MUST NOT count as an empty list. The same holds for a file that the environment names and that is missing. Without a file at the usual place there is no list and no message.
 - **FR-006**: The list MUST NOT be written to a song, an export, a log, a result or a request. Only the number of names may be told.
 - **FR-007**: While a list is in use, the window and the result of `studio song create` MUST tell how many names are checked.
 - **FR-008**: A letter with an accent next to a match MUST count as a letter; punctuation outside plain English MUST NOT.
