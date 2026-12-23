@@ -2203,7 +2203,7 @@ paper:
   and locations only, so the 125 of 183 accepted within one repair turn do not estimate the product; the Qwen part of that count (58) also rests on the lost raw record (manuscript Section 5.8).
 - **Typicality** (computational creativity). Ritchie (2007) treats how typical an item is and how good it is as separate
   ratings, normally given by people. Guard bands, the reviser and the ranking favour output near the band, and
-  no novelty measure balances them (manuscript limitation 13); how much the plan determines is unmeasured (manuscript limitation 14).
+  no novelty measure balances them (manuscript limitation 13); whether accepted repairs make songs less novel was not measured; how much the plan determines was looked at only in two later exploratory runs, with averages over whole songs (manuscript limitation 14).
 - **Reproducibility and artifact** (research software). Continuous-integration and study builds agree on pinned MIDI
   hashes on one operating system family; fixture hashes fail on a CRLF checkout; the artifact gaps, licence classes and
   the X8 check as a same-team repetition are stated (Section 11).

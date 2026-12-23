@@ -1766,7 +1766,7 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    measures favour output close to the band, typical within the style; no novelty or surprise measure balances them, and
    this selection pressure is only partly measured. In one exploratory run on a later build (a9fe87a1e0, not gated; RP-567), songs evolved for 836
    evaluations beat random picks on the score in 10 of 12 cells and left the usual range on 6 of 12 unscored measures (random picks: 2). Songs edited as
-   often without score-based survival moved nearly as far, so the cause is open.
+   often without score-based survival moved nearly as far, so the cause is open. Whether accepted repairs make songs less novel was not measured.
 14. **How much the plan determines** the music was not measured on the pinned or the RC1 build. Two later exploratory runs looked at it. Two plans for a brief differed about six times as much as two seeds of one plan (Section 5.8). When one plan field was changed at a fixed seed in 28 plans, its own measure moved more than with another seed, for all five fields tried (`research-review-audit/rp601-rp606-rp214-seed-spread.md`). Both used averages over whole songs; neither says what a listener hears.
 15. **Thin direct literature for some claims** (REV-09 audit of the 392 counted links, at 026197f34 and ce69d9197). A link counted when an
    independent review read it in full and judged that it supports its reason. Whether it bears directly or by analogy

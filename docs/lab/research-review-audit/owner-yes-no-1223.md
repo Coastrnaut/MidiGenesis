@@ -21,12 +21,12 @@ Recommended: **yes**.
 
 ## Quick to settle
 
-**4. May I close 58 research items that are finished in substance?**
-40 repeat another item; 18 were judged not worth the work. The list is below. Nothing is deleted; each keeps its reason.
+**4. May I close 48 research items that need no more work of their own?** (corrected: it said 58)
+17 were judged not worth the work. 31 repeat another item; for 20 of those I first copy one line into the item that stays. Ten items of the first list stay open, because closing them would lose a question. Nothing is deleted; each keeps its reason.
 Recommended: **yes**.
 
-**5. May I close 11 research items that only new model runs could answer?**
-They are about repeat runs, cost settings, AI judges and AI repairs. Each is closed as "not measured". Before closing one, I check that no sentence in the papers relies on it.
+**5. May I close 10 research items that only new model runs could answer?** (corrected: it said 11)
+They are about cost settings, AI judges and AI repairs. Each is closed with what was measured and what was not. Before closing one, I check that no sentence in the papers relies on it.
 Yes: closed; a later study can open them again. No: they stay parked.
 Recommended: **yes**.
 
@@ -44,6 +44,12 @@ Recommended: **yes**, as a preparation only.
 - New song text and repeats of stopped songs: Music asks this.
 
 ## The items behind questions 4, 5 and 6
+
+Checked one by one in `items-to-close-1223.md`, with the line to copy and the text for each closing.
+
+- **Stay open, not part of the question (11):** RP-219, RP-343, RP-352, RP-359, RP-363, RP-394, RP-458, RP-518, RP-555, RP-565, RP-614
+
+The first lists, before that check:
 
 - **Repeats of another item (40):** RP-219, RP-299, RP-322, RP-348, RP-359, RP-363, RP-365, RP-394, RP-443, RP-458, RP-503, RP-506, RP-508, RP-518, RP-531, RP-544, RP-547, RP-549, RP-552, RP-555, RP-562, RP-565, RP-566, RP-570, RP-572, RP-578, RP-579, RP-585, RP-595, RP-607, RP-614, RP-615, RP-619, RP-625, RP-634, RP-636, RP-704, RP-732, RP-737, RP-745
 
