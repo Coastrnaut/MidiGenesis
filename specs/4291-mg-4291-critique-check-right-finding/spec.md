@@ -126,7 +126,7 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
 - "In the chorus, bars 9-12" for a section called CHORUS_1: the same known limit. The bars alone would settle it, but section and bars must both fit, so the sentence is unsupported.
 - A finding across two sections and a sentence that names only one of them: not supported, because the value was measured over both.
 - A range is written in another spelling (long dash, minus sign, spaces, "through", "and" between two bars that follow each other): read like "5-8". With wrong bars it is marked like any other.
-- A dash or "to" after a bar with a number that is no bar ("in bar 5 - 0.20 is measured"): the number is not read as the end of a range. A long dash with spaces that is as wide as a letter M ("bar 5 — 12 leaps") separates two parts of a sentence and is not read as a range either.
+- A dash or "to" after a bar with a number that has decimals or a percent sign ("in bar 5 - 0.20 is measured"): the number is not read as the end of a range. A whole number there ("bar 5 - 12 leaps") is read as one; this is a known limit. A long dash with spaces that is as wide as a letter M ("bar 5 — 12 leaps") separates two parts of a sentence and is not read as a range either.
 - "Bars 5 and 9", "between bars 5 and 8", "bar 5 to bar 8": known limits. Only the first bar is read, and a second number after "and" is judged as a sentence of its own ("8." is unsupported: unknown_metric). When the bars stand first ("Between bars 5 and 8, ... is 0.20"), the second number is read as the value and the sentence is marked.
 - A comment that repeats the deviation of a finding ("deviates by 0.35 in bars 5-8"): a known limit. The model is sent the measure, the bars, the track and the deviation of a finding, but not its value. The check compares the number with the value and marks the sentence, although it is faithful.
 - The value of one track in a sentence that names the other before the word "track" ("the BASS track ... in bars 1-8"): a known limit. Only a name after the word is read, so the sentence is supported when its value fits a finding at these bars.
@@ -158,7 +158,7 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
   not checkable with the reason `track_without_place`, and the source MUST say why.
 - **FR-017**: The check MUST read the same range of bars from every one of these spellings: two numbers with a hyphen or a minus sign between them, with or without spaces, or a long dash (one as wide as the
   letter M only without spaces); with "to" or "through"
-  between them; and with "and" between them when the second bar follows the first. The second number MUST NOT be read as the value of the sentence, and "and" MUST NOT cut such a sentence in two.
+  between them; and with "and" between them, after the word "bars", when the second bar follows the first. The second number MUST NOT be read as the value of the sentence, and "and" MUST NOT cut such a sentence in two.
 
 ### Key Entities
 

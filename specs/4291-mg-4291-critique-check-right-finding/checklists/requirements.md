@@ -14,11 +14,11 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
-- [x] Requirements are testable and unambiguous (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: wrong: FR-017 long dash; corrected with II's text (da78ec99a3); open for a second look) -> reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right on second look at cf0460ec29 (da78ec99a3)
+- [ ] Requirements are testable and unambiguous (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: wrong: FR-017 long dash; corrected with II's text (da78ec99a3); open for a second look) -> reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right on second look at cf0460ec29 (da78ec99a3) -> reopened: wrong (small) on reader GG round 2 at 96d06b42c9, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs-2.md; the lead took GG's sentence, checked at the named place; open for a second look (spec.md:129 only decimals and percent signs stop a range, critique_check.cpp:171; FR-017 "and" only after "bars", :180)
 - [x] Success criteria are measurable (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
 - [x] Success criteria are technology-agnostic (no implementation details) -> reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right
 - [x] All acceptance scenarios are defined (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
-- [x] Edge cases are identified (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: wrong: edge case spec:130; corrected with II's text (da78ec99a3); open for a second look) -> reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right on second look at cf0460ec29 (da78ec99a3)
+- [ ] Edge cases are identified (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: wrong: edge case spec:130; corrected with II's text (da78ec99a3); open for a second look) -> reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right on second look at cf0460ec29 (da78ec99a3) -> reopened: wrong (small) on reader GG round 2 at 96d06b42c9, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs-2.md; the lead took GG's sentence, checked at the named place; open for a second look (as R06: the edge case of spec.md:129)
 - [x] Scope is clearly bounded (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
 - [x] Dependencies and assumptions identified (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
 
