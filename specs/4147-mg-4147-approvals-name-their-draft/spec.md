@@ -97,6 +97,12 @@ commands print the same fields byte for byte.
 - **FR-005** (AC-3): The fields are read from the stored version records only; reopening the workspace with raw
   transcripts off prints them unchanged.
 - **FR-006**: Old approvals are never rewritten; each AC has a test on the person's way with a planted fault; offline.
+- **FR-007** (AC-1, reader finding 2026-12-22): Approve in the composer session's window names the stored draft of the
+  proposal. A draft stored on the version it is approved on is committed exactly (edited no); a draft stored before an
+  earlier approval of the same session is named while the session's merged music is committed (edited yes, because the
+  approved music also holds the earlier approval).
+- **FR-008** (AC-2, reader finding): A composer session draft is stored with the role of the proposal that wrote it
+  (an agent role of 1..24 letters a-z, digits, `_` or `-`); other role text falls back to `composer`.
 
 ### Key Entities
 
@@ -115,7 +121,9 @@ commands print the same fields byte for byte.
 
 - The candidate list's Apply (MG-3590) applies a kept candidate, not a stored draft version; it names no draft (MG-4146
   names its model instead).
-- The guided mode, change walk and workbench Accept use the same Approve path and are covered by it; the A/B compare dock
-  uses the same partial path.
+- The workbench Accept and guided mode use the same stored-draft Approve and are covered by it; the A/B compare dock uses
+  the same partial path.
+- Not covered: the change walk's approval (change_walk.cpp) has no window or command yet, so no test on the person's way
+  exists for it; it is not promised here.
 - Undo and the candidate store's own records belong to another slot (MG-4132, MG-4133) and are not changed.
 - Offline; no provider call; no schema change (MG-2887 stores the field already).

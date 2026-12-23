@@ -141,6 +141,10 @@ byte-identical before and after reading.
 - **FR-007** (AC-5): The roll and the export, when given the song's kept candidates, read an old approval without a
   provider by the rule of the Clarifications; no stored record is changed.
 - **FR-008**: Every AC has a test on the person's way and a planted fault that makes it fail; tests use mock backends only.
+- **FR-009** (AC-6, reader finding 2026-12-22): "New song with AI" stores the new song as the person's approval naming the
+  model its Create named (else `unknown-model`), never as the person's file import; Open in the "ask for N" view stores a
+  delivered song the same way with the profile `factory.<route>` and the factory arm's model. The roll marks the notes as
+  the model's and the export carries the mark.
 
 ### Key Entities
 
