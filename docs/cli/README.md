@@ -4432,7 +4432,15 @@ Since MG-896 the studio CLI and the studio window share one consent store: a per
 explicit settings file uses `consent-store.json` beside it. A CLI grant holds the scope, the actor `cli` and the time,
 and is bound to the song: to its project id and to a random consent anchor that the first grant writes into the song.
 A grant for one song never covers another song, even one with the same project id minted again by a pinned run. The
-song keeps only the anchor, never the consent itself, so a copied or archived song carries no consent. `consent show`
+song keeps only the anchor, never the consent itself. Since MG-4218 the grant is also tied to the song's place: a
+fingerprint of its folder's full path and one of its database file, never the path itself. So a copied folder, a
+restored backup or an unpacked archive carries no consent, and neither does a moved song: each shows `recorded` false
+with a `note` (`copy` or `moved`) and the sentence `note_text`, and a provider call there is refused until you consent
+again in it. Consenting again in a copy leaves the original's consent alone. Saving, autosave, crash recovery and
+reopening keep the consent. A consent recorded by an older build has no place yet: it keeps covering the song and is
+tied to the place of the first command that may write the song (no `--dry-run`); if you copied such a song before
+updating, whichever copy is used first keeps it. A database file that cannot be identified gives no consent (exit 8,
+`studio.consent.place`). `consent show`
 also lists the window's persistent provider grants (`provider_grants`); its session grants are never stored. Nothing
 in the store is a credential, a key or prompt text.
 
