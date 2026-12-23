@@ -57,6 +57,7 @@ tests/merge_faults_r7.cmake                       # registration
 | `midigenesis_ws promote` / `merge` | runMergeAction -> stagePromotion / stageMerge -> mergeEnvelopes | ws_mg4120_title_chain.cmake (promote), core check (merge) |
 | studio window | DocumentBridge stageMerge + commitMerge | core check |
 | MCP `song.merge` / `song.promote` | runMergeAction | same code path as the command line (covered by the core check of runMergeAction) |
+| `studio proposals accept`, selective acceptance, collaborative mode, stale reapply | stagePromotion (studio_proposals.cpp:194, selective_acceptance.cpp:151), stageMerge (collaborative_mode.cpp:224), mergeEnvelopes (stale_reapply.cpp:52) | the same rule in mergeEnvelopes; no change in these files |
 
 ## Complexity Tracking
 

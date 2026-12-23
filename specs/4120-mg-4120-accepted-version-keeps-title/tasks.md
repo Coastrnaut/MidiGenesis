@@ -18,7 +18,7 @@ prints "PF-1 today's merge: title Untitled (caught)".
 - [ ] T002 [US1] In the song-wide block of `mergeEnvelopes` (src/workspace/selective_merge.cpp, beside the tempo and key lines) add `takeWhole("title", change(is.title == bs.title, is.title == cs.title, cs.title == bs.title), [&](Composition& s) { s.title = is.title; })`
 - [ ] T003 [US1] Header comment of the left-out parts in include/midigenesis/workspace/selective_merge.h: title (taken / both_changed / outside_scope) and the empty-song metre, contract specs/4120-.../contracts/title-and-metre.md
 - [ ] T004 [P] [US1] tests/core_standalone/mg4120_title_merge_check.cpp: mergeEnvelopes with common "Untitled", current "Untitled", incoming "Glass Harbour" -> title taken, "title" in applied; PF-1; same title -> nothing; and the doors: runMergeAction merge and promote (an assistant candidate saved with saveCandidate) and DocumentBridge stageMerge + commitMerge store a main song titled "Glass Harbour"
-- [ ] T005 [US1] tests/cli/ws_mg4120_title_chain.cmake: create, `compose --brief "a slow waltz titled \"Glass Harbour\"" --form "A:4,B:4" --rounds 0 --json` (proposal branch and hash), promote preview (target token, `taken` contains "title"), promote with `--base <token> --apply`, `export --out main.mid --format mid`: the file's bytes contain the title text (hex of "Glass Harbour")
+- [ ] T005 [US1] tests/cli/ws_mg4120_title_chain.cmake: create, `compose --brief "a slow waltz titled \"Glass Harbour\"" --form "A:4,B:4" --rounds 0 --json` (proposal branch and hash), promote preview (target token, `taken` contains "title"), promote with `--base <token> --apply`, `export --out main.mid --format mid`: the file's bytes contain the title text (hex of "Glass Harbour") and, since the waltz brief gives 3/4 and main is empty (US5), the 3/4 time signature (hex ff58040302)
 
 ## Phase 3: User Story 2 - both changed (P2)
 
@@ -34,7 +34,7 @@ prints "PF-1 today's merge: title Untitled (caught)".
 
 ## Phase 6: User Story 5 - empty song takes the metre (P3)
 
-- [ ] T009 [US5] In the song-wide block replace the metre line: when the current song has no note in any track (judged on `current.score` before the merge), `takeWhole("metre", change(sameMetre(is, bs), sameMetre(is, cs), sameMetre(cs, bs)), take the meters of `is` and keep the tempo list of the result)`; otherwise the MG-3563 line unchanged (`leave("metre", how == 2 ? "both_changed" : "metre_not_merged")`)
+- [ ] T009 [US5] In the song-wide block replace the metre line: when the current song has no note in any track (judged on `current.score` before the merge), `takeWhole("metre", change(sameMetre(is, bs), sameMetre(is, cs), sameMetre(cs, bs)), [&](Composition& s) { takeMetre(s, is); })` with a new helper `takeMetre(song, from)` beside `takeTempo` (song's tempos, from's meters); otherwise the MG-3563 line unchanged (`leave("metre", how == 2 ? "both_changed" : "metre_not_merged")`)
 - [ ] T010 [P] [US5] mg4120_title_merge_check.cpp: empty current in 4/4, incoming 6/8 -> merged in 6/8, "metre" in applied; part-merge -> left_out {metre, outside_scope}; current with notes -> 4/4 and {metre, metre_not_merged}; both changed -> {metre, both_changed}
 - [ ] T011 [US5] ws_mg4120_title_chain.cmake: a second workspace, `compose --brief "a lively jig" --form "A:4,B:4" --rounds 0 --json`, promote with apply, export main: the file has the 6/8 time signature event (hex ff58040603)
 
