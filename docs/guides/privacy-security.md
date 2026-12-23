@@ -245,8 +245,8 @@ Sources, quotes and what you can do for each recipient: [provider privacy notice
 
 Both transcript mechanisms are **off by default**.
 
-**Workspace transcripts** (Tools > Transcripts) are **not connected yet**: the menu entry answers that no workspace project
-is open, and no transcript is stored in a project. This is how they are built:
+**Workspace transcripts** (Tools > Transcripts) are **not connected yet**: the menu entry answers that a song keeps no AI
+transcripts and names the Provider studio panel, and no transcript is stored in a project. This is how they are built:
 
 - Switched on, the project keeps the redacted request and answer text of each exchange for 1 to 365 days (30
   suggested). Each transcript's expiry is fixed when it is saved.
@@ -480,8 +480,8 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 
 There are two transcript mechanisms. Both are **off by default**.
 
-**Workspace transcripts** (Tools > Transcripts) are **not connected yet**: the menu entry answers that no workspace project
-is open, and no transcript is stored in a project. This is how they are built and tested:
+**Workspace transcripts** (Tools > Transcripts) are **not connected yet**: the menu entry answers that a song keeps no AI
+transcripts and names the Provider studio panel, and no transcript is stored in a project. This is how they are built and tested:
 
 - When you switch them on, the project keeps the redacted request and answer text of each exchange, for a retention
   you choose from 1 to 365 days (30 suggested). The expiry of each transcript is fixed when it is saved; changing the

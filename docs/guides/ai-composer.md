@@ -458,7 +458,7 @@ This is the actual behaviour of a song session in a workspace project.
 | You reopen the project | Recovery marks running tasks interrupted or uncertain; it sends, retries and resumes nothing | The resume overview |
 
 The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. Encrypted
-transcripts are not connected yet: *Tools > Transcripts* answers that no workspace project is open. The words of your
+transcripts are not connected yet: *Tools > Transcripts* answers that a song keeps no AI transcripts and names the Provider studio panel. The words of your
 briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan are kept in the song, and every answer of Claude Code in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 Deleting transcripts never deletes musical work, versions, candidates or the audit record of each request.
@@ -1295,8 +1295,8 @@ The project can keep the redacted request and answer text of an exchange, but **
 
 #### Transcript controls (MG-492)
 
-**Not connected yet.** **Tools > Transcripts** answers "Transcripts belong to workspace projects; no workspace project is
-open", also when a song is open. The rest of this section describes the window as it is built and tested. The controls
+**Not connected yet.** **Tools > Transcripts** answers that a song keeps no AI transcripts and names the Provider studio panel
+(View > Panels > Provider studio, "Transcripts and sharing"). The rest of this section describes the window as it is built and tested. The controls
 show whether transcripts are kept (off by default) and the retention (1 to 365
 days, 30 suggested), and **Apply** stores both in the project. The list shows each stored transcript as metadata only:
 number, exchange, saved and expiry times (UTC) and encrypted size. The text is never shown and never decrypted
