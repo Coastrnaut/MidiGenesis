@@ -11,6 +11,21 @@ tools to a draft branch (MG-1955), but `studio role run` never passes a branch a
 (src/mcp/studio/studio_roles.cpp:225 builds the tools without a binding; the answer names only `main_head`). Fault confirmed by
 reading the code at fb5dd0b012.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Should a proposing role on a draft be refused, or run with a note? → A: Run with a note (reading a draft is useful to
+  critics and proposers alike); the note is in `draft_note` and in the warnings, and no proposal can be staged.
+- Q: What exact sentence does the note say? → A: "proposing is not possible on a draft: proposals are made against main's head,
+  so this run on '<branch>' can stage none".
+- Q: Which version does `read` name if the draft changes during the run? → A: the head when the tools were built (the library's
+  guard then stops further tool calls); `read` never moves during a run.
+- Q: Do tool events on main carry `read_from`? → A: No; only results that name the version they read carry it (draft runs, as the
+  library notes them). Main runs are named by `read` in the answer.
+- Q: What does `--branch alt-1` do for a song opened with `--input` (no project)? → A: Such a song has only main, so the branch is
+  unknown and refused with `studio.usage.role_branch` (exit 2), before any provider call.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Run a role on a draft (Priority: P1)
@@ -70,6 +85,8 @@ same on main has no `draft_note`.
 ### Edge Cases
 
 - `--branch main` is the same as no `--branch` (no draft note, same tools).
+- A song opened with `--input` has only main: any other branch is unknown and refused (exit 2).
+- `read` names the head when the tools were built, also if the draft changes during the run.
 - The draft changes during the run: the library's guard stops further tool calls (mcp.roletools.draft_changed); unchanged here.
 - A draft whose head cannot be read as a song: the library offers no core song tools; the answer still names branch and version.
 - `main_head` and `main_unchanged` stay as they are (proposals and the person's song are main's).
@@ -81,10 +98,12 @@ same on main has no `draft_note`.
 - **FR-001**: `studio role run` MUST accept `--branch NAME` and bind the role's tools to that branch (default main, unchanged).
 - **FR-002**: Every answer of `studio role run` (dry run, real run, failed run) MUST name `read`: the branch and the version id the
   tools read.
-- **FR-003**: With `--events`, a tool event whose result names the version read MUST carry it as `read_from`.
+- **FR-003**: With `--events`, a tool event whose result names the version read (draft runs) MUST carry it as `read_from`
+  `{branch, revision}`; events of main runs are unchanged.
 - **FR-004**: An unknown branch MUST be refused with `studio.usage.role_branch` (exit 2) before any provider call; nothing is staged.
 - **FR-005**: For a role that proposes changes, a run on a branch other than main MUST say before sending, in `draft_note` of the
-  answer (also of a dry run) and as a warning, that proposing is not possible on a draft.
+  answer (also of a dry run) and as a warning: "proposing is not possible on a draft: proposals are made against main's head, so
+  this run on '<branch>' can stage none". The run is not refused.
 - **FR-006**: Without `--branch` the tools, the requests sent and the answer's other fields MUST stay as before.
 - **FR-007**: Tests on the user's way (the studio command line with an in-process mock provider) cover each acceptance with a
   planted fault: the binding dropped (AC-1), an answer without `read` (AC-2), a refusal after a provider call (AC-3), a dry run
