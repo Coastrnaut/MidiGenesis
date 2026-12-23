@@ -1,0 +1,126 @@
+# Feature Specification: Non-chord tones are classified by position and resolution, and only unexplained ones are flagged
+
+**Feature Branch**: `feat/spec-ahead-9` (spec ahead)
+**Feature id**: MG-3380 (Full-review group DRAFT-10b, 4 asks; scheduling group R7-G099, studio CLI)
+**Created**: 2026-12-22
+**Status**: Draft
+**Input**: DRAFT-10b "Non-chord tones classified by position and resolution": passing, neighbour and suspended notes are
+classified with the reason, not flagged as wrong.
+
+## What exists on main
+
+- MG-3320 `studio harmony notes` lists every note that is not a tone of the chord heard in its bar, by place only; it
+  does not say why the note is there.
+- MG-2039 judges each note over every chord under it; MG-3375 (spec ahead) lists those parts as segments with
+  `chord_tone` true or false (`studio adherence --segments`).
+- No classifier of passing, neighbour or suspended notes exists in src/analysis (searched: suspension, passing,
+  neighbour). The counterpoint specialist checks prepared suspensions only while generating.
+
+## Which source ask each criterion stands for
+
+| AC | Source ask | What it adds | Covered by |
+|----|-----------|--------------|------------|
+| AC-1 | CX007-0206 (assertion outline) | A resolving suspension is advisory; an unresolved wrong pitch is flagged. | US1 |
+| AC-2 | CX008-0010 (cycle c02, bass common practice) | Walking-bass passing tones are classified, not counted as failures. | US2 |
+| AC-3 | CX015-0259 (citation health, literature) | Each class carries its reason and the note it resolves to. | US1, US2 |
+| AC-4 | codex-wave-019:33 (11.7.69 case 10) | A suspension held across a chord change and resolving after it: the first segment fits, the second is "suspension, resolves to B". | US1 |
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A suspension is explained, a wrong note is flagged (Priority: P1)
+
+A person reads the chord fit segments of a song. The melody holds C from a C major bar into a G major bar and then
+steps down to B. The C-chord segment fits; the G-chord segment is "suspension, resolves to B", advisory. In another
+bar a melody note that is neither approached nor left by step and is not a chord tone is flagged.
+
+**Why this priority**: counting every non-chord tone as wrong punishes ordinary voice leading.
+
+**Independent Test**: fixture A (bar 1 C major, bar 2 G major, no planned tensions; melody C held from the start of
+bar 1 to beat 2 of bar 2, then B to the end of bar 2) and fixture B (bar 1 C major; melody G, then F sharp on beat 2
+approached and left by leaps of a fourth or more, then E).
+
+**Acceptance Scenarios**:
+
+1. **Given** fixture A, **When** the person runs `studio adherence --segments`, **Then** the C note has two segments:
+   the C-major one with `chord_tone` true, and the G-major one with `chord_tone` false, `class` "suspension", `reason`
+   "held from the previous chord, where it was a chord tone, and resolves by step down", `resolves_to` {pitch B,
+   start}, `flag` "advisory".
+2. **Given** fixture B, **When** run with `--segments`, **Then** the F sharp segment has `class` "unexplained",
+   `flag` "flagged", and the track counts 1 flagged tone.
+3. **Given** fixture A, **When** run without `--segments`, **Then** the output is unchanged (as MG-3375 FR-004).
+
+### User Story 2 - Walking-bass passing tones are classified (Priority: P1)
+
+**Independent Test**: two bass lines over the same harmony (four bars, C major, F major, G major, C major, one chord
+per bar, no planned tensions): a root-fifth bass (half notes on root and fifth) and a walking bass (quarter notes that
+step between chord tones on beats 2 and 4).
+
+**Acceptance Scenarios**:
+
+1. **Given** the walking bass, **When** run with `--segments`, **Then** each non-chord tone is `passing` (or
+   `neighbour`) with its reason, the track's flagged count is 0, and `non_chord` counts them by class.
+2. **Given** the root-fifth bass, **When** run with `--segments`, **Then** it has no non-chord tones and a flagged
+   count of 0, so the walking bass is not judged worse for its passing tones.
+
+### Edge Cases
+
+- A non-chord segment with no previous or no next note in the track: only the classes that need the missing note are
+  ruled out; with none left it is `unexplained`.
+- A note whose next note starts before it ends (overlap in one track): the next note is the next by start after this
+  note's start; ties broken by lower pitch.
+- An uncovered segment (no chord): not classified (`class` null), as it is not judged.
+- A chord tone: no `class` key at all.
+- A suspension whose next note is not a step down or up to a chord tone: `unexplained` (an unresolved suspension is a
+  wrong-sounding hold), flagged.
+- Percussion and unpitched tracks: no segments (MG-3375).
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: With `--segments`, each covered segment with `chord_tone` false MUST carry `class`, `reason`, `flag` and,
+  where the class has one, `resolves_to` {pitch, start}.
+- **FR-002**: The classes MUST be decided in this order, using the note's previous and next note in the same track,
+  "step" meaning 1 or 2 semitones and "strong" meaning the onset reading's strong-beat rule (bar start, or beat 3 in a
+  bar of 4):
+  1. `suspension`: the segment starts at a chord change inside the note, the note was a chord tone of the chord before
+     (prepared), and the next note is a step down or up to a tone of the chord then sounding (`resolves_to`; the
+     reason says "down" or "up").
+  2. `passing`: the segment starts at the note's start; the previous and next notes are chord tones of their own
+     chords and both a step away, on opposite sides (the line keeps its direction); the reason adds "accented" when
+     strong.
+  3. `neighbour`: as passing, but the previous and next notes have the same pitch (the line returns); "accented" when
+     strong.
+  4. `appoggiatura`: the segment starts at the note's start on a strong position, the note is approached by a leap
+     (more than 2 semitones) and left by step in the opposite direction to a chord tone (`resolves_to`).
+  5. `unexplained`: none of the above.
+- **FR-003**: `flag` MUST be "advisory" for classes 1-4 and "flagged" for `unexplained`.
+- **FR-004**: Each track MUST carry, with `--segments`, `non_chord` {suspension, passing, neighbour, appoggiatura,
+  unexplained} counts and `flagged` (the unexplained count).
+- **FR-005**: The chord at a tick and the chord-tone rule MUST be MG-2039's; MG-3375's segments, shares and the default
+  output MUST NOT change.
+- **FR-006**: MCP `evaluate.adherence` with `segments` MUST give the same keys.
+- **FR-007**: Only these documented common-practice classes are used; no style-specific rule and no metric registry
+  row is added (decision 325).
+
+### Key Entities
+
+- **Classified segment**: an MG-3375 segment that is not a chord tone, with its class, reason, flag and resolution.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: Fixture A gives exactly one advisory suspension resolving to B and 0 flagged tones.
+- **SC-002**: Fixture B gives exactly 1 flagged tone.
+- **SC-003**: The walking bass gives 0 flagged tones and at least one passing tone; the root-fifth bass 0 non-chord tones.
+- **SC-004**: Outputs without `--segments`, and MG-3375's segment fields and shares, are unchanged.
+
+## Assumptions
+
+- Depends on MG-3375 (segments and `--segments`); implement on top of it.
+- "Previous" and "next" note are in the same track only; other voices are not consulted.
+- Echappée, cambiata, anticipation and pedal tones are not classified; they come out `unexplained` until research asks
+  for them (out of scope: style rules beyond documented ones).
+- MG-1054 (key-level chromaticism findings) is related; its findings are not changed.
+- The studio window's view of classes goes to the studio window slot as a split.
