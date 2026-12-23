@@ -45,7 +45,8 @@ void usage() {
                  "usage: midigenesis_ws_mcp --workspace DIR [--grant-propose] [--grant-merge BRANCH] [--verbose|--quiet]\n"
                  "       midigenesis_ws_mcp --version [--json]\n"
                  "Local stdio MCP server bound to one song workspace (song.info, song.read, song.history; song.propose only\n"
-                 "with --grant-propose; song.merge and song.promote only into BRANCH with --grant-merge BRANCH). Approval stays in\n"
+                 "with --grant-propose; song.merge and song.promote only into BRANCH with --grant-merge BRANCH, given once, naming an\n"
+                 "existing branch that is not archived). Approval stays in\n"
                  "the studio. Exit 2 usage, 3 cannot open, 7 workspace in use.\n");
 }
 
@@ -118,6 +119,11 @@ int main(int argc, char** cargv) {
         } else if (a == "--grant-propose") {
             propose = true;
         } else if (a == "--grant-merge") {
+            // MG-4121: one grant per launch; a second --grant-merge (the same name or another) is refused, never chosen.
+            if (mergeTarget) {
+                std::fprintf(stderr, "midigenesis_ws_mcp: --grant-merge given more than once\n");
+                return 2;
+            }
             const std::string& b = argv[static_cast<std::size_t>(++i)];
             const bool valid = !b.empty() && b.size() <= 128 &&
                                b.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_./-") == std::string::npos;
@@ -182,7 +188,7 @@ int main(int argc, char** cargv) {
         std::fprintf(stderr, "midigenesis_ws_mcp: %s: %s\n", service.error().code.c_str(), service.error().message.c_str());
         return 3;
     }
-    if (mergeTarget) {  // MG-1710: the granted branch must exist (and not be archived) in this workspace
+    if (mergeTarget) {  // MG-1710: the granted branch must exist (and not be archived) in this workspace (tested in MG-4121)
         auto branches = service.value().branches();
         bool found = false;
         if (branches.ok())
