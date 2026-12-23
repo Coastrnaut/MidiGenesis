@@ -131,3 +131,13 @@ Written on 2026-12-23 and not built; nothing here is ticked before a run.
 - [ ] T057 [US2] Hand on the part of a broken stream (`src/ai/provider/stream.cpp`, `src/ai/provider/resilience.cpp`, `src/qt/claude.cpp`, `src/ai/consent/audit.cpp`; FR-033)
 - [ ] T058 Name MG-624's local draft in `docs/guides/privacy-security.md`; describe FR-030 to FR-033 in `docs/guides/ai-composer.md`
 - [ ] T059 Run the third table of planted faults in quickstart.md
+
+## Phase 12: Reader AA (lead's decisions of 2026-12-23)
+
+Written on 2026-12-23 and not built; nothing here is ticked before a run.
+
+- [ ] T060 [US2] Without streaming, hand over the body as far as it came, marked as not complete; keep the size limit and say the rest wasn't read (`src/qt/llm.cpp`, `src/qt/claude.cpp`; FR-007, FR-033, SC-012); four `unstreamed…` cases in `tests/qt/test_streaming_claude.cpp`
+- [ ] T061 [US2] Send stays off after a refused Apply of an edit, and Send compares the song with the preview's (`src/gui/ai_verb_panel.cpp`; FR-034); tests `refusedApplyLeavesSendOff`, `songChangedAfterThePreviewSendsNothing`
+- [ ] T062 [US3] Every refused Apply of the brief part makes its answer unsaved; the question about personal details before a new run (`src/gui/brief_editor.*`; FR-031); row `disk Apply`, test `personalQuestionCancelKeepsTheSong`
+- [ ] T063 [US3] Name the setting that stopped a request (`include/midigenesis/ai/api_verb_route.h`, `src/ai/api_verb_route.cpp`, `src/gui/api_verb_transport.cpp`, `src/gui/ai_connection.cpp`, `src/gui/ai_verb_panel.cpp`; FR-032); `changedSettingsLeaveTheRunningRequest`, `core.api_verb_route`
+- [ ] T064 Run the fourth table of planted faults in quickstart.md (reader AA)

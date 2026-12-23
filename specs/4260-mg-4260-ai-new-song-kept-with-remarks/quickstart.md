@@ -49,4 +49,18 @@ No step contacts an AI. All answers come from stand-ins in the tests.
 | in the stream reader, drop what came | `test_stream`, `test_streaming_claude`; `partOfABrokenStreamIsShown` shows the panel's half |
 | in the kept transcript, leave the part out | `core` session record check |
 
+   Reader AA (2026-12-23), as patches in `MidiGenesis-tmp/spec-handover/planted-4260-*.patch` (`git apply`, run the test, `git apply -R`):
+
+| Patch | Fault | Test |
+|---|---|---|
+| `planted-4260-unstreamed-failure.patch` | without streaming, a transport failure hands nothing over | `test_streaming_claude`: `unstreamedBrokenAnswerIsHandedOver`, `unstreamedTimeoutKeepsWhatCame`, `unstreamedTooLargeAnswerIsHandedOverAsFarAsRead` |
+| `planted-4260-abort-drops.patch` | the deadline drops the bytes that came before it aborts | `unstreamedTimeoutKeepsWhatCame` |
+| `planted-4260-unreadable.patch` | a body that can't be read hands nothing over | `unstreamedUnreadableAnswerIsHandedOver` |
+| `planted-4260-too-large-cleared.patch` | a body over the limit is emptied | `unstreamedTooLargeAnswerIsHandedOverAsFarAsRead` |
+| `planted-4260-send-after-refused-apply.patch` | the edit branch of Apply keeps the request | `refusedApplyLeavesSendOff` in `test_verb_reply_kept` |
+| `planted-4260-send-old-song.patch` | Send doesn't compare the song with the preview's | `songChangedAfterThePreviewSendsNothing` |
+| `planted-4260-songgone-stale-only.patch` | only a stale Apply makes the brief part's answer unsaved | `briefAnswerWhoseSongIsGone`, row `disk Apply` |
+| `planted-4260-personal-after-run.patch` | the question about personal details after a new run | `personalQuestionCancelKeepsTheSong` |
+| `planted-4260-retire-no-reason.patch` | the stop by a setting reads "Cancelled." | `changedSettingsLeaveTheRunningRequest`, rows `offline`, `local only`, `host removed`, `cap, then offline` |
+
 4. By hand, optional: studio with Claude Code as the AI, make a new song, look for the line that names the file.

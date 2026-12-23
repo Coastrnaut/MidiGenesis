@@ -185,6 +185,8 @@ change can be applied, and the remark is shown first.
 - The new-song window's own song isn't a song folder yet and has no transcript setting. If the studio has a song folder open with transcripts
   on, the call belongs to that song's record (MG-4207), and the encrypted copy is kept there. The preview says so before anything is sent
   and names that song (FR-021).
+- The open song changed between the preview and Send (an edit, a lock): nothing is sent or booked, Send goes off and the window asks for a
+  new preview (FR-034). After a refused Apply of an edit, Send stays off for the old song.
 - Another song is opened, or transcripts are switched on or off, between the preview and Send: nothing is sent. The window says why, and the
   person reads the up-to-date line first. A request that is already running goes on and is kept in the song that was open when it was prepared.
 - The program crashes or the power fails while an API answer is unsaved: the answer is lost, and no question can come. The panel and the
@@ -303,13 +305,20 @@ Decided by the lead on 2026-12-23, after the second independent reading.
 
 - **FR-030**: While a request of the panel runs, nothing but its own end MUST take it away: the list of kinds MUST be off, and a Create on the
   first page MUST NOT touch it and MUST say that the AI is still working. Its answer MUST arrive in the window and be usable as before.
-- **FR-031**: When a song of the brief part can't be applied any more (its Apply is refused as out of date, or another Write or a new brief of
+- **FR-031**: When a song of the brief part can't be applied any more (its Apply is refused, as out of date or for any other reason such as
+  a lock or the disk, or another Write or a new brief of
   the AI takes its place, also one without an AI), its answer MUST count as unsaved again until the person has saved or discarded it, unless
-  a file holds it. The next Send and closing MUST ask, and a refused Apply MUST say where the answer is.
+  a file holds it. The next Send and closing MUST ask, and a refused Apply MUST say where the answer is. A Write or AI brief that the person
+  stops at the question about personal details (Cancel or Edit) prepares nothing and MUST leave the earlier song's Apply in place: the
+  question comes before a new run starts, and a Keep still covers its sentence only in the run it was given for (MG-3450).
 - **FR-032**: A changed cap, price, model or connection MUST NOT stop a running paid request of the panel. It finishes under the settings it
   was sent with, and its connection sends nothing after it. While it runs, the window MUST say that the new settings count from the next
   request. Offline, Local only, a host that is no longer approved and a withdrawn consent MUST stop it at once, also when another change came
-  first. Nothing is sent again.
+  first. Nothing is sent again. The window MUST name the setting that stopped it (code `route.api.stopped_by_settings`: Offline, Local only,
+  or the host taken off the list), never "Cancelled", which is the person's own Cancel.
+- **FR-034** (reader AA fault 3): After a refused Apply of an edit, Send MUST stay off until a new preview: one call has one outcome. Send
+  MUST compare the song with the one the preview was made from; when it changed since, nothing is sent or booked, and the window asks for
+  a new preview.
 - **FR-033**: The part of an answer that came before its stream broke, ended early or was stopped, and without streaming the body as far as
   it came (FR-007), MUST be shown and kept like an answer that
   was cut (FR-023 to FR-025): with the reason, never applied, saved on request, asked about; its call's record gets no word of it. With
@@ -432,6 +441,7 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
 | AC-4 edits with only remarks | US4 1 to 4 | the number of remarks is compared |
 | Reader's faults of 2026-12-23, decided by the lead | US3 1, 8 to 11; FR-026 to FR-029 | see the second table of quickstart.md |
 | Faults of the second reading, decided by the lead | US3 13 to 16; FR-030 to FR-033 | see the third table of quickstart.md |
+| Reader AA, decided by the lead | FR-007, FR-031 to FR-034, SC-012 | see the fourth table of quickstart.md |
 | Lead's decision of 2026-12-23: the copy in the open song is announced | US3 12; FR-021 | the panel isn't told which song is open |
 | Found with it: calls were in no song's record | FR-022 | the API session that was made before a song was opened stays in use after it was opened |
 
@@ -453,3 +463,6 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
 - The brief part of the panel (sentence, brief, song) goes on writing the AI's song to a draft line of the open song before the check. This
   feature says it and doesn't change it. The song factory isn't changed.
 - Tests use stand-in answers and made-up songs. No test contacts an AI.
+- `networkSettingsChanged` still ends the composer's chain when only a host was added (older, MG-4071, outside FR-032, which speaks of the
+  panel). That is against the lead's general rule that only a forbidding change stops a request; it is a separate item with its own id from
+  the lead (reader AA 8), not repaired here.
