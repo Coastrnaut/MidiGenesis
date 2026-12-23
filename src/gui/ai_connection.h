@@ -147,6 +147,9 @@ public slots:
     // other network settings has its running request cancelled (what arrived is kept; nothing is resent) and is dropped through
     // configurationChanged(); when every kept provider matches the stored settings nothing happens.
     void networkSettingsChanged();
+    // MG-4106: the Provider Studio saved its prefs (cap, prices, currency). A kept API route session built with other limits
+    // is retired at once, so a preview prepared before the change can never send with the old cap or prices.
+    void verbApiLimitsChanged();
 
 signals:
     void connectionChanged();
@@ -177,6 +180,7 @@ private:
     QString verbApiNetKey_;     // MG-4071: the network settings the API route session was built with
     QString verbApiLimitsKey_;  // MG-4106: the cap, prices, output limit and model it was built with
     QString storedVerbApiLimitsKey() const;
+    bool retireStaleVerbApiRoute();  // MG-4106: retires and drops a kept session built with other settings; true if it did
     QString verbApiProblem_;
     std::function<bool(const mg::ai::apiroute::Preview&, const QString&)> verbApiConsent_;
     int built_ = 0;
