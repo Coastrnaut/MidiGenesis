@@ -15,6 +15,19 @@ strong-beat note of the compiler is given only for a density above 0, so `midige
 and exits 0 without a word. The `ARRANGE ENERGY` thinning (share 0.4 + 1.2 e of the onsets below e 0.5) can also take the
 last onsets of a short cell. `mgl validate` says nothing either.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: What exact text does the note carry? → A: "track T in section S: DENSITY d leaves it without notes (the engine wrote N)"
+  at compile, "track T in section S: DENSITY 0 leaves it without notes" at validate; for ENERGY "ARRANGE ENERGY e leaves it
+  without notes"; hint "raise DENSITY, or MUTE the track in this section if it is meant to rest". The path is the track's, the
+  line the track's line.
+- Q: Should the note be a warning or a note? → A: a note (severity "note"), like `mgl.compile.density_strong_beats`, so no
+  exit code and no `--strict` style refusal changes (AC-2).
+- Q: When validate and compile both see a DENSITY 0 cell, is it named twice in a compile? → A: once: compile's own check names
+  only cells the static check did not (DENSITY above 0, or ENERGY).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The part that a setting silences is named (Priority: P1)
