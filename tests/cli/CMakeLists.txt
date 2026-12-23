@@ -1019,6 +1019,14 @@ if(TARGET midigenesis)
     set_tests_properties(cli.midi_value_limits PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# MG-4125: `midigenesis analyze` on the guide's MPE example lists the pressure and MPE counts; a plain song has none.
+if(TARGET midigenesis)
+    add_test(NAME cli.analyze_expression
+        COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DSRC=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4125_analyze_expression" -P "${PROJECT_SOURCE_DIR}/tests/cli/analyze_expression.cmake")
+    set_tests_properties(cli.analyze_expression PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "analyze_expression: OK"
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-729: the operator wrapper end to end (runner self-test E93 on the planted root through op plan and op run,
 # `studio info` through midigenesis_ws, the session verbs and tampered copies); cmake -P, offline.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTABLE)

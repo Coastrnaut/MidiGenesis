@@ -25,3 +25,14 @@
   Pressure 0 gives about -42 dB; 127 gives the level of today.
 - **AC-2 path**: `midigenesis mgl compile plan.mgl --out plan.mid --project plan.mgproj`, then `midigenesis analyze
   plan.mgproj` (the song exactly as compiled; the MIDI file is analysed too, as a person would do with the file).
+
+## Runs on the gated base programs (fb5dd0b012), 2026-12-22
+
+- The guide's example through `mgl compile --out plan.mid --project plan.mgproj`, then `analyze`: both the project and the
+  MIDI file give `{"channelPressure": 3, "mpeZones": [{"bends": 2, "channel": 1, "notes": 2, "pressure": 3, "timbre": 1,
+  "voices": 2}], "polyPressure": 0}`. A plain song (one note, a bend, CC 7) has no `expression` key.
+- tests/cli/analyze_expression.cmake run once by `cmake -P` against those programs: `analyze_expression: OK` (its PF-3
+  check, the output without `expression`, fails the checks as it must). US2 asks nothing new of the product: it is the
+  missing test.
+- T001 (refute): the pressure skip at src/export/fluidsynth.cpp:382 is real at the branch tip; no other path of the
+  FluidSynth player sends pressure (grep `ChannelPressure` in src/export: only smf-side writers and this switch).
