@@ -620,6 +620,14 @@ Result<Json> cmdCheckCorpus(Invocation& inv) {
     }
     j["timing"] = chart::kTimingRules;
     j["totals"] = chart::checkCorpusTotalsJson(run);
+    // MG-4187 (lead, 23 December): the notes of MG-4187 on CHART 1 charts, which the table's note columns leave out; only when
+    // there are any, so the answer for a corpus without them stays as it was
+    if (const auto all = run.totals.find("all"); all != run.totals.end() && all->second.rawMarksNotes + all->second.sourceMarksNotes > 0) {
+        Json m = Json::object();
+        m["raw"] = all->second.rawMarksNotes;
+        m["source"] = all->second.sourceMarksNotes;
+        j["marks_notes"] = m;
+    }
     j["table"] = pathToUtf8(pathFromUtf8(out).filename());
     j["written"] = w.value();
     return j;
@@ -796,6 +804,7 @@ CatalogInfo checkCorpusCatalog() {
         "schema": {"type": "string", "enum": ["mg.chart.check-corpus/1"]}, "rules": {"type": "string", "description": "the one check rules id every row used; rows of one chart version with different ids: its filled id; rows of several chart versions: mixed"},
         "rules_used": {"type": "array", "items": {"type": "string"}, "description": "only when the rows are of several chart versions: every id that occurs, oldest first"}, "timing": {"type": "string"},
         "totals": {"type": "object", "description": "industrial, industrial-001-014, industrial-015-200, funk, raw_from=source, all: songs, raw and source checked and accepted, raw_equals_source, error codes by songs"},
+        "marks_notes": {"type": "object", "description": "MG-4187, only when there are any: raw and source, the notes of MG-4187 on CHART 1 charts, which raw_notes and source_notes of the table leave out"},
         "table": {"type": "string"}, "written": {"type": "object"}}})json");
     c.sideEffect = "read";
     c.baseRevision = "none";

@@ -209,7 +209,11 @@ the test fails.
   one id every row used, or for a mix the filled id of the one chart version all rows share, or `mixed` for rows of several chart
   versions; only for rows of several chart versions MUST `rules_used` list each id that occurs, in the table's order. A corpus
   whose rows are all of one chart version MUST keep the bytes of its table and of its whole JSON answer apart from the new
-  version ids.
+  version ids. On a CHART 1 chart the seven notes of MG-4187 do not count in `raw_notes` and `source_notes` (lead, 23 December),
+  so a version-1 corpus keeps its table's bytes and SHA-256; they stay in the check's own findings and text, and the JSON answer
+  names their sum in a field of its own, `marks_notes` (`raw`, `source`), only when there are any. When the raw reply and the
+  source of a row are of different chart versions, the row names one id: the source's when only it fills a drum row, else the
+  raw reply's (as checked).
 - **FR-010**: A test MUST compare each mark and option the song sheet teaches with and without it, in funk charts, and fail when
   neither the MIDI nor the check's findings differ (ledger AC-1).
 - **FR-011**: Approved plans, filed songs and their records MUST stay as they are (ledger AC-3): the remarks appear in checks run
@@ -251,8 +255,10 @@ the test fails.
 - **SC-008**: A CHART 3 corpus alone names `/12` in each row and in `rules`, with no `rules_used`; a corpus of CHART 3 and version-1
   rows names each row's own id, `rules` `mixed` and `rules_used` with both ids; a version-1 corpus of plain and filled rows gives
   `/10` and `/13` in its rows, `rules` `/13` and no `rules_used`, and its table and JSON answer equal byte for byte those of
-  build-proto-751711186f with only the ids mapped (cli.chart_check_corpus_rules); the planted faults (today's summary line,
-  `rules_used` added to the version-1 answer, the CHART 3 row named `/10`) each fail.
+  build-proto-751711186f with only the ids mapped (cli.chart_check_corpus_rules); a version-1 corpus whose chart has one of the
+  notes gives the same table byte for byte and `marks_notes` raw 1, source 1; the planted faults (today's summary line,
+  `rules_used` added to the version-1 answer, the CHART 3 row named `/10`, the note counted in `raw_notes`, `marks_notes` left
+  out) each fail.
 - **SC-004**: The research run folder and the song sheet stay unchanged; no stored record changes.
 
 ## Assumptions

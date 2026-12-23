@@ -132,6 +132,9 @@ std::vector<Diagnostic> unplayedControls(const std::vector<Diagnostic>& diags);
 struct CheckSide {
     std::string state;  // checked | missing
     int errors = 0, warnings = 0, notes = 0;
+    // MG-4187 (lead, 23 December): on a CHART 1 chart the seven notes of MG-4187 are counted here and not in `notes`, so the
+    // table of a version-1 corpus keeps its bytes and its hash; check-corpus names their sum in marks_notes
+    int marksNotes = 0;
     bool accepted = false;
     std::string rules = kCheckRules;  // the version its check used (MG-4187: ChartCheck::rules(), so CHART 2 and 3 name theirs)
     std::string firstError;          // <code>@<line>
@@ -144,6 +147,7 @@ struct CheckCorpusRow {
 };
 struct CheckTotals {
     int songs = 0, rawChecked = 0, rawAccepted = 0, sourceChecked = 0, sourceAccepted = 0, rawEqualsSource = 0;
+    int rawMarksNotes = 0, sourceMarksNotes = 0;  // MG-4187: CheckSide::marksNotes summed
     std::map<std::string, int> rawCodes, sourceCodes;  // songs with each error code
 };
 struct CheckCorpusRun {

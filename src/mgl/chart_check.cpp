@@ -408,6 +408,12 @@ CheckSide side(const std::string& path, Dialect d, std::string* bytes) {
     s.errors = c.errors;
     s.warnings = c.warnings;
     s.notes = c.notes;
+    if (c.version == 1)  // MG-4187 (lead, 23 December): its notes stay out of raw_notes and source_notes of a CHART 1 chart
+        for (const auto& f : c.findings)
+            if (f.severity == Severity::Note && isMarksNoteCode(f.code)) {
+                --s.notes;
+                ++s.marksNotes;
+            }
     s.accepted = c.accepted;
     s.firstError = firstErrorText(c);
     std::set<std::string> codes;
@@ -431,11 +437,13 @@ void add(CheckTotals& t, const CheckCorpusRow& r) {
         ++t.rawChecked;
         if (r.raw.accepted) ++t.rawAccepted;
         for (const auto& c : r.raw.codes) ++t.rawCodes[c];
+        t.rawMarksNotes += r.raw.marksNotes;
     }
     if (r.source.state == "checked") {
         ++t.sourceChecked;
         if (r.source.accepted) ++t.sourceAccepted;
         for (const auto& c : r.source.codes) ++t.sourceCodes[c];
+        t.sourceMarksNotes += r.source.marksNotes;
     }
     if (r.rawEqualsSource) ++t.rawEqualsSource;
 }

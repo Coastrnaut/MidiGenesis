@@ -4,8 +4,12 @@
 #   JSON answer of build-proto-751711186f (round2/factory-2, MG-4253) on these two charts, with /3 -> /10 and /7 -> /13
 #   and the table's size and SHA-256 that follow. No rules_used there.
 # - A CHART 3 row and a version-1 row: each row names its own version, `rules` is "mixed" and `rules_used` lists both.
+# - A version-1 corpus whose first chart has one of MG-4187's notes (`!` on an N line, chart.mark.exact_ignored): the lead's
+#   decision of 23 December keeps the note out of raw_notes and source_notes, so its table is the golden table byte for byte,
+#   and the JSON names the note in marks_notes (raw 1, source 1).
 # Planted faults (PLANT=1), each must be caught: rules_used added to the version-1 answer; today's summary line for the
-# mixed corpus (mgchart-check/13); the CHART 3 row named as version 1 (mgchart-check/10).
+# mixed corpus (mgchart-check/13); the CHART 3 row named as version 1 (mgchart-check/10); the note counted in raw_notes;
+# marks_notes left out.
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${DIR}")
 file(MAKE_DIRECTORY "${DIR}")
@@ -22,6 +26,9 @@ set(cut "....X.......X.......X...")
 chart(plain.txt 1 "${cut}........")
 chart(cut.txt 1 "${cut}")
 chart(three.txt 3 "${cut}........")
+file(READ "${DIR}/plain.txt" text)
+string(REPLACE "N 1:4:E2:100" "N 1:4:E2!:100" text "${text}")
+file(CONFIGURE OUTPUT "${DIR}/marked.txt" CONTENT "${text}" @ONLY NEWLINE_STYLE UNIX)
 
 # One manifest row per chart: id, dialect, raw reply, effective source, delivered MIDI (absent), raw_from, build date.
 function(manifest name)
@@ -35,6 +42,7 @@ function(manifest name)
 endfunction()
 manifest(version1 plain.txt cut.txt)
 manifest(mixed three.txt plain.txt)
+manifest(marked marked.txt cut.txt)
 
 function(corpus name)
     execute_process(COMMAND "${WS}" studio chart check-corpus "${DIR}/${name}.tsv" --out "${DIR}/${name}.table.tsv" --json
@@ -48,6 +56,7 @@ function(corpus name)
 endfunction()
 corpus(version1)
 corpus(mixed)
+corpus(marked)
 
 function(golden file var)
     file(READ "${FIXTURES}/chart_rules_corpus/${file}" text)
@@ -87,7 +96,28 @@ function(mixed_problem table reply)
     set(why "${result}" PARENT_SCOPE)
 endfunction()
 
+# Sets `why` to what is wrong with the marked version-1 answer (OK: the golden table, and marks_notes raw 1, source 1).
+function(marked_problem table reply)
+    set(result OK)
+    string(JSON raw ERROR_VARIABLE e0 GET "${reply}" result marks_notes raw)
+    string(JSON source ERROR_VARIABLE e1 GET "${reply}" result marks_notes source)
+    if(NOT table STREQUAL want_table)
+        set(result "the table of the version-1 corpus with an MG-4187 note differs from the golden")
+    elseif(e0 OR e1 OR NOT raw EQUAL 1 OR NOT source EQUAL 1)
+        set(result "marks_notes is not raw 1, source 1")
+    endif()
+    set(why "${result}" PARENT_SCOPE)
+endfunction()
+
 if(NOT PLANT)
+    marked_problem("${marked_table}" "${marked_reply}")
+    if(NOT why STREQUAL "OK")
+        message(FATAL_ERROR "${why}\n${marked_table}\n${marked_reply}")
+    endif()
+    string(JSON none ERROR_VARIABLE e0 GET "${version1_reply}" result marks_notes)
+    if(NOT e0)
+        message(FATAL_ERROR "the version-1 answer without such a note has marks_notes\n${version1_reply}")
+    endif()
     version1_problem("${version1_table}" "${version1_reply}")
     if(NOT why STREQUAL "OK")
         message(FATAL_ERROR "${why}\n${version1_table}\n${version1_reply}")
@@ -120,7 +150,26 @@ mixed_problem("${planted}" "${mixed_reply}")
 if(NOT planted STREQUAL mixed_table AND NOT why STREQUAL "OK")
     math(EXPR caught "${caught} + 1")
 endif()
-if(NOT caught EQUAL 3)
-    message(FATAL_ERROR "cli.chart_check_corpus_rules planted: only ${caught} of 3 planted faults caught")
+# 4. the note counted in raw_notes of the marked chart (the count before the lead's decision)
+string(REGEX MATCH "funk-101\t[^\n]*" line "${marked_table}")
+string(REPLACE "\t" ";" cols "${line}")
+list(GET cols 9 notes)
+math(EXPR notes "${notes} + 1")
+list(REMOVE_AT cols 9)
+list(INSERT cols 9 "${notes}")
+string(REPLACE ";" "\t" counted "${cols}")
+string(REPLACE "${line}" "${counted}" planted "${marked_table}")
+marked_problem("${planted}" "${marked_reply}")
+if(NOT planted STREQUAL marked_table AND NOT why STREQUAL "OK")
+    math(EXPR caught "${caught} + 1")
 endif()
-message(STATUS "cli.chart_check_corpus_rules planted: all 3 planted faults caught: OK")
+# 5. marks_notes left out
+string(JSON planted REMOVE "${marked_reply}" result marks_notes)
+marked_problem("${marked_table}" "${planted}")
+if(NOT why STREQUAL "OK")
+    math(EXPR caught "${caught} + 1")
+endif()
+if(NOT caught EQUAL 5)
+    message(FATAL_ERROR "cli.chart_check_corpus_rules planted: only ${caught} of 5 planted faults caught")
+endif()
+message(STATUS "cli.chart_check_corpus_rules planted: all 5 planted faults caught: OK")

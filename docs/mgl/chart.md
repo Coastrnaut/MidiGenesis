@@ -306,7 +306,8 @@ exit code and no `--strict-warnings` result. They came with check rules versions
 build does not know. `studio chart check-corpus` names in each row the version that row was checked under; its JSON
 `rules` is that version when every row used one, the filled version when rows of one chart version differ only in a
 filled drum row, and `mixed` for rows of several chart versions; only then does `rules_used` list every version that
-occurs.
+occurs. On a CHART 1 chart the table's `raw_notes` and `source_notes` leave out the seven notes of MG-4187, so an older
+corpus table keeps its bytes; the JSON names their sum in `marks_notes` (`raw`, `source`) when there are any.
 
 When the check finds `chart.dialect.funk_only` or the error form of `chart.number.plus_sign` on a line, that code
 replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.syntax.number` error.
