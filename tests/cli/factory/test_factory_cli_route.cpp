@@ -607,6 +607,105 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         check(run(cli, result).code == 0 && read(song + "/events.jsonl").contains("\"joined_reply\":true"), "v2: the joined text is imported and marked");
     }
 
+    // MG-3912 T021: the marks of a joined song on its whole way: run, import, post, delivery and the index row. The runner writes
+    // the attempts over the fake program. They are mock records, which the import refuses, so this test clears that one field in its
+    // own copy; everything else in the record is the runner's.
+    {
+        const QString p = d + "/marks", fixtures = QStringLiteral(MG_CLAUDE_CLI_FIXTURES);
+        check(QDir().mkpath(p), "the folder of the marks test");
+        const QString sheetSha = QJsonDocument::fromJson(run(cli, {"factory", "sheets", "--show", "funk-chart3@1"}).out.toUtf8()).object().value("sha256").toString();
+        write(p + "/arm.json", QStringLiteral(R"J({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high","max_tokens":8192,)J"
+                                              R"J("cli_version":"0.0.0-fake (Claude Code)","allow_continuation":true,"sheet":"funk-chart3@1","sheet_sha256":"%1"})J")
+                                   .arg(sheetSha).toUtf8());
+        check(run(cli, {"factory", "pool", "--profile", "funk", "--count", "1", "--seed", "5", "--out", p + "/pool.json"}).code == 0, "a pool of one brief");
+        const QString chart = QString::fromUtf8(read(fixtures + "/../chart/funk-002.mgchart").replace("\r\n", "\n"));
+        const qsizetype endOfLine = chart.indexOf("PAT hornS"), inNote = chart.indexOf("M r 8 A5'") + 7;  // before a line; between "A" and "5'"
+        check(endOfLine > 60 && inNote > 60 + 7 && chart.at(endOfLine - 1) == '\n' && chart.at(inNote) == '5', "the two cuts of the marks test");
+        struct Case {
+            const char* name;
+            qsizetype cut;  // 0: one reply
+            QString warning;
+        };
+        const Case cases[] = {
+            {"one", 0, ""},
+            {"line_end", endOfLine, QStringLiteral("joined at a line end after line %1 of joined.txt").arg(chart.left(endOfLine).count('\n'))},
+            {"inside_line", inNote, QStringLiteral("joined inside line %1 (as sent)").arg(chart.left(inNote).count('\n') + 1)}};
+        for (const Case& c : cases) {
+            const std::string name = c.name;
+            const QString folder = p + "/" + c.name, stream = p + "/" + c.name + ".jsonl", song = folder + "/songs/001";
+            QByteArray lines;  // the fake program's stream with this chart in place of its own text
+            int replies = 0;
+            for (const QByteArray& line : read(fixtures + (c.cut ? "/factory_continued_in_line.jsonl" : "/factory_one_reply.jsonl")).split('\n')) {
+                QJsonObject o = QJsonDocument::fromJson(line).object();
+                if (o.isEmpty()) continue;
+                QJsonObject message = o.value("message").toObject();
+                QJsonArray content = message.value("content").toArray();
+                const QString text = c.cut && replies == 0 ? chart.left(c.cut) : chart.mid(c.cut);
+                if (o.value("type").toString() == "assistant" && content.at(0).toObject().value("type").toString() == "text") {
+                    content[0] = QJsonObject{{"type", "text"}, {"text", text}};
+                    message["content"] = content;
+                    o["message"] = message;
+                    ++replies;
+                }
+                if (o.value("type").toString() == "result") o["result"] = chart.mid(c.cut);
+                lines += QJsonDocument(o).toJson(QJsonDocument::Compact) + "\n";
+            }
+            write(stream, lines);
+            const QStringList planned = {"--arm", p + "/arm.json", "--pool", p + "/pool.json", "--run", folder};
+            const Out plan = run(ws, QStringList{"factory", "plan"} + planned);
+            (void)run(ws, {"factory", "consent", "--run", folder, "--plan-sha256", planSha(plan.out)});
+            (void)run(ws, {"factory", "usage", "--run", folder, "--five-hour", "10", "--weekly", "20"});
+            const Out sent = run(ws, QStringList{"factory", "run"} + planned + QStringList{"--fake-claude", fake}, "factory_one_reply.jsonl", {}, {},
+                                 {"FAKE_CLAUDE_FIXTURE=" + stream});
+            QJsonObject rec = record(folder, 1, 1);
+            const QJsonObject joined = rec.value("joined").toObject(), seam = joined.value("seams").toArray().at(0).toObject();
+            const std::string shown = (sent.out + sent.err + plan.err).left(600).toStdString() + QJsonDocument(joined).toJson().left(600).toStdString();
+            check(rec.value("state").toString() == "replied" && rec.contains("joined") == (c.cut > 0), name + ": the runner takes the song: " + shown);
+            if (c.cut) {
+                check(seam.value("kind").toString() == c.name && read(attempt("marks/" + QString(c.name)) + "/joined.txt") == chart.toUtf8(),
+                      name + ": the record names the kind of the seam and joined.txt is the whole song: " + shown);
+            }
+            if (c.cut == inNote) {
+                const QString before = seam.value("before").toString(), after = seam.value("after").toString();
+                check(before == chart.mid(inNote - 60, 60) && after == chart.mid(inNote, 60) && !seam.value("reason").toString().isEmpty(),
+                      name + ": the attempt's record holds the 60 characters on each side: " + shown);
+            }
+            check(rec.value("mock").toBool(), name + ": a run over the fake program is a mock record");
+            rec["mock"] = false;
+            write(folder + "/cells/001/attempt-1/record.json", QJsonDocument(rec).toJson());
+
+            const Out taken = run(cli, {"factory", "record", "from-cell", "--run", folder, "--cell", "1", "--song", song});
+            check(taken.code == 0, name + ": imported: " + taken.err.toStdString());
+            const QJsonObject from = QJsonDocument::fromJson(read(song + "/record.json")).object().value("from_cell").toObject();
+            const QString kept = from.value("text").toObject().value("warnings").toArray().at(0).toString();
+            check(from.value("joined_reply").toBool() == (c.cut > 0) && kept.contains(c.warning) && kept.isEmpty() == (c.cut == 0) &&
+                      kept.contains("not yet accepted by a person") == (c.cut > 0) && taken.err.contains("warning: joined") == (c.cut > 0),
+                  name + ": the song's header says how it was joined: " + kept.toStdString());
+            check(QJsonDocument::fromJson(read(song + "/record.json")).object().value("schema").toString() == "mg.factory.song/2" &&
+                      read(song + "/events.jsonl").contains("\"joined_reply\":true") == (c.cut > 0),
+                  name + ": the song's result event has the mark");
+
+            const Out post = run(cli, {"factory", "post", song + "/reply.txt", "--dialect", "funk", "--song", song, "--json"});
+            const QJsonObject posted = QJsonDocument::fromJson(read(song + "/attempt-1/post.json")).object();
+            check((post.code == 0 || post.code == 5) && posted.value("joined_reply").toBool() == (c.cut > 0) &&
+                      posted.value("first_pass").toBool() == (c.cut == 0) && post.err.contains(c.warning),
+                  name + ": the post has the mark: " + post.err.left(600).toStdString());
+            const QJsonObject held = QJsonDocument::fromJson(run(cli, {"factory", "state", song, "--json"}).out.toUtf8()).object();
+            for (const QJsonValue& reason : held.value("reasons").toArray()) {  // the judge's verdict on this chart is not under test
+                write(p + "/override.json", QJsonDocument(QJsonObject{{"rule", reason.toObject().value("code")}, {"attempt", 1}}).toJson());
+                (void)run(cli, {"factory", "record", "event", song, "--kind", "override", "--author-kind", "person", "--author", "dev", "--reason",
+                                "test fixture", "--data", p + "/override.json"});
+            }
+            write(folder + "/index.csv", "sha256,path,note,bars\n");
+            check(QDir().mkpath(folder + "/album"), "the album folder");
+            const Out delivered = run(cli, {"factory", "deliver", song, "--album", folder + "/album", "--run", folder, "--idea", "Dev funk", "--index",
+                                            folder + "/index.csv", "--index-root", folder, "--prompt", song + "/request.txt", "--json"});
+            const QString row = QString::fromUtf8(read(folder + "/index.csv")).section('\n', 1, 1);
+            check(delivered.code == 0 && row.contains("not listened to") && row.contains("from several replies") == (c.cut > 0),
+                  name + ": the index note says it: " + (row + delivered.err).toStdString());
+        }
+    }
+
     // MG-3669: --detach (mock route): the command returns at once and the runner finishes the run on its own.
     write(d + "/mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"m\"\nEND OF SONG\n"}})");
     write(d + "/mockarm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"m","mock":"mock.json"})");
