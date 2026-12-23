@@ -3,7 +3,9 @@
 //             give 127, 127, 8191, 127, 127, 127 with one record each (PF-1: the seven-bit cut of today gives 72);
 //   velocity  velocity 200, 0, -5 give 127, 1, 1; release 300 gives 127, release -3 gives 64, both named; release 0
 //             gives 64 without a record; 150 values give 100 lines and "50 more values limited";
-//   valid     every kind at both ends of its range: no record, events as given, the same with and without a report.
+//   valid     every kind at both ends of its range: no record, events as given, the same with and without a report;
+//   production  the song file without its muted tracks keeps the limited values of the written tracks (PF-3: the report
+//             as built before, without them).
 // Qt-free (mg_core only), offline. specs/4193-mg-4193-export-names-changed-controllers.
 #include "mg_test_main.h"
 
@@ -12,6 +14,7 @@
 #include <vector>
 
 #include "midigenesis/export/package.h"
+#include "midigenesis/export/production_midi.h"
 #include "midigenesis/midi/smf.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -188,6 +191,34 @@ int caseValid() {
     std::printf("midi_value_limits_check valid: OK\n");
     return 0;
 }
+// The song file of a production export without its muted tracks keeps the limited values of the written tracks, numbered
+// as written (FR-003). PF-3: the report of that file as it was built before MG-4193 (rewrites, keys and tuning only).
+int caseProduction() {
+    Composition c = song();
+    Note k = c.tracks[1].notes[0];
+    k.id = c.allocateId();
+    k.pitch = 36;
+    c.tracks[0].notes.push_back(k);
+    c.tracks[0].muted = true;
+    c.tracks[0].controls.push_back({0, ControlType::ControlChange, 7, 300});
+    control(c, 0, ControlType::ControlChange, 7, 200);
+    exporter::ProductionOptions opt;
+    opt.excludeMuted = true;
+    const auto p = exporter::buildProductionSmf(c, opt);
+    CHECK(p.ok() && p->midiReport.limited.size() == 2);
+    const auto r = exporter::songFileReport(p.value(), opt);
+    CHECK(r.limited.size() == 1 && r.limited[0].track == 0);
+    CHECK(r.limitLines() == (std::vector<std::string>{"track 1 'GTR': controller 7 200 at tick 0 (1.1.0) written as 127"}));
+    midi::SmfExportReport before;  // PF-3
+    before.keyApprox = r.keyApprox;
+    before.rewrites = r.rewrites;
+    before.tuningGaps = r.tuningGaps;
+    CHECK(before.limitLines().empty() && before.limitLines() != r.limitLines());
+    exporter::ProductionOptions all;
+    CHECK(exporter::songFileReport(p.value(), all).limited.size() == 2);
+    std::printf("midi_value_limits_check production: OK\n");
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(midi_value_limits_check, int argc, char** argv) {
@@ -196,6 +227,7 @@ MG_TEST_MAIN_ARGS(midi_value_limits_check, int argc, char** argv) {
     if (which == "all" || which == "controls") rc |= caseControls();
     if (which == "all" || which == "velocity") rc |= caseVelocity();
     if (which == "all" || which == "valid") rc |= caseValid();
+    if (which == "all" || which == "production") rc |= caseProduction();
     if (rc == 0 && which == "all") std::printf("midi_value_limits_check: OK\n");
     return rc;
 }
