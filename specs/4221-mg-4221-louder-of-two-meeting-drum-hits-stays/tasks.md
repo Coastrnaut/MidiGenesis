@@ -42,6 +42,7 @@ Planted faults are patches in `C:/GIT/MidiGenesis-tmp/spec-handover/planted-4221
 - [ ] T016 [US2] Prove a record by its own `hits` in src/orchestration/factory_reprove.cpp and src/orchestration/factory_post.cpp (check and reading)
 - [ ] T017 [US2] Move the version ids that existing tests expect of a new check: tests/cli/chart_filled_row.cmake, tests/core_standalone/factory_filled_row_check.cpp, tests/mcp/chart_cli_parity_check.cpp, tests/mgl/chart_format3_check.cpp, tests/mgl/chart_marks_check.cpp; after the merge of MG-4187 (reader V): /10 -> /16, /12 -> /18 and /13 -> /19 in tests/cli/chart_check_corpus_rules.cmake, tests/fixtures/chart_rules_corpus/version1.table.tsv and version1.json (with the table's new SHA-256; its size stays 368 bytes) and the corpus cases of tests/core_standalone/chart_rules_versions_check.cpp
 - [ ] T018 [US2] Archive comparison (outside the repository, needs a build): `studio chart check-corpus` of the program before and after over the finished songs; `accepted`, errors and warnings equal; keep counts only
+- [ ] T028 [US2] `isMarksNoteCode` in src/mgl/chart_diagnose.cpp holds `chart.note.louder_hit_lost`, so `check-corpus` leaves it out of `raw_notes` and `source_notes` of a CHART 1 chart; tests: mode `counts` of tests/mgl/chart_louder_hit_check.cpp (every fixture), a version-1 corpus with meeting hits in tests/cli/chart_check_corpus_rules.cmake; planted-4221-note-in-corpus-counts.patch must fail both
 
 ## Phase 5: User Story 3 - The check names where a soft hit replaced a loud one (P2)
 

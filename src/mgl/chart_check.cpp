@@ -573,7 +573,7 @@ CheckSide side(const std::string& path, Dialect d, std::string* bytes) {
     s.errors = c.errors;
     s.warnings = c.warnings;
     s.notes = c.notes;
-    if (c.version == 1)  // MG-4187 (lead, 23 December): its notes stay out of raw_notes and source_notes of a CHART 1 chart
+    if (c.version == 1)  // MG-4187 (lead, 23 December): its notes and MG-4221's stay out of raw_notes and source_notes of a CHART 1 chart
         for (const auto& f : c.findings)
             if (f.severity == Severity::Note && isMarksNoteCode(f.code)) {
                 --s.notes;

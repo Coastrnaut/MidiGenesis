@@ -6,7 +6,8 @@
 //   flam    2. late=20 on one row: both sound, and the line changes no byte;
 //   take    3. a soft TAKE note against a loud pattern hit: the TAKE note stays exactly as written, for every SEED;
 //   bytes   4. without the line: the MIDI hashes written by the program before MG-4221 (midi-golden.tsv);
-//   counts  4. without the line: accepted, errors and warnings of every chart fixture are those of the check before MG-4221;
+//   counts  4. without the line: accepted, errors and warnings of every chart fixture are those of the check before MG-4221,
+//              and check-corpus counts for a CHART 1 chart the notes of the check before MG-4187, the new ones apart;
 //   note    5. the note lists exactly the loud hits missing in the MIDI of the chart's own SEED;
 //   line    where the line is read, what else is refused, and what it leaves alone.
 // The planted faults are patches outside the repository (specs/4221-*/tasks.md, T025).
@@ -23,6 +24,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart.h"
 #include "midigenesis/mgl/chart_check.h"
@@ -243,7 +245,7 @@ int countsMode(const fs::path& root) {
     for (const auto& e : fs::recursive_directory_iterator(root))
         if (e.is_regular_file() && e.path().extension() == ".mgchart") files.push_back(e.path());
     std::sort(files.begin(), files.end());
-    int charts = 0, added = 0, bad = 0;
+    int charts = 0, added = 0, bad = 0, apart = 0;
     for (const auto& f : files)
         for (const auto d : {Dialect::Funk, Dialect::Industrial}) {
             const std::string text = slurp(f);
@@ -262,6 +264,18 @@ int countsMode(const fs::path& root) {
                 same = same && g.severity == Severity::Note;
             }
             same = same && x == y && !findCode(a.findings, kNote);
+            // check-corpus: a CHART 1 chart keeps the note count it had before MG-4187 and MG-4221; the new notes stand apart
+            CheckOptions older;
+            older.marks = false;
+            const int today = b.version == 1 ? checkChart(text, d, older).notes : b.notes;
+            CorpusManifestRow row;
+            row.row.id = "funk-101";
+            row.row.dialect = dialectName(d);
+            row.row.rawReply = row.row.effectiveSource = pathToUtf8(f);
+            row.rawFrom = "source";
+            const CheckCorpusRow counted = checkCorpusSong(row);
+            for (const CheckSide* s : {&counted.raw, &counted.source}) same = same && s->notes == today && s->marksNotes == b.notes - today;
+            if (b.version == 1 && findCode(b.findings, kNote)) ++apart;
             if (!same) {
                 ++bad;
                 std::printf("%s (%s): the check's result differs\n", f.generic_string().c_str(), dialectName(d));
@@ -270,7 +284,7 @@ int countsMode(const fs::path& root) {
         }
     std::printf("chart_louder_hit_check counts: %d charts, %d notes added\n", charts, added);
     CK(bad == 0);
-    CK(charts >= 100 && added > 0);
+    CK(charts >= 100 && added > 0 && apart > 0);
     return 0;
 }
 

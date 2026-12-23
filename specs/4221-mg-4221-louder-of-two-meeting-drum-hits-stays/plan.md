@@ -75,6 +75,7 @@ src/mgl/chart_reader.cpp                 # the header line
 src/mgl/chart_expand.cpp                 # the place of each note; the pass that takes softer meeting hits out
 src/mgl/chart_smf.cpp                    # louderHitsLost: what the writer leaves out; compileChart passes the reading on
 src/mgl/chart_check.cpp                  # the note, the table of 18 versions
+src/mgl/chart_diagnose.cpp               # isMarksNoteCode: check-corpus counts the note apart on a CHART 1 chart
 src/orchestration/factory_post.cpp       # a record's own version: check and reading
 src/orchestration/factory_reprove.cpp    # the version's `hits` from the table
 include/midigenesis/orchestration/factory_post.h
@@ -85,6 +86,7 @@ tests/fixtures/chart_hits/               # seven made-up charts and midi-golden.
 tests/mgl/chart_louder_hit_check.cpp     # modes louder flam take bytes counts note line planted
 tests/core_standalone/chart_rules_versions_check.cpp  # 18 versions, records of every older one
 tests/cli/chart_louder_hit.cmake         # midi-export and studio chart check
+tests/cli/chart_check_corpus_rules.cmake # the version-1 table with this note keeps its bytes
 ```
 
 **Structure Decision**: the facts about a place exist only while notes are placed, so the expander stores them on each built note.

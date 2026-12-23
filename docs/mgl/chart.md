@@ -312,11 +312,12 @@ exit code and no `--strict-warnings` result. They came with check rules versions
 build does not know. `studio chart check-corpus` names in each row the version that row was checked under; its JSON
 `rules` is that version when every row used one, the filled version when rows of one chart version differ only in a
 filled drum row, and `mixed` for rows of several chart versions; only then does `rules_used` list every version that
-occurs. On a CHART 1 chart the table's `raw_notes` and `source_notes` leave out the seven notes of MG-4187, so an older
-corpus table keeps its bytes; the JSON names their sum in `marks_notes` (`raw`, `source`) when there are any.
+occurs. On a CHART 1 chart the table's `raw_notes` and `source_notes` leave out the seven notes of MG-4187 and MG-4221's
+`chart.note.louder_hit_lost`, so an older corpus table keeps its bytes; the JSON names their sum in `marks_notes` (`raw`,
+`source`) when there are any.
 
-MG-4221's note `chart.note.louder_hit_lost` also changes nothing in the chart and no count, exit code or
-`--strict-warnings` result. Only the chart check lists it; `midi-export` does not print it. It came with check rules
+MG-4221's note `chart.note.louder_hit_lost` also changes nothing in the chart, no count of errors or warnings, no
+exit code and no `--strict-warnings` result. Only the chart check lists it; `midi-export` does not print it. It came with check rules
 versions `/16`, `/17` and `/18` (`/19`, `/20` and `/21` when a drum row is filled). A record made under `/3` to `/15` is
 re-proved without the note, and with `HITS` as the unknown line it was then.
 

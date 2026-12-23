@@ -142,7 +142,9 @@ and both lines; the number of steps equals the number of loud hits missing in th
   where a softer hit stayed at a place and a louder one is not in the MIDI. It MUST list each such step (section, bar, step, both
   loudness values) for the chart's own SEED, with or without the line.
 - **FR-007**: The note MUST NOT change `accepted`, the counts of errors and warnings, an exit code, `midi-export: warnings=` or
-  the `--strict-warnings` result, and no metric result of an existing chart may change.
+  the `--strict-warnings` result, and no metric result of an existing chart may change. On a CHART 1 chart the note stays out of
+  `raw_notes` and `source_notes` of `studio chart check-corpus`, as MG-4187's do, so a recorded table keeps its bytes; its
+  `marks_notes` counts it.
 - **FR-008**: The check's rules MUST get new versions for every chart version, with and without a filled drum row. A record
   under each older version MUST be proved by that version: without this note, and with `HITS` read as the unknown line it was.
   An unknown version MUST be refused by name. Stored results MUST NOT be rewritten.
@@ -171,7 +173,7 @@ and both lines; the number of steps equals the number of loud hits missing in th
 - **SC-003**: A soft TAKE note against a loud pattern hit stays unchanged for 20 SEEDs.
 - **SC-004**: Without the line, 100% of the chart fixtures and of the made-up meeting charts keep the MIDI hashes written by
   the program before this feature, and `accepted`, errors and warnings are equal for every chart fixture and on the archive
-  of finished songs.
+  of finished songs. `check-corpus` counts for every CHART 1 fixture the notes it counted before MG-4187.
 - **SC-005**: For 20 SEEDs the steps listed by the note equal the loud hits missing in the MIDI of the same SEED (0 differences).
 - **SC-006**: A record under each of the 12 older and 6 new rules versions is proved again without a difference.
 - **SC-007**: No song sheet, request text or frozen hash changes (byte comparison).

@@ -507,9 +507,9 @@ const std::vector<std::string>& unplayedControlCodes() {  // MG-3742
     return codes;
 }
 
-bool isMarksNoteCode(std::string_view code) {  // MG-4187
+bool isMarksNoteCode(std::string_view code) {  // MG-4187, and the last one MG-4221
     for (const char* c : {"chart.note.over_kit", "chart.note.layer_skipped", "chart.mark.exact_ignored", "chart.option.len_unused",
-                          "chart.option.copy_unused", "chart.swing.compound_metre", "chart.velocity.late_at"})
+                          "chart.option.copy_unused", "chart.swing.compound_metre", "chart.velocity.late_at", "chart.note.louder_hit_lost"})
         if (code == c) return true;
     return false;
 }

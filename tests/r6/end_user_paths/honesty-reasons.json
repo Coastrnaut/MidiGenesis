@@ -42,7 +42,7 @@
       "programs": [
         "chart_check_corpus_rules.cmake"
       ],
-      "reason": "MG-4187 FR-014 cli.chart_check_corpus_rules and cli.chart_check_corpus_rules_planted through midigenesis_ws studio chart check-corpus. A non-zero exit of the command, a version-1 table or JSON answer that differs from the goldens, a mixed-corpus row that names other rules, a rules value other than mixed or a rules_used list other than the two ids end the script with message(FATAL_ERROR) (non-zero exit, no OK line); a marked version-1 corpus whose table differs from the golden or whose marks_notes is not raw 1, source 1, and in the planted run fewer than 5 caught faults fail it the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
+      "reason": "MG-4187 FR-014 cli.chart_check_corpus_rules and cli.chart_check_corpus_rules_planted through midigenesis_ws studio chart check-corpus. A non-zero exit of the command, a version-1 table or JSON answer that differs from the goldens, a mixed-corpus row that names other rules, a rules value other than mixed or a rules_used list other than the two ids end the script with message(FATAL_ERROR) (non-zero exit, no OK line); a version-1 corpus with one note of MG-4187 or MG-4221 whose table differs from the golden or whose marks_notes is not raw 1, source 1, and in the planted run fewer than 6 caught faults fail it the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
     },
     {
       "id": "chart-louder-hit-mg4221",

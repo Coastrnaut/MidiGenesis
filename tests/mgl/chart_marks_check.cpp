@@ -332,6 +332,7 @@ MG_TEST_MAIN_ARGS(chart_marks_check, int argc, char** argv) {
         for (const char* code : {"chart.note.over_kit", "chart.note.layer_skipped", "chart.mark.exact_ignored", "chart.option.len_unused",
                                  "chart.option.copy_unused", "chart.swing.compound_metre", "chart.velocity.late_at"})
             CK(isMarksNoteCode(code) && !isUnplayedControlCode(code));
+        CK(isMarksNoteCode("chart.note.louder_hit_lost") && !isUnplayedControlCode("chart.note.louder_hit_lost"));  // MG-4221
         CK(!isMarksNoteCode("chart.velocity.not_carried") && isUnplayedControlCode("chart.velocity.not_carried"));
         std::printf("chart_marks_check remarks: %d fire, %d no-fire\nchart_marks_check remarks: OK\n", fires, cleans);
         return 0;

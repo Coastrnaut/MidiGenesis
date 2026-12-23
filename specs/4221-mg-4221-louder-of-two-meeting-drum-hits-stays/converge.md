@@ -14,7 +14,7 @@ Short names: `louder`, `flam`, `take`, `bytes`, `counts`, `note` and `line` are 
 | FR-004 | chart_expand.cpp:716, after every random draw | `louder` (kick and hats equal), `flam` (same bytes), `line` (melody chart, same bytes) | controllers: by reading only (`keepLouderHits` touches notes only) |
 | FR-005 | chart_expand.cpp:716 runs only with the line | `bytes` (140 rows); core.chart_diagnose, core.chart_marks_*, chart.early_note_fixtures_identical (all other fixtures) | none |
 | FR-006 | src/mgl/chart_smf.cpp:112 `louderHitsLost`; src/mgl/chart_check.cpp:252 | `note`, `take`; cli.chart_louder_hit | none |
-| FR-007 | chart_check.cpp:360, severity note; the CHART reads errors only (src/analysis/v4_target.cpp:291) | `counts`; cli.chart_louder_hit (`--strict-warnings`) | metrics: by reading, and by FR-005 (same MIDI) |
+| FR-007 | chart_check.cpp:297, severity note; chart_diagnose.cpp:510 and chart_check.cpp:577 (`check-corpus` on a CHART 1 chart); the CHART reads errors only (src/analysis/v4_target.cpp:291) | `counts` (also the note counts of `check-corpus`); cli.chart_louder_hit (`--strict-warnings`); cli.chart_check_corpus_rules (a version-1 table with the note); planted-4221-note-in-corpus-counts.patch | metrics: by reading, and by FR-005 (same MIDI) |
 | FR-008 | chart_check.cpp:307 (table), :335; src/orchestration/factory_post.cpp:520, :549; src/orchestration/factory_reprove.cpp:571 | rules (18 versions, unknown id, the line under /10 and /16); `line`, `note` (/10 and /16) | none |
 | FR-009 | no file under resources/, scripts/ or .autonomy/ changed; repair texts take errors only (src/orchestration/chart_repair.cpp:38) | `note` (the message holds no "HITS") | T027 |
 | FR-010 | src/ai/factory/factory_join.cpp:295, :324 | core.factory_run (block "MG-4221") | none |
@@ -29,7 +29,7 @@ Short names: `louder`, `flam`, `take`, `bytes`, `counts`, `note` and `line` are 
 | US2 scenarios 1-4 | as FR-005, FR-007 to FR-009 | `bytes`, `counts`, rules | T018, T027 |
 | US3 scenarios 1-4 | as FR-006 | `note` 1-3, `take` and `note` 4 | T026 |
 
-The eight planted faults are patches in the lead's folder spec-handover, outside the repository. The eighth,
+The nine planted faults are patches in the lead's folder spec-handover, outside the repository. One of them,
 planted-4221-loudness-after-spread.patch, must fail `louder` (equal loudness).
 
 Known limit, in the spec's edge cases: hits less than 9 ticks apart but not at one place do not meet, so the later one still

@@ -130,7 +130,8 @@ std::string firstErrorText(const ChartCheck& check);  // "<code>@<line>" of the 
 // MG-4187: with `marks` the notes on marks and options that change nothing (chart.mark.exact_ignored, chart.option.len_unused,
 // chart.option.copy_unused, chart.swing.compound_metre, chart.velocity.late_at); without, the list as before MG-4187.
 std::vector<Diagnostic> readerDiagnostics(const ChartDocument& doc, bool marks = true);
-// MG-4187: the seven codes it adds (the five above and the expander's chart.note.over_kit and chart.note.layer_skipped)
+// MG-4187: the seven codes it adds (the five above and the expander's chart.note.over_kit and chart.note.layer_skipped), and
+// MG-4221's chart.note.louder_hit_lost: the notes that the check rules before /10 did not make
 bool isMarksNoteCode(std::string_view code);
 // Appends the warnings to `findings` and puts each error in place of the generic reading error(s) on its line.
 void mergeReaderDiagnostics(const std::vector<Diagnostic>& diags, std::vector<Diagnostic>& findings);
@@ -149,7 +150,7 @@ std::vector<Diagnostic> unplayedControls(const std::vector<Diagnostic>& diags);
 struct CheckSide {
     std::string state;  // checked | missing
     int errors = 0, warnings = 0, notes = 0;
-    // MG-4187 (lead, 23 December): on a CHART 1 chart the seven notes of MG-4187 are counted here and not in `notes`, so the
+    // MG-4187 (lead, 23 December): on a CHART 1 chart the notes of isMarksNoteCode are counted here and not in `notes`, so the
     // table of a version-1 corpus keeps its bytes and its hash; check-corpus names their sum in marks_notes
     int marksNotes = 0;
     bool accepted = false;

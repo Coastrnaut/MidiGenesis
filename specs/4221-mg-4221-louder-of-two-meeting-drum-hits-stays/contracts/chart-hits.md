@@ -23,6 +23,7 @@
 - Bars and steps count from 1 inside the section; a step is a sixteenth of the bar, of the louder lost hit's written step.
 - One note per lane, drum, lost lines and staying line; every step is listed.
 - Never in `midi-export`, `chart lint` or the CHART.
+- `studio chart check-corpus` counts it for a CHART 1 chart in `marks_notes`, not in `raw_notes` or `source_notes`.
 
 ## Rules versions
 
