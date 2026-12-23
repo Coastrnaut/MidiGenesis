@@ -145,7 +145,7 @@ MG_TEST_MAIN_ARGS(studio_song_brief_key_check, int argc, char** argv) {
 
     struct Row { const char* key; const char* tonic; const char* mode; };
     int i = 0;
-    for (const Row& row : {Row{"E", "E", "major"}, Row{"F#m", "F#", "minor"}, Row{"D minor", "D", "minor"}, Row{"B-flat", "Bb", "major"}}) {
+    for (const Row& row : {Row{"E", "E", "major"}, Row{"F#m", "F#", "minor"}, Row{"D minor", "D", "minor"}, Row{"B-flat", "Bb", "major"}, Row{"Em", "E", "minor"}}) {
         fs::remove(plan, ec);
         const auto r = create("read" + std::to_string(i++), row.key, mg::pathToUtf8(plan));
         EXPECT(r.code == 0, std::string("key ") + row.key + ": " + r.describe());
@@ -156,8 +156,10 @@ MG_TEST_MAIN_ARGS(studio_song_brief_key_check, int argc, char** argv) {
         EXPECT(doc && doc->key && doc->key->tonic == row.tonic && doc->key->mode == row.mode, std::string("the generation plan has the key ") + row.key);
         const auto& parts = r.env["result"]["plan"]["translation"].asArray();
         const auto key = std::find_if(parts.begin(), parts.end(), [](const Json& p) { return p["part"].asString() == "key"; });
-        EXPECT(key != parts.end() && (*key)["result"].asString() == "kept" && (*key)["brief"].asString() == row.key,
-               std::string("the result says that the key ") + row.key + " was kept: " + (key == parts.end() ? "no row" : key->dump()));
+        // The row compares the brief with the built-in plan's own text, which is in E minor; the brief's key is put in after that.
+        const char* said = std::string(row.tonic) + row.mode == "Eminor" ? "kept" : "changed";
+        EXPECT(key != parts.end() && (*key)["result"].asString() == said && (*key)["brief"].asString() == row.key,
+               std::string("the row of the key ") + row.key + " says " + said + ": " + (key == parts.end() ? "no row" : key->dump()));
     }
     for (const char* key : {"H sharp-ish", "E and dark"}) {
         const std::string name = "refused" + std::to_string(i++);
