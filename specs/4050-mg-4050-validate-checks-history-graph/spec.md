@@ -14,6 +14,16 @@ reference, compose, merge and promote) read only the database's own integrity an
 a version's commit record that keeps the JSON valid (for example one letter of `"base_revision"`) passes all three:
 validate prints "no problems found", health says the song can be saved, and the writing commands write on top of it.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: Does the write guard run the full history check (with every version's content and commit record) or only the cheap graph check? → A: The full check: the ledger's planted fault (a changed letter in a commit record) is found only by it. Its time on the surveyed songs is recorded in research.md (FR-003).
+- Q: Does a history finding change the exit of `health`? → A: Yes, to exit 5, the same as any other integrity problem today (FR-002).
+- Q: Which findings count as remarks rather than damage? → A: Only those the survey records on songs that open and save today; the list is fixed in research.md before the code and its test (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - validate and health name history damage (Priority: P1)
