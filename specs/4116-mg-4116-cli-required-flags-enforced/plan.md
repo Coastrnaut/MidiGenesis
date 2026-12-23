@@ -8,7 +8,7 @@ MG-1205's flag check reads Claude Code's help, but only its `--effort` answer wa
 with the program file it came from and refuses, with `cli.flags_missing`, a call that would need a flag the report does not
 confirm. One function asks the program (`CliStudioRoute::confirmProgram`), one builds the factory's refusals on it
 (`factoryProgramRefusal`), and every place that starts Claude Code goes through them: a single studio send (prepare and
-Send), and the factory from the command line, the Run page and the Ask view, before consent and again before every song.
+Send), and the factory from the command line, the Run page and the Ask view, before anything is sent (FR-002) and again before every song.
 Two last looks stand behind them: the command-line builder refuses a call without a report, and the start refuses a report
 of another program file. mg_real_run passes no optional flag that its recorded help does not list.
 
