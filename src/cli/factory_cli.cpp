@@ -27,8 +27,8 @@ namespace {
 
 constexpr std::size_t kMaxFactoryFileBytes = 16u * 1024u * 1024u;
 
-int factoryUsage() {
-    std::cerr << "usage:\n"
+void writeUsage(std::ostream& os) {
+    os << "usage:\n"
                  "  midigenesis factory brief --profile ID --seed S [--title T] [--tempo N] [--metre A/B] [--swing N]\n"
                  "        [--scale \"TONIC MODE\"] [--family F] [--front L,L[,L,L]] [--grid \"...\"]\n"
                  "        [--hook \"LANE:NOTE/STEPS,...^TOP\"] [--form \"DENSITY:NAME=BARS,...\"] [--surprise T] [--ending T]\n"
@@ -52,7 +52,16 @@ int factoryUsage() {
                  "  midigenesis factory decision check|show RUN\n"
                  "  midigenesis factory notes write|check|show DIR\n"
                  "  midigenesis factory pick RUN [--count N]\n";
+}
+// A usage error: the usage on stderr, exit 2.
+int factoryUsage() {
+    writeUsage(std::cerr);
     return 2;
+}
+// Asked for with --help or -h: no error, so the usage goes to stdout with exit 0.
+int factoryHelp() {
+    writeUsage(std::cout);
+    return 0;
 }
 
 int factoryFail(int code, const std::string& id, const std::string& msg) {
@@ -320,7 +329,7 @@ int cmdFromCell(const std::vector<std::string>& args) {
     cli::OptionTable t;
     t.valued = {"run", "cell", "song", "pool", "sent-briefs", "gate-ref"};
     const auto o = cli::parseOptions(args, 4, t, "factory record from-cell");
-    if (o.help) return factoryUsage();
+    if (o.help) return factoryHelp();
     if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
     if (!o.positional.empty() || !o.values.count("run") || !o.values.count("cell") || !o.values.count("song")) return factoryUsage();
     factory::FromCellInput in;
@@ -367,7 +376,7 @@ int cmdRecord(const std::vector<std::string>& args) {
     for (std::size_t i = 4; i + 1 < args.size(); ++i)
         if (args[i] == "--file") files.push_back(args[i + 1]);
     const auto o = cli::parseOptions(args, 4, t, "factory record " + action);
-    if (o.help) return factoryUsage();
+    if (o.help) return factoryHelp();
     if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
     if (o.positional.size() != 1) return factoryUsage();
     const std::string dir = o.positional[0];
@@ -461,7 +470,7 @@ int cmdRebuild(const std::vector<std::string>& args) {
     cli::OptionTable t;
     t.valued = {"chart", "midi", "dialect", "builder", "author-kind", "author", "author-version", "session", "reason", "credit"};
     const auto o = cli::parseOptions(args, 3, t, "factory rebuild");
-    if (o.help) return factoryUsage();
+    if (o.help) return factoryHelp();
     if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
     if (o.positional.size() != 1) return factoryUsage();
     for (const char* k : {"chart", "midi", "dialect", "builder", "author-kind", "author", "reason"})
@@ -488,7 +497,7 @@ int cmdDecision(const std::vector<std::string>& args) {
     if (action == "add") t.valued = {"rule", "value", "author-kind", "author", "author-version", "session", "reason", "ref"};
     else if (action != "check" && action != "show") return factoryUsage();
     const auto o = cli::parseOptions(args, 4, t, "factory decision " + action);
-    if (o.help) return factoryUsage();
+    if (o.help) return factoryHelp();
     if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
     if (o.positional.size() != 1) return factoryUsage();
     const std::string run = o.positional[0];
@@ -578,6 +587,8 @@ int cmdPick(const std::vector<std::string>& args) {
 
 }  // namespace
 
+void writeFactoryToolUsage(std::ostream& os) { writeUsage(os); }
+
 int runFactoryCommand(int argc, char** argv) {
     if (argc < 3) return factoryUsage();
     const std::string sub = argv[2];
@@ -598,7 +609,7 @@ int runFactoryCommand(int argc, char** argv) {
     else if (sub == "prompt") t.valued = {"sheet", "brief", "number", "out-dir", "x1-brief-sha256", "sent-brief", "x1-twist"};
     else return factoryUsage();
     const auto o = cli::parseOptions(args, 3, t, "factory " + sub);
-    if (o.help) return factoryUsage();
+    if (o.help) return factoryHelp();
     if (!o.error.empty()) return factoryFail(2, "cli.usage", o.error);
     if (sub == "brief") return o.positional.empty() ? cmdBrief(o) : factoryUsage();
     if (sub == "pool") return o.positional.empty() ? cmdPool(o) : factoryUsage();
