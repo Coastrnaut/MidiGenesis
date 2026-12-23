@@ -4,7 +4,7 @@
 **Tests**: required (every acceptance criterion has a test on the person's way with a planted fault).
 Written only on this branch: no build or test run by the author; the shared second build runs them.
 
-Test regex: `^(core\.fluidsynth_standalone|test_fluidsynth_backend|test_fluidsynth_loader|qt\.fluidsynth\.pressure_is_heard|cli\.analyze_expression|core\.mgl_pressure|governance\.r6_test_honesty)$`
+Test regex: `^(core\.fluidsynth_standalone|test_fluidsynth_backend|test_fluidsynth_loader|test_instrument_preview|fluidsynth\.tool_selftest|qt\.fluidsynth\.pressure_is_heard|cli\.analyze_expression|backlog\.cap_0103\.ac01_express_pressure_mpe_mgl|governance\.r6_test_honesty)$`
 
 Planted faults:
 - PF-1 (FR-001, FR-002): the player that skips pressure, as today (`default: break`).
@@ -29,7 +29,7 @@ Planted faults:
 - [ ] T005 [US1] In FluidSynthBackend::render (src/export/fluidsynth.cpp), queue ChannelPressure as kind 5 (value `b`, clamped 0..127) and PolyPressure as kind 6 (key `a`, value `b`, both clamped) on `channels[i]`, ranked with the controls; send them with api.channelPressure / api.keyPressure; update the Ev comment
 - [ ] T006 [US1] Core case in tests/core_standalone/fluidsynth_check.cpp: a song with channel pressure 0 at bar 2 and key pressure on a held key reaches the mock with the right channel, key, value and frame, also for a track moved to a channel of its own (MG-3544) and not for a muted track; the planted player PF-1 (a copy of the old switch) makes 0 calls; a song without pressure makes 0 pressure calls and the same other calls (FR-004)
 - [ ] T007 [US1] Core case in the same file: the table without either pressure call is refused by missing() naming `fluid_synth_channel_pressure` / `fluid_synth_key_pressure`; PF-2 (a missing() that skips them) accepts it and the test shows the difference
-- [ ] T008 [US1] Qt test `pressureIsHeard` in tests/qt/test_fluidsynth_loader.cpp: resolveBackend with MG_FAKE_FLUIDSYNTH and an approved test SoundFont; bar-2 RMS (after its first 10 ms) at least 6 dB below bar 1 and below the song without pressure; PF-1 within 0.1 dB of the song without pressure; register `qt.fluidsynth.pressure_is_heard` in tests/qt/CMakeLists.txt
+- [ ] T008 [US1] Qt test `pressureIsHeard` in tests/qt/test_fluidsynth_loader.cpp: resolveBackend with MG_FAKE_FLUIDSYNTH and an approved test SoundFont; bar-2 RMS (after its first 10 ms) at least 6 dB below bar 1 and below the song without pressure; PF-1 within 0.1 dB of the song without pressure; register `qt.fluidsynth.pressure_is_heard` in tests/fluidsynth/CMakeLists.txt beside qt.fluidsynth.non_ascii_soundfont_path (RUN_SERIAL, offscreen environment)
 - [ ] T009 [US1] Keep tests/unit/test_fluidsynth_backend.cpp:67-72 true (the required count only grows) and read every user of FluidApi (grep `FluidApi`, `bindFluidApi`, `requiredFluidSymbols`) for code that lists the entries by hand
 
 ## Phase 4: User Story 2 - analyze shows the expression counts (P1)

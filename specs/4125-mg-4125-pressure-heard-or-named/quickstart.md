@@ -1,6 +1,6 @@
 # Quickstart: MG-4125
 
-    ctest -R "^(core\.fluidsynth.*|qt\.fluidsynth\.pressure_is_heard|cli\.analyze_expression|test_fluidsynth_backend|test_fluidsynth_loader)$"
+    ctest -R "^(core\.fluidsynth_standalone|backlog\.cap_0103\.ac01_express_pressure_mpe_mgl|qt\.fluidsynth\.pressure_is_heard|cli\.analyze_expression|test_fluidsynth_backend|test_fluidsynth_loader|test_instrument_preview|fluidsynth\.tool_selftest)$"
 
 - `qt.fluidsynth.pressure_is_heard`: the stand-in library opened by the Studio's loader plays bar 2 at least 6 dB below
   bar 1 after `PRESSURE 0 AT BAR 2`; the planted player without pressure does not.

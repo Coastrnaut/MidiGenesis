@@ -59,7 +59,7 @@ tests/core_standalone/fluidsynth_check.cpp  case: pressure reaches the mock at i
 tests/tools/fake_fluidsynth.cpp           stand-in: (1 + value) / 128 level per channel and per key
 tests/qt/test_fluidsynth_loader.cpp       pressureIsHeard: bar levels through resolveBackend (PF-1)
 tests/cli/analyze_expression.cmake        guide example and plain song through `midigenesis analyze` (PF-2)
-tests/cli/CMakeLists.txt, tests/qt/CMakeLists.txt  registration
+tests/cli/CMakeLists.txt, tests/fluidsynth/CMakeLists.txt  registration
 docs/mgl/README.md                        one sentence: the FluidSynth sound plays pressure
 ```
 
