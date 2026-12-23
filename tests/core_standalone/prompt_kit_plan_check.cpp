@@ -86,7 +86,8 @@ std::string withoutHarmonies() {  // every section still names one
     return s;
 }
 
-// The kit plan with a theme lead that has `follow`, VARIATION on the bass and an ENERGY that rises (MG-3950).
+// The kit plan with a theme lead that has `follow`, VARIATION on the bass and an ENERGY that rises (MG-3950). The plan has no
+// harmony `main`, so FOLLOW HARMONY names one of its own (without a name it means `main`).
 std::string withDirections(const std::string& follow) {
     std::string s = kGood;
     const auto put = [&s](const std::string& from, const std::string& to) { s.replace(s.find(from), from.size(), to); };
@@ -221,7 +222,7 @@ MG_TEST_MAIN(prompt_kit_plan_check) {
             return checkLlmPlanReply(plan, base, o);
         };
         const auto agrees = [&](const LlmPlanCheck& c, int version) { return unrealised(c) == (version >= kPlanPromptVersionKitDirections ? std::vector<std::string>{} : today); };
-        const std::string plan = withDirections("FOLLOW HARMONY"), follow = withDirections("FOLLOW TRACK BASS");
+        const std::string plan = withDirections("FOLLOW HARMONY verse"), follow = withDirections("FOLLOW TRACK BASS");
         PP_CHECK(checked(plan, kPlanPromptVersionKit).ok);
         for (int v = kPlanPromptVersionMg593; v <= kPlanPromptVersionLast; ++v) {
             const auto c = checked(plan, v);
@@ -251,7 +252,7 @@ MG_TEST_MAIN(prompt_kit_plan_check) {
         o.version = version;
         o.enforceKit = true;
         planner.setPromptOptions(o);
-        const std::string plan = withDirections("FOLLOW HARMONY");
+        const std::string plan = withDirections("FOLLOW HARMONY verse");
         auto p = mock({reply(plan), reply(plan)});
         const auto out = planner.run(*p, base, "brief-hash");
         PP_CHECK(out.ok());
