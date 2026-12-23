@@ -33,7 +33,7 @@
 
 - [X] T010 Say in docs/guides/quickstart.md (step 9 and its reference) that steering keeps to the range of the instrument
 - [X] T011 Run `backlog.mg_4148.*`, `backlog.r8_309.*`, `core.r6_mgl_version_corpus` and the regeneration tests (SC-004)
-- [ ] T012 Plant three faults (the role's range in the rule; the range only in the steering step; the old status sentence) and record which test catches each
+- [X] T012 Plant three faults (the role's range in the rule; the range only in the steering step; the old status sentence) and record which test catches each
 
 ## Dependencies
 
@@ -52,3 +52,11 @@ Story 1 alone is useful (MVP). One commit for each phase.
 - After the change: `backlog.mg_4148.*` 7 of 7 pass, with the neighbours 89 of 89 (`backlog.r8_309.ac01`, `.ac02`, `core.regen_*`,
   `core.low_tuning_everywhere`, `core.opened_song`, `core.variant_jobs` and others). The committed plans give the same MIDI bytes:
   `core.r6_mgl_version_corpus`, `mgl.tuning_table.no_table_same_bytes`.
+
+### Planted faults (T012, 2026-12-22, each on a build of its own, then restored and rebuilt)
+
+| Fault | Tests that fail |
+|---|---|
+| The role's range in the rule | ac01_playable_instruments, ac01_playable_edges, ac01_studio_violin_lower |
+| The range only in the steering step, the first notes in the role's range | ac01_playable_edges ("pitch 83 (B5) is outside trumpet") |
+| The old status sentence | ac02_refusal_in_words, ac02_studio_refused_says_why |

@@ -47,7 +47,7 @@
 ## Phase 6: Polish
 
 - [X] T020 Rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv, a section in docs/guides/ai-composer.md, regenerated interface index
-- [ ] T021 Planted faults: the usual lookup in ingestion (T003, T004 fail), no store of refused answers (T018, T019 fail), only the song's range instead of the wider one (T003 `standard` fails), the code instead of words (T012 fails); note the results here
+- [X] T021 Planted faults: the usual lookup in ingestion (T003, T004 fail), no store of refused answers (T018, T019 fail), only the song's range instead of the wider one (T003 `standard` fails), the code instead of words (T012 fails); note the results here
 - [X] T022 Run core.r6_mgl_version_corpus and mgl.tuning_table.no_table_same_bytes, and the neighbours: backlog.cap_0532, backlog.mg4048, backlog.r8_309, AI activity, revision, full song, album, variant jobs
 
 ## Dependencies
@@ -69,3 +69,12 @@ User Story 1 alone stops the loss and can ship first. Stories 2 and 3 follow in 
   Batch P has it. All other generated files are the same as in batch P.
 - Taken over from batch P, because the tests of the person's way need them: 1ff7608036, 2d6117a6f2, b8f9ef20c3. Before 2d6117a6f2 no
   contextual action could use a connected model.
+
+### Planted faults (T021, 2026-12-22, each on a build of its own, then restored and rebuilt)
+
+| Fault | Tests that fail |
+|---|---|
+| Ingestion uses the usual range lookup again | ac01_every_route, ac01_later_checks, ac02_ranges_as_before, ac03_opened_song, ac04_no_repair_request, ac05_refused_kept, ac05_reason_in_words, ac05_refused_revision, the three studio tests |
+| Refused answers are not stored | ac05_refused_kept, ac05_store_failure_stops, ac05_old_song, ac05_no_model_words, ac05_studio_refused_answer_kept |
+| Only the song's range, not the wider of the two | ac02_ranges_as_before |
+| The code instead of the words | ac05_refused_kept, ac05_reason_in_words, ac05_refused_revision, ac05_studio_refused_answer_kept, ac05_studio_refused_revision |
