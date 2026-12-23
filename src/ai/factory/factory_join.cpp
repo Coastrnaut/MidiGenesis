@@ -194,6 +194,16 @@ Repeat findRepeat(const std::vector<std::string>& a, const std::vector<std::stri
 namespace {
 // MG-4199 (research's ruling of 2026-12-22): the piece begins with the very first line of the whole reply. 1: and it holds
 // a SONG line and ends with END OF SONG, a real restart; -1: it does not hold the whole song; 0: it does not begin so.
+// The texts hold a CHART line and no SONG line: the song has begun, and the next text goes on with it.
+bool chartLineWithoutSong(const std::vector<std::string>& texts) {
+    bool chart = false;
+    for (const auto& x : texts)
+        for (const auto& l : splitLines(x)) {
+            if (l.rfind("SONG ", 0) == 0) return false;
+            chart = chart || l.rfind("CHART ", 0) == 0;
+        }
+    return chart;
+}
 int restartsReply(const std::string& first, const std::string& piece) {
     const auto lines = splitLines(piece);
     const auto firstOf = [](const std::vector<std::string>& ls) {
@@ -215,11 +225,7 @@ Join joinTurns(const std::vector<std::string>& all) {
         if (!blank(t)) turns.push_back(t);
     if (turns.empty()) return j;
     j.joined = turns.size() > 1;
-    const bool begun = std::any_of(turns.begin(), turns.end() - 1, [](const std::string& x) {
-        const auto lines = splitLines(x);
-        return std::any_of(lines.begin(), lines.end(), [](const std::string& l) { return l.rfind("SONG ", 0) == 0; });
-    });
-    if (turns.size() > 1 && begun) {  // MG-4199: a restart of the whole reply is taken alone, before any repeat is looked for
+    if (turns.size() > 1 && !chartLineWithoutSong({turns.begin(), turns.end() - 1})) {  // MG-4199: a restart of the whole reply is taken alone, before any repeat is looked for
         const int restart = restartsReply(turns[0], turns.back());
         if (restart < 0) {
             j.resolved = false;
@@ -337,7 +343,7 @@ std::string barProblem(const std::string& text, const std::set<int>& seamLines) 
             if (seam && bar <= last) return where + " repeats a bar or goes back";
             if (seam && !copied && bar > std::max({last, grid, firstBar ? 1 : 0}) + 1) return "a bar may be missing at the seam before " + where;
             last = bar;
-            seam = false;
+            seam = seamLines.count(n) > 0;  // a BAR line on the seam: the next BAR line is judged too
         } else if (!pattern.empty()) {
             if (const auto shape = drumShape(line); shape.second > 0) grid = std::max(grid, shape.first);
             else if (last == 0 && (word == "M" || word == "G" || word == "N" || word == "S" || word == "A")) firstBar = true;
@@ -383,12 +389,10 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
     std::vector<int> earlier;
     for (std::size_t i = 0; i + 1 < replies.size(); ++i)
         if (!blank(replies[i].text)) earlier.push_back(static_cast<int>(i + 1));
-    // The last reply can start the song again only when an earlier one began it: a cut between CHART and SONG is a seam.
-    const bool begun = std::any_of(replies.begin(), replies.end() - 1, [](const StreamReply& r) {
-        const auto lines = splitLines(r.text);
-        return std::any_of(lines.begin(), lines.end(), [](const std::string& l) { return l.rfind("SONG ", 0) == 0; });
-    });
-    if (!begun) earlier.clear();
+    // A cut between CHART and SONG is a seam, not a new start: the earlier replies hold a CHART line and no SONG line.
+    std::vector<std::string> before;
+    for (auto r = replies.begin(); r + 1 != replies.end(); ++r) before.push_back(r->text);
+    if (chartLineWithoutSong(before)) earlier.clear();
     if (!earlier.empty() && startsSong(replies.back().text)) {  // never added to the earlier text
         if (!endsSong(replies.back().text)) return hold("the last reply starts the song again and is not a whole song");
         j.rule = "last_alone";
