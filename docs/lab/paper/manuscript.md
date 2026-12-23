@@ -325,7 +325,7 @@ validated only and 16 are recorded only. The first figure is generous by at leas
 measured by a metric but read by no engine. Energy ramp ends, the DEVELOPMENT and VARIATION intents and voicing are kept in the
 plan but change no notes (explicit theme transforms do, on engine-less theme tracks), and cadence goals are only validated; X8 counts how often model-written plans use such constructs.
 The written grammar contract of the pinned build named 32 of the 53 lexer keywords. A validator checks syntax, name resolution and parameter ranges, not musical meaning, but parameters are reals with ranges rather than types (an integer such as PARAM density is truncated), and an
-engine precondition can still fail at compile after validation (one X8 cell, prompt P019); "validated" means this and no more. The
+engine precondition can still fail at compile after validation (one X8 cell, prompt P019; since 2026-12-03 later builds by default let a simple engine of the same role write such a part and give a warning, which several tools do not pass on); "validated" means this and no more. The
 compiler takes a seed; each track-section cell has its own random substream keyed by the two names, so edits to other
 cells should not change its stream (untested), while renaming a track or section changes its notes. A decompiler turns
 a project back into MGL, dropping same-pitch overlapping notes with a
@@ -861,7 +861,7 @@ deviation item 40) covers RC1, not X8, and is also a same-host repeatability che
 | Qwen, with tools | 28 | 28 | 28 | 26 (minimum preserved 0.989) | 28 |
 | All | 183 | 183 | 183 | 181 (the same 2 overlap plans) | 183 (those 2 via version-1 re-encoding) |
 
-All 183 plans remained valid and compiled with no engine-fallback line; compiler messages were warnings and notes
+All 183 plans remained valid and compiled. The pinned build has no engine fallback, so an engine that cannot write its part would have stopped the compile, and in these plans none did; compiler messages were warnings and notes
 only. All 183 realisations were byte-identical on rerun and identical to the hash recorded on the earlier build. For
 181 the CLI bytes matched directly. The other 2 contain same-pitch overlaps, where the pinned CLI's MIDI export version
 2 differs from version 1 by design; a re-encoder, trusted because it reproduced the CLI's version-2 bytes for all 183
@@ -1098,7 +1098,7 @@ estimable, and E15, E26 and E44 were not run (Slot H). The three re-analysis ent
 | E49 | Observed | 0 crashes and 0 timeouts in 40,010 cases (rule-of-three upper bound 0.000075), but **4 sentences the grammar allows were rejected by the parser** | **not met** | 40,010 cases counted, against 80,000 registered over four arms; the tool does not shrink failing inputs and did not save the four texts, so their cause is unknown; some seeds were used in development (item 26) | 2c84a74a |
 | E60 | Product test | 40 of 40 stale but non-conflicting edits were refused, as designed; 40 of 40 control commits were accepted | none set | 120 cases in sequence in 8 workspaces | b06b736a |
 | E64 | Observed | **39 registry metrics moved under a control that should not move them**, on at least one of 24 songs (240 cells; these are not the 39 metrics that `analyze` reported on the pinned build, Section 3.7); 29 metrics, 3 of them among the 39, also changed through format loss | **not met** | All 206 moves came from the first export of a plan to MIDI, in 10 of the 24 songs; saving a MIDI file or a project again moved nothing. In 9 of the 10 the imported file was scored on a different set of melody tracks, because the file did not keep track roles. A later check (`e64-cause-check.md`, 2026-12-22, newer build) kept the roles in the file: none of the 39 moved in the 22 songs without overlapping notes of one pitch, although its own pass rule failed on two other metrics | 3d1f30a5 |
-| E65 | Product test | 0 silent preset fallbacks in 1,344 cells (56 presets x 24 briefs) | met | As reported by the program itself; no unknown preset was tried. Adherence passed in only 87 of 1,368 cells, all in five of 57 presets. One seed per cell; the registration text says 23 presets | f189a448 |
+| E65 | Product test | 0 silent genre-preset fallbacks (swapped engines were not counted) in 1,344 cells (56 presets x 24 briefs) | met | As reported by the program itself; no unknown preset was tried. Adherence passed in only 87 of 1,368 cells, all in five of 57 presets. One seed per cell; the registration text says 23 presets | f189a448 |
 
 *Consequences fixed before the runs.* E41: the eight violating pairs are six metrics under velocity scaling
 (`rhythm.accent_alignment`, `rhythm.metric_accent_alignment`, `expression.dynamic_arc_fit`,

@@ -1234,7 +1234,7 @@ first version), the declared-scale note share, the counts of plans with unrealis
 counters, the overlap counts, the median preserved fraction in the table and, in pass 3, the repair-turn counts and
 the code distance above. Tempo p values against P-text were removed, because that contrast is decided by design.
 
-**Compiler messages on accepted plans** (warnings and notes, no errors; no plan printed an engine-fallback line):
+**Compiler messages on accepted plans** (warnings and notes, no errors; the pinned build has no engine fallback):
 Claude direct `mgl.arr.instrument_role` 26, `mgl.compile.unrealized` 38, `mgl.sem.role_mismatch` 5; Claude with tools
 16, 23, 5; Qwen direct 3, 5, 2; Qwen with tools 6, 13, 2. Each `mgl.compile.unrealized` count equals the number of
 plans carrying the note (energy-ramp ends and cadence goals validated but not generated).
