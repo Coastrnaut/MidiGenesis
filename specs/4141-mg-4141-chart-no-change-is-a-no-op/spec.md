@@ -6,7 +6,7 @@
 **Input**: Fault from the re-check of passed features (2026-12-22), predecessor MG-3752. An edit that adds and removes
 no note gets the parent's bytes back only in the command line, after the writer has built and checked a rewritten
 candidate that is never written. Ledger acceptance: AC-1 source_sha256 and midi_sha256 of the receipt equal the written
-file, also with a protection record [planted: today's receipt]; AC-2 a chart just under the size limit takes
+file (the MIDI: its export with the chart's own credit line, see Session 2026-12-23), also with a protection record [planted: today's receipt]; AC-2 a chart just under the size limit takes
 `--transpose 0`; AC-3 MCP `chart.write` and `chart.morph` have the same rule and the overlap note; AC-4 tests for the
 `chart-morph` no-op, its overlap note, overlaps the parent already had, and drum lanes.
 
@@ -32,6 +32,13 @@ Read on fb5dd0b012 (merged into the branch at ef8d378849):
 - Q: Where does the rule live? → A: In the writer (Qt-free core), behind the entry points that the command line and the
   MCP tools call for an edit, so both get the same result; `chart-replace` and the no-LLM generator keep today's writer
   path, so their written bytes do not change.
+
+### Session 2026-12-23
+
+- Q: Which MIDI does the receipt's `midi_sha256` name? → A (lead decision 2026-12-23): the export of the written file with the
+  chart's own credit line, as before this feature. Plain `midi-export` writes "MG Chart" as its credit, so its hash is another
+  one. For a funk chart the command is `midi-export W --dialect funk --credit "Composed by Claude, 2026-12-13" --out F.mid`.
+  The receipt does not change.
 - Q: What is "changes no note"? → A: the edit's final notes of the section, compared as a list of {start, duration,
   pitch, velocity} after sorting, equal the parent's notes of that lane in that section (the same rule that today gives
   empty `added` and `removed`). Notes that cross the section's edges (locked notes) are compared as today
@@ -68,8 +75,8 @@ file; compare the receipt with both files.
 
 1. **Given** funk-002, an extraction of BASS section 3 and a protection record for it, **When** `chart-write ...
    --transpose 0 --out W` runs, **Then** it exits 0, `unchanged` is true, and the receipt's `source_sha256` equals the
-   SHA-256 of W (and of the parent) and its `midi_sha256` equals the SHA-256 of `midi-export W`. Planted: today's code
-   keeps the candidate's hashes and fails this.
+   SHA-256 of W (and of the parent) and its `midi_sha256` equals the SHA-256 of the MIDI that `midi-export W --dialect funk --credit
+   "Composed by Claude, 2026-12-13"` writes (the chart's own credit line). Planted: today's code keeps the candidate's hashes and fails this.
 2. **Given** the same without a protection record, **When** it runs, **Then** W has the parent's bytes and
    `source_sha256` names them (MG-3752 behaviour kept).
 

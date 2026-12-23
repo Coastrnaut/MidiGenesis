@@ -168,6 +168,11 @@ least 12 pitches wide). Add `--note-indices 1,3` for the first and third
 editable notes. Omit it to select all editable notes. Drum lanes are excluded.
 Review the added and removed events before keeping the proposal.
 
+With a protection record the reply has a `receipt`. Its `source_sha256` is the hash of the written chart. Its `midi_sha256` is
+the hash of the chart's MIDI with the chart's own credit line, not the hash of a plain `midi-export`, which writes "MG Chart".
+To compare, export with that line: `midi-export NEW.mgchart --dialect funk --credit "Composed by Claude, 2026-12-13" --out F.mid`
+(industrial charts: `"Composed by Claude, 2026-12-12"`).
+
 To silence a lane for one section, or to delete a hook there (MG-3673), give
 `chart-write` an unmodified preserve extraction of a `CHART 3` chart with
 `--empty` (MCP: `"empty": true` and `"notes": []`). The section gets the line
