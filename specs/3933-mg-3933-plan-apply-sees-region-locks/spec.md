@@ -106,6 +106,9 @@ As a musician whose song has no locks, or only locked tracks, notes or chords, I
 - A track lock and a region lock on the same track: each is checked; the refusal names each lock that is touched.
 - The preview was accepted and then the seed is changed: Apply checks the song it is about to make, not the previewed one.
 - Two locked sections of one name: the refusal says the bars.
+- Locking or unlocking bars in a song folder changes no music: the song keeps its plan, and the workbench still offers
+  proposals (MG-328 says this for every lock; a region lock was missed). This fault is on main today: there, locking bars
+  detaches the plan, and the workbench refuses with "the plan is detached".
 - After any refusal here the song, its undo steps and, in a song folder, its versions are as before.
 
 ## Requirements *(mandatory)*
@@ -132,6 +135,9 @@ As a musician whose song has no locks, or only locked tracks, notes or chords, I
   MUST give the same music as before.
 - **FR-008**: The proposals that the workbench offers MUST NOT include one that the comparison would refuse for a lock.
 - **FR-009**: The preview of a plan fix MUST use the question of FR-001 and keep its present answers.
+- **FR-010**: In a song folder, a change that only sets, changes or removes a region lock MUST leave the plan attached to the
+  song, as every other lock change does (MG-328, FR-004). A change of
+  notes still detaches it, outside the locked bars and, where the lock allows the change, inside them.
 
 ### Key Entities
 
@@ -153,7 +159,7 @@ As a musician whose song has no locks, or only locked tracks, notes or chords, I
   region lock, is refused at the comparison; one outside is approved.
 - **SC-004**: For songs without locks, and for the record of locked material of songs without section and region locks, no byte
   differs from before.
-- **SC-005**: Each of the two former faults, put back on purpose, makes at least one test fail.
+- **SC-005**: Each of the three former faults, put back on purpose, makes at least one test fail.
 
 ## Assumptions
 

@@ -57,8 +57,8 @@
 
 ## Phase 7: Polish
 
-- [ ] T016 Build the targets, run the tests of quickstart.md and the studio tests that edit locked songs; mend tests that relied on the missing check only where the spec says the edit is refused
-- [ ] T017 Planted faults by hand (check out of `apply`, out of `approve`, comparison through the check, passage undo as plain Undo): note the failing test names in specs/3931-mg-3931-classic-song-lock-check/evidence/results.md
+- [X] T016 Build the targets, run the tests of quickstart.md and the studio tests that edit locked songs; mend tests that relied on the missing check only where the spec says the edit is refused
+- [X] T017 Planted faults by hand (check out of `apply`, out of `approve`, comparison through the check, passage undo as plain Undo): note the failing test names in specs/3931-mg-3931-classic-song-lock-check/evidence/results.md
 
 ## Dependencies
 

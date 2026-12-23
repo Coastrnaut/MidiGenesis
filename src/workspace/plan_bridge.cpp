@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/semantic.h"
@@ -23,6 +24,7 @@ Composition withoutLocks(Composition c) {
     }
     for (auto& ch : c.chords) ch.locked = false;
     for (auto& s : c.sections) s.locked = false;
+    c.metadata.erase(kRegionLocksKey);  // MG-3933: locked bars are locks too; locking them changes no music
     c.metadata.erase(kPlanMirrorKey);
     return c;
 }

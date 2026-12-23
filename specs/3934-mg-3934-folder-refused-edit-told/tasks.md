@@ -29,7 +29,7 @@
   section and the normal delay; a chord change in the harmony lane is refused at once and names the section; a note edit within
   500 ms is stored as one version and is there after reopening; the same chord change in a classic song has the same text
   (FR-001, FR-002, FR-009)
-- [ ] T005 [US1] `tests/gui/test_roll_region_lock.cpp` (MG-3928, once its commits are final): a third run of its matrix over a song
+- [X] T005 [US1] `tests/gui/test_roll_region_lock.cpp` (MG-3928, once its commits are final): a third run of its matrix over a song
   folder with the 500 ms delay; each refusal names the lock and its reason, the version is unchanged
 
 ## Phase 4: User Story 2 - edits that the folder takes back are named (P1)
@@ -61,9 +61,9 @@
 
 - [X] T014 [US1] `tests/gui/test_refused_edit_told.cpp`, `changedKeyOverLocks`: a key change over a locked section and over a locked track
   in the window over a song folder, with good edits in the same wait (scenarios 5 and 6; re-check of MG-2213, G1 and G4)
-- [ ] T012 Configure, build and run the tests of quickstart.md and the other tests of the document and the window that use a song
+- [X] T012 Configure, build and run the tests of quickstart.md and the other tests of the document and the window that use a song
   folder
-- [ ] T013 Plant the four faults of quickstart.md one by one, note which test fails, take each back; write `evidence/results.md`
+- [X] T013 Plant the four faults of quickstart.md one by one, note which test fails, take each back; write `evidence/results.md`
 
 ## Dependencies
 

@@ -67,6 +67,7 @@ src/orchestration/workbench.cpp          lockSnapshot: region locks and protecte
 src/orchestration/fix_preview.cpp        uses compositionHasLocks only
 src/gui/mgl_editor.{h,cpp}               preview and Apply make the song and ask the rule
 src/gui/composer_workbench.cpp           Load plan asks the rule before the song changes
+src/workspace/plan_bridge.cpp             sameMusic leaves region locks out, so locking bars keeps the plan (FR-010)
 tests/core_standalone/composer_workbench_check.cpp, tests/unit/test_mgl_editor_support.cpp,
 tests/unit/test_composer_workbench_core.cpp, tests/gui/test_mgl_editor.cpp, tests/gui/test_composer_workbench.cpp
 ```
