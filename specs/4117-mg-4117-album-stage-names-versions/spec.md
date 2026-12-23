@@ -112,8 +112,9 @@ bible that was in force when its version was stored (or says unknown), not today
   other_bible rule for them).
 - **FR-006**: A record written after this change is version 3 (mg.album.stage/3); the help lists its fields and says
   what the song version and the bible of a receipt mean.
-- **FR-007**: Each acceptance test MUST reject its planted fault (today's bible in every receipt; a receipt without song
-  version; a record of an older revision without the head named; a --check that accepts a cut file).
+- **FR-007**: Each acceptance test MUST reject its planted fault (AC-1 today's bible in every receipt; AC-2 a receipt
+  without song version and a record of an older revision without the head named; AC-3 a --check that accepts a cut
+  file; AC-4 a version 1 record re-labelled as version 2, which must be refused).
 - **FR-008**: Tests run offline on synthetic songs; no provider.
 
 ### Key Entities
@@ -129,7 +130,7 @@ bible that was in force when its version was stored (or says unknown), not today
 - **SC-002**: 100% of realised receipts name their song version; an edit changes exactly one.
 - **SC-003**: `--check` gives 3 of 3 expected answers (good, cut, changed) with their reasons.
 - **SC-004**: 2 of 2 old-version records are accepted.
-- **SC-005**: 4 of 4 planted faults are rejected.
+- **SC-005**: 5 of 5 planted faults are rejected.
 
 ## Assumptions
 
