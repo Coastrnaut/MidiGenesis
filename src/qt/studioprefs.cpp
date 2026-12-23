@@ -162,16 +162,22 @@ StoredRetention readStoredRetention(QSettings& s) {
     r.days = *days;
     r.confirmedDays = storedAnswer(s, "transcriptRetentionConfirmedDays");
     r.declinedDays = storedAnswer(s, "transcriptRetentionDeclinedDays");
+    if (r.declinedDays) {
+        const QDateTime at = QDateTime::fromString(s.value("transcriptRetentionDeclinedAt").toString().trimmed(), Qt::ISODateWithMs);
+        if (at.isValid()) r.declinedAt = at.toUTC();
+    }
     return finish(RetentionState::Stored);
 }
 
-void saveRetentionAnswer(QSettings& s, int days, bool agreed) {
+void saveRetentionAnswer(QSettings& s, int days, bool agreed, const QDateTime& at) {
     s.beginGroup(kGroup);
     if (agreed) {
         s.setValue("transcriptRetentionConfirmedDays", days);
         s.remove("transcriptRetentionDeclinedDays");
+        s.remove("transcriptRetentionDeclinedAt");
     } else {
         s.setValue("transcriptRetentionDeclinedDays", days);
+        s.setValue("transcriptRetentionDeclinedAt", at.toUTC().toString(Qt::ISODateWithMs));
     }
     s.endGroup();
     s.sync();

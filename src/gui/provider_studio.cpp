@@ -291,6 +291,9 @@ void ProviderStudio::build() {
     inspectPayload_ = named(new QCheckBox(tr("Show the payload before sending"), trBox), "providerStudioInspectPayload",
                             tr("Show the exact payload and approve it before each request"));
     deleteTranscripts_ = named(new QPushButton(tr("Delete all transcripts"), trBox), "studioDeleteTranscripts", tr("Delete all stored transcripts"));
+    deleteHeld_ = named(new QPushButton(tr("Delete the kept transcripts"), trBox), "studioDeleteKeptTranscripts",
+                        tr("Delete the older transcripts kept because you said no"));
+    deleteHeld_->setVisible(false);
     transcriptNote_ = named(new QLabel(trBox), "studioTranscriptNote", tr("Transcript storage note"));
     transcriptNote_->setWordWrap(true);
     trForm->addRow(tr("Keep transcripts"), retention_);
@@ -298,6 +301,7 @@ void ProviderStudio::build() {
     trForm->addRow(shareTracks_);
     trForm->addRow(inspectPayload_);
     trForm->addRow(deleteTranscripts_);
+    trForm->addRow(deleteHeld_);
     trForm->addRow(transcriptNote_);
     root->addWidget(trBox);
     root->addStretch(1);
@@ -339,6 +343,7 @@ void ProviderStudio::build() {
     connect(inspectPayload_, &QCheckBox::toggled, this, [this](bool on) { setInspectPayload(on); });
     connect(allowUnpriced_, &QCheckBox::toggled, this, [this](bool on) { setAllowUnpricedBillable(on); });
     connect(deleteTranscripts_, &QPushButton::clicked, this, [this] { deleteAllTranscripts(); });
+    connect(deleteHeld_, &QPushButton::clicked, this, [this] { deleteKeptTranscripts(); });
 }
 
 void ProviderStudio::persist(bool writeRetention) {
@@ -790,6 +795,12 @@ void ProviderStudio::refresh() {
                        ? tr("Transcripts are off: nothing is written.")
                        : tr("Redacted transcripts are kept for %1 days in %2.").arg(prefs_.transcriptRetentionDays).arg(QDir::toNativeSeparators(transcriptDir_));
     if (!expiryNote_.isEmpty()) note += " " + expiryNote_;  // MG-4173: what the last expiry removed, kept or could not delete
+    if (heldEntries_ > 0)  // MG-4173: only the entries the person was asked about and said no to
+        note += " " + tr("%1 kept because you said no to deleting them on %2; newer entries expire as the setting says. "
+                         "\"Delete the kept transcripts\" removes them.")
+                          .arg(heldEntries_ == 1 ? tr("1 older transcript entry is") : tr("%1 older transcript entries are").arg(heldEntries_))
+                          .arg(localDate(heldSince_));
+    deleteHeld_->setVisible(heldEntries_ > 0);
     transcriptNote_->setText(note);
 }
 
@@ -867,7 +878,10 @@ bool ProviderStudio::setTranscriptRetention(int days) {
                     .arg(plan.entriesRemoved)
                     .arg(QDir::toNativeSeparators(transcriptDir_))
                     .arg(localDate(plan.oldestRemoved), localDate(plan.newestRemoved));
-            if (!confirmDelete_ || !confirmDelete_(question)) {
+            asking_ = true;  // while this box is open, the hourly check neither deletes nor asks
+            const bool agreed = confirmDelete_ && confirmDelete_(question);
+            asking_ = false;
+            if (!agreed) {
                 expiryNote_ = tr("Retention not changed: nothing was deleted.");
                 refresh();  // the box shows the old value again
                 return false;
@@ -886,6 +900,7 @@ bool ProviderStudio::setTranscriptRetention(int days) {
 
 qt::TranscriptExpiry ProviderStudio::expireTranscripts() {
     if (asking_) return {};  // the open question decides first
+    heldEntries_ = 0;        // set again below when a no still holds entries back
     const QDateTime now = clock_ ? clock_() : QDateTime::currentDateTimeUtc();
     const auto policy = qt::defaultPrivacyPolicy();
     auto removes = [](const qt::TranscriptExpiry& p) { return p.entriesRemoved > 0 || p.filesDeleted > 0 || p.filesShortened > 0; };
@@ -909,14 +924,21 @@ qt::TranscriptExpiry ProviderStudio::expireTranscripts() {
             if (transcriptNote_) refresh();
             return plan;
         }
-        const QString kept = tr("%1 in %2 kept: you said no to deleting them under this setting, and you are not asked "
-                                "again until you change the setting.")
-                                 .arg(plan.entriesRemoved == 1 ? tr("1 transcript entry") : tr("%1 transcript entries").arg(plan.entriesRemoved))
-                                 .arg(plan.filesDeleted + plan.filesShortened == 1 ? tr("1 file") : tr("%1 files").arg(plan.filesDeleted + plan.filesShortened));
         if (stored.declinedDays == stored.days) {
-            expiryNote_ = kept;
+            // Lead ruling (a44 gap): a no holds back only the entries the question named, those dated at or before the
+            // time of the no minus the retention; every newer entry expires as the setting says.
+            if (!stored.declinedAt) {
+                expiryNote_ = tr("Transcripts not expired: the time of your earlier no cannot be read; nothing was deleted.");
+                if (transcriptNote_) refresh();
+                return {};
+            }
+            const QDateTime keepUpTo = stored.days > 0 ? stored.declinedAt->addDays(-stored.days) : *stored.declinedAt;
+            auto result = store.expire(now, keepUpTo);
+            heldEntries_ = result.entriesHeld;
+            heldSince_ = *stored.declinedAt;
+            expiryNote_ = result.changedNothing() ? QString() : QDateTime::currentDateTime().toString("HH:mm") + " - " + result.text();
             if (transcriptNote_) refresh();
-            return {};
+            return result;
         }
         if (!started_) {  // the studio is still being created: ask once it runs
             QTimer::singleShot(0, this, [this] { expireTranscripts(); });
@@ -925,7 +947,8 @@ qt::TranscriptExpiry ProviderStudio::expireTranscripts() {
         const int files = plan.filesDeleted + plan.filesShortened;
         const QString question =
             tr("%1 in %2 in %3, dated %4 to %5, %6 under the setting \"%7\". They were kept until now. Delete them? "
-               "Musical work is not touched. No keeps them, and you are not asked again until you change the setting.")
+               "Musical work is not touched. No keeps these entries, and you are not asked about them again until you change the "
+               "setting; newer entries still expire as the setting says.")
                 .arg(plan.entriesRemoved == 1 ? tr("1 transcript entry") : tr("%1 transcript entries").arg(plan.entriesRemoved))
                 .arg(files == 1 ? tr("1 file") : tr("%1 files").arg(files))
                 .arg(QDir::toNativeSeparators(transcriptDir_))
@@ -937,10 +960,12 @@ qt::TranscriptExpiry ProviderStudio::expireTranscripts() {
         asking_ = false;
         {
             auto st = openSettings(settingsFile_);
-            qt::saveRetentionAnswer(*st, stored.days, yes);
+            qt::saveRetentionAnswer(*st, stored.days, yes, now);  // a no keeps its time: only these entries are held
         }
         if (!yes) {
-            expiryNote_ = kept;
+            heldEntries_ = plan.entriesRemoved;
+            heldSince_ = now;
+            expiryNote_.clear();
             if (transcriptNote_) refresh();
             return {};
         }
@@ -977,6 +1002,17 @@ void ProviderStudio::setTranscriptDirectory(const QString& dir) {
     transcriptDir_ = dir;
     expiryNote_.clear();  // MG-4173: the note speaks about the new folder only
     expireTranscripts();  // refreshes
+}
+
+qt::TranscriptExpiry ProviderStudio::deleteKeptTranscripts() {
+    // The person's own action on the kept entries: the setting counts as confirmed, and they expire as it says.
+    const auto stored = readRetention();
+    if (!stored.stored() || heldEntries_ <= 0) return {};
+    {
+        auto st = openSettings(settingsFile_);
+        qt::saveRetentionAnswer(*st, stored.days, true);
+    }
+    return expireTranscripts();
 }
 
 int ProviderStudio::deleteAllTranscripts() {

@@ -39,6 +39,8 @@ struct TranscriptExpiry {
     QStringList foreign;     // .json files that are not studio transcripts; left in place, byte-identical
     QDateTime oldestRemoved;  // MG-4173: the dates of the removed entries that have one (invalid when none)
     QDateTime newestRemoved;
+    int entriesHeld = 0;      // MG-4173: expired entries kept because the person said no to deleting them (keepUpTo)
+    QStringList held;         // the files that hold them
     bool changedNothing() const;
     QString text() const;    // person-facing summary; empty when changedNothing()
 };
@@ -50,8 +52,10 @@ public:
     // MG-4173: also transcript.io when "<id>.json" exists and is not a studio transcript (it is left in place).
     Result<bool> append(const TranscriptEntry& e);
     // MG-4173: entries older than now - retention days go (retention 0: every entry); a file left empty is deleted.
-    TranscriptExpiry expire(const QDateTime& now);
-    TranscriptExpiry planExpiry(const QDateTime& now) const;  // the same counts; deletes and writes nothing
+    // keepUpTo (MG-4173): an expired entry dated at or before it stays and is counted in entriesHeld (with retention 0,
+    // so does an undated one); invalid = none held. Newer entries expire as the retention says.
+    TranscriptExpiry expire(const QDateTime& now, const QDateTime& keepUpTo = {});
+    TranscriptExpiry planExpiry(const QDateTime& now, const QDateTime& keepUpTo = {}) const;  // the same counts; deletes and writes nothing
     int purgeExpired(const QDateTime& now) { return expire(now).entriesRemoved; }  // MG-179 callers
     bool deleteSession(const QString& sessionId);  // only a studio transcript file
     int deleteAll();                         // studio transcript files deleted; other files stay
@@ -61,7 +65,7 @@ public:
     const QString& directory() const { return dir_; }
 
 private:
-    TranscriptExpiry run(const QDateTime& now, bool apply) const;
+    TranscriptExpiry run(const QDateTime& now, const QDateTime& keepUpTo, bool apply) const;
     QString dir_;
     int days_;
     mg::ai::PrivacyPolicy policy_;

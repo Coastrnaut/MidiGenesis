@@ -114,7 +114,7 @@ QString TranscriptExpiry::text() const {
     return parts.join(" ");
 }
 
-TranscriptExpiry TranscriptStore::run(const QDateTime& now, bool apply) const {
+TranscriptExpiry TranscriptStore::run(const QDateTime& now, const QDateTime& keepUpTo, bool apply) const {
     TranscriptExpiry out;
     const QDateTime cutoff = now.toUTC().addDays(-days_);
     for (const auto& name : jsonFiles(dir_)) {
@@ -132,6 +132,7 @@ TranscriptExpiry TranscriptStore::run(const QDateTime& now, bool apply) const {
         const auto before = entries.size();
         bool undated = false;
         QDateTime oldest, newest;  // of this file's removed entries
+        int held = 0;
         auto goes = [&](const TranscriptEntry& t) {
             if (days_ <= 0) return true;  // retention switched off: nothing written by the studio may stay
             if (!t.at.isValid()) {
@@ -142,6 +143,10 @@ TranscriptExpiry TranscriptStore::run(const QDateTime& now, bool apply) const {
         };
         std::erase_if(entries, [&](const TranscriptEntry& t) {
             if (!goes(t)) return false;
+            if (keepUpTo.isValid() && (!t.at.isValid() || t.at <= keepUpTo)) {
+                held += 1;  // the person said no to deleting it
+                return false;
+            }
             if (t.at.isValid()) {
                 if (!oldest.isValid() || t.at < oldest) oldest = t.at;
                 if (!newest.isValid() || t.at > newest) newest = t.at;
@@ -149,6 +154,10 @@ TranscriptExpiry TranscriptStore::run(const QDateTime& now, bool apply) const {
             return true;
         });
         if (undated) out.undated << name;
+        if (held > 0) {
+            out.entriesHeld += held;
+            out.held << name;
+        }
         const int removed = static_cast<int>(before - entries.size());
         auto count = [&] {
             out.entriesRemoved += removed;
@@ -174,9 +183,9 @@ TranscriptExpiry TranscriptStore::run(const QDateTime& now, bool apply) const {
     return out;
 }
 
-TranscriptExpiry TranscriptStore::expire(const QDateTime& now) { return run(now, true); }
+TranscriptExpiry TranscriptStore::expire(const QDateTime& now, const QDateTime& keepUpTo) { return run(now, keepUpTo, true); }
 
-TranscriptExpiry TranscriptStore::planExpiry(const QDateTime& now) const { return run(now, false); }
+TranscriptExpiry TranscriptStore::planExpiry(const QDateTime& now, const QDateTime& keepUpTo) const { return run(now, keepUpTo, false); }
 
 bool TranscriptStore::deleteSession(const QString& sessionId) {
     if (!safeId(sessionId)) return false;

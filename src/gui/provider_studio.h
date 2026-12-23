@@ -97,6 +97,10 @@ public:
     void setAllowUnpricedBillable(bool on);
     void setPayloadInspector(PayloadInspector i) { inspector_ = std::move(i); }
     int deleteAllTranscripts();
+    // MG-4173: deletes the expired entries kept because the person said no ("Delete the kept transcripts", shown only
+    // while there are some); the setting then counts as confirmed.
+    qt::TranscriptExpiry deleteKeptTranscripts();
+    int keptTranscriptEntries() const { return heldEntries_; }
     // MG-4173: deletes expired transcripts now (also run at creation, on a folder change, after each write and every 60
     // minutes) and shows what it removed, kept and could not delete in the transcript note. Each run reads the stored
     // retention again (another window may have changed it) and deletes nothing when it cannot be used. Under a setting
@@ -157,7 +161,9 @@ private:
     std::function<bool(const QString&)> confirmDelete_;
     QTimer* expiryTimer_ = nullptr;
     bool started_ = false;  // MG-4173: a question at creation waits until the studio runs
-    bool asking_ = false;   // MG-4173: while the question is open, no other expiry runs
+    bool asking_ = false;   // MG-4173: while a deletion question is open, no expiry deletes or asks
+    int heldEntries_ = 0;   // MG-4173: expired entries kept because the person said no
+    QDateTime heldSince_;   // when the person said no
     std::optional<mg::ai::AccountNotice> lastNotice_;
     // Session usage across checks (the budget applies to the whole studio session).
     int usedRequests_ = 0;
@@ -208,6 +214,7 @@ private:
     QPushButton* batchStop_ = nullptr;     // MG-3847
     QLabel* batchNote_ = nullptr;
     QPushButton* deleteTranscripts_ = nullptr;
+    QPushButton* deleteHeld_ = nullptr;  // MG-4173
     QLabel* transcriptNote_ = nullptr;
 
     void build();

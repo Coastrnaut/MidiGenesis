@@ -3,6 +3,7 @@
 // session budget limits (MG-176), transcript retention (off by default, MG-179), what may be shared with a provider
 // and the studio-only mock mode. Stored per user in QSettings group studio/ with a version marker. Never stores keys,
 // tokens, prompts or e-mail addresses. Invalid stored values load as defaults; a future version loads all defaults.
+#include <QDateTime>
 #include <QSettings>
 #include <QString>
 #include <optional>
@@ -59,12 +60,16 @@ struct StoredRetention {
     int days = 0;                      // only when stored()
     std::optional<int> confirmedDays;  // the setting under which the person agreed that transcripts are deleted
     std::optional<int> declinedDays;   // the setting for which the person said no; not asked again for it
+    // When the person said no (UTC). Only the entries the question named are held back: those dated at or before
+    // declinedAt minus declinedDays. nullopt while declinedDays is set = the time cannot be read: delete nothing.
+    std::optional<QDateTime> declinedAt;
     bool stored() const { return state == RetentionState::Stored; }
     QString reason() const;            // person-facing; empty when stored()
 };
 StoredRetention readStoredRetention(QSettings& s);
-// Records the person's answer for `days`: yes confirms it and clears an earlier no; no is kept for that setting only.
-void saveRetentionAnswer(QSettings& s, int days, bool agreed);
+// Records the person's answer for `days`: yes confirms it and clears an earlier no; no is kept for that setting only,
+// with its time `at`.
+void saveRetentionAnswer(QSettings& s, int days, bool agreed, const QDateTime& at = {});
 
 mg::ai::PriceTable priceTableFor(const StudioProviderPrefs& p);   // empty unless a model and a price are set
 mg::ai::BudgetLimits budgetLimitsFor(const StudioProviderPrefs& p);
