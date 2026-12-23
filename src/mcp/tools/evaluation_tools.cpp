@@ -21,6 +21,7 @@
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/ranking.h"
+#include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/core/lanes.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/core/validate.h"
@@ -654,6 +655,8 @@ ToolOutcome compare(const Json& a, ToolContext& ctx) {
     r["relation"] = Json(relation);
     r["note"] = Json("a dominance relation holds only for the stated objectives; it is not an overall ranking of the music");
     r["assessment"] = assessment();
+    // MG-2630: one realisation per side; says so and names the seed-aware comparison.
+    r["sample"] = analysis::comparisonSampleToJson(analysis::singleSampleStatement(2));
     return ok(std::move(r));
 }
 
@@ -908,7 +911,9 @@ void registerEvaluationTools(ToolRegistry& r) {
               "objectives":{"type":"array","items":{"type":"object","required":["metric","sense"],"properties":{"metric":{"type":"string"},"sense":{"type":"string"},"a":{"type":"number"},"b":{"type":"number"},
                 "a_score":{"type":"number"},"b_score":{"type":"number"},"a_value":{"type":"number"},"b_value":{"type":"number"}}}},
               "relation":{"type":"string","enum":["none","a_dominates","b_dominates","equal","incomparable"]},
-              "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}}}})"),
+              "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}},
+              "sample":{"type":"object","required":["per_side","seed_spread","interval","note"],"properties":{"per_side":{"type":"array","items":{"type":"integer"}},
+                "seed_spread":{"type":"boolean"},"interval":{"type":"boolean"},"note":{"type":"string"}}}}})"),
             {"score.read"}, SideEffect::ReadOnly, compare);
 
     Json uin = targetSchema();

@@ -4,3 +4,9 @@
 # pending id; remove the entry when it turns stale). Never list drift of other open work: fix the contract or the tool.
 # Format: contract path (relative to specs/) <TAB> command <TAB> option (or - for a command the tool lacks) <TAB> reason
 1152-mg-1152-f0b-4-both-arm-synthetic-ceiling-receipt/contracts/f0b4-receipt-cli.md	f0b4-receipt	-	MG-1152 is pending: the contract plans this command, not built yet
+1323-mg-1323-privacy-provider-experiment-runner-mg-evidence-operator-inte/contracts/outage-explain.md	outage-explain	-	MG-1323 is pending: the contract plans this command, not built yet
+1326-mg-1326-privacy-provider-experiment-runner-mg-evidence-operator-pres/contracts/job-timing.md	job-timing	-	MG-1326 is pending: the contract plans this command, not built yet
+1341-mg-1341-privacy-provider-experiment-runner-mg-evidence-researcher-cr/contracts/arm-check.md	arm-check	-	MG-1341 is pending: the contract plans this command, not built yet
+1350-mg-1350-privacy-provider-experiment-runner-mg-evidence-system-guard/contracts/cap-prefix.md	cap-prefix	-	MG-1350 is pending: the contract plans this command, not built yet
+1351-mg-1351-privacy-provider-experiment-runner-mg-evidence-system-intera/contracts/pacing.md	pacing	-	MG-1351 is pending: the contract plans this command, not built yet
+1351-mg-1351-privacy-provider-experiment-runner-mg-evidence-system-intera/contracts/provider-outage.md	provider-outage	-	MG-1351 is pending: the contract plans this command, not built yet

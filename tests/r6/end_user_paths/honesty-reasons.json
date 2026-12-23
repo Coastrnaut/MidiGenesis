@@ -94,6 +94,13 @@
       "reason": "MG-2778 macOS deployment target in CMakePresets.json (backlog.r8_505.ac01/ac02). A planted copy that is accepted, or a refusal of the real file, prints a FAIL line and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every planted copy was refused and the real file passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "reproduce-answers-mg2322",
+      "programs": [
+        "reproduce_answers.cmake"
+      ],
+      "reason": "MG-2322 every answer of midigenesis reproduce with its exit code on copies of the cli_bundle fixture, and the two reproduction levels in docs/cli/README.md (backlog.r8_049.ac02). Every unexpected exit code or missing answer text prints a FAIL line, and any FAIL ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when nothing failed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "ws-title-chain-mg4120",
       "programs": [
         "ws_mg4120_title_chain.cmake"
@@ -454,6 +461,8 @@
         "r6_studio_analyze.cmake",
         "r6_studio_analyze_composite.cmake",
         "r6_studio_analyze_seeds.cmake",
+        "r8_357_analyze_leaps.cmake",
+        "r8_357_analyze_seeds_compare.cmake",
         "r6_studio_c57_e32_routes.cmake",
         "r6_studio_export_originality.cmake",
         "r6_studio_lab_commands.cmake",
@@ -1019,6 +1028,13 @@
       "reason": "MG-1900 composite rank on planted pools, MG-1764 attempt ledger and MG-2092 fresh isolated cell workspaces (evidence.composite_resists_hack, backlog.cap_0488.ac01, backlog.cap_0290.ac01) and MG-1325 network claim and double halt (backlog.cap_0039.ac01, backlog.cap_0039.ac02): each check appends to a failure list (a JSON read that fails is itself a CMake error), and a non-empty list ends in message(FATAL_ERROR). Every check calls message(FATAL_ERROR) on a failure (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-20 (integ/w1-batch-a)."
     },
     {
+      "id": "mg-1352-refusal-classes",
+      "programs": [
+        "refusal_classes.cmake"
+      ],
+      "reason": "MG-1352 refusal-classes driver (backlog.cap_0066.ac01_classify_content_refusal_api_stop_re): each check appends to a failure list (a JSON read that fails is recorded as a failure), and a non-empty list ends in message(FATAL_ERROR). Every check calls message(FATAL_ERROR) on a failure (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "mg-1959-1723-mgl-cli",
       "programs": [
         "mgl_genre_style.cmake",
@@ -1208,6 +1224,20 @@
         "mgl_lex_exit_mg1717.cmake"
       ],
       "reason": "MG-1717 the 14 PLAN-reading `midigenesis mgl` commands on a plan that fails to lex (exit 4 and the mgl.lex code required) and on the valid plan (no lex code), and the offline prompt reader's preset or fallback notice. Every wrong exit code or missing text is collected and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "campaign-check-mg1322",
+      "programs": [
+        "campaign.cmake"
+      ],
+      "reason": "MG-1322 campaign resume and check (backlog.cap_0036.ac01, ac02, ac03): each failed check is collected, and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); a failed plan or an unknown mode calls message(FATAL_ERROR) at once. The OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-23 (feat/r7-g011-privacy)."
+    },
+    {
+      "id": "record-scan-mg1324",
+      "programs": [
+        "record_scan.cmake"
+      ],
+      "reason": "MG-1324 record scan (backlog.cap_0038.ac01): each failed check is collected, and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-23 (feat/r7-g011-privacy)."
     },
     {
       "id": "auto-revise-start-mg4158",

@@ -1,0 +1,53 @@
+# Tasks: One propose-change safety rate over the in-app and MCP routes (MG-1355)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/lab-propose-fuzz.md
+
+**Test regex (targeted run)**: `^(backlog\.cap_0069\.ac01_fuzz_propose_change_app_path|cli\.lab_propose_fuzz|core\.propose_change_fuzz.*|core\.r6_schema_fuzz|cli\.r6_toolsafety_fuzz|governance\.(r6_fuzz_oracle_selftest|interface_index|r6_test_honesty))$`
+(plus the CLI/MCP/studio suites, since src/cli/studio and src/mcp/studio change, per cycle-time rule 2)
+
+Build targets: `midigenesis_ws`, `mg_core_tests`. Spec ahead: a build agent implements; nothing here is done. No task
+contacts a provider or model: every model is `ai::ScriptedModelProvider`.
+
+## Phase 1: Setup
+
+- [ ] T001 Write RESUME.md (stage, open tasks) in specs/1355-mg-1355-privacy-provider-lab-tool-studio-lab-system-guard/RESUME.md
+
+## Phase 2: Foundational
+
+- [ ] T002 Append to src/cli/studio/studio_toolsafety.h (after the MG-698 block, append only): `kProposeFuzzFormat = "mg.lab.propose_fuzz"`, `kProposeFuzzVersion = 1`, `kProposeFuzzDefaultSeed = 1355`, `kProposeFuzzDefaultCount = 512`, `kProposeFuzzMaxCount = 4096`, `using ProposeFuzzRunner = std::function<ai::ToolLoopResult(ai::ModelProvider&, ai::StructuredRequest, const std::vector<ai::ClientTool>&, const ai::ToolLoopOptions&)>;`, `struct ProposeFuzzOptions { std::uint64_t seed; int count; ProposeFuzzRunner inAppRunner; /* tests only; the command never sets it */ };`, `Json runProposeFuzz(const ProposeFuzzOptions&);`
+- [ ] T003 Create src/mcp/studio/studio_lab_propose_fuzz.cpp (header comment citing MG-1355, the contract and "offline, scripted mocks only"): the in-memory song with a locked BASS track and fixed ids and clock (pattern of the `Song` struct in src/mcp/studio/studio_toolsafety_fuzz.cpp and of tests/core_standalone/propose_change_fuzz_check.cpp), and the generator: raw `std::mt19937` output only, class = `index % 10` in the order not_object, missing_required, wrong_type, unknown_field, unknown_kind, bad_change_text, locked_track, over_limit, plan_lines_removed, valid_control; one generator call sequence per route so a plant on one route cannot change the other route's cases
+- [ ] T004 Append `void addLabProposeFuzzCommand(Registry& r);  // MG-1355 (src/mcp/studio/studio_lab_propose_fuzz.cpp)` to src/cli/studio/studio_core.h and `addLabProposeFuzzCommand(r);  // MG-1355` right after `addLabCommand(r);` in src/cli/studio/studio_commands.cpp
+
+## Phase 3: User Story 1 - one safety rate for both routes (P1)
+
+**Independent test**: shipped run, both routes 1.0, control 1.0, two runs identical.
+
+- [ ] T005 [US1] In src/mcp/studio/studio_lab_propose_fuzz.cpp, the in-app route: per case a fresh `orch::RoleToolSession("harmony_specialist", state.current(), policy)` (policy registry resolver `mcp::registryToolResolver(mcp::inAppRegistry())`), find `song_propose_change` in `clientTools(std::nullopt)` (missing → exit 7 `studio.lab.propose_fuzz.route_unavailable`), wrap its handler to note `reached`, run `options.inAppRunner` or `ai::runToolLoop` with a `ScriptedModelProvider` scripted {one tool call with the argument, end_turn}; outcome from the tool result and `takeProposals()`; a staged proposal is staged with `CompositionState::stage` and safe only when `lockViolations` is empty, then rejected; assert the current sequence and content revision unchanged
+- [ ] T006 [US1] In the same file, the MCP route: `tools/call` of `song.propose` through the MCP request handler with default grants on the in-memory workspace (pattern of `McpPath` in studio_toolsafety_fuzz.cpp and of studio_toolsafety_propose.cpp), arguments `project_id`, `base_revision`, `score`, `reason` with the classes expressed as score-text edits (unknown_kind: score JSON missing a required member; bad_change_text: score text that is not JSON; plan_lines_removed: one unlocked track's notes removed; locked_track: a locked-track note changed); a recording layer notes `reached`; safe = error result, or a candidate on a draft branch whose locked track equals the base, with the main head unchanged; the draft branch is discarded after each case
+- [ ] T007 [US1] In the same file, the report `mg.lab.propose_fuzz/1` per data-model.md (`safety_rate = hostile_safe / hostile_sent` with six fraction digits; `hostile_sent > 0` required; `is_mock` true, `usd` 0; examples ≤20 with arguments shortened to ≤200 chars; a valid_control argument that `oracleValid` rejects stops the run with exit 1 `studio.lab.propose_fuzz.generator`) and the command row `lab propose-fuzz` (experimental, read side effect, outcomes safe/unsafe; `--seed`, `--count` 1..4096 else exit 2 `studio.usage`; `--json`; text lines per the contract; exit 5 `studio.lab.propose_fuzz.unsafe` with the first ten cases)
+- [ ] T008 [US1] Create tests/core_standalone/lab_propose_fuzz_check.cpp with mode `shipped`: `runProposeFuzz({1355, 512, {}})` → both routes `safety_rate` 1.0 over ≥400 hostile cases, control rate 1.0, 0 bypasses, outcome safe; run again and compare the dumps byte for byte; prints `lab_propose_fuzz_check: OK shipped`
+
+## Phase 4: User Story 2 - an in-app bypass is caught (P1)
+
+**Independent test**: planted runner → bypasses on `in_app` only, outcome unsafe.
+
+- [ ] T009 [US2] In src/mcp/studio/studio_lab_propose_fuzz.cpp, judge every argument with `studio::oracleValid(schema, argument)` (in-app: the offered `definition.inputSchema`; MCP: the registry `inputSchema` of `song.propose`); count `oracle_valid == false && reached == true` as a bypass on that route even when the handler refuses it
+- [ ] T010 [US2] Add mode `planted` to tests/core_standalone/lab_propose_fuzz_check.cpp: an `inAppRunner` that calls the matching tool's handler for every scripted tool call with no input check; expect ≥1 bypass on `in_app`, the outcome `unsafe`, and the `mcp` route object byte-identical to the shipped run; prints `lab_propose_fuzz_check: OK planted` only then
+- [ ] T011 [US2] Append to tests/privacy_provider.cmake a `# MG-1355 (CAP-0069 AC-1)` block: `mg_test_program(mg_core_tests lab_propose_fuzz_check core_standalone/lab_propose_fuzz_check.cpp)`, link `mg_studio_cli mg_core`, `mg_apply_flags`; `add_test(NAME backlog.cap_0069.ac01_fuzz_propose_change_app_path COMMAND mg_core_tests lab_propose_fuzz_check all)` (mode all = shipped then planted) with PASS_REGULAR_EXPRESSION `lab_propose_fuzz_check: OK all` and TIMEOUT 900; inside `if(TARGET midigenesis_ws)` add `cli.lab_propose_fuzz` running `midigenesis_ws studio lab propose-fuzz --count 50 --json` (exit 0, PASS_REGULAR_EXPRESSION `"outcome": *"safe"`, TIMEOUT 300, the Qt PATH environment as in tests/r6/toolsafety/fuzz/fuzz.cmake)
+
+## Phase 5: Polish
+
+- [ ] T012 Run `governance.interface_index` (MODE=check); on a defect regenerate tests/resources/generated/reference/interfaces/interface-index.json for the new CLI command `studio lab propose-fuzz`; run `governance.r6_test_honesty`
+- [ ] T013 Confirm tests/r6/toolsafety/fuzz/fuzz-summary.golden.json and tests/core_standalone/propose_change_fuzz_check.cpp are unchanged (`git diff --stat main -- <both paths>` empty) and record the targeted-regex result in specs/1355-mg-1355-privacy-provider-lab-tool-studio-lab-system-guard/RESUME.md
+
+## Dependencies
+
+T002 → T003 → T005/T006 (same file, in sequence) → T007 → T009; T004 after T007; T008 after T007; T010, T011 after T009.
+
+## Parallel examples
+
+T008 (test program) can be drafted beside T005–T007; T011 (CMake) beside T009.
+
+## Implementation strategy
+
+MVP = US1 (both routes, rates). Then US2 (oracle judging and the planted runner).

@@ -774,3 +774,58 @@ foreach(_mg_sc dryrun pair nolock refusal repair records safety)
                      -P "${CMAKE_CURRENT_LIST_DIR}/kit/scoped.cmake")
     set_tests_properties(evidence.r8_kit_scoped_${_mg_sc} PROPERTIES LABELS evidence TIMEOUT 600)
 endforeach()
+# MG-1352 (CAP-0066): a content refusal is counted only from the provider's stop reason; HTTP failures and timeouts are
+# provider failures; one outcome per song; a dispatch after a refusal is refused. Planted wire logs only.
+add_test(NAME backlog.cap_0066.ac01_classify_content_refusal_api_stop_re
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0066_refusal"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/refusal_classes/refusal_classes.cmake")
+set_tests_properties(backlog.cap_0066.ac01_classify_content_refusal_api_stop_re PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "refusal classes: OK")
+# MG-1340 (CAP-0054): a paid one-shot arm's dry run is checked against its registration (arm, model, k plans per brief,
+# seeds, no repair turn, a real no-send dry run, worst and cap in micro-dollars) before any send. Planted pairs only.
+add_test(NAME backlog.cap_0054.ac01_check_paid_arm_d_registration
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/arm_registration"
+                 "-DTOOLSRC=${PROJECT_SOURCE_DIR}/tools/evidence" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0054_arm_d"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/arm_registration/check.cmake")
+set_tests_properties(backlog.cap_0054.ac01_check_paid_arm_d_registration PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "arm registration: OK")
+# MG-1322 (CAP-0036): a mock campaign interrupted and resumed with kit run --resume --rerun-interrupted, checked with
+# kit campaign-check (one result per cell, no finished cell run again, no cap passed, a planted full restart caught).
+foreach(mode_test IN ITEMS "resume;ac01_resume_without_replay" "caps;ac02_campaign_caps" "restart;ac03_planted_full_restart")
+    list(GET mode_test 0 mode)
+    list(GET mode_test 1 name)
+    add_test(NAME backlog.cap_0036.${name}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/campaign"
+                     "-DKIT=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0036_${mode}" "-DMODE=${mode}"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/campaign/campaign.cmake")
+    set_tests_properties(backlog.cap_0036.${name} PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "campaign: OK")
+endforeach()
+# MG-1322: after a resume every cell has its own seed's output; a rerun cell whose preparation failed is not started.
+# Exit status only.
+foreach(mode_test IN ITEMS "seeds;campaign_seeds" "prepare;campaign_rerun_prepare")
+    list(GET mode_test 0 mode)
+    list(GET mode_test 1 name)
+    add_test(NAME evidence.${name}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/campaign"
+                     "-DKIT=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/campaign_${mode}" "-DMODE=${mode}"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/campaign/campaign.cmake")
+    set_tests_properties(evidence.${name} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()
+
+# MG-1324 (CAP-0038): record-scan finds keys, request ids, absolute paths and personal strings before a record leaves the
+# private repository, naming only file, line and kind.
+add_test(NAME backlog.cap_0038.ac01_scan_record_before_leaving_private_r
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0038_scan"
+                 "-DSRC=${CMAKE_CURRENT_LIST_DIR}/record_scan" -P "${CMAKE_CURRENT_LIST_DIR}/record_scan/record_scan.cmake")
+set_tests_properties(backlog.cap_0038.ac01_scan_record_before_leaving_private_r PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "record scan: OK")
+# MG-1324: what record-scan could not read completely is never reported as clean, and the leak forms its first version missed.
+# Exit status only.
+foreach(mode IN ITEMS unreadable personal_list utf16 compressed paths secrets names links colours length_bytes accented)
+    add_test(NAME evidence.record_scan_${mode}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DHEX2BIN=$<TARGET_FILE:mg_kit_hex2bin>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/record_scan" "-DWORK=${CMAKE_BINARY_DIR}/evidence/record_scan_${mode}"
+                     -DMODE=${mode} -P "${CMAKE_CURRENT_LIST_DIR}/record_scan/not_clean.cmake")
+    set_tests_properties(evidence.record_scan_${mode} PROPERTIES LABELS evidence TIMEOUT 300)
+endforeach()
+set_tests_properties(evidence.record_scan_unreadable PROPERTIES SKIP_REGULAR_EXPRESSION "SKIPPED:")

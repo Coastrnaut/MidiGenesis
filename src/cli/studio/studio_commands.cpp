@@ -215,6 +215,8 @@ void addBuiltinCommands(Registry& r) {
                        [](const Json& params) { return isWriteCommand(doCommandName(params)); }, false, {0, 1, 2, 3, 4, 5, 7}, cmdDo},
                       doCatalog()));
     addAnalyzeSeedsCommand(r);  // MG-667
+    addAnalyzeSeedsCompareCommand(r);  // MG-2630
+    addAnalyzeLeapsCommand(r);  // MG-2630
     addAuditCommands(r);
     addProviderCommands(r);  // MG-685
     addKeysCommands(r);  // MG-872

@@ -167,6 +167,7 @@ add_library(mg_evidence_lib STATIC
     kit/run/plan.cpp
     kit/run/run.cpp
     kit/run/report.cpp
+    kit/run/campaign.cpp
     # MG-1044: kit attempt records (lineage, verify, sanitize, recover, curate, replay, fidelity)
     kit/records/record.cpp
     kit/records/lineage.cpp
@@ -212,7 +213,10 @@ add_library(mg_evidence_lib STATIC
     history.cpp  # MG-2082: history verify | prov
     coverage.cpp  # MG-3811: which entries a full run skipped
     status_guard.cpp  # MG-2084: run-all / run sealed and paid guard
-    backup.cpp)  # MG-1807: backup (copy-only, listed exclusions, owner commits and pushes)
+    backup.cpp  # MG-1807: backup (copy-only, listed exclusions, owner commits and pushes)
+    refusal_classes.cpp  # MG-1352: refusal-classes
+    arm_registration.cpp  # MG-1340: arm-registration check
+    record_scan.cpp)  # MG-1324: record-scan (leaks in a record before it leaves the private repository)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
 # source tree; --rule FILE replaces it for one run.
@@ -230,6 +234,11 @@ mg_apply_flags(mg_evidence_lib)
 add_executable(mg_evidence main.cpp)
 target_link_libraries(mg_evidence PRIVATE mg_evidence_lib)
 mg_apply_flags(mg_evidence)
+# Windows passes the arguments as UTF-8, as the other platforms do (the manifest mg_repo_check uses): names and paths with
+# accents reach every command unchanged. A wmain would not do: some commands open a path in the system's code page.
+if(MSVC)
+    target_sources(mg_evidence PRIVATE "${PROJECT_SOURCE_DIR}/tools/repo_check/utf8_arguments.manifest")
+endif()
 # The experiment runner finds mg_evidence beside midigenesis_studio_core (its release folder). The full Windows build
 # gets one shared folder from qt_standard_project_setup(); builds without it (the Qt-free core build, Linux, macOS) put
 # mg_evidence in the studio core's folder, so the runner's dry runs (E26, E32) find it there too (gate CI core failure).

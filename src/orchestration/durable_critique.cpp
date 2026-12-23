@@ -8,6 +8,7 @@
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/independent_critic.h"
 #include "midigenesis/orchestration/state.h"
@@ -609,6 +610,7 @@ std::vector<ai::ClientTool> critiqueClientTools(const CritiqueToolContext& conte
             if (!va->unknown) j["previous"] = va->value;
             if (!vb->unknown) j["current"] = vb->value;
             if (!va->unknown && !vb->unknown) j["delta"] = vb->value - va->value;
+            j["sample"] = analysis::comparisonSampleToJson(analysis::singleSampleStatement(2));  // MG-2630
             return okJson(basisFields(j));
         }});
     return tools;

@@ -183,6 +183,8 @@ struct RecordedPlan {
     std::string planSha256;  // empty: the version has no plan
     std::string model;
     std::optional<std::int64_t> auditId;
+    // MG-2322: the mg.model_support/1 record of the plan's recorded call (modelRequest.support); unset = not written.
+    std::optional<Json> support;
 };
 struct BundleOptions { bool renderAudio = true; bool includeVariations = true; bool includeMusicXml = true; audio::RenderOptions audio; std::uint64_t variationSeed = 99;
                        std::string failAfterFile;  // test hook: simulate a failure after writing this file

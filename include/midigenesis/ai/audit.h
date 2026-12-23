@@ -193,6 +193,9 @@ Json auditToJson(const SessionAudit& a);
 // value over the audits' records, sorted by provider, model and fingerprint. The offered tool schemas are a fact, so a
 // model used with two tool sets is listed once per set. Empty when nothing was recorded.
 Json capabilityFingerprintsJson(const std::vector<const SessionAudit*>& audits);
+// MG-2322: the audit's `model_support` member: one mg.model_support/1 record per provider and requested model, sorted;
+// auditFromJson ignores it. Not part of any capability fingerprint.
+Json modelSupportJson(const SessionAudit& a);
 Result<SessionAudit> auditFromJson(const Json& j);  // audit.format | audit.version
 void markAccepted(SessionAudit& a, const std::string& scoreHash);
 
