@@ -17,7 +17,7 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | SC-002 | as FR-003 | `anotherWriterTakesEditsBack`, `readOnlyFolderSaysSo`, `checkTakenBack` | met |
 | SC-003 | as FR-007 | `realEditBesideNoChange` | met |
 | SC-004 | as FR-006 | `failedSaveKeepsEdits`, `anotherWriterTakesEditsBack` | met |
-| SC-005 | none, it is about the tests | planted faults 3931a, 3934b, 3934c and 3934d in results.md | met when results.md shows all |
+| SC-005 | none, it is about the tests | planted faults 3931a, 3934b, 3934c and 3934d in results.md | met |
 | AC-1 | as FR-001, FR-002 | `lockedChordAndValidNote`, with the window closed and the folder read again | met |
 | AC-2 | the roll's own check (MG-3928) and the rule | `rollEditsHonourRegionLocksDelayed`: three kinds of lock, eight edits, 500 ms | met |
 | AC-3 | as FR-003, FR-004 | `anotherWriterTakesEditsBack`, `readOnlyFolderSaysSo` | met |
