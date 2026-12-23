@@ -3,7 +3,8 @@ cmake_minimum_required(VERSION 3.25)
 # (docs/mgl/README.md "Pressure and MPE", taken from the guide itself) under `expression`, for the compiled project and the
 # compiled MIDI file; a plain song has no `expression` key. Base run of fb5dd0b012 in specs/4125-.../research.md.
 #   cmake -DMG=<midigenesis> -DSRC=<source root> -DWORK=<dir> -P analyze_expression.cmake
-# PF-3: the same checks run on the real output with `expression` taken out, and must fail there.
+# PF-3: the same checks run on the real output with `expression` taken out, and must fail there. PF-5: the plain-song
+# check runs on the example's output (which has the key) and must fail there.
 foreach(v MG SRC WORK)
     if(NOT DEFINED ${v} OR "${${v}}" STREQUAL "")
         message(FATAL_ERROR "analyze_expression: -D${v}=... is required")
@@ -92,10 +93,21 @@ foreach(file mpe.mgproj mpe.mid)
     endif()
 endforeach()
 
-foreach(file plain.mgproj plain.mid)
-    run("analyze ${file}" analyze ${file})
+# PF-5 (AC-3): the guide example's output, which has the key, must fail the plain-song check.
+run("analyze mpe.mgproj" analyze mpe.mgproj)
+set(with_key "${out}")
+foreach(file plain.mgproj plain.mid PF-5)
+    if(file STREQUAL "PF-5")
+        set(out "${with_key}")
+    else()
+        run("analyze ${file}" analyze ${file})
+    endif()
     string(JSON v ERROR_VARIABLE e GET "${out}" expression)
-    if(e STREQUAL "NOTFOUND")
+    if(file STREQUAL "PF-5")
+        if(NOT e STREQUAL "NOTFOUND")
+            message(FATAL_ERROR "analyze_expression: PF-5 not caught (the plain-song check accepts an expression key)")
+        endif()
+    elseif(e STREQUAL "NOTFOUND")
         message(FATAL_ERROR "analyze_expression: ${file} (no pressure, no MPE) has an expression key: ${v}")
     endif()
 endforeach()

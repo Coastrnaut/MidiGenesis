@@ -37,7 +37,7 @@ Source: the re-check of MG-1393 (2026-12-22).
   before). Pressure 0 therefore lowers a held note by about 42 dB; SC-001 asks for at least 6 dB.
 - Q: Which way of playing is "the person's way" in the tests? → A: The library is opened by the loader the Studio and the
   audio previews use (the run-time loader with the stand-in library and an approved test SoundFont), then the song is
-  played through it; the level is the RMS of each bar after its first 10 ms.
+  played through it; the level is the RMS of the left channel over each bar after its first 10 ms.
 - Q: What is the planted output of AC-2? → A: The command's real JSON with the `expression` entry taken out by the test
   script; the same checks must fail on it.
 
@@ -111,8 +111,9 @@ voices, bends, timbre and pressure.
 - **FR-005**: `midigenesis analyze` MUST be tested on the guide's MPE example (counts as in US2 scenario 1) and on a plain
   song (no `expression` key).
 - **FR-006**: Each test MUST reject its planted fault: the player that skips pressure (FR-001, FR-002), a table that
-  treats the pressure calls as optional and accepts a library without them (FR-003), and the output without the
-  `expression` entry (FR-005).
+  treats the pressure calls as optional and accepts a library without them (FR-003), a player that also sends a pressure
+  for a song without any (FR-004), the output without the `expression` entry (FR-005), and, for the plain song, an
+  output that has the key (FR-005, AC-3).
 
 ### Key Entities
 

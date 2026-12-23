@@ -10,6 +10,8 @@ Planted faults:
 - PF-1 (FR-001, FR-002): the player that skips pressure, as today (`default: break`).
 - PF-2 (FR-003): a table that treats the pressure calls as optional and accepts a library without them.
 - PF-3 (FR-005): the `analyze` output without the `expression` entry.
+- PF-4 (FR-004): a player that also sends a pressure for a song without any (fluidsynth_check.cpp).
+- PF-5 (AC-3): the plain-song check given an output that has `expression` (analyze_expression.cmake).
 
 ## Phase 1: Setup
 
@@ -61,17 +63,17 @@ US1 first (the fault the person hears), then US2, then polish. One commit per st
 
 | Item | Where | Test (planted fault) |
 |------|-------|----------------------|
-| FR-001 channel pressure sent | src/export/fluidsynth.cpp:389, :430; channel `channels[i]` :384 | core.fluidsynth_standalone fluidsynth_check.cpp:112, :114-116 (PF-1 :121); qt.fluidsynth.pressure_is_heard test_fluidsynth_loader.cpp:398-399 (PF-1 :402) |
-| FR-002 key pressure sent | src/export/fluidsynth.cpp:390, :431 | fluidsynth_check.cpp:113 (PF-1 :121); test_fluidsynth_loader.cpp:398-399 (key), :404 (other key) |
-| FR-003 library without the calls refused by name | include/midigenesis/export/fluidsynth.h:36-37; src/export/fluidsynth.cpp:29-30, :58-59, :68; loader message src/qt/fluidsynth_loader.cpp:90-94; listen packet src/cli_ws/studio_host.cpp:608-611 | fluidsynth_check.cpp:133-143 (PF-2 :142); Studio loader test_fluidsynth_loader.cpp loadRefusals (noPressure) and everyFallbackCauseHasItsOwnReason (NO_PRESSURE case); listen packet listen_cli.cmake (fs_nopressure.json) |
-| FR-004 no change without pressure | pressure only adds kinds 5/6 (fluidsynth.cpp:389-390); shared-channel rule changes only when two tracks set different pressure (:177, :190) | fluidsynth_check.cpp:128 (same other calls), :131 (deterministic); test_fluidsynth_loader.cpp:400 (bar 1 as before) |
-| FR-005 analyze tested | src/cli/main.cpp:1052-1053 (unchanged) | cli.analyze_expression tests/cli/analyze_expression.cmake:55-75 (counts), :99 (plain song) |
-| FR-006 planted faults | PF-1 withoutPressure fluidsynth_check.cpp; PF-2 plantedMissing; PF-3 analyze_expression.cmake:89 | as above |
-| SC-001 at least 6 dB, planted within 0.1 dB | stand-in tests/tools/fake_fluidsynth.cpp:32, :100-109, :122 | test_fluidsynth_loader.cpp:398-402 |
+| FR-001 channel pressure sent | src/export/fluidsynth.cpp:389, :430; channel `channels[i]` :384 | core.fluidsynth_standalone fluidsynth_check.cpp:112, :114-116 (PF-1 :121); qt.fluidsynth.pressure_is_heard test_fluidsynth_loader.cpp:407-408 (PF-1 :411) |
+| FR-002 key pressure sent | src/export/fluidsynth.cpp:390, :431 | fluidsynth_check.cpp:113 (PF-1 :121); test_fluidsynth_loader.cpp:407-408 (key), :413 (other key) |
+| FR-003 library without the calls refused by name | include/midigenesis/export/fluidsynth.h:36-37; src/export/fluidsynth.cpp:29-30, :58-59, :68; loader message src/qt/fluidsynth_loader.cpp:90-94; listen packet src/cli_ws/studio_host.cpp:608-611 | fluidsynth_check.cpp:142-149 (PF-2 :148); Studio loader test_fluidsynth_loader.cpp loadRefusals (noPressure) and everyFallbackCauseHasItsOwnReason (NO_PRESSURE case); listen packet listen_cli.cmake (fs_nopressure.json) |
+| FR-004 no change without pressure | pressure only adds kinds 5/6 (fluidsynth.cpp:389-390); shared-channel rule changes only when two tracks set different pressure (:177, :190) | fluidsynth_check.cpp:128 (same other calls; PF-4 :129-134), :137 (deterministic); test_fluidsynth_loader.cpp:409 (bar 1 as before) |
+| FR-005 analyze tested | src/cli/main.cpp:1052-1053 (unchanged) | cli.analyze_expression tests/cli/analyze_expression.cmake:56-75 (counts), :99-112 (plain song, PF-5) |
+| FR-006 planted faults | PF-1 withoutPressure fluidsynth_check.cpp; PF-2 plantedMissing; PF-4 fluidsynth_check.cpp:129-134; PF-3 analyze_expression.cmake:90; PF-5 :96-109 | as above |
+| SC-001 at least 6 dB, planted within 0.1 dB | stand-in tests/tools/fake_fluidsynth.cpp:32, :100-109, :122 | test_fluidsynth_loader.cpp:407-412 |
 | SC-002 exact counts, plain song, PF-3 | analyze_expression.cmake | base run in research.md: OK on fb5dd0b012 |
 | SC-003 existing tests unchanged | mock signal unchanged (fluid_mock.h); INCOMPLETE/OLD variants unchanged | T013 regex |
 | AC-1 (ledger) pressure reaches the synthesiser | FR-001/FR-002 rows | PF-1 |
 | AC-2 (ledger) guide example counts | FR-005 row | PF-3 |
-| AC-3 (ledger) plain song has no key | analyze_expression.cmake:96-100 | base run |
+| AC-3 (ledger) plain song has no key | analyze_expression.cmake:99-112 | PF-5; base run |
 | Edge: muted, noteless track, moved channel, shared-channel pressure | fluidsynth.cpp:372 (heard), :384, :177/:190 | fluidsynth_check.cpp:111 (5 calls, MUTED absent), :115, :114, :116 |
 | Guide | docs/mgl/README.md:382-384 (example block unchanged) | backlog.cap_0103.ac01_express_pressure_mpe_mgl reads the block |

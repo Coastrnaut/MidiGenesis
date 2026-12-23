@@ -126,6 +126,12 @@ int checkPressure() {
     const Heard plantedThree = play(mgtest::mockApi(), withoutPressure(three));
     CHECK(realThree.pressure.size() == 4 && plantedThree.pressure.empty());
     CHECK(sameOtherCalls(realThree, plantedThree));
+    // PF-4 (FR-004): a player that also told the synthesizer a pressure for a song without any (a reset at the start, say).
+    auto unchanged = [](const Heard& noPressure, const Heard& reference) { return noPressure.pressure.empty() && sameOtherCalls(noPressure, reference); };
+    CHECK(unchanged(plantedThree, plantedThree));
+    Heard pf4 = plantedThree;
+    pf4.pressure.push_back({0, -1, 127, 0});
+    CHECK(!unchanged(pf4, plantedThree));
     // Deterministic: the same song twice gives the same calls.
     const Heard again = play(mgtest::mockApi(), song);
     CHECK(sameOtherCalls(real, again) && again.pressure.size() == real.pressure.size());
