@@ -141,3 +141,5 @@ bible that was in force when its version was stored (or says unknown), not today
   not in scope.
 - Depends on MG-4154 (same branch): the stored song version per track.
 - The MGL schema and grammar are not changed; the record is the album's own JSON format.
+- Song kinds covered: every track of the album that has a song branch, whatever added it (`studio album add-track` with
+  `--mgl` or `--song`, the workspace CLI, the studio window's album panel); tracks without a song are planned only.
