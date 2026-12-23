@@ -169,3 +169,18 @@ in critique_evidence.cpp after line 79 moved. **Nothing was compiled and no test
 - [ ] T043 Run T035 with these tests, and every planted fault (log)
 
 T036 and T037 come before T038 and T039. T040 follows T038. T042 and T043 need all code.
+
+## Phase 12: After the second independent reading (2026-12-23)
+
+**Goal**: a true sentence is supported in every usual spelling of its bars (FR-017), and the generated command list names the new member.
+
+**Independent Test**: one finding over two bars and one over four, each said in every spelling, with the right and with wrong bars.
+
+- [ ] T044 [US1] Test: "3-4" with a hyphen, a long dash, a minus sign and a hyphen that does not break the line, with and without spaces, "to", "through" and "and": supported by the right finding, also with the bars at the start of the sentence; with wrong bars `locator`, with a wrong value `number`; "in bar 2 - 0.30" keeps bar 2 and the value; two sentences joined by "and" stay two; "bars 2 and 7" stays as before; the song's own findings, a model's comment and the command with a long dash, tests/r6/critique/check/right_finding_check.cpp
+- [ ] T045 [US1] One function reads the bars for the value, the place and the cut between two sentences (FR-017), src/orchestration/critique_check.cpp
+- [ ] T046 [US1] The spellings on the public page, docs/cli/README.md
+- [ ] T047 [US1] Planted faults: the long dash is not read, "and" is not read, a value after a dash is read as a bar, C:/GIT/MidiGenesis-tmp/spec-handover/planted-4291-long-dash.patch, planted-4291-bars-and.patch and planted-4291-value-as-bar.patch
+- [ ] T048 Renew the generated command list for the member `checker_version` of `critique check`, `critique rates` and `critique consistency`, with the programs of the first build: `mg_core_tests r6_studio_catalog_check docs <file> --write`; then run governance.r6_studio_catalog_docs and the test of the interface index, tests/resources/generated/reference/cli/command-catalog.md and tests/resources/generated/reference/interfaces/interface-index.json
+- [ ] T049 Run T043 with these tests; the splitter's own tests and the 600 frozen statements are part of it (log), tests/r6/critique/splitter/splitter_check.cpp and tests/r6/critique/splitter/real_recall_check.cpp
+
+T044 comes before T045. T047 follows T045. T048 and T049 need a build.
