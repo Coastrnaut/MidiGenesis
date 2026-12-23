@@ -1,7 +1,8 @@
 # Quickstart: MG-4195
 
-1. `ctest -R "^core\.mg4195\.|^cli\.mg4195\.|^cli\.midi_export|^cli\.export|^governance\.r6_test_honesty$|^docs\.jargon_check$"`
-   from the combined drop.
+1. `ctest -R "^core\.mg4195\.|^cli\.mg4195\.|^cli\.midi_export|^cli\.export|^governance\.r6_test_honesty$|^docs\.jargon_check$|^governance\.r6_cli_docs$|^docs\.r6_cli_cookbook_runs$"`
+   from the combined drop. Any other test that compares the whole printed output of `export` or `midi-export` for a
+   song with muted parts is named in T010.
 2. core.mg4195.muted_part: the lines of a song with Lead, Pad (muted, 1 note), Bass and Sketch (muted, no notes), with
    and without leaving them out; no line for a song without muted parts; a part without a name is named by its role.
 3. cli.mg4195.muted_part: the same song through `midigenesis export --no-audio` and `midigenesis midi-export`, with and

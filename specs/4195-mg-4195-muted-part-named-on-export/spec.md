@@ -96,7 +96,9 @@ The written files are the same as before; only the printed output gains lines.
 - **FR-002**: The line MUST say whether the part is in the MIDI files: "is in the MIDI files with its N notes, so it
   plays there (--exclude-muted leaves it out)" without the option, "is left out of the MIDI files (N notes)" with it.
   N is the part's note count ("1 note", "N notes", "no notes"); a part with no notes leaves out ", so it plays there".
-- **FR-003**: The written files MUST stay byte for byte as today, with and without `--exclude-muted`.
+- **FR-003**: The written files MUST stay byte for byte as today, with and without `--exclude-muted`: no writer
+  changes. Without the option this is measured (SC-002); with it, it rests on the unchanged writer and the existing
+  `--exclude-muted` tests.
 - **FR-004**: A song without muted parts MUST print no `muted_part:` line; every other output line stays as it is.
 
 ### Key Entities

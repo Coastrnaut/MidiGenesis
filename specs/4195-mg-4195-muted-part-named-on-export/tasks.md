@@ -18,7 +18,7 @@ No build in this run: the combined drop builds and runs the tests; a box is tick
 
 - [ ] T003 [P] [US1] [US2] Add tests/core_standalone/mg4195_muted_part_check.cpp: a song with Lead, Pad (muted, 1 note), Bass and Sketch (muted, no notes, no name, role pad) gives exactly the two lines of the contract for leftOut false and true; a song with no muted part gives none; register it as core.mg4195.muted_part in tests/core/CMakeLists.txt after core.mg4194.key_signature
 - [ ] T004 [US1] [US2] Print each line as `muted_part: <line>` on standard output in exportOne in src/cli/main.cpp after the register_check line, with leftOut = the bundle's exclude-muted option (the lines are printed only when the bundle was written)
-- [ ] T005 [US1] [US2] Print each line as `muted_part: <line>` in cmdMidiExport in src/cli/main.cpp after the notice lines and before the summary line, not with --preview, with leftOut = --exclude-muted, only for an .mgproj input
+- [ ] T005 [US1] [US2] Print each line as `muted_part: <line>` in cmdMidiExport in src/cli/main.cpp after the notice lines and before the summary line, not with --preview, with leftOut = --exclude-muted (a .mid input has no mute flag, so it gives no line)
 - [ ] T006 [US1] [US2] [US3] Add tests/cmake/mg4195_muted_part_cli.cmake: write the T003 song as an .mgproj, run `midigenesis export --no-audio` and `midigenesis midi-export` with and without `--exclude-muted`, require the two `muted_part:` lines of the contract each time, no line for the song with no part muted, and (PF-1 silent) the same line check refuses the output with the lines removed; register it as cli.mg4195.muted_part in tests/generators/CMakeLists.txt after cli.mg4194.key_signature
 
 ## Phase 3: User Story 3 - The files do not change (P1)

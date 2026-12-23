@@ -14,7 +14,8 @@
 - `--exclude-muted` exists on both commands (MG-1529 bundle, MG-1390 midi-export). The bundle lists left-out parts as
   `muted_track` items in export_report.json and counts them in `export_drop: muted_track=N`; midi-export prints
   `excluded=N` and marks `excluded: muted` in stems.json. Neither prints a part's name, and without the option nothing
-  is said at all.
+  is said at all. `midigenesis lanes` (MG-3539) already ends a part line with "muted in the song"; that command is
+  not changed.
 
 ## R3 Wording
 
