@@ -106,7 +106,7 @@ All 3,124 verdicts of the four-line rule are the same in both runs, with two ver
 (The interim text of 20:25 gave 67% for one line lost and so on. That was weighted by the kind of line; the plan says every cut counts once, as here.)
 
 **So the final rule stops repeated lines well, but not lost lines, and not a bar lost or repeated inside a line.** Losing more lines is noticed more often, because a part or a section line then breaks. A lost PAT line was
-held every time in the first run (76 of 76). In most accepted cases notes are missing. The program itself says nothing useful: about half of the good songs have warnings, and the other coded warnings catch 4% (its line "pattern x is never used" has no code and is counted by U2 and U3 instead).
+held every time (76 of 76, old and final rule). In most accepted cases notes are missing. The program itself says nothing useful: about half of the good songs have warnings, and the other coded warnings catch 4% (its line "pattern x is never used" has no code and is counted by U2 and U3 instead).
 
 ## Results 2: the smallest useful set
 
@@ -143,3 +143,46 @@ held every time in the first run (76 of 76). In most accepted cases notes are mi
 - In five songs the part at the cut is never placed; four of them say so in the text (a new version follows). So a cut sometimes makes the writer start that part again under a new name. In 197 songs in one piece there is no unplaced part.
 - **No real cut stands between two digits (0 of 150 inside a line); at random places 4.2% do (533 of 12,800).** Real cuts seem to fall between whole words of the model, so my random cuts are harder than real ones, and the digit rule costs nothing in practice.
 - How sure is "none"? The final rule and the five checks together let through 22% (fresh songs 25%) of lost lines and bars. With 0 true cases in 158 songs, at most about 2.5% of joined songs can have such a loss (95%), if real losses look like mine.
+
+## Results 4: characters, by kind of line (64 songs, 4,588 cuts, final rule, run once; 4 songs run again, equal)
+
+Shares weighted by the kinds of line, 95% by song. "All" is the 14 kinds of damage together.
+
+| damage | right | held | accepted with another MIDI | with the five checks |
+|---|---|---|---|---|
+| 1 character lost | 15% | 70% | 14% [10, 19] | 14% |
+| 2, 5, 10, 20, 40 lost | 2 to 10% | 84 to 93% | 6%, 6%, 3%, 5%, 5% | 2 to 6% |
+| last 1, 5, 20, 40 again | 10 to 34% | 65 to 88% | 1%, 2%, 5%, 3% | 1 to 2% |
+| the whole line lost | 9% | 22% | 69% [64, 72] | 43% |
+| the whole line again | 57% | 42% | 1% [0, 2] | 0% |
+| rest of the line lost | 9% | 73% | 18% [14, 23] | 13% |
+| the cut line begun again | 77% | 22% | 1% [0, 3] | 0% |
+| all | 19% | 71% | 10% [9, 11] | 7% [6, 8] |
+
+Accepted with another MIDI, of n songs (- lost, + again). For n = 33 the exact 95% interval is 0 to 11% for 0, 5 to 32% for 5, 16 to 49% for 10 and 68 to 95% for 28:
+
+| kind | none | -1 | -2 | -5 | -10 | -20 | -40 | +1 | +5 | +20 | +40 | line lost | line again | rest lost | line begun again |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| N | 0/23 | 6/25 | 3/25 | 0/23 | 0/25 | 0/25 | 2/23 | 0/25 | 1/25 | 0/23 | 1/25 | 21/25 | 0/23 | 9/25 | 0/25 |
+| M | 0/33 | 6/34 | 1/33 | 1/33 | 0/34 | 0/33 | 0/33 | 0/34 | 1/33 | 0/33 | 1/34 | 30/33 | 0/33 | 3/34 | 0/33 |
+| G | 0/33 | 5/33 | 1/33 | 1/33 | 0/33 | 0/33 | 0/33 | 0/33 | 0/33 | 0/33 | 1/33 | 28/33 | 0/33 | 4/33 | 0/33 |
+| drum | 0/33 | 4/33 | 3/34 | 5/33 | 3/33 | 7/34 | 5/33 | 0/33 | 0/34 | 10/33 | 3/33 | 34/34 | 0/33 | 16/33 | 3/34 |
+| PAT | 0/33 | 3/34 | 0/33 | 0/33 | 1/34 | 0/33 | 0/33 | 0/34 | 0/33 | 0/33 | 0/34 | 0/33 | 0/33 | 0/34 | 0/33 |
+| section | 0/34 | 4/33 | 5/33 | 6/34 | 4/33 | 4/33 | 3/34 | 4/33 | 1/33 | 4/34 | 1/33 | 17/33 | 3/34 | 4/33 | 1/33 |
+| header | 0/33 | 7/33 | 13/34 | 11/33 | 6/33 | 8/34 | 7/33 | 1/33 | 6/34 | 1/33 | 0/33 | 15/34 | 0/33 | 7/33 | 0/34 |
+| comment | 0/23 | 0/27 | 0/25 | 1/23 | 1/27 | 1/25 | 1/23 | 0/27 | 0/25 | 0/23 | 0/27 | 0/25 | 0/23 | 0/27 | 0/25 |
+| BAR | 0/29 | 0/27 | 0/28 | 0/29 | 0/27 | 0/28 | 0/29 | 0/27 | 0/28 | 0/29 | 0/27 | 16/28 | 0/29 | 0/27 | 0/28 |
+| line end | 0/33 | 1/33 | 3/34 | 2/33 | 1/33 | 4/34 | 2/33 | 0/33 | 1/34 | 1/33 | 0/33 | 16/34 | 5/33 | - | - |
+
+- **No undamaged cut was taken with another MIDI (0 of 307).** 12 were held: 10 for two digits, 2 because both or neither reading fits.
+- What changes: 172 of 422 times notes are missing, 105 a controller or mark, 45 a pitch, 42 the place in time (a shifted bar is part of this), 26 more notes, 24 a loudness, 2 a length, 6 nothing beyond the program's small random shifts.
+- **The coordinator's quick test, counted again from `damage.json`: 248 held, 21 right, 11 wrong, as reported.** 11 of 280 is 4% [2, 7]. My figure for 1 to 40 characters inside a line under the same old rule is higher: 202 of 2,772, 7% [6, 9].
+  I take rare kinds of line (header, section, BAR) as often as note lines. With the final rule it is 175 of 2,772, 6% [5, 8].
+- One more cheap check helps here: a value beside the cut that no other song uses (V). It catches 6 points more and objects to 0.1% of undamaged cuts and no real song. It is worth having only if damage by characters is feared; whole words of the model are the likelier loss.
+
+## What was not checked
+
+- Header cuts lie at character 42 or later, so TEMPO and SWING lines are hardly tested, and check H was never put to work.
+- Songs in three or more pieces, the industrial dialect, and a loss of more than 5 lines. One loss that starts inside one line and ends inside another is tested only up to 40 characters.
+- The C++ code was not run on damaged songs. My copy agrees with it on 158 real joins; a copied rule can still differ where no real song goes. B5 and the five checks exist only in `checks.py`.
+- The table by characters has no full second run. Nothing was listened to. No sentence of the papers was found to depend on this (searched for "cut in two", "seam" and "joined" in the two papers).
