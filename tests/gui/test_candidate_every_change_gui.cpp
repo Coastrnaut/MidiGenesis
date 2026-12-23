@@ -18,6 +18,7 @@
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/generators/edit.h"
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -270,6 +271,52 @@ private slots:
         QVERIFY2(panel->discardSelected(), qPrintable(panel->statusText()));
         QVERIFY(doc->flushAutosave(&why));
         QCOMPARE(svc.snapshot("main").value().envelope.score.tracks[0].notes[2].velocity, 33);
+    }
+
+    // Reader round 2-d: the real save is refused (another writer stored a newer version under the pending edit). Apply
+    // does not run (Undo uses the same step), the words say what was not saved, the edit stays in the window and the other writer's version
+    // stays the head.
+    void refusedSaveStopsApply() {
+        QTemporaryDir d, dir;
+        MainWindow w(studio(d, dir.filePath("song")));
+        auto* doc = w.document();
+        doc->setComposition(song(), QStringLiteral("song"));
+        QString why;
+        QVERIFY2(doc->flushAutosave(&why), qPrintable(why));
+        auto& svc = *doc->workspaceService();
+        CandidateFlowPanel* panel = keptTab(w);
+        QVERIFY(panel);
+        edit::CandidateDetails d1;
+        d1.tool = "ai.verb.section_edit";
+        QVERIFY(panel->flow()->keep(proposal(svc, 2), d1, orch::CandidateSource::AiVerb).ok());
+        QVERIFY(panel->refresh());
+        auto otherWriter = [&svc] {
+            auto b = ws::DocumentBridge::attach(svc);
+            Composition c = b.value().score();
+            c.title += " (other writer)";
+            return b.value().edit(c, "other writer").ok();
+        };
+        auto softer = [doc](int v) {
+            return doc->apply(QStringLiteral("softer"), [v](Composition& c) {
+                c.tracks[0].notes[0].velocity = v;
+                return okStatus();
+            });
+        };
+        // Apply
+        QVERIFY(softer(41) && doc->hasPendingEdits());
+        QVERIFY(otherWriter());
+        const std::string theirs = headRevision(svc);
+        panel->selectRow(0);
+        QVERIFY(panel->requestApply());
+        QVERIFY(!panel->confirmApply());
+        QVERIFY2(panel->statusText().contains("were not saved") && panel->statusText().contains("still in the window") &&
+                     panel->statusText().endsWith("Nothing was changed."),
+                 qPrintable(panel->statusText()));
+        QVERIFY(!panel->statusText().contains("applied"));
+        QCOMPARE(headRevision(svc), theirs);
+        QVERIFY(doc->hasPendingEdits());
+        QCOMPARE(doc->comp().tracks[0].notes[0].velocity, 41);
+        QVERIFY(panel->rowText(0).contains("open"));
     }
 
     // When the pending edits cannot be stored, Undo and Apply do not run and say why.

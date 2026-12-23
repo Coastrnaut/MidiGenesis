@@ -159,10 +159,21 @@ FlushResult EditAutosave::flush() {
         // MG-563: an earlier save may have been reported as failed although its commit was stored (an error after the
         // commit step: uncertain outcome). When the stored head holds exactly the pending music, that save is confirmed:
         // "saved" names the stored head and nothing new is written. Different music keeps the stale refusal below.
-        auto refreshed = bridge_->refresh();
+        // MG-4132: before an action (keep mode) the head is only read, not installed, unless it holds the pending
+        // music: a kept edit stays bound to the version it was made on, so no later store writes it over a newer one.
+        bool same = false;
+        if (keepOnRefusal_) {
+            auto peek = bridge_->service().snapshot(bridge_->branch());
+            same = peek.ok() && !pending_.empty() && pending_.back().score &&
+                   toJson(peek.value().envelope.score).dump() == toJson(*pending_.back().score).dump();
+            if (same) same = bridge_->refresh().ok();
+        } else {
+            auto refreshed = bridge_->refresh();
+            same = refreshed.ok() && !pending_.empty() && pending_.back().score &&
+                   toJson(bridge_->score()).dump() == toJson(*pending_.back().score).dump();
+        }
         // The pending steps are written in one transaction, so a stored batch leaves the head at the last step.
-        if (refreshed.ok() && !pending_.empty() && pending_.back().score &&
-            toJson(bridge_->score()).dump() == toJson(*pending_.back().score).dump()) {
+        if (same) {
             tracker_->committed(bridge_->head().token);
             pending_.clear();
             armed_ = false;
@@ -171,6 +182,13 @@ FlushResult EditAutosave::flush() {
             out.confirmed = true;
             return out;
         }
+    }
+    if (isRefusal(e) && keepOnRefusal_) {  // MG-4132: refused before an action; the edit stays pending and shown
+        tracker_->failed(e);
+        armed_ = false;
+        out.outcome = FlushOutcome::Refused;
+        out.error = e;
+        return out;
     }
     if (isRefusal(e)) {  // the edit itself cannot be stored: discard it and show the stored head again
         tracker_->discardPending();
@@ -240,6 +258,15 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
         return out;
     }
     const Error e = r.error();
+    if (e.code != "ws.bridge.noop" && isRefusal(e) && keepOnRefusal_) {  // MG-4132: refused before an action; every step stays pending, in order
+        steps.insert(steps.end(), std::make_move_iterator(pending_.begin()), std::make_move_iterator(pending_.end()));
+        pending_ = std::move(steps);
+        armed_ = false;
+        tracker_->failed(e);
+        out.outcome = FlushOutcome::Refused;
+        out.error = e;
+        return out;
+    }
     if (e.code == "ws.bridge.noop" || isRefusal(e)) {
         // The copy (and every edit built on it) cannot be stored: show the stored head again.
         tracker_->discardPending();

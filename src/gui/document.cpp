@@ -208,7 +208,9 @@ bool StudioDocument::flushPending(QString* error) {
         return true;
     }
     const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "pending edits were not stored"};
-    if (e.code == "ws.service.stale") ws_->bridge->refresh();
+    // MG-4132: a refusal kept before an action leaves the edits pending on their own version: the head is not re-read
+    // under them.
+    if (e.code == "ws.service.stale" && !ws_->autosave->hasPending()) ws_->bridge->refresh();
     tellChanged();
     return fail(qs(e.code), qs(e.message), error);
 }
@@ -331,7 +333,18 @@ bool StudioDocument::flushAutosave(QString* error) { return flushPending(error);
 
 QString StudioDocument::storePendingEdits() {
     if (!attached()) return {};
-    (void)revisionToken();  // stores pending edits
+    if (!ws_->autosave->hasPending()) return {};
+    // MG-4132 FR-007: the action runs only when the pending edits were stored. A refused or failed save stops it, says
+    // what was not saved, and keeps the edits pending and shown in the window (keep mode: nothing is thrown away and no
+    // newer version is read under them, so no later save writes them over another writer's version).
+    const QString what = qs(ws_->autosave->pendingLabel());
+    ws_->autosave->setKeepOnRefusal(true);
+    QString why;
+    const bool stored = flushPending(&why);
+    ws_->autosave->setKeepOnRefusal(false);
+    if (!stored)
+        return tr("Your latest edits (%1) were not saved: %2. They are still in the window.")
+            .arg(what, why.isEmpty() ? tr("the save did not finish") : why);
     return displayToken() == committedRevisionToken() ? QString() : tr("Your latest edits could not be saved yet; save them first.");
 }
 

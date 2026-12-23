@@ -5,6 +5,7 @@
 // Discard leaves main unchanged; a brief edited after the result makes Apply stale; with no AI connected, Write uses the
 // local engines, says so, sends nothing and labels the song offline.
 #include "mg_test_main.h"
+#include <utility>
 #include <QComboBox>
 #include <QDockWidget>
 #include <QTabWidget>
@@ -28,6 +29,7 @@
 #include "composer_tabs.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
@@ -267,7 +269,8 @@ private slots:
     // the person changes a note and presses Apply at once. The edit is stored first and stays; Apply is refused because
     // the song changed after the song was made.
     void applyStoresPendingEditsFirst() {
-        for (const bool ai : {false, true}) {
+        // refused (reader round 2-d): another writer stored a newer version under the edit, so the save is refused.
+        for (const auto [ai, refused] : {std::pair{false, false}, std::pair{true, false}, std::pair{false, true}, std::pair{true, true}}) {
             Studio st;
             QVERIFY(st.open());
             ProofEPanel* panel = st.verbs->proofE();
@@ -283,6 +286,25 @@ private slots:
             QVERIFY(panel->applyButton()->isEnabled());
             QVERIFY(st.softer());
             QCOMPARE(st.storedVelocity(), 90);  // not stored yet
+            if (refused) {
+                auto& svc = *st.w->document()->workspaceService();
+                auto other = ws::DocumentBridge::attach(svc);
+                QVERIFY(other.ok());
+                Composition c = other.value().score();
+                c.title += " (other writer)";
+                QVERIFY(other.value().edit(c, "other writer").ok());
+                const std::string theirs = svc.snapshot("main").value().revision.id.str();
+                QVERIFY(!panel->apply());
+                QVERIFY2(panel->statusText().contains("were not saved") && panel->statusText().contains("still in the window") &&
+                             panel->statusText().contains("stays for Apply"),
+                         qPrintable(panel->statusText()));
+                QCOMPARE(svc.snapshot("main").value().revision.id.str(), theirs);  // nothing applied
+                QCOMPARE(st.storedVelocity(), 90);
+                QVERIFY(st.w->document()->hasPendingEdits());
+                QCOMPARE(st.w->document()->comp().tracks[0].notes[0].velocity, 41);  // still in the window
+                QVERIFY(panel->applyButton()->isEnabled());
+                continue;
+            }
             QVERIFY(!panel->apply());
             QVERIFY2(panel->statusText().contains("candidate.stale"), qPrintable(panel->statusText()));
             QCOMPARE(st.storedVelocity(), 41);  // stored before Apply was judged

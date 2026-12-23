@@ -36,6 +36,7 @@
 #include "composer_tabs.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/generators/candidate_record.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/core/json.h"
@@ -610,7 +611,13 @@ private slots:
 
     // MG-4132 FR-007 (the person's way): in the studio window, the AI's reply is ready, the person changes a note and
     // presses Apply at once. The edit is stored first and stays; Apply is then refused because the song changed.
+    void applyStoresPendingEditsFirst_data() {
+        QTest::addColumn<bool>("refused");
+        QTest::newRow("stored") << false;
+        QTest::newRow("refused") << true;  // reader round 2-d: another writer stored a newer version under the edit
+    }
     void applyStoresPendingEditsFirst() {
+        QFETCH(bool, refused);
         QTemporaryDir d, dir;
         MainWindow::Options o;
         o.settingsFile = d.filePath("settings.ini");
@@ -657,6 +664,23 @@ private slots:
         }));
         QVERIFY(doc->hasPendingEdits());
         QCOMPARE(s.score().tracks[t0].notes[0].velocity, was);  // not stored yet
+        if (refused) {
+            auto other = ws::DocumentBridge::attach(*doc->workspaceService());
+            QVERIFY(other.ok());
+            Composition c = other.value().score();
+            c.title += " (other writer)";
+            QVERIFY(other.value().edit(c, "other writer").ok());
+            const std::string theirs = toJson(s.score()).dump();
+            QVERIFY(!panel->applyResult());
+            QVERIFY2(panel->statusText().contains("were not saved") && panel->statusText().contains("still in the window") &&
+                         panel->statusText().contains("Nothing was changed"),
+                     qPrintable(panel->statusText()));
+            QCOMPARE(toJson(s.score()).dump(), theirs);  // nothing applied
+            QVERIFY(doc->hasPendingEdits());
+            QCOMPARE(doc->comp().tracks[t0].notes[0].velocity, softer);  // the edit is still in the window
+            QVERIFY(panel->preview()->applyEnabled());                   // the result stays for Apply
+            return;
+        }
         QVERIFY(!panel->applyResult());
         QVERIFY2(panel->statusText().contains("Apply refused (candidate.stale)"), qPrintable(panel->statusText()));
         QCOMPARE(s.score().tracks[t0].notes[0].velocity, softer);  // stored before Apply was judged

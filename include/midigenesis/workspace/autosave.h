@@ -121,6 +121,11 @@ public:
 
     // ---- MG-547 asynchronous store ----
     void setAsyncStore(bool on) { async_ = on; }  // completed() then never stores synchronously
+    // MG-4132 FR-007: while on, a refusal (flush() or finishAsync()) keeps every refused step pending and shown, in
+    // order, marks the tracker failed (sticky, no timer retry) and does not re-read the head. The studio turns it on only
+    // for the store that runs before an action (StudioDocument::storePendingEdits), so the action stops and the edit
+    // stays in the window. Off (default): a refusal discards the steps as before.
+    void setKeepOnRefusal(bool on) { keepOnRefusal_ = on; }
     bool asyncStore() const { return async_; }
     // The due pending copy (deadline passed, or `force` for an explicit flush/retry) as a job, when no store is in
     // flight; the tracker moves to Saving. nullopt when nothing is due.
@@ -151,6 +156,7 @@ private:
     std::int64_t firstMs_ = 0, lastMs_ = 0;
     bool armed_ = false;
     bool async_ = false;
+    bool keepOnRefusal_ = false;  // MG-4132
     std::uint64_t writes_ = 0;
     void settle(std::shared_ptr<const Composition> stored);
 };

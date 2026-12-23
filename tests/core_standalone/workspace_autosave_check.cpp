@@ -514,6 +514,83 @@ int checkAsyncStore() {
     return 0;
 }
 
+// MG-4132 FR-007: the store before an action (keep mode) never throws a refused edit away and never writes it over a
+// newer version. Stale (a store on this thread and one on the writer thread) and locked refusals keep every step
+// pending and shown; the other writer's version stays the head however often the store runs again; the head is not
+// re-read under the edit; a change that nobody else made is still confirmed (MG-563); off again, a refusal discards.
+int checkKeepOnRefusal() {
+    {
+        Fixture f;
+        CHECK(f.init());
+        auto a = EditAutosave::create(*f.bridge, f.tracker);
+        const std::string ownBase = f.bridge->token();
+        const mg::Composition mine = moved(a->working(), 1, 0);
+        a->completed(mine, "softer", 0);
+        auto other = DocumentBridge::attach(*f.svc);
+        CHECK(other.ok() && other->edit(moved(other->score(), 9, 3), "other writer").ok());
+        const std::string theirs = f.headScore();
+        const std::size_t versions = f.versions();
+        a->setKeepOnRefusal(true);
+        for (int i = 0; i < 2; ++i) {
+            auto r = a->flush();
+            CHECK(r.outcome == FlushOutcome::Refused && r.error && r.error->code == "ws.service.stale");
+            CHECK(a->hasPending() && a->pendingSteps() == 1 && canonical(a->shown()) == canonical(mine));
+            CHECK(!r.shownReplaced && f.bridge->token() == ownBase);  // still bound to its own version
+            CHECK(f.headScore() == theirs && f.versions() == versions);
+            CHECK(saveBadge(f.tracker.view()).state == BadgeState::Failed && !a->deadline());  // sticky, no timer retry
+        }
+        a->setKeepOnRefusal(false);
+        auto old = a->flush();  // today's rule outside an action: discarded, the other writer's head shown
+        CHECK(old.outcome == FlushOutcome::Refused && !a->hasPending() && canonical(a->shown()) == theirs);
+    }
+    {
+        Fixture f;
+        CHECK(f.init());
+        mg::Composition locked = f.bridge->score();
+        locked.tracks.front().notes[1].locked = true;
+        CHECK(f.bridge->edit(locked, "lock").ok());
+        auto a = EditAutosave::create(*f.bridge, f.tracker);
+        const std::string stored = f.headScore();
+        const mg::Composition mine = moved(a->working(), 1, 1);
+        a->completed(mine, "edit locked", 0);
+        a->setKeepOnRefusal(true);
+        auto r = a->flush();
+        CHECK(r.outcome == FlushOutcome::Refused && r.error && r.error->code == "ws.service.locked");
+        CHECK(a->hasPending() && canonical(a->shown()) == canonical(mine) && f.headScore() == stored);
+    }
+    {
+        Fixture f;  // the store in flight on the writer thread, refused as stale, with a newer edit on top
+        CHECK(f.init());
+        auto a = EditAutosave::create(*f.bridge, f.tracker);
+        a->setAsyncStore(true);
+        a->completed(moved(a->working(), 1, 0), "first", 0);
+        auto job = a->takeDue(0, true);
+        CHECK(job);
+        const mg::Composition newest = moved(a->working(), 1, 2);
+        a->completed(newest, "second", 100);
+        auto other = DocumentBridge::attach(*f.svc);
+        CHECK(other.ok() && other->edit(moved(other->score(), 9, 3), "other writer").ok());
+        const std::string theirs = f.headScore();
+        a->setKeepOnRefusal(true);
+        auto fin = a->finishAsync(job->ticket, storeEdit(*f.svc, *job));
+        CHECK(fin.outcome == FlushOutcome::Refused && fin.error && fin.error->code == "ws.service.stale" && !fin.shownReplaced);
+        CHECK(a->hasPending() && a->pendingSteps() == 2 && canonical(a->shown()) == canonical(newest));
+        CHECK(a->pendingLabel().find("first") != std::string::npos && a->pendingLabel().find("second") != std::string::npos);
+        CHECK(f.headScore() == theirs);
+    }
+    {
+        Fixture f;  // keep mode changes nothing when the save goes through
+        CHECK(f.init());
+        auto a = EditAutosave::create(*f.bridge, f.tracker);
+        const mg::Composition mine = moved(a->working(), 1, 0);
+        a->completed(mine, "softer", 0);
+        a->setKeepOnRefusal(true);
+        auto r = a->flush();
+        CHECK(r.outcome == FlushOutcome::Committed && !a->hasPending() && f.headScore() == canonical(mine));
+    }
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_autosave_core_check) {
@@ -527,6 +604,7 @@ MG_TEST_MAIN(workspace_autosave_core_check) {
     if (checkRefusals()) return 1;
     if (checkFlushBeforeUndo()) return 1;
     if (checkSeparateUndoSteps()) return 1;
+    if (checkKeepOnRefusal()) return 1;
     std::puts("workspace_autosave_check: OK");
     return 0;
 }

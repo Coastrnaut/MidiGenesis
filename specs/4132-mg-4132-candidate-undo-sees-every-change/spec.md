@@ -81,9 +81,12 @@ are byte-identical to the stored ones.
 - A later change of the intent constraints, or of the plan, after Apply: refused, named "intent constraints" or "plan"
   (Undo would write the old ones back). Taken back before Undo: Undo works.
 - An edit made just before the click and not yet saved: stored first, then judged (FR-007).
-- A save refused for another reason (another writer changed the song first): today the pending edit is discarded and
-  the stored song is shown again (src/workspace/autosave.cpp, the isRefusal branch); only the refusal code reaches the
-  caller. Keeping such an edit for the person to get back is outside this feature (a new id, reported to the lead).
+- A save refused for another reason (another writer changed the song first, a lock, a read-only song) or failed (a full
+  disk), when it runs before one of the actions of FR-007: the action does not run, the tab says which edits were not
+  saved and why ("Your latest edits (<labels>) were not saved: <reason>. They are still in the window." and the tab's
+  "Nothing was ..."), and the edits stay pending and shown in the window, still on the version they were made on (reader
+  round 2-d, lead 2026-12-23). A refusal of the ordinary autosave, with no action, still discards the edit as before;
+  keeping it durably is MG-4259.
 - Undo of a candidate that was never applied: refused with `candidate.stale` as today ("the song is not at this
   candidate's result").
 - A change only to the song's id counter (no content change) is not a change (Clarifications).
@@ -114,7 +117,8 @@ are byte-identical to the stored ones.
   compare dock, Promote in Run controls and Accept part in Candidate decisions; research.md R8 lists every writer and
   why the others need nothing), the person's pending
   edits MUST be stored first, through one shared step of the studio, so they are judged with the song and never
-  written over or thrown away; when they cannot be stored, the action MUST NOT run and the tab says why ("... Nothing
+  written over or thrown away; when they cannot be stored (refused or failed), the action MUST NOT run, the edits MUST
+  stay pending in the window, and the tab says what was not saved and why ("... Nothing
   was changed.", or "... Nothing was decided." in the Approvals tab; the AI result stays for a later Apply). Discard and
   Reject write no song and keep pending edits as they are.
 
