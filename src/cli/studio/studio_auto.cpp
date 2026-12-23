@@ -484,7 +484,9 @@ R cmdAutoRun(Invocation& inv) {
             return R(a.error());
     }
     Json out = runResult(n, arm, lr, outcome, branch);
-    if (noveltyFlag) {  // MG-1256: rows of the archive selector's last archive (empty for arms that do not use it)
+    // MG-1256: rows of the archive selector's last archive (empty for arms that do not use it); MG-4124: when the run
+    // ended before any selection, the archive of the song it kept.
+    if (noveltyFlag) {
         out["novelty_guard"] = noveltyGuard;
         Json rows = Json::array();
         if (o.selector == &archive)
