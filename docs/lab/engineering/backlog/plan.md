@@ -12527,3 +12527,67 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4271 — The report on brief and plan compares keys, not the words for them
 
 **Dependency:** MG-3986. **Spec slug:** mg-4271-plan-report-reads-keys. **Scope:** plan_report.cpp:81-83 and :189 compare the key as words, so a brief with 'E' and a plan in E major gives 'changed', and the status line says that they differ. **Acceptance:** AC-1: E and E major, F#m and F# minor, B-flat and Bb major, A# and Bb major are 'kept' [planted: today's comparison] | AC-2: E and E minor, D minor and F major are 'changed' | AC-3: stored reports are read as they are and not computed again; reports of texts that were equal before keep their bytes.
+
+#### MG-4272 — A command that replaces an existing file says so
+
+**Dependency:** none. **Spec slug:** mg-4272-output-names-a-replaced-file. **Scope:** generate --out, render --out, the chart commands with --out, envelope write and factory notes write replace an existing file without a word (exit 0); export and midi-export refuse. One line on standard error names the replaced file; exit code, standard output and the file's bytes stay, so scripts keep working. Not in scope: refusing. **Acceptance:** AC-1: an existing file gives one line, exit 0 and the same bytes as without it [planted: no line] | AC-2: no existing file, no line | AC-3: --json output unchanged | AC-4: the command reference says so.
+
+#### MG-4273 — A contextual action shows the whole text of a paid reply that was refused
+
+**Dependency:** MG-4260. **Spec slug:** mg-4273-contextual-actions-show-a-refused-reply. **Scope:** A contextual action's refused reply is recorded by code and model; its text is not handed on to be shown (contextReply, src/gui/ai_connection.cpp). Same rule as the AI verbs of MG-4260. Read, not run. **Acceptance:** AC-1: the person sees the whole paid text of a refused reply [planted: today's hand-over] | AC-2: the record holds only code and model; no file holds the words | AC-3: nothing is sent again.
+
+#### MG-4274 — A result names the engine that really played
+
+**Dependency:** none. **Spec slug:** mg-4274-results-name-the-engine-that-played. **Scope:** With a range under an octave the compiler uses another engine and says so in a warning; many callers read only errors. One shared function lists the asked engine, the engine that played, part, section and reason; used by the MCP tools that compile or edit, best of n, the search and song generation. **Acceptance:** AC-1: every MCP tool that compiles or edits names each swap and each part that no engine can write [planted: today's reply] | AC-2: in best of n and in the search no candidate wins under the name of an engine that did not play [planted] | AC-3: the engines of a generated song are those that played | AC-4: results without a swap stay byte for byte the same; stored records are never rewritten.
+
+#### MG-4275 — song.propose names the parts and notes it added, removed and changed
+
+**Dependency:** none. **Spec slug:** mg-4275-song-propose-names-what-changed. **Scope:** The reply of song.propose does not say that a part or notes are missing from the proposal (song_workspace_tools.cpp). **Acceptance:** AC-1: the reply lists parts and notes added, removed and changed [planted: a dropped part] | AC-2: a proposal without a loss keeps its reply otherwise.
+
+#### MG-4276 — generator.apply with context keeps the part register
+
+**Dependency:** none. **Spec slug:** mg-4276-generator-apply-keeps-the-register. **Scope:** With context: true generator.apply loses REGISTER (generators/edit.cpp). **Acceptance:** AC-1: a part with REGISTER 38-45 keeps it [planted: today's 43-64] | AC-2: recorded songs stay unchanged.
+
+#### MG-4277 — harmony.apply names the parts whose notes did not follow
+
+**Dependency:** none. **Spec slug:** mg-4277-harmony-apply-names-parts-that-did-not-follow. **Scope:** A new chord moves no note; the reply does not say so. **Acceptance:** AC-1: the reply names the parts whose notes stay [planted: today's reply].
+
+#### MG-4278 — Every song command passes on the compiler warnings
+
+**Dependency:** MG-4274. **Spec slug:** mg-4278-every-song-command-names-the-engine-that-played. **Scope:** The remaining callers that read only errors: song transactions, the plan bridge, the composer session, the AI song path, package export, album export, bench, lab, brief adherence, the autonomy loop, revision arms and specialists. Same shared function. **Acceptance:** AC-1: each caller names a swap on the person's way | AC-2: a test lists every caller of the compiler; a new one that reads only errors turns it red [planted] | AC-3: results without a swap stay the same.
+
+#### MG-4279 — Local only stops Claude Code
+
+**Dependency:** MG-4227. **Spec slug:** mg-4279-local-only-stops-claude-code. **Scope:** The docs promise that Local only refuses every remote provider, but the Claude Code route checks only Offline. **Acceptance:** AC-1: with Local only stored, the single send, the batch, the Run page, the usage reading and the search for the program are refused by name before anything starts [planted: today's check] | AC-2: running ones stop by the rules of MG-4227 | AC-3: with nothing stored it stays as before | AC-4: the offer of a model on this computer says what Local only means for Claude Code.
+
+#### MG-4280 — Generate > Compose follows the limits and is booked
+
+**Dependency:** none. **Spec slug:** mg-4280-compose-keeps-limits-and-booking. **Scope:** The Compose jobs for Claude and the local model get only prices: no token or cost limits and no entry in the song's cost record. **Acceptance:** AC-1: a request that could cross a limit is not sent, and the song is made offline with one notice that says why [planted: limit ignored] | AC-2: each request is booked before it is sent [planted: no booking] | AC-3: limits count over the window's session, not per press [planted].
+
+#### MG-4281 — The Create page uses the account the person chose
+
+**Dependency:** none. **Spec slug:** mg-4281-create-uses-the-chosen-account. **Scope:** The Create page, Vary, Regenerate, Revise and the verb panel always use the Credential Manager key, so another account can be billed. **Acceptance:** AC-1: the chosen account's key is used at every send [planted: other account] | AC-2: a missing or unreadable key file is refused by name; no other key is used [planted: silent fallback] | AC-3: no key text in any message or log.
+
+#### MG-4282 — Extensions run in the sandbox
+
+**Dependency:** none. **Spec slug:** mg-4282-extensions-run-in-the-sandbox. **Scope:** runSandboxed is called only by tests: an extension runs with the person's rights; on Windows it has network and reads the person's files. Later; the docs say it as it is. **Acceptance:** AC-1: an extension runs only through the sandbox [planted: today's direct run] | AC-2: on each platform a test shows that network and files outside its folder are refused, or the program says that they are not.
+
+#### MG-4283 — Messages in the program say what it does
+
+**Dependency:** none. **Spec slug:** mg-4283-program-texts-tell-the-truth. **Scope:** Wrong help and tool texts found against the program: exit codes, offline, the MCP usage list, waits and retries, exit tables, the approval sentence of edit.apply. Not in scope: the consent wording (owner) and request texts sent to an AI. **Acceptance:** AC-1: each listed text says what the program does, with a test where a text can go stale [planted: an old text] | AC-2: no request text changes.
+
+#### MG-4284 — The preview of a request shows the tempo that the file gets
+
+**Dependency:** MG-1405. **Spec slug:** mg-4284-preview-tempo-equals-the-written-tempo. **Scope:** generate --read-back says 128 for slow trance, the file has 80: brief_readback.cpp calls applyTempoWords without the route that the generator passes. **Acceptance:** AC-1: for a slow, a fast, an upbeat and a moderate word the preview's tempo equals the tempo in the written file [planted: the route left out] | AC-2: the explanation names the same band | AC-3: every other caller is listed and right.
+
+#### MG-4285 — A tool answer that comes too late names what was stored
+
+**Dependency:** none. **Spec slug:** mg-4285-a-late-tool-answer-names-what-was-stored. **Scope:** An MCP tool that finishes after its time limit answers mcp.tool.timeout although it has stored candidates. **Acceptance:** AC-1: the answer names the stored candidates, or nothing is stored [planted: today's answer] | AC-2: a tool that stored nothing keeps its answer.
+
+#### MG-4286 — Every page uses the chosen account or refuses by name
+
+**Dependency:** MG-4281. **Spec slug:** mg-4286-every-page-uses-the-chosen-account. **Scope:** With a missing key file Compose, the composer session, the provider status check and the batch still fall back to the Credential Manager key; the status Retry always checks that key; Replace key stores a key without making it the choice. Read, not run. **Acceptance:** AC-1: each of these uses the chosen account or refuses by name [planted: silent fallback] | AC-2: Replace key says which key is used from now on | AC-3: no key text in any message or log.
+
+#### MG-4287 — Every paid send is limited and booked
+
+**Dependency:** MG-4280. **Spec slug:** mg-4287-every-paid-send-is-booked. **Scope:** Test connection has no limits and no booking; the provider studio's status check and batch are not in the song's cost record; the composer session counts its limits anew at every run. Read, not run. **Acceptance:** AC-1: each paid send follows the limits and is booked before it is sent, or the cost view names it as not included [planted: no booking] | AC-2: the composer session's limits count over the window's session.

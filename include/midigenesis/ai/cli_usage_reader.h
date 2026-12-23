@@ -102,6 +102,9 @@ struct SharedUsage {
     std::int64_t failedReads = 0;
     std::int64_t failedReadsAtSuccess = 0;
     std::int64_t extraUsageAt = 0;        // FR-014: a reply said isUsingOverage true (0: none); held kUsageExtraUsageHoldSeconds
+    // MG-4198: in memory only: extraUsageAt stands for a note beside the state file that cannot be read (its time is this
+    // look's); such a time is never written into the state file, so the hold ends when a person removes the note.
+    std::string extraUsageNote;
     std::string failureReason;
     // MG-4108: the folder limit. nextReadDue: set with a failure when the failures in a row reach
     // kUsageFolderLimitFailures (that failure's time + kUsageFolderLimitWaitSeconds; 0: none), cleared by a good read.

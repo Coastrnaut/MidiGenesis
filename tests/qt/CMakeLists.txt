@@ -597,8 +597,16 @@ if(MIDIGENESIS_BUILD_QT)
         if(n STREQUAL "test_candidate_flow_gui")  # MG-3590 T001
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
+        if(n STREQUAL "test_mg4147_approval_draft")  # MG-4147: the studio document, the decisions panel and the studio CLI
+            target_link_libraries(${n} PRIVATE mg_studio_cli)
+            set_tests_properties(${n} PROPERTIES TIMEOUT 300)
+        endif()
+        if(n STREQUAL "test_mg4146_ai_authorship")  # MG-4146: the AI panel, the candidate list, MCP chart.patch and the studio CLI
+            target_link_libraries(${n} PRIVATE mg_mcp mg_studio_cli)
+            set_tests_properties(${n} PROPERTIES TIMEOUT 300)
+        endif()
         # MG-3588/MG-3592 (MG-4104, MG-4110): the Claude Code route's GUI tests start the fake claude only (never the real program).
-        if(n MATCHES "^test_(cli_send_preview|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode)$")
+        if(n MATCHES "^test_(cli_send_preview|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code)$")
             target_compile_definitions(${n} PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
                 MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli" MG_PROOF_D_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/proof_d")
             target_include_directories(${n} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/qt")
@@ -890,6 +898,30 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.cap_0247.ac03_unverified_edit_difference COMMAND mg_studio_tests test_ai_verbs_gui unverifiedEditDifference verifiedEditShowsNoDifference)
     set_tests_properties(backlog.cap_0247.ac03_unverified_edit_difference PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4146: an AI edit applied in the studio is recorded as the model's work (offscreen, mock backends only).
+    foreach(_mg4146 IN ITEMS "ac01:panelApplyNamesModel listApplyNamesModel" "ac02:createNamesModel chartRepairAndMcpPatchNameUnknownModel"
+                             "ac03:exportCarriesMark" "ac04:variantStaysUnmarked" "ac05:oldApprovalsRead"
+                             "ac06:newSongWindowNamesModel factoryOpenNamesModel")
+        string(FIND "${_mg4146}" ":" _mg4146_at)
+        string(SUBSTRING "${_mg4146}" 0 ${_mg4146_at} _mg4146_ac)
+        math(EXPR _mg4146_at "${_mg4146_at} + 1")
+        string(SUBSTRING "${_mg4146}" ${_mg4146_at} -1 _mg4146_slots)
+        separate_arguments(_mg4146_slots)
+        add_test(NAME backlog.mg_4146.${_mg4146_ac} COMMAND mg_studio_tests test_mg4146_ai_authorship ${_mg4146_slots})
+        set_tests_properties(backlog.mg_4146.${_mg4146_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4147: approvals name the draft they came from, and the version shows it (offscreen, offline).
+    foreach(_mg4147 IN ITEMS "ac01:approveNamesDraft partialNamesDraftEdited composerApproveNamesDraft resumedOtherNotesStoredAgain resumedClosedReopenedCommitsShown reopenAfterApprovalNotStale lockAfterDraftTakesOtherPath lockThenUnlockNamesDraft" "ac02:commandsShowDraft" "ac03:reopenShowsSame")
+        string(FIND "${_mg4147}" ":" _mg4147_at)
+        string(SUBSTRING "${_mg4147}" 0 ${_mg4147_at} _mg4147_ac)
+        math(EXPR _mg4147_at "${_mg4147_at} + 1")
+        string(SUBSTRING "${_mg4147}" ${_mg4147_at} -1 _mg4147_slots)
+        separate_arguments(_mg4147_slots)
+        add_test(NAME backlog.mg_4147.${_mg4147_ac} COMMAND mg_studio_tests test_mg4147_approval_draft ${_mg4147_slots})
+        set_tests_properties(backlog.mg_4147.${_mg4147_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-3795 (CAP-0247 AC-5): the summary before Apply lists changes outside the part the sentence names (mock provider).
     add_test(NAME backlog.cap_0247.ac05_changes_outside_part_listed COMMAND mg_studio_tests test_ai_verbs_gui changesOutsidePartListed)
     set_tests_properties(backlog.cap_0247.ac05_changes_outside_part_listed PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
@@ -995,6 +1027,10 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1604: the Studio asks before it opens a damaged MIDI file (offscreen).
     add_test(NAME backlog.mg_1604.studio_asks_before_opening_damaged_file COMMAND mg_studio_tests test_import_damaged asksBeforeOpening refusesWithoutNotes)
     set_tests_properties(backlog.mg_1604.studio_asks_before_opening_damaged_file PROPERTIES TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4163 (reader a44): the import status line counts only warnings, names real losses first, the tempo notes once (offscreen).
+    add_test(NAME gui.import_losses_before_tempo_notes COMMAND mg_studio_tests test_import_damaged lossesBeforeTempoNotes)
+    set_tests_properties(gui.import_losses_before_tempo_notes PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-2995: the parts and roles of a MIDI file are shown before it opens, and the person may name the lead (offscreen).
     add_test(NAME gui.import_preview_lead COMMAND mg_studio_tests test_import_preview)
@@ -1405,6 +1441,15 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.r8_157.${_ac_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-3928: roll edits refused inside a region lock in classic songs and song folders, lock named; planted.
+    set_tests_properties(test_roll_region_lock PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    foreach(_rl "ac01;rollEditsHonourRegionLocksClassic" "ac02;rollEditsHonourRegionLocksSongFolder" "ac03_planted;rollEditsHonourRegionLocksPlanted")
+        list(GET _rl 0 _rl_name)
+        list(GET _rl 1 _rl_slot)
+        add_test(NAME backlog.mg_3928.${_rl_name} COMMAND mg_studio_tests test_roll_region_lock ${_rl_slot})
+        set_tests_properties(backlog.mg_3928.${_rl_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2557 (R8-284): contrast measured on what the studio draws (pages, focus and selection, tab bars, the AI composer
     # dock), each with a planted variant that MG-533's palette audit misses. The glob's plain registration runs every slot.
     set_tests_properties(test_drawn_contrast PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
@@ -1566,6 +1611,69 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_fb_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4280: Generate > Compose keeps the Provider studio limits and enters each request in the song's cost record
+    # (tests/gui/test_mg4280_compose_limits.cpp, offscreen, MOCK adapter behind the real chain; no network).
+    foreach(_cl "token_limit;tokenLimit" "cost_limit;costLimit" "cost_limit_without_price;costLimitWithoutPrice" "token_limit_without_workspace;tokenLimitWithoutWorkspace"
+                "request_limit_over_two_composes;requestLimitOverTwoComposes" "request_limit_stops_repair;requestLimitStopsRepair"
+                "cancelled_wait_sends_nothing;cancelledWaitSendsNothing" "no_limit_sends_both;noLimitSendsBoth"
+                "record_before_and_after;recordBeforeAndAfter" "record_unwritable_sends_nothing;recordUnwritableSendsNothing")
+        list(GET _cl 0 _cl_name)
+        list(GET _cl 1 _cl_slot)
+        add_test(NAME backlog.mg_4280.${_cl_name} COMMAND mg_studio_tests test_mg4280_compose_limits ${_cl_slot})
+        set_tests_properties(backlog.mg_4280.${_cl_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4280_compose_limits)  # the glob's whole-program test opens every window of the file in one run
+        set_tests_properties(test_mg4280_compose_limits PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
+    # MG-4281: the Create page uses the Claude account the person chose, or refuses by name
+    # (tests/gui/test_mg4281_create_account.cpp, offscreen, invented keys, MOCK adapter behind the real chain; no network).
+    foreach(_ca "chosen_account_used;chosenAccountUsed" "first_account_used;firstAccountUsed" "credential_manager_choice_used;credentialManagerChoiceUsed"
+                "switch_holds_for_next_request;switchHoldsForNextRequest" "region_action_uses_chosen_account;regionActionUsesChosenAccount"
+                "missing_key_file_refused;missingKeyFileRefused" "empty_key_file_refused;emptyKeyFileRefused" "unreadable_key_file_refused;unreadableKeyFileRefused"
+                "account_not_in_file_refused;accountNotInFileRefused" "rejected_accounts_refused;rejectedAccountsRefused"
+                "removed_stored_key_refused;removedStoredKeyRefused" "connect_selects_pasted_key;connectSelectsPastedKey"
+                "connect_undone_keeps_choice;connectUndoneKeepsChoice")
+        list(GET _ca 0 _ca_name)
+        list(GET _ca 1 _ca_slot)
+        add_test(NAME backlog.mg_4281.${_ca_name} COMMAND mg_studio_tests test_mg4281_create_account ${_ca_slot})
+        set_tests_properties(backlog.mg_4281.${_ca_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4281_create_account)  # the glob's whole-program test opens every window of the file in one run
+        set_tests_properties(test_mg4281_create_account PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
+    # MG-4286: every page uses the Claude account the person chose, or refuses by name
+    # (tests/gui/test_mg4286_every_page_account.cpp, offscreen, invented keys, MOCK adapter and a stand-in on 127.0.0.1).
+    foreach(_ea "compose_refused;composeRefused" "session_refused;sessionRefused" "status_check_refused;statusCheckRefused" "batch_refused;batchRefused"
+                "batch_results_refused;batchResultsRefused" "retry_refused;retryRefused" "retry_uses_chosen_account;retryUsesChosenAccount"
+                "removed_stored_key_refused;removedStoredKeyRefused" "rejected_accounts_refused;rejectedAccountsRefused" "replaced_key_is_used;replacedKeyIsUsed"
+                "replace_keeps_other_settings;replaceKeepsOtherSettings" "chosen_account_used;chosenAccountUsed")
+        list(GET _ea 0 _ea_name)
+        list(GET _ea 1 _ea_slot)
+        add_test(NAME backlog.mg_4286.${_ea_name} COMMAND mg_studio_tests test_mg4286_every_page_account ${_ea_slot})
+        set_tests_properties(backlog.mg_4286.${_ea_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4286_every_page_account)  # the glob's whole-program test opens every window of the file in one run
+        set_tests_properties(test_mg4286_every_page_account PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
+    # MG-4287: every request follows the limits and is entered in the song's cost record, or the cost view says that it is not
+    # (tests/gui/test_mg4287_every_send_booked.cpp, offscreen, invented keys, MOCK adapter and a stand-in on 127.0.0.1).
+    foreach(_sb "session_limit_over_runs;sessionLimitOverRuns" "session_cancelled_run_counts;sessionCancelledRunCounts" "session_count_goes_on_in_song;sessionCountGoesOnInSong"
+                "no_limit_runs_both;noLimitRunsBoth"
+                "status_check_entered;statusCheckEntered" "status_check_unwritable;statusCheckUnwritable" "connection_test_limited;connectionTestLimited"
+                "connection_test_entered;connectionTestEntered" "connection_test_unwritable;connectionTestUnwritable" "no_song_no_entry;noSongNoEntry"
+                "cost_view_names_batches;costViewNamesBatches")
+        list(GET _sb 0 _sb_name)
+        list(GET _sb 1 _sb_slot)
+        add_test(NAME backlog.mg_4287.${_sb_name} COMMAND mg_studio_tests test_mg4287_every_send_booked ${_sb_slot})
+        set_tests_properties(backlog.mg_4287.${_sb_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    if(TEST test_mg4287_every_send_booked)  # the glob's whole-program test opens every window of the file in one run
+        set_tests_properties(test_mg4287_every_send_booked PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 900)
+    endif()
     # MG-2582: steering of a regeneration, and one session for contextual edits.
     foreach(_ctx "backlog.r8_309.ac01;steering" "backlog.r8_309.ac02;oneSelectionEditsSession")
         list(GET _ctx 0 _ctx_name)

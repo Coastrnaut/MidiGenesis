@@ -4115,6 +4115,37 @@
    "reachable_today": true
   },
   {
+   "id": "action:actionFitLyric",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Fit words to melody",
+   "purpose": "Fit your own words to a melody the song already has.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Edit > Fit words to melody",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [
+    "Edit > Fit words to melody"
+   ],
+   "keys": "Alt+E, W",
+   "help": "Marked words (syllables split by -, a stressed one led by ') are fitted to one part's notes; the stress share and the left-out syllables are shown; Save keeps them as one undo step, no note changes.",
+   "moved_by": "MG-4123",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionPadBassGuard",
    "kind": "action",
    "shells": [
@@ -5872,6 +5903,35 @@
    "keys": "Alt+T, K",
    "help": "Change which keys run which commands; conflicts are shown before saving.",
    "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:LyricFitDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Fit words to melody",
+   "purpose": "Fit marked words to a part's notes and keep them with the song.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Edit > Fit words to melody",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+E, W",
+   "help": "Part, words, Fit (the report, nothing changes), Save (one undo step), Close. A part without notes has no melody to fit.",
+   "moved_by": "MG-4123",
    "covers": [],
    "reachable_today": true
   },

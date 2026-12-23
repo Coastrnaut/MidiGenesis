@@ -292,6 +292,8 @@ if(_mg_all_tests)
     foreach(_mg_t IN LISTS _mg_all_tests)
         string(MAKE_C_IDENTIFIER "${_mg_t}" _mg_t_file)
         set_property(TEST ${_mg_t} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_CONSENT_STORE=${CMAKE_CURRENT_BINARY_DIR}/test-consent/${_mg_t_file}.json")
+        # MG-4227: the command line follows the studio's stored Offline; no test reads the person's studio settings (this file does not exist).
+        set_property(TEST ${_mg_t} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_STUDIO_SETTINGS=${CMAKE_CURRENT_BINARY_DIR}/test-consent/${_mg_t_file}-studio-settings.ini")
     endforeach()
 endif()
 

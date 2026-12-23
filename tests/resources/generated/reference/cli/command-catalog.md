@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 199
+Catalog version: mg.studio.catalog/1 minor 200
 
-Commands: 199. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 200. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -1253,6 +1253,10 @@ Output schema (`result`):
     "cost_usd": {
       "type": "number"
     },
+    "cut": {
+      "description": "MG-4205: the reply stopped at the output limit; a cut reply is refused (studio.provider.reply_cut)",
+      "type": "boolean"
+    },
     "delivery": {
       "enum": [
         "delivered",
@@ -1269,6 +1273,10 @@ Output schema (`result`):
       "enum": [
         false
       ],
+      "type": "boolean"
+    },
+    "fence_removed": {
+      "description": "MG-4205: one code fence around the JSON object was taken off",
       "type": "boolean"
     },
     "format": {
@@ -1307,6 +1315,15 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "received_bytes": {
+      "description": "MG-4205: size of a refused reply's text (the text itself is never in the run file)",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "received_sha256": {
+      "description": "MG-4205: SHA-256 of a refused reply's text",
+      "type": "string"
+    },
     "redaction_altered": {
       "type": "boolean"
     },
@@ -1324,6 +1341,14 @@ Output schema (`result`):
     },
     "sent": {
       "type": "boolean"
+    },
+    "stop_reason": {
+      "description": "MG-4205: the stop reason of the delivered reply (end_turn, max_tokens, none, unknown, ...)",
+      "type": "string"
+    },
+    "stop_reason_raw": {
+      "description": "the provider's own stop reason value",
+      "type": "string"
     },
     "switched": {
       "enum": [
@@ -10239,6 +10264,19 @@ Output schema (`result`):
     "created_at": {
       "type": "string"
     },
+    "draft": {
+      "description": "MG-4147: only for an approval naming its draft: revision, hash",
+      "type": "object"
+    },
+    "draft_model": {
+      "type": "string"
+    },
+    "draft_role": {
+      "type": "string"
+    },
+    "edited": {
+      "type": "boolean"
+    },
     "notes": {
       "type": "integer"
     },
@@ -10355,6 +10393,18 @@ Output schema (`result`):
           },
           "branch": {
             "type": "string"
+          },
+          "draft": {
+            "type": "object"
+          },
+          "draft_model": {
+            "type": "string"
+          },
+          "draft_role": {
+            "type": "string"
+          },
+          "edited": {
+            "type": "boolean"
           },
           "id": {
             "type": "string"
@@ -17008,9 +17058,20 @@ Output schema (`result`):
       "description": "class, name, is_mock (absent offline)",
       "type": "object"
     },
+    "received": {
+      "description": "MG-4205: after a plan reply cut at the output limit (error result; also with --fallback offline): text, bytes, sha256, stop_reason, turn; the text is returned here once and is not kept in the song",
+      "type": "object"
+    },
     "refused_plan": {
       "description": "after a plan refused after its one repair turn (error result; also with --fallback offline): attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit",
       "type": "object"
+    },
+    "replies": {
+      "description": "MG-4205, error result of a failed plan request: turn, stop_reason, fence_removed of each delivered reply (also plan.replies)",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "resumed": {
       "type": "boolean"
@@ -17120,6 +17181,10 @@ Output schema (`result`):
     },
     "brief_saved": {
       "type": "boolean"
+    },
+    "cut_reply": {
+      "description": "MG-4205: when the flow's plan reply was cut at the output limit: cut, stop_reason, bytes, sha256, turn (never the text)",
+      "type": "object"
     },
     "draft": {
       "description": "empty when the song has no flow",
@@ -20699,6 +20764,10 @@ Parameter schema:
       "description": "MG-1544: repair a stuck pad or bass line of the song; stored with it (default true for a new run, --guard-pad-bass false turns it off; a continued run keeps the setting of its song)",
       "type": "boolean"
     },
+    "key_recheck": {
+      "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck). scale-share-v2 keeps a repair, with a warning and a key_check in its re-check step, when only the key estimate left the asked key: the declared key is unchanged (or the asked key) and the share of note time inside the asked scale did not fall. estimate-v1 is the old rule (any flipped estimate breaks brief.key)",
+      "type": "string"
+    },
     "mock_script": {
       "description": "mg.auto.mock_script/1 file (provider mock)",
       "maxLength": 4096,
@@ -20882,6 +20951,10 @@ Parameter schema:
     "guard_pad_bass": {
       "description": "MG-1544: repair a stuck pad or bass line of each track; stored with it (default true, --guard-pad-bass false turns it off)",
       "type": "boolean"
+    },
+    "key_recheck": {
+      "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck): the key rule of every track loop re-check, as studio auto run --key-recheck",
+      "type": "string"
     },
     "passes": {
       "description": "album repair passes 1..10 (default 3)",
@@ -21504,6 +21577,10 @@ Parameter schema:
       "description": "located constraint JSON file: track, from_bar, to_bar, kind (max_pitch, min_pitch, note_count), bound or lo and hi",
       "type": "string"
     },
+    "key_recheck": {
+      "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck): the key rule of the brief re-check of each round; scale-share-v2 adds key_check and warnings to a round whose estimate left the asked key",
+      "type": "string"
+    },
     "plan": {
       "description": "MGL plan file",
       "type": "string"
@@ -21754,6 +21831,75 @@ Output schema (`result`):
     "labels_text",
     "parameters",
     "input"
+  ],
+  "type": "object"
+}
+```
+
+## studio analyze form-review
+
+the MG-214 form review of a branch head: sections with first bar and bars, roles, scheme, climax and findings (offline, read only)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio analyze form-review --project {project} --json` -> exit 0: the form review of the head of main: sections with first bar and bars, roles, scheme, climax and findings
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is reviewed (default main)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "branch": {
+      "type": "string"
+    },
+    "review": {
+      "description": "the MG-214 form review unchanged: sections (label, 1-based bar, bars, energy, density, similarities, role, reference, letter, exact_return), scheme, climax, constraints, findings, metrics, summary, commentary, provenance, error",
+      "type": "object"
+    },
+    "revision": {
+      "description": "the reviewed version",
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.form_review/1"
+      ],
+      "type": "string"
+    },
+    "text": {
+      "description": "reading aid: one line per section, the scheme, the climax and one line per finding",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "branch",
+    "revision",
+    "review",
+    "text"
   ],
   "type": "object"
 }

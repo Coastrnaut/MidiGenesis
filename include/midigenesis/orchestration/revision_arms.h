@@ -22,6 +22,7 @@
 #include "midigenesis/core/score.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/key_recheck_rule.h"  // MG-4237
 
 namespace mg::orch {
 
@@ -52,6 +53,7 @@ struct ArmOptions {
     std::uint64_t seedBase = 1000;     // round r uses seedBase + r (MG-4158: the start is the given song)
     bool stopOnSatisfied = false;      // comparisons keep it off so both arms spend the full budget
     std::optional<analysis::AdherenceTargets> brief;  // MG-674 re-check against the start
+    KeyRecheckRule keyRecheck = KeyRecheckRule::EstimateV1;  // MG-4237: the key rule of that re-check (default estimate_v1)
     // Tests only: may alter a candidate after realisation and before the checks (plants a leak or a broken brief).
     std::function<void(Composition&)> candidateHook;
 };
@@ -65,6 +67,7 @@ struct ArmRound {
     std::string refusal;        // "" | tx:<code> | compile:<code> | span_leak | part_leak | locked | recheck_broken
     Json recheck;               // RecheckResult::toJson() or null without a brief
     std::string hashBefore, hashAfter;  // located repair only
+    std::string hint;           // MG-4237, never serialised: RecheckResult::hint of a round refused only for the key
 };
 
 struct ArmRecord {

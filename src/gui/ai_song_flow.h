@@ -142,7 +142,7 @@ private:
     void announceFallback(const QString& reason);
     void sendAsync();
     void onReply();
-    void showOutcome(const orch::LlmPlanOutcome& out);
+    void showOutcome(const orch::LlmPlanOutcome& out, const QString& detail = {});  // detail: added to a failed request's reason
     void composerUpdated();
     ws::WorkspaceService* song() const;
     std::string branch() const;
@@ -177,6 +177,8 @@ private:
     bool refused_ = false;  // MG-624: the newest attempt is refused
     QFutureWatcher<ai::StructuredResponse>* watcher_;
 };
+
+class NetworkModeButton;
 
 // The step panel of the AI composer's "Compose with AI" tab: the five steps as text (current, done, to do - not colour
 // alone), the status line (also the fallback announcement), the next action and "Continue offline" when announced.
@@ -222,6 +224,7 @@ private:
     QString choicesKey_;
     QLabel* steps_;
     QLabel* status_;
+    NetworkModeButton* openNetworkMode_;  // MG-4279: under a "Local only" refusal
     QPushButton* primary_;
     QPushButton* offline_;
     QPushButton* refused_;

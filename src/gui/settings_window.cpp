@@ -334,7 +334,10 @@ SettingsWindow* installSettingsWindow(MainWindow* window) {
             return wiring->createAiSettingsPage(parent);
         AiSettingsDeps deps;  // classic shell: no status wiring; same per-user settings file
         deps.settingsFile = w->settingsFile();
-        return new AiSettingsPage(std::move(deps), parent);
+        auto* page = new AiSettingsPage(std::move(deps), parent);
+        if (ModelManager* m = w->models())  // MG-4286: a replaced key or another change is used at once
+            QObject::connect(page, &AiSettingsPage::settingsChanged, m, &ModelManager::reloadProviderSettings);
+        return page;
     });
     // MG-588 provider parameters (Claude), per-user store of this window.
     sw->setPageFactory(QStringLiteral("providerParameters"), [w](QWidget* parent) -> QWidget* {
@@ -353,6 +356,7 @@ SettingsWindow* installSettingsWindow(MainWindow* window) {
             ph->setAccessibleDescription(ph->text());
             dock->setWidget(ph);
             content->setParent(parent);
+            content->show();  // a new parent hides it (Qt); shown with the page, so the moved Models panel is seen (MG-4279)
             return content;
         }
         auto* link = new QWidget(parent);

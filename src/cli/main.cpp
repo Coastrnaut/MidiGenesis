@@ -219,9 +219,11 @@ int chartRefusal(const Error& e, const std::string& dialect = {}) {
 
 // MG-3558: call this after a change and before the first file is written. Prints which lock is touched and returns 5, or
 // returns 0. Use: `if (int rc = refuseLocked(before, comp); rc != 0) return rc;` with `before` a copy of the song as read.
-int refuseLocked(const Composition& before, const Composition& after) {
+// MG-3937: a command with a code of its own for this refusal passes it; the text is the same for all. A new command that
+// writes a song also needs a line in tests/cli/song_writers.tsv (MG-3936).
+int refuseLocked(const Composition& before, const Composition& after, const std::string& code = {}) {
     const auto st = orch::checkLocksBeforeSaving(before, after);
-    return st.ok() ? 0 : fail(5, "[" + st.error().code + "] " + st.error().message);
+    return st.ok() ? 0 : fail(5, "[" + (code.empty() ? st.error().code : code) + "] " + st.error().message);
 }
 
 // MG-3750: the one general usage text; usage() prints it, commandUsage() cuts one command's block out of it.
@@ -948,8 +950,11 @@ int cmdValidate(const Args& a) {
     if (!opened) return fail(4, "[" + opened.error().code + "] " + opened.error().message);
     const Composition& song = opened->song;
     for (const auto& loss : opened->losses) std::cout << "loss [" << loss.code << "] " << loss.message << "\n";  // MG-1604
-    for (const auto& w : opened->report.warnings) {
+    // MG-4163: loss lines first; the tempo notes as one line when there are several; only the two MG-4163 notes print as
+    // notes (nothing was lost), every other line as a warning, as before.
+    for (const auto& w : midi::importLinesForPeople(opened->report)) {
         if (midi::isPlausibilityWarning(w.code)) std::cout << "warning " << midi::describeImportWarning(w) << "\n";  // MG-879
+        else if (midi::isNothingLostNote(w.code)) std::cout << "note [" << w.code << "] " << w.message << "\n";
         else std::cout << "warning [" << w.code << "] " << w.message << "\n";
     }
     auto diags = validateComposition(song);
@@ -1805,15 +1810,6 @@ int cmdStrategies(const Args& a) {
 // MG-1536: shapes the notes of one track with an ex_* expression strategy (velocity, timing, duration and articulation;
 // pitches, order and count never change) and, opt-in, writes its tempo map (--tempo-map), sustain pedal (--pedal, CC64)
 // and expression controller (--expression, CC11). Writes a project (.mgproj) or a MIDI file; the input is not changed.
-// Compare the final score before saving so indirect changes also respect region locks.
-int refuseLockViolations(const std::string& code, const Composition& before, const Composition& after) {
-    const auto v = orch::lockViolations(before, after);
-    if (v.empty()) return 0;
-    std::string list;
-    for (const auto& k : v) list += (list.empty() ? "" : ", ") + k;
-    return fail(5, "[" + code + "] the change would alter locked material (" + list + "); nothing was written");
-}
-
 int cmdShape(const Args& a) {
     if (a.positional.size() != 1 || !a.has("track") || !a.has("strategy") || !a.has("out")) return usage();
     if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
@@ -1886,7 +1882,7 @@ int cmdShape(const Args& a) {
         controls = ec.value().controls.size();
     }
     comp.metadata[markerKey] = id + (o.tempo ? ";tempo-map" : "") + (o.pedal ? ";pedal" : "") + (o.expression ? ";expression" : "");
-    if (int rc = refuseLockViolations("shape.lock_violation", before, comp); rc != 0) return rc;
+    if (int rc = refuseLocked(before, comp, "shape.lock_violation"); rc != 0) return rc;
     const std::string out = a.get("out");
     if (out.size() > 7 && out.substr(out.size() - 7) == ".mgproj") {
         auto ps = saveProject(out, comp);
@@ -2054,6 +2050,7 @@ int cmdBassLag(const Args& a) {
 // MG-3762: the kick/bass lock as an edit on an existing song (gen::lockBassToKick). Input .mid/.mgproj (song opener) or
 // .mgchart with --dialect; output by extension: .mid, .mgproj, or .mgchart through the whole-song importer (needs
 // --dialect). Refusals write nothing. Contract: specs/3762-mg-3762-kick-bass-lock-edit/contracts/kick-lock-cli.md.
+// MG-3936: a run that would change locked notes, or what is heard in locked bars, is refused as a whole.
 int cmdKickLock(const Args& a) {
     if (a.positional.size() != 1 || !a.has("bass") || !a.has("drums") || a.get("out").empty())
         return fail(2, "kick-lock needs SONG --bass NAME --drums NAME [--window TICKS] [--kick-pitches A,B] [--dialect funk|industrial] [--json] --out OUT");
@@ -2132,8 +2129,10 @@ int cmdKickLock(const Args& a) {
     if (const int* rc = std::get_if<int>(&drumsAt)) return *rc;
     const std::size_t bi = std::get<std::size_t>(bassAt), di = std::get<std::size_t>(drumsAt);
     if (bi == di) return fail(5, "[kick_lock.same_track] --bass and --drums name the same track");
+    const Composition before = comp;
     auto locked = gen::lockBassToKick(comp.tracks[bi], comp.tracks[di], comp.timeMap.ppq(), options);
     if (!locked) return fail(5, "[" + locked.error().code + "] " + locked.error().message);
+    if (int rc = refuseLocked(before, comp); rc != 0) return rc;
     const auto& rep = locked.value();
     if (outChart) {
         chart::ImportOptions io;
@@ -2196,7 +2195,7 @@ int cmdHarmonize(const Args& a) {
     if (r.keyAssumed) std::cout << "note: the file declares no key; harmonizing in " << assumedKeyText(before.key) << " (assumed)\n";
     if (!done) return fail(5, "[" + done.error().code + "] " + done.error().message + (done.error().code == "harmonize.name_taken" ? "; pass --name" : ""));
     const gen::HarmonizeReport& rep = r.chords;
-    if (int rc = refuseLockViolations("harmonize.lock_violation", before, comp); rc != 0) return rc;
+    if (int rc = refuseLocked(before, comp, "harmonize.lock_violation"); rc != 0) return rc;
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
     std::cout << "harmonize melody=" << melName << " grammar=" << o.grammar << " bars=" << (r.firstBar + 1) << "-" << (r.lastBar + 1)
               << " spans=" << rep.spans << " strong_notes=" << rep.strongNotes << " chord_tones=" << rep.strongChordTones << " share=";
@@ -2273,7 +2272,7 @@ int cmdRestyle(const Args& a) {
     track->notes = out.value();
     for (auto& n : track->notes)
         if (n.id == 0) n.id = comp.allocateId();
-    if (int rc = refuseLockViolations("restyle.lock_violation", before, comp); rc != 0) return rc;
+    if (int rc = refuseLocked(before, comp, "restyle.lock_violation"); rc != 0) return rc;
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
     std::cout << "restyle track=" << track->name << " bars=" << first << "-" << last << " seed=" << seed << " notes_in=" << rep.notesIn
               << " notes_out=" << rep.notesOut << " outside_kept=" << rep.outsideKept << " kept_original=" << rep.keptOriginal << "\n";
@@ -3342,6 +3341,7 @@ int cmdAdditiveCompare(const Args& a) {
             auto st = midi::writeFileAtomic(pathToUtf8(file), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
             if (!st) return fail(3, st.error().message);
             std::cout << "wrote " << pathToUtf8(file) << "\n";
+            exporter::printMidiExportReport(std::cerr, pathToUtf8(file.filename()), midiReport);  // MG-4193
         }
     }
     for (const auto* roles : {&cmp.value().a, &cmp.value().b})
@@ -3484,9 +3484,11 @@ int cmdPreview(const Args& a) {
         if (!st) return fail(3, st.error().message);
     }
     if (a.has("out")) {
-        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(gen::previewComposition(p.value(), base))));
+        midi::SmfExportReport midiReport;
+        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(gen::previewComposition(p.value(), base), midi::SmfExportVersion::V3, &midiReport)));
         if (!st) return fail(3, st.error().message);
         std::cout << "wrote " << a.get("out") << "\n";
+        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);  // MG-4193
     }
     // One line per given value, after the existing preview/wrote lines that scripts parse.
     for (const auto& e : record.entries)
@@ -3543,9 +3545,11 @@ int cmdPipeline(const Args& a) {
     for (const auto& r : rep.value().padBassRepairs) std::cout << gen::padBassRepairText(r) << "\n";
     if (a.has("out")) {
         if (int rc = refuseLocked(before, c); rc != 0) return rc;  // MG-3558
-        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c)));
+        midi::SmfExportReport midiReport;
+        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
         if (!st) return fail(3, st.error().message);
         std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << "\n";
+        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);  // MG-4193
     }
     return 0;
 }

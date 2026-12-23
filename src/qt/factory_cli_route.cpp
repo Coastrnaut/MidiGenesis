@@ -6,6 +6,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/qt/claude_cli.h"
+#include "midigenesis/qt/offline_watch.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/provider_factory.h"
 
@@ -19,9 +20,19 @@ namespace {
 
 class CliSender : public fac::RouteSender {
 public:
-    explicit CliSender(const FactoryCliRouteFacts& f) : f_(f) {}
+    explicit CliSender(const FactoryCliRouteFacts& f) : f_(f), version_(f.program.cliVersion) {}
     fac::SendOutcome send(const StructuredRequest& req, const fs::path& attemptDir) override {
         fac::SendOutcome o;
+        if (auto off = offlineRefusal(f_.offline)) {  // MG-4227: Offline chosen in the studio while the run goes; nothing starts
+            o.response.failure = makeFailure(FailureKind::PolicyRefused, off->code, off->message);
+            return o;
+        }
+        // MG-4116: a run lasts hours and Claude Code updates itself: the check belongs to the program file, so it is asked
+        // again when the file changed since the last song. A refusal starts nothing; the runner stops the run on it.
+        if (auto x = factoryProgramRefusal(f_.program, version_, f_.effort)) {
+            o.response.failure = makeFailure(FailureKind::PolicyRefused, x->code, x->message);
+            return o;
+        }
         ClaudeCodeCliConfig cfg;
         cfg.run.program = f_.program.program;
         cfg.run.programPrefixArgs = f_.program.prefixArgs;
@@ -36,6 +47,11 @@ public:
         cfg.run.transcriptName = QStringLiteral("stream.jsonl");
         cfg.run.onContinuation = onContinuation;  // MG-3930
         cfg.run.checkTransmitted = makeFactoryTransmitCheck(req);  // MG-3719: system text, blank line, request
+        cfg.run.beforeStart = [offline = f_.offline](const std::vector<std::string>&, const std::string&) {
+            // MG-4227: Offline chosen after the check above; the last look before the program starts
+            auto off = offlineRefusal(offline);
+            return off ? makeFailure(FailureKind::PolicyRefused, off->code, off->message) : ProviderFailure{};
+        };
         cfg.model = QString::fromStdString(f_.model);
         cfg.maxTokens = f_.maxTokens;
         cfg.effort = QString::fromStdString(f_.effort);
@@ -56,9 +72,17 @@ public:
             o.response.failure = makeFailure(FailureKind::PolicyRefused, chain.error().code, chain.error().message);
             return o;
         }
+        // MG-4227 layer 2: while the program runs, the studio's Offline check is read about every 250 ms; Offline ends the
+        // program (own PID only; what arrived stays, nothing is resent). An answer that arrived whole, or that ended by
+        // itself at the same moment, is paid for and stays the result; only a call that Offline really stopped reports it.
+        auto* running = dynamic_cast<ClaudeCodeCliProvider*>(&chain.value()->adapter());
+        OfflineWatch watch(f_.offline, running ? std::function<void(NetworkHold)>([running](NetworkHold) { running->stopForOffline(); }) : nullptr);
         o.response = chain.value()->send(req);
+        const NetworkHold stoppedBy = watch.end();
+        if (stoppedBy && !o.response.ok && o.response.failure.code == "cli.cancelled")
+            o.response.failure = offlineStopped(running->lastStarted(), stoppedBy);
         Json cell;
-        if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&chain.value()->adapter())) {
+        if (auto* cli = running) {
             cell = cli->lastCellRecord();
             // MG-3719: the model was reached only when the program started; the served model is the one the stream
             // reported, never the pinned model the provider fills in on a failure.
@@ -86,6 +110,7 @@ public:
 
 private:
     FactoryCliRouteFacts f_;
+    std::string version_;  // MG-4116: the version the run was started with
 };
 
 class CliRoute : public fac::Route {
@@ -98,6 +123,7 @@ public:
         return Json(JsonObject{{"route", Json("cli")}, {"mock", Json(f_.program.fake)}, {"cli_version", Json(f_.program.cliVersion)},
                                {"program_sha256", Json(cliBinarySha256(f_.program.program))}, {"model", Json(f_.model)}});
     }
+    std::optional<Error> sendHold() const override { return offlineRefusal(f_.offline); }  // MG-4227
     std::unique_ptr<fac::RouteSender> makeSender() override { return std::make_unique<CliSender>(f_); }
 
 private:
@@ -113,6 +139,31 @@ std::function<ProviderFailure(const std::string&)> makeFactoryTransmitCheck(cons
         return makeFailure(FailureKind::PolicyRefused, "factory.transmit_mismatch",
                            "the bytes about to be sent differ from the planned request; nothing was started");
     };
+}
+
+std::optional<Error> factoryProgramRefusal(CliProgram& program, const std::optional<std::string>& armVersion, const std::string& effort) {
+    // Factory calls give Claude Code no tools.
+    const auto unconfirmed = CliStudioRoute::confirmProgram(program, false);
+    if (unconfirmed && unconfirmed->code != "cli.flags_missing") return unconfirmed;
+    if (armVersion && !sameCliVersion(program.cliVersion, *armVersion))
+        return Error{"factory.cli_version", "the arm names Claude Code " + *armVersion + " but the program is " + program.cliVersion +
+                                                "; a new version is a new factory arm label. Nothing was sent"};
+    // MG-3915: an arm that names an effort runs only when the CLI's help lists --effort and that level (never a silent run
+    // without the effort). Its codes come before cli.flags_missing.
+    if (!effort.empty()) {
+        const auto& s = program.support;
+        const std::string arm = "the arm names effort " + effort + " but Claude Code's --help ";
+        if (!s.helpRead) return Error{"factory.cli_effort_unavailable", arm + "could not be read; nothing was sent"};
+        if (!s.effort) return Error{"factory.cli_effort_unavailable", arm + "does not list --effort; nothing was sent"};
+        if (std::find(s.effortLevels.begin(), s.effortLevels.end(), effort) == s.effortLevels.end())
+            return Error{"factory.cli_effort_unavailable", arm + "does not list that level; nothing was sent"};
+    }
+    return unconfirmed;
+}
+
+Result<std::unique_ptr<fac::Route>> makeCheckedFactoryCliRoute(FactoryCliRouteFacts facts, const std::string& armVersion) {
+    if (auto x = factoryProgramRefusal(facts.program, armVersion, facts.effort)) return *x;
+    return makeFactoryCliRoute(std::move(facts));
 }
 
 std::unique_ptr<fac::Route> makeFactoryCliRoute(FactoryCliRouteFacts facts) {

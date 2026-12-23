@@ -221,6 +221,12 @@ public:
     SnapshotPtr snapshotAt(std::uint64_t sequence) const;  // null if unknown or evicted
     StageResult stage(const ChangeRequest& request);
     CommitResult approve(const Approval& approval);
+    // MG-3932: the error that approve() would give now, or none. Changes nothing, so that an approval can be put to the
+    // song before it is recorded here.
+    StateError checkApproval(const Approval& approval) const;
+    // MG-4044: the current version with exactly the locks of `song` (withLocksOf, session_locks.h), as a version of the
+    // person's own: a role never locks. Changes no music. orch.state.empty_change when the locks are the same already.
+    CommitResult takeLocks(const Composition& song);
     StateError reject(const std::string& pendingId);
     std::vector<PendingInfo> pending() const;
     // MG-330: the staged result of a pending change (the snapshot its approval would install), or null when unknown
@@ -236,6 +242,7 @@ private:
     };
     explicit CompositionState(StateLimits limits) : limits_(limits) {}
     void retain(const SnapshotPtr& s);
+    StateError approvalError(const Approval& approval) const;  // with mutex_ held
 
     StateLimits limits_;
     mutable std::mutex mutex_;

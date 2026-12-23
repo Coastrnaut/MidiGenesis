@@ -27,7 +27,9 @@
 #include "midigenesis/mgl/fixits.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/transaction.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/fix_preview.h"
+#include "midigenesis/orchestration/lock_check.h"
 #ifdef Q_OS_MACOS
 #include "mac_enter_activates.h"  // MAC-RUN-011
 #endif
@@ -149,7 +151,7 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     applyBtn_ = button(tr("Apply"), "mglApply", tr("Apply plan"));
     applyBtn_->setAccessibleDescription(
         tr("Compiles the plan into a new version after a current dry run. If the song has notes edited by hand since the last "
-           "compile, or music without an accepted plan, press Apply a second time to confirm; Undo returns to the previous version"));
+           "compile, music without an accepted plan, or words fitted to the melody, press Apply a second time to confirm; Undo returns to the previous version"));
     completeBtn_ = button(tr("Complete"), "mglComplete", tr("Complete word"));
     saveDraftBtn_ = button(tr("Save draft"), "mglSaveDraft", tr("Save plan draft"));  // MG-328: workspace draft, not the plan
     fixBtn_ = button(tr("Apply fix"), "mglApplyFix", tr("Apply fix"));  // MG-1397: the MG-750 fix of the selected problem
@@ -197,6 +199,7 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     status_ = new QLabel(tr("No plan checked yet."), this);
     status_->setObjectName("mglStatus");
     status_->setAccessibleName(tr("MGL status"));
+    status_->setTextFormat(Qt::PlainText);  // MG-4123: it can quote the person's own words
     lay->addWidget(status_);
     planState_ = new QLabel(this);  // MG-328: accepted plan / detached / draft, as text (not colour)
     planState_->setObjectName("mglPlanState");
@@ -475,6 +478,26 @@ bool MglEditorPanel::formatPlan() {
     return true;
 }
 
+mgl::CompileResult MglEditorPanel::compileChecked(const mgl::Document& plan) const {
+    mgl::CompileOptions o;
+    o.seed = seed();
+    o.base = lockBase();  // locks present: the compiler keeps them exactly or refuses
+    const gen::PadBassGuard guard = gen::padBassGuardFor(&doc_->comp(), doc_->stepGuard(), {});  // MG-1544
+    o.guardPadBass = guard.on;
+    o.oneNoteRiff = guard.oneNoteRiff;
+    auto made = mgl::compile(plan, o);
+    if (!o.base || !made.ok()) return made;
+    const auto kept = orch::checkLocksBeforeSaving(*o.base, *made.composition, orch::ControllerSource::PlanOnly);
+    if (!kept.ok()) {
+        mgl::Diagnostic d;
+        d.code = kept.error().code;
+        d.message = kept.error().message;
+        made.diagnostics.push_back(std::move(d));
+        made.composition.reset();
+    }
+    return made;
+}
+
 bool MglEditorPanel::previewPlan() {
     debounce_->stop();
     const auto c = mgl::checkPlan(planText().toStdString(), lockBase());
@@ -490,14 +513,22 @@ bool MglEditorPanel::previewPlan() {
     preview_->setPlainText(describe(*c.preview));
     previewRevision_ = mgl::revisionOf(mgl::Project{*c.document, doc_->comp()});
     previewToken_ = doc_->revisionToken();  // MG-328: the compile is prepared against exactly this version
+    if (c.ok() && lockBase()) {  // MG-3933: say now what Apply would refuse
+        if (const auto made = compileChecked(*c.document); !made.ok()) {
+            lastOk_ = false;
+            applyBtn_->setEnabled(false);
+            showDiagnostics(made.diagnostics);
+            setStatus(tr("Preview shows refusals; Apply is not possible."));
+            return false;
+        }
+    }
     setStatus(c.ok() ? tr("Preview ready; Apply replaces the composition (undoable).") : tr("Preview shows refusals; Apply is not possible."));
     return c.ok();
 }
 
 bool MglEditorPanel::applyPlan() {
     debounce_->stop();
-    const Composition* base = lockBase();
-    const auto c = mgl::checkPlan(planText().toStdString(), base);
+    const auto c = mgl::checkPlan(planText().toStdString(), lockBase());
     showDiagnostics(c.diagnostics);
     lastOk_ = c.ok();
     applyBtn_->setEnabled(lastOk_);
@@ -513,6 +544,17 @@ bool MglEditorPanel::applyPlan() {
                "review the preview, then apply again");
         return false;
     }
+    // MG-3933: made and checked before the song or a version changes; a song folder without locks is compiled by commitPlan only
+    mgl::CompileResult made;
+    if (!doc_->attached() || lockBase()) {
+        made = compileChecked(*c.document);
+        if (!made.ok()) {
+            showDiagnostics(made.diagnostics);
+            applyBtn_->setEnabled(false);
+            refuse("mgl.editor.compile_refused", "apply refused; the composition is unchanged");
+            return false;
+        }
+    }
     if (doc_->attached()) {  // MG-328: one explicit mgl_compile version through the workspace (stale and lock checks)
         // MG-464: never replace hand-edited music (or music without an accepted plan) without a second Apply bound to
         // exactly this dry run, song version and seed.
@@ -522,6 +564,7 @@ bool MglEditorPanel::applyPlan() {
         for (const auto& t : doc_->comp().tracks) gi.songHasNotes = gi.songHasNotes || !t.notes.empty();
         gi.planValid = true;      // checked above
         gi.dryRunCurrent = true;  // checked above
+        gi.fittedWords = midi::fittedWordsText(doc_->comp());  // MG-4123: the compile drops them, so it asks first
         const std::string key = ws::confirmationKey(previewRevision_, doc_->revisionToken().toStdString(), seed());
         gi.confirmed = !armedKey_.empty() && armedKey_ == key;
         const auto guard = ws::compileGuard(gi);
@@ -546,27 +589,18 @@ bool MglEditorPanel::applyPlan() {
         emit applied();
         return true;
     }
-    mgl::CompileOptions o;
-    o.seed = seed();
-    o.base = base;  // locks present: the compiler keeps them exactly or refuses
-    const gen::PadBassGuard guard = gen::padBassGuardFor(&doc_->comp(), doc_->stepGuard(), {});  // MG-1544
-    o.guardPadBass = guard.on;
-    o.oneNoteRiff = guard.oneNoteRiff;
-    auto res = mgl::compile(*c.document, o);
-    if (!res.ok()) {
-        showDiagnostics(res.diagnostics);
-        refuse("mgl.editor.compile_refused", "apply refused by the compiler; the composition is unchanged");
-        return false;
-    }
     QString err;
-    const Composition next = *res.composition;
+    const std::string droppedWords = midi::droppedWordsText(midi::fittedWordsText(doc_->comp()));  // MG-4123: no question here, so it is said after
+    const Composition next = *made.composition;
     if (!doc_->apply(tr("Apply MGL plan"), [&next](Composition& x) { x = next; return okStatus(); }, &err)) {
         refuse("mgl.editor.compile_refused", err.toStdString());
         return false;
     }
     std::size_t notes = 0;
     for (const auto& t : next.tracks) notes += t.notes.size();
-    setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s). Edit > Undo reverts.").arg(seed()).arg(next.tracks.size()).arg(notes) + sharedChannels(next) + repairedLines(res.padBassRepairs));
+    setStatus(tr("Applied (seed %1): %2 track(s), %3 note(s). Edit > Undo reverts.").arg(seed()).arg(next.tracks.size()).arg(notes) +
+              (droppedWords.empty() ? QString() : QLatin1Char(' ') + QString::fromStdString(droppedWords)) + sharedChannels(next) +
+              repairedLines(made.padBassRepairs));
     emit applied();
     return true;
 }

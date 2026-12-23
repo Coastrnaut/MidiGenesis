@@ -182,6 +182,13 @@ Result<std::string> generationPlanText(std::string_view proposedMgl, const orch:
     return *text.text;
 }
 
+std::string standInPlanText(const orch::PlanDraft& base) {
+    auto plan = orch::builtInPlan(base);
+    if (!plan.ok()) return {};
+    auto text = generationPlanText(plan.value().mgl, plan.value().draft);
+    return text.ok() ? std::move(text).take() : std::string();
+}
+
 // MG-3775: see the header.
 std::vector<PlanSectionState> planSectionStates(const orch::PlanDraft& plan, const orch::SessionView* session, bool planApproved) {
     std::vector<PlanSectionState> out;

@@ -22,7 +22,11 @@ namespace mg::gui {
 struct VerbSendResult {
     bool ok = false;           // a reply arrived
     bool cancelled = false;    // the person cancelled (nothing applied, nothing resent)
-    std::string reply;         // the reply text (ok)
+    std::string reply;         // the reply text (ok); also the text that arrived with a failed call
+    std::string replyFile;     // MG-3939: the file (UTF-8 path) to which the backend saved the reply, "" when there is none
+    bool replyFileComplete = false;  // that file equals `reply` byte for byte
+    bool unusedReply = false;  // MG-4046: cancelled, but the reply had arrived whole; replyFile is "" when it could not be saved
+    bool onlyHere = false;     // MG-3939: the route stores no reply text by itself (Claude API); the window holds the only copy
     std::string failureCode;   // !ok: the backend's refusal or failure code
     std::string failureText;
     std::string callRecordId;  // the backend's call record id (MG-3588 route: the call record), "" when none started

@@ -125,7 +125,7 @@ Result<CommitResult> acceptStoredCandidate(DocumentBridge& bridge, const Revisio
     std::optional<ProviderRef> provider;  // MG-378: the approval names the provider of the candidate it accepts
     if (auto meta = bridge.service().revisionMetadata(revision.str()); meta.ok()) provider = meta->provider;
     auto c = bridge.commitEnvelope(std::move(env).take(), ChangeKind::Approval, baseToken, std::move(label), origin, provider,
-                                   alsoInTransaction);
+                                   alsoInTransaction, revision);  // MG-4147: the approval names the draft it accepts
     if (!c.ok()) return c;
     if (c->token.contentHash != hash || bridge.head().revision.envelopeHash != hash)
         return Result<CommitResult>::fail("ws.workbench.hash", "the accepted version does not match the preview");

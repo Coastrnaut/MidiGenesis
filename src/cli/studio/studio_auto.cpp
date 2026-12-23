@@ -264,6 +264,20 @@ Json runResult(int n, const std::string& arm, const orch::LoopRun& run, const st
     return j;
 }
 
+// MG-4237 (FR-012): a hint of the old rule goes to standard error only, never into the answer's warnings: E29, E31 and
+// E32 store and hash the exact JSON answer, and standard error is not stored.
+void keyHint(Invocation& inv, const std::string& line) {
+    if (inv.err) *inv.err << "note: " << line << "\n";
+}
+
+// MG-4237: --key-recheck of auto run, auto album and auto revise. Absent = estimate-v1, so recorded experiment scripts
+// (E29, E31, E32) give today's result and record unedited; exit 2 before anything is written for any other value.
+Result<orch::KeyRecheckRule> keyRecheckParam(const Json& p) {
+    if (!p.contains("key_recheck")) return orch::KeyRecheckRule::EstimateV1;
+    if (auto r = orch::keyRecheckRuleFromFlag(strParam(p, "key_recheck"))) return *r;
+    return Error{"studio.usage.key_recheck", "--key-recheck must be estimate-v1 or scale-share-v2; nothing was written"};
+}
+
 // ---------------- auto run ----------------
 
 R cmdAutoRun(Invocation& inv) {
@@ -284,6 +298,8 @@ R cmdAutoRun(Invocation& inv) {
     const bool noveltyFlag = p.contains("novelty_guard");
     const std::string noveltyGuard = noveltyFlag ? strParam(p, "novelty_guard") : "off";
     if (noveltyGuard != "on" && noveltyGuard != "off") return R::fail("studio.usage.novelty_guard", "--novelty-guard must be on or off");
+    auto keyRecheck = keyRecheckParam(p);  // MG-4237
+    if (!keyRecheck.ok()) return R(keyRecheck.error());
     const std::string provider = strParam(p, "provider");
     auto budgetJson = jsonText(p, "budget", "budget");
     if (!budgetJson.ok()) return R(budgetJson.error());
@@ -382,6 +398,7 @@ R cmdAutoRun(Invocation& inv) {
     if (brief) o.brief = brief;
     o.briefId = briefId;
     o.seed = seed;
+    o.keyRecheck = keyRecheck.value();  // MG-4237
     // MG-1544: a new run makes a new song with the pad and bass guard; a continued run keeps the setting of its song.
     if (p["guard_pad_bass"].isBool()) o.guardPadBass = p["guard_pad_bass"].asBool();
     else if (!continueRun) o.guardPadBass = true;
@@ -447,6 +464,8 @@ R cmdAutoRun(Invocation& inv) {
     auto run = S.loop->run(session, o);
     if (!run.ok()) return R(run.error());
     const orch::LoopRun& lr = run.value();
+    for (const auto& s : lr.steps)  // MG-4237: told to the person on standard error, never recorded or answered
+        if (!s.hint.empty()) keyHint(inv, "iteration " + std::to_string(s.iteration) + ": " + s.hint);
     std::string outcome = lr.outcome;
     for (const auto& s : lr.steps)
         if (s.kind == "stop" && s.code == "orch.session.closed") outcome = "cancelled";
@@ -485,7 +504,9 @@ R cmdAutoRun(Invocation& inv) {
             return R(a.error());
     }
     Json out = runResult(n, arm, lr, outcome, branch);
-    if (noveltyFlag) {  // MG-1256: rows of the archive selector's last archive (empty for arms that do not use it)
+    // MG-1256: rows of the archive selector's last archive (empty for arms that do not use it); MG-4124: when the run
+    // ended before any selection, the archive of the song it kept.
+    if (noveltyFlag) {
         out["novelty_guard"] = noveltyGuard;
         Json rows = Json::array();
         if (o.selector == &archive)
@@ -736,6 +757,8 @@ R cmdAutoRevise(Invocation& inv) {
     if (!rounds.ok()) return R(rounds.error());
     auto seedBase = intParam(p, "seed_base", 1000, 0, 1000000000, "--seed-base must be a whole number from 0 to 1000000000 (default 1000)");
     if (!seedBase.ok()) return R(seedBase.error());
+    auto keyRecheck = keyRecheckParam(p);  // MG-4237
+    if (!keyRecheck.ok()) return R(keyRecheck.error());
     // ---- files (exit 3) ----
     auto planText = readInput(strParam(p, "plan"), "plan");
     if (!planText.ok()) return R(planText.error());
@@ -758,6 +781,7 @@ R cmdAutoRevise(Invocation& inv) {
     auto constraint = orch::locatedConstraintFromJson(cj.value());
     if (!constraint.ok()) return R::fail("studio.parse.constraint", constraint.error().message);
     orch::ArmOptions options;
+    options.keyRecheck = keyRecheck.value();
     options.rounds = static_cast<int>(rounds.value());
     options.seedBase = static_cast<std::uint64_t>(seedBase.value());
     if (briefText) {
@@ -786,6 +810,8 @@ R cmdAutoRevise(Invocation& inv) {
     auto rec = orch::runArm(arm, "auto revise " + std::to_string(n), start, constraint.value(), options);
     if (!rec.ok()) return R(reviseValidation(rec.error()));
     if (!rec.value().best) return R::fail("studio.internal", "the arm returned no song");
+    for (const auto& rd : rec.value().rounds)  // MG-4237: told to the person on standard error, never recorded or answered
+        if (!rd.hint.empty()) keyHint(inv, "round " + std::to_string(rd.index) + ": " + rd.hint);
     const Json recordJson = rec.value().json();
     const std::string recordSha = sha256Hex(recordJson.dump());
     // The draft keeps the start's constraints and plan state: a plan that a hand edit detached stays detached, with its reason.
@@ -887,6 +913,9 @@ R cmdAutoAlbum(Invocation& inv) {
         o.duplicateGuard = g == "on";
     }
     o.guardPadBass = p["guard_pad_bass"].asBool(true);  // MG-1544: every track is a new song
+    auto keyRecheck = keyRecheckParam(p);  // MG-4237: before anything is written
+    if (!keyRecheck.ok()) return R(keyRecheck.error());
+    o.keyRecheck = keyRecheck.value();
     if (auto v = composer::validateAlbumRunOptions(o); !v.ok()) return R(v.error());
 
     auto sv = services(inv);
@@ -898,6 +927,7 @@ R cmdAutoAlbum(Invocation& inv) {
     composer::AutonomousAlbum album(inv.service, *S.sessions, *S.autonomy, *S.loop, S.log.get(), &trackLog);
     auto run = album.run(o);
     if (!run.ok()) return R(run.error());
+    for (const auto& h : run.value().keyHints) keyHint(inv, h);  // MG-4237: standard error only, never recorded or answered
     Json j = run.value().toJson();
     j["provider"] = provider;
     const std::string mainAfter = inv.service.snapshot("main").ok() ? inv.service.snapshot("main").value().token.str() : std::string();
@@ -914,7 +944,8 @@ const char* kAlbumParams = R"js({"type": "object", "additionalProperties": false
     "passes": {"type": "integer", "description": "album repair passes 1..10 (default 3)"},
     "guard_pad_bass": {"type": "boolean", "description": "MG-1544: repair a stuck pad or bass line of each track; stored with it (default true, --guard-pad-bass false turns it off)"},
     "album_patience": {"type": "integer", "description": "passes without album improvement before stopping, 1..10 (default 1)"},
-    "guard": {"type": "string", "enum": ["off", "on"], "description": "the MG-746 near-duplicate guard in the album loop: on checks and repairs duplicates, off skips it; absent = on (recorded only when given)"}}})js";
+    "guard": {"type": "string", "enum": ["off", "on"], "description": "the MG-746 near-duplicate guard in the album loop: on checks and repairs duplicates, off skips it; absent = on (recorded only when given)"},
+    "key_recheck": {"type": "string", "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck): the key rule of every track loop re-check, as studio auto run --key-recheck"}}})js";
 
 const char* kAlbumOutput = R"js({"type": "object", "required": ["schema", "outcome", "passes", "track_runs", "track_branches", "budget_split", "checks",
     "held", "repairs", "branch", "final_revision", "run", "log_run", "evaluations", "provider_requests", "cost_micros"], "properties": {
@@ -942,7 +973,8 @@ const char* kRunParams = R"js({"type": "object", "additionalProperties": false, 
     "n": {"type": "integer", "description": "best-of-n size 1..64 (default 8)"},
     "guard_pad_bass": {"type": "boolean", "description": "MG-1544: repair a stuck pad or bass line of the song; stored with it (default true for a new run, --guard-pad-bass false turns it off; a continued run keeps the setting of its song)"},
     "continue_run": {"type": "integer", "description": "run again on the session of run N (refused after the person's stop)"},
-    "novelty_guard": {"type": "string", "description": "MG-1256: on or off (else exit 2 studio.usage.novelty_guard); on breaks ties between equally satisfying candidates by development.novelty_ratio; when given the result adds novelty_guard, archive and selection_decided_by_novelty"}}})js";
+    "novelty_guard": {"type": "string", "description": "MG-1256: on or off (else exit 2 studio.usage.novelty_guard); on breaks ties between equally satisfying candidates by development.novelty_ratio; when given the result adds novelty_guard, archive and selection_decided_by_novelty"},
+    "key_recheck": {"type": "string", "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck). scale-share-v2 keeps a repair, with a warning and a key_check in its re-check step, when only the key estimate left the asked key: the declared key is unchanged (or the asked key) and the share of note time inside the asked scale did not fall. estimate-v1 is the old rule (any flipped estimate breaks brief.key)"}}})js";
 
 const char* kRunOutput = R"js({"type": "object", "description": "final_revision (string, null when nothing was realised) and state_check (object, null when the run did not complete) are always present besides the typed fields", "required": ["run", "arm", "provider", "outcome", "branch", "iterations",
     "evaluations", "provider_requests", "cost_micros", "log_run"], "properties": {
@@ -962,7 +994,8 @@ const char* kReviseParams = R"js({"type": "object", "additionalProperties": fals
     "constraint": {"type": "string", "description": "located constraint JSON file: track, from_bar, to_bar, kind (max_pitch, min_pitch, note_count), bound or lo and hi"},
     "rounds": {"type": "integer", "minimum": 1, "maximum": 8, "description": "evaluation rounds, the matched budget (default 4)"},
     "seed_base": {"type": "integer", "minimum": 0, "description": "round r uses seed_base + r (default 1000; the initial realisation uses seed 1)"},
-    "brief": {"type": "string", "description": "brief targets file; every round is re-checked against it and a round that breaks it is refused"}}})js";
+    "brief": {"type": "string", "description": "brief targets file; every round is re-checked against it and a round that breaks it is refused"},
+    "key_recheck": {"type": "string", "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck): the key rule of the brief re-check of each round; scale-share-v2 adds key_check and warnings to a round whose estimate left the asked key"}}})js";
 const char* kReviseOutput = R"js({"type": "object", "required": ["run", "arm", "branch", "revision", "budget", "evaluations", "initial_distance", "final_distance", "satisfied", "improved", "cost_micros", "record", "record_sha256", "start_revision"], "properties": {
     "run": {"type": "integer", "minimum": 1, "description": "the N of the draft branch auto/revise-N"},
     "arm": {"type": "string", "enum": ["located_repair", "resample"]},

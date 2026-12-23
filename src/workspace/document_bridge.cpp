@@ -4,24 +4,13 @@
 
 #include "midigenesis/workspace/branch_switch.h"
 
-#include <set>
-
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/lock_rule.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
 namespace mg::ws {
 
 namespace {
-
-std::set<std::string> lockKeys(const orch::LockSummary& l) {
-    std::set<std::string> out;
-    for (const auto& t : l.tracks) out.insert("track:" + t);
-    for (auto n : l.notes) out.insert("note:" + std::to_string(n));
-    for (auto c : l.chords) out.insert("chord:" + std::to_string(c));
-    for (const auto& s : l.sections) out.insert("section:" + s);
-    for (const auto& r : l.regions) out.insert("region:" + r);  // MG-443
-    return out;
-}
 
 std::string bounded(std::string s, std::size_t max) {
     if (s.size() <= max) return s;
@@ -43,12 +32,7 @@ Result<UndoState> readUndo(WorkspaceService& service, const std::string& branch)
 }  // namespace
 
 ChangeKind gestureKind(const RevisionEnvelope& base, const Composition& edited) {
-    // MG-829: per-track identity keys too, so locking one of two same-named tracks is a lock change.
-    auto before = lockKeys(base.locks), after = lockKeys(orch::lockSummaryOf(edited));
-    before.merge(orch::lockedTrackKeys(base.score));
-    after.merge(orch::lockedTrackKeys(edited));
-    const auto sections = orch::sectionLockChanges(base.score, edited);  // MG-3561: also one of two sections of one name
-    return before == after && sections.cleared.empty() && sections.set.empty() ? ChangeKind::ManualEdit : ChangeKind::LockChange;
+    return lockDelta(base.score, edited).changed() ? ChangeKind::LockChange : ChangeKind::ManualEdit;
 }
 
 Result<RevisionEnvelope> envelopeWithScore(const RevisionEnvelope& base, Composition score, std::string reason) {
@@ -107,7 +91,8 @@ Result<CommitResult> DocumentBridge::finish(Result<CommitResult> r) {
 }
 
 Result<CommitResult> DocumentBridge::submit(RevisionEnvelope proposed, ChangeKind kind, std::string baseToken, std::string label,
-                                            const std::optional<ProviderRef>& provider, const TransactionHook& alsoInTransaction) {
+                                            const std::optional<ProviderRef>& provider, const TransactionHook& alsoInTransaction,
+                                            const std::optional<RevisionId>& draftSource) {
     ChangeRequest req;
     req.baseToken = std::move(baseToken);
     req.proposed = std::move(proposed);
@@ -115,6 +100,7 @@ Result<CommitResult> DocumentBridge::submit(RevisionEnvelope proposed, ChangeKin
     req.reason = std::move(label);
     req.provider = provider;
     req.alsoInTransaction = alsoInTransaction;  // MG-561 (empty unless the caller stores more with the version)
+    req.draftSource = draftSource;              // MG-4147: the draft an approval accepts
     return submitRequest(std::move(req));
 }
 
@@ -130,7 +116,13 @@ Result<CommitResult> DocumentBridge::edit(Composition edited, std::string label)
     const ChangeKind kind = gestureKind(head_.envelope, edited);
     auto env = envelopeWithScore(head_.envelope, std::move(edited), "manual edit: " + label);
     if (!env.ok()) return refuse<CommitResult>(env.error());
-    return submit(std::move(env).take(), kind, token(), std::move(label));
+    ChangeRequest req;
+    req.baseToken = token();
+    req.proposed = std::move(env).take();
+    req.kind = kind;
+    req.reason = std::move(label);
+    req.listeningAids = listeningAids_;
+    return submitRequest(std::move(req));
 }
 
 Result<std::vector<CommitResult>> DocumentBridge::editSequence(const std::vector<GestureStep>& steps) {
@@ -149,6 +141,7 @@ Result<std::vector<CommitResult>> DocumentBridge::editSequence(const std::vector
         req.baseToken = reqs.empty() ? token() : std::string();  // later steps: the version written before them
         req.branch = branch_;
         req.reason = bounded(s.label, kMaxReasonBytes);
+        req.listeningAids = listeningAids_;
         reqs.push_back(std::move(req));
         prev = &reqs.back().proposed;
     }
@@ -160,22 +153,23 @@ Result<std::vector<CommitResult>> DocumentBridge::editSequence(const std::vector
 }
 
 Result<CommitResult> DocumentBridge::approve(Composition proposed, std::string_view baseToken, std::string label,
-                                             const std::optional<BranchId>& origin, const std::optional<ProviderRef>& provider) {
+                                             const std::optional<BranchId>& origin, const std::optional<ProviderRef>& provider,
+                                             const std::optional<RevisionId>& draftSource) {
     if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the proposal has no valid base revision token"});
     auto env = envelopeWithScore(head_.envelope, std::move(proposed), "approved: " + label);
     if (!env.ok()) return refuse<CommitResult>(env.error());
-    return submit(std::move(env).take(), ChangeKind::Approval, std::string(baseToken), std::move(label), provider);
+    return submit(std::move(env).take(), ChangeKind::Approval, std::string(baseToken), std::move(label), provider, {}, draftSource);
 }
 
 Result<CommitResult> DocumentBridge::commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label,
                                                     const std::optional<BranchId>& origin, const std::optional<ProviderRef>& provider,
-                                                    const TransactionHook& alsoInTransaction) {
+                                                    const TransactionHook& alsoInTransaction, const std::optional<RevisionId>& draftSource) {
     if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the change has no valid base revision token"});
-    return submit(std::move(proposed), kind, std::string(baseToken), std::move(label), provider, alsoInTransaction);
+    return submit(std::move(proposed), kind, std::string(baseToken), std::move(label), provider, alsoInTransaction, draftSource);
 }
 
 Result<CommitResult> DocumentBridge::commitCompiled(RevisionEnvelope proposed, std::string_view baseToken, std::string label,
@@ -239,6 +233,7 @@ Result<CommitResult> DocumentBridge::acceptPartial(RevisionEnvelope proposed, st
     req.reason = label;
     req.scope = bounded("partial " + candidate.str() + " " + selection, kMaxScopeBytes);
     req.provider = provider;
+    req.draftSource = candidate;  // MG-4147: the draft this part was taken from (MG-2887)
     req.decision = DecisionInput{DecisionKind::Approve, std::nullopt,
                                  bounded("partial candidate " + candidate.str() + " " + candidateHash + " (" + selection + "): " + label,
                                          kMaxReasonBytes)};
@@ -253,19 +248,20 @@ Result<CommitResult> DocumentBridge::restoreTo(const Snapshot& target, std::stri
     req.restoreTarget = target.revision.id;
     req.scope = "restore " + target.revision.id.str();
     req.reason = label;
+    req.listeningAids = listeningAids_;
     req.decision = DecisionInput{DecisionKind::Restore, std::nullopt, bounded(std::move(label), kMaxReasonBytes)};
     return submitRequest(std::move(req));
 }
 
 Result<CommitResult> DocumentBridge::undo() {
     if (!undoState_.undoTarget) return refuse<CommitResult>(Error{"ws.bridge.empty", "nothing to undo"});
-    auto r = service_->restore(branch_, token(), undoState_.undoTarget->str(), ChangeKind::Undo, "undo", Actor::user());
+    auto r = service_->restore(branch_, token(), undoState_.undoTarget->str(), ChangeKind::Undo, "undo", Actor::user(), listeningAids_);
     return finish(std::move(r));
 }
 
 Result<CommitResult> DocumentBridge::redo() {
     if (!undoState_.redoTarget) return refuse<CommitResult>(Error{"ws.bridge.empty", "nothing to redo"});
-    auto r = service_->restore(branch_, token(), undoState_.redoTarget->str(), ChangeKind::Redo, "redo", Actor::user());
+    auto r = service_->restore(branch_, token(), undoState_.redoTarget->str(), ChangeKind::Redo, "redo", Actor::user(), listeningAids_);
     return finish(std::move(r));
 }
 

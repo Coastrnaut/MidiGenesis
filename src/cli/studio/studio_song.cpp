@@ -287,16 +287,27 @@ ai::StructuredResponse failedResponse(const Json& manifest, const Error& e) {
     else if (e.code == "studio.provider.timeout") kind = ai::FailureKind::Timeout;
     else if (e.code == "studio.provider.rate_limited") kind = ai::FailureKind::RateLimited;
     else if (e.code == "studio.provider.refusal") kind = ai::FailureKind::Refusal;
+    else if (e.code == "studio.provider.reply_cut") kind = ai::FailureKind::LimitExceeded;  // MG-4205
     r.failure = ai::makeFailure(kind, e.code.substr(0, 64), "studio song create: " + e.code);
     return r;
 }
 
-// The reply text the planner reads: dispatchProvider passes only JSON object replies, so a plan reply is the object
-// {"mgl": "<MGL text>"}; any other object is handed over as its text (the planner refuses it with its reasons).
+// The reply text the planner reads: dispatchProvider passes only JSON object replies (MG-4205: one code fence already
+// taken off), so a plan reply is the object {"mgl": "<MGL text>"}; any other object is handed over as its text (the
+// planner refuses it with its reasons).
 std::string planReplyText(const std::string& reply) {
     auto j = Json::parse(reply);
     if (j.ok() && j.value().isObject() && j.value()["mgl"].isString()) return j.value()["mgl"].asString();
     return reply;
+}
+
+// MG-4205: one entry of plan.replies, from the run manifest of a delivered reply.
+Json replyTurnJson(const Json& manifest, int turn) {
+    Json e = Json::object();
+    e["turn"] = turn;
+    e["stop_reason"] = manifest["stop_reason"].asString();
+    e["fence_removed"] = manifest["fence_removed"].isBool() && manifest["fence_removed"].asBool();
+    return e;
 }
 
 Json planJson(const orch::PlanAttemptView& v, const std::string& source) {
@@ -537,15 +548,24 @@ R cmdSongCreate(Invocation& inv) {
             if (auto s = saveFlow(svc, draft, rec); !s.ok()) return R(s.error());
             Error failure{"", ""};
             bool uncertain = false;
-            std::string failureOutcome;  // provider_failure | consent_required | budget_refused
+            std::string failureOutcome;  // provider_failure | cut | consent_required | budget_refused
+            Json replies = Json::array();   // MG-4205: one {turn, stop_reason, fence_removed} per delivered reply
+            Json received;                  // MG-4205: the text of a cut reply, kept and named
             for (int turn = 0; turn <= orch::kMaxLlmPlanRepairTurns && !outcome; ++turn) {
                 Json manifestOnError;
+                std::string receivedText;
                 auto d = dispatchProvider(inv, prov, a.request, session, &manifestOnError,
-                                          {"system", "user_text", "assistant_text"});  // MG-1281: repair turns resend the reply
+                                          {"system", "user_text", "assistant_text"}, &receivedText);  // MG-1281: repair turns resend the reply
                 if (!d.ok()) {
                     calls += manifestOnError["provider_calls"].isInt() ? static_cast<int>(manifestOnError["provider_calls"].asInt()) : 0;
                     failure = d.error();
                     failureOutcome = manifestOnError["outcome"].asString();
+                    if (manifestOnError["stop_reason"].isString()) replies.push(replyTurnJson(manifestOnError, turn));
+                    if (failureOutcome == "cut") {  // MG-4205, MG-4131 FR-014: the raw reply is never stored in the song
+                        received = receivedReply(manifestOnError, receivedText, turn);
+                        if (received.isObject()) inv.cutReply = received;  // returned whatever fails from here on
+                        failure = Error{failure.code, failure.message + cutReplyNote(received)};
+                    }
                     uncertain = manifestOnError["delivery"].isString() && manifestOnError["delivery"].asString() == "uncertain";
                     if (!uncertain) {  // the attempt is closed as failed; an uncertain one stays open (outcome unknown)
                         auto st = planner.receive(a, failedResponse(manifestOnError, failure));
@@ -562,6 +582,7 @@ R cmdSongCreate(Invocation& inv) {
                     return finish("brief", "would_send");
                 }
                 ++calls;
+                replies.push(replyTurnJson(d->manifest, turn));
                 ai::StructuredResponse reply;
                 reply.ok = true;
                 reply.text = planReplyText(d->reply);
@@ -572,15 +593,30 @@ R cmdSongCreate(Invocation& inv) {
                 if (st->status == orch::LlmPlanStatus::NeedsRepair) continue;  // one repair turn, the planner's bound
                 outcome = st->outcome;
             }
+            rec["replies"] = replies;  // MG-4205
+            if (received.isObject()) {
+                // MG-4131 FR-014: the song keeps only the facts of the cut reply, never its text (the studio CLI has no
+                // transcript store; the result returns the text once).
+                Json facts = Json::object();
+                facts["cut"] = true;
+                facts["stop_reason"] = received["stop_reason"];
+                facts["bytes"] = received["bytes"];
+                facts["sha256"] = received["sha256"];
+                facts["turn"] = received["turn"];
+                rec["cut_reply"] = facts;
+                if (auto s = saveFlow(svc, draft, rec); !s.ok()) return R(s.error());
+            }
             if (!outcome) {
-                // Only a provider failure may continue offline; consent and budget refusals (nothing sent) and an
-                // uncertain delivery (outcome unknown) never do.
-                if (uncertain || !fallbackOffline || failureOutcome != "provider_failure") {
+                // Only a provider failure (a cut reply included, MG-4205) may continue offline; consent and budget
+                // refusals (nothing sent) and an uncertain delivery (outcome unknown) never do.
+                if (uncertain || !fallbackOffline || (failureOutcome != "provider_failure" && failureOutcome != "cut")) {
                     Json er = Json::object();
                     er["draft"] = draft;
                     er["step"] = "brief";
                     er["calls"] = calls;
                     er["attempt"] = a.attempt;
+                    er["replies"] = replies;                       // MG-4205
+                    if (received.isObject()) er["received"] = received;
                     er["fallback"] = Json::object();
                     er["fallback"]["used"] = false;
                     er["fallback"]["reason"] = failure.message;
@@ -590,6 +626,10 @@ R cmdSongCreate(Invocation& inv) {
                     return R(failure);
                 }
                 fallbackReason = "the plan request failed (" + failure.code + ")";
+                if (received.isObject()) {  // MG-4205: the cut reply stays named
+                    out["received"] = received;
+                    inv.warnings.push_back("the plan reply was cut off and not used; its text is in this result as received.text and is not kept in the song");
+                }
             } else if (outcome->status == orch::LlmPlanStatus::Refused) {
                 std::string codes;
                 for (const auto& r : outcome->reasons) codes += (codes.empty() ? "" : ", ") + r.code;
@@ -640,6 +680,7 @@ R cmdSongCreate(Invocation& inv) {
     }
     const std::string source = rec["source"].asString();
     out["plan"] = planJson(*view, source);
+    if (rec["replies"].isArray()) out["plan"]["replies"] = rec["replies"];  // MG-4205
     if (mgl::countsApart(view->flags)) inv.warnings.push_back("the plan is valid, but it is not counted as a success: " + mgl::songFlagsText(view->flags));  // MG-1982
     genreUsed = source == orch::kPlanSourceOffline ? offlineGenreUsed(base) : (in.brief.genre ? lower(*in.brief.genre) : !in.planGenre.empty() ? in.planGenre : std::string(kDefaultGenre));
     if (!in.requestedGenre.empty() && !in.brief.genre && in.planGenre.empty())
@@ -880,6 +921,7 @@ R cmdSongStatus(Invocation& inv) {
     out["approved"] = r["approved"].isBool() && r["approved"].asBool();
     if (r["attempts"].isObject()) out["attempts"] = r["attempts"];  // MG-1406
     if (r["refused_plan"].isObject()) out["refused_plan"] = r["refused_plan"];  // MG-2870
+    if (r["cut_reply"].isObject()) out["cut_reply"] = r["cut_reply"];           // MG-4205
     if (r["attempt"].isString()) {
         orch::SongSessionPlanner planner(svc);
         auto v = planner.attempt(r["attempt"].asString());
@@ -952,6 +994,8 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "lane": {"type": "object", "description": "with --lane offline: name, stages_run, stages_skipped (stage, reason), outbound_connections 0"},
     "prerequisites": {"type": "array", "items": {"type": "object"}, "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail"},
     "refused_plan": {"type": "object", "description": "after a plan refused after its one repair turn (error result; also with --fallback offline): attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit"},
+    "received": {"type": "object", "description": "MG-4205: after a plan reply cut at the output limit (error result; also with --fallback offline): text, bytes, sha256, stop_reason, turn; the text is returned here once and is not kept in the song"},
+    "replies": {"type": "array", "items": {"type": "object"}, "description": "MG-4205, error result of a failed plan request: turn, stop_reason, fence_removed of each delivered reply (also plan.replies)"},
     "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";
 
 const char* kStatusParams = R"js({"type": "object", "additionalProperties": false, "properties": {
@@ -964,6 +1008,7 @@ const char* kStatusOutput = R"js({"type": "object", "required": ["draft", "step"
     "draft": {"type": "string", "description": "empty when the song has no flow"}, "step": {"type": "string", "description": "the last step reached, empty when none"}, "flow_step": {"type": "string"}, "brief_saved": {"type": "boolean"},
     "approved": {"type": "boolean"}, "plan": {"type": "object"}, "revision": {"type": "object"}, "note": {"type": "string"},
     "refused_plan": {"type": "object", "description": "when the flow's plan was refused after its repair turn: attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit"},
+    "cut_reply": {"type": "object", "description": "MG-4205: when the flow's plan reply was cut at the output limit: cut, stop_reason, bytes, sha256, turn (never the text)"},
     "specialists": {"type": "array", "items": {"type": "object"}, "description": "once the song is made: role, run and reason of the harmony, percussion, counterpoint and expression specialists"}}})js";
 
 }  // namespace

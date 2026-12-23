@@ -133,6 +133,16 @@ int texts() {
     CHECK(!f.safe.empty() && !f.notSaved.empty());
     CHECK(jobNotice(5, "Compose", "timeout", "").title == "Compose: timed out");
     CHECK(jobNotice(6, "Compose", "cancelled", "").severity == Severity::Info);
+    // MG-3935: the corrected text takes the place of "done" and is not counted as a repetition.
+    NotificationCenter center;
+    const auto id = center.post(jobNotice(9, "Compose", "done", ""));
+    CHECK(center.replace(composedSongKeptNotice(9, "Compose", "track 'Bass' is locked.")) == id);
+    const Notice* kept = center.find("job:9");
+    CHECK(kept && kept->count == 1 && kept->severity == Severity::Warning && kept->title.find("done") == std::string::npos);
+    CHECK(kept->happened == "track 'Bass' is locked." && kept->actions.size() == 1 && kept->actions[0].id == "useComposedSong");
+    CHECK(center.notices().size() == 1);
+    center.replace(composedSongKeptNotice(10, "Compose", "x"));  // nothing to replace: posted
+    CHECK(center.notices().size() == 2 && center.find("job:10")->count == 1);
     CHECK(severityId(Severity::Warning) == "warning" && noticeSourceId(NoticeSource::Export) == "export");
     return 0;
 }
