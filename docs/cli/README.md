@@ -3119,7 +3119,8 @@ built-in planner, and the result, a warning and the plan's provenance say so. `p
 plan request: `turn` (0 the first reply, 1 the repair reply), `stop_reason` and `fence_removed` (one code fence was
 taken off). A plan reply cut at the output limit (stop reason `max_tokens`) is never taken as a finished plan: the
 command exits 10 with `studio.provider.reply_cut`. The result returns the received text once as `received` (`text`,
-`bytes`, `sha256`, `stop_reason`, `turn`); save the result to keep it. The song keeps only the facts as `cut_reply`
+`bytes`, `sha256`, `stop_reason`, `turn`); without `--json` the text is printed on standard output between two lines
+that say it is cut off and not used, also when a later step of the command fails. Save that output to keep it. The song keeps only the facts as `cut_reply`
 (`cut`, `stop_reason`, `bytes`, `sha256`, `turn`), which `song status` shows; the raw reply is never stored in the song
 (MG-4131 FR-014; the studio command line has no transcript store). With
 `--fallback offline` the built-in plan follows, announced with the reason `the plan request failed
@@ -4483,7 +4484,8 @@ The reply's stop reason is named in the result and the run file (`stop_reason`, 
 `none` or `unknown`). A reply that stopped at the output limit (stop reason `max_tokens`, or the provider failure
 `response.truncated`) is cut: the command exits 10 with `studio.provider.reply_cut` before anything else about the text
 is checked, the reply is not used, and nothing is resent or continued (MG-4205). The error result keeps the text as
-`received` (`text`, `bytes`, `sha256`, `stop_reason`, `turn`); the run file says outcome `cut`, `cut` true,
+`received` (`text`, `bytes`, `sha256`, `stop_reason`, `turn`), and without `--json` the command prints it between two
+marker lines on standard output; the run file says outcome `cut`, `cut` true,
 `received_bytes` and `received_sha256`, never the text. The cut reply was delivered, so the attempt is settled and
 charged as usual. A reply that is exactly one code fence around a JSON object (a line of three backticks, optionally
 with one word such as `json`, the object, and a closing line of three backticks) is read as that object, and the run

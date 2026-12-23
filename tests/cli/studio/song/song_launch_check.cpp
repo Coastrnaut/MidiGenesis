@@ -295,6 +295,14 @@ void cutPrivacy() {
     auto sendCut = ws({"provider", "send", "--project", dir, "--prompt", "hi", "--provider", "mock:" + cutScript("cut-privacy-send", reply.dump()), "--out", runFile});
     EXPECT(sendCut.code == 10 && sendCut.errCode() == "studio.provider.reply_cut", "provider send: the cut reply is refused: " + describe(sendCut));
     EXPECT(fs::exists(runFile), "provider send: the run file was written in the song folder");
+    {  // without --json the text is printed, and still stored nowhere
+        std::ostringstream o, e;
+        std::istringstream in;
+        const int code = mg::wscli::run({"studio", "provider", "send", "--project", dir, "--prompt", "hi", "--provider",
+                                         "mock:" + cutScript("cut-privacy-plain", reply.dump())}, o, e, in);
+        EXPECT(code == 10 && o.str().find("start of the cut-off reply") != std::string::npos && o.str().find(reply.dump()) != std::string::npos,
+               "provider send without --json: the text is printed: " + o.str());
+    }
     for (const auto& f : filesHolding(dir, marker)) EXPECT(false, "the cut reply's text is stored in " + f);
 }
 

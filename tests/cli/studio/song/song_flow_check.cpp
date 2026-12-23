@@ -12,8 +12,9 @@
 //             (9) refuse before any call; a mock plan reply is adopted as a model plan; an uncertain request is refused
 //             on resume (7) until --abandon-uncertain.
 //   cut       core.mg4205.cut_reply (MG-4205): a plan or provider-send reply cut at the output limit (stop reason
-//             max_tokens) exits 10 with studio.provider.reply_cut, keeps the received text (result, flow record) and
-//             names it; the run file stays content-free; --fallback offline follows a cut, announced; every reply's stop
+//             max_tokens) exits 10 with studio.provider.reply_cut, returns the received text once (result.received with --json, two
+//             marker lines without it, also when a later step fails) and never stores it in the song; the run file stays
+//             content-free; --fallback offline follows a cut, announced; every reply's stop
 //             reason is named (plan.replies); one code fence around a correct plan is taken off, prose or two fences
 //             are refused as before.
 // Usage: r6_studio_song_flow_check <flow|fallback|cut> <repo root> <work dir>. Prints "r6_studio_song_flow_check: OK".
@@ -147,6 +148,18 @@ RunOut run(std::vector<std::string> args) {
     r.err = err.str();
     auto j = Json::parse(r.out);
     if (j.ok()) r.env = j.value();
+    return r;
+}
+
+// The same command as a person types it: without --json (code, out and err only).
+RunOut runPlain(std::vector<std::string> args) {
+    args.insert(args.begin(), "studio");
+    std::ostringstream out, err;
+    std::istringstream in;
+    RunOut r;
+    r.code = st::run(args, testHost(), out, err, in);
+    r.out = out.str();
+    r.err = err.str();
     return r;
 }
 
@@ -567,7 +580,7 @@ void cutMode() {
         EXPECT(r.code == 10 && r.errCode() == "studio.provider.reply_cut", "cut plan: exit 10 reply_cut: " + describe(r));
         const std::string msg = r.env["error"]["message"].asString();
         EXPECT(msg.find("cut at the output limit") != std::string::npos && msg.find("was not used") != std::string::npos &&
-                   msg.find("not kept in the song") != std::string::npos && msg.find("save this result") != std::string::npos,
+                   msg.find("not kept in the song") != std::string::npos && msg.find("save this output") != std::string::npos,
                "cut plan: the message names the cut, that the text is not kept in the song and how to keep it: " + msg);
         const Json& got = r.result()["received"];
         EXPECT(got["text"].asString() == cutText && got["bytes"].asInt() == static_cast<std::int64_t>(cutText.size()) &&
@@ -597,6 +610,81 @@ void cutMode() {
                     EXPECT(drafts.ok() && drafts->dump().find("MG4205-CUT-MARKER") == std::string::npos, "cut plan: no reply text in the drafts of " + b.name);
                 }
         }
+    }
+    // Without --json the text is shown too: exactly as received, between two lines that say it is cut off and not used
+    // (reader's finding 2026-12-23: only the error line was printed, and the text was lost).
+    // [planted: emit prints nothing for an error -> no text on standard output]
+    {
+        const auto block = [](const std::string& text) {
+            return "----- start of the cut-off reply: not complete, not used (stop reason max_tokens, " + std::to_string(text.size()) + " bytes, SHA-256 " +
+                   mg::sha256Hex(text) + ") -----\n" + text + "\n----- end of the cut-off reply: it is not stored in the song -----\n";
+        };
+        Json marked = reply;
+        marked["note"] = "MG4205-PLAIN-MARKER-w2d";
+        const std::string cutText = marked.dump(1);  // several lines, as a model writes
+        project("cut-plain");
+        consentAndBudget("cut-plain");
+        auto r = runPlain(create("cut-plain", brief("01"), "plan", {"--provider", "mock:" + mockScript("cut-plain", {cutText}, "", {"max_tokens"})}));
+        EXPECT(r.code == 10 && r.err.find("error: studio.provider.reply_cut: ") != std::string::npos, "cut plan without --json: exit 10 and the error line: " + r.err);
+        EXPECT(r.out == block(cutText), "cut plan without --json: the text as received between the marker lines: " + r.out);
+        EXPECT(r.err.find("MG4205-PLAIN-MARKER") == std::string::npos && r.err.find("two marker lines") != std::string::npos,
+               "cut plan without --json: the error line says where the text is and does not repeat it: " + r.err);
+        auto svc = WorkspaceService::open(*g_stores["cut-plain"]);
+        EXPECT(svc.ok(), "cut plan without --json: the song opens");
+        if (svc.ok()) {
+            auto bs = svc->branches();
+            EXPECT(bs.ok() && !bs.value().empty(), "cut plan without --json: branches");
+            if (bs.ok())
+                for (const auto& b : bs.value()) {
+                    auto drafts = mg::ws::latestDrafts(svc.value(), b.name);
+                    EXPECT(drafts.ok() && drafts->dump().find("MG4205-PLAIN-MARKER") == std::string::npos, "cut plan without --json: no reply text in the drafts of " + b.name);
+                }
+        }
+
+        auto s = runPlain({"provider", "send", "--project", "cut-plain", "--prompt", "hi", "--provider",
+                           "mock:" + mockScript("cut-plain-send", {cutText}, "", {"max_tokens"})});
+        EXPECT(s.code == 10 && s.out == block(cutText), "send cut without --json: the text as received between the marker lines: " + s.out);
+
+        auto e = runPlain({"provider", "send", "--project", "cut-plain", "--prompt", "hi", "--provider",
+                           "mock:" + mockScript("cut-plain-empty", {""}, "", {"max_tokens"})});
+        EXPECT(e.code == 10 && e.out.find("----- cut-off reply without any text (stop reason max_tokens, 0 bytes") == 0, "send cut without text: said so: " + e.out);
+
+        // Every other error still prints nothing on standard output.
+        auto m = runPlain({"provider", "send", "--project", "cut-plain", "--prompt", "hi", "--provider",
+                           "mock:" + mockScript("cut-plain-prose", {"no object"}, "", {"end_turn"})});
+        EXPECT(m.code == 10 && m.out.empty(), "a refused whole reply without --json: as before: " + m.out);
+
+        // With --fallback offline the command succeeds: the whole result is printed, the cut text in it, and a warning names it.
+        project("cut-plain-fb");
+        consentAndBudget("cut-plain-fb");
+        auto f = runPlain(create("cut-plain-fb", brief("01"), "plan",
+                                 {"--provider", "mock:" + mockScript("cut-plain-fb", {cutText}, "", {"max_tokens"}), "--fallback", "offline"}));
+        EXPECT(f.code == 0 && f.out.find("MG4205-PLAIN-MARKER") != std::string::npos && f.err.find("the plan reply was cut off and not used") != std::string::npos,
+               "cut + fallback without --json: text in the result, warning: " + f.err);
+    }
+    // A later error of the same command doesn't lose the text: the cut is followed by the offline plan, and then a file
+    // that is already there stops the command. [planted: cutReply not kept on the invocation -> no text]
+    {
+        const std::string taken = writeFile("taken-plan.mgl", "already here");
+        for (const bool json : {true, false}) {
+            const std::string name = json ? "cut-later-json" : "cut-later";
+            project(name);
+            consentAndBudget(name);
+            const auto args = create(name, brief("01"), "generate",
+                                     {"--provider", "mock:" + mockScript(name, {whole}, "", {"max_tokens"}), "--fallback", "offline", "--plan-out", taken});
+            auto r = json ? run(args) : runPlain(args);
+            EXPECT(r.code != 0 && r.err.find("studio.output.exists") != std::string::npos, name + ": the later error: " + r.err);
+            if (json) EXPECT(r.result()["received"]["text"].asString() == whole, name + ": received in the error result: " + describe(r));
+            else EXPECT(r.out.find("\n" + whole + "\n----- end of the cut-off reply") != std::string::npos, name + ": the text is printed: " + r.out);
+        }
+    }
+    // What the message says about the text is true with and without a text (response.truncated brings none).
+    EXPECT(st::cutReplyNote(Json()).find("returned no text") != std::string::npos && st::cutReplyNote(Json()).find("received.text") == std::string::npos,
+           "a cut without a text doesn't promise one");
+    {
+        Json m = Json::object();
+        m["outcome"] = "cut";
+        EXPECT(!st::receivedReply(m, "", 0).isObject(), "a cut without a text has no received object");
     }
     // T021: a provider failure response.truncated is a cut too (the Claude adapter's way of reporting one); the mock
     // cannot give that code, so the shared check is tested directly. [planted: the response.truncated branch removed]

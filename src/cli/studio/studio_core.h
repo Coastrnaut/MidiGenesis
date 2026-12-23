@@ -331,6 +331,10 @@ public:
     std::optional<std::string> baseRevision;
     // MG-690: a result object printed beside the error when the handler fails (the merge conflict report).
     std::optional<Json> errorResult;
+    // MG-4205: the text of a reply cut at the output limit (receivedReply(), studio_provider.h), set as soon as it is received.
+    // When the command fails for any reason, run() returns it: as result.received with --json, else between two marker lines
+    // on standard output. It is never stored in the song.
+    std::optional<Json> cutReply;
     // MG-686: the --seed that run() parsed (null when not given); plan commands compile with it (default 1).
     std::optional<std::uint64_t> seed;
     // MG-697: what the script commands record and need: the command table run() used, the --clock text as given, and

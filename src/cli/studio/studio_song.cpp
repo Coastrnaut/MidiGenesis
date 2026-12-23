@@ -561,17 +561,11 @@ R cmdSongCreate(Invocation& inv) {
                     failure = d.error();
                     failureOutcome = manifestOnError["outcome"].asString();
                     if (manifestOnError["stop_reason"].isString()) replies.push(replyTurnJson(manifestOnError, turn));
-                    if (failureOutcome == "cut" && manifestOnError["received_sha256"].isString()) {
-                        received = Json::object();
-                        received["text"] = receivedText;
-                        received["bytes"] = manifestOnError["received_bytes"];
-                        received["sha256"] = manifestOnError["received_sha256"];
-                        received["stop_reason"] = manifestOnError["stop_reason"];
-                        received["turn"] = turn;
+                    if (failureOutcome == "cut") {  // MG-4205, MG-4131 FR-014: the raw reply is never stored in the song
+                        received = receivedReply(manifestOnError, receivedText, turn);
+                        if (received.isObject()) inv.cutReply = received;  // returned whatever fails from here on
+                        failure = Error{failure.code, failure.message + cutReplyNote(received)};
                     }
-                    if (failureOutcome == "cut")  // MG-4205, MG-4131 FR-014: the raw reply is never stored in the song
-                        failure = Error{failure.code, failure.message + ". The received text is in this result only (received.text) and is not kept in "
-                                                                       "the song; to keep it, save this result to a file of your choice"};
                     uncertain = manifestOnError["delivery"].isString() && manifestOnError["delivery"].asString() == "uncertain";
                     if (!uncertain) {  // the attempt is closed as failed; an uncertain one stays open (outcome unknown)
                         auto st = planner.receive(a, failedResponse(manifestOnError, failure));
@@ -632,7 +626,10 @@ R cmdSongCreate(Invocation& inv) {
                     return R(failure);
                 }
                 fallbackReason = "the plan request failed (" + failure.code + ")";
-                if (received.isObject()) out["received"] = received;  // MG-4205: the cut reply stays named
+                if (received.isObject()) {  // MG-4205: the cut reply stays named
+                    out["received"] = received;
+                    inv.warnings.push_back("the plan reply was cut off and not used; its text is in this result as received.text and is not kept in the song");
+                }
             } else if (outcome->status == orch::LlmPlanStatus::Refused) {
                 std::string codes;
                 for (const auto& r : outcome->reasons) codes += (codes.empty() ? "" : ", ") + r.code;

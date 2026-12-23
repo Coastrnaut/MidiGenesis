@@ -58,6 +58,11 @@ struct DispatchResult {
 // MG-4205: a reply cut at the output limit: delivered with stop reason max_tokens, or failed with the code
 // response.truncated (how the Claude adapter reports a cut).
 bool replyIsCut(const ai::StructuredResponse& r);
+// MG-4205: the cut reply of a refused dispatch, {text, bytes, sha256, stop_reason, turn}, from its manifest and the text that
+// dispatchProvider gave through receivedOnError; null when the provider returned no reply (response.truncated).
+Json receivedReply(const Json& manifest, const std::string& text, int turn);
+// MG-4205: what the error message of a cut reply says about its text; true with and without --json.
+std::string cutReplyNote(const Json& received);
 
 // MG-4205: the manifest names the stop reason of a delivered reply (stop_reason, stop_reason_raw, cut). A reply cut at
 // the output limit (stop reason max_tokens, or the failure response.truncated) is refused first, as

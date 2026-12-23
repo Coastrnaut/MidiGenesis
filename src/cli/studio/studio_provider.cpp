@@ -408,6 +408,23 @@ bool replyIsCut(const ai::StructuredResponse& r) {
     return r.ok ? r.stopReason == ai::StopReason::MaxTokens : r.failure.code == "response.truncated";
 }
 
+Json receivedReply(const Json& manifest, const std::string& text, int turn) {
+    if (manifest["outcome"].asString() != "cut" || !manifest["received_sha256"].isString()) return Json();
+    Json r = Json::object();
+    r["text"] = text;
+    r["bytes"] = manifest["received_bytes"];
+    r["sha256"] = manifest["received_sha256"];
+    r["stop_reason"] = manifest["stop_reason"];
+    r["turn"] = turn;
+    return r;
+}
+
+std::string cutReplyNote(const Json& received) {
+    if (!received.isObject()) return ". The provider returned no text of the cut reply";
+    return ". The received text is returned once with this error (as received.text with --json, else between two marker lines) and is not kept in "
+           "the song; to keep it, save this output to a file of your choice";
+}
+
 Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, const ai::StructuredRequest& req, const std::string& session,
                                         Json* manifestOnError, const std::vector<std::string>& declaredCategories, std::string* receivedOnError) {
     using RD = Result<DispatchResult>;
@@ -619,16 +636,13 @@ R cmdProviderSend(Invocation& inv) {
             Json er = Json::object();
             er["cut"] = true;
             er["stop_reason"] = manifestOnError["stop_reason"].isString() ? manifestOnError["stop_reason"] : Json();
-            if (manifestOnError["received_sha256"].isString()) {
-                Json r = Json::object();
-                r["text"] = received;
-                r["bytes"] = manifestOnError["received_bytes"];
-                r["sha256"] = manifestOnError["received_sha256"];
-                r["stop_reason"] = manifestOnError["stop_reason"];
-                r["turn"] = 0;
-                er["received"] = r;
+            const Json reply = receivedReply(manifestOnError, received, 0);
+            if (reply.isObject()) {
+                er["received"] = reply;
+                inv.cutReply = reply;
             }
             inv.errorResult = er;
+            return R(Error{d.error().code, d.error().message + cutReplyNote(reply)});
         }
         return R(d.error());
     }
