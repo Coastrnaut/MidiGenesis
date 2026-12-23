@@ -421,6 +421,8 @@ private:
     bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;
+    std::set<std::string> programMarks_;  // MG-4340: the marks that the program set itself, as last seen
+    void sayNewPrivatePlaces();           // after an edit that copied private music: names the new private places
     std::size_t renderRefused_ = 0;
     // MG-171/MG-486: the user's affirmative answer for this exact destination and model (existing grant, or the consent
     // prompt). The only place this window writes consent grants; never called on reopen or resume.

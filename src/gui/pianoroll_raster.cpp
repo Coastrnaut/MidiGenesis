@@ -645,7 +645,7 @@ DrawList LayeredRollWidget::currentDrawList() const {
         auto base = theme.noteLabel;
         theme.noteLabel = [&marks, base](const NoteItem& n, bool active) {
             std::string label = base(n, active);
-            return isPrivatePlace(marks, n.trackId, n.start, n.end) ? "private" + (label.empty() ? label : " " + label) : label;
+            return isPrivatePlace(marks, n.trackId, n.start, n.end()) ? "private" + (label.empty() ? label : " " + label) : label;
         };
     }
     DrawList dl = buildDrawListCached(gridCache_, *scene_, order_, vp_, theme, timeMap_, gesture_.selectedIds());  // MG-430

@@ -706,6 +706,7 @@ void MainWindow::build() {
                                      .arg(bytes / (1024 * 1024)));
     });
     connect(doc_, &StudioDocument::changed, this, &MainWindow::updateSaveBadge);
+    connect(doc_, &StudioDocument::changed, this, &MainWindow::sayNewPrivatePlaces);
     // MG-3802: the batches of the open song (read from its folder; nothing is contacted).
     connect(doc_, &StudioDocument::changed, providerStudio_, [this] { providerStudio_->setSongFolder(doc_->workspaceFolder(), doc_->workspaceReadOnly()); });
     updateSaveBadge();
@@ -2380,6 +2381,23 @@ Status MainWindow::askAboutPrivateParts(const QString& title, const QString& nam
     }
     markWholeSongPrivate(song);
     return okStatus();
+}
+
+void MainWindow::sayNewPrivatePlaces() {
+    std::set<std::string> now;
+    QStringList added;
+    if (hasPrivateMarks(doc_->comp()))
+        for (const auto& mark : privateMarksOf(doc_->comp()).marks) {
+            if (mark.by != "program") continue;
+            now.insert(mark.id);
+            if (!programMarks_.count(mark.id)) added << QString::fromStdString(describePrivateMark(mark, doc_->comp()));
+        }
+    programMarks_ = std::move(now);
+    if (added.isEmpty() || openingSong_ || doc_->otherSongComing()) return;
+    // After the message of the edit itself, which would replace this one.
+    QTimer::singleShot(0, this, [this, text = tr("Private as well now: %1. Edit > Private parts lists it.").arg(added.join(QStringLiteral(", ")))] {
+        statusBar()->showMessage(text, 10000);
+    });
 }
 
 QString MainWindow::privateFileLine() const {

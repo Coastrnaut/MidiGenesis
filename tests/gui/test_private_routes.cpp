@@ -4,6 +4,7 @@
 // then marks the song in three ways (parts, whole, marks that can't be read): nothing reaches the stand-in, no question about
 // consent opens, no cost is booked, and the person reads why. No network, no spend, never a real model.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
@@ -15,6 +16,7 @@
 #include <QSpinBox>
 #include <QStatusBar>
 #include <QTemporaryDir>
+#include <QElapsedTimer>
 #include <QTimer>
 #include <QtTest>
 #include <map>
@@ -260,6 +262,8 @@ private slots:
     void r6_region();
     void r7_window();
     void files_window();
+    void copied_window();
+    void speed();
 
 private:
     void overTheApi(ai::verbs::Verb verb, const QString& sentence);
@@ -487,6 +491,61 @@ void TestPrivateRoutes::r7_window() {
 }
 
 // MG-4340, no AI: every export of a marked song tells that the file holds private parts; a MIDI file over it needs an answer.
+// MG-4340: a copy of private music is private too, and the window says so.
+void TestPrivateRoutes::copied_window() {
+    Studio s;
+    QVERIFY(s.open());
+    const auto said = [&] { return s.w->statusBar()->currentMessage(); };
+    const auto doubled = [&](std::size_t from) {
+        Composition c = s.w->document()->comp();
+        Track copy = c.tracks[from];
+        copy.id = c.allocateId();
+        copy.name = "Double";
+        for (auto& n : copy.notes) n.id = c.allocateId();
+        c.tracks.push_back(std::move(copy));
+        return c;
+    };
+    Composition start = pc::song();
+    QVERIFY(setPrivateMarks(start, {pc::trackMark(start, 2, "pm1")}).ok());
+    QVERIFY(s.set(start));
+    s.w->statusBar()->clearMessage();
+    QVERIFY(s.set(doubled(0)));  // a copy of open music: nothing to say
+    QTest::qWait(50);
+    QVERIFY2(!said().contains(QStringLiteral("Private as well now")), qPrintable(said()));
+    QVERIFY(s.set(doubled(2)));
+    QVERIFY(QTest::qWaitFor([&] { return said().contains(QStringLiteral("Private as well now: track 'Double'")); }, 3000));
+}
+
+// SC-009: the question before a send, on a stored song of 10,000 notes with three branches.
+void TestPrivateRoutes::speed() {
+    Studio s;
+    QVERIFY(s.open());
+    Composition c = pc::song();
+    auto& notes = c.tracks[0].notes;
+    const std::vector<Note> pattern = notes;
+    for (std::size_t k = 0; notes.size() < 10000; ++k) {
+        Note n = pattern[k % pattern.size()];
+        n.id = c.allocateId();
+        n.pitch = 24 + int(k / pattern.size()) % 80;
+        notes.push_back(n);
+    }
+    QVERIFY(s.set(c));
+    QVERIFY(s.song().createBranch("Second", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    QVERIFY(s.song().createBranch("Third", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    const auto content = ai::SongContent::of(s.w->document()->comp(), s.w->document()->privateMarksSource());
+    std::vector<qint64> times;
+    for (int k = 0; k < 21; ++k) {
+        QElapsedTimer clock;
+        clock.start();
+        QVERIFY(!ai::privateRefusal(content));
+        times.push_back(clock.nsecsElapsed());
+    }
+    std::sort(times.begin(), times.end());
+    const double ms = double(times[times.size() / 2]) / 1e6;
+    qInfo("private marks: the question before a send took %.2f ms (median of 21) with %d notes", ms, int(notes.size()));
+    QVERIFY2(ms <= 50.0, "the question before a send takes longer than 50 ms");
+}
+
 void TestPrivateRoutes::files_window() {
     Studio s;
     QVERIFY(s.open());
