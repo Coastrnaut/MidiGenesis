@@ -116,7 +116,7 @@ CatalogInfo stageCatalog() {
         "schema": {"type": "string", "description": "with --check: the record's version"},
         "songs": {"type": "integer", "description": "with --check: the number of songs in the record"},
         "album_revision": {"type": "string", "description": "with --check: the album revision the record describes"},
-        "plan": {"type": "array", "description": "per track: planned key, tempo and energy (or unknown), the song version and the song's own values, and which of key and tempo differ"},
+        "plan": {"type": "array", "items": {"type": "object"}, "description": "per track: planned key, tempo and energy (or unknown), the song version and the song's own values, and which of key and tempo differ"},
         "output": {"type": "object", "description": "the written file: format, bytes, sha256, written (only with --out)"},
         "note": {"type": "string"}}})js");
     c.output["properties"]["record"]["description"] = std::string(album::kAlbumStageSchema3) + "; every field, one per line\n" + fieldLines();
