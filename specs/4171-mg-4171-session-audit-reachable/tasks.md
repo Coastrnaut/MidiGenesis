@@ -1,0 +1,41 @@
+# Tasks: The session audit redacts tool calls and says when it redacted anything (MG-4171 part A)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/audit-transcript.md
+**Tests**: requested (lead: tests on every fault); written now, run owed to the combined build (T007).
+
+## Phase 1: Setup
+
+- [ ] T001 Confirm `redactSurfaceText` and `mg::Json` are reachable from src/ai/consent/audit.cpp (already included: midigenesis/ai/redaction_surfaces.h, midigenesis/core/project.h)
+
+## Phase 2: Foundational
+
+- [ ] T002 Add `Json redactJson(const Json&, const PrivacyPolicy&)` in the anonymous namespace of src/ai/consent/audit.cpp: string values redacted with `redactSurfaceText` "at any depth"; object keys, numbers, booleans and null unchanged (FR-001, research R2)
+
+## Phase 3: User Story 1 - tool calls hold no private text (P1)
+
+**Independent test**: a scripted answer whose tool input holds a path and a personal name in a nested string and an array.
+
+- [ ] T003 [US1] In src/ai/consent/audit.cpp build the kept request text with a `redact` switch: per turn, after its line, `  tool_call <name> <id>: <compact JSON of the input>` and `  tool_result <id>[ (error)]: <content>` (Clarifications, data-model), redacted when the switch is on; in `RecordingProvider::send` keep `t.toolCalls` with each `input` passed through `redactJson`, id and name as received (FR-001, FR-002)
+- [ ] T004 [P] [US1] Add `toolCallsAreRedactedLikeText` to tests/unit/test_audit.cpp: kept tool call holds `[path]`-style markers at the same places, no planted value, same name and id; a request carrying an earlier tool call and an error tool result with a path shows both lines redacted, with ` (error)`; an exchange with nothing to redact keeps the tool calls equal (US1 AS1-AS3, SC-001)
+
+## Phase 4: User Story 2 - the flag covers anything kept (P1)
+
+- [ ] T005 [US2] In `RecordingProvider::send` set `redactionAltered` when the response text, any tool call input or the request text differs from its unredacted form built the same way (FR-003); update the AuditTranscript comment in include/midigenesis/ai/audit.h
+- [ ] T006 [P] [US2] Add `flagIsTrueWhenAnythingWasRedacted` to tests/unit/test_audit.cpp: four exchanges (answer only, tool input only, request only, none) give true, true, true, false; a replay of the tool-input-only audit reports `redactionAltered()` after serving it (US2 AS1-AS4, SC-002)
+
+## Phase 5: User Story 3 - nothing kept without the switch (P2)
+
+- [ ] T008 [P] [US3] Add `nothingKeptWithoutTranscript` to tests/unit/test_audit.cpp: transcript off, planted values in request, answer text and tool input; no record has a transcript and the serialised audit holds no planted value (US3 AS1, FR-004, SC-003)
+
+## Phase 6: Polish
+
+- [ ] T009 Re-read the existing cases of tests/unit/test_audit.cpp, tests/qt/test_audit_replay.cpp and the replay case of tests/cli/studio/provider/studio_provider_check.cpp against the change; note each that could change value (SC-004, FR-005, FR-006)
+- [ ] T007 Owed to the combined build: build `test_audit` and run `ctest -R "^test_audit$"` (quickstart.md); record the result
+
+## Dependencies
+
+T001 -> T002 -> T003 -> T005. T004 after T003, T006 after T005, T008 any time. T007 last.
+
+## Strategy
+
+US1 and US2 together are the fix of the planted fault; US3 guards the existing rule.
