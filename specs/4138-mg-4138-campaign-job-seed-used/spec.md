@@ -95,17 +95,23 @@ campaign (version 1 says so in the run; version 2 refuses it), and describes ver
 
 - **FR-001** (AC-1): For a version 1 file, each job that gives `seed` MUST get the note (on standard error as a line starting
   "campaign note: ") "job 'ID': seed S has no effect;
-  evolutionSeed E sets this job's songs (campaign version 1)", on standard error and in `notes` of campaign_report.json.
-- **FR-002** (AC-1): For a version 1 file, every output other than `notes` in the report MUST be the same bytes as today.
+  evolutionSeed E sets this job's songs (campaign version 1)", on standard error and in `notes` of campaign_report.json,
+  after the first run and after `--resume` alike.
+- **FR-002** (AC-1): For a version 1 file (`"version": 1`, or no `version` key as today), campaign.json, checkpoint.json
+  (apart from its measured times), every best.mid and every result.json (apart from its measured times) MUST be the same
+  bytes as today; campaign_report.json changes only by `notes`. Standard output keeps its one `campaign status=` line.
 - **FR-003** (AC-1): A version 2 file MUST refuse a job's `seed` (shorthand or `request.seed`, with or without
-  `evolutionSeed`) with `campaign.seed_ignored`
-  (exit 5), before any file is written, with a message that names `evolutionSeed`.
+  `evolutionSeed`) with `campaign.seed_ignored` and the message "job 'ID': campaign version 2 has no job seed; remove
+  'seed' (or request.seed): evolutionSeed sets this job's songs"
+  (exit 5), before any file is written: the `--dir` folder then holds no campaign.json, checkpoint.json, jobs folder or
+  campaign_report.json.
 - **FR-004**: A version 2 file MUST be written to the copy campaign.json and each job's result.json without a request seed,
   so that its resume reads it back.
 - **FR-005** (AC-2): A job without `seed` MUST give the same best.mid in version 1 and version 2.
 - **FR-006** (AC-3): docs/guides/build.md MUST say what `seed` and `evolutionSeed` do in each version.
-- **FR-007**: Each acceptance test MUST reject its planted fault: version 1, a report without the note; version 2, a run that
-  accepted `seed` silently.
+- **FR-007**: Each acceptance test MUST reject its planted fault. The check that judges a real run is also given a planted
+  answer and must call it wrong: version 1, the real run's report with `notes` removed and its standard error without the
+  note; version 2, an answer with exit 0, no message and a written campaign.json (as a silent accept would leave).
 - **FR-008**: The tests run the `midigenesis campaign` command line offline on small synthetic campaign files.
 
 ### Key Entities
@@ -124,6 +130,9 @@ campaign (version 1 says so in the run; version 2 refuses it), and describes ver
 
 - The seed has no effect because the evolution reseeds every candidate (evolution.cpp:35); making it count would change the
   pinned version 1 bytes, which the ruling keeps.
+- No pin covers campaign_report.json: core.r7_campaign_identity (tests/core/CMakeLists.txt, MG-986) pins campaign.json,
+  checkpoint.json without times, best.mid and result.json without times; cmake/campaign.cmake copies a fixed list of report
+  keys that does not include `notes`.
 - Campaign kinds covered: every campaign file run with `midigenesis campaign` (run and `--resume`). Staged campaigns
   (src/evolution/staged_campaign.cpp, their own `seed`) are not part of this.
 - No provider, no network; the MGL schema and grammar are not changed.
