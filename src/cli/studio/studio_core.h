@@ -316,6 +316,41 @@ void addSoundCommands(Registry& r);          // MG-3678: sound check (studio_sou
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 
+// MG-4363: the provider replies a command received, held by run() and executeRequest() outside their try, so that no way
+// the command ends loses one. The text lives only here, in memory: shown, never stored (MG-4131 FR-014).
+struct ArrivedReply {
+    std::string text;
+    std::string sha256;
+    std::string stopReason;  // the named stop reason
+    int turn = 0;            // 0 the first reply, 1 the repair reply (song create)
+    std::string kind;        // "cut", "prose" (not a JSON object), "refused" (a plan the planner refused) or "whole"
+    bool inResult = false;   // the command's own result holds it (provider send's reply, song create's received)
+    int line = 0;            // studio run and studio replay: the script line whose command received it (0: not a script)
+    bool usable() const { return kind == "whole"; }
+    // MG-4205's received object plus `usable`: {text, bytes, sha256, stop_reason, turn, usable}, and `line` in a script.
+    Json toJson() const;
+};
+struct ArrivedReplies {
+    bool on = false;  // switched on by song create and provider send; other commands are not changed
+    std::vector<ArrivedReply> replies;
+    std::string keptDraft;  // song create: the flow reached the plan step with a model plan made from these replies
+    void add(const std::string& text, const std::string& stopReason, const std::string& kind);
+    void markInResult();  // every reply so far
+    void resultLost();    // the result that held them is gone (an exception): none counts as in the result any more
+    void keep(const std::string& draft) { keptDraft = draft; }
+    // The replies the person has not seen and the song does not keep, in turn order.
+    std::vector<const ArrivedReply*> unaccounted() const;
+    // Sets result.received (the last unaccounted reply) and result.received_earlier (the ones before it, only when there
+    // are several), and result.draft when kept. A result that is not an object is left as it is.
+    void fill(Json& result) const;
+    // The marker lines of every unaccounted reply, in turn order (contracts/studio-output.md of MG-4363).
+    std::string blocks() const;
+    // What a message says about the replies ("" when none arrived): for the catch blocks.
+    std::string arrivedNote() const;
+    // The part of the failed-output sentence about replies that are neither kept nor seen ("" when none).
+    std::string lostNote() const;
+};
+
 // What a handler sees: the opened song, its params and the run options.
 class Invocation {
 public:
@@ -333,10 +368,9 @@ public:
     std::optional<std::string> baseRevision;
     // MG-690: a result object printed beside the error when the handler fails (the merge conflict report).
     std::optional<Json> errorResult;
-    // MG-4205: the text of a reply cut at the output limit (receivedReply(), studio_provider.h), set as soon as it is received.
-    // When the command fails for any reason, run() returns it: as result.received with --json, else between two marker lines
-    // on standard output. It is never stored in the song.
-    std::optional<Json> cutReply;
+    // MG-4363 (replaces MG-4205's cutReply): the replies received so far, owned by run() or executeRequest(); null when
+    // a handler is called by anything else. dispatchProvider records into it when `on`.
+    ArrivedReplies* arrived = nullptr;
     // MG-686: the --seed that run() parsed (null when not given); plan commands compile with it (default 1).
     std::optional<std::uint64_t> seed;
     // MG-697: what the script commands record and need: the command table run() used, the --clock text as given, and
@@ -367,6 +401,10 @@ public:
     // dry run every check runs and nothing is written. Returns {format, bytes, sha256, written} (never the path).
     // When the file is in place but its folder was not flushed (Linux and macOS): success with a warning (MG-1282).
     Result<Json> writeOutput(const std::string& path, const std::string& bytes, const std::string& format, OutputSave* save = nullptr);
+    // MG-4363: writeOutput's checks before anything is sent (inside the project, existing file, missing folder), plus,
+    // with `probe`, that a file can be made there: a probe file next to the target, removed at once (save->failAt ==
+    // Create makes it fail, for tests). The same codes as writeOutput.
+    Status checkOutputPlace(const std::string& path, bool probe = false, const OutputSave* save = nullptr) const;
     // MG-1282: one warning per run that files are in place but their folder was not flushed.
     void warnFolderNotFlushed(const std::string& reason);
 };
@@ -414,6 +452,9 @@ struct RequestOptions {
 struct Executed {
     Json envelope;
     int exit = 0;
+    // MG-4363: the replies the line received and neither showed nor kept (also in envelope.result.received), so that
+    // studio run and studio replay hand them on in their own result.
+    std::vector<ArrivedReply> received;
 };
 Executed executeRequest(const Registry& registry, ws::WorkspaceService& service, const Json& request, const RequestOptions& options);
 

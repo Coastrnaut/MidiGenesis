@@ -493,6 +493,10 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     m["payload_categories"] = payloadCategories(req);
     categoryReport(m);
     const ai::StructuredResponse r = p.provider->send(req);
+    // MG-4363: from here on the delivered reply is held by the runner, before anything else can fail or throw.
+    if (r.ok && inv.arrived && inv.arrived->on) inv.arrived->add(r.text, ai::stopReasonName(r.stopReason), replyIsCut(r) ? "cut" : "whole");
+    // MG-4260: what came of a refused or broken answer (refusedText) is held too, as a cut one: shown, never used.
+    if (!r.ok && !r.refusedText.empty() && inv.arrived && inv.arrived->on) inv.arrived->add(r.refusedText, ai::stopReasonName(r.stopReason), "cut");
     m["provider_calls"] = 1;
     const bool replayRefused = !r.ok && startsWith(r.failure.code, "replay.");
     const bool uncertain = !r.ok && r.failure.code == "mock.uncertain_delivery";
@@ -550,6 +554,7 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     m["fence_removed"] = fenceRemoved;
     if (!isJsonObjectText(text)) {
         keepReceived();
+        if (inv.arrived && inv.arrived->on && !inv.arrived->replies.empty()) inv.arrived->replies.back().kind = "prose";  // MG-4363
         return fail("provider_failure", "studio.provider.malformed_reply", "the reply is not a JSON object and was not used; " + terminal);
     }
     m["outcome"] = "sent";
@@ -608,6 +613,7 @@ R cmdProviderSelect(Invocation& inv) {
 }
 
 R cmdProviderSend(Invocation& inv) {
+    if (inv.arrived) inv.arrived->on = true;  // MG-4363
     const std::string session = sessionOf(inv.params);
     const std::string model = inv.params["model"].isString() ? inv.params["model"].asString() : std::string(kDefaultRequestModel);
     const int maxTokens = inv.params["max_tokens"].isInt() ? static_cast<int>(inv.params["max_tokens"].asInt()) : kDefaultMaxTokens;
@@ -620,37 +626,56 @@ R cmdProviderSend(Invocation& inv) {
     }
     auto p = resolveProvider(inv.params["provider"].asString());
     if (!p.ok()) return R(p.error());
+    // MG-4363: the place of the run file is checked before anything is reserved or sent, a probe file included.
+    OutputSave save;
+    if (inv.host) save.failAt = inv.host->exportFaults.manifestSave;  // test switch
+    if (out.isString())
+        if (auto place = inv.checkOutputPlace(out.asString(), true, &save); !place.ok())
+            return R(Error{place.error().code, place.error().message + ". Nothing was sent"});
     const auto req = providerRequest(inv.params["prompt"].asString(), model, maxTokens);
     Json manifestOnError;
     std::string received;
     auto d = dispatchProvider(inv, p.value(), req, session, &manifestOnError, {"system", "user_text"}, &received);
     auto writeManifest = [&](const Json& m) -> Result<Json> {
         if (!out.isString()) return Json();
-        return inv.writeOutput(out.asString(), m.dump(1) + "\n", "json");
+        return inv.writeOutput(out.asString(), m.dump(1) + "\n", "json", &save);
     };
     if (!d.ok()) {
-        if (auto w = writeManifest(manifestOnError); !w.ok())
-            inv.warnings.push_back("the run manifest was not written: " + w.error().code);
+        // MG-4363 FR-007: when a reply arrived (cut or prose), a run file that could not be written wins: the error names
+        // the file and the reason and ends with exit 3; the reply is still shown and the provider's error follows.
+        const bool replyArrived = inv.arrived && !inv.arrived->replies.empty();
+        std::optional<Error> runFileFailed;
+        if (auto w = writeManifest(manifestOnError); !w.ok()) {
+            if (replyArrived) runFileFailed = Error{w.error().code, "the run file " + out.asString() + " was not written (" + w.error().message + "); "};
+            else inv.warnings.push_back("the run manifest was not written: " + w.error().code);
+        }
+        const auto failWith = [&](const std::string& note) {
+            if (runFileFailed) return R(Error{runFileFailed->code, runFileFailed->message + d.error().code + ": " + d.error().message + note});
+            return R(Error{d.error().code, d.error().message + note});
+        };
         // MG-4205: a cut reply is named and its text kept in the error result (never in the run file).
         if (manifestOnError["outcome"].asString() == "cut") {
             Json er = Json::object();
             er["cut"] = true;
             er["stop_reason"] = manifestOnError["stop_reason"].isString() ? manifestOnError["stop_reason"] : Json();
             const Json reply = receivedReply(manifestOnError, received, 0);
-            if (reply.isObject()) {
-                er["received"] = reply;
-                inv.cutReply = reply;
-            }
+            if (reply.isObject()) er["received"] = reply;  // the runner adds usable (MG-4363)
             inv.errorResult = er;
-            return R(Error{d.error().code, d.error().message + cutReplyNote(reply)});
+            return failWith(cutReplyNote(reply));
         }
+        // MG-4363: a reply that is not a JSON object is returned too (as received, marked not usable).
+        if (d.error().code == "studio.provider.malformed_reply" && replyArrived) return failWith(cutReplyNote(Json::object()));
+        if (runFileFailed) return failWith("");
         return R(d.error());
     }
     Json j = d->manifest;
     j["sent"] = j["outcome"].asString() == "sent";
     if (j["sent"].asBool()) j["reply"] = d->reply;
     auto w = writeManifest(d->manifest);
-    if (!w.ok()) return w;
+    if (!w.ok())  // MG-4363: the reply is not in a result yet, so the runner returns it with this error
+        return R(Error{w.error().code, "the run file " + out.asString() + " was not written (" + w.error().message +
+                                           "); the reply is returned with this error and nothing was resent"});
+    if (j["sent"].asBool() && inv.arrived) inv.arrived->markInResult();
     if (out.isString()) j["output"] = w.value();
     return j;
 }
