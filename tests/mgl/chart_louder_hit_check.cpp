@@ -140,6 +140,16 @@ int louderMode(const fs::path& dir) {
                     if (!playsExactly(hits, kVerse)) std::printf("%s seed %d %s: %d snare hits\n", file, seed, head.c_str(), static_cast<int>(hits.size()));
                     CK(playsExactly(hits, kVerse));
                 }
+    // the loudness that counts is the written one after vel= and fade=: here the accent is the softer hit
+    const std::vector<std::pair<std::string, std::vector<Place>>> uses = {
+        {"1-2 accent vel=-100, ghost", {{480, 40}, {1440, 40}, {2400, 40}, {3360, 40}}},
+        {"1-2 accent fade=20>20, ghost", {{480, 40}, {1440, 40}, {2400, 40}, {3360, 40}}},
+        {"1-2 accent, ghost vel=85", {{480, 125}, {1440, 125}, {2400, 125}, {3360, 125}}}};
+    for (const auto& [use, places] : uses)
+        for (int seed = 1; seed <= kSeeds; ++seed) {
+            const std::string text = withSeed(replaced(slurp(dir / "funk.loud_first.mgchart"), "1-2 accent, ghost", use), seed);
+            CK(playsExactly(hitsOf(midiOf(withLine(text), Dialect::Funk), true), places));
+        }
     int changed = 0;
     for (int seed = 1; seed <= kSeeds; ++seed) {
         const std::string text = withSeed(slurp(dir / "industrial.kit.mgchart"), seed);
