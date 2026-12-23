@@ -4,7 +4,7 @@
 
 ## Phase 1: Survey (before the code is final)
 
-- [ ] T001 Survey with the built midigenesis_ws (validate after T003) over: the restored tests/fixtures/r6/archive/*.mgarchive, the imported tests/fixtures/**/*.mgproj, imported MIDI/MGL song fixtures (tests/fixtures/r6/main/songs), a composed song; plus the existing checks that assert verifyGraph(true).ok(); record song, versions, findings, time in research.md R1 and fix the remark list
+- [X] T001 Survey with the built midigenesis_ws (validate after T003) over: the restored tests/fixtures/r6/archive/*.mgarchive, the imported tests/fixtures/**/*.mgproj, imported MIDI/MGL song fixtures (tests/fixtures/r6/main/songs), a composed song; plus the existing checks that assert verifyGraph(true).ok(); record song, versions, findings, time in research.md R1 and fix the remark list
 
 ## Phase 2: Foundational
 
