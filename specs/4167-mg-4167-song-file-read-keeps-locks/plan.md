@@ -30,7 +30,7 @@ SQLite on macOS)
 **Testing**: new program `mg4167_song_locks` in the mg_qt_tests runner (tests/workspace_qt/mg4167_song_locks.cpp) and a
 POSIX probe program `song_lock_probe` (tests/tools/song_lock_probe.cpp) in the same runner; the existing MG-2784 tests and
 `test_fault_disk_access` unchanged
-**Target Platform**: Windows (record), Linux and macOS (where the fault exists)
+**Target Platform**: Windows (record), Linux (where the fault shows), macOS (Apple's SQLite keeps its lock)
 **Project Type**: desktop studio, storage layer
 **Performance Goals**: no added cost on a successful read-only open (the fallback check moves off that path)
 **Constraints**: Windows outputs byte-identical; no new dependency; test-time only programs; offline
@@ -44,7 +44,7 @@ POSIX probe program `song_lock_probe` (tests/tools/song_lock_probe.cpp) in the s
   Pass.
 - V. Proportionate verification: two real processes, a planted fault (today's order), Windows skip stated, the MG-2784 and
   MG-563 tests unchanged. Pass.
-- VI. Honest claims: the spec says which system turns which check red (Linux both, macOS the lock check only, Windows
+- VI. Honest claims: the spec says which system turns which check red (Linux both, macOS the lock held in both orders, Windows
   none). Pass.
 - Studio 2.0 durable composition: the fault loses saves; the fix keeps every save that is reported saved. Pass.
 

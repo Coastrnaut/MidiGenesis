@@ -1,11 +1,13 @@
-// MG-4167 (extends MG-2784): looking at an open song file never makes the program lose its locks on it. On Linux and
-// macOS closing any handle of a file drops every record lock the process holds on that file; before MG-4167 every
+// MG-4167 (extends MG-2784): looking at an open song file never makes the program lose its locks on it. On Linux
+// closing any handle of a file drops every record lock the process holds on that file (Apple's SQLite on macOS keeps its
+// own lock then: the Mac's probe of 2026-12-22 19:23); before MG-4167 every
 // read-only open read the song's header with a plain handle first, also while this process had the song open for
-// writing. These checks can only turn red on Linux and macOS: Windows locks are not dropped that way, so the two
+// writing. The planted parts can only turn red on Linux: Windows locks are not dropped that way, so the two
 // lock cases say "skipped" there; the list and the close compaction cases run everywhere.
 // ac01: a second program (song_lock_probe lock) finds the writer's shared lock on the song file before and after a
 //       read-only open in the writer's program (POSIX); with the planted order (headerReadFirstForTest, the order
-//       before MG-4167) the lock is gone afterwards: the planted fault is caught.
+//       before MG-4167) the lock is gone afterwards on Linux: the planted fault is caught; on macOS the lock is held in
+//       both orders (Apple's SQLite keeps it).
 // ac01_save: Linux: another program has the song open and closes it after a read-only open here; both journal helper
 //       files are still there and a third program reads the next save. With the planted order the save is lost or
 //       the helper files are gone (caught). macOS's engine keeps the helper files anyway, so this case runs on Linux.
@@ -157,10 +159,19 @@ int caseAc01(const QString& root) {
             auto r = SqliteWorkspaceStore::open(db, ro);
             CHECK_OK(r);
         }
+#ifdef __APPLE__
+        CHECK(probe("lock", db) == heldByMe());  // Apple's SQLite keeps its lock in this order too
+#else
         CHECK(probe("lock", db) == QStringLiteral("free"));  // planted fault caught
+#endif
     }
+#ifdef __APPLE__
+    std::printf("mg4167_song_locks ac01: OK the writer's shared lock was held before and after a read-only open in its own "
+                "program (1 of 1 each), in the planted order too (Apple's SQLite keeps its lock)\n");
+#else
     std::printf("mg4167_song_locks ac01: OK the writer's shared lock was held before and after a read-only open in its own "
                 "program (1 of 1 each); the planted order dropped it (caught)\n");
+#endif
     return 0;
 #endif
 }

@@ -38,7 +38,7 @@
 
 - [x] T011 Register `mg4167_song_locks` and `song_lock_probe` in the mg_qt_tests runner and the four tests `backlog.mg4167.{ac01,ac01_save,ac02,ac03}` in tests/qt/CMakeLists.txt (probe path passed as a compile definition) (done: tests/qt/CMakeLists.txt, four tests)
 - [ ] T012 Build mg_qt_tests (targeted, -j 5 while a gate runs) and run the four new tests plus `backlog.r8_511.*`, `workspace.mg2784_fallback_guard` and the fault disk access tests; keep the log under specs/4167-mg-4167-song-file-read-keeps-locks/evidence/
-- [ ] T013 Run the planted check: ac01 must report the planted order caught on POSIX (linux-ci and macOS), and say skipped on Windows; record the linux-ci run id in plan.md Results
+- [ ] T013 Run the planted check: ac01 must report the planted order caught on Linux (linux-ci) and the lock held in both orders on macOS, and say skipped on Windows; record the linux-ci run id in plan.md Results
 - [ ] T014 Write plan.md Results (test lines, platforms) and keep the spec's Inventory current with any line moves
 
 ## Dependencies

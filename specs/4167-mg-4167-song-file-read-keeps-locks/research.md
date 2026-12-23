@@ -46,7 +46,8 @@
 - Lock check (AC-1): a probe program `song_lock_probe` (POSIX only) opens the song read-only and asks
   `fcntl(F_GETLK)` with a write-lock request on 0x40000002..+510; the answer `F_RDLCK` with the writer's pid means the
   shared lock is held. Run before and after a read-only open in the writer's process. Red with today's order
-  (test option `headerReadFirstForTest`) on Linux and macOS.
+  (test option `headerReadFirstForTest`) on Linux. macOS (Mac probe, 2026-12-22 19:23): Apple's SQLite keeps its lock
+  when the same process opens and closes the file, so there the lock is held in both orders and ac01 checks that.
   The probe's own descriptor is closed in the probe process, so it cannot drop the writer's locks.
 - Lost save (AC-1, Linux): holder B (fault_lock_holder style, separate process) opens the song; A opens writable,
   opens read-only and closes it; B exits; both helper files must exist; A commits; C (a fresh process, the probe in
