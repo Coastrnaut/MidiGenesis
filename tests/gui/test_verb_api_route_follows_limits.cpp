@@ -340,13 +340,16 @@ void TestVerbApiRouteFollowsLimits::windowOfflineRetiresSession() {
     const ar::SendOutcome stale = old->send(kProject, kText);
     QCOMPARE(QString::fromStdString(stale.failureCode), QString("route.api.retired"));
     QVERIFY(!stale.providerCalled);
-    // A click while offline: either nothing is built, or what is built sends nothing.
+    // A click while offline: either nothing is built, or what is built is refused by the chain's own offline policy and
+    // nothing reaches the adapter (providerCalled only says the route handed the request to its provider chain).
     if (conn->buildVerbApiRoute().isEmpty()) {
         const auto off = conn->verbApiRoute();
         QVERIFY(off && off != old);
         (void)off->grantConsent(kProject);
         const ar::SendOutcome o2 = off->send(kProject, kText);
-        QVERIFY(!o2.ok && !o2.providerCalled);
+        QVERIFY2(!o2.ok, o2.failureCode.c_str());
+        QVERIFY2(!o2.failureCode.empty(), "an offline send failed without a code");
+        QCOMPARE(adapter->calls(), 0);
     }
     QCOMPARE(adapter->calls(), 0);
 
