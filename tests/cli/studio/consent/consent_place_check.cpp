@@ -8,6 +8,9 @@
 // work (a write through the store, a reopen) keeps the consent. A consent written as an older build wrote it (no place)
 // covers the original, is tied to it by the first writing command (not by a dry run) and then not by a copy. The store
 // never holds a folder path. Planted: the check without the place (today's rule) lets the C1 copy through.
+// AC-4 autosave (Lead 2026-12-23): an edit stored by the studio's autosave (not an explicit save), the song closed and
+// reopened, keeps the consent, and a copy of that folder asks again. Planted (patch outside src, MidiGenesis-tmp/
+// spec-handover/planted-4218-autosave-anchor.patch): an autosave store that rewrites the song's consent anchor.
 // Lead rulings 2026-12-22: consenting again in a copy of a song with an old consent leaves that old consent (planted:
 // the erase of the first build takes it away); a copy used before the original carries the old consent and the original
 // then asks again (the documented limit). SC-003: with midigenesis_ws_mcp given, the song's writer is ended during a
@@ -29,6 +32,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -147,6 +151,21 @@ bool coveredWithoutPlace(const fs::path& dir) {
     return g.ok() && g.value().has_value();
 }
 
+// Does the stored head of the song (read only) hold a track of this name?
+bool headHasTrack(const fs::path& dir, const std::string& name) {
+    ws::SqliteOptions ro;
+    ro.readOnly = true;
+    auto s = ws::SqliteWorkspaceStore::open(mg::pathToUtf8(dir / ws::kDatabaseFileName), ro);
+    if (!s.ok()) return false;
+    auto svc = ws::WorkspaceService::open(*s.value());
+    if (!svc.ok()) return false;
+    auto snap = svc.value().snapshot("main");
+    if (!snap.ok()) return false;
+    for (const auto& t : snap.value().envelope.score.tracks)
+        if (t.name == name) return true;
+    return false;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(consent_place_check, int argc, char** argv) {
@@ -236,6 +255,66 @@ MG_TEST_MAIN_ARGS(consent_place_check, int argc, char** argv) {
     }
     EXPECT(shown(a).first, "AC-4: after a write and a reopen the original keeps its consent");
     std::printf("AC-4 write and reopen: consent kept\n");
+
+    // AC-4 autosave: the edit is stored by the autosave, with the calls the studio window makes (StudioDocument:
+    // takeDue when the pause has passed, storeEdit on the writer, finishAsync; src/gui/document.cpp:241-268), without its
+    // timer and writer thread. No explicit save is made. Then the song is closed, reopened and copied.
+    {
+        bool stored = false;
+        auto opened = ws::openWorkspaceDirectory(mg::pathToUtf8(a), "consent_place_check");
+        EXPECT(opened.ok() && !opened->readOnly, "autosave: open the original for writing");
+        if (opened.ok()) {
+            auto svc = ws::WorkspaceService::open(*opened->store);
+            EXPECT(svc.ok(), "autosave: open the song");
+            if (svc.ok()) {
+                auto bridge = ws::DocumentBridge::attach(svc.value());
+                EXPECT(bridge.ok(), "autosave: attach the editor");
+                ws::SaveTracker tracker;
+                if (bridge.ok()) {
+                    auto autosave = ws::EditAutosave::create(bridge.value(), tracker);  // the studio's default pause
+                    EXPECT(autosave.ok(), "autosave: create");
+                    if (autosave.ok()) {
+                        ws::EditAutosave& as = autosave.value();
+                        as.setAsyncStore(true);
+                        mg::Composition edited = as.working();
+                        mg::Track t;
+                        t.id = edited.allocateId();
+                        t.name = "Autosaved";
+                        mg::Note n;
+                        n.id = edited.allocateId();
+                        n.start = 0;
+                        n.duration = 480;
+                        n.pitch = 64;
+                        t.notes.push_back(n);
+                        edited.tracks.push_back(t);
+                        const auto first = as.completed(edited, "add a track", 0);
+                        EXPECT(first.outcome == ws::FlushOutcome::Nothing, "autosave: the edit waits for the pause (nothing stored yet)");
+                        EXPECT(!as.takeDue(ws::kDefaultAutosaveDebounceMs - 1).has_value(), "autosave: nothing is due inside the pause");
+                        auto job = as.takeDue(ws::kDefaultAutosaveDebounceMs + 1);
+                        EXPECT(job.has_value(), "autosave: the edit is due after the pause");
+                        if (job) {
+                            const std::uint64_t ticket = job->ticket;
+                            const auto done = as.finishAsync(ticket, ws::storeEdit(svc.value(), *job));
+                            stored = done.outcome == ws::FlushOutcome::Committed;
+                        }
+                    }
+                }
+            }
+        }
+        EXPECT(stored, "autosave: the autosave stored the edit");
+    }  // the song is closed here (its lock released)
+    EXPECT(headHasTrack(a, "Autosaved"), "autosave: the reopened song holds the autosaved edit");
+    {
+        const auto s = shown(a);
+        EXPECT(s.first, "AC-4 autosave: after an autosave, a close and a reopen the original keeps its consent (note '" + s.second + "')");
+    }
+    EXPECT(sendOk(a).code == 0, "AC-4 autosave: a send from the reopened song works");
+    const fs::path ac = root / "SongA-autosaved-copy";
+    fs::copy(a, ac, fs::copy_options::recursive, ec);
+    EXPECT(!ec, "autosave: copy the folder");
+    fs::remove(ac / ws::kLockFileName, ec);
+    expectNoConsent("AC-4 autosave copy", ac, ws::kConsentNoteCopy, a);
+    std::printf("AC-4 autosave, close and reopen: consent kept; a copy asks again\n");
 
     // SC-003: the writer ends during a write (killed while composing a draft) and the song is reopened.
     if (argc >= 5) {
