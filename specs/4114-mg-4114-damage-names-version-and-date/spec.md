@@ -30,7 +30,7 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 
 A person whose song has one damaged stored object runs `validate` (or opens the song in the studio, or an MCP client opens
 it). Next to the hash, the message names the version (its number and id), the date it was saved, its name if the person
-named it, and what part is damaged (the music, the plan, the intent constraints, the locks, or the whole version record).
+named it, and what part is damaged (the music, the plan, the intent constraints, the locks, or its whole version record).
 
 **Independent Test**: plant one changed byte in a stored object used by exactly one named version; read the three places.
 
@@ -54,7 +54,7 @@ named it, and what part is damaged (the music, the plan, the intent constraints,
 ### Edge Cases
 
 - A version without a name: no name part; never an invented label.
-- The damaged object is a version record itself (the envelope): the part is "the whole version record".
+- The damaged object is a version record itself (the envelope): the part is "its whole version record".
 - The versions cannot be listed (the history itself cannot be read): the message is the old one plus "the versions using it
   could not be listed".
 - Many damaged objects: each problem line gets its own words; the cost of finding the versions is one pass over the
@@ -68,7 +68,8 @@ named it, and what part is damaged (the music, the plan, the intent constraints,
   object's hash) on the command line (`validate`, `health`, any command refusal carrying such an error, including the answer of `midigenesis_ws command` and the `album` commands), in the studio
   window (opening a song) and in MCP (the song tools of `midigenesis_ws_mcp --workspace DIR` on its stored song) MUST add, next to the hash, the newest version that uses the object:
   its number (place in history, from 1), id, commit date (`YYYY-MM-DD HH:MM:SS UTC`), every name it was given, and the
-  damaged part (the version record, or the music, plan, intent constraints or locks it names).
+  damaged part (its whole version record, or the music, plan, intent constraints or locks it names). In the studio
+  window this covers opening a song only (see Assumptions).
 - **FR-002**: When more than one version uses the object, the message MUST name the newest (highest number) and the number of versions; when
   none uses it, it MUST say so.
 - **FR-003**: Codes, exit values, JSON keys already present and the existing text before the added words MUST stay as they
@@ -85,7 +86,7 @@ named it, and what part is damaged (the music, the plan, the intent constraints,
 
 ### Measurable Outcomes
 
-- **SC-001**: In 3 of 3 places (command line, studio, MCP) the planted damage names the version, date, name and part
+- **SC-001**: In 3 of 3 places (command line, studio when a song opens, MCP) the planted damage names the version, date, name and part
   (today 0 of 3).
 - **SC-002**: With 3 versions sharing the object, 3 of 3 places name the newest and the count 3.
 - **SC-003**: 0 codes or exit values change (the planted song's validate still exits 5 with the same code).
@@ -95,3 +96,6 @@ named it, and what part is damaged (the music, the plan, the intent constraints,
 
 - History-graph damage (MG-4050) is reported by its own lines; this feature adds words to stored-object damage only.
 - The studio's own write guard (MG-4049) is separate.
+- In the studio window this feature covers opening a song only (the lead's decision, 2026-12-23, after reader W). With a
+  damaged older version the window opens normally; restoring that version, comparing versions and switching the branch
+  still show only the hash. Those three places are MG-4386 (reserved).

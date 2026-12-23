@@ -4,7 +4,7 @@ Run 2026-12-23, second reading, on fix/history-damage at 139e58ac9d. Logs in C:/
 
 | Item | Where it is met | Test | Gap |
 |---|---|---|---|
-| FR-001 words beside the hash: command line | src/workspace/damage_context.cpp:112-119 withDamageContext, :177 nameDamageLines; src/cli_ws/ws_cli.cpp:585 (validate), :1020 (guard), :1077 (health), :2497 (command), :1269 and :1819 (candidate, album set the folder) | ac01_command_line, ac03_codes_and_exits, fr001_command_route | none (album records are events, so no album command reads a stored object that can be damaged) |
+| FR-001 words beside the hash: command line | src/workspace/damage_context.cpp:112-119 withDamageContext; src/cli_ws/ws_cli.cpp:178 nameDamageLines, :585 (validate), :1020 (guard), :1077 (health), :2497 (command), :1269 and :1819 (candidate, album set the folder) | ac01_command_line, ac03_codes_and_exits, fr001_command_route | none (album records are events, so no album command reads a stored object that can be damaged) |
 | FR-001 studio window | src/gui/document.cpp:817 | ac01_studio_window; test_damage_names_version (opened or opened read-only) | none |
 | FR-001 MCP | src/mcp/tools/song_workspace_tools.cpp:44 named() on every refusal | ac01_mcp (the real midigenesis_ws_mcp --workspace) | none |
 | FR-002 newest and count; none uses it | damage_context.cpp DamageIndex; a missing version makes the list incomplete (:69) | ac02_newest_and_count, core.damage_context (incl. T017, hd-t017.log) | none |

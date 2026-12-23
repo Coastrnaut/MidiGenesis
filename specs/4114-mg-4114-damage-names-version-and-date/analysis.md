@@ -13,7 +13,7 @@
 |---|---|---|---|
 | FR-001 command line | yes | T004, T005, T008 | refusals and validate/health lines |
 | FR-001 studio window | yes | T007, T010 | song open |
-| FR-001 MCP | yes | T006, T009 | studio tools share studio_core (research R6) |
+| FR-001 MCP | yes | T006, T009 | the song tools of `midigenesis_ws_mcp --workspace DIR` (research R6) |
 | FR-002 newest and count | yes | T003, T011 | |
 | FR-003 codes, exits, text kept | yes | T004, T006, T008 (AC-3) | |
 | FR-004 no content | yes | T003 (fixed words only), T011 | |
