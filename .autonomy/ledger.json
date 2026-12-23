@@ -117516,7 +117516,7 @@
       "slug": "mg-1342-privacy-provider-provider-keys-and-connection-researcher-cre",
       "spec_path": "specs/1342-mg-1342-privacy-provider-provider-keys-and-connection-researcher-cre",
       "scope": "One capability on one artifact for one actor (owner option C granularity). Actor researcher; artifact provider keys and connection; class privacy-provider-consent-spend; drafted by research. Source CAP-0056; source units: R-IDEA-8013; R-IDEA-11132; R-IDEA-11304; NA-0318. Nearest: -. Start: owner-start",
-      "acceptance": "AC-1: add arm d context aware planner route. Test backlog.cap_0056.ac01_add_arm_d_context_aware_planner_rout [fail: arm D ignores context payload and answers from brief only] | AC-2: accept on check harness takes the checked draft byte for byt: Accept on check: harness takes the checked draft byte for byte as the answer. Test backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch [fail: planted: song workspace where the accept on check harness takes the checked draft byte for byt step is skipped, so \"Accept on check: harness takes the checked draft byte for byte as the answer\" does not hold]",
+      "acceptance": "AC-2: accept on check harness takes the checked draft byte for byt: Accept on check: harness takes the checked draft byte for byte as the answer. Test backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch [fail: planted: song workspace where the accept on check harness takes the checked draft byte for byt step is skipped, so \"Accept on check: harness takes the checked draft byte for byte as the answer\" does not hold]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -117528,7 +117528,8 @@
       "divergence": null,
       "notes": [
         "Owner 2026-12-12 via PM, verbatim: \"option A, but make sure to discuss it with codex, about the remaining 800changes, dont just stop the other 800, reiew them all, then we will get everything in there.\" Backlog only: nothing built; not started until the owner starts it. Source CAP-0056 in docs/lab/idea-inventory/merged/closing-tally/c-allocation-draft.tsv (review/discovery 201f05e57); nearest -. Full review: split (codex-pcps-full-review:57). Corrected AC text pending",
-        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G018 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only."
+        "owner decision 297 (2026-12-18 23:09 EST, via PM: \"Approve (Recommended)\", backlog dialogue R10): KEEP as its own feature; scheduling group R7-G018 (Privacy/provider) in backlog-review r7-groups.tsv ac3e965a; grouping only.",
+        "Split by the lead 2026-12-22 on research's answer: AC-1 (arm D planner route) is carried by MG-4212, parked. This id keeps AC-2 with its number. Owner decision 297 keeps the feature; both parts are kept."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -225246,9 +225247,114 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4212",
+      "name": "Arm D planner route: a paid request that carries the declared context of the native arm",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4212-arm-d-planner-route",
+      "spec_path": "specs/4212-mg-4212-arm-d-planner-route",
+      "scope": "Split of MG-1342 (its AC-1), research's answer of 2026-12-22: no record shows that the A5 pilot ever ran, the paid study it was meant to open was never locked and the owner parked it (RP-190, RP-203), and nothing else needs the route. Detail: docs/lab/research-review-audit/design-gap-routes.md, section 3. Start: only if the owner restarts that study and A5 shows a need",
+      "acceptance": "AC-1: add arm d context aware planner route. Test backlog.cap_0056.ac01_add_arm_d_context_aware_planner_rout [fail: arm D ignores context payload and answers from brief only]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T02:17:00+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "split of MG-1342, 2026-12-22",
+        "PARKED 2026-12-22: not started until the owner restarts the paid study and the A5 pilot shows that arm D is needed."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4213",
+      "name": "The combined originality check names every shared passage, or counts the ones it leaves out",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4213-combined-screen-names-every-shared-passage",
+      "spec_path": "specs/4213-mg-4213-combined-screen-names-every-shared-passage",
+      "scope": "studio screen --mode combined can hide a copied passage: when a longer shared passage in another part overlaps it in time in both songs, the shorter one isn't listed and dropped stays 0, because overlap() in src/analysis/originality_spans.cpp compares times and not parts. 5 of 5 planted cases. Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/rp628-rp399-variants-and-places.md on research/paper)",
+      "acceptance": "AC-1: with a 12-note LEAD passage under a 40-note BASS passage, both are named, or the hidden one is counted in dropped [planted: times compared without the part] | AC-2: two overlapping passages of the same part are still reported once | AC-3: results stored earlier keep their version and stay readable",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T02:14:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4214",
+      "name": "studio part alternatives uses the section named with --context-section, or says that it has no effect",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4214-part-alternatives-use-the-context-section",
+      "spec_path": "specs/4214-mg-4214-part-alternatives-use-the-context-section",
+      "scope": "studio part alternatives --context-section N changes no note but reports the section as used: with and without it, all five versions have the same hashes. By reading, applyContext in src/generators/region_context.cpp never uses the section's notes. Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/rp628-rp399-variants-and-places.md on research/paper)",
+      "acceptance": "AC-1: the option changes the result in a planted song where the section calls for it, or the command says plainly that it has no effect and doesn't report the section as used [planted: today's false report] | AC-2: without the option, all versions keep their bytes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T02:14:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4215",
+      "name": "mgl patch says so when a regenerated phrase is the same as before",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4215-regenerated-phrase-says-when-nothing-changed",
+      "spec_path": "specs/4215-mg-4215-regenerated-phrase-says-when-nothing-changed",
+      "scope": "mgl patch with regenerate_phrase reports a change when there is none: on main-01 BASS it says 32 notes added and 32 removed, though start, length, pitch and loudness of every note are the same. Repeated by research on build 1996e5c352, 2026-12-22 (docs/lab/research-review-audit/rp628-rp399-variants-and-places.md on research/paper)",
+      "acceptance": "AC-1: when every regenerated note equals the old one, the command says that nothing changed and the counts of added and removed notes are 0 [planted: today's 32 and 32] | AC-2: a phrase that differs in one note reports only that note | AC-3: the patched song keeps its bytes when nothing changed",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T02:14:48+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-23T02:11:35+00:00",
+  "updated_utc": "2026-12-23T02:17:31+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -225524,7 +225630,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2925,
+    "count": 2929,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
