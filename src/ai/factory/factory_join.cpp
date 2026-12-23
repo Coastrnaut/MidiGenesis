@@ -501,10 +501,6 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
     return j;
 }
 
-namespace {
-
-}  // namespace
-
 std::optional<std::string> chartMidi(std::string_view text, std::string_view dialect) {
     std::vector<chart::Dialect> tries;
     if (dialect == "funk" || dialect == "mixed") tries.push_back(chart::Dialect::Funk);
