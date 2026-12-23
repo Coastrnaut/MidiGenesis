@@ -37,7 +37,7 @@ through the build token), then the targeted run of quickstart.md step 5. Every b
 
 **Goal**: FR-004, FR-008. **Independent test**: T003 `report`.
 
-- [ ] T012 [US3] src/mcp/tools/evaluation_tools.cpp: the brief schema lists `reading` (integer 2..3, "how the prompt is read: 3 the newest; absent = 1, as a stored brief")
+- [x] T012 [US3] src/mcp/tools/evaluation_tools.cpp: the brief schema lists `reading` (integer 2..3, "how the prompt is read: 3 the newest; absent = 1, as a stored brief")
 - [x] T013 [P] [US3] docs/cli/README.md adherence section: the mark, the typed-text rule, `reading` and `reading_note`; regenerate the interface index (tests/governance/interface_index/interface_index.cmake MODE=write) after the build
 
 ## Phase 6: Polish
