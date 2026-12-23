@@ -116,6 +116,7 @@ A comment says "in the chorus" and gives no bars. Several findings can lie in th
 - **FR-010**: All places that use the check MUST follow the same rule: the command, the MCP tool, the marks on a model's comment, the claims of a proposed change, the error rates and the consistency check.
 - **FR-011**: Recorded results MUST NOT be rewritten. A stored critique keeps the labels it was stored with and stays readable.
 - **FR-012**: The labels and counts on the frozen set of 600 labelled statements MUST stay as recorded.
+- **FR-013**: The command reference (`docs/cli/README.md`, "Evidence behind a critique") MUST say how the place of a sentence is compared.
 
 ### Key Entities
 
