@@ -98,9 +98,11 @@ commands print the same fields byte for byte.
   transcripts off prints them unchanged.
 - **FR-006**: Old approvals are never rewritten; each AC has a test on the person's way with a planted fault; offline.
 - **FR-007** (AC-1, reader finding 2026-12-22): Approve in the composer session's window names the stored draft of the
-  proposal. A draft stored on the version it is approved on is committed exactly (edited no); a draft stored before an
-  earlier approval of the same session is named while the session's merged music is committed (edited yes, because the
-  approved music also holds the earlier approval).
+  proposal when the draft is the music shown: a draft stored on the version it is approved on whose score equals the
+  music shown (notes, tracks, chords, sections and locks) is committed exactly and named (edited no). Otherwise (a draft
+  stored before an earlier approval of the same session, or a draft kept from before "Resume interrupted run" when the
+  resumed run shows other notes under the same id, role and summary) the music shown is committed as before and the
+  version names no draft (second reader finding 2026-12-22).
 - **FR-008** (AC-2, reader finding): A composer session draft is stored with the role of the proposal that wrote it
   (an agent role of 1..24 letters a-z, digits, `_` or `-`); other role text falls back to `composer`.
 
