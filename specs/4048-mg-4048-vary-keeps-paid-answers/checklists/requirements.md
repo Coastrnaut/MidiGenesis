@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
-- [ ] Requirements are testable and unambiguous (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd): FR-003 against the code for a local refusal; FR-003 repaired as the reader wrote, open until a reader has seen the new text)
+- [ ] Requirements are testable and unambiguous (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd): FR-003 against the code for a local refusal; FR-003 repaired as the reader wrote, open until a reader has seen the new text) -> wrong again, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 21: FR-004 promises "how many of how many" for every early end, but a store failure (FR-005, the new edge case) shows only the store error; repair needs a new id for the known gap - lead
 - [x] Success criteria are measurable (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 - [x] Success criteria are technology-agnostic (no implementation details) (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 - [x] All acceptance scenarios are defined (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
@@ -24,7 +24,7 @@
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd): the verb route had no requirement; FR-009 and SC-005 added as the reader wrote, open until a reader has seen them)
+- [x] All functional requirements have clear acceptance criteria (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd): the verb route had no requirement; FR-009 and SC-005 added as the reader wrote, open until a reader has seen them) -> right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 21 (reader EE at 4af90482cd): FR-009 has SC-005; every other FR its story or SC
 - [x] User scenarios cover primary flows (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 - [x] Feature meets measurable outcomes defined in Success Criteria (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 - [x] No implementation details leak into specification (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))

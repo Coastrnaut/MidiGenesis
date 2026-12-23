@@ -25,7 +25,7 @@ Ownership: `[x]` means the reviewer judged the requirement text satisfactory, no
 
 - [x] CHK010 Do FR-002 and the edge case "refused answers do not stop" agree? [Consistency, Spec §FR-002, §Edge Cases] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 - [x] CHK011 Do the contract's codes match the spec's named codes (`ctx.reply_malformed`, a cut-off code)? [Consistency, contracts/context-provider-seam.md] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
-- [ ] CHK012 Is the unchanged count-1 behaviour consistent with "requests 1, not 0" for a first failure? [Consistency, Spec §Edge Cases] (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd): "requests 1 (not 0)" is untrue when the first request is refused on this computer; the edge case is repaired as the reader wrote, open until a reader has seen the new text)
+- [x] CHK012 Is the unchanged count-1 behaviour consistent with "requests 1, not 0" for a first failure? [Consistency, Spec §Edge Cases] (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd): "requests 1 (not 0)" is untrue when the first request is refused on this computer; the edge case is repaired as the reader wrote, open until a reader has seen the new text) -> right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 21 (reader EE at 4af90482cd): both halves of the edge case agree with FR-003 and ai_connection.cpp:501-503
 
 ## Acceptance Criteria Quality
 
@@ -43,7 +43,7 @@ Ownership: `[x]` means the reviewer judged the requirement text satisfactory, no
 - [x] CHK018 Is "nothing is sent again by itself" stated for both the failed request and reopening? [Spec §FR-006] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 - [x] CHK019 Are consent, budget and audit layers stated as unchanged, and no provider spend outside MOCK tests? [Assumption, Spec §Assumptions] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 - [x] CHK020 Is the new record field stated as new-songs-only, with old records reading as before? [Assumption, Spec §Assumptions, data-model] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
-- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? (open; the reader's answer: docs/guides/ai-composer.md, changes)
+- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? (open; the reader's answer: docs/guides/ai-composer.md, changes) -> page right, sentence wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 21; the sentence for a song that cannot be written is added to docs/guides/ai-composer.md as the reader wrote; open until a reader has seen it
 
 ## Notes
 
