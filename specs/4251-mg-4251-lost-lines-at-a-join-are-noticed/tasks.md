@@ -10,7 +10,7 @@ A task is ticked only when a test result or a named record shows it.
 
 ## Phase 1: Setup
 
-- [ ] T001 Bind MG-4251 to this folder with `mg_ledger bind` (specs/4251-mg-4251-lost-lines-at-a-join-are-noticed/started.json)
+- [x] T001 Bind MG-4251 to this folder with `mg_ledger bind` (specs/4251-mg-4251-lost-lines-at-a-join-are-noticed/started.json)
 
 ## Phase 2: Foundational
 
