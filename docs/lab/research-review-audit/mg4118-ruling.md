@@ -36,3 +36,5 @@ Code read at 4872e7d6cb. Counted in the recorded run: 4,392 voice replies and 48
 | `keys()` sees only passages with a scored rule | Stays | Findings of other passages enter no number |
 
 A reply with `error` stays a refusal. For the voice family `not_applicable` is not read, so it needs no check. One red test for each stop, and one that a reply with `error` is still a refusal.
+
+Two more points (chord map that is no object; the old recording without `not_applicable`): see [rulings-4278-4332-4162-4118.md](rulings-4278-4332-4162-4118.md).
