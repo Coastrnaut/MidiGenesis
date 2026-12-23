@@ -1,0 +1,31 @@
+# MG-3589 synthetic test song (written for the verb tests; no copied music). The riff, bass and beat patterns are shared by
+# both choruses; a pad note in the last bar of the second chorus sounds into the outro (bar 17).
+SONG "Verb Fixture"
+TEMPO 120
+METRE 4/4
+KEY E F# G A B C D
+PAT riff GTL
+G X.X. X.X. X.X. X.X. : E2
+PAT bassA BASS
+G X... X... X... X... : E1
+PAT beat KIT
+kick  X... ..X. X... ..X.
+snare .... X... .... X...
+hat   (x.x.)x4
+PAT padL PAD
+M @70 E3 32
+PAT padO PAD
+M @60 G3 16
+SECTION "Verse" bars=4
+1-4 riff, bassA, beat
+SECTION "Chorus" bars=4
+1-4 riff, bassA, beat
+SECTION "Verse" bars=4
+1-4 riff, bassA, beat
+SECTION "Chorus" bars=4
+1-4 riff, bassA, beat
+4 padL
+SECTION "Outro" bars=2
+1-2 bassA
+2 padO
+END OF SONG
