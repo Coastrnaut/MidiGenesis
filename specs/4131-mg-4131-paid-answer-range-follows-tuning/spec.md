@@ -107,7 +107,7 @@ window on the same song folder lists it too, and the MOCK provider has received 
   the check stricter: a note that was accepted before stays accepted.
 - Drums and programs without a catalogued range of their own are never refused for their range, as before, also in a tuned song.
 - An answer with several faults: the dialog names the first three in words and the number of the others; the kept record
-  has the reasons of up to 20.
+  has up to 20 reasons. The same sentence is said once (two faulty notes of one beat).
 - An answer whose notes cannot be read (it does not have the agreed form): the reason is kept and the record says that no
   notes could be read. The answer's own words are not stored; conversation text is stored only by the encrypted transcripts,
   which the person switches on.
