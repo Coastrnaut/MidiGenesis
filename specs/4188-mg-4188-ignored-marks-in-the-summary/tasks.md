@@ -6,7 +6,7 @@ then one shared build (lead) with the regex of T021.
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge 45f754ec7a (acd7's joint factory tip) into feat/mg-4187-4188-chart-marks in one go; resolve src/mgl/chart_codes.cpp, src/mgl/chart_check.cpp and include/midigenesis/mgl/chart_check.h against MG-4187 (keep both sides: MG-4253's rows and MG-4187's codes and rules versions); commit the merge at once
+- [ ] T001 Merge round2/factory-2 35f57f9111 (acd7's joint tip, lead 2026-12-23; replaces 45f754ec7a) into the new branch feat/mg-4188-factory-marks (not the MG-4187 branch) in one go; resolve src/mgl/chart_codes.cpp, src/mgl/chart_check.cpp and include/midigenesis/mgl/chart_check.h against MG-4187 (keep both sides: MG-4253's rows and MG-4187's codes and rules versions); commit the merge at once
 - [ ] T002 Record base hashes: write tests/fixtures/factory_marks/ with 6 made-up mock song folders (5 with one code each from FR-001, 1 with two codes) and 3 without remarks, charts only, no real song names
 
 ## Phase 2: Foundational
