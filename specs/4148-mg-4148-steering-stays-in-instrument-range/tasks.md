@@ -43,3 +43,9 @@ slot `violinLower`. No task is marked [P]: the core modes share one file.
 ## Implementation strategy
 
 Story 1 alone is useful (MVP). One commit for each phase.
+
+## Results
+
+- Before the change (commit a9e63cf529): `ac01_playable_instruments`, `ac01_playable_edges` and `ac01_studio_violin_lower` fail with
+  "pitch 48 (C3) is outside violin G3..G7 (55..103)"; `ac04_tuned_guitar` passes already, because MG-4131 is on the branch.
+- T002: `mg_core_tests steering_range_check pin` at a9e63cf529 printed lead `0c4a180f…` and unsteered `7993ec38…`; both are in the test.
