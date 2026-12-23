@@ -949,7 +949,12 @@ void StudioShell::buildShellDocks() {
     auto* manager = new TrackManagerPanel(w_->document(), &layers_, w_);
     trackManager_ = manager;
     connect(manager, &TrackManagerPanel::layersChanged, this, [this] {
-        if (rollEditor_) rollEditor_->setLayers(layers_);
+        if (rollEditor_) {
+            // MG-4126: the Track manager hands over colours, visibility and order; the active track stays the person's. Its
+            // setActive is refused when that track was deleted or is hidden, and the model's own next track stands then.
+            if (const StableId active = rollEditor_->layers().active(); active != 0) (void)layers_.setActive(active);
+            rollEditor_->setLayers(layers_);
+        }
         applyTheme(theme_);  // MG-403: custom track colours reach the roll palette too
         scheduleViewSave();  // MG-404: track visibility is part of the song's view
         for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()})
@@ -1079,13 +1084,16 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         if (arm.route != "cli")
             return R::fail("factory.route_unavailable", "the " + arm.route + " route is not in the studio yet; nothing was sent");
         std::optional<qt::CliProgram> program;
+        std::optional<Error> offline;
         auto read = [&] {
             auto* wiring = win ? win->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
             auto route = wiring ? wiring->cliRoute() : nullptr;
+            if (route) offline = qt::offlineRefusal(route->offlineCheck());  // MG-4104
             if (route && route->connected() && route->program()) program = *route->program();
         };
         if (!win || QThread::currentThread() == win->thread()) read();
         else QMetaObject::invokeMethod(win, read, Qt::BlockingQueuedConnection);
+        if (offline) return R::fail(offline->code, offline->message);  // MG-4104: no program starts
         if (!program) return R::fail("factory.cli_missing", "Claude Code is not connected in the studio; connect it first. Nothing was sent");
         if (!ai::sameCliVersion(program->cliVersion, arm.cliVersion))
             return R::fail("factory.cli_version", "the arm names Claude Code " + arm.cliVersion + " but the connected program is " +

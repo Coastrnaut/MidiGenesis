@@ -9,4 +9,5 @@ std::string excludedBarsText(const std::vector<ExcludedBarRow>& rows, int firstS
 ```
 
 `excludedBars` validates the scope like `buildScopedContext` (same error codes). Sends nothing, reads no key, never reads the
-metadata map or note content into the rows.
+metadata map or note content into the rows. The text speaks of notes ("Notes not sent: ..."): chord symbols and sections
+can still be sent. A context cut at its note limit adds a `note_limit` row and its counts (amendment 2026-12-22).

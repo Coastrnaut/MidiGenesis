@@ -747,7 +747,10 @@ void MainWindow::build() {
     connect(backupTimer_, &QTimer::timeout, this, [this] { (void)doc_->tickBackups(); });
     updateBackupStatus();
     autosave_ = new QTimer(this);
-    connect(autosave_, &QTimer::timeout, this, [this] { if (doc_->dirty()) doc_->autosave(); });
+    autosaveLabel_ = new QLabel(this);  // MG-3913
+    autosaveLabel_->setObjectName("autosaveStatusLabel");
+    statusBar()->addPermanentWidget(autosaveLabel_);
+    connect(autosave_, &QTimer::timeout, this, [this] { (void)runAutosave(); });
     if (opt_.autosaveMs > 0) autosave_->start(opt_.autosaveMs);
     closeDecider_ = [this] {
         // RP-178 F2-01: in a song workspace the close prompt appears only when the final save failed; its buttons say
@@ -1561,6 +1564,7 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         }
         auto prov = result->metadata.find("planProvenance");
         if (state == "done" && prov != result->metadata.end()) msg += tr(" (plan: %1)").arg(QString::fromStdString(prov->second));
+        if (state == "done") msg += announcePlanFallback(*result);  // MG-4051
         // MG-1696 AC-1: a section written by a fallback engine is announced per section, never played silently.
         fallbackNotices_.clear();
         if (state == "done" && fallbacks)
@@ -1582,6 +1586,18 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         statusBar()->showMessage(msg);
     });
     return id;
+}
+
+// MG-4051 (MG-2570): Compose with Claude and Compose with the local model are the only writers of planNote
+// (composeWithProvider, composeWithLocalLlm). A provider failure that made the song offline is announced, never silent.
+QString MainWindow::announcePlanFallback(const Composition& song) {
+    const auto prov = song.metadata.find("planProvenance");
+    const auto note = song.metadata.find("planNote");
+    if (prov == song.metadata.end() || note == song.metadata.end() || prov->second != "algorithmic") return QString();
+    if (note->second.rfind("provider ", 0) != 0) return QString();  // "no provider configured" is no failure
+    const std::string text = "Compose: the AI plan failed - " + note->second + ". The song was made offline with the algorithmic planner.";
+    if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text));
+    return tr(" - made offline: the AI plan failed (see notices)");
 }
 
 int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs) {
@@ -2895,5 +2911,24 @@ void MainWindow::openTranscriptControls() {
 }
 
 bool MainWindow::composeWithAi() { return shell_ ? shell_->composeWithAi() : false; }
+
+Status MainWindow::runAutosave() {
+    if (!doc_->dirty()) return okStatus();
+    Status st = doc_->autosave();
+    if (st) {
+        // A good write ends the streak: the label and a failure message still on the status bar are cleared.
+        if (autosaveFailing_ && statusBar()->currentMessage().startsWith(tr("Autosave failed:"))) statusBar()->clearMessage();
+        autosaveFailing_ = false;
+        autosaveLabel_->clear();
+        return st;
+    }
+    autosaveLabel_->setText(tr("Autosave failed"));
+    if (!autosaveFailing_) {  // MG-3913: once per failure streak, never a dialog
+        autosaveFailing_ = true;
+        statusBar()->showMessage(tr("Autosave failed: %1. The song is not saved in the recovery journal; save it with File > Save.")
+                                     .arg(QString::fromStdString(st.error().message)));
+    }
+    return st;
+}
 
 }  // namespace mg::gui

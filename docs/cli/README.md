@@ -695,7 +695,13 @@ midigenesis factory status|pause|resume|stop --run DIR [--json]
 `ARM.json` (`mg.factory.arm/1`) is the factory arm label: `route` (`mock` here; `cli` runs in `midigenesis_ws factory
 ...`, the same commands; `api` comes with MG-3655), `sheet` (`create-v1`), `model`, `effort`, `max_tokens`,
 `pause_limit` (1-95, default 95), `cli_version` (cli) and `mock` (a `mg.factory.mock/1` script). Its sha256 is the label;
-a run folder holds one label and one pool, and anything else is refused `factory.mixed`. `POOL.json`
+a run folder holds one label and one pool, and anything else is refused `factory.mixed`. On the `cli` route an arm
+that names an `effort` (MG-3915) is passed as `--effort LEVEL` only when Claude Code's own `--help` lists `--effort` and
+that level; otherwise `factory run`, `rerun` and `interleave` refuse with `factory.cli_effort_unavailable` (the help could
+not be read, does not list `--effort`, or does not list that level), before consent and before any send. An interleave
+checks the arm of every run that still has a cell to send before its first position, so a refusal means no cell of any
+run was sent. Each cell record holds `effort_control` (`passed`, `not_controlled_by_cli` or `not_requested`) and
+`effort` (the level passed, or empty). `POOL.json`
 is either a cell list (`mg.factory.cells/1`: `number` 1-9999, `title`, `brief` (the Create sentence) and `seed`) or an
 MG-3653 brief pool (`mg.factory.pool/1`, checked first): each brief becomes a cell with its number, title and seed and,
 as the Create sentence, MG-3654's brief block. `run.json` pins the file's sha256 and schema; any other schema is refused
@@ -3287,6 +3293,9 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio album duplicates` | near-duplicate passages between the album's songs in three representations, declared motif uses masked | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-duplicates) |
 | `studio album relations` | song-to-song key, tempo and seam relations of the album tracks against the relation plan (--plan FILE, the album's plan or the default; outcome pass/fail/measured) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-relations) |
 | `studio album sequence` | best order of the album's measured tracks under its relation plan and an optional order profile, with the permutation baseline (positions among the album's orders, not quality) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-sequence) |
+| `studio album bible-check` | the album plan and its songs checked against the album bible: keys, motifs, registers and names (read-only, nothing repaired) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-bible-check) |
+| `studio album boundaries` | section boundaries of one album track with their transition measures and novelty, proposed boundaries at novelty peaks, and the bars played around a selected one (advisory, read-only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-boundaries) |
+| `studio album seam-window` | join measures at the section boundaries of one album track with onsets near a boundary read at it (onset window in ticks, default the humaniser's maximum shift; advisory, read-only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-seam-window) |
 | `studio auto run` | autonomous loop run on a new draft branch auto/run-N (--plan FILE --provider offline, or --mock-script FILE --provider mock; --arm loop/best-of-n/single/resample/greedy); never promotes | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-run) |
 | `studio auto status` | outcome, counters, branch and state check of autonomous run N (--run N) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-status) |
 | `studio auto log` | decision records of autonomous run N with the hash-chain check (--trace: the E29 trace, anytime AUC and stop rule) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-log) |
@@ -3430,7 +3439,13 @@ midigenesis factory post REPLY.txt --dialect funk|industrial --song DIR [--numbe
     [--parent PARENT.mgchart --binding BINDING.json [--coverage RECEIPT.json]] [--pin NAME=FILE]...
     [--keymap KIT.json | --genre-keymap] [--require-sound] [--json]
 midigenesis factory state DIR [--json]
+midigenesis factory takes DIR [--json]
 ```
+
+- `takes` (MG-3031) lists every attempt folder in order with its take (`attempt-N/song.mid` and its sha256, equal to the
+  post record) or one no-output reason: `factory.take.not_posted`, `factory.take.not_built` (with the post reasons),
+  `factory.take.missing`, `factory.take.differs`, `factory.take.unreadable`. It reads the attempt folders only and writes
+  nothing; exit 0 clean, 5 when a take is missing, changed or unreadable.
 
 - DIR is a song record made first with `factory record init DIR --header FILE` (above); `post` refuses a folder without
   one (`factory.record_missing`), a record that does not check clean, or one with an open send.
@@ -4191,6 +4206,11 @@ midigenesis_ws library forget  ID --index FILE [--json]
   never chosen); otherwise at its single new location (the library is updated); with several copies and no
   remembered location it reports "ambiguous" and lets you choose; a different song now living at the remembered
   location is never returned.
+- `opened DIR` records a song folder picked by hand, also one that is not in the recent list or was moved (its entry
+  moves with it; one entry per identity). MG-2446: a picked folder that is not a song folder is refused with one
+  sentence naming folders by name only, and the library file is not touched: `ws.library.inside_song` (names the song
+  folder above it), `ws.library.importable` (holds files that `import` reads), `ws.library.not_song`,
+  `ws.library.not_folder` (a file), all exit 7, and `ws.library.folder_missing` (exit 3).
 - "Interrupted" means the last session ended without closing the workspace, or the composer session has tasks not
   finished or proposals waiting for a decision. Nothing is resumed or sent automatically.
 - `library rebuild` never loses a damaged library file: it copies it to `FILE.damaged-DATE-TIME` beside it, prints that

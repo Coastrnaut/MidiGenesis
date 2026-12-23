@@ -36,8 +36,8 @@ public:
 
     KeyState keyState() const;
     QString backendName() const;
-    // Shape check first (validateApiKey), then the credential store; the key is registered as a session secret so
-    // every later redaction removes it. Errors: cred.* (shape), cred.write.
+    // writeClaudeKey (MG-4060): the full shape check first, then the credential store; the old key stays on a refusal.
+    // The key is registered as a session secret so every later redaction removes it. Errors: cred.*.
     Result<bool> replaceKey(const QString& key);
     // Reads the stored key and hands it to `tester`; key.missing without a key, key.no_tester without a tester.
     KeyTestResult testKey(const KeyTester& tester) const;

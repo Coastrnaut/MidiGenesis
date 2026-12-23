@@ -273,3 +273,7 @@ if(TARGET test_recovery_journal_kept)
     set_tests_properties(backlog.cap_0228.ac03_recovery_journal_kept_until_confirmed PROPERTIES
         ENVIRONMENT "${_mg1632_env}" TIMEOUT 300)
 endif()
+# MG-3913: a failed classic autosave is shown once per failure streak (tests/gui/test_autosave_failure_notice.cpp, offscreen).
+if(TARGET test_autosave_failure_notice)
+    set_tests_properties(test_autosave_failure_notice PROPERTIES TIMEOUT 300)
+endif()

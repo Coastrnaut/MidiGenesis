@@ -67,6 +67,13 @@ with no proposal gives none; a planted reverted announcement (empty) is caught.
   will be sent for it.
 - Model labels are shown as recorded; an empty model reads "no model recorded"; a scripted-mock side reads
   "<profile> (<model>, scripted mock)"; an offline side reads "offline".
+- Offline to offline is no change, whatever model label each side carries: the product records offline proposals as
+  profile "offline" with model "native" (native corrections and revisions) while an offline role configuration carries
+  no model, so both sides offline (and not a scripted mock) compare equal (review 2026-12-22).
+- The full-song workflow records a provider part with the placeholder labels profile "provider" and model "provider"
+  (and "mock"/"scripted-mock" for a scripted mock): the placeholder pair means the real profile and model were not
+  recorded, so the side reads "a provider whose profile and model were not recorded" and a change is announced (it may be
+  the same model; the person cannot tell from the record).
 - No line ever includes request text, keys or provider replies.
 
 ## Requirements *(mandatory)*

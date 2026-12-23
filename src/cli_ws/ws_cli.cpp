@@ -45,6 +45,7 @@
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace/song_folder_check.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/library_index.h"
@@ -1413,6 +1414,11 @@ int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
 
     if (verb == "opened") {
         if (a.positional.size() != 1) return usage(c.err);
+        // MG-2446: a folder picked by hand is checked first; anything but a song folder is refused with one sentence and
+        // the library file is not touched (a missing folder exit 3, the other kinds exit 7).
+        const SongFolderCheck picked = checkSongFolder(a.positional[0], kDatabaseFileName);
+        if (picked.kind != FolderKind::Song)
+            return refuse(c, {picked.code, picked.sentence}, picked.kind == FolderKind::Missing ? kExitIo : kExitRefused);
         LibraryIndex idx;
         auto prev = loadLibrary(indexPath);
         if (prev.ok()) idx = prev.value();

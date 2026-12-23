@@ -48,8 +48,10 @@ bar 1 (Bass), bar 1 (Drums) and bar 4.
    unsupported with the reason "no note changed on track Drums in bar 1".
 3. **Given** a finding on bar 4 without a track and no changed note in bar 4, **When** the detail is read, **Then** it is
    marked unsupported with the reason "no note changed in bar 4".
-4. **Given** a result that changed no notes but recorded a summary, **When** the detail is read, **Then** the summary as
-   a whole is marked unsupported ("no note changed in this result"), and every finding is unsupported.
+4. **Given** a detail with a summary and no changed notes, **When** it is read, **Then** the summary as a whole is
+   marked unsupported ("no note changed in this result"), and every finding is unsupported. A result that changes no
+   note is never stored (the workspace refuses it with `ws.service.noop` and writes nothing), so this rule guards the
+   detail itself and is shown on a detail built without changes.
 5. **Given** any detail, **When** it is read, **Then** nothing is written and the counts of supported and unsupported
    findings are shown.
 
@@ -88,7 +90,8 @@ summary.
   on its track when it names one.
 - **FR-003**: An unsupported finding MUST carry a plain reason: "no note changed in bar N" or "no note changed on track T
   in bar N".
-- **FR-004**: A recorded summary on a result with no changed notes MUST be marked unsupported as a whole.
+- **FR-004**: A summary on a detail with no changed notes MUST be marked unsupported as a whole. A result that changes
+  no note is never stored (`ws.service.noop`, nothing written), so no stored proposal reaches this rule.
 - **FR-005**: The detail text MUST mark only unsupported items (a note under the finding line, one count line, and the whole-summary line, worded as in Clarifications); with
   no unsupported item it MUST be byte-identical to MG-455.
 - **FR-006**: The check reads only; it never writes, calls a provider or adds a metric.

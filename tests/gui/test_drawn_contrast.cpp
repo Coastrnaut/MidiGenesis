@@ -10,7 +10,12 @@
 // palette audit of that window has no failing row. Design targets only; no conformance claim.
 #include "mg_test_main.h"
 #include <QAbstractButton>
+#include <QAccessible>
 #include <QAction>
+#include <QCheckBox>
+#include <QRadioButton>
+#include <QStyle>
+#include <QStyleOption>
 #include <QApplication>
 #include <QComboBox>
 #include <QDockWidget>
@@ -24,6 +29,7 @@
 #include <QStyleHints>
 #include <QTabBar>
 #include <QTabWidget>
+#include <QToolButton>
 #include <QTemporaryDir>
 #include <QTextStream>
 #include <QVBoxLayout>
@@ -135,6 +141,48 @@ QString ownText(QWidget* w) {
     if (auto* g = qobject_cast<QGroupBox*>(w)) return g->title();
     return {};
 }
+// The rectangle where a widget draws its own text, so the measure sees only the text and the face behind it (review
+// 2026-12-22: over the whole widget the most contrasting colour anywhere, such as a check box's dark indicator, was taken
+// for the text, so faint text beside a dark indicator passed).
+QRect textArea(QWidget* w) {
+    QStyle* st = w->style();
+    if (auto* b = qobject_cast<QCheckBox*>(w)) {
+        QStyleOptionButton o;
+        o.initFrom(b);
+        o.text = b->text();
+        o.icon = b->icon();
+        o.iconSize = b->iconSize();
+        return st->subElementRect(QStyle::SE_CheckBoxContents, &o, b);
+    }
+    if (auto* b = qobject_cast<QRadioButton*>(w)) {
+        QStyleOptionButton o;
+        o.initFrom(b);
+        o.text = b->text();
+        o.icon = b->icon();
+        o.iconSize = b->iconSize();
+        return st->subElementRect(QStyle::SE_RadioButtonContents, &o, b);
+    }
+    if (auto* g = qobject_cast<QGroupBox*>(w)) {
+        QStyleOptionGroupBox o;
+        o.initFrom(g);
+        o.text = g->title();
+        o.lineWidth = 1;
+        o.midLineWidth = 0;
+        o.textAlignment = g->alignment();
+        o.subControls = QStyle::SC_GroupBoxFrame | QStyle::SC_GroupBoxLabel;
+        if (g->isCheckable()) o.subControls |= QStyle::SC_GroupBoxCheckBox;
+        o.features = g->isFlat() ? QStyleOptionFrame::Flat : QStyleOptionFrame::None;
+        return st->subControlRect(QStyle::CC_GroupBox, &o, QStyle::SC_GroupBoxLabel, g);
+    }
+    if (auto* l = qobject_cast<QLabel*>(w)) return l->contentsRect();
+    return w->rect();
+}
+// The drawn label measured inside its text area (inset 1 there; the whole widget at inset 3 otherwise).
+roll::DrawnLabel textContrast(QWidget* c) {
+    const QRect a = textArea(c).intersected(c->rect());
+    const bool own = a != c->rect();
+    return roll::drawnLabelContrast(grabGrid(c, a), own ? 1 : 3);
+}
 struct PageCounts {
     int measured = 0, exempt = 0, small = 0;
 };
@@ -153,7 +201,7 @@ QStringList paintedFailures(QWidget* root, const QString& where, PageCounts* cou
             ++counts->small;
             continue;
         }
-        const roll::DrawnLabel m = roll::drawnLabelContrast(grabGrid(c), 3);
+        const roll::DrawnLabel m = textContrast(c);
         if (!m.measured) {
             ++counts->small;
             continue;
@@ -171,6 +219,8 @@ QStringList tabFailures(QTabBar* bar, const QString& where, int* labels, bool ch
     if (!bar || bar->count() == 0) return out;
     roll::Rgba unselectedFace{};
     bool haveUnselected = false;
+    int endSkipped = 0, measuredHere = 0;  // the skip rules may only drop the tabs at the bar's two ends
+    bool currentMeasured = false;
     for (int i = 0; i < bar->count(); ++i) {
         const QRect r = bar->tabRect(i);
         if (!bar->isTabVisible(i) || r.isEmpty()) continue;
@@ -178,17 +228,43 @@ QStringList tabFailures(QTabBar* bar, const QString& where, int* labels, bool ch
             qInfo().noquote() << QStringLiteral("%1 tab '%2' skipped: scrolled out of the bar").arg(where, bar->tabText(i));
             continue;
         }
-        const roll::PixelGrid g = grabGrid(bar, r.intersected(bar->rect()));
+        // Only the part a person sees: a tab partly under the bar's scroll buttons is measured beside them (batch P,
+        // 2026-12-22: Fusion's scroll arrows over the tab after the current one were read as its label, 4.35:1, and a
+        // disabled native arrow as 1.64:1; the buttons are not the label).
+        QRect seen = r.intersected(bar->rect());
+        bool covered = false;
+        for (QToolButton* b : bar->findChildren<QToolButton*>(Qt::FindDirectChildrenOnly)) {
+            const QRect bg = b->geometry();
+            if (!b->isVisible() || !bg.intersects(seen)) continue;
+            covered = true;
+            if (bg.left() > seen.left()) seen.setRight(bg.left() - 1);
+            else seen.setLeft(bg.right() + 1);
+        }
+        if (seen.width() < seen.height()) {  // too little of it shows to hold a label
+            qInfo().noquote() << QStringLiteral("%1 tab '%2' skipped: %3").arg(where, bar->tabText(i),
+                                     covered ? QStringLiteral("under the bar's scroll buttons") : QStringLiteral("mostly scrolled out of the bar"));
+            ++endSkipped;
+            continue;
+        }
+        const roll::PixelGrid g = grabGrid(bar, seen);
         if (i != bar->currentIndex() && !haveUnselected) unselectedFace = roll::dominantColour(g, 3), haveUnselected = true;
         if (unselectedOnly && i == bar->currentIndex()) continue;
         if (!bar->isTabEnabled(i)) continue;
         const roll::DrawnLabel m = roll::drawnLabelContrast(g, 3);
         if (!m.measured) continue;
         ++*labels;
+        ++measuredHere;
+        if (i == bar->currentIndex()) currentMeasured = true;
         if (!(m.ratio >= 4.5))
             out << QStringLiteral("%1 tab '%2'%3: %4:1 (text %5 on %6)").arg(where, bar->tabText(i), i == bar->currentIndex() ? " (current)" : "")
                        .arg(m.ratio, 0, 'f', 2).arg(hex(m.text), hex(m.face));
     }
+    // A guard on the skip rules themselves: they never drop the current tab, more than the two tabs at the bar's ends, or
+    // every label of a bar.
+    if (!unselectedOnly && bar->currentIndex() >= 0 && bar->isTabEnabled(bar->currentIndex()) && !currentMeasured)
+        out << QStringLiteral("%1 current tab '%2' not measured").arg(where, bar->tabText(bar->currentIndex()));
+    if (endSkipped > 2) out << QStringLiteral("%1: %2 tabs in view skipped, at most the 2 at the bar's ends may be").arg(where).arg(endSkipped);
+    if (measuredHere == 0) out << QStringLiteral("%1: no tab label measured").arg(where);
     if (checkMark && haveUnselected && bar->currentIndex() >= 0) {
         const QRect r = bar->tabRect(bar->currentIndex()).intersected(bar->rect());
         const roll::TabMarkMeasure mk = roll::currentTabMark(grabGrid(bar, r), unselectedFace);
@@ -269,6 +345,7 @@ private slots:
     void paintedPagesPlanted();
     void focusSelectionReport();
     void focusSelectionPlanted();
+    void focusRingHiddenFromAccessibility();
     void tabBarLabels();
     void tabBarLabelsPlanted();
     void composerTabsApprovals();
@@ -276,6 +353,62 @@ private slots:
     void composerTabsBrief();
     void composerTabsFaintPlanted();
 };
+
+namespace {
+// Every accessible interface under `root` (depth-first, bounded) whose object is `target`, as "role name" lines.
+void accessibleFind(QAccessibleInterface* iface, QObject* target, int depth, QStringList* hits) {
+    if (!iface || depth > 40) return;
+    if (iface->object() == target) hits->append(QStringLiteral("role %1, name '%2'").arg(int(iface->role())).arg(iface->text(QAccessible::Name)));
+    for (int i = 0; i < iface->childCount(); ++i) accessibleFind(iface->child(i), target, depth + 1, hits);
+}
+}  // namespace
+
+// MG-2557 (review 2026-12-22): the keyboard focus ring is drawn over the focused control; it must not appear in the
+// accessibility tree as a nameless child of that control. Planted: a plain overlay child (the ring as it was) is found.
+void TestDrawnContrast::focusRingHiddenFromAccessibility() {
+    QTemporaryDir d;
+    MainWindow w(opts(d));
+    QVERIFY(showWindow(w));
+    auto* dock = new QDockWidget(QStringLiteral("Ring probe"), &w);
+    auto* body = new QWidget(dock);
+    auto* lay = new QVBoxLayout(body);
+    auto* away = new QPushButton(QStringLiteral("Start"), body);
+    auto* button = new QPushButton(QStringLiteral("Render"), body);
+    lay->addWidget(away);
+    lay->addWidget(button);
+    dock->setWidget(body);
+    w.addDockWidget(Qt::RightDockWidgetArea, dock);
+    dock->show();
+    settle();
+    away->setFocus(Qt::ShortcutFocusReason);
+    settle();
+    button->setFocus(Qt::ShortcutFocusReason);
+    settle();
+    QWidget* ring = nullptr;
+    for (QWidget* c : button->findChildren<QWidget*>(QStringLiteral("mgFocusRing"))) ring = c;
+    QVERIFY2(ring && ring->isVisible(), "the focus ring does not follow the keyboard focus");
+    QStringList hits;
+    accessibleFind(QAccessible::queryAccessibleInterface(dock), ring, 0, &hits);
+    QAccessibleInterface* b = QAccessible::queryAccessibleInterface(button);
+    QVERIFY(b);
+    qInfo().noquote() << "focused button: accessible children" << b->childCount() << "| ring in the tree:" << hits.join("; ");
+    QVERIFY2(hits.isEmpty(), qPrintable("the focus ring is in the accessibility tree: " + hits.join("; ")));
+    QCOMPARE(b->childCount(), 0);
+    // planted: the ring as a plain overlay widget, as before the fix
+    auto* overlay = new QWidget(button);
+    overlay->setObjectName(QStringLiteral("plantedRing"));
+    overlay->setAttribute(Qt::WA_TransparentForMouseEvents);
+    overlay->setGeometry(button->rect());
+    overlay->show();
+    settle();
+    QStringList planted;
+    accessibleFind(QAccessible::queryAccessibleInterface(dock), overlay, 0, &planted);
+    qInfo().noquote() << "planted overlay in the tree:" << planted.join("; ");
+    QVERIFY2(!planted.isEmpty() && b->childCount() == 1, "a plain overlay child was not found in the accessibility tree");
+    delete overlay;
+    w.removeDockWidget(dock);
+    delete dock;
+}
 
 // The Qt-free measure on synthetic grids.
 void TestDrawnContrast::measures() {
@@ -367,11 +500,41 @@ void TestDrawnContrast::paintedPagesPlanted() {
     faint->show();
     faint->raise();
     settle();
+    // Faint text beside a dark indicator or frame (review 2026-12-22): a check box and a group box title.
+    QPalette fp = page->palette();
+    fp.setColor(QPalette::WindowText, QColor(205, 205, 205));
+    fp.setColor(QPalette::ButtonText, QColor(205, 205, 205));
+    fp.setColor(QPalette::Text, QColor(205, 205, 205));
+    auto* box = new QCheckBox(QStringLiteral("Planted faint check box"), page);
+    box->setObjectName(QStringLiteral("plantedFaintCheck"));
+    box->setPalette(fp);
+    box->resize(box->sizeHint() + QSize(8, 8));
+    box->move(4, 60);
+    auto* group = new QGroupBox(QStringLiteral("Planted faint group"), page);
+    group->setObjectName(QStringLiteral("plantedFaintGroup"));
+    group->setPalette(fp);
+    group->resize(220, 70);
+    group->move(4, 100);
+    for (QWidget* x : std::initializer_list<QWidget*>{box, group}) {
+        x->show();
+        x->raise();
+    }
+    settle();
+    for (QWidget* x : std::initializer_list<QWidget*>{box, group}) {  // what the whole-widget measure saw
+        const roll::DrawnLabel whole = roll::drawnLabelContrast(grabGrid(x), 3), own = textContrast(x);
+        qInfo().noquote() << x->objectName() << QStringLiteral("whole widget %1:1, text area %2:1").arg(whole.ratio, 0, 'f', 2).arg(own.ratio, 0, 'f', 2);
+    }
     PageCounts c;
     const QStringList found = paintedFailures(page, QStringLiteral("light planted"), &c);
-    bool caught = false;
-    for (const QString& f : found) caught = caught || f.contains(QStringLiteral("plantedFaintLabel"));
+    bool caught = false, caughtBox = false, caughtGroup = false;
+    for (const QString& f : found) {
+        caught = caught || f.contains(QStringLiteral("plantedFaintLabel"));
+        caughtBox = caughtBox || f.contains(QStringLiteral("plantedFaintCheck"));
+        caughtGroup = caughtGroup || f.contains(QStringLiteral("plantedFaintGroup"));
+    }
     QVERIFY2(caught, qPrintable(QStringLiteral("planted faint label not reported; rows: ") + found.join("; ")));
+    QVERIFY2(caughtBox, qPrintable(QStringLiteral("planted faint check box not reported; rows: ") + found.join("; ")));
+    QVERIFY2(caughtGroup, qPrintable(QStringLiteral("planted faint group box not reported; rows: ") + found.join("; ")));
     QVERIFY2(mg533Passes(w, QStringLiteral("light")), "MG-533's palette audit failed on the planted window");
     qInfo("planted faint label caught; MG-533's palette audit passes the same window");
 }
@@ -545,55 +708,64 @@ namespace {
 // 2026-12-01 capture lives since MG-596.
 QStringList composerCase(const QString& current, bool unselectedOnly, bool reviewApprovals, int* labels) {
     QStringList failures;
-    useWindows11IfPresent();
-    for (const bool dark : {true, false}) {
-        simulateSystemScheme(dark);
-        QTemporaryDir d;
-        MainWindow w(workspaceOpts(d));
-        if (!showWindow(w)) {
-            failures << "studio window not shown";
-            break;
+    // The native style, then Fusion: the studio uses Fusion where the native style would ignore the theme (the dark theme
+    // on a light Windows 11), and macOS's offscreen runs draw with it.
+    for (const QString& style : {QStringLiteral("native"), QStringLiteral("fusion")}) {
+        if (style == QLatin1String("fusion")) {
+            if (QStyle* f = QStyleFactory::create(style)) QApplication::setStyle(f);
+        } else {
+            useWindows11IfPresent();
         }
-        (void)w.studioShell()->setLevel(shell::Level::Professional);
-        settle();
-        QTabWidget* tabs = composerTabs(w);
-        if (!tabs || !tabs->isVisible()) {
-            failures << "AI composer dock not shown";
-            break;
-        }
-        const int i = shownTab(w, tabs, current);
-        if (i < 0) {
-            failures << "no " + current + " tab";
-            break;
-        }
-        tabs->setCurrentIndex(i);
-        for (const QString& theme : kThemes) {
-            w.applyTheme(theme);
-            settle();
-            const QString where = QStringLiteral("system %1, theme %2, AI composer (%3 current)").arg(dark ? "dark" : "light", theme, current);
-            failures << tabFailures(tabs->tabBar(), where, labels, true, unselectedOnly);
-        }
-        if (!reviewApprovals) continue;
-        ReviewHub* hub = w.studioShell()->reviewHub();
-        (void)w.studioShell()->switchTo(shell::Workspace::Analyze, shell::CommandSource::Script);
-        settle();
-        QTabWidget* views = hub ? hub->viewTabs(QStringLiteral("approvals")) : nullptr;
-        if (!hub || !hub->showView(QStringLiteral("approvals")) || !views) {
-            failures << "Review hub Approvals view not shown";
-            break;
-        }
-        settle();
-        for (const QString& theme : kThemes) {
-            w.applyTheme(theme);
-            settle();
-            const QString where = QStringLiteral("system %1, theme %2, Review hub Approvals views").arg(dark ? "dark" : "light", theme);
-            if (!views->isVisible()) {
-                failures << where + ": not shown";
-                continue;
+        for (const bool dark : {true, false}) {
+            simulateSystemScheme(dark);
+            QTemporaryDir d;
+            MainWindow w(workspaceOpts(d));
+            if (!showWindow(w)) {
+                failures << "studio window not shown";
+                break;
             }
-            failures << tabFailures(views->tabBar(), where, labels, views->count() > 1, false);
+            (void)w.studioShell()->setLevel(shell::Level::Professional);
+            settle();
+            QTabWidget* tabs = composerTabs(w);
+            if (!tabs || !tabs->isVisible()) {
+                failures << "AI composer dock not shown";
+                break;
+            }
+            const int i = shownTab(w, tabs, current);
+            if (i < 0) {
+                failures << "no " + current + " tab";
+                break;
+            }
+            tabs->setCurrentIndex(i);
+            for (const QString& theme : kThemes) {
+                w.applyTheme(theme);
+                settle();
+                const QString where = QStringLiteral("%4 style, system %1, theme %2, AI composer (%3 current)").arg(dark ? "dark" : "light", theme, current, style);
+                failures << tabFailures(tabs->tabBar(), where, labels, true, unselectedOnly);
+            }
+            if (!reviewApprovals) continue;
+            ReviewHub* hub = w.studioShell()->reviewHub();
+            (void)w.studioShell()->switchTo(shell::Workspace::Analyze, shell::CommandSource::Script);
+            settle();
+            QTabWidget* views = hub ? hub->viewTabs(QStringLiteral("approvals")) : nullptr;
+            if (!hub || !hub->showView(QStringLiteral("approvals")) || !views) {
+                failures << "Review hub Approvals view not shown";
+                break;
+            }
+            settle();
+            for (const QString& theme : kThemes) {
+                w.applyTheme(theme);
+                settle();
+                const QString where = QStringLiteral("%3 style, system %1, theme %2, Review hub Approvals views").arg(dark ? "dark" : "light", theme, style);
+                if (!views->isVisible()) {
+                    failures << where + ": not shown";
+                    continue;
+                }
+                failures << tabFailures(views->tabBar(), where, labels, views->count() > 1, false);
+            }
         }
     }
+    useWindows11IfPresent();  // the style the other slots expect
     restoreSystemScheme();
     return failures;
 }

@@ -17,7 +17,11 @@ std::optional<AlertLevel> composerAlertLevel(const QString& status) {
 QString rollRefusalNextStep(const QString& code, const QString& message) {
     if (code == QLatin1String("pianoroll.track_locked"))
         return QObject::tr("Unlock the track in Track controls, or choose another track with Alt+Down.");
-    if (code == QLatin1String("pianoroll.note_locked") || code.startsWith(QLatin1String("lock.")) || message.contains(QLatin1String("region")))
+    // MG-2522 (review 2026-12-22): a region lock is removed in the Region locks panel, not on the note.
+    if (code == QLatin1String("pianoroll.region_locked") || message.contains(QLatin1String("region:")) ||
+        message.contains(QLatin1String("region lock")))
+        return QObject::tr("Remove the region lock in the Region locks panel, or choose a note outside it with Ctrl+Right.");
+    if (code == QLatin1String("pianoroll.note_locked") || code.startsWith(QLatin1String("lock.")))
         return QObject::tr("Unlock it first, or choose another note with Ctrl+Right.");
     if (code == QLatin1String("pianoroll.out_of_scope") || code == QLatin1String("pianoroll.no_edit_scope") ||
         code == QLatin1String("pianoroll.scope_changed"))
