@@ -56,8 +56,9 @@ Batch P, integration tree `integ/w1-batch-p` (gated as fb5dd0b012); full logs in
 
 - Build: the test first did not compile (afb9d59ff3: QPushButton include, a step-name check removed); then mg_studio_tests
   built with rc 0.
-- Before the fix (T003, SC-006): not run. No log of the test on the unfixed build() exists; T003 stays open.
-- After the fix (T009, evidence/after-fix.log): test_offline_switch_stops_sending and its neighbours test_ai_connection_e2e,
+- Before the fix (T003, SC-006): C:/GIT/MidiGenesis-tmp/spec6-logs/mg4071/before-fix.log, built in slot-2b (the log does not name its commit): offlineFromModelsPanel, offlineWrittenElsewhere,
+  runningRequestCancelled and hostAndLanServerRemoved fail ("a new connection after Offline"), routeKeyHasNetwork passes.
+- After the fix (T009, C:/GIT/MidiGenesis-tmp/batch-p-logs/after-4071.log): test_offline_switch_stops_sending and its neighbours test_ai_connection_e2e,
   test_declined_consent_offline, test_declined_offer_reopen, test_provider_panel and backlog.r8_301.ac01/ac02/ac03: 8 of 8 passed.
 - Planted faults in the product (all-plants.patch; plant-k4071a.log, plant-k4071b.log): `MG_PLANT_4071_KEY_WITHOUT_NETWORK`
   (the network part left out of the route key) fails offlineWrittenElsewhere (a new connection after Offline: 2 -> 3);
