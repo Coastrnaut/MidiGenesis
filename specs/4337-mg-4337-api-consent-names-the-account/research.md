@@ -28,7 +28,7 @@ switched in between would pay without a question.
 
 - **Decision**: the route reads the account once for a send, compares it, and the key source of this connection hands out a key only when it is the
   compared one. Otherwise the adapter gets none, and the route answers `route.api.account_changed`.
-- The connection for the AI verbs has its own chain (`verbChain_`), so this doesn't touch other ways.
+- The connection for the AI verbs has its own chain (`verbChain_`). The other ways are in section 7.
 
 ## 4. No change to another account by itself on this way
 
@@ -45,3 +45,15 @@ each send, not once per session.
 
 `ApiRouteVerbTransport::send` asks `consentCovers` before the question and again inside the route's `send`. A change while the question is open is
 therefore seen by the second check.
+
+## 7. The general consent (default until the owner answers)
+
+The key of this consent is provider, address and model (`consentKey`, `include/midigenesis/qt/consent.h`; `findProvider` in the shared store). The
+text is made in `describeConsentRequest` (`src/qt/consent.cpp:34`), the two choices in `src/gui/consentdialog.cpp:31-34`.
+
+- **Decision**: the account goes into the request for consent beside the key, and the grant gets the two fields of section 2. The version number of
+  the text isn't raised: a grant without an account doesn't count for a real key anyway, and a higher number would ask for other servers too, whose
+  text doesn't change.
+- **Alternatives considered**: the account as a part of the key: its name would then stand in the stored file.
+- The change to another account after a rejected key (section 4) asks the same rule before it takes the next one (`src/ai/keys/keyfile.cpp:382`).
+- `src/qt/claude_connect_service.cpp:150` stores a grant without this question; it gets the account that was just connected.

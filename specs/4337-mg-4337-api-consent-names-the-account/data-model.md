@@ -13,6 +13,11 @@
 - Missing and a key is used: the consent doesn't count (FR-008). Missing and no key is used (a stand-in): counts as today.
 - An older program ignores the fields. Its consent file has none, so this version asks once more.
 
+## General consent for the Claude API, a grant in `consent-store.json` (default until the owner answers)
+
+The same two fields with the same rules: `account_salt` and `account_sha256`. Grants for other providers never get them, so their bytes stay. One
+grant for each account: a yes for the second account leaves that for the first. "Allow for this session only" keeps the same two values in memory.
+
 ## In memory, per send
 
 | What | Rule |

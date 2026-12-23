@@ -7,7 +7,7 @@
 ## Summary
 
 The question shows the name of the chosen account. The song's consent keeps a salted sum of name and key. At each send the route reads the account
-once, compares it, and only that key can go out.
+once, compares it, and only that key can go out. As the default until the owner answers, "Always allow" for the Claude API follows the same rule.
 
 ## Technical Context
 
@@ -15,7 +15,7 @@ once, compares it, and only that key can go out.
 
 **Primary Dependencies**: none added; the SHA-256 of the core
 
-**Storage**: two fields in the consent file of a song
+**Storage**: two fields in the consent file of a song and in a stored grant for the Claude API
 
 **Testing**: `tests/ai/budget/api_verb_route_check.cpp` for the rule; a window test `tests/gui/test_mg4337_account_consent.cpp` that uses the settings
 page; named tests `backlog.mg_4337.*`
@@ -26,9 +26,9 @@ page; named tests `backlog.mg_4337.*`
 
 **Performance Goals**: none; one sum per send
 
-**Constraints**: no other changed word in the question; no name in stored files; made-up keys only
+**Constraints**: no other changed word in the questions; no name in stored files; made-up keys only
 
-**Scale/Scope**: one route, one connection, one guide
+**Scale/Scope**: one route, one connection, the general consent, the change of accounts after a rejected key, one guide
 
 ## Constitution Check
 
@@ -57,6 +57,9 @@ specs/4337-mg-4337-api-consent-names-the-account/
 ```text
 include/midigenesis/ai/api_verb_route.h, src/ai/api_verb_route.cpp    account of a send, the two fields, account_changed
 src/gui/ai_connection.cpp, src/gui/panels.cpp, src/gui/panels.h       name and key of the chosen account; the key source of the verbs chain
+include/midigenesis/workspace/consent_store.h, src/workspace/consent_store.cpp    the two fields in a grant (story 4)
+include/midigenesis/qt/consent.h, src/qt/consent.cpp                  the account line and the check (story 4)
+src/qt/claude_connect_service.cpp, src/ai/keys/keyfile.cpp            the connected account; no change to an account without consent (story 4)
 docs/guides/privacy-security.md
 tests/ai/budget/api_verb_route_check.cpp, tests/gui/test_mg4337_account_consent.cpp, tests/gui/test_api_verb_route.cpp
 ```
