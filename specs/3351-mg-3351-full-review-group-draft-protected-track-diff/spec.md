@@ -23,6 +23,23 @@ volume change on a locked track is refused.
 |----|-----------|--------------|------------|
 | AC-1 | codex-wave-028:62/child | A mute, solo, program and volume change on a locked track is each refused, with nothing stored; the same change on an unlocked track is accepted. | US1, US2 |
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run; each answer is a recorded, reversible default.
+
+- Q: Who proposes the changes in the workspace cases? → A: The person (an interactive user caller), the strongest case:
+  even the person is refused until the track is unlocked. One extra case repeats the mute change as an agent caller.
+- Q: What does "nothing is stored" mean in a test? → A: The head revision id, the number of versions and the SHA-256 of
+  the stored song file are the same before and after the refused call.
+- Q: Which refusal does unlock-and-mute in one step get? → A: With kind lock_change: `ws.service.lock_change_content`
+  (a lock change may change only locks). With any other kind: `ws.service.locked` ("lock changes need kind
+  lock_change"). Both are asserted.
+- Q: How is the refusal of `arrangement.apply` identified? → A: By the error code the tool returns for the locked part
+  (the transaction's locked-track refusal, passed through); the plan names the exact code from the source.
+- Q: Does a change to channel, name or role get a case? → A: No; they are outside the ask (Assumptions).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The workspace keeps a locked track's mix settings (Priority: P1)
@@ -58,8 +75,9 @@ through the workspace service.
 ### Edge Cases
 
 - A proposal that changes the locked track and an unlocked one together: refused as a whole; neither change is stored.
-- A proposal that unlocks the track and mutes it in one step: refused (lock changes need their own kind of change,
-  `ws.service.locked` "lock changes need kind lock_change").
+- A proposal that unlocks the track and mutes it in one step: refused; with kind lock_change as
+  `ws.service.lock_change_content`, with another kind as `ws.service.locked` ("lock changes need kind lock_change").
+- The mute change proposed by an agent caller: refused with `ws.service.locked` like the person's.
 - A volume change made as a controller 7 event outside the track's existing events (a new tick): refused like a change.
 
 ## Requirements *(mandatory)*
@@ -71,7 +89,9 @@ through the workspace service.
 - **FR-002**: The same test MUST make each change on an unlocked track and assert it is accepted.
 - **FR-003**: A test MUST call MCP `arrangement.apply` with mute and with program on a locked part and assert the
   refusal and an unchanged head, and on an unlocked part assert success.
-- **FR-004**: The edge cases above (mixed proposal, unlock-and-mute) MUST each have one assertion.
+- **FR-004**: The edge cases above (mixed proposal, unlock-and-mute with both kinds, agent caller) MUST each have one
+  assertion. "Nothing is stored" is asserted as: same head revision id, same version count, same SHA-256 of the stored
+  song file.
 - **FR-005**: No product code, output or golden changes; if a test finds a path that lets such a change through, that
   is reported as a fault and fixed under this id before it passes.
 
