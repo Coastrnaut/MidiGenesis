@@ -1,0 +1,77 @@
+cmake_minimum_required(VERSION 3.25)
+# MG-4163 cli.midi_checks_seen: the four MIDI checks on the user's way, on files the core driver plants.
+#   cmake -DTOOL=<mg_core_tests> -DMG=<midigenesis> -DWORK=<dir> -P midi_checks_seen.cmake
+# midigenesis validate names the same key held in two tracks on one channel (a warning), a file track split by channel
+# and a tempo change inside a bar (notes, never warnings); midigenesis adherence --findings names a note that rings more
+# than one bar past the requested end. The clean twins give none of these lines. PF-3: each expected line is looked for
+# again in the output with that line taken out, and must be missing there (the check cannot pass on its own planted copy).
+foreach(v TOOL MG WORK)
+    if(NOT DEFINED ${v} OR "${${v}}" STREQUAL "")
+        message(FATAL_ERROR "midi_checks_seen: -D${v}=... is required")
+    endif()
+endforeach()
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+execute_process(COMMAND "${TOOL}" midi_checks_seen_check write "${WORK}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 120)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "writing the planted files failed (${rc}): ${out}${err}")
+endif()
+
+# count(<text> <literal> <outvar>): occurrences of a literal string.
+function(count text literal outvar)
+    string(REPLACE "${literal}" "\n@@@\n" marked "${text}")
+    string(REGEX MATCHALL "\n@@@\n" m "${marked}")
+    list(LENGTH m n)
+    set(${outvar} ${n} PARENT_SCOPE)
+endfunction()
+
+# run(<outvar> args...): the command's stdout; fails on a non-zero exit.
+function(run outvar)
+    execute_process(COMMAND "${MG}" ${ARGN} RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 300)
+    if(NOT rc EQUAL 0)
+        message(FATAL_ERROR "midigenesis ${ARGN} exited ${rc}\n${out}${err}")
+    endif()
+    set(${outvar} "${out}" PARENT_SCOPE)
+endfunction()
+
+# expect(<label> <text> <literal> <n>): the literal occurs n times; for n >= 1 also PF-3 on a copy without it.
+function(expect label text literal want)
+    count("${text}" "${literal}" n)
+    if(NOT n EQUAL want)
+        message(FATAL_ERROR "${label}: expected ${want} x '${literal}', got ${n}\n--- output\n${text}")
+    endif()
+    if(want GREATER 0)
+        string(REPLACE "${literal}" "" planted "${text}")
+        count("${planted}" "${literal}" p)
+        if(NOT p EQUAL 0)
+            message(FATAL_ERROR "${label}: PF-3 the planted copy without the line still matched")
+        endif()
+    endif()
+endfunction()
+
+# AC-1: the same key in two tracks on one channel.
+run(o validate "${WORK}/overlap.mid")
+expect("overlap.mid" "${o}" "warning [score.overlap_across_tracks] same key C4 on channel 1 sounds in tracks 'A' and 'B' at once" 1)
+run(o validate "${WORK}/overlap_clean.mid")
+expect("overlap_clean.mid" "${o}" "score.overlap_across_tracks" 0)
+
+# AC-3: one file track on two channels.
+run(o validate "${WORK}/split.mid")
+expect("split.mid" "${o}" "note [import.track_split_by_channel] file track 2 'Keys' plays on channels 1, 2; it became the parts 'Keys ch1', 'Keys ch2'" 1)
+expect("split.mid" "${o}" "warning [import.track_split_by_channel]" 0)
+run(o validate "${WORK}/split_format0.mid")
+expect("split_format0.mid" "${o}" "import.track_split_by_channel" 0)
+
+# AC-4: a tempo change inside a bar is a note, never a warning.
+run(o validate "${WORK}/tempo.mid")
+expect("tempo.mid" "${o}" "note [import.tempo_inside_bar] tempo change to 150 BPM at bar 2 beat 3 (tick 2880) is inside a bar; it is kept at its tick" 1)
+expect("tempo.mid" "${o}" "warning [import.tempo_inside_bar]" 0)
+run(o validate "${WORK}/tempo_bar.mid")
+expect("tempo_bar.mid" "${o}" "import.tempo_inside_bar" 0)
+
+# AC-2: a note that rings past the requested end and the one-bar ring-out.
+run(o adherence "${WORK}/ring.mgproj" --brief "${WORK}/brief.json" --findings)
+expect("ring.mgproj" "${o}" "a note from bar 4 rings to bar 7, past the requested 4 bars and the one-bar ring-out" 1)
+run(o adherence "${WORK}/ring_out.mgproj" --brief "${WORK}/brief.json" --findings)
+expect("ring_out.mgproj" "${o}" "form.extra_bars" 0)
+message(STATUS "midi_checks_seen: OK")
