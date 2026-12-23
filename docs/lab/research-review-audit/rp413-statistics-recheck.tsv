@@ -1,0 +1,854 @@
+part	where	what	printed	recomputed	record	rule	verdict
+x17	M:648 T:847	X1 generate identical	72	72	x1_pairs	exact	equal
+x17	M:648	X1 generate n	72	72	x1_pairs	exact	equal
+x17	M:649 T:848	X1 compile identical	60	60	x1_pairs	exact	equal
+x17	M:649	X1 compile n	60	60	x1_pairs	exact	equal
+x17	T:850	X1 briefs with 3 outputs	24	24	x2_runs	exact	equal
+x17	M:672 T:877	X2 tempo prose	24	24	x2_runs	exact	equal
+x17	M:672 T:877	X2 tempo structured	24	24	x2_runs	exact	equal
+x17	T:882	X2 tempo Newcombe 10 lower	-0.14	-0.1379762	x2_runs	exact	equal
+x17	T:882	X2 tempo Newcombe 10 upper	0.14	0.1379762	x2_runs	exact	equal
+x17	M:672 T:877	X2 key prose	24	24	x2_runs	exact	equal
+x17	M:672 T:877	X2 key structured	24	24	x2_runs	exact	equal
+x17	T:882	X2 key Newcombe 10 lower	-0.14	-0.1379762	x2_runs	exact	equal
+x17	T:882	X2 key Newcombe 10 upper	0.14	0.1379762	x2_runs	exact	equal
+x17	M:672 T:877	X2 metre prose	24	24	x2_runs	exact	equal
+x17	M:672 T:877	X2 metre structured	24	24	x2_runs	exact	equal
+x17	T:882	X2 metre Newcombe 10 lower	-0.14	-0.1379762	x2_runs	exact	equal
+x17	T:882	X2 metre Newcombe 10 upper	0.14	0.1379762	x2_runs	exact	equal
+x17	T:877	Wilson 24/24 lower	0.86	0.8620238	formula	exact	equal
+x17	T:877	Wilson 24/24 upper	1.00	1	formula	exact	equal
+x17	T:878	metre all seeds	72	72	x2_runs	exact	equal
+x17	M:673 T:879	duration all seeds	72	72	x2_runs	exact	equal
+x17	M:674 T:883	genre met prose	6	6	analyze profile	exact	equal
+x17	T:883	Wilson 6/24 lower	0.12	0.11999366	formula	exact	equal
+x17	T:883	Wilson 6/24 upper	0.45	0.44899444	formula	exact	equal
+x17	T:927	genre all seeds	18	18	analyze profile	exact	equal
+x17	M:680 T:933	genre McNemar p	7.6e-6	7.6293945e-06	counts	exact	equal
+x17	M:680 T:933	genre mid-p	3.8e-6	3.8146973e-06	counts	exact	equal
+x17	T:933	genre difference	0.75	0.75	counts	exact	equal
+x17	T:934	genre Newcombe 10 lower	0.51	0.50785083	counts	exact	equal
+x17	T:934	genre Newcombe 10 upper	0.88	0.88000634	counts	exact	equal
+x17	M:1728 T:1073	pieces on one preset	19	19	analyze profile	exact	equal
+x17	M:1735 T:1096	composites on one preset	190	190	analyze profile	exact	equal
+x17	M:687 T:946	density rho range lower	0.88	0.87908562	x3_results	exact	equal
+x17	M:687 T:946	density rho range upper	0.89	0.8934065	x3_results	exact	equal
+x17	T:946	Wilson 6/6 lower	0.61	0.60966571	formula	exact	equal
+x17	T:946	Wilson 6/6 upper	1.00	1	formula	exact	equal
+x17	M:687 T:947	density mean at 0.2	3.3	3.3263889	x3_results	exact	equal
+x17	M:687 T:947	density mean at 0.4	6.3	6.2916667	x3_results	exact	equal
+x17	M:687 T:947	density mean at 0.8	9.35	9.3541667	x3_results	exact	equal
+x17	T:948	density change in SDs lower	12	12.513471	x3_results	exact	DIFFERS
+x17	T:948	density change in SDs upper	51	51.48592	x3_results	exact	equal
+x17	M:693 T:958	energy rho>=0.8 notes	1	1	x3_results	exact	equal
+x17	T:958	energy rho range lower	0.26	0.26186147	x3_results	exact	equal
+x17	T:958	energy rho range upper	0.89	0.89442719	x3_results	exact	equal
+x17	M:694 T:965	energy rho>=0.8 velocity	0	0	x3_results	exact	equal
+x17	M:694 T:961	energy change % lower	1	0.81300813	x3_results	exact	equal
+x17	M:694 T:961	energy change % upper	19	18.928571	x3_results	exact	equal
+x17	T:962	energy change in SDs lower	0.5	0.5	x3_results	exact	equal
+x17	T:962	energy change in SDs upper	9	9.2376043	x3_results	exact	equal
+x17	T:959	ambient pulse change	0.125	0.125	x3_results	exact	equal
+x17	T:960	four on floor change	2.2	2.2083333	x3_results	exact	equal
+x17	T:963	rock levels lower	13.6	13.625	x3_results	exact	equal
+x17	T:963	rock levels upper	14.6	14.625	x3_results	exact	equal
+x17	M:705-707 T:983-985	X4 stale refused, unchanged	80	80	x4_cases	exact	equal
+x17	M:705-707 T:983-985	X4 locked refused, unchanged	80	80	x4_cases	exact	equal
+x17	M:705-707 T:983-985	X4 invalid refused, unchanged	80	80	x4_cases	exact	equal
+x17	M:708 T:986	X4 control accepted	80	80	x4_cases	exact	equal
+x17	M:707 T:985	invalid exit 4	56	56	x4_cases	exact	equal
+x17	M:707 T:985	invalid exit 5	24	24	x4_cases	exact	equal
+x17	M:724 T:1015	X5 generated events	57529	57529	x567	exact	equal
+x17	M:724 T:1015	X5 events lost, generated	2505	2505	x567	exact	equal
+x17	M:724	X5 lost %	4.4	4.3543256	x567	exact	equal
+x17	M:723 T:1014	X5 affected	22	22	x567	exact	equal
+x17	M:724 T:1016	X5 per affected piece lower	24	24	x567	exact	equal
+x17	M:724 T:1016	X5 per affected piece upper	302	302	x567	exact	equal
+x17	T:1016	X5 median lost, all 24	84.5	84.5	x567	exact	equal
+x17	T:1016	X5 lost % of affected lower	1.8	1.8325548	x567	exact	equal
+x17	T:1016	X5 lost % of affected upper	6.2	6.2043796	x567	exact	equal
+x17	M:727 T:1029	X5 generated median preserved	0.954	0.95430573	x567	exact	equal
+x17	T:1029	X5 generated min	0.938	0.9379562	x567	exact	equal
+x17	T:1028	X5 fixtures min	0.993	0.99297938	x567	exact	equal
+x17	M:727 T:1028	X5 fixtures identical	19	19	x567	exact	equal
+x17	M:726 T:1029	X5 generated identical	2	2	x567	exact	equal
+x17	T:1030	Wilson 21/44 lower	0.34	0.33754991	formula	exact	equal
+x17	T:1030	Wilson 21/44 upper	0.62	0.62064534	formula	exact	equal
+x17	M:731 T:1033	X5 all lost	2521	2521	x567	exact	equal
+x17	M:744-751 T:1055-1061	X6 melody.phrase_development lower	19	19	x6 analyze	exact	equal
+x17	T:1055-1061	X6 melody.phrase_development mean change	-0.105	-0.10527319	x6 analyze	exact	equal
+x17	T:1055-1061	X6 melody.phrase_development r	-1.00	-1	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 melody.phrase_development within 0.05, tempo	24	24	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 melody.phrase_development within 0.05, velocity	24	24	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 melody.phrase_development within 0.05, transpose	24	24	x6 analyze	exact	equal
+x17	M:744-751 T:1055-1061	X6 melody.leap_recovery lower	22	22	x6 analyze	exact	equal
+x17	T:1055-1061	X6 melody.leap_recovery mean change	-0.128	-0.12753221	x6 analyze	exact	equal
+x17	T:1055-1061	X6 melody.leap_recovery r	-0.93	-0.92666667	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 melody.leap_recovery within 0.05, tempo	24	24	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 melody.leap_recovery within 0.05, velocity	24	24	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 melody.leap_recovery within 0.05, transpose	24	24	x6 analyze	exact	equal
+x17	M:744-751 T:1055-1061	X6 harmony.chord_tone_ratio lower	24	24	x6 analyze	exact	equal
+x17	T:1055-1061	X6 harmony.chord_tone_ratio mean change	-0.442	-0.44188528	x6 analyze	exact	equal
+x17	T:1055-1061	X6 harmony.chord_tone_ratio r	-1.00	-1	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 harmony.chord_tone_ratio within 0.05, tempo	24	24	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 harmony.chord_tone_ratio within 0.05, velocity	24	24	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 harmony.chord_tone_ratio within 0.05, transpose	24	24	x6 analyze	exact	equal
+x17	M:744-751 T:1055-1061	X6 melody.stepwise_ratio lower	24	24	x6 analyze	exact	equal
+x17	T:1055-1061	X6 melody.stepwise_ratio mean change	-0.256	-0.25622914	x6 analyze	exact	equal
+x17	T:1055-1061	X6 melody.stepwise_ratio r	-1.00	-1	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 melody.stepwise_ratio within 0.05, tempo	24	24	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 melody.stepwise_ratio within 0.05, velocity	24	24	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 melody.stepwise_ratio within 0.05, transpose	24	24	x6 analyze	exact	equal
+x17	M:744-751 T:1055-1061	X6 melody.motif_recurrence lower	24	24	x6 analyze	exact	equal
+x17	T:1055-1061	X6 melody.motif_recurrence mean change	-0.223	-0.22298073	x6 analyze	exact	equal
+x17	T:1055-1061	X6 melody.motif_recurrence r	-1.00	-1	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 melody.motif_recurrence within 0.05, tempo	24	24	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 melody.motif_recurrence within 0.05, velocity	24	24	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 melody.motif_recurrence within 0.05, transpose	24	24	x6 analyze	exact	equal
+x17	M:744-751 T:1055-1061	X6 melody.interval_entropy lower	3	3	x6 analyze	exact	equal
+x17	T:1055-1061	X6 melody.interval_entropy mean change	0.078	0.077944126	x6 analyze	exact	equal
+x17	T:1055-1061	X6 melody.interval_entropy r	0.83	0.83333333	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 melody.interval_entropy within 0.05, tempo	24	24	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 melody.interval_entropy within 0.05, velocity	24	24	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 melody.interval_entropy within 0.05, transpose	24	24	x6 analyze	exact	equal
+x17	M:744-751 T:1055-1061	X6 rhythm.accent_alignment lower	0	0	x6 analyze	exact	equal
+x17	T:1055-1061	X6 rhythm.accent_alignment mean change	0	0	x6 analyze	exact	equal
+x17	T:1055-1061	X6 rhythm.accent_alignment r	0	0	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 rhythm.accent_alignment within 0.05, tempo	24	24	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 rhythm.accent_alignment within 0.05, velocity	11	11	x6 analyze	exact	equal
+x17	M:744-750 T:1055-1061	X6 rhythm.accent_alignment within 0.05, transpose	24	24	x6 analyze	exact	equal
+x17	T:1055-1060	X6 metrics with Holm p < 0.001	6	6	x6 analyze	exact	equal
+x17	T:1055	X6 phrase development unchanged	5	5	x6 analyze	exact	equal
+x17	M:765 T:1102	X7 mean fraction	0.68	0.67979497	analyze	exact	equal
+x17	M:766 T:1103	X7 bootstrap lower	0.64	0.64475736	analyze	bootstrap	equal
+x17	M:766 T:1103	X7 bootstrap upper	0.71	0.71279845	analyze	bootstrap	equal
+x17	M:771 T:1101	X7 median non-dominated	8	8	analyze	exact	equal
+x17	T:1101	X7 non-dominated range lower	5	5	analyze	exact	equal
+x17	T:1101	X7 non-dominated range upper	10	10	analyze	exact	equal
+x17	M:767 T:1116	X7 floor	0.59	0.5905754	analyze	exact	equal
+x17	M:767 T:1115	X7 random mean	0.700	0.69984729	analyze	bootstrap	equal
+x17	T:1116	X7 random 95% lower	0.663	0.66354125	analyze	bootstrap	within
+x17	T:1116	X7 random 95% upper	0.737	0.73693907	analyze	bootstrap	equal
+x17	T:1116	X7 P(null<=obs)	0.15	0.14275	analyze	bootstrap	within
+x17	M:769 T:1104	X7 tau composite/random	0.42	0.42222222	analyze	bootstrap	equal
+x17	T:1105	X7 tau below 0.5 %	62	61.770833	analyze	bootstrap	equal
+x17	M:769 T:1119	X7 tau random/random	0.56	0.55555556	analyze	bootstrap	equal
+x17	T:1119	X7 random/random below 0.5 %	40	40.041667	analyze	bootstrap	equal
+x17	T:1120	X7 tau equal weights	0.47	0.46666667	analyze	exact	equal
+x17	M:770 T:1106	X7 largest |median rho|	0.22	0.21965288	analyze	exact	equal
+x17	T:1107	X7 chord tone/groove	-0.22	-0.21965288	analyze	exact	equal
+x17	T:1121	X7 chord tone/groove interval lower	-0.29	-0.28836527	analyze	bootstrap	equal
+x17	T:1121	X7 chord tone/groove interval upper	-0.13	-0.10510444	analyze	bootstrap	within
+x17	T:1122	X7 other pairs hull lower	-0.36	-0.33555004	analyze	bootstrap	within
+x17	T:1122	X7 other pairs hull upper	0.30	0.27272727	analyze	bootstrap	within
+x17	M:772	expected non-dominated, 10 in 5	8.13	8.1302489	formula	exact	equal
+x17	M:955	expected non-dominated, 32 in 5	20.2	20.173139	formula	exact	equal
+x8	M:818-850	X8 recorded claude-direct-mgl	56	56	x8-results	exact	equal
+x8	M:818-850	X8 recorded claude-tools	55	55	x8-results	exact	equal
+x8	M:818-850	X8 recorded local-llm	59	59	x8-results	exact	equal
+x8	M:818-850	X8 recorded local-llm-tools	59	59	x8-results	exact	equal
+x8	M:50 M:818-850	X8 recorded all	229	229	x8-results	exact	equal
+x8	M:818-850	X8 accepted claude-direct-mgl	54	54	x8-results	exact	equal
+x8	M:818-850	X8 accepted claude-tools	55	55	x8-results	exact	equal
+x8	M:818-850	X8 accepted local-llm	46	46	x8-results	exact	equal
+x8	M:818-850	X8 accepted local-llm-tools	28	28	x8-results	exact	equal
+x8	M:50 M:818-850	X8 accepted all	183	183	x8-results	exact	equal
+x8	M:818-850	X8 unrealised claude-direct-mgl	38	38	x8-results	exact	equal
+x8	M:818-850	X8 unrealised claude-tools	23	23	x8-results	exact	equal
+x8	M:818-850	X8 unrealised local-llm	5	5	x8-results	exact	equal
+x8	M:818-850	X8 unrealised local-llm-tools	13	13	x8-results	exact	equal
+x8	M:50 M:818-850	X8 unrealised all	79	79	x8-results	exact	equal
+x8	M:818-850	X8 valid claude-direct-mgl	54	54	x8-results	exact	equal
+x8	M:818-850	X8 valid claude-tools	55	55	x8-results	exact	equal
+x8	M:818-850	X8 valid local-llm	46	46	x8-results	exact	equal
+x8	M:818-850	X8 valid local-llm-tools	28	28	x8-results	exact	equal
+x8	M:50 M:818-850	X8 valid all	183	183	x8-results	exact	equal
+x8	M:818-850	X8 rerun claude-direct-mgl	54	54	x8-results	exact	equal
+x8	M:818-850	X8 rerun claude-tools	55	55	x8-results	exact	equal
+x8	M:818-850	X8 rerun local-llm	46	46	x8-results	exact	equal
+x8	M:818-850	X8 rerun local-llm-tools	28	28	x8-results	exact	equal
+x8	M:50 M:818-850	X8 rerun all	183	183	x8-results	exact	equal
+x8	M:818-850	X8 roundtrip claude-direct-mgl	54	54	x8-results	exact	equal
+x8	M:818-850	X8 roundtrip claude-tools	55	55	x8-results	exact	equal
+x8	M:818-850	X8 roundtrip local-llm	46	46	x8-results	exact	equal
+x8	M:818-850	X8 roundtrip local-llm-tools	26	26	x8-results	exact	equal
+x8	M:50 M:818-850	X8 roundtrip all	181	181	x8-results	exact	equal
+x8	M:865	X8 direct hash	181	181	x8-results	exact	equal
+x8	M:865	X8 v1 re-encoding	2	2	x8-results	exact	equal
+x8	T:1257	min preserved	0.989209	0.98920863	counts	exact	equal
+x8	T:1257	X8 lost	8	8	counts	exact	equal
+x8	T:1319	McNemar 10,0	0.00195	0.001953125	counts	exact	equal
+x8	T:1319	McNemar 7,0	0.0156	0.015625	counts	exact	equal
+x8	T:1319	McNemar 4,0	0.125	0.125	counts	exact	equal
+more	T:1255	T7 cells	30	30	x8-results	exact	equal
+more	T:1255	T7 realised	28	28	x8-results	exact	equal
+more	T:1255	T7 Claude direct 2026 tempo ITT met	28	28	x8-results	exact	equal
+more	T:1255	T7 Claude direct 2026 tempo ITT n	30	30	x8-results	exact	equal
+more	T:1255	T7 Claude direct 2026 tempo PP met	28	28	x8-results	exact	equal
+more	T:1255	T7 Claude direct 2026 tempo PP n	28	28	x8-results	exact	equal
+more	T:1255	T7 Claude direct 2026 key ITT met	28	28	x8-results	exact	equal
+more	T:1255	T7 Claude direct 2026 key ITT n	30	30	x8-results	exact	equal
+more	T:1255	T7 Claude direct 2026 key PP met	28	28	x8-results	exact	equal
+more	T:1255	T7 Claude direct 2026 key PP n	28	28	x8-results	exact	equal
+more	T:1255	T7 Claude direct 2026 metre ITT met	2	2	x8-results	exact	equal
+more	T:1255	T7 Claude direct 2026 metre ITT n	2	2	x8-results	exact	equal
+more	T:1255	T7 Claude direct 2026 metre PP met	2	2	x8-results	exact	equal
+more	T:1255	T7 Claude direct 2026 metre PP n	2	2	x8-results	exact	equal
+more	T:1256	T7 cells	26	26	x8-results	exact	equal
+more	T:1256	T7 realised	26	26	x8-results	exact	equal
+more	T:1256	T7 Claude direct 7 tempo ITT met	26	26	x8-results	exact	equal
+more	T:1256	T7 Claude direct 7 tempo ITT n	26	26	x8-results	exact	equal
+more	T:1256	T7 Claude direct 7 tempo PP met	26	26	x8-results	exact	equal
+more	T:1256	T7 Claude direct 7 tempo PP n	26	26	x8-results	exact	equal
+more	T:1256	T7 Claude direct 7 key ITT met	26	26	x8-results	exact	equal
+more	T:1256	T7 Claude direct 7 key ITT n	26	26	x8-results	exact	equal
+more	T:1256	T7 Claude direct 7 key PP met	26	26	x8-results	exact	equal
+more	T:1256	T7 Claude direct 7 key PP n	26	26	x8-results	exact	equal
+more	T:1256	T7 Claude direct 7 metre ITT met	1	1	x8-results	exact	equal
+more	T:1256	T7 Claude direct 7 metre ITT n	1	1	x8-results	exact	equal
+more	T:1256	T7 Claude direct 7 metre PP met	1	1	x8-results	exact	equal
+more	T:1256	T7 Claude direct 7 metre PP n	1	1	x8-results	exact	equal
+more	T:1257	T7 cells	30	30	x8-results	exact	equal
+more	T:1257	T7 realised	30	30	x8-results	exact	equal
+more	T:1257	T7 Claude tools 2026 tempo ITT met	30	30	x8-results	exact	equal
+more	T:1257	T7 Claude tools 2026 tempo ITT n	30	30	x8-results	exact	equal
+more	T:1257	T7 Claude tools 2026 tempo PP met	30	30	x8-results	exact	equal
+more	T:1257	T7 Claude tools 2026 tempo PP n	30	30	x8-results	exact	equal
+more	T:1257	T7 Claude tools 2026 key ITT met	30	30	x8-results	exact	equal
+more	T:1257	T7 Claude tools 2026 key ITT n	30	30	x8-results	exact	equal
+more	T:1257	T7 Claude tools 2026 key PP met	30	30	x8-results	exact	equal
+more	T:1257	T7 Claude tools 2026 key PP n	30	30	x8-results	exact	equal
+more	T:1257	T7 Claude tools 2026 metre ITT met	2	2	x8-results	exact	equal
+more	T:1257	T7 Claude tools 2026 metre ITT n	2	2	x8-results	exact	equal
+more	T:1257	T7 Claude tools 2026 metre PP met	2	2	x8-results	exact	equal
+more	T:1257	T7 Claude tools 2026 metre PP n	2	2	x8-results	exact	equal
+more	T:1258	T7 cells	25	25	x8-results	exact	equal
+more	T:1258	T7 realised	25	25	x8-results	exact	equal
+more	T:1258	T7 Claude tools 7 tempo ITT met	25	25	x8-results	exact	equal
+more	T:1258	T7 Claude tools 7 tempo ITT n	25	25	x8-results	exact	equal
+more	T:1258	T7 Claude tools 7 tempo PP met	25	25	x8-results	exact	equal
+more	T:1258	T7 Claude tools 7 tempo PP n	25	25	x8-results	exact	equal
+more	T:1258	T7 Claude tools 7 key ITT met	25	25	x8-results	exact	equal
+more	T:1258	T7 Claude tools 7 key ITT n	25	25	x8-results	exact	equal
+more	T:1258	T7 Claude tools 7 key PP met	25	25	x8-results	exact	equal
+more	T:1258	T7 Claude tools 7 key PP n	25	25	x8-results	exact	equal
+more	T:1258	T7 Claude tools 7 metre ITT met	1	1	x8-results	exact	equal
+more	T:1258	T7 Claude tools 7 metre ITT n	1	1	x8-results	exact	equal
+more	T:1258	T7 Claude tools 7 metre PP met	1	1	x8-results	exact	equal
+more	T:1258	T7 Claude tools 7 metre PP n	1	1	x8-results	exact	equal
+more	T:1259	T7 cells	30	30	x8-results	exact	equal
+more	T:1259	T7 realised	23	23	x8-results	exact	equal
+more	T:1259	T7 Qwen direct 2026 tempo ITT met	23	23	x8-results	exact	equal
+more	T:1259	T7 Qwen direct 2026 tempo ITT n	30	30	x8-results	exact	equal
+more	T:1259	T7 Qwen direct 2026 tempo PP met	23	23	x8-results	exact	equal
+more	T:1259	T7 Qwen direct 2026 tempo PP n	23	23	x8-results	exact	equal
+more	T:1259	T7 Qwen direct 2026 key ITT met	23	23	x8-results	exact	equal
+more	T:1259	T7 Qwen direct 2026 key ITT n	30	30	x8-results	exact	equal
+more	T:1259	T7 Qwen direct 2026 key PP met	23	23	x8-results	exact	equal
+more	T:1259	T7 Qwen direct 2026 key PP n	23	23	x8-results	exact	equal
+more	T:1259	T7 Qwen direct 2026 metre ITT met	2	2	x8-results	exact	equal
+more	T:1259	T7 Qwen direct 2026 metre ITT n	2	2	x8-results	exact	equal
+more	T:1259	T7 Qwen direct 2026 metre PP met	2	2	x8-results	exact	equal
+more	T:1259	T7 Qwen direct 2026 metre PP n	2	2	x8-results	exact	equal
+more	T:1260	T7 cells	25	25	x8-results	exact	equal
+more	T:1260	T7 realised	19	19	x8-results	exact	equal
+more	T:1260	T7 Qwen direct 7 tempo ITT met	19	19	x8-results	exact	equal
+more	T:1260	T7 Qwen direct 7 tempo ITT n	25	25	x8-results	exact	equal
+more	T:1260	T7 Qwen direct 7 tempo PP met	19	19	x8-results	exact	equal
+more	T:1260	T7 Qwen direct 7 tempo PP n	19	19	x8-results	exact	equal
+more	T:1260	T7 Qwen direct 7 key ITT met	19	19	x8-results	exact	equal
+more	T:1260	T7 Qwen direct 7 key ITT n	25	25	x8-results	exact	equal
+more	T:1260	T7 Qwen direct 7 key PP met	19	19	x8-results	exact	equal
+more	T:1260	T7 Qwen direct 7 key PP n	19	19	x8-results	exact	equal
+more	T:1260	T7 Qwen direct 7 metre ITT met	1	1	x8-results	exact	equal
+more	T:1260	T7 Qwen direct 7 metre ITT n	1	1	x8-results	exact	equal
+more	T:1260	T7 Qwen direct 7 metre PP met	1	1	x8-results	exact	equal
+more	T:1260	T7 Qwen direct 7 metre PP n	1	1	x8-results	exact	equal
+more	T:1261	T7 cells	30	30	x8-results	exact	equal
+more	T:1261	T7 realised	13	13	x8-results	exact	equal
+more	T:1261	T7 Qwen tools 2026 tempo ITT met	13	13	x8-results	exact	equal
+more	T:1261	T7 Qwen tools 2026 tempo ITT n	30	30	x8-results	exact	equal
+more	T:1261	T7 Qwen tools 2026 tempo PP met	13	13	x8-results	exact	equal
+more	T:1261	T7 Qwen tools 2026 tempo PP n	13	13	x8-results	exact	equal
+more	T:1261	T7 Qwen tools 2026 key ITT met	13	13	x8-results	exact	equal
+more	T:1261	T7 Qwen tools 2026 key ITT n	30	30	x8-results	exact	equal
+more	T:1261	T7 Qwen tools 2026 key PP met	13	13	x8-results	exact	equal
+more	T:1261	T7 Qwen tools 2026 key PP n	13	13	x8-results	exact	equal
+more	T:1261	T7 Qwen tools 2026 metre ITT met	1	1	x8-results	exact	equal
+more	T:1261	T7 Qwen tools 2026 metre ITT n	2	2	x8-results	exact	equal
+more	T:1261	T7 Qwen tools 2026 metre PP met	1	1	x8-results	exact	equal
+more	T:1261	T7 Qwen tools 2026 metre PP n	1	1	x8-results	exact	equal
+more	T:1262	T7 cells	25	25	x8-results	exact	equal
+more	T:1262	T7 realised	12	12	x8-results	exact	equal
+more	T:1262	T7 Qwen tools 7 tempo ITT met	12	12	x8-results	exact	equal
+more	T:1262	T7 Qwen tools 7 tempo ITT n	25	25	x8-results	exact	equal
+more	T:1262	T7 Qwen tools 7 tempo PP met	12	12	x8-results	exact	equal
+more	T:1262	T7 Qwen tools 7 tempo PP n	12	12	x8-results	exact	equal
+more	T:1262	T7 Qwen tools 7 key ITT met	12	12	x8-results	exact	equal
+more	T:1262	T7 Qwen tools 7 key ITT n	25	25	x8-results	exact	equal
+more	T:1262	T7 Qwen tools 7 key PP met	12	12	x8-results	exact	equal
+more	T:1262	T7 Qwen tools 7 key PP n	12	12	x8-results	exact	equal
+more	T:1262	T7 Qwen tools 7 metre ITT met	0	0	x8-results	exact	equal
+more	T:1262	T7 Qwen tools 7 metre ITT n	1	1	x8-results	exact	equal
+more	T:1262	T7 Qwen tools 7 metre PP met	0	0	x8-results	exact	equal
+more	T:1262	T7 Qwen tools 7 metre PP n	0	0	x8-results	exact	equal
+more	T:1263	T7 cells	30	30	x8-results	exact	equal
+more	T:1263	T7 realised	30	30	x8-results	exact	equal
+more	T:1263	T7 P-text 2026 tempo ITT met	1	1	x8-results	exact	equal
+more	T:1263	T7 P-text 2026 tempo ITT n	30	30	x8-results	exact	equal
+more	T:1263	T7 P-text 2026 tempo PP met	1	1	x8-results	exact	equal
+more	T:1263	T7 P-text 2026 tempo PP n	30	30	x8-results	exact	equal
+more	T:1263	T7 P-text 2026 key ITT met	20	20	x8-results	exact	equal
+more	T:1263	T7 P-text 2026 key ITT n	30	30	x8-results	exact	equal
+more	T:1263	T7 P-text 2026 key PP met	20	20	x8-results	exact	equal
+more	T:1263	T7 P-text 2026 key PP n	30	30	x8-results	exact	equal
+more	T:1263	T7 P-text 2026 metre ITT met	2	2	x8-results	exact	equal
+more	T:1263	T7 P-text 2026 metre ITT n	2	2	x8-results	exact	equal
+more	T:1263	T7 P-text 2026 metre PP met	2	2	x8-results	exact	equal
+more	T:1263	T7 P-text 2026 metre PP n	2	2	x8-results	exact	equal
+more	T:1264	T7 cells	26	26	x8-results	exact	equal
+more	T:1264	T7 realised	26	26	x8-results	exact	equal
+more	T:1264	T7 P-text 7 tempo ITT met	1	1	x8-results	exact	equal
+more	T:1264	T7 P-text 7 tempo ITT n	26	26	x8-results	exact	equal
+more	T:1264	T7 P-text 7 tempo PP met	1	1	x8-results	exact	equal
+more	T:1264	T7 P-text 7 tempo PP n	26	26	x8-results	exact	equal
+more	T:1264	T7 P-text 7 key ITT met	17	17	x8-results	exact	equal
+more	T:1264	T7 P-text 7 key ITT n	26	26	x8-results	exact	equal
+more	T:1264	T7 P-text 7 key PP met	17	17	x8-results	exact	equal
+more	T:1264	T7 P-text 7 key PP n	26	26	x8-results	exact	equal
+more	T:1264	T7 P-text 7 metre ITT met	1	1	x8-results	exact	equal
+more	T:1264	T7 P-text 7 metre ITT n	1	1	x8-results	exact	equal
+more	T:1264	T7 P-text 7 metre PP met	1	1	x8-results	exact	equal
+more	T:1264	T7 P-text 7 metre PP n	1	1	x8-results	exact	equal
+more	T:1265	T7 cells	30	30	x8-results	exact	equal
+more	T:1265	T7 realised	30	30	x8-results	exact	equal
+more	T:1265	T7 P-hint 2026 tempo ITT met	30	30	x8-results	exact	equal
+more	T:1265	T7 P-hint 2026 tempo ITT n	30	30	x8-results	exact	equal
+more	T:1265	T7 P-hint 2026 tempo PP met	30	30	x8-results	exact	equal
+more	T:1265	T7 P-hint 2026 tempo PP n	30	30	x8-results	exact	equal
+more	T:1265	T7 P-hint 2026 key ITT met	20	20	x8-results	exact	equal
+more	T:1265	T7 P-hint 2026 key ITT n	30	30	x8-results	exact	equal
+more	T:1265	T7 P-hint 2026 key PP met	20	20	x8-results	exact	equal
+more	T:1265	T7 P-hint 2026 key PP n	30	30	x8-results	exact	equal
+more	T:1265	T7 P-hint 2026 metre ITT met	2	2	x8-results	exact	equal
+more	T:1265	T7 P-hint 2026 metre ITT n	2	2	x8-results	exact	equal
+more	T:1265	T7 P-hint 2026 metre PP met	2	2	x8-results	exact	equal
+more	T:1265	T7 P-hint 2026 metre PP n	2	2	x8-results	exact	equal
+more	T:1266	T7 cells	26	26	x8-results	exact	equal
+more	T:1266	T7 realised	26	26	x8-results	exact	equal
+more	T:1266	T7 P-hint 7 tempo ITT met	26	26	x8-results	exact	equal
+more	T:1266	T7 P-hint 7 tempo ITT n	26	26	x8-results	exact	equal
+more	T:1266	T7 P-hint 7 tempo PP met	26	26	x8-results	exact	equal
+more	T:1266	T7 P-hint 7 tempo PP n	26	26	x8-results	exact	equal
+more	T:1266	T7 P-hint 7 key ITT met	17	17	x8-results	exact	equal
+more	T:1266	T7 P-hint 7 key ITT n	26	26	x8-results	exact	equal
+more	T:1266	T7 P-hint 7 key PP met	17	17	x8-results	exact	equal
+more	T:1266	T7 P-hint 7 key PP n	26	26	x8-results	exact	equal
+more	T:1266	T7 P-hint 7 metre ITT met	1	1	x8-results	exact	equal
+more	T:1266	T7 P-hint 7 metre ITT n	1	1	x8-results	exact	equal
+more	T:1266	T7 P-hint 7 metre PP met	1	1	x8-results	exact	equal
+more	T:1266	T7 P-hint 7 metre PP n	1	1	x8-results	exact	equal
+more	T:1278	T8 Claude direct 2026 key ITT	30	30	x8-results	exact	equal
+more	T:1278	T8 Claude direct 2026 key ITT	10	10	x8-results	exact	equal
+more	T:1278	T8 Claude direct 2026 key ITT	2	2	x8-results	exact	equal
+more	T:1278	T8 Claude direct 2026 key PP	28	28	x8-results	exact	equal
+more	T:1278	T8 Claude direct 2026 key PP	10	10	x8-results	exact	equal
+more	T:1278	T8 Claude direct 2026 key PP	0	0	x8-results	exact	equal
+more	T:1278	T8 Claude direct 2026 tempo ITT	30	30	x8-results	exact	equal
+more	T:1278	T8 Claude direct 2026 tempo ITT	0	0	x8-results	exact	equal
+more	T:1278	T8 Claude direct 2026 tempo ITT	2	2	x8-results	exact	equal
+more	T:1278	T8 Claude direct 2026 tempo PP	28	28	x8-results	exact	equal
+more	T:1278	T8 Claude direct 2026 tempo PP	0	0	x8-results	exact	equal
+more	T:1278	T8 Claude direct 2026 tempo PP	0	0	x8-results	exact	equal
+more	T:1279	T8 Claude tools 2026 key ITT	30	30	x8-results	exact	equal
+more	T:1279	T8 Claude tools 2026 key ITT	10	10	x8-results	exact	equal
+more	T:1279	T8 Claude tools 2026 key ITT	0	0	x8-results	exact	equal
+more	T:1279	T8 Claude tools 2026 key PP	30	30	x8-results	exact	equal
+more	T:1279	T8 Claude tools 2026 key PP	10	10	x8-results	exact	equal
+more	T:1279	T8 Claude tools 2026 key PP	0	0	x8-results	exact	equal
+more	T:1279	T8 Claude tools 2026 tempo ITT	30	30	x8-results	exact	equal
+more	T:1279	T8 Claude tools 2026 tempo ITT	0	0	x8-results	exact	equal
+more	T:1279	T8 Claude tools 2026 tempo ITT	0	0	x8-results	exact	equal
+more	T:1279	T8 Claude tools 2026 tempo PP	30	30	x8-results	exact	equal
+more	T:1279	T8 Claude tools 2026 tempo PP	0	0	x8-results	exact	equal
+more	T:1279	T8 Claude tools 2026 tempo PP	0	0	x8-results	exact	equal
+more	T:1280	T8 Qwen direct 2026 key ITT	30	30	x8-results	exact	equal
+more	T:1280	T8 Qwen direct 2026 key ITT	7	7	x8-results	exact	equal
+more	T:1280	T8 Qwen direct 2026 key ITT	4	4	x8-results	exact	equal
+more	T:1280	T8 Qwen direct 2026 key PP	23	23	x8-results	exact	equal
+more	T:1280	T8 Qwen direct 2026 key PP	7	7	x8-results	exact	equal
+more	T:1280	T8 Qwen direct 2026 key PP	0	0	x8-results	exact	equal
+more	T:1280	T8 Qwen direct 2026 tempo ITT	30	30	x8-results	exact	equal
+more	T:1280	T8 Qwen direct 2026 tempo ITT	0	0	x8-results	exact	equal
+more	T:1280	T8 Qwen direct 2026 tempo ITT	7	7	x8-results	exact	equal
+more	T:1280	T8 Qwen direct 2026 tempo PP	23	23	x8-results	exact	equal
+more	T:1280	T8 Qwen direct 2026 tempo PP	0	0	x8-results	exact	equal
+more	T:1280	T8 Qwen direct 2026 tempo PP	0	0	x8-results	exact	equal
+more	T:1281	T8 Qwen tools 2026 key ITT	30	30	x8-results	exact	equal
+more	T:1281	T8 Qwen tools 2026 key ITT	4	4	x8-results	exact	equal
+more	T:1281	T8 Qwen tools 2026 key ITT	11	11	x8-results	exact	equal
+more	T:1281	T8 Qwen tools 2026 key PP	13	13	x8-results	exact	equal
+more	T:1281	T8 Qwen tools 2026 key PP	4	4	x8-results	exact	equal
+more	T:1281	T8 Qwen tools 2026 key PP	0	0	x8-results	exact	equal
+more	T:1281	T8 Qwen tools 2026 tempo ITT	30	30	x8-results	exact	equal
+more	T:1281	T8 Qwen tools 2026 tempo ITT	0	0	x8-results	exact	equal
+more	T:1281	T8 Qwen tools 2026 tempo ITT	17	17	x8-results	exact	equal
+more	T:1281	T8 Qwen tools 2026 tempo PP	13	13	x8-results	exact	equal
+more	T:1281	T8 Qwen tools 2026 tempo PP	0	0	x8-results	exact	equal
+more	T:1281	T8 Qwen tools 2026 tempo PP	0	0	x8-results	exact	equal
+more	T:1282	T8 Claude direct 7 key ITT	26	26	x8-results	exact	equal
+more	T:1282	T8 Claude direct 7 key ITT	9	9	x8-results	exact	equal
+more	T:1282	T8 Claude direct 7 key ITT	0	0	x8-results	exact	equal
+more	T:1282	T8 Claude direct 7 key PP	26	26	x8-results	exact	equal
+more	T:1282	T8 Claude direct 7 key PP	9	9	x8-results	exact	equal
+more	T:1282	T8 Claude direct 7 key PP	0	0	x8-results	exact	equal
+more	T:1282	T8 Claude direct 7 tempo ITT	26	26	x8-results	exact	equal
+more	T:1282	T8 Claude direct 7 tempo ITT	0	0	x8-results	exact	equal
+more	T:1282	T8 Claude direct 7 tempo ITT	0	0	x8-results	exact	equal
+more	T:1282	T8 Claude direct 7 tempo PP	26	26	x8-results	exact	equal
+more	T:1282	T8 Claude direct 7 tempo PP	0	0	x8-results	exact	equal
+more	T:1282	T8 Claude direct 7 tempo PP	0	0	x8-results	exact	equal
+more	T:1283	T8 Claude tools 7 key ITT	25	25	x8-results	exact	equal
+more	T:1283	T8 Claude tools 7 key ITT	9	9	x8-results	exact	equal
+more	T:1283	T8 Claude tools 7 key ITT	0	0	x8-results	exact	equal
+more	T:1283	T8 Claude tools 7 key PP	25	25	x8-results	exact	equal
+more	T:1283	T8 Claude tools 7 key PP	9	9	x8-results	exact	equal
+more	T:1283	T8 Claude tools 7 key PP	0	0	x8-results	exact	equal
+more	T:1283	T8 Claude tools 7 tempo ITT	25	25	x8-results	exact	equal
+more	T:1283	T8 Claude tools 7 tempo ITT	0	0	x8-results	exact	equal
+more	T:1283	T8 Claude tools 7 tempo ITT	0	0	x8-results	exact	equal
+more	T:1283	T8 Claude tools 7 tempo PP	25	25	x8-results	exact	equal
+more	T:1283	T8 Claude tools 7 tempo PP	0	0	x8-results	exact	equal
+more	T:1283	T8 Claude tools 7 tempo PP	0	0	x8-results	exact	equal
+more	T:1284	T8 Qwen direct 7 key ITT	25	25	x8-results	exact	equal
+more	T:1284	T8 Qwen direct 7 key ITT	6	6	x8-results	exact	equal
+more	T:1284	T8 Qwen direct 7 key ITT	3	3	x8-results	exact	equal
+more	T:1284	T8 Qwen direct 7 key PP	19	19	x8-results	exact	equal
+more	T:1284	T8 Qwen direct 7 key PP	6	6	x8-results	exact	equal
+more	T:1284	T8 Qwen direct 7 key PP	0	0	x8-results	exact	equal
+more	T:1284	T8 Qwen direct 7 tempo ITT	25	25	x8-results	exact	equal
+more	T:1284	T8 Qwen direct 7 tempo ITT	0	0	x8-results	exact	equal
+more	T:1284	T8 Qwen direct 7 tempo ITT	6	6	x8-results	exact	equal
+more	T:1284	T8 Qwen direct 7 tempo PP	19	19	x8-results	exact	equal
+more	T:1284	T8 Qwen direct 7 tempo PP	0	0	x8-results	exact	equal
+more	T:1284	T8 Qwen direct 7 tempo PP	0	0	x8-results	exact	equal
+more	T:1285	T8 Qwen tools 7 key ITT	25	25	x8-results	exact	equal
+more	T:1285	T8 Qwen tools 7 key ITT	3	3	x8-results	exact	equal
+more	T:1285	T8 Qwen tools 7 key ITT	7	7	x8-results	exact	equal
+more	T:1285	T8 Qwen tools 7 key PP	12	12	x8-results	exact	equal
+more	T:1285	T8 Qwen tools 7 key PP	3	3	x8-results	exact	equal
+more	T:1285	T8 Qwen tools 7 key PP	0	0	x8-results	exact	equal
+more	T:1285	T8 Qwen tools 7 tempo ITT	25	25	x8-results	exact	equal
+more	T:1285	T8 Qwen tools 7 tempo ITT	0	0	x8-results	exact	equal
+more	T:1285	T8 Qwen tools 7 tempo ITT	13	13	x8-results	exact	equal
+more	T:1285	T8 Qwen tools 7 tempo PP	12	12	x8-results	exact	equal
+more	T:1285	T8 Qwen tools 7 tempo PP	0	0	x8-results	exact	equal
+more	T:1285	T8 Qwen tools 7 tempo PP	0	0	x8-results	exact	equal
+more	T:1311	T9 PPQ	0	0	x8-results	exact	equal
+more	T:1311	T9 PPQ	0	0	x8-results	exact	equal
+more	T:1311	T9 PPQ	29	29	x8-results	exact	equal
+more	T:1311	T9 PPQ	6	6	x8-results	exact	equal
+more	T:1312	T9 More than one TEMPO	0	0	x8-results	exact	equal
+more	T:1312	T9 More than one TEMPO	0	0	x8-results	exact	equal
+more	T:1312	T9 More than one TEMPO	0	0	x8-results	exact	equal
+more	T:1312	T9 More than one TEMPO	1	1	x8-results	exact	equal
+more	T:1313	T9 Metre other than 4/4	7	7	x8-results	exact	equal
+more	T:1313	T9 Metre other than 4/4	7	7	x8-results	exact	equal
+more	T:1313	T9 Metre other than 4/4	5	5	x8-results	exact	equal
+more	T:1313	T9 Metre other than 4/4	2	2	x8-results	exact	equal
+more	T:1314	T9 More than one METER	0	0	x8-results	exact	equal
+more	T:1314	T9 More than one METER	0	0	x8-results	exact	equal
+more	T:1314	T9 More than one METER	0	0	x8-results	exact	equal
+more	T:1314	T9 More than one METER	0	0	x8-results	exact	equal
+more	T:1315	T9 ENERGY ramp (TO)	20	20	x8-results	exact	equal
+more	T:1315	T9 ENERGY ramp (TO)	9	9	x8-results	exact	equal
+more	T:1315	T9 ENERGY ramp (TO)	3	3	x8-results	exact	equal
+more	T:1315	T9 ENERGY ramp (TO)	9	9	x8-results	exact	equal
+more	T:1316	T9 HARMONY	54	54	x8-results	exact	equal
+more	T:1316	T9 HARMONY	55	55	x8-results	exact	equal
+more	T:1316	T9 HARMONY	45	45	x8-results	exact	equal
+more	T:1316	T9 HARMONY	28	28	x8-results	exact	equal
+more	T:1317	T9 More than one HARMONY	21	21	x8-results	exact	equal
+more	T:1317	T9 More than one HARMONY	15	15	x8-results	exact	equal
+more	T:1317	T9 More than one HARMONY	11	11	x8-results	exact	equal
+more	T:1317	T9 More than one HARMONY	21	21	x8-results	exact	equal
+more	T:1318	T9 THEME (= MOTIF = RHYTHM)	54	54	x8-results	exact	equal
+more	T:1318	T9 THEME (= MOTIF = RHYTHM)	40	40	x8-results	exact	equal
+more	T:1318	T9 THEME (= MOTIF = RHYTHM)	26	26	x8-results	exact	equal
+more	T:1318	T9 THEME (= MOTIF = RHYTHM)	17	17	x8-results	exact	equal
+more	T:1319	T9 THEME ... FROM (= TRANSFORM)	47	47	x8-results	exact	equal
+more	T:1319	T9 THEME ... FROM (= TRANSFORM)	25	25	x8-results	exact	equal
+more	T:1319	T9 THEME ... FROM (= TRANSFORM)	2	2	x8-results	exact	equal
+more	T:1319	T9 THEME ... FROM (= TRANSFORM)	5	5	x8-results	exact	equal
+more	T:1320	T9 PHRASE	29	29	x8-results	exact	equal
+more	T:1320	T9 PHRASE	1	1	x8-results	exact	equal
+more	T:1320	T9 PHRASE	1	1	x8-results	exact	equal
+more	T:1320	T9 PHRASE	0	0	x8-results	exact	equal
+more	T:1321	T9 PATCH	7	7	x8-results	exact	equal
+more	T:1321	T9 PATCH	2	2	x8-results	exact	equal
+more	T:1321	T9 PATCH	4	4	x8-results	exact	equal
+more	T:1321	T9 PATCH	5	5	x8-results	exact	equal
+more	T:1322	T9 ENGINE (explicit)	54	54	x8-results	exact	equal
+more	T:1322	T9 ENGINE (explicit)	55	55	x8-results	exact	equal
+more	T:1322	T9 ENGINE (explicit)	45	45	x8-results	exact	equal
+more	T:1322	T9 ENGINE (explicit)	28	28	x8-results	exact	equal
+more	T:1323	T9 Per-section IN override	53	53	x8-results	exact	equal
+more	T:1323	T9 Per-section IN override	51	51	x8-results	exact	equal
+more	T:1323	T9 Per-section IN override	33	33	x8-results	exact	equal
+more	T:1323	T9 Per-section IN override	28	28	x8-results	exact	equal
+more	T:1324	T9 MUTE	51	51	x8-results	exact	equal
+more	T:1324	T9 MUTE	44	44	x8-results	exact	equal
+more	T:1324	T9 MUTE	29	29	x8-results	exact	equal
+more	T:1324	T9 MUTE	22	22	x8-results	exact	equal
+more	T:1325	T9 DENSITY	54	54	x8-results	exact	equal
+more	T:1325	T9 DENSITY	50	50	x8-results	exact	equal
+more	T:1325	T9 DENSITY	37	37	x8-results	exact	equal
+more	T:1325	T9 DENSITY	22	22	x8-results	exact	equal
+more	T:1326	T9 REGISTER	54	54	x8-results	exact	equal
+more	T:1326	T9 REGISTER	55	55	x8-results	exact	equal
+more	T:1326	T9 REGISTER	44	44	x8-results	exact	equal
+more	T:1326	T9 REGISTER	28	28	x8-results	exact	equal
+more	T:1327	T9 INSTRUMENT	48	48	x8-results	exact	equal
+more	T:1327	T9 INSTRUMENT	39	39	x8-results	exact	equal
+more	T:1327	T9 INSTRUMENT	14	14	x8-results	exact	equal
+more	T:1327	T9 INSTRUMENT	18	18	x8-results	exact	equal
+more	T:1328	T9 ROLE	54	54	x8-results	exact	equal
+more	T:1328	T9 ROLE	55	55	x8-results	exact	equal
+more	T:1328	T9 ROLE	45	45	x8-results	exact	equal
+more	T:1328	T9 ROLE	28	28	x8-results	exact	equal
+more	T:2809	MG-287 phrase development p, 25 of 25 lower	6.0e-8	5.9604645e-08	counts	exact	equal
+more	T:1357	MG-287 phrase development %	69	69.444444	counts	exact	equal
+more	T:1357	MG-287 gap fill %	33	33.333333	counts	exact	equal
+more	T:1358	MG-287 leap recovery %	19	19.444444	counts	exact	equal
+rc1	M:1143 T:1518	E02 shift	0.5	0.5	E02 pairs	exact	equal
+rc1	M:1143 T:1518	E02 mean	0.417	0.41666667	E02 pairs	exact	equal
+rc1	M:1143 T:1518	E02 interval lower	0.25	0.25	E02 pairs	bootstrap	equal
+rc1	M:1143 T:1518	E02 interval upper	0.5	0.5	E02 pairs	bootstrap	equal
+rc1	M:1143 T:1518	E02 p	6.1e-5	6.1035156e-05	E02 pairs	exact	equal
+rc1	M:1143	E02 zeros	10	10	E02 pairs	exact	equal
+rc1	M:1144	E03 median tension	0.993	0.99300189	E03 per-song	exact	equal
+rc1	M:1144	E03 median density	0.997	0.99690001	E03 per-song	exact	equal
+rc1	M:1144	E03 median energy	0.996	0.99631675	E03 per-song	exact	equal
+rc1	M:1144	E03 median velocity	0.996	0.99631675	E03 per-song	exact	equal
+rc1	M:1144	E03 median swing	1.0	1	E03 per-song	exact	equal
+rc1	M:1144 T:1519	E03 tension interval lower	0.990	0.99044399	E03 per-song	bootstrap	equal
+rc1	M:1144 T:1519	E03 tension interval upper	0.997	0.99656658	E03 per-song	bootstrap	equal
+rc1	M:1144 T:1519	E03 largest p	0.00057	0.00057327747	E03 per-song	exact	equal
+rc1	M:1144 T:1519	E03 swing dead zones	60	60	E03 per-song	exact	equal
+rc1	M:1144	E03 dead-zone share	0.083	0.083333333	E03 per-song	exact	equal
+rc1	M:1145 T:1520	E04 found	670	670	E04 cases	exact	equal
+rc1	M:1145 T:1520	E04 refusals as misses	0.997	0.99702381	E04 cases	exact	equal
+rc1	M:1145 T:1520	E04 its interval lower	0.990	0.99255952	E04 cases	bootstrap	DIFFERS
+rc1	M:1145 T:1520	E04 its interval upper	1.0	1	E04 cases	bootstrap	equal
+rc1	M:1145 T:1520	E04 false positives a	102	102	E04 cases	exact	equal
+rc1	M:1145 T:1520	E04 n a	166	166	E04 cases	exact	equal
+rc1	M:1145 T:1520	E04 rate a	0.61	0.61445783	E04 cases	exact	equal
+rc1	M:1145 T:1520	E04 interval a lower	0.52	0.51514698	E04 cases	bootstrap	equal
+rc1	M:1145 T:1520	E04 interval a upper	0.71	0.71257485	E04 cases	bootstrap	equal
+rc1	M:1145 T:1520	E04 false positives b	146	146	E04 cases	exact	equal
+rc1	M:1145 T:1520	E04 n b	168	168	E04 cases	exact	equal
+rc1	M:1145 T:1520	E04 rate b	0.87	0.86904762	E04 cases	exact	equal
+rc1	M:1145 T:1520	E04 interval b lower	0.77	0.76785714	E04 cases	bootstrap	equal
+rc1	M:1145 T:1520	E04 interval b upper	0.95	0.95238095	E04 cases	bootstrap	equal
+rc1	M:1167 T:1521	E04 ROC AUC	0.81	0.80673653	E04 cases	exact	equal
+rc1	M:1167 T:1521	E04 AUC interval lower	0.74	0.74719716	E04 cases	bootstrap	within
+rc1	M:1167 T:1521	E04 AUC interval upper	0.87	0.86422736	E04 cases	bootstrap	within
+rc1	M:1169 T:1522	E04 screen finds	670	670	E04 cases	exact	equal
+rc1	M:1146 T:1526	E05 n	600	600	E05 items	exact	equal
+rc1	M:1146	E05 passed	0	33	E05 items	exact	DIFFERS
+rc1	M:1146 T:1526	E05 texts	471	471	E05 items	exact	equal
+rc1	M:1146 T:1526	E05 classes	12	12	E05 items	exact	equal
+rc1	M:1147 T:1527	E06 n	300	300	E06 cases	exact	equal
+rc1	M:1147	E06 refused	0	0	E06 cases	exact	equal
+rc1	M:1148 T:1529	E08 n	1000	1000	E08 histories	exact	equal
+rc1	M:1148 T:1529	E08 killed	595	595	E08 histories	exact	equal
+rc1	M:1148	E08 lost	0	0	E08 histories	exact	equal
+rc1	M:1146-1148 T:1526-1529	E05 p	4.3e-14	4.306884e-14	counts	exact	equal
+rc1	M:1146-1148 T:1526-1529	E05 upper limit	0.0064	0.006361701	counts	exact	equal
+rc1	M:1146-1148 T:1526-1529	E06 p	1.9e-14	1.8739277e-14	counts	exact	equal
+rc1	M:1146-1148 T:1526-1529	E06 upper limit	0.0126	0.012642971	counts	exact	equal
+rc1	M:1146-1148 T:1526-1529	E08 p	0.000043	4.3171247e-05	counts	exact	equal
+rc1	M:1146-1148 T:1526-1529	E08 upper limit	0.0038	0.0038267585	counts	exact	equal
+rc1	M:1146-1148 T:1526-1529	E08 killed p	0.0025	0.0025289532	counts	exact	equal
+rc1	M:1146-1148 T:1526-1529	E08 killed upper limit	0.0064	0.0064148178	counts	exact	equal
+rc1	M:1106 T:1528	E07 notes	68580	68580	E07 units	exact	equal
+rc1	M:1106 T:1528	E07 exact	68580	68580	E07 units	exact	equal
+rc1	M:1106	E07 items	50	50	E07 units	exact	equal
+rc1	M:1149 T:1531	E10 p	0.125	0.125	E10 cells	exact	equal
+rc1	M:1149	E10 songs that differ	3	3	E10 cells	exact	equal
+rc1	M:1149	E10 shift	0.0	0	E10 cells	exact	equal
+rc1	M:1207 T:1575	E32 mean	0.496	0.49583333	E32 envelope	exact	equal
+rc1	M:1207 T:1575	E32 interval (t) lower	0.282	0.28179207	E32 envelope	exact	equal
+rc1	M:1207 T:1575	E32 interval (t) upper	0.710	0.7098746	E32 envelope	exact	equal
+rc1	M:1208 T:1576	E32 p	0.9963	0.99632048	E32 envelope	exact	equal
+rc1	M:1208 T:1576	E32 MDE	0.264	0.26358328	E32 envelope	exact	equal
+rc1	M:1111 T:1545	E41 held	817	817	E41 pairs	exact	equal
+rc1	M:1111	E41 declared	898	898	E41 pairs	exact	equal
+rc1	M:1111	E41 of checked	0.990	0.99030303	counts	exact	equal
+rc1	M:1111	E41 of declared	0.910	0.90979955	counts	exact	equal
+rc1	M:1112 T:1546	E42 agreement	0.971	0.97083333	E42 pairs	exact	equal
+rc1	M:1112	E42 metre	0.971	0.97083333	E42 pairs	exact	equal
+rc1	M:1112 T:1546	E42 interval lower	0.929	0.9375	E42 pairs	bootstrap	within
+rc1	M:1112 T:1546	E42 interval upper	1.0	0.99583333	E42 pairs	bootstrap	equal
+rc1	M:1156 T:1549	E47 shift	0.102	0.10244389	E47 result	exact	equal
+rc1	M:1156 T:1549	E47 interval lower	0.067	0.064823125	E47 result	bootstrap	within
+rc1	M:1156 T:1549	E47 interval upper	0.144	0.14393321	E47 result	bootstrap	equal
+rc1	M:1156 T:1549	E47 p	0.00014	0.00013905764	E47 result	exact	equal
+rc1	M:1156 T:1549	E47 MDE	0.062	0.062053045	E47 result	exact	equal
+rc1	M:1156 T:1549	E47 scored pairs	283	288	E47 result	exact	DIFFERS
+rc1	M:1113 T:1551	E48 caught	200	200	E48 verdicts	exact	equal
+rc1	M:1113	E48 false flags	0	0	E48 verdicts	exact	equal
+rc1	M:1114 T:1552	E49 bound	0.000075	7.4981255e-05	counts	exact	equal
+rc1	M:1157 T:1553	E50 C-B	0.036	0.036144578	E50 per-code	exact	equal
+rc1	M:1157 T:1553	E50 C-B interval lower	0.0	0	E50 per-code	bootstrap	equal
+rc1	M:1157 T:1553	E50 C-B interval upper	0.084	0.084337349	E50 per-code	bootstrap	equal
+rc1	M:1157 T:1553	E50 C-B p	0.0416	0.041620652	E50 per-code	exact	equal
+rc1	M:1157 T:1553	E50 C-B sign test	0.125	0.125	E50 per-code	exact	equal
+rc1	M:1177 T:1554	E50 D-C	0.013	0.01253012	E50 per-code	exact	equal
+rc1	M:1177 T:1554	E50 D-C interval lower	0.0	0	E50 per-code	bootstrap	equal
+rc1	M:1177 T:1554	E50 D-C interval upper	0.038	0.037108434	E50 per-code	bootstrap	within
+rc1	M:1177 T:1554	E50 D-C p	0.15	0.1507733	E50 per-code	exact	equal
+rc1	M:1177 T:1554	E50 D-C sign test	0.25	0.25	E50 per-code	exact	equal
+rc1	M:1157	E50 p, more digits	0.04162065	0.041620652	E50 per-code	exact	equal
+rc1	M:1108 T:1532	E11 pass	36	36	E11 result	exact	equal
+rc1	M:1108	E11 pools where they differ	0	0	E11 result	exact	equal
+rc1	M:1116 T:1557	E64 metrics that moved	39	39	E64 cells	exact	equal
+rc1	M:1116	E64 moves	206	206	E64 cells	exact	equal
+rc1	M:1116	E64 songs	10	10	E64 cells	exact	equal
+rc1	M:1116 T:1557	E64 format loss	29	29	E64 cells	exact	equal
+rc1	M:1116	E64 both	3	3	E64 cells	exact	equal
+rc1	M:1117 T:1558	E65 passes	87	87	E65 per-preset	exact	equal
+rc1	M:1117	E65 cells	1368	1368	E65 per-preset	exact	equal
+rc1	M:1117	E65 presets with a pass	5	5	E65 per-preset	exact	equal
+rc1	M:1117	E65 silent	0	0	E65 per-preset	exact	equal
+rc1	M:1143-1157	E02 Holm over 17	0.00079	0.00079345703	raw p values	exact	equal
+rc1	M:1143-1157	E03 Holm over 17	0.0063	0.0063060522	raw p values	exact	equal
+rc1	M:1143-1157	E05 Holm over 17	6.5e-13	6.460326e-13	raw p values	exact	equal
+rc1	M:1143-1157	E06 Holm over 17	3.0e-13	2.9982843e-13	raw p values	exact	equal
+rc1	M:1143-1157	E08 Holm over 17	0.0006	0.00060439746	raw p values	exact	equal
+rc1	M:1143-1157	E10 Holm over 17	1	1	raw p values	exact	equal
+rc1	M:1143-1157	E47 Holm over 17	0.0017	0.0016686916	raw p values	exact	equal
+rc1	M:1143-1157	E50 Holm over 17	0.416	0.41620652	raw p values	exact	equal
+paid	M:1257-1261	A briefs with a value	13	13	rp031-report-v2 T7	exact	equal
+paid	M:1257-1261	A median, all	0.000	0	rp031-report-v2 T7	exact	equal
+paid	M:1257-1261	A median, with a value	1.000	1	rp031-report-v2 T7	exact	equal
+paid	M:1257-1261	B briefs with a value	0	0	rp031-report-v2 T7	exact	equal
+paid	M:1257-1261	B median, all	0.000	0	rp031-report-v2 T7	exact	equal
+paid	M:1257-1261	C briefs with a value	28	28	rp031-report-v2 T7	exact	equal
+paid	M:1257-1261	C median, all	1.000	1	rp031-report-v2 T7	exact	equal
+paid	M:1257-1261	C median, with a value	1.000	1	rp031-report-v2 T7	exact	equal
+paid	M:1257-1261	D briefs with a value	23	23	rp031-report-v2 T7	exact	equal
+paid	M:1257-1261	D median, all	1.000	1	rp031-report-v2 T7	exact	equal
+paid	M:1257-1261	D median, with a value	1.000	1	rp031-report-v2 T7	exact	equal
+paid	M:1257-1261	R briefs with a value	30	30	rp031-report-v2 T7	exact	equal
+paid	M:1257-1261	R median, all	1.000	1	rp031-report-v2 T7	exact	equal
+paid	M:1257-1261	R median, with a value	1.000	1	rp031-report-v2 T7	exact	equal
+paid	M:1272	C-A shift	0.500	0.5	rp031-report-v2 T7	exact	equal
+paid	M:1272	C-A interval lower	0.100	0.1	rp031-report-v2 T7	bootstrap	equal
+paid	M:1272	C-A interval upper	0.500	0.5	rp031-report-v2 T7	bootstrap	equal
+paid	M:1272	C-A W+	157	157	rp031-report-v2 T7	exact	equal
+paid	M:1272	C-A p	0.0003	0.00031661987	rp031-report-v2 T7	exact	equal
+paid	M:1272	C-A without a difference	12	12	rp031-report-v2 T7	exact	equal
+paid	M:1272	C-A pairs with both	11	11	rp031-report-v2 T7	exact	equal
+paid	M:1272	C-A both, shift	0.000	0	rp031-report-v2 T7	exact	equal
+paid	M:1272	C-A both, p	1.0000	1	rp031-report-v2 T7	exact	equal
+paid	M:1272	C-A both, interval lower	0.000	0	rp031-report-v2 T7	bootstrap	equal
+paid	M:1272	C-A both, interval upper	0.000	0	rp031-report-v2 T7	bootstrap	equal
+paid	M:32 M:97 M:1281	C-D shift	0.000	0	rp031-report-v2 T7	exact	equal
+paid	M:32 M:97 M:1281	C-D interval lower	0.000	0	rp031-report-v2 T7	bootstrap	equal
+paid	M:32 M:97 M:1281	C-D interval upper	0.500	0.5	rp031-report-v2 T7	bootstrap	equal
+paid	M:32 M:97 M:1281	C-D W+	40.5	40.5	rp031-report-v2 T7	exact	equal
+paid	M:32 M:97 M:1281	C-D p	0.1172	0.1171875	rp031-report-v2 T7	exact	equal
+paid	M:32 M:97 M:1281	C-D without a difference	20	20	rp031-report-v2 T7	exact	equal
+paid	M:32 M:97 M:1281	C-D pairs with both	22	22	rp031-report-v2 T7	exact	equal
+paid	M:32 M:97 M:1281	C-D both, shift	0.000	0	rp031-report-v2 T7	exact	equal
+paid	M:32 M:97 M:1281	C-D both, p	0.9375	0.9375	rp031-report-v2 T7	exact	equal
+paid	M:32 M:97 M:1281	C-D both, interval lower	0.000	0	rp031-report-v2 T7	bootstrap	equal
+paid	M:32 M:97 M:1281	C-D both, interval upper	0.000	0	rp031-report-v2 T7	bootstrap	equal
+paid	M:1297	C-D p if one more D were 0 lower	0.049	0.048828125	rp031-report-v2 T7	exact	equal
+paid	M:1297	C-D p if one more D were 0 upper	0.090	0.08984375	rp031-report-v2 T7	exact	equal
+paid	M:1301	C-B shift	1.000	1	rp031-report-v2 T7	exact	equal
+paid	M:1301	C-B interval lower	0.600	0.6	rp031-report-v2 T7	bootstrap	equal
+paid	M:1301	C-B interval upper	1.000	1	rp031-report-v2 T7	bootstrap	equal
+paid	M:1301	C-B W+	351	351	rp031-report-v2 T7	exact	equal
+paid	M:1301	C-B without a difference	4	4	rp031-report-v2 T7	exact	equal
+paid	M:1272	C-A Holm	0.0006	0.00063323975	rp031-report-v2 T7	exact	equal
+paid	M:32 M:98 M:1281	C-D Holm	0.1172	0.1171875	rp031-report-v2 T7	exact	equal
+paid	M:1245	C-A two-sided	0.0006	0.00063323975	rp031-report-v2 T7	exact	equal
+paid	M:1245	C-D two-sided	0.2344	0.234375	rp031-report-v2 T7	exact	equal
+paid	M:1313	C2-C median	0.000	0	rp031-report-v2 T7	exact	equal
+paid	M:1313	C2-C range lower	-1.000	-1	rp031-report-v2 T7	exact	equal
+paid	M:1313	C2-C range upper	1.000	1	rp031-report-v2 T7	exact	equal
+paid	M:1313	C2/C valid in one only	4	4	rp031-report-v2 T7	exact	equal
+paid	M:1316	A, median range	1.000	1	rp031-report-v2 T7	exact	equal
+paid	M:1316	A, median SD	0.500	0.5	rp031-report-v2 T7	exact	equal
+paid	M:1316	A, some valid some not	23	23	rp031-report-v2 T7	exact	equal
+paid	M:1325-1331	R-2 low with a value	6	6	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-2 low median all	0.000	0	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-2 low median with a value	1.000	1	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-2 low lowest	0.600	0.6	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-2 low at 1	5	5	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-2 high with a value	17	17	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-2 high median all	0.500	0.5	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-2 high median with a value	1.000	1	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-2 high lowest	0.000	0	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-2 high at 1	15	15	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-3 with a value	29	29	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-3 median all	1.000	1	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-3 median with a value	1.000	1	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-3 lowest	0.000	0	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-3 at 1	24	24	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-4 low with a value	19	19	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-4 low median all	1.000	1	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-4 low median with a value	1.000	1	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-4 low lowest	1.000	1	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-4 low at 1	19	19	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-4 high with a value	30	30	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-4 high median all	1.000	1	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-4 high median with a value	1.000	1	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-4 high lowest	0.000	0	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-4 high at 1	24	24	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-5 with a value	20	20	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-5 median all	1.000	1	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-5 median with a value	1.000	1	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-5 lowest	1.000	1	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-5 at 1	20	20	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-6 with a value	14	14	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-6 median all	1.000	1	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-6 median with a value	1.000	1	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-6 lowest	0.400	0.4	rp-paid-items 2.2	exact	equal
+paid	M:1325-1331	R-6 at 1	13	13	rp-paid-items 2.2	exact	equal
+paid	M:1334	C three samples, median range	0.000	0	rp-paid-items 2.2	exact	equal
+paid	M:1334	C three samples differ	9	9	rp-paid-items 2.2	exact	equal
+paid	M:1334	D two draws differ	11	11	rp-paid-items 2.2	exact	equal
+paid	M:1481	T1 difference	0.317	0.31666667	cell-inventory.tsv	exact	equal
+paid	M:1481	T1 method 10 lower	0.203	0.20337068	cell-inventory.tsv	exact	equal
+paid	M:1481	T1 method 10 upper	0.423	0.42264092	cell-inventory.tsv	exact	equal
+paid	M:1481	T1 method 8 lower	0.207	0.20747307	cell-inventory.tsv	exact	equal
+paid	M:1481	T1 method 8 upper	0.420	0.41993321	cell-inventory.tsv	exact	equal
+paid	M:1481	T1 first	54	54	cell-inventory.tsv	exact	equal
+paid	M:1481	T1 second	35	35	cell-inventory.tsv	exact	equal
+paid	M:1485	RR-1 difference	0.300	0.3	cell-inventory.tsv	exact	equal
+paid	M:1485	RR-1 method 10 lower	0.158	0.15779112	cell-inventory.tsv	exact	equal
+paid	M:1485	RR-1 method 10 upper	0.426	0.42616585	cell-inventory.tsv	exact	equal
+paid	M:1485	RR-1 method 8 lower	0.158	0.15779112	cell-inventory.tsv	exact	equal
+paid	M:1485	RR-1 method 8 upper	0.426	0.42616585	cell-inventory.tsv	exact	equal
+paid	M:1485	RR-1 first	49	49	cell-inventory.tsv	exact	equal
+paid	M:1485	RR-1 second	31	31	cell-inventory.tsv	exact	equal
+paid	M:1487	P3 difference	0.333	0.33333333	cell-inventory.tsv	exact	equal
+paid	M:1487	P3 method 10 lower	0.239	0.2391315	cell-inventory.tsv	exact	equal
+paid	M:1487	P3 method 10 upper	0.419	0.41923578	cell-inventory.tsv	exact	equal
+paid	M:1487	P3 method 8 lower	0.240	0.24025151	cell-inventory.tsv	exact	equal
+paid	M:1487	P3 method 8 upper	0.418	0.41829378	cell-inventory.tsv	exact	equal
+paid	M:1487	P3 first	100	100	cell-inventory.tsv	exact	equal
+paid	M:1487	P3 second	60	60	cell-inventory.tsv	exact	equal
+paid	M:1482	T1b medium difference	0.133	0.13333333	cell-inventory.tsv	exact	equal
+paid	M:1482	T1b medium method 10 lower	0.062	0.062210233	cell-inventory.tsv	exact	equal
+paid	M:1482	T1b medium method 10 upper	0.222	0.22151501	cell-inventory.tsv	exact	equal
+paid	M:1482	T1b medium method 8 lower	0.062	0.062210233	cell-inventory.tsv	exact	equal
+paid	M:1482	T1b medium method 8 upper	0.222	0.22151501	cell-inventory.tsv	exact	equal
+paid	M:1482	T1b medium first	60	60	cell-inventory.tsv	exact	equal
+paid	M:1482	T1b medium second	52	52	cell-inventory.tsv	exact	equal
+paid	M:1482	T1b high difference	0.267	0.26666667	cell-inventory.tsv	exact	equal
+paid	M:1482	T1b high method 10 lower	0.118	0.11765409	cell-inventory.tsv	exact	equal
+paid	M:1482	T1b high method 10 upper	0.416	0.41619178	cell-inventory.tsv	exact	equal
+paid	M:1482	T1b high method 8 lower	0.135	0.13495631	cell-inventory.tsv	exact	equal
+paid	M:1482	T1b high method 8 upper	0.411	0.41086199	cell-inventory.tsv	exact	equal
+paid	M:1482	T1b high first	29	29	cell-inventory.tsv	exact	equal
+paid	M:1482	T1b high second	21	21	cell-inventory.tsv	exact	equal
+paid	M:1501	T1+RR-1 difference	0.308	0.30833333	cell-inventory.tsv	exact	equal
+paid	M:1501	T1+RR-1 method 10 lower	0.218	0.21805276	cell-inventory.tsv	exact	equal
+paid	M:1501	T1+RR-1 method 10 upper	0.392	0.39204709	cell-inventory.tsv	exact	equal
+paid	M:1501	T1+RR-1 over briefs lower	0.208	0.20833333	cell-inventory.tsv	bootstrap	equal
+paid	M:1501	T1+RR-1 over briefs upper	0.408	0.40833333	cell-inventory.tsv	bootstrap	equal
+paid	M:1502	RR-1+P3 difference	0.322	0.32222222	cell-inventory.tsv	exact	equal
+paid	M:1502	RR-1+P3 method 10 lower	0.244	0.24422039	cell-inventory.tsv	exact	equal
+paid	M:1502	RR-1+P3 method 10 upper	0.395	0.3946619	cell-inventory.tsv	exact	equal
+paid	M:1502	RR-1+P3 over briefs lower	0.228	0.22222222	cell-inventory.tsv	bootstrap	within
+paid	M:1502	RR-1+P3 over briefs upper	0.417	0.41666667	cell-inventory.tsv	bootstrap	equal
+paid	M:1488	O-F difference	0.100	0.1	cell-inventory.tsv	exact	equal
+paid	M:1488	O-F method 10 lower	-0.022	-0.022193355	cell-inventory.tsv	exact	equal
+paid	M:1488	O-F method 10 upper	0.222	0.2214796	cell-inventory.tsv	exact	DIFFERS
+paid	M:1488	O-F method 8 lower	-0.015	-0.014904873	cell-inventory.tsv	exact	equal
+paid	M:1488	O-F method 8 upper	0.215	0.21535018	cell-inventory.tsv	exact	equal
+paid	M:1488	O-F first	33	33	cell-inventory.tsv	exact	equal
+paid	M:1488	O-F second	29	29	cell-inventory.tsv	exact	equal
+paid	M:1488	O-Omin difference	0.025	0.025	cell-inventory.tsv	exact	equal
+paid	M:1488	O-Omin method 10 lower	-0.094	-0.093996734	cell-inventory.tsv	exact	equal
+paid	M:1488	O-Omin method 10 upper	0.144	0.14432376	cell-inventory.tsv	exact	equal
+paid	M:1488	O-Omin method 8 lower	-0.087	-0.086958415	cell-inventory.tsv	exact	equal
+paid	M:1488	O-Omin method 8 upper	0.138	0.13767189	cell-inventory.tsv	exact	equal
+paid	M:1488	O-Omin first	33	33	cell-inventory.tsv	exact	equal
+paid	M:1488	O-Omin second	32	32	cell-inventory.tsv	exact	equal
+paid	M:1489	P2 difference	-0.067	-0.066666667	cell-inventory.tsv	exact	equal
+paid	M:1489	P2 method 10 lower	-0.157	-0.15666762	cell-inventory.tsv	exact	equal
+paid	M:1489	P2 method 10 upper	0.025	0.025242648	cell-inventory.tsv	exact	equal
+paid	M:1489	P2 method 8 lower	-0.154	-0.15412187	cell-inventory.tsv	exact	equal
+paid	M:1489	P2 method 8 upper	0.023	0.022609644	cell-inventory.tsv	exact	equal
+paid	M:1489	P2 first	44	44	cell-inventory.tsv	exact	equal
+paid	M:1489	P2 second	49	49	cell-inventory.tsv	exact	equal
+paid	M:1511	O+P2 difference	-0.035	-0.034782609	cell-inventory.tsv	exact	equal
+paid	M:1511	O+P2 method 10 lower	-0.106	-0.1055868	cell-inventory.tsv	exact	equal
+paid	M:1511	O+P2 method 10 upper	0.036	0.036443	cell-inventory.tsv	exact	equal
+paid	M:1484	T2 tokens	0.451	0.45079365	t2-analysis.json per_block	exact	equal
+paid	M:1484	T2 tokens interval lower	0.320	0.32261905	t2-analysis.json per_block	bootstrap	within
+paid	M:1484	T2 tokens interval upper	0.582	0.58194444	t2-analysis.json per_block	bootstrap	equal
+paid	M:1484	T2 turns_h	1.083	1.0833333	t2-analysis.json per_block	exact	equal
+paid	M:1484	T2 turns_h interval lower	0.500	0.41666667	t2-analysis.json per_block	bootstrap	within
+paid	M:1484	T2 turns_h interval upper	1.833	1.8333333	t2-analysis.json per_block	bootstrap	equal
+paid	M:1484	T2 turns_approved	-0.083	-0.083333333	t2-analysis.json per_block	exact	equal
+paid	M:1484	T2 turns_approved interval lower	-1.000	-1	t2-analysis.json per_block	bootstrap	equal
+paid	M:1484	T2 turns_approved interval upper	0.833	0.83333333	t2-analysis.json per_block	bootstrap	equal
+paid	M:1059-1072	A USD per plan	0.274	0.27440923	printed cost and count	exact	equal
+paid	M:1059-1072	C USD per plan	0.606	0.605505	printed cost and count	exact	equal
+paid	M:1059-1072	D USD per plan	0.349	0.34903831	printed cost and count	exact	equal
+paid	M:1059-1072	C2 USD per plan	0.621	0.62072492	printed cost and count	exact	equal
+paid	M:1059-1072	var-A USD per plan	0.245	0.24515245	printed cost and count	exact	equal
+paid	M:1059-1072	R-2 low USD per plan	0.422	0.421612	printed cost and count	exact	equal
+paid	M:1059-1072	R-2 high USD per plan	0.241	0.24059529	printed cost and count	exact	equal
+paid	M:1059-1072	R-3 USD per plan	0.582	0.58163172	printed cost and count	exact	equal
+paid	M:1059-1072	R-4 low USD per plan	0.480	0.47964863	printed cost and count	exact	equal
+paid	M:1059-1072	R-4 high USD per plan	0.641	0.641334	printed cost and count	exact	equal
+paid	M:1059-1072	R-5 USD per plan	0.470	0.4696586	printed cost and count	exact	equal
+paid	M:1059-1072	R-6 USD per plan	0.597	0.59675029	printed cost and count	exact	equal
+paid	M:1031	RP-031 plus supplement accepted	328	328	printed	exact	equal
+paid	M:1031	failed	736	736	printed	exact	equal
+paid	M:1058	RP-031 cost	71.075888	71.075888	printed	exact	equal
+paid	M:1059	supplement cost	88.974656	88.974656	printed	exact	equal
+paid	M:1055	cut role answers	462	462	printed	exact	equal
+paid	M:1523	sum of rows	638.97	638.97	printed	bootstrap	equal
+paid	M:1523	sum booked	4.76	4.76	printed	exact	equal
+paid	M:1653	relative key 4/26	0.154	0.15384615	counts	exact	equal
+paid	M:1653	4/26 interval (Wilson) lower	0.044	0.061500337	counts	exact	DIFFERS
+paid	M:1653	4/26 interval (Wilson) upper	0.349	0.33531199	counts	exact	DIFFERS
+paid	M:1653	4/26 interval (exact) lower	0.044	0.043563477	counts	exact	equal
+paid	M:1653	4/26 interval (exact) upper	0.349	0.34867879	counts	exact	equal
+paid	T:1835	22/26 interval (exact) lower	0.651	0.65132121	counts	exact	equal
+paid	T:1835	22/26 interval (exact) upper	0.956	0.95643652	counts	exact	equal
+paid	M:2231	width at D 0.07	0.10	0.10371155	formula	exact	equal
+paid	M:2231	width at D 0.43	0.26	0.25704687	formula	exact	equal
+paid	M:2237	width at D 0.02	0.05	0.055436153	formula	exact	DIFFERS
+paid	M:2237	width at D 0.13	0.14	0.14133501	formula	exact	equal
+posthoc	M:1619	fresh plans accepted	59	59	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1619	fresh plans	300	300	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1619	refused plans	101	101	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1619	repaired	38	38	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1619	difference per brief	0.198	0.19777778	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1619	its 90% interval lower	0.112	0.11166667	cells.jsonl via cell-inventory.tsv	bootstrap	equal
+posthoc	M:1619	its 90% interval upper	0.284	0.28611111	cells.jsonl via cell-inventory.tsv	bootstrap	within
+posthoc	M:1619	higher	20	20	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1619	same	3	3	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1619	lower	7	7	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1914	D accepted	59	59	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1914	R-5 accepted	43	43	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1914	RR-4 accepted	60	60	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1610	three direct attempts	0.875	0.875	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1610	their cost	0.20	0.20213186	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1610	one tool attempt	0.833	0.83333333	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1610	its cost	0.36	0.35891233	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1610	tools minus three direct	-0.042	-0.041666667	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1610	its 90% interval lower	-0.142	-0.14166667	cells.jsonl via cell-inventory.tsv	bootstrap	equal
+posthoc	M:1610	its 90% interval upper	0.075	0.075	cells.jsonl via cell-inventory.tsv	bootstrap	equal
+posthoc	M:1261 M:34 M:1291	D median USD per brief	0.682	0.68192	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1258	B median USD per brief	0.098	0.098036	cells.jsonl via cell-inventory.tsv	exact	equal
+posthoc	M:1257	A median USD per brief	0.121	0.120858	cells.jsonl via cell-inventory.tsv	exact	equal
