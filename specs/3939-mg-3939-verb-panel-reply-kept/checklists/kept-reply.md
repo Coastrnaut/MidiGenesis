@@ -56,8 +56,8 @@
 - [x] CHK016 Is the brief part of the same panel explicitly in or out? [Assumption, Spec §Assumptions]
   - Assumptions, first point: out, except that its text is saved.
 - [x] CHK017 Is it stated how long saved replies stay? [Assumption, Spec §Assumptions]
-- [ ] CHK018 - Which public page names this behaviour, and does it change with this feature? [Completeness, Gap]
   - Assumptions, last point: no end date, deleted by the person.
+- [ ] CHK018 - Which public page names this behaviour, and does it change with this feature? [Completeness, Gap]
 
 ## Notes
 
