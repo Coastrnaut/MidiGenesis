@@ -252,6 +252,12 @@ private:
 // to go online again. Empty when `offline` is unset or answers false.
 std::optional<Error> offlineRefusal(const std::function<bool()>& offline);
 
+// MG-4373: saves what call `callNumber` brought as a new file replies/call-N<ending> below `folder` and returns its path, "" when
+// it could not be saved. A file that is there is never replaced or renamed: the number comes from the user's settings and the
+// files lie in the song's folder, so a number can come again (lost settings, two studio programs). The name is then call-N-2,
+// call-N-3 and so on.
+QString keepNewCallFile(const QString& folder, std::int64_t callNumber, const QString& ending, const std::string& bytes);
+
 // The call record of one started attempt (schema mg.studio_cli_call/1, data-model.md). Names and hashes only.
 Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const mg::ai::UsageReading& reading,
                          const Json& cellRecord, const std::string& replySha256, const std::string& failureCode,
