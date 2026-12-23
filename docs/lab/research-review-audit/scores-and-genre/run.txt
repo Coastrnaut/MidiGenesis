@@ -1,0 +1,39 @@
+genres: {'pop': None, 'rock': None, 'jazz': None, 'folk': None, 'ambient': None, 'house': None, 'hiphop': None, 'chamber': None} 
+marked metrics found in the report: 39 
+profiles in E59: {'progressive_trance'}
+
+## Set A: 125 values, 100 counted; without a value in some song: 20; the same in all songs: 5
+  no value in some song: development.thematic_return_timing, expressive.phrase_end_lengthening, expressive.velocity_contour_correlation, form.phrase_length_entropy, groove.accent_agreement, groove.complementary_coverage, groove.kick_bass_alignment, harmony.accented_nct_resolution, harmony.voice_leading_smoothness, interval.gap_fill, seam.cadence_at_boundary, seam.closing_long_note, seam.closing_tonic, seam.pitch_jump, song.hook_distinctiveness, song.hook_recurrence, tension.curve_correlation, texture.density_arc, voice.outer_contrary_motion, voice.unresolved_tendency 
+  same in all songs: arrangement.instrumentation_coverage, audio.clipping_ratio, expression.microtiming, expressive.tempo_deviation, harmony.harmonic_rhythm_regularity
+  COMPOSITE fitness: raw 0.484, adjusted 0.275 [-0.126, 0.744] (songs drawn again: [0.012, 0.863]), p 0.0992, ranks 0.188, without two related songs 0.236
+  all metrics: 99; adjusted share median 0.405, 0.75 or more in 8, 0.5 or more in 34, 0 or less in 7; raw median 0.571; p < 0.05 in 57
+  marked by E64: 34; adjusted share median 0.562, 0.75 or more in 5, 0.5 or more in 19, 0 or less in 2; raw median 0.679; p < 0.05 in 28
+  not marked: 65; adjusted share median 0.299, 0.75 or more in 3, 0.5 or more in 15, 0 or less in 5; raw median 0.499; p < 0.05 in 29
+  metrics passing p < 0.05 in shuffled data: median 4, 95% line 12, most 32
+
+## Set B: 125 values, 84 counted; without a value in some song: 35; the same in all songs: 6
+  no value in some song: development.thematic_return_timing, expressive.phrase_end_lengthening, expressive.velocity_contour_correlation, form.phrase_length_entropy, groove.accent_agreement, groove.complementary_coverage, groove.kick_bass_alignment, harmony.accented_nct_resolution, harmony.cadence_coverage, harmony.cadence_strength, harmony.change_rate, harmony.chord_tone_duration, harmony.chord_tone_ratio, harmony.common_tone_retention, harmony.harmonic_rhythm_regularity, harmony.progression_entropy, harmony.voice_leading_smoothness, interval.gap_fill, longform.final_resolution, longform.tension_resolution, longform.theme_recurrence, seam.cadence_at_boundary, seam.closing_long_note, seam.closing_tonic, seam.pitch_jump, song.energy_curve_fit, song.hook_distinctiveness, song.hook_recurrence, song.melody_chord_tone_time, song.melody_fit_section_min, song.melody_strong_beat_chord_tones, tension.curve_correlation, texture.density_arc, voice.outer_contrary_motion, voice.unresolved_tendency 
+  same in all songs: arrangement.instrumentation_coverage, audio.clipping_ratio, expression.dynamic_arc_fit, expression.microtiming, expressive.tempo_deviation, longform.energy_arc_fit
+  COMPOSITE weights, default profile: raw 0.750, adjusted 0.662 [0.274, 0.910] (songs drawn again: [0.469, 0.954]), p 0.0020, ranks 0.553, without two related songs 0.859
+  all metrics: 83; adjusted share median 0.402, 0.75 or more in 3, 0.5 or more in 28, 0 or less in 6; raw median 0.569; p < 0.05 in 43
+  marked by E64: 34; adjusted share median 0.488, 0.75 or more in 1, 0.5 or more in 14, 0 or less in 1; raw median 0.628; p < 0.05 in 22
+  not marked: 49; adjusted share median 0.300, 0.75 or more in 2, 0.5 or more in 14, 0 or less in 5; raw median 0.500; p < 0.05 in 21
+  metrics passing p < 0.05 in shuffled data: median 3, 95% line 10, most 23
+
+## Set C: 1 values, 1 counted; without a value in some song: 0; the same in all songs: 0
+  no value in some song: - 
+  same in all songs: -
+  COMPOSITE weights, genre's own profile: raw 0.958, adjusted 0.945 [0.836, 0.987] (songs drawn again: [0.906, 0.988]), p 0.0002, ranks 0.956, without two related songs 0.973
+  metrics passing p < 0.05 in shuffled data: median 0, 95% line 0, most 1
+
+## Fitness composite: genre, song inside genre, seed
+  genre 0.2743, song inside genre 0.7216, seed 0.0041 of the variance
+  share between songs, all songs 0.9959; inside one genre 0.9943
+
+## E59: how often a song scores above a control
+  random (72 controls): all pairs 0.869 [0.672, 1.000]; genre fixed 0.880 [0.671, 1.000]
+   per genre: pop 1.00, rock 0.48, jazz 0.56, folk 1.00, ambient 1.00, house 1.00, hiphop 1.00, chamber 1.00
+  chord (72 controls): all pairs 0.000 [0.000, 0.000]; genre fixed 0.000 [0.000, 0.000]
+  arpeggio (72 controls): all pairs 0.000 [0.000, 0.000]; genre fixed 0.000 [0.000, 0.000]
+
+## E65: MIDI files per song and how many differ: [(57, 57), (58, 57)]

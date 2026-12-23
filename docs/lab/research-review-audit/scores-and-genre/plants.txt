@@ -1,0 +1,15 @@
+1 genre number + little noise: raw 0.999, adjusted 0.998 (means of 1,000)
+2 random: raw 0.305 (expected 0.304), adjusted -0.003; F above its 5% line in 0.050 of 5,000
+  shuffle test on 100 random metrics: 3 with p < 0.05; in shuffled data median 5, 95% line 9
+3 song number inside the genre: raw 0.000, adjusted -0.500
+4 half and half: raw 0.608, adjusted 0.455 (means of 5,000)
+F quantiles 7/16: 0.95 2.657, 0.975 3.219 (tables 2.657, 3.219)
+coverage at true share 0.0: songs drawn again 0.860, F interval 0.945 (1,000 sets)
+coverage at true share 0.3: songs drawn again 0.846, F interval 0.951 (1,000 sets)
+coverage at true share 0.6: songs drawn again 0.838, F interval 0.944 (1,000 sets)
+coverage at true share 0.9: songs drawn again 0.748, F interval 0.951 (1,000 sets)
+5a more songs of the high genre: all pairs 0.750, genre fixed 0.500
+5b true difference under large genre steps: all pairs 0.537, genre fixed 0.796
+preset number + little noise: preset 0.998, request 0.000, rest 0.002
+request number + little noise: preset 0.000, request 1.000, rest 0.000
+noise: preset 0.008, request 0.015, rest 0.977

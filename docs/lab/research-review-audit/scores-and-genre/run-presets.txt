@@ -1,0 +1,7 @@
+files: 192 profiles: {'progressive_trance'}
+COMPOSITE weights, default profile: preset 0.842, request 0.016, rest 0.143; preset interval [0.821, 0.884], p 0.0010
+  mean by preset: pop 0.658, rock 0.632, jazz 0.626, singer_songwriter 0.718, ambient 0.727, house 0.584, boom_bap 0.676, classical 0.703
+counted 110; no value in some file 36; the same in all files 8: arrangement.instrumentation_coverage, longform.energy_arc_fit, expression.dynamic_arc_fit, expressive.tempo_deviation, expressive.phrase_end_lengthening, audio.clipping_ratio, seam.closing_long_note, rhythm.measured_swing_ratio
+all metrics: 109; share of the preset median 0.706, of the request 0.018; preset 0.75 or more in 51, 0.5 or more in 77, below 0.05 in 5; p < 0.05 in 104
+marked by E64: 33; share of the preset median 0.636, of the request 0.036; preset 0.75 or more in 12, 0.5 or more in 18, below 0.05 in 1; p < 0.05 in 32
+not marked: 76; share of the preset median 0.778, of the request 0.014; preset 0.75 or more in 39, 0.5 or more in 59, below 0.05 in 4; p < 0.05 in 72
