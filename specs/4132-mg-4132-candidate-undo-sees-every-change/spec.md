@@ -96,6 +96,8 @@ are byte-identical to the stored ones.
 - Undo in the window while such edits are kept: they are tried once more; refused again, all of them are taken out, the
   newest stored version is shown and no stored version is undone. "Save failed" goes away, unless something else (a
   checkpoint) failed as well. Putting the song back by hand isn't enough: the refused step is still among the edits.
+- Another song opened or imported into this one counts as an edit too: refused when the person saves, it stays shown, and
+  Undo brings the song before it back. Until now Save brought it back (MG-1562); the timer's save still does.
 - A refusal of the ordinary save with no click and no kept edits still discards the edit as before, and closing the window
   still drops a refused edit; keeping it durably is MG-4259.
 - Undo of a candidate that was never applied: refused with `candidate.stale` as today ("the song is not at this
