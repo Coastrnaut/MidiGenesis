@@ -13,7 +13,7 @@
 4. Never move a row to `c` here. If no item covers any part, write `b:new` and flag it.
 
 **What counts as covering:** read the item's scope and acceptance, not only its title.
-- MG items: main's ledger copy at C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/main-ledger-69bdf1c16.json
+- MG items: main's ledger copy at C:/Users/<user>/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/main-ledger-69bdf1c16.json
 - RP items: docs/lab/paper/ledger.json
 - Specs, where scope is thin: `MSYS_NO_PATHCONV=1 git show origin/main:specs/<folder>/spec.md`
 

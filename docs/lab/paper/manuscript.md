@@ -2244,14 +2244,14 @@ they inform feasibility and mechanics only, and the study uses fresh briefs and 
 The product source is in the project repository (public on GitHub, read on 2026-12-22; there is no release, and this report has no public URL of its own) at pinned commit `f30c9b8d`, under the MIT licence.
 The scripts, briefs, both analysis plans, the deviations file and the manifest were added later; at commit `8bd57d25e5` all 12 scripts match the manifest. The
 run logs are in the private results repository; executables are identified
-in Section 4.2, and run outputs, stored outside version control, by the hashes in `artifact-manifest.json`. Commit ids in this paper were re-pointed on 2026-12-05 after a rewrite of the
+in Section 4.2, and run outputs, kept in the same private repository since 2026-12-12, by the hashes in `artifact-manifest.json`. Commit ids in this paper were re-pointed on 2026-12-05 after a rewrite of the
 repository history that gave every commit a new id with source content unchanged; the frozen preregistration and
 X8 analysis plan cite the new id of the same pinned build as well. X8's 187
 inputs are hashed in `paper/exp/x8-results.json`; `x8_run.py` and `x8_analyze.py` regenerated its results until the inputs were lost (deviation 23); the hashes remain
 and would verify a restore. Before the loss, a same-team repetition by a second agent session (not an independent
 reproduction) reported that it reproduced those results byte for byte; its working note is not in the repository, so that match cannot be verified from the repository. Every deterministic result (X1, X4 and X5) is a count the scripts recompute; X8 measures 1-4 were recomputed the same way
 until their inputs were lost (deviation 23), and can be recomputed again only from a hash-verified restore; the model step is not shown to be reproducible (hosted outputs often differ at temperature 0, and local Qwen repeatability is untested). Outside readers cannot yet
-re-execute the study: run outputs are outside version control and the release tag is on hold, so the claim rests on
+re-execute the study: run outputs are in a private repository and the release tag is on hold, so the claim rests on
 same-machine repeatability. Technical report Section 11 gives the continuous-integration hash agreement, the fixture line-ending hashes, the artifact gaps and the licence classes. Its Table T12 says which object each hash in this report covers: a Git blob id, a source-register PDF sha256, an archive index sha256, or the bin-root manifest (`cddd8b152` is a commit id; the manifest it adds lists the sha256 of all 46 frozen release files). A match between two recorded hashes is not a check of the bytes. One file in the private backup copy of the PDF cache is empty and is to be replaced by the owner; the audit located
 the source of every counted link in the hashed working cache. The review and audit records cited here are named by commit. The planned documentation cut may remove them from
 the working tree; Git keeps them.

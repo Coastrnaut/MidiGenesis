@@ -77,4 +77,4 @@ B01 HM5V8D, B02 4WW5CF, B03 XQ8EKB, B04 MUBABW = M song-000, -001, -003, -002; B
 mapping changed (US1 scenario 3 holds).
 
 Scratch only (synthetic CSVs and keys, nothing committed):
-`C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/b125/`.
+`C:/Users/<user>/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/b125/`.

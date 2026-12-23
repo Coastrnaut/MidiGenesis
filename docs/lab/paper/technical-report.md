@@ -2239,7 +2239,7 @@ normalisation); `.gitattributes` now keeps them LF (Table T2). X1 kept booleans,
 compiles. The artifact is not yet ready for an artifact evaluation. This report will not be submitted. The later 400 USD study needs
 its own artifact. Known gaps:
 - no persistent identifier;
-- run outputs in a folder outside version control;
+- run outputs only in a private repository (since 2026-12-12);
 - X8 outside `artifact-manifest.json` and recorded with absolute paths;
 - the X4 command line not filled in;
 - no compiler version recorded;

@@ -19,13 +19,13 @@ The full list, one line per file with size, recorded sum, group and proposal: `C
 4. **Zenodo as the place?** Recommended: **yes**. You open the account. A published record cannot be changed, only followed by a new version.
 5. **Hold the RC1 package back until you decide to make that report public in its own right?** Recommended: **yes**. Its texts and result records are on GitHub already; its tables and songs are not.
 6. **Wait with the record until the author names are decided?** Recommended: **yes**. The names stay public for good, and the MGChart draft says that they are open.
-7. **May research remove your Windows or Linux login name from nine pages that are on GitHub today?** Recommended: **yes**. Old versions stay in Git history. The nine are in `login-name-pages.txt` beside the full list.
 
 ## What the papers promise
 
 - **RC1 report** (reproducibility section, technical report section 11): source code at commit `f30c9b8d`, scripts, briefs and plans in the public repository; run records in the private one. It says plainly that an outsider cannot repeat the study yet, and that a licence statement per kind of file "will accompany the release".
 - **MGChart paper:** no statement on data or code at all. Appendix A names a source for each number, but nearly all are on this computer only. The paper needs such a statement before it is submitted.
-- **One sentence is out of date:** the RC1 report says that the outputs of X1 to X8 lie outside version control. Since 12 December they are in the private results repository (`paper-cited/`).
+- **Corrected by the lead today:** both papers said that run outputs lie outside version control. Since 12 December they are in the private results repository; the 11 output files
+  of the manifest are there with the right sums.
 
 ## The groups
 
@@ -49,7 +49,7 @@ The full list, one line per file with size, recorded sum, group and proposal: `C
 
 **Local paths.** About 2,900 of the RC1 records name folders such as `C:/GIT/...`, never a person. I would leave them: a changed file no longer fits its recorded sum. The proposal "publish" counts on that.
 
-**Small finds in files that are on GitHub already.** Three RC1 pages name a provider request id (`deviations.md`, `v2/deviation-log.md`, `rulings-2026-12-10.md`), and about 24 show token counts or costs of single runs. No key. I would leave them.
+**Small finds in files that are on GitHub already.** A computer login name stood in six research pages and three test logs. The lead took it out of five pages; the sixth page is frozen, and the logs belong to finished engineering features. It is no secret, and old versions stay in Git history. Three RC1 pages name a provider request id (`deviations.md`, `v2/deviation-log.md`, `rulings-2026-12-10.md`), and about 24 show token counts or costs of single runs. No key. I would leave them.
 
 ## What stays private, and why
 

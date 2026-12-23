@@ -5,7 +5,7 @@ Checked against: `trackA-commands.md` at 4b1009bb1 (DRAFT rev 2), the 3190b5597 
 and the `rc1-exec2` worktree, all read only. Protected paths were left out of every listing. No leg, test or recompute
 was run.
 
-- `{REPRO}` = `/home/rpanc/repro/A-L/20261212T193500Z` in the WSL distro `Ubuntu-24.04`; `{SRC}` = `{REPRO}/src`.
+- `{REPRO}` = `/home/<user>/repro/A-L/20261212T193500Z` in the WSL distro `Ubuntu-24.04`; `{SRC}` = `{REPRO}/src`.
 - "Tested" means the corrected command was run. "Proposed" means it was not.
 
 ## 1. Corrected record layout (section 0.9 and the O7 table)
