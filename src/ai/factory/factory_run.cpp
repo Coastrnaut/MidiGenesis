@@ -1079,6 +1079,11 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     for (int n : j.setAside) aside.push_back(Json(n));
                     if (!aside.empty()) rec["continuation"]["set_aside"] = Json(std::move(aside));
                     j.joined = j.joined || (j.resolved && j.text != text);  // the result line held only a part of the last reply
+                } else if (j.rule == "restart") {  // MG-4199 FR-005: a run without allow_continuation has no continuation part
+                    JsonArray aside;
+                    for (int n : j.setAside) aside.push_back(Json(n));
+                    rec["restart"] = Json(JsonObject{{"set_aside", Json(std::move(aside))}});
+                    j.joined = j.text != text;
                 }
                 if (j.resolved && j.joined)  // MG-3912 FR-030: a joined text that cannot be read as a chart is held
                     if (const std::string why = joinedChartProblem(j, opt.dialect); !why.empty()) {

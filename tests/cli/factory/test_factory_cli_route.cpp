@@ -625,11 +625,15 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             const char* name;
             qsizetype cut;  // 0: one reply
             QString warning;
+            qsizetype next;  // where the second reply begins
         };
+        const qsizetype refrain = chart.indexOf("SECTION \"Refrain 1\""), verse = chart.indexOf("SECTION \"Verse 1\"");
+        check(verse > 0 && refrain > verse, "the two sections of the marks test");
         const Case cases[] = {
-            {"one", 0, ""},
-            {"line_end", endOfLine, QStringLiteral("joined at a line end after line %1 of joined.txt").arg(chart.left(endOfLine).count('\n'))},
-            {"inside_line", inNote, QStringLiteral("joined inside line %1 (as sent)").arg(chart.left(inNote).count('\n') + 1)}};
+            {"one", 0, "", 0},
+            {"line_end", endOfLine, QStringLiteral("joined at a line end after line %1 of joined.txt").arg(chart.left(endOfLine).count('\n')), endOfLine},
+            {"inside_line", inNote, QStringLiteral("joined inside line %1 (as sent)").arg(chart.left(inNote).count('\n') + 1), inNote},
+            {"section_again", refrain, "", verse}};  // MG-4199 T017: the second reply begins with the section that the first ended with
         for (const Case& c : cases) {
             const std::string name = c.name;
             const QString folder = p + "/" + c.name, stream = p + "/" + c.name + ".jsonl", song = folder + "/songs/001";
@@ -640,14 +644,14 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                 if (o.isEmpty()) continue;
                 QJsonObject message = o.value("message").toObject();
                 QJsonArray content = message.value("content").toArray();
-                const QString text = c.cut && replies == 0 ? chart.left(c.cut) : chart.mid(c.cut);
+                const QString text = c.cut && replies == 0 ? chart.left(c.cut) : chart.mid(c.next);
                 if (o.value("type").toString() == "assistant" && content.at(0).toObject().value("type").toString() == "text") {
                     content[0] = QJsonObject{{"type", "text"}, {"text", text}};
                     message["content"] = content;
                     o["message"] = message;
                     ++replies;
                 }
-                if (o.value("type").toString() == "result") o["result"] = chart.mid(c.cut);
+                if (o.value("type").toString() == "result") o["result"] = chart.mid(c.next);
                 lines += QJsonDocument(o).toJson(QJsonDocument::Compact) + "\n";
             }
             write(stream, lines);
@@ -660,6 +664,22 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             QJsonObject rec = record(folder, 1, 1);
             const QJsonObject joined = rec.value("joined").toObject(), seam = joined.value("seams").toArray().at(0).toObject();
             const std::string shown = (sent.out + sent.err + planOut.err).left(600).toStdString() + QJsonDocument(joined).toJson().left(600).toStdString();
+            if (c.next != c.cut) {  // MG-4199: held with the section's name; every reply is kept, and a person can accept both copies
+                const QString dir = folder + "/cells/001/attempt-1";
+                const QByteArray kept = read(dir + "/stream.jsonl");
+                check(rec.value("state").toString() == "held" && rec.value("code").toString() == "factory.seam_unresolved" &&
+                          joined.value("note").toString().contains("SECTION \"Verse 1\"") && !QFile::exists(dir + "/joined.txt"),
+                      name + ": a section that comes again holds the song: " + shown);
+                check(read(dir + "/reply.txt") == chart.mid(c.next).toUtf8() && kept.count("\"type\":\"assistant\"") == lines.count("\"type\":\"assistant\""),
+                      name + ": both replies are stored as they came");
+                const QStringList accept = {"factory", "accept-join", "--run", folder, "--cell", "1"};
+                const QByteArray both = (chart.left(c.cut) + chart.mid(c.next)).toUtf8();
+                const QString bothSha = QString::fromLatin1(QCryptographicHash::hash(both, QCryptographicHash::Sha256).toHex());
+                const Out yes = run(cli, accept + QStringList{"--author", "Person", "--joined-sha256", bothSha});
+                check(yes.code == 0 && read(dir + "/joined.txt") == both, name + ": an accepted join holds the section twice: " + (yes.out + yes.err).toStdString());
+                check(!QDir(folder + "/cells/001/attempt-2").exists(), name + ": nothing is sent again");
+                continue;
+            }
             check(rec.value("state").toString() == "replied" && rec.contains("joined") == (c.cut > 0), name + ": the runner takes the song: " + shown);
             if (c.cut) {
                 check(seam.value("kind").toString() == c.name && read(attempt("marks/" + QString(c.name)) + "/joined.txt") == chart.toUtf8(),
