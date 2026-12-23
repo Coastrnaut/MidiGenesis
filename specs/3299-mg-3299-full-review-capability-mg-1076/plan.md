@@ -41,6 +41,8 @@ include/midigenesis/analysis/registry_report.h, src/analysis/registry_report.cpp
 tests/qt/CMakeLists.txt, tests/gui/*, tests/core_standalone/r6_seed_variance_check.cpp
 ```
 
+Interface contract: [contracts/analyze-seeds-rows.md](contracts/analyze-seeds-rows.md) (AC-7); the round-6 contract docs/lab/engineering/rounds/round6/contracts/album-export-analyze.md is updated with it at implement. AC-2's four commands are named in the spec; no other external interface changes.
+
 ## Complexity Tracking
 
 | Item | Why |
