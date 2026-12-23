@@ -58,7 +58,7 @@ Post-design re-check: PASS (no new dependency, schema, golden or public CLI/MCP 
 
 ```text
 specs/2182-mg-2182-song-workspace-system-guard-part-2-of-2/
-├── spec.md, plan.md, research.md, data-model.md, quickstart.md, tasks.md, analysis.md
+├── spec.md, plan.md, research.md, data-model.md, quickstart.md, tasks.md
 ├── contracts/guards.md
 └── checklists/requirements.md, checklists/guards.md
 ```

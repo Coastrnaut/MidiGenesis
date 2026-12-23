@@ -10,42 +10,42 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Which public page names this behaviour, and does it change with this feature? Is the answer written in the spec? [Completeness, Spec §FR-015, §FR-019]
-- [ ] CHK002 Is every caller of the compiler either given a way to tell a swap or a written reason why there is nobody to tell? [Completeness, Spec §FR-010, Research "Places with nobody to tell"]
-- [ ] CHK003 Are all places in the studio window named where a person's plan becomes notes, and is it said for the rest why they are left out? [Completeness, Spec §FR-002, §FR-003, Assumptions]
-- [ ] CHK004 Is every place listed that reads one of the two stored engine fields, each with its outcome? [Completeness, Spec §FR-015, Research "Decision 8"]
-- [ ] CHK005 Is it defined what a session that is opened again shows for its stored proposals? [Coverage, Contract "The window"]
+- [x] CHK001 Which public page names this behaviour, and does it change with this feature? Is the answer written in the spec? [Completeness, Spec §FR-015, §FR-019] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [ ] CHK002 Is every caller of the compiler either given a way to tell a swap or a written reason why there is nobody to tell? [Completeness, Spec §FR-010, Research "Places with nobody to tell"] -> wrong on reader NN (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md): studio analyze seeds-compare drops read->engineSwaps (studio_analyze_seeds.cpp:137-144); FR-006 and a contract row in NN's words; the code, its test, the engine_callers.txt row and the engines.md line ("the last three") wait for a builder; open for a second look
+- [ ] CHK003 Are all places in the studio window named where a person's plan becomes notes, and is it said for the rest why they are left out? [Completeness, Spec §FR-002, §FR-003, Assumptions] -> wrong (small) on reader NN (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md): Preview fix tells swaps (mgl_editor.cpp:368-388) but FR-002 and the contract did not name it; FR-002, a contract row and engines.md now do; the window test row waits for a builder; open for a second look
+- [ ] CHK004 Is every place listed that reads one of the two stored engine fields, each with its outcome? [Completeness, Spec §FR-015, Research "Decision 8"] -> wrong on reader NN (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md): Decision 8 lacked seven readers; two rows added in NN's words; open for a second look
+- [x] CHK005 Is it defined what a session that is opened again shows for its stored proposals? [Coverage, Contract "The window"] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is it unambiguous which answers give the number and which must not, without a place that falls in both groups or in none? [Clarity, Spec §FR-005, §FR-006, §FR-009]
-- [ ] CHK007 Is the text of the window fixed closely enough (which names, how many entries, what follows them) to judge a message as right or wrong? [Clarity, Spec §FR-004, Contract "The window"]
-- [ ] CHK008 Is the form of the `generate` line defined for one engine, for several engines, and for a silent section? [Clarity, Spec §FR-008, Contract "Lines of text"]
-- [ ] CHK009 Is the difference between "no swap" and "nobody looked" clear for every answer, also for refusals and older records? [Clarity, Spec §FR-017, Edge Cases]
+- [ ] CHK006 Is it unambiguous which answers give the number and which must not, without a place that falls in both groups or in none? [Clarity, Spec §FR-005, §FR-006, §FR-009] -> wrong on reader NN (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md): studio analyze seeds-compare drops read->engineSwaps (studio_analyze_seeds.cpp:137-144); FR-006 and a contract row in NN's words; the code, its test, the engine_callers.txt row and the engines.md line ("the last three") wait for a builder; open for a second look
+- [x] CHK007 Is the text of the window fixed closely enough (which names, how many entries, what follows them) to judge a message as right or wrong? [Clarity, Spec §FR-004, Contract "The window"] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK008 Is the form of the `generate` line defined for one engine, for several engines, and for a silent section? [Clarity, Spec §FR-008, Contract "Lines of text"] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK009 Is the difference between "no swap" and "nobody looked" clear for every answer, also for refusals and older records? [Clarity, Spec §FR-017, Edge Cases] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Requirement Consistency
 
-- [ ] CHK010 Do the requirements agree with those of MG-4274 on the names of the fields, the number and the pinned answers? [Consistency, Spec §FR-001, §FR-016]
-- [ ] CHK011 Is "byte for byte the same without a swap" consistent with the number 0 in the new answers? [Consistency, Spec §FR-011, §SC-003]
-- [ ] CHK012 Do the stories agree with the check that refuses most of such plans before they are applied? [Consistency, Spec §US1, Edge Cases, Research "Finding"]
-- [ ] CHK013 Does the border to MG-4262 (auto album and its loop) leave no caller without an owner? [Consistency, Assumptions]
+- [x] CHK010 Do the requirements agree with those of MG-4274 on the names of the fields, the number and the pinned answers? [Consistency, Spec §FR-001, §FR-016] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK011 Is "byte for byte the same without a swap" consistent with the number 0 in the new answers? [Consistency, Spec §FR-011, §SC-003] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK012 Do the stories agree with the check that refuses most of such plans before they are applied? [Consistency, Spec §US1, Edge Cases, Research "Finding"] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK013 Does the border to MG-4262 (auto album and its loop) leave no caller without an owner? [Consistency, Assumptions] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK014 Can SC-001 be decided for each single place, with a plan that brings about the swap on the way a person uses? [Measurability, Spec §SC-001]
-- [ ] CHK015 Can the completeness of the list of callers be measured without trusting the list itself? [Measurability, Spec §FR-010, §SC-002]
-- [ ] CHK016 Is it stated how "no stored hash changes" is shown? [Measurability, Spec §FR-012, §SC-004]
+- [x] CHK014 Can SC-001 be decided for each single place, with a plan that brings about the swap on the way a person uses? [Measurability, Spec §SC-001] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK015 Can the completeness of the list of callers be measured without trusting the list itself? [Measurability, Spec §FR-010, §SC-002] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK016 Is it stated how "no stored hash changes" is shown? [Measurability, Spec §FR-012, §SC-004] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK017 Are requirements given for several songs, seeds, attempts and rounds in one answer? [Coverage, Spec §US2, Edge Cases]
-- [ ] CHK018 Is it required that a notice of an earlier plan does not stay for the next one? [Edge Case, Spec §Edge Cases]
-- [ ] CHK019 Are later calls of a flow covered, also for a flow that began before this feature? [Coverage, Spec §FR-017]
+- [x] CHK017 Are requirements given for several songs, seeds, attempts and rounds in one answer? [Coverage, Spec §US2, Edge Cases] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK018 Is it required that a notice of an earlier plan does not stay for the next one? [Edge Case, Spec §Edge Cases] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK019 Are later calls of a flow covered, also for a flow that began before this feature? [Coverage, Spec §FR-017] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Privacy and Offline Requirements
 
-- [ ] CHK020 Is it defined exactly what a model may learn under the statistics-only scope, and what is left out? [Privacy, Spec §FR-009, §FR-013]
-- [ ] CHK021 Is it stated that no new request, no new consent and no new right comes with this feature? [Privacy, Spec §FR-013]
+- [x] CHK020 Is it defined exactly what a model may learn under the statistics-only scope, and what is left out? [Privacy, Spec §FR-009, §FR-013] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK021 Is it stated that no new request, no new consent and no new right comes with this feature? [Privacy, Spec §FR-013] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Notes
 

@@ -25,6 +25,14 @@ always use the key stored in the Credential Manager. Another account than the ch
 - Q: Does a missing file stop accounts that are already loaded? → A: No, only a start or a reload reads the file, as for the
   other requests (Edge Cases).
 
+### Wording repair 2026-12-23 (after reader G, C:/GIT/MidiGenesis-tmp/rechecks/round2-read-g.md)
+
+- FR-001 now names the AI verb panel beside the Create page, Vary, Regenerate and Revise with AI (fa9b436c29). The code already sent
+  these requests with the chosen account; only the text left the panel out (reader G, account.md CHK001).
+- The assumption on Compose, the composer session and the Provider studio's status check and batch now says that they follow the same
+  rule through MG-4286 (account.md CHK010); before, it said they used the Credential Manager key.
+- No requirement changed what the code must do. Every box of the checklists stays open until a reader has read this text.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The Create page bills the account I chose (Priority: P1)

@@ -144,3 +144,8 @@ commands print the same fields byte for byte.
   exists for it; it is not promised here.
 - Undo and the candidate store's own records belong to another slot (MG-4132, MG-4133) and are not changed.
 - Offline; no provider call; no schema change (MG-2887 stores the field already).
+
+## Known limits
+
+- An Approve that goes through while a lock on another part of the song is still set is not proven: a composer session's
+  change is the whole planned song and leaves no part alone, so lockAfterDraftTakesOtherPath proves only the refusals.

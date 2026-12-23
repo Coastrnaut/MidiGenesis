@@ -43,7 +43,7 @@
 ## Phase 6: Polish
 
 - [X] T013 docs/cli/README.md: add the three new codes where the import and validate codes are listed
-- [ ] T014 After the combined build: the committed-plan lists of SC-004 (every `tests/fixtures/**/*.mgl`: `mgl compile --out x.mid`, then `validate x.mid`; base programs of fb5dd0b012 and this build) into checks/committed-plans.md. Before: done, raw lists in C:/GIT/MidiGenesis-tmp/committed-plans-4163/ (before-fb5dd0b012.tsv, later-5a4c65af3e.tsv). After: open, waits for a run of run.sh and run.sh --compare from that folder
+- [X] T014 After the combined build: the committed-plan lists of SC-004 (every `tests/fixtures/**/*.mgl`: `mgl compile --out x.mid`, then `validate x.mid`; base programs of fb5dd0b012 and this build) into checks/committed-plans.md. Before: done, raw lists in C:/GIT/MidiGenesis-tmp/committed-plans-4163/ (before-fb5dd0b012.tsv, later-5a4c65af3e.tsv). After: open, waits for a run of run.sh and run.sh --compare from that folder (done: after list measured at 04e0c32c4d and fd41692173, the same bytes; exactly the 4 predicted lines in 3 plans; checks/committed-plans.md section 4, C:/GIT/MidiGenesis-tmp/batch-p-logs/mg4163-committed-plans-fd41692173/)
 
 ## Dependencies
 
@@ -55,13 +55,13 @@ US1 and US2 first (P1); about 3 hours; no split.
 
 ## Phase 7: Convergence
 
-- [ ] T015 Run `core.midi_checks_seen`, `cli.midi_checks_seen` and the rest of the regex in the second shared build, then write checks/committed-plans.md (T014) per SC-001, SC-003, SC-004 (partial: written, not built or run)
+- [X] T015 Run `core.midi_checks_seen`, `cli.midi_checks_seen` and the rest of the regex in the second shared build, then write checks/committed-plans.md (T014) per SC-001, SC-003, SC-004 (partial: written, not built or run) (done: the 9 tests of the regex passed in the combined build: core.midi_checks_seen at fd41692173 (C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-rerun3-fd41692173.log), the others at 04e0c32c4d (C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log); checks/committed-plans.md written (T014))
 - [X] T016 Add a split case for a file track with notes on one channel and only controllers on another (the line names both parts) in tests/core_standalone/midi_checks_seen_check.cpp per Edge Cases (partial: rule met at src/midi/smf.cpp:991, not tested)
 - [X] T017 Reader a44: losses first, tempo notes grouped, only the two MG-4163 codes as notes, warnings counted: src/midi/song_open.cpp importLinesForPeople, isImportLoss, isNothingLostNote, importWarningCount; src/cli/main.cpp validate; src/analysis/metrics_batch.cpp `lost:`; src/gui/mainwindow.cpp import message (FR-005, FR-006)
 - [X] T018 Case `people` (ritardando with three losses, PF-5, PF-6) in tests/core_standalone/midi_checks_seen_check.cpp; validate and analyze on ritard.mid in tests/cli/midi_checks_seen.cmake; Studio test lossesBeforeTempoNotes (PF-7) in tests/gui/test_import_damaged.cpp, registered as gui.import_losses_before_tempo_notes in tests/qt/CMakeLists.txt (US3 scenarios 4-5, SC-005)
 - [X] T019 docs/cli/README.md "Checks you can see": only the two codes are notes, losses keep `warning`, losses first, tempo notes grouped
 - [X] T021 Reader a44, second note: one shared writer `writeImportLines` for analyze and lanes export (src/midi/song_open.cpp, src/analysis/metrics_batch.cpp, src/cli/lanes_cli.cpp) with a lanes export check on ritard.mid; overlaps per channel of one port (src/core/validate.cpp) with port cases in the core test; Background without code names
-- [ ] T020 Run the T018 tests with the regex of T015 plus `gui.import_losses_before_tempo_notes` and `backlog.mg_1604.studio_asks_before_opening_damaged_file` in the second shared build
+- [X] T020 Run the T018 tests with the regex of T015 plus `gui.import_losses_before_tempo_notes` and `backlog.mg_1604.studio_asks_before_opening_damaged_file` in the second shared build (done: the T015 regex as above, gui.import_losses_before_tempo_notes and backlog.mg_1604.studio_asks_before_opening_damaged_file passed at e16ba99584 (C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-extra-1175.log))
 
 Read on 2026-12-22 at d9cdbc961c, rows FR-005, FR-006, FR-007, SC-004, SC-005 and US3/AC4-5 re-read after reader a44 (written, not built or run):
 

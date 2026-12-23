@@ -1,8 +1,7 @@
 # Committed plans before and after the new checks (MG-4163, SC-004)
 
-**State on 2026-12-23**: the "before" list is measured. The "after" list is **not** measured: no built program holds this
-change yet. Section 3 says what to expect after, from reading the same MIDI files; it is a prediction, not a result.
-T014 and T015 stay open until section 4 is filled in from a run.
+**State on 2026-12-23**: both lists are measured. Section 3 was written as a prediction before any build held this change;
+section 4 is the run of the combined build, and it matches the prediction.
 
 ## 1. What was read
 
@@ -68,14 +67,21 @@ may hold further changes; that is what the run shows.
 
 ## 4. After
 
-Not run. It needs `midigenesis.exe` of the combined build; then, in Git Bash:
+Run on 2026-12-23 with `midigenesis.exe` of the combined build of integ/round3-small, twice: at 04e0c32c4d and at
+fd41692173 (both in .claude/worktrees/integ-q-merge, build/windows-msvc-ninja/Release; the program's sha256 was not
+written down at the time). Both runs gave the same `lists.tsv` (297 lines, 251 MIDI files, sha256
+`be3b0830f65eda0635dce7f6922437d40a3bcf475726da232bc5122d4c5e6d03`). Folders:
+C:/GIT/MidiGenesis-tmp/batch-p-logs/mg4163-committed-plans-04e0c32c4d/ and .../mg4163-committed-plans-fd41692173/ (lists.tsv,
+compare-before.txt).
 
-```text
-T=C:/GIT/MidiGenesis-tmp/committed-plans-4163
-bash $T/run.sh BUILD/midigenesis.exe CHECKOUT $T/after
-bash $T/run.sh --compare $T/before-fb5dd0b012.tsv $T/after/lists.tsv
-```
+`run.sh --compare before-fb5dd0b012.tsv lists.tsv` shows only added lines, no removed one:
 
-SC-004 is met when the comparison shows only added lines (`>`) and each is one of the three kinds. The prediction of
-section 3 holds when these are exactly the 4 lines named there; a further or missing line has to be explained here. Then
-write the commit of the build, the sha256 of its program and of `after/lists.tsv`, and the added lines into this section.
+| Plan under tests/fixtures | Added line |
+|---|---|
+| mgl/decompile/rich_composition.expected.mgl | `warning [score.overlap_across_tracks] same key F5 on channel 1 sounds in tracks 'LEAD' and 'LEAD_overlap' at once; the first note-off ends both (track 11) @tick 1000` |
+| mgl/mg1424/edo19.mgl | `note [import.track_split_by_channel] file track 2 'MELODY' plays on channels 1, 6; it became the parts 'MELODY ch1', 'MELODY ch6'` |
+| mgl/mg1424/edo19.mgl | `note [import.track_split_by_channel] file track 3 'CHORDS' plays on channels 2, 4, 5; it became the parts 'CHORDS ch2', 'CHORDS ch4', 'CHORDS ch5'` |
+| mgl/text/time_and_groups.mgl | `note [import.tempo_inside_bar] tempo change to 96.4999 BPM at bar 10 beat 2 (tick 24720) is inside a bar; it is kept at its tick` |
+
+These are exactly the 4 lines in 3 plans of section 3, each of one of the three kinds, so SC-004 is met and the prediction
+holds. No other line, exit code or plan changed.

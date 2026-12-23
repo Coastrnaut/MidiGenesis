@@ -12,7 +12,7 @@
 
 - **Running save**: the save of one or more finished edits that the studio does in the background while the person goes on working.
 - **Newer edit**: an edit finished after the running save started and before its answer came. It is made on top of the edits being saved.
-- **Refused**: the song's store says no to the edit itself (for example locked notes, or the song was changed elsewhere). Trying the same thing again gives the same answer.
+- **Refused**: the song's store says no to the edit itself (for example a pitch that MIDI doesn't have; locked notes are already refused when the edit is made, MG-3931; or the song was changed elsewhere). Trying the same thing again gives the same answer.
 - **Failed**: the store couldn't write (disk or file trouble). Trying again can help.
 - **Nothing to save**: the edit being saved leaves the song exactly as it is already stored.
 - **Changed elsewhere**: another window, an agent or a command stored a version of the song after the version this edit was made on.
@@ -45,8 +45,8 @@ window and at the stored song afterwards.
 
 **Acceptance Scenarios**:
 
-1. **Given** a running save that will be refused because it changes locked notes, and a newer edit that puts the locked
-   notes back and changes another note, **When** the refusal comes, **Then** the newer edit is still shown and unsaved, and
+1. **Given** a running save that will be refused because one note has a pitch that MIDI doesn't have, and a newer edit
+   that puts that note right and changes another, **When** the refusal comes, **Then** the newer edit is still shown and unsaved, and
    the next save stores it.
 2. **Given** a running save that will be refused because the song was changed elsewhere, and a newer edit, **When** the
    refusal comes, **Then** the newer edit is still shown, the save status says that the save failed and why, and the
@@ -99,7 +99,7 @@ edit, and with and without a later version stored elsewhere.
 ### Edge Cases
 
 - **The newer edit still contains the refused change.** Every edit is made on top of the one before. If the running save was
-  refused because of locked notes and the newer edit leaves that change in place, its own save is refused as well. It's then
+  refused because one note has a pitch that MIDI doesn't have and the newer edit leaves that note as it is, its own save is refused as well. It's then
   the refused edit itself and follows the rule for refused edits (today: taken back with a message; with MG-4259: kept until
   the person decides).
 - **Changed elsewhere, with newer edits.** They can't be saved without overwriting the other version, so they're held. The
@@ -154,9 +154,9 @@ edit, and with and without a later version stored elsewhere.
 
 ### Measurable Outcomes
 
-- **SC-001**: In every tested case with a newer edit (refused by a lock, changed elsewhere, nothing to save, arrived but
+- **SC-001**: In every tested case with a newer edit (refused by the song folder, changed elsewhere, nothing to save, arrived but
   reported as failed), 0 newer edits are gone when the answer has been handled.
-- **SC-002**: After a refusal by a lock that the newer edit put right, and after "nothing to save", the newer edit is stored
+- **SC-002**: After a refusal by the song folder that the newer edit put right, and after "nothing to save", the newer edit is stored
   within the normal save pause (2 seconds at most after the answer), as exactly 1 version.
 - **SC-003**: Of the tested saves that arrived but were reported as failed, 0 are announced as not saved, and 0 second
   versions are written.

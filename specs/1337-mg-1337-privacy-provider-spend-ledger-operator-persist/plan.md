@@ -69,7 +69,7 @@ Post-design re-check: PASS (no Qt in core, no network, no ledger format change).
 
 ```text
 specs/1337-mg-1337-privacy-provider-spend-ledger-operator-persist/
-├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md  analysis.md
+├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md
 ├── contracts/spend-record.md
 └── checklists/requirements.md, checklists/cost-records.md
 ```

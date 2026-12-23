@@ -26,5 +26,5 @@
 
 - [x] All functional requirements have clear acceptance criteria - FR-001 to FR-004 US1, FR-005 and FR-006 US2, FR-007 US3, FR-008 and FR-009 US4, FR-010 Assumptions
 - [x] User scenarios cover primary flows - open, refine, keep, propose, approve
-- [x] Feature meets measurable outcomes defined in Success Criteria - SC-001 US1, SC-002 US2 and US3, SC-003 US4, SC-004 all
+- [ ] Feature meets measurable outcomes defined in Success Criteria - SC-001 US1, SC-002 US2 and US3, SC-003 US4, SC-004 all (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: reopened: ticked too early, the build-and-run task is open and no run of its tests is named)
 - [x] No implementation details leak into specification - the two server programs are product names

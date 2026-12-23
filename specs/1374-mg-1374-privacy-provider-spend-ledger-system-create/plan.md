@@ -63,7 +63,7 @@ Post-design re-check: PASS (no new dependency, no migration, no golden rewritten
 
 ```text
 specs/1374-mg-1374-privacy-provider-spend-ledger-system-create/
-├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md  analysis.md
+├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md
 ├── contracts/role-limits.md
 └── checklists/requirements.md, checklists/spend-limits.md
 ```

@@ -44,7 +44,7 @@
 ## Phase 6: Polish
 
 - [x] T009 Build the targets, run the tests of quickstart.md
-- [x] T010 Planted old order by hand; note the failing slots in specs/3932-mg-3932-composer-refused-approval-waits/evidence/results.md
+- [x] T010 Planted old order by hand; note the failing slots in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3932-results.md (result: 4 of 4 tests of quickstart.md passed, planted faults caught: 3932 by offlineJourneyFromPlan, refusedPlanStaysWaiting, refusedChangeStaysWaiting and more; the full record moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3932-results.md)
 
 ## Dependencies
 

@@ -184,7 +184,7 @@ the original was removed, shows no consent (AC-2).
   path alone would let a backup restored into the original's own folder keep the consent (C5); the file alone would let
   a moved song keep it silently.
 - Q: What happens to old consents? → A: They stay valid and are tied to the place where they are next used by a
-  command that may write (AC-5), with the limitation for copies made before this change.
+  command that may write (AC-5), with the limitation for copies made before that consent is tied (FR-006).
 - Q: What exactly does the person see as the reason? → A: `studio consent show` gives `note` = `moved` ("this song
   was moved since the consent was given; consent again here") or `copy` ("this song is a copy, a restored backup or an
   unpacked archive of the song you consented for; consent again here"); the refusal message of a provider call carries

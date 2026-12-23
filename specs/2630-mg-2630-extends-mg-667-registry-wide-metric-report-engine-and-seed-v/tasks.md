@@ -6,7 +6,9 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Write RESUME.md (stage, open tasks) in specs/2630-mg-2630-extends-mg-667-registry-wide-metric-report-engine-and-seed-v/RESUME.md
+- [X] T001 Write RESUME.md (stage, open tasks) in specs/2630-mg-2630-extends-mg-667-registry-wide-metric-report-engine-and-seed-v/RESUME.md (moved out of the repository to C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-2630/RESUME.md)
+
+Note from the hand-over note, word for word: "2026-12-22 20:10 EST: the written tasks were read against the tree and ticked; open: T014, T021, T022 (build, catalogue regeneration and the targeted run; nothing built or run yet after the merge of main ddf6e82066)."
 
 ## Phase 2: Foundational
 
@@ -48,7 +50,7 @@
 
 - [X] T020 Register `backlog.r8_357.ac01` (seed_comparison_check, PASS_REGULAR_EXPRESSION "seed_comparison_check: OK", TIMEOUT 300) and `backlog.r8_357.ac02` (leap_response_check, "leap_response_check: OK", TIMEOUT 300) in tests/registry_report.cmake; `cli.r8_357_analyze_seeds_compare` and `cli.r8_357_analyze_leaps` next to `cli.r6_studio_analyze_seeds` in tests/cli/CMakeLists.txt; rows in tests/governance/gate_core_step/core-step-dropped-tests.tsv where the core filter drops them (kept sorted); entries in tests/r6/end_user_paths/honesty-reasons.json for the new driver programs
 - [ ] T021 Regenerate tests/resources/generated/reference/interfaces/interface-index.json (new rows `analyze leaps` and `analyze seeds-compare`, schema literals `mg.analyze_seeds.compare.v1` and `mg.leap_report.v1`) and check with -DMODE=check ("0 defects"); document both commands in docs/cli/studio-cli.md
-- [ ] T022 Build the needed targets, run the test regex above, fill plan Results in specs/2630-mg-2630-extends-mg-667-registry-wide-metric-report-engine-and-seed-v/plan.md, delete RESUME.md
+- [ ] T022 Build the needed targets, run the test regex above, fill plan Results in specs/2630-mg-2630-extends-mg-667-registry-wide-metric-report-engine-and-seed-v/plan.md
 
 ## Dependencies
 

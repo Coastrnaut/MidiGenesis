@@ -44,7 +44,7 @@ registered in tests/privacy_provider.cmake as `backlog.cap_0090.ac01_measure_ret
 
 ```text
 specs/1376-mg-1376-privacy-provider-spend-ledger-system-measure/
-├── plan.md, research.md, data-model.md, quickstart.md, tasks.md, analysis.md
+├── plan.md, research.md, data-model.md, quickstart.md, tasks.md
 ├── contracts/accepted-cost.md
 └── checklists/requirements.md, checklists/accepted-cost.md
 ```

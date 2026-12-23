@@ -116,8 +116,9 @@ A program that makes a song from a request reads the generator's report to see w
 - The benchmark arms that already turn the replacement off stay as they are; there an engine that cannot write its part is an error.
 - A search meets the same swap in many versions: each version lists its own.
 - A song has more than 200 swaps: a tool lists the first 200, and the number says how many there are. Commands and records list all.
-- Nobody looked for swaps, because an edit was refused, a version was not made, or an autonomous run did another kind of work than best of n: no
-  number is given. The number 0 is a statement and is never given without a look.
+- Nobody looked for swaps, because an edit was refused or a version was not made: no number is given. An autonomous run that did another kind
+  of work than best of n gives the list when there is a swap, but never the number, because a registered experiment (E29) records that answer
+  (MG-4262); there an absent list means none. The number 0 is a statement and is never given without a look.
 - The status of a best of n that ran before this feature: its record has no number, and none is invented.
 - A search lists many versions with many swapped sections, more than 200 swaps together: each version then names each engine that played
   once, with the number of its swaps, so that the answer does not grow beyond its limit. A kept version still lists all of its own.
@@ -156,7 +157,8 @@ A program that makes a song from a request reads the generator's report to see w
 - **FR-014**: The tools of FR-003, for each version in the search, and best of n, for each version and for the winner, MUST give the number of swaps as
   `engine_swap_count`, also when it is 0, and only where the swaps were looked for.
 - **FR-015**: These results MUST NOT get the number, because they are pinned, frozen or read by a registered experiment: the cells of the offline
-  benchmark, the record of a campaign, the record of a staged campaign, and the result of the lab arm. There an absent list means "none".
+  benchmark, the record of a campaign, the record of a staged campaign, and the result of the lab arm. There an absent list means "none". The same holds for the other kinds of `studio auto run`, for
+  `studio auto album` and for `studio album add-track` (MG-4262, FR-009).
 - **FR-016**: The same song MUST have the same swaps and the same number on every route. An answer about several songs gives them for each song.
 - **FR-017**: The public page about engine limits (docs/guides/engines.md) MUST say where the list and the number are and what 0 means.
 

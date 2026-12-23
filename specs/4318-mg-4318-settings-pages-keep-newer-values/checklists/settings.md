@@ -9,44 +9,44 @@ are open for that reader.
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Is every place in the studio that stores provider settings listed, with whether it holds an old copy? [Completeness, Research, Table]
-- [ ] CHK002 - Is it stated for every control which settings its save changes? [Completeness, Contract, Spec §FR-002 to §FR-005]
-- [ ] CHK003 - Is a place with an old copy that is not repaired named, with the reason? [Completeness, Research, Spec §Assumptions]
+- [x] CHK001 - Is every place in the studio that stores provider settings listed, with whether it holds an old copy? [Completeness, Research, Table] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [ ] CHK002 - Is it stated for every control which settings its save changes? [Completeness, Contract, Spec §FR-002 to §FR-005] -> wrong (small) on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md), as reader GG; repaired in db45888f9f with the same words; open for a second look
+- [x] CHK003 - Is a place with an old copy that is not repaired named, with the reason? [Completeness, Research, Spec §Assumptions] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Requirement Clarity
 
-- [ ] CHK004 - Is "changed by the person" defined for a page with several fields and one button? [Clarity, Spec §Clarifications]
-- [ ] CHK005 - Is "the last press wins" limited to the one setting without a doubt? [Clarity, Spec §FR-006]
-- [ ] CHK006 - Is it clear when a limit of the Models panel follows a provider parameter and when it does not? [Clarity, Spec §FR-004]
-- [ ] CHK007 - Is it clear what happens to the output limit when a detected model is used? [Clarity, Spec §FR-002]
+- [x] CHK004 - Is "changed by the person" defined for a page with several fields and one button? [Clarity, Spec §Clarifications] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK005 - Is "the last press wins" limited to the one setting without a doubt? [Clarity, Spec §FR-006] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [ ] CHK006 - Is it clear when a limit of the Models panel follows a provider parameter and when it does not? [Clarity, Spec §FR-004] -> wrong on reader NN (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md): Apply and Reset reach the limits only while that provider is chosen (provider_parameters.cpp:101, :107-113); FR-004, US3 sc. 3 and the two contract rows in NN's words; the test (Offline, Reset, the 3 limits unchanged) waits for a builder; open for a second look
+- [x] CHK007 - Is it clear what happens to the output limit when a detected model is used? [Clarity, Spec §FR-002] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Requirement Consistency
 
-- [ ] CHK008 - Do "Reset sets all" and "a limit set elsewhere stays" fit together? [Consistency, Spec §FR-004, §US3]
-- [ ] CHK009 - Do the edge cases about Connect AI and the local offer fit FR-001? [Consistency, Spec §Edge Cases]
-- [ ] CHK010 - Do the contract and FR-002 to FR-005 name the same controls? [Consistency, Contract]
+- [x] CHK008 - Do "Reset sets all" and "a limit set elsewhere stays" fit together? [Consistency, Spec §FR-004, §US3] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK009 - Do the edge cases about Connect AI and the local offer fit FR-001? [Consistency, Spec §Edge Cases] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK010 - Do the contract and FR-002 to FR-005 name the same controls? [Consistency, Contract] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 - Can "differs only in the settings of that step" be measured without looking at the code? [Measurability, Spec §SC-002]
-- [ ] CHK012 - Is there a scenario or a criterion for each of the 4 pages? [Acceptance Criteria, Spec §US1 to §US4]
+- [x] CHK011 - Can "differs only in the settings of that step" be measured without looking at the code? [Measurability, Spec §SC-002] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK012 - Is there a scenario or a criterion for each of the 4 pages? [Acceptance Criteria, Spec §US1 to §US4] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 - Are a second page and a second program both covered as the "other place"? [Coverage, Spec §US2, §US4]
-- [ ] CHK014 - Is it defined what happens to text the person typed and has not saved? [Edge Case, Spec §FR-007]
-- [ ] CHK015 - Is a changed list of hosts or servers covered when an entry is removed? [Edge Case, Spec §Edge Cases]
-- [ ] CHK016 - Is a refused save covered? [Coverage, Exception, Spec §Edge Cases]
-- [ ] CHK017 - Is the case covered that the provider was changed elsewhere while a model is typed? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 - Are a second page and a second program both covered as the "other place"? [Coverage, Spec §US2, §US4] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [ ] CHK014 - Is it defined what happens to text the person typed and has not saved? [Edge Case, Spec §FR-007] -> wrong on reader NN (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md): Remove local connection and Use detected model show the stored values (ai_settings_page.cpp:222-227, :343, :397); FR-007 and the edge case in NN's words; open for a second look
+- [x] CHK015 - Is a changed list of hosts or servers covered when an entry is removed? [Edge Case, Spec §Edge Cases] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK016 - Is a refused save covered? [Coverage, Exception, Spec §Edge Cases] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK017 - Is the case covered that the provider was changed elsewhere while a model is typed? [Edge Case, Spec §Edge Cases] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Non-Functional Requirements
 
-- [ ] CHK018 - Is it required that a save sends no request and shows no key? [Security, Spec §FR-009]
+- [x] CHK018 - Is it required that a save sends no request and shows no key? [Security, Spec §FR-009] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Dependencies & Assumptions
 
-- [ ] CHK019 - Is the limit of the promise for two saves in the same instant stated? [Assumption, Spec §Assumptions]
-- [ ] CHK020 - Which public page names this behaviour, and does it change with this feature? [Documentation, Plan §Public pages]
+- [x] CHK019 - Is the limit of the promise for two saves in the same instant stated? [Assumption, Spec §Assumptions] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
+- [x] CHK020 - Which public page names this behaviour, and does it change with this feature? [Documentation, Plan §Public pages] -> right on reader NN at 28d6e2f7de (C:/GIT/MidiGenesis-tmp/rechecks/read-nn-gate1.md)
 
 ## Notes
 

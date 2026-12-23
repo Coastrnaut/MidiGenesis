@@ -7,4 +7,4 @@
 4. By hand: a C major song with chords G7 then Am7 at its last phrase end, then
    `midigenesis_ws studio theory check --input SONG.mgproj --rules cad.type --json`: the last phrase end is
    `not_applicable`, reason `unknown_chord`, detail `vi7`.
-5. Plant each switch (tasks.md) once: the matching test fails.
+5. Apply each planted-fault patch (tasks.md) once to a clean checkout: the matching test fails.

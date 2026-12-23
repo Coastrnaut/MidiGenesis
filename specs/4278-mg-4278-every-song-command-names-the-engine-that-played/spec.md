@@ -155,7 +155,7 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
 
 - **FR-001**: Every place that tells a swap MUST use the shared list of MG-4274; no second way of finding swaps is made.
 - **FR-002**: The studio window MUST tell the swaps after a plan is applied in the plan editor (with and without a song workspace), after a plan is
-  loaded in the composer workbench, when a proposal of the workbench is compared, and when a composer session starts from or resumes a plan.
+  loaded in the composer workbench, when a proposal of the workbench is compared, when a fix is previewed in the plan editor, and when a composer session starts from or resumes a plan.
 - **FR-003**: A staged change MUST carry the swaps of the notes it would write, and the session panel MUST show them in the line of that proposal.
 - **FR-004**: The window's text MUST name the part, the section, the asked engine and the engine that played, or say that the part is silent.
   It MUST show at most three in one message, followed by the number of the others.
@@ -165,7 +165,8 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
   The two commands that add a plan as a track of an album belong to MG-4262.
 - **FR-006**: These answers belong to experiments. They MUST give the list, and MUST NOT get the number: the critique loop of the lab, the other lab
   commands that play a plan (planting and finding faults, ranking a pool for each song, critic ablation, quality-diversity search, seam table for each seed),
-  the seed variance command and the consistency check (for each seed with a swap), the revision arms (for each round) and the album arm with a shared
+  the seed variance command, the comparison of two plans over seeds (for each plan and each seed with a swap) and the consistency check (for each
+  seed with a swap), the revision arms (for each round) and the album arm with a shared
   bible (for each song).
   Where only the seeds with a swap are listed, the description of `engine_swaps_by_seed` MUST say that a missing field, or a missing seed, means no swap.
 - **FR-007**: Commands that answer in lines of text MUST print one line for each swap: batch (for each song) and the check that makes a package's

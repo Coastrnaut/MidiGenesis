@@ -40,7 +40,7 @@ build. Test regex: `^(test_privacy_payload|test_provider_studio)$`.
 
 ## Phase 6: Polish
 
-- [ ] T013 Owed to the combined build: build `test_privacy_payload test_provider_studio` and run `ctest -R "^(test_privacy_payload|test_provider_studio)$"` (quickstart.md); report results to the lead
+- [X] T013 Owed to the combined build: build `test_privacy_payload test_provider_studio` and run `ctest -R "^(test_privacy_payload|test_provider_studio)$"` (quickstart.md); report results to the lead (done: test_privacy_payload passed at fd41692173, C:/GIT/MidiGenesis-tmp/batch-p-logs/mg4173-test-privacy-payload-fd41692173.log; test_provider_studio passed at fd41692173, C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-rerun3-fd41692173.log; first run of test_provider_studio)
 - [X] T014 Update the comment in include/midigenesis/qt/transcripts.h (MG-179 header) to say who calls the expiry and what it never touches
 
 ## Dependencies
@@ -75,4 +75,4 @@ Test regex: `^(test_studio_prefs|test_privacy_payload|test_provider_studio)$`. T
 - [X] T023 [P] Tests (lead ruling 4): `firstStartWithOldFilesAsksFirst` extended (after a no, "recent" and an entry written after the no expire, the two named stay, the count is 2, the button deletes them and confirms), `unreadableTimeOfNoDeletesNothing`, `hourlyCheckWaitsWhileTheRetentionBoxIsOpen`; store and prefs unit checks for `keepUpTo` and the time of the no
 - [X] T024 `keepUpTo`, `entriesHeld`, `held` in the store; `declinedAt` and `saveRetentionAnswer(..., at)` in studioprefs; the held-back path, the kept count in the note, `deleteKeptTranscripts()` and the `studioDeleteKeptTranscripts` button, and `asking_` around the retention-change question in src/gui/provider_studio.cpp (FR-012, Edge Cases)
 - [X] T025 a44: `transcriptExpiryHoldsEveryEntryAfterANoUnderOff` (store) and `noUnderOffKeepsEveryEntry` (studio) with a dated, an undated and a future entry; the cut-off check in `transcriptExpiryKeepsRecentAndPreviewsExactly`; the store holds every entry under 0 and only entries before `keepUpTo` otherwise (FR-012, Edge Cases)
-- [ ] T022 One build of `mg_qt_tests mg_studio_tests` and the run of `ctest -R "^(test_studio_prefs|test_privacy_payload|test_provider_studio)$"`; this also pays T013
+- [X] T022 One build of `mg_qt_tests mg_studio_tests` and the run of `ctest -R "^(test_studio_prefs|test_privacy_payload|test_provider_studio)$"`; this also pays T013 (done: one build (r3-build11 at fd41692173) and test_studio_prefs, test_privacy_payload, test_provider_studio all passed: C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-rerun3-fd41692173.log and mg4173-test-privacy-payload-fd41692173.log)

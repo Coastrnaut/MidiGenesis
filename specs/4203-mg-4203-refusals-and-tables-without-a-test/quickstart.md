@@ -14,4 +14,4 @@ Planted faults, taken back afterwards:
 - 4203c: the service does not ask whether the song is read-only, and does not translate the store's refusal → the read-only case fails.
 
 The table: its note and the two rows named `governance.r8_dispositions…` say that the check is retired. The comparison is in
-[evidence/dispositions-comparison.md](evidence/dispositions-comparison.md).
+`C:/GIT/MidiGenesis-tmp/spec6-logs/gate-1-clean/MG-4203/dispositions-comparison.md`.
