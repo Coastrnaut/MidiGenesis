@@ -13,5 +13,5 @@
 
 | Field | Rule |
 |------|------|
-| `non_chord` | counts by class (all five keys, zeros included); null when no part of the track is under a chord |
+| `non_chord` | counts of parts by class (all five keys, zeros included); null when no part of the track is under a chord |
 | `flagged` | = `non_chord.unexplained`; null with it |
