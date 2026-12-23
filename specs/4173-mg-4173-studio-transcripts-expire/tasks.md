@@ -57,3 +57,8 @@ code tasks.
 ## Implementation strategy
 
 MVP: Phase 2 plus US1 (the planted fault). Then US2 (confirmation), then the US3 tests. One commit per phase.
+
+## Phase 7: Convergence
+
+- [ ] T015 Make `ProviderStudio::deleteAllTranscripts` in src/gui/provider_studio.cpp name, in the transcript note, every studio transcript that could not be deleted and every `.json` file left in place as not a studio transcript, per US3/AC3 and ledger AC-3 (partial)
+- [ ] T016 Assert in tests/gui/test_provider_studio.cpp (expiredTranscriptsGoAtStartAfterWriteAndOnFolderChange) that "Delete all transcripts" deletes the studio's session, leaves `notes.json` byte-identical and names it in the note, per US3/AC3 (missing)
