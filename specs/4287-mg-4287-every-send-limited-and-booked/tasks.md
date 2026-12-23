@@ -1,0 +1,77 @@
+# Tasks: Every request follows the person's limits and is entered in the song's cost record, or the cost view says that it is not
+
+**Input**: Design documents from `/specs/4287-mg-4287-every-send-limited-and-booked/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/limits-and-record.md, quickstart.md; the test window of
+MG-4286 (tests/support/studio_accounts.h)
+
+**Tests**: required (FR-009): red first, in a commit of their own without the fix, through the studio window, invented keys, MOCK only.
+
+**Boxes**: a box is ticked only from a build or test log. Nothing is built before the lead's go.
+
+## Phase 1: Setup
+
+- [ ] T001 Register the named tests `backlog.mg_4287.*` in tests/qt/CMakeLists.txt after the MG-4286 block
+
+## Phase 2: Foundational
+
+- [ ] T002 A way to make the song's cost record refuse new entries (a trigger in the test database) in tests/support/studio_accounts.h
+- [ ] T003 The part of `applySpendSafety` that adds the song's record becomes a function of its own, and the window hands it to the Models
+  panel and the Provider studio, in src/gui/mainwindow.h, src/gui/mainwindow.cpp, src/gui/panels.h and src/gui/provider_studio.h
+
+## Phase 3: User Story 1 - My limit holds over all runs of the Composer session (P1)
+
+**Goal**: one count per way from the opening of the window.
+
+**Independent Test**: `ctest -R "^backlog\.mg_4287\.(session|no_limit)"`
+
+- [ ] T004 [US1] Red test `session_limit_over_runs` (Claude and local model; two runs, then the limit raised by one) and the control
+  `no_limit_runs_both` in tests/gui/test_mg4287_every_send_booked.cpp
+- [ ] T005 [US1] A kept count per way; a run starts from it and stores it back when the session lets go of its provider, in
+  src/gui/mainwindow.h and src/gui/mainwindow.cpp
+
+## Phase 4: User Story 2 - The status check is entered in the song's cost record (P1)
+
+**Goal**: an entry before sending, completed afterwards; nothing is sent without it.
+
+**Independent Test**: `ctest -R "^backlog\.mg_4287\.status"`
+
+- [ ] T006 [US2] Red tests `status_check_entered` and `status_check_unwritable` in tests/gui/test_mg4287_every_send_booked.cpp
+- [ ] T007 [US2] The status check adds the entry with the role `status_check` and says when it cannot be written, in
+  src/gui/provider_studio.cpp
+
+## Phase 5: User Story 3 - The connection test follows my limits too (P2)
+
+**Goal**: limits over all tests, an entry before sending, and honest words when nothing was sent.
+
+**Independent Test**: `ctest -R "^backlog\.mg_4287\.(connection|no_song)"`
+
+- [ ] T008 [US3] Red tests `connection_test_limited`, `connection_test_entered`, `connection_test_unwritable` and the control
+  `no_song_no_entry` in tests/gui/test_mg4287_every_send_booked.cpp
+- [ ] T009 [US3] The connection test takes the limits, a kept count and the entry with the role `connection_test`; "Not contacted" when
+  nothing was sent, in src/gui/panels.h and src/gui/panels.cpp
+
+## Phase 6: User Story 4 - The cost view says what it does not include (P2)
+
+**Goal**: one sentence about batches.
+
+**Independent Test**: `ctest -R "^backlog\.mg_4287\.cost_view"`
+
+- [ ] T010 [US4] Red test `cost_view_names_batches` (also: a sent batch adds no entry) in tests/gui/test_mg4287_every_send_booked.cpp
+- [ ] T011 [US4] The sentence in the note of src/gui/cost_token_panel.cpp
+
+## Phase 7: Polish
+
+- [ ] T012 Planted faults as patches in C:/GIT/MidiGenesis-tmp/spec-handover: planted-4287-session-counts-anew.patch,
+  planted-4287-check-not-entered.patch, planted-4287-test-unlimited.patch; each makes its tests in quickstart.md fail
+- [ ] T013 Red on the commit "MG-4287 tests only": every `backlog.mg_4287.*` test but `no_limit_runs_both` and `no_song_no_entry` fails
+- [ ] T014 Green on the fix: `^backlog\.mg_(428[01367])\.` and the neighbours listed in quickstart.md
+
+## Dependencies
+
+T001 and T002 come first; T003 before T007 and T009. The stories are independent of each other after them. Red tests of a story before
+its code. T013 before T014. No task is marked parallel: the stories share one test file.
+
+## Implementation Strategy
+
+Stories 1 and 2 cover the paid requests and are the smallest delivery. Stories 3 and 4 follow in the same change.
