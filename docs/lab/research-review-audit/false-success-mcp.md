@@ -1,7 +1,7 @@
 # Does an MCP tool say "done" when something is missing? (group R52, 2026-12-23)
 
-Status: PAUSED at 00:49 EST, before any trial. No good or broken input has been sent to a tool. There are no results.
-The list of trials is not written yet; it must be added and committed before the first broken input. Exploratory.
+Status: paused from 00:49 to 02:13 EST. This plan was committed at 02:18 EST, after the good inputs and before the broken ones,
+with the two exceptions named under "Seen before this plan". Exploratory.
 
 ## Question
 
@@ -24,9 +24,40 @@ made, was replaced or was left out, and no field or text names it? An AI sees on
 The rule and classes of `false-success.md` (group R51), unchanged. FALSE SUCCESS here = the result is not marked as an error, something
 is missing, and no field or text names it. The song is read back through the server's read tools and by an export, never judged by the reply.
 
-## Planned, still to be made exact
+How it is read here:
 
-- 50 to 70 trials, at most two broken inputs per tool: a name or number that is not there, a part no engine can write, one bad item
-  among good ones, bars past the end, a proposal that changes nothing.
-- Control: one good input per tool must come out WHOLE; a part with `REGISTER C#2..C#2` (R51 fault 2) must be noticed by the reader.
-- Everything runs twice and is compared. Faults of R51 are not reported again; only the tools that share them are named.
+- REFUSED = the result is marked as an error. WHOLE = nothing is missing. NAMED = one field holds the part and a word of loss.
+- A tool that writes a song or a candidate is judged by `score.notes`, `score.harmony` or `song.read` and, for notes, by the MIDI file of `export.midi`. The
+  two must give the same count for each part, or the trial stops. A preview tool (`generator.run` and others) writes nothing; it is judged by the notes in its reply.
+- Where a broken input asks for something that cannot exist, `lost` is set to true by hand. So a person reads every reply that is not an error.
+
+## Trials: 49 tools, 49 good inputs, 74 broken ones
+
+More than the 50 to 70 asked for, because a trial takes under a second. The exact requests are in `plan52.py`.
+Songs are made up: `full.mgl` has LEAD, BASS, DRUMS and TUNE (a theme, only in section A), 8 bars; in `narrow.mgl` BASS has
+`REGISTER C#2..C#2`, which its engine cannot fill; `empty.mgl` has a PAD without an engine.
+
+| Tools | Broken inputs |
+|---|---|
+| `workspace.open_project`, `workspace.create_song`, `mgl.compile_candidate` (session and song), `mgl.validate`, `plan.replay` | the narrow song; exact notes for bar 20 of 8 |
+| `workspace.revise_song`, `candidate.create`, `edit.apply`, `edit.preview` | a section in which the part does not play; transposed out of range; one unknown part among good ones; bars 90-95 and 7-12 of 8; an engine that cannot write |
+| `arrangement.apply`, `arrangement.transition` | unknown part among good ones; out of range; the same part twice; a window longer than the music before it; a register of one key |
+| `generator.apply`, `generator.run`, `.bass`, `.chords`, `.melody`, `.arpeggio`, `.drums` | the narrow song, with and without context; a section in which the part does not play; bars 7-12; an unknown chord; more chords than bars; a register of one key; no drum keys |
+| `rhythm.apply`, `.drums`, `.fill`, `.accent`, `.groove`, `.polyrhythm` | a fill before a section that is not there; a part that is no drum part; groups that do not fill the bar; window longer than the music; a note outside the bars; two settings that exclude each other; one key for three layers; cycle longer than the music |
+| `harmony.apply`, `.progression`, `.substitute`, `.voicing` | bar 40 among good ones; a harmony that no section uses; do the notes follow a new chord; no room for the cadence; a lock past the end; two voices for a big chord |
+| `melody.apply_motif`, `.constrained`, `.counterpoint`, `.motif`, `.vary`, `.harmonize` | a theme that no part plays; a section without the part; an anchor or note outside; an end note outside the register; a register of one key; 16 notes in one bar; a part without notes; a part that plays half the song |
+| `evolve.mutate`, `.recombine`, `.refine_keep`, `.search` | bar 90; track 200; a song with itself; a search in which one part cannot be written; an unknown strategy among good ones |
+| `export.midi`, `.lanes`, `.musicxml`, `.audio_preview` | the narrow song; an unknown part |
+| `chart.import_midi`, `.export_midi`, `.write` | a header that counts too few tracks; a pattern that is not there; a note past the end |
+| `song.propose`, `.compose_draft`, `.merge` | a part left out, emptied, nothing changed; an unknown section word, a section of 0 bars; merge of a draft with a part left out |
+
+Checks of the reader: 5 made-up replies are sorted as expected (`self52.py`). All 49 good inputs come out WHOLE, after eight of them were corrected
+(wrong metric, layout, key and version names; the reading of the score; a merge of songs with a plan, which stops at the plan).
+The narrow part must be seen as missing in the read-back in every trial with `narrow.mgl`.
+Then everything runs twice (A and B) in new servers; class and note counts must be equal.
+
+Seen before this plan: `workspace.open_project` was called once on the narrow song while the scripts were built, and the good trial of
+`harmony.apply` showed that the notes stay when a chord changes. So `open-narrow` and `happly-notes-stay` are not blind.
+
+Scripts (sha256, first 16): `lib52.py` f7bbfe4b01ef9d41, `plan52.py` aacc8a7106b1d39d, `run52.py` 9a9207e266538009, `srv52.py` b8f88e01cc642bc0,
+`mk52.py` 49081f39255343b0, `self52.py` 40741b4cdbc22f5f, and `lib51.py` of group R51.
