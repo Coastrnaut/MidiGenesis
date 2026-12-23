@@ -405,3 +405,65 @@ tr:209-210 says that "these numbers are from the R1 manuscript and have not been
 **M6(GPT)3.** ICMEW 2025, pp. 1-6, doi:10.1109/ICMEW68306.2025.11152218. OpenAlex lists no free copy of that version. The arXiv page says "Published in 2025 IEEE ... (ICMEW)";
 v3, the text we hold, is from September 28, 2025. The published abstract (OpenAlex) equals that of v3, 165 words. It has no numbers, so the 23 listeners, the five best pieces
 and the average scores stay unchecked against the published paper. "Released" (ms:229) has a public page: https://github.com/jpocwiar/M6-GPT3-Composer-Demo holds a notebook and two code folders and shows no licence file (seen 2026-12-23, page-reading tool).
+
+### Licence and origin notes (RP-735)
+
+The item says: treat licence labels as claims that nobody has checked, and keep a record of where each came from. State before this group: 362 of the 693 works in `sources.json` had a label, copied in
+most cases from the OpenAlex index; 331 had "unknown" or none. `SOURCES.md` does not say that the labels are unchecked.
+
+**Works without a label: 331 looked up, 319 now have a statement.** The table is `rp735-licences-2026-12-23.tsv` in this folder: one row per work, with the statement, its address and the date.
+arXiv's own record service was asked for 227 works; DataCite was asked for the same works and agreed on 226 (for the other, cs/0701157, arXiv states nothing and DataCite says "assumed"). Nine more works are held
+as arXiv files although the register gives no arXiv number, and were read from DataCite. The other statements come from publisher or repository pages, from Crossref, or from a line in the copy we hold.
+Eight rows drawn at random were compared with the licence link on the arXiv page itself: all equal. An invented arXiv number gave an error, as it should.
+
+| Statement found | Works |
+|---|---|
+| Open licence on the arXiv copy (Creative Commons, or public domain by CC0) | 95 |
+| Open licence on the published or repository copy only | 30 |
+| arXiv's own licence: arXiv may distribute it, no permission for others | 137 |
+| Publisher's own terms, no open licence recorded | 31 |
+| Other statement without an open licence (all rights reserved 3; research copies only 8; free to read, no licence named 5; "non-commercial" label at Zenodo 5; five single cases) | 26 |
+| No statement found | 12 |
+
+Open means only that somebody may pass the text on. For our use (reading, short facts, citation) nothing changes. The arXiv licence belongs to the newest version and to the arXiv copy, not to the journal text; 124 of the 227 have more
+than one version, and the licence of the version we read was not looked up apart. "Publisher's own terms" means that Crossref names such terms and no open licence; the terms were not read.
+
+**The 12 without a statement:** Cassandra (ICSE 2013), two Computer Music Journal papers (comj_a_00147, comj_a_00359), Fischer and others 2021 (Music Perception), IJCAI 2023/640, Bernstein and others 1987, lottery scheduling 1994, the thesis of
+Anders 2007, Gray and others 1976, Gray 1981, the MEC 2019 abstract, and CDE (USENIX ATC 2011). The text of each copy we hold was searched for a licence line, with no hit. No guess was entered.
+
+**Works with a label: is it right?** All 241 labelled works that have an arXiv number were compared with what arXiv states. 183 agree. In 10 the label says only "other-oa". In 48 the label differs; for 41 of these the copy we hold is
+the arXiv file, so the label describes another copy or is wrong. In 27 of the 41 the label is an open licence while arXiv states only its own non-exclusive one. 10 of the 41 are registered under their arXiv number alone, so there no
+other copy explains the difference inside the register. The other 7 hold a published copy, and the label may be right for it. All 58 rows are in `rp735-licence-labels-2026-12-23.tsv`. The 121 labelled works without an arXiv number were not checked.
+
+**Data files.** The data sets behind the CHART statistics have notes, in `source-register.md` (S1261 to S1266) and inside `resources/analysis/statistics/genre-statistics.json` on main. Read again today:
+
+| Data set | What its page says, 2026-12-23 | Our note |
+|---|---|---|
+| Lakh MIDI Dataset | CC BY 4.0; cite the page and Raffel's thesis (2016). The files were collected from public web pages; the author did not write them. https://colinraffel.com/projects/lmd/ | right (S1261) |
+| GigaMIDI | CC BY-NC 4.0; non-commercial research or education only; access after accepting conditions; cite Lee and others 2025. https://huggingface.co/datasets/Metacreation/GigaMIDI | right (S1266) |
+| Groove MIDI Dataset | CC BY 4.0, Google; cite Gillick and others 2019. https://magenta.tensorflow.org/datasets/groove | right (S1265) |
+| tagtraum genre labels | "Research only, strictly non-commercial"; cite Schreiber 2015. https://www.tagtraum.com/msd_genre_datasets.html | right (S1263) |
+| Last.fm tags | Research only, strictly non-commercial; Last.fm may advertise with work derived from the data. http://millionsongdataset.com/lastfm/ | right in S1264 and in the file's main list; the same file still says "licence unverified" in its Lakh block (line 314539 at 7299a328fd) |
+| **Million Song Dataset** | Echo Nest data under the terms of its API, results of research may be published; companies are asked to write first; MusicBrainz years public domain, tags CC BY-NC-SA 2.0; code under the GPL. http://millionsongdataset.com/faq/ | **missing**: S1262 says that the site could not be read, and the file's main list has no licence for it. The site answers over plain HTTP today |
+| FluidR3_GM SoundFont | MIT, Frank Wen. https://sources.debian.org/copyright/license/fluid-soundfont/3.1-5.3/ | right (`THIRD_PARTY_NOTICES.md` on main); the papers name no licence (ms:1936, tr:2249) |
+
+**The MGChart paper names no licence and gives no citation for the data** (mg:770-771: "with the datasets' attribution"), and it does not say where the genre labels come from. A reader cannot see that three of the sources (GigaMIDI, tagtraum, Last.fm) are for non-commercial research only.
+Proposed after "are kept, with the datasets' attribution.": "The Lakh MIDI Dataset (Raffel 2016) is under CC BY 4.0 and GigaMIDI (Lee et al. 2025) under CC BY-NC 4.0, for non-commercial research. For the Lakh files, artist names come from the
+Million Song Dataset (Bertin-Mahieux et al. 2011) and genre labels from the tagtraum annotations (Schreiber 2015) and Last.fm tags, both for non-commercial research only."
+
+**A question for the owner, not answered here:** `genre-statistics.json` holds statistics made from data that are for non-commercial research only, and lies in a repository under the MIT licence. S1266 says that GigaMIDI is "never shipped and held from release packaging".
+In the C++, CMake and tool files on main that were searched (closed names left out), only the evidence tool and test or contract comments name the file, no product code. Whether a release archive or a public copy of the repository carries it was not checked.
+
+**Proposals for the register:**
+
+1. Fill the column from `rp735-licences-2026-12-23.tsv`: the table that the tool reads (`doc3-licences.tsv`, `build_sources.py:870`) takes the same key. Where both columns have a value, keep both, each with the name of the copy.
+2. Change the column title in `SOURCES.md` to "Licence (as stated by the index or page, not checked by us)" and add a field `license_from` ("OpenAlex", "arXiv", "Crossref", "page", "copy we hold") with `license_read_on`. This is what the item asks for as an origin record.
+3. S1262: add the statement of the row above. In the next run of the statistics, give the Million Song Dataset its licence and drop "licence unverified".
+4. The part of the item about labels on reference songs inside the product (R-IDEA-7782) is not touched here; it belongs to engineering.
+
+### Still open after this group
+
+- SeraEdit and M6(GPT)3: the full published texts. A person can probably open the first for free; the second is at IEEE.
+- Kerby (2014): a person can probably open it; it is no longer needed.
+- Twelve works without a licence statement, and whether the licence of a journal text differs from that of the arXiv copy where only one was found.
+- Everything proposed here waits for whoever edits the papers, the register and the tool.
