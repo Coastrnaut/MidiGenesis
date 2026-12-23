@@ -10,6 +10,21 @@
 called contradicted equal one of the critic's own findings. Repeated on main at 49800e2232 with the song main-05: 30 of the critic's 64 own sentences are rejected, and
 "harmony.dissonance_rate is 0.195 in bar 17." is called supported although this value was measured in bar 16.
 
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked. Each answer is the careful and reversible default.
+
+- Q: Must the bars of a sentence equal the bars of the finding, or is it enough that they lie inside? → A: They must be equal. A value measured over bars 1 to 16 says
+  nothing about bar 7 alone (FR-002).
+- Q: When does a finding lie "in" a section that a sentence names? → A: When all its bars lie in it. A finding across two sections is found by its bars only (FR-005).
+- Q: What if several findings fit the place, for example two tracks over the same bars? → A: The sentence is supported when its value fits one of them, because the
+  sentence did not say which one it means. If it names the track, only that track's finding counts (FR-003, FR-006).
+- Q: What if the sentence names a track that no finding carries, or a word that only looks like a track name ("the BASS track is ...")? → A: The track is not judged, as
+  today, so that no true sentence is lost to a misread word (FR-006).
+- Q: Which mark does a sentence get when no finding of its measure has these bars? → A: "contradicted: locator", as today. The label for this case does not change (FR-004).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A true sentence about bars is supported (Priority: P1)
