@@ -27,6 +27,12 @@ RedactionReport& RedactionReport::operator+=(const RedactionReport& o) {
     charsBefore += o.charsBefore;
     charsAfter += o.charsAfter;
     truncated = truncated || o.truncated;
+    textLimit = std::max(textLimit, o.textLimit);
+    if (o.longestText > longestText) {
+        longestText = o.longestText;
+        longestPlace = o.longestPlace;
+    }
+    withheld = withheld || o.withheld;
     return *this;
 }
 
@@ -114,6 +120,7 @@ std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionR
     if (s.size() > secretscan::kMaxRedactBytes) {
         s = "[text withheld: it could not be checked for private data]";
         ++r.secrets;
+        r.withheld = true;  // MG-4314: a request that holds this text is refused, never sent with the remark in its place
     } else {
         s = secretscan::replaceLongRuns(s, &r.secrets);
         s = secretscan::redactPatterns(s, r);
@@ -361,7 +368,16 @@ Json redactJsonValues(const Json& v, const PrivacyPolicy& p, RedactionReport* r)
 
 StructuredRequest sanitizeRequest(StructuredRequest req, const PrivacyPolicy& p, RedactionReport* report) {
     RedactionReport r;
-    const std::size_t cap = std::max<std::size_t>(p.maxTurnChars, 16);
+    r.textLimit = std::max<std::size_t>(p.maxTurnChars, 16);
+    // MG-4314: measured after the replacement and never cut; the caller refuses the request when r.tooLong().
+    const auto redacted = [&](const std::string& text, const char* place) {
+        std::string s = redactSurfaceText(text, p, &r);
+        if (s.size() > r.longestText) {
+            r.longestText = s.size();
+            r.longestPlace = place;
+        }
+        return s;
+    };
     // MG-611/MG-179: withheld track names first (the redaction placeholders below must not be rewritten).
     const std::vector<TrackAlias> aliases = p.shareTrackNames ? std::vector<TrackAlias>{} : effectiveTrackAliases(req.songTracks);
     req.songTracks.clear();
@@ -374,28 +390,54 @@ StructuredRequest sanitizeRequest(StructuredRequest req, const PrivacyPolicy& p,
         }
     }
     // MG-3474: the consent preview's free text is the one shared surface redaction.
-    req.system = capText(redactSurfaceText(req.system, p, &r), cap, &r);
+    req.system = redacted(req.system, "the instructions");
     for (auto& t : req.turns) {
-        t.text = capText(redactSurfaceText(t.text, p, &r), cap, &r);
+        t.text = redacted(t.text, "a message");
         // MG-660: earlier tool-call inputs are what the model wrote from tool answers; same redaction, structure kept.
         for (auto& c : t.toolCalls) c.input = redactJsonValues(c.input, p, &r);
-        // MG-611/MG-179: tool results are what a tool read from the song; they get the same redaction and cap.
-        for (auto& x : t.toolResults) x.content = capText(redactSurfaceText(x.content, p, &r), cap, &r);
+        // MG-611/MG-179: tool results are what a tool read from the song; they get the same redaction and limit.
+        for (auto& x : t.toolResults) x.content = redacted(x.content, "a tool answer");
     }
     for (auto& t : req.tools) t.description = redactSurfaceText(t.description, p, &r);
     if (report) *report += r;
     return req;
 }
 
+ProviderFailure textTooLongFailure(const RedactionReport& r) {
+    const std::string what =
+        r.withheld ? "it has more than " + std::to_string(secretscan::kMaxRedactBytes) + " bytes and could not be checked for private data"
+                   : r.longestPlace + (r.longestPlace == "the instructions" ? " have " : " has ") + std::to_string(r.longestText) +
+                         " bytes, the limit is " + std::to_string(r.textLimit);
+    return makeFailure(FailureKind::PolicyRefused, kPrivacyTextTooLong,
+                       "the text is too long to send: " + what +
+                           "; it was not cut and nothing was sent; choose fewer tracks or bars, or a shorter text");
+}
+
+namespace {
+// MG-488: no raw audio or file content leaves by default.
+std::optional<ProviderFailure> rawMediaRefusal(const StructuredRequest& req, const PrivacyPolicy& p) {
+    if (p.allowRawMedia) return std::nullopt;
+    const auto kind = rawMediaViolation(req);
+    if (!kind) return std::nullopt;
+    return makeFailure(FailureKind::PolicyRefused, "privacy.raw_media",
+                       "the request contains raw media or file content (" + *kind + "); only symbolic music is shared; nothing was sent");
+}
+}  // namespace
+
+std::optional<ProviderFailure> PrivacyFilteredProvider::refusalBeforeSend(const StructuredRequest& req) const {
+    if (auto raw = rawMediaRefusal(req, policy_)) return raw;
+    RedactionReport r;
+    (void)sanitizeRequest(req, policy_, &r);
+    if (r.tooLong()) return textTooLongFailure(r);
+    return std::nullopt;
+}
+
 StructuredResponse PrivacyFilteredProvider::send(const StructuredRequest& req) {
     last_ = {};
-    if (!policy_.allowRawMedia)
-        if (auto kind = rawMediaViolation(req))  // MG-488: no raw audio or file content leaves by default
-            return failedResponse(inner_, makeFailure(FailureKind::PolicyRefused, "privacy.raw_media",
-                                                      "the request contains raw media or file content (" + *kind +
-                                                          "); only symbolic music is shared; nothing was sent"));
+    if (auto raw = rawMediaRefusal(req, policy_)) return failedResponse(inner_, std::move(*raw));
     const std::vector<TrackAlias> aliases = policy_.shareTrackNames ? std::vector<TrackAlias>{} : effectiveTrackAliases(req.songTracks);
     const StructuredRequest clean = sanitizeRequest(req, policy_, &last_);
+    if (last_.tooLong()) return failedResponse(inner_, textTooLongFailure(last_));  // MG-4314: whole or not at all
     ++prepared_;
     StructuredResponse resp = inner_.send(clean);
     if (!aliases.empty()) {  // the model only saw aliases: tools and callers get the song's own names back
@@ -409,6 +451,12 @@ StructuredResponse SongScopedProvider::send(const StructuredRequest& req) {
     StructuredRequest scoped = req;
     scoped.songTracks = tracks_;
     return inner_.send(scoped);
+}
+
+std::optional<ProviderFailure> SongScopedProvider::refusalBeforeSend(const StructuredRequest& req) const {
+    StructuredRequest scoped = req;
+    scoped.songTracks = tracks_;
+    return inner_.refusalBeforeSend(scoped);
 }
 
 // MG-2355: who controls what each recipient keeps (docs/guides/privacy-security.md, "Who controls it").
