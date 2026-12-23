@@ -189,8 +189,9 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 - **FR-011**: Workspaces written with this rule MUST still open and merge in older versions of the program (no new
   storage format; nothing existing is rewritten).
 - **FR-012**: The memory of decided items MUST NOT appear in exported files, MUST NOT detach the song's plan and MUST NOT
-  count as a musical change; the same is checked for the existing memory of merged versions, and any place where it does
-  is named.
+  count as a musical change. The existing memory of merged versions (merge.numbers) MUST NOT detach the plan either: a
+  merge that changes no music keeps an attached plan attached (lead ruling, 2026-12-23); merge.numbers stays in exported
+  project files as today.
 - **FR-013**: The cleanup of assistant drafts MUST never remove a draft version that still has something left over (a
   version the target took only in part, by the new record or by an older full-parent limited merge); it MUST name that
   reason. Removing such a draft on purpose MUST name what would be lost and need a separate yes from the person.

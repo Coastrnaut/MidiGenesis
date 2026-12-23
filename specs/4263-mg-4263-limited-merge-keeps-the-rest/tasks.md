@@ -34,7 +34,7 @@ storage budget and selective acceptance checks named in T021 and T016.
   song); register backlog.mg4263.ac01_window in tests/qt/CMakeLists.txt
 - [ ] T006 [US1] D1 in src/workspace/selective_merge.cpp stageMerge: stage again without the scope; StagedMerge::rest in
   include/midigenesis/workspace/selective_merge.h (every kind the merge knows)
-- [ ] T007 [US1] D2: DocumentBridge::partialMerge in src/workspace/document_bridge.cpp (one parent, scope
+- [ ] T007 [US1] (same commit as T022, lead 2026-12-23: no state in between may lose a draft) D2: DocumentBridge::partialMerge in src/workspace/document_bridge.cpp (one parent, scope
   `partial-merge <draft version> <scope>`); commitMerge (src/workspace/selective_merge.cpp:1071) uses it when the rest is
   not empty and records the draft version in merge.numbers (as rememberCandidate, src/orchestration/selective_acceptance.cpp:64)
 - [ ] T008 [US1] commitPromotion (src/workspace/candidate_promotion.cpp:71) with a limited scope and a rest: same rule
@@ -97,8 +97,9 @@ storage budget and selective acceptance checks named in T021 and T016.
 
 ## Phase 8: Polish & Cross-Cutting
 
-- [ ] T024 D5: src/workspace/plan_bridge.cpp sameMusic leaves merge.decided out; test an attached plan stays attached after
-  a partial merge that only decides; report the merge.numbers detach finding to the lead
+- [ ] T024 D5: src/workspace/plan_bridge.cpp withoutLocks leaves merge.numbers and merge.decided out (lead ruling
+  2026-12-23); checkMergeMemoryKeepsAttached in tests/core_standalone/workspace_plan_bridge_check.cpp [planted: the keys
+  kept in the comparison -> detached]
 - [ ] T025 D6: merge.decided left out of exported project files; test an exported .mgproj; add merge.decided to MG-4159's
   non-settings list (src/workspace/selective_merge.cpp:860)
 - [ ] T029 FR-011: a case in tests/workspace/merge_rest_check.cpp that a new-style partial merge needs no new table or

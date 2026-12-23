@@ -94,8 +94,10 @@ tests/workspace/storage_budget_check (existing file) # cleanup keeps a draft wit
   N≠base0, P1≠base0, P1≠N, M=P1 → decided; M equal to neither P1 nor N, or a version unreadable → `unclear`, asked. If any
   rest or unclear exists, the stage uses base0 as base and these classes. Nothing is written by the check.
 - **D5 Plan and music**: `sameMusic` (src/workspace/plan_bridge.cpp:79) compares the whole song text, metadata included,
-  so a version that only adds merge.numbers counts as changed music and detaches an attached plan today (named finding,
-  not changed here). merge.decided is left out of that comparison, so a decision alone detaches no plan.
+  so a version that only adds merge.numbers counts as changed music and detaches an attached plan today. Lead ruling
+  (2026-12-23): `withoutLocks` leaves out merge.numbers and merge.decided, beside the plan mirror (and beside MG-3933's
+  locked bars and MG-4123's fitted words on fix/lyric-fit), so a merge that changes no music keeps the plan attached.
+  Checked in tests/core_standalone/workspace_plan_bridge_check.cpp with a planted fault.
 - **D6 Export**: the project-file export writes the whole song text (src/core/score.cpp:89 `toJson`), so merge.numbers is
   in exported .mgproj files today (named, unchanged); merge.decided is removed before export. MIDI and MusicXML write only
   declared song marks (src/midi/song_marks.cpp:16-99), so neither key appears there.
