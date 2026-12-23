@@ -10,6 +10,20 @@
 be covered by an old consent. A stored consent with another wording hash, or without one, doesn't count and the person is asked; the same text
 doesn't ask again." Ledger row MG-4374. It must be on main before any consent text is changed (MG-4398).
 
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked. Each answer is the careful and reversible default.
+
+- Q: Which text is compared when Claude Code writes the same version number in another way? → A: Today's text filled with the version and model as
+  the entry stores them; whether version and model still fit is decided by the older rules (FR-001, FR-007).
+- Q: Is the person told that the text has changed? → A: No. The question shows the whole new text; an extra sentence would be a new text for the
+  owner (FR-008).
+- Q: Are old entries removed? → A: No. They stay without effect until the person answers for that song (FR-004, FR-005).
+- Q: What if the text goes back to an earlier wording? → A: A yes that was given to exactly that wording counts again, because the person did read
+  it (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A new text needs a new yes (Priority: P1)
@@ -65,6 +79,7 @@ The send itself checks the consent too, not only the window.
 - Another version number or another model: asks again, as before.
 - The fingerprint is there but damaged (cut, other letters): it differs from today's, so it does not count.
 - Old entries stay in the settings file until the person answers; a new yes replaces the entry of that song only.
+- The text returns to an earlier wording: a yes that was given to exactly that wording counts.
 - The settings file cannot be read: Claude Code is not chosen, as before.
 
 ## Requirements *(mandatory)*
