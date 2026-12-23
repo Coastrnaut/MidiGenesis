@@ -26,6 +26,11 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 - Q: Does the command take the song's lock and the write guard? → A: Yes, as every writing command: refused when the song is open elsewhere (the usual lock refusal) or the write guard finds damage (MG-4050); exit values as for those codes.
 - Q: What happens to the window after a successful keep? → A: It stays open on the kept notes with a line naming the new child, so the person can go on refining; the next Keep as child keeps another child of the same parent.
 
+### Session 2026-12-23 (reader W, rechecks/read-w-studio.md; the lead's repairs)
+
+- Q: How does a person on the command line get a kept candidate's notes to edit? → A: `midigenesis_ws candidate export DIR --id ID --out FILE` writes them as a score file (the bytes `export --format json` writes for a version), read-only. A file written from the song instead (`export --format json` of the song) holds the song's notes where the candidate changed them; `candidate edit` refuses it by name (`candidate.not_from_candidate`, naming `candidate export`), so the candidate's changes are never dropped silently.
+- Q: Which track does the edit window edit first? → A: The first track of the candidate's scope is the active one; a refusal in the window, and its first line, say that the roll edits the active track, that Alt+Up and Alt+Down switch it and that Ctrl+Alt+Z undoes its latest change (the main window's Ctrl+Z does not reach this window).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Refine a kept candidate in the studio (Priority: P1)
@@ -76,11 +81,15 @@ parent; the parent and the song are unchanged.
   flow's existing child keep, with scope and locks checked against the parent (AC-2); on success the tab lists the child.
 - **FR-003**: `midigenesis_ws candidate edit DIR --id ID --from FILE [--branch B] [--note TEXT] [--json]` MUST do the same
   from a score file; text output names the child and its parent; JSON gives `child`, `parent` and `branch`.
+  `midigenesis_ws candidate export DIR --id ID --out FILE [--branch B] [--overwrite] [--json]` MUST write the kept
+  candidate's notes as such a score file without changing the song; a FILE that holds the song's notes where the
+  candidate changed them (none of the notes it added, and a note it replaced) MUST be refused with
+  `candidate.not_from_candidate`, naming `candidate export`, and nothing kept.
 - **FR-004**: The parent's record and notes and the song MUST stay unchanged in every case (AC-1); a refusal keeps nothing.
 - **FR-005**: Refusals MUST show the store's code and words (studio: in the window; command line: `error: CODE: words`, the
   usual exit value for the code).
 - **FR-006**: The child MUST be recorded as a person's edit: tool `person.edit`, parameter `surface` = `studio` or
-  `command line`, and no other content.
+  `command line`, and no other content than the person's note (`--note`).
 - **FR-007**: Edit as child MUST NOT be offered for damaged (MG-4186) or legacy candidates or on a read-only song.
 - **FR-008**: The command MUST take the song's lock and pass the write guard like every writing command; `--branch` defaults to `main`.
 - **FR-009**: "Edit as child", "Keep as child" and "Close" MUST be reachable by keyboard (focus order and a mnemonic) and carry
