@@ -14,7 +14,7 @@
 
 ## Requirement Clarity
 
-- [x] CHK004 Is it clear when the same `BAR` line may stand twice, and what counts as "nothing between"? [Clarity, Spec §FR-005, §Edge Cases] (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: FR-013 and contract "Twice". Small difference in the code: factory_join.cpp, branch `word == "BARS"`, does not clear `empty`, so `BAR 3`, `BARS 4`, `BAR 3` counts as "nothing between", which FR-013 (only blank lines and)
+- [x] CHK004 Is it clear when the same `BAR` line may stand twice, and what counts as "nothing between"? [Clarity, Spec §FR-005, §Edge Cases] (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: FR-013 and contract "Twice". Small difference in the code: factory_join.cpp, branch `word == "BARS"`, does not clear `empty`, so `BAR 3`, `BARS 4`, `BAR 3` counts as "nothing between", which FR-013 (only blank lines and) -> still right on second look, reader GG F8 at cf382a83ee, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: factory_join.cpp:433-435 clears empty at a BARS line
 - [x] CHK005 Is it clear how a line counts that doesn't fill whole bars, and why this differs from research's script? [Clarity, Spec §Clarifications, §Assumptions] (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: Clarification 2, Assumption 1.)
 - [x] CHK006 Are "cut", "held", "pattern" and "bar rule" explained for a new reader? [Clarity, Spec §Input] (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
 - [x] CHK007 Are the words of the notes and of the accepted join fixed? [Clarity, Contract] (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: Contract.)
