@@ -296,6 +296,7 @@
     "midigenesis_ws album show": "planned:MG-3783",
     "midigenesis_ws backup": "legacy:legacy_ws",
     "midigenesis_ws candidate edit": "legacy:legacy_ws",
+    "midigenesis_ws candidate export": "legacy:legacy_ws",
     "midigenesis_ws candidates": "legacy:legacy_ws",
     "midigenesis_ws check-archive": "legacy:legacy_ws",
     "midigenesis_ws command": "studio:do",
