@@ -252,9 +252,9 @@ they have no expiry date. Delete the files yourself when you do not need them; t
 **What the song itself holds.** Parts of an answer are also stored in the song, some of them before you accept them:
 
 - When you apply a new song, the song keeps the chart of the answer word for word. When the answer is only a chart, without the
-  lines BEGIN CHART and END CHART, that is the whole answer.
+  lines `BEGIN CHART` and `END CHART`, that is the whole answer.
 - When you let the AI write a song from a brief with **Write**, two things are stored at once in a draft of the song: its chart, and
-  the brief it was written from (also when the AI filled it in). Of a brief of 12 KB or more only a fingerprint is stored.
+  the brief it was written from (also when the AI filled it in). Of a brief of 12,288 bytes or more only a fingerprint is stored.
 - A changed section is stored in the song before you apply it. Discarding it takes it off the list of candidates; the song's
   history keeps it.
 

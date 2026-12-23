@@ -1304,6 +1304,114 @@
         "bench_present.cmake"
       ],
       "reason": "MG-1354 bench presentation (backlog.cap_0068.ac01 and ac02): each failed check is collected, and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); an unknown case calls message(FATAL_ERROR) at once. The OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-23 (feat/r7-g011-privacy)."
+    },
+    {
+      "id": "chart-noop-mg4141",
+      "programs": [
+        "chart_noop.cmake",
+        "chart_noop_receipt.cmake"
+      ],
+      "reason": "MG-4141 chart edits that change nothing (mcp.chart_noop, cli.chart_noop_receipt): a failed check calls message(FATAL_ERROR) at once (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
+    },
+    {
+      "id": "factory-compound-tempo",
+      "programs": [
+        "factory_compound_tempo.cmake"
+      ],
+      "reason": "The tempo of a compound metre through the factory commands: a failed check calls message(FATAL_ERROR) at once (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
+    },
+    {
+      "id": "setting-silences-mg4183",
+      "programs": [
+        "setting_silences.cmake"
+      ],
+      "reason": "MG-4183 the note about a setting that silences a part. The script ends with exit 0 in both outcomes, because its planted run (PLANT=ON) must report failures and still be judged: it prints 'setting_silences: OK' only with 0 failures and 'setting_silences: N failures' otherwise, and each run is judged by the line it must print. A crash prints neither line, so both runs fail. Read 2026-12-23 (integ/big-gate)."
+    },
+    {
+      "id": "value-ranges-register",
+      "programs": [
+        "value_ranges_register.cmake"
+      ],
+      "reason": "The REGISTER row of the value ranges. The script ends with exit 0 in both outcomes, because its planted run (PLANT=ON) must report failures and still be judged: it prints 'value_ranges_register: OK' only with 0 failures and 'value_ranges_register: N failures' otherwise, and each run is judged by the line it must print. A crash prints neither line, so both runs fail. Read 2026-12-23 (integ/big-gate)."
+    },
+    {
+      "id": "ws-mcp-send-rights-mg4036",
+      "programs": [
+        "ws_mcp_send_rights.cmake"
+      ],
+      "reason": "MG-4036 an imported song over midigenesis_ws_mcp with and without the person's confirmation: each failed check is counted, and a count above 0 calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
+    },
+    {
+      "id": "ws-usage-truth-mg4283",
+      "programs": [
+        "ws_usage_truth.cmake"
+      ],
+      "reason": "MG-4283 the help of midigenesis_ws against what the commands do: each failed check is counted, and a count above 0 calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
+    },
+    {
+      "id": "locked-bars-mg4112",
+      "programs": [
+        "merge_locked_bars.cmake",
+        "plan_apply_locked_bars.cmake"
+      ],
+      "reason": "MG-4112 locked bars through branch merge and plan apply: each failed check is counted, and a count above 0 calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
+    },
+    {
+      "id": "engine-swaps",
+      "programs": [
+        "auto_engine_swaps.cmake",
+        "engine_swaps_commands.cmake"
+      ],
+      "reason": "The replaced engines that the commands name: each failed check is counted, and a count above 0 calls message(FATAL_ERROR) (non-zero exit, no OK line), and a command that ends with another exit code stops the script at once; the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
+    },
+    {
+      "id": "album-names-real-songs",
+      "programs": [
+        "album_names_real_songs.cmake"
+      ],
+      "reason": "The names that the album commands show: each failed check is counted, and a count above 0 calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
+    },
+    {
+      "id": "small-messages",
+      "programs": [
+        "small_messages.cmake"
+      ],
+      "reason": "Short messages of the command line programs: each failed check is counted, and a count above 0 calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
+    },
+    {
+      "id": "cli-faults-bytes",
+      "programs": [
+        "cli_faults_bytes.cmake"
+      ],
+      "reason": "The output of the commands against the recorded corpus: any difference calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
+    },
+    {
+      "id": "engine-callers",
+      "programs": [
+        "engine_callers.cmake"
+      ],
+      "reason": "The places that build an engine by name: each failed check is counted, and a count above 0 calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
+    },
+    {
+      "id": "cadence-names-mg4137",
+      "programs": [
+        "mg4137_cadence_names.cmake"
+      ],
+      "reason": "MG-4137 cadence goals from chord names: a failed check calls message(FATAL_ERROR) at once (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
+    },
+    {
+      "id": "range-check-mg4139",
+      "programs": [
+        "mg4139_range_check.cmake"
+      ],
+      "reason": "MG-4139 the range check version in gate results: a failed check calls message(FATAL_ERROR) at once (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
+    },
+    {
+      "id": "command-line-batches",
+      "programs": [
+        "command_line_batches.cmake"
+      ],
+      "reason": "The sentence about batches started from the command line in three guides: each failed check is counted, and a count above 0 calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Read 2026-12-23 (integ/big-gate)."
     }
   ]
 }

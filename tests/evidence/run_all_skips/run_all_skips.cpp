@@ -8,6 +8,7 @@
 #include "hb_evidence.h"
 #include "hb_pipeline_root.h"
 #include "mg_test_main.h"
+#include "../../../tools/evidence/reproduce_track.h"
 #include "report.h"
 
 #include <system_error>
@@ -324,7 +325,7 @@ void nothingCompared(mgh::Report& rep, const Bins& bins) {
     rep.check(hb::text(report.find("outcome")) == "nothing_compared", "RSK-063", "reproduce-report.json: " + show(report.find("outcome")));
     // --track: a track with no entries has no failing label, yet the exit is still not 0 (the pinned rules as repro_harness)
     const auto pinned = p.git({"-C", bins.source.string(), "show",
-                               "01c45bfe0c1d2ee1a04839363761638f4f4ab3c5:docs/lab/paper/v2/reproduction-rules.md"});
+                               std::string(mgevidence::kReproductionRulesCommit) + ":" + mgevidence::kReproductionRules});
     if (!rep.check(pinned.exitCode == 0, "RSK-064", "the pinned reproduction rules are in the source repository: " + pinned.err))
         return;
     const fs::path rules = p.tmp() / "rules-pinned.bin";

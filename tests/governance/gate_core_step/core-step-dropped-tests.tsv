@@ -467,6 +467,7 @@ backlog.mg4201.ac02_held_open_read	same test, same sources, runs in test-release
 backlog.mg4201.ac03_unreadable_refused	same test, same sources, runs in test-release	yes
 backlog.mg4201.ac04_no_consent_lost	same test, same sources, runs in test-release	yes
 backlog.mg4284.tempo_line	same test, same sources, runs in test-release	yes
+backlog.mg4400.ac01_answers_listed_core	same test, same sources, runs in test-release	yes
 backlog.mg_1604.release_velocity_is_named	same test, same sources, runs in test-release	yes
 backlog.mg_2526.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.mg_2526.ac01_revision_link	same test, same sources, runs in test-release	yes
@@ -543,6 +544,9 @@ backlog.mg_4191.ac01_named	same test, same sources, runs in test-release	yes
 backlog.mg_4191.ac02_names_kept	same test, same sources, runs in test-release	yes
 backlog.mg_4191.ac03_cadences_kept	same test, same sources, runs in test-release	yes
 backlog.mg_4264.left_out_tracks_are_named	same test, same sources, runs in test-release	yes
+backlog.mg_4428.core_edits	same test, same sources, runs in test-release	yes
+backlog.mg_4428.core_rule	same test, same sources, runs in test-release	yes
+backlog.mg_4428.core_stored	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac01	same test, same sources, runs in test-release	yes
 backlog.r8_003.ac02	same test, same sources, runs in test-release	yes
 backlog.r8_004.ac01	same test, same sources, runs in test-release	yes

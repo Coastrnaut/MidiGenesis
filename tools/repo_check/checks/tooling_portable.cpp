@@ -61,6 +61,9 @@ const std::vector<AllowEntry>& realAllowlist() {
          "run-preflight L2 sealed-path case: the same Windows folder junction (cmd /c mklink /J) as the MG-1506 link "
          "cases, so the sealed check is tested through a link without Developer Mode or elevation. Inside if(WIN32); "
          "other platforms use file(CREATE_LINK)"},
+        {"tests/evidence/record_scan/not_clean.cmake", {"shell-command"}, Kind::Permanent, "",
+         "MG-1324 record-scan cases that only Windows has: a file that another program holds without sharing (a PowerShell "
+         "script, because CMake cannot hold a file open) and a folder junction (cmd /c mklink /J). Both inside if(WIN32)"},
     };
     return list;
 }
