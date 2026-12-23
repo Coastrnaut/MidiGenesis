@@ -8,6 +8,15 @@
 | `bar_rule_version` | the rule judged the song, taken or held | 2; missing in records from before this change |
 | `note` | held | when the bar rule holds the song it begins with "bar rule 2: " |
 
+## `completion` in `factory status --json`
+
+| Field | Meaning |
+|---|---|
+| `joined_not_accepted` | how many of the `delivered` songs were joined from several replies and not accepted by a person; 0 without such songs |
+
+It is counted from the last attempt of each song when the status is read: `joined.resolved` is true, `joined.seams` is not empty, and neither the record nor
+`acceptance.json` names a person. Nothing is stored for it.
+
 No stored record is changed. `acceptance.json` and the filed song record keep their fields.
 
 ## The count of a pattern at a line

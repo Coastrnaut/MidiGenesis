@@ -29,6 +29,16 @@ without `BAR` lines between them.
 - Q: Does the new count notice a whole `M` line that comes twice before a `BAR` line? → A: No, and the rule before did not know it either: it held
   such songs only by chance. The check for equal lines belongs to MG-3912 FR-028 and to the next item of the ledger (Edge Cases).
 
+### Session 2026-12-23
+
+The lead decided these after an independent reader had read the code.
+
+- Q: Is a cut right after a `PAT` line a cut of that pattern? → A: Yes. The first `BAR` line after it is judged as at any other cut (FR-015).
+- Q: Does the rule notice that the notes of a bar were lost when its `BAR` line still stands? → A: No. The guide says so; nothing in this
+  feature changes it (Edge Cases, FR-011).
+- Q: Does the line that says how many songs are finished show that some were only joined by the program? → A: Yes, how many of them no person has
+  accepted yet. Without such songs the line stays as it is, byte for byte (FR-014).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A complete song is delivered (Priority: P1)
@@ -70,6 +80,8 @@ A person relies on the rule to find a song in which a bar was lost at the cut.
 4. **Given** a line `BAR 3` twice at the cut in a part with a bar too many or too few, before, after or for its places, **When** it is joined,
    **Then** it is held.
 5. **Given** every damaged song that today's tests hold, **When** it is joined, **Then** it is still held.
+6. **Given** a song whose first piece ends right after a `PAT` line, with or without the line break, and whose second piece begins with `BAR 2`,
+   **When** it is joined, **Then** it is held, because bar 1 may be missing. With `BAR 1` in its place it is joined.
 
 ---
 
@@ -87,6 +99,24 @@ A person compares songs of two builds and wants to know whether the same rule ju
 2. **Given** a song stored before the change, **When** it is read, filed or built again, **Then** its record keeps every byte and its messages
    are as before.
 
+---
+
+### User Story 4 - The finished songs that nobody has accepted are counted (Priority: P2)
+
+A person reads "delivered 10 of 10" at the end of a run and takes all ten songs for checked. Some of them came in several pieces, and only the rule
+has judged where they meet.
+
+**Why this priority**: the rule doesn't show that nothing is missing, so these songs should be listened to first.
+
+**Independent Test**: a made-up run with one joined song; read the line and the status before and after a person accepts the song.
+
+**Acceptance Scenarios**:
+
+1. **Given** a run with a finished song that the program joined from several replies, **When** the person reads the line with the finished songs,
+   **Then** the line also says how many of them were joined and not yet accepted by a person, and the status for programs has the number.
+2. **Given** the same run after a person accepted that song, or a run without joined songs, **When** the line is read, **Then** it is byte for
+   byte the line of before this change, and the number is 0.
+
 ### Edge Cases
 
 - Length of a bar: the bar length that the program itself uses for the pattern, from the song's `METRE`, a `metre=` of the pattern (also a sum
@@ -102,6 +132,9 @@ A person compares songs of two builds and wants to know whether the same rule ju
 - No dialect is known: the bars are counted with either dialect that knows the pattern's lane.
 - The program cannot read the pattern's first line: at most one bar of notes counts, as before the change, so that the rule stays strict.
 - Songs in three or more pieces: every cut is judged alike.
+- Nor does the rule notice that the notes of a bar were lost when its `BAR` line stands: `BAR 3`, the cut, `BAR 4`, or an empty last bar.
+- A cut right after a `PAT` line: the pattern has a cut from its first line on. A pattern that left bars out on purpose there, or that has fewer bars
+  than its `BARS` line says, is held and a person looks at it.
 - A bar written as an `M` or `G` line that comes twice before the `BAR` line at the cut is counted twice and not noticed by this rule. The words of
   the guide say that the rule doesn't show that nothing is missing or repeated.
 
@@ -128,6 +161,10 @@ A person compares songs of two builds and wants to know whether the same rule ju
   lines and comments stands between them, and the part has all its bars: exactly the bars up to the one before are there, every later `BAR` line of the
   part passes the rule, and the part has as many bars as its `BARS` line says or, without one, fills every plain place evenly. A part that no
   `BARS` line and no plain place confirms is held. (The lead's limits of 2026-12-22, 23:15 EST.)
+- **FR-015**: A cut on or right after a `PAT` line MUST count as a cut in that pattern: its first `BAR` line and its end are judged by FR-004 to
+  FR-006 like at any other cut.
+- **FR-014**: Every line that says how many songs of a run are finished MUST also say how many of them the program joined from several replies and no
+  person has accepted, when there are any. Without such songs it MUST stay byte for byte as before. The status for programs MUST hold the number, also when it is 0.
 - **FR-012**: The three real songs and their text MUST NOT be copied into the repository. Tests use made-up songs.
 
 ### Key Entities
@@ -145,6 +182,8 @@ A person compares songs of two builds and wants to know whether the same rule ju
   FR-013 switched off, and with only its bar count switched off.
 - **SC-004**: Every new record of a judged song names version 2; 0 bytes of a stored record change.
 - **SC-006**: Of the made-up songs with the same `BAR` line twice at the cut, 100% of the complete ones are joined and 100% of the damaged ones are held.
+- **SC-007**: The made-up song that lost bar 1 right after its `PAT` line is held (today it is joined), and the same song with bar 1 is joined.
+- **SC-008**: In a run with one joined song the line names 1 such song until a person accepts it, and 0 bytes of the line change in runs without one.
 - **SC-005**: Research repeats its test on the 3 real songs with the shared build and reports 3 of 3 joined. This is done outside the repository
   and stays open until then.
 
