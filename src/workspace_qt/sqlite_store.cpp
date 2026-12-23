@@ -1466,12 +1466,14 @@ public:
         if (!last.ok()) return last.error();
         const std::string prev = last.value().next() ? str(last.value().value(0)) : std::string(kAuditChainGenesis);
         const std::string chain = auditChainHash(prev, e);
+        auto next = nextAuditSeqAfterErase();  // MG-4207
+        if (!next.ok()) return next.error();
         auto q = runSql(impl_,
-                        "INSERT INTO provider_audit (attempt_id, session_label, role, provider_profile, provider_name, provider_kind, mock, "
+                        "INSERT INTO provider_audit (seq, attempt_id, session_label, role, provider_profile, provider_name, provider_kind, mock, "
                         "model, request_id, schema_hash, request_hash, response_hash, tools, stop_reason, outcome, failure_kind, "
                         "failure_code, http_status, usage_known, input_tokens, output_tokens, created_at, chain_hash) "
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                        {optText(e.attempt ? std::optional<std::string>(e.attempt->str()) : std::nullopt), text(e.sessionLabel), text(e.role),
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        {optInt(next.value()), optText(e.attempt ? std::optional<std::string>(e.attempt->str()) : std::nullopt), text(e.sessionLabel), text(e.role),
                          text(e.providerProfile), text(e.providerName), text(e.providerKind), integer(e.mock ? 1 : 0), text(e.model),
                          text(e.requestId), text(e.schemaHash), text(e.requestHash), optText(e.responseHash), text(toolsJson(e.tools)),
                          text(e.stopReason), text(std::string(e.outcome == AuditOutcome::Completed ? "completed"
@@ -1505,6 +1507,18 @@ public:
         if (!q.ok()) return q.error();
         if (q.value().numRowsAffected() != 1) return Status::fail("ws.store.constraint", "audit row missing or already linked");
         return okStatus();
+    }
+    // MG-4207. The last number is kept as a view preference, because SQLite would start again at 1 in an empty table.
+    Status eraseProviderAudit(UtcTime at) override {
+        if (done_) return closed();
+        auto last = runSql(impl_, "SELECT max(seq) FROM provider_audit");
+        if (!last.ok()) return last.error();
+        if (last.value().next() && !last.value().value(0).isNull()) {
+            const std::string seq = std::to_string(last.value().value(0).toLongLong());
+            if (auto s = putViewPreference(kExchangeRecordsScope, kExchangeRecordsLastKey, seq, at); !s.ok()) return s;
+        }
+        if (auto s = statusOf(runSql(impl_, "DELETE FROM provider_audit")); !s.ok()) return s;
+        return statusOf(runSql(impl_, "DELETE FROM events WHERE kind = ?", {text(std::string(kAuditBuildEvent))}));
     }
     Status putViewPreference(std::string_view scope, std::string_view key, std::string_view value, UtcTime at) override {
         if (done_) return closed();
@@ -1666,6 +1680,14 @@ public:
 
 private:
     static Status closed() { return Status::fail("ws.store.closed", "transaction already finished"); }
+    // The number of the first audit row after eraseProviderAudit; no value: SQLite's own next number is right.
+    Result<std::optional<std::int64_t>> nextAuditSeqAfterErase() {
+        auto q = runSql(impl_, "SELECT value FROM view_preferences WHERE scope = ? AND key = ? AND NOT EXISTS (SELECT 1 FROM provider_audit)",
+                        {text(kExchangeRecordsScope), text(kExchangeRecordsLastKey)});
+        if (!q.ok()) return q.error();
+        if (!q.value().next()) return std::optional<std::int64_t>{};
+        return std::optional<std::int64_t>(q.value().value(0).toLongLong() + 1);
+    }
     Impl& impl_;
     SqlBlobStore blobs_;
     bool done_ = false;
@@ -2314,6 +2336,15 @@ Status SqliteWorkspaceStore::snapshotInto(const std::string& path, const std::ve
                 "DELETE FROM blobs WHERE kind = 'draft' AND hash IN (SELECT json_extract(payload, '$.localOnlyDraft') FROM events "
                 "WHERE json_valid(payload) AND json_type(payload, '$.localOnlyDraft') = 'text') AND hash NOT IN "
                 "(SELECT draft_hash FROM checkpoints WHERE draft_hash IS NOT NULL)"));
+            continue;
+        }
+        if (t == kExchangeRecordsExclusion) {  // MG-4207; transcripts refer to these rows, so they must go as well
+            if (std::find(scrubTables.begin(), scrubTables.end(), "provider_transcripts") == scrubTables.end())
+                return Status::fail("ws.store.invalid", "the records of AI exchanges are left out only together with the transcripts");
+            deletes.push_back(QStringLiteral("DELETE FROM provider_audit"));
+            deletes.push_back(QStringLiteral("DELETE FROM events WHERE kind = '%1'")
+                                  .arg(QString::fromUtf8(kAuditBuildEvent.data(), static_cast<qsizetype>(kAuditBuildEvent.size()))));
+            deletes.push_back(QStringLiteral("DELETE FROM view_preferences WHERE scope = '%1'").arg(QString::fromUtf8(kExchangeRecordsScope)));
             continue;
         }
         const auto& allowed = workspaceExportExclusions();

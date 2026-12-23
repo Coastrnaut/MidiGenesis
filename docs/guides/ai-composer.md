@@ -1200,7 +1200,8 @@ sending), failure kind, code and HTTP status, reported usage, and the MG-485 att
 - **Linked to the music.** A row can be linked once to the exact result: the stored, content-addressed score blob,
   and optionally the candidate and the committed version. Looking up a result returns its rows, and the stored bytes
   re-hash to the linked fingerprint.
-- **Append-only.** MidiGenesis never edits or deletes rows. Deleting a transcript leaves them intact. This protects
+- **Append-only.** MidiGenesis never edits a row and deletes none by itself. Deleting a transcript leaves them intact.
+  You can delete all rows at once under Tools > Transcripts; their numbers are never given again. This protects
   against mistakes in the app, not against someone editing the file directly.
 - A failed audit write never changes the answer. The layer counts it (`auditFailures()`) so the host can show it.
 
@@ -1232,7 +1233,9 @@ days, 30 suggested), and **Apply** stores both in the project. The list shows ea
 number, exchange, saved and expiry times (UTC) and encrypted size. The text is never shown and never decrypted
 there. **Delete selected**, **Delete all** and **Delete expired** each ask first, with "No" as the default answer.
 Deleting never touches the music, its versions and history, candidates, or the audit record of each exchange. The
-dialog also explains the encryption (this Windows account, normally this computer; a roaming profile may open it
+dialog also says that a short record without text is kept of each exchange, also when transcripts are off, and how many
+there are; **Delete all records...** removes them all together with every transcript. A portable archive leaves both out
+by default. The dialog also explains the encryption (this Windows account, normally this computer; a roaming profile may open it
 elsewhere), that project exports never include transcripts or their settings (`workspaceExportExclusions()`), and that
 copies in earlier backups or exports can remain. Every control can be reached by keyboard and has an accessible name.
 

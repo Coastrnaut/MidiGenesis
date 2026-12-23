@@ -97,6 +97,10 @@ struct AuditBuilds {
 };
 Result<AuditBuilds> auditBuilds(StoreReader& reader);
 
+// MG-4207: after the records were deleted, the last number that was given (a view preference of the song).
+inline constexpr const char* kExchangeRecordsScope = "provider.audit";
+inline constexpr const char* kExchangeRecordsLastKey = "last_deleted";
+
 class ProviderAuditPort {
 public:
     virtual ~ProviderAuditPort() = default;

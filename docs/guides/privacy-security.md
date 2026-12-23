@@ -118,6 +118,9 @@ Both transcript mechanisms are **off by default**.
   nothing is saved; there is no plaintext path.
 - The list shows metadata only and never decrypts. **Delete selected**, **Delete all** and **Delete expired** ask
   first. Deleting overwrites the ciphertext and never touches the music, versions, candidates, history or audit.
+- **Delete all records...** removes the short record without text of
+  every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
+  history and what was spent stay; the song then no longer tells which exchange an accepted score came from.
 
 **Older per-session files** (provider studio): redacted or encrypted files in your application data folder, kept 1 to
 365 days when enabled; you can delete one session or all.
@@ -127,9 +130,10 @@ journal pages not yet checkpointed, and anything a provider or LM Studio keeps u
 
 ## Archives, backups and exports
 
-- A **portable archive** (`.mgarchive`) carries no transcripts by default. A **protected** archive keeps transcripts
-  as ciphertext that opens only for the same Windows account.
-- **Backups** exclude transcripts unless you include them. **Project exports** never include them.
+- A **portable archive** (`.mgarchive`) carries no transcripts and no records of AI exchanges by default. A **protected**
+  archive keeps both; its transcripts are ciphertext that opens only for the same Windows account. Archives made before
+  this rule can hold the records (never their text) and still open.
+- **Backups** exclude transcripts unless you include them and keep the records without text. **Project exports** never include them.
 - Archives and backups hold no API keys, account e-mail addresses or personal paths; the workspace stores only opaque
   provider profile ids.
 - An archive is written to a temporary name, verified, then renamed; an existing file is never replaced.
@@ -310,6 +314,9 @@ There are two transcript mechanisms. Both are **off by default**.
 - The list shows metadata only and never decrypts. **Delete selected**, **Delete all** and **Delete expired** each ask
   first, with No as the default. Deleting overwrites the ciphertext with zeros and removes the row, and the database
   runs with secure delete on. It never touches the music, versions, candidates, history or the audit record.
+- The window says how many records without text the song holds. **Delete all records...** removes the short record without text of
+  every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
+  history and what was spent stay; the song then no longer tells which exchange an accepted score came from.
 - The ciphertext opens only for the same Windows account, normally on the same computer; with a roaming profile it
   may open on another computer of that account.
 - Every control in the dialog can be reached by keyboard and has an accessible name.
@@ -331,9 +338,11 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
 ### Archives, backups and exports
 
 - A **portable archive** (`.mgarchive`) is one file with a verified snapshot of the project. By default it carries no
-  transcripts: the transcript tables and transcript settings are removed from the copy. A **protected** archive keeps
-  transcripts as ciphertext only; it opens only for the same Windows account.
-- **Backups** follow the same rule: transcripts are excluded unless you include them for that backup.
+  transcripts and no records of AI exchanges: the transcript tables, the transcript settings and the audit rows are
+  removed from the copy. A **protected** archive keeps the rows, and the transcripts as ciphertext only; it opens only
+  for the same Windows account. Archives made before this rule can hold the rows (never their text) and still open.
+- **Backups** follow the same rule: transcripts are excluded unless you include them for that backup. A backup stays with
+  you and keeps the audit rows, so that restoring it loses nothing.
 - **Project exports** never include transcripts or their settings.
 - Archives and backups hold no API keys, account e-mail addresses or personal paths. The workspace itself stores only
   opaque provider profile ids, never credentials.
@@ -359,7 +368,8 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
   of the request and response, tool names, usage, outcome and failure code. Rows never hold prompts, answers, tool
   arguments, keys, e-mail addresses or paths.
 - A row can be linked to the exact stored result, and the stored bytes re-hash to that fingerprint.
-- MidiGenesis never edits or deletes audit rows; deleting transcripts leaves them intact. This protects against
+- MidiGenesis never edits an audit row and deletes none by itself; deleting transcripts leaves them intact. You can
+  delete all of them at once (Tools > Transcripts, **Delete all records...**). This protects against
   mistakes in the app, not against someone editing the file directly.
 
 ### Recorded fields

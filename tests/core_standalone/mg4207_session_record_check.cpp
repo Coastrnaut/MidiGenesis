@@ -233,6 +233,59 @@ int openOnUsePortsOpenPerCall() {
     return 0;
 }
 
+// Fault: only the transcripts go, the records stay (nothing in the window could delete them); or a record's number is given
+// again, so a change that still waits is linked to an exchange it did not come from; or music goes with them.
+int removingRecordsTakesBothKindsAndNoMusic() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "remove");
+    CHECK(svc.ok());
+    const auto head = svc->snapshot("main").value().revision;
+    const auto versions = svc->history("main", 100000).value().size();
+    ProviderAuditLog log(store);
+    const auto a1 = log.append(row("studio_1"));
+    const auto a2 = log.append(row("studio_1"));
+    CHECK(a1.ok() && a2.ok());
+    TranscriptVault vault(store);
+    CHECK(vault.configure(true, 30).ok());
+    TestOnlyCipher cipher;
+    CHECK(vault.save(a1.value(), TranscriptText{"q", "a"}, cipher).ok());
+    CHECK(vault.exchangeRecords().value() == 2);
+    {  // a record is never taken from under its transcript
+        auto tx = store.write();
+        CHECK(tx.ok());
+        CHECK(tx.value()->eraseProviderAudit(utcNow()).error().code == "ws.store.constraint");
+    }
+    auto opener = [&]() -> mg::Result<std::shared_ptr<WorkspaceStore>> { return borrowed(store); };
+    OpenOnUseTranscriptPort readOnly(opener, true);
+    CHECK(readOnly.exchangeRecords().value() == 2);
+    CHECK(readOnly.removeRecords().error().code == "ws.transcript.read_only");
+    CHECK(vault.exchangeRecords().value() == 2);
+
+    OpenOnUseTranscriptPort writable(opener);
+    auto removed = writable.removeRecords();
+    CHECK(removed.ok() && removed.value() == 2);
+    CHECK(vault.exchangeRecords().value() == 0 && vault.list()->empty());
+    CHECK(vault.settings()->enabled);  // the switch is the person's and stays
+    const auto after = svc->snapshot("main").value().revision;
+    CHECK(after.id == head.id && after.scoreHash == head.scoreHash);
+    CHECK(svc->history("main", 100000).value().size() == versions);
+    CHECK(verifyAuditChain(log.entries(100).value()).status == "empty");
+
+    ResultLink late;  // the change of the deleted exchange is approved now
+    late.resultHash = head.scoreHash;
+    late.revision = head.id;
+    const auto a3 = log.append(row("studio_1"));
+    CHECK(a3.ok() && a3.value() > a2.value());
+    CHECK(log.link(a2.value(), late).error().code == "ws.audit.entry");
+    CHECK(!log.entry(a3.value()).value()->resultHash);
+    CHECK(verifyAuditChain(log.entries(100).value()).status == "intact");
+    auto rd = store.read();
+    CHECK(rd.ok());
+    const auto builds = auditBuilds(*rd.value());
+    CHECK(builds.ok() && builds->damaged == 0 && builds->byRow.size() == 1 && builds->byRow.count(a3.value()) == 1);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(mg4207_session_record_check) {
@@ -242,6 +295,7 @@ MG_TEST_MAIN(mg4207_session_record_check) {
         if (keepExchangeTranscriptFollowsTheSwitch()) return 1;
         if (authorCarriesItsOwnExchangeOnly()) return 1;
         if (openOnUsePortsOpenPerCall()) return 1;
+        if (removingRecordsTakesBothKindsAndNoMusic()) return 1;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "unexpected exception: %s\n", e.what());
         return 1;

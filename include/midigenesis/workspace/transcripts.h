@@ -61,6 +61,11 @@ public:
     Status remove(std::int64_t seq);             // ws.transcript.missing
     Result<int> removeAll();
     Result<int> purgeExpired(UtcTime now);       // expires_at <= now
+    // MG-4207: the records of AI exchanges without text (audit rows): how many there are, and the deletion of all of them
+    // together with every transcript. Returns the number of records deleted. Music, versions, history, candidates and the
+    // spend record stay; the link between an accepted score and its exchange goes with the record.
+    Result<std::size_t> exchangeRecords();
+    Result<int> removeRecords();
 
 private:
     UtcTime now() const;
@@ -81,6 +86,11 @@ public:
     virtual Status remove(std::int64_t seq) = 0;
     virtual Result<int> removeAll() = 0;
     virtual Result<int> purgeExpired(UtcTime now) = 0;
+    // MG-4207 (see TranscriptVault). Ports without these records report none and refuse the deletion.
+    virtual Result<std::size_t> exchangeRecords() { return std::size_t{0}; }
+    virtual Result<int> removeRecords() {
+        return Result<int>::fail("ws.store.not_supported", "the records of AI exchanges cannot be deleted here");
+    }
 };
 
 // Runs on the caller's thread over a caller-owned store (tests, single-threaded hosts).
@@ -93,6 +103,8 @@ public:
     Status remove(std::int64_t seq) override { return vault_.remove(seq); }
     Result<int> removeAll() override { return vault_.removeAll(); }
     Result<int> purgeExpired(UtcTime now) override { return vault_.purgeExpired(now); }
+    Result<std::size_t> exchangeRecords() override { return vault_.exchangeRecords(); }
+    Result<int> removeRecords() override { return vault_.removeRecords(); }
 
 private:
     TranscriptVault vault_;
@@ -109,6 +121,8 @@ public:
     Status remove(std::int64_t seq) override;
     Result<int> removeAll() override;
     Result<int> purgeExpired(UtcTime now) override;
+    Result<std::size_t> exchangeRecords() override;
+    Result<int> removeRecords() override;
 
 private:
     WriterQueue& queue_;
@@ -119,7 +133,7 @@ private:
 Result<bool> keepExchangeTranscript(WorkspaceStore& store, std::int64_t auditSeq, const TranscriptText& text, TranscriptCipher& cipher);
 
 // MG-4207: opens the song store for each call (one connection per call; safe beside the document's own connection).
-// Read-only: settings and list work; configure, remove, removeAll and purgeExpired fail with ws.transcript.read_only.
+// Read-only: settings and list work; configure, remove, removeAll, purgeExpired and removeRecords fail with ws.transcript.read_only.
 class OpenOnUseTranscriptPort final : public TranscriptPort {
 public:
     using StoreOpener = std::function<Result<std::shared_ptr<WorkspaceStore>>()>;
@@ -131,6 +145,8 @@ public:
     Status remove(std::int64_t seq) override;
     Result<int> removeAll() override;
     Result<int> purgeExpired(UtcTime now) override;
+    Result<std::size_t> exchangeRecords() override;
+    Result<int> removeRecords() override;
 
 private:
     template <class T, class F>

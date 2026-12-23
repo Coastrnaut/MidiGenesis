@@ -5,6 +5,8 @@
 // songs open through the workspace service and read every version without any cipher; the protected archive keeps the
 // ciphertext byte for byte, never the plaintext; on the import side a different key (another machine or account) is
 // refused while key A still opens it (the ciphertext is intact). Real DPAPI across machines is not exercised.
+// MG-4207: the default archive also holds no record of an AI exchange (planted fault: the record without text travels); an
+// archive made before that rule still opens with its record; deleting the records on a file keeps every version.
 #include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
@@ -15,6 +17,7 @@
 
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/archive_import.h"
+#include "midigenesis/workspace/archive_open_report.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/transcripts.h"
@@ -65,6 +68,8 @@ mg::Composition scoreWith(int offset) {
     return c;
 }
 
+const char* kRecordMarker = "record-marker-4207";  // stands only in the record of the exchange
+
 std::int64_t addAudit(WorkspaceStore& store) {
     ProviderAuditRecord e;
     e.sessionLabel = "song";
@@ -72,7 +77,7 @@ std::int64_t addAudit(WorkspaceStore& store) {
     e.providerProfile = "prof";
     e.providerName = "mock";
     e.providerKind = "offline";
-    e.model = "m";
+    e.model = kRecordMarker;
     e.schemaHash = e.requestHash = std::string(64, 'a');
     e.responseHash = std::string(64, 'b');
     e.outcome = AuditOutcome::Completed;
@@ -168,7 +173,14 @@ private slots:
         auto b = exportArchive(*store.value(), prot, sqliteStoreOpener());
         QVERIFY2(b.ok(), b.ok() ? "" : b.error().message.c_str());
         QCOMPARE(b.value().manifest.transcripts, ArchiveTranscripts::KeepProtected);
-        // The live song keeps its transcript in both cases.
+        // As every default archive was made before MG-4207 left the records out.
+        ArchiveRequest earlier;
+        earlier.target = u8(dir_.filePath(QStringLiteral("earlier.mgarchive")));
+        earlier.exchangeRecords = true;
+        auto c = exportArchive(*store.value(), earlier, sqliteStoreOpener());
+        QVERIFY2(c.ok(), c.ok() ? "" : c.error().message.c_str());
+        // The live song keeps its transcript in both cases, and its record.
+        QCOMPARE(vault.exchangeRecords().value(), std::size_t(1));
         auto list = vault.list();
         QVERIFY(list.ok());
         QCOMPARE(list.value().size(), std::size_t(1));
@@ -182,6 +194,9 @@ private slots:
         QVERIFY(!bytes.contains("PLAINTEXT-REQUEST-7f3a"));
         QVERIFY(!bytes.contains("PLAINTEXT-RESPONSE-7f3a"));
         QVERIFY(bytes.contains("\"transcripts\": \"excluded\""));
+        // MG-4207: neither the record without text nor what was stored with it.
+        QVERIFY(!bytes.contains(kRecordMarker));
+        QVERIFY(!bytes.contains(QByteArray(kAuditBuildEvent.data(), qsizetype(kAuditBuildEvent.size()))));
         const QString target = dir_.filePath(QStringLiteral("elsewhere-default"));
         auto r = importArchiveAsNewWorkspace(u8(dir_.filePath(QStringLiteral("default.mgarchive"))), u8(target), "song.db", sqliteStoreOpener());
         QVERIFY2(r.ok(), r.ok() ? "" : r.error().message.c_str());
@@ -196,6 +211,80 @@ private slots:
         auto ts = rd.value()->transcriptSettings();
         QVERIFY(ts.ok());
         QVERIFY(!ts.value().has_value());
+        auto records = rd.value()->providerAuditEntries(100);
+        QVERIFY(records.ok());
+        QCOMPARE(records.value().size(), std::size_t(0));
+        const BackupManifest& copied = r.value().restore.manifest;
+        QCOMPARE(archiveTranscriptPolicy(copied), ArchiveTranscriptPolicy::Excluded);
+        QVERIFY(exchangeRecordsLeftOut(copied));
+        auto report = buildArchiveOpenReport(*rd.value(), archiveTranscriptPolicy(copied));
+        QVERIFY(report.ok());
+        report.value().exchangeRecordsLeftOut = exchangeRecordsLeftOut(copied);
+        QCOMPARE(QString::fromStdString(archiveOpenReportLines(report.value()).back()),
+                 QStringLiteral("records of AI exchanges: left out by the archive"));
+    }
+
+    // Planted fault: an archive made earlier is refused, or its record is taken for damage.
+    void archiveMadeEarlierStillOpens() {
+        const QString file = dir_.filePath(QStringLiteral("earlier.mgarchive"));
+        QVERIFY(bytesOf(file).contains(kRecordMarker));  // control: the marker can be found in an archive
+        const QString target = dir_.filePath(QStringLiteral("elsewhere-earlier"));
+        auto r = importArchiveAsNewWorkspace(u8(file), u8(target), "song.db", sqliteStoreOpener());
+        QVERIFY2(r.ok(), r.ok() ? "" : r.error().message.c_str());
+        opensWithoutKeys(target + QStringLiteral("/song.db"));
+        auto store = SqliteWorkspaceStore::open(u8(target + QStringLiteral("/song.db")));
+        QVERIFY(store.ok());
+        auto rd = store.value()->read();
+        QVERIFY(rd.ok());
+        QCOMPARE(rd.value()->providerAuditEntries(100).value().size(), std::size_t(1));
+        const BackupManifest& copied = r.value().restore.manifest;
+        QCOMPARE(archiveTranscriptPolicy(copied), ArchiveTranscriptPolicy::Excluded);
+        QVERIFY(!exchangeRecordsLeftOut(copied));
+        auto report = buildArchiveOpenReport(*rd.value(), archiveTranscriptPolicy(copied));
+        QVERIFY(report.ok());
+        QCOMPARE(report.value().exchanges, std::size_t(1));
+        QCOMPARE(report.value().transcriptsExcluded.size(), std::size_t(1));
+        QCOMPARE(archiveOpenReportLines(report.value()).size(), std::size_t(3));
+    }
+
+    // Planted fault: the records stay in the file, a version goes with them, or the empty table counts from 1 again (then a
+    // change that still waits is linked to a later exchange). The song is a copy, opened again after the deletion.
+    void deletingRecordsOnAFileKeepsEveryVersion() {
+        const QString target = dir_.filePath(QStringLiteral("elsewhere-deleted"));
+        QVERIFY(importArchiveAsNewWorkspace(u8(dir_.filePath(QStringLiteral("protected.mgarchive"))), u8(target), "song.db", sqliteStoreOpener()).ok());
+        const QString db = target + QStringLiteral("/song.db");
+        std::int64_t last = 0;
+        HistoryManifest before;
+        {
+            auto store = SqliteWorkspaceStore::open(u8(db));
+            QVERIFY(store.ok());
+            last = addAudit(*store.value());
+            QVERIFY(last > 1);
+            {
+                auto rd = store.value()->read();
+                QVERIFY(rd.ok());
+                before = buildHistoryManifest(*rd.value()).value();
+            }
+            TranscriptVault vault(*store.value());
+            auto removed = vault.removeRecords();
+            QVERIFY2(removed.ok(), removed.ok() ? "" : removed.error().message.c_str());
+            QCOMPARE(removed.value(), 2);
+            QCOMPARE(vault.exchangeRecords().value(), std::size_t(0));
+            QVERIFY(vault.list().value().empty());
+            QVERIFY(store.value()->checkpointJournal(JournalCheckpointMode::Truncate).ok());
+        }
+        const QByteArray left = bytesOf(db);
+        QVERIFY(!left.isEmpty() && !left.contains(kRecordMarker) && !left.contains("TKEY"));
+        opensWithoutKeys(db);
+        auto store = SqliteWorkspaceStore::open(u8(db));
+        QVERIFY(store.ok());
+        const auto next = addAudit(*store.value());
+        QCOMPARE(next, last + 1);
+        QCOMPARE(addAudit(*store.value()), last + 2);
+        auto rd = store.value()->read();
+        QVERIFY(rd.ok());
+        QVERIFY(buildHistoryManifest(*rd.value()).value() == before);
+        QCOMPARE(verifyAuditChain(rd.value()->providerAuditEntries(100).value()).status, std::string("intact"));
     }
 
     void protectedArchiveKeepsCiphertextOnly() {
@@ -204,6 +293,8 @@ private slots:
         QVERIFY(!bytes.contains("PLAINTEXT-REQUEST-7f3a"));
         QVERIFY(!bytes.contains("PLAINTEXT-RESPONSE-7f3a"));
         QVERIFY(bytes.contains("\"transcripts\": \"protected\""));
+        QVERIFY(bytes.contains(kRecordMarker));  // MG-4207: a transcript travels with the record it belongs to
+        QVERIFY(bytes.contains(QByteArray(kAuditBuildEvent.data(), qsizetype(kAuditBuildEvent.size()))));
         const QString target = dir_.filePath(QStringLiteral("elsewhere-protected"));
         auto r = importArchiveAsNewWorkspace(u8(dir_.filePath(QStringLiteral("protected.mgarchive"))), u8(target), "song.db", sqliteStoreOpener());
         QVERIFY2(r.ok(), r.ok() ? "" : r.error().message.c_str());
