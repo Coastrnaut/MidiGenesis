@@ -303,8 +303,8 @@ they have no expiry date. Delete the files yourself when you do not need them; t
   lines `BEGIN CHART` and `END CHART`, that is the whole answer.
 - When you let the AI write a song from a brief with **Write**, two things are stored at once in a draft of the song: its chart, and
   the brief it was written from (also when the AI filled it in). Of a brief of 12,288 bytes or more only a fingerprint is stored.
-- A changed section is stored in the song before you apply it. Discarding it takes it off the list of candidates; the song's
-  history keeps it.
+- A changed section (**Edit the selected bars**) or a whole song changed with **Change the whole song** is stored in the song
+  before you apply it. Discarding it takes it off the list of candidates; the song's history keeps it.
 
 These parts are in every archive, backup and copy of the song.
 
