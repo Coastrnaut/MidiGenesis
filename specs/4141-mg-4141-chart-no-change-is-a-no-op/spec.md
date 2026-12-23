@@ -84,7 +84,7 @@ file; compare the receipt with both files.
    today's code refuses with `chart.write.size`.
 2. **Given** a parent lane whose section already holds two overlapping same-pitch notes, **When** the unchanged
    extraction is written, **Then** it exits 0 with the parent's bytes; a real edit of that section is still refused
-   with `chart.write.overlap`.
+   with `chart.write.overlap`. Planted: today's code refuses the no-op with `chart.write.overlap`.
 
 ---
 
@@ -96,9 +96,9 @@ file; compare the receipt with both files.
    **Then** the result's `source` is the parent's text, `source_sha256` its hash and `unchanged` true. Planted: today's
    tool returns the rewritten candidate.
 2. **When** `chart.write` moves BASS section 2 up an octave, **Then** the result holds `register_overlaps` with the
-   lanes and bars that the command line prints as its note.
+   lanes and bars that the command line prints as its note. Planted: today's tool returns no `register_overlaps`.
 3. **When** `chart.morph` is called with changes equal to the current values, **Then** it is a no-op with the parent's
-   text, as on the command line.
+   text, as on the command line. Planted: today's tool returns the rewritten candidate.
 
 ---
 
