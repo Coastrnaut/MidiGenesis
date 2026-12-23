@@ -44,8 +44,8 @@ Each request then passes these layers, outermost first:
 6. **Account failover.** Only for Claude key-file accounts, and only when a key is rejected.
 7. **Guarded transport.** Allowlist, TLS and no redirects, applied before any connection exists.
 
-With **Show the payload before sending** in the provider studio you see the exact bytes; if anything differs at the
-moment of sending, nothing is sent. Everything a model returns is untrusted: answers that call a tool not offered,
+**Show the payload before sending** in the provider studio covers only **Check status** and the test batch of the same window. There
+you see the exact bytes; if anything differs at the moment of sending, nothing is sent. Everything a model returns is untrusted: answers that call a tool not offered,
 contain instruction-override text, or are malformed or oversized are dropped. Locks and your approvals still apply.
 
 **Caching and batches (both off by default).** "Cache the repeated part of Claude requests" in the Models panel asks the
@@ -66,13 +66,24 @@ batch whose answer never came is shown as uncertain and is not sent again.
 
 ## What is sent and what is not
 
-**Sent:** the role's instructions, your brief or constraints (redacted), and a minimal musical context: tempo, meter
-and key, the notes of the selected tracks in the selected bars, the chords and sections there, and locks as
-constraints. With a role's tools, also the tool definitions and results.
+**You cannot mark tracks or bars as private.** MidiGenesis has no such mark yet. What an AI gets depends on the action:
 
-**Not sent:** API keys (only in the request header), audio, project files, file paths, e-mail addresses, the song
-title, track names and project metadata (unless you share them), tracks and regions you mark private, and the rest of
-the song unless you turn on wider context, which adds summaries, never notes.
+| Action | What is sent | Do you see the text first? |
+|---|---|---|
+| Tab **AI verbs**: Ask, Section edit, Global change | The **whole song**: title, track names, section names and all notes, also when you change only a few bars | Yes, always. The text is in the tab before you press **Send** |
+| Tab **AI verbs**: Create, and **New song with AI** | Your sentence and the brief made from it | Yes, always |
+| **Compose with AI** and *Generate > Compose...* | Your brief or prompt | No |
+| **AI Regenerate**, **AI Vary**, **AI Revise** with the connected model | Your words, the names of the chosen tracks, their notes in the chosen bars, and the chords, tempo, meter and key there | Only the bars, tracks, number of notes and size |
+| The AI roles of the Composer | A summary or a list of findings. With **Let the AI use musical tools** (on at the start) a role can also read the notes of any part, the section names and the song title. Track names are replaced by the role and a number | No |
+
+Do not use the tab **AI verbs** for a song that you do not want to share.
+
+With Claude Code, the text in the last window before **Send** is exactly what goes out. With the Claude API, two things can
+still change after you have seen the text: file paths, e-mail addresses, keys and your Windows names are replaced, and a text
+over 20000 characters is cut there. The model then does not get the end of a long song.
+
+**Not sent by any of these actions:** API keys (only in the request header), audio, MIDI and project files, and project details
+such as author and comments. File paths and e-mail addresses are replaced where the program recognises them.
 
 **What was sent so far:** the provider window has a part "Requests since the program started". For each route used
 (Claude API, local server, Claude Code) it shows three separate figures: how many texts were replaced before sending,
@@ -266,7 +277,7 @@ Do not add, remove or change keys in the app or with `studio keys` while a paid 
 ## Limitations
 
 - MidiGenesis cannot see what a local server forwards or what a provider keeps.
-- Redaction works by patterns and can miss unusual formats, so read the payload preview before you send.
+- Redaction works by patterns and can miss unusual formats, so read the text before you send, where the program shows it.
 - Audit rows protect against mistakes in the app, not against direct editing of the project file.
 - Secure delete covers the database file; copies made outside MidiGenesis, and the drive's own handling of
   overwritten blocks, are outside its control.
@@ -332,8 +343,9 @@ outermost first, built by one provider factory:
 7. **Adapter and guarded transport.** The network policy (allowlist, TLS, no redirects) is applied before any
    connection exists.
 
-If you tick **Show the payload before sending** in the provider studio, you see the exact bytes; if anything differs
-at the moment of sending, nothing is sent (`payload.mismatch`).
+If you tick **Show the payload before sending** in the provider studio, you see the exact bytes of **Check status** and of the
+test batch in the same window; if anything differs at the moment of sending, nothing is sent (`payload.mismatch`). It does not cover other
+requests.
 
 Everything a model returns is untrusted. Before musical code sees it, an answer that calls a tool not offered
 (`response.unexpected_tool`), contains instruction-override text (`response.injection`), is malformed, oversized or
@@ -341,15 +353,11 @@ badly encoded is dropped. Locks, your approvals and the workspace service still 
 
 ### What is sent and what is not
 
-**Sent:** the role's instructions, your brief or constraints (redacted), and a minimal musical context. A scoped
-request carries the tempo, meter and key, the notes of the selected tracks in the selected bars, the chords and
-sections there, and locks as constraints. With a role's curated tools, also the tool definitions and the tools'
-results.
+It depends on the action: the tab **AI verbs** sends the whole song, **AI Regenerate**, **AI Vary** and **AI Revise** send the
+chosen tracks and bars, and the Composer's roles send summaries and what their tools read. The table is in
+[What is sent and what is not](#what-is-sent-and-what-is-not) above. There is no way to mark tracks or bars as private.
 
-**Not sent:** API keys (they go only in the request header, never in the body), audio, project files, file paths,
-e-mail addresses, the song title, track names and project metadata (unless you choose to share the title or track
-names), tracks and regions you mark private (only how many items were withheld is sent), and the rest of the song
-unless you turn on wider context, which adds summaries, never notes.
+API keys go only in the request header, never in the body. Audio, MIDI and project files are not sent.
 
 **Where it is kept:**
 
@@ -460,7 +468,7 @@ the register and that the generated model is current.
 | T29 | Duplicate charges after a crash, or overspending through concurrent chains | `test_provider_budget_sqlite::twoHandlesCannotOverspend`, `test_provider_budget_sqlite::interruptedAttemptsRecoverAsUncertain`, `test_resume_routing_sqlite::linkedChargeSurvivesReopen` |
 | T30 | A model with tools changes the song, writes main or calls tools not offered | `test_mcp_role_tools::toolLoopStagesProposalOnly`, `test_mcp_role_tools::notOfferedToolNeverRuns`, `core.workspace_service_standalone` |
 | T31 | Project audit missing, untraceable or holding text | `test_provider_audit_sqlite::auditSurvivesRestartAndLinksExactResult`, `core.provider_audit_standalone` |
-| T32 | A request carries private tracks, metadata or raw media | `test_context_minimization::privateRegionsNeverShared`, `test_context_minimization::privacyLayerRefusesRawMedia`, `test_context_chain::rawMediaRefusedBeforeTheAdapter` |
+| T32 | A request carries private tracks, metadata or raw media. For private tracks the test proves only a part of the library that no window, command or tool uses yet | `test_context_minimization::privateRegionsNeverShared`, `test_context_minimization::privacyLayerRefusesRawMedia`, `test_context_chain::rawMediaRefusedBeforeTheAdapter` |
 
 Open threats: T01 (prompt text widening a plan) and T20 (hostile MGL input) each still have a planned mitigation
 owned by MG-150 in the register, so the generated model lists them as open. This guide does not call them mitigated.
@@ -495,9 +503,9 @@ Checked by `mg_repo_check guide-facts --guide privacy-security` (CTest `docs.gui
 | Redaction wrapper before any adapter | `include/midigenesis/ai/privacy.h` | `class PrivacyFilteredProvider` | `tests/unit/test_privacy.cpp::filteredProviderSendsOnlyRedactedText` | - |
 | Paths, e-mail addresses and personal terms are redacted | `src/ai/consent/privacy.cpp` | `[personal]` | `tests/unit/test_privacy.cpp::redactsEmailsSecretsAndPersonalTerms` | - |
 | Raw media is refused before sending | `src/ai/consent/privacy.cpp` | `privacy.raw_media` | `tests/unit/test_context_minimization.cpp::privacyLayerRefusesRawMedia` | `privacy.raw_media` |
-| Scoped context carries only the selection | `include/midigenesis/ai/context_scope.h` | `buildScopedContext` | `tests/unit/test_context_minimization.cpp::onlySelectionShared` | - |
-| Private tracks and regions are never shared | `include/midigenesis/ai/context_scope.h` | `buildScopedContext` | `tests/unit/test_context_minimization.cpp::privateRegionsNeverShared` | - |
-| Title, track names and metadata are withheld by default | `include/midigenesis/ai/context_scope.h` | `ScopedContext` | `tests/unit/test_context_minimization.cpp::metadataTitleAndNamesNeverByDefault` | - |
+| Library only, not used by the product: scoped context carries only the selection | `include/midigenesis/ai/context_scope.h` | `buildScopedContext` | `tests/unit/test_context_minimization.cpp::onlySelectionShared` | - |
+| Library only, not used by the product: private tracks and regions are never shared | `include/midigenesis/ai/context_scope.h` | `buildScopedContext` | `tests/unit/test_context_minimization.cpp::privateRegionsNeverShared` | - |
+| Library only, not used by the product: title, track names and metadata are withheld by default | `include/midigenesis/ai/context_scope.h` | `ScopedContext` | `tests/unit/test_context_minimization.cpp::metadataTitleAndNamesNeverByDefault` | - |
 | Consent revocation cancels in-flight and queued requests | `src/qt/consent.cpp` | `consent.revoked` | `tests/qt/test_consent.cpp::revokeCancelsInFlightAndQueuedWork` | `consent.revoked` |
 | The payload sent equals the approved preview | `src/qt/payload.cpp` | `payload.mismatch` | `tests/qt/test_payload_inspector.cpp::approvedPayloadIsSentByteForByte` | `payload.mismatch` |
 | Answers calling tools not offered are dropped | `src/ai/provider/response_isolation.cpp` | `response.unexpected_tool` | `tests/unit/test_response_isolation.cpp::unexpectedToolDenied` | `response.unexpected_tool` |
@@ -538,9 +546,8 @@ information, not legal advice. Research and audit trail: [provider privacy revie
 - MidiGenesis makes no outbound connection before you accept. No provider is contacted until you configure one, assign it to a role and
   give your consent for that provider and model (see [provider operations](ai-composer.md#reference-provider-operations-budgets-resilience-local-servers-privacy-and-audit)).
 - That consent covers later requests to the same provider and model, for this session or until you withdraw it (as you
-  chose); there is no question before each request. If
-  you want to see and approve every request, tick **Show the payload before sending** in the provider studio (off by
-  default). Claude Code is different: it shows a preview and asks before every send.
+  chose); there is no question before each request. No setting lets you see and approve every request. The tab **AI verbs**
+  and Claude Code are different: they show the text and send only when you press **Send**. A batch with Claude Code asks once.
 - Each provider is a separate recipient with its own terms. MidiGenesis makes no privacy promise on behalf of any
   provider and does not know how long a provider keeps a given request.
 - Your song, history and decisions are saved by MidiGenesis on your computer; deleting provider data does not
@@ -552,12 +559,11 @@ information, not legal advice. Research and audit trail: [provider privacy revie
 agreement with Anthropic. MidiGenesis is not a party to that agreement. As with any internet service, Anthropic
 also sees connection metadata such as your IP address.
 
-**What is sent:** with each request, once you have given consent: the role instructions, the brief or region instructions you typed,
-a minimal musical summary (tempo, meter, key, sections, chords, track roles, note counts and ranges; the song title
-and track names only if you opt in), the structured-output schema and tool definitions, the model name and limits.
+**What is sent:** with each request, once you have given consent: the instructions, your own words, the model name and
+limits, and music from your song. How much music depends on the action; the tab **AI verbs** sends the whole song with its title,
+track names and all notes. See the table in [What is sent and what is not](#what-is-sent-and-what-is-not).
 Text passes the redaction filter first: recognised file paths, e-mail addresses, key-like secrets and your Windows
-user and computer names are replaced. The filter is pattern-based and can miss unusual formats, so switch the payload
-preview on if you want to check the text yourself. Your API key travels to `api.anthropic.com` in a request header (not in the body) and to no other host.
+user and computer names are replaced. The filter is pattern-based and can miss unusual formats. Your API key travels to `api.anthropic.com` in a request header (not in the body) and to no other host.
 
 **What is never sent:** audio, MIDI or project files, your raw transcripts, the API key inside the request body, and
 anything to a provider or model you did not give consent for.
@@ -575,8 +581,8 @@ is a Covered Model at the time of the request, whether a request was flagged, an
 a given request: retention is unknown to MidiGenesis. The two Anthropic pages above word the default differently
 (S414 versus S415); both are shown so you can judge.
 
-**What you can do:** keep the provider off (the default); assign it only to the roles you want; tick **Show the payload
-before sending** to read and approve every request; leave song title and track names unshared; check your organization's data retention
+**What you can do:** keep the provider off (the default); assign it only to the roles you want; do not use the tab **AI verbs**
+for a song you do not want to share; clear **Let the AI use musical tools** so that roles cannot read your notes; check your organization's data retention
 settings and contract with Anthropic; choose models with their retention requirements in mind; remove the key from
 Windows Credential Manager when you stop using Claude.
 

@@ -126,8 +126,9 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
 - **Revoking** cancels the request in flight and queued ones. Granting again does not restart refused work.
 - **Never on your behalf:** reopening a project, resuming a task, switching provider or choosing "retry" never grants
   consent.
-- **Seeing the payload:** in the provider studio, **Show the payload before sending** shows the exact bytes; if
-  anything differs at the moment of sending, nothing is sent.
+- **Seeing the text:** the tab **AI verbs** always shows it before you press **Send**. **Show the payload before sending** in the
+  provider studio covers only **Check status** and the test batch of the same window. What each action sends is in
+  [the privacy guide](privacy-security.md#what-is-sent-and-what-is-not).
 
 ## Cost
 
@@ -377,7 +378,8 @@ which the harmony, percussion, counterpoint and expression specialists are not i
 - **Never on your behalf:** reopening a project, resuming a task, switching a task to another provider or choosing
   "retry" never grants consent. Only your answer in the consent dialog does. A request chain for a provider that
   needs consent but has no way to ask is refused before anything is sent (`factory.consent_missing`).
-- **Seeing the payload:** in the provider studio, **Show the payload before sending** shows the exact bytes. **Send this
+- **Seeing the payload:** in the provider studio, **Show the payload before sending** shows the exact bytes of **Check status**
+  and of the test batch in the same window, not of other requests. **Send this
   payload** approves those bytes for one request only; if anything differs at the moment of sending, nothing is sent
   (`payload.mismatch`).
 
@@ -1093,10 +1095,10 @@ check, and the key-material scan result. Exit codes: 0 completed, 3 a section bl
 **What leaves the machine.** Every provider request passes through a redaction wrapper
 (`PrivacyFilteredProvider`, `midigenesis/ai/privacy.h`) before any adapter sees it:
 
-- The score is described by a minimal musical summary: tempo, meter, key, sections (label, type,
-  bars, energy, chords) and tracks (role, note count, range). The song title, track names and all
-  project metadata (author, comments, file locations) are withheld unless you choose to share the
-  title or track names; the summary is capped at 8 000 characters.
+- How much of the song a request holds depends on the action, from a short summary up to the whole song with its title,
+  track names and notes (tab **AI verbs**): see [the table in the privacy guide](privacy-security.md#what-is-sent-and-what-is-not).
+  Project metadata (author, comments, file locations) is not sent. The library also has a short musical summary without title
+  and track names (`minimalScoreContext`); the studio does not use it for requests yet.
 - File paths (`C:\...`, `\\server\share\...`, `/home/...`, `~/...`, `file://...`), e-mail
   addresses, key-like secrets (`sk-ant-...`, `Bearer ...`, `x-api-key: ...`) and your Windows user
   and computer names are replaced by `[path]`, `[email]`, `[secret]` and `[personal]`. Musical
@@ -1108,8 +1110,9 @@ show the destination ("this computer" for a local server), provider, model, whet
 policy would allow it, the redaction counts, the headers (credentials as `[REDACTED]`; the key is not
 even read) and the exact request body, byte-identical to what is then sent.
 
-**Context minimization (MG-488).** A scoped request (`buildScopedContext`, `midigenesis/ai/context_scope.h`)
-carries only:
+**Context minimization (MG-488).** This is a part of the library that no window, command or tool uses yet. So you cannot mark
+tracks or bars as private, and there is no switch for wider context. A scoped request (`buildScopedContext`,
+`midigenesis/ai/context_scope.h`) carries only:
 
 - tempo, meter and key;
 - the notes of the selected tracks that start in the selected bars;
@@ -1117,10 +1120,11 @@ carries only:
 - the locks there, as constraints (locked tracks elsewhere appear only by reference);
 - your constraints, redacted.
 
-**Wider context** is off by default. When you turn it on, it adds a summary of the rest of the song: every section,
-and each other track's role, note count and pitch range, never its notes. Tracks and regions you mark private are
-never shared, whatever the option and even when locked. Only the number of withheld items is sent. Song metadata is
-never read. The title and track names follow the sharing toggles above. Every provider request also passes a
+**Wider context**, when the calling code asks for it, adds a summary of the rest of the song: every section,
+and each other track's role, note count and pitch range, never its notes. Tracks and regions that the calling code names as
+private are left out, even when locked; only their number is given. Song metadata is never read.
+
+Every provider request also passes a
 raw-media check in the shared privacy layer. Embedded `data:` or `file:` URIs, long base64 runs, WAV/MIDI/MP3/Ogg/FLAC
 signatures and binary bytes are refused (`privacy.raw_media`) before anything is sent.
 
@@ -1144,8 +1148,9 @@ your approvals still apply, and MidiGenesis never runs model-generated code. Str
 checked against their schema and meaning (MG-173). Those checks may ask the model to repair its answer, within a
 small fixed number of attempts.
 
-**Payload inspector (MG-487).** In the provider studio, tick **Show the payload before sending**. Before each
-request the inspector shows the payload exactly as it will be sent:
+**Payload inspector (MG-487).** In the provider studio, tick **Show the payload before sending**. It works for **Check status**
+and for the test batch in the same window, not for other requests. Before such a request the inspector shows the payload exactly as it will be
+sent:
 
 - where it goes ("this computer" or the remote host), the provider, the model and whether the network policy allows
   it;
@@ -1157,8 +1162,9 @@ You can change what you share (title, track names), and the payload is rebuilt a
 payload** approves exactly the shown bytes. The approval is checked immediately before transmission and covers one
 request only. If anything differs from what you saw (text, model, sharing setting or destination), nothing is sent
 (`payload.mismatch`). A chain that requires an approval and has none sends nothing either (`payload.not_approved`).
-**Do not send** is the default button. The studio check request carries no song data, so the sharing toggles do not
-change it. Requests that carry music show the effect directly.
+**Do not send** is the default button. Neither of these requests carries song data, so **Share the title** and the switch for track
+names change nothing that is sent today. They do not apply to the tab **AI verbs** or to **AI Regenerate**, **AI Vary** and
+**AI Revise**, which send names as the table in the privacy guide says.
 
 **What the provider keeps.** Each preview carries a retention disclosure. For Claude it quotes
 Anthropic's "API and data retention" page as read on 2026-11-30: retained data is not used for model
@@ -1328,7 +1334,8 @@ The status is not saved: a reopened studio starts offline and contacts nobody un
   summary: tempo, meter, key, sections, per-track role, note count and range), what is not sent (title and track names
   unless you share them, file names and paths, author metadata, raw audio or MIDI), what is removed (paths, e-mail
   addresses, key-like text), the limits, how the key is used, and the provider's retention facts with their source and
-  check date. Automated checks compare each statement with what the request builder really produces.
+  check date. **This text on the page is not right for every action:** the tab **AI verbs** sends the whole song with title and track
+  names. The [privacy guide](privacy-security.md#what-is-sent-and-what-is-not) has the correct table.
 
 ### Resume after an interruption (MG-494)
 
