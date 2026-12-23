@@ -1,6 +1,7 @@
 // MG-292 provider studio preferences (settings group studio/, version 1, no secrets).
 #include "midigenesis/qt/studioprefs.h"
 
+#include <QFile>
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <cmath>
@@ -121,6 +122,29 @@ std::optional<int> storedAnswer(QSettings& s, const char* key) {
     const auto n = wholeNumber(s.value(key));
     return n && *n >= 0 && *n <= 365 ? n : std::nullopt;  // a damaged answer confirms or declines nothing
 }
+// Are the settings a text file (an INI file; on Linux also the per-user settings)? Not the registry and not a property list.
+bool keptAsText(const QSettings& s) {
+#if defined(Q_OS_UNIX) && !defined(Q_OS_DARWIN)
+    return s.format() == QSettings::IniFormat || s.format() == QSettings::NativeFormat;
+#else
+    return s.format() == QSettings::IniFormat;
+#endif
+}
+// Qt tells only the first QSettings that reads a damaged file. Every later one in the program gets the entries Qt kept from
+// it and the status NoError. So the lines are looked at here, by Qt's rule: a section has its "]", an entry has its "=".
+bool everyLineReads(const QString& fileName) {
+    QFile f(fileName);
+    if (!f.open(QIODevice::ReadOnly)) return false;
+    QByteArray text = f.readAll();
+    if (text.startsWith("\xEF\xBB\xBF")) text.remove(0, 3);
+    const auto lines = text.split('\n');
+    for (const QByteArray& raw : lines) {
+        const QByteArray line = raw.trimmed();
+        if (line.isEmpty() || line.startsWith(';')) continue;
+        if (!line.contains(line.startsWith('[') ? ']' : '=')) return false;
+    }
+    return true;
+}
 }  // namespace
 
 QString StoredRetention::reason() const {
@@ -142,8 +166,8 @@ StoredRetention readStoredRetention(QSettings& s) {
         return r;
     }
     const QFileInfo file(s.fileName());
-    if (s.format() == QSettings::IniFormat && file.exists() && (!file.isFile() || !file.isReadable())) {
-        r.state = RetentionState::Unreadable;  // a folder or a file that cannot be opened in place of the settings
+    if (keptAsText(s) && file.exists() && (!file.isFile() || !everyLineReads(s.fileName()))) {
+        r.state = RetentionState::Unreadable;  // a folder, a file that cannot be opened, or a damaged file in place of the settings
         return r;
     }
     s.beginGroup(kGroup);
