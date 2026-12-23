@@ -30,3 +30,22 @@ Coverage: 5/5 FR and 5/5 SC have tasks; 16 tasks; 0 critical issues.
 ## Next actions
 
 Fix I1 in the spec wording (no FR/SC id change), then implement.
+
+## After implement (2026-12-22): where each FR, SC and AC is met
+
+| Id | AC | Code (file:line) | Test (file:line, CTest name) |
+|----|----|------------------|------------------------------|
+| FR-001 | AC-1, AC-2 | src/generators/candidate_record.cpp:173 (unchanged only when songChanges is empty), :78 songChanges | tests/core_standalone/candidate_record_check.cpp:412 keepsEveryChange (core.candidate_records); tests/mgl/chart_patch_check.cpp:370 (core.chart_patch), :1014 (cli.studio.chart_patch) |
+| FR-002 | AC-1 | candidate_record.cpp:174 (resultContent set when a kind besides notes differs), :161 (recordText writes it only when set) | candidate_record_check.cpp:412 (distinct ids for controller-only and bend-only), :369 recordsKeptBefore |
+| FR-003 | AC-1 | src/orchestration/candidates/candidate_flow.cpp:110, :153-155 (resultContent written when set, read as optional); candidate_record.cpp:226, :300 (altered check) | tests/core/test_candidate_flow.cpp:280 everyChange (core.candidate_flow: kept, reopened with the same id, applied, undone) |
+| FR-004 | AC-1 | src/gui/ai_verb_panel.cpp:562 ("Kept as candidate <id> (changes: <kinds>)"); src/gui/candidate_flow_panel.cpp:154 ("Changes: <kinds>" in the Apply preview); candidate_record.cpp:124 (chart text keys follow the musical kinds) | tests/gui/test_ai_verbs_gui.cpp:459 controllerOnlyEditIsKept (test_ai_verbs_gui: kept, "(changes: controllers)", applied, undone in the Kept candidates tab) |
+| FR-005 | AC-3 | ai_verb_panel.cpp:571 (preview kept with "Not kept (<code>): <reason>", request dropped), :654 (Cancel adds no second outcome); src/gui/ai_verb_preview.cpp:152 (Apply off when not kept) | test_ai_verbs_gui.cpp:514 notKeptReplyStaysReadable (reply readable, Apply off, Cancel on, one "refused" outcome, sent count stays 1) |
+| SC-001 | AC-1 | as FR-001/FR-004 | test_ai_verbs_gui.cpp:459 (controller and bend, 2 of 2) |
+| SC-002 | AC-2 | candidate_record.cpp:173; the panel refuses a no-op earlier (ai.verb.no_op, unchanged) | test_ai_verbs_gui.cpp:492 nothingChangedStillRefused; candidate_record_check.cpp:412 (id-counter-only refused candidate.unchanged) |
+| SC-003 | AC-1 | planted P3 and P5 (research.md R4) | caught: core.candidate_flow:320, core.chart_patch:370, cli.studio.chart_patch:1015, test_ai_verbs_gui (P3); notKeptReplyStaysReadable (P5) |
+| SC-004 | (stored hashes) | candidate_record.cpp:161, :174 | candidate_record_check.cpp:369 recordsKeptBefore (literal record text of today's format, id = its SHA-256) |
+| SC-005 | AC-3 | ai_verb_panel.cpp:571 | test_ai_verbs_gui.cpp:514 |
+
+Open points: AC-3 names MG-3939; this change keeps the reply readable in the panel and does not change MG-3939's
+storage of call records. Final run: 47 of 47 pass (MidiGenesis-tmp/slot6-4132-4133-final.log).
+

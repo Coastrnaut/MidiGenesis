@@ -38,7 +38,7 @@
 - [X] T013 Build `mg_core_tests` then `test_ai_verbs_gui` (named one after another); exe times newer than the sources
 - [X] T014 Run `^(core\.candidate_records|test_ai_verbs_gui|core\.chart_patch|cli\.studio\.chart_patch|core\.ai_verbs.*|test_candidate_flow_gui)$`; record results in research.md
 - [X] T015 Planted faults P3 (store unchanged by note hash) and P5 (panel clears the reply on a refusal): each makes its tests fail; reverted; clean rebuild passes; recorded in research.md R4
-- [ ] T016 analysis.md with the FR/SC/AC table (file:line)
+- [X] T016 analysis.md with the FR/SC/AC table (file:line)
 
 ## Dependencies
 
