@@ -1,9 +1,11 @@
 # MG-4136: the offline plan follows a length given in the text, on the person's way: `midigenesis_ws studio song create
 # --brief FILE --until plan --json` with new briefs (reading 3) whose text says 90 seconds, 3 minutes or 32 bars; the plan's
 # translation names the length and keeps it. A brief without a length keeps the default sections ("default" rows), and the
-# stored fixture main-08 (no reading field, "running 52 bars") keeps today's plan.
+# stored fixture main-08 (no reading field, "running 52 bars") keeps today's plan. A form name with a time ("a 12-bar blues,
+# 3 minutes") plans the time. In doubt the plan keeps the default length and says so: a brief whose bar counts are no length
+# ("change the chord every 4 bars") and the stored fixture each get a warning that names the default length.
 #   cmake -DWS=<midigenesis_ws> -DROOT=<source root> -DWORK=<dir> [-DPLANT=ON] -P plan_length.cmake
-# PLANT=ON checks the output against the planted fault (today's fixed 20 bars) and must fail.
+# PLANT=ON checks the output against the planted faults (today's fixed 20 bars; no word about the default length) and must fail.
 cmake_minimum_required(VERSION 3.25)
 if(NOT WS OR NOT ROOT OR NOT WORK)
     message(FATAL_ERROR "plan_length: pass -DWS=... -DROOT=... -DWORK=...")
@@ -32,6 +34,22 @@ macro(plan_of name text)
         endif()
     endif()
     string(JSON _count LENGTH "${_rows}")
+    warnings_of()
+endmacro()
+# The warnings of _out, joined by " | ", in _warn.
+macro(warnings_of)
+    set(_warn "")
+    string(JSON _wn ERROR_VARIABLE _no LENGTH "${_out}" warnings)
+    if(NOT _no AND _wn GREATER 0)
+        math(EXPR _wl "${_wn} - 1")
+        foreach(_i RANGE ${_wl})
+            string(JSON _w GET "${_out}" warnings ${_i})
+            string(APPEND _warn "${_w} | ")
+        endforeach()
+    endif()
+    if(PLANT)
+        set(_warn "")  # the planted fault: the default length is kept without a word
+    endif()
 endmacro()
 # The row named `part` of _rows: brief, plan and result in _brief, _plan and _result (empty when there is none).
 macro(row_of part)
@@ -53,7 +71,8 @@ macro(row_of part)
 endmacro()
 
 # US1: the three forms.
-foreach(_case "seconds|a calm piano piece, 90 seconds|90 s" "minutes|a slow jazz tune, 3 minutes|180 s" "bars|a 32 bar song in 4/4|32 bars")
+foreach(_case "seconds|a calm piano piece, 90 seconds|90 s" "minutes|a slow jazz tune, 3 minutes|180 s" "bars|a 32 bar song in 4/4|32 bars"
+              "form|a 12-bar blues, 3 minutes|180 s" "only|funk in E minor, 32 bars|32 bars")
     string(REPLACE "|" ";" _case "${_case}")
     list(GET _case 0 _name)
     list(GET _case 1 _text)
@@ -82,6 +101,23 @@ foreach(_s intro verse chorus)
     endif()
 endforeach()
 
+# In doubt the default length, said in a warning: bar counts that are no length of the song.
+foreach(_case "every|change the chord every 4 bars|4 bars" "after|drums enter after 8 bars|8 bars")
+    string(REPLACE "|" ";" _case "${_case}")
+    list(GET _case 0 _name)
+    list(GET _case 1 _text)
+    list(GET _case 2 _phrase)
+    plan_of(${_name} "${_text}")
+    row_of(length)
+    if(NOT _brief STREQUAL "")
+        fail("'${_text}' has a length row '${_brief}'; its bar count is no length of the song")
+    endif()
+    string(FIND "${_warn}" "\"${_phrase}\" is not read as the song's length, so the plan keeps the default length" _at)
+    if(_at LESS 0)
+        fail("'${_text}': no warning names the default length; warnings: '${_warn}'")
+    endif()
+endforeach()
+
 # US3: the stored fixture keeps today's plan (its sections are the default ones, no length row).
 file(COPY "${ROOT}/tests/cli/studio/song/briefs/main-08.json" DESTINATION "${WORK}/fixture")
 execute_process(COMMAND "${WS}" create "${WORK}/stored" --title T --json RESULT_VARIABLE _rc OUTPUT_VARIABLE _o ERROR_VARIABLE _o)
@@ -95,6 +131,11 @@ else()
     row_of(length)
     if(NOT _brief STREQUAL "")
         fail("the stored fixture names a length '${_brief}'; it must keep today's plan")
+    endif()
+    warnings_of()
+    string(FIND "${_warn}" "its plan keeps the default length, not \"52 bars\"" _at)
+    if(_at LESS 0)
+        fail("the stored fixture: no warning says its plan keeps the default length; warnings: '${_warn}'")
     endif()
 endif()
 

@@ -140,9 +140,11 @@ std::vector<TempoPhrase> tempoPhrasesNotUsed(std::string_view text);
 // prompt compiler uses ("1/16 hats" is no metre; "waltz" is 3/4 when no fraction states one).
 std::optional<Meter> meterFromText(std::string_view text, ai::RequestReading reading = ai::RequestReading::Earlier);
 // MG-4136: the first length of a song written in the text, with the reading NoteValues (3) or later (empty before): seconds
-// or minutes as the prompt compiler reads them (1..3600 seconds), or "N bars", "N bar", "N-bar" (1..2048) unless the next
-// word is "of", "each", "per" or a part of a song (intro, verse, chorus, bridge, outro, solo, fill, break, loop, phrase,
-// section, part). `text` is the phrase as written.
+// or minutes as the prompt compiler reads them (1..3600 seconds), or N bars (1..2048) only where the text says they are the
+// song's length: "32 bars long", "32 bars in total", "32 bars overall", "a 32-bar song" (song, track, tune, piece, groove,
+// jam, number), "length 32 bars", "running 32 bars", "a song of 32 bars", or bars as the whole of a phrase ("funk in E, 32
+// bars"). A form name ("a 12-bar blues"), "every 4 bars", "after 8 bars" and "an 8-bar intro" are no length. `text` is the
+// phrase as written.
 struct StatedLength {
     std::optional<int> seconds;
     std::optional<int> bars;
@@ -151,6 +153,11 @@ struct StatedLength {
     bool operator==(const StatedLength&) const = default;
 };
 StatedLength lengthFromText(std::string_view text, ai::RequestReading reading = ai::RequestReading::Earlier);
+// MG-4136: in doubt the plan keeps the default length and says so. For a brief without a duration field and without a length
+// in its text (by the newest reading), whose text has bar counts that are not read as the song's length, the
+// line `note: "4 bars" is not read as the song's length, so the plan keeps the default length; write "32 bars long" or a
+// time such as "3 minutes" to set it` (each such phrase quoted, joined by ", "; "are" for several); else empty.
+std::string lengthNote(const SongBrief& b);
 // MG-466 follow-up: field-by-field pre-fill of the MG-452 plan brief - prompt, genre, mood, tempo (rounded to whole
 // BPM), metre, duration (rounded to whole seconds; MG-4136: else a length in seconds or minutes of lengthFromText), instruments
 // and constraints. Fields the brief leaves unset keep the

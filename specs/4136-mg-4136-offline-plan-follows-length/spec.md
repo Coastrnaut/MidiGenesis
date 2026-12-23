@@ -17,8 +17,19 @@ today's fixed 20 bars]; AC-2 without a length the plan is as today and says that
 
 Nobody was asked (autonomous run); each answer is the recommended default and can be changed later.
 
-- Q: Which "N bars" phrases state the song's length? → A: "N bars", "N bar" or "N-bar", unless the next word is "of", "each", "per"
-  or a part of a song (intro, verse, chorus, bridge, outro, solo, fill, break, loop, phrase, section, part); N is 1 to 2048.
+- Q: Which "N bars" phrases state the song's length? → A: Only those where the text really says so (corrected on 2026-12-22 after a
+  reader's finding: the first wording took the first "N bars" unless a listed word followed, so "a 12-bar blues, 3 minutes" planned 12
+  bars and "change the chord every 4 bars" planned 4): "N bars long", "N bars in total", "N bars total", "N bars overall", "a N-bar
+  song" or "a N bar track" (song, track, tune, piece, groove, jam, number, composition, arrangement), "length N bars", "lasting",
+  "lasts", "runs" or "running N bars", "a song of N bars", "the song is N bars", "a groove for N bars", or bars as the whole of a phrase
+  between punctuation or the ends of the text ("funk in E minor, 32 bars"; "a", "an", "about", "around", "roughly", "just", "only",
+  "exactly", "of", "is" and "for" may stand before the number). N is 1 to 2048. Every other bar count is no length: a form name ("a
+  12-bar blues"), "every 4 bars", "after 8 bars", "an 8-bar intro", "8 bars of drums".
+- Q: What does the plan do in doubt? → A: It keeps the default length and says so: a brief without a length field and without a length
+  in its text, whose text has bar counts, gets the line `note: "4 bars" is not read as the song's length, so the plan keeps the default
+  length; write "32 bars long" or a time such as "3 minutes" to set it` (the phrases quoted, "are" for several), as a warning of
+  `studio song create --brief` (with the stored brief's note, which that route now shows too) and as `length_note` of
+  `midigenesis_ws compose`.
 - Q: What is "one section's rounding"? → A: at most one bar per section of the plan, counted in bars (a length in seconds is turned into
   bars at the plan's tempo and metre first).
 - Q: Where does a stored brief's note name the unused length? → A: In the note stored briefs without a reading field already get
@@ -75,6 +86,10 @@ command, and compare the plan's length with the stated one.
 
 - "8 bars of intro", "a 4 bar fill" or "16 bars each": a number of bars for a part of the song is not the song's length (the word
   rule of the Clarifications).
+- A form name with a time ("a 12-bar blues, 3 minutes"): the time is the length (180 s); the form name says nothing about it.
+- "change the chord every 4 bars", "drums enter after 8 bars", "a drum fill every 8 bars": no length; the plan keeps the default length
+  and the note says so.
+- Several bar counts, one of them a length ("a groove for 24 bars, drums enter after 8 bars"): the one that is a length (24).
 - A length of 0, outside 1 to 3600 seconds, or more than 2048 bars is not read as a length: the plan is the one without a length and
   its section rows say "default".
 - Sections given for the song (the studio's sections option) win over a stated number of bars; no length row in bars is shown then.
@@ -87,8 +102,12 @@ command, and compare the plan's length with the stated one.
 
 - **FR-001**: With the newest request reading, a length in seconds or minutes written only in the text MUST become the plan's target
   length.
-- **FR-002**: With the newest request reading, a length in bars written only in the text MUST become the plan's length in bars, the
-  default sections scaled to it in their proportions.
+- **FR-002**: With the newest request reading, a length in bars written only in the text, in one of the forms of the Clarifications,
+  MUST become the plan's length in bars, the default sections scaled to it in their proportions. Any other bar count MUST NOT change the
+  plan's length; a stated time MUST win over a form name.
+- **FR-008**: When the plan keeps the default length although the text has bar counts (no length field, no length in the text), the
+  person MUST be told in the note of the Clarifications, on `studio song create --brief` and on `midigenesis_ws compose`; the stored
+  brief's note (FR-006) MUST also appear on `studio song create --brief`.
 - **FR-003**: The plan made from such a brief MUST last the stated length within one section's rounding (at most one bar per section
   of the plan, counted in bars at the plan's tempo and metre).
 - **FR-004**: The plan's report MUST name the length and that it came from the brief ("length 90 s ... kept", "length 32 bars ... kept").
@@ -110,6 +129,9 @@ command, and compare the plan's length with the stated one.
 - **SC-003**: A brief without a length gives the same plan as today, with every section row "default".
 - **SC-004**: 0 stored briefs change their plan draft; the note names the unused length.
 - **SC-005**: The check runs on the person's way (the studio's song command with a brief file), with the planted fault.
+- **SC-006**: Of 20 typed texts (the reader's three of 22 December among them), each gives the length of its row (a time, a number of
+  bars, or none); the planted reader that takes the first "N bars" fails rows, and the planted route that says nothing about the default
+  length fails on the person's way.
 
 ## Assumptions
 
