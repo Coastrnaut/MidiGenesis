@@ -32,6 +32,23 @@ the plan reads correctly is checked against a different reading:
 Stored brief files, studio auto run specifications, autonomy specifications and recorded adherence results were all made
 with reading 1. Reading them differently would change recorded results, so by the lead's rule they keep reading 1.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Autonomous run (CLAUDE.md "work autonomously"; the lead's rule of 23 December): each answer is the recommended default,
+recorded as a reversible decision.
+
+- Q: How is a brief object passed to the MCP evaluation tool without a `reading` field read: as new or as stored? → A:
+  As stored (reading 1), with the note of FR-005; the tool cannot tell a new object from a stored one, and the lead's
+  rule keeps stored records on the old rule. A caller asks for the newest reading with `"reading": 3`.
+- Q: Does the studio's brief-target check (`studio adherence --brief`, studio auto runs, autonomy runs), which takes
+  tempo, metre, key and length from a brief's prompt, follow the same mark? → A: Yes: the same brief reader, so the same
+  mark and the same default (reading 1); its report names the reading as `brief_reading` beside `brief_source`, only
+  when the brief has a prompt, so sidecar and plan reports are unchanged.
+- Q: Is reading 1 accepted as an explicit mark? → A: No, as the song brief's mark (MG-3948): absent means 1, and the
+  allowed numbers are 2 to the newest, so there is one way to write reading 1 and a stored file keeps its bytes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A text typed now is checked the way the plan reads it (Priority: P1)
@@ -124,7 +141,8 @@ object accepts the field and the tool's report carries it.
   exactly as before this feature (AC-2).
 - **FR-003**: A text typed now, `adherence --prompt TEXT` and the studio's adherence card built from a typed
   description, MUST be read with the newest reading, the one a new song brief is planned with (AC-1).
-- **FR-004**: Every adherence report with a prompt object MUST name the reading used there (`"reading": N`) (AC-3).
+- **FR-004**: Every adherence report with a prompt object MUST name the reading used there (`"reading": N`) (AC-3); the
+  studio's brief-target report MUST name it as `brief_reading` beside `brief_source` when its brief has a prompt.
 - **FR-005**: When a brief has no `reading` field and the newest reading reads its prompt differently, the prompt object
   MUST carry a note `reading_note` that names each difference in the program's existing words (for example `"arp" counts
   inside "sharp"`) and says to add `"reading": 3` to read it as a new request; otherwise there is no note.
