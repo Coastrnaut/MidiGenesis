@@ -12,6 +12,21 @@ setting is lost or holds nonsense, the program reads it as "not set", and "not s
 key check go online although Offline was chosen, a limit becomes "no limit", and the payload is not shown. In addition every
 normal close of the studio writes over a damaged settings file, so what was lost is lost for good and nobody is told.
 
+## Clarifications
+
+### Session 2026-12-23 (documented defaults; nobody was asked)
+
+- Q: After a damaged file was written anew, do settings that could still be read count again at once? → A: No. Nobody can know what else is
+  missing, so the mode, the limits, the payload choice and the retention are confirmed once; the values that can be read are shown (FR-010).
+- Q: Does a lost limit also stop a model on this computer and Claude Code? → A: No. The limits guard money. A model on this computer is free,
+  and Claude Code runs on a subscription with its own guard (FR-004).
+- Q: How are settings without the new mark read? → A: As complete when the lines of their version are there. A missing mode without the mark
+  is "never chosen", as today; the mark is added at the next normal close (FR-013).
+- Q: What happens when no copy can be made? → A: Nothing is written over the file; the studio goes on with the strict settings, says that
+  changes are not kept, and tries again at the next start (FR-009).
+- Q: Is the person told before the write also when the damage comes while the studio runs? → A: The copy is always made first. The message
+  comes before the write at the start, and directly after it in an open window, because a background read must not wait for a click (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - My Offline holds, also when the program can no longer read it (Priority: P1)
