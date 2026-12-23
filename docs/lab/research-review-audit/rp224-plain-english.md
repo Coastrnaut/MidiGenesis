@@ -119,3 +119,60 @@ commit. No live check that needs the present bytes of a changed document was fou
 
 Not checked: nobody other than the writer has read the new text, so RP-224 stays open. The documents and governance tests were not run.
 A shared glossary (MG-1169) would replace the eight separate term lists of the same words.
+
+## Second reader
+
+Group R41, 2026-12-22, 21:05 to 21:25 EST. The reader wrote none of the text above and is an AI agent, like the first one. Read: every
+changed line of the ten documents beside its old text (commit 4df3238a41), and every row of the eight term lists. The definitions were
+compared with the source each one rests on: the metric registry, the lab code, the registration, the decision rules, the source
+register and the linked reports. General words (BPM, token, DOI, the names of statistical tests) were read from general knowledge only. No program was run.
+
+**Result.** No number, id, command or link was lost. No claim became stronger. 30 places were corrected and four terms were added.
+These are the ones that changed a meaning or were wrong:
+
+| Document and line | What was wrong | Now |
+|---|---|---|
+| docs/lab/README.md 66 | the Pareto sentence did not say what "good" means, and "unknown values are not compared" hid that the whole pair is left uncompared | closeness to the bands; how the next front is found; the pair rule; the order inside a front |
+| docs/lab/README.md 67 | "within 0.20" would also skip a candidate at exactly 0.20 | "closer than" |
+| docs/lab/README.md 75-76 | "only promote decisions count" sounded as if a bad one is ignored | the promotion is refused |
+| docs/lab/README.md 58, 63 | opt-in switches and the result of missing provenance were not named | both named |
+| docs/lab/README.md 131 | "preset" was explained as a genre preset; the page means a promoted lab preset | engine, parameters, seed and length |
+| docs/lab/process/speckit.md 9 | a gate was called the check before a merge; CLAUDE.md lets merges go on while a gate runs | the recorded build and test run |
+| docs/lab/songwriter-guide.md 153 | "counting the failed tries" stood twice in one sentence | once; 0.77 USD agrees with its source (0.770) |
+| docs/lab/songwriter-guide.md 326 | RC1 was "the version used for the paid runs"; study T2 ran on another build | build 3190b5597 |
+| docs/lab/paper/README.md 4 | a release candidate was defined as a frozen version | a version that could be released; this one was frozen |
+| docs/lab/paper/README.md 88, 302, 318 | holdout "until the end"; "-r3" as any repeat; custody as a proof only | stays closed; third attempt; place and hashes |
+| docs/lab/paper/experiments.md 1443, 1450 | per protocol did not follow rule 6 of the same page; rho had no negative side | both follow the page |
+| docs/lab/paper/argument-map.md 207 | an indirect link was "something similar"; the manuscript (line 104) counts analogy and background | analogy or background |
+| docs/lab/literature-llm-composition.md 4, 168, 394 | "how" had become "that"; tessitura was a voice range; degeneracy was only "dull" | corrected |
+
+**The lab index against the code** (read, not run). Lines 52 to 77 agree with `src/generators/discovery_lab.cpp`: sampling 288-302,
+checks 327-336 and 384-409, shortlist 216-221 and 445-463, promotion 700-716. The ranking is in `src/analysis/ranking.cpp`: lines 81-92
+(dominance, unknown values) and 212-220 (order inside a front).
+
+**Split sentences.** All places named under "What a second reader should check" were read. The splits keep the meaning, apart from the
+places in the table.
+
+**Proof.** The first reader's `compare.py` (same sha256) was run again on all documents against commit 4df3238a41: 0 problems, protected
+lines unchanged, no document has more long sentences than the first reader left. The count of lines with a history word is the same in
+all ten documents. Scripts: `C:/GIT/MidiGenesis-tmp/research-r/runs-41/`. Fifteen code, test or script files name one of these documents. In the
+places read they only cite it, except the check for deleted script names, which reads speckit.md; no script name was added there.
+
+**Old statements that may be out of date** (not caused by this pass and not changed):
+- production-strategy.md 145: `analyze` reads only the first LEAD track. The metric registry says that all lead tracks are merged (MG-617).
+- production-strategy.md 137: gate ranges are set by role and not by PROGRAM. songwriter-guide.md 94 says that PROGRAM comes first.
+- speckit.md 7: constitution v2.3.0 is right on this branch; CLAUDE.md names 3.1.0 for main.
+
+## Documents still open
+
+| Document | What is open |
+|---|---|
+| docs/lab/paper/argument-map.md | the claim table is not reworded; 8 long sentences |
+| docs/lab/paper/experiments.md | sections 4 to 9 (lines 169 to 1423); 51 long sentences |
+| candidate-studies.md, findings-backlog.md, reviews.md (in docs/lab/paper) | not started |
+| docs/lab/paper/protocol.md, docs/lab/research-review.md, docs/lab/agents/README.md | left; the leads decide whether they are records or living text |
+| manuscript.md, technical-report.md, SOURCES.md, macos.md, x06-research-closeout-checklist.md | outside this pass, reasons above |
+
+The other eight documents are done for wording. The corrected sentences of this section have had one reader only. Not checked: the papers
+behind the literature note (only old against new wording), the documents and governance tests, and whether a person new to the project
+can follow the text.
