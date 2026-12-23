@@ -2666,7 +2666,8 @@ Compiling a plan writes a new song without the fitted words. The studio's plan e
 names the words, for example `Compiling drops the words fitted to the melody (Lead: "'ev-ery 'night"). The current
 version stays in the history with these words (Undo returns to it).`, and only a second Apply compiles. `plan apply`
 refuses with the same sentence (`ws.plan.replace`, exit 7) until you add `--replace`, and then names the dropped words in
-`warnings`. "Load MGL plan" in the composer workbench names them in its message after loading. The version before keeps
+`warnings`. In a document without a song workspace Apply compiles at once and names them afterwards. "Load MGL plan"
+in the composer workbench names them in its message after loading. The version before keeps
 the words in every case; to have them in the new version, fit them again.
 
 When a note moves after a fit, its syllable is left out of the exported file, never moved to another note. The export
