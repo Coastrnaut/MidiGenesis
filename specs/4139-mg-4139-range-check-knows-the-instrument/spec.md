@@ -26,8 +26,8 @@ confirmed by reading main at ddf6e82066: the lookup matches role and program tog
 Autonomous run: recommended, reversible defaults.
 
 - Q: Where does a person read the range use and the check version? → A: In `midigenesis analyze` output (a list of
-  every range-checked track with instrument, range and source, and the check version next to the gate verdict), in each
-  out-of-range reason of the gate's structured reasons, and in the `gate: fail` line of `mgl compile`.
+  every range-checked track with instrument, range and source, and the check version next to the gate verdict) and in
+  the `gate: fail` line of `mgl compile`. The out-of-range reasons keep today's form (FR-006).
 - Q: Which other range users follow the new judging? → A: Only users of the hard gate's verdict (analyse, compile gate
   line, export, the evaluation and evolution tools). The playability profile, the voice checkers, the studio's range
   view, the composer, register planning and editing keep today's lookup.
@@ -114,11 +114,14 @@ before.
 - **FR-001**: The range check MUST judge a track by the catalogued instrument of its program: the entry for its own role
   when there is one, otherwise the entry of that program in any role, and only then the role default.
 - **FR-002**: The tuned ranges and the opened-file synth-bass range MUST apply first, unchanged.
-- **FR-003**: Each analysis MUST name, for every range-checked track, the instrument, its range and its source (program,
-  tuning, role default), whether the track passes or not.
+- **FR-003**: Each analysis MUST name, for every range-checked track, the instrument, its range and its source, written
+  `program`, `tuning` or `role_default`, whether the track passes or not.
 - **FR-004**: Each range verdict MUST carry the check version, 2 from this change; earlier verdicts are not rewritten.
 - **FR-005**: The instrument lookup used to make or move notes MUST stay unchanged, so committed plans keep their MIDI.
 - **FR-006**: The out-of-range reason MUST keep today's form, with the source now able to be the program of another role.
+- **FR-007**: Every analysis output gains one block with the ranges used and the version; nothing else in it changes.
+  Outputs written before keep what they say (version 1 by absence of the block); the reference outputs the tests compare
+  against gain the block and nothing else.
 
 ### Key Entities
 
