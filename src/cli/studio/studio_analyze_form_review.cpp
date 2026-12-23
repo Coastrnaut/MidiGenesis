@@ -75,7 +75,8 @@ CatalogInfo formReviewCatalog() {
         "text": {"type": "string", "description": "reading aid: one line per section, the scheme, the climax and one line per finding"}}})js");
     c.sideEffect = "read";
     c.baseRevision = "optional";
-    c.examples = {{{"studio", "analyze", "form-review", "--project", "{project}", "--json"}, 0,
+    // An example song file: a new empty song workspace has no sections and is refused with orch.form.no_sections (exit 5).
+    c.examples = {{{"studio", "analyze", "form-review", "--input", "{song}", "--json"}, 0,
                    "the form review of the head of main: sections with first bar and bars, roles, scheme, climax and findings"}};
     return c;
 }

@@ -438,7 +438,7 @@ void mcpFailures() {  // T014
     h.target["project_id"] = Json(h.project);
     const Json notOpen = h.call("score.form");
     EXPECT(failed(notOpen) && mentions(notOpen, "mcp.inspect.not_open") && !mentions(answer(notOpen), "\"sections\""), "not open");
-    const Json unknown = h.call("score.form", {{"project_id", Json("p_unknown")}});
+    const Json unknown = h.call("score.form", {{"project_id", Json("p_" + std::string(32, 'b'))}});  // a well-formed id that names no project
     EXPECT(failed(unknown) && mentions(unknown, "mcp.workspace.unknown_project"), "unknown project");
     if (failed(h.call("workspace.open_project"))) return;
     const Json noCand = h.call("score.form", {{"candidate_id", Json("c_" + std::string(32, 'b'))}});
