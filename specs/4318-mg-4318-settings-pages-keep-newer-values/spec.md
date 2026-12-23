@@ -10,6 +10,22 @@
 providers once and keep that copy. When the person changes one thing there, the page stores its whole copy. A request limit that was
 lowered elsewhere meanwhile comes back at its old, higher value, and so can an old model, provider or network mode. Nobody is told.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Nobody could be asked in this run. The first answer is the lead's; the others are documented defaults and can be changed.
+
+- Q: What happens when two places changed the same setting? → A: The last one the person pressed wins, and only for that setting.
+- Q: A page has several fields and one button (Save local connection, Apply); which of its settings count as changed? → A: Those whose
+  field differs from what the page last showed as stored. The others keep the stored value.
+- Q: A detected model brings an output limit; what if the person changed the output limit elsewhere since AI settings was opened? → A:
+  The person's limit stays, as long as it fits the model's context; otherwise the model's limit is taken. All other limits always stay.
+- Q: Provider parameters and the Models panel both hold a request limit, an output limit and a timeout; does a limit set in the Models
+  panel become a parameter? → A: No. They stay two records, so neither ever raises the other. Apply passes a changed parameter on to the
+  Models panel, and only a changed one.
+- Q: Is the person told when a page finds a newer setting? → A: No message. The page shows the newer value after the save.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - AI settings leaves my newer limits alone (Priority: P1)
@@ -99,6 +115,10 @@ the title". The lower cost limit stays.
 - The stored key file or the chosen account was changed elsewhere: a change in the Models panel keeps it, and the panel uses it from
   then on.
 - An entry is removed from a list of hosts that another program has changed: the entry the person selected is removed, no other.
+- The person types a model or an address for the provider the Models panel shows, while another program chose a different provider: it
+  is stored for the provider the person saw, and the newer choice of the provider stays.
+- An output limit is raised above the local model's context for a moment, while the person types: the local connection's values are
+  still there when the limit fits again, as today.
 - A save is refused (an address that is not on this computer, a limit out of range): nothing is stored, as today.
 - Connect AI and "use the local model" of the start screen set the limits for the model that is connected: stays as it is. They
   read the stored settings at the press.
@@ -110,12 +130,14 @@ the title". The lower cost limit stays.
 - **FR-001**: Every save of provider settings, network settings, provider parameters and Provider studio settings MUST start from the
   settings stored at that moment and MUST change only the settings the person changed with that step.
 - **FR-002**: In AI settings this MUST hold for the pinned model, Save local connection, Remove local connection and Use detected
-  model. Of the local connection only the fields that the person changed on the page MUST be stored.
+  model. Of the local connection only the fields that the person changed on the page MUST be stored. Use detected model MUST keep an
+  output limit that was changed elsewhere since the page was opened, if it fits the model's context.
 - **FR-003**: In the Models panel it MUST hold for every control that stores something: provider, model, address, each of the 3
   limits on its own, workspace id, streaming, prompt cache, batch offer, consent for this computer, key file, account, network mode,
   approved hosts and approved servers.
-- **FR-004**: In the provider parameters, Apply MUST store only the parameters the person changed in the panel, and MUST change a limit
-  of the Models panel only when that parameter was changed. Reset to automatic MUST set all of them.
+- **FR-004**: In the provider parameters, Apply MUST store only the parameters the person changed in the panel. It MUST change a limit
+  of the Models panel only when that parameter was changed, or when the parameter follows from a changed one and the limit was not set
+  elsewhere. A limit of the Models panel MUST NOT become a parameter. Reset to automatic MUST set all parameters and limits.
 - **FR-005**: In the Provider studio it MUST hold for every control. The price row (model, prices, currency) is one setting.
 - **FR-006**: When two places change the same setting, the last press MUST win, for that setting only.
 - **FR-007**: After a save the page MUST show the settings that are stored now. Text the person has not saved yet MUST stay.
@@ -128,7 +150,7 @@ the title". The lower cost limit stays.
 
 - **Stored settings**: what the studio finds at its next start; shared by all pages and by a second studio program of the person.
 - **Old copy**: the settings as a page read them earlier.
-- **Changed setting**: a setting whose control the person pressed or whose field differs from what the page showed.
+- **Changed setting**: a setting whose control the person pressed or whose field differs from what the page showed as stored.
 
 ## Success Criteria *(mandatory)*
 
@@ -144,6 +166,7 @@ the title". The lower cost limit stays.
 - Within one program, AI settings, the Models panel, the provider parameters and Connect AI store the same settings. A second program
   of the same person stores them too.
 - Two saves of two programs in the same instant are not covered; the person presses one button at a time.
-- Settings with an owner of their own stay as they are: the Claude Code route, the key ring, the choice "AI or offline" of the start
-  screen and the list of known provider profiles.
+- Settings in a place of their own stay as they are: the Claude Code route, the stored keys, the choice "AI or offline" of the start
+  screen and the list of known provider profiles. The Claude Code route keeps an old copy too, for two programs; the plan names it for
+  an id of its own.
 - Public pages that name this behaviour are listed in the plan. This feature changes no control and no name of one.
