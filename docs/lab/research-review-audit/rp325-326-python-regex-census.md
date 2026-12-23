@@ -12,7 +12,8 @@ dated records: scripts that produced a finished study or plan and are not run ag
 record cites their exact bytes or a rule protects them. 7 are unused: nothing outside the inventories names them.
 
 Six of the 8 live tools used regex. Five were rewritten with plain text handling and give the same output. One
-still uses it: `integrate.py`. The other two, `oa.py` and `test_integrate_redteam.py`, never did.
+still used it, `integrate.py`; it was rewritten on 23 December and keeps ten named patterns, each explained in words (last section).
+The other two, `oa.py` and `test_integrate_redteam.py`, never did.
 
 No live research page asks its reader to type or read a regex. The pages that contain one are dated records, audit packets,
 a finished plan's generated prompts, or pages engineering owns.
@@ -183,9 +184,9 @@ engineering does not use. Any edit, even a comment, changes the file's sha256, w
 
 ## What remains
 
-1. `integrate.py` (19 calls), after engineering agrees to the section above.
+1. `integrate.py`: done on 23 December, see the last section. The names and results engineering depends on did not change.
 2. The named preset for the governance and docs checks (engineering), then the wording in `CLAUDE.md`.
-3. The `docs/pdf` fallback in `citations.py` that RP-325 names is engineering's (MG-3453); not checked here.
+3. The `docs/pdf` fallback in `citations.py` that RP-325 names: gone on main (MG-3453, commit a9999e5edf), checked on 23 December.
 
 ## How it was counted
 
@@ -230,3 +231,58 @@ The names that other scripts use (`countable`, `norm_key`, `review_order`, `load
 
 **Can the comparison fail?** At least three planted changes in the new script must each be reported as different: one lost reference, one
 wrong count, one missing refusal.
+
+## integrate.py, 23 December 2026: the result
+
+The new script did exactly the same as the old one in all 144 runs. Exit code, printed text and every file were equal, byte for byte. 39 of
+the runs ended with an exit code other than 0 (a refusal, a found problem or an error), as before.
+
+| | Old | New |
+|---|---:|---:|
+| Lines | 714 | 921 |
+| Functions | 27 | 75 |
+| Longest function, lines | 217 | 54 |
+| Text patterns (regular expressions) | 24 calls (19 on 22 December) | 10, each with a name and a few words that say what it finds |
+
+It is longer because one function of 217 lines became many short ones with a name and a sentence each.
+
+- **Reach.** The trace of the old script on these inputs reached 574 of its 577 lines. The three others cannot be reached by running the
+  program: a second check for a damaged review file (the first reading has already stopped), and a note for a kind of value that JSON does not
+  have. One jump cannot be reached either: a work that counts twice under one key, which the counting rule excludes.
+- **Plan and practice.** The planned 20 changed inputs became 139; 14 of them were added after a first trace showed places that were not reached.
+- **Functions.** 12 functions gave equal results on 50,000 to 300,000 made-up inputs each, 1,350,000 in all.
+- **Names others use.** On the real reviews `load_reviews` gives the same 626 reviews in the same order and `countable` the same 413 yes
+  answers. `citations.py`, run with the old and the new file, writes the same report except for the file's name and sha256.
+- **Can it fail?** Five planted changes in the new script were all reported: one reference left out, one wrong count, the refusal for
+  `music_domain` left out, the refusal for a lost link left out, and other line ends.
+- **Tracked pages.** A build with the new script in a copy leaves all pages of the paper folder as they are in Git.
+- **Tests.** `test_integrate_redteam.py` and the `keys` group of `tests/r6/paper/citations/test_citations.py` pass.
+
+The scripts, the list of runs with their hashes (`result-integrate_final.tsv`) and the function table (`functions-final.txt`) are in
+`C:/GIT/MidiGenesis-tmp/research-r/runs111/`.
+
+### Faults found in the old script, kept as they are
+
+1. **26 of the 67 "missed by worker" notes of reviewers are left out of `counterarguments.md` without a word.** The script looks for their claim
+   in the fields `claim` and `reason`. The files `review-C04-C05-C06-C11.json`, `review-C07-C08-C09-C20.json` and `review-C15-C16-C18-C19.json` use
+   `claim_reason`. 21 of the 26 works are now in the claim's own list of contrary works, so a reader still sees them. Five are in neither the
+   contrary works nor the links of their claim: arxiv:2401.00595 (C11-R1), arxiv:2305.15425 (C11-R3), an industry reply without an id (C11-R4),
+   doi:10.1145/1071610.1071615 (C07-R1) and doi:10.1145/2812803 (C20-R1).
+2. **At least 6 of 118 conference entries in `bibliography.bib` are journal articles.** The script looks for "chi" and "proc" anywhere in the
+   name, so "Ma**chi**ne Learning", "**Proc**essing" and "Ma**chi**nes" count as conferences: Chen2024frugalgpt, Kapoor2025ai,
+   Liang2023holistic, Ritchie2007some, Takahashi2026the, Yin2023deep.
+3. **"Duplicate study within a reason (counted twice): 0" is a fixed text, not a count.** A work listed under its arXiv number and again under its
+   arXiv DOI counts twice, and the line still says 0 (tried with a planted link: 393 counted instead of 392). No real reason has such a pair today.
+4. **The refusal to drop a hand-typed reference comes too late.** `evidence-register.json` and `claim-evidence-matrix.csv` are already
+   rewritten by then. After `--accept-lost` the next build no longer knows which links were lost.
+5. **A quoted line at the very end of a paper, or directly before a "Merged from" heading, is read as if it were not quoted.** This can only
+   give a false alarm.
+
+### Is RP-325 complete?
+
+| Part of the acceptance | State on 23 December |
+|---|---|
+| Census of all Python files | Met for 22 December (128 files). Since then 129 one-off scripts were added under `docs/lab/research-review-audit`; they are not in the table. |
+| Rewrites prove the same output | Met: six live tools, this page. |
+| A script is deleted only after an identical rerun of its C++ replacement | Not used: none of the 128 files was deleted. Deletions before the census were not checked. |
+| Fallback in `citations.py` removed | Met on main: line 30 of `scripts/experiments/citations.py` names only `docs/lab/pdf`. The paper branch still has the old line until it takes over main. |

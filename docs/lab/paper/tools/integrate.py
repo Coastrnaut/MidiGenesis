@@ -37,8 +37,9 @@ PAPERS = ("manuscript.md", "technical-report.md", "mgchart-manuscript.md")
 LITERATURE = "evidence/literature/"
 ENGINEERING_LEDGER = "../../../.autonomy/ledger.json"
 
-# Text patterns. The words beside each say what it finds; the rest of the script uses only their names. To change one: \d is one
-# digit, + "one or more of the thing before", ? "the thing before may be missing", | "or", and \b the edge of a word.
+# Text patterns. The words beside each say what it finds; the rest of the script uses only their names. To change one: \d is
+# one digit, + "one or more of the thing before", ? "the thing before may be missing", | "or", ^ and $ the start and end of the
+# text, and \b the edge of a word.
 CLAIM_NAME = re.compile(r"C\d\d")  # a claim: C03
 REASON_NAME = re.compile(r"C\d\d-R\d+")  # a reason with its claim: C03-R2
 SCREENED_REASON = re.compile(r"(?:C\d\d-)?R\d")  # a reason with or without its claim: C03-R2 or R2
@@ -48,7 +49,7 @@ BIB_ENTRY = re.compile(r"(?m)^@\w+\{([^,\s]+),")  # a line that starts a bibliog
 SENTENCE_END = re.compile(r"(?<=[.;])\s")  # the blank after a full stop or semicolon
 ITEM_NAME = re.compile(r"\b(?:MG|RP)-\d+\b")  # a ledger item: MG-12 or RP-12
 SAYS_OPEN = re.compile(r"\bpending\b|not yet (?:gated|merged|built)|\bin progress\b|\bblocked\b")  # but not "spending"
-SAYS_DONE = re.compile(r"recorded (?:as )?pass|passed (?:its|the) gate")
+SAYS_DONE = re.compile(r"recorded (?:as )?pass|passed (?:its|the) gate")  # "recorded pass", "passed the gate" and so on
 
 
 # --- Small helpers ----------------------------------------------------------------------------------------------------
@@ -896,7 +897,6 @@ def main():
     write_text("assertionoutline.md", "\n".join(outline_lines(claims, keys)))
 
     report = report_counts(claims, reasons, links)
-    print("\n".join(report[:12]))
     report += [f"- {reason['id']}: {reason['countable']} verified" for reason in reasons if reason["gate"] != "ok"]
     report += report_list("Link fields that are missing or not usable", field_problems)
     report += report_list("Links whose review supports the reason, but that do not count", uncounted)
@@ -907,6 +907,7 @@ def main():
     report += report_shared_authors(shared_authors(counted, works), keys)
     report += report_reused_works(counted, keys)
     write_text("validation-report.md", "\n".join(report) + "\n")
+    print("\n".join(report[:12]))  # the counts
 
     if any("music_domain" in problem for problem in field_problems):
         sys.exit("integrate: a music_domain value is not true or false, see validation-report.md")
