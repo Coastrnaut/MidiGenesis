@@ -210,6 +210,13 @@ mg_apply_flags(mcp_texts_check)
 add_test(NAME mcp.mg4283.ai_texts COMMAND mg_core_tests mcp_texts_check)
 set_tests_properties(mcp.mg4283.ai_texts PROPERTIES PASS_REGULAR_EXPRESSION "mcp_texts_check: OK" TIMEOUT 300)
 
+# MG-4283: the studio's own AI roles are sent the same tool descriptions as before.
+mg_test_program(mg_core_tests role_tool_texts_check core_standalone/role_tool_texts_check.cpp)
+target_link_libraries(role_tool_texts_check PRIVATE mg_mcp)
+mg_apply_flags(role_tool_texts_check)
+add_test(NAME mcp.mg4283.role_texts COMMAND mg_core_tests role_tool_texts_check "${MG_FIXTURE_DIR}/mcp/role-tool-texts.tsv")
+set_tests_properties(mcp.mg4283.role_texts PROPERTIES PASS_REGULAR_EXPRESSION "role_tool_texts_check: OK" TIMEOUT 300)
+
 # MG-2366 (extends MG-196): resources are listed only under their read-only grant and read only when listed; the planted
 # MG-196 unfiltered list is caught. Qt-free, in-process servers, no network or provider.
 mg_test_program(mg_core_tests resource_grant_check mcp/resource_grant_check.cpp)
