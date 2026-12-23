@@ -118,14 +118,15 @@ for a fault in the song.
 - **FR-005**: `factory plan --dialect` on a run folder whose plan names no dialect MUST be refused with `factory.dialect_changed`. The message MUST
   say what the person can do: give the dialect at `factory run`, or plan a new folder.
 - **FR-006**: When a song is held at a cut inside a line because no dialect is known, the note MUST say that no dialect was given to read the cut
-  against and name `funk`, `industrial` and `mixed`. The place of the cut stays in the note as before.
+  against, name `funk`, `industrial` and `mixed`, and say that a later run may give one. The place of the cut stays in the note as before.
 - **FR-007**: The request text of every cell, the approval rules, the guards and the number of sends MUST stay as they are. No song is sent again
   because of this change.
 - **FR-008**: A run from a brief pool MUST behave as before, and its plan MUST keep the same content.
 - **FR-009**: The command guide MUST describe the four rules: planned, kept, refused, missing.
 - **FR-010**: When the plan names no dialect, the first dialect that is given at a run MUST be kept in the run folder before the first song of that
   run is sent. Later runs and reruns MUST use it when none is given, and another one MUST be refused with `factory.dialect_changed` before
-  anything is sent or changed. A kept dialect that can't be read MUST be refused with `factory.dialect_unreadable`.
+  anything is sent or changed. A kept dialect that can't be read MUST be refused with `factory.dialect_unreadable`; it is never
+  treated as "no dialect".
 
 ### Key Entities
 

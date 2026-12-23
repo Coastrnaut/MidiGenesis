@@ -2980,6 +2980,8 @@ midigenesis envelope pool A.json B.json ... [--out POOL.json]
   `factory run`, or plan a new folder. The run folder then keeps that dialect in `dialect.json`: later runs use it, and another one is refused with
   `factory.dialect_changed`. A `dialect.json` that can't be read is refused with `factory.dialect_unreadable`; put it back or plan a new folder.
   Without any dialect a run works as before, but a song cut inside a line is held, and its note says that no dialect was given to read the cut against.
+  Such a folder may still get a dialect later: give `--dialect` at the next `factory run` or `factory rerun`. It holds for the songs sent from then on; a
+  song that is held already stays held until a person accepts it (`factory accept-join`) or it is sent again.
 - An experiment arm may declare `controls` (`{kind: unchanged|same_seed, item, repeats}`; `unchanged` exports the
   parent again, `same_seed` runs the item's plan again in `controls/`). They are never item attempts.
 - Amendment 001 (all fields optional):

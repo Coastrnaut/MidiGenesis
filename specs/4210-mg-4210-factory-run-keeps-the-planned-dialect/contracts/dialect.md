@@ -26,6 +26,6 @@ back or plan a new folder; nothing was sent`
 
 ## Held cut without a dialect
 
-`the replies meet inside line N: <the text around the cut, as before>; no dialect was given to read the cut against (funk, industrial or mixed)`
+`the replies meet inside line N: <the text around the cut, as before>; no dialect was given to read the cut against (funk, industrial or mixed); give --dialect at the next factory run or factory rerun, for the songs sent from then on`
 
 State `held`, code `factory.seam_unresolved`, as before.

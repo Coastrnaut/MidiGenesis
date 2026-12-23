@@ -2093,7 +2093,7 @@ END OF SONG
         const auto silent = old->go(carm, pool(1), bare);
         const Json heldRec = readJson(old->run / "cells" / "001" / "attempt-1" / "record.json");
         check(silent.ok() && silent.value().planSha256 == oldPlan.value().planSha256 && heldRec["state"].asString() == "held" &&
-                  heldRec["code"].asString() == "factory.seam_unresolved" && heldRec["joined"]["note"].asString().find("no dialect was given") != std::string::npos,
+                  heldRec["code"].asString() == "factory.seam_unresolved" && heldRec["joined"]["note"].asString().find("no dialect was given to read the cut against (funk, industrial or mixed); give --dialect at the next factory run or factory rerun") != std::string::npos,
               "an old plan runs as today and the held cut names the missing dialect: " + heldRec["joined"].dump());
         RunOptions named = same;
         const auto late = old->go(carm, pool(1), named);
@@ -2121,10 +2121,16 @@ END OF SONG
             const auto r = old->go(carm, pool(1), other);
             check(!r.ok() && r.error().code == "factory.dialect_changed" && !fs::exists(old->run / "dialect.json"), "an older run's dialect is read from its summary file");
         }
-        {  // a kept dialect that cannot be read
-            writeFile(old->run / "dialect.json", "{");
-            const auto r = old->go(carm, pool(1), bareAgain);
-            check(!r.ok() && r.error().code == "factory.dialect_unreadable" && readFile(old->run / "dialect.json") == "{", "a damaged dialect.json is refused by name");
+        for (const char* bad : {"{", "", "{}", R"({"dialect":"jazz"})", R"({"dialect":7})"}) {  // it cannot be read: refused by name, never taken for "no dialect"
+            writeFile(old->run / "dialect.json", bad);
+            const auto beforeBad = files(old->run);
+            const int sent = old->planted.sends;
+            RunOptions funkAgain = same;
+            for (const RunOptions* w : {&bare, &bareAgain, &funkAgain}) {
+                const auto r = old->go(carm, pool(1), *w);
+                check(!r.ok() && r.error().code == "factory.dialect_unreadable" && old->planted.sends == sent && files(old->run) == beforeBad,
+                      std::string("dialect.json cannot be read, nothing is sent or changed: ") + bad);
+            }
         }
         check(!fs::exists(kept->run / "dialect.json") && !fs::exists(run.run / "dialect.json"), "a plan with a dialect and a pool's dialect need no such file");
 
