@@ -703,6 +703,10 @@ Status StudioDocument::load(const QString& path) {
         return loadSong(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()));
     const auto givenUp = askForOtherSong();
     if (!givenUp.ok()) return givenUp.error();
+    // MG-4349: read again, because the answer Save may have written this very file. A file that can't be read any more leaves the
+    // present song in the window.
+    c = loadProject(path.toStdString());
+    if (!c) return c.error();
     const QScopedValueRollback<bool> loading(loadingSong_, true);
     comp_ = c.value();
     history_ = UndoHistory(200);
