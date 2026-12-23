@@ -83,8 +83,8 @@ gets the root's major signature.
 
 ### Functional Requirements
 
-- **FR-001**: In export version 3 (the current one), a key whose scale has a minor third above the root and no major
-  third MUST be written with the minor key signature of its root; a key whose scale has a major third MUST be written with
+- **FR-001**: In export version 3 (the current one), a key whose scale has a minor third above the root (3 semitones) and no
+  major third (4 semitones) MUST be written with the minor key signature of its root; a key whose scale has a major third MUST be written with
   the major key signature of its root.
 - **FR-002**: A scale with neither or both thirds MUST be written with the major key signature of its root (no change).
 - **FR-003**: The church modes (dorian, phrygian, lydian, mixolydian, locrian) MUST keep the signature of their parent
