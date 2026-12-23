@@ -10,7 +10,7 @@
 ## Phase 2: Foundational (tests first)
 
 - [X] T002 Write tests/gui/test_offline_switch_stops_sending.cpp with cases offlineFromModelsPanel, offlineWrittenElsewhere, runningRequestCancelled, hostAndLanServerRemoved and routeKeyHasNetwork (planted faults: settings left out of the key; only the mode in the key), planted loopback server only, in-memory key store with no key (678b131ad6)
-- [ ] T003 Build mg_studio_tests on the unfixed build() and run `test_offline_switch_stops_sending`; keep the failing log as specs/4071-mg-4071-offline-switch-stops-sending/evidence/before-fix.log (the four studio cases are expected to fail)
+- [x] T003 Build mg_studio_tests on the unfixed build() and run `test_offline_switch_stops_sending`; keep the failing log as specs/4071-mg-4071-offline-switch-stops-sending/evidence/before-fix.txt (the four studio cases are expected to fail)
 
 ## Phase 3: User Story 1 - Choosing Offline stops the next request (P1)
 
