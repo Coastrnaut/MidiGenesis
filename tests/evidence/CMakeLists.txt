@@ -789,6 +789,18 @@ add_test(NAME backlog.cap_0054.ac01_check_paid_arm_d_registration
                  -P "${CMAKE_CURRENT_LIST_DIR}/arm_registration/check.cmake")
 set_tests_properties(backlog.cap_0054.ac01_check_paid_arm_d_registration PROPERTIES LABELS evidence TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "arm registration: OK")
+# MG-1322 (CAP-0036): a mock campaign interrupted and resumed with kit run --resume --rerun-interrupted, checked with
+# kit campaign-check (one result per cell, no finished cell run again, no cap passed, a planted full restart caught).
+foreach(mode_test IN ITEMS "resume;ac01_resume_without_replay" "caps;ac02_campaign_caps" "restart;ac03_planted_full_restart")
+    list(GET mode_test 0 mode)
+    list(GET mode_test 1 name)
+    add_test(NAME backlog.cap_0036.${name}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/campaign"
+                     "-DKIT=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0036_${mode}" "-DMODE=${mode}"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/campaign/campaign.cmake")
+    set_tests_properties(backlog.cap_0036.${name} PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "campaign: OK")
+endforeach()
+
 # MG-1324 (CAP-0038): record-scan finds keys, request ids, absolute paths and personal strings before a record leaves the
 # private repository, naming only file, line and kind.
 add_test(NAME backlog.cap_0038.ac01_scan_record_before_leaving_private_r

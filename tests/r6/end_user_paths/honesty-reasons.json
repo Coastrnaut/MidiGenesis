@@ -1160,6 +1160,20 @@
         "mgl_lex_exit_mg1717.cmake"
       ],
       "reason": "MG-1717 the 14 PLAN-reading `midigenesis mgl` commands on a plan that fails to lex (exit 4 and the mgl.lex code required) and on the valid plan (no lex code), and the offline prompt reader's preset or fallback notice. Every wrong exit code or missing text is collected and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "campaign-check-mg1322",
+      "programs": [
+        "campaign.cmake"
+      ],
+      "reason": "MG-1322 campaign resume and check (backlog.cap_0036.ac01, ac02, ac03): each failed check is collected, and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); a failed plan or an unknown mode calls message(FATAL_ERROR) at once. The OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-23 (feat/r7-g011-privacy)."
+    },
+    {
+      "id": "record-scan-mg1324",
+      "programs": [
+        "record_scan.cmake"
+      ],
+      "reason": "MG-1324 record scan (backlog.cap_0038.ac01): each failed check is collected, and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-23 (feat/r7-g011-privacy)."
     }
   ]
 }
