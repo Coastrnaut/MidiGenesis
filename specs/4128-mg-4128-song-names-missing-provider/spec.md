@@ -6,11 +6,9 @@
 **Ledger**: MG-4128, an unmet promise found by the re-check of MG-3308 (C:/GIT/MidiGenesis-tmp/rechecks/MG-3308.md, G1 and
 G2). The promise is MG-483's "missing profile actionable on import".
 
-**Confirmed on fb5dd0b012**: the New Song wizard stores the provider choice with the song (src/gui/quick_start_wizard.cpp,
-storeNewSongDrafts; draft key `composer.provider`), but no product code reads it back: `parseProviderChoice`
-(src/composer/quickstart.cpp:226), `referencesFromJson` and `resolveReferences` (src/ai/provider/provider_profile.cpp:272
-and 343) have no caller outside their own definitions and tests. A refusal for an unknown kind repeats the raw kind
-text (provider_profile.cpp:220).
+**Confirmed on fb5dd0b012** (by reading): the New Song wizard stores the provider choice with the song, but nothing in the
+program reads it back, and a refusal for an unknown kind repeats the stored kind text. The places in the code are in
+plan.md, "Code facts".
 
 ## Clarifications
 
@@ -18,13 +16,13 @@ text (provider_profile.cpp:220).
 
 Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
 
-- Q: Which branch's choice is read when a song opens? → A: The active branch's latest drafts (the branch the studio shows); on the command line, the main branch, which is the branch the wizard writes.
+- Q: Which branch's choice is read when a song opens? → A: That of the branch the studio shows, or of the main branch when that one has none (added 2026-12-23: since MG-4350 a song can open on a draft, and a draft starts without a recorded choice); on the command line, the main branch, which is the branch the wizard writes.
 - Q: Where does the studio show the notice? → A: As a warning in the studio's notifications (banner and list, key `song.provider`), and once in the status line. It stays with the window's song (see Session 2026-12-23).
 - Q: Does a damaged choice show its stored text? → A: No. Only the error code (for example composer.provider.json) and the action; never the stored text.
 
 ### Session 2026-12-23
 
-- Q: What happens to the notice when another song is opened in the same window? → A: That cannot happen (the lead's decision, 2026-12-23): a window belongs to one song folder; the notice names that song's choice and stays with it; opening a second folder in the same window is refused and leaves the notice as it was (FR-009, proved by the slot oneSongPerWindow, backlog.mg_4128.fr009_one_song_per_window). The line that clears the notice when the opened song needs none is a safety line without a test (converge.md names it); for this reason planted-4128-keep, which removes that line, is not caught and is not counted among the caught plants (11 of 12). If MG-4349 or a later id lets a window change songs, the case comes back and must be tested there.
+- Q: What happens to the notice when another song is opened in the same window? → A: That cannot happen (the lead's decision, 2026-12-23): a window belongs to one song folder; the notice names that song's choice and stays with it; opening a second folder in the same window is refused and leaves the notice as it was (FR-009, proved by the test backlog.mg_4128.fr009_one_song_per_window). The line that clears the notice when the opened song needs none is a safety line without a test (converge.md names it); for this reason planted-4128-keep, which removes that line, is not caught and is not counted among the caught plants (11 of 12). If MG-4349 or a later id lets a window change songs, the case comes back and must be tested there.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -88,6 +86,7 @@ kind, id or address of a recorded provider.
 
 - No recorded choice (older songs, songs made without the wizard): nothing is said.
 - Offline was chosen: nothing is said.
+- The song opens on a draft without a recorded choice of its own: the choice of the main branch is named.
 - The command line cannot read this computer's provider settings: it names the recorded provider and says that the
   studio checks whether it is set up.
 - A legacy project file (no song folder): nothing is said.
@@ -99,7 +98,8 @@ kind, id or address of a recorded provider.
 
 ### Functional Requirements
 
-- **FR-001**: Opening a song in the studio MUST read the recorded provider choice of the branch it shows.
+- **FR-001**: Opening a song in the studio MUST read the recorded provider choice of the branch it shows, or of the main branch
+  when that branch has none.
 - **FR-002**: When that provider is not set up on this computer, the studio MUST show a notice naming its kind, address,
   model and identifier and the action (set it up, or assign the work to another provider or offline).
 - **FR-003**: The song MUST open as usual whatever the choice says.
@@ -111,7 +111,7 @@ kind, id or address of a recorded provider.
   places above, never with its stored text.
 - **FR-009**: A window belongs to one song folder; the notice names that song's choice and stays with it; opening a second
   folder in the same window is refused and leaves the notice as it was. (Reworded 2026-12-23, lead decision: the earlier
-  wording, removing the notice when another song is opened, cannot happen in one window; the resolve line that would do it
+  wording, removing the notice when another song is opened, cannot happen in one window; the line that would do it
   is a safety net without a test, see Clarifications.)
 - **FR-008**: No refusal of the provider-choice readers may repeat text from a recorded kind, id or origin; notices name
   only fields of a valid reference.

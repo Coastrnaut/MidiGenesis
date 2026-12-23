@@ -130,7 +130,8 @@ struct SongProviderNotice {
 // `stored`: the song's composer.provider draft, if any. `profiles`: this computer's provider profiles, or nullptr when the
 // caller cannot read them (the command line): a recorded provider is then named as recorded.
 SongProviderNotice songProviderNotice(const std::optional<std::string>& stored, const ai::ProviderProfileRegistry* profiles);
-// The same for the latest drafts of `branch`; drafts that cannot be read count as no choice.
+// The same for the latest drafts of `branch`, or of main when that branch has no recorded choice; drafts that cannot be read count
+// as no choice.
 SongProviderNotice songProviderNotice(ws::WorkspaceService& service, std::string_view branch, const ai::ProviderProfileRegistry* profiles);
 // {"state","kind","origin","model","id","code","message"}; null for none.
 Json songProviderNoticeJson(const SongProviderNotice& n);

@@ -359,7 +359,10 @@ SongProviderNotice songProviderNotice(const std::optional<std::string>& stored, 
 SongProviderNotice songProviderNotice(ws::WorkspaceService& service, std::string_view branch, const ai::ProviderProfileRegistry* profiles) {
     auto drafts = ws::latestDrafts(service, branch);
     if (!drafts.ok()) return {};
-    return songProviderNotice(drafts.value().get(kProviderDraftKey), profiles);
+    auto stored = drafts.value().get(kProviderDraftKey);
+    if (!stored && branch != "main")  // drafts belong to one branch, and New Song writes its choice on main
+        if (auto main = ws::latestDrafts(service, "main"); main.ok()) stored = main.value().get(kProviderDraftKey);
+    return songProviderNotice(stored, profiles);
 }
 
 Json songProviderNoticeJson(const SongProviderNotice& n) {

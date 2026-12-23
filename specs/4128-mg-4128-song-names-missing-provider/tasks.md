@@ -49,4 +49,5 @@ T002-T003 before everything; T005/T007 (mainwindow.cpp) in order; T008 independe
 
 ## Phase 8: Reader W (2026-12-23, rechecks/read-w-studio.md)
 
+- [ ] T018 A song shown on a draft without a choice of its own names main's: src/composer/quickstart.cpp, tests/gui/test_song_provider_notice.cpp slot `namesProviderOnADraft` (backlog.mg_4128.fr001_draft_names_provider); the studio's notice in docs/guides/ai-composer.md; spec corrections of reader OO. Planted: C:/GIT/MidiGenesis-tmp/spec-handover/planted-4128-draft-not-named.patch
 - [ ] T017 docs/cli/README.md: both `info` rows and both `restore` rows name the `provider` line and the JSON field `recorded_provider`; spec without internal names (the safety line named in converge.md); MG-4385 in Assumptions; CHK005 text; requirements counts FR-001..009; CHK018 public page (open), per FR-006 and FR-009

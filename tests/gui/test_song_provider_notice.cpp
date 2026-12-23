@@ -20,6 +20,7 @@
 #include "midigenesis/ai/provider_profile.h"
 #include "midigenesis/composer/quickstart.h"
 #include "midigenesis/qt/provider_profiles.h"
+#include "midigenesis/workspace/service.h"
 #include "notification_area.h"
 #include "studio_shell.h"
 
@@ -134,6 +135,41 @@ private slots:
         MainWindow w(studio(d, song));
         w.show();
         QVERIFY(!songNotice(w));
+    }
+
+    // MG-4350 opens a song on the branch the window last showed. A draft has no choice of its own, so main's is named; a choice
+    // recorded on the draft counts before main's.
+    void namesProviderOnADraft() {
+        QTemporaryDir d;
+        const ai::ProfileReference ref = madeUp();
+        const QString song = d.filePath("song");
+        QVERIFY(makeSong(song, composer::providerChoiceText(ref)));
+        for (const bool ownChoice : {false, true}) {
+            {
+                StudioDocument doc;
+                QVERIFY(doc.attachWorkspace(song).ok());
+                if (!ownChoice) QVERIFY(doc.workspaceService()->createBranch("idea", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+                QVERIFY(doc.switchBranch(QStringLiteral("idea")));
+                if (ownChoice) {
+                    const auto offline = composer::providerChoiceText(ai::referenceTo(ai::offlineProviderProfile()));
+                    QVERIFY(doc.saveDraft(QString::fromLatin1(composer::kProviderDraftKey), QString::fromStdString(offline), true).ok());
+                }
+                QVERIFY(doc.shutdown().ok());
+            }
+            MainWindow w(studio(d, song));
+            w.show();
+            const std::string shown = w.document()->activeBranch().toStdString();
+            bool onDraft = false;
+            for (const auto& b : w.document()->workspaceService()->branches().value()) onDraft = onDraft || (b.name == "idea" && (shown == b.name || shown == b.id.str()));
+            QVERIFY2(onDraft, shown.c_str());
+            const shell::Notice* n = songNotice(w);
+            if (ownChoice) {
+                QVERIFY2(!n, "the draft's own choice, offline, needs no notice");
+            } else {
+                QVERIFY2(n, "no notice names the provider of a song shown on a draft");
+                QVERIFY2(namesProvider(QString::fromStdString(n->happened), ref), n->happened.c_str());
+            }
+        }
     }
 
     // AC-2 (studio): the import message names the provider.

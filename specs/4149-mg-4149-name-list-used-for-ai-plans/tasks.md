@@ -63,6 +63,7 @@ T001 to T004 come first. US1 comes next. US2 and US3 use the reading place of US
 
 **First useful state**: Phases 1 to 3 (a listed name is refused). US3 belongs to the same delivery, because an unreadable list would otherwise give false safety.
 
-## Phase 8: Convergence
+## Phase 8: Convergence and reader OO
 
 - [ ] T023 Search the window's own folder (song, journal, records of the calls) for the other names of the list in tests/gui/test_refused_plan_view.cpp, with a control that finds the refused name, per SC-003 (partial)
+- [ ] T024 A listed name with a no-break space, an underline or another apostrophe is found, and the built-in phrases stay as they were, src/orchestration/plan_artist_scan.cpp and tests/mgl/plan_artist_scan_check.cpp, per FR-012; planted: C:/GIT/MidiGenesis-tmp/spec-handover/planted-4149-name-only-as-written.patch
