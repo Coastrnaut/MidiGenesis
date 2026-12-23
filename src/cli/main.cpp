@@ -951,6 +951,7 @@ int cmdValidate(const Args& a) {
     for (const auto& loss : opened->losses) std::cout << "loss [" << loss.code << "] " << loss.message << "\n";  // MG-1604
     for (const auto& w : opened->report.warnings) {
         if (midi::isPlausibilityWarning(w.code)) std::cout << "warning " << midi::describeImportWarning(w) << "\n";  // MG-879
+        else if (midi::isOpenNote(w.code)) std::cout << "note [" << w.code << "] " << w.message << "\n";  // MG-4163: nothing was lost
         else std::cout << "warning [" << w.code << "] " << w.message << "\n";
     }
     auto diags = validateComposition(song);

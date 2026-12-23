@@ -2,6 +2,7 @@
 #include "midigenesis/midi/tuning_table.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/midi/plan_marks.h"
+#include "midigenesis/midi/song_open.h"
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
@@ -765,6 +766,16 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             rep.warnings.push_back({"import.bad_meter", ex.what(), -1, m.tick});
         }
     }
+    // MG-4163: a tempo change off a bar line is kept at its tick; a note says where (nothing was lost).
+    for (const auto& t : tempos) {
+        if (t.tick <= 0 || c.timeMap.tickToBar(t.tick).tickInBar == 0) continue;
+        const MusicalPosition at = c.timeMap.positionAt(t.tick);
+        char bpm[32];
+        std::snprintf(bpm, sizeof bpm, "%.6g", 60000000.0 / t.microsPerQuarter);
+        rep.warnings.push_back({kTempoInsideBar, std::string("tempo change to ") + bpm + " BPM at bar " + std::to_string(at.bar + 1) + " beat " +
+                                                     std::to_string(at.beat + 1) + " (tick " + std::to_string(t.tick) + ") is inside a bar; it is kept at its tick",
+                                -1, t.tick});
+    }
     // The bar that starts at or after `tick` (a tick inside a bar moves to the next bar line).
     auto barAtOrAfter = [&](Tick tick, bool& misaligned) {
         const auto pos = c.timeMap.tickToBar(tick);
@@ -975,6 +986,17 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             rep.sourceTracks.push_back({tr.id, static_cast<int>(ti), name});
             tr.sortEvents();
             c.tracks.push_back(std::move(tr));
+        }
+        // MG-4163: one file track of a format 1 or 2 file that became more than one part (one per channel) is named in a note.
+        if (smf.format != 0 && c.tracks.size() > tracksBefore + 1) {
+            std::string channels, parts;
+            for (std::size_t k = tracksBefore; k < c.tracks.size(); ++k) {
+                channels += (k == tracksBefore ? "" : ", ") + std::to_string(c.tracks[k].channel + 1);
+                parts += (k == tracksBefore ? "'" : ", '") + c.tracks[k].name + "'";
+            }
+            rep.warnings.push_back({kTrackSplitByChannel, "file track " + std::to_string(ti + 1) + (name.empty() ? std::string() : " '" + name + "'") +
+                                                              " plays on channels " + channels + "; it became the parts " + parts,
+                                    static_cast<int>(ti), 0});
         }
         // MG-3581: a named empty part track stays a lane when the caller asks for it (FR-003).
         if (options.keepEmptyLanes && smf.format == 1 && ti > 0 && !name.empty() && c.tracks.size() == tracksBefore) {
