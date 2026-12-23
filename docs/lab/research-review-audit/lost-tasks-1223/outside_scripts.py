@@ -3,7 +3,7 @@ python -I -X utf8 outside_scripts.py [--selftest] > outside-scripts.tsv
 Only names are looked up on the disk; no script is opened. Names with a closed word are dropped before anything is read."""
 import hashlib, os, re, subprocess, sys
 
-CLOSED = re.compile(r'steer|holdout|codex|docs/lab/owner|idea-inventory', re.I)
+CLOSED = re.compile(r'steer|holdout|codex|docs/lab/owner|idea-inventory|e-?43|e-?63|outside.scripts', re.I)
 PLACE = re.compile(r'(?:[A-Z]:[/\\]GIT[/\\])?((?:MidiGenesis-(?:out|tmp)|out)[/\\][\w./\\-]+?\.(?:py|sh|ps1|lua))(?![\w])')
 ROOT = 'C:/GIT/'
 
@@ -43,19 +43,21 @@ def main():
     for n in names:
         if not CLOSED.search(n):
             tracked.setdefault(os.path.basename(n), []).append(n)
-    used = {}
+    used, texts = {}, {}
     for n in names:
         if CLOSED.search(n) or not n.endswith(('.md', '.tsv', '.py', '.sh', '.json', '.csv', '.txt')) or not os.path.isfile(n):
             continue
-        for p in places(open(n, encoding='utf8', errors='replace').read()):
+        texts[n] = open(n, encoding='utf8', errors='replace').read()
+        for p in places(texts[n]):
             used.setdefault(p, set()).add(n)
     copies = second_copies()
-    print('script\ton_disk\tsha256_lf\tsame_bytes_in_repository\tsame_bytes_in_MidiGenesis-out\tnamed_in_files\tfirst_page')
+    print('script\ton_disk\tsha256_lf\tsame_bytes_in_repository\tsame_bytes_in_MidiGenesis-out\tpages_with_its_hash\tnamed_in_files\tfirst_page')
     for p in sorted(used):
         here = os.path.isfile(full(p))
         h = digest(full(p)) if here else ''
         twin = [t for t in tracked.get(os.path.basename(p), []) if here and os.path.isfile(t) and digest(t) == h]
-        print('\t'.join([p, 'yes' if here else 'no', h, twin[0] if twin else '', copies.get(h, ''), str(len(used[p])), min(used[p])]))
+        print('\t'.join([p, 'yes' if here else 'no', h, twin[0] if twin else '', copies.get(h, ''), str(sum(h[:8] in t for t in texts.values())) if h else '',
+                         str(len(used[p])), min(used[p])]))
 
 
 main()
