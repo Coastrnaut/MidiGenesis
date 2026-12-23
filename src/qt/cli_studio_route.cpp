@@ -1284,7 +1284,8 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                     const qint64 left = usageTimeoutMs_ - running.elapsed();
                     if (left <= 0) return false;
                     if (p.waitForFinished(static_cast<int>(std::min<qint64>(left, kOfflineWatchMs)))) break;
-                    if (p.state() != QProcess::NotRunning && offlineChosen()) {
+                    // waitForFinished(0): a report that came while the check was read is kept.
+                    if (p.state() != QProcess::NotRunning && offlineChosen() && !p.waitForFinished(0)) {
                         offlineStop = true;
                         return false;
                     }
