@@ -100,9 +100,9 @@ endif()
 # 2: the same with --json: exit 5, the result object, no planted string.
 scan("${R}" --personal "${WORK}/personal.txt" ${NAMES} --json)
 check_quiet("${text}")
-if(NOT rc STREQUAL "5" OR leak OR NOT text MATCHES "\"schema\":\"mg.evidence.record_scan/1\"" OR NOT text MATCHES "\"hits\":11"
-   OR NOT text MATCHES "\"account_name\":\"checked\"" OR NOT text MATCHES "\"personal_list\":1"
-   OR NOT text MATCHES "\"file\":\"stored.zip!cells/c1.json\",\"kind\":\"absolute_path\",\"line\":3")
+if(NOT rc STREQUAL "5" OR leak OR NOT text MATCHES "\"schema\": *\"mg.evidence.record_scan/1\"" OR NOT text MATCHES "\"hits\": *11"
+   OR NOT text MATCHES "\"account_name\": *\"checked\"" OR NOT text MATCHES "\"personal_list\": *1"
+   OR NOT text MATCHES "\"file\": *\"stored.zip!cells/c1.json\",[ \n]*\"kind\": *\"absolute_path\",[ \n]*\"line\": *3")
     fail("json scan: exit ${rc} ${leak}: ${text}")
 endif()
 
@@ -124,31 +124,31 @@ if(NOT rc STREQUAL "0" OR NOT text MATCHES "record scan: 3 files, 0 hits \\(acco
     fail("clean: exit ${rc}: ${text}")
 endif()
 
-# 5: refusals. A deflated zip, a .git folder, an empty folder, a missing record, a missing list, short and empty names.
+# 5: refusals (--json, so the code is printed). A deflated zip, a .git folder, an empty folder, a missing record, a missing list, short and empty names.
 file(MAKE_DIRECTORY "${WORK}/zsrc")
 file(WRITE "${WORK}/zsrc/a.txt" "plain text that is deflated by the archive writer, plain text, plain text, plain text\n")
 file(MAKE_DIRECTORY "${WORK}/deflated")
 file(ARCHIVE_CREATE OUTPUT "${WORK}/deflated/d.zip" PATHS "${WORK}/zsrc/a.txt" FORMAT zip)
-scan("${WORK}/deflated" ${NAMES})
+scan("${WORK}/deflated" ${NAMES} --json)
 if(NOT rc STREQUAL "7" OR NOT text MATCHES "evidence.record_scan.compressed")
     fail("deflated zip: exit ${rc}: ${text}")
 endif()
 file(MAKE_DIRECTORY "${WORK}/repo/.git")
 file(WRITE "${WORK}/repo/a.txt" "x\n")
-scan("${WORK}/repo" ${NAMES})
+scan("${WORK}/repo" ${NAMES} --json)
 if(NOT rc STREQUAL "7" OR NOT text MATCHES "evidence.record_scan.repository")
     fail("repository: exit ${rc}: ${text}")
 endif()
 file(MAKE_DIRECTORY "${WORK}/empty")
-scan("${WORK}/empty" ${NAMES})
+scan("${WORK}/empty" ${NAMES} --json)
 if(NOT rc STREQUAL "7" OR NOT text MATCHES "evidence.record_scan.input")
     fail("empty folder: exit ${rc}: ${text}")
 endif()
-scan("${WORK}/missing" ${NAMES})
+scan("${WORK}/missing" ${NAMES} --json)
 if(NOT rc STREQUAL "7" OR NOT text MATCHES "evidence.record_scan.input")
     fail("missing record: exit ${rc}: ${text}")
 endif()
-scan("${R}" --personal "${WORK}/no-list.txt" ${NAMES})
+scan("${R}" --personal "${WORK}/no-list.txt" ${NAMES} --json)
 if(NOT rc STREQUAL "7" OR NOT text MATCHES "evidence.record_scan.input")
     fail("missing list: exit ${rc}: ${text}")
 endif()
