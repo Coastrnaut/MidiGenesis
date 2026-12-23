@@ -235,8 +235,8 @@ approve.
 This tab has its own consent and its own cost limit.
 
 - **Consent.** You are asked once for each song. The question names the model, the cost limit and the highest possible cost of
-  this request. It comes again when you change the model or the limit. It does not come again when you change the account or
-  the key: the question calls every key "studio".
+  this request. It comes again when you change the model or the limit, and when an update of the studio changes the text
+  of the question. It does not come again when you change the account or the key: the question calls every key "studio".
 - **Cost limit.** It is **Max cost** in the provider studio. The label there says "Session cost limit (0 = unlimited)", but for
   this tab that is not right: everything the tab ever sent through the Claude API counts, for all songs and all sessions, and
   with 0 it sends nothing. Raise the number to go on. It also sends nothing when the model has no price, and it stops after

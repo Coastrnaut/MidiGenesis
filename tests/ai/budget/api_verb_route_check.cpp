@@ -18,6 +18,7 @@
 
 #include "midigenesis/ai/api_verb_route.h"
 #include "midigenesis/ai/budget_journal.h"
+#include "midigenesis/core/project.h"
 
 namespace fs = std::filesystem;
 using namespace mg;
@@ -192,6 +193,43 @@ void consentCase() {
     EXPECT(!r3->consentCovers(kProject));
     EXPECT(r3->send(kProject, kText).failureCode == "route.api.consent_required");
     EXPECT(p->seen.empty());
+}
+
+// MG-4437: the yes counts for the text that was shown. The amount of the single request and the song's name differ from send to send.
+void consentTextCase() {
+    const fs::path d = freshDir("consent_text");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("x")};
+    auto r = make(p, options(d));
+    auto pv = r->preview(kText);
+    EXPECT(pv.ok());
+    if (!pv.ok()) return;
+    const std::string text = consentText(pv.value(), "Night Train");
+    for (const std::string& part : {std::string("\"Night Train\""), "Model: " + r->options().model, "Key: " + r->options().keyLabel})
+        EXPECT(text.find(part) != std::string::npos);
+
+    EXPECT(r->grantConsent(kProject).ok());
+    const fs::path file = d / "projects" / projectKey(kProject) / "consent.json";
+    auto stored = Json::parse(readAll(file));
+    EXPECT(stored.ok() && stored.value()["wording_sha256"].asString().size() == 64);
+    if (!stored.ok()) return;
+    EXPECT(readAll(file).find("Night Train") == std::string::npos);
+    EXPECT(r->preview(std::string(kText) + " and much more of it").value().worstMicros != pv.value().worstMicros);
+    EXPECT(r->consentCovers(kProject) && make(p, options(d))->consentCovers(kProject));  // another amount, another start: no change
+
+    const auto put = [&](const Json& j) { std::ofstream(file, std::ios::binary | std::ios::trunc) << j.dump() << "\n"; };
+    Json other = stored.value();
+    other["wording_sha256"] = sha256Hex("another text");
+    Json without = stored.value();
+    without.mutObject().erase("wording_sha256");
+    for (const Json& j : {other, without}) {
+        put(j);
+        EXPECT(!r->consentCovers(kProject));
+        EXPECT(r->send(kProject, kText).failureCode == "route.api.consent_required");
+        EXPECT(p->seen.empty());
+    }
+    put(stored.value());
+    EXPECT(r->send(kProject, kText).ok && p->seen.size() == 1);
 }
 
 void refusalCases() {
@@ -392,6 +430,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
     if (which == "all") {
         sendCase();
         consentCase();
+        consentTextCase();
         refusalCases();
         spendCase();
         uncertainCases();

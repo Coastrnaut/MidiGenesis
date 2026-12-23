@@ -13,10 +13,6 @@
 
 namespace mg::gui {
 
-namespace {
-QString usd(std::int64_t micros) { return QString::number(static_cast<double>(micros) / 1e6, 'f', 4) + QStringLiteral(" USD"); }
-}  // namespace
-
 ApiRouteVerbTransport::ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner, CurrentRoute current)
     : route_(std::move(route)), runner_(std::move(runner)), current_(std::move(current)) {}
 
@@ -41,9 +37,7 @@ std::string ApiRouteVerbTransport::projectId() const {
 }
 
 bool askApiConsentBox(const ai::apiroute::Preview& p, const QString& songName) {
-    const QString text = QObject::tr("Allow the Claude API for the song \"%5\"?\n\nModel: %1\nKey: %2\nCost limit: %3\nWorst case of this request: %4\n\n"
-                                     "Each request is shown before it is sent. Nothing is sent again by itself.")
-                             .arg(QString::fromStdString(p.model), QString::fromStdString(p.keyLabel), usd(p.capMicros), usd(p.worstMicros), songName);
+    const QString text = QString::fromStdString(ai::apiroute::consentText(p, songName.toStdString()));  // MG-4437: the text the consent is compared with
     return QMessageBox::question(nullptr, QObject::tr("Claude API for this song"), text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) ==
            QMessageBox::Yes;
 }
