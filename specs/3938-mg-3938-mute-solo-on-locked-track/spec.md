@@ -42,7 +42,8 @@ The musician locks a track in a song folder and mutes it, plays it solo or puts 
 
 1. **Given** a song folder with a locked track, **When** the musician mutes it, plays it solo and gives it a group, one after the other,
    **Then** each is shown at once, each is stored as one version, and all three are there when the folder is opened again.
-2. **Given** these versions, **When** the musician uses Undo and Redo, **Then** the values go back and return one at a time.
+2. **Given** these versions, **When** the musician uses Undo and Redo, **Then** the values go back and return one at a time; Restore of
+   one of these versions brings back the three values that it holds.
 3. **Given** a classic song, **When** the musician does the same, **Then** it works as before.
 4. **Given** several tracks, one of them locked, **When** the musician chooses "solo only this track", **Then** it works, also when the locked
    track loses its solo by it.

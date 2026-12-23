@@ -31,7 +31,7 @@
 
 **Independent test**: the second half of `refusedChangeStaysWaiting`
 
-- [X] T007 [US2] In tests/gui/test_composer_session.cpp: after the refusal the other prepared change is the same as before; after a refused save another change is applied and the song equals its prepared result; after an unlock the refused change is answered with "review again" and stays in the list; it can be rejected
+- [X] T007 [US2] In tests/gui/test_composer_session.cpp: after the refusal the other prepared change is the same as before; after a refused save another change is applied and the song equals its prepared result; after an unlock the refused change stays in the list and can be approved (amendment 003; approved in `lockSetDuringTheSession`); after an edit of the music it is answered with "review again" and stays in the list; it can be rejected
 
 ## Phase 5: User Story 3 - A failed save can be tried again (P2)
 

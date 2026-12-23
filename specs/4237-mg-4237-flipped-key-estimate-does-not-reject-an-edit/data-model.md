@@ -22,7 +22,9 @@ key field under `scale_share_v2`:
 | yes | no | any | no | broken |
 | no | any | any | any | as today (fixed / unsatisfied_before) |
 
-A song without a declared key before or after, an unknown asked scale or no pitched note time: `broken` (the v1 result).
+When the estimate leaves the asked key: a song without a declared key before or after, or an unknown asked scale, gives
+`broken` (the v1 result). No pitched note before
+or after, or all twelve pitch classes equally long: `not_stated` (the v1 result, no key detail).
 
 ## KeyCheck (the key detail)
 

@@ -157,7 +157,8 @@ anyway" is then refused for locked bars, so the question promises something that
 ### Measurable Outcomes
 
 - **SC-001**: In a table of the nine ways to edit named in FR-001 against every kind of lock it can reach, 100% of the edits
-  are refused in both forms, with the same code, and 0 change the song or its file.
+  are refused in both forms (undo in a passage only in a classic song, because a song folder has none), with the same code,
+  and 0 change the song or its file.
 - **SC-002**: 0 of the lock-only steps, undo and redo steps, song loads and comparisons of story 3 are refused.
 - **SC-003**: With the check taken out, the classic half of the table fails; with it taken out of the approval, the approval
   test fails; with the comparison sent through the check, the comparison test fails; with undo in a passage treated as

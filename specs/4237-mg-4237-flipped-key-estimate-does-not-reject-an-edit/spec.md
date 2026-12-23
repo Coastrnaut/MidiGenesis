@@ -138,12 +138,13 @@ the outcome (warning or rejected).
 
 A song without a declared key (for example a MIDI file without a key signature), a brief without a key, an edit after which
 the estimate still names the asked key, and any run under the old rule are all judged exactly as today, and their records do
-not change. Recorded experiment results are not changed, and research paths can keep the old rule by naming its version.
+not change, with one exception: when the estimate leaves the asked key in a song without a declared key under
+`scale_share_v2`, the edit is rejected as today and its record gains the key detail (FR-005). Recorded experiment results are not changed, and research paths can keep the old rule by naming its version.
 
 **Why this priority**: the estimate, the metrics and the recorded experiments are frozen.
 
 **Independent Test**: core re-check of these cases compared with the old rule: same statuses, same broken list, and the same
-record text.
+record text (but for the key detail in the one exception).
 
 **Acceptance Scenarios**:
 
@@ -156,7 +157,7 @@ record text.
 
 - The estimate after the edit is tied or ambiguous (it names no single key): this counts as leaving the asked key, the same
   as today's rule, so the new rule decides.
-- The estimate cannot be computed before or after (no pitched note): the key field is "not stated" as today; no warning.
+- The estimate cannot be computed before or after (no pitched note, or all twelve pitch classes equally long): the key field is "not stated" as today; no warning.
 - The estimate did not name the asked key before the edit: the field was not met before and is not protected, as today.
 - The asked scale is a mode the theory library does not know: the share cannot be measured, so the edit is judged by the
   old rule.
@@ -225,7 +226,7 @@ record text.
   rejected naming key.
 - **SC-003**: Every record of stories 1 and 2 holds the 8 named values of FR-005 (rule, two estimates, two margins, two
   shares, outcome) and the two declared keys.
-- **SC-004**: For the cases of story 4, 0 differences between the result and record under `scale_share_v2`, under
+- **SC-004**: For the cases of story 4 except that one, 0 differences between the result and record under `scale_share_v2`, under
   `estimate_v1` and with no rule named; for the flip edit, 0 differences between `estimate_v1` named and no rule named.
 - **SC-005**: Through `studio auto run` and `studio auto log`, the mock-script run of story 1 with
   `--key-recheck scale-share-v2` shows a re-check step with reason `kept`, no `orch.recheck.broken` and a warning; with

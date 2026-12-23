@@ -100,8 +100,8 @@ approve again.
 - **FR-002**: When it cannot, no request MUST be sent, recorded or paid, no budget reserved and no consent asked. The message MUST name the lock and
   the ways on.
 - **FR-003**: This refusal MUST NOT be presented as a failed AI connection, and MUST keep the saved brief and an earlier plan.
-- **FR-004**: Before a reviewed plan is approved, the page MUST check that very plan against the locks of the song as they are at that moment, before
-  a session or an approval is stored.
+- **FR-004**: Before a reviewed plan is approved, the page MUST check that very plan, with the rule of FR-001, against the locks of the song as they
+  are at that moment, before a session or an approval is stored.
 - **FR-005**: After such a refusal the plan MUST stay in review with the person's choices, and be approvable once the lock is gone.
 - **FR-006**: For a song without locks, requests and records MUST be byte for byte those of before.
 - **FR-007**: The check MUST never contact an AI.

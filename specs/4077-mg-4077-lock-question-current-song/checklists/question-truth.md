@@ -21,13 +21,13 @@
 ## Requirement Consistency
 
 - [x] CHK007 Do FR-004 and the refusal without a question (MG-3931) agree? [Consistency, Spec §FR-004] Story 2, scenario 1 states the refusal without a question.
-- [x] CHK008 Does FR-005 agree with the rule that nothing may change while the region locks cannot be read? [Consistency, Spec §Clarifications] Third answer: refused, never put as a question.
+- [x] CHK008 Does FR-005 agree with the rule that nothing may change while the region locks cannot be read? [Consistency, Spec §Clarifications] Third answer for an ordinary edit, FR-005 for tempo, metre and key: refused, never put as a question. (Opened again and corrected 2026-12-23; right in the second reading of rechecks/round3-boxes-n.md: FR-005, US3 scenario 2 and the contract say refused at once, no question; document.cpp:390 and :588, lock_check.cpp:327.)
 
 ## Scenario and Edge Case Coverage
 
 - [x] CHK009 Is the case covered where the new song does not have the lock at all? [Coverage, Spec §Edge Cases] Refused all the same, with the reason why.
 - [x] CHK010 Are other edits of the same moment covered? [Coverage, Spec §FR-004] Story 2, all three scenarios.
-- [x] CHK011 Is the other program that changes the folder covered beside the finished composition? [Coverage, Spec §Story 1] Scenario 4.
+- [x] CHK011 Is the other program that changes the folder covered beside the finished composition? [Coverage, Spec §Story 1] Scenario 4 for a version that the studio shows, the last edge case for one that it does not show yet. (Opened again and corrected 2026-12-23; right in the second reading of rechecks/round3-boxes-n.md: the new edge case covers the version not shown yet; the edit waits and is taken back when the folder answers "stale".)
 
 ## Acceptance Criteria and Assumptions
 

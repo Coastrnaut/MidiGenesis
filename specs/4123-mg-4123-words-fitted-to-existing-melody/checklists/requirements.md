@@ -6,28 +6,28 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs)
-- [ ] Focused on user value and business needs
-- [ ] Written for non-technical stakeholders
-- [ ] All mandatory sections completed
+- [x] No implementation details (languages, frameworks, APIs) (right, rechecks/round3-boxes-m.md: a source path only in Input; no internal function or class name)
+- [x] Focused on user value and business needs (right, rechecks/round3-boxes-m.md: US1, US2, US5 say what a person loses today)
+- [x] Written for non-technical stakeholders (right, rechecks/round3-boxes-m.md: stories in plain words)
+- [x] All mandatory sections completed (right, rechecks/round3-boxes-m.md: scenarios, requirements, success criteria, assumptions filled; US3 and US4 have no "why" line, which is not mandatory)
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
-- [ ] Success criteria are measurable
-- [ ] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
-- [ ] Edge cases are identified
-- [ ] Scope is clearly bounded
-- [ ] Dependencies and assumptions identified
+- [x] No [NEEDS CLARIFICATION] markers remain (right, rechecks/round3-boxes-m.md: none in the file)
+- [x] Requirements are testable and unambiguous (right, rechecks/round3-boxes-m.md: FR-001 to FR-008 each say what to observe)
+- [x] Success criteria are measurable (right, rechecks/round3-boxes-m.md: SC-001 to SC-006 have counts, exact texts or byte comparison)
+- [x] Success criteria are technology-agnostic (no implementation details) (right, rechecks/round3-boxes-m.md: they name outputs, not code)
+- [x] All acceptance scenarios are defined (right, rechecks/round3-boxes-m.md: US1 to US5 cover fit, dry run, no marks, window, reopen, export, metres, compile, moved notes)
+- [x] Edge cases are identified (right in the second reading of rechecks/round3-boxes-m.md, 2026-12-23: FR-006 names 12/8, eighths 1 and 7, and every other metre, first eighth, the same as lyric_prosody.cpp; first reading wrong: 12/8 and other metres were not covered)
+- [x] Scope is clearly bounded (right, rechecks/round3-boxes-m.md: Clarifications, no MCP tool, no carrying over; last edge case; the missing names are CHK022's point)
+- [x] Dependencies and assumptions identified (right, rechecks/round3-boxes-m.md: Input, MG-1476; Assumptions)
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
-- [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification
+- [x] All functional requirements have clear acceptance criteria (right, rechecks/round3-boxes-m.md: each FR has a scenario or an SC, map in the Traceability section)
+- [x] User scenarios cover primary flows (right, rechecks/round3-boxes-m.md: command, window, export, compile)
+- [x] Feature meets measurable outcomes defined in Success Criteria (right as a text, no test run judged, rechecks/round3-boxes-m.md: FR-001 to SC-001, FR-002 to SC-002, FR-004/005 to SC-003, FR-006 to SC-004, FR-007 to SC-005, FR-008 to SC-006)
+- [x] No implementation details leak into specification (right, rechecks/round3-boxes-m.md: as the first box)
 
 ## Notes
 

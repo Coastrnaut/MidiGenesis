@@ -5,8 +5,8 @@ Version names: `program_v1` (today, the default), `names_v2` (track names). See 
 ## Order under `names_v2` (per song track with notes)
 
 1. A song mark for its channel (MG-1532) gives the role; the name is not read, nothing is said.
-2. Else, if the file track name says a role (data-model.md) and, on channel 10, that role is drums or percussion: that
-   role; the track joins `ImportReport.namedRoles`.
+2. Else, if the file track name says a role (data-model.md), and that role is drums or percussion on channel 10 and
+   neither of them on any other channel: that role; the track joins `ImportReport.namedRoles`.
 3. Else `inferRole(channel, program)` as today. If the name says drums or percussion (so the channel is not 10), the track
    joins `ImportReport.drumNamesOffChannel10`; its notes and channel stay. A drum role is valid on channel 10 only
    (`validateComposition`, score.drum_channel) and a workspace stores no song with errors, so the name may not give it.
@@ -27,8 +27,8 @@ Otherwise the message is today's. The preview shows the same song. Nothing is st
 
 ## Readers and their reading (versioned list, AC-4)
 
-Every reader below reads with `program_v1`, the default; none passes a reading. A new reader of recorded results keeps
-the default; a reader that wants `names_v2` names it and is added here.
+Every reader below except the first reads with `program_v1`, the default; none of these passes a reading. A new reader of
+recorded results keeps the default; a reader that wants `names_v2` names it and is added here.
 
 | Reader (file:line at 4d1ab6e34c) | What it reads for | Reading |
 |---|---|---|
@@ -55,4 +55,6 @@ the default; a reader that wants `names_v2` names it and is added here.
 | tools/evidence/kit/recipes/recipe_decide.cpp:122 | evidence: recipe decisions | program_v1 |
 | tools/evidence/musician/issue_report.cpp:66 | evidence: musician issue report | program_v1 |
 
-Readers not listed call one of these (for example `exporter::loadScoreFile`, `readMidiBack`).
+Readers not listed call one of these (for example `exporter::loadScoreFile`, `readMidiBack`), except the chart import
+(`midigenesis chart-import`, MCP `chart.import_midi`; src/mgl/chart_import.cpp), which reads the file itself and uses
+neither reading.

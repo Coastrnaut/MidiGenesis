@@ -42,3 +42,21 @@ tests that were corrected afterwards on this branch or on feat/locks-follow-up: 
 twelve pass in the local build. The other two belong to other features: `backlog.mg4053.ac03_apply_rule_core` (an old test, corrected on the branch
 of MG-4053) and `gui.zoom_frame_budget` (time per picture: at best 35.24 ms
 in the wide run where 33 ms are allowed, on a machine at full load; a run of this test alone was still to come when this was written).
+
+## Logs
+
+The programs came from the local branch `wip/locks-all` (never pushed). The logs do not hold its commit; it was worked out on 23 December from the
+branch's reflog and the times of the builds and logs. Every row of the tables above was compared with these logs and stands in them. They were
+copied to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/` with a SHA256SUMS file.
+
+| Log | What | Written | Commit of `wip/locks-all` |
+|---|---|---|---|
+| `normal.log` | the tests | 22 Dec 23:43 | `deab0bb371` |
+| `plant-4077a.log` | planted fault 4077a | 23 Dec 00:08 | `a054c002b8` |
+| `plant-3931a.log` | planted fault 3931a | 22 Dec 23:12 | `7c8c13566d` |
+| `plant-4077c.log` | planted fault 4077c | 22 Dec 23:27 | `7c8c13566d` or `69ff8ee24c` (a build was running at that time) |
+| `plant-3934d.log` | planted fault 3934d | 22 Dec 23:16 | `7c8c13566d` |
+| `wide.log` | the wide run | 22 Dec 23:56 | shared build `8aff65a9b8` |
+
+Of the twelve corrected tests, eleven have their later pass in `normal.log` or `four.log` and
+`backlog.cap_0572.ac01_warn_tempo_key_edit_over_locks` in `five.log`.

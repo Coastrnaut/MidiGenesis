@@ -9,13 +9,18 @@
 // reader gives; SC-001) must fail it, and the store must refuse a song with a drum role off channel 10 (SC-006).
 #include "mg_test_main.h"
 
+#include <QApplication>
 #include <QFile>
+#include <QPushButton>
 #include <QStatusBar>
+#include <QTableWidget>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 #include <vector>
 
 #include "document.h"
+#include "import_preview_dialog.h"
 #include "mainwindow.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
@@ -120,6 +125,7 @@ class TestMg4177ImportRoles : public QObject {
     Q_OBJECT
 private slots:
     void ownSongKeepsItsRoles();
+    void previewShowsTheNamedRole();
     void foreignFileReadsAsBefore();
     void drumNamesAreStoredAndReopened_data();
     void drumNamesAreStoredAndReopened();
@@ -154,6 +160,33 @@ void TestMg4177ImportRoles::ownSongKeepsItsRoles() {
     const Track* arp = trackNamed(byProgram->song, "arpeggio", 6);
     QVERIFY(arp != nullptr && arp->role == TrackRole::Lead);  // what the import gave before MG-4177
     QVERIFY(!judgeImport(byProgram->song, message, kOwn, QString::fromUtf8(kOwnSentence)).isEmpty());
+}
+
+// US1 scenario 5 (FR-013): the preview shows the arpeggio role that the import then gives, not the lead its program says.
+void TestMg4177ImportRoles::previewShowsTheNamedRole() {
+    QTemporaryDir d, ws;
+    MainWindow w(options(d, ws));
+    w.show();
+    const QString path = d.filePath("preview.mid");
+    QVERIFY(save(path, midi::writeSmf(midi::compositionToSmf(songOf({{"arpeggio", TrackRole::Arpeggio, 81, 6, 76}})))));
+    w.setImportPathProvider([&] { return path; });
+    w.setImportPreviewShown(true);
+    QString name, role;
+    QTimer::singleShot(0, &w, [&] {
+        auto* dialog = qobject_cast<ImportPreviewDialog*>(QApplication::activeModalWidget());
+        if (!dialog) return;
+        const auto* table = dialog->findChild<QTableWidget*>("importPreviewTable");
+        if (table && table->rowCount() == 1) {
+            name = table->item(0, 1)->text();
+            role = table->item(0, 3)->text();
+        }
+        dialog->findChild<QPushButton*>("importPreviewImport")->click();
+    });
+    QVERIFY(w.importMidiFileCommand().ok());
+    QCOMPARE(name, QStringLiteral("arpeggio"));
+    QCOMPARE(role, QStringLiteral("arpeggio"));
+    const Track* opened = trackNamed(w.document()->comp(), "arpeggio", 6);
+    QVERIFY(opened != nullptr && opened->role == TrackRole::Arpeggio);
 }
 
 void TestMg4177ImportRoles::foreignFileReadsAsBefore() {

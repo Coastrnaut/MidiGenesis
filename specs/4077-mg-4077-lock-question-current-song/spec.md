@@ -84,13 +84,16 @@ A song has region locks that cannot be read. Moving a note does not open a quest
 **Acceptance Scenarios**:
 
 1. **Given** unreadable region locks, **When** the person changes a note, **Then** no question opens.
-2. **Given** the same song, **When** a change of tempo, metre or key is looked at, **Then** the unreadable locks are still named as possibly affected.
+2. **Given** the same song, **When** a change of tempo, metre or key is looked at, **Then** the warning text still names the unreadable locks as
+   possibly affected; in the window the change is refused before any question (FR-005).
 
 ### Edge Cases
 
 - The song changes and changes back to the same music while the question is open: the change is made.
 - The question is open and the edit does not reach any lock in the new song: refused all the same; the person looked at the other song.
 - The edit is refused because of a lock before any question: nothing is open, nothing can change behind it.
+- Another program stored a version that the studio does not show yet: the change waits like any edit and is taken back with the notice of
+  MG-3934; FR-004 and SC-002 do not count it as made.
 
 ## Requirements *(mandatory)*
 
@@ -101,7 +104,9 @@ A song has region locks that cannot be read. Moving a note does not open a quest
   versions and its undo steps MUST stay as they are.
 - **FR-003**: Storing an earlier edit while the question is open MUST NOT count as a changed song.
 - **FR-004**: In a song folder a change reported as made MUST be stored, a refused one MUST be shown as refused, and other waiting edits MUST be stored.
-- **FR-005**: The question MUST open only for a change of tempo, metre or key, also when the region locks cannot be read.
+- **FR-005**: The question MUST open only for a change of tempo, metre or key. With region locks that cannot be read, such a change is
+  refused at once by the rule of MG-3931 and no question opens; the warning text names the unreadable locks only for a change of tempo, metre
+  or key.
 - **FR-006**: The main window MUST ask the question over a song folder, and a test MUST fail when it no longer does.
 
 ### Key Entities

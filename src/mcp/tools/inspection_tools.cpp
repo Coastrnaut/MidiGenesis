@@ -563,7 +563,7 @@ void registerInspectionTools(ToolRegistry& r) {
               "review":{"type":"object","required":["sections","scheme","climax","constraints","findings","metrics","summary"],"properties":{
                 "sections":{"type":"array","items":{"type":"object","required":["label","bar","bars","role","letter"],"properties":{
                   "label":{"type":"string"},"bar":{"type":"integer","minimum":1},"bars":{"type":"integer","minimum":0},"role":{"type":"string"},"letter":{"type":"string"}}}},
-                "scheme":{"type":"string"},"climax":{"type":"string"},"constraints":{"type":"array"},"findings":{"type":"array"},
+                "scheme":{"type":"string"},"climax":{"type":"string"},"constraints":{"type":"array","items":{"type":"object"}},"findings":{"type":"array","items":{"type":"object"}},
                 "metrics":{"type":"object"},"summary":{"type":"string"}}}}})"),
             scoreCaps(), SideEffect::ReadOnly, formReview);
     addTool(r, "score.notes", "List the notes of a track",

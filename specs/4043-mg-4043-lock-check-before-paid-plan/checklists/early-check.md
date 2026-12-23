@@ -21,7 +21,7 @@
 
 ## Requirement Consistency
 
-- [x] CHK008 Do FR-001 and FR-004 name one deciding rule, the one of the session start? [Consistency, Spec FR-001, FR-004] Met: FR-001 names the session start; FR-004 the same locks with "that very plan"; research D3 has one decider.
+- [x] CHK008 Do FR-001 and FR-004 name one deciding rule, the one of the session start? [Consistency, Spec FR-001, FR-004] Met: FR-001 names the rule of the session start; FR-004 checks "that very plan, with the rule of FR-001"; research D3 has one decider. (Opened again and corrected 2026-12-23; right in the second reading of rechecks/round3-boxes-n.md: FR-004 names the rule of FR-001; both checks use the same rule and the same plan, ai_song_flow.cpp, as the session start, composer_session.cpp:283 and :349.)
 - [x] CHK009 Does the repair question fit the statement that a refused song is not paid for? [Consistency, Spec Clarifications] Met: Third clarification: the repair belongs to the request already paid.
 
 ## Acceptance Criteria Quality

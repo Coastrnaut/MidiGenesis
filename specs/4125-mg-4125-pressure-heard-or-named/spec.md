@@ -10,7 +10,7 @@
 Source: the re-check of MG-1393 (2026-12-22).
 
 1. When the Studio, an audio preview or `studio listen packet` plays a song with the FluidSynth library and an approved
-   SoundFont (src/export/fluidsynth.cpp, FluidSynthBackend::render), the program changes, controllers and pitch bends of
+   SoundFont (src/export/fluidsynth.cpp), the program changes, controllers and pitch bends of
    each track reach the synthesiser, but channel pressure and key pressure are dropped at line 382
    (`default: break; // pressure messages are not part of the bound table`). A swell written with `PRESSURE` is not heard,
    and nothing says so.
@@ -134,7 +134,7 @@ voices, bends, timbre and pressure.
 ## Assumptions
 
 - The real FluidSynth library has had both calls (`fluid_synth_channel_pressure`, `fluid_synth_key_pressure`) since its
-  version 2.0, and MidiGenesis refuses libraries below version 2 (kMinFluidMajor), so no library accepted today is refused
+  version 2.0, and MidiGenesis refuses libraries below version 2, so no library accepted today is refused
   by FR-003. The stand-in library gets the two calls; the in-process table without them shows FR-003. On a real library
   this is checked by the opt-in real FluidSynth run (label real-fluidsynth), which binds the whole table before it plays.
 - No real FluidSynth or SoundFont is needed by the tests; listening on a real library is not claimed.

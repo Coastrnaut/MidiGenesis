@@ -42,3 +42,20 @@ test function that failed; the first failing assertion is quoted.
 The program from before this feature and the new one ran the same 17 commands on the same song without locks (a project, a MIDI file and a chart):
 4 times `kick-lock`, 8 times `shape` with tempo, pedal and expression, 2 times `harmonize`, 2 times `restyle`, 1 time `kick-lock` on a chart. All 68
 files, texts and exit codes were the same.
+
+## Logs
+
+The programs came from the local branch `wip/locks-all` (never pushed). The logs do not hold its commit; it was worked out on 23 December from the
+branch's reflog and the times of the builds and logs. Every row of the tables above was compared with these logs and stands in them. They were
+copied to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/` with a SHA256SUMS file.
+
+| Log | What | Written | Commit of `wip/locks-all` |
+|---|---|---|---|
+| `normal.log` | the tests | 22 Dec 23:43 | `deab0bb371` |
+| `plant-3937a.log` | planted fault 3937a | 22 Dec 23:10 | `7c8c13566d` |
+| `plant-3937b.log` | planted fault 3937b | 22 Dec 23:11 | `7c8c13566d` |
+| `plant-3937bo.log` | planted fault 3937bo | 22 Dec 23:12 | `7c8c13566d` |
+| `plant-3937c.log` | planted fault 3937c | 22 Dec 23:12 | `7c8c13566d` |
+| `plant-3937co.log` | planted fault 3937co | 22 Dec 23:13 | `7c8c13566d` |
+
+The output of the 17 commands of both programs is kept there in `cmp/old` and `cmp/new`; compared again on 23 December, all 68 files are the same.

@@ -57,7 +57,7 @@ shared second round.
 ## Phase 6: Polish
 
 - [X] T013 Comments in smf.h and song_open.h name MG-4177 and the readers rule (contracts/role-reading.md)
-- [ ] T014 [round 2] Build mg_core_tests and the studio test runner (new GUI test file: configure), `ctest -N`, then
+- [X] T014 [round 2] Build mg_core_tests and the studio test runner (new GUI test file: configure), `ctest -N`, then
   `^(core\.mg4177_import_roles|test_mg4177_import_roles|core\.release_velocity_round_trip|core\.lanes.*|test_import_preview|test_import_damaged|test_import_estimate)$`
 - [X] T015 Write the converge table (FR, SC, AC to code line and assertion) in the converge commit
 
@@ -69,14 +69,16 @@ T002-T004 first; T005-T008 need T004; T009 needs T007; T010-T012 extend T002 and
 
 Written on 2026-12-23 after an independent reader's finding, not yet compiled or run. Boxes close with the run.
 
-- [ ] T016 Keep the melodic role of a track named drums or percussion off channel 10, list it in
+- [X] T016 Keep the melodic role of a track named drums or percussion off channel 10, list it in
   `ImportReport.drumNamesOffChannel10` and leave it out of the bass by register (src/midi/smf.cpp, src/midi/song_open.cpp)
   per FR-014, FR-008 (contradicts)
-- [ ] T017 Name those tracks with role and channel in the import message (src/gui/mainwindow.cpp) per FR-014 (missing)
-- [ ] T018 Core test: names Drums, percussion, Drums 2 and kit off channel 10, on it, and both; same notes and channels as
+- [X] T017 Name those tracks with role and channel in the import message (src/gui/mainwindow.cpp) per FR-014 (missing)
+- [X] T018 Core test: names Drums, percussion, Drums 2 and kit off channel 10, on it, and both; same notes and channels as
   `program_v1`, no validation error, both lists; one file track on channels 1 and 10; bass by register; planted drum role
   off channel 10 and planted move to channel 10 (tests/core_standalone/mg4177_import_roles_check.cpp) per FR-015, SC-006 (missing)
-- [ ] T019 Studio window test: import, store, close, open again for off, on and both; the store refuses a drum role off
+- [X] T019 Studio window test: import, store, close, open again for off, on and both; the store refuses a drum role off
   channel 10 (tests/gui/test_mg4177_import_roles.cpp) per US4/AC1, US4/AC2, US4/AC3, SC-006 (missing)
-- [ ] T020 Run T014's regex plus `test_document_workspace`, then once with
+- [X] T020 Run T014's regex plus `test_document_workspace`, then once with
   spec-handover/planted-4177-drum-role-any-channel.patch: both MG-4177 tests must be red per SC-006 (partial)
+
+Run on 2026-12-23 in trial/reader-fixes-1 (4b33fa6408): converge.md, "Run".

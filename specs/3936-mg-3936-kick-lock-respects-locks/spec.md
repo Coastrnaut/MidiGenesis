@@ -95,7 +95,7 @@ each makes the test fail.
 
 ### Measurable Outcomes
 
-- **SC-001**: 4 of 4 kinds of lock (track, note, section, region) are refused with the lock named and 0 files written.
+- **SC-001**: 4 of 4 kinds of lock that the command can reach (track, note, section, region; it moves notes, not chords) are refused with the lock named and 0 files written.
 - **SC-002**: 4 of 4 of the same locks let a run through that moves only notes outside them, with 0 locked notes changed.
 - **SC-003**: A song without locks and a chart give 0 different bytes compared with the program before the change.
 - **SC-004**: Planted faults are caught: the check removed, and kick-lock taken out of the list.

@@ -94,8 +94,7 @@ the gated programs of fb5dd0b012 wrote for the same project.
 - A controller number out of range (for example controller 200) is limited the same way and named as the controller number.
 - Poly pressure key and value are both limited and named.
 - A note key or a track program outside 0 to 127. Every way into the writer read so far checks the range first: the
-  project loader (src/core/score.cpp:406), the mutations (src/evolution/mutation_catalog.cpp:57 inRange, used at :117,
-  :201, :212), the crossover (src/evolution/crossover_catalog.cpp:157 clamp, :301 song check), the metamorphic transposition
+  project loader (src/core/score.cpp:406), the mutations (src/evolution/mutation_catalog.cpp:57), the crossover (src/evolution/crossover_catalog.cpp:157, :301), the metamorphic transposition
   (src/analysis/metamorphic_relations.cpp:303-309, out of range = not applicable), the loop transposition
   (src/core/loop_region.cpp:71-75), the listening context (src/generators/listen_context.cpp:137-138), the pipeline sequence
   (src/generators/pipeline.cpp:480) and the motif development (src/generators/motif_develop.cpp:204-210). Not read: the chart

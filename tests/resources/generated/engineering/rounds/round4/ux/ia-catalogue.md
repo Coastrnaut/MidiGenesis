@@ -34,14 +34,14 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | In Arrange:  | 15 |
 | In Create:  | 26 |
 | In Edit:  | 12 |
-| In Header:  | 72 |
+| In Header:  | 74 |
 | In Review:  | 42 |
 | In Start:  | 22 |
 | Panels > AI roles | 7 |
 | Panels > Create and AI composer | 3 |
 | Panels > Edit | 1 |
 | Retire | 2 |
-| Settings > AI | 10 |
+| Settings > AI | 11 |
 | Settings > Advanced | 5 |
 | Settings > Appearance | 6 |
 | Settings > Audio and MIDI | 5 |
@@ -183,7 +183,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | View > Go submenu (`menu:View/Go`) | Go back and forward through the views of the piano roll. | composer, producer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, G | MG-596 | Return to a place you looked at before, or go forward again. |
 | Transport > Count-in submenu (`menu:Transport/Count-in`) | Count-in before recording: off, 1 bar or 2 bars, with drums optional. | composer, producer | rare | edit | no | Transport > Count-in | In Header: transport | - | Alt+N, C | MG-596 | Hear a click for one or two bars before the recording starts. |
 
-## Menu commands (79)
+## Menu commands (80)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -217,6 +217,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Tuning (`action:actionSongTuning`) | Choose how low the bass and the guitars of the song may play. | composer, producer | rare | song | no | Edit > Tuning... | In Header: song menu | - | Alt+E, G | MG-596 | Standard or a low tuning for bass and guitars; set from the lowest notes when a song is opened. One undo step, no note changes. |
 | Mark selection as hook (`action:actionMarkHook`) | Say which bars are the hook of the song. | composer, producer | rare | song | no | Edit > Mark selection as hook | In Header: song menu | - | Alt+E, K | MG-596 | The selected bars of the selected track become the hook; the recurrence report measures it. One undo step, no note changes. |
 | Remove hook mark (`action:actionRemoveHookMark`) | Forget which bars are the hook of the song. | composer, producer | rare | song | no | Edit > Remove hook mark | In Header: song menu | - | Alt+E, E | MG-596 | The song has no marked hook again. One undo step, no note changes. |
+| Fit words to melody (`action:actionFitLyric`) | Fit your own words to a melody the song already has. | composer, producer | rare | song | no | Edit > Fit words to melody | In Header: song menu | - | Alt+E, W | MG-596 | Marked words (syllables split by -, a stressed one led by ') are fitted to one part's notes; the stress share and the left-out syllables are shown; Save keeps them as one undo step, no note changes. |
 | Pad and bass guard (`action:actionPadBassGuard`) | Let new music repair pad and bass lines that hold one pitch too long. | composer, producer | rare | song | no | Generate > Pad and bass guard | In Header: song menu | - | Alt+G, P | MG-596 | Off by default. When on, a song made or changed here keeps the setting and each repaired line is named in a notice. |
 | Compose (all options) (`action:actionCompose`) | Composition wizard with every setting, including planning with a configured model. | composer, producer | sometimes | create | no | Generate > Compose... | In Create: more options | - | Ctrl+G | MG-592 | Compose with every setting: genre, key, tempo, instruments, seed, and planning with a model you set up. |
 | Regenerate selection (`action:actionRegenerate`) | Regenerate the selected bars or track. | composer, producer | sometimes | edit | no | Generate > Regenerate selection | In Edit: selection actions | - | Ctrl+R | MG-594 | Make new music for the selected bars. Locked notes stay. |
@@ -267,7 +268,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (76)
+## Dialogs (78)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -281,6 +282,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Keyboard reference (`dialog:KeyboardReferenceDialog`) | Searchable key list. | new_user, composer, producer, reviewer | sometimes | help | no | Help > Keyboard reference | In Header: help | - | F1 | MG-604 | Search every key and the command it runs. |
 | Guided tour (`dialog:GuidedTourDialog`) | Seven short steps that explain the start screen, Compose with AI, connecting a model, generating, editing, the Panels tab and Review. | new_user, composer | rare | help | no | Help > Guided tour...; offered once on the first start screen | In Header: help | - | Alt+H, G; Enter next, Escape skips | MG-603 | A short tour you can skip at any step. It only explains and never opens again by itself. |
 | Keyboard shortcuts (`dialog:KeyboardShortcutsDialog`) | Change key assignments. | composer, producer, developer | rare | settings | no | Tools > Keyboard shortcuts | Settings > Keyboard | - | Alt+T, K | MG-601 | Change which keys run which commands; conflicts are shown before saving. |
+| Fit words to melody (`dialog:LyricFitDialog`) | Fit marked words to a part's notes and keep them with the song. | composer, producer | rare | song | no | Edit > Fit words to melody | In Header: song menu | - | Alt+E, W | MG-596 | Part, words, Fit (the report, nothing changes), Save (one undo step), Close. A part without notes has no melody to fit. |
 | Merge from branch (`dialog:MergeDialog`) | Pick tracks and bars to merge from another branch. | composer, producer | rare | review | no | Edit > Merge from branch | In Review: history | - | Alt+E, M | MG-600 | Pick what to take from another branch. You see the result before it is applied. |
 | MIDI devices (`dialog:MidiDevicesDialog`) | MIDI inputs and outputs. | producer | rare | settings | no | Transport > MIDI devices | Settings > Audio and MIDI | - | Alt+N, D | MG-601 | Choose MIDI keyboards and outputs. |
 | Payload inspector (`dialog:PayloadInspectorDialog`) | Shows exactly what a provider request would contain. | reviewer, developer | rare | ai_setup | no | Provider studio > Inspect | Settings > AI | - | Settings > AI, then Inspect | MG-601 | See exactly what would be sent to the AI provider, before anything is sent. |
@@ -293,6 +295,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Export into (`dialog:QFileDialog:Export into`) | Folder for the guided export. | new_user, composer, producer | sometimes | song | no | Guided export > Folder | In Header: song menu | - | Alt+F, G, then Folder | MG-596 | Choose the folder for the exported files. |
 | Export MIDI file (file) (`dialog:QFileDialog:Export MIDI file`) | Where to save the MIDI file. | producer | rare | song | no | File > Export MIDI file... > Save as | In Header: song menu | - | Alt+F, F | MG-598 | Choose the file name for the MIDI export. |
 | Export MIDI file (choices) (`dialog:QDialog`) | Choose whether to split across files per port and whether to keep source routes. | producer | rare | song | no | File > Export MIDI file... > Choices | In Header: song menu | - | Alt+F, F, then the choices | MG-598 | Split across files when the lanes need more than 16 channels, or keep the port and channel each imported track came from. |
+| Find Claude Code (the wait) (`dialog:QEventLoop`) | Wait while Settings looks for the installed Claude Code; it opens no window and the rest of the studio keeps working. | composer, developer | rare | ai_setup | no | Settings > AI > Claude Code > Find Claude Code | Settings > AI | - | Find Claude Code in Settings > AI > Claude Code | MG-596 | Looks for the installed Claude Code; the panel is off while it looks and a second search is refused. |
 | Export portable archive (file) (`dialog:QFileDialog:Export portable archive`) | Where to save the archive. | composer, producer | rare | song | no | File > Export Portable Archive | In Header: song menu | - | Alt+F, A | MG-596 | Choose where to save the archive. |
 | Export preview as MIDI (`dialog:QFileDialog:Export preview as MIDI`) | Save a generator preview as a MIDI file. | composer, producer | rare | create | no | Generators > Export preview | Panels > Create and AI composer | - | Ctrl+Tab, Generators, Export | MG-597 | Save the generator preview as a MIDI file. |
 | Export production MIDI into (`dialog:QFileDialog:Export production MIDI into`) | Folder for production MIDI. | producer | rare | song | no | File > Export production MIDI | Command palette only | - | Alt+F, P | MG-598 | Choose the folder for the production MIDI files. |

@@ -19,7 +19,7 @@
 - [x] Success criteria are technology-agnostic. They speak of requests, budget, sessions and songs.
 - [x] All acceptance scenarios are defined. Both stories have Given, When and Then.
 - [x] Edge cases are identified. Seven, with the case that the page cannot foresee.
-- [x] Scope is clearly bounded. Out of Scope names three things.
+- [x] Scope is clearly bounded. Out of Scope names four things.
 - [x] Dependencies and assumptions identified. MG-3947 and the built-in planner.
 
 ## Feature Readiness

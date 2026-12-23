@@ -34,7 +34,7 @@ without effect
 - [x] CHK009 Do the rule on the save status and the state after an earlier failed save agree? [Conflict, Spec §FR-006]
   - Was open. FR-006 and a new edge case now say that the earlier failure stays shown.
 - [x] CHK010 Do FR-001 and the answer on read-only folders agree on what is refused at once and what after the delay? [Consistency, Spec §Clarifications]
-  - Clarifications: only the lock rule answers at once; FR-001 speaks of the lock rule.
+  - FR-001 speaks of the lock rule in a folder with the normal delay; the answer speaks of a folder that can only be read, which has no delay. (Note and answer corrected 2026-12-23 after the second reading in rechecks/round3-boxes-n.md, which leaves this box right.)
 - [x] CHK011 Is the boundary to loading another song the same in Assumptions and in the acceptance scenarios? [Consistency, Spec §Assumptions]
   - Assumptions give it to MG-3935; no scenario of this spec loads a song.
 
@@ -43,7 +43,7 @@ without effect
 - [x] CHK012 Are the cases in which one edit is being stored and others wait covered for all three answers: stored, refused, nothing to change? [Coverage, Spec §FR-007]
   - FR-007 and story 3 (nothing to change), story 2.1 and the first edge case (refused), story 1.2 (stored).
 - [x] CHK013 Is a refusal while the window closes addressed? [Edge Case, Spec §Edge Cases]
-  - Edge case: the close stops as today.
+  - Edge case: the window stays open once, with the notice; the next close leaves.
 - [x] CHK014 Is a save that was reported as failed and is confirmed later kept apart from a refusal? [Edge Case, Spec §Edge Cases]
   - Edge case with MG-563: no notice.
 - [x] CHK015 Are the requirements for a classic song stated where they differ and where they are the same? [Coverage, Spec §FR-009]
@@ -54,7 +54,7 @@ without effect
 - [x] CHK016 Is it specified that the notice reaches a person who uses a screen reader? [Accessibility, Spec §FR-008]
   - FR-008.
 - [x] CHK017 Is it stated that the notice holds no private data beyond what the studio shows? [Privacy, Spec §Assumptions]
-  - Assumptions, third point.
+  - Assumptions, third point: the names of the edits and the reason. (Opened again and corrected 2026-12-23; right in the second reading of rechecks/round3-boxes-n.md: the assumption covers the reason too; checked against the reasons in autosave.cpp:38-47 and 118-124, none holds a path, a key or anything from outside the song. Not covered: the other notice, "Nothing was undone: ...", FR-005.)
 
 ## Acceptance Criteria Quality
 

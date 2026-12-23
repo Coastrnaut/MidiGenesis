@@ -57,3 +57,19 @@ can ask a second specialist, or loaded a third song over a locked one. Each of t
 - a change is approved into another song: 4044f, `anotherSongIsNotFollowed`
 - a change is approved over a lock: fault 3947e of MG-3947, `lockSetDuringTheSession`, at the row that is approved after a lock was set in the
   running session
+
+## Logs
+
+The programs came from the local branch `wip/locks-all` (never pushed). The logs do not hold its commit; it was worked out on 23 December from the
+branch's reflog and the times of the builds and logs. Every row of the tables above was compared with these logs and stands in them. They were
+copied to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/` with a SHA256SUMS file.
+
+| Log | What | Written | Commit of `wip/locks-all` |
+|---|---|---|---|
+| `normal.log` | the tests | 22 Dec 23:43 | `deab0bb371` |
+| `plant-4044a.log` | planted fault 4044a | 22 Dec 23:49 | `deab0bb371` |
+| `plant-4044b.log` | planted fault 4044b | 22 Dec 23:49 | `deab0bb371` |
+| `plant-4044c.log` | planted fault 4044c | 22 Dec 23:49 | `deab0bb371` |
+| `plant-4044d.log` | planted fault 4044d | 22 Dec 23:50 | `deab0bb371` |
+| `plant-4044e.log` | planted fault 4044e | 22 Dec 23:50 | `deab0bb371` |
+| `plant-4044f.log` | planted fault 4044f | 22 Dec 23:48 | `deab0bb371` |
