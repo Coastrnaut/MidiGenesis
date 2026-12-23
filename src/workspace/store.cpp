@@ -1031,11 +1031,16 @@ public:
         if (done_) return closed();
         done_ = true;
         if (owner_.failNextCommit_.exchange(false)) return fail("ws.store.io", "simulated commit failure (test hook)");
+        if (int left = owner_.failCommitAfter_.load(); left >= 0) {  // MG-4109 test hook
+            owner_.failCommitAfter_ = left - 1;
+            if (left == 0) return fail("ws.store.io", "simulated commit failure (test hook)");
+        }
         auto next = std::make_shared<const State>(std::move(s_));
         {
             std::lock_guard g(owner_.stateMutex_);
             owner_.state_ = std::move(next);
         }
+        ++owner_.publishedCommits_;
         lock_.unlock();
         // MG-563 test hook: the change is published, yet the caller sees a failure (uncertain outcome).
         if (owner_.reportNextCommitFailed_.exchange(false)) return fail("ws.store.io", "commit outcome uncertain (test hook)");
@@ -1111,6 +1116,8 @@ Result<std::unique_ptr<StoreTransaction>> MemoryWorkspaceStore::write() {
 bool MemoryWorkspaceStore::readOnly() const { return readOnly_; }
 void MemoryWorkspaceStore::setReadOnly(bool readOnly) { readOnly_ = readOnly; }
 void MemoryWorkspaceStore::failNextCommitForTest() { failNextCommit_ = true; }
+void MemoryWorkspaceStore::failCommitAfterForTest(int letThrough) { failCommitAfter_ = letThrough; }
+std::size_t MemoryWorkspaceStore::publishedCommitsForTest() const { return publishedCommits_.load(); }
 void MemoryWorkspaceStore::reportNextCommitFailedForTest() { reportNextCommitFailed_ = true; }
 
 bool MemoryWorkspaceStore::corruptBlobForTest(std::string_view hash, std::string bytes) {

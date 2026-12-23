@@ -2388,6 +2388,24 @@ target_link_libraries(factory_run_check PRIVATE mg_core)
 mg_apply_flags(factory_run_check)
 add_test(NAME core.factory_run COMMAND mg_core_tests factory_run_check)
 set_tests_properties(core.factory_run PROPERTIES PASS_REGULAR_EXPRESSION "factory_run_check: OK" TIMEOUT 300)
+# MG-3910: --wait-for-reset over a planted route, readings and clock (no program, no model, no connection).
+mg_test_program(mg_core_tests factory_reset_wait_check core_standalone/factory_reset_wait_check.cpp)
+target_link_libraries(factory_reset_wait_check PRIVATE mg_core)
+mg_apply_flags(factory_reset_wait_check)
+add_test(NAME core.factory_reset_wait COMMAND mg_core_tests factory_reset_wait_check)
+set_tests_properties(core.factory_reset_wait PROPERTIES PASS_REGULAR_EXPRESSION "factory_reset_wait_check: OK" TIMEOUT 300)
+# MG-3911: the Claude Code config folder recorded at consent and compared before every send (planted route, no program).
+mg_test_program(mg_core_tests factory_config_dir_check core_standalone/factory_config_dir_check.cpp)
+target_link_libraries(factory_config_dir_check PRIVATE mg_core)
+mg_apply_flags(factory_config_dir_check)
+add_test(NAME core.factory_config_dir COMMAND mg_core_tests factory_config_dir_check)
+set_tests_properties(core.factory_config_dir PROPERTIES PASS_REGULAR_EXPRESSION "factory_config_dir_check: OK" TIMEOUT 300)
+# MG-4182 AC-2: made-up songs cut in two and damaged at the seam, joined, and their MIDI compared (no program, no connection).
+mg_test_program(mg_core_tests factory_seam_damage_check core_standalone/factory_seam_damage_check.cpp)
+target_link_libraries(factory_seam_damage_check PRIVATE mg_core)
+mg_apply_flags(factory_seam_damage_check)
+add_test(NAME core.factory_seam_damage COMMAND mg_core_tests factory_seam_damage_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.factory_seam_damage PROPERTIES PASS_REGULAR_EXPRESSION "factory_seam_damage_check: OK" TIMEOUT 300)
 # MG-3526: the bench part of attempt records and the cells reader.
 mg_test_program(mg_core_tests factory_cells_check core_standalone/factory_cells_check.cpp)
 target_link_libraries(factory_cells_check PRIVATE mg_core)
@@ -2463,6 +2481,12 @@ target_link_libraries(candidate_flow_check PRIVATE mg_core)
 mg_apply_flags(candidate_flow_check)
 add_test(NAME core.candidate_flow COMMAND mg_core_tests candidate_flow_check)
 set_tests_properties(core.candidate_flow PROPERTIES PASS_REGULAR_EXPRESSION "candidate_flow_check: OK" TIMEOUT 300)
+# MG-4186: a damaged kept candidate is named by number and code, the others stay usable, reading writes nothing.
+mg_test_program(mg_core_tests damaged_candidate_check core_standalone/damaged_candidate_check.cpp)
+target_link_libraries(damaged_candidate_check PRIVATE mg_core)
+mg_apply_flags(damaged_candidate_check)
+add_test(NAME backlog.mg_4186.ac03_nothing_deleted COMMAND mg_core_tests damaged_candidate_check)
+set_tests_properties(backlog.mg_4186.ac03_nothing_deleted PROPERTIES PASS_REGULAR_EXPRESSION "damaged_candidate_check: OK" TIMEOUT 300)
 
 # MG-3012: the proposal screen's apply answer (reason shown, nothing applied; Apply's codes, read-only).
 mg_test_program(mg_core_tests mg3012_apply_answer core/test_mg3012_apply_answer.cpp)

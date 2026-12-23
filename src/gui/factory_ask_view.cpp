@@ -151,6 +151,7 @@ bool FactoryAskView::plan(const mg::ai::BatchRequest& request) {
                      .arg(a.pauseLimit)
                      .arg(mg::ai::kCliWeeklyStopPercent);
     lines << tr("Worst case: %1 sends of at most %2 output tokens each; nothing is resent").arg(request.count).arg(a.maxTokens);
+    if (const std::string w = fac::continuationWarning(a); !w.empty()) lines << tr("Warning: %1").arg(QString::fromStdString(w));  // MG-3912
     lines << tr("Plan sha256: %1").arg(QString::fromStdString(plan_->planSha256));
     lines << tr("Run folder: %1").arg(QDir::toNativeSeparators(QString::fromStdString(pathToUtf8(run_))));
     plan_label_->setText(lines.join(QLatin1Char('\n')));
@@ -209,10 +210,11 @@ void FactoryAskView::runStep() {
     if (env_.usage) {  // MG-3662: a fresh reading before every send, kept as the run's usage.json
         ro.usage = [usage = env_.usage, run = run_]() -> std::optional<mg::ai::UsageReading> {
             auto r = usage();
-            if (r) (void)fac::writeUsage(run, r->fiveHourPercent, r->weeklyPercent, r->readAt, r->fiveHourReported);  // MG-3770
+            if (r) (void)fac::writeUsage(run, r->fiveHourPercent, r->weeklyPercent, r->readAt, r->fiveHourReported, r->weeklyReported);  // MG-3770
             return r;
         };
     }
+    ro.usageFromReply = env_.usageFromReply;  // MG-3929 FR-014: as the command line's --auto-usage does
     // FR-006: each song's outcome is listed as it arrives (the runner prints one line per finished attempt, after its
     // record; the refresh runs on the GUI thread).
     QPointer<FactoryAskView> self(this);
@@ -259,6 +261,18 @@ void FactoryAskView::finishStep() {
     emit runFinished(state_, code_);
 }
 
+namespace {
+fs::path attemptFolder(const fs::path& run, int cell, int attempt) {
+    const std::string number = std::to_string(cell);
+    return run / "cells" / (std::string(number.size() < 3 ? 3 - number.size() : 0, '0') + number) / ("attempt-" + std::to_string(attempt));
+}
+// Replied, or held with a join that a person accepted (MG-3912).
+bool canOpen(const fs::path& run, const fac::CellState& s) {
+    std::error_code ec;
+    return s.state == "replied" || (s.state == "held" && fs::exists(attemptFolder(run, s.number, s.attempt) / "acceptance.json", ec));
+}
+}  // namespace
+
 void FactoryAskView::refreshSongs() {
     const int current = songs_->currentItem() ? songs_->currentItem()->data(Qt::UserRole).toInt() : 0;
     songs_->clear();
@@ -266,18 +280,20 @@ void FactoryAskView::refreshSongs() {
     auto states = fac::cellStates(run_, fac::runnerAlive(run_, static_cast<std::int64_t>(std::time(nullptr))).value_or(false))  /* MG-3914 */;
     for (const auto& c : plan_->cells) {
         std::string st = "pending", code;
+        bool open = false;
         if (states.ok())
             for (const auto& s : states.value())
                 if (s.number == c.number) {
                     st = s.state;
                     code = s.code;
+                    open = canOpen(run_, s);
                 }
         auto* item = new QListWidgetItem(QStringLiteral("%1  %2  %3%4").arg(c.number, 3, 10, QLatin1Char('0'))
                                              .arg(QString::fromStdString(c.title), QString::fromStdString(st),
                                                   code.empty() ? QString() : QStringLiteral(" [%1]").arg(QString::fromStdString(code))),
                                          songs_);
         item->setData(Qt::UserRole, c.number);
-        item->setData(Qt::UserRole + 1, st == "replied");
+        item->setData(Qt::UserRole + 1, open);
         if (c.number == current) songs_->setCurrentItem(item);
     }
 }
@@ -289,7 +305,7 @@ bool FactoryAskView::openDelivered(int cell) {
     int attempt = 0;
     std::string title;
     for (const auto& s : states.value())
-        if (s.number == cell && s.state == "replied") {
+        if (s.number == cell && canOpen(run_, s)) {
             attempt = s.attempt;
             title = s.title;
         }
@@ -297,9 +313,10 @@ bool FactoryAskView::openDelivered(int cell) {
         showError(QStringLiteral("factory.ask.not_delivered"), tr("song %1 has no delivered reply").arg(cell));
         return false;
     }
-    const std::string folder = (cell < 100 ? std::string(cell < 10 ? "00" : "0") : std::string()) + std::to_string(cell);
-    const fs::path dir = run_ / "cells" / folder / ("attempt-" + std::to_string(attempt));
-    auto text = platform::readLimited(fs::exists(dir / "joined.txt") ? dir / "joined.txt" : dir / "reply.txt", std::size_t{16} << 20);
+    const fs::path dir = attemptFolder(run_, cell, attempt);
+    auto recordText = platform::readLimited(dir / "record.json", std::size_t{16} << 20);
+    const auto record = Json::parse(recordText.ok() ? recordText.value() : std::string());
+    auto text = fac::songText(dir, record.ok() ? record.value() : Json::object());  // MG-3912
     if (!text.ok()) {
         showError(QString::fromStdString(text.error().code), QString::fromStdString(text.error().message));
         return false;
@@ -308,7 +325,7 @@ bool FactoryAskView::openDelivered(int cell) {
     req.verb = mg::ai::verbs::Verb::Create;
     req.sentence = plan_->request.sentence;
     const chart::Dialect dialect = chart::dialectFromName(plan_->request.profile).value_or(chart::Dialect::Industrial);
-    auto chk = mg::ai::verbs::checkVerbReply(req, nullptr, text.value(), dialect);
+    auto chk = mg::ai::verbs::checkVerbReply(req, nullptr, text.value().text, dialect);
     if (!chk.ok() || chk.value().kind != mg::ai::verbs::ReplyKind::ChartSong || !chk.value().diagnostics.empty()) {
         showError(QStringLiteral("factory.ask.not_a_song"), tr("song %1's reply is not a chart song; it stays in the run folder").arg(cell));
         return false;
@@ -319,7 +336,9 @@ bool FactoryAskView::openDelivered(int cell) {
         showError(QStringLiteral("factory.ask.open"), why);
         return false;
     }
-    status_->setText(tr("Song %1 opened as a new song.").arg(cell));
+    QString opened = tr("Song %1 opened as a new song.").arg(cell);
+    for (const auto& w : text.value().warnings) opened += tr(" Warning: %1.").arg(QString::fromStdString(w));
+    status_->setText(opened);
     return true;
 }
 
@@ -352,9 +371,10 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
     const std::string chosen = chosenVerbRoute();
     std::shared_ptr<qt::CliStudioRoute> route = wiring->cliRoute();
     if (!route) return std::nullopt;
+    if (chosen == "cli") return cliEnv(route);
     Env env;
     env.runsFolder = QDir::cleanPath(QDir(QFileInfo(route->settingsFile()).absolutePath()).filePath(QStringLiteral("../factory-runs")));
-    if (chosen != "cli") {
+    {
         env.arm = []() -> Result<fac::Arm> {
             return Result<fac::Arm>::fail("factory.route_unavailable",
                                           "a batch runs on Claude Code (subscription) in the studio for now; the Claude API "
@@ -362,6 +382,11 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
         };
         return env;
     }
+}
+
+FactoryAskView::Env FactoryAskView::cliEnv(std::shared_ptr<qt::CliStudioRoute> route) {
+    Env env;
+    env.runsFolder = QDir::cleanPath(QDir(QFileInfo(route->settingsFile()).absolutePath()).filePath(QStringLiteral("../factory-runs")));
     env.arm = [route]() -> Result<fac::Arm> {
         if (auto off = qt::offlineRefusal(route->offlineCheck())) return Result<fac::Arm>::fail(off->code, off->message);  // MG-4104
         if (!route->connected() || !route->program())
@@ -383,6 +408,7 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
         f.model = arm.model;
         f.effort = arm.effort;
         f.maxTokens = arm.maxTokens;
+        f.allowContinuation = arm.allowContinuation;
         f.timeoutMs = arm.wallLimitS * 1000;
         return R(qt::makeFactoryCliRoute(std::move(f)));
     };
@@ -390,6 +416,11 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
         auto r = route->readUsage();
         if (!r.ok()) return std::nullopt;  // no fresh reading: the runner's guard holds the send
         return r.value();
+    };
+    env.usageFromReply = [route](const std::string& rawStream) -> std::optional<mg::ai::UsageReading> {
+        auto u = route->shareReplyReading(rawStream);
+        if (u) u->source = u->shared ? "shared-" + u->source : u->source;  // as factory_host.cpp names it
+        return u;
     };
     return env;
 }

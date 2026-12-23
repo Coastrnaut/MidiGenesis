@@ -91,6 +91,8 @@ struct RevisionRequestView {
     int dispatches = 0;
     std::string child;  // stored child candidate record hash
     std::string code;   // refused / failed code
+    std::string reason;  // MG-4131: refused: why, in words ("" in older records)
+    bool kept = false, keptNotes = false;  // MG-4131: the received answer is kept (refused_answer.h), with readable notes
     std::string revises;  // MG-1297: the request this one revises; empty for every other request
     ws::UtcTime at;
     std::string stateText() const;

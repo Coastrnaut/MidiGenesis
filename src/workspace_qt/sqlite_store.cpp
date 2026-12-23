@@ -20,6 +20,8 @@
 #include <filesystem>
 #include <fstream>
 #include <initializer_list>
+#include <map>
+#include <mutex>
 #include <random>
 #include <sstream>
 #include <system_error>
@@ -51,6 +53,8 @@ struct SqliteWorkspaceStore::Impl {
     mutable int statementIndex = 0;
     bool closed = false;            // MG-2784: closeCompacted() closed the connection
     bool readOnlyFallback = false;  // MG-2784: opened read-only without journal helper files
+    QString openKey;                // MG-4167: key in the open-songs list (empty: not counted)
+    std::function<void()> closeCompactionRemovalHook;  // MG-4167 test only (SqliteOptions)
     QSqlDatabase db() const { return QSqlDatabase::database(conn, false); }
 };
 
@@ -1687,6 +1691,35 @@ Result<std::string> pragmaText(const Impl& impl, const char* sql) {
 }
 
 std::atomic<unsigned> g_connectionCounter{0};
+
+// MG-4167: the songs this process has open through the engine (every connection except an unchangeable read-only
+// fallback, which holds no locks), counted by canonical path. On Linux closing any handle of a file drops every
+// record lock the process holds on that file (Apple's SQLite on macOS keeps its own), so nothing may open such a song
+// with plain file functions: the writer's shared lock would be gone, and another program closing the song would take
+// itself for the last user and delete the journal helper files (the next save is then lost). walWithoutSidecars asks
+// here before reading a header.
+std::mutex g_openSongsMutex;
+std::map<QString, int> g_openSongs;
+QString openSongKey(const QString& path) {
+    const QFileInfo info(path);
+    QString key = info.canonicalFilePath();
+    if (key.isEmpty()) key = info.absoluteFilePath();
+#if defined(_WIN32) || defined(__APPLE__)
+    key = key.toLower();  // the default file systems there ignore letter case
+#endif
+    return key;
+}
+void addOpenSong(const QString& key) {
+    std::lock_guard<std::mutex> lock(g_openSongsMutex);
+    ++g_openSongs[key];
+}
+void removeOpenSong(QString& key) {
+    if (key.isEmpty()) return;
+    std::lock_guard<std::mutex> lock(g_openSongsMutex);
+    const auto it = g_openSongs.find(key);
+    if (it != g_openSongs.end() && --it->second <= 0) g_openSongs.erase(it);
+    key.clear();
+}
 constexpr long long kJournalSizeLimit = 64LL * 1024 * 1024;  // MG-344 (= mg::ws::kJournalSizeLimitBytes)
 
 std::int64_t walFileBytes(const Impl& impl) {
@@ -1872,18 +1905,44 @@ SqliteWorkspaceStore::~SqliteWorkspaceStore() {
     if (!impl_ || impl_->closed) return;
     { QSqlDatabase::database(impl_->conn, false).close(); }
     QSqlDatabase::removeDatabase(impl_->conn);
+    removeOpenSong(impl_->openKey);  // MG-4167: only after the close, while the locks were still held
+}
+
+bool songOpenInThisProcess(const std::string& path) {
+    const QString q = QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size()));
+    if (!QFileInfo::exists(q)) return false;
+    const QString key = openSongKey(q);
+    std::lock_guard<std::mutex> lock(g_openSongsMutex);
+    return g_openSongs.count(key) > 0;
 }
 
 namespace {
-// MG-2784: the file header says write-ahead logging (bytes 18 and 19 are 2) and neither journal helper file exists.
-bool walWithoutSidecars(const std::string& path) {
-    const QString q = QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size()));
+bool sidecarByName(const QString& q) {
+    return QFileInfo::exists(q + QStringLiteral("-wal")) || QFileInfo::exists(q + QStringLiteral("-shm"));
+}
+bool walHeader(const QString& q) {
     QFile f(q);
     if (!f.open(QIODevice::ReadOnly)) return false;
     const QByteArray head = f.read(100);
     if (head.size() < 20 || !head.startsWith(QByteArrayLiteral("SQLite format 3"))) return false;
-    if (head[18] != 2 || head[19] != 2) return false;
-    return !QFileInfo::exists(q + QStringLiteral("-wal")) && !QFileInfo::exists(q + QStringLiteral("-shm"));
+    return head[18] == 2 && head[19] == 2;
+}
+// MG-2784, MG-4167: the file header says write-ahead logging (bytes 18 and 19 are 2) and neither journal helper file
+// exists. The helper files are looked at by name first (no file opened), then the open-songs list: the header is read
+// with a plain handle only when neither helper file exists and this process does not have the song open, because
+// closing that handle would drop this process's locks on it (also right after a writer's open, before its first read,
+// when no helper file exists yet).
+bool walWithoutSidecars(const std::string& path) {
+    const QString q = QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size()));
+    if (sidecarByName(q)) return false;
+    if (songOpenInThisProcess(path)) return false;
+    return walHeader(q);
+}
+// MG-4167 test only: the order before MG-4167 (header first, then the helper files, no open-songs check), the planted
+// fault of headerReadFirstForTest.
+bool walWithoutSidecarsHeaderFirst(const std::string& path) {
+    const QString q = QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size()));
+    return walHeader(q) && !sidecarByName(q);
 }
 // MG-2784: the song file's size and last write time (milliseconds), taken before the unchangeable read and compared
 // after it: a writer that opened, wrote and closed the song during the read (its helper files gone again) changes them.
@@ -1913,18 +1972,23 @@ std::string_view closeCompactionOutcomeName(CloseCompactionOutcome o) {
 }
 
 Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const std::string& path, SqliteOptions options) {
-    const bool sidecarsMissing = options.readOnly && walWithoutSidecars(path);
+    // MG-4167: the normal open runs first; the song file is looked at only after a read-only open failed. The planted
+    // fault (test only) restores the order before MG-4167: the header read with a plain handle before every read-only open.
+    if (options.readOnly && options.headerReadFirstForTest) (void)walWithoutSidecarsHeaderFirst(path);
+    const bool simulate = options.readOnly && options.simulateMissingSidecarFailureForTest &&
+                          !sidecarByName(QString::fromUtf8(path.c_str(), static_cast<qsizetype>(path.size())));
     Result<std::unique_ptr<SqliteWorkspaceStore>> first =
         options.readOnly && !options.simulatedReadOnlyOpenFailureForTest.empty()
             ? Result<std::unique_ptr<SqliteWorkspaceStore>>(
                   Error{options.simulatedReadOnlyOpenFailureForTest, "cannot open the workspace database: unable to open database file"})
-            : openImpl(path, options, false, sidecarsMissing && options.simulateMissingSidecarFailureForTest);
-    if (first.ok() || !options.readOnly || !sidecarsMissing) return first;
+            : openImpl(path, options, false, simulate);
+    if (first.ok() || !options.readOnly) return first;
     const std::string code = first.error().code;
     // ws.store.permission: Apple's SQLite reports a write-ahead file whose helper files it may not create as "unable to
     // open database file" (SQLITE_CANTOPEN). A file that cannot be read at all never gets here: its header cannot be
     // read, so it does not count as a write-ahead file without helper files, and the permission fault is returned.
     if (code != "ws.store.open" && code != "ws.store.io" && code != "ws.store.sql" && code != "ws.store.permission") return first;
+    if (!walWithoutSidecars(path)) return first;  // MG-4167: helper files by name, this process's open songs, the header
     // MG-2784: a read-only open of a write-ahead song failed and its journal helper files are missing, so no writer is
     // active: open it as unchangeable (no locks, no helper files). It stays read-only and refuses every write. The
     // helper files are checked again right before the retry and after it: a writer that opened the song meanwhile
@@ -1982,6 +2046,12 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
             return e;
         }
     }
+    // MG-4167: counted from the open (before the engine's first lock) until the close; an unchangeable open holds no locks.
+    if (!immutable) {
+        impl->openKey = openSongKey(qpath);
+        addOpenSong(impl->openKey);
+    }
+    impl->closeCompactionRemovalHook = options.closeCompactionRemovalForTest;
     std::unique_ptr<SqliteWorkspaceStore> store(new SqliteWorkspaceStore(std::move(impl)));
     Impl& im = *store->impl_;
 
@@ -2197,14 +2267,26 @@ Result<CloseCompaction> SqliteWorkspaceStore::closeCompacted() {
             }
         }
     }
-    { impl_->db().close(); }
-    QSqlDatabase::removeDatabase(impl_->conn);
-    impl_->closed = true;
     if (c.outcome == CloseCompactionOutcome::Done) {
         // Apple's system SQLite (the one Qt's driver links on macOS) keeps the -shm index after the switch to DELETE and
         // the last close; with no -wal left it indexes nothing, and every later WAL open rebuilds it. Other builds
-        // already removed it, so this changes nothing there.
-        if (!QFileInfo::exists(path + QStringLiteral("-wal"))) QFile::remove(path + QStringLiteral("-shm"));
+        // already removed it, so this changes nothing there. MG-4167: it is removed while this connection still has the
+        // song to itself (the rollback journal's exclusive lock), so no writer can open the song and map that index
+        // between this close and the removal; with a journal file, a mode other than "delete" or the lock refused,
+        // nothing is removed and sidecarsRemoved below says so.
+        if (runPlain(*impl_, QStringLiteral("BEGIN EXCLUSIVE")).ok()) {
+            if (impl_->closeCompactionRemovalHook) impl_->closeCompactionRemovalHook();
+            auto mode = pragmaText(*impl_, "PRAGMA journal_mode");
+            if (mode.ok() && mode.value() == "delete" && !QFileInfo::exists(path + QStringLiteral("-wal")))
+                QFile::remove(path + QStringLiteral("-shm"));
+            (void)runPlain(*impl_, QStringLiteral("ROLLBACK"));
+        }
+    }
+    { impl_->db().close(); }
+    QSqlDatabase::removeDatabase(impl_->conn);
+    impl_->closed = true;
+    removeOpenSong(impl_->openKey);  // MG-4167: after the close
+    if (c.outcome == CloseCompactionOutcome::Done) {
         c.sidecarsRemoved = !QFileInfo::exists(path + QStringLiteral("-wal")) && !QFileInfo::exists(path + QStringLiteral("-shm"));
     }
     return c;

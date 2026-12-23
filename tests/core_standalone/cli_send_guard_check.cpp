@@ -198,6 +198,23 @@ MG_TEST_MAIN(cli_send_guard_check) {
         f.reading = UsageReading{10, 99, kNow - 10, "entered"};
         const auto c = decideSend(f);
         check(c.allow && c.clearsSessionStop, "a reading below 100 (99) clears the stop");
+        // MG-3929 FR-017: the reply's rate-limit statuses. A rejected weekly window stops at 80%; a rejected five-hour
+        // window pauses; extra usage stops whatever the figures say, also with a reading that is not fresh.
+        f.sessionStopped = false;
+        f.reading = UsageReading{10, 80, kNow - 10, "entered"};
+        expect(f, "allow", "weekly 80 allowed (allowed_warning goes by the percentage)");
+        f.reading->weeklyRejected = true;
+        const auto wr = decideSend(f);
+        check(wr.code == "cli.usage.weekly_stop" && wr.setsSessionStop, "weekly rejected at 80 stops");
+        f.reading->weeklyRejected = false;
+        f.reading->fiveHourRejected = true;
+        const auto fr = decideSend(f);
+        check(fr.code == "cli.usage.five_hour_pause" && !fr.setsSessionStop, "five-hour rejected pauses, never the weekly stop");
+        f.reading = UsageReading{10, 1, kNow - 5000, "entered"};
+        f.reading->usingOverage = true;
+        const auto xr = decideSend(f);
+        check(xr.code == "cli.usage.extra_usage" && xr.setsSessionStop && xr.message.find("cost money") != std::string::npos,
+              "extra usage stops the session");
     }
     {
         auto f = allowed();

@@ -111,6 +111,7 @@ private slots:
     void timeoutAboveMaximumRefusedAtSend();
     void remotePolicyRefusalsMakeNoConnection();
     void loopbackPostNeverUsesAProxy();
+    void lanServerNeverUsesAProxy();  // MG-4072 AC-1
     void transportReportsWhatWasSent();
     void nonChatModelsAreLabeled();
     void reasoningContentIsNeverParsed();
@@ -498,6 +499,32 @@ void TestLocalCompatible::timeoutAboveMaximumRefusedAtSend() {
     QCOMPARE(OpenAiCompatibleProvider(c).send(req()).failure.code, std::string("compatible.timeout_range"));
     QTest::qWait(50);
     QCOMPARE(srv.connections, 0);
+}
+
+// MG-4072 AC-1: the transport's one proxy choice (requestGoesDirect, read by guardedPostJson for every POST and stream) is
+// direct for an approved LAN server, as for this computer, and keeps the proxy for an approved remote host (MG-1365 ruling).
+// The LAN server is never contacted in a test: a direct connection would leave this machine. With the stand-in proxy set,
+// the loopback POST of loopbackPostNeverUsesAProxy shows the same choice end to end.
+void TestLocalCompatible::lanServerNeverUsesAProxy() {
+    NetworkSettings loc;
+    loc.mode = NetworkMode::LocalOnly;
+    loc.localProfiles.push_back({QStringLiteral("192.168.1.20"), 1234, QStringLiteral("LM Studio on the studio PC")});
+    const auto lan = evaluateEndpoint(QStringLiteral("http://192.168.1.20:1234/v1/chat/completions"), loc);
+    QCOMPARE(lan.code, QString("net.ok_local_profile"));
+    QVERIFY2(requestGoesDirect(lan), "a chat request to an approved LAN server would go through this computer's proxy");
+    const auto self = evaluateEndpoint(QStringLiteral("http://127.0.0.1:1234/v1/chat/completions"), loc);
+    QVERIFY(requestGoesDirect(self));
+    NetworkSettings rem;
+    rem.mode = NetworkMode::ApprovedRemote;
+    rem.allowlist = {{QStringLiteral("llm.example.org"), 443, QStringLiteral("test"), false}};
+    rem.localProfiles = loc.localProfiles;
+    const auto remote = evaluateEndpoint(QStringLiteral("https://llm.example.org/v1/chat/completions"), rem);
+    QCOMPARE(remote.code, QString("net.ok_allowlisted"));
+    QVERIFY2(!requestGoesDirect(remote), "an approved remote host lost this computer's proxy settings (MG-1365: no reversal)");
+    QVERIFY(requestGoesDirect(evaluateEndpoint(QStringLiteral("http://192.168.1.20:1234/v1/models"), rem)));  // also in Approved remote
+    PolicyDecision refused = lan;
+    refused.allowed = false;
+    QVERIFY(!requestGoesDirect(refused));
 }
 
 // MG-1196: with an application proxy set, a POST to this computer still goes to the server itself. The second half is the

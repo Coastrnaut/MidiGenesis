@@ -19,7 +19,8 @@ class AiVerbPreview : public QWidget {
     Q_OBJECT
 public:
     explicit AiVerbPreview(QWidget* parent = nullptr);
-    void show(const ai::verbs::VerbCheck& check, const QString& note = {});
+    // MG-4133: keptOk false shows a reply the candidate store could not keep: readable, Apply off, Cancel on.
+    void show(const ai::verbs::VerbCheck& check, const QString& note = {}, bool keptOk = true);
     void clear();
     QString text() const;
     bool applyEnabled() const;
@@ -37,7 +38,7 @@ private:
     QCheckBox* accept_ = nullptr;
     QPushButton* apply_ = nullptr;
     QPushButton* cancel_ = nullptr;
-    bool hasResult_ = false, hasConflicts_ = false, hasDiagnostics_ = false;
+    bool hasResult_ = false, hasConflicts_ = false, hasDiagnostics_ = false, keptOk_ = true;
 };
 
 // The preview text of a check (shared by the widget and tests).

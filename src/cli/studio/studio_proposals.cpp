@@ -256,6 +256,19 @@ R cmdProposalsAccept(Invocation& inv) {
         if (mergeStale && exitCodeFor(act.error->code) == kExitRefused) recordRefusal(act.error->code);
         return Result<Json>(*act.error);
     }
+    // MG-4156: accepted against the newest version although the proposal was made on an older one: the check of changes around
+    // it and of clashes did not run, and the answer says so.
+    if (!mergeStale && act.report) {
+        const std::string from = (*act.report)["ancestor_revision"].asString(), to = (*act.report)["target"]["revision"].asString();
+        if (!from.empty() && from != to) {
+            staleCheck = Json::object();
+            staleCheck["status"] = "skipped";
+            staleCheck["proposal_base"] = from;
+            staleCheck["head"] = to;
+            staleCheck["note"] = "the head moved since the proposal was made; the check of changes around it and of clashes was not run; run it with "
+                                 "--merge-stale --base " + from + " --dry-run";
+        }
+    }
     Json out = Json::object();
     out["report"] = act.report ? *act.report : Json::object();
     if (staleCheck.isObject()) out["stale_check"] = staleCheck;
@@ -490,8 +503,8 @@ void addProposalCommands(Registry& r) {
                     "\"args\", \"base\""),
              std::string(R"J({"type": "object", "required": ["proposal", "applied", "report"], "properties": {"proposal": )J") + item +
                  R"J(, "applied": {"type": "boolean"},
-                 "stale_check": {"type": "object", "properties": {"status": {"type": "string", "enum": ["passed", "not_needed"]},
-                     "proposal_base": {"type": "string"}, "head": {"type": "string"}}},
+                 "stale_check": {"type": "object", "properties": {"status": {"type": "string", "enum": ["passed", "not_needed", "skipped"]},
+                     "proposal_base": {"type": "string"}, "head": {"type": "string"}, "note": {"type": "string"}}},
                  "report": {"type": "object"}}})J",
              "write",
              {{{"studio", "proposals", "accept", "rev_00000000-0000-0000-0000-000000000000", "--base", "rev_00000000-0000-0000-0000-000000000000",

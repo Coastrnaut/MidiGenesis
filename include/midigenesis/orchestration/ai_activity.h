@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/orchestration/refused_answer.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/workspace/service.h"
 
@@ -75,6 +76,7 @@ struct ActivityCancelled {
     std::string text() const;  // "<label> - <mode>, cancelled at <utc> - no provider request was recorded after the cancel"
 };
 inline constexpr std::size_t kMaxListedCancelled = 5;
+inline constexpr std::size_t kMaxListedRefused = 20;  // MG-4131
 
 struct ActivityAction {
     std::string id, label, state, stateText;
@@ -90,6 +92,8 @@ struct AiActivity {
     std::vector<ActivityAction> actions;
     std::vector<ActivityCancelled> cancelled;  // MG-2583: newest kMaxListedCancelled by cancel time (then session id)
     std::size_t earlierCancelled = 0;          // the other cancelled sessions, counted
+    std::vector<RefusedAnswer> refused;        // MG-4131: newest kMaxListedRefused received answers that were refused, with their notes
+    std::size_t earlierRefused = 0;            // the older ones, counted
     std::vector<std::string> notes;  // records that could not be read, with the reason
     bool empty() const;
     std::string summary() const;  // short, e.g. "1 working, 2 to approve" or "idle"

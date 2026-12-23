@@ -13,6 +13,7 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/ai/factory.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/analysis/factory_extra.h"
 #include "midigenesis/analysis/factory_judge.h"
@@ -339,6 +340,32 @@ Result<Json> checkSong(const std::string& songDir) {
     return out;
 }
 
+// MG-3912: was the song imported from an attempt with more than one reply? The song record says so: `from_cell` in its header,
+// or its result event. (The runner's own attempt record does not travel with the song.)
+static bool importedSeveralReplies(const fs::path& song) {
+    if (auto h = readFile(pathToUtf8(song / frec::kRecordFile)); h.ok())
+        if (auto j = Json::parse(h.value()); j.ok() && j.value()["from_cell"]["joined_reply"].asBool(false)) return true;
+    auto events = readFile(pathToUtf8(song / frec::kEventsFile));
+    if (!events.ok()) return false;
+    std::istringstream lines(events.value());
+    for (std::string line; std::getline(lines, line);)
+        if (auto e = Json::parse(line); e.ok() && e.value()["kind"].asString() == "result" && e.value()["data"]["joined_reply"].asBool(false)) return true;
+    return false;
+}
+
+// MG-3912: the seam warnings that the import wrote in the song record's header; only for the imported text itself.
+static std::vector<std::string> importedSeamWarnings(const fs::path& song, const std::string& textSha) {
+    std::vector<std::string> out;
+    auto h = readFile(pathToUtf8(song / frec::kRecordFile));
+    if (!h.ok()) return out;
+    const auto j = Json::parse(h.value());
+    if (!j.ok()) return out;
+    const Json& text = j.value()["from_cell"]["text"];
+    if (text["sha256"].asString() != textSha || !text["warnings"].isArray()) return out;
+    for (const auto& w : text["warnings"].asArray()) out.push_back(w.asString());
+    return out;
+}
+
 Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& replyBytes, int attempt, std::optional<int> parent,
                                         const std::string& number) {
     using R = Result<ComputedAttempt>;
@@ -438,8 +465,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
     if (!o.joinedReply) {
         if (auto rec = readFile(pathToUtf8(pathFromUtf8(o.reply).parent_path() / "record.json")); rec.ok()) {
             const auto j = Json::parse(rec.value());
-            joinedReply = j.ok() && j.value()["schema"].asString() == "mg.factory.attempt/1" &&
-                          (j.value()["joined"].isObject() || j.value()["turns"].asInt() > 1);
+            joinedReply = j.ok() && j.value()["schema"].asString() == "mg.factory.attempt/1" && ai::factory::severalReplies(j.value());
         }
     }
     record["first_pass"] = o.kind == "first" && !joinedReply;
@@ -668,6 +694,28 @@ Result<PostResult> postReply(const PostOptions& o) {
     // Every input is read and hashed before anything is written.
     auto reply = readFile(o.reply, 16u * 1024u * 1024u);
     if (!reply.ok()) return reply.error();
+    // MG-3912: the runner's reply.txt of a joined song is only its last part; the song is joined.txt.
+    std::vector<std::string> seamWarnings;
+    const fs::path beside = pathFromUtf8(o.reply).parent_path();
+    if (auto rec = readFile(pathToUtf8(beside / "record.json")); rec.ok()) {
+        const auto j = Json::parse(rec.value());
+        const bool ofAttempt = j.ok() && j.value()["schema"].asString() == "mg.factory.attempt/1" &&
+                               (pathFromUtf8(o.reply).filename() == "reply.txt" || sha256Hex(reply.value()) == j.value()["reply_sha256"].asString());
+        const Json a = ofAttempt ? ai::factory::withAcceptedJoin(beside, j.value()) : Json();
+        const std::string cls = a["class"].asString(), unfinished = ofAttempt ? ai::factory::unfinishedAnswer(a) : std::string();
+        // MG-4119: only a finished answer is built; a held song of class ok gets its own code from songText below
+        if (!unfinished.empty() && cls != "ok" && cls != "safety_retried")
+            return Error{"factory.reply_incomplete", "the attempt has " + unfinished + "; its reply.txt is not a finished song; nothing was written"};
+        if (!unfinished.empty() && cls == "safety_retried")
+            return Error{"factory.safety_retry_unaccepted", "this answer came from Claude Code's own second try after Claude's safety check "
+                                                            "stopped the first; accept it with factory accept-retry first; nothing was written"};
+        if (ofAttempt && j.value()["joined"].isObject()) {
+            auto whole = ai::factory::songText(beside, j.value());
+            if (!whole.ok()) return whole.error();
+            reply = whole.value().text;
+            seamWarnings = whole.value().warnings;
+        }
+    }
     // MG-3689: the edit trace (MG-3649) of this chart, checked before anything is written.
     std::string traceSha;
     if (!o.trace.empty()) {
@@ -702,7 +750,10 @@ Result<PostResult> postReply(const PostOptions& o) {
         if (std::find(have.begin(), have.end(), *parent) == have.end())
             return R::fail("factory.usage", "parent attempt " + std::to_string(*parent) + " does not exist");
     }
-    auto computed = computeAttempt(o, reply.value(), attempt, parent, number);
+    PostOptions made = o;
+    if (o.kind == "first" && !o.joinedReply && importedSeveralReplies(dir)) made.joinedReply = true;  // MG-3912
+    if (seamWarnings.empty()) seamWarnings = importedSeamWarnings(dir, sha256Hex(reply.value()));
+    auto computed = computeAttempt(made, reply.value(), attempt, parent, number);
     if (!computed.ok()) return computed.error();
     const Json& record = computed.value().record;
     const Json& inputs = record["inputs"];
@@ -815,6 +866,7 @@ Result<PostResult> postReply(const PostOptions& o) {
         if (!r.ok()) return r.error();
     }
     PostResult r;
+    r.warnings = seamWarnings;
     r.attempt = attempt;
     r.ready = reasons.size() == 0;
     r.record = record;
@@ -1072,6 +1124,7 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
             for (const auto& e : recordEvents(o.songDir))
                 if (e["kind"].asString() == "override" && e["data"]["attempt"].asInt(-1) == attempt && e["data"]["rule"].asString().rfind("factory.likeness.", 0) == 0)
                     note += "; likeness exemption: " + e["reason"].asString();
+            if (rec["joined_reply"].asBool(false)) note += "; from several replies";  // MG-3912
             const Json& facts = rec["judge"]["facts"];
             std::map<std::string, std::string> cells = {
                 {"path", indexPath}, {"idea_in_words", (o.idea.empty() ? rec["dialect"].asString() : o.idea) + " - " + rec["title"].asString()},

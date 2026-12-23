@@ -3,6 +3,20 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "mgl-import-abc-end-mg4063",
+      "programs": [
+        "mgl_import_abc_end.cmake"
+      ],
+      "reason": "MG-4063 end of an ABC tune through midigenesis mgl import. A wrong exit code, a missing left-out note, a plan that differs from the plain tune's, a second tune that is not refused or writes a file, or a planted fault the verdict accepts ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every case passed."
+    },
+    {
+      "id": "mgl-import-abc-clef-mg4064",
+      "programs": [
+        "mgl_import_abc_clef.cmake"
+      ],
+      "reason": "MG-4064 octave clefs, header places and the size check through midigenesis mgl import. A wrong exit code, a refusal without its line or place, a plan written by a refusal, a plain clef that changes the plan, a 1 MiB file refused by its size, or a planted fault the verdict accepts ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every case passed."
+    },
+    {
       "id": "analyze-drums-mg2373",
       "programs": [
         "analyze_drums.cmake"
@@ -50,6 +64,13 @@
         "reproduce_answers.cmake"
       ],
       "reason": "MG-2322 every answer of midigenesis reproduce with its exit code on copies of the cli_bundle fixture, and the two reproduction levels in docs/cli/README.md (backlog.r8_049.ac02). Every unexpected exit code or missing answer text prints a FAIL line, and any FAIL ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when nothing failed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "ws-title-chain-mg4120",
+      "programs": [
+        "ws_mg4120_title_chain.cmake"
+      ],
+      "reason": "MG-4120 create, compose with a stated title, export, promote and export again through midigenesis_ws. Every unexpected exit code, missing JSON field, part not taken, missing branch or MIDI file without the expected title or metre bytes ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every step passed, so the pattern adds nothing to the exit code."
     },
     {
       "id": "ws-export-compact-mg3851",
@@ -1174,6 +1195,20 @@
         "record_scan.cmake"
       ],
       "reason": "MG-1324 record scan (backlog.cap_0038.ac01): each failed check is collected, and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-23 (feat/r7-g011-privacy)."
+    },
+    {
+      "id": "auto-revise-start-mg4158",
+      "programs": [
+        "auto_revise_start.cmake"
+      ],
+      "reason": "MG-4158 `studio auto revise` starts from the song on main, through the real midigenesis_ws (modes ac01..ac04). A wrong exit code, a draft that lacks main's hand edit or differs from main outside the revised part, a merge preview that takes the note or asks about the plan, a lost lock, setting or plan state, or a refusal that writes something is counted in _failures; the script then ends with message(FATAL_ERROR) (non-zero exit, no OK line), and the OK line is printed only at the end when every case passed."
+    },
+    {
+      "id": "merge-drops-mg4159",
+      "programs": [
+        "merge_drops.cmake"
+      ],
+      "reason": "MG-4159 a branch merge brings every change it can and names every change it leaves out, through the real `midigenesis_ws studio branch merge` (modes ac01..ac04). A wrong exit code, a chord, section or setting change that is neither taken nor named, a wrong left-out reason, a conflict that writes something, or a keep_current answer that is not recorded as a decision is counted in _failures; the script then ends with message(FATAL_ERROR) (non-zero exit, no OK line), and the OK line is printed only at the end when every case passed."
     }
   ]
 }

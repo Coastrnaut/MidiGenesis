@@ -12,6 +12,7 @@
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/theory/theory.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -24,7 +25,7 @@ constexpr const char* kSchemaMsg = "the result does not match the mg.role.result
 struct Issues {
     std::vector<IngestIssue> list;
     bool truncated = false;
-    void add(std::string code, std::string path, std::string message) {
+    void add(std::string code, std::string path, std::string message, std::optional<Tick> at = std::nullopt) {
         if (list.size() >= kMaxIngestIssues) {
             if (!truncated) {
                 truncated = true;
@@ -32,7 +33,7 @@ struct Issues {
             }
             return;
         }
-        list.push_back(IngestIssue{std::move(code), std::move(path), std::move(message)});
+        list.push_back(IngestIssue{std::move(code), std::move(path), std::move(message), at});
     }
     bool empty() const { return list.empty(); }
 };
@@ -513,12 +514,12 @@ Result<NotePatch> notePatchFromJson(const Json& j) {
 
 namespace {
 // MG-2166: a proposed pitch outside the catalogued range of the track's own program (drums and role-default ranges are
-// never used to refuse). Fixed text: the instrument's catalogue name and numbers only.
-void instrumentRange(Issues& is, const std::string& path, const Track& t, int pitch) {
-    if (t.role == TrackRole::Drums || pitch < 0 || pitch > 127) return;
-    const auto inst = theory::instrumentForTrack(t.role, t.program);
-    if (inst.source != theory::RangeSource::Program || !inst.profile) return;
-    const auto& p = *inst.profile;
+// never used to refuse). MG-4131: in this song, so with its low tuning. Fixed text: the instrument's catalogue name and numbers only.
+void instrumentRange(Issues& is, const std::string& path, const Composition& song, const Track& t, int pitch) {
+    if (pitch < 0 || pitch > 127) return;
+    const auto range = theory::noteRangeInSong(song, t.role, t.program);
+    if (!range) return;
+    const auto& p = *range;
     if (pitch >= p.low && pitch <= p.high) return;
     is.add("ingest.instrument_range", path, "pitch " + std::to_string(pitch) + " (" + theory::midiPitchName(pitch) + ") is outside " + p.name +
                                                 " " + theory::midiPitchName(p.low) + ".." + theory::midiPitchName(p.high) + " (" +
@@ -547,7 +548,7 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
         else if (found.size() > 1)
             is.add("ingest.track", path + "/track", "the track name is ambiguous in the base version");
         checkRanges(is, path, a.pitch, a.start, a.duration, a.velocity);
-        if (found.size() == 1) instrumentRange(is, path + "/pitch", base.tracks[found.front()], a.pitch);
+        if (found.size() == 1) instrumentRange(is, path + "/pitch", base, base.tracks[found.front()], a.pitch);
         if (a.start >= 0 && a.duration >= 1 && a.start <= kMaxPatchTick && a.duration <= kMaxPatchTick)
             sc.span(is, path, found.empty() ? a.track : base.tracks[found.front()].name, a.start, a.duration);
     }
@@ -576,7 +577,7 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
         checkRanges(is, path, m.pitch, m.start, m.duration, m.velocity);
         const auto& t = base.tracks[it->second.track];
         const auto& n = t.notes[it->second.note];
-        if (m.pitch) instrumentRange(is, path + "/pitch", t, *m.pitch);
+        if (m.pitch) instrumentRange(is, path + "/pitch", base, t, *m.pitch);
         sc.span(is, path, t.name, n.start, n.duration);
         const Tick ns = m.start.value_or(n.start), nd = m.duration.value_or(n.duration);
         if (ns >= 0 && nd >= 1 && ns <= kMaxPatchTick && nd <= kMaxPatchTick) sc.span(is, path, t.name, ns, nd);
@@ -586,10 +587,12 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
     Composition cand = base;
     const std::set<StableId> removed(patch.remove.begin(), patch.remove.end());
     std::map<StableId, const NoteModify*> mods;
-    std::set<StableId> written;  // MG-2166: notes the patch adds or changes
+    std::set<StableId> written;  // MG-2166: notes the patch adds, moves or gives another pitch (MG-4131: not only another loudness)
     for (const auto& m : patch.modify) {
         mods[m.id] = &m;
-        written.insert(m.id);
+        const auto& at = index.notes.at(m.id);
+        const Note& before = base.tracks[at.track].notes[at.note];
+        if (m.pitch.value_or(before.pitch) != before.pitch || m.start.value_or(before.start) != before.start) written.insert(m.id);
     }
     for (auto& t : cand.tracks) {
         std::vector<Note> kept;
@@ -626,7 +629,8 @@ IngestResult checkNotePatch(const Composition& base, const IngestScope& scope, c
         for (const auto& [key, ids] : at)
             if (ids.size() > 1 && std::any_of(ids.begin(), ids.end(), [&](StableId id) { return written.count(id) > 0; }))
                 is.add("ingest.duplicate_note", "/patch",
-                       "the change leaves two notes on " + t.name + " at tick " + std::to_string(key.first) + " with pitch " + std::to_string(key.second));
+                       "the change leaves two notes on " + t.name + " at tick " + std::to_string(key.first) + " with pitch " + std::to_string(key.second),
+                       key.first);
     }
     if (!is.empty()) return quarantine(std::move(is));
 

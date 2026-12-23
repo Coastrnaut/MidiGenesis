@@ -635,7 +635,7 @@ compare two versions (--from REF [--to REF], default the head of --branch) by st
 
 ### studio branch merge
 
-merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; musical clashes: exit 7 unless --accept-semantic)
+merge --from SOURCE into the target --branch NAME (needs --base-revision unless --dry-run; conflicts: exit 7, nothing committed; musical clashes: exit 7 unless --accept-semantic; a merge that takes nothing: exit 7 ws.merge.nothing_taken)
 
 - Side effect: write
 - Needs: base revision required
@@ -1395,7 +1395,7 @@ MG-2720: the MG-682 bounded revision loop (located repair or resample, matched r
 
 - Side effect: write
 - Needs: song folder, base revision optional
-- Answer fields: `arm`, `branch`, `budget`, `cost_micros`, `evaluations`, `final_distance`, `improved`, `initial_distance`, `record`, `record_sha256`, `revision`, `run`, `satisfied`
+- Answer fields: `arm`, `branch`, `budget`, `cost_micros`, `evaluations`, `final_distance`, `improved`, `initial_distance`, `record`, `record_sha256`, `revision`, `run`, `satisfied`, `start_revision`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio auto stop

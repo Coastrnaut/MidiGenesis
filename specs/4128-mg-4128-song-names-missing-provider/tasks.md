@@ -1,0 +1,39 @@
+# Tasks: MG-4128 Opening or importing a song names its recorded provider
+
+**Input**: [plan.md](plan.md), [spec.md](spec.md), [contracts/song-provider.md](contracts/song-provider.md)
+**Tests**: required (each AC on the person's way, each with its planted fault).
+
+## Phase 1: Setup
+
+- [X] T001 Confirm G1 and G2 on fb5dd0b012 (no product caller of parseProviderChoice; provider_profile.cpp:220 repeats the kind text); recorded in spec.md.
+
+## Phase 2: Foundational (one Qt-free reader)
+
+- [X] T002 In include/midigenesis/composer/quickstart.h and src/composer/quickstart.cpp add `SongProviderState` (none | set_up | missing | recorded | unreadable), `songProviderStateName`, `SongProviderNotice`, `songProviderNotice(const std::optional<std::string>& stored, const ai::ProviderProfileRegistry* reg)`, the overload `songProviderNotice(ws::WorkspaceService&, std::string_view branch, const ai::ProviderProfileRegistry*)` and `songProviderNoticeJson`, with the three messages of plan.md Design 1 (unreadable: the code only, never the stored text).
+- [X] T003 In src/ai/provider/provider_profile.cpp:220 drop the raw kind text from the profile.kind refusal (FR-008).
+- [X] T004 [P] tests/core_standalone/song_provider_notice_check.cpp (core.song_provider_notice, tests/privacy_provider.cmake): none (no text, offline), set_up, missing (kind, origin, model, id and the action in the message), recorded (reg nullptr), unreadable for bad JSON, wrong schema and a bad reference (code only); a kind holding a made-up key-like string (built at run time from parts, never written whole in the file) appears in no refusal of referenceFromJson, referencesFromJson, parseProviderChoice and in no notice (planted: the raw kind text).
+
+## Phase 3: User Story 1 - opening a song in the studio (P1)
+
+- [X] T005 [US1] src/gui/mainwindow.h/.cpp: `announceSongProvider()`; connect `StudioDocument::projectOpened` right after `build()`; only with a song folder; active branch; missing or unreadable -> studio2 notice (key `song.provider`, Warning, source Provider, title per contract) and status line; otherwise resolve `song.provider`.
+- [X] T006 [US1] tests/gui/test_song_provider_notice.cpp slot `opensAndNamesProvider`: a song folder made in a first window with the wizard's draft for a local-compatible provider at http://127.0.0.1:1 model `made-up-model`; a second window opens it: the banner names kind, address, model and the action, the song's track is there, the provider settings (`qt::loadProviderSettings`) and the profile registry JSON are equal before and after and no dialog is open, no notice for a set-up provider (second song) and the notice is resolved (FR-009). Planted: without T005 no notice appears.
+
+## Phase 4: User Story 2 - archive import and command line (P1)
+
+- [X] T007 [US2] src/gui/mainwindow.cpp `importArchive`: after success, read `main` of the new folder read-only and append the notice message (not for none).
+- [X] T008 [US2] src/cli_ws/ws_cli.cpp `cmdInfo` and `cmdRestore`: text line `provider  <message>` and JSON key `recorded_provider` (null for none), exit codes unchanged.
+- [X] T009 [US2] tests/gui/test_song_provider_notice.cpp slot `importNamesProvider`: export the song as an archive from the studio, import it: the message names the provider.
+- [X] T010 [US2] tests/cli/ws/test_mg4128_song_provider_cli.cpp (mg_qt_tests, links mg_ws_cli): `mg::wscli::run` create, the draft written through the workspace service, `info` and `info --json`, `export --out x.mgarchive`, `restore x.mgarchive --into y`: each names kind, origin and model; exit 0.
+
+## Phase 5: User Story 3 - damaged choice (P2)
+
+- [X] T011 [US3] Same GUI test file, slot `damagedChoiceOpens`: the draft holds `{"schema":` (cut); the song opens, the banner names the code and the action, not the stored text. The CLI test also runs `info` on a damaged choice.
+
+## Phase 6: Polish
+
+- [X] T012 Register: backlog.mg_4128.ac01_studio_open_names_provider;opensAndNamesProvider, backlog.mg_4128.ac02_import_names_provider;importNamesProvider, backlog.mg_4128.ac04_damaged_choice_opens;damagedChoiceOpens in tests/qt/CMakeLists.txt; backlog.mg_4128.ac02_command_line_names_provider in tests/cli/CMakeLists.txt; backlog.mg_4128.ac05_no_key_like_text (core.song_provider_notice) in tests/privacy_provider.cmake. AC-3 is asserted inside ac01 and ac02.
+- [ ] T013 After the gate: build `--target mg_core_tests mg_studio_tests mg_qt_tests midigenesis_ws`, run `^backlog\.mg_4128\.` and the quickstart regex; plant (a) skip the read in announceSongProvider, (b) the raw kind text, and record the failing tests.
+
+## Dependencies
+
+T002-T003 before everything; T005/T007 (mainwindow.cpp) in order; T008 independent [P]; tests after their code.

@@ -141,4 +141,12 @@ ResolvedInstrument instrumentInSong(const Composition& song, TrackRole role, int
     return instrumentForTrack(role, program);
 }
 
+std::optional<NoteRange> noteRangeInSong(const Composition& song, TrackRole role, int program) {
+    const ResolvedInstrument usual = instrumentForTrack(role, program);
+    if (role == TrackRole::Drums || usual.source != RangeSource::Program || !usual.profile) return std::nullopt;
+    const ResolvedInstrument here = instrumentInSong(song, role, program);
+    const InstrumentProfile& p = here.profile ? *here.profile : *usual.profile;
+    return NoteRange{p.name, std::min(p.low, usual.profile->low), std::max(p.high, usual.profile->high)};
+}
+
 }  // namespace mg::theory

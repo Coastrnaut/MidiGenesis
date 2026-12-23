@@ -4,8 +4,10 @@
 // choices; repeated preparation gives identical rows; a source without a shared ancestor is refused before any row; every
 // control has an accessible name. No provider exists in these tests.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <QComboBox>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -47,6 +49,8 @@ private slots:
     void prepareResolveAndMerge();
     void stalePartsShown();
     void noAncestorRefused();
+    void wholeSongBringsAndNames();
+    void keepCurrentIsADecision();
 };
 
 void TestStudioMerge::prepareResolveAndMerge() {
@@ -135,6 +139,143 @@ void TestStudioMerge::noAncestorRefused() {
     QString why;
     QVERIFY(!doc.stageMerge("no such branch", {}, &why));
     QCOMPARE(doc.lastErrorCode(), QStringLiteral("ws.merge.unknown"));
+}
+
+// MG-4159: a draft that adds a chord at bar 2 and a section and changes a setting. The whole song takes all three; the active track
+// takes none of them and names each outside the scope, and says that nothing will be taken; a bar range takes the chord and the
+// section and names the setting. Planted: a scope that is not the whole song (both tracks named) leaves the chord out.
+namespace {
+bool hasItem(const std::vector<std::string>& v, const std::string& x) { return std::find(v.begin(), v.end(), x) != v.end(); }
+bool leftOut(const ws::StagedMerge& s, const std::string& part, const std::string& reason) {
+    for (const auto& l : s.leftOut)
+        if (l.part == part && l.reason == reason) return true;
+    return false;
+}
+}  // namespace
+
+void TestStudioMerge::wholeSongBringsAndNames() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.filePath("ws")).ok());
+    doc.setComposition(seed(), "seed");
+    auto* svc = doc.workspaceService();
+    QVERIFY(svc->createBranch("alt", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    Tick chordAt = 0;
+    {
+        auto alt = ws::DocumentBridge::attach(*svc, "alt").take();
+        Composition a = alt.score();
+        ChordEvent e;
+        e.start = chordAt = a.timeMap.barToTick(1);
+        e.duration = a.timeMap.ticksPerBar(1);
+        e.root = 9;
+        e.pitchClasses = {9, 0, 4};
+        a.chords.push_back(e);
+        Section x;
+        x.label = "verse";
+        x.type = "verse";
+        x.startBar = 0;
+        x.bars = 4;
+        x.energy = 0.11;
+        a.sections.push_back(x);
+        a.metadata["mood"] = "dark";
+        QVERIFY(alt.edit(a, "alt").ok());
+    }
+    const std::string chord = "chord:" + std::to_string(chordAt), section = "section:0", setting = "setting:mood";
+    const StableId bass = doc.comp().tracks[0].id, lead = doc.comp().tracks[1].id;
+    {  // the active track: nothing comes, each is named, and the window says so
+        MergeDialog dlg(&doc, bass);
+        dlg.sourceBox()->setCurrentText("alt");
+        dlg.scopeBox()->setCurrentIndex(1);
+        QVERIFY(dlg.prepare());
+        QVERIFY(dlg.staged()->applied.empty());
+        for (const auto& part : {chord, section, setting}) QVERIFY2(leftOut(*dlg.staged(), part, "outside_scope"), part.c_str());
+        QVERIFY2(dlg.statusText().contains("Nothing will be taken from alt."), qPrintable(dlg.statusText()));
+        QVERIFY2(dlg.statusText().contains(QString::fromStdString(setting + " (outside_scope)")), qPrintable(dlg.statusText()));
+    }
+    {  // bars 1-2: the chord and the section come, the setting is named
+        MergeDialog dlg(&doc, 0);
+        dlg.sourceBox()->setCurrentText("alt");
+        dlg.scopeBox()->setCurrentIndex(2);
+        auto spins = dlg.findChildren<QSpinBox*>();
+        QCOMPARE(spins.size(), 2);
+        spins[0]->setValue(1);
+        spins[1]->setValue(2);
+        QVERIFY(dlg.prepare());
+        QVERIFY(hasItem(dlg.staged()->applied, chord));
+        QVERIFY(hasItem(dlg.staged()->applied, section));
+        QVERIFY(leftOut(*dlg.staged(), setting, "outside_scope"));
+    }
+    {  // planted: a scope that names both tracks is not the whole song, and does not bring the chord
+        QString why;
+        ws::MergeScope both;
+        both.tracks = {bass, lead};
+        auto staged = doc.stageMerge("alt", both, &why);
+        QVERIFY2(staged, qPrintable(why));
+        QVERIFY(!hasItem(staged->applied, chord));
+        QVERIFY(leftOut(*staged, chord, "outside_scope"));
+    }
+    MergeDialog dlg(&doc, 0);
+    dlg.sourceBox()->setCurrentText("alt");
+    QVERIFY(dlg.scopeBox()->itemText(0).contains("chords, sections and settings"));
+    QVERIFY(dlg.prepare());
+    for (const auto& part : {chord, section, setting}) QVERIFY2(hasItem(dlg.staged()->applied, part), part.c_str());
+    QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+    QCOMPARE(doc.comp().chords.size(), std::size_t(1));
+    QCOMPARE(doc.comp().sections.size(), std::size_t(1));
+    QCOMPARE(QString::fromStdString(doc.comp().metadata.at("mood")), QStringLiteral("dark"));
+}
+
+// MG-4159 (lead ruling 2026-12-22): every conflict answered "keep current" is the person's decision. The window writes the
+// merge (main keeps its note), the branch then counts as merged, and the command line does the same (backlog.mg4159.ac03).
+// Planted: a merge with nothing to take and nothing to answer stays refused (the merge button is off).
+void TestStudioMerge::keepCurrentIsADecision() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.filePath("ws")).ok());
+    doc.setComposition(seed(), "seed");
+    auto* svc = doc.workspaceService();
+    QVERIFY(svc->createBranch("alt", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    {
+        auto alt = ws::DocumentBridge::attach(*svc, "alt").take();
+        Composition a = alt.score();
+        a.tracks[1].notes[2].pitch = 99;  // the only change, and a conflict
+        QVERIFY(alt.edit(a, "alt").ok());
+    }
+    QVERIFY(doc.apply("main", [](Composition& c) { c.tracks[1].notes[2].pitch = 98; return okStatus(); }));
+    const std::size_t before = versions(doc);
+    MergeDialog dlg(&doc, 0);
+    dlg.sourceBox()->setCurrentText("alt");
+    QVERIFY(dlg.prepare());
+    QCOMPARE(dlg.table()->rowCount(), 1);
+    QVERIFY(dlg.staged()->applied.empty());
+    auto* choice = qobject_cast<QComboBox*>(dlg.table()->cellWidget(0, 5));
+    QVERIFY(choice && choice->currentData().toInt() == static_cast<int>(ws::ConflictChoice::KeepCurrent));
+    QVERIFY2(dlg.mergeButton()->isEnabled(), qPrintable(dlg.statusText()));
+    QVERIFY2(!dlg.statusText().contains("Nothing will be taken"), qPrintable(dlg.statusText()));
+    QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+    QCOMPARE(versions(doc), before + 1);
+    QCOMPARE(doc.comp().tracks[1].notes[2].pitch, 98);
+    auto meta = svc->revisionMetadata(doc.bridge()->head().revision.id.str()).take();
+    QCOMPARE(QString::fromStdString(meta.operation), QStringLiteral("merge"));
+    // The branch is now part of main: a second merge has nothing to bring.
+    MergeDialog again(&doc, 0);
+    again.sourceBox()->setCurrentText("alt");
+    QVERIFY(!again.prepare());
+    QVERIFY2(again.statusText().contains("already part"), qPrintable(again.statusText()));
+    // Planted: nothing to take and nothing to answer (a new alternative changed only the lead, the bass track's scope).
+    QVERIFY(svc->createBranch("alt2", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    {
+        auto alt = ws::DocumentBridge::attach(*svc, "alt2").take();
+        Composition a = alt.score();
+        a.tracks[1].notes[3].pitch = 97;
+        QVERIFY(alt.edit(a, "alt2").ok());
+    }
+    MergeDialog none(&doc, doc.comp().tracks[0].id);
+    none.sourceBox()->setCurrentText("alt2");
+    none.scopeBox()->setCurrentIndex(1);
+    QVERIFY(none.prepare());
+    QCOMPARE(none.table()->rowCount(), 0);
+    QVERIFY2(!none.mergeButton()->isEnabled() && none.statusText().contains("Nothing will be taken from alt2."), qPrintable(none.statusText()));
 }
 
 MG_QTEST_MAIN(test_studio_merge, TestStudioMerge)

@@ -14,6 +14,7 @@
 #include <thread>
 
 #include "midigenesis/ai/arm_envelope.h"
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -57,12 +58,14 @@ struct Planted {
     bool subscription = false;
     std::function<SendOutcome(int cell)> answer;
     std::map<std::string, int> numberByText;
+    std::function<void(const fs::path& attemptDir)> onFolder;  // called before the answer
 };
 class PlantedSender : public RouteSender {
 public:
     explicit PlantedSender(Planted& p) : p_(p) {}
-    SendOutcome send(const StructuredRequest& req, const fs::path&) override {
+    SendOutcome send(const StructuredRequest& req, const fs::path& dir) override {
         ++p_.sends;
+        if (p_.onFolder) p_.onFolder(dir);
         const int now = ++p_.inFlight;
         int old = p_.peak.load();
         while (now > old && !p_.peak.compare_exchange_weak(old, now)) {}
@@ -165,6 +168,15 @@ MG_TEST_MAIN(factory_run_check) {
         check(!brief.ok() && brief.error().code == "factory.pool_schema" && !odd.ok() && odd.error().code == "factory.pool_schema",
               "the core reads mg.factory.cells/1 only; other schemas are refused by name (the CLI converts MG-3653 pools)");
         check(arm.label == mockArm(root).label && arm.label != mockArm(root, "other").label, "label is stable and changes with the model");
+        // MG-3912 FR-027: a warning for effort max without the setting, and for no other arm
+        Json m(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("cli")}, {"model", Json("claude-opus-5-5")}, {"effort", Json("max")}, {"cli_version", Json("2.0")}});
+        Json high = m, allowed = m;
+        high["effort"] = Json("high");
+        allowed["allow_continuation"] = Json(true);
+        const std::string w = continuationWarning(parseArm(m, root).value());
+        check(w.find("factory.cli_continued") != std::string::npos && w.find("\"allow_continuation\": true") != std::string::npos, "effort max without the setting: warned");
+        check(continuationWarning(parseArm(high, root).value()).empty() && continuationWarning(parseArm(allowed, root).value()).empty() && continuationWarning(arm).empty(),
+              "another effort, the setting or the mock route: no warning");
     }
 
     // --- dry run: no route, frozen bytes written, cell 1 shown
@@ -461,9 +473,132 @@ MG_TEST_MAIN(factory_run_check) {
         q.planted.answer = [](int n) { return n == 1 ? failed(FailureKind::RateLimited, "http.429", "rate limited") : ok("x"); };
         auto rate = q.go(arm, pool(3), o);
         check(rate.ok() && rate.value().code == "factory.rate_limited" && rate.value().exitCode == 4 && q.planted.sends == 1, "429 pauses");
+        Runner busy;
+        busy.run = root / "throttle";
+        busy.planted.answer = [](int) { return failed(FailureKind::RateLimited, "cli.rate_limited", "the login's own limit was not reached"); };
+        const auto throttled = busy.go(arm, pool(3), o);
+        check(throttled.ok() && throttled.value().code == "factory.rate_limited" && busy.planted.sends == 1 &&
+                  throttled.value().message.find("own limit was not reached") != std::string::npos,
+              "a throttle pauses; the run says that the login's own limit was not reached");
         q.planted.sends = 0;
         auto resume = q.go(arm, pool(3), o);
         check(resume.ok() && q.planted.sends == 2, "resume sends only the cells without an attempt (cell 1 not resent)");
+    }
+
+    // --- MG-4047: a usage limit ends the run at that cell; the next cell never starts; the cell stays open
+    {
+        auto limited = [](const std::string& kind, std::int64_t resetsAt) {
+            SendOutcome o = failed(FailureKind::SpendLimit, "cli." + kind + "_limit", "planted " + kind + " limit; Claude Code wrote: resets 3:45pm");
+            CliLimit l;
+            l.kind = kind;
+            l.source = "text";
+            l.resetText = "3:45pm";
+            l.resetsAt = resetsAt;
+            if (kind == "model") l.model = "opus";
+            o.limit = cliLimitJson(l);
+            return o;
+        };
+        struct Case {
+            const char* kind;
+            const char* code;
+            int exitCode;
+        };
+        RunOptions o;
+        o.jobs = 1;
+        for (const Case& c : {Case{"session", "factory.session_limit", 4}, Case{"weekly", "factory.weekly_limit", 5},
+                              Case{"credit", "factory.credit_limit", 5}, Case{"model", "factory.model_limit", 5}}) {
+            const std::string kind = c.kind;
+            Runner r;
+            r.run = root / ("limit-" + kind);
+            r.planted.answer = [&](int n) { return n == 2 ? limited(kind, 0) : ok("x"); };
+            auto res = r.go(arm, pool(4), o);
+            check(res.ok() && res.value().code == c.code && res.value().exitCode == c.exitCode && r.planted.sends == 2,
+                  kind + " limit: the run ends at cell 2, cell 3 never starts");
+            const Json rec = readJson(r.run / "cells" / "002" / "attempt-1" / "record.json");
+            check(rec["state"].asString() == "refused" && rec["code"].asString() == "cli." + kind + "_limit" && rec["limit"]["kind"].asString() == kind &&
+                      rec["limit"]["reset_text"].asString() == "3:45pm" && rec["limit"]["resets_at"].isNull() &&
+                      rec["next_action"].asString().find("factory rerun --cell 2") != std::string::npos,
+                  kind + " limit: the record names the limit");
+            check(res.value().message.find(kind + " limit") != std::string::npos && res.value().message.find("stays open") != std::string::npos,
+                  kind + " limit: the run says which");
+            check(!readJson(r.run / "cells" / "001" / "attempt-1" / "record.json").contains("limit"), "a normal cell has no limit block");
+            r.planted.sends = 0;
+            r.planted.answer = [](int) { return ok("x"); };
+            auto more = r.go(arm, pool(4), o);
+            check(more.ok() && r.planted.sends == 2 && more.value().state == "incomplete" && more.value().exitCode == 3 &&
+                      !fs::exists(r.run / "cells" / "002" / "attempt-2"),
+                  kind + " limit: a later run sends cells 3 and 4 only and does not end as done");
+            RunOptions again = o;
+            again.rerunCell = 2;
+            r.planted.sends = 0;
+            check(r.go(arm, pool(4), again).ok() && r.planted.sends == 1 && r.go(arm, pool(4), o).value().state == "done",
+                  kind + " limit: factory rerun sends the same cell; then the run is done");
+        }
+        // a reset time in seconds holds the run until then, also a rerun; a time that cannot be a session's end is ignored
+        Runner h;
+        h.run = root / "limit-hold";
+        h.planted.answer = [&](int n) { return n == 1 ? limited("session", 1800003600) : ok("x"); };
+        check(h.go(arm, pool(3), o).ok() && h.planted.sends == 1 && sessionLimitUntil(h.run, h.clock) == 1800003600, "the reset time is kept");
+        h.clock += 3599;
+        auto early = h.go(arm, pool(3), o);
+        RunOptions again = o;
+        again.rerunCell = 1;
+        auto earlyRerun = h.go(arm, pool(3), again);
+        check(early.ok() && early.value().code == "factory.session_limit" && early.value().exitCode == 4 && earlyRerun.ok() &&
+                  earlyRerun.value().code == "factory.session_limit" && h.planted.sends == 1,
+              "before the reset nothing is sent");
+        h.clock += 1;
+        check(h.go(arm, pool(3), o).ok() && h.planted.sends == 3, "after the reset the cells that were not sent go on");
+        for (const std::int64_t after : {std::int64_t{6 * 3600 - 1}, std::int64_t{6 * 3600 + 1}}) {  // MG-4047 T009: at most six hours after the attempt
+            const bool holds = after < 6 * 3600;
+            Runner odd;
+            odd.run = root / ("limit-odd-" + std::to_string(after));
+            odd.planted.answer = [&](int n) { return n == 1 ? limited("session", 1800000000 + after) : ok("x"); };
+            const auto first = odd.go(arm, pool(2), o);
+            check(first.ok() && sessionLimitUntil(odd.run, odd.clock) == (holds ? 1800000000 + after : 0),
+                  std::to_string(after) + " s after the attempt: " + (holds ? "the reset time holds" : "no session ends so late, nothing holds"));
+            const auto next = odd.go(arm, pool(2), o);
+            check(next.ok() && odd.planted.sends == (holds ? 1 : 2) && (next.value().code == "factory.session_limit") == holds,
+                  std::to_string(after) + " s after the attempt: " + (holds ? "the next start sends nothing" : "the next start sends the open song"));
+        }
+    }
+
+    // --- MG-4047: an ended login stops, an overload pauses; the same unknown error twice in a row stops, another one does not
+    {
+        RunOptions o;
+        o.jobs = 1;
+        struct Case {
+            const char* name;
+            FailureKind kind;
+            const char* code;
+            int exitCode;
+        };
+        for (const Case& c : {Case{"login", FailureKind::Authentication, "factory.login", 5}, Case{"overload", FailureKind::Overloaded, "factory.overload", 4}}) {
+            Runner r;
+            r.run = root / ("end-" + std::string(c.name));
+            r.planted.answer = [&](int n) { return n == 1 ? failed(c.kind, "cli." + std::string(c.name), "planted") : ok("x"); };
+            auto res = r.go(arm, pool(3), o);
+            const Json rec = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
+            check(res.ok() && res.value().code == c.code && res.value().exitCode == c.exitCode && r.planted.sends == 1 && rec["state"].asString() == "refused" &&
+                      rec["next_action"].asString().find("factory rerun --cell 1") != std::string::npos,
+                  std::string(c.name) + ": the run ends at cell 1 and the cell stays open");
+        }
+        auto unknown = [](const std::string& key) {
+            SendOutcome x = failed(FailureKind::ServerError, "cli.error_result", "the CLI reported an error result");
+            x.errorKey = key;
+            return x;
+        };
+        Runner same;
+        same.run = root / "error-same";
+        same.planted.answer = [&](int n) { return n == 1 ? ok("x") : unknown("k"); };
+        auto stopped = same.go(arm, pool(6), o);
+        check(stopped.ok() && stopped.value().code == "factory.repeated_error" && stopped.value().exitCode == 5 && same.planted.sends == 3,
+              "the same unknown error twice in a row stops the run");
+        Runner mixed;
+        mixed.run = root / "error-mixed";
+        mixed.planted.answer = [&](int n) { return n == 1 || n == 3 ? unknown("k") : n == 4 ? unknown("other") : ok("x"); };
+        auto went = mixed.go(arm, pool(5), o);
+        check(went.ok() && went.value().state == "incomplete" && mixed.planted.sends == 5, "an unknown error that does not repeat keeps today's behaviour");
     }
 
     // --- interrupted cell: uncertain, skipped; rerun is attempt 2 with the same request
@@ -528,6 +663,48 @@ MG_TEST_MAIN(factory_run_check) {
         check(rec["mock"].asBool() && rec["turns"].asInt() == 2 && rec["joined"]["seams"].asArray()[0]["kind"].asString() == "line_end",
               "two-turn mock reply flagged and joined at a line end");
         check(readFile(o.runDir / "cells" / "001" / "attempt-1" / "joined.txt") == "SONG \"a\"\nTEMPO 100\nSECTION A\nEND OF SONG\n", "joined text");
+        // MG-3912: the reader of the song (import, post, studio) warns about a join that no person has accepted
+        const std::string notYet = " of joined.txt, not yet accepted by a person";
+        const auto atEnd = songText(o.runDir / "cells" / "001" / "attempt-1", rec);
+        check(atEnd.ok() && atEnd.value().warnings == std::vector<std::string>{"joined at a line end after line 2" + notYet}, "a join at a line end warns");
+        auto planted = [&](const char* folder, const std::string& text, const std::string& last, const char* kind, const std::string& note) {
+            const fs::path at = root / folder;
+            writeFile(at / "joined.txt", text);
+            writeFile(at / "reply.txt", last);
+            Json r(JsonObject{{"turns", Json(2)}, {"reply_sha256", Json(sha256Hex(last))}});
+            r["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", Json(sha256Hex(text))},
+                                          {"seams", Json(JsonArray{Json(JsonObject{{"kind", Json(kind)}, {"note", Json(note)}})})}});
+            const auto t = songText(at, r);
+            return t.ok() ? t.value().warnings : std::vector<std::string>{t.error().code};
+        };
+        const std::string twice = "SONG \"a\"\nBAR 1\nBAR 1\nEND OF SONG\n", endNote = "joined at a line end; last line before it: BAR 1";
+        check(planted("seam1", twice, "END OF SONG\n", "line_end", endNote) == std::vector<std::string>{"joined at a line end after line 3" + notYet},
+              "a line that stands there twice: the last reply shows which one");
+        check(planted("seam2", twice, "another text\n", "line_end", endNote) == std::vector<std::string>{"joined at a line end after the line \"BAR 1\"" + notYet},
+              "a line that stands there twice and no last reply to tell: quoted, no number is guessed");
+        check(planted("seam3", twice, "SONG\n", "cut_line", "a line cut in two was joined: END OF SONG") == std::vector<std::string>{"joined inside line 4" + notYet},
+              "a join inside a line warns");
+        // the words tell who accepted the join: the BAR rule or a person
+        Json byRule(JsonObject{{"turns", Json(2)}, {"reply_sha256", Json(sha256Hex(std::string("END OF SONG\n")))}});
+        byRule["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", Json(sha256Hex(twice))}, {"bar_rule", Json(true)},
+                                           {"seams", Json(JsonArray{Json(JsonObject{{"kind", Json("line_end")}, {"note", Json("joined at a line end")}, {"line", Json(3)}})})}});
+        auto words = [&] {
+            const auto t = songText(root / "seam1", byRule);
+            return t.ok() && t.value().warnings.size() == 1 ? t.value().warnings[0] : std::string("none");
+        };
+        check(words() == "joined at a line end after line 2 of joined.txt, accepted by the BAR rule, not by a person", "accepted by the BAR rule: " + words());
+        byRule["joined"]["accepted_by"] = Json("Tester");
+        byRule["joined"]["seams"] = Json(JsonArray{Json(JsonObject{{"kind", Json("accepted")}, {"note", Json("a <<SEAM>> b")}, {"line", Json(3)}})});
+        check(words() == "joined at line 3 of joined.txt, accepted by Tester", "accepted by a person: " + words());
+        check(planted("seam4", twice, "SONG\n", "repeat", "1 repeated lines taken out") ==
+                  std::vector<std::string>{"1 repeated lines taken out by an older rule, a bar can be missing" + notYet},
+              "a repeat that an older rule took out warns");
+        byRule["joined"]["accepted_by"] = Json("");
+        byRule["joined"]["seams"] = Json(JsonArray{Json(JsonObject{{"kind", Json("repeat")}, {"note", Json("2 repeated lines taken out")}, {"line", Json(3)}, {"removed", Json("BAR 1\nkick X...")}})});
+        check(words() == "repeated lines taken out before line 3 of joined.txt, accepted by the BAR rule, not by a person: BAR 1 / kick X...", "a repeat warns with its lines: " + words());
+        writeFile(root / "one" / "reply.txt", twice);
+        const auto one = songText(root / "one", Json(JsonObject{{"turns", Json(1)}, {"reply_sha256", Json(sha256Hex(twice))}}));
+        check(one.ok() && one.value().warnings.empty() && !one.value().severalReplies, "a song in one reply gives no warning");
         // eng-r8-assessment §3: mg.factory.attempt/1 field names
         check(rec["schema"].asString() == "mg.factory.attempt/1" && rec["purpose"].asString() == "dev" &&
                   rec["route_assigned"].asString() == "mock" && rec["route_actual"].asString() == "mock" && rec["route_match"].asBool() &&
@@ -673,6 +850,851 @@ MG_TEST_MAIN(factory_run_check) {
         w["wall_limit_s"] = Json(120);
         check(parseArm(w, root).ok() && parseArm(w, root).value().wallLimitS == 120 && parseArm(w, root).value().label != arm.label,
               "wall limit in the label");
+    }
+
+    // --- MG-3912: a reply cut off at the output limit is held, with or without text; it is never a finished song
+    {
+        Runner r;
+        r.run = root / "truncated";
+        r.planted.answer = [](int n) {
+            SendOutcome o = ok(n == 2 ? "" : "SONG \"half\"");
+            if (n == 1 || n == 2) o.response.stopReason = StopReason::MaxTokens;
+            if (n == 3) o.response.stopReason = StopReason::ContextWindowExceeded;
+            if (n == 3) o.turns = {"SONG \"first\"", "SONG \"half\""};
+            if (n == 4) o.response.stopReason = StopReason::EndTurn;
+            return o;
+        };
+        RunOptions o;
+        o.jobs = 1;
+        auto res = r.go(arm, pool(4), o);
+        auto dir = [&](int n) { return r.run / "cells" / ("00" + std::to_string(n)) / "attempt-1"; };
+        check(res.ok() && r.planted.sends == 4 && res.value().state != "stopped", "a cut-off reply does not stop the run");
+        for (int n = 1; n <= 3; ++n) {
+            const Json rec = readJson(dir(n) / "record.json");
+            const std::string cell = "cut-off cell " + std::to_string(n);
+            check(rec["state"].asString() == "held" && rec["class"].asString() == "truncated" &&
+                      rec["code"].asString() == "factory.reply_truncated" && rec["bench"]["state"].asString() == "stopped" &&
+                      rec["next_action"].asString().find("factory rerun --cell " + std::to_string(n)) != std::string::npos &&
+                      rec["stop_reason"].asString() == stopReasonName(n == 3 ? StopReason::ContextWindowExceeded : StopReason::MaxTokens) &&
+                      !rec.contains("joined"),
+                  cell + ": held, named, not done, stop reason kept, not joined");
+            const bool text = n != 2;
+            check(rec.contains("reply_sha256") == text && fs::exists(dir(n) / "reply.txt") == text &&
+                      (!text || rec["reply_sha256"].asString() == sha256Hex("SONG \"half\"")),
+                  cell + ": the text is kept when there is any");
+        }
+        const Json whole = readJson(dir(4) / "record.json");
+        check(whole["state"].asString() == "replied" && whole["class"].asString() == "ok" && !whole.contains("failure"), "a finished reply is as before");
+        r.planted.sends = 0;
+        (void)r.go(arm, pool(4), o);
+        check(r.planted.sends == 0, "a cut-off cell is not sent again without factory rerun");
+        o.rerunCell = 1;
+        (void)r.go(arm, pool(4), o);
+        check(r.planted.sends == 1, "factory rerun sends it once");
+    }
+
+    // --- MG-3912, MG-3930: a file of a paid reply cannot be stored (a folder stands where the file must go)
+    for (const std::string blocked : {"reply.txt", "joined.txt", "stream.jsonl"}) {
+        Runner r;
+        r.run = root / ("unsaved-" + blocked);
+        r.planted.answer = [&](int) {
+            SendOutcome o = ok("TEMPO 100\nEND OF SONG\n");
+            if (blocked == "joined.txt") o.turns = {"SONG \"x\"\n", "TEMPO 100\nEND OF SONG\n"};
+            if (blocked == "stream.jsonl") {
+                StreamFacts facts;
+                facts.replies = {StreamReply{"a", "TEMPO 100\nEND OF SONG\n", "end_turn", 5, false}};
+                o.facts = facts;
+                o.streamUnsaved = true;
+            }
+            return o;
+        };
+        r.planted.onFolder = [&](const fs::path& dir) { fs::create_directories(dir / blocked / "in-the-way"); };
+        RunOptions one;
+        one.jobs = 1;
+        const auto res = r.go(mockArm(root), pool(2), one);
+        const Json rec = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
+        check(rec["state"].asString() == "held" && rec["code"].asString() == "factory.reply_unsaved" && rec["bench"]["state"].asString() == "stopped",
+              blocked + " cannot be stored: held, never replied");
+        check(rec["unsaved"].size() == 1 && rec["unsaved"].asArray()[0]["file"].asString() == blocked, blocked + " is named in the record");
+        const Json& lost = rec["unsaved"].asArray()[0];
+        const std::string text = blocked == "stream.jsonl" ? lost["replies"].asArray()[0].asString() : lost["text"].asString();
+        const std::string sha = blocked == "joined.txt" ? rec["joined"]["sha256"].asString() : rec["reply_sha256"].asString();
+        check(!text.empty() && sha256Hex(text) == sha, blocked + ": its text is in the record and has the right hash");
+        check(res.ok() && res.value().state == "stopped" && res.value().code == "factory.reply_unsaved" && res.value().exitCode == 5 && r.planted.sends == 1,
+              blocked + ": the run stops before the next send");
+        check(completion(r.run).value().delivered == 0, blocked + ": the song does not count as finished");
+        r.planted.onFolder = nullptr;
+        r.planted.answer = [](int) { return ok("SONG \"x\"\nEND OF SONG\n"); };
+        const auto later = r.go(mockArm(root), pool(2), one);
+        check(later.ok() && r.planted.sends == 2 && !fs::exists(r.run / "cells" / "001" / "attempt-2"), blocked + ": a later run sends only the song that was never sent");
+        check(!readJson(r.run / "cells" / "002" / "attempt-1" / "record.json").contains("unsaved"), "a stored song has no new field");
+    }
+    {  // MG-3912 FR-015: the file of one reply of a continued answer
+        Runner r;
+        r.run = root / "unsaved-reply-1";
+        r.planted.answer = [](int) {
+            SendOutcome o = ok("END OF SONG\n");
+            StreamFacts facts;
+            facts.replies = {StreamReply{"a", "SONG \"x\"\n", "max_tokens", 5, false}, StreamReply{"b", "END OF SONG\n", "end_turn", 5, false}};
+            o.facts = facts;
+            return o;
+        };
+        r.planted.onFolder = [](const fs::path& dir) { fs::create_directories(dir / "reply-1.txt" / "in-the-way"); };
+        RunOptions one;
+        one.jobs = 1;
+        const auto res = r.go(mockArm(root), pool(2), one);
+        const Json rec = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
+        check(rec["code"].asString() == "factory.reply_unsaved" && rec["unsaved"].size() == 1 && rec["unsaved"].asArray()[0]["file"].asString() == "reply-1.txt" &&
+                  rec["unsaved"].asArray()[0]["text"].asString() == "SONG \"x\"\n" && res.ok() && res.value().state == "stopped" && r.planted.sends == 1,
+              "a reply's own file that cannot be stored is named, with its text");
+    }
+    {  // MG-3930 FR-007: the reader behind the studio's "open" names a file that is missing or was changed
+        Runner r;
+        r.run = root / "older-folder";
+        r.planted.answer = [](int) { return ok("SONG \"x\"\nEND OF SONG\n"); };
+        (void)r.go(mockArm(root), pool(1));
+        const fs::path dir = r.run / "cells" / "001" / "attempt-1";
+        const Json rec = readJson(dir / "record.json");
+        check(songText(dir, rec).ok(), "a stored song opens");
+        writeFile(dir / "reply.txt", "SONG \"y\"\n");
+        const auto changed = songText(dir, rec);
+        fs::remove(dir / "reply.txt");
+        const auto missing = songText(dir, rec);
+        check(!changed.ok() && changed.error().message.find("reply.txt") != std::string::npos, "a changed reply.txt is refused by name");
+        check(!missing.ok() && missing.error().message.find("reply.txt") != std::string::npos, "a missing reply.txt is refused by name");
+    }
+    {  // two jobs: the send under way finishes and is stored; no third one starts
+        Runner r;
+        r.run = root / "unsaved-two";
+        r.planted.gather = 2;
+        r.planted.answer = [&r](int n) {  // cell 2 answers only after cell 1 could not be stored
+            const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+            while (n == 2 && readFile(r.run / "events.log").find("factory.reply_unsaved") == std::string::npos && std::chrono::steady_clock::now() < until)
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            return ok("SONG \"x\"\nEND OF SONG\n");
+        };
+        r.planted.onFolder = [](const fs::path& dir) {
+            if (dir.parent_path().filename() == "001") fs::create_directories(dir / "reply.txt" / "in-the-way");
+        };
+        RunOptions two;
+        two.jobs = 2;
+        const auto res = r.go(mockArm(root), pool(4), two);
+        check(res.ok() && res.value().code == "factory.reply_unsaved" && r.planted.sends == 2 &&
+                  readJson(r.run / "cells" / "002" / "attempt-1" / "record.json")["state"].asString() == "replied" &&
+                  !fs::exists(r.run / "cells" / "003" / "attempt-1"),
+              "two jobs: the other send is stored and the run stops");
+    }
+    {  // a failed call keeps its own state and code, and the run stops all the same
+        Runner r;
+        r.run = root / "unsaved-failed";
+        r.planted.answer = [](int) {
+            SendOutcome o = failed(FailureKind::Timeout, "cli.timeout", "planted");
+            o.streamUnsaved = true;
+            return o;
+        };
+        RunOptions one;
+        one.jobs = 1;
+        const auto res = r.go(mockArm(root), pool(2), one);
+        const Json rec = readJson(r.run / "cells" / "001" / "attempt-1" / "record.json");
+        check(rec["state"].asString() == "uncertain" && rec["code"].asString() == "cli.timeout" && rec["unsaved"].size() == 1 && r.planted.sends == 1 &&
+                  res.ok() && res.value().code == "factory.reply_unsaved",
+              "a timed-out call stays uncertain; the run stops");
+    }
+
+    // --- MG-3912: an answer that Claude Code continued by itself
+    {
+        auto line = [](const char* id, const std::string& text, const char* stop = "null") {
+            return std::string(R"({"type":"assistant","message":{"id":")") + id + R"(","content":[)" +
+                   (text.empty() ? std::string(R"({"type":"thinking","thinking":""})") : Json(JsonObject{{"type", Json("text")}, {"text", Json(text)}}).dump()) +
+                   R"(],"stop_reason":)" + stop + R"(,"usage":{"output_tokens":8}}})" + "\n";
+        };
+        const std::string synthetic = R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})" "\n";
+        auto result = [](int turns, int tokens) {
+            return R"({"type":"result","num_turns":)" + std::to_string(turns) + R"(,"usage":{"output_tokens":)" + std::to_string(tokens) + "}}\n";
+        };
+        SendOutcome normal = ok("SONG");
+        normal.response.stopReason = StopReason::EndTurn;
+        const StructuredResponse& r = normal.response;
+        auto signs = [&](const std::string& stream) {
+            std::string all;
+            for (const auto& s : continuationSigns(streamFacts(stream), r, 128000)) all += (all.empty() ? "" : " ") + s;
+            return all;
+        };
+        check(signs(line("a", "") + line("a", "SONG") + result(1, 128000)).empty(), "one reply in two lines, at the limit exactly: normal");
+        check(signs("").empty() && signs(R"({"type":"user","message":{}})" "\n" + line("a", "SONG") + result(1, 9)).empty(), "no stream, or a plain user line: normal");
+        check(signs(line("a", "") + synthetic) == "synthetic_message", "the synthetic message alone");
+        check(signs(line("a", "SONG") + result(2, 9)) == "num_turns", "two turns alone");
+        check(signs(line("a", "SONG") + result(1, 128001)) == "output_tokens", "more output tokens than the arm allows");
+        check(signs(line("a", "SONG") + line("b", "END") + result(1, 9)) == "message_ids", "two message ids alone");
+        check(signs(line("a", "SONG", "\"max_tokens\"") + result(1, 9)) == "reply_stop_reason", "a reply cut off below a normal last stop reason");
+        const std::string real = line("a", "") + synthetic + line("b", "") + line("b", "SONG") + result(2, 251204);
+        check(signs(real) == "synthetic_message num_turns output_tokens message_ids", "the shape of the real record");
+        // Claude Code's own error message is no reply and no turn; its words are kept as the reason only.
+        const std::string own = R"({"type":"assistant","message":{"id":"z","model":"<synthetic>","content":[{"type":"text","text":"API Error: planted"}]}})" "\n";
+        const std::string failedEnd = R"({"type":"result","is_error":true,"num_turns":4,"result":"API Error: the answer exceeded the 9 output token maximum","usage":{"output_tokens":36}})" "\n";
+        const std::string four = line("a", "") + synthetic + line("b", "") + synthetic + line("c", "") + synthetic + line("d", "PART");
+        const StreamFacts limit = streamFacts(four + own + failedEnd);
+        check(limit.replies.size() == 4 && limit.replies.back().text == "PART" && limit.outputLimitError && limit.errorText.find("exceeded") != std::string::npos,
+              "four replies and Claude Code's own error message: 4 replies, not 5");
+        check(assistantTurnTexts(four + own + failedEnd) == std::vector<std::string>{"PART"}, "its error message is no turn");
+        check(streamFacts(line("a", "SONG") + result(1, 9)).errorText.empty(), "a normal answer has no error words");
+        // The planted fault: the last stop reason alone calls this answer finished; the facts of the stream hold it.
+        check(classify(r, 1).state == "replied" && classify(r, 1, true).state == "held" && classify(r, 1, true).cls == "continued",
+              "the last stop reason alone would call it finished");
+        StructuredResponse spend;
+        spend.failure = makeFailure(FailureKind::SpendLimit, "cli.usage_limit", "limit");
+        check(classify(spend, 1, true).cls == "spend", "a usage limit keeps its class and stops the run");
+
+        Runner run;
+        run.run = root / "continued";
+        run.planted.answer = [&](int) {
+            SendOutcome o = normal;
+            o.rawStream = real;
+            return o;
+        };
+        RunOptions o;
+        o.jobs = 1;
+        (void)run.go(arm, pool(2), o);
+        const Json rec = readJson(run.run / "cells" / "001" / "attempt-1" / "record.json");
+        check(rec["state"].asString() == "held" && rec["code"].asString() == "factory.cli_continued" && rec["stop_reason"].asString() == "end_turn" &&
+                  rec["continuation"]["output_tokens"].asInt() == 251204 && rec["continuation"]["replies"].asArray().size() == 2 &&
+                  rec["continuation"]["replies"].asArray()[0]["stop_reason"].isNull() && rec["continuation"]["replies"].asArray()[0]["cut_off"].asBool(),
+              "a run holds it, with its facts");
+        run.planted.sends = 0;
+        (void)run.go(arm, pool(2), o);
+        check(run.planted.sends == 0, "a continued cell is not sent again");
+        // Claude Code can reach its own error end before the factory ends it; an arm without the setting gets the same answer.
+        for (const bool allowed : {false, true}) {
+            Runner late;
+            late.run = root / (allowed ? "late-allowed" : "late");
+            late.planted.answer = [&](int) {
+                SendOutcome e = failed(FailureKind::ServerError, "cli.error_result", "the CLI reported an error result");
+                e.rawStream = four + own + failedEnd;
+                return e;
+            };
+            Arm set = arm;
+            set.allowContinuation = allowed;
+            (void)late.go(set, pool(1), o);
+            const Json end = readJson(late.run / "cells" / "001" / "attempt-1" / "record.json");
+            check(end["code"].asString() == (allowed ? "factory.reply_limit_reached" : "factory.cli_continued") &&
+                      end["state"].asString() == (allowed ? "failed" : "held") && end["limit_reached"]["replies"].asInt() == 4 &&
+                      !end["continuation"]["ended_by_factory"].asBool(true),
+                  "the error end of a continued answer: " + end["code"].asString());
+        }
+
+        auto joined = [](const std::string& a, const std::string& b) {
+            std::vector<StreamReply> v(2);
+            v[0].text = a;
+            v[1].text = b;
+            return joinContinued(v);
+        };
+        const Join whole = joined("", "SONG \"a\"\nEND OF SONG");
+        check(whole.resolved && !whole.joined && whole.text == "SONG \"a\"\nEND OF SONG", "only thinking first: the second text is the song");
+        check(joined("SONG \"a\"\nTEMPO 100\n", "SECTION A\nEND OF SONG").resolved, "a split at a line end is joined");
+        check(joined("SONG \"a\"\nTEMPO 100\nG A1 B1 C", "TEMPO 100\nG A1 B1 C2 D2\nEND OF SONG").text == "SONG \"a\"\nTEMPO 100\nG A1 B1 C2 D2\nEND OF SONG",
+              "a repeated end is joined once");
+        const std::string sheet = "CHART 3\nSONG \"a\"\n";  // a song sheet may ask for the CHART line first
+        const Join restart = joined(sheet + "TEMPO 10", sheet + "TEMPO 100\nEND OF SONG\n");
+        check(restart.resolved && restart.rule == "last_alone" && restart.text == sheet + "TEMPO 100\nEND OF SONG\n", "a song that starts again with its CHART line is used alone");
+        check(!joined("SONG \"a\"\nG A1 B1 C", "#4 D2\nEND OF SONG").resolved, "a split inside a line is a guess");
+        check(!joined("SONG \"a\"\nTEMPO 100\n", "Here is the rest of it.\nSECTION A").resolved, "words outside the chart are not joined");
+        // The BAR lines of a joined song (synthetic charts).
+        const std::string head = "SONG \"a\"\nPAT p KIT\nBARS 4\nBAR 1\nkick X...\nBAR 2\nkick X...\n";
+        const std::string end = "SECTION A\nEND OF SONG\n";
+        const Join bars = joined(head, "BAR 3\nkick X...\nBAR 4\nkick X...\n" + end);
+        check(bars.resolved && bars.joined && bars.barRule && bars.text == head + "BAR 3\nkick X...\nBAR 4\nkick X...\n" + end && bars.seams.size() == 1 && bars.seams[0].line == 8,
+              "a clean split between bars is joined exactly, with the seam's line");
+        check(joined(head, "snare X...\nBAR 3\nkick X...\nBAR 4\n" + end).resolved, "a split inside a bar, at a line end, is joined");
+        check(!joined(head, "BAR 2\nsnare X...\nBAR 3\nBAR 4\n" + end).resolved, "a bar repeated at the seam with other lines is held");
+        const Join again2 = joined(head, "BAR 2\nkick X...\nBAR 3\nBAR 4\n" + end);
+        check(again2.resolved && again2.text == head + "BAR 3\nBAR 4\n" + end && again2.seams[0].kind == "repeat" && again2.seams[0].line == 6 &&
+                  again2.seams[0].removed == "BAR 2\nkick X...",
+              "the last bar, written again with the same lines, is there once; the seam keeps the first copy");
+        const std::string tail = "BAR 2\nkick X...\nsnare ....X...\nBAR 3\nBAR 4\n" + end;
+        const Join longer = joined(head, tail), halfLine = joined(head + "sna", tail), only = joined("SONG \"a\"\nPAT p KIT\nBARS 2\nBAR 1\n", "BAR 1\nkick X...\nBAR 2\n" + end);
+        check(longer.resolved && longer.text == head.substr(0, head.find("BAR 2")) + tail, "a first copy that is the beginning of the second: the second stays");
+        check(halfLine.resolved && halfLine.text == longer.text, "also when the first copy ends inside a line");
+        check(only.resolved && only.text == "SONG \"a\"\nPAT p KIT\nBARS 2\nBAR 1\nkick X...\nBAR 2\n" + end, "a BAR line alone, written again, is there once");
+        const Join louder = joined("SONG \"a\"\nPAT p LEAD\nBAR 3\nM @90 [E4 G4 C5] 16\n", "BAR 3\nM @80 [E4 G4 C5] 16\nBAR 4\n" + end);
+        check(!louder.resolved && louder.unresolvedNote.find("BAR 3 comes again with other lines") != std::string::npos, "one loudness changed: held");
+        check(!joined(head, "BAR 1\nkick X...\nBAR 2\nkick X...\nBAR 3\nBAR 4\n" + end).resolved, "two bars again are held");
+        // M, G, S and A lines are bars one after the other (research counted 56 such pairs in whole songs)
+        const std::string lead = "SONG \"a\"\nPAT p LEAD\n", chord = "M [E4 G4 C5] 16";
+        for (const auto& [before, after] : {std::pair{lead + chord + "\n", chord + "\n" + end}, std::pair{lead + chord, chord + "\n" + end}}) {
+            const Join second = joined(before, after), old = joinTurns({before, after});
+            check(!second.resolved && second.unresolvedNote.find("it can be a second bar") != std::string::npos, "the same whole M line after the cut is held");
+            check(!old.resolved && old.text.empty(), "also without the setting");
+        }
+        const Join brief = joined(lead + "G C4\nM D4\n", "G C4\nM D4\n" + end);
+        check(!brief.resolved && brief.unresolvedNote.find("it can be a second bar") != std::string::npos, "two short whole lines that come again are held too");
+        // MG-4199: Verse, Chorus, Verse, Chorus, cut between the pairs: nothing is written twice, no section may go
+        const std::string pair = "SECTION \"Verse\" bars=4\n1-4 p\nSECTION \"Chorus\" bars=4\n1-4 p\n", song = "SONG \"a\"\nPAT p KIT\nkick X...\n" + pair;
+        for (const std::string& before : {song, song.substr(0, song.size() - 1)}) {
+            const Join form = joined(before, pair + "END OF SONG\n"), old = joinTurns({before, pair + "END OF SONG\n"});
+            check(!form.resolved && form.unresolvedNote.find("the same section played a second time") != std::string::npos, "sections that come again are held");
+            check(!old.resolved && old.text.empty(), "sections that come again: held also without the setting");
+        }
+        // MG-4199: the cut lies inside a section line after a whole one; and a section line under 12 characters is no repeat
+        check(!joined(song + "SECTION \"Ver", pair + "SECTION \"Verse\" bars=4\n1-4 p\nEND OF SONG\n").resolved, "sections come again after an unfinished section line: held");
+        const Join tiny = joined("SONG \"a\"\nPAT p KIT\nkick X...\nSECTION A\n", "SECTION A\n1-4 p\nEND OF SONG\n");
+        check(tiny.resolved && tiny.text == "SONG \"a\"\nPAT p KIT\nkick X...\nSECTION A\nSECTION A\n1-4 p\nEND OF SONG\n", "a very short section line stands there twice; nothing is taken out");
+        const Join inside = joined(lead + "M [E4 G4 C5]", chord + "\n" + chord + "\n" + end);
+        check(inside.resolved && inside.text == lead + chord + "\n" + chord + "\n" + end && inside.seams[0].removed == "M [E4 G4 C5]", "an M line cut in the middle and written again is there once");
+        const Join drum = joined(head + "snare ....X...\n", "snare ....X...\nBAR 3\nBAR 4\n" + end);
+        check(drum.resolved && drum.text == head + "snare ....X...\nBAR 3\nBAR 4\n" + end && drum.seams[0].removed == "snare ....X...", "a whole drum line that comes again is there once");
+        const Join inBar = joined(head + "snare ....X...", "snare ....X...X...\nBAR 3\nBAR 4\n" + end);
+        check(inBar.resolved && inBar.seams[0].kind == "repeat" && inBar.text == head + "snare ....X...X...\nBAR 3\nBAR 4\n" + end,
+              "a repeated line that is no BAR line is joined once");
+        check(!joined(head, "BAR 1\nkick X...\nBAR 3\nBAR 4\n" + end).resolved, "a bar that goes back is held");
+        const Join lost = joined(head, "kick X...\nBAR 4\nkick X...\n" + end);
+        check(!lost.resolved && lost.unresolvedNote.find("BAR 4 of PAT p") != std::string::npos, "a lost BAR line at the seam is held and named");
+        check(!joined(head, end).resolved, "lost last bars at the seam are held");
+        const std::string full = head + "BAR 3\nBAR 4\n";
+        check(joined(full, "PAT q = p\nBAR 3\nkick X.X.\n" + end).resolved, "a copied pattern may start at bar 3");
+        check(joined(full + "PAT q = p\n", "BAR 3\nkick X.X.\n" + end).resolved, "also when the seam is before that bar");
+        check(joined(full, "PAT q KIT\nBAR 3\nkick X.X.\n" + end).resolved, "a new pattern after the seam need not start at bar 1");
+        const Join inLine = joined("SONG \"a\"\nG A1 B1 C", "#4 D2\nEND OF SONG");
+        check(inLine.unresolvedNote.find("line 2: G A1 B1 C <<SEAM>> #4 D2") != std::string::npos, "the hold message shows the line with its seam");
+        const std::string again = "# notes\nSONG \"a\"\nTEMPO 90\nEND OF SONG\n";
+        const Join alone = joined("SONG \"a\"\nTEMPO 100\n", again);
+        check(alone.resolved && !alone.joined && alone.rule == "last_alone" && alone.text == again && alone.setAside == std::vector<int>{1},
+              "a whole song that starts again is used alone; the earlier text is set aside");
+        const Join half = joined("SONG \"a\"\nTEMPO 100\n", "SONG \"a\"\nTEMPO 90\n");
+        check(!half.resolved && half.rule == "undecided" && half.text.empty(), "a song that starts again and is not whole is held");
+        check(whole.rule == "one_text" && joined("SONG \"a\"\n", "SECTION A\nEND OF SONG").rule == "joined", "the rule is named");
+        check(!joined("SONG \"a\"\nEND OF SONG\n", "SECTION B\nEND OF SONG").resolved, "text after the end of the song is not joined");
+        check(!joined("SONG \"a\"\n", "").resolved, "a last reply without text is not a finished song");
+
+        Json j(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("cli")}, {"model", Json("m")}, {"cli_version", Json("v")}});
+        const std::string plain = parseArm(j, root).value().label;
+        check(plain == "d633d42c32552fc542ca90239a865795bb7edacc5f7b1c6063eebc0033d53176", "an arm without the setting keeps its label");
+        j["allow_continuation"] = Json(true);
+        check(parseArm(j, root).ok() && parseArm(j, root).value().allowContinuation && parseArm(j, root).value().label != plain, "the setting is part of the label");
+        j["allow_continuation"] = Json(false);
+        check(!parseArm(j, root).ok(), "false is refused: leave it out");
+        Json m(JsonObject{{"schema", Json(kArmSchema)}, {"route", Json("mock")}, {"model", Json("m")}, {"mock", Json("mock.json")}, {"allow_continuation", Json(true)}});
+        check(!parseArm(m, root).ok(), "only for the cli route");
+    }
+
+    // --- MG-4119: Claude's safety check (invented streams of the real shape; read through the real stream reader)
+    {
+        const Arm sarm = mockArm(root / "safety-arm");
+        Arm allowed = sarm;
+        allowed.allowContinuation = true;
+        const std::string init = R"({"type":"system","subtype":"init","session_id":"s","model":"claude-opus-5-5","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"none","claude_code_version":"0.0.0-fake"})" "\n";
+        auto said = [](const std::string& id, const std::string& text) {
+            return R"({"type":"assistant","message":{"id":")" + id + R"(","model":"claude-opus-5-5","content":[)" +
+                   (text.empty() ? std::string(R"({"type":"thinking","thinking":""})") : Json(JsonObject{{"type", Json("text")}, {"text", Json(text)}}).dump()) +
+                   R"(],"stop_reason":null}})" "\n";
+        };
+        const std::string retry = R"({"type":"user","isSynthetic":true,"refusal_retry":true,"message":{"role":"user","content":[{"type":"text","text":"invented"}]}})" "\n";
+        const std::string event = R"({"type":"system","subtype":"model_refusal_no_fallback","api_refusal_category":"invented_category"})" "\n";
+        const std::string own = R"({"type":"assistant","message":{"id":"z","model":"<synthetic>","content":[{"type":"text","text":"API Error: invented"}],"stop_reason":"refusal"}})" "\n";
+        const std::string stopEnd = R"({"type":"result","subtype":"success","is_error":true,"stop_reason":"refusal","terminal_reason":"api_error","safety_stops":2,"num_turns":2,"result":"API Error: invented","usage":{"output_tokens":9}})" "\n";
+        const std::string song = "SONG \"x\"\nTEMPO 100\nSECTION A\nEND OF SONG\n";
+        const std::string okEnd = R"({"type":"result","subtype":"success","is_error":false,"stop_reason":"end_turn","safety_stops":1,"num_turns":2,"result":)" + Json(song).dump() + R"(,"usage":{"output_tokens":9}})" "\n";
+        const std::string stopped = init + said("a", "") + retry + said("b", "") + event + own + stopEnd;
+        const std::string stoppedText = init + said("a", "SONG \"x\"\nTEMPO 90\n") + retry + said("b", "") + event + own + stopEnd;
+        const std::string retried = init + said("a", "") + retry + said("b", song) + okEnd;
+        const std::string retriedText = init + said("a", "SONG \"x\"\nTEMPO 90\n") + retry + said("b", song) + okEnd;
+        CliExpectations e;
+        e.model = "claude-opus-5-5";
+        auto from = [&](const std::string& stream) {
+            SendOutcome o;
+            o.response = parseCliStream(stream, e, true).response;
+            o.rawStream = stream;
+            return o;
+        };
+        check(from(stopped).response.failure.code == "cli.safety_stop" && from(stoppedText).response.failure.code == "cli.safety_stop", "the reader names the stop");
+        check(from(retried).response.ok && from(retriedText).response.ok, "an answer after the retry is ok for the reader");
+        RunOptions o;
+        o.jobs = 1;
+        auto rec = [](const fs::path& run, int cell, int attempt = 1) {
+            return readJson(run / "cells" / ("00" + std::to_string(cell)) / ("attempt-" + std::to_string(attempt)) / "record.json");
+        };
+        for (const Arm* a : std::vector<const Arm*>{&sarm, &allowed}) {  // with and without allow_continuation: the safety stop comes first
+            Runner r;
+            r.run = root / (a == &sarm ? "safety-run" : "safety-run-allowed");
+            r.planted.answer = [&](int n) { return n == 2 ? from(stoppedText) : ok(song); };
+            auto res = r.go(*a, pool(3), o);
+            const Json two = rec(r.run, 2);
+            const std::string tag = a == &sarm ? " (no continuation allowed)" : " (continuation allowed)";
+            check(res.ok() && res.value().code.empty() && r.planted.sends == 3, "a safety stop does not halt the run; cells 1 and 3 are sent" + tag);
+            check(two["state"].asString() == "held" && two["class"].asString() == "safety_stop" && two["code"].asString() == "cli.safety_stop" &&
+                      two["next_action"].asString() == kSafetyStopNext, "the cell is held as a safety stop with the plain next step" + tag);
+            check(two["safety_stop"]["category"].asString() == "invented_category" && two["safety_stop"]["safety_stops"].asInt() == 2 &&
+                      two["safety_stop"]["retries"].asInt() == 1 && two["safety_stop"]["text_kept"].asBool() && two["safety_stop"]["incomplete"].asBool(),
+                  "the record names the stop, the retries and the kept text" + tag);
+            const fs::path dir = r.run / "cells" / "002" / "attempt-1";
+            check(readFile(dir / "reply.txt") == "SONG \"x\"\nTEMPO 90\n" && !fs::exists(dir / "joined.txt") && !fs::exists(dir / "reply-1.txt") &&
+                      !two.contains("continuation"), "the text before the stop is kept, never joined, no continuation" + tag);
+            check(two["bench"]["state"].asString() == "refused" && two["bench"]["safety_stop"].asBool(), "the bench part counts it refused and marks it" + tag);
+            r.planted.sends = 0;
+            (void)r.go(*a, pool(3), o);
+            check(r.planted.sends == 0, "factory run does not take it again" + tag);
+            RunOptions again = o;
+            again.rerunCell = 2;
+            auto refused = r.go(*a, pool(3), again);
+            check(!refused.ok() && refused.error().code == "factory.safety_stop_unchanged" && r.planted.sends == 0 &&
+                      !fs::exists(r.run / "cells" / "002" / "attempt-2"), "a rerun is refused and sends nothing" + tag);
+            auto st = runStatus(r.run);
+            check(st.ok() && st.value()["counts"]["refused"].asInt() == 1 && st.value()["counts"]["safety_stopped"].asInt() == 1 &&
+                      st.value()["cells"].asArray()[1]["note"].asString() == "stopped by Claude's safety check", "status counts it refused and names it" + tag);
+        }
+        {  // two stops in a row are no repeated error
+            Runner r;
+            r.run = root / "safety-twice";
+            r.planted.answer = [&](int n) { return n <= 2 ? from(stopped) : ok(song); };
+            auto res = r.go(sarm, pool(3), o);
+            check(res.ok() && res.value().code.empty() && r.planted.sends == 3 && res.value().errorKey.empty(), "two safety stops in a row do not stop the run");
+            check(!fs::exists(r.run / "cells" / "001" / "attempt-1" / "reply.txt") && !rec(r.run, 1)["safety_stop"]["text_kept"].asBool(),
+                  "thinking alone is no text");
+        }
+        {  // an old record under an older name, beside a stream that shows the stop: refused, named, never rewritten
+            Runner r;
+            r.run = root / "safety-old";
+            r.planted.answer = [&](int n) {
+                SendOutcome x = failed(FailureKind::ServerError, "cli.model_swap", "invented older reading");
+                x.rawStream = n == 1 ? stopped
+                                     : init + said("a", "x") + R"({"type":"assistant","message":{"id":"b","model":"claude-sonnet-5","content":[]}})" "\n" + stopEnd;
+                return x;
+            };
+            (void)r.go(sarm, pool(2), o);
+            check(rec(r.run, 1)["code"].asString() == "cli.safety_stop" && rec(r.run, 2)["code"].asString() == "cli.model_swap",
+                  "the stream decides a stop under another code; a really other model stays a model swap");
+            Json old = rec(r.run, 1);  // the record as builds before MG-4119 wrote it
+            old["code"] = Json("cli.model_swap");
+            old["class"] = Json("other");
+            old["state"] = Json("failed");
+            old["safety_stop"] = Json();
+            writeFile(r.run / "cells" / "001" / "attempt-1" / "record.json", old.dump() + "\n");
+            const std::string before = readFile(r.run / "cells" / "001" / "attempt-1" / "record.json");
+            check(safetyStopOf(r.run, 1) == "cli.model_swap" && safetyStopOf(r.run, 2).empty(), "an older name is a safety stop by its stream; another model is not");
+            auto st = runStatus(r.run);
+            check(st.ok() && st.value()["cells"].asArray()[0]["note"].asString() == "cell 1: a safety stop recorded under an older name (cli.model_swap)" &&
+                      !st.value()["cells"].asArray()[1].contains("note"), "status names the old record only");
+            RunOptions again = o;
+            again.rerunCell = 1;
+            r.planted.sends = 0;
+            auto refused = r.go(sarm, pool(2), again);
+            check(!refused.ok() && refused.error().code == "factory.safety_stop_unchanged" && r.planted.sends == 0, "the old record is not sent again either");
+            check(readFile(r.run / "cells" / "001" / "attempt-1" / "record.json") == before, "the old record is not rewritten");
+        }
+        {  // research's ruling (2026-12-22) on an answer after Claude Code's own second try
+            Runner held;
+            held.run = root / "retry-held";
+            held.planted.answer = [&](int) { return from(retried); };
+            (void)held.go(sarm, pool(1), o);
+            const Json one = rec(held.run, 1);
+            check(one["state"].asString() == "held" && one["class"].asString() == "safety_retried" && one["code"].asString() == "factory.safety_retried" &&
+                      one["safety_stop"]["retries"].asInt() == 1 && one["safety_stop"]["safety_stops"].asInt() == 1 && !one["safety_stop"]["text_before_stop"].asBool() &&
+                      one["bench"]["state"].asString() == "stopped", "no continuation allowed: held (case 1)");
+            Runner marked;
+            marked.run = root / "retry-marked";
+            marked.planted.answer = [&](int) { return from(retried); };
+            (void)marked.go(allowed, pool(1), o);
+            const Json two = rec(marked.run, 1);
+            check(two["state"].asString() == "replied" && two["class"].asString() == "ok" && two["safety_stop"]["retries"].asInt() == 1 &&
+                      two["bench"]["state"].asString() == "done" && two["bench"]["safety_stop"].asBool() &&
+                      readFile(marked.run / "cells" / "001" / "attempt-1" / "reply.txt") == song, "continuation allowed, no text before: an answer with a mark (case 2)");
+            check(runStatus(marked.run).value()["counts"]["safety_stopped"].asInt() == 1, "it counts as stopped once");
+            Runner text;
+            text.run = root / "retry-text";
+            text.planted.answer = [&](int) { return from(retriedText); };
+            (void)text.go(allowed, pool(1), o);
+            const Json three = rec(text.run, 1);
+            check(three["state"].asString() == "held" && three["class"].asString() == "safety_retried" && three["safety_stop"]["text_before_stop"].asBool() &&
+                      three["next_action"].asString().find("may repeat or skip") != std::string::npos, "text before the stop: held until a person looked (case 3)");
+            const std::string sha = three["reply_sha256"].asString();
+            const fs::path dir = text.run / "cells" / "001" / "attempt-1";
+            check(!acceptRetry(text.run, 1, "0000", "Person", 1).ok() && !fs::exists(dir / "acceptance.json"), "a wrong sha256 is refused and writes nothing");
+            check(acceptRetry(marked.run, 1, sha, "Person", 1).error().code == "factory.accept_retry", "a cell without such an answer is refused");
+            check(acceptRetry(text.run, 1, sha, "Person", 1).ok(), "a person accepts it");
+            const Json accepted = withAcceptedJoin(dir, three);
+            check(accepted["state"].asString() == "replied" && accepted["safety_stop"]["accepted_by"].asString() == "Person" && readJson(dir / "record.json") == three,
+                  "accepted, the record unchanged");
+            check(!acceptRetry(text.run, 1, sha, "Person", 1).ok(), "accepted once only");
+            RunOptions again = o;
+            again.rerunCell = 1;
+            text.planted.sends = 0;
+            auto refused = text.go(allowed, pool(1), again);
+            check(!refused.ok() && refused.error().code == "factory.safety_stop_unchanged" && text.planted.sends == 0, "a stopped request is not sent again after a retry either");
+        }
+    }
+
+    // --- the real shapes of 2026-12-22 (invented words): a weekly limit (MG-4047 FR-018), a second try at the output
+    // maximum (w471, MG-4119 FR-018), a continuation, then the retry, then text (w873)
+    {
+        const Arm warm = mockArm(root / "real-arm");
+        Arm more = warm;
+        more.allowContinuation = true;
+        CliExpectations e;
+        e.model = "claude-opus-5-5";
+        const std::string init = R"({"type":"system","subtype":"init","session_id":"s","model":"claude-opus-5-5","tools":[],"mcp_servers":[],"plugins":[],"apiKeySource":"none"})" "\n";
+        auto said = [](const std::string& id, const std::string& text) {
+            return R"({"type":"assistant","message":{"id":")" + id + R"(","model":"claude-opus-5-5","content":[)" +
+                   (text.empty() ? std::string(R"({"type":"thinking","thinking":""})") : Json(JsonObject{{"type", Json("text")}, {"text", Json(text)}}).dump()) + "]}}\n";
+        };
+        const std::string cont = R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})" "\n";
+        const std::string retry = R"({"type":"user","isSynthetic":true,"refusal_retry":true,"message":{"role":"user","content":[]}})" "\n";
+        const std::string song = "SONG \"x\"\nTEMPO 100\nSECTION A\nEND OF SONG\n";
+        auto errorEnd = [](const std::string& words, int status) {
+            const std::string w = Json(words).dump(), s = std::to_string(status);
+            return R"({"type":"assistant","api_error_status":)" + s + R"(,"message":{"id":"e","model":"<synthetic>","stop_reason":"stop_sequence","content":[{"type":"text","text":)" + w +
+                   R"(}]}})" "\n" R"({"type":"result","subtype":"success","is_error":true,"api_error_status":)" + s + R"(,"terminal_reason":"api_error","num_turns":3,"result":)" + w + "}\n";
+        };
+        const std::string weekly = init + said("a", "SONG \"x\"\nTEMPO 96\n") + cont +
+                                   R"({"type":"rate_limit_event","rate_limit_info":{"status":"rejected","resetsAt":1798146000,"rateLimitType":"seven_day","utilization":1,"isUsingOverage":false}})" "\n" +
+                                   errorEnd("You've hit your weekly limit \xC2\xB7 resets Dec 24, 4pm (America/New_York)", 429);
+        auto from = [&](const std::string& stream) {
+            SendOutcome o;
+            const CliStreamRecord rec = parseCliStream(stream, e, true);
+            o.response = rec.response;
+            o.rawStream = stream;
+            if (!rec.limit.kind.empty()) o.limit = cliLimitJson(rec.limit);
+            return o;
+        };
+        RunOptions o;
+        o.jobs = 1;
+        Runner wk;
+        wk.run = root / "real-weekly";
+        wk.planted.answer = [&](int) { return from(weekly); };
+        auto res = wk.go(more, pool(2), o);
+        const Json w = readJson(wk.run / "cells" / "001" / "attempt-1" / "record.json");
+        check(w["code"].asString() == "cli.weekly_limit" && w["limit"]["resets_at"].asInt() == 1798146000 && w["state"].asString() == "refused",
+              "the weekly limit is named with the reset time of the event: " + w["code"].asString());
+        check(w["limit_text"]["incomplete"].asBool() && readFile(wk.run / "cells" / "001" / "attempt-1" / "reply-1.txt") == "SONG \"x\"\nTEMPO 96\n" &&
+                  !fs::exists(wk.run / "cells" / "001" / "attempt-1" / "reply.txt") && w["next_action"].asString().find("an incomplete song") != std::string::npos,
+              "the text before the limit is kept and named incomplete");
+        check(res.ok() && res.value().code == "factory.weekly_limit" && res.value().message.find("2026-12-24T21:00:00Z") != std::string::npos &&
+                  wk.planted.sends == 1, "the run stops with the reset time named and sends nothing more: " + (res.ok() ? res.value().message : std::string()));
+        wk.planted.sends = 0;
+        (void)wk.go(more, pool(2), o);
+        check(wk.planted.sends == 1 && !fs::exists(wk.run / "cells" / "001" / "attempt-2"), "the refused cell is not sent again by itself");
+
+        const std::string atMax = init + said("a", "") + retry + said("b", "") + cont + said("c", "SONG \"x\"\nTEMPO 90\n") +
+                                  errorEnd("API Error: Claude's response exceeded the 128000 output token maximum.", 0);
+        for (const Arm* a : std::vector<const Arm*>{&warm, &more}) {
+            Runner mx;
+            mx.run = root / (a == &warm ? "real-max" : "real-max-more");
+            mx.planted.answer = [&](int) { return from(atMax); };
+            (void)mx.go(*a, pool(1), o);
+            const Json m = readJson(mx.run / "cells" / "001" / "attempt-1" / "record.json");
+            check(m["state"].asString() == "held" && m["class"].asString() == "safety_retry_limit_reached" && m["code"].asString() == "factory.safety_retry_limit_reached" &&
+                      m["next_action"].asString().find("safety check") != std::string::npos && m["next_action"].asString().find("output limit") != std::string::npos &&
+                      m["safety_stop"]["incomplete"].asBool() && m["limit_reached"].isObject(),
+                  "a second try at the output maximum is held, with both reasons: " + m["class"].asString());
+            RunOptions again = o;
+            again.rerunCell = 1;
+            mx.planted.sends = 0;
+            auto refused = mx.go(*a, pool(1), again);
+            check(!refused.ok() && refused.error().code == "factory.safety_stop_unchanged" && mx.planted.sends == 0, "and not sent again");
+        }
+
+        const std::string w873 = init + said("a", "") + cont + said("b", "") + retry + said("c", song) +
+                                 R"({"type":"result","subtype":"success","is_error":false,"stop_reason":"end_turn","safety_stops":1,"num_turns":3,"result":)" + Json(song).dump() + "}\n";
+        Runner h;
+        h.run = root / "real-873";
+        h.planted.answer = [&](int) { return from(w873); };
+        (void)h.go(warm, pool(1), o);
+        Runner m;
+        m.run = root / "real-873-more";
+        m.planted.answer = [&](int) { return from(w873); };
+        (void)m.go(more, pool(1), o);
+        const Json held = readJson(h.run / "cells" / "001" / "attempt-1" / "record.json"), marked = readJson(m.run / "cells" / "001" / "attempt-1" / "record.json");
+        check(held["class"].asString() == "safety_retried" && held["state"].asString() == "held", "continued, retried, no continuation allowed: held");
+        check(marked["state"].asString() == "replied" && marked["safety_stop"]["retries"].asInt() == 1 && marked["continued"].asBool() &&
+                  readFile(m.run / "cells" / "001" / "attempt-1" / "reply.txt") == song, "continued, retried, allowed, no text before: an answer with a mark");
+    }
+
+    // --- MG-3912 FR-029/030: a whole drum line at the seam, and the joined text read as a chart (invented funk charts)
+    {
+        const std::string head = "SONG \"Seam\"\nTEMPO 100\nMETRE 4/4\n\nPAT kitA KIT\nkick  X... .... ..x. .... | ..x. .... X.o. ....\n";
+        const std::string pedal = "pedal .... x... .... x... | .... x... .... x...";
+        const std::string tail = "open  .... .... .... ..x. | .... .... .... ..x.\n\nSECTION \"A\" bars=4\n1-4 kitA\n\nEND OF SONG\n";
+        Join whole = joinTurns({head + pedal, tail});  // planted: without the break rule this is a join inside the line
+        check(whole.resolved && whole.seams.size() == 1 && whole.seams[0].kind == "line_end" &&
+                  whole.seams[0].note.find("missing line break was added after a whole drum line") != std::string::npos &&
+                  whole.text == head + pedal + "\n" + tail && whole.seamLines == std::vector<int>{8},
+              "a whole drum line, then the next lane: the break is added and named");
+        check(joinedChartProblem(whole, "funk").empty(), "and it reads as a funk chart: " + joinedChartProblem(whole, "funk"));
+        Join inGrid = joinTurns({head + "pedal .... x... .... x... | .... x... ..", ".. x...\n" + tail});
+        check(inGrid.resolved && inGrid.seams[0].kind == "cut_line" && inGrid.text == head + pedal + "\n" + tail, "the same pair cut inside a grid is joined inside the line");
+        check(joinedChartProblem(inGrid, "funk").empty(), "and reads as a chart");
+        Join first = joinTurns({"SONG \"Seam\"\nTEMPO 100\n\nPAT kitA KIT\nkick  X... .... ..x. ....", "open  .... .... .... ..x.\n\nSECTION \"A\" bars=1\n1 kitA\n\nEND OF SONG\n"});
+        const std::string atSeam = joinedChartProblem(first, "funk");  // no lane line before it to measure: joined inside the line
+        check(first.resolved && first.seams[0].kind == "cut_line" && atSeam.find("line 5: drum grids use only") != std::string::npos &&
+                  atSeam.find("(at a seam") != std::string::npos,
+              "a join the reader cannot read is named at the seam: " + atSeam);
+        Join own = joinTurns({head + pedal, tail + ""});
+        own.text = std::string(own.text).replace(own.text.find("kick  X..."), 10, "kick  Z...");
+        const std::string away = joinedChartProblem(own, "funk");
+        check(away.find("line 6: drum grids use only") != std::string::npos && away.find("away from every seam") != std::string::npos,
+              "a fault of the model's own text, away from the seam, is named so: " + away);
+        check(joinedChartProblem(own, "unknown").empty() && !joinedChartProblem(own, "mixed").empty(), "an unknown dialect is not read; mixed reads both");
+
+        // through the runner: held with the reader's line, every turn kept, nothing sent again
+        RunOptions o;
+        o.jobs = 1;
+        o.dialect = "funk";
+        Runner bad;
+        bad.run = root / "seam-chart";
+        bad.planted.answer = [&](int) {
+            SendOutcome s = ok("");
+            s.turns = {"SONG \"Seam\"\nTEMPO 100\n\nPAT kitA KIT\nkick  X... .... ..x. ....", "open  .... .... .... ..x.\n\nSECTION \"A\" bars=1\n1 kitA\n\nEND OF SONG\n"};
+            s.response.text = s.turns[0] + s.turns[1];
+            return s;
+        };
+        (void)bad.go(mockArm(root / "seam-arm"), pool(1), o);
+        const Json held = readJson(bad.run / "cells" / "001" / "attempt-1" / "record.json");
+        check(held["state"].asString() == "held" && held["code"].asString() == "factory.seam_unresolved" && !held["joined"]["resolved"].asBool() &&
+                  held["joined"]["note"].asString().find("line 5") != std::string::npos && fs::exists(bad.run / "cells" / "001" / "attempt-1" / "reply.txt") &&
+                  !fs::exists(bad.run / "cells" / "001" / "attempt-1" / "joined.txt"),
+              "an unreadable join is held with the reader's line and reason: " + held["code"].asString() + " " + held["joined"]["note"].asString());
+        bad.planted.sends = 0;
+        (void)bad.go(mockArm(root / "seam-arm"), pool(1), o);
+        check(bad.planted.sends == 0, "and not sent again");
+
+        // MG-4199 FR-005: a song that starts over, in a run without allow_continuation: the record names the reply that was set aside
+        const std::string opening = "Here is the chart.\n\nSONG \"Seam\"\nTEMPO 100\n\n", again =
+            opening + "PAT kitA KIT\nkick  X... .... ..x. ....\n\nSECTION \"A\" bars=1\n1 kitA\n\nEND OF SONG\n";
+        Runner over;
+        over.run = root / "restart";
+        over.planted.answer = [&](int) {
+            SendOutcome s = ok(again);
+            s.turns = {opening + "PAT kitA", again};
+            return s;
+        };
+        (void)over.go(mockArm(root / "seam-arm"), pool(1), o);
+        const fs::path attempt = over.run / "cells" / "001" / "attempt-1";
+        const Json taken = readJson(attempt / "record.json");
+        check(taken["state"].asString() == "replied" && taken["restart"]["set_aside"].dump() == "[1]" && !taken.contains("joined") && taken["reply_sha256"].asString() == sha256Hex(again) &&
+                  !fs::exists(attempt / "joined.txt"),
+              "a restart without the setting is recorded with the reply set aside: " + taken.dump().substr(0, 600));
+    }
+
+    // --- MG-4182: a seam inside a line of a continued song; the two readings decide (made-up funk charts only)
+    {
+        const std::string base = R"(SONG "Seam Test"
+TEMPO 100
+METRE 4/4
+
+# the groove, two bars # played four times
+PAT kitA KIT
+kick  X... .... ..x. .... | ..x. .... X.o. ....
+pedal .... x... .... x... | .... x... .... x...
+open  .... .... .... ..x. | .... .... .... ..x.
+
+PAT bassA BASS
+BARS 2
+BAR 1
+M @90 A1 4 C2 4 E2 8
+BAR 2
+M @84 D2 4 C2 4 A1 8
+
+PAT kitB KIT
+BARS 8
+kick  X... .... ..x. .... | ..x. .... X.o. .... | X... .... ..x. .... | ..x. .... X.o. ....
+pedal .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...
+BAR 4
+N 13:0.5:snare:86 15:0.5:snare:58
+
+SECTION "A" bars=4
+1-2 kitA, bassA
+3-4 kitA, bassA
+
+SECTION "B" bars=8
+1-8 kitB
+
+END OF SONG
+)";
+        auto swap = [](std::string t, const std::string& from, const std::string& to) { return t.replace(t.find(from), from.size(), to); };
+        auto pieces = [](const std::string& t, const std::string& marker, std::size_t off, bool dropBreak) {
+            const std::size_t at = t.find(marker) + off;
+            std::vector<StreamReply> v(2);
+            v[0].text = t.substr(0, at);
+            v[1].text = t.substr(at + (dropBreak ? 1 : 0));
+            return v;
+        };
+        const auto songMidi = chartMidi(base, "funk");
+        check(songMidi && !songMidi->empty() && !chartMidi(base, "unknown") && chartMidi("Here it is:\n" + base + "```\nmore words", "funk") == songMidi,
+              "chartMidi exports the chart part of a reply, as midi-export does");
+        {  // a CHART line above SONG is part of the chart: without it a CHORDS line is an error (the damage check found it)
+            std::string chords = base;
+            chords.replace(chords.find("1-2 kitA, bassA"), 0, "CHORDS 1-4 A7\n");
+            check(!chartMidi(chords, "funk") && chartMidi("CHART 2\n" + chords, "funk") && chartMidi("Here it is:\nCHART 2\n\n# two\n" + chords, "funk") &&
+                      !chartMidi("CHART 2\nTEMPO 90\n" + chords, "funk"),
+                  "chartMidi starts at a CHART line above SONG, with only blank and comment lines between them");
+        }
+        const std::string grid = "pedal .... x... .... x... | .... x... .... x... | ";
+        const std::string four = swap(swap(base, "BARS 8\nkick", "BARS 4\nkick"), "bars=8\n1-8 kitB", "bars=4\n1-4 kitB");
+        const std::string seven = swap(base, "BAR 4\nN 13", "BAR 7\nN 13");
+        const std::string lanes = swap(base, "PAT kitA KIT\nkick", "PAT kitA KIT\n# lanes\nkick");
+        const std::string header = swap(base, "\nPAT bassA BASS", "\n# two bars of bass\nPAT bassA BASS");
+        struct Case {
+            const char* what;
+            std::vector<StreamReply> replies;
+            const char* reading;  // "" = held
+            std::string want;     // the joined text, or words of the held note
+        };
+        std::vector<Case> cases{
+            {"only the reading as sent reads as a song", pieces(base, "C2 4 E2 8", 1, false), "as_sent", base},
+            {"a lost line break", pieces(base, "BAR 1\nM @90", 5, true), "with_break", base},
+            {"both readings give the same MIDI", pieces(base, "# played", 0, false), "as_sent", base},
+            {"a comment would swallow a PAT header (the w486 shape)", pieces(header, "# two bars of bass\nPAT", 18, true), "with_break", header},
+            {"a grid of 4 bars, then BAR 4: no gap", pieces(four, grid, 10, false), "as_sent", four},
+            {"both export and the MIDI differs", pieces(lanes, "# lanes\nkick", 7, true), "", "the MIDI differs"},
+            {"a number cut in two (research's ruling: held)", pieces(base, "@90 A1", 2, false), "", "digits stand on both sides of the cut"},
+            {"neither reads as a song", [&] { auto v = pieces(base, "C2 4 E2 8", 1, false); v[1].text = "Z" + v[1].text.substr(1); return v; }(), "",
+             "neither reading reads as a song"},
+            {"a grid of 4 bars, then BAR 7 at the seam in a pattern of 8 bars", pieces(seven, grid, 10, false), "", "a bar may be missing at the seam"},
+        };
+        for (const auto& c : cases) {
+            const Join j = joinContinued(c.replies, "funk");
+            const std::string tag = std::string(c.what) + ": " + (j.resolved ? "taken" : j.unresolvedNote);
+            if (std::string(c.reading).empty()) {  // planted: the first reading taken when both are clean and differ
+                check(!j.resolved && j.text.empty() && j.unresolvedNote.find(c.want) != std::string::npos &&
+                          j.unresolvedNote.find("the replies meet inside line") != std::string::npos,
+                      "held: " + tag);
+                continue;
+            }
+            const Seam* s = j.seams.empty() ? nullptr : &j.seams.back();
+            check(j.resolved && j.rule == "one_reading" && j.text == c.want && s && s->kind == "inside_line" && s->reading == c.reading &&
+                      s->note.rfind("joined inside a line: ", 0) == 0 && !s->reason.empty() && s->before.size() <= 60 && !s->after.empty() &&
+                      c.replies[0].text.size() >= s->before.size() &&
+                      c.replies[0].text.compare(c.replies[0].text.size() - s->before.size(), s->before.size(), s->before) == 0,
+                  "taken " + std::string(c.reading) + ": " + tag);
+        }
+        check(!joinContinued(pieces(base, "C2 4 E2 8", 1, false)).resolved && !joinContinued(pieces(base, "C2 4 E2 8", 1, false), "unknown").resolved,
+              "with no dialect nothing is read: held as today");
+        {  // three pieces: a lost break, then a cut inside the next line; each seam alone, the others fixed
+            const std::size_t a = base.find("BAR 1\nM @90") + 5, b = base.find("C2 4 E2 8") + 1;
+            std::vector<StreamReply> v(3);
+            v[0].text = base.substr(0, a);
+            v[1].text = base.substr(a + 1, b - a - 1);
+            v[2].text = base.substr(b);
+            const Join j = joinContinued(v, "funk");
+            check(j.resolved && j.text == base && j.seams.size() == 2 && j.seams[0].reading == "with_break" && j.seams[1].reading == "as_sent",
+                  "three pieces: each seam is decided: " + j.unresolvedNote);
+        }
+        {  // MG-4199, research's exception: the last piece begins with the very first line of the whole reply and is a whole song
+            const std::string opening = "Here is the groove chart.\n\n";
+            const std::size_t cut = base.find("SECTION \"B\"");
+            std::vector<StreamReply> v(2);
+            v[0].text = opening + base.substr(0, cut + 12);  // its sections come again in the last piece
+            v[1].text = opening + base;
+            const Join again = joinContinued(v, "funk");
+            check(again.resolved && again.rule == "restart" && again.text == v[1].text && again.setAside == std::vector<int>{1} && !again.joined,
+                  "a real restart is taken alone, before the repeated sections are looked at: " + again.unresolvedNote);
+            const Join turns = joinTurns({v[0].text, v[1].text});
+            check(turns.resolved && turns.rule == "restart" && turns.text == v[1].text, "and so in joinTurns: " + turns.unresolvedNote);
+            v[1].text = opening + base.substr(0, base.find("END OF SONG"));  // near miss: no END OF SONG
+            check(!joinContinued(v, "funk").resolved && !joinTurns({v[0].text, v[1].text}).resolved &&
+                      joinContinued(v, "funk").unresolvedNote.find("starts the reply again and is not a whole song") != std::string::npos,
+                  "a restart without END OF SONG is held");
+            v[1].text = "Here is another chart.\n\n" + base;  // the opening line differs: not this exception
+            check(joinContinued(v, "funk").rule != "restart", "a different first line is no restart of the reply");
+        }
+        {  // the replay of 2026-12-22: the model's own BAR lines away from the seam, and note lines before the first BAR line
+            const std::string again = swap(base, "BAR 2\nM @84 D2", "BAR 1\nM @84 D2");  // exports; no seam near it
+            const Join away = joinContinued(pieces(again, "# played", 0, false), "funk");
+            check(away.resolved && away.text == again, "a BAR that goes back away from every seam does not hold the song: " + away.unresolvedNote);
+            const std::string implicit = swap(base, "BAR 1\nM @90 A1 4 C2 4 E2 8\n", "M @90 A1 4 C2 4 E2 8\n");  // bar 1 without its BAR line
+            const Join first = joinContinued(pieces(implicit, "C2 4 E2 8", 1, false), "funk");
+            check(first.resolved && first.text == implicit, "note lines before the first BAR line are bar 1: no gap before BAR 2: " + first.unresolvedNote);
+            const Join atSeam = joinContinued(pieces(again, "BAR 1\nM @84", 3, false), "funk");
+            check(!atSeam.resolved, "a BAR that goes back at the seam still holds the song");
+            const std::string stutter = swap(base, "BAR 2\nM @84", "BAR 2\nBAR 2\nM @84");  // the BAR line written twice at the seam
+            check(!joinContinued(pieces(stutter, "BAR 2\nBAR 2", 3, false), "funk").resolved, "a BAR line on the seam and the same BAR right after it hold the song");
+            std::vector<StreamReply> plan(2);
+            plan[0].text = "# the plan, written first\n# then the chart";
+            plan[1].text = base;
+            check(joinContinued(plan, "funk").rule == "last_alone", "a first reply with no CHART and no SONG line, then the whole song: the song alone");
+            // a cut between the CHART line and SONG is a seam, not a restart (the damage check found it)
+            const std::string chart = "CHART 2\n" + base;
+            const Join between = joinContinued(pieces(chart, "SONG ", 0, false), "funk");
+            check(between.resolved && between.rule != "last_alone" && between.text == chart, "a cut between CHART and SONG joins: " + between.rule);
+            const Join lost = joinContinued(pieces(chart, "\nSONG ", 0, true), "funk");
+            check(lost.resolved && lost.text == chart && !lost.seams.empty() && lost.seams[0].reading == "with_break",
+                  "and with its line break lost it is read with a break: " + lost.unresolvedNote);
+        }
+        {  // 60 whole characters on each side, never half a character
+            auto v = pieces(swap(base, "# the groove", "# the gröövé gröövé gröövé gröövé gröövé gröövé gröövé gröövé"), "# played", 0, false);
+            const Join j = joinContinued(v, "funk");
+            check(j.resolved && !j.seams.empty() && (static_cast<unsigned char>(j.seams[0].before.front()) & 0xC0) != 0x80,
+                  "the 60 characters before the seam start at a whole character");
+        }
+        // through the runner: replied with the reading in the record, its own group in status, nothing sent again
+        Arm carm = mockArm(root / "one-reading-arm");
+        carm.allowContinuation = true;
+        const auto v = pieces(base, "C2 4 E2 8", 1, false);
+        auto line = [](const char* id, const std::string& text) {
+            return std::string(R"({"type":"assistant","message":{"id":")") + id + R"(","content":[)" +
+                   Json(JsonObject{{"type", Json("text")}, {"text", Json(text)}}).dump() + R"(],"stop_reason":null,"usage":{"output_tokens":8}}})" "\n";
+        };
+        const std::string stream = line("a", v[0].text) + R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})" "\n" +
+                                   line("b", v[1].text) + R"({"type":"result","num_turns":2,"usage":{"output_tokens":9}})" "\n";
+        Runner run;
+        run.run = root / "one-reading";
+        run.planted.answer = [&](int) {
+            SendOutcome o = ok(v[1].text);
+            o.response.stopReason = StopReason::EndTurn;
+            o.rawStream = stream;
+            return o;
+        };
+        RunOptions o;
+        o.jobs = 1;
+        o.dialect = "funk";
+        (void)run.go(carm, pool(1), o);
+        const fs::path dir = run.run / "cells" / "001" / "attempt-1";
+        const Json rec = readJson(dir / "record.json");
+        const Json seam = rec["joined"]["seams"].isArray() && !rec["joined"]["seams"].asArray().empty() ? rec["joined"]["seams"].asArray()[0] : Json();
+        check(rec["state"].asString() == "replied" && rec["continuation"]["rule"].asString() == "one_reading" && seam["kind"].asString() == "inside_line" &&
+                  seam["reading"].asString() == "as_sent" && !seam["reason"].asString().empty() && !seam["before"].asString().empty() &&
+                  !seam["after"].asString().empty() && readFile(dir / "joined.txt") == base && fs::exists(dir / "stream.jsonl") && fs::exists(dir / "reply.txt"),
+              "the runner takes the one reading and records it: " + rec["code"].asString() + " " + rec["joined"].dump());
+        check(runStatus(run.run).value()["counts"]["joined_inside_line"].asInt() == 1, "factory status counts the group joined inside a line");
+        const auto read = songText(dir, rec);
+        check(read.ok() && !read.value().warnings.empty() && read.value().warnings[0].find("joined inside line") != std::string::npos,
+              "the reader of the song names the seam and its reading");
+        run.planted.sends = 0;
+        (void)run.go(carm, pool(1), o);
+        check(run.planted.sends == 0, "and it is not sent again");
+
+        // MG-3912 FR-023: a person accepts what the runner joined, also when it added a line break or took a repeat out
+        std::vector<StreamReply> twice = pieces(base, "C2 4 E2 8", 1, false);
+        twice[1].text = base.substr(base.rfind('\n', twice[0].text.size()) + 1);  // the cut line comes again, whole
+        const std::string part = twice[0].text.substr(twice[0].text.rfind('\n') + 1);
+        for (const auto& [name, texts] : std::map<std::string, std::vector<StreamReply>>{{"break", pieces(base, "BAR 1\nM @90", 5, true)}, {"repeat", twice}}) {
+            Runner made;
+            made.run = root / ("accept-" + name);
+            made.planted.answer = [&, texts = texts](int) {
+                SendOutcome out = ok(texts[1].text);
+                out.response.stopReason = StopReason::EndTurn;
+                out.rawStream = line("a", texts[0].text) + R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})" "\n" +
+                                line("b", texts[1].text) + R"({"type":"result","num_turns":2,"usage":{"output_tokens":9}})" "\n";
+                return out;
+            };
+            (void)made.go(carm, pool(1), o);
+            const fs::path at = made.run / "cells" / "001" / "attempt-1";
+            const std::string record = readFile(at / "record.json"), sha = sha256Hex(base);
+            check(readJson(at / "record.json")["joined"]["sha256"].asString() == sha, name + ": the runner joined the whole song: " + readJson(at / "record.json")["joined"].dump());
+            const auto offer = offerJoin(made.run, 1);
+            check(offer.ok() && offer.value().text == base && offer.value().sha256 == sha && offer.value().seams.size() == 1 &&
+                      offer.value().seams[0].note.find("<<SEAM>>") != std::string::npos &&
+                      (name == "break" || offer.value().seams[0].note.find("taken out: " + part) != std::string::npos),
+                  name + ": the person sees the seam: " + (offer.ok() ? offer.value().seams[0].note : offer.error().message));
+            check(!acceptJoin(made.run, 1, std::string(64, 'a'), "Person", 1).ok() && !fs::exists(at / "acceptance.json"), name + ": another sha256 accepts nothing");
+            check(acceptJoin(made.run, 1, sha, "Person", 1).ok() && readFile(at / "joined.txt") == base && readFile(at / "record.json") == record,
+                  name + ": accepted; the text and the record stay");
+            const auto song = songText(at, readJson(at / "record.json"));
+            check(song.ok() && song.value().warnings.size() == 1 && song.value().warnings[0].find("accepted by Person") != std::string::npos &&
+                      (name == "break" || song.value().warnings[0].find(part) != std::string::npos),
+                  name + ": every later step names the person, and the lines that were taken out: " +
+                      (song.ok() && !song.value().warnings.empty() ? song.value().warnings[0] : std::string("no warning")));
+        }
+        fs::resize_file(root / "accept-repeat" / "cells" / "001" / "attempt-1" / "joined.txt", 10);
+        check(!offerJoin(root / "accept-repeat", 1).ok(), "a changed joined.txt is not offered");
     }
 
     // --- join_turns

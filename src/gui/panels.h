@@ -176,6 +176,7 @@ public:
     int engineCount() const;
     // MG-139 provider networking: explicit, persisted mode and HTTPS allowlist (offline by default).
     const qt::NetworkSettings& networkSettings() const { return net_; }
+    bool networkModeStored() const { return modeStored_; }  // MG-4110
     void setNetworkMode(qt::NetworkMode m);
     void addKnownProvider(const QString& host);
     bool addCustomHost(const QString& host, int port = 443);
@@ -251,6 +252,9 @@ private:
     qt::NetworkSettings net_;
     QComboBox* mode_ = nullptr;
     QListWidget* allowlist_ = nullptr;
+    bool modeStored_ = false;            // MG-4110: the settings file holds a network mode
+    QLabel* modeUnchosen_ = nullptr;     // MG-4110: the note while none is stored
+    void refreshModeNote();
     void persistNetwork();
     void refreshAllowlist();
     QLineEdit* endpoint_;

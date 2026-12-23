@@ -22,6 +22,7 @@
 
 #include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/cli_send_guard.h"
+#include "midigenesis/ai/cli_usage_reader.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -76,6 +77,7 @@ struct CliSendPreview {
     std::string model, cliVersion;
     mg::ai::CallsLeft callsLeft;
     mg::ai::ProofRun proofRun = mg::ai::ProofRun::None;
+    bool networkModeChosen = true;     // MG-4110: false while the studio has no stored network mode (the send goes online)
     // The transmitted text as one byte string, the form shown in the preview and stored in captured cases: the system
     // prompt, a blank line, then the user text (just the user text when there is no system prompt).
     std::string transmittedText() const { return mg::ai::cliTransmittedText(system, user); }  // MG-3719
@@ -124,6 +126,8 @@ public:
     void setOfflineCheck(std::function<bool()> offline) { offline_ = std::move(offline); }
     const std::function<bool()>& offlineCheck() const { return offline_; }
     bool offlineChosen() const { return offline_ && offline_(); }
+    // MG-4110: answers false while the studio has no stored network mode; unset counts as chosen (no note).
+    void setModeChosenCheck(std::function<bool()> chosen) { modeChosen_ = std::move(chosen); }
     // "Claude Code (subscription) <version>" when chosen and connected; the not-connected text when chosen without a
     // program; empty when not chosen.
     QString announcement() const;
@@ -163,6 +167,33 @@ public:
     // machine take turns (a lock file in the temporary folder, waited for up to 120 s).
     void setKeepRawUsageReport(bool keep) { keepRawUsage_ = keep; }
     std::string lastUsageRawFile() const { return lastUsageRawFile_; }
+    // MG-3910: after a readUsage() that gave no reading because of the folder limit (MG-4108), when the next read can start; else 0.
+    std::int64_t nextUsageReadDue() const { return nextUsageReadDue_; }
+    // MG-3929: runs of one login share the newest valid reading (ai::SharedUsage) in <share folder>/
+    // midigenesis-claude-usage-state-v4-<login hash>.json (MG-4198: one file per login; the MG-4108 file
+    // midigenesis-claude-usage-shared-v3.json is taken over once by the login it names), beside the turn lock; readUsage() uses it while it is at most 300 s from
+    // its source time, and holds every run from a new read for 60 s after a report without figures.
+    // shareReplyReading() takes a finished reply's rate-limit event as the after-send reading and writes it to the
+    // shared file (no /usage read); nullopt when the reply has no usable event. The folder is the temporary folder
+    // unless set (test seam). A write that still fails after 2 s of retries is logged, and the shared file is removed
+    // or marked untrusted (<file>.invalid, honoured for 300 s), so no lane sends on the older reading it holds.
+    std::optional<mg::ai::UsageReading> shareReplyReading(const std::string& rawStream);
+    // MG-3929 amendment 001: the login's stored hold, looked at before every studio send whatever the source of the
+    // figures (only the state file is read; no usage read starts): cli.usage.extra_usage for 24 h after extra usage was
+    // reported, or the unreadable-state refusal when the file cannot be read. nullopt: no hold.
+    std::optional<Error> storedUsageHold() const;
+    void setUsageShareFolder(const QString& dir) { shareDir_ = dir; }
+    // Test seam (MG-3908 FR-003): the environment whose API-key variable names are checked when no program is found;
+    // default: this process. Names only; no value is read.
+    void setNoProgramEnvironmentSource(std::function<mg::ai::EnvMap()> f) { noProgramEnv_ = std::move(f); }
+    void setUsageFailureHoldSeconds(int s) { holdSeconds_ = s; }  // test seam (default kUsageFailureHoldSeconds)
+    // MG-3929: takes the login's failed-read number now as this run's start (readUsage() does so at its first look);
+    // a run is charged one try for each failed read of the login after it.
+    void beginUsageRun();
+    // MG-4108: `midigenesis_ws factory usage --clear-suspected`: removes the folder stop that a suspected model reply set
+    // for this login (its share folder and settings folder); the failure count stays; nothing is started or sent.
+    Result<bool> clearSuspectedStop();
+    QString usageShareFolder() const;
 
     bool sessionStopped() const { return sessionStopped_; }
     std::optional<std::int64_t> lastSendStartedAt() const { return lastSendStartedAt_; }
@@ -181,6 +212,8 @@ private:
     mg::ai::SendFacts facts(const CliSendPreview& p, const std::optional<mg::ai::UsageReading>& reading,
                             const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const;
     void applyDecision(const mg::ai::GuardDecision& d);
+    void logShareWriteFailure(const std::string& error, std::int64_t at);  // MG-3929
+    void logReadStart(const std::optional<mg::ai::SharedUsage>& seen, const std::string& reason);  // MG-3929, MG-4108
     void logRefusal(const CliSendPreview& p, const mg::ai::GuardDecision& d, const std::string& authMode,
                     const std::vector<std::string>& names) const;
 
@@ -192,13 +225,27 @@ private:
     std::optional<std::int64_t> lastSendStartedAt_;
     std::function<std::int64_t()> clock_;
     int programStarts_ = 0;
-    int usageTimeoutMs_ = 90 * 1000;
+    int usageTimeoutMs_ = static_cast<int>(mg::ai::kUsageReadTimeoutSeconds) * 1000;  // MG-3929
+    QString shareDir_;                   // MG-3929 (empty: the temporary folder)
+    int holdSeconds_ = static_cast<int>(mg::ai::kUsageFailureHoldSeconds);  // MG-3929
+    // MG-3929: the login's failed-read number this route is charged up to (-1: not begun; set at its first look).
+    std::int64_t chargedFailures_ = -1;
+    static int nextLaneId();
+    int laneId_ = nextLaneId();  // MG-3929: names this route in the share folder's start log
+    std::string usageLoginKeyNow() const;
+    QString usageStatePath() const;                     // MG-4198: <share folder>/midigenesis-claude-usage-state-v4-<hash>.json
+    std::optional<Error> prepareUsageState();           // MG-4198: takeover of the v3 file; refusal for an unreadable state
+    std::optional<Error> testFolderRefusal() const;
+    bool usageSharing() const;
     bool keepRawUsage_ = false;          // MG-3773
     std::string lastUsageRawFile_;       // MG-3773
+    std::int64_t nextUsageReadDue_ = 0;  // MG-3910
+    std::function<mg::ai::EnvMap()> noProgramEnv_;  // test seam, see setNoProgramEnvironmentSource
     std::atomic<bool> sending_{false};
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;
     std::function<bool()> offline_;  // MG-4104
+    std::function<bool()> modeChosen_;  // MG-4110
 };
 
 // MG-4104: the refusal while networking is off: net.offline, nothing prepared and no program started; the message says how

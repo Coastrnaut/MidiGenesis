@@ -232,3 +232,10 @@ foreach(_mg2648_case ac01 ac02 ac03 ac04)
     add_test(NAME backlog.r8_375.${_mg2648_case} COMMAND mg_core_tests budget_form_ext_check ${_mg2648_case})
     set_tests_properties(backlog.r8_375.${_mg2648_case} PROPERTIES PASS_REGULAR_EXPRESSION "budget_form_ext_check: OK" TIMEOUT 300)
 endforeach()
+# MG-4128: the song's recorded provider notice (none, set_up, missing, recorded, unreadable) and AC-5, no key-like text
+# from a stored kind, id or origin in any refusal or notice (specs/4128-mg-4128-song-names-missing-provider).
+mg_test_program(mg_core_tests song_provider_notice_check core_standalone/song_provider_notice_check.cpp)
+target_link_libraries(song_provider_notice_check PRIVATE mg_core)
+mg_apply_flags(song_provider_notice_check)
+add_test(NAME backlog.mg_4128.ac05_no_key_like_text COMMAND mg_core_tests song_provider_notice_check)
+set_tests_properties(backlog.mg_4128.ac05_no_key_like_text PROPERTIES PASS_REGULAR_EXPRESSION "song_provider_notice_check: OK" TIMEOUT 300)

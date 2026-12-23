@@ -101,6 +101,10 @@ public:
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
     SendOutcome send(const std::string& projectId, const std::string& text);
     void cancel();
+    // MG-4105: the studio dropped this route session (its network settings changed). A running send is cancelled and every
+    // later send is refused route.api.retired with nothing sent; final for this object.
+    void retire();
+    bool retired() const;
 
     bool stopped() const;
     std::string stopReason() const;
@@ -118,6 +122,7 @@ private:
     mutable std::mutex m_;
     bool busy_ = false;
     bool stopped_ = false;
+    bool retired_ = false;  // MG-4105
     std::string stopReason_;
     std::atomic<bool> cancelled_{false};
     bool failNextClose_ = false;
