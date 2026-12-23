@@ -34,8 +34,8 @@
 
 ## Phase 5: Polish
 
-- [x] T011 Build and run `ctest -R "ai_song_flow|llm_song_plan|llm_plan|composer_session"`, results in `specs/4043-mg-4043-lock-check-before-paid-plan/evidence/results.md`
-- [x] T012 Plant and take back both failures of quickstart.md (SC-004, SC-005), results in `specs/4043-mg-4043-lock-check-before-paid-plan/evidence/results.md`
+- [x] T011 Build and run `ctest -R "ai_song_flow|llm_song_plan|llm_plan|composer_session"`, results in `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4043-results.md` (result: 9 of 9 tests of quickstart.md passed, planted faults caught: 4043a by lockedSongIsNotAsked; 4043b by lockSetDuringTheRequest; the full record moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4043-results.md)
+- [x] T012 Plant and take back both failures of quickstart.md (SC-004, SC-005), results in `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4043-results.md` (result: 9 of 9 tests of quickstart.md passed, planted faults caught: 4043a by lockedSongIsNotAsked; 4043b by lockSetDuringTheRequest; the full record moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4043-results.md)
 
 ## Dependencies
 

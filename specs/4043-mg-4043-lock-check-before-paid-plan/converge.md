@@ -1,6 +1,6 @@
 # MG-4043: requirement by requirement
 
-Each row was judged by reading the code and the assertion. Whether the tests pass is in results.md.
+Each row was judged by reading the code and the assertion. Whether the tests pass is in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4043-results.md.
 
 | Requirement | Code | Assertion read | Verdict |
 |---|---|---|---|
@@ -14,8 +14,8 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | SC-001 | as FR-002 | `lockedSongIsNotAsked`, five kinds | met |
 | SC-002 | as FR-004, FR-005 | `lockSetDuringTheRequest`, five kinds, with an AI plan and a built-in one | met |
 | SC-003 | as FR-006 | `lockThatThePlanKeepsIsAsked` | met |
-| SC-004 | none, it is about the tests | planted fault 4043a in results.md | met |
-| SC-005 | none, it is about the tests | planted fault 4043b in results.md | met |
+| SC-004 | none, it is about the tests | planted fault 4043a in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4043-results.md | met |
+| SC-005 | none, it is about the tests | planted fault 4043b in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4043-results.md | met |
 | AC-1 | as FR-002 | `lockedSongIsNotAsked` | met |
 | AC-2 | as FR-004, FR-005 | `lockSetDuringTheRequest` | met |
 
