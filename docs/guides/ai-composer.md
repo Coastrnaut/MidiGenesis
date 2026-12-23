@@ -187,7 +187,7 @@ In a song session of a workspace project:
 - **Your decisions** (approve, reject, revise) are recorded. An approval is your commit against the candidate's base
   version, refused if the song changed meanwhile or a lock is touched.
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
-- **Save & close** pauses new work, saves a checkpoint and lists the open tasks.
+- **Save & close** pauses new work, records the open tasks and closes the studio.
 
 The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. (Encrypted
 transcripts, *Tools > Transcripts*, are planned but not connected yet.) Some text is kept: in the song the words of your
@@ -310,7 +310,7 @@ keep the policy they started under. Applying a policy never sends a request, sta
 
 The session controls are **Start**, **Pause**, **Resume**, **Cancel run** and **Save & close**, each reachable by keyboard
 (Alt plus the underlined letter) and with an accessible name. Each one tells you when it is
-not available and why. Save & close stops new work, saves a checkpoint of the session branch and records what was
+not available and why. Save & close stops new work, saves a checkpoint of the session branch, closes the studio and records what was
 still open. Reopening never starts or resumes anything by itself: you resume explicitly.
 
 ### Routing roles to providers
@@ -455,7 +455,7 @@ This is the actual behaviour of a song session in a workspace project.
 | An answer of Vary, Regenerate or Revise with AI, or of a revision request, is refused | Its notes, the reason in words and the code, before the next request is sent; no answer text. An answer that could not be read leaves its reason only | The reason and "AI activity, Refused AI answers", where the notes are listed |
 | You approve, reject or revise | One decision record and event; an approved change is your commit against the candidate's base version, refused if the song changed meanwhile (`ws.service.stale`) or a lock is touched | The new version, or the reason it was refused |
 | Every 10 seconds while there are unsaved changes | A checkpoint (default interval; 2 to 60 seconds) | Nothing; work survives a crash up to the last checkpoint |
-| Save & close | New work paused, a close checkpoint, and the list of open tasks | The session closed |
+| Save & close | New work paused, the list of open tasks, and a close checkpoint when the studio has closed | The studio closes; if it can't (the song can't be saved, or you go back at a question), Run controls say that it stayed open and that the run is paused |
 | The app stops while a request is out | Nothing more; on reopen the dispatched request is marked uncertain and stays charged at its reservation | See "Interrupted work" |
 | You reopen the project | Recovery marks running tasks interrupted or uncertain; it sends, retries and resumes nothing | The resume overview |
 

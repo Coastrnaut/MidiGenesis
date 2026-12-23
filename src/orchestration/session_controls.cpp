@@ -271,6 +271,12 @@ Result<CloseReport> SessionControls::saveAndClose(const ws::SessionId& session, 
     auto st = state(session);
     if (!st.ok()) return st.error();
     if (auto s = requireAvailable(st.value(), SessionControl::SaveClose); !s.ok()) return s.error();
+    auto opened = sessions_->load(session);
+    if (!opened.ok()) return opened.error();
+    const std::string branch = opened.value().record.branch.str();
+    // MG-4405: typed text that the newest checkpoint keeps; pausing writes a checkpoint without it.
+    const auto kept = song_->latestCheckpoint(branch);
+    if (!kept.ok()) return kept.error();
     // Nothing new starts after closing: an active run is paused first (MG-370); running tasks finish or are recovered as
     // interrupted / uncertain on reopen.
     if (st.value().status == ws::SessionStatus::Active && st.value().phase == PausePhase::Running && !closedStatus(st.value().status)) {
@@ -290,8 +296,14 @@ Result<CloseReport> SessionControls::saveAndClose(const ws::SessionId& session, 
     auto after = state(session);
     if (!after.ok()) return after.error();
     report.pendingDecisions = after.value().pendingDecisions;
-    auto branch = view.value().record.branch.str();
-    auto cp = song_->checkpoint(branch, ws::CheckpointReason::Close, std::nullopt, ws::Actor::user());
+    // MG-4405: the program still runs, so this isn't the record of a normal close; the studio's window writes that when it closes.
+    std::optional<std::string> typed;
+    if (kept.value() && kept.value()->draft) {
+        const auto head = song_->snapshot(branch);
+        if (!head.ok()) return head.error();
+        if (kept.value()->record.revision == head.value().revision.id) typed = kept.value()->draft;
+    }
+    auto cp = song_->checkpoint(branch, ws::CheckpointReason::Stage, typed, ws::Actor::user());
     if (!cp.ok()) return cp.error();
     report.checkpoint = cp.value().id;
     Json j = Json::object();
