@@ -153,8 +153,10 @@ int ac03() {
     CHECK(t.ranges.size() == 1 && t.ranges[0].source == "tuning" && t.ranges[0].low == 24);
     // Planted fault: the lookup without the tuning step judges the electric bass E1..G4 and objects to C1.
     CHECK_MSG(objects(tuned, theory::instrumentForTrack(TrackRole::Bass, 33)), "the planted lookup must object, so this case catches it");
-    // Edge case (lead, 2026-12-22): in a low-tuned song another instrument in the bass role (a cello, PROGRAM 42) is judged by
-    // the tuned bass range, as before: the tuning comes first. Planted fault: the cello's own range would object to C1.
+    // Known limit (lead, 2026-12-22), not the wanted behaviour: in a low-tuned song another instrument in the bass role (a
+    // cello, PROGRAM 42) is judged by the tuned bass range, as before, although a cello cannot play below C2 (36). This
+    // case only protects "as before" until a later entry fixes it. Planted fault: a changed verdict (the cello's own
+    // range) objects to C1, so this case would notice any change.
     Composition tunedCello = oneTrack(TrackRole::Bass, 42, {24, 26, 27, 31});
     tunedCello.metadata[theory::kLowTunedMetadata] = "drop_c";
     const GateResult tc = hardGate(tunedCello, GateConfig{});

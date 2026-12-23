@@ -134,7 +134,10 @@ before.
 - A declared REGISTER is still shown next to the range, as today.
 - A low-tuned song (for example drop C) in which another instrument plays the bass role, such as a cello (PROGRAM 42):
   the bass role takes the tuned bass range (24..67 in drop C, source `tuning`) whatever its program, as before. The
-  tuning comes first (FR-002), so the cello's own range is not used there.
+  tuning comes first (FR-002), so the cello's own range is not used there. This is a known limit, not the wanted
+  behaviour: a cello cannot play below its C string (36). It is kept here because it is no worse than before and
+  research agreed with this version (lead, 2026-12-22); fixing it is a later entry of its own. The check only protects
+  "as before".
 
 ## Requirements *(mandatory)*
 
