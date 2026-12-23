@@ -36,8 +36,10 @@ No person was asked by this session. Each answer is the careful and reversible d
   song needs it (FR-001).
 - Q: How does the assistant address a branch whose name was cleaned? → A: By the branch's id, which `song.info` gives already and all tools take
   (FR-007).
-- Q: What about the names of root folders and project files? → A: They are cleaned by the same rule. A plain folder name stays, also when it is the
-  user's name, and the public page goes on saying so (FR-009).
+- Q: What about the names of root folders? → A: They are hidden (the lead, 2026-12-23). A root folder's name is often the user's name. Every root is
+  called "Projects folder"; its id (`r1`, `r2` …) stays, so everything that addresses a project works as before (FR-013).
+- Q: And the names of project files and of folders below a root? → A: They are cleaned by the same rule. A plain name stays, and the public page goes
+  on saying so (FR-009).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -75,7 +77,10 @@ version. The assistant works with the song and gets none of them.
 2. **Given** a line break in one of these names, **Then** the name comes as one line.
 3. **Given** such a chart, **When** the assistant reads it, **Then** the notes, lanes and sections are all there, and the answer says that something
    was replaced.
-4. **Given** a song with plain names and a chart without such texts, **When** the tools answer, **Then** the answers are byte for byte those of today.
+4. **Given** a song with plain names and a chart without such texts, **When** the tools answer, **Then** the answers are byte for byte those of today,
+   apart from the name of a root folder.
+5. **Given** a root folder that has a person's name, **When** the assistant opens a session, lists the projects and opens one, **Then** the folder is
+   called "Projects folder", its name is in no answer, and the project opens by the same id as before.
 
 ---
 
@@ -98,6 +103,8 @@ The assistant proposes changes on the basis of cleaned text. No placeholder ends
 ### Edge Cases
 
 - Two branches or sections get the same name after cleaning: both are listed; their ids or places tell them apart.
+- Several root folders: all are called "Projects folder"; the id tells them apart. The person sees the order in their own configuration.
+- A song or a folder below the root has the same name as the root: that name stays, as a plain name.
 - A name consists only of a path: the placeholder stands alone; for tracks the number is added, as today.
 - An error text that quotes a stored name: cleaned as the name itself.
 - A chart text too long to be searched: refused with the reason; no part is given.
@@ -110,8 +117,8 @@ The assistant proposes changes on the basis of cleaned text. No placeholder ends
 - **FR-001**: A call of `chart.from_score` or `chart.format_preview` that names a stored song MUST need `score.read` in addition to today's right.
   Without it nothing MUST run, and the refusal MUST name the missing right.
 - **FR-002**: The list of tools, the rights answer and the tool catalog MUST show this need.
-- **FR-003**: Title, branch name, author, reason and scope of a version, and the names of parts, sections, themes, projects and root folders MUST be
-  cleaned in every answer by the one rule that exists for track names. A plain name MUST stay unchanged.
+- **FR-003**: Title, branch name, author, reason and scope of a version, and the names of parts, sections, themes and projects MUST be cleaned in
+  every answer by the one rule that exists for track names. A plain name MUST stay unchanged.
 - **FR-004**: In chart text of a stored song, and in lines of it (text, diff, changes, findings), file paths, e-mail addresses and keys MUST be
   replaced, line by line. Every line MUST stay in its place.
 - **FR-005**: Comments MUST stay in the chart text, cleaned. Chart text in which nothing is replaced MUST come byte for byte as stored.
@@ -123,6 +130,8 @@ The assistant proposes changes on the basis of cleaned text. No placeholder ends
 - **FR-010**: What the program's own AI roles are sent MUST stay as it is, except for names that aren't plain.
 - **FR-011**: The answers of the command line, which the person reads, MUST stay as they are.
 - **FR-012**: The tests MUST go through the real servers and contact no provider.
+- **FR-013**: No answer and no error text MUST give the name of a root folder. `workspace.open_session` MUST call every root "Projects folder". The
+  ids of roots and projects, and the names of projects relative to their root, MUST stay as they are.
 
 ### Key Entities
 
@@ -136,8 +145,11 @@ The assistant proposes changes on the basis of cleaned text. No placeholder ends
 - **SC-001**: On a server with only `mgl.read`, 2 of 2 chart tools refuse the stored song, and 1 of 1 call with own text works.
 - **SC-002**: 0 of 27 planted values (path, address and line break in each of title, branch, reason, author, scope, part, section, theme and chart
   comment) are in the answers of all tools of both servers, apart from the named whole contents.
-- **SC-003**: 100 % of the answers for a song with plain names are the same bytes as before.
+- **SC-003**: 100 % of the answers for a song with plain names are the same bytes as before, apart from the name of the root folder in
+  `workspace.open_session`.
 - **SC-004**: 0 placeholders are in the song after reading, patching and proposing with each tool that writes.
+- **SC-005**: With a root folder that has a person's name, that name is in 0 answers of all tools of both servers, and 2 of 2 projects in 2 roots open
+  by their ids.
 
 ## Assumptions
 
@@ -147,7 +159,7 @@ The assistant proposes changes on the basis of cleaned text. No placeholder ends
 - MG-4315 takes comments out of what the AI verbs send. That is another way out with another need: there the answer goes back in as a whole only for
   Global change. Both features use the one cleaning of chart text, with and without comments.
 - MG-4339 (private marks) runs before all of this and stays first.
-- **For the lead**: the same folder name can be the user's name (`docs/mcp/README.md` says so). Should `workspace.open_session` give only `r1`, `r2` …
-  instead? It would make it harder for the person to say which folder they mean. Left as it is.
+- **Answered by the lead on 2026-12-23**: the name of a root folder is hidden too, behind the neutral name "Projects folder"; the id stays. The price:
+  a person with several roots names them to the assistant by their order or by a song in them.
 - Which public page names this behaviour: `docs/mcp/README.md`, sections "Review a chart section" (table of rights) and "Texts that are given as they
   are". Both change (FR-009). `docs/guides/privacy-security.md` says "in names, and not in every tool" about MCP; that sentence changes as well.

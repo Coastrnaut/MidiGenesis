@@ -33,8 +33,9 @@
 **Independent Test**: all tools of both servers.
 
 - [ ] T006 [US2] Test `no_answer_holds_a_planted_value`: the list of tools comes from the server; each has arguments or a named exception; answers and error texts are searched as sent (FR-003, FR-004, SC-002), tests/core_standalone/mg4328_mcp_cleaned_check.cpp, tests/mcp/ws_stdio_flow_test.cpp, tests/scripts/mcp_end_to_end.cpp
-- [ ] T007 [US2] Test `plain_song_same_bytes`: all answers for a plain song and chart equal those recorded before the change (FR-003, FR-005, SC-003), tests/core_standalone/mg4328_mcp_cleaned_check.cpp
-- [ ] T008 [US2] The names of data-model.md in the four files of tools, src/mcp/tools/workspace_tools.cpp, src/mcp/tools/edit_tools.cpp, src/mcp/tools/inspection_tools.cpp, src/mcp/tools/song_workspace_tools.cpp
+- [ ] T007 [US2] Test `plain_song_same_bytes`: all answers for a plain song and chart equal those recorded before the change, apart from the root folder's name (FR-003, FR-005, SC-003), tests/core_standalone/mg4328_mcp_cleaned_check.cpp
+- [ ] T018 [US2] Test `root_folder_name_is_hidden`: two root folders, one called like a person (`Ana Example`), a project in each; every tool of both servers and the error texts: that name is nowhere, both roots are "Projects folder", the ids are those of before, and both projects open by them (FR-013, SC-005), tests/core_standalone/mg4328_mcp_cleaned_check.cpp, tests/scripts/mcp_end_to_end.cpp
+- [ ] T008 [US2] The names of data-model.md in the four files of tools, "Projects folder" for every root (FR-013), src/mcp/tools/workspace_tools.cpp, src/mcp/tools/edit_tools.cpp, src/mcp/tools/inspection_tools.cpp, src/mcp/tools/song_workspace_tools.cpp
 - [ ] T009 [US2] Chart text cleaned with its comments; `replaced_lines`: "list of line numbers, from 1, at most 1000; missing when empty" (FR-004, FR-005, FR-006), src/orchestration/song_tools.cpp, src/mcp/tools/mgl_tools.cpp
 
 ## Phase 5: User Story 3 - The song is not damaged by it (P1)
@@ -50,14 +51,14 @@
 
 ## Phase 6: Polish
 
-- [ ] T014 [P] The MCP page, the sentence in the privacy guide, the descriptions of the tools and the generated catalog (FR-009), docs/mcp/README.md, docs/guides/privacy-security.md, src/mcp/tools/mgl_tools.cpp
+- [ ] T014 [P] The MCP page (the sentence on the home folder and the user name goes; roots are called "Projects folder"), the sentence in the privacy guide, the descriptions of the tools and the generated catalog (FR-009), docs/mcp/README.md, docs/guides/privacy-security.md, src/mcp/tools/mgl_tools.cpp
 - [ ] T015 The roles' texts and answers for plain songs, and the command line's answers, equal those of before (FR-010, FR-011), tests/unit/test_mcp_role_tools.cpp, tests/mcp/chart_cli_parity_check.cpp
-- [ ] T016 The four planted faults of quickstart.md: each turns exactly its test red, quickstart.md
+- [ ] T016 The five planted faults of quickstart.md: each turns exactly its test red, quickstart.md
 - [ ] T017 The tests of the changed areas pass with current programs; no provider contacted (FR-012), tests/mcp/ws_stdio_flow_test.cpp
 
 ## Dependencies & Execution Order
 
-T001 to T003; then T004 before T005; T006 and T007 before T008 and T009; T010 to T012 before T013; then T014 to T017.
+T001 to T003; then T004 before T005; T006, T007 and T018 before T008 and T009; T010 to T012 before T013; then T014 to T017.
 
 ## Parallel Example
 

@@ -13,7 +13,8 @@ No stored format changes.
 
 | Answer | Field | Rule |
 |---|---|---|
-| `workspace.open_session`, `workspace.list_projects`, `workspace.open_project` | `name`, `title` | cleaned name |
+| `workspace.open_session` | `name` of a root | always `Projects folder`; `root_id` stays |
+| `workspace.list_projects`, `workspace.open_project` | `name`, `title` | cleaned name |
 | `candidate.create`, `candidate.list`, `edit.*` | changed tracks and sections, scope, approver | cleaned name, the same as in `score.summary` |
 | `score.motifs` | theme `name`, `from`; `provenance` | cleaned name |
 | `song.info` | `title`, branch `name` | cleaned name; `id` stays |

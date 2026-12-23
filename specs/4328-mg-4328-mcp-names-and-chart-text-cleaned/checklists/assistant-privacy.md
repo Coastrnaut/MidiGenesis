@@ -36,4 +36,4 @@ specification judges them.
 ## Dependencies & Assumptions
 
 - [ ] CHK012 Is it said which hosts notice the stricter right? [Assumption, plan.md]
-- [ ] CHK013 Is the question about folder names put so that it can be answered? [Assumption, Spec §Assumptions]
+- [ ] CHK013 Is the lead's answer on root folders entered in requirement, contract, criterion and test, and is it said that ids stay? [Consistency, Spec §FR-013, §SC-005]

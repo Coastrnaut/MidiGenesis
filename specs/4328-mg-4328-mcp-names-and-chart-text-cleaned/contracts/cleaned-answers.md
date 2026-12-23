@@ -8,6 +8,12 @@
 | chart line `# from C:\Music\ana\old.mid` | `# from [path]` |
 | chart line `SONG "Mix for ana@example.com"` | `SONG "Mix for [email]"` |
 
+A root folder, whatever its name is, in `workspace.open_session` (the lead, 2026-12-23):
+
+`{"root_id": "r1", "name": "Projects folder"}`
+
+The name is the same for every root; `root_id` tells them apart and stays as today, in `workspace.list_projects` too.
+
 Refusal without the right, in the form of today:
 
 `mcp.permission.denied: chart.from_score needs score.read (class read_only) which is not granted. Nothing was run. …`

@@ -21,6 +21,9 @@ A tool has one fixed list of rights (`include/midigenesis/mcp/tool_registry.h:81
   an assistant sees one name everywhere.
 - `song.info` and `song.history` share their answers with the command line (`workspace.info`, `branch.list`, `history.list`). They are cleaned in the
   MCP tool, not in the shared command (FR-011).
+- Root folders: `openSession` gives the folder's own name (`src/mcp/tools/workspace_tools.cpp:97-98`). It becomes the fixed text "Projects folder". No
+  tool takes this name; projects are addressed by their id, and `root_id` stays. Names in `workspace.list_projects` are relative to the root, so the
+  root's name isn't in them. **Alternatives considered**: leaving the field out: the answer's form asks for it, and hosts may read it.
 
 ## 3. Addressing
 
