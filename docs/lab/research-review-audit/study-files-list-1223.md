@@ -49,6 +49,8 @@ The full list, one line per file with size, recorded sum, group and proposal: `C
 
 **Local paths.** About 2,900 of the RC1 records name folders such as `C:/GIT/...`, never a person. I would leave them: a changed file no longer fits its recorded sum. The proposal "publish" counts on that.
 
+**Small finds in files that are on GitHub already.** Three RC1 pages name a provider request id (`deviations.md`, `v2/deviation-log.md`, `rulings-2026-12-10.md`), and about 24 show token counts or costs of single runs. No key. I would leave them.
+
 ## What stays private, and why
 
 - **Raw answer records, request logs, databases, spending and usage** (M5, R12: 5,300 files, 270 MB, and the logs). They hold session ids, provider request ids, account usage and full requests.
