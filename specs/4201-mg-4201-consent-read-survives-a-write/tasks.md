@@ -11,7 +11,7 @@
 
 **Goal**: a read that meets another program's replace tries again and succeeds. **Independent test**: ac02, then the many-writers proof.
 
-- [ ] T002 [US1] Write the case `held` in tests/core_standalone/mg4201_consent_read_check.cpp. On Windows a thread holds the store open with share mode 0 for 300 ms, and the test calls load() and recordSongConsent with lockWait 2000 ms. Both must succeed, and the grant must be found afterwards. On other platforms the case prints "skip (no unopenable moment on this platform)" and OK
+- [ ] T002 [US1] Write the case `held` in tests/core_standalone/mg4201_consent_read_check.cpp. On Windows a thread holds the store open with share mode 0 for 300 ms, and the test calls findProvider (a read outside the lock) and recordProvider (a read inside a write) with lockWait 2000 ms. Both reach load(), both must succeed, and the grant must be found afterwards. (recordSongConsent's early read is the same load(); the many-writers run covers it.) On other platforms the case prints "skip (no unopenable moment on this platform)" and OK
 - [ ] T003 [US1] In src/workspace/consent_store.cpp, ConsentStoreFile::load(): once `fs::exists` says yes, try the open again every `options_.lockStep` until it opens or `options_.lockWait` has passed. After the wait, keep today's `ws.consent.store_io` "the consent store cannot be opened" (FR-001, FR-002)
 
 ## Phase 3: User Story 2 - A store that stays unreadable is still refused (P1)
@@ -19,7 +19,7 @@
 **Goal**: a refusal stays a refusal. **Independent test**: ac03.
 
 - [ ] T004 [US2] Write the case `unreadable` in tests/core_standalone/mg4201_consent_read_check.cpp, with three store states. None of them may count as consent:
-  - Held longer than lockWait (lockWait 200 ms, Windows only, otherwise skip): load(), findProvider and recordSongConsent each end with ws.consent.store_io "the consent store cannot be opened", after at least lockWait, and nothing is written.
+  - Held longer than lockWait (lockWait 200 ms, Windows only, otherwise skip): load(), findProvider and recordProvider each end with ws.consent.store_io "the consent store cannot be opened", after at least lockWait, and nothing is written.
   - Damaged: ws.consent.store_damaged, in less than lockWait.
   - Missing: no consent, in less than lockWait.
 

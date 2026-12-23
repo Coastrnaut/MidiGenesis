@@ -104,8 +104,8 @@ that failed wrote nothing, so the refused song had no consent recorded. A consen
 - **FR-004**: Every write MUST keep today's order: lock, read, change and replace. No consent written by one program may
   be lost by another's write.
 - **FR-005**: Nothing else changes: no new command, option, message or stored field.
-- **FR-006**: The many-writers run MUST be kept as a repeatable check, with the code of the first refusal per song
-  printed (AC-1).
+- **FR-006**: The many-writers run MUST stay repeatable: r6_consent_single_store's concurrent mode (in CTest) prints the
+  code of the first refusal per song, and the proof runs it 12 rounds of 8 at once (AC-1).
 
 ### Key Entities
 
