@@ -61,3 +61,8 @@ b0277ccfd997 (paths and full hashes of the songs), and the rule table beside thi
 
 **Change after the start, 21:22 EST, before any value was read.** The step "one bar later" stopped at the first song, because
 controllers are stored as lists and the made-up songs had none. One line of lib46.py was corrected (now e38a86fc9fb0).
+
+**Amendment 1, 21:50 EST, after the verdicts were read and before the count below.** No rule changes. "Merge" turned out to be
+almost untested: only 3 of 24 pieces have touching notes, one pair each. Added check, not planned: if merging a split song gives
+back the first song note for note, then the split result read backwards is a merge of every pitched note. The check compares
+notes only and runs no program. It counts for a piece only if the notes are exactly equal.
