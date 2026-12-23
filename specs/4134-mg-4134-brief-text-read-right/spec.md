@@ -24,8 +24,10 @@ Nobody was asked (autonomous run); each answer is the recommended default and ca
 - Q: Does a correction word also correct a key or a metre? → A: No, only a tempo; keys and metres keep their first-wins rule.
 - Q: Is "tempo one forty" (number words after the word "tempo") read? → A: No; spoken forms count only before a tempo unit, as the earlier
   number words do (FR-001).
-- Q: Can "no" be both a correction and a refusal? → A: A correction needs a tempo before it and a number after it; a refusal needs an
-  instrument word after it; the two never overlap.
+- Q: Can "no" be both a correction and a refusal? → A: A correction needs a tempo before it and, after it, a tempo-range number that
+  has a tempo unit or ends its phrase; a refusal needs an instrument word after it. "no 808 drums" is therefore no correction (808
+  is followed by a word and is out of range), and the two never overlap. (Corrected on 2026-12-22 after a reader's finding: the
+  first wording let "no 808 drums" correct the tempo to 808.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -75,6 +77,9 @@ A musician types "120 bpm, no, 126". The song is at 126 BPM.
 2. **Given** "at 100 bpm, sorry, 104 bpm" and "90 bpm, I mean 96", **When** read, **Then** 104 and 96.
 3. **Given** "100 bpm then 120 bpm", **When** read, **Then** 100 with the line about several tempi, as before (no correction word).
    (Planted: the first value wins; scenario 1 fails.)
+4. **Given** "techno at 130 BPM, no 808 drums", "120 bpm, no 16 bar intro" or "house at 120 bpm, make that 32 bars", **When** read
+   on the command line and by the studio's reader, **Then** both keep the first tempo (130, 120, 120) and no correction line is given.
+   (Planted: any number after a correction word replaces the tempo; scenario 4 fails.)
 
 ### User Story 4 - Note values stay note values (Priority: P1)
 
@@ -118,6 +123,8 @@ The contract page of the adherence check names the present key rule.
   word (an article "a", "an", "the" or "any" may stand between) count as a refusal; "not too much bass" is no refusal.
 - "without a doubt, heavy drums": no instrument word follows "without" directly, so drums are stated.
 - A correction word with no tempo after it ("120 bpm, no drums") changes nothing about the tempo.
+- A number after a correction word that is not a tempo: followed by a word ("no 808 drums", "no 16th note hats", "no 808s", "rather 70
+  (half time)") or outside 20..300 ("I mean 350"): the first tempo stays, with no line.
 - Two corrections ("120 bpm, no, 126, no, 128"): the last one wins.
 
 ## Requirements *(mandatory)*
@@ -130,10 +137,13 @@ The contract page of the adherence check names the present key rule.
   allowed between) MUST NOT be a stated part unless the same instrument is also asked for elsewhere in the text without a refusal, and the reading MUST add one line per refused instrument: "\"without drums\" is not understood: the text cannot leave a
   part out, so drums may still play". The line appears among `generate`'s conflict lines and in the read-back's `notes`.
 - **FR-003**: In a new request, a tempo followed by a correction word ("no", "sorry", "actually", "I mean", "make that", "or rather",
-  "rather"), commas and spaces allowed around it, and then a number from 10 to 999 with or without a tempo unit, MUST take the corrected
-  value; the reading MUST add the line "tempo 120 corrected to 126", shown like the refusal line. Only tempi are corrected. The
+  "rather"), commas and spaces allowed around it, and then a number of two or three digits from 20 to 300, MUST take the corrected
+  value only when a tempo unit follows the number or nothing but spaces and then punctuation or the end of the text; any other
+  number ("no 808 drums", "no 16 bar intro", "make that 32 bars", "I mean 350") MUST leave the first tempo, with no line. With a
+  correction the reading MUST add the line "tempo 120 corrected to 126", shown like the refusal line. Only tempi are corrected. The
   corrected value is not "several tempi".
-- **FR-004**: The studio's brief reader MUST use the command line's tempo rule for new requests, so both give the same tempo.
+- **FR-004**: The studio's brief reader MUST use the command line's tempo rule for new requests, corrections included, so both
+  give the same tempo for every text (for "techno at 130 BPM, no 808 drums" both give 130).
 - **FR-005**: These rules belong to the newest reading of MG-3948 and MG-3952 (the mark value 3); a stored brief without the mark, or with
   the mark 2, keeps the rules it was stored with. A new or changed text whose readings differ is marked; the note of an unmarked stored
   brief names each difference in the wording of contracts/reading3.md §5.
