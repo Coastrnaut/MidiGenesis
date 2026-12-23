@@ -23,6 +23,13 @@ namespace mg::gui {
 
 namespace {
 QString q(const std::string& s) { return QString::fromStdString(s); }
+
+// MG-4262: a warning "code: sentence" with the sentence first and the code behind it, as in the decision log.
+QString warningText(const QString& warning) {
+    const qsizetype at = warning.indexOf(QStringLiteral(": "));
+    if (at <= 0 || warning.left(at).contains(QLatin1Char(' '))) return warning;
+    return warning.mid(at + 2) + QStringLiteral(" [") + warning.left(at) + QLatin1Char(']');
+}
 }  // namespace
 
 AlbumLoopPanel::AlbumLoopPanel(ws::WorkspaceService* song, StoreFactory workerStore, QWidget* parent)
@@ -45,6 +52,13 @@ AlbumLoopPanel::AlbumLoopPanel(ws::WorkspaceService* song, StoreFactory workerSt
     faults_ = new QListWidget(this);
     faults_->setObjectName(QStringLiteral("albumLoopFaults"));
     faults_->setAccessibleName(tr("Fault counts"));
+    notesTitle_ = new QLabel(tr("Missing songs and warnings"), this);
+    notes_ = new QListWidget(this);
+    notes_->setObjectName(QStringLiteral("albumLoopNotes"));
+    notes_->setAccessibleName(tr("Missing songs and warnings"));
+    notes_->setWordWrap(true);
+    notesTitle_->hide();
+    notes_->hide();
     status_ = new QLabel(tr("No album run yet."), this);
     status_->setObjectName(QStringLiteral("albumLoopStatus"));
     status_->setAccessibleName(tr("Album loop status"));
@@ -57,6 +71,8 @@ AlbumLoopPanel::AlbumLoopPanel(ws::WorkspaceService* song, StoreFactory workerSt
     lay->addWidget(decisions_);
     lay->addWidget(new QLabel(tr("Fault counts"), this));
     lay->addWidget(faults_);
+    lay->addWidget(notesTitle_);
+    lay->addWidget(notes_);
     lay->addWidget(status_);
     timer_ = new QTimer(this);
     timer_->setInterval(250);
@@ -71,6 +87,9 @@ AlbumLoopPanel::~AlbumLoopPanel() {
 void AlbumLoopPanel::setBriefPath(const QString& path) { brief_->setText(path); }
 void AlbumLoopPanel::setRefreshIntervalMs(int ms) { timer_->setInterval(ms < 0 ? 0 : ms); }
 QString AlbumLoopPanel::statusText() const { return status_->text(); }
+QString AlbumLoopPanel::outcomeText(const QString& outcome) {
+    return outcome == QStringLiteral("tracks_missing") ? tr("not every track has a song") : outcome;
+}
 
 int AlbumLoopPanel::highestAlbumRun() {
     if (!song_) return 0;
@@ -118,6 +137,9 @@ bool AlbumLoopPanel::start() {
     curve_->clear();
     decisions_->clear();
     faults_->clear();
+    notes_->clear();
+    notes_->hide();
+    notesTitle_->hide();
     runButton_->setEnabled(false);
     status_->setText(tr("Running the album loop offline on draft branches..."));
     StoreFactory factory = workerStore_;
@@ -150,23 +172,28 @@ bool AlbumLoopPanel::start() {
     return true;
 }
 
-void AlbumLoopPanel::refresh() {
-    if (!song_) return;
+bool AlbumLoopPanel::refresh() {
+    if (!song_) return false;
     auto s = ws::WorkspaceService::open(song_->store());
-    if (!s.ok()) return;
+    if (!s.ok()) return false;
     if (run_ == 0) {
         const int top = highestAlbumRun();
-        if (top <= baseRun_) return;  // the run's album branch does not exist yet
+        if (top <= baseRun_) return false;  // the run's album branch does not exist yet
         run_ = top;
     }
     orch::SessionService sessions(song_->store());
     orch::DecisionLog log(song_->store(), ws::processIdGenerator(), {});
     auto recs = composer::albumRunRecords(s.value(), sessions, log, run_);
-    if (!recs.ok()) return;  // the session is not there yet
-    view_ = composer::albumLoopView(recs.value());
-    view_["run"] = run_;
+    if (!recs.ok()) return false;  // the session is not there yet
+    Json view = composer::albumLoopView(recs.value());
+    view["run"] = run_;
+    showView(view);
     ++refreshes_;
+    return true;
+}
 
+void AlbumLoopPanel::showView(const Json& view) {
+    view_ = view;
     curve_->clear();
     for (const auto& p : view_["curve"].asArray())
         curve_->addItem(tr("Round %1: %2 of %3 checks met%4")
@@ -177,13 +204,27 @@ void AlbumLoopPanel::refresh() {
     decisions_->clear();
     for (const auto& d : view_["decisions"].asArray()) {
         QString line = tr("#%1 %2 (pass %3)").arg(d["seq"].asInt()).arg(q(d["kind"].asString())).arg(d["pass"].asInt());
-        if (!d["reason"].asString().empty()) line += QStringLiteral(": ") + q(d["reason"].asString());
+        if (!d["reason"].asString().empty()) line += QStringLiteral(": ") + outcomeText(q(d["reason"].asString()));
         if (!d["code"].asString().empty()) line += QStringLiteral(" [") + q(d["code"].asString()) + QStringLiteral("]");
         decisions_->addItem(line);
     }
     faults_->clear();
     for (const auto& [code, n] : view_["faults"]["counts"].asObject()) faults_->addItem(tr("%1: %2").arg(q(code)).arg(n.asInt()));
     faults_->addItem(tr("Total: %1").arg(view_["faults"]["total"].asInt()));
+    // MG-4262: what the command tells as warnings. The record has these lists only when there is something to say.
+    notes_->clear();
+    if (view_.contains("missing_tracks"))
+        for (const auto& m : view_["missing_tracks"].asArray()) {
+            const QString title = q(m["title"].asString());
+            const QString name = title.isEmpty() ? q(m["track"].asString()) : q(m["track"].asString()) + QStringLiteral(" \"") + title + QLatin1Char('"');
+            notes_->addItem(tr("Track %1 has no song; the album is saved without it.").arg(name) + QStringLiteral(" [") + q(m["code"].asString()) + QLatin1Char(']'));
+        }
+    if (view_.contains("track_warnings"))
+        for (const auto& t : view_["track_warnings"].asArray())
+            for (const auto& w : t["warnings"].asArray())
+                notes_->addItem(tr("Track %1: %2").arg(q(t["track"].asString()), warningText(q(w.asString()))));
+    notes_->setVisible(notes_->count() > 0);
+    notesTitle_->setVisible(notes_->count() > 0);
 }
 
 // MG-3038: the id under which the branches, the inspector and `studio album record` show the stored album.
@@ -201,12 +242,15 @@ void AlbumLoopPanel::onDone(bool ok, int run, const QString& outcome, const QStr
         thread_ = nullptr;
     }
     if (ok && run > 0) run_ = run;
-    if (ok) refresh();  // once at the end
+    const bool shown = ok && refresh();  // once at the end
     runButton_->setEnabled(true);
     outcome_ = outcome;
-    if (ok)
-        status_->setText(tr("Album run %1 finished: %2. Main is unchanged; the tracks are on draft branches.").arg(run_).arg(outcome) + albumIdText());
-    else
+    if (ok) {
+        QString text = tr("Album run %1 finished: %2. Main is unchanged; the tracks are on draft branches.").arg(run_).arg(outcomeText(outcome)) + albumIdText();
+        if (notes_->count() > 0) text += tr(" Not every song is as its plan asks: see \"Missing songs and warnings\".");
+        if (!shown) text += tr(" The record of the run cannot be read, so missing songs and warnings may not be shown.");
+        status_->setText(text);
+    } else
         status_->setText(tr("The album run stopped: %1").arg(error));
     emit finished(ok);
 }

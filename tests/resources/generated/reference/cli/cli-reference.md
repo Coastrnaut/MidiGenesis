@@ -1386,7 +1386,7 @@ MG-1596: anytime curve, decision log and fault counts of autonomous album run N 
 
 - Side effect: read
 - Needs: song folder, base revision optional
-- Answer fields: `album_id`, `curve`, `decisions`, `faults`, `outcome`, `run`
+- Answer fields: `album_id`, `curve`, `decisions`, `faults`, `missing_tracks`, `outcome`, `run`, `track_warnings`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio auto revise

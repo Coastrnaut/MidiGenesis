@@ -3,9 +3,11 @@
 Offline, with a build of this branch. Fields and messages: [contracts/album-truth.md](contracts/album-truth.md).
 
 ```text
-ctest -N -R "^(cli\.album_names_real_songs|core\.r6_album_missing_track)$"      2 tests
-ctest -R "^(cli\.album_names_real_songs|core\.r6_album_missing_track)$"
+ctest -N -R "^(cli\.album_names_real_songs|core\.r6_album_missing_track|test_album_loop_panel|backlog\.cap_0218\.ac03_album_loop_panel_live)$"      4 tests
+ctest -R "^(cli\.album_names_real_songs|core\.r6_album_missing_track|test_album_loop_panel|backlog\.cap_0218\.ac03_album_loop_panel_live)$"
 ```
+
+The last test runs the cases of the panel again and compares each run with `studio auto album-status`.
 
 By hand: write an album brief with two song texts, spoil a chord in the second one (`HARMONY main { C | Xx }`), and run
 

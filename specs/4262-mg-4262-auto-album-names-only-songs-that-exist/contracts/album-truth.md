@@ -46,6 +46,22 @@ The number `engine_swap_count` of MG-4274 is there also when it is 0, so that "n
 
 Where the number is not given, an absent list means that every asked engine played.
 
+### The places that show an album run
+
+`studio auto album-status` has `missing_tracks` and `track_warnings` of the stored run, as in the reply of the run, and leaves each out when the
+run had nothing to say. A run stored before this feature has neither.
+
+The album loop panel of the app has the list "Missing songs and warnings" (also its name for a screen reader). It is hidden when it is empty:
+
+```text
+Track t2 "Second" has no song; the album is saved without it. [plan_malformed:mgl.parse.bad_chord]
+Track t2: BASS in section A (bars 1-4): bass_walking could not write it ([<code>] <reason>), so bass_root_fifth played [mgl.compile.engine_fallback]
+```
+
+Its closing sentence and its decision log say "not every track has a song" for `tracks_missing`. When the list is not empty, ` Not every song is as
+its plan asks: see "Missing songs and warnings".` follows the closing sentence of before; when the record of the run cannot be read, ` The record of
+the run cannot be read, so missing songs and warnings may not be shown.` follows.
+
 ## 4. What stays
 
 Replies, songs, albums and run records without a mistake, a missing song and a warning are byte for byte as before, apart from the number of

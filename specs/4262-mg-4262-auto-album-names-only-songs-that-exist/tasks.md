@@ -19,6 +19,7 @@
 - [ ] T003 [US1] Test: one bad text, two bad texts, an empty text, a dry run; exit 5, code `orch.auto.loop.plan`, track, line, message, "Nothing was written", the files of the workspace unchanged, in tests/cli/studio/auto_album/album_names_real_songs.cmake
 - [ ] T004 [US1] Test: the app's way (`runAlbumOnStore`) refuses with the same code and message and creates no branch, in tests/r6/autonomy/album/album_missing_track_check.cpp
 - [ ] T005 [US1] `checkTrackPlans` for all texts in include/midigenesis/composer/autonomous_album.h and src/composer/autonomous_album.cpp, called in src/cli/studio/studio_auto.cpp before the services are opened and in src/composer/album_loop_view.cpp
+- [ ] T021 [US1] Test: a run with mock scripts asks the mock model when the texts are good, and makes no session, which every request needs, when it is refused, in tests/r6/autonomy/album/album_missing_track_check.cpp (its registration in tests/core/CMakeLists.txt gives the repository's folder)
 
 ## Phase 4: User Story 2 - A song that failed later is not in the album (P1)
 
@@ -27,6 +28,8 @@
 - [ ] T006 [US2] Test: a run whose second track, or every track, produces nothing; outcome `tracks_missing`, or the other outcome when it stopped for another reason; `""` in `track_branches`; `missing_tracks`; the saved album; an older song named by the brief is not kept; the first song unchanged, in tests/r6/autonomy/album/album_missing_track_check.cpp
 - [ ] T007 [US2] Missing tracks in the run, the saved album and the outcome in include/midigenesis/composer/autonomous_album.h and src/composer/autonomous_album.cpp
 - [ ] T008 [US2] The warning line and the new outcome in the reply and the catalog row in src/cli/studio/studio_auto.cpp
+- [ ] T022 [US2] Test: the view of a stored run has the `missing_tracks` of the run, and none for a good run, in tests/r6/autonomy/album/album_missing_track_check.cpp; the panel names the missing track of a stored run, no text of the panel holds `tracks_missing`, and `studio auto album-status` gives the same list, in tests/gui/test_album_loop_panel.cpp (`missingTrackIsNamed`)
+- [ ] T023 [US2] `missing_tracks` and `track_warnings` in `composer::albumLoopView`, absent without one, in include/midigenesis/composer/album_loop_view.h and src/composer/album_loop_view.cpp, with the catalog row of album-status in src/cli/studio/studio_auto.cpp
 
 ## Phase 5: User Story 3 - A silent part is mentioned (P2)
 
@@ -38,18 +41,20 @@
 - [ ] T011 [US3] Swaps of a read song text in include/midigenesis/workspace/legacy_import.h and src/workspace/legacy_import.cpp; warnings and swaps in src/cli/studio/studio_album_export.cpp and src/cli_ws/ws_cli.cpp
 - [ ] T012 [US3] Warnings and swaps of the final song in the loop, following the repairs, in include/midigenesis/orchestration/autonomy_loop.h and src/orchestration/autonomy/autonomy_loop.cpp
 - [ ] T013 [US3] Track warnings of the album run in src/composer/autonomous_album.cpp; both replies in src/cli/studio/studio_auto.cpp
+- [ ] T024 [US3] Test: an album with a silent bass, with a replaced bass, of good songs and with a mistake, made in the panel; the note names track, part, asked engine and what became of it, the good run has no list and the closing sentence of before, and `studio auto album-status` gives the same as the panel, in tests/gui/test_album_loop_panel.cpp (`enginesAreTold`)
+- [ ] T025 [US3] The list "Missing songs and warnings", the words for `tracks_missing` and the sentence for a record that cannot be read, in src/gui/album_loop_panel.h and src/gui/album_loop_panel.cpp
 
 ## Phase 6: Polish
 
 - [ ] T014 Test that a good run gives the replies and songs of before: compare the replies of this program with those of the program before the change for one good brief, times, random ids and the number `engine_swap_count` taken out, and keep the log
 - [ ] T015 The new outcome, refusal and fields in docs/cli/README.md and the generated files under tests/resources/generated/reference/, confirmed by the catalog tests
-- [ ] T016 Planted faults outside the repository: no check of the texts, a missing track named as a song with `satisfied`, dropped warnings. Each must make a named case fail
+- [ ] T016 Planted faults outside the repository: no check of the texts, a missing track named as a song with `satisfied`, dropped warnings, a view without the two lists, a panel without its list, the stored word `tracks_missing` in the panel. Each must make a named case fail
 - [ ] T017 Run the new tests red on the code before the change and green after it, then the tests listed in quickstart.md
 
 ## Dependencies
 
 - T002 before T005. T005 and T007 are independent of each other. T010 before T011 to T013. T008 after T007.
-- T003 and T004 can be written side by side, and so can T006 and T009.
+- T003 and T004 can be written side by side, and so can T006 and T009. T007 before T023, T013 and T023 before T025.
 
 ## Implementation Strategy
 

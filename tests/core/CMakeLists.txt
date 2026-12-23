@@ -1909,7 +1909,7 @@ set_tests_properties(core.r6_auto_album_loop PROPERTIES PASS_REGULAR_EXPRESSION 
 mg_test_program(mg_core_tests r6_album_missing_track_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/album_missing_track_check.cpp)
 target_link_libraries(r6_album_missing_track_check PRIVATE mg_core)
 mg_apply_flags(r6_album_missing_track_check)
-add_test(NAME core.r6_album_missing_track COMMAND mg_core_tests r6_album_missing_track_check)
+add_test(NAME core.r6_album_missing_track COMMAND mg_core_tests r6_album_missing_track_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_album_missing_track PROPERTIES PASS_REGULAR_EXPRESSION "r6_album_missing_track: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests r6_auto_album_locality_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/album/auto_album_locality_check.cpp)
 target_link_libraries(r6_auto_album_locality_check PRIVATE mg_core)

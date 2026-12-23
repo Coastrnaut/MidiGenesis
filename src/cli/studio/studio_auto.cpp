@@ -1072,6 +1072,8 @@ void addAutoCommands(Registry& r) {
               R"js({"type": "object", "required": ["run", "curve", "decisions", "faults", "outcome"], "properties": {"run": {"type": "integer"},
                   "curve": {"type": "array", "items": {"type": "object"}}, "decisions": {"type": "array", "items": {"type": "object"}},
                   "faults": {"type": "object"}, "outcome": {"type": "string"},
+                  "missing_tracks": {"type": "array", "items": {"type": "object"}, "description": "when a track got no song: track, title and code (why), as the run said it"},
+                  "track_warnings": {"type": "array", "items": {"type": "object"}, "description": "when the compiler warned about a song: track, warnings, and engine_swaps when another engine wrote a part or it is silent, as the run said it"},
                   "album_id": {"type": "string", "description": "MG-3038: the id of the workspace's album, when it has one"}}})js",
               {}, "read", {{{"studio", "auto", "album-status", "--project", "{project}", "--album-run", "1", "--json"}, 5, "an unknown album run number is refused"}}));
     r.add(row("auto revise", "MG-2720: the MG-682 bounded revision loop (located repair or resample, matched rounds) against one located constraint on a new draft branch auto/revise-N (offline only; never promotes)", true,

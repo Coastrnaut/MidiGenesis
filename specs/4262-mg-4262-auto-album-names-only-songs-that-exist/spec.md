@@ -30,6 +30,14 @@ No person was asked. Each answer is the careful and reversible default.
   by position (FR-005).
 - Q: Are the warnings those of the text or those of the final song? → A: Those of the final song. A repair can remove a warning or bring a new one
   (FR-008).
+- Q: Which places show an album run besides the reply of its command? → A: Two: the album loop panel of the app, which makes such a run itself, and
+  `studio auto album-status`, which shows a stored one. Both tell the same as the command (FR-008).
+- Q: Does the panel show the word `tracks_missing`? → A: No. A person reads words there, and the names of the tracks (FR-008).
+- Q: Can a person bring about a missing song with `studio auto album`? → A: No. Every first run of a track uses a text that was compiled before with
+  the same number for chance and the same settings, and a later repair that fails leaves the earlier song. The rule guards against a fault that is not
+  known today, so it is tested on the run itself, on its stored record and on the places that show it (FR-006).
+- Q: Do the panel and `studio auto album-status` give the number of swaps? → A: No, for the reason of the run itself: experiments record that answer
+  (FR-009).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -88,6 +96,10 @@ can write it, so it is silent; or another engine wrote it. They want to read tha
    the one that played.
 4. **Given** texts that compile without a warning, **When** the same commands are used, **Then** the replies and the songs are byte for byte the
    ones of before, apart from the number of swaps, 0, where a reply gives it (FR-009).
+5. **Given** an album whose second song has a silent or a replaced bass, **When** it is made in the album loop panel of the app, **Then** the panel
+   names the track, the part, the asked engine and what became of it, and `studio auto album-status` gives the same for that run.
+6. **Given** an album of good songs, **When** it is made in the panel, **Then** the panel shows no list of warnings and its closing sentence is the
+   one of before.
 
 ### Edge Cases
 
@@ -115,7 +127,9 @@ can write it, so it is silent; or another engine wrote it. They want to read tha
   `tracks_missing`, and any other outcome stays. The command still succeeds. The reply names the track and the reason, as data and as a warning.
 - **FR-007**: The songs of the other tracks MUST stay in the album.
 - **FR-008**: The two commands that add a song to an album, the automatic song run and the automatic album run MUST pass on the compiler's
-  warnings about the final song.
+  warnings about the final song. The album loop panel of the app MUST show the same warnings and name each missing track after its run, in a list
+  that a screen reader reads under a name of its own, and in words instead of `tracks_missing`; `studio auto album-status` MUST give both as data
+  for a stored run. When the panel cannot read the record of its run, it MUST say that something may be missing from the list.
 - **FR-009**: When an engine was replaced, these four replies MUST also carry the shared list of swaps of MG-4274. This feature MUST NOT make a
   second list. A reply that looked for swaps MUST also give their number, `engine_swap_count`, also when it is 0, because without it "no swap" and
   "nobody looked" look the same. Left out are the replies that a registered experiment records: `studio album add-track` (E31, E32),
@@ -136,7 +150,8 @@ can write it, so it is silent; or another engine wrote it. They want to read tha
 
 - **SC-001**: In 100% of the tested album runs, every song named in the reply and in the saved album exists.
 - **SC-002**: A text with a mistake is reported before any song is made, and the workspace has the same bytes before and after.
-- **SC-003**: Each of the four commands reports the silent part of the test text; each of these tests fails on the program of before.
+- **SC-003**: Each of the four commands and the album loop panel report the silent part of the test text; each of these tests fails on the program
+  of before.
 - **SC-004**: With good texts, the replies and songs compared in the tests are equal to those of before, apart from times, random identifiers
   and the number of FR-009.
 

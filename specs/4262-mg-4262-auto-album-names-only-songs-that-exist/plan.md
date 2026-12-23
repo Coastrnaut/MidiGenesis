@@ -31,7 +31,7 @@ the first check exists; planted faults as patches outside the repository
 
 **Constraints**: replies, songs and records without a mistake, a missing song and a warning stay byte for byte the same, apart from the number of swaps (FR-009); Qt-free core; offline
 
-**Scale/Scope**: eight source files with a few lines each, no new source file, two new tests
+**Scale/Scope**: ten source files with a few lines each, no new source file, two new tests and new cases in the test of the panel
 
 ## Constitution Check
 
@@ -61,12 +61,14 @@ specs/4262-mg-4262-auto-album-names-only-songs-that-exist/
 ```text
 include/midigenesis/orchestration/autonomy_loop.h, src/orchestration/autonomy/autonomy_loop.cpp   the check of one text; warnings of the final song
 include/midigenesis/composer/autonomous_album.h, src/composer/autonomous_album.cpp                the check of all texts; missing tracks; track warnings
-src/composer/album_loop_view.cpp                                                                  the app's way uses the same check
-src/cli/studio/studio_auto.cpp                                                                    refusal, warnings and new outcome in the replies
+include/midigenesis/composer/album_loop_view.h, src/composer/album_loop_view.cpp                  the app's way uses the same check; the view of a stored run has both lists
+src/gui/album_loop_panel.h, src/gui/album_loop_panel.cpp                                          the list "Missing songs and warnings"
+src/cli/studio/studio_auto.cpp                                                                    refusal, warnings and new outcome in the replies; the catalog row of album-status
 include/midigenesis/workspace/legacy_import.h, src/workspace/legacy_import.cpp                    swaps of a read song text
 src/cli/studio/studio_album_export.cpp, src/cli_ws/ws_cli.cpp                                     warnings when a song is added to an album
 tests/cli/studio/auto_album/album_names_real_songs.cmake                                          the four commands
-tests/r6/autonomy/album/album_missing_track_check.cpp                                             a track without a song; the app's way
+tests/r6/autonomy/album/album_missing_track_check.cpp                                             a track without a song; the app's way; no request of a refused run
+tests/gui/test_album_loop_panel.cpp                                                               the panel, and album-status for the same run
 docs/cli/README.md, tests/resources/generated/reference/cli/                                      the new outcome and fields
 ```
 

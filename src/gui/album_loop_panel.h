@@ -34,6 +34,10 @@ public:
     void setPadBassGuard(std::function<bool()> guard) { padBassGuard_ = std::move(guard); }
     // The refresh interval while a run is going (default 250 ms); tests use 0 to refresh on every event-loop pass.
     void setRefreshIntervalMs(int ms);
+    // MG-4262: fills the lists from a view of composer::albumLoopView; a run without a missing song or a warning shows no notes.
+    void showView(const Json& view);
+    // The outcome in words where the stored word is no plain one ("tracks_missing"); any other as it is.
+    static QString outcomeText(const QString& outcome);
     // Starts a run of the brief at the brief path. False (with the reason in the status) when the brief cannot be read
     // or parsed, a run is already going, or no writable workspace is attached; nothing is written then.
     bool start();
@@ -47,13 +51,14 @@ public:
     QListWidget* curveList() const { return curve_; }
     QListWidget* decisionList() const { return decisions_; }
     QListWidget* faultList() const { return faults_; }
+    QListWidget* noteList() const { return notes_; }  // MG-4262: missing songs and warnings, hidden when there are none
 
 signals:
     void finished(bool ok);
 
 private:
     std::function<bool()> padBassGuard_;
-    void refresh();
+    bool refresh();  // false when the records of the run cannot be read
     QString albumIdText() const;  // MG-3038
     void onDone(bool ok, int run, const QString& outcome, const QString& error);
     int highestAlbumRun();
@@ -65,6 +70,8 @@ private:
     QListWidget* curve_ = nullptr;
     QListWidget* decisions_ = nullptr;
     QListWidget* faults_ = nullptr;
+    QLabel* notesTitle_ = nullptr;
+    QListWidget* notes_ = nullptr;
     QLabel* status_ = nullptr;
     QTimer* timer_ = nullptr;
     QThread* thread_ = nullptr;

@@ -1,11 +1,14 @@
 // MG-4262 core.r6_album_missing_track: an album run never names a song that was not made (offline and mock only).
 //  - app: the way of the app (runAlbumOnStore) refuses a text that gives no song, names every such track, writes nothing.
+//  - no_request: the mock model that a good run asks is not asked by a refused run: a request needs a session, and none is made.
 //  - missing: a run whose second track produces nothing ends tracks_missing, names the track and why, and saves the album
 //    without a song there, also when the brief named an older one; the first song is the same as in a run without the fault.
+//    The view of the stored run gives the same list, and none for a good run.
 //  - other_stop: a run that stopped for another reason keeps that reason. all: every track is missing.
 //  - repaired: a repair of the song loop that gives the silent bass its notes takes the warning away; kept: a repair that
 //    is not taken leaves it, and so does a repair of another part.
 // The runs of `missing` and after start with a bad text on purpose: AutonomousAlbum::run leaves the check to its callers.
+// Usage: r6_album_missing_track_check <repo root>.
 #include "mg_test_main.h"
 
 #include "album_loop_common.h"
@@ -77,6 +80,20 @@ void checkApp() {
     expect(again.ok() && !ws::AlbumService(again.value()).head().value(), "app: no album is written");
 }
 
+void checkNoRequest(const fs::path& root) {
+    auto o = loadAlbum(root, "held-break", true);
+    expect(o.has_value(), "no_request: the album is read");
+    if (!o) return;
+    World good, w;
+    auto asked = runAlbumOnStore(good.store, *o);
+    expect(asked.ok() && asked->providerRequests > 0, "no_request: a good run asks the mock model", asked.ok() ? asked->outcome : asked.error().message);
+    const std::size_t sessions = w.sessions->list().value().size();
+    o->trackPlans[0] = kBadChord;
+    auto refused = runAlbumOnStore(w.store, *o);
+    expect(!refused.ok() && refused.error().code == "orch.auto.loop.plan", "no_request: refused", refused.ok() ? refused->outcome : refused.error().code);
+    expect(w.sessions->list().value().size() == sessions, "no_request: a refused run makes no session");
+}
+
 void checkMissing() {
     AlbumWorld good, aw;
     auto reference = good.album->run(twoTracks(songText("One"), songText("Two", "C2..C3", "C4..C5")));
@@ -85,6 +102,8 @@ void checkMissing() {
     expect(reference->outcome != "tracks_missing", "good: outcome", reference->outcome);
     for (const char* field : {"missing_tracks", "track_warnings"}) expect(!reference->toJson().contains(field), "good: no new field", field);
     expect(reference->notes().empty(), "good: no notes");
+    const Json quiet = albumLoopView(good.records(*reference));
+    for (const char* field : {"missing_tracks", "track_warnings"}) expect(!quiet.contains(field), "good: no new field in the view", field);
 
     AlbumRunOptions o = twoTracks(songText("One"), kBadChord);
     o.album.tracks[1].branch = aw.w.song->snapshot("draft-auto").value().branch.id.str();  // an older song
@@ -100,6 +119,8 @@ void checkMissing() {
     const auto notes = run->notes();
     expect(notes.size() == 1 && notes[0].rfind("track t2 \"Song t2\" has no song (plan_malformed:", 0) == 0, "missing: sentence",
            notes.empty() ? "none" : notes[0]);
+    const Json view = albumLoopView(aw.records(*run));  // what the panel and `studio auto album-status` show
+    expect(view["missing_tracks"].dump() == j["missing_tracks"].dump(), "missing: the view names the track", view["missing_tracks"].dump());
     const album::Album saved = savedAlbum(aw);
     expect(saved.tracks.size() == 2 && saved.tracks[0].branch && !saved.tracks[1].branch, "missing: the saved album names one song");
     expect(aw.hashOf("auto-album/run-1/t1") == good.hashOf("auto-album/run-1/t1"), "missing: the first song is as in the good run");
@@ -159,8 +180,13 @@ void checkRepairs() {
 
 }  // namespace
 
-MG_TEST_MAIN_ARGS(r6_album_missing_track_check, int, char**) {
+MG_TEST_MAIN_ARGS(r6_album_missing_track_check, int argc, char** argv) {
+    if (argc != 2) {
+        std::fprintf(stderr, "usage: r6_album_missing_track_check <repo root>\n");
+        return 2;
+    }
     checkApp();
+    checkNoRequest(fs::path(argv[1]));
     checkMissing();
     checkOthers();
     checkRepairs();

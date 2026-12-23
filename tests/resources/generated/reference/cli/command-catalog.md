@@ -21492,11 +21492,25 @@ Output schema (`result`):
     "faults": {
       "type": "object"
     },
+    "missing_tracks": {
+      "description": "when a track got no song: track, title and code (why), as the run said it",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "outcome": {
       "type": "string"
     },
     "run": {
       "type": "integer"
+    },
+    "track_warnings": {
+      "description": "when the compiler warned about a song: track, warnings, and engine_swaps when another engine wrote a part or it is silent, as the run said it",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     }
   },
   "required": [

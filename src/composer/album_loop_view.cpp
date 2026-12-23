@@ -28,6 +28,7 @@ Json albumLoopView(const std::vector<orch::DecisionRecord>& records) {
     std::map<std::string, std::int64_t> counts;
     std::int64_t total = 0;
     std::string outcome;
+    Json missing, warnings;  // MG-4262: null when the run has nothing to say
     for (const auto& r : records) {
         const Json& s = r.step;
         const std::string kind = s["kind"].asString();
@@ -58,6 +59,8 @@ Json albumLoopView(const std::vector<orch::DecisionRecord>& records) {
             ++total;
         } else if (kind == "album_stop") {
             outcome = s["reason"].isString() ? s["reason"].asString() : std::string();
+            missing = s["evaluation"]["missing_tracks"];
+            warnings = s["evaluation"]["track_warnings"];
         }
     }
     Json c = Json::object();
@@ -70,6 +73,8 @@ Json albumLoopView(const std::vector<orch::DecisionRecord>& records) {
     v["decisions"] = decisions;
     v["faults"] = faults;
     v["outcome"] = outcome;
+    if (missing.isArray()) v["missing_tracks"] = missing;
+    if (warnings.isArray()) v["track_warnings"] = warnings;
     return v;
 }
 
