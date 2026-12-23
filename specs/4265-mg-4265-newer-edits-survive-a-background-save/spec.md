@@ -51,9 +51,9 @@ window and at the stored song afterwards.
 2. **Given** a running save that will be refused because the song was changed elsewhere, and a newer edit, **When** the
    refusal comes, **Then** the newer edit is still shown, the save status says that the save failed and why, and the
    version stored elsewhere is still the song's current version.
-3. **Given** the situation of scenario 1, **When** the refusal comes while the person starts an action that needs a saved
-   song (undo, export, approve), **Then** the action doesn't run, the person is told why, and the newer edit is still shown
-   and is saved by the save timer.
+3. **Given** the situation of scenario 1, **When** the refusal comes while the person starts undo or export, which need a
+   saved song, **Then** the action doesn't run, the person is told why, and the newer edit is still shown and is saved by
+   the save timer. (For apply, approve and the other actions of MG-4132, FR-009 holds: all edits stay in the window.)
 
 ---
 
@@ -119,7 +119,7 @@ edit, and with and without a later version stored elsewhere.
 
 - **FR-001**: When a running save is refused, every newer edit MUST stay unsaved and shown in the window, in order.
 - **FR-002**: When the refusal has another reason than "changed elsewhere", the newer edits MUST be saved next by the save
-  timer, without the person doing anything, also when the refusal came while an action was waiting for the save.
+  timer, without the person doing anything, also when the refusal came while undo or export was waiting for the save.
 - **FR-003**: When the song was changed elsewhere, newer edits MUST be held: they keep the version they were made on, the
   save status says that the save failed and why, and the stored song isn't changed.
 - **FR-004**: When a running save finds nothing to save, every newer edit MUST stay unsaved and shown, and MUST be saved next
