@@ -1,6 +1,6 @@
 # MG-3935: requirement by requirement
 
-Each row was judged by reading the code and the assertion. Whether the tests pass is in results.md.
+Each row was judged by reading the code and the assertion. Whether the tests pass is in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3935-results.md.
 
 | Requirement | Code | Assertion read | Verdict |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | SC-002 | as FR-009 | the two tests of FR-009 | met |
 | SC-003 | as FR-004 | `failedStoreIsNotImported` | met |
 | SC-004 | as FR-007 | `composedSongIsKept` | met |
-| SC-005 | none, it is about the tests | planted fault 3935 in results.md | met |
+| SC-005 | none, it is about the tests | planted fault 3935 in C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3935-results.md | met |
 | AC-1 | as FR-002, FR-003 | `fiveCommandsOnALockedSong`, with the studio's delay | met |
 | AC-2 | as FR-009 | same tests as FR-009 | met |
 | AC-3 | as FR-004 | `failedStoreIsNotImported` | met |
