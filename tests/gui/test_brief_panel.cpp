@@ -18,6 +18,8 @@
 #include "brief_panel.h"
 #include "document.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/qt/transport_counters.h"
 #include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -198,6 +200,36 @@ private slots:
         marked.reading = 2;  // the mark of MG-3948 stays as it was stored
         panel.setBrief(marked);
         QVERIFY(panel.brief().reading == 2);  // a marked brief keeps its mark
+    }
+
+    // MG-4135 US1/US3: the brief's genre list is "Not set" and then every style of the program's list, in its order; a
+    // chosen style that was refused before ("rock") is the brief's genre and has no issue. The planted list (today's ten
+    // presets) does not match.
+    void genreList() {
+        StudioDocument doc;
+        BriefPanel panel(&doc);
+        auto* genre = child<QComboBox>(panel, "briefGenre");
+        const auto sameAs = [&](const std::vector<std::string>& ids) {
+            if (genre->count() != static_cast<int>(ids.size()) + 1 || !genre->itemData(0).toString().isEmpty()) return false;
+            for (std::size_t i = 0; i < ids.size(); ++i)
+                if (genre->itemData(static_cast<int>(i) + 1).toString().toStdString() != ids[i]) return false;
+            return true;
+        };
+        QVERIFY(sameAs(gen::genreProfileIds()));
+        QCOMPARE(genre->count(), 60);
+        std::vector<std::string> ten;
+        for (const auto& p : gen::genrePresets()) ten.push_back(p.id);
+        QVERIFY(!sameAs(ten));  // the planted fault: today's list of ten
+        genre->setCurrentIndex(genre->findData(QStringLiteral("rock")));
+        QCOMPARE(genre->currentText(), QStringLiteral("Rock"));
+        const auto b = panel.brief();
+        QVERIFY(b.genre && *b.genre == "rock");
+        QVERIFY(composer::briefIssues(b).empty());
+        composer::SongBrief stored;
+        stored.prompt = "a short song";
+        stored.genre = "rock";
+        panel.setBrief(stored);
+        QCOMPARE(genre->currentData().toString(), QStringLiteral("rock"));
     }
 
     void reopenRestores() {
