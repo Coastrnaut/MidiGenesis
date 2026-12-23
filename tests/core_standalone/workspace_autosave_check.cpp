@@ -572,13 +572,15 @@ int checkKeepOnRefusal() {
         CHECK(a->flush().outcome == FlushOutcome::Refused && !a->hasPending());
         CHECK(f.tracker.view().error && f.tracker.view().error->code == "ws.store.io");
         f.tracker.clearFailure();
-        // The person puts the locked note back by hand: nothing is left to save, and "Save failed" goes away with it.
+        // The person puts the locked note back by hand: the first step still changes it, so both steps stay kept.
         a->completed(mine, "edit locked", 2000);
         a->setKeepOnRefusal(true);
         CHECK(a->flush().outcome == FlushOutcome::Refused && saveBadge(f.tracker.view()).state == BadgeState::Failed);
         a->setKeepOnRefusal(false);
         a->completed(moved(a->working(), -1, 1), "put back", 3000);
-        CHECK(a->flush().outcome == FlushOutcome::NoChange && !a->hasPending() && f.headScore() == stored);
+        CHECK(a->flush().outcome == FlushOutcome::Refused && a->pendingSteps() == 2 && f.headScore() == stored);
+        a->releaseKept();  // taking them out is the way
+        CHECK(a->flush().outcome == FlushOutcome::Refused && !a->hasPending());
         CHECK(saveBadge(f.tracker.view()).state != BadgeState::Failed);
     }
     {

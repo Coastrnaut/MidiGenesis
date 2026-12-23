@@ -95,7 +95,7 @@ are byte-identical to the stored ones.
 - A save on its way when the person clicks: the click waits for its answer, and the words name that edit too.
 - Undo in the window while such edits are kept: they are tried once more; refused again, all of them are taken out, the
   newest stored version is shown and no stored version is undone. "Save failed" goes away, unless something else (a
-  checkpoint) failed as well. The same when the person puts the song back by hand and nothing is left to save.
+  checkpoint) failed as well. Putting the song back by hand isn't enough: the refused step is still among the edits.
 - A refusal of the ordinary save with no click and no kept edits still discards the edit as before, and closing the window
   still drops a refused edit; keeping it durably is MG-4259.
 - Undo of a candidate that was never applied: refused with `candidate.stale` as today ("the song is not at this
