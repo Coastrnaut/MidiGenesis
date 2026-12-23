@@ -790,10 +790,14 @@ figures). The request may have been processed, so it is never sent again by itse
 `factory rerun --cell N` sends this one again. Sending it again can cost again.
 
 The fault is found by the shape of the stream, not by its words. There are two shapes:
-- Claude Code's own error mark without an HTTP status;
+- Claude Code's own error mark with the error class `unknown` and no HTTP status (an assumption: none of the saved
+  streams has shown this class yet);
 - a stream that began but has no result, from a program that ended with an error by itself.
 
-Any other shape keeps the outcome it had before. 429 and 529 stay refusals of the server (`factory.rate_limited`,
+A stream that the program itself stopped (its time limit, a cancel, closing) keeps that outcome, such as `cli.timeout`,
+although it has no result. An error class that is not known here is `cli.uncertain`, never a network fault. The known
+endings keep the outcome they had before: the output limit (`max_output_tokens`), the usage limit (`rate_limit`, 429) and a
+safety refusal (`invalid_request`). Any other shape keeps the outcome it had before. 429 and 529 stay refusals of the server (`factory.rate_limited`,
 `factory.overload`).
 
 A factory approval names the program that made it; this applies to the command line, the Run page and the Ask view. A newer
