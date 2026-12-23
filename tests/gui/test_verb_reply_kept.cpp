@@ -2209,7 +2209,7 @@ void TestVerbReplyKept::writeAndRepairInAnAiSong() {
 void TestVerbReplyKept::writeThatCannotBeStoredSendsNothing_data() {
     QTest::addColumn<bool>("claudeCode");
     QTest::addColumn<QString>("refusal");
-    for (const char* refusal : {"locked", "locked after the preview", "read-only"})
+    for (const char* refusal : {"locked", "read-only after the preview", "read-only"})
         for (bool code : {false, true})
             QTest::newRow(qPrintable(QStringLiteral("%1, %2").arg(refusal, code ? "Claude Code" : "Claude API"))) << code << QString(refusal);
 }
@@ -2237,9 +2237,9 @@ void TestVerbReplyKept::writeThatCannotBeStoredSendsNothing() {
     QVERIFY2(brief->localBrief(), qPrintable(brief->statusText()));
     if (refusal == "read-only") s.store.setReadOnly(true);
     const bool prepared = brief->write();
-    if (refusal == "locked after the preview") {
+    if (refusal == "read-only after the preview") {
         QVERIFY2(prepared && brief->sendButton()->isEnabled(), qPrintable(brief->statusText()));
-        QVERIFY(s.lockSnare());
+        s.store.setReadOnly(true);
     } else {
         QVERIFY2(!prepared, qPrintable(brief->statusText()));
         QVERIFY(!brief->sendButton()->isEnabled());
@@ -2247,8 +2247,8 @@ void TestVerbReplyKept::writeThatCannotBeStoredSendsNothing() {
     const std::string before = dumpOf(*s.svc);
     const QString why = brief->statusText();
     QVERIFY(!brief->confirmSend());
-    const QString status = refusal == "locked after the preview" ? brief->statusText() : why;
-    const QString code = refusal == "read-only" ? QStringLiteral("ws.service.read_only") : QStringLiteral("ws.service.not_permitted");
+    const QString status = refusal == "read-only after the preview" ? brief->statusText() : why;
+    const QString code = refusal == "locked" ? QStringLiteral("ws.service.not_permitted") : QStringLiteral("ws.service.read_only");
     QVERIFY2(status.contains(code), qPrintable(status));
     if (refusal != "read-only") QVERIFY2(status.contains(QStringLiteral("nothing was sent")), qPrintable(status));
     QVERIFY(!brief->sendButton()->isEnabled());

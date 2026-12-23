@@ -58,6 +58,8 @@ Status refuseBefore(ws::WorkspaceService& service, const Run& run, const char* s
 // with a stand-in (an empty song by the run's writer) that is staged and never written. Asked before Write's request is
 // shown and again right before it is sent, so a store that would be refused costs no request.
 Status canStoreSong(ws::WorkspaceService& service, const Run& run) {
+    if (service.readOnly())  // staging reads only; the store itself would refuse it
+        return Status::fail("ws.service.read_only", "the song is open read-only, so the AI's song could not be stored; nothing was sent");
     auto head = service.snapshot(run.branch);
     if (!head.ok()) return head.error();
     Composition standIn;
