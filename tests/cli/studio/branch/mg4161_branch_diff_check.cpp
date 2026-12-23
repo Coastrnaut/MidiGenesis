@@ -226,8 +226,9 @@ MG_TEST_MAIN(mg4161_branch_diff_check) {
     auto ident = studio({"branch", "diff"}, "song", {"--from", "main", "--to", "main"});
     EXPECT(ident.code == 0 && ident.env["result"]["empty"].asBool(), "identical versions: empty diff" + why(ident));
 
-    // AC-3: a whole-song merge of idea into the unchanged main takes or names every counted change.
-    auto merge = studio({"branch", "merge"}, "song", {"--branch", "main", "--from", "idea", "--dry-run"});
+    // AC-3: a whole-song merge of idea into the unchanged main takes or names every counted change. The changed chord
+    // leaves notes off it, a musical clash (MG-745), so the merges accept it: the check is about what is taken.
+    auto merge = studio({"branch", "merge"}, "song", {"--branch", "main", "--from", "idea", "--accept-semantic", "--dry-run"});
     EXPECT(merge.code == 0, "merge dry run runs" + why(merge));
     std::set<std::string> taken, leftOut;
     std::size_t noteItems = 0;
@@ -250,12 +251,12 @@ MG_TEST_MAIN(mg4161_branch_diff_check) {
            "each counted chord and section is taken or left out" + why(merge));
 
     // A bar-range merge over the whole song takes the chord and the section (as before).
-    auto bars = studio({"branch", "merge"}, "song", {"--branch", "main", "--from", "idea", "--bars", "1-8", "--dry-run"});
+    auto bars = studio({"branch", "merge"}, "song", {"--branch", "main", "--from", "idea", "--bars", "1-8", "--accept-semantic", "--dry-run"});
     std::set<std::string> barsTaken;
     for (const auto& t : bars.env["result"]["taken"].asArray()) barsTaken.insert(t.asString());
     EXPECT(bars.code == 0 && barsTaken.count("chord:0") == 1 && barsTaken.count("section:4") == 1, "bar-range merge takes chord and section" + why(bars));
     // A merge of bars 1-4 takes the chord that starts there and names the section of bar 5 as left out.
-    auto half = studio({"branch", "merge"}, "song", {"--branch", "main", "--from", "idea", "--bars", "1-4", "--dry-run"});
+    auto half = studio({"branch", "merge"}, "song", {"--branch", "main", "--from", "idea", "--bars", "1-4", "--accept-semantic", "--dry-run"});
     std::set<std::string> halfTaken, halfLeft;
     for (const auto& t : half.env["result"]["taken"].asArray()) halfTaken.insert(t.asString());
     for (const auto& l : half.env["result"]["left_out"].asArray()) halfLeft.insert(l["part"].asString() + "=" + l["reason"].asString());
