@@ -386,19 +386,38 @@ const FlowCandidate* CandidateFlow::find(const std::string& id) const {
 const Composition* CandidateFlow::baseOf(const std::string& id) const { return store_.baseOf(id); }
 const Composition* CandidateFlow::resultOf(const std::string& id) const { return store_.resultOf(id); }
 
-Result<ws::CommitResult> CandidateFlow::apply(const std::string& id, const ws::Actor& person, const std::string& label) {
-    using R = Result<ws::CommitResult>;
-    if (person.kind != ws::ActorKind::User)
-        return refusal("candidate.person_only", "only the person applies a candidate to the song");
+Result<std::optional<Error>> CandidateFlow::flowRefusal(const std::string& id, const ws::Actor& actor) {
+    using R = std::optional<Error>;
+    if (actor.kind != ws::ActorKind::User) return R(refusal("candidate.person_only", "only the person applies a candidate to the song"));
     if (auto st = reload(); !st.ok()) return st.error();
     const FlowCandidate* c = find(id);
-    if (!c) return refusal("candidate.unknown", "there is no candidate " + id);
-    if (c->legacy) return refusal("candidate.legacy", "this is an older candidate record; it is listed only");
-    if (c->state == CandidateState::Orphan) return refusal("candidate.orphan", "the version this candidate was made on is gone");
+    if (!c) return R(refusal("candidate.unknown", "there is no candidate " + id));
+    if (c->legacy) return R(refusal("candidate.legacy", "this is an older candidate record; it is listed only"));
+    if (c->state == CandidateState::Orphan) return R(refusal("candidate.orphan", "the version this candidate was made on is gone"));
     // MG-3596 FR-009: a chart patch or repair candidate is applied only after its rechecks against the head, on every
     // surface (the kept candidates panel, the studio, chartpatch::applyPatch).
     if (chartpatch::isChartPatchCandidate(*c))
-        if (auto st = chartpatch::recheckApply(*service_, *this, id); !st.ok()) return st.error();
+        if (auto st = chartpatch::recheckApply(*service_, *this, id); !st.ok()) return R(st.error());
+    return R();
+}
+
+Result<ApplyAnswer> CandidateFlow::applyCheck(const std::string& id, const ws::Actor& actor) {
+    auto no = [](const Error& e) { return ApplyAnswer{false, e.code, e.message}; };
+    auto pre = flowRefusal(id, actor);
+    if (!pre.ok()) return pre.error();
+    if (pre.value()) return no(*pre.value());
+    auto head = service_->snapshot(branchId_);
+    if (!head.ok()) return head.error();
+    if (auto st = store_.check(id, head.value().envelope.score, head.value().token.str()); !st.ok()) return no(st.error());
+    return ApplyAnswer{true, {}, {}};
+}
+
+Result<ws::CommitResult> CandidateFlow::apply(const std::string& id, const ws::Actor& person, const std::string& label) {
+    using R = Result<ws::CommitResult>;
+    auto pre = flowRefusal(id, person);  // MG-3012: the same checks the proposal screen asks
+    if (!pre.ok()) return pre.error();
+    if (pre.value()) return *pre.value();
+    const FlowCandidate* c = find(id);
     auto head = service_->snapshot(branchId_);
     if (!head.ok()) return head.error();
     const std::string token = head.value().token.str();

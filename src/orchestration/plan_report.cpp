@@ -5,6 +5,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstddef>
+#include <cstdlib>
 #include <set>
 
 #include "midigenesis/core/score.h"
@@ -203,6 +204,12 @@ std::vector<PlanPart> planTranslation(const PlanDraft& draft, const mgl::Documen
         const double seconds = estimatePlanSeconds(bars, brief.tempoBpm, brief.meterNumerator, brief.meterDenominator);
         const bool near = std::abs(seconds - brief.targetSeconds) <= kLengthTolerance * brief.targetSeconds;
         out.push_back({"length", std::to_string(brief.targetSeconds) + " s", std::to_string(static_cast<int>(seconds + 0.5)) + " s", near ? kPartKept : kPartChanged});
+    } else if (draft.defaults.statedBars > 0) {  // MG-4136: a length in bars from the brief's text, kept within one bar per section
+        int bars = 0;
+        for (const auto& s : plan.sections) bars += s.bars;
+        const int slack = std::max(1, static_cast<int>(plan.sections.size()));
+        const bool near = std::abs(bars - draft.defaults.statedBars) <= slack;
+        out.push_back({"length", std::to_string(draft.defaults.statedBars) + " bars", std::to_string(bars) + " bars", near ? kPartKept : kPartChanged});
     }
     if (brief.layers != 0) out.push_back(compared("layers", std::to_string(brief.layers), std::to_string(plan.tracks.size())));  // MG-3538
     const std::vector<std::string> tracks = tracksOfInstruments(plan, brief);

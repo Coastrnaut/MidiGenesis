@@ -45,6 +45,7 @@
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace/legacy_import.h"
+#include "midigenesis/workspace/song_folder_check.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/library_index.h"
@@ -1007,7 +1008,7 @@ int cmdImport(Ctx& c, const Args& a) {
             return refuse(c, {"ws.import.format", "cannot tell the source format; use --format mgproj, midi, mgl or songtext (journals go to --journal)"},
                           kExitUsage);
     }
-    const midi::OpenOptions open{a.has("lenient"), a.has("estimate"), true};  // MG-3556: the person's import keeps release velocity
+    const midi::OpenOptions open{a.has("lenient"), a.has("estimate"), true, true, true};  // MG-3556 release velocity; MG-2742 missing EOT kept, defaults named
     if ((open.lenient || open.estimate) && format != LegacyFormat::Midi)
         return refuse(c, {"ws.import.midi_only", "--lenient and --estimate are for MIDI files"}, kExitUsage);
     std::vector<std::string> sources = a.positional;
@@ -1413,6 +1414,11 @@ int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
 
     if (verb == "opened") {
         if (a.positional.size() != 1) return usage(c.err);
+        // MG-2446: a folder picked by hand is checked first; anything but a song folder is refused with one sentence and
+        // the library file is not touched (a missing folder exit 3, the other kinds exit 7).
+        const SongFolderCheck picked = checkSongFolder(a.positional[0], kDatabaseFileName);
+        if (picked.kind != FolderKind::Song)
+            return refuse(c, {picked.code, picked.sentence}, picked.kind == FolderKind::Missing ? kExitIo : kExitRefused);
         LibraryIndex idx;
         auto prev = loadLibrary(indexPath);
         if (prev.ok()) idx = prev.value();
@@ -1917,6 +1923,7 @@ Result<composer::SongBrief> briefOption(const std::string& value) {
     composer::SongBrief b;
     if (!value.ends_with(".json")) {
         b.prompt = value;
+        composer::markNewBrief(b);  // MG-3948: a typed text is a new request, read with the newest reading
         return b;
     }
     auto text = readText(value, composer::kMaxPromptBytes * 2);
@@ -1980,6 +1987,7 @@ int cmdCompose(Ctx& c, const Args& a) {
     // MG-1399: a song written from a brief has its own title; only the reference study itself keeps the reference title.
     std::string title = req.title, tempoNote;
     std::vector<std::string> unusedWords;  // MG-3110: words of the brief without effect on the song
+    std::string readingNote;               // MG-3948 FR-007: an unmarked brief file whose readings differ
     if (a.has("preset") && !gen::findPreset(a.get("preset")))
         return refuse(c, {"ws.cli.usage", "unknown preset '" + a.get("preset") + "' (see: midigenesis presets)"}, kExitUsage);
     if (a.has("brief")) {
@@ -1993,6 +2001,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         req = std::move(request).take();
         title = req.title;
         unusedWords = composer::unusedBriefWords(brief.value(), a.has("preset") ? a.get("preset") : std::string());
+        readingNote = composer::readingNote(brief.value());
     } else if (custom) {
         if (auto p = gen::findPreset(a.has("preset") ? a.get("preset") : req.preset); p.ok()) title = p.value().name + " song";
     }
@@ -2075,6 +2084,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         j["main_unchanged"] = mainUnchanged;
         j["provider_calls"] = rep.calls;
         if (!tempoNote.empty()) j["tempo_note"] = tempoNote;
+        if (!readingNote.empty()) j["reading_note"] = readingNote;
         if (!unusedWords.empty()) {
             j["unused_words"] = Json::array();
             for (const auto& w : unusedWords) j["unused_words"].push(Json(w));
@@ -2101,6 +2111,7 @@ int cmdCompose(Ctx& c, const Args& a) {
             c.out << "; " << rep.roundsRun << " of " << o.critiqueRounds << " rounds ran; " << rep.critiqueDetail;
         c.out << ")\n";
         if (!tempoNote.empty()) c.out << "note: " << tempoNote << "\n";
+        if (!readingNote.empty()) c.out << readingNote << "\n";
         if (!unusedWords.empty()) c.out << unusedWordsLine(unusedWords) << "\n";
         c.out << "proposal on draft branch " << review << " (" << reviewHash.substr(0, 12) << "); main "
               << (mainUnchanged ? "unchanged" : "CHANGED") << "; no provider was contacted\n"

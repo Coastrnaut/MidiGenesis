@@ -147,6 +147,21 @@ struct MarkovModel {
 struct TrainingSequence { std::vector<int> pitches; std::string provenance; };  // provenance "original" or "approved:<id>"
 Result<MarkovModel> trainMarkov(const std::vector<TrainingSequence>& corpus, int order);
 std::vector<int> sampleMarkov(const MarkovModel& m, int startPitch, int length, int low, int high, RandomStream& rng);
+// MG-2383 (contract specs/2383-mg-2383-extends-mg-222-constrained-melody-search/contracts/oracle-and-distinctness.md):
+// keeps a training corpus, the walks sampled from it and the expectation (evaluation) set apart. Sequences are compared by
+// their interval lists (transposed copies count); a sequence of fewer than 2 pitches is never matched. `copies` holds the
+// earliest window of `window` pitches per walk/corpus pair whose intervals are equal. Error markov.bad_window (window < 2).
+struct MarkovSetReport {
+    struct Shared { std::size_t corpus = 0, expectation = 0; };
+    struct Copy { std::size_t walk = 0, corpus = 0, walkStart = 0, corpusStart = 0; };
+    struct WalkHeld { std::size_t walk = 0, expectation = 0; };
+    std::vector<Shared> shared;      // corpus / expectation pairs with equal interval lists
+    std::vector<Copy> copies;        // walk windows copied from a corpus sequence
+    std::vector<WalkHeld> walkHeld;  // walks equal to an expectation sequence
+    bool clean() const { return shared.empty() && copies.empty() && walkHeld.empty(); }
+};
+Result<MarkovSetReport> markovSetDistinctness(const std::vector<TrainingSequence>& corpus, const std::vector<std::vector<int>>& walks,
+                                              const std::vector<std::vector<int>>& expectation, int window = 8);
 
 // ---------------- MG-038..MG-040 rhythm ----------------
 std::vector<bool> euclidean(int pulses, int steps, int rotation = 0);

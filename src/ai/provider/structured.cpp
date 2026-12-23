@@ -492,11 +492,13 @@ Result<SongPlan> planWithStructuredFallback(ModelProvider* provider, const std::
             rep.note = "cancelled";
             return p;
         }
-        rep.note = "provider plan rejected (" + p.error().code + "); algorithmic fallback";
+        // MG-4051: the note names the failure, how many requests were sent and that none was sent again.
+        rep.note = "provider plan rejected (" + p.error().code + ", " + failureKindName(sr.failure.kind) + ") after " +
+                   std::to_string(sr.attempts) + " request(s); algorithmic fallback; nothing was sent again";
     } else {
         rep.note = "no provider configured; algorithmic planner";
     }
-    return planFromConstraints(compilePrompt(prompt), seed);  // offline only: never another remote provider
+    return planFromConstraints(compileNewPrompt(prompt), seed);  // offline only: never another remote provider; MG-3948: a new request
 }
 
 }  // namespace mg::ai

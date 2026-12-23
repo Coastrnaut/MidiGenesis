@@ -16,6 +16,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/ai.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/lead_composer.h"
@@ -45,7 +46,7 @@ struct Meter {
 
 struct SongBrief {
     std::string prompt;  // free text, may be empty
-    std::optional<std::string> genre;  // gen::genrePresets() id (case-insensitive)
+    std::optional<std::string> genre;  // MG-4135: a gen::genreProfileIds() id (case-insensitive)
     std::optional<std::string> mood;
     std::optional<double> tempo;            // BPM 20..300
     std::optional<Meter> meter;             // 1..32 / 1,2,4,8,16,32
@@ -56,8 +57,20 @@ struct SongBrief {
     std::optional<std::string> tuning;      // MG-3538: theory::lowTunings() id; written only when chosen
     // MG-1613: the lyric with its syllable split and stress marks (gen::parseLyric notation); written only when set.
     std::optional<std::string> lyrics;
+    // MG-3948: how the text is read (ai::RequestReading, 2 up to the newest). Absent = 1, the reading before MG-3948, so a
+    // brief stored before it, or written by hand, replays as it was made. Written only by markNewBrief.
+    std::optional<int> reading;
     bool operator==(const SongBrief&) const = default;
 };
+
+// MG-3948: the reading of the brief's text (absent mark = ai::RequestReading::Earlier).
+ai::RequestReading briefReading(const SongBrief& b);
+// MG-3948 FR-006: for a newly written or changed text. Sets the mark to the newest reading only when that reads the text
+// differently from the brief's present reading; otherwise the brief keeps its bytes.
+void markNewBrief(SongBrief& b);
+// MG-3948 FR-007: for a brief without the mark whose readings differ, one line that names the words read inside other
+// words and how to mark it; "" otherwise.
+std::string readingNote(const SongBrief& b);
 
 // True when the prompt is blank (spaces only) and no structured field is set.
 bool briefIsEmpty(const SongBrief& b);
@@ -68,7 +81,7 @@ std::string canonicalBriefText(const SongBrief& b);  // briefToJson(b).dump()
 std::string briefHash(const SongBrief& b);           // sha256Hex(canonicalBriefText(b))
 // Strict parse. Errors: composer.brief.json (not JSON / not an object), composer.brief.schema (missing or other
 // schema), composer.brief.unknown (unknown key), composer.brief.field (wrong type), composer.brief.limit (text or list
-// over its size bound, invalid UTF-8). Out-of-range numbers are kept (a draft may hold what was typed) and reported by
+// over its size bound, invalid UTF-8), composer.brief.reading (MG-3948: a reading this version does not know). Out-of-range numbers are kept (a draft may hold what was typed) and reported by
 // briefIssues().
 Result<SongBrief> parseBrief(std::string_view text);
 
@@ -112,7 +125,9 @@ std::vector<std::string> unusedBriefWords(const SongBrief& b, const std::string&
 // ai/beat_unit.h); meterFromText finds the first "<n>/<d>" with n 1..32 and d 1, 2,
 // 4, 8, 16 or 32 that is not part of a longer number. toCompositionBrief and toPlanBrief use them only when the
 // structured tempo or metre is unset; a structured field always wins.
-std::optional<double> tempoFromText(std::string_view text);
+// MG-4134: with the reading NoteValues (3) or later, the first tempo the prompt compiler reads (spoken form "one forty bpm",
+// a correction "120 bpm, no, 126"), when it is within 20..300; the same rule as the command line.
+std::optional<double> tempoFromText(std::string_view text, ai::RequestReading reading = ai::RequestReading::Earlier);
 // MG-886: a tempo-like phrase of the prose as written and the number it states.
 struct TempoPhrase {
     std::string text;
@@ -121,13 +136,30 @@ struct TempoPhrase {
 // MG-886: the tempo-like phrases (same forms as tempoFromText) whose value is outside 20..300, in order, when the text
 // states no usable tempo; empty when tempoFromText finds one. Callers announce them instead of defaulting silently.
 std::vector<TempoPhrase> tempoPhrasesNotUsed(std::string_view text);
-std::optional<Meter> meterFromText(std::string_view text);
+// MG-3952: with the reading NoteValues (3) or later, the rule of ai::statedMeterInPrompt instead, the same rule the
+// prompt compiler uses ("1/16 hats" is no metre; "waltz" is 3/4 when no fraction states one).
+std::optional<Meter> meterFromText(std::string_view text, ai::RequestReading reading = ai::RequestReading::Earlier);
+// MG-4136: the first length of a song written in the text, with the reading NoteValues (3) or later (empty before): seconds
+// or minutes as the prompt compiler reads them (1..3600 seconds), or "N bars", "N bar", "N-bar" (1..2048) unless the next
+// word is "of", "each", "per" or a part of a song (intro, verse, chorus, bridge, outro, solo, fill, break, loop, phrase,
+// section, part). `text` is the phrase as written.
+struct StatedLength {
+    std::optional<int> seconds;
+    std::optional<int> bars;
+    std::string text;
+    bool any() const { return seconds || bars; }
+    bool operator==(const StatedLength&) const = default;
+};
+StatedLength lengthFromText(std::string_view text, ai::RequestReading reading = ai::RequestReading::Earlier);
 // MG-466 follow-up: field-by-field pre-fill of the MG-452 plan brief - prompt, genre, mood, tempo (rounded to whole
-// BPM), metre, duration (rounded to whole seconds), instruments and constraints. Fields the brief leaves unset keep the
+// BPM), metre, duration (rounded to whole seconds; MG-4136: else a length in seconds or minutes of lengthFromText), instruments
+// and constraints. Fields the brief leaves unset keep the
 // value of `base` (the brief has no key field). The brief itself stays the saved source; nothing is stored here and
 // out-of-range values are carried over so the plan editor reports them as field diagnostics.
 orch::PlanBrief toPlanBrief(const SongBrief& b, orch::PlanBrief base = {});
-// `base` (default orch::defaultPlanDraft()) with its brief pre-filled by toPlanBrief; sections and kinds are kept.
+// `base` (default orch::defaultPlanDraft()) with its brief pre-filled by toPlanBrief; sections and kinds are kept. MG-4136: a
+// length in bars of lengthFromText (no duration field, no target) scales the sections to it in their proportions (the last
+// takes the rest) and is kept in defaults.statedBars; the sections stay the program's own (defaults.sections).
 orch::PlanDraft planDraftFromBrief(const SongBrief& b, orch::PlanDraft base = orch::defaultPlanDraft());
 
 // ---------------- save before dispatch ----------------

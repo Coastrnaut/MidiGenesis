@@ -649,3 +649,12 @@ target_link_libraries(family_strategies_check PRIVATE mg_core)
 mg_apply_flags(family_strategies_check)
 add_test(NAME backlog.cap_0184.ac01_family_specific_strategies COMMAND mg_core_tests family_strategies_check)
 set_tests_properties(backlog.cap_0184.ac01_family_specific_strategies PROPERTIES PASS_REGULAR_EXPRESSION "family_strategies_check: OK" TIMEOUT 300)
+
+# MG-2384 (extends MG-223): masking, inversion, retrograde (ac02) and plain words for the melodic builders (ac01).
+mg_test_program(mg_core_tests mg2384_motif_aliases core_standalone/mg2384_motif_aliases.cpp)
+target_link_libraries(mg2384_motif_aliases PRIVATE mg_core)
+mg_apply_flags(mg2384_motif_aliases)
+add_test(NAME backlog.r8_111.ac01 COMMAND mg_core_tests mg2384_motif_aliases ac01)
+set_tests_properties(backlog.r8_111.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2384_motif_aliases ac01: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_111.ac02 COMMAND mg_core_tests mg2384_motif_aliases ac02)
+set_tests_properties(backlog.r8_111.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2384_motif_aliases ac02: OK" TIMEOUT 300)

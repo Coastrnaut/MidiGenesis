@@ -174,6 +174,7 @@ orch::PlanDraft baseDraft(const BriefInput& in) {
     if (in.sections) {
         base.sections = *in.sections;
         base.defaults.sections = false;
+        base.defaults.statedBars = 0;  // MG-4136: the given sections win over a length in bars in the text
     }
     if (!in.planGenre.empty()) base.brief.genre = in.planGenre;
     return base;
@@ -236,7 +237,7 @@ Json genreBlock(const BriefInput& in, const std::string& used) {
     g["default"] = std::string(kDefaultGenre);
     g["fallback_announced"] = !requested.empty() && used != requested;
     Json avail = Json::array();
-    for (const auto& p : gen::genreProfiles()) avail.push(p.preset.id);
+    for (const auto& id : gen::genreProfileIds()) avail.push(id);  // MG-4135: the one style list
     g["available"] = avail;
     return g;
 }
@@ -413,7 +414,10 @@ R cmdSongCreate(Invocation& inv) {
         rec["schema"] = std::string(kFlowSchema);
         rec["reached"] = Json();
         rec["abandoned"] = Json::array();
+        rec["plan_defaults"] = "marked";  // MG-1965: new flows send unstated tempo and metre as marked defaults
     }
+    // MG-1965 (new songs only): a flow record without the field was made before the marks and keeps its request text.
+    promptOptions.markDefaults = rec["plan_defaults"].isString() && rec["plan_defaults"].asString() == "marked";
     const int reachedBefore = rec["reached"].isString() ? stepIndex(rec["reached"].asString()) : -1;
     if (!accept.empty() && reachedBefore >= 3)
         return fail("studio.usage.accept_plan_value", "the plan of " + draft + " was already adopted with its recorded decisions (see studio song status); "

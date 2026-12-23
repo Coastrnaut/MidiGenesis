@@ -65,11 +65,17 @@ bool hasKeyShape(std::string_view s) {
     return false;
 }
 
-bool knownGenre(const std::string& g) {
+bool knownGenre(const std::string& g) {  // MG-4135: every style of the program's list
     const std::string want = lowerAscii(g);
-    for (const auto& p : gen::genrePresets())
-        if (lowerAscii(p.id) == want) return true;
+    for (const auto& id : gen::genreProfileIds())
+        if (lowerAscii(id) == want) return true;
     return false;
+}
+
+std::string knownGenreList() {
+    std::string out;
+    for (const auto& id : gen::genreProfileIds()) out += (out.empty() ? "" : ", ") + id;
+    return out;
 }
 
 bool validDenominator(int d) { return d == 1 || d == 2 || d == 4 || d == 8 || d == 16 || d == 32; }
@@ -102,6 +108,33 @@ Result<double> numberField(const Json& v, const char* name) {
 
 }  // namespace
 
+ai::RequestReading briefReading(const SongBrief& b) {
+    return b.reading ? static_cast<ai::RequestReading>(*b.reading) : ai::RequestReading::Earlier;
+}
+
+void markNewBrief(SongBrief& b) {
+    const ai::RequestReading now = briefReading(b), newest = ai::kNewestRequestReading;
+    // MG-3952 FR-005: also when only the studio's metre reader reads the text differently
+    if (ai::requestReadingsDiffer(b.prompt, now, newest) || meterFromText(b.prompt, now) != meterFromText(b.prompt, newest) ||
+        tempoFromText(b.prompt, now) != tempoFromText(b.prompt, newest) ||  // MG-4134: or its tempo
+        (!b.durationSeconds && lengthFromText(b.prompt, now) != lengthFromText(b.prompt, newest)))  // MG-4136: or its length
+        b.reading = static_cast<int>(newest);
+}
+
+std::string readingNote(const SongBrief& b) {
+    if (b.reading) return "";
+    auto differences = ai::earlierReadingDifferences(b.prompt);
+    // MG-4136: the plan of such a brief keeps the default length
+    if (const auto len = lengthFromText(b.prompt, ai::kNewestRequestReading); !b.durationSeconds && len.any()) {
+        differences.push_back("its plan keeps the default length, not \"" + len.text + "\"");
+    }
+    if (differences.empty()) return "";
+    std::string what;
+    for (const auto& d : differences) what += (what.empty() ? "" : ", ") + d;
+    return "note: this brief file has no \"reading\" field, so it is read as when it was stored: " + what + "; add \"reading\": " +
+           std::to_string(static_cast<int>(ai::kNewestRequestReading)) + " to read it as a new request";
+}
+
 bool briefIsEmpty(const SongBrief& b) {
     const bool blank = b.prompt.find_first_not_of(" \t\r\n") == std::string::npos;
     return blank && !b.genre && !b.mood && !b.tempo && !b.meter && !b.durationSeconds && b.instruments.empty() && b.constraints.empty() && !b.layers && !b.tuning && !b.lyrics;
@@ -130,6 +163,7 @@ Json briefToJson(const SongBrief& b) {
     if (b.layers) j["layers"] = *b.layers;
     if (b.tuning) j["tuning"] = *b.tuning;
     if (b.lyrics) j["lyrics"] = *b.lyrics;  // MG-1613
+    if (b.reading) j["reading"] = *b.reading;  // MG-3948
     return j;
 }
 
@@ -147,7 +181,8 @@ Result<SongBrief> parseBrief(std::string_view text) {
     if (!j["schema"].isString() || j["schema"].asString() != kBriefSchema)
         return err("composer.brief.schema", std::string("not a brief of schema ") + kBriefSchema);
     static const std::set<std::string, std::less<>> known = {"schema", "prompt", "genre", "mood", "tempo", "meter",
-                                                              "duration_seconds", "instruments", "constraints", "layers", "tuning", "lyrics"};
+                                                              "duration_seconds", "instruments", "constraints", "layers", "tuning", "lyrics",
+                                                              "reading"};
     for (const auto& [k, v] : j.asObject()) {
         (void)v;
         if (!known.count(k)) return err("composer.brief.unknown", "unknown brief field '" + k.substr(0, 64) + "'");
@@ -202,6 +237,14 @@ Result<SongBrief> parseBrief(std::string_view text) {
             return err("composer.brief.layers", "field 'layers' must be between 2 and 32");
         b.layers = static_cast<int>(n.asInt());
     }
+    if (j.contains("reading")) {  // MG-3948: a whole number this version knows
+        const Json& n = j["reading"];
+        const int newest = static_cast<int>(ai::kNewestRequestReading);
+        if (!n.isInt() || n.asInt() < 2 || n.asInt() > newest)
+            return err("composer.brief.reading", "field 'reading' must be a whole number from 2 to " + std::to_string(newest) +
+                                                     "; this version does not know how to read the brief otherwise");
+        b.reading = static_cast<int>(n.asInt());
+    }
     if (j.contains("instruments")) {
         auto l = listField(j["instruments"], "instruments", b.layers ? kMaxInstrumentsWithLayers : kMaxInstruments, kMaxInstrumentBytes);
         if (!l.ok()) return l.error();
@@ -225,7 +268,7 @@ std::vector<BriefIssue> briefIssues(const SongBrief& b) {
     else if (hasKeyShape(b.prompt)) add("prompt", "The description contains something that looks like an access key; remove it.");
     if (b.genre) {
         if (b.genre->empty()) add("genre", "Choose a genre or leave it unset.");
-        else if (!knownGenre(*b.genre)) add("genre", "'" + b.genre->substr(0, 64) + "' is not a known genre profile.");
+        else if (!knownGenre(*b.genre)) add("genre", "'" + b.genre->substr(0, 64) + "' is not a known genre profile; known: " + knownGenreList());
     }
     if (b.mood) {
         if (b.mood->empty() || b.mood->size() > kMaxMoodBytes || !mgl::isValidUtf8(*b.mood) || hasControl(*b.mood, false))
@@ -410,7 +453,12 @@ bool usableTempo(double bpm) { return bpm >= kMinBriefTempo && bpm <= kMaxBriefT
 
 // Phrases with a "bpm" unit or prefix (the forms read before MG-886) win over the new forms, so prose the reader
 // already understood keeps its result (MG-886 FR-004, US3).
-std::optional<double> tempoFromText(std::string_view t) {
+std::optional<double> tempoFromText(std::string_view t, ai::RequestReading reading) {
+    if (reading >= ai::RequestReading::NoteValues) {  // MG-4134: one rule with the prompt compiler
+        const auto tempi = ai::statedTemposInPrompt(std::string(t), ai::PromptTempoGrammar::Current, reading);
+        if (tempi.empty() || !usableTempo(tempi.front().bpm)) return std::nullopt;
+        return tempi.front().bpm;
+    }
     const std::vector<FoundTempo> all = tempoPhrases(t);
     for (const bool earlier : {true, false})
         for (const FoundTempo& f : all)
@@ -427,7 +475,74 @@ std::vector<TempoPhrase> tempoPhrasesNotUsed(std::string_view t) {
     return out;
 }
 
-std::optional<Meter> meterFromText(std::string_view t) {
+namespace {
+bool barWordAt(const std::string& s, std::size_t i, std::size_t& end) {  // "bar" or "bars" as a whole word at i
+    if (s.compare(i, 3, "bar") != 0) return false;
+    end = i + 3;
+    if (end < s.size() && s[end] == 's') ++end;
+    return end >= s.size() || !std::isalnum(static_cast<unsigned char>(s[end]));
+}
+
+// MG-4136: the first "N bars" of the song (see lengthFromText), with its position in `s` (lower case).
+std::optional<std::pair<std::size_t, StatedLength>> statedBars(const std::string& s, const std::string& original) {
+    static const std::set<std::string, std::less<>> notTheSong = {"of", "each", "per", "intro", "intros", "verse", "verses", "chorus", "choruses",
+                                                                  "bridge", "bridges", "outro", "outros", "solo", "solos", "fill", "fills", "break",
+                                                                  "breaks", "loop", "loops", "phrase", "phrases", "section", "sections", "part", "parts"};
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (!std::isdigit(static_cast<unsigned char>(s[i])) || (i > 0 && (std::isalnum(static_cast<unsigned char>(s[i - 1])) || s[i - 1] == '.' || s[i - 1] == '/'))) continue;
+        std::size_t j = i;
+        while (j < s.size() && std::isdigit(static_cast<unsigned char>(s[j]))) ++j;
+        const std::size_t digits = j;
+        if (j < s.size() && (s[j] == '.' || s[j] == ',' || s[j] == '/')) { i = j; continue; }  // part of a longer number or a fraction
+        if (j < s.size() && (s[j] == ' ' || s[j] == '-')) ++j;
+        std::size_t end = 0;
+        if (!barWordAt(s, j, end)) { i = digits; continue; }
+        std::size_t w = end;
+        while (w < s.size() && s[w] == ' ') ++w;
+        std::size_t we = w;
+        while (we < s.size() && std::isalpha(static_cast<unsigned char>(s[we]))) ++we;
+        if (notTheSong.count(s.substr(w, we - w))) { i = end; continue; }
+        if (digits - i > 4) { i = end; continue; }
+        const int n = std::atoi(s.substr(i, digits - i).c_str());
+        if (n < 1 || n > 2048) { i = end; continue; }
+        StatedLength len;
+        len.bars = n;
+        len.text = original.substr(i, end - i);
+        return std::make_pair(i, len);
+    }
+    return std::nullopt;
+}
+}  // namespace
+
+StatedLength lengthFromText(std::string_view t, ai::RequestReading reading) {
+    if (reading < ai::RequestReading::NoteValues) return {};
+    const std::string original(t);
+    std::string s = original;
+    for (char& ch : s) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    std::optional<std::pair<std::size_t, StatedLength>> timed;
+    const ai::ConstraintSet c = ai::compilePrompt(original, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, reading);
+    if (c.durationSeconds && std::isfinite(*c.durationSeconds) && !c.durationText.empty()) {
+        const long secs = std::lround(*c.durationSeconds);
+        const std::size_t at = s.find(c.durationText);
+        if (secs >= 1 && secs <= 3600 && at != std::string::npos) {
+            StatedLength len;
+            len.seconds = static_cast<int>(secs);
+            len.text = original.substr(at, c.durationText.size());
+            timed = std::make_pair(at, len);
+        }
+    }
+    const auto bars = statedBars(s, original);
+    if (timed && (!bars || timed->first <= bars->first)) return timed->second;
+    if (bars) return bars->second;
+    return {};
+}
+
+std::optional<Meter> meterFromText(std::string_view t, ai::RequestReading reading) {
+    if (reading >= ai::RequestReading::NoteValues) {  // MG-3952: one rule with the prompt compiler
+        const auto m = ai::statedMeterInPrompt(std::string(t)).meter;
+        if (!m) return std::nullopt;
+        return Meter{m->first, m->second};
+    }
     for (std::size_t i = 0; i < t.size(); ++i) {
         if (!isDigit(t[i]) || (i > 0 && (isAlnum(t[i - 1]) || t[i - 1] == '/' || t[i - 1] == '.'))) continue;
         std::size_t j = i;
@@ -503,7 +618,7 @@ Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t s
     if (auto st = validateBrief(b); !st.ok()) return st.error();
     if (auto ref = briefArtistReference(b))
         return err("composer.brief.artist_reference", "The brief asks to imitate an artist or a work ('" + ref->substr(0, 80) + "').");
-    ai::ConstraintSet c = ai::compilePrompt(b.prompt);
+    ai::ConstraintSet c = ai::compilePrompt(b.prompt, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, briefReading(b));
     if (b.genre) c.genre = lowerAscii(*b.genre);
     if (!preset.empty()) c.genre = preset;
     if (b.tempo) c.tempo = b.tempo;
@@ -538,7 +653,7 @@ Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t s
 namespace {
 // MG-3110: what the text of a brief says that reaches the song. A field that something else sets is left out.
 std::string readingOf(const std::string& text, const SongBrief& b, const std::string& preset) {
-    const ai::ConstraintSet c = ai::compilePrompt(text);
+    const ai::ConstraintSet c = ai::compilePrompt(text, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, briefReading(b));
     std::string out = "title " + statedTitle(text);
     if (preset.empty() && !b.genre) out += "|genre " + c.genre.value_or("");
     if (!b.tempo && c.tempo) out += "|tempo " + showTempo(*c.tempo);
@@ -607,7 +722,7 @@ std::vector<std::string> unusedBriefWords(const SongBrief& b, const std::string&
 
     std::set<std::string> done;  // common, known or already listed
     if (preset.empty() && !b.genre) {
-        const std::string phrase = ai::compilePrompt(text).presetResolution.matchedPhrase;
+        const std::string phrase = ai::compilePrompt(text, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, briefReading(b)).presetResolution.matchedPhrase;
         for (const BriefWord& w : wordsOf(phrase)) done.insert(lowerAscii(phrase.substr(w.at, w.size)));
     }
     const std::string nothing = readingOf("", b, preset);
@@ -625,10 +740,11 @@ orch::CompositionBrief toCompositionBrief(const SongBrief& b) {
     c.text = b.prompt;
     c.genre = b.genre;
     c.mood = b.mood;
-    c.tempo = b.tempo ? b.tempo : tempoFromText(b.prompt);
+    c.tempo = b.tempo ? b.tempo : tempoFromText(b.prompt, briefReading(b));
     if (b.meter) c.meter = std::make_pair(b.meter->numerator, b.meter->denominator);
-    else if (auto m = meterFromText(b.prompt)) c.meter = std::make_pair(m->numerator, m->denominator);
+    else if (auto m = meterFromText(b.prompt, briefReading(b))) c.meter = std::make_pair(m->numerator, m->denominator);
     c.durationSeconds = b.durationSeconds;
+    c.reading = static_cast<int>(briefReading(b));  // MG-3948
     return c;
 }
 
@@ -636,13 +752,14 @@ orch::PlanBrief toPlanBrief(const SongBrief& b, orch::PlanBrief base) {
     base.prompt = b.prompt;
     if (b.genre) base.genre = *b.genre;
     if (b.mood) base.mood = *b.mood;
-    const std::optional<double> tempo = b.tempo ? b.tempo : tempoFromText(b.prompt);  // EP-25: the prose when unset
+    const std::optional<double> tempo = b.tempo ? b.tempo : tempoFromText(b.prompt, briefReading(b));  // EP-25: the prose when unset
     if (tempo && std::isfinite(*tempo)) base.tempoBpm = static_cast<int>(std::lround(*tempo));
-    if (const std::optional<Meter> meter = b.meter ? b.meter : meterFromText(b.prompt)) {
+    if (const std::optional<Meter> meter = b.meter ? b.meter : meterFromText(b.prompt, briefReading(b))) {
         base.meterNumerator = meter->numerator;
         base.meterDenominator = meter->denominator;
     }
     if (b.durationSeconds && std::isfinite(*b.durationSeconds)) base.targetSeconds = static_cast<int>(std::lround(*b.durationSeconds));
+    else if (const auto len = lengthFromText(b.prompt, briefReading(b)); !b.durationSeconds && len.seconds) base.targetSeconds = *len.seconds;  // MG-4136
     if (!b.instruments.empty()) base.instruments = b.instruments;
     if (!b.constraints.empty()) base.constraints = b.constraints;
     if (b.layers) base.layers = *b.layers;
@@ -652,11 +769,31 @@ orch::PlanBrief toPlanBrief(const SongBrief& b, orch::PlanBrief base) {
 
 orch::PlanDraft planDraftFromBrief(const SongBrief& b, orch::PlanDraft base) {
     const orch::PlanDraft usual = orch::defaultPlanDraft();
-    base.defaults.tempo = !b.tempo && !tempoFromText(b.prompt) && base.brief.tempoBpm == usual.brief.tempoBpm;
-    base.defaults.metre = !b.meter && !meterFromText(b.prompt) && base.brief.meterNumerator == usual.brief.meterNumerator &&
+    base.defaults.tempo = !b.tempo && !tempoFromText(b.prompt, briefReading(b)) && base.brief.tempoBpm == usual.brief.tempoBpm;
+    base.defaults.metre = !b.meter && !meterFromText(b.prompt, briefReading(b)) && base.brief.meterNumerator == usual.brief.meterNumerator &&
                           base.brief.meterDenominator == usual.brief.meterDenominator;
     base.defaults.sections = base.sections == usual.sections;  // a brief has no field for sections
+    base.defaults.reading = static_cast<int>(briefReading(b));  // MG-3948: the offline plan reads the text as the brief says
     base.brief = toPlanBrief(b, std::move(base.brief));
+    // MG-4136: a length in bars written in the text scales the sections, which stay the program's own
+    if (const auto len = lengthFromText(b.prompt, briefReading(b)); !b.durationSeconds && len.bars && base.brief.targetSeconds <= 0 && !base.sections.empty()) {
+        const int want = *len.bars;
+        int total = 0;
+        for (const auto& s : base.sections) total += s.bars;
+        if (total > 0) {
+            if (want < static_cast<int>(base.sections.size())) base.sections.resize(static_cast<std::size_t>(want));
+            int assigned = 0;
+            for (std::size_t i = 0; i < base.sections.size(); ++i) {
+                const bool last = i + 1 == base.sections.size();
+                const int left = static_cast<int>(base.sections.size() - i - 1);  // at least one bar for each section after this one
+                int bars = last ? want - assigned : static_cast<int>(std::lround(double(base.sections[i].bars) * want / total));
+                bars = std::clamp(bars, 1, std::max(1, want - assigned - left));
+                base.sections[i].bars = bars;
+                assigned += bars;
+            }
+            base.defaults.statedBars = want;
+        }
+    }
     return base;
 }
 

@@ -11,6 +11,7 @@
 #include <sstream>
 
 #include "midigenesis/ai/context_scope.h"
+#include "midigenesis/ai/redaction_surfaces.h"
 #include "midigenesis/ai/secret_scan.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/theory/theory.h"
@@ -372,15 +373,16 @@ StructuredRequest sanitizeRequest(StructuredRequest req, const PrivacyPolicy& p,
             for (auto& x : t.toolResults) x.content = replaceInContent(x.content, aliases, false, &r.trackNames);
         }
     }
-    req.system = capText(redactText(req.system, p, &r), cap, &r);
+    // MG-3474: the consent preview's free text is the one shared surface redaction.
+    req.system = capText(redactSurfaceText(req.system, p, &r), cap, &r);
     for (auto& t : req.turns) {
-        t.text = capText(redactText(t.text, p, &r), cap, &r);
+        t.text = capText(redactSurfaceText(t.text, p, &r), cap, &r);
         // MG-660: earlier tool-call inputs are what the model wrote from tool answers; same redaction, structure kept.
         for (auto& c : t.toolCalls) c.input = redactJsonValues(c.input, p, &r);
         // MG-611/MG-179: tool results are what a tool read from the song; they get the same redaction and cap.
-        for (auto& x : t.toolResults) x.content = capText(redactText(x.content, p, &r), cap, &r);
+        for (auto& x : t.toolResults) x.content = capText(redactSurfaceText(x.content, p, &r), cap, &r);
     }
-    for (auto& t : req.tools) t.description = redactText(t.description, p, &r);
+    for (auto& t : req.tools) t.description = redactSurfaceText(t.description, p, &r);
     if (report) *report += r;
     return req;
 }

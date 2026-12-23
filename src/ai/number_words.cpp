@@ -65,4 +65,18 @@ std::optional<std::pair<double, std::size_t>> readNumberWords(std::string_view t
     return std::nullopt;
 }
 
+std::optional<std::pair<double, std::size_t>> readSpokenTempoWords(std::string_view t, std::size_t i) {
+    static constexpr std::string_view kOnes[] = {"", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"};
+    for (int h = 1; h <= 9; ++h) {
+        const auto e = wordAt(t, i, kOnes[h]);
+        if (!e || *e >= t.size() || (t[*e] != ' ' && t[*e] != '-')) continue;
+        const std::size_t j = t[*e] == '-' ? *e + 1 : skipSpace(t, *e, false);
+        if (wordAt(t, j, "hundred")) break;  // "one hundred forty": the earlier form
+        if (const auto rest = readNumberWords(t, j); rest && rest->first >= 10 && rest->first <= 99)
+            return std::make_pair(static_cast<double>(h * 100) + rest->first, rest->second);
+        break;
+    }
+    return readNumberWords(t, i);
+}
+
 }  // namespace mg::ai

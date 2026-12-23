@@ -561,6 +561,8 @@ std::optional<Fix> computeFix(const Diagnostic& d, std::string_view text) {
     if (c == "mgl.sem.unknown_engine") return replaceWord(d, text, quoted(d.message, 0), hintSuggestion(d.hint), "registered engine");
     if (c == "mgl.sem.unknown_reference") return replaceWord(d, text, quoted(d.message, 0), hintSuggestion(d.hint), "declared name");
     if (c == "mgl.arr.unknown_instrument") return replaceWord(d, text, quoted(d.message, 0), hintSuggestion(d.hint), "catalog instrument");
+    // MG-2695: "unknown scale 'nosuchmode' in KEY D_NOSUCHMODE": quote 0 is the stored (lowercase) scale; the statement
+    // that follows it is unquoted, so the parse stays on quote 0 and the fix matches the source case-insensitively.
     if (c == "mgl.sem.unknown_scale") return replaceWord(d, text, quoted(d.message, 0), hintSuggestion(d.hint), "scale", true);
     if (c == "mgl.sem.unknown_role") {
         const std::string w = quoted(d.message, 0);

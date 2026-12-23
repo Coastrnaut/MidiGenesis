@@ -66,6 +66,7 @@
 #include "midigenesis/export/routing.h"
 #include "midigenesis/export/loop_audition.h"
 #include "midigenesis/export/musicxml_import.h"
+#include "midigenesis/export/export_assistant.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/generators/catalog_metadata.h"
@@ -95,6 +96,7 @@
 #include "midigenesis/mgl/occurrences.h"
 #include "midigenesis/mgl/occurrence_lock.h"
 #include "midigenesis/mgl/patch_profile.h"
+#include "midigenesis/orchestration/percussion_specialist.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/theory/opened_song.h"
 #include "midigenesis/workspace/experiment_monitor.h"
@@ -152,7 +154,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"harmonize", {{"melody", "grammar", "name", "out"}, {"no-split"}}},
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
         {"validate", {{}, {"lenient"}}},
-        {"analyze", {{"weights", "brief", "melody-track", "range-profile-file"}, {"all", "weight-details"}}},
+        {"analyze", {{"weights", "brief", "melody-track", "range-profile-file"}, {"all", "weight-details", "drums"}}},
         {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane","batch","score-batch","midi-dir","out","proof"}, {"json"}}},
         {"events", {{"tolerance", "match", "map", "o-sha256"}, {"json"}}},
         {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "params", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
@@ -166,6 +168,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"chart-patch-profile", {{"dialect", "lane"}, {}}},
         {"render", {{"out", "ab", "out-b", "loop-bars", "lead-in", "lead-out", "passes", "transpose"}, {"match-loudness"}}},
         {"export", {{"dir", "name", "out", "ports", "routing"}, {"no-audio", "replace", "format-0", "chord-symbols", "exclude-muted", "song-marks", "no-source-routes", "text-notation", "roundtrip-report", "length-report", "ai-disclosure", "plan-marks"}}},
+        {"export-guided", {{"dir"}, {}}},  // MG-1528
         {"av", {{"dir", "name", "fps"}, {}}},
         {"midi-export", {{"dir", "name", "articulations", "lanes", "clips", "dialect", "out", "credit", "occurrences", "lineage-sidecar", "lineage-trace"}, {"exclude-muted", "preview", "no-program-changes", "song-marks", "plan-marks", "reader-check", "legacy-reader", "strict-warnings", "sound-programs"}}},
         {"shape", {{"track", "strategy", "seed", "out"}, {"tempo-map", "pedal", "expression"}}},
@@ -231,12 +234,13 @@ const char* usageText() {
                  "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --drums-follow-parts | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--no-guard-pad-bass | --one-note-riff ROLE[,ROLE]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis generate --prompt TEXT --read-back [--json] [--tempo BPM] [--key NOTE:scale] [--meter N/D] [--bars N] [--seed N]   (MG-3329: how the brief was read; writes no file)\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
-                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME]   (--all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
+                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME] [--drums]   (--drums: add drumReview, the percussion review with fill intents apart from playability findings; --all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
                  "  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks] [--text-notation] [--roundtrip-report] [--length-report] [--ai-disclosure] [--plan-marks]\n"
                  "  midigenesis export FILE.mid|FILE.mgproj --out OUT.mid [--ports N] [--no-source-routes] [--routing R.json]   (MIDI only; lanes placed by the channel plan, OUT-portN.mid per port; R.json maps each role to an instrument, channel and program, written from the song when missing)\n"
+                 "  midigenesis export-guided FILE.mid|FILE.mgproj --dir DIR   (MG-1528: asks the studio's guided export questions on standard input, then writes DIR/NAME/ as the studio does)\n"
                  "  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)\n"
                  "  midigenesis midi-export FILE.mgchart --dialect funk|industrial --out FILE.mid [--credit TEXT] [--legacy-reader] [--strict-warnings] [--sound-programs]   (stdout: midi-export: warnings=W unplayed_controls=U programs=N; --strict-warnings: any warning exits 5, nothing written, MG-3742; --sound-programs writes the SOUND programs, one per track, MG-3747)\n"
                  "      [--occurrences FILE.json [--lineage-sidecar PREV.json --lineage-trace TRACE.json]]   (MG-3677 occurrence sidecar)\n"
@@ -275,7 +279,7 @@ const char* usageText() {
                  "  midigenesis revisions STORE scan|show|pointer|trusted|journal|recover|lease|release|promote|rollback ...   (the revision store; run: midigenesis revisions)\n"
                  "  midigenesis delivery-audit DIR --manifest MANIFEST.tsv [--json]   (the folder holds exactly the listed files, hashes,\n"
                  "      MIDI track names and programs; lines FILE<TAB>SHA256[<TAB>TRACKS[<TAB>PROGRAMS]]; writes nothing; exit 5 on findings)\n"
-                 "  midigenesis factory post|state|deliver|binding-check|parity ...   (song factory post-step, state, delivery, binding check; run: midigenesis factory)\n"
+                 "  midigenesis factory post|state|takes|deliver|binding-check|parity ...   (song factory post-step, state, take history, delivery, binding check; run: midigenesis factory)\n"
                  "  midigenesis memory check|open|complete|close|original|step|revoke|show|rebuild|import-steps ...   (per-title controller memory and 9A rotation; run: midigenesis memory)\n"
                  "  midigenesis batch CONFIG.json --dir DIR\n"
                  "  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"
@@ -367,7 +371,7 @@ void printByKind(std::ostream& out, const std::string& what, const std::vector<e
 }
 
 // MG-3703: the loader lives in core so `studio metrics batch` loads every file exactly as analyze does.
-Result<Composition> loadAny(const std::string& path) { return analysis::openSongForAnalysis(path, std::cerr); }
+Result<Composition> loadAny(const std::string& path) { return analysis::openSongForAnalysis(path, std::cerr, &std::cerr); }  // MG-2742: import warnings too
 
 // "3/4" -> {3, 4}; nullopt when the text is not N/D with whole numbers of 1 to 4 digits.
 std::optional<std::pair<int, int>> parseMeter(const std::string& text) {
@@ -449,9 +453,9 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
     if (a.has("prompt")) {
         // CLI never contacts a model: the algorithmic planner of planWithFallback(nullptr, ...), plus the MG-2603 tempo
         // words, read before the plan so a stated length is counted in bars at that tempo.
-        auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compileNewPrompt(a.get("prompt"));
         ai::readAsNewBrief(pc);  // MG-3321/MG-3385: a new brief (nothing stored is replayed here)
-        ai::applyTempoWords(pc, a.get("prompt"));
+        ai::applyTempoWords(pc, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-1405: a new brief
         auto plan = ai::planFromConstraints(pc, seed);
         if (!plan) return plan.error();
         brief3385 = pc;
@@ -796,10 +800,10 @@ int cmdGenerate(const Args& a) {
     std::string keyLine, tempoLine;
     std::vector<std::string> conflictLines;  // MG-2969: the prompt's conflicts, one printed line each (never resolved silently)
     if (a.has("prompt")) {
-        auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compileNewPrompt(a.get("prompt"));
         ai::readAsNewBrief(pc);  // MG-3385: as requestFrom read it
         for (const auto& conflict : pc.conflicts) conflictLines.push_back("conflict: " + conflict);
-        ai::applyTempoWords(pc, a.get("prompt"));  // MG-2603: as requestFrom read it
+        ai::applyTempoWords(pc, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-2603/MG-1405: as requestFrom read it
         // MG-064 tempo fix (research RP-164 X8): likewise the tempo is the stated one or an announced default.
         if (a.has("tempo"))
             tempoLine = "prompt tempo: " + (pc.tempoResolution.stated ? ai::formatBpm(*pc.tempo) + " BPM" : std::string("not stated;")) + " overridden by --tempo " + a.get("tempo");
@@ -817,6 +821,7 @@ int cmdGenerate(const Args& a) {
         withReq.metadata["request"] = exporter::requestToJson(req.value()).dump();
         if (!keyLine.empty()) withReq.metadata["promptKey"] = keyLine;
         if (!tempoLine.empty()) withReq.metadata["promptTempo"] = tempoLine;
+        if (a.has("prompt")) withReq.metadata["tempoWords"] = "ranges";  // MG-1405: the tempo-word route of a new brief
         if (!conflictLines.empty()) {  // MG-2969: the printed conflict lines, joined with a line feed
             std::string joined;
             for (const auto& line : conflictLines) joined += (joined.empty() ? "" : "\n") + line;
@@ -849,10 +854,10 @@ int cmdGenerate(const Args& a) {
         }
     }
     if (a.has("prompt")) {  // MG-2603: every field is honoured or announced: the metre and the length too
-        auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compileNewPrompt(a.get("prompt"));
         ai::readAsNewBrief(pc);  // MG-3385: a length in words counts, as requestFrom read it
         auto tw = pc;
-        ai::applyTempoWords(tw, a.get("prompt"));
+        ai::applyTempoWords(tw, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-1405
         if (!tw.tempoResolution.unusedWord.empty() && !a.has("tempo"))
             std::cout << "notice: tempo word \"" << tw.tempoResolution.unusedWord << "\" not used: the stated tempo wins\n";
         const auto& song = c.value();
@@ -888,7 +893,7 @@ int cmdGenerate(const Args& a) {
             std::cout << "prompt preset: " << res.announcement << "\n";
         for (const auto& line : conflictLines) std::cout << line << "\n";  // MG-2969
         // MG-3321: each instrument name of the prompt, realised or its fallback named (printed only, not saved).
-        for (const auto& entry : ai::instrumentReport(ai::compilePrompt(a.get("prompt")).instrumentRequests, c.value()))
+        for (const auto& entry : ai::instrumentReport(ai::compileNewPrompt(a.get("prompt")).instrumentRequests, c.value()))
             std::cout << ai::instrumentEntryLine(entry) << "\n";
     }
     if (!brief.parts.empty()) std::cout << partsLine(req.value(), brief.parts) << "\n";  // MG-1645
@@ -913,7 +918,7 @@ int cmdGenerate(const Args& a) {
         if (int rc = writeFitReport(a, f, c.value().chords, c.value().timeMap, fitTracks, fitMoves)) return rc;
     }
     if (a.has("prompt")) {  // MG-3385: the take comparison columns, after every other line
-        auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compileNewPrompt(a.get("prompt"));
         ai::readAsNewBrief(pc);
         const auto meter = c.value().timeMap.meterAtBar(0);
         ai::SourceItem m{"meter", std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator), "default", ""};
@@ -1116,6 +1121,13 @@ int cmdAnalyze(const Args& a) {
         r["profile_label"] = std::string(prototype ? "prototype, unlocked" : "unlocked file") + ": " + profile.value().name + " sha256 " +
                              profile.value().sha256.substr(0, 12) + "; report only, never a target";
         out["range_report"] = std::move(r);
+    }
+    if (a.has("drums")) {  // MG-2373: the percussion review with fill intents marked apart from playability findings
+        mgl::Project project;
+        project.score = c.value();
+        orch::PercOptions po;
+        po.markFillIntents = true;
+        out["drumReview"] = orch::percussionReviewToJson(orch::analysePercussion(orch::buildSnapshot(std::move(project), {}, 1, 0), po));
     }
     const auto gate = analysis::hardGate(c.value(), {});
     out["hardGatePassed"] = gate.passed;
@@ -3090,6 +3102,77 @@ int cmdOccurrences(const Args& a) {
     return 0;
 }
 
+// MG-1528 (CAP-0173 AC-7): the studio's guided export on the command line. The questions are
+// exporter::assistantQuestions() (the dialog's check boxes, in order); the answers come from standard input only.
+int cmdExportGuided(const Args& a) {
+    if (a.positional.size() != 1 || a.get("dir").empty()) return usage();
+    auto loaded = loadAny(a.positional[0]);
+    if (!loaded) return fail(loaded.error().code.rfind("io.", 0) == 0 ? 3 : 4, loaded.error().message);
+    const Composition& c = loaded.value();
+    // One answer: y/yes/n/no (any case) or empty for the default; end of input is the default. 0 no, 1 yes, -1 refused 3 times.
+    auto ask = [](const std::string& prompt, bool def) -> int {
+        for (int attempt = 0; attempt < 3; ++attempt) {
+            std::cout << prompt << (def ? " [Y/n] " : " [y/N] ") << std::flush;
+            std::string line;
+            if (!std::getline(std::cin, line)) {
+                std::cout << "\n";
+                return def ? 1 : 0;
+            }
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            std::string l;
+            for (char ch : line) l += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+            if (l.empty()) return def ? 1 : 0;
+            if (l == "y" || l == "yes") return 1;
+            if (l == "n" || l == "no") return 0;
+            std::cout << "please answer y or n\n";
+        }
+        return -1;
+    };
+    exporter::AssistantChoice choice;
+    const bool sections = !exporter::sectionClips(c).empty();
+    for (const auto& q : exporter::assistantQuestions()) {
+        const int yes = ask(q.text + "?", q.defaultYes);
+        if (yes < 0) return fail(2, "no valid answer to: " + q.text);
+        bool on = yes == 1;
+        if (q.key == "sectionClips" && !sections) {  // the studio greys this box out
+            std::cout << "The song has no sections.\n";
+            on = false;
+        }
+        exporter::setAssistantAnswer(choice, q.key, on);
+    }
+    const std::string defName = exporter::safeFileName(c.title.empty() ? std::string("Untitled") : c.title);
+    std::cout << "Name [" << defName << "]: " << std::flush;
+    std::string name;
+    if (!std::getline(std::cin, name)) name.clear();
+    if (!name.empty() && name.back() == '\r') name.pop_back();
+    while (!name.empty() && std::isspace(static_cast<unsigned char>(name.front()))) name.erase(name.begin());
+    while (!name.empty() && std::isspace(static_cast<unsigned char>(name.back()))) name.pop_back();
+    choice.name = name;
+    if (!choice.songMidi && !choice.trackMidi && !choice.stemMetadata && !choice.audioPreviews && !choice.sectionClips) {
+        std::cerr << "Nothing is selected to export.\n";
+        return 1;
+    }
+    auto plan = exporter::planAssistantExport(c, a.get("dir"), choice);
+    if (!plan) return fail(1, plan.error().code + ": " + plan.error().message);
+    for (const auto& f : plan.value().files) std::cout << (f.exists ? "will replace " : "will write ") << f.relative << "\n";
+    bool asked = false, declined = false;
+    auto confirm = [&](const std::vector<std::string>& existing) {
+        asked = true;
+        const int yes = ask("Replace " + std::to_string(existing.size()) + " existing files?", false);
+        declined = yes != 1;
+        return yes == 1;
+    };
+    auto r = exporter::runAssistantExport(c, a.get("dir"), choice, confirm, nullptr, &plan.value());
+    if (!r) return fail(1, r.error().code + ": " + r.error().message);
+    if (r.value().cancelled || (asked && declined)) {
+        std::cout << "cancelled: nothing was written\n";
+        return 1;
+    }
+    for (const auto& w : r.value().written) std::cout << "wrote " << w << "\n";
+    if (!r.value().audioError.empty()) std::cout << "audio: " << r.value().audioError << "\n";
+    return 0;
+}
+
 int cmdMidiExport(const Args& a) {
     if (a.has("dialect") || a.has("out") || a.has("credit") || a.has("reader-check") || a.has("occurrences")) return cmdChartMidiExport(a);
     if (a.positional.size() != 1 || (!a.has("dir") && !a.has("preview"))) return usage();
@@ -3620,7 +3703,7 @@ int main(int argc, char** argv) {
     if (cmd == "factory") {  // MG-3653: factory brief | pool | check-pool | record ...; MG-3657: post | state | deliver | binding-check
         try {
             const std::string sub = argc > 2 ? argv[2] : "";
-            if (sub == "post" || sub == "state" || sub == "deliver" || sub == "binding-check" || sub == "parity" || sub == "reprove" || sub == "provenance")
+            if (sub == "post" || sub == "state" || sub == "takes" || sub == "deliver" || sub == "binding-check" || sub == "parity" || sub == "reprove" || sub == "provenance")
                 return runFactoryPostCommand(argc, argv);
             return runFactoryCommand(argc, argv);
         } catch (const std::exception& e) {
@@ -3731,6 +3814,7 @@ int main(int argc, char** argv) {
         if (cmd == "score-check") return cmdScoreCheck(a);
         if (cmd == "av") return cmdAv(a);
         if (cmd == "midi-export") return cmdMidiExport(a);
+        if (cmd == "export-guided") return cmdExportGuided(a);
         if (cmd == "occurrences") return cmdOccurrences(a);
         if (cmd == "suggest") {
             if (a.has("batch")) return a.positional.empty() ? runSuggest("", a.opts) : usage();

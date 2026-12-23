@@ -167,6 +167,7 @@ struct StatedTempo {
     bool range = false;
     double quartersPerBeat = 1;  // MG-1408: 1.5 when the text states dotted quarters
     double low = 0, high = 0;    // MG-2550: the range's bounds (Current grammar, range only; else 0)
+    double correctedFrom = 0;    // MG-4134 (reading 3): the tempo a correction replaced ("120 bpm, no, 126"); 0 = none
 };
 std::vector<StatedTempo> statedTemposInPrompt(const std::string& prompt, PromptTempoGrammar grammar = PromptTempoGrammar::Current);
 std::string formatBpm(double bpm);  // "92", "92.5"
@@ -179,6 +180,9 @@ struct TempoResolution {
     // moderate) and the preset whose band it read; otherWords are later tempo words, unusedWord a tempo word that a
     // stated tempo overrode.
     std::string word, wordKind, wordPreset;
+    // MG-1405: the fixed range of the word on the TempoWordRoute::Ranges route (0 = no range: a moderate word or the
+    // MG-2603 route).
+    double rangeLow = 0, rangeHigh = 0;
     std::vector<std::string> otherWords;
     std::string unusedWord;
 };
@@ -216,8 +220,52 @@ struct ConstraintSet {
     // reported but not applied.
     bool newBrief = false;
 };
+// MG-3948: how the words of a request are read. A higher reading includes everything of the lower ones.
+//   Earlier (1)    instrument, mood, creativity and complexity words also count inside other words ("arp" in "sharp").
+//                  The default: every stored request and brief is read this way, so it replays as it was made.
+//   WholeWords (2) those words count only as whole words (a letter, a digit or a byte above 0x7F belongs to a word),
+//                  an instrument word also with a plural "s", plus the joined forms of joinedInstrumentWords().
+//   NoteValues (3) MG-3952: the metre of the text is statedMeterInPrompt (a note value such as "1/16 hats" is no metre;
+//                  a fraction outside 1 to 32 beats is named in a conflict).
+// New requests (typed text, the wizard, the simple window, the offline plan without a model) use kNewestRequestReading.
+enum class RequestReading { Earlier = 1, WholeWords = 2, NoteValues = 3 };
+inline constexpr RequestReading kNewestRequestReading = RequestReading::NoteValues;
+// MG-4134: the tempi as a request of `reading` reads them; reading 3 adds the spoken form ("one forty bpm" = 140) and
+// corrections ("120 bpm, no, 126" = 126, correctedFrom 120). Earlier readings equal the two-argument form.
+std::vector<StatedTempo> statedTemposInPrompt(const std::string& prompt, PromptTempoGrammar grammar, RequestReading reading);
+// MG-3952 (specs/3952-mg-3952-request-metre-against-note-values/contracts/metre.md): the metre stated in the text.
+// A candidate is N/D (spaces around the slash allowed, N one or two digits, D 2, 4, 8 or 16), no part of a longer number,
+// word, date or fraction. It is a note value when a note word follows (after spaces or a hyphen, or after one
+// describing word) and N is 1 or the note word is "note"/"notes". The first other candidate with N 1..32 is the metre
+// (source "explicit"); every other candidate outside 1..32 gives the conflict "metre 0/4 in the text is not used: a metre
+// has 1 to 32 beats". Without a metre, "waltz" gives 3/4 (source "inherited").
+struct StatedMeter {
+    std::optional<std::pair<int, int>> meter;
+    std::string text, source;
+    std::vector<std::string> conflicts;
+};
+StatedMeter statedMeterInPrompt(const std::string& prompt);
+const std::vector<std::string>& noteValueWords();   // note, hat, hihat, hi-hat, bass line, bassline, arp, arpeggio, roll, triplet
+const std::vector<std::string>& describingWords();  // straight, swung, dotted, closed, open, steady, running, fast, soft, synth, bass
+// MG-3948 FR-002: joined instrument words read by WholeWords (each also with a plural "s") and their parts.
+const std::vector<std::pair<std::string, TrackRole>>& joinedInstrumentWords();
 ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar = PromptKeyGrammar::Current,
-                            PromptTempoGrammar tempoGrammar = PromptTempoGrammar::Current);
+                            PromptTempoGrammar tempoGrammar = PromptTempoGrammar::Current,
+                            RequestReading reading = RequestReading::Earlier);
+// MG-3948: a new request, read with kNewestRequestReading (Current key and tempo grammar).
+ConstraintSet compileNewPrompt(const std::string& prompt);
+// MG-3948: true when the two readings give a different request for this text (everything the planner uses).
+bool requestReadingsDiffer(const std::string& prompt, RequestReading a, RequestReading b);
+// MG-3948: the words that the earlier reading finds inside another word, each pair once, in text order:
+// {"arp", "sharp"} for "jazz in C sharp minor". Plurals and joined forms of FR-002 are not listed.
+struct WordInside { std::string word, inside; };
+// MG-3948 FR-003: the instrument words (of instrumentWords()) that `reading` finds in the request, in list order: the
+// same matcher compilePrompt uses, so a read-back names exactly the parts the planner was given.
+std::vector<std::string> statedInstrumentWords(const std::string& prompt, RequestReading reading);
+std::vector<WordInside> wordsReadInside(const std::string& prompt);
+// MG-3948/MG-3952: what the earlier reading reads in this text that the newest does not, one phrase each, in the order
+// words, metre: "\"arp\" counts inside \"sharp\"", "\"1/16\" is the metre". Empty when both read it alike.
+std::vector<std::string> earlierReadingDifferences(const std::string& prompt);
 // MG-3321/MG-3385: marks c as a new brief (newBrief) and takes a length in words when no digit length was stated. Only
 // the entry points that read a new brief call it; a replayed stored brief is planned as before.
 void readAsNewBrief(ConstraintSet& c);
@@ -244,11 +292,12 @@ std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::st
 // length, metre, instruments, mood, creativity, complexity and the conflicts. Prompts over kUnsupportedWordLimit words
 // are not checked (empty list; the notice says so).
 inline constexpr std::size_t kUnsupportedWordLimit = 2000;
-std::vector<std::string> unsupportedPromptWords(const std::string& prompt);
+// MG-3948: read with `reading`, the reading of the planner for the same request (new requests: the newest).
+std::vector<std::string> unsupportedPromptWords(const std::string& prompt, RequestReading reading = kNewestRequestReading);
 // The notice beside the plan: "" when no word is unsupported, otherwise
 // "notice: unsupported words ignored: \"fast\", \"808\"", or for an over-long prompt
 // "notice: prompt too long to check for unsupported words".
-std::string unsupportedWordsNotice(const std::string& prompt);
+std::string unsupportedWordsNotice(const std::string& prompt, RequestReading reading = kNewestRequestReading);
 // MG-2603 tempo words (whole words, any case; "very" is not read):
 //   slow:     slow, slowly, laid-back, laid back, largo, adagio          -> the low end of the preset's tempo band
 //   fast:     fast, quick, uptempo, up-tempo, upbeat, allegro, presto    -> the high end
@@ -258,7 +307,12 @@ std::vector<TempoWord> tempoWordsInPrompt(const std::string& prompt);
 // When c states no tempo, the first tempo word sets c.tempo from the band of c's preset (the matched genre, else the
 // fallback preset) and c.tempoResolution records it; with a stated tempo the first word is kept as unusedWord. Used by
 // `midigenesis generate --prompt` only; compilePrompt itself never reads tempo words.
-void applyTempoWords(ConstraintSet& c, const std::string& prompt);
+// MG-1405: the route. PresetBand is the MG-2603 reading above (stored and recorded work: a request without the
+// MG-1405 field replays it). Ranges, for new briefs: slow -> the preset low clamped into 60-80 BPM, fast -> the preset
+// high clamped into 130-160, "upbeat" (its own kind on this route) -> the preset default clamped into 110-130; moderate
+// words keep the preset default.
+enum class TempoWordRoute { PresetBand, Ranges };
+void applyTempoWords(ConstraintSet& c, const std::string& prompt, TempoWordRoute route = TempoWordRoute::PresetBand);
 
 // ---------------- MG-065 hierarchical planner ----------------
 // The instrument words that a prompt and `generate --instruments` know, with their parts ("flute" -> Winds).

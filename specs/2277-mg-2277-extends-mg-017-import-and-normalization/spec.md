@@ -1,92 +1,91 @@
-# Feature Specification: Correct an imported song's notation without changing its timing (extends MG-017)
+# Feature Specification: Correct imported notation without changing timing (extends MG-017 Import and normalization)
 
-**Feature Branch**: `feat/r7-g028-song` (no own branch; spec folder `specs/2277-mg-2277-extends-mg-017-import-and-normalization`)
+**Feature Branch**: `feat/r7-g029-song` (spec folder `specs/2277-mg-2277-extends-mg-017-import-and-normalization`)
 
 **Created**: 2026-12-22
 
 **Status**: Draft
 
-**Input**: MG-2277, a rule-8 addition to the passed MG-017 (Import and normalization), source R8-004, group R7-G028.
-AC-1: "correct imported notation without changing timing @ import-preview". Test `backlog.r8_004.ac01`, failing when
-MG-017 behaviour is reverted.
+**Input**: User description: "MG-2277. Extends the passed MG-017 Import and normalization. AC-1: correct imported notation without changing timing @ import-preview. Test backlog.r8_004.ac01; planted fault: MG-017 behaviour reverted to its passed state. The import preview shows a MIDI file's parts before it is opened; the person may correct the notation (opening key, opening meter) the importer guessed, and no note, tempo or event time may move. The preview window is in another slot's area: this feature delivers the correction the preview applies; the window wiring is a split. New songs only; stored songs unchanged; no provider call."
 
 ## Clarifications
 
 ### Session 2026-12-22
 
-Autonomous run: each answer is the recommended, reversible default, not an owner approval.
-
-- Q: When the opening meter is corrected, do later meter changes, key changes and sections keep their bar numbers or their time positions? → A: Their time positions. Each is re-anchored to the bar that starts at the same tick under the corrected meter; when that tick is not a bar start, the correction is refused.
-- Q: Does a key correction also change later key changes? → A: No. Only the opening key is corrected; later key changes stay as imported.
-- Q: Are chord labels rewritten when the key changes? → A: No. Chord events are kept exactly as imported; the outcome notes that their Roman labels follow the import.
+- Q: Which opening meters may the person choose? → A: A numerator from 1 to 64 and a denominator that is a power of two up to 64 and fits the song's beat resolution; any other meter is refused.
+- Q: If the person picks the key the importer already assumed, does that count as a change? → A: Yes: the key becomes declared (a confirmed key instead of an assumed one), reported as a change; picking a key that is already declared is "nothing was changed".
+- Q: May a later event's bar number change when the meter is corrected? → A: Yes: the bar number follows the corrected meter; only its time position must stay the same.
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Fix a wrong key or meter before opening an imported file (Priority: P1)
+### User Story 1 - Fix the guessed key and meter of an imported file before opening it (Priority: P1)
 
-MIDI files often carry a wrong or missing key signature or an opening meter that does not match the music. Before the
-imported song is opened, the person corrects its key and its opening meter. The music must sound and line up exactly as
-in the file: no note, tempo change or marked position may move.
+A person imports a MIDI file. The file has no key signature (so the importer assumed one), or its opening time signature
+is wrong (for example it says 4/4 while the music is in 3/4). In the import preview, before opening the song, the person
+sets the opening key and the opening meter. The song then shows the corrected notation, and every note, every tempo
+change and every later meter change, key change and section still sounds at exactly the same moment as in the file.
 
-**Why this priority**: notation errors make every bar number, chord label and key-aware tool wrong, but a "fix" that
-shifts notes would damage the music.
+**Why this priority**: It is the whole acceptance (AC-1): notation can be corrected, timing cannot change.
 
-**Independent Test**: import MIDI bytes with a wrong key and meter, apply a correction, and compare every note, tempo
-change and marked position with the import.
+**Independent Test**: Import a MIDI file with a known opening meter and a later meter change, apply a corrected opening
+key and meter, and compare every note start, length, pitch and velocity, every tempo change and every later event time
+before and after.
 
 **Acceptance Scenarios**:
 
-1. **Given** an imported song with a wrong key, **When** the person sets the correct key, **Then** the song's key is the
-   new key, it is marked as declared, and every note (start, length, pitch, velocity, track) and every tempo change is
+1. **Given** an imported song whose file had no key signature, **When** the person sets the opening key, **Then** the
+   song carries that key as declared and nothing else changes.
+2. **Given** an imported song in 3/4 whose later 4/4 change falls on a bar line of the corrected meter, **When** the
+   person sets the opening meter to 6/8, **Then** the later change keeps its time position and is shown at the bar that
+   now starts there, and every note keeps its start, length, pitch and velocity.
+3. **Given** a correction that would place a later meter change, key change or section boundary inside a bar,
+   **When** it is applied, **Then** it is refused with one plain sentence naming what would move, and the song is
    unchanged.
-2. **Given** an imported song whose opening meter is wrong and that has no later bar-anchored items, **When** the person
-   sets the correct opening meter, **Then** the meter is the new one and every note and tempo change is unchanged.
-3. **Given** an imported song with a later meter change, key change or section, **When** a meter correction would move
-   any of them in time, **Then** the correction is refused with one plain sentence naming what would move, and the song is
-   unchanged.
-4. **Given** a correction that changes nothing, **When** it is applied, **Then** the song is unchanged and the outcome says
-   so.
+4. **Given** a key with an unknown scale or a tonic outside the twelve pitch classes, or a meter the song's timing
+   cannot use, **When** it is applied, **Then** it is refused with a plain sentence and the song is unchanged.
+5. **Given** a correction equal to the song's current notation, **When** it is applied, **Then** it is accepted with
+   "nothing was changed" and the song is unchanged.
 
 ### Edge Cases
 
-- A song with no key in the file (key not declared): a key correction declares it.
-- A meter correction whose new bar length divides the old positions exactly keeps later items in place and is allowed.
-- An invalid key (unknown scale, tonic outside 0..11) or meter (denominator not a power of two, numerator outside 1..64):
-  refused with a plain reason, nothing changed.
+- A song with chord labels: chord labels keep their times and are reported as kept as imported.
+- A correction with only a key, or only a meter: the other part is untouched.
+- A stored song that is reopened is never corrected by itself: nothing runs unless the person applies a correction.
+- Tempo changes are never touched by a meter correction.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The person MUST be able to correct an imported song's key (tonic and scale) and opening meter before it is
-  opened.
-- **FR-002**: A correction MUST NOT change any note's start, length, pitch, velocity or track, nor any tempo change.
-- **FR-003**: A correction MUST NOT move the time position of any later meter change, key change or section: each is
-  re-anchored to the bar that starts at the same tick under the corrected meter; when that tick is not a bar start the
-  correction is refused with a plain reason naming the item and changes nothing.
-- **FR-007**: A key correction changes only the opening key (and marks it declared); later key changes and chord events
-  stay as imported.
-- **FR-004**: Invalid corrections MUST be refused with a plain reason and change nothing.
-- **FR-005**: Nothing changes unless the person applies a correction; songs stored before this feature replay unchanged.
-- **FR-006**: The acceptance test MUST fail when the MG-017 import behaviour it relies on is reverted (planted control).
+- **FR-001**: The person MUST be able to set the opening key (tonic and scale) of an imported song before it is opened.
+- **FR-002**: The person MUST be able to set the opening meter (numerator and denominator) of an imported song before it is opened.
+- **FR-003**: A correction MUST NOT change any note's start, length, pitch or velocity, any tempo change, or the time position of any later meter change, key change, section boundary or chord label.
+- **FR-004**: Later meter changes, key changes and sections MUST be re-anchored to the bar that starts at their unchanged time position; a correction that would leave any of them inside a bar MUST be refused with the song unchanged.
+- **FR-005**: Invalid keys and meters MUST be refused with one plain sentence and a stable reason code; the song is unchanged.
+- **FR-006**: Every accepted correction MUST report, in plain lines, what changed and what was re-anchored.
+- **FR-007**: Nothing MUST change unless a correction is applied; stored songs replay unchanged.
+- **FR-008**: The test `backlog.r8_004.ac01` MUST read the song through the MG-017 importer and fail if that importer's passed behaviour (note pairing and timing) is reverted.
+- **FR-009**: The opening meter MUST have a numerator from 1 to 64 and a denominator that is a power of two up to 64 and fits the song's beat resolution.
+- **FR-010**: Setting the assumed key of a song whose key was not declared MUST mark it declared and count as a change.
 
 ### Key Entities
 
-- **Notation correction**: an optional key and an optional opening meter.
-- **Correction outcome**: applied or not, what changed, and the reason when refused.
+- **Notation correction**: an optional opening key and an optional opening meter.
+- **Correction outcome**: applied or refused; changed or not; a reason code and sentence when refused; the list of changes.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: After an applied correction, 100% of notes and tempo changes equal the import.
-- **SC-002**: 100% of corrections that would move a marked position are refused with the song unchanged.
-- **SC-003**: The corrected key and meter are the song's key and meter in 100% of applied corrections.
-- **SC-004**: The test fails on a planted revert.
+- **SC-001**: In 100% of accepted corrections, every note, tempo change and later event keeps its exact time position.
+- **SC-002**: 100% of refused corrections leave the song identical to before.
+- **SC-003**: Each refusal names what would move or what is invalid in one sentence.
+- **SC-004**: The planted importer revert makes the acceptance test fail.
 
 ## Assumptions
 
-- The import preview (MG-2995) is where the correction is offered; this feature provides the correction and its
-  outcome, the studio dialog wiring is a later step owned by the studio window.
-- Chord events are tick-anchored, so they never move.
-- Offline, Qt-free core; the test builds its own MIDI bytes and uses the existing MIDI reader.
+- The preview window that offers the correction belongs to another slot; this feature delivers the correction the
+  preview applies, and the window wiring is reported as a split.
+- Chord labels are kept as imported (they are not re-spelled for the new key).
+- Only the opening key and opening meter are corrected; later key and meter changes are kept as imported.
+- Offline: no provider call, no spending.
