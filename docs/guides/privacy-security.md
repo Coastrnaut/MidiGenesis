@@ -205,8 +205,8 @@ sending to Anthropic. To stop it, run `factory stop` with its run folder.
 | `outcomes.jsonl` | One line per result: used, refused or failed; no text |
 
 They stay when you delete the song, with **Delete** in the library or by deleting its folder. No setting turns them off, and
-they have no expiry date. Delete the files yourself when you do not need them; the song does not change. An archive (`.mgarchive`), a backup and a copy of the song folder do not hold
-them.
+they have no expiry date. Delete the files yourself when you do not need them; the song does not change. An archive
+(`.mgarchive`), a backup and a copy of the song folder do not hold them.
 
 **Imported songs.** When the song came from a MIDI file or a song text, the tab **AI verbs** asks before each send whether you have
 the right to send it. The answer is **No** unless you choose **Yes**. A yes is written to `send-rights.jsonl` with the time and
