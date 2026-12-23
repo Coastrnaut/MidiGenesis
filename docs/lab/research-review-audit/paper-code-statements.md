@@ -236,3 +236,13 @@ stay true.
 - Not checked: whether a build gives the same bytes twice, and whether the HTTP library resends a request.
 
 With this part, 195 statements were checked over all parts: 163 right, 23 wrong and 9 unclear.
+
+## Second reading of the fourth part (research lead, 2026-12-23, 02:06 EST)
+
+I read the code for W16 to W23 again at the pin (and at RC1 for W21 and W22). All eight are wrong as stated and were corrected in both papers without adding or removing a line.
+
+- W16 corrects my own correction of W9: I had looked at one of the two MCP servers only.
+- W17: "design only" was old wording, not a ruling. The papers now say that repository tests cover locks for an agent and for MCP, and that no experiment here does.
+- W22: the promotion of a whole session draft took the draft as the new main version at the pin; no check in the commit refused it. RC1 merges (`collaborative_mode.cpp:224`).
+- U6 to U8 were made precise. U9: no document defines a "final-turn rule", so the text now says what the code does at the bound (`toolloop.cpp`, `tool.loop_limit`).
+- The sentences that still had the old text were changed. M2144 and T2038 name their date and stay.

@@ -339,9 +339,9 @@ from the baseline inventory (MCP `metrics.catalog` and `tools/list` over stdio, 
 counts are marked as such below (manuscript Section 8.2, limitation 8).
 
 The core library is free of Qt and of networking by design (an architecture decision record). It holds the plan
-language, engines, analysis, evolution and export. A separate service layer holds provider transport. The MCP tool
-server runs as its own process. The workspace command line, and the desktop studio when a workspace is open, act on one durable song workspace,
-which is then the single authority for the score. The `midigenesis` command line works on project files, and the stand-alone MCP server on read-only copies in memory.
+language, engines, analysis, evolution and export. A separate service layer holds provider transport. The two MCP tool
+servers run as their own processes. The workspace command line, the workspace MCP server (`midigenesis_ws_mcp`), and the desktop studio when a workspace is open, act on one durable song workspace,
+which is then the single authority for the score. The `midigenesis` command line works on project files, and the other MCP server (`midigenesis_mcp`) on read-only copies in memory.
 
 The AI song flow has these steps:
 1. A brief (prose, optionally with structured fields) is turned into plan-prompt text.
@@ -1814,7 +1814,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
   point is our own argument rather than a literature finding. Measures such as chord-tone ratio and motif recurrence
   can rise because a plan or engine hard-codes them. They need not rise because the music has the property a listener
   would recognize. The system's own metrics were tested on the system's own output. Such checks are guards that need
-  human-referenced bands. MidiGenesis's bands are self-calibrated. So they show consistency with the engine's output,
+  human-referenced bands. MidiGenesis's bands are calibrated on the project's own synthetic pieces. So they show consistency with the project's own assumptions about style,
   not with human practice. No reference group from outside the system was tested (for example a random-pitch,
   random-onset floor, or plans written by other authors). So each X6 pass licenses only a narrow reading:
   - chord-tone ratio falls when on-beat notes lose the chord membership the engines place;
@@ -1987,7 +1987,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
 - **Not a privacy guarantee.** There is no traffic capture; RQ10 is deferred.
 - **Not edit safety beyond X4,** and not safety for AI-proposed edits. X4 covered single-process, sequential
   command-line edits from one principal, with the lock carried as a flag in the submitted score and no false-refusal
-  measure. Persistent locks across actors are design only.
+  measure. Persistent locks across actors rest on repository tests only (an agent's edit and an MCP proposal are refused).
 - **Not that the plan/engine separation causes any result.** No ablation tested it.
 - **Not originality or legal non-infringement.** Similarity measures can flag near-literal overlap with stated
   references (Yin et al. 2022; Malandrino et al. 2022), at an error rate we did not measure. But see Velardo et al.
@@ -2022,7 +2022,7 @@ The notes below give the evidence behind some of these items. They are kept from
   not screened against any melody collection. An offline screen against public-domain tune corpora would give a lower
   bound only.
 - **Not tamper-evident provenance or note-level attribution.** The record is inspectable by its user, but it lives in a
-  user-writable file. The model label is kept only on agent patches and approvals. Records are per revision of the
+  user-writable file. In the version history the model label is kept only on agent patches and approvals; the call records hold it for each request. Records are per revision of the
   whole score, so they do not show which notes a person or a model wrote.
 - **Not originality or legal non-infringement.** Similarity screens can flag near-literal overlap with stated
   references (Yin et al. 2022; Malandrino et al. 2022; studies with no copying ground truth or with cutoffs fitted on
@@ -2764,7 +2764,7 @@ Status words as defined above. File:line points at the entry function or the gua
 | C12 | Budget reservation, worst-case preflight, caps | `src/ai/budget.cpp:237`; `src/workspace/provider_budget.cpp:195`; harness hard cap `tests/tools/real_validation.cpp:115` | **observed** in logs (spend.jsonl: 0 cap refusals in real runs; one MG-286 in-memory budget refusal before send), tested (`test_budget`, `core.provider_budget_standalone`) | |
 | C13 | Metric registry and validity tooling | `src/analysis/metric_registry.cpp`; `src/analysis/metric_validity.cpp`; `include/midigenesis/analysis/metric_validity.h` | **observed** (110 metrics), tested (`metrics.validity_report`, `oracle.validity_statistics`) | MG-287 negative results, section 4 |
 | C14 | Pareto ranking (non-dominated sorting, crowding) | `src/analysis/ranking.cpp:1`; `src/evolution/diversity_search.cpp` | tested (`test_ranking`, `oracle.multiobjective_ranking`) | No Pareto-vs-scalar experiment exists |
-| C15 | Harmony context, motifs, themes | `src/mgl/harmony.cpp`, `src/mgl/motif.cpp`; `src/analysis/analysis.cpp:86` `melodyLine` | implemented, tested (`test_mgl_harmony`, `test_mgl_motif`, `test_motif_transforms`) | The melody metrics read only the first LEAD track; `longform.theme_recurrence` is unknown for MGL songs (its value field shows 0; themes not tagged) |
+| C15 | Harmony context, motifs, themes | `src/mgl/harmony.cpp`, `src/mgl/motif.cpp`; `src/analysis/analysis.cpp:86` `melodyLine` | implemented, tested (`test_mgl_harmony`, `test_mgl_motif`, `test_motif_transforms`) | The melody metrics read only the first LEAD track (the highest pitched track if there is no lead); `longform.theme_recurrence` is unknown for MGL songs (its value field shows 0; themes not tagged) |
 | C16 | Groove, rhythm and expression engines/metrics | `src/generators/`, `src/analysis/metric_groove.cpp`, `metric_expressive.cpp` | tested (`test_groove_algorithms`, `test_expression_generation`, `test_metric_groove`) | |
 | C17 | Full-song workflow, AI song flow, plan from brief | `src/orchestration/full_song_workflow.cpp:287`; `src/composer/ai_song_flow.cpp`; `src/orchestration/plan_editing.cpp:427` `planBriefText` | observed in logs (MG-375, MG-607, P1a), tested (`core.full_song_standalone`) | P1a: default `Tempo: 120 BPM` line overrides a prose tempo |
 | C18 | Album layer | none in product | **planned** (lab proposal only); lab prototype checks in `docs/lab/ep-pilot/build.py` | "No album, setlist or collection concept exists" (pipeline-map) |
@@ -2787,7 +2787,7 @@ was produced under a paper preregistration.
 | P0 EP pilot (`docs/lab/ep-pilot/REPORT.md`) | 4 hand-written MGL plans (the session itself as planner), 3 seeds, guards + album checks | All 4 tracks pass all guards after <=3 revision rounds (11 plan edits); half the failures were deterministic (role gate ranges, engine register minimums); guard values identical across seeds 1-3 in these 4 plans (no selection signal from these guards; on a later build, a9fe87a1e0 (not gated), 12 metrics were the same at four seeds in 7 of 28 plans with a written theme, and the theme notes in all 28, RP-729). Plans written by Claude Code, not an in-app provider: not a matched LLM arm |
 | P1a (`docs/lab/p1/RESULTS.md`) | Product `real_validation aisong` with local Qwen on the 4 P0 briefs, 0 USD | 2 of 4 plans refused after one repair (`mgl.sem.duplicate_name` x7; `mgl.arr.too_many_tracks`); both accepted songs at 120 BPM instead of 92/84 (brief tempo overridden); no bass; 94% of output tokens were reasoning; 0 role tool calls. Claude arm (C1, C2) ran 2026-12-03 after the EP-25 fix (08892d1e): 1.211896 USD of the approved 1.50 (main commits b5474266 and 4fd52255) |
 | Parameter sweep (`docs/lab/params/REPORT.md`) | 2,592 + 96 offline runs in 4 songs: 7 lead engines (2,268 + 96 runs) and one reference engine (324 runs) | Only `search_cadence_target` (phrase_bars 4, density 0.55-0.6) meets the target; 5 engines are chord-blind (strong-beat chord tones 0.50-0.60); fractional integer params silently truncated; `phrase_bars=3` in 3/4 fails deterministically |
-| Song trial 1 (`docs/lab/songs/TRIAL.md`) | 4 songs x (AI-written THEME vs engine lead), seeds 1-3 | AI-written themes: strong-beat chord tones 0.99-1.00 vs engine 0.44-0.77; melody metrics read only the first lead track; `theme_recurrence` is unknown for MGL songs (its value field shows 0). **Contains a mention of owner ratings: excluded (4.4)** |
+| Song trial 1 (`docs/lab/songs/TRIAL.md`) | 4 songs x (AI-written THEME vs engine lead), seeds 1-3 | AI-written themes: strong-beat chord tones 0.99-1.00 vs engine 0.44-0.77; melody metrics read only the first lead track (the highest pitched track if there is no lead); `theme_recurrence` is unknown for MGL songs (its value field shows 0). **Contains a mention of owner ratings: excluded (4.4)** |
 | MCP trial (`docs/lab/mcp-trial.md`) | One agent session improving 4 corpus songs via MCP only | 7-9 calls suffice when primed (16-30 cold); a gamed candidate scored "in band" on every objective (A4/G4 oscillation); `evolve_refine` results cannot be kept; 12 tool defects listed |
 | Pipeline map (`docs/lab/pipeline-map.md`) | Source reading at a52136ad | 9 of 20 roles run in the AI song flow; no album layer; unrealized constructs |
 

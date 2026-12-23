@@ -178,7 +178,7 @@ plans beat direct note writing, whether roles help, whether tools improve the so
    findings are post hoc (Section 5.9), and two earlier negative results are reported beside them (Section 5.10).
 4. **A closest-work comparison** with sixteen systems (Section 2). An LLM song plan expanded by non-neural engines (Poćwiardowski et al. 2025), LLM-written code in a live-coding music language rendered deterministically (Ding 2026; Kim et al. 2026, related work only, with no reviewed evidence record) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist. The remaining difference among the works read and the sixteen systems compared
    is narrow: an LLM as the author of a plan in a schema- and range-validated language whose notes come from seeded engines, with replay.
-   Persistent locks shared by every actor are design only; X4 tested one command-line principal.
+   Persistent locks are checked for every actor, with repository tests for an agent and for MCP. No experiment here shows that they hold against an agent: X4 tested one command-line principal.
 
 Byte-identical replay of a seeded procedural generator is a generic property of such generators. We report it because
 everything after a model's output depends on it, not as a differentiator.
@@ -247,8 +247,8 @@ them; technical report Section 2 gives that provenance, the repository gate and 
 ### 3.1 Architecture
 
 The core library (plan language, engines, analysis, evolution, export) is free of Qt and networking by design;
-provider transport and the MCP (Model Context Protocol) server live outside it. The workspace command line, and the studio when a workspace is open, act on one durable song workspace, the single
-authority for the score; the `midigenesis` command line works on project files, and the stand-alone MCP server on read-only copies in memory. In the AI song flow, a brief becomes plan-prompt text; the selected
+provider transport and the two MCP (Model Context Protocol) servers live outside it. The workspace command line, the workspace MCP server (`midigenesis_ws_mcp`), and the studio when a workspace is open, act on one durable song workspace, the single
+authority for the score; the `midigenesis` command line works on project files, and the other MCP server (`midigenesis_mcp`) on read-only copies in memory. In the AI song flow, a brief becomes plan-prompt text; the selected
 provider writes an MGL plan; the plan is validated, with one repair turn and then refusal (no silent offline
 fallback); seeded engines compile it; role tasks may stage proposals; and accepted changes are committed as new
 revisions.
@@ -310,8 +310,8 @@ touch each stage.
 
 *Caption.* A brief becomes plan-prompt text, and the selected provider writes an MGL plan (Sections 3.1, 3.4). The
 validator checks syntax, name resolution and parameter ranges; a rejected plan gets one repair turn and is then refused,
-with no silent offline fallback (Sections 3.1, 3.2). Seeded engines compile an accepted plan (Section 3.3). The song
-workspace is the single authority for the score: role tasks stage proposals, and a commit is refused on a stale base
+with no silent offline fallback (Sections 3.1, 3.2). Seeded engines compile an accepted plan (Section 3.3). When a song
+workspace is open, it is the single authority for the score: role tasks stage proposals, and a commit is refused on a stale base
 revision or a locked item (Sections 3.5, 3.6). The decompile branch is the roundtrip back to MGL, which
 serialises the notes, not the model's plan (Sections 1, 5.5). The right column names the experiment that tested each
 stage; no X1-X8 experiment calls a language model, and X8 replays plans recorded on an earlier build (Sections 1, 5.8).
@@ -374,7 +374,7 @@ analyse or propose (a provider request carries at most 20 strict tools), and too
 The workspace holds the score with persistent revisions and branches; commits are atomic and validated. A commit
 naming an older base revision is refused (`ws.service.stale`); the check compares the whole branch head, so the
 guarantee is designed for turn-taking or branch-based work: agents work on draft branches, and promotion to a moved
-branch uses a three-way merge. In an exploratory check on a later build (a9fe87a1e0, not gated) we tried built pairs of edits on 24 songs (RP-543). All 354 late edits that shared no note with the first were refused, as designed. The merge brought both edits in for most of these pairs, sometimes only after a question. It refused every pair on the same note. It could not bring in a new track lock. It left out a lock of bars and said so. It accepted 22 of 24 planted semitone clashes without naming them. In a second study on 28 songs, a merge of the whole song also dropped a changed chord, section energy or setting without naming it, on every song (RP-399). The pairs were built, so this gives no rate for real use, and no AI agent took part. At the pin, a commit that changes a locked item is refused as well (`ws.service.locked`; X4 tried locked tracks only, 80 of 80 refused, Section 5.4). The other lock types were not tried in X4. Lock checks at commit cover locked tracks, notes, chords, section records and bar-range regions.
+branch uses a three-way merge when one candidate is accepted (at the pin, promoting a whole session draft replaced the main version instead; it merges since MG-834, also in RC1). In an exploratory check on a later build (a9fe87a1e0, not gated) we tried built pairs of edits on 24 songs (RP-543). All 354 late edits that shared no note with the first were refused, as designed. The merge brought both edits in for most of these pairs, sometimes only after a question. It refused every pair on the same note. It could not bring in a new track lock. It left out a lock of bars and said so. It accepted 22 of 24 planted semitone clashes without naming them. In a second study on 28 songs, a merge of the whole song also dropped a changed chord, section energy or setting without naming it, on every song (RP-399). The pairs were built, so this gives no rate for real use, and no AI agent took part. At the pin, a commit that changes a locked item is refused as well (`ws.service.locked`; X4 tried locked tracks only, 80 of 80 refused, Section 5.4). The other lock types were not tried in X4. Lock checks at commit cover locked tracks, notes, chords, section records and bar-range regions.
 Locks bind roles, not authenticated callers: only the person may change a lock, and the command line and the GUI
 always act as the person, so a script or an agent with shell access can unlock and then edit (partly fixed later on main; Section 8.2, item 11). An edit supplies a whole replacement score; no workspace command names a track or note by reference.
 Section locks guarded only section metadata, so a whole-score edit to a locked section's notes passed; X4 did not
@@ -434,7 +434,7 @@ Section 3.
 | 2. Plan | The selected provider writes an MGL plan: Claude through its official API, or a local Qwen model on the loopback interface. Before a request: offline default, recorded consent, host allowlist, caps on reserved spend. | No automatic resend by the application of a request whose outcome is uncertain; no silent switch between remote providers. | implemented, tested-repo, observed | Model versions are recorded, not pinned. Tool results were not redacted. No traffic capture, so no privacy guarantee. | Sections 3.1, 3.4; technical report Section 2.4 |
 | 3. Validators | Syntax, name resolution and parameter ranges. Parameters are reals with ranges, not types. An accepted plan is then compiled by seeded engines. | One repair turn that sends diagnostic codes and locations, then refusal, with no silent offline fallback. An engine precondition can still fail at compile (one X8 cell, prompt P019). | implemented, tested-repo, tested-X1, tested-X8 | An integer parameter such as PARAM density is truncated. "Validated" is not "realised": 79 of 183 replayed plans held constructs that the compiler validates but does not generate. | Sections 3.1, 3.2, 3.3, 5.8 |
 | 4. Locks | A role task's change is staged as a proposal; role tools only read, analyse or propose. At commit, locks are checked on tracks, notes, chords, section records and bar-range regions. | Refused with `ws.service.locked` (exit code 7 on the workspace command line). | implemented, tested-repo, tested-X4 (locked tracks, one command-line principal) | Locks bind roles, not authenticated callers; the command line and the GUI act as the person. Section locks guarded only section metadata. X4 had no AI actor. | Sections 3.5, 3.6, 5.4; technical report Section 2.6 |
-| 5. Approval | Only the person may change a lock. Agents work on draft branches; promotion to a branch that has moved uses a three-way merge. | A proposal that is not accepted is not committed; a refused proposal is never applied to the committed store. | implemented, tested-repo | No experiment here measured approval or promotion. At the pin the three-way merge is untested; a later build was tried on built pairs of edits (Section 3.6). Every late edit is refused by design, also one that touches nothing in common (E60: 40 of 40; RP-543: 354 of 354). How often that happens in real use is not measured; RC1 entry E06 measured one narrow case (Section 6.2). | Sections 3.5, 3.6, 5.4; technical report Section 3.4 |
+| 5. Approval | Only the person may change a lock. Agents work on draft branches; accepting a candidate on a branch that has moved uses a three-way merge; for a whole session draft this holds only since MG-834 (Section 3.5). | A proposal that is not accepted does not reach the main branch (it may stay as a version on a draft branch); a refused proposal is never applied to the committed store. | implemented, tested-repo | No experiment here measured approval or promotion. At the pin only repository tests cover the three-way merge; a later build was tried on built pairs of edits (Section 3.6). Every late edit is refused by design, also one that touches nothing in common (E60: 40 of 40; RP-543: 354 of 354). How often that happens in real use is not measured; RC1 entry E06 measured one narrow case (Section 6.2). | Sections 3.5, 3.6, 5.4; technical report Section 3.4 |
 | 6. Commit | The edit supplies a whole replacement score and names a base revision. The commit is atomic and validated, and the base is compared with the whole branch head. An accepted commit becomes a new revision. | Refused with `ws.service.stale` for an older base revision (exit code 7); invalid content is refused by range or id checks. | implemented, tested-repo, tested-X4 | No workspace command names a track or note by reference. In X4, each stale edit also reverted every intervening commit, so any check would refuse it. Atomic commit holds only where the storage stack behaves as assumed. | Sections 3.6, 5.4; technical report Sections 2.6, 3.4 |
 
 Export and metrics act on committed revisions and are not part of the acceptance flow (Sections 3.7, 3.8).
@@ -713,7 +713,7 @@ The 240 faults exercise 12 fault types and four refusal paths, and each class is
 edit also reverts every intervening commit, so any check refuses it; the lock is a flag inside the submitted score;
 56 invalid edits are range checks; all controls ran before any lock existed, so false refusals are unmeasured; and
 X4's command-line principal is the person by construction, so X4 cannot show that locks hold against an agent. X4 therefore does not separate this design from a simpler whole-score check, and
-persistent locks across actors remain design only.
+persistent locks across actors rest on repository tests only (an agent's edit and an MCP proposal are refused).
 
 ### 5.5 X5: Roundtrip compile, decompile, compile
 
@@ -1537,7 +1537,7 @@ a later one is a private check and is not cited.
 
 ### 7.1 Principal findings
 
-MidiGenesis puts a schema- and range-validated plan language, seeded engines and one revisioned workspace between a language model and the
+MidiGenesis puts a schema- and range-validated plan language, seeded engines and one revisioned workspace (when a workspace is used) between a language model and the
 notes. We audited that substrate offline on one pinned build. The principal positive and negative findings stand side
 by side below; both rest on observed counts on that build.
 
@@ -1926,7 +1926,7 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
    effort settings.
 7. **The next study is not registered.** An earlier draft of the 400 USD study used the share of eight-bar
    windows accepted on the first attempt. That rate is computed by the product's own validator, which the tool arm
-   also calls, so it partly measures compliance with the grader. The latest draft scores the exported MIDI with a check
+   can also call when the draft check is offered (item 11), so it partly measures compliance with the grader. The latest draft scores the exported MIDI with a check
    independent of the product, under one equal resource ceiling for all arms. It is a draft, not registered and not
    sealed (Section 10.3). RC1
    and the earlier pilots used the older, grader-based framing and cannot answer a complete-song question.
@@ -1937,12 +1937,12 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
    renderer is an untested confound for symbolic music. Levels are matched by RMS; integrated loudness is logged as a
    check only.
 9. **The listening packet uses a newer development build.** The packet tool (render, blinding, loudness) does not exist on the
-   frozen build. It is a new backlog feature, and the packet is to be made from a hash-pinned copy of
+   frozen build; that build has only a library for blinded packages (MG-284), with no program that runs it and no integrated loudness. It is a new backlog feature, and the packet is to be made from a hash-pinned copy of
    that build, labelled "exploratory listening; round8 build, not main". The songs come from the frozen and later
    lines; only the packaging and render path are newer. The session cannot start until that tool passes its own
    tests (rulings §66, §67). The session was not held (Slot L).
 10. **Fields not recorded.** Turns per role loop, the role on each send and a budget-token counter are not in the run
-    records. T2's reduced caps are therefore inferred from wire-log dispatch values and treated as an upper bound,
+    records (only the total of calls per role is recorded). T2's reduced caps are therefore inferred from wire-log dispatch values and treated as an upper bound,
     with a sensitivity row without them.
 11. **What "tools" means depends on a flag.** In the frozen code the harness song readers and the draft check are
     offered only with `--rich-tools yes`. With `--rich-tools no`, the tool arm gets only the three `evaluate_*`
@@ -1950,12 +1950,12 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
     or the earlier MG-375 runs, names the flag and the offered list; the exact list for the 2026-12-02 medium run is
     unverified. No MCP claim is made for these in-process tools.
 12. **Arm B's tool route, as registered.** Arm B's tool route ran under the registered tool-iteration bound
-    (`--tool-iterations 2`) and its final-turn rule. Any statement about arm B describes that route as registered,
+    (`--tool-iterations 2`): when the bound is reached without a plan, the loop ends with an error (`tool.loop_limit`). Any statement about arm B describes that route as registered,
     not tool access in general; a route that stops at its bound shows a route limit, not evidence against tools. The
     per-protocol C vs B row is not estimable by ruling (rulings §20.7). In the runs, 119 of the 120 arm B cells ended at the bound (30 of 30 in RP-031 and 89 of 90 in R-1); the other
     was a provider usage-limit refusal. None gave an accepted plan. The refusal counts as operational missingness (rulings §182).
-13. **The same model id may not mean the same model later.** The run checks only that the requested and served id
-    strings equal the pin. Whether the model behind an id stays unchanged cannot be checked from the records, and
+13. **The same model id may not mean the same model later.** The run asks for the pinned id and records the served id; that
+    the two are equal was checked afterwards from the logs, as strings only. Whether the model behind an id stays unchanged cannot be checked from the records, and
     hosted outputs often differ even at temperature 0. X8 replays answers recorded on 2026-12-01/02 under the same Claude id string (and
     one Qwen build); whether the model behind that id changed since cannot be checked, and
     the regenerated corpus may come from a later snapshot, so RC1, X8 and the next study cannot be assumed comparable
@@ -2211,7 +2211,7 @@ nested in it, and endpoints would be measured on realised notes by an independen
 | CS-9 MIDI interoperability | Do exports read back identically through independent parsers and named applications, and which events are lost? | Candidate; 0 USD |
 | CS-10 Workspace integrity | Under crashes, stale revisions and concurrent edits, does the workspace refuse what it should, accept legal edits and recover every committed revision? | Candidate; 0 USD |
 | CS-11 Basic vs contextual regeneration | With identical locks and the same generator, does contextual regeneration do the requested edit better than basic lock-and-replace? | Family F1 (0 USD), exploratory, endpoint chosen after A5; paid arm D held until A5 and added last, by fixed rules |
-| CS-12 Tool use on full songs | With the same model, briefs, budget and seeds, do full songs made with the product's MCP tools meet more independently checked constraints than plan-only songs? | Close to the question of the newer draft (status note above); not registered, not started |
+| CS-12 Tool use on full songs | With the same model, briefs, budget and seeds, do full songs made with the product's in-process musical tools meet more independently checked constraints than plan-only songs? | Close to the question of the newer draft (status note above); not registered, not started |
 
 **Rejected designs.** The register rejects pooling RC1 with the new study or using RC1 effects as confirmatory evidence;
 choosing questions by RC1 p values or by attractive songs; reusing RC1 tuning or holdout prompts as evaluation briefs;
