@@ -20,7 +20,10 @@ Nobody was asked (autonomous run); each answer is the recommended default and ca
   and reported (FR-002); the preset's always-kept parts are not removed, which AC-2 allows.
 - Q: Where does the person see the refusal and correction lines? → A: Where the request's conflicts already appear: the conflict lines of
   `midigenesis generate` and a new `notes` list of the read-back (`--read-back`; text lines "read-back note: ...", JSON key `notes` only when
-  there is one, so earlier read-backs keep their bytes).
+  there is one, so earlier read-backs keep their bytes). A brief read with the newest reading shows the same lines too (added on
+  2026-12-22 after a reader's finding that a studio brief and compose said nothing): as warnings of `studio song create --brief` and as
+  `request_notes` (JSON) and "note: ..." lines (text) of `midigenesis_ws compose --brief`; a correction line only when the brief has no
+  tempo field, since the field wins.
 - Q: Does a correction word also correct a key or a metre? → A: No, only a tempo; keys and metres keep their first-wins rule.
 - Q: Is "tempo one forty" (number words after the word "tempo") read? → A: No; spoken forms count only before a tempo unit, as the earlier
   number words do (FR-001).
@@ -149,6 +152,9 @@ The contract page of the adherence check names the present key rule.
   brief names each difference in the wording of contracts/reading3.md §5.
 - **FR-006**: The adherence contract page MUST describe the key rule in use (User Story 6).
 - **FR-007**: Nothing is sent and no provider is contacted; the tempo field and the tempo option still win over the text.
+- **FR-008**: A brief read with the newest reading MUST show its refusal and correction lines (the read-back's lines, one rule) on
+  `studio song create --brief` (warnings) and `midigenesis_ws compose --brief` (`request_notes`, "note: ..." lines); with a tempo field
+  the correction line is left out. A brief read with an earlier reading shows none (its reading note speaks).
 
 ### Key Entities
 
@@ -166,6 +172,8 @@ The contract page of the adherence check names the present key rule.
 - **SC-004**: Command line and studio give the same tempo for 20 of 20 made-up requests.
 - **SC-005**: 0 of the recorded plan and MIDI hashes of the existing request checks change; stored briefs replay byte for byte.
 - **SC-006**: Each of AC-1..AC-3 has a check on the person's way (`midigenesis generate` with its read-back), each with its planted fault.
+- **SC-007**: A brief with "without drums" and "90 bpm, no, 96" names both lines on `studio song create --brief` and on `midigenesis_ws
+  compose --brief`; the planted "a brief says nothing" fails both.
 
 ## Assumptions
 

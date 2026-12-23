@@ -94,7 +94,9 @@ command, and compare the plan's length with the stated one.
   its section rows say "default".
 - Sections given for the song (the studio's sections option) win over a stated number of bars; no length row in bars is shown then.
 - Two lengths in one text: the first one is used, as for the composer's own reading.
-- The length field of the brief, when set, wins over the text.
+- The length field of the brief, when set, wins over the text. Such a brief is still marked with the newest reading when its text
+  states a length, so once the field is cleared the text's length is read, not ignored without a word (added on 2026-12-22 after a
+  reader's finding).
 
 ## Requirements *(mandatory)*
 
@@ -114,7 +116,8 @@ command, and compare the plan's length with the stated one.
 - **FR-005**: Without a stated length the plan MUST be as today and its section rows MUST say "default".
 - **FR-006**: Stored briefs (no reading or reading 2) MUST give today's plan draft, byte for byte; a brief without a reading field gets
   the stored-brief note naming the length in the text that its plan does not take. A new brief whose text states a length MUST be marked with the newest reading.
-- **FR-007**: The length field, when set, MUST win over the text. Nothing is sent and no provider is contacted.
+- **FR-007**: The length field, when set, MUST win over the text. Nothing is sent and no provider is contacted. A new or changed text
+  that states a length MUST be marked with the newest reading whether or not the length field is set.
 
 ### Key Entities
 

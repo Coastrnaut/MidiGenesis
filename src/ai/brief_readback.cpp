@@ -57,11 +57,7 @@ int totalBars(const std::vector<PlanSection>& ss) {
 
 Result<BriefReadBack> briefReadBack(const std::string& prompt, const ReadBackEdits& edits, std::uint64_t seed) {
     auto c = compileNewPrompt(prompt);  // MG-3948: a typed request, the newest reading (as `generate --prompt`)
-    std::vector<std::string> notes;  // MG-4134: the refusals and corrections are said plainly
-    for (const auto& line : c.conflicts)
-        if (line.find("\" is not understood: the text cannot leave a part out") != std::string::npos ||
-            (line.rfind("tempo ", 0) == 0 && line.find(" corrected to ") != std::string::npos))
-            notes.push_back(line);
+    std::vector<std::string> notes = requestNoteLines(c);  // MG-4134: the refusals and corrections are said plainly
     applyTempoWords(c, prompt);  // as `generate --prompt` reads it
     auto planR = planFromConstraints(c, seed);
     if (!planR) return planR.error();

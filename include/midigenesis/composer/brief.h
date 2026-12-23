@@ -158,6 +158,10 @@ StatedLength lengthFromText(std::string_view text, ai::RequestReading reading = 
 // line `note: "4 bars" is not read as the song's length, so the plan keeps the default length; write "32 bars long" or a
 // time such as "3 minutes" to set it` (each such phrase quoted, joined by ", "; "are" for several); else empty.
 std::string lengthNote(const SongBrief& b);
+// MG-4134: the refusal and correction lines of the brief's text, read with the brief's reading (ai::requestNoteLines); a
+// correction only when the brief has no tempo field (the field wins). Empty for a brief read with an earlier reading,
+// whose reading note names what the newest reading would read.
+std::vector<std::string> requestNotes(const SongBrief& b);
 // MG-466 follow-up: field-by-field pre-fill of the MG-452 plan brief - prompt, genre, mood, tempo (rounded to whole
 // BPM), metre, duration (rounded to whole seconds; MG-4136: else a length in seconds or minutes of lengthFromText), instruments
 // and constraints. Fields the brief leaves unset keep the

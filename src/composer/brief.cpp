@@ -117,7 +117,7 @@ void markNewBrief(SongBrief& b) {
     // MG-3952 FR-005: also when only the studio's metre reader reads the text differently
     if (ai::requestReadingsDiffer(b.prompt, now, newest) || meterFromText(b.prompt, now) != meterFromText(b.prompt, newest) ||
         tempoFromText(b.prompt, now) != tempoFromText(b.prompt, newest) ||  // MG-4134: or its tempo
-        (!b.durationSeconds && lengthFromText(b.prompt, now) != lengthFromText(b.prompt, newest)))  // MG-4136: or its length
+        lengthFromText(b.prompt, now) != lengthFromText(b.prompt, newest))  // MG-4136: or its length, also while the length field wins
         b.reading = static_cast<int>(newest);
 }
 
@@ -602,6 +602,15 @@ StatedLength lengthFromText(std::string_view t, ai::RequestReading reading) {
     if (timed && (!bars || timed->first <= bars->first)) return timed->second;
     if (bars) return bars->second;
     return {};
+}
+
+std::vector<std::string> requestNotes(const SongBrief& b) {
+    if (briefReading(b) < ai::RequestReading::NoteValues) return {};
+    const auto c = ai::compilePrompt(b.prompt, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, briefReading(b));
+    std::vector<std::string> out;
+    for (auto& line : ai::requestNoteLines(c))
+        if (!(b.tempo && line.rfind("tempo ", 0) == 0)) out.push_back(std::move(line));
+    return out;
 }
 
 std::string lengthNote(const SongBrief& b) {

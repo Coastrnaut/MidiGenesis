@@ -53,3 +53,5 @@ First delivery: US1. Then the default check, then replay.
 - [ ] T017 [US1] Read bars as the song's length only in the forms of the Clarifications (barsPhrases, statedBars in src/composer/brief.cpp)
 - [ ] T018 [US2] Add lengthNote (include/midigenesis/composer/brief.h, src/composer/brief.cpp) and show it with the stored brief's note on `studio song create --brief` (src/cli/studio/studio_song.cpp) and as `length_note` of `midigenesis_ws compose` (src/cli_ws/ws_cli.cpp)
 - [ ] T019 Build once with every fix of the branch and run composer.plan_length_* and cli.plan_length(_planted)
+- [ ] T020 [US3] Write the red checks first: a brief saved with its length field set is marked, and the cleared field gives the text's length (fieldMark in tests/core_standalone/plan_length_check.cpp, planted "the earlier mark rule"; lengthFieldMark in tests/gui/test_brief_panel.cpp)
+- [ ] T021 [US3] Mark the brief also while the length field is set (markNewBrief in src/composer/brief.cpp)

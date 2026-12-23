@@ -1989,6 +1989,7 @@ int cmdCompose(Ctx& c, const Args& a) {
     std::vector<std::string> unusedWords;  // MG-3110: words of the brief without effect on the song
     std::string readingNote;               // MG-3948 FR-007: an unmarked brief file whose readings differ
     std::string lengthNote;                // MG-4136: bar counts of the text not read as the song's length
+    std::vector<std::string> requestNotes;  // MG-4134: the brief's refusals and corrections
     if (a.has("preset") && !gen::findPreset(a.get("preset")))
         return refuse(c, {"ws.cli.usage", "unknown preset '" + a.get("preset") + "' (see: midigenesis presets)"}, kExitUsage);
     if (a.has("brief")) {
@@ -2004,6 +2005,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         unusedWords = composer::unusedBriefWords(brief.value(), a.has("preset") ? a.get("preset") : std::string());
         readingNote = composer::readingNote(brief.value());
         lengthNote = composer::lengthNote(brief.value());  // MG-4136: the default length is said
+        requestNotes = composer::requestNotes(brief.value());
     } else if (custom) {
         if (auto p = gen::findPreset(a.has("preset") ? a.get("preset") : req.preset); p.ok()) title = p.value().name + " song";
     }
@@ -2088,6 +2090,10 @@ int cmdCompose(Ctx& c, const Args& a) {
         if (!tempoNote.empty()) j["tempo_note"] = tempoNote;
         if (!readingNote.empty()) j["reading_note"] = readingNote;
         if (!lengthNote.empty()) j["length_note"] = lengthNote;
+        if (!requestNotes.empty()) {
+            j["request_notes"] = Json::array();
+            for (const auto& n : requestNotes) j["request_notes"].push(Json(n));
+        }
         if (!unusedWords.empty()) {
             j["unused_words"] = Json::array();
             for (const auto& w : unusedWords) j["unused_words"].push(Json(w));
@@ -2116,6 +2122,7 @@ int cmdCompose(Ctx& c, const Args& a) {
         if (!tempoNote.empty()) c.out << "note: " << tempoNote << "\n";
         if (!readingNote.empty()) c.out << readingNote << "\n";
         if (!lengthNote.empty()) c.out << lengthNote << "\n";
+        for (const auto& n : requestNotes) c.out << "note: " << n << "\n";
         if (!unusedWords.empty()) c.out << unusedWordsLine(unusedWords) << "\n";
         c.out << "proposal on draft branch " << review << " (" << reviewHash.substr(0, 12) << "); main "
               << (mainUnchanged ? "unchanged" : "CHANGED") << "; no provider was contacted\n"
