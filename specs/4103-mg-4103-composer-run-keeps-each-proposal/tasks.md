@@ -37,12 +37,14 @@
   record counts 3 requests and names the failure
   (written with the count the song gives: every proposal answered before the third request; the run is not ended by the
   failure, so the later roles may still send)
-- [ ] T006 [US1] Implement the hook in src/gui/composer_session.cpp (functions of their own): hand the answer to the GUI
+- [X] T006 [US1] Implement the hook in src/gui/composer_session.cpp (functions of their own): hand the answer to the GUI
   thread and wait (ending early with an error when the session closes); there, score each proposal in a scratch
   composition state from the run's base and save it as a candidate (stem "session/<proposal id>", the end-of-run reason
   and author reference) into saved_; waitForRun processes events while it waits (research R6)
-- [ ] T007 [US1] At the end of the run, reuse the candidate stored during the run for the same proposal (persist's
+- [X] T007 [US1] At the end of the run, reuse the candidate stored during the run for the same proposal (persist's
   saved_ map) so each proposal is stored once
+  (and analysis U1: a proposal stored during the run that the review does not keep is recorded withdrawn, with the
+  review's reason in its summary)
 
 ## Phase 4: User Story 2 - reopening after a crash (P1)
 
@@ -51,7 +53,7 @@
 - [X] T008 [US2] Slot `reopenAfterCrash`: the MOCK blocks at the third request, the window and session are torn down
   without the normal end (crash stand-in), a new window on the same folder lists 2 candidates for approval, its status
   says the run was interrupted and nothing was sent again, and the MOCK receives 0 further requests
-- [ ] T009 [US2] After each stored answer write the session record (status running, stored proposals staged with their
+- [X] T009 [US2] After each stored answer write the session record (status running, stored proposals staged with their
   candidates); on restoring a record that was running, the status says the run was interrupted and nothing was sent
   again (src/gui/composer_session.cpp, per research R6; no new stored item)
 
@@ -62,7 +64,7 @@
 - [X] T010 [US3] Slot `storingFails`: a song folder that refuses the second candidate write; 2 requests sent in total, 1
   candidate kept, the run ends as failed and the status names the storage reason
   (the refusal: another program holds the song file's write lock after the first answer, ws.store.busy)
-- [ ] T011 [US3] Return the save error from the hook (T006) so the coordinator stops (T003); name it in the status
+- [X] T011 [US3] Return the save error from the hook (T006) so the coordinator stops (T003); name it in the status
 
 ## Phase 6: Polish
 
