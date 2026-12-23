@@ -1705,7 +1705,8 @@ numbers come from.
 Provider batch campaigns (S3 variants for several briefs with a provider in one budgeted, resumable run) are in the
 core and tested with test providers only; no command or studio action runs them yet. For many songs in one run, use the
 song factory: it makes a plan that you approve once, with a limit on the number of songs, and a run you can continue
-later. See [the command line page](../cli/README.md#song-factory-briefs-mg-3653).
+later. When you continue it, only songs that were not tried yet are sent; a rerun of a song, or the same songs as a new plan,
+sends again and costs again. See [the command line page](../cli/README.md#song-factory-briefs-mg-3653).
 
 The critic's MGL diff request exists in the core, but no command runs it yet. The album bible request has a command,
 `midigenesis_ws studio album bible`, but only for a test answer or a recorded one, not for a real model. Write the bible
