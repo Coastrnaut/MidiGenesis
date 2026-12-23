@@ -317,7 +317,9 @@ void TestAudit::toolCallsAreRedactedLikeText() {
     QVERIFY(holdsNoPlanted(t1.request));
     QVERIFY(t1.request.find("  tool_call set_tempo call_1: ") != std::string::npos);
     QVERIFY(t1.request.find("  tool_result call_1 (error): could not open [path]") != std::string::npos);
-    QCOMPARE(audit.records[1].requestHash, requestHash(back));  // hashes stay over what was sent (FR-005)
+    // hashes stay over what was sent (FR-005), in the record's own fingerprint version (MG-4170)
+    QCOMPARE(audit.records[1].requestHashVersion, kRequestHashVersion);
+    QCOMPARE(audit.records[1].requestHash, requestHash(back, audit.records[1].requestHashVersion));
 
     const auto& t2 = *audit.records[2].transcript;
     QCOMPARE(t2.toolCalls.size(), std::size_t(1));
