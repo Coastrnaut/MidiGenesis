@@ -52,6 +52,14 @@ foreach(entry IN LISTS named)
     expect("${mcp}" "${tool}")
 endforeach()
 expect("${mcp}" "The general music tools are offered too")
+expect("${mcp}" "the assistant then changes BRANCH without asking you again, also with proposals that you have not seen, and the history names you as the author. Do not give it for main.")
+
+# The help of a batch of songs says what a rerun costs and what the cap counts.
+execute_process(COMMAND "${WS}" factory OUTPUT_VARIABLE out ERROR_VARIABLE err)
+string(REGEX REPLACE "[ \n\r]+" " " factory "${out}${err}")
+expect("${factory}" "each song is sent once")
+expect("${factory}" "a song that you rerun is sent again with the same text and is paid again")
+expect("${factory}" "--cap-cells counts the sends of this start only")
 
 if(FAILS GREATER 0)
     message(FATAL_ERROR "ws_usage_truth: ${FAILS} failure(s)")

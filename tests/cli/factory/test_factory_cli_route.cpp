@@ -531,7 +531,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     for (int i = 0; i < 100 && child > 0 && alive(child); ++i) QThread::msleep(100);
     check(child > 0 && !alive(child), "the hung call's own child was ended with it");
     Out status = run(ws, {"factory", "status", "--run", run3});
-    check(status.out.contains("next: reword the brief") && status.out.contains("factory rerun --cell 3") &&
+    check(status.out.contains("next: write the brief differently in a new plan, or leave this song out") && status.out.contains("factory rerun --cell 3") &&
               status.out.contains(" class refused_by_model") && status.out.contains(" class malformed"),
           "status prints each cell's class and next action");
     fresh();

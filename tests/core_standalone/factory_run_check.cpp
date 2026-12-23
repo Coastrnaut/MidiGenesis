@@ -831,8 +831,8 @@ MG_TEST_MAIN(factory_run_check) {
         auto rec = [&](int n) { return readJson(r.run / "cells" / ("00" + std::to_string(n)) / "attempt-1" / "record.json"); };
         check(res.ok() && r.planted.sends == 6, "no class stops the run except spend and rate limit");
         check(rec(1)["class"].asString() == "refused_by_model" && rec(1)["state"].asString() == "held" &&
-                  rec(1)["next_action"].asString().find("reword the brief") != std::string::npos,
-              "model refusal: held, reword the brief");
+                  rec(1)["next_action"].asString() == "write the brief differently in a new plan, or leave this song out",
+              "model refusal: held, a new plan or without the song");
         check(rec(2)["class"].asString() == "malformed" && rec(2)["state"].asString() == "failed", "malformed: failed");
         check(rec(3)["class"].asString() == "timeout" && rec(3)["state"].asString() == "uncertain", "timeout: uncertain");
         check(rec(4)["class"].asString() == "malformed", "empty reply: malformed");
