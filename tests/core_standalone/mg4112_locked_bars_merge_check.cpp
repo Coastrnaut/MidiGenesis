@@ -7,6 +7,8 @@
 //  otherPlan      a draft compiled another plan (main its own, or main another one too): one plan question; nothing is written
 //                 before it is answered; "keep the current version" keeps main's plan and the locked bars.
 //  lockedBarStays a draft that changes a bar main has locked meanwhile is not merged.
+//  draftLock      a lock that only the draft has is named and not taken over.
+//  textNoPlan     the text inside the song can't be read as a plan: the same text is no question, another text is one.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>
@@ -227,6 +229,52 @@ int lockedBarStays(Held held) {
     CHECK(!late->edit(withVelocity(late->score(), 1, 41), "second bar softer").ok());
     return 0;
 }
+
+int draftLock(Held held) {
+    Song s(held);
+    CHECK(s.ready);
+    auto a = s.draft("a");
+    CHECK(a.has_value());
+    CHECK(lockBar(*a, 1));
+    CHECK(a->edit(withVelocity(a->score(), 2, 41), "third bar softer").ok());
+    auto staged = stageMerge(s.svc, "main", "a", {});
+    if (!staged.ok()) return said("merge refused", staged.error());
+    CHECK(staged->conflicts.empty());
+    CHECK(std::any_of(staged->leftOut.begin(), staged->leftOut.end(),
+                      [](const auto& l) { return l.part == "region_lock:rl1" && l.reason == "lock_not_merged"; }));
+    auto done = commitMerge(s.main, staged.value(), "take the draft");
+    if (!done.ok()) return said("merge not written", done.error());
+    CHECK(velocityOf(s.main.score(), 2) == 41);
+    const auto locks = mg::regionLocksOf(s.main.score());
+    CHECK(locks.ok() && locks->empty());
+    return 0;
+}
+
+int textNoPlan() {
+    Song s(Held::Carried);
+    CHECK(s.ready);
+    const auto withText = [](mg::Composition c, const char* text) {
+        c.metadata[kPlanMirrorKey] = text;
+        return c;
+    };
+    CHECK(s.main.edit(withText(s.main.score(), "not a plan"), "text that is no plan").ok());
+    auto same = s.draft("same");
+    auto other = s.draft("other");
+    CHECK(same && other);
+    CHECK(same->edit(withVelocity(same->score(), 2, 41), "third bar softer").ok());
+    CHECK(other->edit(withText(withVelocity(other->score(), 3, 42), "no plan either"), "another text").ok());
+    auto one = stageMerge(s.svc, "main", "same", {});
+    if (!one.ok()) return said("merge refused", one.error());
+    CHECK(one->conflicts.empty());
+    auto done = commitMerge(s.main, one.value(), "take the draft");
+    if (!done.ok()) return said("merge not written", done.error());
+    CHECK(velocityOf(s.main.score(), 2) == 41);
+    CHECK(planShown(s.main.head().envelope) == "not a plan");
+    auto two = stageMerge(s.svc, "main", "other", {});
+    if (!two.ok()) return said("merge refused", two.error());
+    CHECK(planQuestions(two.value()) == 1);
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN(mg4112_locked_bars_merge_check) {
@@ -245,7 +293,9 @@ MG_TEST_MAIN(mg4112_locked_bars_merge_check) {
         run(song + "draft with another plan", otherPlan(held, false));
         run(song + "both with another plan", otherPlan(held, true));
         run(song + "edit in a locked bar", lockedBarStays(held));
+        run(song + "lock only in the draft", draftLock(held));
     }
+    run("text that is no plan", textNoPlan());
     if (bad) return 1;
     std::puts("mg4112_locked_bars_merge: OK");
     return 0;
