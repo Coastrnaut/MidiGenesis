@@ -254,3 +254,5 @@ provider refuses them), so it is not worth a send.
 - **Not read by me:** the other rows of section 2, the count of 22,716 calls.
 - **Order:** the test waits for the three tools and for the owner's yes. It is not urgent: section 9 can be repaired without it.
 - RP-789 is closed as "not measurable". RP-784 stays open.
+
+Section 9 is taken into MG-4315 (the sharing switches hold on every route; lead, 2026-12-23).

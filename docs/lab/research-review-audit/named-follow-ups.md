@@ -273,3 +273,5 @@ already repaired.
 - **Applied:** the five pairs and the six rows. RP-190 names the ten asks; the draft of the study itself is not changed, because the study is parked.
 - **Not repeated:** the 64 verdicts, the count of 26 preset rows.
 - RP-790 is new: 20 kinds of edit with a lock on another part.
+
+Ask 5 has a reserved engineering id: MG-4383 (preset engines fit their parts).

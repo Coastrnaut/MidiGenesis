@@ -259,3 +259,18 @@ NEW: and 28 moves remained in the two songs with overlapping notes of one pitch;
 
 I ran `recorded.py` and `causes.py` again on main-13 with the same build: 15 metrics move as recorded, 0 after the notes are shortened first. The other three songs, the role and theme runs and the plants were read, not repeated.
 Both pairs are applied. What follows from this page is in ruling 261. The draft waits for the repairs 1 and 3 and for the owner.
+
+### The 18 newer metrics that moved (08:49 EST, run by the research lead)
+
+`newer.py` compares plan and plain MIDI file on main-09, 13, 15 and 24 (build 751711186f, tolerance 1e-9). 29 metrics are newer than E64; 18 moved in at least one song:
+
+| Metrics | Moved in |
+|---|---|
+| `form.structureness_long`, `form.structureness_mid`, `form.structureness_short`, `pitch.relative_register_shift_jsd`, `texture.relative_register_occupancy` | 13, 15 |
+| `harmony.cadence_strength_v2`, `harmony.melodic_anchoring_index`, `harmony.melody_onset_chord_tone_ratio`, `longform.final_resolution_v2` | all four |
+| `melody.late_song_surprise` | 09, 24 |
+| `melody.contour_variety_v2`, `melody.interval_entropy_v2`, `melody.leap_recovery_v2`, `melody.motif_recurrence_v2`, `melody.phrase_development_v2`, `melody.pitch_entropy_v2`, `melody.range_usage_v2`, `melody.stepwise_ratio_v2` | 09, 15, 24 |
+
+The last row holds the eight `_v2` forms of marked metrics. The other 11 newer metrics did not move in these four songs; that does not show that they never do.
+
+Engineering ids for the repairs in section 4 (reserved by the lead, 2026-12-23): MG-4381 (melody metrics say "marked" or "guessed"), MG-4382 (`arrangement.polyphony` counts a pitch once).
