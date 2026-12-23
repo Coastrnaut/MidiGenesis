@@ -2,6 +2,8 @@
 // (net.local_only) before anything starts, as other remote providers are; a running one stops by the rules of MG-4227.
 // Offscreen; the stand-in claude program only (never the real one); no key; no network.
 // Cases:
+//   refusalLeadsToSetting        each place that shows the refusal has a button that opens the network mode list (Models panel, or
+//                                Settings > AI once the panel was moved there); the button changes no mode
 //   refusesEveryRoute            compose, the verbs, the Ask view's plan and route, the usage reading, Find Claude Code: the
 //                                message names "Local only" and the way out; 0 starts; Offline keeps its own name
 //   sendOfEarlierPreviewRefused  a preview made under Approved remote: Send asks no consent and starts nothing
@@ -13,11 +15,13 @@
 //                                stored by this window or by another one while Claude Code runs
 //   othersWorkAsBefore           nothing stored, and Approved remote: Claude Code works
 #include "mg_test_main.h"
+#include <QComboBox>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QLineEdit>
+#include <QPushButton>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -27,6 +31,7 @@
 #include <thread>
 
 #include "ai_connection_wiring.h"
+#include "ai_verb_panel.h"
 #include "claude_cli_test_util.h"
 #include "cli_route_settings_panel.h"
 #include "cli_send_preview.h"
@@ -40,8 +45,12 @@
 #include "midigenesis/ai/factory_ask.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/qt/cli_studio_route.h"
+#include "midigenesis/qt/local_detect.h"
 #include "midigenesis/qt/netpolicy.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/store.h"
 #include "panels.h"
+#include "settings_window.h"
 
 using namespace mg;
 using namespace mg::qt;
@@ -216,7 +225,142 @@ private:
         QCOMPARE(s.starts(), 1);  // nothing sent again
     }
 
+    // A Claude Code batch of one song, planned on the Song factory Run page.
+    static bool planOnRunPage(Studio& s, FactoryRunPage* page) {
+        auto* panel = s.w->findChild<FactoryPanel*>();
+        if (!panel) return false;
+        page->setSynchronous(true);
+        panel->setRunDir(s.d.filePath("run"));
+        auto put = [&](const char* name, const QByteArray& text) {
+            QFile f(s.d.filePath(QString::fromLatin1(name)));
+            return f.open(QIODevice::WriteOnly) && f.write(text) == text.size();
+        };
+        if (!put("cli-arm.json", QByteArray(R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","cli_version":")") +
+                                     QByteArray::fromStdString(s.route->program()->cliVersion) + "\"}") ||
+            !put("cells.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a fast funk song","seed":1}]})"))
+            return false;
+        page->findChild<QLineEdit*>(QStringLiteral("factoryArmFile"))->setText(s.d.filePath("cli-arm.json"));
+        page->findChild<QLineEdit*>(QStringLiteral("factoryPoolFile"))->setText(s.d.filePath("cells.json"));
+        return page->plan();
+    }
+    // The person clicks `button`: the network mode list of the Models panel is in front and has the keyboard; the click changed
+    // no mode. "" or what is wrong.
+    static QString leadsToSetting(Studio& s, QPushButton* button) {
+        if (!button) return "there is no button";
+        if (button->isHidden()) return "the button is not shown";
+        if (button->text().isEmpty() || button->accessibleName().isEmpty()) return "the button has no name";
+        if (button->isDefault() || button->autoDefault()) return "Enter would press the button";
+        button->click();
+        QComboBox* list = nullptr;
+        for (int i = 0; i < 200; ++i) {
+            QTest::qWait(10);
+            list = s.w->models()->findChild<QComboBox*>(QStringLiteral("networkMode"));
+            if (list && list->isVisible() && list->window()->focusWidget() == list) break;
+        }
+        if (!list || !list->isVisible()) return "the network mode list is not shown";
+        if (list->window()->focusWidget() != list) return "the network mode list does not have the keyboard";
+        if (list->visibleRegion().isEmpty()) return "the network mode list is scrolled out of sight";
+        QSettings st(s.d.filePath("settings.ini"), QSettings::IniFormat);
+        if (loadNetworkSettings(st).mode != NetworkMode::LocalOnly) return "the button changed the mode";
+        return {};
+    }
+
 private slots:
+    void refusalLeadsToSetting() {
+        const auto named = [](QWidget* in, const char* name) { return in->findChild<QPushButton*>(QString::fromLatin1(name)); };
+        for (const char* const place : {"preview", "ask", "run", "verbs", "settings", "settings window"}) {
+            Studio s;
+            QVERIFY(s.open(NetworkMode::ApprovedRemote, "replay", "factory_one_reply.jsonl"));
+            s.w->show();
+            QVERIFY(QTest::qWaitForWindowExposed(s.w.get()));
+            QString bad;
+            const std::string where = place;
+            if (where == "preview") {
+                auto early = s.prepare();
+                QVERIFY2(early.ok(), early.ok() ? "" : early.error().code.c_str());
+                CliSendPreviewDialog dlg(*s.route, early.value(), s.w.get(), [](const QString&) { return false; });
+                auto* b = named(&dlg, "cliPreviewOpenNetworkMode");
+                QVERIFY2(b, "the send preview has no button that leads to the network mode");
+                QVERIFY(b->isHidden());  // nothing is refused yet
+                dlg.open();
+                s.choose(NetworkMode::LocalOnly);
+                QCOMPARE(dlg.pressSend(), QString(kCode));
+                bad = leadsToSetting(s, b);
+                QVERIFY2(!dlg.isVisible(), "the open preview keeps the person from the setting");
+            } else if (where == "ask") {
+                FactoryAskView::Env env = FactoryAskView::cliEnv(s.route);
+                env.runsFolder = s.d.filePath("runs");
+                env.author = QStringLiteral("tester");
+                FactoryAskView v(env, s.w.get());
+                auto batch = ai::parseBatchRequest("make 3 funk songs");
+                QVERIFY(batch.ok() && batch.value());
+                QVERIFY(v.plan(*batch.value()));
+                auto* b = named(&v, "factoryAskOpenNetworkMode");
+                QVERIFY2(b, "the batch view has no button that leads to the network mode");
+                QVERIFY(b->isHidden());
+                v.show();
+                s.choose(NetworkMode::LocalOnly);
+                QVERIFY(v.approve());
+                QVERIFY(v.waitIdle(120000));
+                QCOMPARE(v.runCode(), QString(kCode));
+                bad = leadsToSetting(s, b);
+                QCOMPARE(v.runState(), QString("paused"));  // the batch waits; Resume is the person's
+                // The person chooses Approved remote and resumes: the old refusal and its button are gone.
+                s.choose(NetworkMode::ApprovedRemote);
+                QVERIFY(v.resume());
+                QVERIFY(b->isHidden());
+                QVERIFY(v.waitIdle(120000));
+            } else if (where == "run") {
+                auto* page = s.w->findChild<FactoryRunPage*>();
+                QVERIFY(page && planOnRunPage(s, page));
+                auto* b = named(page, "factoryRunOpenNetworkMode");
+                QVERIFY2(b, "the Run page has no button that leads to the network mode");
+                QVERIFY(b->isHidden());
+                s.choose(NetworkMode::LocalOnly);
+                QVERIFY(!page->start());
+                bad = leadsToSetting(s, b);
+            } else if (where == "verbs") {
+                s.choose(NetworkMode::LocalOnly);
+                ws::MemoryWorkspaceStore store;
+                ws::WorkspaceService service = ws::WorkspaceService::create(store, "verbs").take();
+                AiVerbPanel panel(service, "main", s.w.get());
+                panel.setTransport(std::make_shared<CliRouteVerbTransport>(s.route, s.d.filePath("data")));
+                panel.setVerb(ai::verbs::Verb::Create);
+                panel.setSentence("an industrial metal song at 140 BPM with a half-time bridge");
+                auto* b = named(&panel, "aiVerbOpenNetworkMode");
+                QVERIFY2(b, "the AI verbs panel has no button that leads to the network mode");
+                QVERIFY(panel.prepare());
+                QVERIFY(b->isHidden());
+                QVERIFY(panel.confirmSend());
+                QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && !b->isHidden(), 20000);
+                QVERIFY2(panel.statusText().contains(QString(kCode)), qPrintable(panel.statusText()));
+                bad = leadsToSetting(s, b);
+            } else {
+                // "settings window": the Models panel was already moved into Settings > AI.
+                if (where == "settings window") {
+                    auto* wiring = s.w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
+                    QVERIFY(wiring);  // its AI page looks for a local model: a scripted answer, no socket
+                    wiring->setDetectRunner([](const LocalDetectOptions&, const std::atomic<bool>&) { return LocalDetectResult(); });
+                    SettingsWindow* sw = settingsWindowFor(s.w.get());
+                    QVERIFY(sw && sw->openSection(QStringLiteral("ai")));
+                }
+                CliRouteSettingsPanel panel(s.route, {}, s.w.get());
+                auto* b = named(&panel, "cliRouteOpenNetworkMode");
+                QVERIFY2(b, "the Claude Code settings have no button that leads to the network mode");
+                QVERIFY(b->isHidden());
+                s.choose(NetworkMode::Offline);  // networking off is another refusal, with its own words
+                QVERIFY(panel.findProgram().contains(QStringLiteral("net.offline")));
+                QVERIFY(b->isHidden());
+                s.choose(NetworkMode::LocalOnly);
+                QVERIFY(panel.findProgram().contains(QString(kCode)));
+                bad = leadsToSetting(s, b);
+                (void)panel.applySettings();
+                QVERIFY(b->isHidden());  // the refusal is no longer what the panel says
+            }
+            QVERIFY2(bad.isEmpty(), qPrintable(QString::fromStdString(where) + ": " + bad));
+            QVERIFY(where == "ask" || s.starts() == 0);
+        }
+    }
     void refusesEveryRoute() {
         Studio s;
         QVERIFY(s.open(NetworkMode::ApprovedRemote));
@@ -284,22 +428,10 @@ private slots:
     void runPageRefused() {
         Studio s;
         QVERIFY(s.open(NetworkMode::ApprovedRemote));
-        auto* panel = s.w->findChild<FactoryPanel*>();
         auto* page = s.w->findChild<FactoryRunPage*>();
-        QVERIFY(panel && page);
-        page->setSynchronous(true);
+        QVERIFY(page);
         const QString run = s.d.filePath("run");
-        panel->setRunDir(run);
-        auto put = [&](const char* name, const QByteArray& text) {
-            QFile f(s.d.filePath(QString::fromLatin1(name)));
-            return f.open(QIODevice::WriteOnly) && f.write(text) == text.size();
-        };
-        QVERIFY(put("cli-arm.json", QByteArray(R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","cli_version":")") +
-                                        QByteArray::fromStdString(s.route->program()->cliVersion) + "\"}"));
-        QVERIFY(put("cells.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a fast funk song","seed":1}]})"));
-        page->findChild<QLineEdit*>(QStringLiteral("factoryArmFile"))->setText(s.d.filePath("cli-arm.json"));
-        page->findChild<QLineEdit*>(QStringLiteral("factoryPoolFile"))->setText(s.d.filePath("cells.json"));
-        QVERIFY2(page->plan(), qPrintable(page->runStateText()));
+        QVERIFY2(planOnRunPage(s, page), qPrintable(page->runStateText()));
         s.choose(NetworkMode::LocalOnly);
         QVERIFY(!page->start());
         QCOMPARE(page->lastCode(), QString(kCode));
