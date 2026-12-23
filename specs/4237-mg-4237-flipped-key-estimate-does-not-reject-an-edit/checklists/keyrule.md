@@ -45,7 +45,7 @@ open by the author.
 - [ ] CHK019 - Are the estimate, the instrument's values, the loop's own check values and recorded results named as unchanged? [Completeness, Spec §FR-010]
 - [ ] CHK020 - Is every research path that reaches the re-check listed, with how each keeps or can name the old rule? [Coverage, Spec §Assumptions, research.md R4]
 - [ ] CHK021 - Is it stated that a kept edit can still lose the loop's selection, and is that reported as an open point rather than silently left? [Assumption, Spec §Assumptions]
-- [ ] CHK022 - Are the paths not changed in this id (album option, revision arms) named with the reason? [Scope, Spec §Assumptions, Clarifications]
+- [ ] CHK022 - Are all paths that use the re-check named with the rule each one gets (run, album, revise, the studio window, the critique loop without a brief)? [Scope, Spec §Assumptions, Clarifications]
 
 ## Notes
 

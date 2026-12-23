@@ -54,6 +54,19 @@ Autonomous run: each question was answered with the recommended option and recor
   recorded field or into the JSON answer, which E29, E31 and E32 store and hash (FR-012; research's check, relayed by the
   lead on 2026-12-22).
 
+### Session 2026-12-23
+
+An independent reader found that no test fails when the studio window falls back to the old rule. Decided unattended with the
+recommended defaults (reversible).
+
+- Q: How is the studio window's rule guarded, when the window runs offline and an offline run asks no provider for a repair?
+  → A: The album loop panel keeps the options of its last run for a check to read. A test starts the panel, takes those options, changes only the
+  provider to the mock script whose repair flips the estimate, and asks that the repair is not refused for the key; the same
+  run under `estimate_v1` must refuse it (FR-013, SC-006).
+- Q: What does the acceptance "an edit isn't rejected only because the estimate flipped" mean on the command line? → A: It
+  holds with `--key-recheck scale-share-v2` and in the studio window. Without the option the three commands still refuse such
+  an edit, as before, and name the option on standard error (FR-001, FR-012; research and lead, 2026-12-22).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A small edit that keeps the key is kept, with a warning (Priority: P1)
@@ -192,6 +205,8 @@ record text.
   any recorded field (the re-check record, the loop step, the arm record or the album record): under the old rule the
   answer of `studio auto run`, `auto revise` and `auto album` is byte for byte what the code before MG-4237 gives. Under
   `scale_share_v2` the kept edit's warning stays in the answer and the record as FR-003/FR-006 say.
+- **FR-013**: The studio window's album loop MUST run with `scale_share_v2`, and an automatic test MUST fail when it runs
+  with any rule that refuses a repair only because the estimate flipped.
 
 ### Key Entities
 
@@ -219,6 +234,9 @@ record text.
   the option equals the answer with `estimate-v1` and the answer of a binary built before MG-4237, byte for byte, and
   standard error names the option (a planted answer with the hint in `warnings` fails); a bad value is refused with exit 2
   by all three commands.
+- **SC-006**: With the options the studio window gives a run, 0 repairs of the key-flip fixture are refused only for the
+  flipped estimate; with the same options under `estimate_v1` at least 1 is; with the window's rule taken out (planted) the
+  test fails.
 
 ## Assumptions
 

@@ -17,6 +17,7 @@ RecheckResult.hint, LoopStep.hint, ArmRound.hint, AlbumRun.keyHints   // never s
 - Every default is `EstimateV1` (research and lead, 2026-12-22), so a caller that names no rule, and every recorded
   experiment script, gets today's result and record. The studio window (album loop panel) and every new factory or song
   plan that uses this re-check name `ScaleShareV2`.
+- The panel keeps the options of its last run readable (`AlbumLoopPanel::runOptions()`), so a test judges a run by them (FR-013).
 - A record names the rule only when the new one is used (`key_check.rule`); **a record without `key_check` means
   `estimate_v1`**.
 
