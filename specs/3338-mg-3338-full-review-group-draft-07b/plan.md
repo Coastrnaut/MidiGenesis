@@ -40,9 +40,9 @@ unchanged: 16 marks of at most ~300 bytes fit only beside a small album, so the 
 | Guard | include/midigenesis/analysis/album_duplicates.h, src/analysis/album/album_duplicates.cpp | `albumDuplicates(songs, motifs, marks = {})`; for each mark on a measured pair: (a) the passage notes (the part's notes with onset in the bars) compared alone with `compareRepresentations` per representation; (b) the pair re-compared with both passages masked; status honoured / not_in_notes / unused / stale with the covered flags and, for not_in_notes, the pair's flagged span references (track, bars) as the located span; covered flags move from `flags` to the mark; verdict from the remaining flags |
 | Report | `albumDuplicatesJson` | `reprise_marks` list only when marks were given |
 | Command | src/cli/studio/studio_album_duplicates.cpp | pass `al.repriseMarks` |
-| New command | src/cli/studio/studio_album_reprise.cpp (new), src/cli/studio/CMakeLists or sources list | `studio album reprise [--mark --from T:PART:A-B --to T:PART:A-B [--note]] [--unmark N] [--base TOKEN]`; writes through `AlbumService::commit` with reason "reprise mark" / "reprise unmark"; list mode read-only |
+| New command | src/cli/studio/studio_album_reprise.cpp (new; picked up by the source glob of src/CMakeLists.txt), src/cli/studio/studio_core.h (`addAlbumRepriseCommand`), tests/cli/studio/parity/parity-map.json (the new command row) | `studio album reprise [--mark --from T:PART:A-B --to T:PART:A-B [--note]] [--unmark N] [--base TOKEN]`; writes through `AlbumService::commit` with reason "reprise mark" / "reprise unmark"; list mode read-only |
 | Catalog | tests/resources/generated/reference/cli/command-catalog.md (+ cli-reference.md) | regenerated |
-| Tests | tests/r6/autonomy/album_duplicates/album_reprise.cmake (new), tests/cli/CMakeLists.txt | `cli.album_reprise_marks` |
+| Tests | tests/r6/autonomy/album_duplicates/album_reprise.cmake (new), tests/cli/CMakeLists.txt | `cli.album_reprise_marks`; the source check of r6_album_duplicates.cmake (no near-literal mechanism in the guard files) stays green for the changed files |
 
 Test regex: `^(cli\.album_reprise_marks|cli\.r6_album_duplicates|cli\.album_dup_controls|governance\.r6_studio_catalog_docs|governance\.r6_cli_parity)$`.
 
