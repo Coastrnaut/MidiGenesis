@@ -21,6 +21,7 @@ Each answer is a reversible default taken in the autonomous run (recommended opt
 - Q: When does the automatic analysis run and is it stored? → A: On every review-screen refresh, for each waiting candidate of a guided session; it reads the evaluation already stored with the candidate and runs the existing lock check offline. It is held in memory only; nothing new is stored and no record is rewritten.
 - Q: Which modes and moves does the transition matrix cover? → A: The three session modes (guided, collaborative, autonomous) times every MG-357 task-lifecycle move, each cell allowed, refused with its code, or gated on an approval; the matrix is a documented table in the contract and the test walks it cell by cell.
 - Q: How does the person start an edit from the review screen? → A: An "Edit candidate" button with the keyboard equivalent Alt+I on the approval inbox opens a modal "Edit candidate" dialog with the studio's layered piano-roll editor on a copy of the selected candidate; Save stores the edit as a person version on the candidate's own draft branch; Approve (Alt+A) then decides the edit and "Discard edit" (Alt+Y) drops it. Alt+E is not used because it is the Edit menu's menu-bar letter (refused by the keymap); Alt+I and Alt+Y are free in the inbox and in the menu bar (F, E, G, T, N, V, H).
+- Q: What does "Discard edit" store? → A: An MG-509 `candidate.rejected` record for the edited candidate (rationale "edit discarded"), written by the person; no version, no task move, no decision event. The edit's material is kept (reversible with MG-509 reinstate). A rejected original candidate cannot be edited (`cand.edit.not_waiting`). (Added 2026-12-22 when the committed text was re-read: the discard path had no stored form.)
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -35,7 +36,7 @@ A musician in a guided session sees a candidate (a role's proposed change) waiti
 **Acceptance Scenarios**:
 
 1. **Given** a guided task waiting approval with a stored candidate, **When** the person edits the candidate and approves the edit, **Then** the target branch gains one version equal to the edited content, the task becomes succeeded, and the decision names the original and the edited candidate.
-2. **Given** the person edited a candidate, **When** they discard the edit, **Then** nothing is stored on the target branch and the original candidate still waits for a decision.
+2. **Given** the person edited a candidate, **When** they discard the edit, **Then** the edit is marked rejected (an MG-509 rejection of the edited record, its material kept), nothing is stored on the target branch, the task does not move, and the original candidate still waits for a decision.
 3. **Given** an edited candidate whose base is no longer the head of the target branch, **When** the person approves it, **Then** the approval is refused as stale, nothing is written and the edit is kept for the person.
 4. **Given** an edit that breaks a track, chord or note lock, **When** the person approves it, **Then** it is refused with the lock named, nothing is written.
 5. **Given** an agent or the system, **When** it tries to edit or approve an edited candidate, **Then** it is refused before anything is written.
@@ -92,7 +93,8 @@ Every ingestion of a role result in a guided session (store the candidate, list 
 ### Edge Cases
 
 - An edit that leaves the candidate identical to the original is treated as the original (no edited record is stored).
-- Two edits of the same candidate: only the newest unapproved edit is offered; earlier edits stay stored and listed.
+- Two edits of the same candidate: only the newest edit that is neither decided nor discarded is offered; earlier edits stay stored and are listed as superseded.
+- Editing an edit: the person may open an edited candidate again; the new edit names the same original (`edited_from` always names the role's own candidate, never another edit).
 - A candidate stored before this feature has no "edited from" field: it takes the MG-367 route unchanged and replays byte-identically.
 - Projects and sessions stored before this feature reopen and replay unchanged; no stored record is rewritten.
 - A read-only workspace refuses edits and decisions.

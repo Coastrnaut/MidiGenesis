@@ -9,7 +9,8 @@
 
 ## EditedCandidate rules
 - Identical content to the original → no record stored, the call returns the original (spec edge case).
-- Several edits: all stored; the inbox offers the newest undecided edit for the task and lists earlier ones as superseded.
+- Several edits: all stored; the inbox offers the newest edit for the task that is neither decided nor discarded (no MG-509 rejection) and lists earlier ones as superseded.
+- Discard: one MG-509 `candidate.rejected` record on the edited candidate version (person, rationale "edit discarded").
 - Validation: the same checks as `storeIngestedCandidate` (note range, lengths) plus `checkLocksBeforeSaving(base, edited)`; refusal codes `cand.edit.invalid`, `cand.edit.lock`, `cand.edit.not_waiting`, `orch.guided.not_permitted`.
 
 ## CandidateAnalysis (in memory, never stored)
