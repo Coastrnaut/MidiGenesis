@@ -23,6 +23,14 @@ bars a drum grid covers.
 - Q: Must the whole joined text still pass the chart read of MG-3912 FR-030 after a reading is taken? → A: Yes; the runner's later checks are unchanged (FR-002).
 - Q: What counts as trailing spaces for the reading with a break? → A: Spaces and tabs at the end of the left text (FR-001).
 
+### Research's ruling of 2026-12-22 (after the damage test, relayed by the lead)
+
+- Joins inside a line may go live, marked "joined inside a line" with 60 characters on each side (FR-005, FR-006).
+- Digits directly on both sides of the cut hold the cell; this replaces "taken if allowed, marked number at the seam" (FR-004, AC-3).
+- MG-4199: a last reply that begins with the very first line of the whole reply and holds the whole song (a SONG line, ending
+  with END OF SONG) is taken alone as rule `restart`, before repeated lines are looked for; without END OF SONG it is held.
+- A CHART line above SONG (only blank and comment lines between) belongs to the chart part that is exported (FR-002).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A continued song with one possible reading is finished by itself (Priority: P1)
@@ -61,8 +69,7 @@ records carry the seam, the reading and its reason; the raw replies stay beside 
 
 ### Edge Cases
 
-- A number cut in two (a digit on both sides of the seam): taken only when the joined value is allowed, which the export
-  shows, and the seam is marked "number at the seam".
+- A number cut in two (a digit on both sides of the seam): held, whatever the readings give (research's ruling of 2026-12-22).
 - More than two pieces: each seam inside a line is decided alone, with the earlier seams as decided and the later ones as
   sent; at the end the whole text must export, else the cell is held.
 - A reading that exports but fails the bar rule, the repeat rule (FR-028 of MG-3912) or the drum-line rule (FR-029) is not
@@ -83,7 +90,7 @@ records carry the seam, the reading and its reason; the raw replies stay beside 
   the bar rule, FR-028 and FR-029 of MG-3912. With dialect unknown nothing is read.
 - **FR-003**: Exactly one clean reading MUST be taken. Both clean with the same MIDI bytes: as sent. Both clean with different
   MIDI, or none clean: the cell MUST be held as today, the message naming both outcomes.
-- **FR-004**: A seam with a digit on both sides MUST be marked "number at the seam" when it is taken.
+- **FR-004**: A seam with a digit directly on both sides MUST hold the cell (research's ruling of 2026-12-22, replacing the mark "number at the seam").
 - **FR-005**: With more than two pieces each seam inside a line MUST be decided alone (earlier seams as decided, later ones as
   sent), and the whole joined text MUST be clean at the end, else the cell is held.
 - **FR-006**: The record MUST name for each such seam the reading (`as_sent` or `with_break`), the reason, 60 characters on
@@ -97,7 +104,7 @@ records carry the seam, the reading and its reason; the raw replies stay beside 
 ### Key Entities
 
 - **Reading**: one way of joining a seam inside a line: as sent or with a break; clean or not; its MIDI bytes.
-- **Seam record**: kind "inside_line", reading, reason, 60 characters on each side, number at the seam (yes or no).
+- **Seam record**: kind "inside_line", reading, reason, 60 characters on each side.
 
 ## Success Criteria *(mandatory)*
 
