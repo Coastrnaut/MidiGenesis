@@ -107,6 +107,30 @@ tests/workspace/storage_budget_check (existing file) # cleanup keeps a draft wit
   whose version is remembered by any song as taken in part with a rest, or found by D4 as an earlier partial merge; a
   removal on purpose goes through the same plan with the lost items named and a separate confirmation code.
 
+## Decisions after reader C (2026-12-23)
+
+(setup_plan.py was not re-run: it copies the template over plan.md.)
+
+- **D9 Taken parts (fault 1, lead rule)**: every partial-merge record on the target's line whose draft version N is an
+  ancestor of the incoming version and not of the common version moves the common value of the parts it was allowed to
+  take to N's value: the common score becomes the result of merging N into the common version under the record's stored
+  scope (`partialScopeText` / `parsePartialRecord`, oldest record first). A later target edit of such a part stands; a
+  later draft edit is taken or asked. Done in 01b9b0f4e9; the old-style records of D4 still need the same (fault 1, older
+  workspaces: base0 for the parts M took must become N's value).
+- **D10 Chains in older workspaces (fault 2)**: `olderPartial` walks every full-parent merge of a version of the draft,
+  newest first, collects each one's rest and uses the oldest base that is needed; it never returns at the first merge.
+- **D11 Numbers in older workspaces (fault 3)**: the two comparisons of D4 get the numbers M stored in merge.numbers for N
+  (KnownNumbers), so new notes of the draft keep their keys when main also added notes.
+- **D12 Removed items (fault 4)**: the fingerprint of an absent item is the fixed word `absent`, so a kept deletion is
+  decided like any other value.
+- **D13 Decisions in the rest (fault 5)**: the whole-song comparison of D1 is filtered by the earlier decisions the same
+  way as the conflicts, so a draft whose only left-over items are decided counts as merged completely.
+- **D14 Limited promotion (fault 6)**: `commitPromotion` writes merge.decided like `commitMerge` (shared helper).
+- Smaller points: decided items are named (`decided_earlier` as {item, version}); `earlier_partial` lists only what this
+  merge takes; an unclear item main set back is asked, not applied; the reply gets the `rest` summary; a full merge drops
+  merge.decided entries of that draft; a locked item's only answer is not stored as decided; US4 scenario 1 uses the
+  reason `left_out_by_earlier_merge`.
+
 ## Results
 
 Not built or run yet (batch Q's gate holds the machine). Filled after the build.
