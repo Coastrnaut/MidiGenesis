@@ -1144,6 +1144,13 @@
         "mgl_lex_exit_mg1717.cmake"
       ],
       "reason": "MG-1717 the 14 PLAN-reading `midigenesis mgl` commands on a plan that fails to lex (exit 4 and the mgl.lex code required) and on the valid plan (no lex code), and the offline prompt reader's preset or fallback notice. Every wrong exit code or missing text is collected and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "campaign-rejected-job-mg4180",
+      "programs": [
+        "mg4180_rejected_job.cmake"
+      ],
+      "reason": "MG-4180 a campaign job rejected by the guard is recorded and the campaign goes on (modes run, fault, rejectfault, nocandidate, resume). A wrong exit code, a missing progress, summary or stderr line, a wrong report or result file, or a later job that ran when it must not ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end of the mode, so the pattern adds nothing to the exit code."
     }
   ]
 }

@@ -3694,7 +3694,8 @@ process) and continue with `midigenesis campaign --resume DIR`; each job is dete
 the same results as an uninterrupted one. File format and outputs: [campaigns](../guides/build.md#reference-composition-campaigns-mg-129).
 Every candidate passes the campaign guard by default (MG-671): a candidate whose exact melodic recurrence is above the
 ceiling the campaign file declares, or that breaks a hard melody guard, is rejected and listed in the job's
-`result.json`. `--guard off` (stored in the campaign, so it cannot change on resume) selects without the guard and
+`result.json`. A job whose best candidate is still flagged is recorded as rejected and the campaign goes on (MG-4180);
+the campaign then ends with exit 6 and names each rejected job with its codes. `--guard off` (stored in the campaign, so it cannot change on resume) selects without the guard and
 still lists what would have been flagged.
 
 ## Exit codes
